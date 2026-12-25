@@ -6,9 +6,11 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/platform/system_bar_layout.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/router/back_navigation.dart';
+import 'package:submersion/core/router/nav_shortcut_pages.dart';
 import 'package:submersion/core/router/section_navigation.dart';
 import 'package:submersion/core/theme/feature_accent_colors.dart';
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/view_only/view_only_providers.dart';
 import 'package:submersion/features/auto_update/presentation/widgets/update_banner.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/download_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/widgets/download_exit_dialog.dart';
@@ -28,6 +30,7 @@ import 'package:submersion/shared/widgets/nav/nav_slot_count.dart';
 import 'package:submersion/shared/widgets/shell_chrome_scope.dart';
 import 'package:submersion/features/demo_mode/presentation/widgets/demo_exit_confirm.dart';
 import 'package:submersion/features/demo_mode/presentation/widgets/demo_exit_entries.dart';
+import 'package:submersion/shared/widgets/view_only_bar.dart';
 
 class MainScaffold extends ConsumerStatefulWidget {
   final Widget child;
@@ -166,7 +169,10 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
       return;
     }
     if (destination.route.isEmpty) return;
-    await context.goGuarded(destination.route);
+    await context.goGuarded(
+      destination.route,
+      beforeGo: () => runNavShortcutTapAction(destination.route, ref.read),
+    );
   }
 
   /// [overflow] is captured by the caller in the same build that rendered the
@@ -242,7 +248,13 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
                           : null,
                       onTap: () {
                         Navigator.pop(sheetContext);
-                        context.goGuarded(destination.route);
+                        context.goGuarded(
+                          destination.route,
+                          beforeGo: () => runNavShortcutTapAction(
+                            destination.route,
+                            ref.read,
+                          ),
+                        );
                       },
                     ),
                   const SizedBox(height: Spacing.s8),
@@ -298,6 +310,10 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
       context,
       systemVertical: systemBar?.isVertical,
     );
+    final viewOnly = ref.watch(viewOnlyProvider);
+    final page = viewOnly
+        ? BelowViewOnlyBar(child: _pageArea(widget.child))
+        : _pageArea(widget.child);
     final isDesktopExtended = ResponsiveBreakpoints.isDesktopExtended(context);
     final navAccent = _navAccentLookup(context);
     // Each surface reads its own setting (#3222); only one of the two is
@@ -481,11 +497,12 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
                         right: false,
                         child: Column(
                           children: [
+                            if (viewOnly) const ViewOnlyBar(),
                             const UpdateBanner(),
                             // Find species over many dives, above every page while
                             // it runs, whether the rail is open or not (#5127).
                             const SpeciesBatchStrip(),
-                            Expanded(child: _pageArea(widget.child)),
+                            Expanded(child: page),
                             const GpsRecordingStrip(),
                           ],
                         ),
@@ -510,8 +527,9 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
           bottom: false,
           child: Column(
             children: [
+              if (viewOnly) const ViewOnlyBar(),
               const UpdateBanner(),
-              Expanded(child: _pageArea(widget.child)),
+              Expanded(child: page),
               const GpsRecordingStrip(),
               // Find species over many dives, above the bottom navigation on
               // every page while it runs (#5127).

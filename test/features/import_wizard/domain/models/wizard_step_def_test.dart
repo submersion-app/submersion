@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/wizard/wizard_step_def.dart';
 
 // A simple provider that always resolves to true.
@@ -91,6 +92,29 @@ void main() {
       );
 
       expect(step.canAdvance, same(_alwaysFalseProvider));
+    });
+    test('labelFor uses the localized label when one is given', () {
+      final de = lookupAppLocalizations(const Locale('de'));
+      final step = WizardStepDef(
+        label: 'Review',
+        localizedLabel: (l10n) => l10n.universalImport_step_review,
+        builder: (_) => const SizedBox.shrink(),
+        canAdvance: _alwaysTrueProvider,
+      );
+
+      expect(step.labelFor(de), de.universalImport_step_review);
+      expect(step.labelFor(de), isNot('Review'));
+    });
+
+    test('labelFor falls back to the plain label', () {
+      final de = lookupAppLocalizations(const Locale('de'));
+      final step = WizardStepDef(
+        label: 'Step',
+        builder: (_) => const SizedBox.shrink(),
+        canAdvance: _alwaysTrueProvider,
+      );
+
+      expect(step.labelFor(de), 'Step');
     });
   });
 }

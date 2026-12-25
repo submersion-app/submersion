@@ -276,7 +276,9 @@ GoRoute(
 | `/settings/cloud-sync` | cloudSync | CloudSyncPage |
 | `/settings/storage` | storageSettings | StorageSettingsPage |
 | `/settings/appearance` | appearance | AppearancePage |
-| `/settings/default-metrics` | defaultMetrics | DefaultVisibleMetricsPage |
+| `/settings/chart-presets` | chartPresets | ChartPresetsPage |
+| `/settings/chart-presets/:presetId` | chartPresetEditor | ChartPresetEditorPage (`default` is the Default preset) |
+| `/settings/default-metrics` | (redirect) | to `/settings/chart-presets` |
 | `/settings/themes` | themes | ThemeGalleryPage |
 | `/settings/language` | language | LanguageSettingsPage |
 | `/settings/offline-maps` | offlineMaps | OfflineMapsPage |
@@ -327,6 +329,17 @@ GoRoute(
 | `/dive-computers/discover` | discoverDevice | DeviceDiscoveryPage |
 | `/dive-computers/:computerId` | computerDetail | DeviceDetailPage |
 | `/dive-computers/:computerId/download` | computerDownload | DeviceDownloadPage |
+
+### Dive Day
+
+A page of the shell, so the dive, the dive computers and the new-site page
+it opens stack on it and Back returns. Offered in the installed iOS and
+Android apps; on a desktop app the route redirects to `/tracks`, and in a
+browser to the unavailable page.
+
+| Path | Name | Screen |
+|------|------|--------|
+| `/dive-day` | diveDay | DiveDayPage |
 
 ### Onboarding
 

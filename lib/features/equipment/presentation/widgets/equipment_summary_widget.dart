@@ -6,6 +6,7 @@ import 'package:submersion/core/accessibility/semantic_helpers.dart';
 import 'package:submersion/core/theme/status_colors.dart';
 import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/entities/service_clock_status.dart';
 import 'package:submersion/features/equipment/domain/models/equipment_filter_state.dart';
@@ -13,6 +14,7 @@ import 'package:submersion/features/equipment/domain/services/gear_display_names
 import 'package:submersion/features/equipment/presentation/providers/equipment_component_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/utils/gear_alert_marks.dart';
+import 'package:submersion/features/equipment/presentation/utils/equipment_row_labels_of.dart';
 import 'package:submersion/features/equipment/presentation/widgets/service_status_indicator.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -49,8 +51,10 @@ class EquipmentSummaryWidget extends ConsumerWidget {
               error: (e, _) =>
                   Center(child: Text('${context.l10n.common_label_error}: $e')),
             ),
-            const SizedBox(height: 24),
-            _buildQuickActions(context),
+            if (offersLogbookChanges) ...[
+              const SizedBox(height: 24),
+              _buildQuickActions(context),
+            ],
             const SizedBox(height: 32),
           ],
         ),
@@ -142,8 +146,13 @@ class EquipmentSummaryWidget extends ConsumerWidget {
 
     // Equipment can be priced in different currencies, so totals are kept
     // per currency rather than added into one figure under a single symbol.
+    // A rental (issue #5838) is in the kit and counted, but was never
+    // bought: a price stored before it became one adds nothing.
     final totalsByCurrency = sumByCurrency<dynamic>(
-      owned,
+      [
+        for (final e in owned)
+          if (!e.isRental) e,
+      ],
       amountOf: (item) => item.purchasePrice as double?,
       currencyOf: (item) => item.purchaseCurrency as String,
       fallbackCode: fallbackCurrency,
@@ -236,7 +245,7 @@ class EquipmentSummaryWidget extends ConsumerWidget {
         ],
         if (owned.isNotEmpty) ...[
           const SizedBox(height: 24),
-          _buildEquipmentListPreview(context, owned),
+          _buildEquipmentListPreview(context, ref, owned),
         ],
       ],
     );
@@ -385,9 +394,13 @@ class EquipmentSummaryWidget extends ConsumerWidget {
 
   Widget _buildEquipmentListPreview(
     BuildContext context,
+    WidgetRef ref,
     List<EquipmentItem> equipment,
   ) {
     final previewItems = equipment.take(3).toList();
+    // Compared with all the owned gear, not just the rows shown: an item
+    // whose namesake is outside the preview still says which one it is.
+    final labels = equipmentRowLabelsOf(context, ref, equipment);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -419,7 +432,12 @@ class EquipmentSummaryWidget extends ConsumerWidget {
                     ),
                   ),
                   title: Text(item.name),
-                  subtitle: Text(item.type.localizedName(context.l10n)),
+                  subtitle: Text(
+                    [
+                      ?labels[item.id]?.subtitle,
+                      item.type.localizedName(context.l10n),
+                    ].join(' · '),
+                  ),
                   trailing: const ExcludeSemantics(
                     child: Icon(Icons.chevron_right),
                   ),

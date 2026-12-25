@@ -123,6 +123,10 @@ class SpeciesMasterPane extends ConsumerWidget {
       ))
         if (!noPhotoOnly || !hasPicture(e)) e,
     ];
+    final visibleSpecies = [
+      for (final e in visible)
+        if (!e.species.isGroup) e,
+    ];
     final counts = countSpeciesChips(
       entries,
       category: state.category,
@@ -134,7 +138,11 @@ class SpeciesMasterPane extends ConsumerWidget {
       selected: state.category,
       onSelected: (category) => onState(state.withCategory(category)),
       counts: counts.byCategory,
-      allCount: counts.all,
+      uncounted: counts.groupOnlyCategories,
+      // With groups alone there is no species to count (issue #5692).
+      allCount: counts.all == 0 && counts.groupOnlyCategories.isNotEmpty
+          ? null
+          : counts.all,
       // No chip at zero unless its filter is on, so it can always be
       // turned off.
       trailing: picturesKnown && (counts.withoutPhoto > 0 || state.noPhotoOnly)
@@ -205,10 +213,14 @@ class SpeciesMasterPane extends ConsumerWidget {
                 )
               : SpeciesGroupedView(
                   groups: groupSeenSpecies(
-                    visible,
+                    visibleSpecies,
                     by: groupBy,
                     places: places,
                   ),
+                  groupEntries: [
+                    for (final e in visible)
+                      if (e.species.isGroup) e,
+                  ],
                   by: groupBy,
                   grid: grid,
                   pictures: pictures,

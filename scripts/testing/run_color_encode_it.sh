@@ -1,15 +1,17 @@
 #!/usr/bin/env bash
-# Colour-encode integration check (issue #3521) on macOS, Windows or an
-# Android device or emulator.
+# Colour-encode integration check (issue #3521) on macOS, Windows, Linux or
+# an Android device or emulator.
 #
-#   scripts/testing/run_color_encode_it.sh            # this desktop (macOS, Windows)
+#   scripts/testing/run_color_encode_it.sh            # this desktop
 #   scripts/testing/run_color_encode_it.sh android    # the one attached Android device
+#   scripts/testing/run_color_encode_it.sh linux      # the Linux encoder, on Linux or a Mac
 #
 #   1. tool/color_encode_it/prepare_test.dart synthesizes input clips with
 #      ffmpeg (the sandboxed macOS app may not run ffmpeg, and Android has
 #      none),
 #   2. integration_test/<platform>_color_encode_test.dart encodes them in
-#      the real app,
+#      the real app (the Linux encoder is plain Dart around ffmpeg, so
+#      tool/color_encode_it/linux_encode_test.dart runs it without one),
 #   3. tool/color_encode_it/verify_test.dart checks the outputs with ffprobe
 #      and the reference colour formula.
 #
@@ -53,10 +55,37 @@ if [[ "${1:-}" == "android" ]]; then
   exit "$in_app"
 fi
 
+if [[ "${1:-}" == "linux" || "$(uname -s)" == "Linux" ]]; then
+  # A folder of its own: on a Mac the default one may hold the app's outputs.
+  COLOR_IT_DIR="$(mktemp -d)"
+  export COLOR_IT_DIR
+  trap 'rm -rf "$COLOR_IT_DIR"' EXIT
+  flutter test tool/color_encode_it/prepare_test.dart
+  encoded=0
+  flutter test tool/color_encode_it/linux_encode_test.dart || encoded=$?
+  # Checked either way: the reports say what went wrong.
+  verified=0
+  flutter test tool/color_encode_it/verify_test.dart \
+    tool/color_encode_it/linux_inputs_test.dart || verified=$?
+  if ((verified)); then
+    # The copies go with this machine: say how each came out.
+    for copy in "$COLOR_IT_DIR"/out/*.mp4; do
+      echo "== ${copy##*/}"
+      ffprobe -v error -select_streams v:0 -of compact -show_entries \
+        stream=codec_name,pix_fmt,avg_frame_rate,time_base,bit_rate,nb_frames \
+        "$copy" || true
+      # libx264 and libx265 write their settings into the video.
+      LC_ALL=C grep -aoE 'x26[45] [ -~]{20,}' "$copy" | head -1 || true
+    done
+    exit "$verified"
+  fi
+  exit "$encoded"
+fi
+
 case "$(uname -s)" in
   Darwin) platform=darwin; device=macos ;;
   MINGW* | MSYS* | CYGWIN*) platform=windows; device=windows ;;
-  *) echo "run_color_encode_it.sh runs on macOS, Windows or Android" >&2; exit 2 ;;
+  *) echo "run_color_encode_it.sh runs on macOS, Windows, Linux or Android" >&2; exit 2 ;;
 esac
 
 flutter test tool/color_encode_it/prepare_test.dart

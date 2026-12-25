@@ -8,6 +8,7 @@ import 'package:submersion/features/marine_life/presentation/pages/species_detai
 import 'package:submersion/features/marine_life/presentation/widgets/life_list_summary_pane.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_master_pane.dart';
 import 'package:submersion/core/router/section_navigation.dart';
+import 'package:submersion/shared/widgets/logbook_menu.dart';
 import 'package:submersion/shared/widgets/master_detail/master_detail_scaffold.dart';
 import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -110,37 +111,40 @@ class _SpeciesPageState extends ConsumerState<SpeciesPage> {
           PopupMenuButton<String>(
             key: const ValueKey('species_more_menu'),
             onSelected: (path) => context.push(path),
-            itemBuilder: (context) => [
-              for (final (key, path, icon, label) in [
-                (
-                  'species_practice',
-                  '/species/practice',
-                  Icons.quiz_outlined,
-                  l10n.marineLife_speciesPage_practiceTooltip,
-                ),
-                (
-                  'species_map',
-                  '/species/map',
-                  Icons.map_outlined,
-                  l10n.speciesMap_openTooltip,
-                ),
-                (
-                  'manage_catalog',
-                  '/species/manage',
-                  Icons.library_books_outlined,
-                  l10n.marineLife_speciesPage_manageCatalogTooltip,
-                ),
-              ])
-                PopupMenuItem(
-                  key: ValueKey(key),
-                  value: path,
-                  child: ListTile(
-                    leading: Icon(icon),
-                    title: Text(label),
-                    contentPadding: EdgeInsets.zero,
+            itemBuilder: (context) => logbookMenuEntries(
+              [
+                for (final (key, path, icon, label) in [
+                  (
+                    'species_practice',
+                    '/species/practice',
+                    Icons.quiz_outlined,
+                    l10n.marineLife_speciesPage_practiceTooltip,
                   ),
-                ),
-            ],
+                  (
+                    'species_map',
+                    '/species/map',
+                    Icons.map_outlined,
+                    l10n.speciesMap_openTooltip,
+                  ),
+                  (
+                    'manage_catalog',
+                    '/species/manage',
+                    Icons.library_books_outlined,
+                    l10n.marineLife_speciesPage_manageCatalogTooltip,
+                  ),
+                ])
+                  PopupMenuItem(
+                    key: ValueKey(key),
+                    value: path,
+                    child: ListTile(
+                      leading: Icon(icon),
+                      title: Text(label),
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                  ),
+              ],
+              changing: const {'/species/practice', '/species/manage'},
+            ),
           ),
         ],
       ),

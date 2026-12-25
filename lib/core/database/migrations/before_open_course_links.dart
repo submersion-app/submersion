@@ -7,8 +7,13 @@ part of 'app_database_migrations.dart';
 extension BeforeOpenCourseLinks on AppDatabase {
   Future<void> _assertCourseLinks() async {
     await _assertDiveCourseSchema();
-    await seedDiveCourseLinks(this);
+    _repaired += DataRepairCounts(dives: await seedDiveCourseLinks(this));
     // v386 backstop: every requirement read selects the whole row.
     await _assertCourseRequirementConditionColumns();
+    // v460 backstop: every course read selects the whole row.
+    await _assertCourseCostColumns();
+    // v610 backstop: every course read joins its instructors. The seed is
+    // the rung's alone.
+    await _assertCourseInstructorSchema();
   }
 }

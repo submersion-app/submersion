@@ -14,7 +14,7 @@ import 'package:submersion/features/buddies/domain/constants/buddy_field.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy_with_dive_count.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
-import 'package:submersion/features/buddies/presentation/widgets/buddy_favorite_button.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_favorite_badge.dart';
 import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/features/dive_roles/presentation/dive_role_display.dart';
 import 'package:submersion/features/dive_roles/presentation/providers/dive_role_providers.dart';
@@ -267,29 +267,33 @@ class BuddyListTile extends ConsumerWidget {
                       // its last line rather than cutting it off. The title
                       // slot takes any field, a long note too, so it stops
                       // at three lines.
-                      Text.rich(
-                        TextSpan(
-                          text: title,
-                          children: [
-                            ?suffixSpan,
-                            if (flagCode != null)
-                              WidgetSpan(
-                                alignment: PlaceholderAlignment.middle,
-                                child: Padding(
-                                  key: const ValueKey('buddy-name-flag'),
-                                  padding: const EdgeInsetsDirectional.only(
-                                    start: Spacing.s6,
+                      BuddyNameWithBadge(
+                        buddy: buddy,
+                        badgeSize: 18,
+                        name: Text.rich(
+                          TextSpan(
+                            text: title,
+                            children: [
+                              ?suffixSpan,
+                              if (flagCode != null)
+                                WidgetSpan(
+                                  alignment: PlaceholderAlignment.middle,
+                                  child: Padding(
+                                    key: const ValueKey('buddy-name-flag'),
+                                    padding: const EdgeInsetsDirectional.only(
+                                      start: Spacing.s6,
+                                    ),
+                                    child: CountryFlag(code: flagCode),
                                   ),
-                                  child: CountryFlag(code: flagCode),
                                 ),
-                              ),
-                          ],
+                            ],
+                          ),
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
                       ),
                       if (subtitle != null) ...[
                         const SizedBox(height: Spacing.s2),
@@ -310,15 +314,6 @@ class BuddyListTile extends ConsumerWidget {
                       ],
                     ],
                   ),
-                ),
-                // The favorite (issue #1336) shows and saves at once
-                // whatever the bulk selection, unlike the chevron after
-                // the content.
-                BuddyFavoriteButton(
-                  buddyId: buddy.id,
-                  isFavorite: buddy.isFavorite,
-                  iconSize: 20,
-                  unselectedColor: secondaryTextColor,
                 ),
               ],
             ),

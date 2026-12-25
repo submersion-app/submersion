@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/query/domain/query_subject.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/documents/query/document_query_entity.dart';
 import 'package:submersion/features/query/presentation/widgets/entity_search_header.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -28,7 +29,6 @@ import 'package:submersion/shared/widgets/master_detail/master_detail_scaffold.d
 import 'package:submersion/shared/widgets/master_detail/pane_header_bar.dart';
 import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
 import 'package:submersion/shared/widgets/section_header_title.dart';
-import 'package:submersion/shared/widgets/section_title_toggle.dart';
 
 /// Every document of the active diver (issue #2613): what needs attention
 /// first, then grouped by what each is filed under.
@@ -56,28 +56,33 @@ class DocumentsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final fab = FloatingActionButton.extended(
-      onPressed: () {
-        // Adding from a filtered list (the insurance chip's) starts the
-        // new document as that type.
-        final type = initialType;
-        if (ResponsiveBreakpoints.isMasterDetail(context)) {
-          final uri = GoRouterState.of(context).uri;
-          context.go(
-            uri
-                .replace(
-                  queryParameters: {...uri.queryParameters, 'mode': 'new'},
-                )
-                .toString(),
+    final fab = !offersLogbookChanges
+        ? null
+        : FloatingActionButton.extended(
+            onPressed: () {
+              // Adding from a filtered list (the insurance chip's) starts the
+              // new document as that type.
+              final type = initialType;
+              if (ResponsiveBreakpoints.isMasterDetail(context)) {
+                final uri = GoRouterState.of(context).uri;
+                context.go(
+                  uri
+                      .replace(
+                        queryParameters: {
+                          ...uri.queryParameters,
+                          'mode': 'new',
+                        },
+                      )
+                      .toString(),
+                );
+              } else {
+                openNewDocument(context, type: type);
+              }
+            },
+            tooltip: l10n.documents_add,
+            icon: const Icon(Icons.note_add_outlined),
+            label: Text(l10n.documents_add),
           );
-        } else {
-          openNewDocument(context, type: type);
-        }
-      },
-      tooltip: l10n.documents_add,
-      icon: const Icon(Icons.note_add_outlined),
-      label: Text(l10n.documents_add),
-    );
     Widget list({
       required bool showAppBar,
       void Function(String?)? onSelected,
@@ -135,6 +140,10 @@ class DocumentsPage extends ConsumerWidget {
 /// The list itself: search, type filter, the Needs attention strip, and the
 /// documents grouped by owner kind.
 class DocumentsListContent extends ConsumerStatefulWidget {
+  /// How many actions the phone app bar shows (its menu), for the Media host
+  /// to reserve room for the widest of its tabs' bars (#5947).
+  static const int phoneActionCount = 1;
+
   final bool showAppBar;
   final DocumentType? initialType;
   final bool initialExpiringOnly;
@@ -413,19 +422,23 @@ class _DocumentsListContentState extends ConsumerState<DocumentsListContent> {
       );
     }
     final headerTitle = widget.headerTitle;
-    return Scaffold(
-      appBar: headerTitle.pinAppBar(
-        AppBar(
-          titleSpacing: SectionTitleToggle.appBarTitleSpacing,
-          title: headerTitle.build(context, SectionHeaderSlot.appBar, null),
-          toolbarHeight: headerTitle.appBarHeight(context, null),
-          // The switch takes the whole title row, so the menu sits on a row
-          // under it, as Training's lists' icons do.
-          bottom: sectionHeaderActionsRow([_menu(context)]),
+    // At compact height the menu sits beside the switch where the Media tab's
+    // row fits too, and on a row under it otherwise, as Training's lists'
+    // icons do (#5947).
+    return LayoutBuilder(
+      builder: (context, constraints) => Scaffold(
+        appBar: headerTitle.pinAppBar(
+          sectionHeaderPhoneAppBar(
+            context,
+            header: headerTitle,
+            subtitle: null,
+            actions: [_menu(context)],
+            width: constraints.maxWidth,
+          ),
         ),
+        floatingActionButton: widget.floatingActionButton,
+        body: body,
       ),
-      floatingActionButton: widget.floatingActionButton,
-      body: body,
     );
   }
 

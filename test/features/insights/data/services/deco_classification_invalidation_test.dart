@@ -83,6 +83,46 @@ void main() {
     expect(builds, 2);
   });
 
+  // Issue #6050: a cancelled safety review sweep leaves its dive's analysis
+  // held with nobody listening, and one held that way misses later changes.
+  // The pass would cache the old verdict as the changed dive's own.
+  test('a pass does not classify an analysis held from before it', () async {
+    final profile = rapidAscentProfile();
+    final analysis = analyzeFixture(
+      depths: profile.depths,
+      timestamps: profile.timestamps,
+    );
+    var builds = 0;
+    final classification = FutureProvider<Map<String, bool>>(
+      (ref) =>
+          const DecoClassificationService().classify(ref, {diveId: updatedAt}),
+    );
+    final container = ProviderContainer(
+      overrides: [
+        settingsProvider.overrideWith(
+          (ref) => MockSettingsNotifier(const AppSettings()),
+        ),
+        profileAnalysisProvider(diveId).overrideWith((ref) async {
+          ref.keepAlive();
+          final changed = ++builds > 1;
+          return analysis.copyWith(
+            ndlCurve: [changed ? -1 : 60],
+            inputsFingerprint: ref
+                .read(diverAnalysisSettingsProvider)
+                .fingerprint,
+          );
+        }),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final held = await container.read(profileAnalysisProvider(diveId).future);
+    expect(held!.hadDecoObligation, isFalse);
+
+    expect(await container.read(classification.future), {diveId: true});
+    expect(builds, 2);
+  });
+
   test('a superseded pass stops at the next dive', () async {
     final profile = rapidAscentProfile();
     final analysis = analyzeFixture(

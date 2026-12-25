@@ -1,7 +1,10 @@
-import 'package:submersion/features/buddies/presentation/editing/instructor_card_editor.dart';
+import 'package:flutter/foundation.dart' show listEquals;
+
 import 'package:submersion/features/courses/domain/entities/course.dart';
+import 'package:submersion/features/courses/domain/entities/course_instructor.dart';
 import 'package:submersion/features/courses/presentation/editing/course_card_ids.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_field.dart';
+import 'package:submersion/shared/widgets/record_editing/editor_row_merge.dart';
 
 /// The course page's values a sitting edits, and the rules its form keeps
 /// (issue #4527, phase 3).
@@ -25,10 +28,9 @@ Course _with(
   String? agency,
   DateTime? startDate,
   Object? completionDate = _keep,
-  Object? instructorId = _keep,
-  Object? instructorName = _keep,
-  Object? instructorNumber = _keep,
   Object? location = _keep,
+  Object? cost = _keep,
+  Object? costCurrency = _keep,
   String? notes,
 }) => Course(
   id: c.id,
@@ -37,11 +39,14 @@ Course _with(
   agency: agency ?? c.agency,
   startDate: startDate ?? c.startDate,
   completionDate: _or<DateTime>(completionDate, c.completionDate),
-  instructorId: _or<String>(instructorId, c.instructorId),
-  instructorName: _or<String>(instructorName, c.instructorName),
-  instructorNumber: _or<String>(instructorNumber, c.instructorNumber),
+  instructorId: c.instructorId,
+  instructorName: c.instructorName,
+  instructorNumber: c.instructorNumber,
+  instructors: c.instructors,
   certificationId: c.certificationId,
   location: _or<String>(location, c.location),
+  cost: _or<double>(cost, c.cost),
+  costCurrency: _or<String>(costCurrency, c.costCurrency),
   notes: notes ?? c.notes,
   createdAt: c.createdAt,
   updatedAt: c.updatedAt,
@@ -95,24 +100,84 @@ final courseLocationField = EditField<Course, String?>(
   equals: _sameText,
 );
 
-/// The instructor: the buddy picked, and the name and number recorded. One
-/// value, so a pick that fills all three is one change.
-final courseInstructorField = EditField<Course, InstructorValue>(
-  id: 'instructor',
-  cardId: _instructor,
-  read: (c) =>
-      (id: c.instructorId, name: c.instructorName, number: c.instructorNumber),
-  write: (c, v) => _with(
-    c,
-    instructorId: v.id,
-    instructorName: _orNone(v.name),
-    instructorNumber: _orNone(v.number),
-  ),
-  equals: (a, b) =>
-      a.id == b.id &&
-      _sameText(a.name, b.name) &&
-      _sameText(a.number, b.number),
+/// What the diver paid for the course (issue #5912), in
+/// [courseCostCurrencyField]'s currency. Empty is no cost.
+final courseCostField = EditField<Course, double?>(
+  id: 'cost',
+  cardId: _details,
+  read: (c) => c.cost,
+  write: (c, v) => _with(c, cost: v),
 );
+
+/// The currency of [courseCostField]; null is the diver's default currency.
+final courseCostCurrencyField = EditField<Course, String?>(
+  id: 'costCurrency',
+  cardId: _details,
+  read: (c) => c.costCurrency,
+  write: (c, v) => _with(c, costCurrency: v),
+);
+
+/// What the Instructors card holds: the entries it shows, and [base], the
+/// list as stored when the diver first changed it, which says what they
+/// changed.
+typedef CourseInstructorsEdit = ({
+  List<CourseInstructor> base,
+  List<CourseInstructor> entries,
+});
+
+/// Everyone who taught the course (issue #5728), edited on the Instructors
+/// card as one list. Writing it merges the diver's changes onto the list as
+/// stored by then ([mergeEditorRows]), so an entry they left alone keeps what
+/// another device made of it. It drops blank entries, stores blank text as
+/// none and numbers the entries by their order.
+final courseInstructorsField = EditField<Course, CourseInstructorsEdit>(
+  id: 'instructors',
+  cardId: _instructor,
+  read: (c) => (base: c.instructors, entries: c.instructors),
+  write: (c, edit) => c.copyWith(
+    instructors: [
+      for (final (i, e) in mergeEditorRows(
+        formRows: edit.entries,
+        formDrafts: edit.entries.map(_draftOf).toList(),
+        startDrafts: edit.base.map(_draftOf).toList(),
+        storedRows: c.instructors,
+        rowId: (e) => e.id,
+        draftId: (d) => d.id,
+      ).where((e) => !e.isBlank).indexed)
+        CourseInstructor(
+          id: e.id,
+          courseId: e.courseId,
+          buddyId: e.buddyId,
+          name: _orNone(e.name),
+          number: _orNone(e.number),
+          role: e.role,
+          sortOrder: i,
+          createdAt: e.createdAt,
+          updatedAt: e.updatedAt,
+        ),
+    ],
+  ),
+  equals: (a, b) => _sameInstructors(a.entries, b.entries),
+);
+
+/// What the card edits of an entry, as it would be stored.
+({
+  String id,
+  String? buddyId,
+  String? name,
+  String? number,
+  CourseInstructorRole role,
+})
+_draftOf(CourseInstructor e) => (
+  id: e.id,
+  buddyId: e.buddyId,
+  name: _orNone(e.name),
+  number: _orNone(e.number),
+  role: e.role,
+);
+
+bool _sameInstructors(List<CourseInstructor> a, List<CourseInstructor> b) =>
+    listEquals(a.map(_draftOf).toList(), b.map(_draftOf).toList());
 
 final courseNotesField = EditField<Course, String>(
   id: 'notes',

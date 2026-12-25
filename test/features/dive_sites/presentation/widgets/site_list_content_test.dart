@@ -116,6 +116,24 @@ Future<List<Override>> _buildPhoneOverrides({
   ];
 }
 
+/// The phone list over [read], the one read every sort and filter of the
+/// sites narrows.
+Future<List<Override>> _buildSourceOverrides(
+  Future<List<SiteWithDiveCount>> Function() read,
+) async {
+  SharedPreferences.setMockInitialValues({});
+  final prefs = await SharedPreferences.getInstance();
+  return [
+    sharedPreferencesProvider.overrideWithValue(prefs),
+    settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
+    currentDiverIdProvider.overrideWith((ref) => MockCurrentDiverIdNotifier()),
+    sitesWithCountsProvider.overrideWith((ref) => read()),
+    siteListNotifierProvider.overrideWith((ref) => _MockSiteListNotifier()),
+    siteListViewModeProvider.overrideWith((ref) => ListViewMode.detailed),
+    highlightedSiteIdProvider.overrideWith((ref) => null),
+  ];
+}
+
 class _MockSiteListNotifier extends StateNotifier<AsyncValue<List<DiveSite>>>
     implements SiteListNotifier {
   _MockSiteListNotifier() : super(const AsyncValue.data(<DiveSite>[]));
@@ -125,6 +143,64 @@ class _MockSiteListNotifier extends StateNotifier<AsyncValue<List<DiveSite>>>
 }
 
 void main() {
+  // Rows that all fit leave nothing to scroll, and the list still has to take
+  // the pull.
+  testWidgets('a few sites that fit the screen can be pulled to refresh', (
+    tester,
+  ) async {
+    var reads = 0;
+    final overrides = await _buildSourceOverrides(() async {
+      reads++;
+      return [
+        _makeSite(id: 's1', name: 'Alpha Site'),
+        _makeSite(id: 's2', name: 'Bravo Site'),
+        // Added behind the list's back: only a fresh read shows it.
+        if (reads > 1) _makeSite(id: 's3', name: 'Charlie Site'),
+      ];
+    });
+    await tester.pumpWidget(
+      testApp(
+        overrides: overrides,
+        child: const SiteListContent(showAppBar: true),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(reads, 1);
+
+    await tester.fling(find.text('Alpha Site'), const Offset(0, 400), 1000);
+    await tester.pumpAndSettle();
+
+    expect(reads, 2);
+    expect(find.text('Charlie Site'), findsOneWidget);
+  });
+
+  testWidgets('Retry reads the sites again after a failed read', (
+    tester,
+  ) async {
+    var reads = 0;
+    final overrides = await _buildSourceOverrides(() async {
+      reads++;
+      // An Error, which Riverpod does not retry by itself.
+      if (reads == 1) throw StateError('read failed');
+      return [_makeSite(id: 's1', name: 'Alpha Site')];
+    });
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: overrides,
+        child: const SiteListContent(showAppBar: true),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Alpha Site'), findsNothing);
+
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+
+    expect(reads, 2);
+    expect(find.text('Alpha Site'), findsOneWidget);
+  });
+
   // A selection made outside the list (the map, a deep link, the detail
   // pane's previous and next) brings its row into view (#3301).
   testWidgets('scrolls to a site selected from outside the list', (

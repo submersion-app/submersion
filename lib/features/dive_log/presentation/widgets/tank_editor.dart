@@ -50,6 +50,8 @@ import 'package:submersion/features/trips/domain/entities/trip_cylinder_state.da
 import 'package:submersion/features/trips/domain/services/trip_cylinder_tank_link.dart';
 import 'package:submersion/features/trips/presentation/helpers/trip_cylinder_display.dart';
 
+part 'tank_editor_hose.dart';
+
 final _log = LoggerService.forClass(TankEditor);
 
 /// Callback when tank data changes
@@ -72,6 +74,10 @@ class TankEditor extends ConsumerStatefulWidget {
   /// bulk spec update when roles are set per tank position (issue #4412),
   /// where a single template role would read as if it still applied.
   final bool showRole;
+
+  /// Whether a Surface Supply role makes this a hose row (issue #5753);
+  /// off for a bulk template, whose size goes to every tank it reaches.
+  final bool hoseAware;
 
   /// Replaces the numbered "Tank N" header with this title and a stacked
   /// icon. Used where the editor is a template written to many tanks, such
@@ -135,6 +141,7 @@ class TankEditor extends ConsumerStatefulWidget {
     this.canRemove = true,
     this.showPressures = true,
     this.showRole = true,
+    this.hoseAware = true,
     this.headerTitle,
     this.onOwnCylinderUsed,
     this.diveDate,
@@ -564,6 +571,7 @@ class _TankEditorState extends ConsumerState<TankEditor> {
     final endPressureDisplay = _endPressure.resolve(
       _endPressureController.text,
     );
+    if (_isHose) return _hoseTank();
 
     return DiveTank(
       id: widget.tank.id,
@@ -617,10 +625,13 @@ class _TankEditorState extends ConsumerState<TankEditor> {
     ).withRegulators(_regulatorIds);
   }
 
-  void _notifyChange() {
+  void _notifyChange({bool dropTripLink = false}) {
     final typed = _typedGasMix();
     if (typed.isPossible) _lastPossibleMix = typed;
-    widget.onChanged(_currentTank());
+    final tank = _currentTank();
+    widget.onChanged(
+      dropTripLink ? tank.copyWith(clearTripCylinderId: true) : tank,
+    );
   }
 
   @override
@@ -651,24 +662,24 @@ class _TankEditorState extends ConsumerState<TankEditor> {
           _buildPresetAndRoleRow(units),
           const SizedBox(height: 16),
 
-          // Volume, material, working pressure
-          _buildTankSpecsRow(units),
-          const SizedBox(height: 4),
-
-          // Save the current specs as a reusable custom preset.
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              onPressed: _saveAsPreset,
-              icon: const Icon(Icons.bookmark_add_outlined, size: 18),
-              label: Text(context.l10n.diveLog_tank_saveAsPreset),
+          // Size and its preset save: a cylinder's, never a hose's (#5753).
+          if (!_isHose) ...[
+            _buildTankSpecsRow(units),
+            const SizedBox(height: 4),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: _saveAsPreset,
+                icon: const Icon(Icons.bookmark_add_outlined, size: 18),
+                label: Text(context.l10n.diveLog_tank_saveAsPreset),
+              ),
             ),
-          ),
+          ],
           const SizedBox(height: 12),
 
           // Regulator breathed from this cylinder (v202), so high-O2
           // contact reaches the regulator's service clocks.
-          if (widget.tripCylinderStates case final states?)
+          if (widget.tripCylinderStates case final states? when !_isHose)
             _buildTripCylinderPicker(states),
           TankRegulatorPickers(
             regulatorIds: _regulatorIds,
@@ -699,7 +710,7 @@ class _TankEditorState extends ConsumerState<TankEditor> {
             ),
           ],
 
-          if (widget.showPressures) ...[
+          if (widget.showPressures && !_isHose) ...[
             const SizedBox(height: 16),
 
             // Start/end pressure
@@ -747,14 +758,15 @@ class _TankEditorState extends ConsumerState<TankEditor> {
                 ),
               ),
       ),
-      title: headerTitle ?? context.l10n.diveLog_tank_title(widget.tankNumber),
+      title: headerTitle ?? _numberOrRoleTitle,
       subtitle: gasMix.localizedName(context.l10n),
       actions: [
         // The bridge from the diver's gear to this tank (issue #2599): only
         // offered where the host records the cylinder as dive gear too.
         // Retired and sold cylinders count too: the picker offers them on
         // request, for a dive that used one (#3210).
-        if (widget.onOwnCylinderUsed != null &&
+        if (!_isHose &&
+            widget.onOwnCylinderUsed != null &&
             (_ownCylinders().isNotEmpty || _leftKitCylinders().isNotEmpty))
           TankHeaderAction(
             key: const Key('tank-from-own-cylinder'),
@@ -762,12 +774,13 @@ class _TankEditorState extends ConsumerState<TankEditor> {
             label: context.l10n.diveLog_tank_fromOwnCylinder,
             onPressed: _pickOwnCylinder,
           ),
-        TankHeaderAction(
-          key: const Key('tank-scan-tag'),
-          icon: Icons.qr_code_scanner,
-          label: context.l10n.passport_scan_title,
-          onPressed: _scanCylinder,
-        ),
+        if (!_isHose)
+          TankHeaderAction(
+            key: const Key('tank-scan-tag'),
+            icon: Icons.qr_code_scanner,
+            label: context.l10n.passport_scan_title,
+            onPressed: _scanCylinder,
+          ),
         if (widget.canRemove && onRemove != null)
           TankHeaderAction(
             key: const Key('tank-remove'),
@@ -784,29 +797,30 @@ class _TankEditorState extends ConsumerState<TankEditor> {
     return TankFieldGrid(
       spacing: 16,
       children: [
-        TankPresetDropdown(
-          key: const Key('tank-preset-dropdown'),
-          presetName: _selectedPreset?.name ?? widget.tank.presetName,
-          // Like the "My cylinders" button, only where the host records
-          // the cylinder as dive gear too.
-          cylinders: widget.onOwnCylinderUsed == null
-              ? const []
-              : cylindersWithSpec(_ownCylinders()),
-          onPresetChanged: (preset) {
-            if (preset != null) {
-              _applyPreset(preset);
-            } else {
-              _specChoice++;
-              _leftStoredPreset = true;
-              setState(() {
-                _selectedPreset = null;
-                _nameCylinders(null);
-              });
-              _notifyChange();
-            }
-          },
-          onCylinderChosen: _chooseOwnCylinder,
-        ),
+        if (!_isHose)
+          TankPresetDropdown(
+            key: const Key('tank-preset-dropdown'),
+            presetName: _selectedPreset?.name ?? widget.tank.presetName,
+            // Like the "My cylinders" button, only where the host records
+            // the cylinder as dive gear too.
+            cylinders: widget.onOwnCylinderUsed == null
+                ? const []
+                : cylindersWithSpec(_ownCylinders()),
+            onPresetChanged: (preset) {
+              if (preset != null) {
+                _applyPreset(preset);
+              } else {
+                _specChoice++;
+                _leftStoredPreset = true;
+                setState(() {
+                  _selectedPreset = null;
+                  _nameCylinders(null);
+                });
+                _notifyChange();
+              }
+            },
+            onCylinderChosen: _chooseOwnCylinder,
+          ),
         if (widget.showRole) _buildRoleDropdown(),
       ],
     );
@@ -833,6 +847,7 @@ class _TankEditorState extends ConsumerState<TankEditor> {
           .toList(),
       onChanged: (value) {
         if (value != null) {
+          final dropTripLink = _regainsTakenSlot(_role, value);
           setState(() {
             _role = value;
             // A CCR oxygen supply cylinder feeds pure O2 into the loop
@@ -845,7 +860,7 @@ class _TankEditorState extends ConsumerState<TankEditor> {
               _heController.text = formatDecimalForInput(_lastValidHe);
             }
           });
-          _notifyChange();
+          _notifyChange(dropTripLink: dropTripLink);
         }
       },
     );

@@ -5,11 +5,14 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/dive_stats_scope.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
+import 'package:submersion/core/services/database_repair/repair_debt.dart';
+import 'package:submersion/core/services/database_repair/unlinked_dives.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/core/utils/stream_debounce.dart';
+import 'package:submersion/core/view_only/trusted_writes.dart';
 import 'package:submersion/features/change_log/data/repositories/change_log_repository.dart';
 import 'package:submersion/features/dive_import/data/services/imported_file_reclaimer.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
@@ -867,6 +870,10 @@ class DiverRepository {
             localUpdatedAt: clearedAt,
           );
         }
+        await leaveUnlinkedDivesToNextOpen(_db, {
+          ...foreignDiveIds,
+          ...sourceParentIds,
+        });
         // The v183 rung drops dive_profiles only once its rows have actually
         // moved into the series table, so a device whose pack threw still
         // carries it, and its computer_id FK has no ON DELETE action. A
@@ -967,6 +974,22 @@ class DiverRepository {
           await _idsOf('SELECT id FROM equipment WHERE diver_id = ?', [id]),
           now: DateTime.now().millisecondsSinceEpoch,
         );
+        // Gear transferred to this diver without its dive computer or
+        // transmitter: the delete clears that device's link, and only the
+        // data repairs give it an item again (issue #6053).
+        final devicesLosingItem = await _idsOf(
+          'SELECT id FROM dive_computers '
+          'WHERE (diver_id IS NULL OR diver_id != ?1) AND equipment_id IN '
+          '(SELECT id FROM equipment WHERE diver_id = ?1) '
+          'UNION ALL SELECT id FROM transmitters '
+          'WHERE (diver_id IS NULL OR diver_id != ?1) '
+          'AND transmitter_equipment_id IN '
+          '(SELECT id FROM equipment WHERE diver_id = ?1)',
+          [id],
+        );
+        if (devicesLosingItem.isNotEmpty) {
+          await RepairDebt.leaveToNextOpen(_db);
+        }
         await deleteDiverRows(_db, _syncRepository, id, diverGearSteps);
         // Fills on other divers' trips made at this diver's centers: the
         // centers go with the library below, so clear and stage those links
@@ -1193,32 +1216,33 @@ class DiverRepository {
 
   /// Write the active diver ID to the Settings key-value table.
   /// Pass null to clear it.
-  Future<void> setActiveDiverIdInSettings(String? diverId) async {
-    try {
-      final now = DateTime.now().millisecondsSinceEpoch;
-      if (diverId == null) {
-        await (_db.delete(
-          _db.settings,
-        )..where((t) => t.key.equals(activeDiverIdSettingsKey))).go();
-      } else {
-        await _db
-            .into(_db.settings)
-            .insertOnConflictUpdate(
-              SettingsCompanion(
-                key: const Value(activeDiverIdSettingsKey),
-                value: Value(diverId),
-                updatedAt: Value(now),
-              ),
-            );
-      }
-    } catch (e, stackTrace) {
-      _log.error(
-        'Failed to write active_diver_id to settings',
-        error: e,
-        stackTrace: stackTrace,
-      );
-    }
-  }
+  Future<void> setActiveDiverIdInSettings(String? diverId) =>
+      trustedWrites(TrustedWriter.activeDiver, () async {
+        try {
+          final now = DateTime.now().millisecondsSinceEpoch;
+          if (diverId == null) {
+            await (_db.delete(
+              _db.settings,
+            )..where((t) => t.key.equals(activeDiverIdSettingsKey))).go();
+          } else {
+            await _db
+                .into(_db.settings)
+                .insertOnConflictUpdate(
+                  SettingsCompanion(
+                    key: const Value(activeDiverIdSettingsKey),
+                    value: Value(diverId),
+                    updatedAt: Value(now),
+                  ),
+                );
+          }
+        } catch (e, stackTrace) {
+          _log.error(
+            'Failed to write active_diver_id to settings',
+            error: e,
+            stackTrace: stackTrace,
+          );
+        }
+      });
 
   /// Overlays each diver's insurance (their primary insurance document) and
   /// medical clearance (the expiry of their current clearance document, the

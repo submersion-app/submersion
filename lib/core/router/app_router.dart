@@ -78,6 +78,9 @@ import 'package:submersion/features/dive_sites/presentation/pages/catalogue_gap_
 import 'package:submersion/features/dive_sites/presentation/pages/catalogue_site_page.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/site_import_page.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/site_map_page.dart';
+import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
+import 'package:submersion/features/lake_map/presentation/pages/lake_list_page.dart';
+import 'package:submersion/features/lake_map/presentation/pages/lake_map_page.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/site_match_review_page.dart';
 import 'package:submersion/features/equipment/presentation/pages/equipment_list_page.dart';
 import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_browser_routes.dart';
@@ -136,6 +139,7 @@ import 'package:submersion/features/settings/presentation/pages/immich_settings_
 import 'package:submersion/features/settings/presentation/pages/lightroom_settings_page.dart';
 import 'package:submersion/features/settings/presentation/pages/fix_dive_times_page.dart';
 import 'package:submersion/features/settings/presentation/pages/raw_dive_data_page.dart';
+import 'package:submersion/features/settings/presentation/pages/repair_database_page.dart';
 import 'package:submersion/features/settings/presentation/pages/reparse_dives_page.dart';
 import 'package:submersion/features/settings/presentation/pages/link_buddy_names_page.dart';
 import 'package:submersion/features/settings/presentation/pages/retype_other_gear_page.dart';
@@ -147,7 +151,8 @@ import 'package:submersion/features/settings/presentation/pages/appearance_page.
 import 'package:submersion/features/settings/presentation/pages/home_appearance_page.dart';
 import 'package:submersion/features/settings/presentation/pages/home_key_numbers_page.dart';
 import 'package:submersion/features/settings/presentation/pages/column_config_page.dart';
-import 'package:submersion/features/settings/presentation/pages/default_visible_metrics_page.dart';
+import 'package:submersion/features/settings/presentation/pages/chart_preset_editor_page.dart';
+import 'package:submersion/features/settings/presentation/pages/chart_presets_page.dart';
 import 'package:submersion/features/settings/presentation/pages/equipment_default_view_page.dart';
 import 'package:submersion/features/settings/presentation/pages/profile_metric_colors_page.dart';
 import 'package:submersion/features/settings/presentation/pages/currencies_page.dart';
@@ -277,7 +282,12 @@ import 'package:submersion/features/certification_agencies/presentation/pages/ce
 import 'package:submersion/features/demo_mode/presentation/demo_sealed_routes.dart';
 import 'package:submersion/features/demo_mode/presentation/pages/demo_unavailable_page.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
+import 'package:submersion/core/router/view_only_routes.dart';
 import 'package:submersion/core/router/web_unavailable_routes.dart';
+import 'package:submersion/shared/widgets/view_only_page.dart';
+import 'package:submersion/core/router/dive_day_location.dart';
+import 'package:submersion/features/dive_day/presentation/dive_day_availability.dart';
+import 'package:submersion/features/dive_day/presentation/pages/dive_day_page.dart';
 import 'package:submersion/shared/widgets/web_unavailable_page.dart';
 import 'package:submersion/features/species_id/presentation/pages/marine_life_identification_page.dart';
 import 'package:submersion/features/species_id/presentation/pages/species_review_page.dart';
@@ -322,6 +332,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       );
       if (unavailable != null) return unavailable;
 
+      // A view-only browser (issue #4165): a screen that changes the logbook
+      // says it cannot be used here.
+      final viewOnly = viewOnlyRedirect(state.uri.toString());
+      if (viewOnly != null) return viewOnly;
+
       final hasDivers = await ref.read(hasAnyDiversProvider.future);
       final isOnWelcome = state.matchedLocation == '/welcome';
 
@@ -353,6 +368,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) =>
             const SetupWizardPage(mode: SetupWizardMode.firstRun),
       ),
+      // The no-fly page a tap on the iOS widget opens (issue #5255). It can
+      // come over any page, and pushing the tabs' own 'noFly' over one that
+      // covers the tabs would put the shell in the tree twice.
+      GoRoute(
+        path: '/no-fly',
+        name: 'noFlyLink',
+        builder: (context, state) =>
+            const PlanningDisclaimerGate(child: NoFlyPage()),
+      ),
       ShellRoute(
         builder: (context, state, child) => CallbackShortcuts(
           bindings: AppShortcuts.globalBindings(context),
@@ -380,6 +404,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 state.uri.queryParameters['feature'],
               ),
             ),
+          ),
+          GoRoute(
+            path: viewOnlyLocation,
+            name: 'viewOnly',
+            builder: (context, state) => const ViewOnlyPage(),
           ),
           // Dashboard (Home)
           GoRoute(
@@ -773,6 +802,26 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 builder: (context, state) => CatalogueSitePage(
                   catalogueId: state.pathParameters['catalogueId']!,
                 ),
+              ),
+              // The 3D lake map (issue #5327), built behind the LAKE_MAP
+              // flag and never in a browser. Before ':siteId', which would
+              // otherwise read "lakes" as a site id.
+              GoRoute(
+                path: 'lakes',
+                name: 'lakeList',
+                redirect: (context, state) =>
+                    lakeMapOffered ? null : '/sites/map',
+                builder: (context, state) => const LakeListPage(),
+                routes: [
+                  GoRoute(
+                    path: ':waterId',
+                    name: 'lakeMap',
+                    builder: (context, state) => LakeMapPage(
+                      waterId: state.pathParameters['waterId']!,
+                      focusSiteId: state.uri.queryParameters['site'],
+                    ),
+                  ),
+                ],
               ),
               GoRoute(
                 path: ':siteId',
@@ -1510,6 +1559,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               ),
             ),
           ),
+          // Dive day (issue #6052): the day at the site on one big-button
+          // page. A page of the shell, like the dive, the dive computers
+          // and the new-site page it opens: pushed from a page outside the
+          // shell, each of those would need a second copy of the shell,
+          // which the Navigator refuses.
+          GoRoute(
+            path: kDiveDayLocation,
+            name: 'diveDay',
+            redirect: (context, state) =>
+                diveDayRedirect(ref.read(deviceCapabilitiesProvider)),
+            builder: (context, state) => const DiveDayPage(),
+          ),
           GoRoute(
             path: kTracksMapLocation,
             name: 'tracksMap',
@@ -1853,10 +1914,26 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 name: 'equipmentDefaultView',
                 builder: (context, state) => const EquipmentDefaultViewPage(),
               ),
+              // The Default Visible Metrics page became the Default chart
+              // preset (issue #5504); a saved link to it lands on the list.
               GoRoute(
                 path: 'default-metrics',
-                name: 'defaultMetrics',
-                builder: (context, state) => const DefaultVisibleMetricsPage(),
+                redirect: (context, state) => '/settings/chart-presets',
+              ),
+              GoRoute(
+                path: 'chart-presets',
+                name: 'chartPresets',
+                builder: (context, state) => const ChartPresetsPage(),
+                routes: [
+                  // `default` is the Default preset.
+                  GoRoute(
+                    path: ':presetId',
+                    name: 'chartPresetEditor',
+                    builder: (context, state) => ChartPresetEditorPage(
+                      presetId: state.pathParameters['presetId']!,
+                    ),
+                  ),
+                ],
               ),
               GoRoute(
                 path: 'metric-colors',
@@ -2066,6 +2143,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 path: 'raw-dive-data',
                 name: 'rawDiveData',
                 builder: (context, state) => const RawDiveDataPage(),
+              ),
+              GoRoute(
+                path: 'repair-database',
+                name: 'repairDatabase',
+                // Over the navigation too: a running repair is not to be
+                // left (issue #6053).
+                parentNavigatorKey: rootNavigatorKey,
+                builder: (context, state) => const RepairDatabasePage(),
               ),
               GoRoute(
                 path: 'link-buddy-names',

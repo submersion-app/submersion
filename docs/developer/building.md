@@ -114,6 +114,8 @@ flutter run -d windows
 flutter run -d linux
 ```
 
+Desktop dev builds keep their own data: see [isolated dev data](isolated-dev-data.md).
+
 On macOS, `flutter run` builds the Debug configuration, which is pinned to the
 maintainer's signing team. Without access to it, see
 [macOS Signing Issues](#macos-signing-issues).
@@ -353,11 +355,16 @@ Building for a **physical device** does require a team, because the
 notifications and a team-prefixed ubiquity key-value store. Outside
 contributors cannot provision `app.submersion`, so use the simulator.
 
+The app also carries a widget extension, `app.submersion.SurfaceWidgets`
+(`ios/SurfaceWidgets`). It has its own bundle ID, and both share the App Group
+`group.app.submersion`, which has to be assigned to both in the Developer
+portal. Files in `ios/Shared` are compiled into the app and the extension.
+
 With access to the team:
 
 1. Open `ios/Runner.xcworkspace` in Xcode
 2. Select the Runner target
-3. Set your development team
+3. Set your development team, and the same one on the SurfaceWidgets target
 4. Let Xcode manage signing
 
 ### Windows Build Issues

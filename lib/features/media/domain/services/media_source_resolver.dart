@@ -59,6 +59,23 @@ abstract interface class OriginalBytesResolver {
   Future<MediaSourceData> resolveOriginal(MediaItem item);
 }
 
+/// A resolver that serves thumbnails from a cache of its own and looks at
+/// the original afterwards, writing down on the row whether it is there.
+///
+/// That write syncs. A photo the app picked itself is asked for through
+/// here instead, so showing it changes nothing (issue #6062). The look is
+/// left out rather than its finding dropped: it is taken once a session, and
+/// the next ordinary tile still gets to.
+abstract interface class UncheckedThumbnailResolver {
+  /// The thumbnail a tile of [item] would get, about [target] pixels, with
+  /// no look at the original behind it.
+  /// Never throws, as [MediaSourceResolver.resolve].
+  Future<MediaSourceData> resolveThumbnailUnchecked(
+    MediaItem item, {
+    required Size target,
+  });
+}
+
 /// A resolver with its own way to serve a grid tile's thumbnail, which
 /// differs from [MediaSourceResolver.resolveThumbnail] (issue #5332).
 ///

@@ -78,6 +78,46 @@ void main() {
     }
   });
 
+  // Issue #5838: a transmitter moved between rented cylinders.
+  test('a setup on rental cylinders marks every key set up with no '
+      'cylinder', () async {
+    await TransmitterRepository().saveSetup(
+      'tx-gear',
+      role: TankRole.backGas,
+      cylinderId: 'cyl',
+      onRentalCylinders: true,
+    );
+
+    final keys = await TransmitterRepository().getForEquipment('tx-gear');
+    expect(keys, hasLength(2));
+    for (final k in keys) {
+      expect(k.onRentalCylinders, isTrue);
+      expect(k.equipmentId, isNull);
+      expect(k.isSetUp, isTrue);
+    }
+    expect(
+      await TransmitterRepository().serialsNeedingSetup(null),
+      isEmpty,
+      reason: 'nothing nudges for a transmitter on rental cylinders',
+    );
+  });
+
+  test('a stored switch wins over a cylinder link written beside it', () async {
+    // An older app version on another device can write the link through
+    // sync while this device's switch stays set.
+    await (db.update(db.transmitters)..where((t) => t.id.equals('b'))).write(
+      const TransmittersCompanion(
+        onRentalCylinders: Value(true),
+        equipmentId: Value('cyl'),
+      ),
+    );
+
+    final b = (await TransmitterRepository().getById('b'))!;
+
+    expect(b.onRentalCylinders, isTrue);
+    expect(b.equipmentId, isNull);
+  });
+
   test('the key the page just saved is not written a second time', () async {
     await TransmitterRepository().saveSetup(
       'tx-gear',

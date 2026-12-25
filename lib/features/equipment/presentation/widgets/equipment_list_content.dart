@@ -714,6 +714,8 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
         id: 'moveToLocation',
         icon: Icons.move_down,
         label: context.l10n.equipment_location_bulkAction,
+        // A rental has no location (issue #5838).
+        isEnabled: (ids) => everyChecked(ids, canMoveToLocation),
         onInvoke: () async {
           final ids = _selectedIds;
           // The flow reports its own failure; either way a null keeps the
@@ -1497,6 +1499,8 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
         child: ListView.builder(
           key: _listViewKey,
           controller: _scrollController,
+          // Lets rows that all fit still be pulled to refresh.
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.only(bottom: 80),
           itemCount: entries?.length ?? rows.length,
           itemBuilder: (context, index) {
@@ -1753,7 +1757,7 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
             // Hidden beside an open form: it reads as the form's submit button
             // but only reopens the create form (issue #3192).
             if (!filter.hasActiveFilters &&
-                !MasterDetailFormScope.isFormOpenOf(context)) ...[
+                !MasterDetailFormScope.hidesCreateOf(context)) ...[
               const SizedBox(height: Spacing.s24),
               FilledButton.icon(
                 onPressed: () {

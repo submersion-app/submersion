@@ -74,6 +74,14 @@ class MediaWrites extends WritableEntry {
   @override
   String get table => 'media';
 
+  /// A photo has no name of its own: its caption, else its file's name.
+  @override
+  String? titleOf(Map<String, Object?> document) =>
+      switch (document['caption']) {
+        final String caption when caption.trim().isNotEmpty => caption,
+        _ => document['original_filename'] as String?,
+      };
+
   @override
   String get note =>
       'Media is added in the app; here it is edited or deleted. '
@@ -300,6 +308,7 @@ class MediaWrites extends WritableEntry {
       },
       parts: await countOwned(const {
         'media_people': 'media_id',
+        'media_diver_dismissals': 'media_id',
         'media_species': 'media_id',
         'media_tags': 'media_id',
         'media_equipment': 'media_id',

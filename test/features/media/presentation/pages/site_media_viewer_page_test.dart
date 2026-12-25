@@ -11,14 +11,23 @@ import 'package:photo_view/photo_view_gallery.dart';
 import 'package:riverpod/src/framework.dart' as riverpod show Override;
 import 'package:submersion/features/media/data/services/asset_resolution_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/services/media_source_resolver.dart';
+import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media/presentation/pages/site_media_viewer_page.dart';
+import 'package:submersion/features/media/presentation/providers/media_bytes_providers.dart';
+import 'package:submersion/features/media/presentation/providers/photo_access_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/providers/site_media_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
+import 'package:submersion/features/media/presentation/widgets/media_nav_arrows.dart';
+import 'package:submersion/features/media/presentation/widgets/media_viewer_still_loading.dart';
+import 'package:submersion/features/media/presentation/widgets/unavailable_media_placeholder.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/features/media/domain/entities/photo_record.dart';
 import 'package:submersion/features/media/presentation/providers/photo_editing_providers.dart';
 
+import '../../../../helpers/system_ui_calls.dart';
+import '../../../media_store/support/fake_local_file_resolver.dart';
 import '../support/media_widget_harness.dart';
 
 void main() {
@@ -115,9 +124,11 @@ void main() {
     List<MediaItem>? items,
     SiteViewerScope scope = SiteViewerScope.attachments,
     List<riverpod.Override> extraOverrides = const [],
+    MediaSourceResolver? resolver,
   }) async {
     await tester.pumpWidget(
       await mediaTestApp(
+        resolver: resolver,
         overrides: [
           mediaForSiteProvider(
             'site-1',
@@ -191,7 +202,10 @@ void main() {
   testWidgets('the pager offers limited-access actions', (tester) async {
     await pumpViewer(tester);
 
-    final views = tester.widgetList<MediaItemView>(find.byType(MediaItemView));
+    // The full image, not the thumbnail standing in for it.
+    final views = tester.widgetList<MediaItemView>(
+      find.byKey(const ValueKey('viewer_full_image')),
+    );
     expect(views, isNotEmpty);
     expect(views.every((v) => v.showAccessActions), isTrue);
   });
@@ -226,7 +240,9 @@ void main() {
     // window resize.
     final display = tester.view.display;
     expect(video.targetSize, display.size / display.devicePixelRatio);
-    final photo = views.singleWhere((v) => v.item.id == 'm2');
+    final photo = views.singleWhere(
+      (v) => v.item.id == 'm2' && v.key == const ValueKey('viewer_full_image'),
+    );
     expect(
       photo.thumbnail,
       isFalse,
@@ -247,6 +263,151 @@ void main() {
         )
         .map((v) => v.item.id);
     expect(ids, containsAll(['m1', 'm2']));
+  });
+
+  // Issue #3338.
+  testWidgets('a photo still loading shows its thumbnail', (tester) async {
+    await pumpViewer(tester, resolver: ThumbnailOnlyResolver());
+
+    expect(find.byKey(const ValueKey('viewer_stand_in')), findsOneWidget);
+  });
+
+  // Issue #3338: the layer that shows and hides the controls lies over the
+  // photo and took this tap.
+  testWidgets('a slow photo is asked for again from its label', (tester) async {
+    final resolver = FakeLocalFileResolver(
+      const UnavailableData(kind: UnavailableKind.stillFetching),
+    )..thumbnailData = BytesData(bytes: onePixelPng());
+    await pumpViewer(tester, items: [first], resolver: resolver);
+    // The thumbnail decodes in real time, and the label waits for it.
+    final pill = find.byType(MediaViewerStillLoading);
+    for (var i = 0; i < 400 && pill.evaluate().isEmpty; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 25)),
+      );
+      await tester.pumpAndSettle();
+    }
+    final label = find.text('Still loading. Tap to retry.');
+    expect(find.byType(UnavailableMediaPlaceholder), findsNothing);
+
+    // A swipe that starts on it is still a swipe.
+    await tester.drag(label, const Offset(-120, 0));
+    await tester.pumpAndSettle();
+    expect(resolver.resolvedFullSize, ['m1']);
+
+    await tester.tap(label, warnIfMissed: false);
+    await tester.pumpAndSettle();
+
+    expect(resolver.resolvedFullSize, ['m1', 'm1']);
+    expect(find.text('1 / 1'), findsOneWidget, reason: 'the controls stay');
+  });
+
+  // The arrows are drawn over the page, so a button that reached under one
+  // would turn the page instead.
+  testWidgets('the photo access buttons stay clear of the arrows', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(360, 740)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpViewer(
+      tester,
+      initialMediaId: 'm2',
+      items: [
+        first,
+        second,
+        first.copyWith(id: 'm3'),
+      ],
+      resolver: FakeLocalFileResolver(
+        const UnavailableData(
+          kind: UnavailableKind.accessDenied,
+          limitedAccess: true,
+        ),
+      ),
+    );
+
+    List<Rect> rects(Finder finder) => [
+      for (final element in finder.evaluate())
+        tester.getRect(find.byWidget(element.widget)),
+    ];
+    final arrows = rects(
+      find.descendant(
+        of: find.byType(MediaNavArrows),
+        matching: find.byType(IconButton),
+      ),
+    );
+    final buttons = rects(find.byType(TextButton));
+    expect(arrows, hasLength(2));
+    expect(buttons, hasLength(2));
+    for (final button in buttons) {
+      for (final arrow in arrows) {
+        expect(button.overlaps(arrow), isFalse, reason: '$button, $arrow');
+      }
+    }
+  });
+
+  testWidgets('a photo outside the allowed ones can be allowed from here', (
+    tester,
+  ) async {
+    final actions = RecordingPhotoAccessActions();
+    await pumpViewer(
+      tester,
+      items: [first],
+      resolver: FakeLocalFileResolver(
+        const UnavailableData(
+          kind: UnavailableKind.accessDenied,
+          limitedAccess: true,
+        ),
+      ),
+      extraOverrides: [photoAccessActionsProvider.overrideWithValue(actions)],
+    );
+
+    // Both with the controls showing, whose bar once covered the buttons,
+    // and with them hidden, when the layer that shows them took the tap.
+    for (final hidden in [false, true]) {
+      if (hidden) {
+        await tester.tapAt(const Offset(400, 150));
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(find.text('1 / 1'), findsNothing);
+      }
+      for (final (button, call) in [
+        ('Allow full access', 'settings'),
+        ('Choose photo again', 'choose'),
+      ]) {
+        actions.calls.clear();
+        await tester.tap(find.text(button), warnIfMissed: false);
+        await tester.pump(const Duration(milliseconds: 500));
+
+        expect(actions.calls, [call], reason: '$button, hidden: $hidden');
+        expect(
+          find.text('1 / 1'),
+          hidden ? findsNothing : findsOneWidget,
+          reason: 'the controls stay as they were',
+        );
+      }
+    }
+  });
+
+  testWidgets('a video keeps its poster and gets no stand-in', (tester) async {
+    final clip = testMediaItem(
+      id: 'v1',
+      siteId: 'site-1',
+      mediaType: MediaType.video,
+      originalFilename: 'clip.mov',
+    );
+    await pumpViewer(
+      tester,
+      initialMediaId: 'v1',
+      items: [clip],
+      resolver: ThumbnailOnlyResolver(),
+    );
+
+    expect(find.byKey(const ValueKey('viewer_stand_in')), findsNothing);
+    expect(
+      tester.widget<MediaItemView>(find.byType(MediaItemView)).thumbnail,
+      isTrue,
+    );
   });
 
   testWidgets('initialMediaId selects that item rather than the first', (
@@ -671,6 +832,21 @@ void main() {
       expect(find.text('open viewer'), findsOneWidget);
     });
 
+    testWidgets('closing hands the system bars back, on Android 8 and 9 too', (
+      tester,
+    ) async {
+      final calls = recordSystemUiCalls(tester);
+      await pushViewer(tester);
+      expect(calls.last, contains('SystemUiMode.immersiveSticky'));
+
+      final opened = calls.length;
+      await tester.tap(find.byTooltip('Close photo viewer'));
+      await tester.pumpAndSettle();
+
+      // edgeToEdge alone is skipped below Android 10 (#5987).
+      expect(calls.skip(opened), restoreSystemUiCalls);
+    });
+
     testWidgets('a fast downward swipe pops the viewer route', (tester) async {
       await pushViewer(tester);
 
@@ -722,9 +898,7 @@ void main() {
       await pumpViewer(
         tester,
         extraOverrides: [
-          resolvedFullResolutionProvider(
-            first,
-          ).overrideWith((ref) => gate.future),
+          exportBytesProvider(first).overrideWith((ref) => gate.future),
         ],
       );
 

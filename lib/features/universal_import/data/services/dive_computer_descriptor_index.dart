@@ -1,5 +1,7 @@
 import 'package:libdivecomputer_plugin/libdivecomputer_plugin.dart' as pigeon;
 
+import 'package:submersion/features/universal_import/data/services/dive_computer_models.generated.dart';
+
 /// One libdivecomputer descriptor reduced to the three values
 /// `DiveComputerHostApi.parseRawDiveData` needs.
 class DiveComputerModel {
@@ -71,11 +73,18 @@ class DiveComputerDescriptorIndex {
 
   factory DiveComputerDescriptorIndex.fromDescriptors(
     List<pigeon.DeviceDescriptor> descriptors,
+  ) => DiveComputerDescriptorIndex.fromModels([
+    for (final d in descriptors)
+      DiveComputerModel(vendor: d.vendor, product: d.product, model: d.model),
+  ]);
+
+  factory DiveComputerDescriptorIndex.fromModels(
+    Iterable<DiveComputerModel> models,
   ) {
     final byKey = <String, List<DiveComputerModel>>{};
-    for (final d in descriptors) {
-      final vendor = d.vendor.trim();
-      final product = d.product.trim();
+    for (final m in models) {
+      final vendor = m.vendor.trim();
+      final product = m.product.trim();
       // Both are non-empty after trimming, so the normalised key cannot be
       // empty either.
       if (vendor.isEmpty || product.isEmpty) continue;
@@ -83,11 +92,20 @@ class DiveComputerDescriptorIndex {
       byKey
           .putIfAbsent(key, () => <DiveComputerModel>[])
           .add(
-            DiveComputerModel(vendor: vendor, product: product, model: d.model),
+            DiveComputerModel(vendor: vendor, product: product, model: m.model),
           );
     }
     return DiveComputerDescriptorIndex._(byKey);
   }
+
+  /// The computers of the libdivecomputer this build was made from, from the
+  /// app's own copy of its list. For naming a computer where libdivecomputer
+  /// cannot be asked (a browser, issue #4165); a device that has it asks it.
+  static final DiveComputerDescriptorIndex bundled =
+      DiveComputerDescriptorIndex.fromModels([
+        for (final (vendor, product, model) in kDiveComputerModels)
+          DiveComputerModel(vendor: vendor, product: product, model: model),
+      ]);
 
   /// True when there is nothing to match against, which on a real device
   /// means the descriptor list could not be read rather than that

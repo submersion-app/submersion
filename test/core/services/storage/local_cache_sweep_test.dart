@@ -367,6 +367,99 @@ void main() {
       );
     });
 
+    test('deletes diver checks and marks whose photo is gone', () async {
+      // A photo a peer deleted: sync's media tombstone drops its fish rows
+      // itself, so nothing else finds its diver check (issue #5887).
+      await addMedia('media-live');
+      for (final id in ['media-live', 'media-gone']) {
+        await local
+            .into(local.diverChecks)
+            .insert(
+              DiverChecksCompanion.insert(
+                mediaId: id,
+                peopleDetectorId: 'people-1',
+                checkedAt: 0,
+              ),
+            );
+        for (final rank in [0, 1]) {
+          await local
+              .into(local.diverMarks)
+              .insert(
+                DiverMarksCompanion.insert(
+                  id: '$id:$rank',
+                  mediaId: id,
+                  rank: rank,
+                  boxX: 0.1,
+                  boxY: 0.1,
+                  boxWidth: 0.2,
+                  boxHeight: 0.4,
+                  score: 0.9,
+                ),
+              );
+        }
+      }
+
+      final report = await sweep().run(now: now);
+
+      expect(report.diverCheckRows, 1);
+      expect(report.diverMarkRows, 2);
+      expect(report.rowsDeleted, 3);
+      expect(
+        (await local.select(local.diverChecks).get()).map((r) => r.mediaId),
+        ['media-live'],
+      );
+      expect(
+        (await local.select(local.diverMarks).get()).map((r) => r.mediaId),
+        ['media-live', 'media-live'],
+      );
+    });
+
+    test('deletes video diver checks and tracks whose video is gone', () async {
+      await addMedia('media-live');
+      for (final id in ['media-live', 'media-gone']) {
+        await local
+            .into(local.diverVideoChecks)
+            .insert(
+              DiverVideoChecksCompanion.insert(
+                mediaId: id,
+                peopleDetectorId: 'people-1',
+                trackerVersion: 1,
+                durationMs: 1000,
+                scannedRanges: Uint8List(0),
+                checkedAt: 0,
+              ),
+            );
+        await local
+            .into(local.diverTracks)
+            .insert(
+              DiverTracksCompanion.insert(
+                id: '$id:t',
+                mediaId: id,
+                startMs: 0,
+                endMs: 250,
+                score: 0.9,
+                trackPath: Uint8List(0),
+              ),
+            );
+      }
+
+      final report = await sweep().run(now: now);
+
+      expect(report.diverVideoCheckRows, 1);
+      expect(report.diverTrackRows, 1);
+      expect(report.rowsDeleted, 2);
+      expect(
+        (await local.select(local.diverVideoChecks).get()).map(
+          (r) => r.mediaId,
+        ),
+        ['media-live'],
+      );
+      expect(
+        (await local.select(local.diverTracks).get()).map((r) => r.mediaId),
+        ['media-live'],
+      );
+    });
+
     test('deletes crop embeddings whose identification is gone', () async {
       await library
           .into(library.mediaIdentifications)

@@ -18,6 +18,9 @@ const _pdfThumbnailsDir = 'pdf_thumbnails';
 const _networkVideosDir = 'network_videos';
 const _scanVideosDir = 'scan_videos';
 const _mediaKeptDir = 'media_kept';
+const _lakeTilesDir = 'lake_tiles';
+const _lakeOfflineDir = 'lake_offline';
+const _lakePackDir = 'lake_pack';
 
 /// Where this device keeps what it can make or fetch again, as against what
 /// it is still working on.
@@ -75,6 +78,20 @@ class CacheLocation {
   /// directory: the OS may empty that, and these copies are what plays with
   /// no connection. Excluded from device backups by the kept copy store.
   Directory get mediaKept => _in(_supportBase, _mediaKeptDir);
+
+  /// Lake pack tiles fetched over the network (issue #1511): regenerable,
+  /// bounded by the tile cache's own budget.
+  Directory get lakeTiles => _in(_regenerableBase, _lakeTilesDir);
+
+  /// Whole lake archives the diver downloaded for offline use (issue #1511):
+  /// in application support, so the OS does not empty them, and excluded
+  /// from device backups by the offline store.
+  Directory get lakeOffline => _in(_supportBase, _lakeOfflineDir);
+
+  /// The lake pack's manifest and outlines as last fetched (issue #1511), so
+  /// its coverage is known at once on the next launch: in application
+  /// support, where the OS does not empty it. Under a megabyte.
+  Directory get lakePack => _in(_supportBase, _lakePackDir);
 
   Directory _in(Directory base, String name) =>
       Directory(p.join(base.path, name));

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_browser_routes.dart';
 import 'package:submersion/features/equipment/presentation/providers/gear_catalogue_review_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -25,14 +26,15 @@ const double _iconSize = 20;
 List<PopupMenuEntry<String>> gearCatalogueReviewMenuEntries(
   BuildContext context,
 ) => [
-  PopupMenuItem(
-    value: kGearCatalogueReviewMenuValue,
-    child: ListTile(
-      leading: const Icon(Icons.fact_check_outlined),
-      title: Text(context.l10n.equipment_catalogueReview_menu),
-      contentPadding: EdgeInsets.zero,
+  if (offersLogbookChanges)
+    PopupMenuItem(
+      value: kGearCatalogueReviewMenuValue,
+      child: ListTile(
+        leading: const Icon(Icons.fact_check_outlined),
+        title: Text(context.l10n.equipment_catalogueReview_menu),
+        contentPadding: EdgeInsets.zero,
+      ),
     ),
-  ),
   PopupMenuItem(
     value: kCatalogueBrowserMenuValue,
     child: ListTile(
@@ -68,7 +70,8 @@ class GearCatalogueNotice extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (ref.watch(gearCatalogueNoticeCountProvider) == 0) {
+    if (!offersLogbookChanges ||
+        ref.watch(gearCatalogueNoticeCountProvider) == 0) {
       return const SizedBox.shrink();
     }
     final l10n = context.l10n;

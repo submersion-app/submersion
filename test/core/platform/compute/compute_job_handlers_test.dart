@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/platform/compute/compute_job_handlers.dart';
 import 'package:submersion/core/platform/compute/compute_protocol.dart';
 import 'package:submersion/core/platform/compute/memory_opfs_files.dart';
+import 'package:submersion/core/platform/compute/opfs_files.dart';
 import 'package:submersion/core/platform/zlib/platform_zlib.dart';
 import 'package:submersion/core/services/sync/changeset_log/base_chunker.dart';
 
@@ -190,6 +191,37 @@ void main() {
     );
   });
 
+  group('download jobs', () {
+    test('write in order to the downloads, never to the sync files', () async {
+      final downloads = MemoryOpfsFiles();
+      final both = ComputeJobHandler(files: files, downloads: downloads);
+      final handle = await both.handle(ComputeJob.downloadCreate, {
+        'name': 'clip',
+      });
+      for (final piece in [
+        [1, 2],
+        [3],
+      ]) {
+        await both.handle(ComputeJob.downloadAppend, {
+          'handle': handle,
+          'bytes': Uint8List.fromList(piece),
+        });
+      }
+      await both.handle(ComputeJob.downloadClose, {'handle': handle});
+      expect(downloads.names, ['clip']);
+      expect(await downloads.read(OpfsFiles.pathOf('clip'), 0, 10), [1, 2, 3]);
+      expect(files.names, isEmpty);
+    });
+
+    test('storage the browser refuses is an error, not a fallback', () {
+      // No `downloads` given: nothing may quietly keep a video in memory.
+      expect(
+        handler.handle(ComputeJob.downloadCreate, {'name': 'clip'}),
+        throwsUnsupportedError,
+      );
+    });
+  });
+
   group('opfs jobs', () {
     test('create, append, close, length, read, exists and delete', () async {
       final handle = await handler.handle(ComputeJob.opfsCreate, {
@@ -310,6 +342,45 @@ void main() {
           () => handler.handle(ComputeJob.baseParseNext, {'session': session}),
           throwsStateError,
         );
+      },
+    );
+
+    test(
+      'a batch closes on bytes before its row bound (issue #5971)',
+      () async {
+        final blob = 'A' * 2000;
+        final big = {
+          'exportedAt': 1,
+          'deletions': <String, dynamic>{},
+          'data': {
+            'diveProfileSeries': [
+              for (var i = 0; i < 12; i++) {'id': 's$i', 'samples': blob},
+            ],
+          },
+        };
+        final bounded = ComputeJobHandler(
+          files: files,
+          parseBatchSize: 500,
+          parseBatchBytes: 5000,
+        );
+        await store('big.json', utf8.encode(jsonEncode(big)));
+        final session = await bounded.handle(ComputeJob.baseParseStart, {
+          'path': 'opfs://submersion-sync-tmp/big.json',
+          'tables': ['diveProfileSeries'],
+        });
+        final sizes = <int>[];
+        while (true) {
+          final reply =
+              await bounded.handle(ComputeJob.baseParseNext, {
+                    'session': session,
+                  })
+                  as Map;
+          sizes.add((reply['rows'] as List).length);
+          if (reply['done'] == true) break;
+        }
+        await bounded.handle(ComputeJob.baseParseDispose, {'session': session});
+        // Each row is ~2 KB: two fit in 5,000 bytes and a third would not.
+        expect(sizes, [2, 2, 2, 2, 2, 2]);
       },
     );
 

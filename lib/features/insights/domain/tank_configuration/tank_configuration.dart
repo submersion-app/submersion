@@ -11,6 +11,10 @@ enum TankBaseConfiguration {
   /// A rebreather dive whose rebreather item is worn in sidemount (issue
   /// #5785). Its own base, so every dive still has exactly one.
   sidemountRebreather,
+
+  /// Breathed from a hose fed from the surface (issue #5753), with any
+  /// bailout or pony beside it.
+  surfaceSupply,
   sidemount,
   twinBackmount,
   singleBackmount,

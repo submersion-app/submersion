@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:photo_view/photo_view_gallery.dart';
 
+import 'package:submersion/core/platform/immersive_system_ui.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/share_anchor.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -20,6 +21,7 @@ import 'package:submersion/features/media/presentation/widgets/color_adjust/colo
 import 'package:submersion/features/media/presentation/widgets/color_adjust/pick_white_hint.dart';
 import 'package:submersion/features/media/presentation/widgets/media_fullscreen_controls.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
+import 'package:submersion/features/media/presentation/widgets/media_viewer_photo.dart';
 import 'package:submersion/features/media/presentation/widgets/media_nav_arrows.dart';
 import 'package:submersion/features/media/presentation/widgets/media_viewer_toolbar.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -123,21 +125,15 @@ class _SiteMediaViewerPageState extends ConsumerState<SiteMediaViewerPage>
     _pageController = PageController();
 
     // Set immersive mode for full-screen experience
-    SystemChrome.setEnabledSystemUIMode(
-      SystemUiMode.immersiveSticky,
-      overlays: [],
-    );
+    enterImmersiveSystemUi(this);
   }
 
   @override
   void dispose() {
+    // First, so a failing step below cannot leave the bars held hidden.
+    leaveImmersiveSystemUi(this);
     disposePhotoEditing();
     _pageController.dispose();
-    // Restore system UI
-    SystemChrome.setEnabledSystemUIMode(
-      SystemUiMode.edgeToEdge,
-      overlays: SystemUiOverlay.values,
-    );
     super.dispose();
   }
 
@@ -517,25 +513,24 @@ class _MediaGalleryPager extends StatelessWidget {
         // poster is fetched at targetSize, so points would make it a third
         // of the screen's resolution at 3x, and the window's size would
         // fetch it again on every frame of a desktop window resize (issue
-        // #4699). Drawn as a photo,
-        // it resolved the original: a photo-library video was read whole
-        // into memory, hundreds of MB for a 4K clip, and handed to the image
-        // decoder, which cannot read it.
+        // #4699). Drawn as a photo, it resolved the original: a photo-library
+        // video was read whole into memory, hundreds of MB for a 4K clip, and
+        // handed to the image decoder, which cannot read it.
         final video = item.isVideo;
         return PhotoViewGalleryPageOptions.customChild(
           minScale: PhotoViewComputedScale.contained,
           maxScale: video
               ? PhotoViewComputedScale.contained
               : PhotoViewComputedScale.covered * 3.0,
-          // A full-screen pager: a photo outside a limited selection offers
-          // the ways back here, as in the dive viewer (spec 6.3).
-          child: MediaItemView(
-            item: item,
-            fit: BoxFit.contain,
-            showAccessActions: true,
-            thumbnail: video,
-            targetSize: video ? displaySizeInPointsOf(context) : null,
-          ),
+          child: video
+              ? MediaItemView(
+                  item: item,
+                  fit: BoxFit.contain,
+                  showAccessActions: true,
+                  thumbnail: true,
+                  targetSize: displaySizeInPointsOf(context),
+                )
+              : MediaViewerPhoto(item: item),
         );
       },
       loadingBuilder: (context, event) =>

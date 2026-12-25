@@ -52,6 +52,7 @@ const Set<String> heldMediaChildEntities = {
   'mediaTags',
   'mediaSpecies',
   'mediaPeople',
+  'mediaDiverDismissals',
   'mediaIdentificationRuns',
   'mediaIdentifications',
   'mediaIdentificationCrops',

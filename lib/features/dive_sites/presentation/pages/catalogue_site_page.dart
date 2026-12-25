@@ -3,8 +3,10 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
 import 'package:submersion/features/dive_sites/domain/services/catalogue_nearby.dart';
+import 'package:submersion/features/dive_sites/domain/services/inland_site_types.dart';
 import 'package:submersion/features/dive_sites/presentation/built_in_site_adoption.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/catalogue_site_page_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_providers.dart';
@@ -17,8 +19,11 @@ import 'package:submersion/features/dive_sites/presentation/widgets/catalogue_pa
 import 'package:submersion/features/dive_sites/presentation/widgets/catalogue_page/catalogue_source_card.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_detail_section_list.dart';
 import 'package:submersion/features/reef/presentation/widgets/reef_section.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/tides/presentation/providers/tide_providers.dart';
 import 'package:submersion/features/tides/presentation/widgets/tide_section.dart';
+import 'package:submersion/features/weather/presentation/providers/site_forecast_providers.dart';
+import 'package:submersion/features/weather/presentation/widgets/site_weather/site_weather_section.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The widest a built-in site's page lays its content out. On a wide
@@ -155,12 +160,13 @@ class _CatalogueSitePageState extends ConsumerState<CatalogueSitePage> {
       appBar: AppBar(
         title: Text(site.name),
         actions: [
-          IconButton(
-            key: const ValueKey('catalogueAddAction'),
-            icon: const Icon(Icons.add_location_alt),
-            tooltip: addLabel,
-            onPressed: onAdd,
-          ),
+          if (offersLogbookChanges)
+            IconButton(
+              key: const ValueKey('catalogueAddAction'),
+              icon: const Icon(Icons.add_location_alt),
+              tooltip: addLabel,
+              onPressed: onAdd,
+            ),
         ],
       ),
       body: SingleChildScrollView(
@@ -214,6 +220,12 @@ class _CatalogueSiteContent extends ConsumerWidget {
         site.waterType != WaterType.fresh &&
         ref.watch(hasTideDataProvider(location)).value != false;
 
+    // Weather follows the diver's choice for their own sites' pages: hidden
+    // there, opening this page must not send the position either.
+    final weatherShown = ref.watch(
+      settingsProvider.select((s) => s.showsSiteWeather),
+    );
+
     final cards = <Widget>[
       if (location != null) CatalogueSiteMapStrip(site: site),
       CatalogueSiteHeader(site: site, here: nearby.here),
@@ -223,21 +235,28 @@ class _CatalogueSiteContent extends ConsumerWidget {
         CatalogueHazardsCard(site: site),
       if (CatalogueLocationCard.hasContent(site))
         CatalogueLocationCard(site: site),
+      if (location != null && weatherShown)
+        SiteWeatherSection(
+          location: location,
+          waterType: waterTypeOrInland(site.waterType, site.typeIds),
+          enclosed: isEnclosedWater(site.waterType, site.typeIds),
+        ),
       if (showTides) TideSection(location: location),
       if (location != null)
         ReefSection(location: location, waterType: site.waterType),
       if (!nearby.isEmpty) CatalogueNearbyCard(nearby: nearby),
       if (CatalogueSourceCard.hasContent(site, source))
         CatalogueSourceCard(site: site, source: source),
-      SizedBox(
-        width: double.infinity,
-        child: FilledButton.icon(
-          key: const ValueKey('catalogueAddButton'),
-          icon: const Icon(Icons.add_location_alt),
-          label: Text(addLabel),
-          onPressed: onAdd,
+      if (offersLogbookChanges)
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton.icon(
+            key: const ValueKey('catalogueAddButton'),
+            icon: const Icon(Icons.add_location_alt),
+            label: Text(addLabel),
+            onPressed: onAdd,
+          ),
         ),
-      ),
     ];
 
     return Column(

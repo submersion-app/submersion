@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
+import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/universal_import/data/models/detection_result.dart';
 import 'package:submersion/features/universal_import/data/models/import_enums.dart';
@@ -338,6 +339,42 @@ void main() {
         findsNothing,
       );
       expect(find.text('Download All Again'), findsNothing);
+    });
+  });
+
+  group('supported formats (issue #5945)', () {
+    final en = lookupAppLocalizations(const Locale('en'));
+
+    testWidgets('names the logbook databases', (tester) async {
+      await tester.pumpWidget(harness());
+
+      expect(
+        find.text(en.universalImport_description_supportedFormats),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('names them in the web app too', (tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            deviceCapabilitiesProvider.overrideWithValue(
+              DeviceCapabilities.web,
+            ),
+          ],
+          child: const MaterialApp(
+            locale: Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(body: FileSelectionStep()),
+          ),
+        ),
+      );
+
+      expect(
+        find.text(en.universalImport_description_supportedFormats),
+        findsOneWidget,
+      );
     });
   });
 }

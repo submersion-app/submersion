@@ -92,14 +92,14 @@ at 12:31", not "profile problem".
 
 | Check | Flags |
 |-------|-------|
-| **Conflicting sources** | Two computers on the same dive disagreeing on max depth, duration, or temperature. Each value is labelled with the source it comes from. When depths differ by a consistent ratio, the finding also points out that a salt/fresh water setting difference would explain it. A recording that covers only part of the dive is compared within its own time window, and an identical copy of a source is not reported |
+| **Conflicting sources** | Two computers on the same dive disagreeing on max depth, duration, or temperature. Each value is labelled with the source it comes from. When depths differ by a consistent ratio, the finding also points out that a salt/fresh water setting difference would explain it. A recording that covers only part of the dive is compared within its own time window, and an identical copy of a source is not reported. A logbook whose runtime spans the primary recording and other recorded segments of the same dive (a pre-dip, then a pause of up to 30 minutes) is not reported for its longer duration |
 
 ### Gear and transmitters
 
 | Check | Flags |
 |-------|-------|
 | **Shared gear on overlapping dives** | The same piece of gear on two divers' dives at overlapping times, when gear is shared between [diver profiles](diver-profile.md) |
-| **Unassigned transmitter** | A dive with pressure from an air-integrated transmitter that is not assigned to any cylinder |
+| **Unassigned transmitter** | A dive with pressure from an air-integrated transmitter that is not assigned to any cylinder. A transmitter marked **Used on rental cylinders** is never flagged |
 
 > [!NOTE]
 > Thresholds are stored in metric and displayed in **your** unit settings, so a
@@ -148,7 +148,7 @@ way.
 | Missing gas switch | **Add gas switch** (or **Add N gas switches**), written as if you had typed them in the dive editor. A change deeper than its gas's MOD, or a cylinder breathed again on a dive with more than two cylinders, gets navigation only |
 | Conflicting sources | **Make this source primary**, **Split into separate dives**, **Remove** the source, or **Compare profiles**. When the source is far shorter than the primary, removing it comes first, and making a source primary says what the dive's value becomes |
 | Shared gear on overlapping dives | **Remove from** one diver's dive |
-| Unassigned transmitter | **Assign transmitter** to a cylinder |
+| Unassigned transmitter | **Assign transmitter** to a cylinder, or turn on **Used on rental cylinders** in its setup if you move it between rented cylinders |
 | Gas/MOD | Navigation only; what to change is your call |
 
 > [!TIP]

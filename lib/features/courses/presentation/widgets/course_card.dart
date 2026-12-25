@@ -8,6 +8,7 @@ import 'package:submersion/features/courses/presentation/course_status_colors.da
 import 'package:submersion/features/courses/presentation/course_status_text.dart';
 import 'package:submersion/features/courses/presentation/providers/course_providers.dart';
 import 'package:submersion/shared/widgets/entity_list_item.dart';
+import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
 import 'package:submersion/shared/selection/selection_leading.dart';
 import 'package:submersion/features/certification_agencies/presentation/certification_entry_display.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_context.dart';
@@ -15,7 +16,16 @@ import 'package:submersion/features/certification_agencies/presentation/provider
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
 
 /// Card widget for displaying a course in a list
+///
+/// On a phone, narrower than [narrowWidth], the card leaves out its status
+/// chip and opens its subtitle with the status word instead, so the title and
+/// the date get the chip's room (#5947). The master-detail list pane is
+/// narrower still but keeps the chip, as the desktop always showed it.
 class CourseCard extends ConsumerWidget {
+  /// The card width under which the status moves from the chip into the
+  /// subtitle.
+  static const double narrowWidth = 600;
+
   final Course course;
   final VoidCallback? onTap;
   final bool isSelected;
@@ -54,18 +64,87 @@ class CourseCard extends ConsumerWidget {
     );
     final statusStr = text.status;
     final startStr = text.start(startDateStr);
-    final instructorStr = course.instructorName != null
-        ? ', ${context.l10n.courses_card_instructor(course.instructorName!)}'
-        : '';
+    // Everyone who taught it (issue #5728): the row names the first and
+    // counts the others; read aloud, every one is named.
+    final names = [
+      for (final e in course.instructors)
+        if (e.name?.trim() case final name? when name.isNotEmpty) name,
+    ];
+    final instructorStr = names.isEmpty
+        ? ''
+        : ', ${context.l10n.courses_card_instructor(names.join(', '))}';
+    // The count covers a buddy linked without a name written down too.
+    final others = course.instructors.where((e) => !e.isBlank).length - 1;
+    final instructorLine = names.isEmpty
+        ? null
+        : others > 0
+        ? context.l10n.courses_card_instructorMore(names.first, others)
+        : context.l10n.courses_card_instructor(names.first);
+
+    final details = [agencyName, startDateStr, ?instructorLine].join(' - ');
 
     // Same shape as CertificationListTile and EquipmentListTile, so course
     // rows match every other section's size and spacing (issue #3382).
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final narrow =
+            constraints.maxWidth < narrowWidth &&
+            !ResponsiveBreakpoints.isMasterDetail(context);
+        return _buildTile(
+          context,
+          colorScheme: colorScheme,
+          accent: accent,
+          statusStr: statusStr,
+          upcoming: text.isUpcoming,
+          semanticsLabel:
+              '${course.name}, $agencyName, $startStr, $statusStr$instructorStr',
+          subtitle: narrow
+              ? Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: statusStr,
+                        style: TextStyle(
+                          color: accent,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      // Status, date, agency: the instructor stays in the
+                      // semantics label, as a narrow line has no room left.
+                      TextSpan(text: ' - $startDateStr - $agencyName'),
+                    ],
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                )
+              : Text(
+                  details,
+                  // One line, so a long instructor name cannot make this row
+                  // taller than the other sections' tiles.
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+          showBadge: !narrow,
+        );
+      },
+    );
+  }
+
+  Widget _buildTile(
+    BuildContext context, {
+    required ColorScheme colorScheme,
+    required Color accent,
+    required String statusStr,
+    required bool upcoming,
+    required String semanticsLabel,
+    required Widget subtitle,
+    required bool showBadge,
+  }) {
     return EntityListItem(
       color: isSelected
           ? colorScheme.primaryContainer.withValues(alpha: 0.5)
           : null,
-      semanticsLabel:
-          '${course.name}, $agencyName, $startStr, $statusStr$instructorStr',
+      semanticsLabel: semanticsLabel,
       ownsInk: false,
       child: RecordListChevronOverlay(
         child: ListTile(
@@ -83,9 +162,13 @@ class CourseCard extends ConsumerWidget {
                 color: accent.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(8),
               ),
+              // One icon per status, so the icon alone tells them apart
+              // where the chip is left out.
               child: Icon(
                 course.isCompleted
                     ? Icons.check_circle_outline
+                    : upcoming
+                    ? Icons.event_outlined
                     : Icons.school_outlined,
                 color: accent,
               ),
@@ -96,19 +179,10 @@ class CourseCard extends ConsumerWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
-          subtitle: Text(
-            [
-              agencyName,
-              startDateStr,
-              if (course.instructorName != null)
-                context.l10n.courses_card_instructor(course.instructorName!),
-            ].join(' - '),
-            // One line, so a long instructor name cannot make this row taller
-            // than the other sections' tiles.
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          trailing: _buildStatusBadge(context, statusStr, accent),
+          subtitle: subtitle,
+          trailing: showBadge
+              ? _buildStatusBadge(context, statusStr, accent)
+              : null,
         ),
       ),
     );

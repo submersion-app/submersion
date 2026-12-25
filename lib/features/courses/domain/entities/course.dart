@@ -2,6 +2,7 @@ import 'package:clock/clock.dart';
 import 'package:equatable/equatable.dart';
 
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/features/courses/domain/entities/course_instructor.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart'
     show calendarDaysBetween;
 
@@ -15,11 +16,25 @@ class Course extends Equatable {
   final String agency;
   final DateTime startDate;
   final DateTime? completionDate;
+
+  /// The single-instructor columns: since issue #5728 only the copy of the
+  /// first Instructor in [instructors] that older versions read. Read
+  /// [instructors] instead.
   final String? instructorId; // FK to buddy
   final String? instructorName; // Text fallback
   final String? instructorNumber; // Instructor cert number
+
+  /// Everyone who taught the course, in order (issue #5728).
+  final List<CourseInstructor> instructors;
   final String? certificationId; // FK to earned certification
   final String? location; // Dive center/shop
+
+  /// What the diver paid for the course (issue #5912), in [costCurrency];
+  /// null when not recorded.
+  final double? cost;
+
+  /// ISO 4217 code of [cost]; null means the diver's default currency.
+  final String? costCurrency;
   final String notes;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -34,8 +49,11 @@ class Course extends Equatable {
     this.instructorId,
     this.instructorName,
     this.instructorNumber,
+    this.instructors = const [],
     this.certificationId,
     this.location,
+    this.cost,
+    this.costCurrency,
     this.notes = '',
     required this.createdAt,
     required this.updatedAt,
@@ -48,8 +66,15 @@ class Course extends Equatable {
   /// in progress here: the lists know only these two groups.
   bool get isInProgress => completionDate == null;
 
-  /// Display name for the instructor
-  String get instructorDisplay => instructorName ?? 'Unknown Instructor';
+  /// Every instructor's written name, joined (issue #5728); 'Unknown
+  /// Instructor' when none is written.
+  String get instructorDisplay {
+    final names = [
+      for (final e in instructors)
+        if (e.name?.trim() case final name? when name.isNotEmpty) name,
+    ];
+    return names.isEmpty ? 'Unknown Instructor' : names.join(', ');
+  }
 
   /// Duration of the course in days (null if in progress, or if the
   /// completion is before the start).
@@ -74,7 +99,8 @@ class Course extends Equatable {
   /// Whether the course has yet to start.
   bool get isUpcoming => isUpcomingOn(clock.now());
 
-  /// Create a copy with updated fields
+  /// Create a copy with updated fields. [clearInstructor] drops the
+  /// single-instructor values that are not given.
   Course copyWith({
     String? id,
     String? diverId,
@@ -85,11 +111,15 @@ class Course extends Equatable {
     String? instructorId,
     String? instructorName,
     String? instructorNumber,
+    List<CourseInstructor>? instructors,
     String? certificationId,
     String? location,
+    double? cost,
+    String? costCurrency,
     String? notes,
     DateTime? createdAt,
     DateTime? updatedAt,
+    bool clearInstructor = false,
   }) {
     return Course(
       id: id ?? this.id,
@@ -98,11 +128,17 @@ class Course extends Equatable {
       agency: agency ?? this.agency,
       startDate: startDate ?? this.startDate,
       completionDate: completionDate ?? this.completionDate,
-      instructorId: instructorId ?? this.instructorId,
-      instructorName: instructorName ?? this.instructorName,
-      instructorNumber: instructorNumber ?? this.instructorNumber,
+      instructorId:
+          instructorId ?? (clearInstructor ? null : this.instructorId),
+      instructorName:
+          instructorName ?? (clearInstructor ? null : this.instructorName),
+      instructorNumber:
+          instructorNumber ?? (clearInstructor ? null : this.instructorNumber),
+      instructors: instructors ?? this.instructors,
       certificationId: certificationId ?? this.certificationId,
       location: location ?? this.location,
+      cost: cost ?? this.cost,
+      costCurrency: costCurrency ?? this.costCurrency,
       notes: notes ?? this.notes,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -119,8 +155,11 @@ class Course extends Equatable {
     String? instructorId,
     String? instructorName,
     String? instructorNumber,
+    List<CourseInstructor>? instructors,
     String? certificationId,
     String? location,
+    double? cost,
+    String? costCurrency,
     String? notes,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -135,8 +174,11 @@ class Course extends Equatable {
       instructorId: instructorId ?? this.instructorId,
       instructorName: instructorName ?? this.instructorName,
       instructorNumber: instructorNumber ?? this.instructorNumber,
+      instructors: instructors ?? this.instructors,
       certificationId: certificationId ?? this.certificationId,
       location: location ?? this.location,
+      cost: cost ?? this.cost,
+      costCurrency: costCurrency ?? this.costCurrency,
       notes: notes ?? this.notes,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -168,8 +210,11 @@ class Course extends Equatable {
     instructorId,
     instructorName,
     instructorNumber,
+    instructors,
     certificationId,
     location,
+    cost,
+    costCurrency,
     notes,
     createdAt,
     updatedAt,

@@ -7,9 +7,9 @@ import FlutterMacOS
 import AppKit
 #endif
 
-/// The `submersion_vision` channel. Every call runs on one serial background
-/// queue, so models are never loaded and used at the same time, and the
-/// reply goes back on the main thread.
+/// The `submersion_vision` channel. Every call but `memoryNow` runs on one
+/// serial background queue, so models are never loaded and used at the same
+/// time, and the reply goes back on the main thread.
 public class SubmersionVisionPlugin: NSObject, FlutterPlugin {
   private let queue = DispatchQueue(label: "app.submersion.vision", qos: .userInitiated)
   private let pipeline = VisionPipeline()
@@ -75,6 +75,8 @@ public class SubmersionVisionPlugin: NSObject, FlutterPlugin {
       }
     case "analyze":
       run(result) { try self.pipeline.analyze(args) }
+    case "detectPeople":
+      run(result) { try self.pipeline.detectPeopleOnly(args) }
     case "detectVideo":
       run(result) {
         try self.checkVideoAllowed()
@@ -90,6 +92,11 @@ public class SubmersionVisionPlugin: NSObject, FlutterPlugin {
     case "memory":
       // On the queue, so the reading comes after the stage it follows.
       run(result) { MemoryReading.current() }
+    case "memoryNow":
+      // Not on the queue: a reading that has to be current, such as the lake
+      // map's memory brake, would otherwise wait out a video scan or a model
+      // load. One task_info call, cheap enough for the main thread.
+      result(MemoryReading.current())
     case "excludeFromBackup":
       run(result) {
         guard let path = args["path"] as? String else {

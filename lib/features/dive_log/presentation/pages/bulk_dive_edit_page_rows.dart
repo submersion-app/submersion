@@ -235,7 +235,7 @@ extension _BulkDiveEditRows on _BulkDiveEditPageState {
     }
     final shared = _bulkVisibilityScaleOf(scales);
     // Mixed scales: the band still means the same thing on every dive,
-    // only its metres differ, so the chip stays picked.
+    // only its metres differ, so the band stays picked.
     final scale = shared ?? scales.salt;
     final band = effectiveVisibilityBand(
       band: _visibilityBand,
@@ -263,10 +263,8 @@ extension _BulkDiveEditRows on _BulkDiveEditPageState {
       },
       caption: shared == null
           // Different scales: a band has no one range to show, and a typed
-          // distance no one band, so only a picked band is named.
-          ? (_visibilityMode == VisibilityInputMode.range && band != null
-                ? visibilityBandName(band, context.l10n)
-                : null)
+          // distance no one band, so the row's own value says it all.
+          ? null
           : visibilityEntryCaption(
               mode: _visibilityMode,
               preciseMeters: _visibilityMetersInput(units),

@@ -42,6 +42,17 @@ void main() {
     expect(n.size(left), 'AL80');
   });
 
+  test('two hoses go by their role and number, never as cylinders', () {
+    // A main and a standby umbilical (issue #5753).
+    const main = DiveTank(id: 'm', role: TankRole.surfaceSupply);
+    const standby = DiveTank(id: 's', role: TankRole.surfaceSupply, order: 1);
+    final n = namer([main, standby]);
+    expect(n.title(main), isNot(startsWith('Cylinder')));
+    expect(n.title(main), startsWith('Surface Supply'));
+    expect(n.title(standby), startsWith('Surface Supply'));
+    expect(n.title(main), isNot(n.title(standby)));
+  });
+
   test('a size another cylinder goes by as its own name is not used', () {
     const named = DiveTank(id: 'a', name: 'al80');
     const unnamed = DiveTank(id: 'b', presetName: 'al80', order: 1);
@@ -56,6 +67,33 @@ void main() {
     final n = namer([first, second, third]);
     expect(n.title(second), 'Cylinder 2');
     expect(n.title(third), 'Cylinder 3');
+  });
+
+  test('the numbers follow the gas order, whichever order the cylinders are '
+      'given in (issue #5806)', () {
+    const ean32 = DiveTank(id: 'a', presetName: 'al80', gasMix: GasMix(o2: 32));
+    const air = DiveTank(id: 'b', presetName: 'al80', order: 1);
+    for (final n in [
+      namer([ean32, air]),
+      namer([air, ean32]),
+    ]) {
+      expect(n.title(air), 'Cylinder 1');
+      expect(n.title(ean32), 'Cylinder 2');
+    }
+  });
+
+  test('an editor that holds its rows still numbers them as it lists them '
+      '(issue #5806)', () {
+    const ean32 = DiveTank(id: 'a', presetName: 'al80', gasMix: GasMix(o2: 32));
+    const air = DiveTank(id: 'b', presetName: 'al80', order: 1);
+    final n = CylinderNamer(
+      l10n: l10n,
+      units: units,
+      tanks: const [ean32, air],
+      asListed: true,
+    );
+    expect(n.title(ean32), 'Cylinder 1');
+    expect(n.title(air), 'Cylinder 2');
   });
 
   test('a number title another cylinder goes by as its name takes the role, '
@@ -324,11 +362,11 @@ void main() {
     });
 
     test('a number taken by another title is passed over', () {
-      const named = DiveTank(id: 'a', name: 'O2 Stage');
-      const oxygen = DiveTank(
+      const named = DiveTank(id: 'a', name: 'EAN28 Stage');
+      const leaner = DiveTank(
         id: 'b',
         role: TankRole.stage,
-        gasMix: GasMix(o2: 100),
+        gasMix: GasMix(o2: 28),
         order: 1,
       );
       const first = DiveTank(
@@ -343,11 +381,11 @@ void main() {
         gasMix: GasMix(o2: 50),
         order: 3,
       );
-      final n = namer([named, oxygen, first, second]);
+      final n = namer([named, leaner, first, second]);
       expect(n.title(first), 'Stage 1');
       expect(n.title(second), 'Stage 2');
-      // "O2 Stage" is taken by a name and "Stage 2" by the second EAN50.
-      expect(n.title(oxygen), 'Stage 3');
+      // "EAN28 Stage" is taken by a name and "Stage 2" by the second EAN50.
+      expect(n.title(leaner), 'Stage 3');
     });
 
     test('an oxygen supply of oxygen whose title is taken is numbered, '
@@ -360,8 +398,9 @@ void main() {
         order: 1,
       );
       final n = namer([named, oxygen]);
-      expect(n.title(oxygen), 'O₂ Supply 2');
-      expect(n.titleWithGas(oxygen), 'O₂ Supply 2');
+      // The first cylinder in gas order, so its number is 1.
+      expect(n.title(oxygen), 'O₂ Supply 1');
+      expect(n.titleWithGas(oxygen), 'O₂ Supply 1');
     });
 
     test('in the order the diver\'s language puts role and gas', () {

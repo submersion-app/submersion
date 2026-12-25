@@ -45,12 +45,15 @@ in `MemoryReading.swift`, 6.5 GiB as the device reports it, checked by
 `packages/submersion_vision/tool/check_floor.sh` in the Build iOS job.
 
 Diver detection (issue #5887) has its own flag, `diverDetectionEnabled` in
-`lib/core/constants/feature_flags.dart`, off by default: a build made with
-`--dart-define=DIVER_DETECTION=true` hands the engines the installed pack's
-people detector, for trying a pack built locally. With it off the people
-model is never loaded, so memory use and scan time do not change. It is
-turned on by default once the viewer shows what it finds and the memory
-floor has been measured again with the extra model loaded.
+`lib/core/constants/feature_flags.dart`, on by default on every engine:
+the engines get the installed pack's people detector wherever marine life
+identification runs, so devices under the memory floor never load it. A
+build made with `--dart-define=DIVER_DETECTION=false` turns it off; then
+the people model is never loaded, so memory use and scan time do not
+change. It was turned on after the memory was measured with the extra
+model loaded: on an iPhone 17 Pro Max with Core ML, and in ONNX Runtime on
+a Mac for the ONNX engine, which no 8 GB Android phone has run yet (see
+[the phone memory findings](../design/findings/2026-11-17-marine-life-phone-memory.md#with-the-diver-model-issue-5887)).
 
 The setting is Settings, Data, Photos and videos, Species identification,
 under its own Species header (issue #4773). Where the model can run and none
@@ -103,10 +106,12 @@ What is stored:
   folder there).
 
 **People.** When the models carry a people detector, each engine runs it on
-the image or frame the animal detectors already see and returns its boxes
-apart from theirs (`VisionAnalysis.people`, `FrameDetections.people`):
-null means it did not look (none loaded, or it failed), an empty list that
-it looked and found nobody. A query scores the sigmoid of its logit at
+the photo the animal detectors already see and returns its boxes apart from
+theirs (`VisionAnalysis.people`): null means it did not look (none loaded,
+or it failed), an empty list that it looked and found nobody. A video
+frame's people (`FrameDetections.people`) stay null for now: no video
+tracker reads them yet, so neither engine runs the people model over a
+sampled frame. A query scores the sigmoid of its logit at
 `classIndex` alone (the animal reading takes the best class); boxes at or
 over the threshold are clamped, then taken best first, each dropped if it
 overlaps a kept one by `suppressIoU` or more, at most `maxBoxes`. That is
@@ -331,6 +336,65 @@ clean (92.9% real) but only 68.2% of divers were found; the maintainer kept
 input found no more divers. Ropes and bags need no filter of their own: 3
 of the 652 marks at the bar were on gear. The measurement, its labels and how
 to rerun it are in the pack repository's `testdata/people/`.
+
+**Divers on photos (slice 3, spec
+`docs/design/specs/2026-12-19-divers-in-media-photos-design.md`).**
+
+- **A photo's diver check** is its own record in the device cache
+  database (`DiverChecks` and `DiverMarks`, cache version 29): the people
+  detector id that looked, when, and the boxes it found, best first, at
+  most 12. A photo whose people model failed or did not run gets no check
+  and is looked at again; one with nobody in it gets a check with no
+  marks. A people model that fails is off until the models load again, in
+  the engines and in the service, so no photo is read for it meanwhile,
+  and a diver call that throws never fails the photo's fish work. Checks
+  never sync: each device makes its own. They go with the photo, through
+  `IdentificationCleanup`; one whose photo a sync delete took during the
+  call is dropped as it is stored, and one whose photo a sync delete took
+  later, fish rows and all, goes in the local cache sweep.
+- **When a photo is checked**: on opening, as fish are, through
+  `MediaIdentificationService`. A fish analysis stores its diver boxes as
+  the check from the same pass; a photo whose fish run is current but
+  whose check is missing, or made with another people detector id, runs
+  only the people detector (`VisionEngine.detectPeople`, both engines).
+  "Find species" stores the boxes of what it analyses but never visits a
+  photo for its diver check alone, and nothing that counts photos as
+  checked changes.
+- **Person dots** (`PhotoDiverLayer`) mark each found diver no people tag
+  covers (a tag sharing more than half of the smaller box, each tag
+  covering only the one mark it overlaps most by IoU) and no
+  dismissal matches (IoU 0.5 or more). A person dot hides an unnamed fish
+  dot on the same diver, and goes on hiding it once the diver is named; a
+  named fish keeps its pill. Tapping one opens
+  the "Who is this?" picker: a person picked is held as a people tag on
+  the mark's box, and "Don't ask about this one" holds a dismissal, both
+  written on Save.
+- **Dismissals** sync, in `media_diver_dismissals` (schema v462), and go
+  with their photo; a duplicate merge carries them to the twin. A device matches one to its own marks by overlap,
+  never by id. "Analyse again" does not bring them back.
+- **The diver model in an installed pack**: a same-version republish that
+  adds the people block and its model is taken as a names change would
+  be, but the model itself is only offered, on the Marine life page
+  (`DiverModelOfferRow`), and downloaded when the diver asks. A pack is
+  offered it when it holds no people model or one other than the model
+  listed; a republish that changes the listed model drops the old one
+  first, so it is never run with the new numbers. A new install takes the
+  diver model with the rest of its engine's files, so it never sees the
+  offer.
+
+**Divers in exports (slice 5, spec
+`docs/design/specs/2026-12-23-divers-in-media-export-design.md`).** The
+Export with overlays sheet has its own Diver names switch
+(`OverlayExportChoices.divers`), off until the diver turns it on and then
+remembered (`overlay_export_divers`). `readExportedDivers` gathers an
+item's named divers from its saved people tags only, by the viewers' own
+rules: a video's tracks a tag names (`tagsNamingTracks`, name nearest in
+time), read only with a diver model installed, and a photo's marks a tag
+covers (`diverPillTags`), read whatever pack is installed, as the photo
+viewer draws them. `diverLabelRuns` keys each one every 100 ms on the
+species labels' geometry (`labelKeyFor`), and the export draws a person
+marker, a line and a pill, never faded, above the animals' names. Unnamed
+divers and tags that name no diver never leave the app.
 
 The pack repository's `vision_cli/check_merge.sh` checks the Swift merge
 against `boxes.py`'s cases on a Mac. This repository's CI runs it on macOS

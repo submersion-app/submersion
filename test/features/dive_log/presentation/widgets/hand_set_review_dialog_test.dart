@@ -393,6 +393,50 @@ void main() {
       );
     });
 
+    testWidgets('cylinders are listed by number, each keeping its values in '
+        'order (issue #5806)', (tester) async {
+      CylinderHandSetChange change(int number, CylinderHandSetField field) =>
+          CylinderHandSetChange(
+            tankId: 'tank-$number',
+            cylinderNumber: number,
+            field: field,
+            storedValue: 200.0,
+            parsedValue: 180.0,
+          );
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: HandSetReviewDialog(
+            changes: [
+              const HandSetChange(
+                field: HandSetField.waterTemp,
+                storedValue: 26.0,
+                parsedValue: 22.0,
+              ),
+              change(2, CylinderHandSetField.startPressure),
+              change(2, CylinderHandSetField.endPressure),
+              change(1, CylinderHandSetField.startPressure),
+              change(1, CylinderHandSetField.endPressure),
+            ],
+            source: HandSetReviewSource.computer,
+            units: metric,
+          ),
+        ),
+      );
+
+      double top(String label) => tester.getTopLeft(find.text(label)).dy;
+      final tops = [
+        top(handSetFieldLabel(HandSetField.waterTemp, l10n)),
+        top('Cylinder 1: Start pressure'),
+        top('Cylinder 1: End pressure'),
+        top('Cylinder 2: Start pressure'),
+        top('Cylinder 2: End pressure'),
+      ];
+      expect(tops, [...tops]..sort());
+    });
+
     testWidgets('a cylinder row is named and its replace is returned', (
       tester,
     ) async {

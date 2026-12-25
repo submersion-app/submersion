@@ -130,7 +130,12 @@ final gearStatusField = EditField<EquipmentItem, EquipmentStatus>(
   id: 'status',
   cardId: _details,
   read: gearShownStatus,
-  write: (e, v) => _with(e, status: v, isActive: gearIsActive(v)),
+  // A rental that is retired keeps Rental underneath (issue #5838), as a
+  // row retired by is_active alone keeps its status: it reads Retired, and
+  // reactivating it brings back a rental, not owned gear.
+  write: (e, v) => v == EquipmentStatus.retired && e.isRental
+      ? _with(e, isActive: false)
+      : _with(e, status: v, isActive: gearIsActive(v)),
 );
 
 /// The item this one is installed in.

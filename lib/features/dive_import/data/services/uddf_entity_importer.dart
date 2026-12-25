@@ -21,6 +21,7 @@ import 'package:submersion/features/transmitters/data/services/transmitter_auto_
 import 'package:submersion/features/cylinder_passports/data/repositories/cylinder_fill_repository.dart';
 import 'package:submersion/features/cylinder_passports/data/repositories/cylinder_passport_repository.dart';
 import 'package:submersion/features/cylinder_passports/data/services/csv_fill_importer.dart';
+import 'package:submersion/features/dive_import/data/services/uddf_course_instructors.dart';
 import 'package:submersion/features/dive_import/data/repositories/imported_file_repository.dart';
 import 'package:submersion/features/dive_import/data/services/imported_image.dart';
 import 'package:submersion/features/dive_import/data/services/imported_dive_start_repair.dart';
@@ -33,6 +34,8 @@ import 'package:submersion/features/dive_import/data/services/import_weight_mapp
 import 'package:submersion/features/dive_import/data/services/imported_profile_readers.dart';
 import 'package:submersion/features/dive_import/data/services/parsed_profile_event_mapper.dart';
 import 'package:submersion/features/dive_import/data/services/imported_gas_switches.dart';
+import 'package:submersion/features/dive_import/data/services/equipment_set_import_order.dart';
+import 'package:submersion/features/dive_import/data/services/repeated_equipment_set.dart';
 import 'package:submersion/features/dive_import/data/services/restored_removed_cylinders.dart';
 import 'package:submersion/features/dive_import/data/services/restored_source_attribution.dart';
 import 'package:submersion/features/dive_log/domain/codecs/profile_sample_point.dart';
@@ -123,6 +126,7 @@ import 'package:submersion/features/universal_import/data/models/import_enums.da
 import 'package:submersion/features/universal_import/data/services/payload_merger.dart';
 import 'package:submersion/features/universal_import/data/models/import_tag_scopes.dart';
 import 'package:submersion/features/universal_import/data/models/source_diver.dart';
+import 'package:submersion/features/universal_import/data/models/undecoded_dive_log.dart';
 import 'package:submersion/features/universal_import/data/services/import_site_location.dart';
 import 'package:submersion/features/universal_import/data/services/import_tank_defaults.dart';
 import 'package:uuid/uuid.dart';
@@ -341,6 +345,15 @@ class UddfEntityImportResult {
   /// is how callers recover which dive id corresponds to which input index.
   final Map<int, String> diveIdByIndex;
 
+  /// The stored site id for each imported site's `uddfId`, created or
+  /// matched to an existing site, so a picture the file attached to a site
+  /// can follow it (#5944).
+  final Map<String, String> siteIdByUddfId;
+
+  /// The stored equipment id for each imported item's `uddfId`, created or
+  /// matched, for the same purpose (#5944).
+  final Map<String, String> equipmentIdByUddfId;
+
   /// How many `dive_data_sources` rows were restored from a Submersion
   /// export's `<source>` entries, rather than synthesised from the dive.
   final int restoredDataSources;
@@ -361,6 +374,8 @@ class UddfEntityImportResult {
     this.diveIds = const [],
     this.siteIds = const [],
     this.diveIdByIndex = const {},
+    this.siteIdByUddfId = const {},
+    this.equipmentIdByUddfId = const {},
     this.restoredDataSources = 0,
   });
 
@@ -1061,6 +1076,10 @@ class UddfEntityImporter {
       diveIds: divesResult.diveIds,
       siteIds: createdSiteIds,
       diveIdByIndex: divesResult.diveIdByIndex,
+      siteIdByUddfId: {
+        for (final entry in siteIdMapping.entries) entry.key: entry.value.id,
+      },
+      equipmentIdByUddfId: Map.of(equipmentIdMapping),
       restoredDataSources: divesResult.restoredDataSources,
     );
   }
@@ -1501,8 +1520,17 @@ class UddfEntityImporter {
         email: centerData['email'] as String?,
         website: centerData['website'] as String?,
         affiliations: affiliations,
+        affiliationNumbers: switch (centerData['affiliationNumbers']) {
+          final Map<String, String> numbers => numbers,
+          _ => const {},
+        },
         rating: centerData['rating'] as double?,
         notes: centerData['notes'] as String? ?? '',
+        openingHours: decodeOpeningHours(centerData['openingHours'] as String?),
+        fillOpensAt: centerData['fillOpensAt'] as int?,
+        fillClosesAt: centerData['fillClosesAt'] as int?,
+        isPermanentlyClosed:
+            centerData['isPermanentlyClosed'] as bool? ?? false,
         createdAt: now,
         updatedAt: now,
       );
@@ -2471,28 +2499,84 @@ class UddfEntityImporter {
     if (selected.isEmpty) return 0;
     onProgress?.call(ImportPhase.equipmentSets, 0, selected.length);
     var count = 0;
-    // The sets a set includes are linked once every set exists, since a
-    // file may list an outer set before the one it includes (issue #4525).
-    final includedRefs = <({EquipmentSet set, List<String> refs})>[];
+    // The sets a set includes are linked once every set exists (issue
+    // #4525).
+    final includedSets = <({EquipmentSet set, List<String> ids})>[];
+    // Importing the same logbook again, say to pick up its photos, reuses a
+    // set the diver already has rather than adding a second copy, but only
+    // one that repeats it in full (see repeatedEquipmentSet, #5944).
+    final existingSets = await repository.getAllSets(diverId: diverId);
+    final existingById = {for (final set in existingSets) set.id: set};
+    List<String> includedRefsOf(Map<String, dynamic> setData) => [
+      if (setData['includedSetRefs'] case final List refs)
+        ...refs.whereType<String>(),
+    ];
+    // The sets each handled set includes, by its uddfId.
+    final includesByRef = <String, List<String>>{};
+    // The app holds one level of nesting: a set that includes others cannot
+    // be included itself. Dropping such a ref up front, rather than letting
+    // the repository refuse the whole list, makes the stored includes the
+    // same whatever order the file lists its sets in, so a re-import can
+    // recognise them (#5944).
+    bool includesNone(String ref, String id) =>
+        (includesByRef[ref] ?? existingById[id]?.includedSetIds ?? const [])
+            .isEmpty;
+    // Each set after the sets it includes, so it is linked to and compared
+    // with what those resolved to.
+    final order = equipmentSetImportOrder(
+      items,
+      selected,
+      includedRefsOf: includedRefsOf,
+    );
 
-    for (var i = 0; i < items.length; i++) {
-      if (!selected.contains(i)) continue;
+    for (final i in order) {
       final setData = items[i];
       final name = setData['name'] as String?;
       if (name == null || name.isEmpty) continue;
-
-      final newId = _uuid.v4();
 
       // Map equipment item references to new IDs
       final itemRefsValue = setData['equipmentRefs'];
       final itemRefs = itemRefsValue is List
           ? itemRefsValue.whereType<String>().toList()
           : <String>[];
+      // Each stored item once: a file can repeat a ref, and two refs can
+      // resolve to one stored item, while a set holds an item only once
+      // (its unique set/item key would fail the whole import, #5944).
       final mappedItemIds = <String>[
-        for (final oldRef in itemRefs)
-          if (equipmentIdMapping.containsKey(oldRef))
-            equipmentIdMapping[oldRef]!,
+        ...{
+          for (final oldRef in itemRefs)
+            if (equipmentIdMapping.containsKey(oldRef))
+              equipmentIdMapping[oldRef]!,
+        },
       ];
+
+      // A set left out of the import, or missing from the file, is dropped,
+      // and a set named twice is included once (#5944).
+      final includedIds = <String>[
+        ...{
+          for (final ref in includedRefsOf(setData))
+            if (setIdMapping[ref] case final id? when includesNone(ref, id)) id,
+        },
+      ];
+      final uddfId = setData['uddfId'] is String
+          ? setData['uddfId'] as String
+          : null;
+
+      final repeated = repeatedEquipmentSet(
+        existingSets,
+        name: name,
+        equipmentIds: mappedItemIds,
+        includedSetIds: includedIds,
+      );
+      if (repeated != null) {
+        if (uddfId != null) {
+          setIdMapping[uddfId] = repeated.id;
+          includesByRef[uddfId] = includedIds;
+        }
+        continue;
+      }
+
+      final newId = _uuid.v4();
 
       final equipmentSet = EquipmentSet(
         id: newId,
@@ -2506,31 +2590,29 @@ class UddfEntityImporter {
 
       final created = await repository.createSet(equipmentSet);
       // Gear links on dives name the set they came from (issue #1487).
-      if (setData['uddfId'] case final String uddfId) {
+      if (uddfId != null) {
         setIdMapping[uddfId] = newId;
+        includesByRef[uddfId] = includedIds;
       }
-      if (setData['includedSetRefs'] case final List refs) {
-        includedRefs.add((
-          set: created,
-          refs: refs.whereType<String>().toList(),
-        ));
+      if (includedIds.isNotEmpty) {
+        includedSets.add((set: created, ids: includedIds));
       }
       count++;
       onProgress?.call(ImportPhase.equipmentSets, count, selected.length);
     }
 
-    for (final (:set, :refs) in includedRefs) {
-      // A set left out of the import, or missing from the file, is dropped.
+    for (final (:set, :ids) in includedSets) {
       final included = [
-        for (final ref in refs)
-          if (setIdMapping[ref] case final id? when id != set.id) id,
+        for (final id in ids)
+          if (id != set.id) id,
       ];
       if (included.isEmpty) continue;
       try {
         await repository.updateSet(set.copyWith(includedSetIds: included));
       } on ArgumentError catch (e) {
-        // Untrusted input: a file may nest sets deeper than the one level
-        // the app allows. The set still lands, without those includes.
+        // Untrusted input: refs that nest deeper than the one level the app
+        // allows were dropped above, but the repository can still refuse a
+        // list. The set still lands, without those includes.
         _log.warning('Set "${set.name}": included sets not restored ($e)');
       }
     }
@@ -2601,7 +2683,16 @@ class UddfEntityImporter {
         instructorId: instructorId,
         instructorName: courseData['instructorName'] as String?,
         instructorNumber: courseData['instructorNumber'] as String?,
+        instructors: uddfCourseInstructors(
+          courseData,
+          courseId: newId,
+          buddyIdMapping: buddyIdMapping,
+          singleBuddyId: instructorId,
+          now: now,
+        ),
         location: courseData['location'] as String?,
+        cost: asDoubleOrNull(courseData['cost']),
+        costCurrency: courseData['costCurrency'] as String?,
         notes: courseData['notes'] as String? ?? '',
         createdAt: now,
         updatedAt: now,
@@ -3479,9 +3570,9 @@ class UddfEntityImporter {
         // abort the loop and leave a half-imported logbook behind.
         //
         // The provenance row below is still stamped on failure, deliberately.
-        // The #1064 beforeOpen heal adopts dives.computer_id from exactly that
-        // column, so leaving it is what recovers the attribution on the next
-        // open; clearing it for symmetry would discard the recovery.
+        // The #1064 data repair adopts dives.computer_id from exactly that
+        // column, so leaving it is what recovers the attribution when the
+        // import ends; clearing it for symmetry would discard the recovery.
         try {
           await repos.diveComputerRepository?.attributeDiveToComputer(
             diveId: diveId,
@@ -3490,8 +3581,8 @@ class UddfEntityImporter {
         } catch (e, stackTrace) {
           _log.error(
             'Failed to attribute imported dive $diveId to computer '
-            '$computerId; the data source keeps the link, so the beforeOpen '
-            'self-heal will adopt it on the next open',
+            '$computerId; the data source keeps the link, so the repairs at '
+            'the end of the import will adopt it',
             error: e,
             stackTrace: stackTrace,
           );
@@ -3638,6 +3729,11 @@ class UddfEntityImporter {
       var computerIdByOrdinal = const <int, String?>{};
       if (sourceEntries.isEmpty) {
         final dataSourceId = _uuid.v4();
+        // A raw log this device could not decode goes where a download's
+        // does, so Re-parse dives finds it elsewhere (issue #4165).
+        final undecoded = UndecodedDiveLog.from(
+          diveData[UndecodedDiveLog.mapKey],
+        );
 
         await repos.diveRepository.saveComputerReading(
           DiveDataSourcesCompanion(
@@ -3659,6 +3755,10 @@ class UddfEntityImporter {
             ),
             sourceUuid: Value(diveData['sourceUuid'] as String?),
             sourceDiverKey: Value(sourceDiverKey),
+            rawData: Value(undecoded?.bytes),
+            descriptorVendor: Value(undecoded?.computer.vendor),
+            descriptorProduct: Value(undecoded?.computer.product),
+            descriptorModel: Value(undecoded?.computer.model),
             maxDepth: Value(asDoubleOrNull(diveData['maxDepth'])),
             avgDepth: Value(asDoubleOrNull(diveData['avgDepth'])),
             // The runtime the file reports; bottom time is derived and never
@@ -4068,6 +4168,9 @@ class UddfEntityImporter {
           gasMix: t['gasMix'] as GasMix? ?? const GasMix(),
           material: material,
           role: role,
+          // A role the parser read off a transmitter's name, which the
+          // registry and the bailout check may still correct (#2595, #5933).
+          roleSource: TankRoleSource.fromName(t['roleSource'] as String?),
           // The file's own order, else its position, as resync stores it
           // (issue #4347): every cylinder at 0 left their order arbitrary.
           order: t['order'] as int? ?? index,
@@ -4137,6 +4240,9 @@ class UddfEntityImporter {
           category: category is SpeciesCategory ? category : null,
           taxonomyClass: text(entry['speciesTaxonomyClass']),
           description: text(entry['speciesDescription']),
+          isGroup: entry['speciesIsGroup'] is bool
+              ? entry['speciesIsGroup'] as bool
+              : null,
         );
         final amount = UddfSightingAmount.amountOf(entry);
         await repository.addSighting(

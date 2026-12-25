@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/text/fuzzy_match.dart' show foldForSearch;
 import 'package:submersion/features/dive_log/presentation/widgets/pickers/sighting_abundance_picker.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
 import 'package:submersion/features/marine_life/domain/entities/sighting_abundance.dart';
@@ -11,6 +12,7 @@ import 'package:submersion/features/marine_life/presentation/providers/species_p
 import 'package:submersion/features/marine_life/presentation/species_display.dart';
 import 'package:submersion/features/marine_life/presentation/utils/species_category_color.dart';
 import 'package:submersion/features/marine_life/presentation/utils/species_category_icon.dart';
+import 'package:submersion/features/marine_life/presentation/widgets/species_group_badge.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_lookup_sheet.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -27,11 +29,21 @@ class SpeciesPickerSheet extends ConsumerStatefulWidget {
   /// off: a tag only needs the species.
   final bool showAbundance;
 
+  /// Whether a pick asks for the amount and notes first. Changing the species
+  /// of a sighting or a photo tag turns it off: only the species is wanted,
+  /// so a tap picks it at once (issue #5884).
+  final bool askDetails;
+
+  /// The heading; "Add species" when null.
+  final String? title;
+
   const SpeciesPickerSheet({
     super.key,
     required this.scrollController,
     required this.onSpeciesSelected,
     this.showAbundance = true,
+    this.askDetails = true,
+    this.title,
   });
 
   @override
@@ -83,7 +95,7 @@ class _SpeciesPickerSheetState extends ConsumerState<SpeciesPickerSheet> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                context.l10n.diveLog_speciesPicker_title,
+                widget.title ?? context.l10n.diveLog_speciesPicker_title,
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               IconButton(
@@ -200,7 +212,9 @@ class _SpeciesPickerSheetState extends ConsumerState<SpeciesPickerSheet> {
                       ),
                     ),
                     title: Text(species.localizedCommonName(context.l10n)),
-                    subtitle: species.scientificName != null
+                    subtitle: species.isGroup
+                        ? const SpeciesGroupBadge()
+                        : species.scientificName != null
                         ? Text(
                             species.scientificName!,
                             style: const TextStyle(fontStyle: FontStyle.italic),
@@ -252,20 +266,22 @@ class _SpeciesPickerSheetState extends ConsumerState<SpeciesPickerSheet> {
   /// The always-available online path. Unlike the empty state, the diver has
   /// not committed to creating anything, so a dismissed sheet must create
   /// nothing; with no query typed there is also no name to fall back on, so
-  /// the sheet's "create without lookup" escape is withheld.
+  /// the sheet's "create without lookup" and "create as a group" are
+  /// withheld.
   Future<void> _lookUpOnline() async {
     final query = _searchQuery.trim();
     final outcome = await showSpeciesLookupSheet(
       context,
       initialQuery: query,
       allowCreateWithout: query.isNotEmpty,
+      allowCreateGroup: query.isNotEmpty,
     );
     if (!mounted || outcome == null) return;
     await _createFromOutcome(outcome, fallbackName: query);
   }
 
   /// Turns a lookup outcome into a species and opens the sighting dialog.
-  /// [fallbackName] is what a "create without lookup" is named.
+  /// [fallbackName] is what a "create without lookup" or a group is named.
   Future<void> _createFromOutcome(
     SpeciesLookupOutcome outcome, {
     required String fallbackName,
@@ -280,8 +296,29 @@ class _SpeciesPickerSheetState extends ConsumerState<SpeciesPickerSheet> {
         commonName: fallbackName,
         category: SpeciesCategory.other,
       ),
+      SpeciesLookupCreateGroup() =>
+        _groupOnScreen(fallbackName) ??
+            await repository.getOrCreateGroup(
+              commonName: fallbackName,
+              category: SpeciesCategory.other,
+            ),
     };
     if (mounted) _showSightingDetails(species);
+  }
+
+  /// The group the diver reads as [name], or null. The repository compares
+  /// the stored English names, so alone it would make a second "Schildkröte"
+  /// beside the built-in one (issue #5692).
+  Species? _groupOnScreen(String name) {
+    final wanted = foldForSearch(name.trim());
+    final l10n = context.l10n;
+    for (final species in ref.read(allSpeciesProvider).value ?? <Species>[]) {
+      if (species.isGroup &&
+          foldForSearch(species.localizedCommonName(l10n)) == wanted) {
+        return species;
+      }
+    }
+    return null;
   }
 
   Widget _buildCategoryChip(SpeciesCategory? category, String label) {
@@ -305,6 +342,13 @@ class _SpeciesPickerSheetState extends ConsumerState<SpeciesPickerSheet> {
   }
 
   void _showSightingDetails(Species species) {
+    if (!widget.askDetails) {
+      widget.onSpeciesSelected(species, (
+        abundance: SightingAbundance.seen,
+        count: 1,
+      ), '');
+      return;
+    }
     // Seen by default: the dialog shows no number the diver did not pick
     // (issue #4337).
     SightingAmount amount = (abundance: SightingAbundance.seen, count: 1);
@@ -362,7 +406,11 @@ class _SpeciesPickerSheetState extends ConsumerState<SpeciesPickerSheet> {
   /// lookup" (or a dismissed sheet) keeps the old name-only creation, so an
   /// offline diver loses nothing.
   Future<void> _addCustomSpecies(String name) async {
-    final outcome = await showSpeciesLookupSheet(context, initialQuery: name);
+    final outcome = await showSpeciesLookupSheet(
+      context,
+      initialQuery: name,
+      allowCreateGroup: true,
+    );
     if (!mounted) return;
     // The diver already tapped "Add <name>", so dismissing the lookup is not
     // a reason to abandon the species they asked for.

@@ -460,3 +460,40 @@ class VisionAnalysis extends Equatable {
     peopleFailure,
   ];
 }
+
+/// The people in one photo, found by the people detector alone (issue
+/// #5887): the diver-only check of a photo already scanned for animals.
+/// [people] is null when the detector did not run (none loaded, or it
+/// failed, with [peopleFailure] saying why) and empty when it ran and found
+/// nobody, as in [VisionAnalysis].
+class PeopleAnalysis extends Equatable {
+  const PeopleAnalysis({
+    required this.imageWidth,
+    required this.imageHeight,
+    this.people,
+    this.peopleFailure,
+  });
+
+  /// The analysed image's size after orientation is applied.
+  final int imageWidth;
+  final int imageHeight;
+
+  /// Normalised 0 to 1 against the full image, best first.
+  final List<DetectedBox>? people;
+  final String? peopleFailure;
+
+  PeopleAnalysis copyWith({
+    int? imageWidth,
+    int? imageHeight,
+    List<DetectedBox>? people,
+    String? peopleFailure,
+  }) => PeopleAnalysis(
+    imageWidth: imageWidth ?? this.imageWidth,
+    imageHeight: imageHeight ?? this.imageHeight,
+    people: people ?? this.people,
+    peopleFailure: peopleFailure ?? this.peopleFailure,
+  );
+
+  @override
+  List<Object?> get props => [imageWidth, imageHeight, people, peopleFailure];
+}

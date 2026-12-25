@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/router/track_locations.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/buddies/presentation/widgets/swap/swap_with_buddy_button.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_prefill.dart';
 
 import 'package:submersion/features/dive_log/presentation/widgets/add_dive_bottom_sheet.dart';
+import 'package:submersion/features/planner/presentation/start_new_plan.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The original Home card of quick action buttons for common tasks, back as
@@ -45,30 +47,33 @@ class QuickActionsCard extends StatelessWidget {
             // the card grows to, sized to hold the six buttons on touch
             // platforms; on desktop, where buttons are shorter, the row
             // closes up under the last one.
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                onPressed: () => showAddDiveBottomSheet(
-                  context: context,
-                  // PUSH (not go), matching recent_dives_card for the same
-                  // callback: `go` would strand the user on the dive list, and
-                  // sub-pages must stay poppable so system back returns to the
-                  // dashboard (#647).
-                  onLogManually: () => context.push('/dives/new'),
-                  onPlanDive: () => context.push(
-                    '/dives/new',
-                    extra: const DivePrefill(isPlanned: true),
+            if (offersLogbookChanges) ...[
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: () => showAddDiveBottomSheet(
+                    context: context,
+                    // PUSH (not go), matching recent_dives_card for the same
+                    // callback: `go` would strand the user on the dive list, and
+                    // sub-pages must stay poppable so system back returns to the
+                    // dashboard (#647).
+                    onLogManually: () => context.push('/dives/new'),
+                    onPlanDive: () => context.push(
+                      '/dives/new',
+                      extra: const DivePrefill(isPlanned: true),
+                    ),
                   ),
+                  icon: const Icon(Icons.add),
+                  label: Text(context.l10n.dashboard_quickActions_logDive),
                 ),
-                icon: const Icon(Icons.add),
-                label: Text(context.l10n.dashboard_quickActions_logDive),
               ),
-            ),
-            const SizedBox(height: Spacing.s8),
+              const SizedBox(height: Spacing.s8),
+            ],
             SizedBox(
               width: double.infinity,
               child: FilledButton.tonalIcon(
-                onPressed: () => context.push('/planning/dive-planner'),
+                // A fresh start, like the hub's Dive Planner row (#5872).
+                onPressed: () => openNewDivePlan(context),
                 icon: const Icon(Icons.edit_calendar),
                 label: Text(context.l10n.planning_card_divePlanner_title),
               ),

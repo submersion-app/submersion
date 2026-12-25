@@ -8,9 +8,11 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// The status an inactive item's header chip names, or null for gear in the
 /// kit. Sold, Lost and Wanted (#2025) keep their own label; any other
 /// inactive row is a legacy retirement (#636) and reads as Retired. Wanted
-/// is named even on a row whose isActive was left true (an import).
+/// is named even on a row whose isActive was left true (an import). A
+/// rental (#5838) is in the kit and still says so: it is not the diver's.
 EquipmentStatus? headerStatusOf(EquipmentItem item) {
   if (item.isWanted) return EquipmentStatus.wanted;
+  if (item.isFitted && item.isRental) return EquipmentStatus.rental;
   if (item.isActive) return null;
   return switch (item.status) {
     EquipmentStatus.sold || EquipmentStatus.lost => item.status,

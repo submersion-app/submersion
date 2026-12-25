@@ -4,6 +4,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:uuid/uuid.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_feature.dart';
 import 'package:submersion/core/utils/number_display.dart';
@@ -71,6 +72,7 @@ import 'package:submersion/features/tides/presentation/widgets/tide_section.dart
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_button.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_units.dart';
+import 'package:submersion/shared/widgets/logbook_menu.dart';
 import 'package:submersion/shared/widgets/master_detail/detail_scroll_retainer.dart';
 import 'package:submersion/shared/widgets/section_properties_menu.dart';
 import 'package:submersion/shared/widgets/shared_items/shared_by_banner.dart';
@@ -109,6 +111,7 @@ import 'package:submersion/features/dive_sites/presentation/editing/site_species
 import 'package:submersion/features/dive_sites/presentation/providers/site_edit_save_provider.dart';
 import 'package:submersion/core/providers/location_service_provider.dart';
 import 'package:submersion/features/dive_sites/domain/models/new_site_seed.dart';
+import 'package:submersion/features/dive_sites/domain/services/inland_site_types.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_new_sitting.dart';
 import 'package:submersion/features/rules/domain/rule_subject.dart';
 import 'package:submersion/features/rules/presentation/run_rules_after_edit.dart';
@@ -131,6 +134,7 @@ import 'package:submersion/shared/widgets/record_editing/record_pane_row.dart';
 import 'package:submersion/shared/widgets/record_editing/record_fold_pencil.dart';
 import 'package:submersion/shared/widgets/record_editing/record_sitting_refusal.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
+import 'package:submersion/features/weather/presentation/widgets/site_weather/site_weather_section.dart';
 
 part 'site_detail_page_bars.dart';
 part 'site_detail_page_creating.dart';
@@ -607,6 +611,9 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
               features: _heldList(siteFeaturesList),
             )
           : null,
+      SiteDetailSectionId.weather: () => site.hasCoordinates
+          ? watching((context, ref) => _buildWeatherSection(ref, site))
+          : null,
       // A quarry or lake has no tides, and a nearby ocean station must not
       // leak in.
       SiteDetailSectionId.tide: () =>
@@ -752,7 +759,9 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
     final access = _libraryAccess(ref, site);
     // A connected library site needs none: an editor unlocks it, and a
     // reader suggests changes through the same control (plan 5).
-    if (!access.isLibrary || access.connected) return const [];
+    if (!access.isLibrary || access.connected || !offersLogbookChanges) {
+      return const [];
+    }
     return [
       TextButton.icon(
         icon: const Icon(Icons.link, size: 18),
@@ -1328,6 +1337,21 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
           ],
         ),
       ),
+    );
+  }
+
+  /// The forecast card. The site's types say whether the waves nearby are its
+  /// own, so nothing is shown until they are read: a cenote would open on the
+  /// sea's, a quarry on those of a lake beside it.
+  Widget _buildWeatherSection(WidgetRef ref, DiveSite site) {
+    final stored = ref.watch(siteTypesForSiteProvider(site.id));
+    final types = _heldList(siteTypesList) ?? stored.value;
+    if (types == null && !stored.hasError) return const SizedBox.shrink();
+    final typeIds = [...?types?.map((t) => t.id)];
+    return SiteWeatherSection(
+      location: site.location!,
+      waterType: waterTypeOrInland(site.waterType, typeIds),
+      enclosed: isEnclosedWater(site.waterType, typeIds),
     );
   }
 

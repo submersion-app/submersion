@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/cylinder_configs/presentation/providers/cylinder_config_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_enum_display.dart';
@@ -40,14 +41,15 @@ class UnitConfigurationsCard extends ConsumerWidget {
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const Spacer(),
-                TextButton.icon(
-                  onPressed: () => context.push(
-                    '/equipment/cylinder-configs/new'
-                    '?equipmentId=$equipmentId',
+                if (offersLogbookChanges)
+                  TextButton.icon(
+                    onPressed: () => context.push(
+                      '/equipment/cylinder-configs/new'
+                      '?equipmentId=$equipmentId',
+                    ),
+                    icon: const Icon(Icons.add),
+                    label: Text(l10n.cylinderConfigs_new),
                   ),
-                  icon: const Icon(Icons.add),
-                  label: Text(l10n.cylinderConfigs_new),
-                ),
               ],
             ),
             const Divider(),
@@ -83,9 +85,13 @@ class UnitConfigurationsCard extends ConsumerWidget {
                               .join(', '),
                         ),
                         trailing: Text('${config.cylinderCount}'),
-                        onTap: () => context.push(
-                          '/equipment/cylinder-configs/${config.id}',
-                        ),
+                        // Opens the editor, which a view-only browser does
+                        // not have.
+                        onTap: !offersLogbookChanges
+                            ? null
+                            : () => context.push(
+                                '/equipment/cylinder-configs/${config.id}',
+                              ),
                       ),
                   ],
                 );

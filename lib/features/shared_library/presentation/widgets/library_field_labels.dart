@@ -36,6 +36,7 @@ String libraryFieldValue(
                   l10n,
                   text,
                   scientificName: v['scientificName'] as String?,
+                  isGroup: v['isGroup'] == true,
                 )
               : text;
         })

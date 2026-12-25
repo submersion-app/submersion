@@ -525,6 +525,80 @@ void main() {
     await _close(tester);
   });
 
+  // Issue #5778: a site's own dive types are a field holding ids.
+  testWidgets('a list of references shows names, not ids', (tester) async {
+    await _pump(tester);
+    unawaited(
+      _confirmer().confirm(
+        _request(
+          items: const [
+            PlanItem(
+              operation: 0,
+              kind: ChangeKind.update,
+              entity: 'sites',
+              id: 's1',
+              diverId: 'diver-a',
+              title: 'Blue Hole',
+              fields: {
+                'dive_type_ids': FieldChange(
+                  ['type-1'],
+                  ['type-1', 'type-2', 'type-gone'],
+                ),
+                // A built-in dive type has the id shore too.
+                'entry_methods': FieldChange(<String>[], ['shore', 'jetty']),
+              },
+              names: {
+                'type-1': 'Wreck',
+                'type-2': 'Night muck',
+                'shore': 'Beach day',
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AgentWriteConfirmDialog.detailsKey));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('Wreck \u2192 Wreck, Night muck, type-gone'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('\u2192 shore, jetty'), findsOneWidget);
+    await _close(tester);
+  });
+
+  // A new record had nothing, whatever null means on one that exists.
+  testWidgets('a new record starts from none', (tester) async {
+    await _pump(tester);
+    unawaited(
+      _confirmer().confirm(
+        _request(
+          items: const [
+            PlanItem(
+              operation: 0,
+              kind: ChangeKind.create,
+              entity: 'sites',
+              diverId: 'diver-a',
+              fields: {
+                'dive_type_ids': FieldChange(null, ['wreck']),
+                'counted_dive_modes': FieldChange(null, ['ccr']),
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AgentWriteConfirmDialog.detailsKey));
+    await tester.pumpAndSettle();
+
+    expect(find.text('dive_type_ids: none \u2192 wreck'), findsOneWidget);
+    expect(find.text('counted_dive_modes: none \u2192 ccr'), findsOneWidget);
+    await _close(tester);
+  });
+
   testWidgets('no navigator answers false', (tester) async {
     await _pump(tester);
 

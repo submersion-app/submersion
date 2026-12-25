@@ -10,6 +10,7 @@ import 'package:submersion/features/agent_access/data/writes/families/center_pri
 import 'package:submersion/features/agent_access/data/writes/families/center_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/families/certification_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/families/checklist_template_writes.dart';
+import 'package:submersion/features/agent_access/data/writes/families/course_instructor_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/families/course_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/families/currency_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/families/custom_certification_writes.dart';
@@ -55,6 +56,7 @@ import 'package:submersion/features/agent_access/data/writes/families/tank_write
 import 'package:submersion/features/agent_access/data/writes/families/track_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/families/transmitter_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/families/trip_cost_writes.dart';
+import 'package:submersion/features/agent_access/data/writes/families/trip_course_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/families/trip_site_wish_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/families/trip_checklist_part_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/families/trip_checklist_writes.dart';
@@ -151,6 +153,7 @@ class WriteCatalog {
       LiveaboardDetailsWrites(repositories),
       ItineraryDayWrites(repositories),
       TripSiteWishWrites(repositories),
+      TripCourseWrites(repositories),
       TripCostWrites(repositories),
       TripCylinderWrites(repositories),
       TripCylinderEventWrites(repositories),
@@ -164,6 +167,7 @@ class WriteCatalog {
       CurrencyPrefWrites(repositories),
       CurrencyEventWrites(repositories),
       CourseWrites(repositories),
+      CourseInstructorWrites(repositories),
       CourseRequirementWrites(repositories),
       ChecklistTemplateWrites(repositories),
       PreDiveTemplateWrites(repositories),

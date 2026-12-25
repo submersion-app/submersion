@@ -1,13 +1,13 @@
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/data/services/estimated_tank_pressure_synthesizer.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
-    show TankPressurePoint;
+    show Dive, DiveTank, TankPressurePoint;
 import 'package:submersion/features/dive_log/presentation/providers/active_source_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_data_retention.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/gas_switch_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
-import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/dive_log/presentation/providers/profile_legend_provider.dart';
 
 /// The tank pressure curves the profile chart surfaces draw.
 ///
@@ -30,22 +30,61 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 /// any stretch two sources recorded (#2440); only the exports keep every
 /// reading the dive holds.
 final activeSourceTankPressuresProvider = FutureProvider.autoDispose
-    .family<Map<String, List<TankPressurePoint>>, String>((ref, diveId) {
+    .family<Map<String, List<TankPressurePoint>>, String>((ref, diveId) async {
+      // Read before the first await, so both dependencies are registered.
+      // Only the dive's hose ids, so an edit elsewhere on the dive does not
+      // read the series again; a String, since selectAsync compares by ==.
+      final hosesFuture = ref.watch(
+        diveProvider(diveId).selectAsync(_hoseIdsKey),
+      );
       final active = ref.watch(activeSourceProfileProvider(diveId));
+      final Future<Map<String, List<TankPressurePoint>>> series;
       if (active == null) {
-        return ref.watch(tankPressuresProvider(diveId).future);
+        series = ref.watch(tankPressuresProvider(diveId).future);
+      } else {
+        final repository = ref.watch(tankPressureRepositoryProvider);
+        // Same tick as tankPressuresProvider: tank_pressure_series writes.
+        ref.invalidateSelfWhen(
+          ref.watch(diveRepositoryProvider).watchAnalysisInputChanges(),
+        );
+        series = repository.getTankPressuresForComputer(
+          diveId,
+          active.computerId,
+          sourceId: active.sourceId,
+        );
       }
-      final repository = ref.watch(tankPressureRepositoryProvider);
-      // Same tick as tankPressuresProvider: tank_pressure_series writes.
-      ref.invalidateSelfWhen(
-        ref.watch(diveRepositoryProvider).watchAnalysisInputChanges(),
+      // Both futures have their handlers before either is awaited, so a
+      // query that fails while the hose ids load is this provider's error,
+      // not an unhandled one. The hose ids are the chart's fallback when
+      // the estimates fail (chartTankSeries): a dive that cannot load
+      // leaves the series as recorded rather than taking the lines down.
+      final hoses = hosesFuture.then(
+        (key) => key.isEmpty ? const <String>{} : key.split('\n').toSet(),
+        onError: (Object _) => const <String>{},
       );
-      return repository.getTankPressuresForComputer(
-        diveId,
-        active.computerId,
-        sourceId: active.sourceId,
-      );
+      return withoutHoseSeries(await series, await hoses);
     });
+
+/// [dive]'s surface supply tank ids, sorted and joined, so two reads of
+/// the same set compare equal.
+String _hoseIdsKey(Dive? dive) => ([
+  for (final tank in dive?.tanks ?? const <DiveTank>[])
+    if (!tank.role.isCylinder) tank.id,
+]..sort()).join('\n');
+
+/// [series] less any on a surface supply hose (issue #5753): a downloaded
+/// cylinder the diver made a hose keeps its recorded series in the
+/// database, but a hose has no pressure for a chart to draw.
+Map<String, List<TankPressurePoint>> withoutHoseSeries(
+  Map<String, List<TankPressurePoint>> series,
+  Set<String> hoses,
+) {
+  if (hoses.isEmpty || !series.keys.any(hoses.contains)) return series;
+  return {
+    for (final MapEntry(:key, :value) in series.entries)
+      if (!hoses.contains(key)) key: value,
+  };
+}
 
 /// Real per-tank pressures augmented with in-memory linear estimates for tanks
 /// that have start/end pressures but no transmitter data. Chart-only; the
@@ -67,11 +106,6 @@ final estimatedTankPressuresProvider = FutureProvider.autoDispose
       // recording's length stretch it (#4300). Null is one series of every
       // source, drawn from dive.profile.
       final active = ref.watch(activeSourceProfileProvider(diveId));
-      // Read synchronously, before the first await, so the dependency is
-      // registered while the provider is certainly still alive.
-      final showEstimates = ref.watch(
-        settingsProvider.select((s) => s.defaultShowEstimatedTankPressure),
-      );
       final real = await realFuture;
       final dive = await diveFuture;
       if (dive == null) {
@@ -81,12 +115,6 @@ final estimatedTankPressuresProvider = FutureProvider.autoDispose
       // pressure trace would be fabricated rather than measured (issue #731).
       // Real transmitter samples, if the dive has any, still pass through.
       if (dive.isGauge) {
-        return EstimatedTankPressures(real, const <String>{});
-      }
-      // The diver can switch estimates off entirely (issue #731). Gating here
-      // rather than at the chart means the series never exists, so no legend
-      // chip, tooltip row, or "(est.)" label survives anywhere.
-      if (!showEstimates) {
         return EstimatedTankPressures(real, const <String>{});
       }
       final inputs = computerGasInputs(
@@ -109,20 +137,40 @@ final estimatedTankPressuresProvider = FutureProvider.autoDispose
 /// series with their estimates) once it has loaded, else the [measured]
 /// series alone, so the chart still draws what was recorded while the
 /// estimates load or if they fail. Null when neither has loaded.
+///
+/// With [showEstimates] off the measured series are all there is: the diver
+/// can switch estimates off entirely (issue #731), and then no estimated
+/// series reaches a chart, so no legend chip, tooltip row or "(est.)" label
+/// survives anywhere.
 EstimatedTankPressures? chartTankSeries(
   EstimatedTankPressures? estimated,
-  Map<String, List<TankPressurePoint>>? measured,
-) =>
-    estimated ??
+  Map<String, List<TankPressurePoint>>? measured, {
+  bool showEstimates = true,
+}) =>
+    (showEstimates ? estimated : null) ??
     (measured == null ? null : EstimatedTankPressures(measured, const {}));
+
+/// Whether the chart in [ref]'s scope draws estimated cylinder pressure:
+/// its own chart state's switch, which seeds from the diver's default and
+/// which a chart preset sets (issue #5504). Read per chart, so one with a
+/// state of its own (Home, the planner) follows that state, not the dive
+/// log's.
+bool watchShowEstimatedTankPressure(WidgetRef ref) =>
+    ref.watch(profileLegendProvider.select((s) => s.showEstimatedTankPressure));
 
 /// [chartTankSeries] for [diveId]. Every profile chart and the Cylinders
 /// card, which follows the chart's cursor (issue #4291), read their lines
 /// through this, so they always draw the same ones.
-EstimatedTankPressures? watchChartTankSeries(WidgetRef ref, String diveId) =>
-    chartTankSeries(
-      ref.watch(estimatedTankPressuresProvider(diveId).select((a) => a.value)),
-      ref.watch(
-        activeSourceTankPressuresProvider(diveId).select((a) => a.value),
-      ),
-    );
+EstimatedTankPressures? watchChartTankSeries(WidgetRef ref, String diveId) {
+  final showEstimates = watchShowEstimatedTankPressure(ref);
+  return chartTankSeries(
+    // Not read at all while the switch is off, so nothing is synthesized.
+    showEstimates
+        ? ref.watch(
+            estimatedTankPressuresProvider(diveId).select((a) => a.value),
+          )
+        : null,
+    ref.watch(activeSourceTankPressuresProvider(diveId).select((a) => a.value)),
+    showEstimates: showEstimates,
+  );
+}

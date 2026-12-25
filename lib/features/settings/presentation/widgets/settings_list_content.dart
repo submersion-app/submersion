@@ -3,6 +3,7 @@ import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/theme/feature_accent_colors.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/haptic_feedback_tile.dart';
 import 'package:submersion/features/settings/presentation/widgets/set_up_device/settings_root_set_up_card.dart';
@@ -113,9 +114,13 @@ const settingsSections = [
   ),
 ];
 
+/// The sections that hold nothing but parts of the logbook to change.
+const _changingSections = {'manage', 'sharedData'};
+
 /// The sections this device shows: data sources need the health import of
 /// an iPhone, security needs a lock or encryption to offer, and shared data
-/// needs a second diver.
+/// needs a second diver. A view-only browser shows none that only change
+/// the logbook.
 List<SettingsSection> visibleSettingsSections({
   required DeviceCapabilities caps,
   required int diverCount,
@@ -128,6 +133,7 @@ List<SettingsSection> visibleSettingsSections({
           s.id != 'security' || caps.biometricLock || caps.databaseEncryption,
     )
     .where((s) => s.id != 'sharedData' || diverCount >= 2)
+    .where((s) => offersLogbookChanges || !_changingSections.contains(s.id))
     .toList();
 
 /// Content widget for the settings section list, used in master-detail layout.

@@ -13,7 +13,7 @@ Record the creatures you encountered and the photos you took, side by side with 
 
 ### The species catalog
 
-Submersion ships with a built-in catalog of 685 species, from reef fish to freshwater species for lake and river divers, organized into nine categories:
+Submersion ships with a built-in catalog of 685 species and 40 [groups](#groups-when-you-cannot-name-the-species), from reef fish to freshwater species for lake and river divers, organized into nine categories:
 
 | Category | Examples |
 |----------|----------|
@@ -38,6 +38,21 @@ Each entry carries a common name, optional scientific name, taxonomy class, desc
 
 If you later realize the identification was wrong, open the species, tap the lock and correct it, then **Save**. If a species you logged should be in the built-in catalog for everyone, **Suggest for the catalog** on its page sends the suggestion to the project.
 
+### Groups: when you cannot name the species
+
+Sometimes all you can say is "a turtle" or "a nudibranch". A **group** lets you log exactly that, without guessing at a species. The catalog has 40 of them, such as **Turtle**, **Moray Eel** and **Seahorse**. When you pick a species, the groups come first in their category and carry a **Group** badge.
+
+You can log, count, time, tag and search a group like any species. The difference is in the totals: a group is not a species, so it is left out of your species count, your new species, the rankings in Insights and ID practice. Where the app sums up a dive, a trip day or a site, it names both: **3 species, 1 group**.
+
+To add your own group:
+
+- while logging, search for the name, tap **Add**, then **Create as a group**; or
+- on the page of a custom entry, tap the lock, open the header and turn on **This is a group, not a species**. A group has no scientific name or taxonomy class, so those fields go away, and saving removes them.
+
+You can turn the switch off again later. Either way, every sighting you logged under the entry stays as it is, and your totals follow at once. Built-in entries have no switch.
+
+Once you find out what you saw, [change the species of the sighting](#changing-the-species-of-a-sighting).
+
 ### Logging a sighting on a dive
 
 1. Open the dive and tap the lock (**Unlock to edit**).
@@ -48,8 +63,25 @@ If you later realize the identification was wrong, open the species, tap the loc
 
 You can add as many sightings as you like to a single dive.
 
+### Changing the species of a sighting
+
+A sighting recorded under the wrong species can be corrected without logging it again.
+
+1. Unlock the dive and tap the sighting on the **Species** card.
+2. Tap the species name at the top of the sheet (it has a swap icon) and pick the right species.
+3. Tap **Save Changes**.
+
+Only the species changes. The count or abundance, the time, the notes and the links to photo tags stay. Photos and videos tagged through that sighting change species with it.
+
+If the dive already has a sighting of the new species, the two are merged, and Submersion asks first. It names the photos that are affected. Once you confirm, the list shows the species only once; the merge is kept when you save the dive and dropped if you cancel. The merged sighting gets:
+
+- the counts added together when both are exact counts; a **Seen** sighting gives way to the other one, and otherwise the larger of the two abundance groups (**Single**, **Few**, **Many**, **Abundant**) is kept, an exact count first counted in its group;
+- both notes, one under the other;
+- the earlier of the two times;
+- the photo tags of both.
+
 > [!TIP]
-> If you are not sure of the species, log it under **Other** and add a description in the notes. You can come back and update the species once you have confirmed the identification.
+> If you are not sure of the species, log it as a [group](#groups-when-you-cannot-name-the-species), such as **Turtle**, and add a description in the notes. You can come back and change it to the species once you have confirmed the identification.
 
 ### The Species page
 
@@ -62,6 +94,8 @@ Under the chips, one line counts your species and the ones new this calendar yea
 The search icon opens a search row, as on the other lists, and the filter narrows the tiles with a query. Below the life list line, **Sort** and **Group** each show what they are set to, and the last button switches between tiles and compact rows. **Group** sets the list out by **Year first seen**, **Trip** or **Site**, or not at all (the default); a species seen on several trips or sites appears under each, marked **First seen here** where you first logged it. This device remembers your grouping and the rows choice.
 
 A tile marks a species first seen in the last 90 days as **New**. Its other standing (**Seen once**, **Not seen lately** for over two years, or **Mastered**, see ID practice below) shows with the facts on its page.
+
+Any [groups](#groups-when-you-cannot-name-the-species) you have logged are listed under the species, in their own **Groups** section. The totals and the chips count species only; searching, the category chips and the sort apply to the groups too.
 
 **Practice**, the **Species map** and **Manage catalog** are in the menu at the top of the page.
 
@@ -157,6 +191,12 @@ In the full-screen photo viewer, tap the info panel (or swipe up on mobile) to:
 
 You can link a species sighting directly to a photo by tagging it in the image. Tags store a bounding box on the photo so the species region is marked. Tap the tag icon in the photo viewer and draw a box around the creature, then select the species from the picker. The tag is linked to the corresponding sighting if one exists for that dive.
 
+#### Changing the species of a tag
+
+Open the **Species** sheet in the photo viewer and find **Change species**: every tag on the photo is listed with a swap button. Pick the right species and tap **Save** in the viewer. The tag keeps its notes and whether you have confirmed it; only its species changes. If the photo already carries the new species, the two tags become one. The same happens when you change two tags to one species: the sheet shows it once, and at **Save** the two tags become one, with their notes joined and confirmed if either was. You can also tap the name label on an animal in the photo and choose **Change species** there; it works the same way and needs the photo unlocked. On a name the app only suggests, **Other species** tags the species you pick.
+
+On a dive photo the sighting follows. When the tag was the only photo of the old species on that dive and it had logged the sighting itself (and you have not edited that sighting), the sighting changes species too, or merges into the dive's own sighting of the new species. Otherwise the old sighting stays and the tag links the dive's sighting of the new species, which is added if the dive has none.
+
 ### Identifying species in media that is not on a dive
 
 You do not need a logged dive to find out what is in a photo or a clip. With marine life identification turned on, **Media** has an **Identify species** button.
@@ -224,6 +264,8 @@ Per-host **credentials** can be saved under **Network sources**: enter a hostnam
 ---
 
 ## The Media library
+
+The buttons for **Import**, **Identify**, **Transfers** and **Sources** close the row with the **Library** and **Equipment** tabs. On a narrow phone the ones that do not fit beside the tabs are under the **more** (three dots) button at the end of that row. On a phone held sideways the tabs and buttons share one row with the **Photos/Videos | Documents** switch, so the photos get as much of the screen as possible; the buttons that do not fit there are under **more** as well.
 
 **Media** in the navigation shows every photo and video you have linked, as a **Grid**, grouped **By dive**, on a **Timeline** or on a **Map**. Filter it (**Filter media**) by **Photos** or **Videos**, **Site**, **Trip**, **Species**, **Tags** (once a tag applies to media), **People**, **Source**, **Dates**, or **Missing files** (media whose file can no longer be found), and in **Grid** view sort it (**Sort media**). Within **Tags** or **People**, an item matches when it carries any of the ones you pick; the other filters all apply together. The filters in use show as chips above the library: tap a chip's **x** to remove that filter, or **Clear filters** to remove them all.
 
