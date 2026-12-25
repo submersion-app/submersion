@@ -107,6 +107,9 @@ swaps the two people's roles. Both copies must give the same answer, so:
   `COALESCE` keeps a null role from turning the `NOT` into null.
 - *Two links for one person, Solo and Buddy (legacy duplicates).* The Buddy
   link makes it a buddy dive, the safe reading.
+- *Two links for one person, beside a free text.* `linked_names` lists people,
+  not links, so a Kai linked twice still accounts for one name in the text.
+  Two different people who share a name are both listed.
 - *Large logs.* Up to three correlated subqueries per dive where there was
   one: `has_linked` as before, plus `is_solo` (only when the diver has no
   own role) and `linked_names` (only on a dive with free text). Each is a

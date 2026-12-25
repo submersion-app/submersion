@@ -35,9 +35,11 @@ const linkedNamesSeparator = '\x1f';
 /// - `buddy_text`: the legacy free-text buddy, or null when it is blank.
 /// - `linked_names`: the names of everyone linked, whatever their role,
 ///   joined by [linkedNamesSeparator]; null on a dive without a text or
-///   without links. An import writes the text beside the link it makes, so
-///   the name of a Solo companion in it is no buddy, while a name nobody
-///   linked has is one (`LegacyNameParser.namesSomeoneBeside`).
+///   without links. A person linked twice, as older data can hold, is listed
+///   once; two people who share a name are both listed, because each accounts
+///   for one name in the text. An import writes the text beside the link it
+///   makes, so the name of a Solo companion in it is no buddy, while a name
+///   nobody linked has is one (`LegacyNameParser.namesSomeoneBeside`).
 /// - `is_solo`: the diver's own role is Solo, or the diver holds no role
 ///   and a companion's role is Solo. An own role other than Solo is the
 ///   diver's answer, so a Solo companion does not override it.
@@ -51,9 +53,9 @@ String soloVsBuddyColumnsSql(String dive) =>
     AS has_linked,
   NULLIF(TRIM($dive.buddy), '') AS buddy_text,
   CASE WHEN NULLIF(TRIM($dive.buddy), '') IS NOT NULL THEN
-    (SELECT GROUP_CONCAT(sn.name, char(31)) FROM dive_buddies st
-      JOIN buddies sn ON sn.id = st.buddy_id
-      WHERE st.dive_id = $dive.id)
+    (SELECT GROUP_CONCAT(sn.name, char(31)) FROM buddies sn
+      WHERE sn.id IN (SELECT st.buddy_id FROM dive_buddies st
+        WHERE st.dive_id = $dive.id))
     END AS linked_names,
   (COALESCE($dive.diver_role = '${DiveRole.soloId}', 0)
     OR (${diverRoleUnsetSql('$dive.diver_role')}
