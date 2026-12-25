@@ -399,7 +399,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 620;
+  static const int currentSchemaVersion = 660;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -660,7 +660,17 @@ class AppDatabase extends _$AppDatabase {
   /// numbers on every device. Peers below 590 are held until they update.
   /// Their own payloads still arrive here and decode cleanly: a missing key
   /// keeps this device's numbers, or is none for a center new here.
-  static const int minimumCompatibleSchemaVersion = 590;
+  ///
+  /// Raised 590 -> 660 by fill cards (#6093): v660 adds the synced columns
+  /// dive_tanks.fill_card_id and fill_card_fills, where null is no card. A
+  /// peer below 660 drops them. Once that peer upgrades, both are null
+  /// there, and its next edit of the tank publishes explicit nulls, which
+  /// the merge applies as real values (only an omitted key is refilled from
+  /// the local row), taking the fills off the card on every device. Peers
+  /// below 660 are held until they update. Their own payloads still arrive
+  /// here and decode cleanly: a missing key keeps this device's link, or is
+  /// none for a tank new here.
+  static const int minimumCompatibleSchemaVersion = 660;
 
   /// Every schema version that has a migration block in onUpgrade.
   /// Used to calculate progress step counts. When adding a new migration,
@@ -2314,6 +2324,10 @@ class AppDatabase extends _$AppDatabase {
     // (#5959, #5913, #6087, #6118); numbered 620: main holds 610, and no
     // open work claims a number above it.
     620,
+    // v660: dive_tanks.fill_card_id and fill_card_fills, the fill card a tank
+    // was filled from (issue #6093). Synced columns, and the floor moves to
+    // it. Numbered 660: main holds 620, and open PRs claim 630 to 650.
+    660,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

@@ -186,5 +186,13 @@ extension RungsFromV454 on AppDatabase {
     // passed them.
     if (from < 620) await _assertChartPresetSchema();
     if (from < 620) await reportProgress();
+
+    // v660 (issue #6093): dive_tanks.fill_card_id and fill_card_fills, the
+    // prepaid fill card a tank was filled from and how many fills it took.
+    // Nullable, no backfill, re-asserted in beforeOpen. The floor moves to
+    // 660: an older reader would drop the link and later publish it as
+    // null. Numbered 660: main holds 620, and open PRs claim up to 650.
+    if (from < 660) await _assertFillCardLinkSchema();
+    if (from < 660) await reportProgress();
   }
 }

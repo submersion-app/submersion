@@ -386,6 +386,20 @@ class DiveTanks extends Table {
     #id,
     onDelete: KeyAction.setNull,
   )();
+
+  /// v660: the prepaid fill card this tank was filled from (issue #6093), an
+  /// equipment row of type fillCard. User-authored through the tank editor;
+  /// downloads and re-parses never write it. Set null when the card goes.
+  TextColumn get fillCardId => text().nullable().references(
+    Equipment,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+
+  /// v660: how many fills the tank took from [fillCardId], one or more; null
+  /// exactly when there is no card.
+  IntColumn get fillCardFills => integer().nullable()();
+
   // Which computer contributed this tank (null = primary source / manual).
   // Same null-means-primary semantics as dive_profiles.computerId; deletes
   // set null.
