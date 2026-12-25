@@ -230,6 +230,24 @@ void main() {
     expect(find.text(l.diveSites_ssiFill_reading), findsOneWidget);
   });
 
+  testWidgets('Try again on an emptied box reads the same site again', (
+    tester,
+  ) async {
+    await open(tester);
+    await ask(tester, _link);
+    await answer(tester, const SsiSiteFetchFailed());
+
+    await tester.enterText(field, '');
+    await tester.pump();
+    // That the page could not be read is not about the text, and stays.
+    expect(find.text(l.diveSites_ssiFill_failed), findsOneWidget);
+    await tester.tap(retry);
+    await tester.pump();
+
+    expect([for (final a in ssi.asked) a.id], ['107845', '107845']);
+    expect(find.text(l.diveSites_ssiFill_reading), findsOneWidget);
+  });
+
   testWidgets('a site found closes the sheet with its place', (tester) async {
     await open(tester);
     await ask(tester, _link);

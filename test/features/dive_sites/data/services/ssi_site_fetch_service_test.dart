@@ -16,6 +16,9 @@ const _asked = 'https://www.scubago.com/en/explore/divesite/107845';
 const _slug =
     'https://www.scubago.com/en/explore/divesite/laje-dois-irmos-107845';
 
+/// An address no reader can take apart: its host never closes.
+const _unreadable = 'https://[www.scubago.com/en/explore/divesite/107845';
+
 const _block =
     '{"@type":"Place","name":"Laje Dois Irmãos","url":"$_slug","geo":{"@type":"GeoCoordinates","latitude":-3.8481,"longitude":-32.4408}}';
 const _html =
@@ -29,6 +32,14 @@ http.Response _page([String html = _html]) => http.Response.bytes(
 
 http.Response _redirect(String? location, [int status = 302]) =>
     http.Response('', status, headers: {'location': ?location});
+
+/// A failure of no kind the service knows, which quotes what was asked.
+class _Odd implements Exception {
+  const _Odd();
+
+  @override
+  String toString() => 'Could not ask $_asked';
+}
 
 /// A client that says when it was closed.
 class _ClosableClient extends http.BaseClient {
@@ -221,6 +232,13 @@ void main() {
 
       expect(result, isA<SsiSiteFetchFailed>());
     });
+
+    test('to an address that cannot be read fail', () async {
+      final result = await serviceOf((_) => _redirect(_unreadable)).fetch(_id);
+
+      expect(result, isA<SsiSiteFetchFailed>());
+      expect(requests.single.url, Uri.parse(_asked));
+    });
   });
 
   group('fails, and never says there is no such site', () {
@@ -321,6 +339,16 @@ void main() {
         'a redirect off the locator',
         (Uri _) => _redirect('https://evil.example/x'),
         'redirect',
+      ),
+      (
+        'a redirect to an address that cannot be read',
+        (Uri _) => _redirect(_unreadable),
+        'redirect',
+      ),
+      (
+        'a failure of no kind it knows, by its kind alone',
+        (Uri _) => throw const _Odd(),
+        '_Odd',
       ),
       (
         'a page too large',
