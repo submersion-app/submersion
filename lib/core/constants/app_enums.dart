@@ -99,6 +99,10 @@ enum EquipmentType {
   // its dives from their install date.
   o2Cell('O2 Cell'),
   battery('Battery'),
+  // A prepaid card of cylinder fills (issue #6093): owned and used up, never
+  // worn. Each tank on a dive names the card it was filled from, so a card
+  // is in no dive's gear list.
+  fillCard('Fill Card'),
   other('Other');
 
   final String displayName;

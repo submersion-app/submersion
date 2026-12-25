@@ -15801,6 +15801,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get enum_equipmentType_battery => 'Batterij';
 
   @override
+  String get enum_equipmentType_fillCard => 'Vulkaart';
+
+  @override
   String get enum_equipmentType_computer => 'Duikcomputer';
 
   @override

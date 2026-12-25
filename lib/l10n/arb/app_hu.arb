@@ -87,6 +87,7 @@
   "enum_equipmentType_dpv": "DPV",
   "enum_equipmentType_o2Cell": "O2-cella",
   "enum_equipmentType_battery": "Akkumulátor",
+  "enum_equipmentType_fillCard": "Töltőkártya",
   "diveLog_gear_collapse": "Részek elrejtése",
   "diveLog_gear_addMissingParts": "Hiányzó részek hozzáadása",
   "diveLog_gear_expand": "Részek megjelenítése",

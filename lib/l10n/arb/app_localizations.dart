@@ -24951,6 +24951,12 @@ abstract class AppLocalizations {
   /// **'Battery'**
   String get enum_equipmentType_battery;
 
+  /// No description provided for @enum_equipmentType_fillCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill card'**
+  String get enum_equipmentType_fillCard;
+
   /// No description provided for @enum_equipmentType_computer.
   ///
   /// In en, this message translates to:

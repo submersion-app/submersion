@@ -15304,6 +15304,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enum_equipmentType_battery => 'バッテリー';
 
   @override
+  String get enum_equipmentType_fillCard => '充填カード';
+
+  @override
   String get enum_equipmentType_computer => 'ダイブコンピューター';
 
   @override

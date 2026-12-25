@@ -15557,6 +15557,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get enum_equipmentType_battery => 'סוללה';
 
   @override
+  String get enum_equipmentType_fillCard => 'כרטיסיית מילויים';
+
+  @override
   String get enum_equipmentType_computer => 'מחשב צלילה';
 
   @override

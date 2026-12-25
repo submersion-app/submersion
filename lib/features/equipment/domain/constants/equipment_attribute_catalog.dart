@@ -387,6 +387,7 @@ abstract final class EquipmentAttributeCatalog {
   static const Set<EquipmentType> _noAppearance = {
     EquipmentType.o2Cell,
     EquipmentType.battery,
+    EquipmentType.fillCard,
     EquipmentType.other,
   };
 

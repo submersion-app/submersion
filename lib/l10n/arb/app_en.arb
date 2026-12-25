@@ -9763,6 +9763,7 @@
   "enum_equipmentType_dpv": "DPV",
   "enum_equipmentType_o2Cell": "O2 cell",
   "enum_equipmentType_battery": "Battery",
+  "enum_equipmentType_fillCard": "Fill card",
   "enum_equipmentType_computer": "Dive Computer",
   "enum_equipmentType_drysuit": "Drysuit",
   "enum_equipmentType_baselayer": "Base Layer",

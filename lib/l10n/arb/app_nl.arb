@@ -87,6 +87,7 @@
   "enum_equipmentType_dpv": "DPV",
   "enum_equipmentType_o2Cell": "O2-cel",
   "enum_equipmentType_battery": "Batterij",
+  "enum_equipmentType_fillCard": "Vulkaart",
   "diveLog_gear_collapse": "Onderdelen verbergen",
   "diveLog_gear_addMissingParts": "Ontbrekende onderdelen toevoegen",
   "diveLog_gear_expand": "Onderdelen tonen",

@@ -73,6 +73,7 @@ abstract final class FigurePlacement {
     EquipmentType.bag,
     EquipmentType.o2Cell,
     EquipmentType.battery,
+    EquipmentType.fillCard,
     EquipmentType.other,
   };
 
@@ -637,6 +638,8 @@ abstract final class FigurePlacement {
       case EquipmentType.floatArm:
       // Carried to the dive, never worn on it (#2952).
       case EquipmentType.bag:
+      // Kept in a wallet, never taken on a dive (#6093).
+      case EquipmentType.fillCard:
         return const FigurePlacementSpec(
           zones: [],
           defaultColor: FigureColors.black,

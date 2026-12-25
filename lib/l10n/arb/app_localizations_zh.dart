@@ -15103,6 +15103,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enum_equipmentType_battery => '电池';
 
   @override
+  String get enum_equipmentType_fillCard => '充气卡';
+
+  @override
   String get enum_equipmentType_computer => '潜水电脑';
 
   @override

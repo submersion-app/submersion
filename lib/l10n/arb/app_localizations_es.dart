@@ -15885,6 +15885,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get enum_equipmentType_battery => 'Batería';
 
   @override
+  String get enum_equipmentType_fillCard => 'Tarjeta de cargas';
+
+  @override
   String get enum_equipmentType_computer => 'Ordenador de buceo';
 
   @override

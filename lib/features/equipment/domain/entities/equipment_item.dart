@@ -171,6 +171,10 @@ class EquipmentItem extends Equatable {
   /// On the diver's wishlist rather than in the kit (#2025).
   bool get isWanted => status == EquipmentStatus.wanted;
 
+  /// A prepaid card of cylinder fills (issue #6093), which tanks name as
+  /// where they were filled from and no dive wears.
+  bool get isFillCard => type == EquipmentType.fillCard;
+
   /// Dived but not owned: rented or borrowed gear (#5838). In the kit, so
   /// [isFitted] holds, but never [isMaintained].
   bool get isRental => status == EquipmentStatus.rental;

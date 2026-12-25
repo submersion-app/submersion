@@ -16172,6 +16172,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enum_equipmentType_battery => 'بطارية';
 
   @override
+  String get enum_equipmentType_fillCard => 'بطاقة تعبئة';
+
+  @override
   String get enum_equipmentType_computer => 'حاسوب غوص';
 
   @override

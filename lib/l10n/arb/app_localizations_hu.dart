@@ -15852,6 +15852,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get enum_equipmentType_battery => 'Akkumulátor';
 
   @override
+  String get enum_equipmentType_fillCard => 'Töltőkártya';
+
+  @override
   String get enum_equipmentType_computer => 'Merülésszámítógép';
 
   @override
