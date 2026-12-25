@@ -93,12 +93,6 @@ https://creativecommons.org/licenses/by/4.0/
 Wikidata. Public domain (CC0 1.0).
 https://www.wikidata.org/wiki/Wikidata:Copyright
 
-OpenCaves cave information. Available under Creative Commons
-Attribution-ShareAlike 4.0. Credit OpenCaves and contributors. These records
-are not part of the ODbL database.
-https://opencaves.org/terms
-https://creativecommons.org/licenses/by-sa/4.0/
-
 The records of the five sources below are not part of that database and
 are not licensed under the ODbL. They remain under their publishers' own
 terms.
@@ -125,6 +119,11 @@ North Carolina Artificial Reef Guide, N.C. Division of Marine Fisheries.
 Reproduced without alteration for non-commercial use. These records may
 not be used commercially.
 https://www.nc.gov/disclaimer-terms-use
+
+OpenCaves cave information. Available under Creative Commons
+Attribution-ShareAlike 4.0. Credit OpenCaves and contributors.
+https://opencaves.org/terms
+https://creativecommons.org/licenses/by-sa/4.0/
 
 Positions and depths are as their sources published them. This data is
 not for navigation.''',

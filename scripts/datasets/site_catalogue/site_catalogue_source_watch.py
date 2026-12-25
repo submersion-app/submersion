@@ -7,6 +7,10 @@ stable fingerprint of the public catalogue page so a maintainer gets one
 review issue when OpenCaves changes, after which the normal
 site-catalogue release intake can take the approved result into the app.
 
+The page lists cave names, system names and counts only. Access status,
+position and depth are on each cave's own page, which is not watched, so a
+cave that closes or moves raises no alert.
+
 Run from the repository root with::
 
     python3 scripts/datasets/site_catalogue/site_catalogue_source_watch.py \
@@ -35,6 +39,13 @@ from urllib.request import Request, urlopen
 SOURCES = (("opencaves", "OpenCaves cave catalogue", "https://opencaves.org/caves"),)
 USER_AGENT = "dive-site-harvester/1.0"
 STATE_MARKER = "source-watch-state:"
+INTAKE_WORKFLOW = (
+    "https://github.com/submersion-app/submersion/actions/workflows/"
+    "site-catalogue-release.yml"
+)
+# A page shorter than this share of its last length is taken for an outage
+# or an error page served with status 200, not for a new catalogue.
+MIN_SHARE_OF_LAST_LENGTH = 0.5
 
 
 class _VisibleText(HTMLParser):
@@ -97,6 +108,19 @@ def make_snapshot(documents: dict[str, str], checked_at: str) -> dict[str, objec
     return {"checked_at": checked_at, "sources": sources}
 
 
+def watch_issue(issues: Iterable[dict[str, object]]) -> dict[str, object] | None:
+    """Return the first (newest) issue this watcher wrote, or None.
+
+    The label alone does not say who wrote an issue, and the workflow replaces
+    the body of the one it is given, so only a body holding the state counts.
+    """
+    marker = re.compile(r"<!--\s*" + re.escape(STATE_MARKER))
+    return next(
+        (issue for issue in issues if marker.search(str(issue.get("body") or ""))),
+        None,
+    )
+
+
 def load_previous_body(path: Path | None) -> dict[str, object] | None:
     if path is None or not path.exists():
         return None
@@ -109,6 +133,30 @@ def load_previous_body(path: Path | None) -> dict[str, object] | None:
     except json.JSONDecodeError:
         return None
     return value if isinstance(value, dict) else None
+
+
+def require_plausible(previous: dict[str, object] | None, current: dict[str, object]) -> None:
+    """Raise when a page is empty or far shorter than last time.
+
+    Raising ends the job before anything is written, so the issue keeps the
+    last good fingerprint and the page is compared with it again next week.
+    """
+    last_length = {
+        source.get("key"): source.get("visible_chars")
+        for source in (previous or {}).get("sources") or []
+        if isinstance(source, dict)
+    }
+    for source in current["sources"]:  # type: ignore[index]
+        length = source["visible_chars"]
+        if not length:
+            raise RuntimeError(f"{source['url']} has no visible text; keeping the last state")
+        last = last_length.get(source["key"])
+        if isinstance(last, int) and length < last * MIN_SHARE_OF_LAST_LENGTH:
+            raise RuntimeError(
+                f"{source['url']} has {length} visible characters, down from {last}; "
+                "keeping the last state. If the page really is this short now, set "
+                "visible_chars to 0 in the hidden state of the watch issue and run again."
+            )
 
 
 def changed_sources(previous: dict[str, object] | None, current: dict[str, object]) -> list[dict[str, str]]:
@@ -135,6 +183,8 @@ def render_report(snapshot: dict[str, object], changed: Iterable[dict[str, str]]
         "",
         "The scheduled source watcher found a changed catalogue page. This is a review signal, not an automatic data import.",
         "",
+        "The watched page lists cave names only. A cave that closes, or whose position or depth is corrected, does not raise this alert: check the pages of the caves the catalogue ships as well.",
+        "",
         "Changed source(s):",
         "",
     ]
@@ -147,7 +197,7 @@ def render_report(snapshot: dict[str, object], changed: Iterable[dict[str, str]]
             "",
             "1. Review the changed source and identify additions, removals, aliases, or changed access details.",
             "2. Add or update the evidence in [submersion-app/site-catalogue](https://github.com/submersion-app/site-catalogue), following its research and review rules.",
-            "3. Publish a catalogue release. The scheduled [site catalogue intake workflow](../../actions/workflows/site-catalogue-release.yml) will open a draft app PR for that release.",
+            f"3. Publish a catalogue release. The scheduled [site catalogue intake workflow]({INTAKE_WORKFLOW}) will open a draft app PR for that release.",
             "",
             f"Last checked: `{snapshot['checked_at']}`.",
         ]
@@ -169,7 +219,9 @@ def main(argv: list[str] | None = None) -> int:
     snapshot = make_snapshot(
         documents, datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z")
     )
-    changed = changed_sources(load_previous_body(args.previous_body), snapshot)
+    previous = load_previous_body(args.previous_body)
+    require_plausible(previous, snapshot)
+    changed = changed_sources(previous, snapshot)
     args.report.write_text(render_report(snapshot, changed), encoding="utf-8")
     args.output.write_text(
         json.dumps({"changed": bool(changed), "snapshot": snapshot}, indent=2) + "\n",

@@ -20,6 +20,8 @@ concurrency:
 
 jobs:
   watch:
+    # A fork must not open review issues or email its owner about this job.
+    if: github.repository == 'submersion-app/submersion'
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
@@ -35,20 +37,22 @@ jobs:
           ISSUE_JSON: ${{ runner.temp }}/site-catalogue-source-watch-issue.json
           PREVIOUS_BODY: ${{ runner.temp }}/site-catalogue-source-watch-previous.md
         run: |
-          gh issue list --state all --label "$WATCH_LABEL" --limit 1 \
+          gh issue list --state all --label "$WATCH_LABEL" --limit 100 \
             --json number,state,body > "$ISSUE_JSON"
           python3 - "$ISSUE_JSON" "$PREVIOUS_BODY" "$GITHUB_OUTPUT" <<'PY'
           import json
           import sys
           from pathlib import Path
 
-          issues = json.loads(Path(sys.argv[1]).read_text())
+          sys.path.insert(0, "scripts/datasets/site_catalogue")
+          from site_catalogue_source_watch import watch_issue
+
+          issue = watch_issue(json.loads(Path(sys.argv[1]).read_text()))
           output = Path(sys.argv[3])
-          if not issues:
+          if issue is None:
               Path(sys.argv[2]).write_text("")
               output.write_text("number=\nstate=\n")
           else:
-              issue = issues[0]
               Path(sys.argv[2]).write_text(issue.get("body") or "")
               output.write_text(
                   f"number={issue['number']}\nstate={issue['state']}\n"

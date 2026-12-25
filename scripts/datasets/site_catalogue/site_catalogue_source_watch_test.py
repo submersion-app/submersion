@@ -158,6 +158,76 @@ class SourceWatchTest(unittest.TestCase):
                 json.loads(unchanged_output.read_text(encoding="utf-8"))["changed"]
             )
 
+    def test_a_page_with_no_visible_text_is_refused(self):
+        for document in ("", "<html><script>app()</script></html>"):
+            with self.subTest(document=document):
+                empty = watch.make_snapshot({"opencaves": document}, "later")
+                with self.assertRaisesRegex(RuntimeError, "no visible text"):
+                    watch.require_plausible(None, empty)
+
+    def test_a_page_under_half_its_last_length_is_refused(self):
+        long_page = watch.make_snapshot({"opencaves": "<p>" + "cave " * 100 + "</p>"}, "t")
+        outage = watch.make_snapshot({"opencaves": "<p>Down for maintenance</p>"}, "later")
+        with self.assertRaisesRegex(RuntimeError, "https://opencaves.org/caves"):
+            watch.require_plausible(long_page, outage)
+
+    def test_an_ordinary_edit_or_a_first_run_is_accepted(self):
+        before = watch.make_snapshot({"opencaves": "<p>" + "cave " * 100 + "</p>"}, "t")
+        after = watch.make_snapshot({"opencaves": "<p>" + "cave " * 60 + "</p>"}, "later")
+        watch.require_plausible(before, after)
+        watch.require_plausible(None, after)
+
+    def test_a_saved_length_of_zero_or_none_accepts_a_shorter_page(self):
+        # The way out the error message gives when the page really shrank.
+        for saved in (0, None):
+            with self.subTest(saved=saved):
+                previous = json.loads(json.dumps(self.snapshot))
+                previous["sources"][0]["visible_chars"] = saved
+                watch.require_plausible(previous, self.snapshot)
+
+    def test_cli_keeps_the_old_state_when_the_page_is_an_outage(self):
+        with tempfile.TemporaryDirectory() as directory:
+            directory = Path(directory)
+            previous = directory / "previous.md"
+            long_page = watch.make_snapshot(
+                {"opencaves": "<p>" + "cave " * 100 + "</p>"}, "t"
+            )
+            previous.write_text(watch.render_report(long_page, []), encoding="utf-8")
+            report = directory / "report.md"
+            output = directory / "output.json"
+            with patch.object(watch, "fetch", return_value="<p>Down for maintenance</p>"):
+                with self.assertRaises(RuntimeError):
+                    watch.main(
+                        [
+                            "--previous-body",
+                            str(previous),
+                            "--report",
+                            str(report),
+                            "--output",
+                            str(output),
+                        ]
+                    )
+            self.assertFalse(report.exists())
+            self.assertFalse(output.exists())
+
+    def test_the_watch_issue_is_the_newest_one_the_watcher_wrote(self):
+        body = watch.render_report(self.snapshot, [])
+        by_hand = {"number": 9, "state": "OPEN", "body": "Add three Tulum caves"}
+        blank = {"number": 8, "state": "OPEN", "body": None}
+        newest = {"number": 7, "state": "CLOSED", "body": body}
+        older = {"number": 5, "state": "OPEN", "body": body}
+        self.assertEqual(watch.watch_issue([by_hand, blank, newest, older]), newest)
+        self.assertIsNone(watch.watch_issue([by_hand, blank]))
+        self.assertIsNone(watch.watch_issue([]))
+
+    def test_the_workflow_leaves_the_choice_of_issue_to_watch_issue(self):
+        workflow = Path(watch.__file__).parents[3].joinpath(
+            ".github", "workflows", "site-catalogue-source-watch.yml"
+        )
+        text = workflow.read_text(encoding="utf-8")
+        self.assertIn("watch_issue(", text)
+        self.assertNotIn("--limit 1 ", text)
+
     def test_script_entrypoint_runs_the_real_cli_with_mocked_network(self):
         with tempfile.TemporaryDirectory() as directory:
             directory = Path(directory)
@@ -184,6 +254,20 @@ class SourceWatchTest(unittest.TestCase):
         self.assertIn("OpenCaves cave catalogue", report)
         self.assertIn("submersion-app/site-catalogue", report)
         self.assertIn("source-watch-state:", report)
+
+    def test_report_links_work_from_an_issue(self):
+        # In an issue a relative link resolves below /issues/, not the repository.
+        report = watch.render_report(self.snapshot, self.snapshot["sources"])
+        self.assertIn(
+            "(https://github.com/submersion-app/submersion/actions/workflows/"
+            "site-catalogue-release.yml)",
+            report,
+        )
+        self.assertNotIn("](..", report)
+
+    def test_report_says_what_the_watched_page_cannot_show(self):
+        report = watch.render_report(self.snapshot, self.snapshot["sources"])
+        self.assertIn("does not raise this alert", report)
 
 
 if __name__ == "__main__":

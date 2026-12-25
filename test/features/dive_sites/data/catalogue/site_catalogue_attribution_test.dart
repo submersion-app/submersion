@@ -135,14 +135,21 @@ void main() {
   test('the sources kept apart from the ODbL database say so', () async {
     final text = await licenceText();
 
+    // The sentence covers the sources below it, so each one has to come
+    // after it: one credited above is offered under the ODbL.
+    const statement = 'The records of the five sources below';
     expect(text, contains('not licensed under the ODbL'));
+    expect(statement.allMatches(text), hasLength(1));
+    final [odbl, ownTerms] = text.split(statement);
     for (final publisher in [
       'New Jersey Department of Environmental Protection',
       'Division of Aquatic Resources',
       'Texas Parks and Wildlife Department',
       'N.C. Division of Marine Fisheries',
+      'OpenCaves and contributors',
     ]) {
-      expect(text, contains(publisher));
+      expect(ownTerms, contains(publisher));
+      expect(odbl, isNot(contains(publisher)));
     }
     expect(text, contains('may not be used commercially'));
     expect(text, contains('without alteration'));
