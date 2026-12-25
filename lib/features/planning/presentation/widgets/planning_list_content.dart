@@ -262,7 +262,7 @@ class _PlannedDivesSection extends ConsumerWidget {
             child: ListTile(
               contentPadding: const EdgeInsets.only(left: 76, right: 16),
               dense: true,
-              leading: const Icon(Icons.route, size: 20),
+              leading: const Icon(SubmersionIcons.divePlan, size: 20),
               title: Text(row.plan.name),
               subtitle: Text(
                 [
