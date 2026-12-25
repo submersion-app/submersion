@@ -62,15 +62,19 @@ class _DiveCenterContactCardEditorState
     super.dispose();
   }
 
-  /// Copies the phone number, while there is one and no WhatsApp number.
+  /// Copies the phone number, while there is one and no WhatsApp number. It
+  /// stands under the field: inside, a long label left no room to type.
   Widget? _sameAsPhoneButton(AppLocalizations l10n) {
     final phone = _session.valueOf(diveCenterPhoneField)?.trim() ?? '';
     final whatsapp = _session.valueOf(diveCenterWhatsappField)?.trim() ?? '';
     if (phone.isEmpty || whatsapp.isNotEmpty) return null;
-    return TextButton(
-      key: const ValueKey('dive-center-whatsapp-same-as-phone'),
-      onPressed: () => _session.set(diveCenterWhatsappField, phone),
-      child: Text(l10n.diveCenters_whatsapp_sameAsPhone),
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: TextButton(
+        key: const ValueKey('dive-center-whatsapp-same-as-phone'),
+        onPressed: () => _session.set(diveCenterWhatsappField, phone),
+        child: Text(l10n.diveCenters_whatsapp_sameAsPhone),
+      ),
     );
   }
 
@@ -78,6 +82,11 @@ class _DiveCenterContactCardEditorState
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final units = ref.watch(unitFormatterProvider);
+    // A number reads left to right in Arabic and Hebrew too, but stays on
+    // the side the page starts from.
+    final numberAlign = Directionality.of(context) == TextDirection.rtl
+        ? TextAlign.end
+        : TextAlign.start;
     return ListenableBuilder(
       listenable: _session,
       builder: (context, _) {
@@ -88,6 +97,8 @@ class _DiveCenterContactCardEditorState
             TextField(
               key: const ValueKey('dive-center-edit-phone'),
               controller: _phone.controller,
+              textDirection: TextDirection.ltr,
+              textAlign: numberAlign,
               keyboardType: TextInputType.phone,
               decoration: InputDecoration(
                 labelText: l10n.diveCenters_label_phone,
@@ -99,6 +110,8 @@ class _DiveCenterContactCardEditorState
             TextField(
               key: const ValueKey('dive-center-edit-whatsapp'),
               controller: _whatsapp.controller,
+              textDirection: TextDirection.ltr,
+              textAlign: numberAlign,
               // Not the phone keypad: a WhatsApp link fits here too.
               keyboardType: TextInputType.text,
               autocorrect: false,
@@ -107,9 +120,9 @@ class _DiveCenterContactCardEditorState
                 helperText: l10n.diveCenters_whatsapp_hint,
                 helperMaxLines: 3,
                 prefixIcon: const Icon(MdiIcons.whatsapp),
-                suffixIcon: _sameAsPhoneButton(l10n),
               ),
             ),
+            ?_sameAsPhoneButton(l10n),
             const SizedBox(height: 16),
             TextField(
               key: const ValueKey('dive-center-edit-email'),

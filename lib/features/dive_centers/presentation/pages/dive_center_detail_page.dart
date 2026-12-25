@@ -9,6 +9,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/core/icons/mdi_icons.dart';
 import 'package:submersion/core/util/whatsapp_uri.dart';
+import 'package:submersion/core/utils/bidi_isolate.dart';
 import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/features/dive_sites/presentation/helpers/site_link_launcher.dart';
 import 'package:submersion/features/change_log/presentation/widgets/change_log_history_menu_item.dart';
@@ -513,7 +514,7 @@ class _ContactTile extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      value,
+                      isolateForDirection(value, Directionality.of(context)),
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Theme.of(context).colorScheme.primary,
                       ),

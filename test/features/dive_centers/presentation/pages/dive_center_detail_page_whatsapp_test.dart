@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/icons/mdi_icons.dart';
+import 'package:submersion/core/utils/bidi_isolate.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_sites/presentation/helpers/site_link_launcher.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
@@ -26,6 +27,7 @@ void main() {
     String? phone,
     String? whatsapp,
     bool opens = true,
+    Locale locale = const Locale('en'),
   }) async {
     final opened = <Uri>[];
     await pumpDiveCenterPage(
@@ -39,6 +41,7 @@ void main() {
         createdAt: DateTime(2020),
         updatedAt: DateTime(2020),
       ),
+      locale: locale,
       extraOverrides: [
         siteLinkLauncherProvider.overrideWithValue((uri) async {
           opened.add(uri);
@@ -110,6 +113,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(copied, ['+62 812']);
     expect(opened, isEmpty);
+  });
+
+  testWidgets('the numbers read left to right in Hebrew', (tester) async {
+    await pump(
+      tester,
+      phone: '+62 361 555 0188',
+      whatsapp: '+62 812 3456 7890',
+      locale: const Locale('he'),
+    );
+    for (final number in ['+62 361 555 0188', '+62 812 3456 7890']) {
+      final shown = isolateForDirection(number, TextDirection.rtl);
+      expect(find.text(shown), findsOneWidget);
+    }
   });
 
   testWidgets('the phone tile does not open WhatsApp', (tester) async {

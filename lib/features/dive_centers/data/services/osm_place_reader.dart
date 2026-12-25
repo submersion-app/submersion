@@ -1,4 +1,5 @@
 import 'package:submersion/core/services/location_service.dart';
+import 'package:submersion/core/text/ascii_digits.dart';
 import 'package:submersion/core/util/whatsapp_uri.dart';
 import 'package:submersion/features/dive_centers/domain/entities/osm_place.dart';
 
@@ -82,10 +83,12 @@ OsmPlace? _readPlace(Object? entry) {
       'contact:mobile',
     ]),
     // `yes` says only that the place is on WhatsApp.
-    whatsapp: _firstOfList(tags, const [
-      'contact:whatsapp',
-      'whatsapp',
-    ], where: (v) => v.contains(RegExp(r'\d')) || whatsAppUri(v) != null),
+    whatsapp: _firstOfList(
+      tags,
+      const ['contact:whatsapp', 'whatsapp'],
+      where: (v) =>
+          _anyDigit.hasMatch(asciiDigits(v)) || whatsAppUri(v) != null,
+    ),
     email: _firstOfList(tags, const ['email', 'contact:email']),
     website: _firstOfList(tags, const [
       'website',
@@ -149,6 +152,8 @@ final RegExp _nextWebsite = RegExp(
   r';(?=\s|$|https?://|[^\s/?#=;.]+(?:\.[^\s/?#=;.]+)+(?:[/?#;\s]|$))',
   caseSensitive: false,
 );
+
+final RegExp _anyDigit = RegExp(r'\d');
 
 /// The first value under the first of [keys] that has one: OpenStreetMap
 /// lists several values of a tag separated by semicolons. One that [where]

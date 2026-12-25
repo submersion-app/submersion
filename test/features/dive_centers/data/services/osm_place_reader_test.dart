@@ -167,6 +167,9 @@ void main() {
         tagged({'whatsapp': 'https://wa.me/message/ABCDEF'}).whatsapp,
         'https://wa.me/message/ABCDEF',
       );
+      // In Arabic digits.
+      final arabic = '+${String.fromCharCodes([0x662, 0x660, 0x661])}';
+      expect(tagged({'whatsapp': arabic}).whatsapp, arabic);
     });
 
     // Mappers also use the tag to say only that a place is on WhatsApp.

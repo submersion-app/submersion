@@ -23,6 +23,7 @@ void main() {
   );
 
   const whatsapp = ValueKey('dive-center-edit-whatsapp');
+  const phone = ValueKey('dive-center-edit-phone');
   const sameAsPhone = ValueKey('dive-center-whatsapp-same-as-phone');
 
   Future<EditSession<DiveCenter>> pump(
@@ -62,6 +63,25 @@ void main() {
     expect(session.working.phone, isNull);
   });
 
+  testWidgets('numbers read left to right in Hebrew', (tester) async {
+    await pump(
+      tester,
+      center(phone: '+62 361 555 0188', whatsapp: '+62 812 3456 7890'),
+      locale: 'he',
+    );
+    for (final field in [phone, whatsapp]) {
+      final text = tester.widget<EditableText>(
+        find.descendant(
+          of: find.byKey(field),
+          matching: find.byType(EditableText),
+        ),
+      );
+      expect(text.textDirection, TextDirection.ltr);
+      // Still on the side the page starts from.
+      expect(text.textAlign, TextAlign.end);
+    }
+  });
+
   testWidgets('Same as phone copies the phone number, once', (tester) async {
     final session = await pump(tester, center(phone: '+62 361 555 0188'));
     await tester.tap(find.byKey(sameAsPhone));
@@ -77,10 +97,7 @@ void main() {
   ) async {
     await pump(tester, center());
     expect(find.byKey(sameAsPhone), findsNothing);
-    await tester.enterText(
-      find.byKey(const ValueKey('dive-center-edit-phone')),
-      '+62 361',
-    );
+    await tester.enterText(find.byKey(phone), '+62 361');
     await tester.pump();
     expect(find.byKey(sameAsPhone), findsOneWidget);
     await tester.enterText(find.byKey(whatsapp), '+62 812');
@@ -116,9 +133,16 @@ void main() {
         textScale: 2,
       );
       expect(tester.takeException(), isNull);
-      final field = tester.getRect(find.byKey(whatsapp));
+      // The button takes no room from the number.
+      Size typing(Key field) => tester.getSize(
+        find.descendant(
+          of: find.byKey(field),
+          matching: find.byType(EditableText),
+        ),
+      );
+      expect(typing(whatsapp).width, typing(phone).width);
       final button = tester.getRect(find.byKey(sameAsPhone));
-      expect(field.expandToInclude(button), field);
+      expect(button.overlaps(tester.getRect(find.byKey(whatsapp))), isFalse);
       await tester.tap(find.byKey(sameAsPhone));
       expect(session.working.whatsapp, '+62 361 555 0188');
     });

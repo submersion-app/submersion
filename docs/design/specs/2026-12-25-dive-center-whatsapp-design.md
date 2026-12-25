@@ -50,8 +50,9 @@ already.
 
 **Editor.** A WhatsApp field under Phone in the Contact card, with the
 WhatsApp icon and the note "Include the country code, such as +62". While it
-is empty and Phone is not, a **Same as phone** button copies the phone number
-in. Nothing typed here blocks a save.
+is empty and Phone is not, a **Same as phone** button under it copies the
+phone number in. Nothing typed here blocks a save. Numbers read left to right
+in Arabic and Hebrew too, here and on the center's page.
 
 **Center page.** A WhatsApp tile under Phone, only when there is a number. A
 tap opens the chat, a long press copies the number, as on the other tiles.
@@ -61,8 +62,10 @@ tap opens the chat, a long press copies the number, as on the other tiles.
 | Stored | Opens |
 | --- | --- |
 | `+62 812-3456-7890` or `0062 812 3456 7890` | `https://wa.me/6281234567890` |
-| A `wa.me` or `whatsapp.com` link | That link, over https |
-| A number with no country code (`0812 3456 7890`) | Nothing. A message asks for the country code. |
+| `+62 0812 3456 7890` | The same chat, without the zero dialled only inside the country. It stays where numbers keep it, such as Italy. |
+| The number in Arabic, Persian or full-width digits | The same chat |
+| A `wa.me` or `whatsapp.com` link, with or without text around it | That link, over https |
+| A number with no country code (`0812 3456 7890`), or dialled from Australia or Asia (`0011 62 ...`, `001 65 ...`) | Nothing. A message asks for the country code. |
 | A number and a note in words (`+62 812 3456 7890 (WA)`) | The chat with that number. |
 | Two numbers, or a note with digits (`... / 4568`, `... (24h)`) | Nothing, with the same message. Running the digits together would open a stranger's chat. |
 
