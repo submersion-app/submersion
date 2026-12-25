@@ -63,6 +63,8 @@ tap opens the chat, a long press copies the number, as on the other tiles.
 | `+62 812-3456-7890` or `0062 812 3456 7890` | `https://wa.me/6281234567890` |
 | A `wa.me` or `whatsapp.com` link | That link, over https |
 | A number with no country code (`0812 3456 7890`) | Nothing. A message asks for the country code. |
+| A number and a note in words (`+62 812 3456 7890 (WA)`) | The chat with that number. |
+| Two numbers, or a note with digits (`... / 4568`, `... (24h)`) | Nothing, with the same message. Running the digits together would open a stranger's chat. |
 
 `wa.me` opens the app where it is installed and a web page where it is not, so
 it needs no per-platform setup. If nothing can open it, a message says so.

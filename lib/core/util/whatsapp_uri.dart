@@ -6,7 +6,8 @@ import 'package:submersion/core/util/phone_uri.dart';
 /// number with its country code. WhatsApp takes the full international
 /// number and nothing else, so one without its country code (`0812...`)
 /// opens nothing rather than a chat with whoever has the number a guess
-/// would give. Two numbers in one text are not run together either.
+/// would give. Digits that may belong to a second number or a note open
+/// nothing either, rather than being run on to the first number.
 Uri? whatsAppUri(String text) => _whatsAppLink(text) ?? _chatWith(text);
 
 /// [text] as a link to WhatsApp's own site, always over https.
@@ -19,7 +20,10 @@ Uri? _whatsAppLink(String text) {
 }
 
 Uri? _chatWith(String text) {
-  final number = text.replaceFirst(_note, '');
+  final note = text.indexOf(_note);
+  // Digits touching a letter may be the note's ("2nd floor", "(24h)").
+  if (note > 0 && text[note - 1].contains(RegExp(r'\d'))) return null;
+  final number = note < 0 ? text : text.substring(0, note);
   if (_secondNumber.hasMatch(number)) return null;
   final path = phoneUri(number).path;
   final digits = path.startsWith('+')
@@ -42,10 +46,16 @@ final RegExp _note = RegExp(
   dotAll: true,
 );
 
-/// A number after another. A slash counts only after a whole number, since
-/// some countries write one after the area code (`+49 171/1234567`).
+/// More digits after a number that are not part of it: a second number, or a
+/// note. Some marks also come inside a number, so they count only once
+/// enough digits stand before them: a slash (`+49 171/1234567`), a
+/// parenthesis (`+1 (305) 555 0188`) and a dash with spaces around it
+/// (`+55 11 91234 - 5678`).
 final RegExp _secondNumber = RegExp(
-  r'\d\D*[+,;&\n]\D*\d|(?:\d[^\d/]*){8,}/\D*\d',
+  r'\d\D*[+,;&|\n]\D*\d'
+  r'|(?:\d[^\d/(]*){8,}[/(]\D*\d'
+  r'|(?:\d\D*?){10,}\s\p{Pd}\s\D*\d',
+  unicode: true,
 );
 
 /// A country code and number, 15 digits at most (E.164). No country code
