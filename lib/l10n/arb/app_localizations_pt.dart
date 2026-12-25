@@ -47335,6 +47335,35 @@ class AppLocalizationsPt extends AppLocalizations {
       'Galeria, arquivos e opções de importação';
 
   @override
+  String get settings_playOriginals_title => 'Reproduzir originais';
+
+  @override
+  String get settings_playOriginals_description =>
+      'Para vídeos do Immich e de álbuns compartilhados do Synology. Os originais podem ter vários GB.';
+
+  @override
+  String get settings_playOriginals_never => 'Nunca';
+
+  @override
+  String get settings_playOriginals_onWifi => 'No Wi-Fi';
+
+  @override
+  String get settings_playOriginals_always => 'Sempre';
+
+  @override
+  String get settings_scanQuality_title => 'Analisar vídeos em';
+
+  @override
+  String get settings_scanQuality_description =>
+      'Para vídeos do Immich e de álbuns compartilhados do Synology, quando você toca em Analisar. As análises automáticas usam a cópia menor.';
+
+  @override
+  String get settings_scanQuality_smaller => 'Cópia menor';
+
+  @override
+  String get settings_scanQuality_original => 'Original';
+
+  @override
   String get settings_photosMedia_networkSources_title => 'Fontes de rede';
 
   @override

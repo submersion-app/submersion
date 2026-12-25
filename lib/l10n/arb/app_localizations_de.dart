@@ -47253,6 +47253,35 @@ class AppLocalizationsDe extends AppLocalizations {
       'Galerie, Dateien und Importoptionen';
 
   @override
+  String get settings_playOriginals_title => 'Originale abspielen';
+
+  @override
+  String get settings_playOriginals_description =>
+      'Für Videos aus Immich und geteilten Synology-Alben. Originale können mehrere GB groß sein.';
+
+  @override
+  String get settings_playOriginals_never => 'Nie';
+
+  @override
+  String get settings_playOriginals_onWifi => 'Im WLAN';
+
+  @override
+  String get settings_playOriginals_always => 'Immer';
+
+  @override
+  String get settings_scanQuality_title => 'Videos analysieren als';
+
+  @override
+  String get settings_scanQuality_description =>
+      'Für Videos aus Immich und geteilten Synology-Alben, wenn du auf „Analysieren“ tippst. Automatische Analysen nutzen die kleinere Kopie.';
+
+  @override
+  String get settings_scanQuality_smaller => 'Kleinere Kopie';
+
+  @override
+  String get settings_scanQuality_original => 'Original';
+
+  @override
   String get settings_photosMedia_networkSources_title => 'Netzwerkquellen';
 
   @override

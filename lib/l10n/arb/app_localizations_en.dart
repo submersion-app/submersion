@@ -46593,6 +46593,35 @@ class AppLocalizationsEn extends AppLocalizations {
       'Gallery, files and import options';
 
   @override
+  String get settings_playOriginals_title => 'Play originals';
+
+  @override
+  String get settings_playOriginals_description =>
+      'For videos from Immich and Synology shared albums. Originals can be several GB.';
+
+  @override
+  String get settings_playOriginals_never => 'Never';
+
+  @override
+  String get settings_playOriginals_onWifi => 'On Wi-Fi';
+
+  @override
+  String get settings_playOriginals_always => 'Always';
+
+  @override
+  String get settings_scanQuality_title => 'Scan videos at';
+
+  @override
+  String get settings_scanQuality_description =>
+      'For videos from Immich and Synology shared albums, when you tap Analyse. Automatic scans use the smaller copy.';
+
+  @override
+  String get settings_scanQuality_smaller => 'Smaller copy';
+
+  @override
+  String get settings_scanQuality_original => 'Original';
+
+  @override
   String get settings_photosMedia_networkSources_title => 'Network sources';
 
   @override

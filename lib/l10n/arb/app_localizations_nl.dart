@@ -47048,6 +47048,35 @@ class AppLocalizationsNl extends AppLocalizations {
       'Galerij, bestanden en importopties';
 
   @override
+  String get settings_playOriginals_title => 'Originelen afspelen';
+
+  @override
+  String get settings_playOriginals_description =>
+      'Voor video\'s uit Immich en gedeelde Synology-albums. Originelen kunnen meerdere GB groot zijn.';
+
+  @override
+  String get settings_playOriginals_never => 'Nooit';
+
+  @override
+  String get settings_playOriginals_onWifi => 'Op wifi';
+
+  @override
+  String get settings_playOriginals_always => 'Altijd';
+
+  @override
+  String get settings_scanQuality_title => 'Video\'s analyseren als';
+
+  @override
+  String get settings_scanQuality_description =>
+      'Voor video\'s uit Immich en gedeelde Synology-albums, wanneer je op Analyseren tikt. Automatische analyses gebruiken de kleinere kopie.';
+
+  @override
+  String get settings_scanQuality_smaller => 'Kleinere kopie';
+
+  @override
+  String get settings_scanQuality_original => 'Origineel';
+
+  @override
   String get settings_photosMedia_networkSources_title => 'Netwerkbronnen';
 
   @override

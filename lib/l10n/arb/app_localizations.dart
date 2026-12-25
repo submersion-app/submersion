@@ -73408,6 +73408,60 @@ abstract class AppLocalizations {
   /// **'Gallery, files and import options'**
   String get settings_photosMedia_photoSources_subtitle;
 
+  /// Settings, Photos & videos (issue #6158): when a video from a photo server opens at its original rather than the server's smaller copy; the choices are settings_playOriginals_never, _onWifi and _always
+  ///
+  /// In en, this message translates to:
+  /// **'Play originals'**
+  String get settings_playOriginals_title;
+
+  /// Subtitle of the settings_playOriginals_title setting
+  ///
+  /// In en, this message translates to:
+  /// **'For videos from Immich and Synology shared albums. Originals can be several GB.'**
+  String get settings_playOriginals_description;
+
+  /// Choice of the settings_playOriginals_title setting: always start with the smaller copy
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get settings_playOriginals_never;
+
+  /// Choice of the settings_playOriginals_title setting: start with the original while the device is on Wi-Fi or a cable
+  ///
+  /// In en, this message translates to:
+  /// **'On Wi-Fi'**
+  String get settings_playOriginals_onWifi;
+
+  /// Choice of the settings_playOriginals_title setting: start with the original on any network
+  ///
+  /// In en, this message translates to:
+  /// **'Always'**
+  String get settings_playOriginals_always;
+
+  /// Settings, Marine life identification (issue #6158): which copy of a server video Analyse reads; followed by settings_scanQuality_smaller or settings_scanQuality_original
+  ///
+  /// In en, this message translates to:
+  /// **'Scan videos at'**
+  String get settings_scanQuality_title;
+
+  /// Subtitle of the settings_scanQuality_title setting; Analyse is the labels menu action media_labels_analyse
+  ///
+  /// In en, this message translates to:
+  /// **'For videos from Immich and Synology shared albums, when you tap Analyse. Automatic scans use the smaller copy.'**
+  String get settings_scanQuality_description;
+
+  /// Choice of the settings_scanQuality_title setting: the smaller copy the server made of the video
+  ///
+  /// In en, this message translates to:
+  /// **'Smaller copy'**
+  String get settings_scanQuality_smaller;
+
+  /// Choice of the settings_scanQuality_title setting: the video as it was uploaded to the server
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get settings_scanQuality_original;
+
   /// No description provided for @settings_photosMedia_networkSources_title.
   ///
   /// In en, this message translates to:

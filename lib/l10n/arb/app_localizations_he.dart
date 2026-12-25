@@ -46223,6 +46223,35 @@ class AppLocalizationsHe extends AppLocalizations {
       'גלריה, קבצים ואפשרויות ייבוא';
 
   @override
+  String get settings_playOriginals_title => 'הפעלת סרטוני מקור';
+
+  @override
+  String get settings_playOriginals_description =>
+      'לסרטונים מ-Immich ומאלבומים משותפים של Synology. סרטון מקור יכול להגיע לכמה GB.';
+
+  @override
+  String get settings_playOriginals_never => 'אף פעם';
+
+  @override
+  String get settings_playOriginals_onWifi => 'ב-Wi-Fi';
+
+  @override
+  String get settings_playOriginals_always => 'תמיד';
+
+  @override
+  String get settings_scanQuality_title => 'ניתוח סרטונים לפי';
+
+  @override
+  String get settings_scanQuality_description =>
+      'לסרטונים מ-Immich ומאלבומים משותפים של Synology, בהקשה על ניתוח. ניתוחים אוטומטיים משתמשים בעותק הקטן יותר.';
+
+  @override
+  String get settings_scanQuality_smaller => 'עותק קטן יותר';
+
+  @override
+  String get settings_scanQuality_original => 'מקור';
+
+  @override
   String get settings_photosMedia_networkSources_title => 'מקורות רשת';
 
   @override

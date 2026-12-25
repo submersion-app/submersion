@@ -44474,6 +44474,35 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_photosMedia_photoSources_subtitle => '图库、文件与导入选项';
 
   @override
+  String get settings_playOriginals_title => '播放原始视频';
+
+  @override
+  String get settings_playOriginals_description =>
+      '适用于 Immich 和 Synology 共享相册中的视频。原始视频可能有数 GB。';
+
+  @override
+  String get settings_playOriginals_never => '从不';
+
+  @override
+  String get settings_playOriginals_onWifi => '使用 Wi-Fi 时';
+
+  @override
+  String get settings_playOriginals_always => '始终';
+
+  @override
+  String get settings_scanQuality_title => '视频分析画质';
+
+  @override
+  String get settings_scanQuality_description =>
+      '适用于 Immich 和 Synology 共享相册中的视频，在你点按“分析”时生效。自动分析使用较小副本。';
+
+  @override
+  String get settings_scanQuality_smaller => '较小副本';
+
+  @override
+  String get settings_scanQuality_original => '原始视频';
+
+  @override
   String get settings_photosMedia_networkSources_title => '网络来源';
 
   @override

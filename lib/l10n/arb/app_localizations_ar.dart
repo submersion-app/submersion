@@ -48121,6 +48121,35 @@ class AppLocalizationsAr extends AppLocalizations {
       'المعرض والملفات وخيارات الاستيراد';
 
   @override
+  String get settings_playOriginals_title => 'تشغيل النسخ الأصلية';
+
+  @override
+  String get settings_playOriginals_description =>
+      'لمقاطع الفيديو من Immich وألبومات Synology المشتركة. قد يبلغ حجم الأصل عدة غيغابايت.';
+
+  @override
+  String get settings_playOriginals_never => 'أبدًا';
+
+  @override
+  String get settings_playOriginals_onWifi => 'عبر Wi-Fi';
+
+  @override
+  String get settings_playOriginals_always => 'دائمًا';
+
+  @override
+  String get settings_scanQuality_title => 'جودة تحليل الفيديو';
+
+  @override
+  String get settings_scanQuality_description =>
+      'لمقاطع الفيديو من Immich وألبومات Synology المشتركة، عند النقر على \"تحليل\". يستخدم التحليل التلقائي النسخة الأصغر.';
+
+  @override
+  String get settings_scanQuality_smaller => 'النسخة الأصغر';
+
+  @override
+  String get settings_scanQuality_original => 'الأصل';
+
+  @override
   String get settings_photosMedia_networkSources_title => 'مصادر الشبكة';
 
   @override
