@@ -84,6 +84,7 @@ Future<void> editOverheadJunction(
     context,
     label: junction.label,
     knownLabels: known,
+    editing: true,
   );
   if (label == null || !context.mounted) return;
   final order = overheadSegmentOrder(ref.read(divePlanNotifierProvider));

@@ -374,6 +374,23 @@ void main() {
     });
   });
 
+  test('a heading that cannot be read leaves the route whole', () {
+    // It only draws the sketch: dropping the overhead settings for it would
+    // cost the diver the exit.
+    const raw = {
+      'segments': [
+        {'id': 0, 'heading': 'bad', 'against': 5},
+      ],
+    };
+    expect(
+      routeEntryMapIsWhole(raw, placed: (_) => true, atStart: (_) => false),
+      isTrue,
+    );
+    final read = SegmentRoute.fromJson(raw['segments']!.single);
+    expect(read.headingDeg, isNull);
+    expect(read.againstMetersPerMinute, 5);
+  });
+
   group('compiled markers', () {
     List<(RouteMarkerKind, String, String)> kinds(RouteEntry entry) => [
       for (final m in compileRouteEntry(entry, order).markers)

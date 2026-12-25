@@ -374,7 +374,8 @@ class RouteEntry extends Equatable {
 
 /// Whether this build reads all of [raw], a stored route entry, that shapes
 /// the route: every T and every segment [placed], every current and every
-/// start readable (see `overheadMapIsWhole`).
+/// start readable (see `overheadMapIsWhole`). A heading only draws the sketch,
+/// so one that cannot be read is left out and the route is still whole.
 bool routeEntryMapIsWhole(
   Object? raw, {
   required bool Function(Object? place) placed,

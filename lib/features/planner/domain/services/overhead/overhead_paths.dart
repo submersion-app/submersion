@@ -139,7 +139,8 @@ List<PassageStep>? cheapestPath(
 
 /// Whether a passage from [from] to [to] runs towards the entrance: [to]
 /// is a node the team has already reached, nearer the entrance than
-/// [from] through [passages], timed without current. A passage into a
+/// [from] through [passages], by time and without current. Never by gas: a
+/// stored plan's currents were entered with this reading. A passage into a
 /// new node runs away from it.
 bool passageLeadsOut(
   List<RoutePassage> passages,

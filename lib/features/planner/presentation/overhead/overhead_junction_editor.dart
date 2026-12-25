@@ -17,21 +17,29 @@ String nextJunctionLabel(Iterable<String> used) {
 
 /// Asks for the name of a T reached (issue #6156) and returns it, or null
 /// when the diver cancels. [knownLabels] are the Ts reached before it: one of
-/// them means the team is back there by another passage.
+/// them means the team is back there by another passage. [editing] a T
+/// already in the list, the dialog says so.
 Future<String?> showOverheadJunctionEditor(
   BuildContext context, {
   required String label,
   required List<String> knownLabels,
+  bool editing = false,
 }) => showDialog<String>(
   context: context,
-  builder: (context) => _JunctionEditor(label: label, knownLabels: knownLabels),
+  builder: (context) =>
+      _JunctionEditor(label: label, knownLabels: knownLabels, editing: editing),
 );
 
 class _JunctionEditor extends StatefulWidget {
-  const _JunctionEditor({required this.label, required this.knownLabels});
+  const _JunctionEditor({
+    required this.label,
+    required this.knownLabels,
+    required this.editing,
+  });
 
   final String label;
   final List<String> knownLabels;
+  final bool editing;
 
   @override
   State<_JunctionEditor> createState() => _JunctionEditorState();
@@ -56,7 +64,11 @@ class _JunctionEditorState extends State<_JunctionEditor> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return AlertDialog(
-      title: Text(l10n.plannerOverhead_t_add),
+      title: Text(
+        widget.editing
+            ? l10n.plannerOverhead_t_edit
+            : l10n.plannerOverhead_t_add,
+      ),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,

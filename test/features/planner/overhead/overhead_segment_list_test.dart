@@ -385,6 +385,13 @@ void main() {
     final container = await _sidePassage(tester, withSegmentAfter: true);
     await tester.tap(find.text('T1 reached'));
     await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Edit T'),
+      ),
+      findsOneWidget,
+    );
     await tester.enterText(find.byKey(const Key('overheadJunctionLabel')), 'A');
     await tester.pump();
     await tester.tap(find.byKey(const Key('overheadJunctionSave')));

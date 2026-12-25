@@ -87,6 +87,53 @@ void main() {
     expect(route.generatedAfter['']!.every((s) => s.targetDepth <= 10), isTrue);
   });
 
+  test('an older plan keeps the side of its currents where the way that needs '
+      'the least gas is not the shortest', () {
+    // X is 5 minutes from T1 at 40 m, Y 8 minutes at 10 m: Y is farther by
+    // time and nearer by gas. The link from X to Y runs away from the
+    // entrance, as the older version read it.
+    RouteMarker marker(
+      String after,
+      RouteMarkerKind kind,
+      String label, [
+      PassageInfo next = PassageInfo.empty,
+    ]) => RouteMarker(
+      id: '$after-$label',
+      afterSegmentId: after,
+      kind: kind,
+      label: label,
+      next: next,
+    );
+    final plan = _plan(
+      [
+        _seg('in', 10, 1),
+        _seg('deep', 40, 5),
+        _seg('shallow', 10, 8),
+        _seg('link', 10, 4),
+      ],
+      PlanOverhead(
+        markers: [
+          marker('in', RouteMarkerKind.junction, 'T1'),
+          marker('deep', RouteMarkerKind.junction, 'X'),
+          marker('deep', RouteMarkerKind.turnBack, 'T1'),
+          marker('shallow', RouteMarkerKind.junction, 'Y'),
+          marker(
+            'shallow',
+            RouteMarkerKind.turnBack,
+            'X',
+            const PassageInfo(currentMetersPerMinute: 5),
+          ),
+          marker('link', RouteMarkerKind.junction, 'Y'),
+        ],
+      ),
+    );
+    expect(overheadRouteFor(plan)!.passages.last.swumOut, isFalse);
+    final link = withRouteEntry(plan).overhead!.entry!.segment('link');
+    expect(link.startsAt, 'X');
+    // Positive is against the team, before and after.
+    expect(link.againstMetersPerMinute, 5);
+  });
+
   test('a loop drops out of the way back once it is closed', () {
     final segments = [
       _seg('in', 20, 5),
