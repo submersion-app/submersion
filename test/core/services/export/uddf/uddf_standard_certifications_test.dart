@@ -25,7 +25,7 @@ $extra
 </uddf>''';
 
 List<Map<String, dynamic>> _parse(String cards, {String buddies = ''}) =>
-    UddfStandardCertifications.parse(
+    UddfStandardCertifications.ofOwner(
       XmlDocument.parse(_uddf(cards, buddies: buddies)).rootElement,
     );
 
@@ -85,7 +85,7 @@ void main() {
         '<certification><level>Bronze</level></certification>',
       ).single;
 
-      expect(cert['agency'], CertificationAgency.other.name);
+      expect(cert['agency'], CertificationAgency.other);
     });
 
     test('skips a card with nothing to name it by', () {
@@ -167,22 +167,44 @@ void main() {
       expect(cert['cardNumber'], '0601AB1234');
     });
 
-    test('reads a buddy card from the education block', () async {
+    test('reads every card of a buddy from the education block', () async {
       final result = await UddfFullImportService().importAllDataFromUddf(
         _uddf(
-          _fullCard,
+          '',
           buddies:
               '<buddy id="b1"><personal><firstname>Sam</firstname>'
               '<lastname>Jones</lastname></personal><education>'
-              '<certification><level>Rescue Diver</level>'
+              '$_fullCard<certification><level>Rescue Diver</level>'
               '<organization>SSI</organization></certification>'
               '</education></buddy>',
         ),
       );
 
+      expect(result.certifications, isEmpty);
+      final cards = result.buddies.single['certifications'] as List;
+      expect(
+        [for (final card in cards) (card as Map)['name']],
+        ['Open Water Diver', 'Rescue Diver'],
+      );
+      expect((cards.first as Map)['cardNumber'], '0601AB1234');
+    });
+
+    test('a card Submersion wrote for a buddy is not read twice', () async {
+      const card =
+          '<certification><level>Rescue Diver</level>'
+          '<organization>SSI</organization></certification>';
+      final result = await UddfFullImportService().importAllDataFromUddf(
+        _uddf(
+          '',
+          buddies:
+              '<buddy id="b1"><personal><firstname>Sam</firstname></personal>'
+              '$card<education>$card</education></buddy>',
+        ),
+      );
+
       final buddy = result.buddies.single;
       expect(buddy['certificationLevel'], 'Rescue Diver');
-      expect(buddy['certificationAgency'], CertificationAgency.ssi);
+      expect(buddy.containsKey('certifications'), isFalse);
     });
 
     test('a Submersion backup keeps its own cards, with no copy', () async {

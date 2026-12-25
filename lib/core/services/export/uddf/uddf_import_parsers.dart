@@ -1074,15 +1074,9 @@ class UddfImportParsers {
       buddy['country'] = getElementText(addressElement, 'country');
     }
 
-    // Submersion writes a buddy's card directly under <buddy>; the UDDF
-    // specification puts it under <education>, as other apps do (#6150).
-    final certElement =
-        buddyElement.getElement('certification') ??
-        buddyElement.getElement('education')?.getElement('certification');
+    final certElement = buddyElement.findElements('certification').firstOrNull;
     if (certElement != null) {
-      final level =
-          getElementText(certElement, 'level') ??
-          getElementText(certElement, 'specialty');
+      final level = getElementText(certElement, 'level');
       // A name that matches no built-in stays as text: the importer finds
       // or creates the custom agency it names (issue #690).
       if (level != null) {
@@ -1090,9 +1084,7 @@ class UddfImportParsers {
             parseEnumValue(level, enums.CertificationLevel.values) ??
             _nonBlank(level);
       }
-      final agency =
-          getElementText(certElement, 'agency') ??
-          getElementText(certElement, 'organization');
+      final agency = getElementText(certElement, 'agency');
       if (agency != null) {
         buddy['certificationAgency'] =
             parseEnumValue(agency, enums.CertificationAgency.values) ??

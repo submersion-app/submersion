@@ -3,10 +3,11 @@ import 'package:xml/xml.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/services/export/uddf/uddf_import_parsers.dart';
 
-/// The diver's certifications in the standard UDDF place (issue #6150).
+/// Certifications in the standard UDDF place (issue #6150).
 ///
-/// Other dive logs write them where the UDDF specification puts them, not in
-/// Submersion's private `<applicationdata><submersion><certifications>`:
+/// Other dive logs write them where the UDDF specification puts them, under
+/// the `<education>` of the owner or a buddy, not in Submersion's private
+/// `<applicationdata><submersion><certifications>`:
 ///
 /// ```xml
 /// <diver>
@@ -35,12 +36,20 @@ import 'package:submersion/core/services/export/uddf/uddf_import_parsers.dart';
 abstract final class UddfStandardCertifications {
   /// Every named card of the logbook owner, as the maps
   /// [UddfImportParsers.parseCertification] produces.
-  static List<Map<String, dynamic>> parse(XmlElement uddfElement) => [
+  static List<Map<String, dynamic>> ofOwner(XmlElement uddfElement) => [
     for (final diver in uddfElement.findElements('diver'))
       for (final owner in diver.findElements('owner'))
-        for (final education in owner.findElements('education'))
-          for (final certElement in education.findElements('certification'))
-            ?_parseCard(certElement, diver),
+        ...ofPerson(owner, diver: diver),
+  ];
+
+  /// Every named card of [person], an `<owner>` or a `<buddy>` of [diver].
+  static List<Map<String, dynamic>> ofPerson(
+    XmlElement person, {
+    required XmlElement diver,
+  }) => [
+    for (final education in person.findElements('education'))
+      for (final certElement in education.findElements('certification'))
+        ?_parseCard(certElement, diver),
   ];
 
   /// One card, or null when neither a level nor a specialty names it.
@@ -60,8 +69,7 @@ abstract final class UddfStandardCertifications {
       'level': title,
       // The importer reads a missing agency as PADI, which would credit the
       // card to an agency the file never named.
-      'agency':
-          _text(certElement, 'organization') ?? CertificationAgency.other.name,
+      'agency': _text(certElement, 'organization') ?? CertificationAgency.other,
       'cardNumber': _text(certElement, 'certificatenumber'),
       'instructorName': _instructorName(certElement, diver),
       'issueDate': _date(certElement, 'issuedate'),

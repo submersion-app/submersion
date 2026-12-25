@@ -164,6 +164,15 @@ class UddfFullImportService {
       for (final buddyElement in diverElement.findElements('buddy')) {
         final buddyData = UddfImportParsers.parseFullBuddy(buddyElement);
         if (buddyData.isNotEmpty && buddyData['name'] != null) {
+          // Submersion writes a buddy's card directly under <buddy>; other
+          // apps write any number under <education> (issue #6150).
+          if (buddyElement.getElement('certification') == null) {
+            final cards = UddfStandardCertifications.ofPerson(
+              buddyElement,
+              diver: diverElement,
+            );
+            if (cards.isNotEmpty) buddyData['certifications'] = cards;
+          }
           final buddyId = buddyElement.getAttribute('id');
           if (buddyId != null) {
             buddyMap[buddyId] = buddyData;
@@ -395,7 +404,7 @@ class UddfFullImportService {
 
     // Standard UDDF location: <diver><owner><education><certification>
     // (issue #6150). A Submersion <certifications> block replaces these.
-    certifications.addAll(UddfStandardCertifications.parse(uddfElement));
+    certifications.addAll(UddfStandardCertifications.ofOwner(uddfElement));
 
     final appDataElement = uddfElement
         .findElements('applicationdata')
