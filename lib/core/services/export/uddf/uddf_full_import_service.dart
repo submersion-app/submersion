@@ -213,7 +213,10 @@ class UddfFullImportService {
 
     // Dive centers declared the standard way, as <divebase> elements, read
     // before the dives so a dive's <link> to one resolves (#6149).
-    final diveBases = UddfDiveBases.parse(uddfElement);
+    final diveBases = UddfDiveBases.parse(
+      uddfElement,
+      siteAliases: folded.aliases,
+    );
 
     // Parse trips. Submersion writes one <divetrip> per trip, carrying the
     // trip's fields directly; UDDF 3.2 and Subsurface's exporter instead wrap
@@ -355,11 +358,13 @@ class UddfFullImportService {
             if (diveData.remove(_unresolvedSiteRefKey) == true) {
               divesMissingSite++;
             }
-            // The operator a dive names outranks the center its trip or site
-            // suggests; UddfOperatorCenters links that one below.
-            if (diveData['diveCenterRef'] == null &&
-                diveData['diveOperator'] == null) {
-              final base = diveBases.inferredFor(diveElement);
+            // An operator this does not settle on a base is linked by
+            // UddfOperatorCenters below.
+            if (diveData['diveCenterRef'] == null) {
+              final base = diveBases.inferredFor(
+                diveElement,
+                operator: diveData['diveOperator'] as String?,
+              );
               if (base != null) diveData['diveCenterRef'] = base;
             }
             dives.add(diveData);

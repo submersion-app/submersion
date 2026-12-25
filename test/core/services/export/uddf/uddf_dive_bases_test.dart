@@ -253,6 +253,56 @@ void main() {
       expect(r.diveCenters, isEmpty);
       expect(r.divesMissingSite, 0);
     });
+
+    test('the stand-in base Subsurface writes makes no center', () async {
+      // Hard-coded in Subsurface's xslt/uddf-export.xslt, because the schema
+      // wants a base and Subsurface has no such record.
+      final r = await service.importAllDataFromUddf(
+        _uddf(
+          bases:
+              '<divebase id="allbase"><name>Subsurface Divebase</name>'
+              '</divebase>',
+          diveLinks: '<link ref="allbase"/>',
+        ),
+      );
+
+      expect(r.diveCenters, isEmpty);
+      expect(r.dives.single['diveCenterRef'], isNull);
+      expect(r.divesMissingSite, 0);
+    });
+
+    test('a blank address does not hide the one under geography', () async {
+      final r = await service.importAllDataFromUddf(
+        _uddf(
+          bases: '''
+<divebase id="base_1">
+  <name>Reef Shop</name>
+  <address><street/></address>
+  <geography>
+    <address><city>Dahab</city><country>Egypt</country></address>
+  </geography>
+</divebase>''',
+        ),
+      );
+
+      expect(r.diveCenters.single['city'], 'Dahab');
+      expect(r.diveCenters.single['country'], 'Egypt');
+    });
+
+    test('an operator given by the base\'s alias links to that base', () async {
+      final r = await service.importAllDataFromUddf(
+        _uddf(
+          bases:
+              '<divebase id="base_1"><name>Blue Water Divers</name>'
+              '<aliasname>BWD</aliasname></divebase>',
+          diveLinks: '',
+          afterDive: '<diveoperator>bwd</diveoperator>',
+        ),
+      );
+
+      expect(r.diveCenters.map((c) => c['name']), ['Blue Water Divers']);
+      expect(r.dives.single['diveCenterRef'], 'base_1');
+    });
   });
 
   // The spec links a dive to its base through the dive's site or its trip:
@@ -451,6 +501,86 @@ void main() {
       expect(await withSiteBase('base_2'), 'base_2');
       expect(await withSiteBase('base_4'), isNull);
     });
+
+    test('the site settles which base of a chain the operator means', () async {
+      // Neither trip names a base of the chain, so only the site can tell.
+      const chain =
+          '<divebase id="base_1"><name>Emperor</name></divebase>'
+          '<divebase id="base_2"><name>Emperor</name></divebase>'
+          '<divebase id="base_3"><name>C</name></divebase>';
+      for (final id in ['base_1', 'base_2']) {
+        for (final trips in ['', trip('<link ref="base_3"/>')]) {
+          expect(
+            await centerOf(
+              _uddf(
+                bases:
+                    '$chain<site id="reef"><name>Reef</name>'
+                    '<link ref="$id"/></site>',
+                diveLinks: '$toSite<tripmembership ref="egypt"/>',
+                afterDive: '<diveoperator>Emperor</diveoperator>',
+                trips: trips,
+              ),
+            ),
+            id,
+          );
+        }
+      }
+    });
+
+    test('a trip part naming the dive beats one naming its group', () async {
+      expect(
+        await centerOf(
+          _uddf(
+            bases: '$a$b',
+            diveLinks: '',
+            trips: trip(
+              '<trippart><link ref="base_1"/>'
+              '<relateddives><link ref="rg-1"/></relateddives></trippart>'
+              '<trippart><link ref="base_2"/>'
+              '<relateddives><link ref="d-1"/></relateddives></trippart>',
+            ),
+          ),
+        ),
+        'base_2',
+      );
+    });
+
+    test('a trip part another operator ran does not take its trip\'s '
+        'base', () async {
+      Future<Object?> ranBy(String operator) => centerOf(
+        _uddf(
+          bases: '$a$b',
+          diveLinks: '<tripmembership ref="egypt"/>',
+          trips: trip(
+            '<link ref="base_2"/>'
+            '<trippart><operator>$operator</operator>'
+            '<relateddives><link ref="d-1"/></relateddives></trippart>',
+          ),
+        ),
+      );
+      expect(await ranBy('<name>Red Sea Fleet</name>'), isNull);
+      expect(await ranBy('<name>A</name>'), 'base_1');
+      expect(await ranBy(''), 'base_2');
+    });
+
+    test('a site folded into its twin keeps the base the twin names', () async {
+      // Another app wrote the file, so two records of one name and position
+      // import as one site; the dive links the copy with no base.
+      String site(String id, String link) =>
+          '<site id="$id"><name>Reef</name><geography>'
+          '<latitude>28.5</latitude><longitude>34.5</longitude>'
+          '</geography>$link</site>';
+      final r = await service.importAllDataFromUddf(
+        _uddf(
+          bases:
+              '$a$b${site('twin', '<link ref="base_2"/>')}${site('reef', '')}',
+          diveLinks: toSite,
+        ),
+      );
+
+      expect(r.sites, hasLength(1));
+      expect(r.dives.single['diveCenterRef'], 'base_2');
+    });
   });
 
   group('a base with no usable id (#6149)', () {
@@ -479,6 +609,52 @@ void main() {
 
       expect(r.diveCenters, hasLength(1));
       expect(r.dives.single['diveCenterRef'], r.diveCenters.single['uddfId']);
+    });
+
+    test('an id two different bases share loses neither', () async {
+      final r = await service.importAllDataFromUddf(
+        _uddf(
+          bases:
+              '<divebase id="base"><name>A</name></divebase>'
+              '<divebase id="base"><name>B</name><link ref="reef"/></divebase>'
+              '<site id="reef"><name>Reef</name></site>',
+          diveLinks: '<link ref="reef"/>',
+        ),
+      );
+
+      expect(r.diveCenters.map((c) => c['name']), ['A', 'B']);
+      expect(
+        r.dives.single['diveCenterRef'],
+        r.diveCenters.last['uddfId'],
+        reason: 'B serves the site, whatever its id',
+      );
+    });
+
+    test('a link to an id two bases share picks neither', () async {
+      final r = await service.importAllDataFromUddf(
+        _uddf(
+          bases:
+              '<divebase id="base"><name>A</name></divebase>'
+              '<divebase id="base"><name>B</name></divebase>',
+          diveLinks: '<link ref="base"/>',
+        ),
+      );
+
+      expect(r.dives.single['diveCenterRef'], isNull);
+      expect(r.divesMissingSite, 0);
+    });
+
+    test('one base written twice is still one center', () async {
+      final r = await service.importAllDataFromUddf(
+        _uddf(
+          bases:
+              '<divebase id="base_1"><name>A</name></divebase>'
+              '<divebase id="base_1"><name>A</name></divebase>',
+        ),
+      );
+
+      expect(r.diveCenters, hasLength(1));
+      expect(r.dives.single['diveCenterRef'], 'base_1');
     });
   });
 }
