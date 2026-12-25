@@ -22,10 +22,10 @@ String overheadCurrentText(
     ? l10n.plannerOverhead_current_none
     : againstMetersPerMinute > 0
     ? l10n.plannerOverhead_current_againstValue(
-        units.speed(againstMetersPerMinute),
+        units.current(againstMetersPerMinute),
       )
     : l10n.plannerOverhead_current_withValue(
-        units.speed(-againstMetersPerMinute),
+        units.current(-againstMetersPerMinute),
       );
 
 /// "T1 reached", or "Back at T1" when the name was used before and the row
@@ -165,6 +165,7 @@ class OverheadSegmentDetails extends ConsumerWidget {
     required this.route,
     required this.resolved,
     required this.stranded,
+    this.blocked = false,
   });
 
   final String segmentId;
@@ -173,6 +174,10 @@ class OverheadSegmentDetails extends ConsumerWidget {
 
   /// Whether the segment starts at a T not reached before it.
   final bool stranded;
+
+  /// Whether a current bars the way back to the T the segment starts at, so
+  /// the plan carries on from the last point.
+  final bool blocked;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -257,7 +262,20 @@ class OverheadSegmentDetails extends ConsumerWidget {
             l10n.plannerOverhead_start_ignored(route.startsAt ?? ''),
             own,
             color: status.alert.accent,
+          )
+        else if (blocked) ...[
+          item(
+            Icons.u_turn_left,
+            l10n.plannerOverhead_marker_turnBackChip(route.startsAt ?? ''),
+            own,
           ),
+          item(
+            Icons.error_outline,
+            l10n.plannerOverhead_issue_blocked,
+            own,
+            color: status.alert.accent,
+          ),
+        ],
       ],
     );
   }

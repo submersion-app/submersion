@@ -257,6 +257,42 @@ void main() {
       expect(total(migrated), total(last));
     });
 
+    test('a "back to" never reached stays in its passage, and says so', () {
+      final old = _plan(
+        [_seg('a', 20, 5), _seg('b', 20, 3)],
+        PlanOverhead(
+          entrancePassage: const PassageInfo(currentMetersPerMinute: -10),
+          markers: [marker('a', RouteMarkerKind.turnBack, 'T1')],
+        ),
+      );
+      final migrated = withRouteEntry(old);
+      expect(
+        migrated.overhead!.route.segment('b'),
+        const SegmentRoute(startsAt: 'T1'),
+      );
+      expect(migrated.overhead!.route.strandedSegments(['a', 'b']), ['b']);
+      expect(_swum(migrated), _swum(old));
+    });
+
+    test('an older build reads the current after a T at the start', () {
+      final plan = _plan(
+        [_seg('a', 20, 5)],
+        PlanOverhead(
+          entry: RouteEntry(
+            junctions: [_t('', 'T0'), _t('', 'T1')],
+            segments: const {
+              'a': SegmentRoute(headingDeg: 90, againstMetersPerMinute: -10),
+            },
+          ),
+        ),
+      );
+      final storage = overheadForStorage(plan)!;
+      expect(storage.markers, isEmpty);
+      final older = PlanOverhead.tryFromJson(storage.toJson()..remove('route'));
+      expect(older!.entrancePassage.headingDeg, 90);
+      expect(_swum(plan.copyWith(overhead: older)), _swum(plan));
+    });
+
     test('a migrated plan and one without overhead are left as they are', () {
       final migrated = withRouteEntry(stored);
       expect(withRouteEntry(migrated), same(migrated));

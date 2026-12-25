@@ -314,6 +314,71 @@ void main() {
     expect(find.byType(OverheadReturnRow), findsNothing);
   });
 
+  testWidgets('a current that bars the way back to the T is named', (
+    tester,
+  ) async {
+    final container = await _sidePassage(tester, withSegmentAfter: true);
+    container
+        .read(divePlanNotifierProvider.notifier)
+        .editOverhead(
+          (o) => o.copyWith(
+            entry: o.route.withSegment(
+              'up',
+              const SegmentRoute(againstMetersPerMinute: -30),
+            ),
+          ),
+        );
+    await tester.pumpAndSettle();
+    final details = find.byWidgetPredicate(
+      (w) => w is OverheadSegmentDetails && w.segmentId == 'on',
+    );
+    expect(tester.widget<OverheadSegmentDetails>(details).blocked, isTrue);
+    expect(
+      find.descendant(
+        of: details,
+        matching: find.textContaining('the team cannot make way'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byType(OverheadReturnRow), findsNothing);
+  });
+
+  testWidgets('a weak current keeps its value when the segment is edited', (
+    tester,
+  ) async {
+    final container = await _sidePassage(tester);
+    void set(double against) => container
+        .read(divePlanNotifierProvider.notifier)
+        .editOverhead(
+          (o) => o.copyWith(
+            entry: o.route.withSegment(
+              'descent',
+              SegmentRoute(againstMetersPerMinute: against),
+            ),
+          ),
+        );
+    Future<void> edit() async {
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Edit segment').first);
+      await tester.pumpAndSettle();
+    }
+
+    set(0.4);
+    await edit();
+    expect(find.textContaining('0.4m/min against me'), findsWidgets);
+    await save(tester);
+    expect(find.byType(SegmentEditor), findsNothing);
+    expect(entryOf(container).segment('descent').againstMetersPerMinute, 0.4);
+
+    // Turned round, not rounded.
+    set(2.64);
+    await edit();
+    await tester.tap(find.byKey(const Key('overheadCurrent-withMe')));
+    await tester.pumpAndSettle();
+    await save(tester);
+    expect(entryOf(container).segment('descent').againstMetersPerMinute, -2.64);
+  });
+
   testWidgets('a T is renamed with the segments that start at it', (
     tester,
   ) async {

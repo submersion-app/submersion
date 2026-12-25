@@ -390,9 +390,8 @@ class PlanOverhead extends Equatable {
 /// from these settings keeps that exit rather than trust a route read in
 /// part.
 ///
-/// A plan file's markers get fresh ids on import, so [idsStored] false
-/// accepts a marker without one; a stored marker keeps its own and must
-/// carry it.
+/// A plan file's markers and Ts get fresh ids on import, so [idsStored] false
+/// accepts one without; a stored one keeps its own and must carry it.
 bool overheadMapIsWhole(
   Object? raw, {
   required bool Function(Object? after) placed,
@@ -406,7 +405,12 @@ bool overheadMapIsWhole(
   }
   // The older form beside a route entry is for older builds only.
   if (raw['route'] case final route?) {
-    return routeEntryMapIsWhole(route, placed: placed, atStart: atStart);
+    return routeEntryMapIsWhole(
+      route,
+      placed: placed,
+      atStart: atStart,
+      idsStored: idsStored,
+    );
   }
   if (!_passageIsWhole(raw['entrance'])) return false;
   final markers = raw['markers'];

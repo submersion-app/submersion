@@ -74,6 +74,60 @@ Map<String, ResolvedSegmentRoute> resolveRouteEntry(
   return result;
 }
 
+/// [entry] without the segment [id] of [segmentOrder], for the diver who
+/// deletes it. What later segments took over from it stays with them: the
+/// first that would now read another heading or current gets the old one as
+/// its own, and the next segment starts at the T the deleted one started at.
+RouteEntry routeWithoutSegment(
+  RouteEntry entry,
+  String id,
+  List<String> segmentOrder,
+) {
+  final before = resolveRouteEntry(entry, segmentOrder);
+  final order = [
+    for (final s in segmentOrder)
+      if (s != id) s,
+  ];
+  var result = entry.withoutSegment(id, segmentOrder);
+
+  final start = entry.segment(id).startsAt;
+  final rows = entry.rows(segmentOrder);
+  final at = rows.indexWhere((r) => r is SegmentRow && r.segmentId == id);
+  if (start != null && at >= 0 && at + 1 < rows.length) {
+    // Past a T the next segment starts there already.
+    if (rows[at + 1] case SegmentRow(
+      :final segmentId,
+    ) when result.segment(segmentId).startsAt == null) {
+      result = result.withSegment(
+        segmentId,
+        result.segment(segmentId).copyWith(startsAt: start),
+      );
+    }
+  }
+
+  for (final segmentId in order) {
+    final was = before[segmentId]!;
+    final own = result.segment(segmentId);
+    final now = resolveRouteEntry(result, order)[segmentId]!;
+    result = result.withSegment(
+      segmentId,
+      own.copyWith(
+        // One never entered reads as none.
+        againstMetersPerMinute:
+            own.againstMetersPerMinute == null &&
+                (now.againstMetersPerMinute ?? 0) !=
+                    (was.againstMetersPerMinute ?? 0)
+            ? was.againstMetersPerMinute ?? 0
+            : null,
+        headingDeg: own.headingDeg == null && now.headingDeg != was.headingDeg
+            ? was.headingDeg
+            : null,
+      ),
+    );
+  }
+  return result;
+}
+
 /// [entry] as the markers the route is built from: a T is a junction, a
 /// segment that starts at a T turns back to it, and a change of heading or
 /// current within a passage is a bend. Currents are as swum

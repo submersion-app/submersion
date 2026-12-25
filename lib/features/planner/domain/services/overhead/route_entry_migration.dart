@@ -44,6 +44,7 @@ DivePlan withRouteEntry(DivePlan plan) {
   var info = overhead.entrancePassage;
   var firstOfPassage = true;
   String? startsAt;
+  final reached = <String>{};
   for (final segment in route.userSegments) {
     final flowsOut = info.currentMetersPerMinute ?? 0;
     final entered = SegmentRoute(
@@ -61,10 +62,17 @@ DivePlan withRouteEntry(DivePlan plan) {
     startsAt = null;
     for (final m in overhead.markers) {
       if (m.afterSegmentId != segment.id) continue;
+      if (m.kind == RouteMarkerKind.turnBack && !reached.contains(m.label)) {
+        // The route left such a marker out and stayed in its passage. The
+        // start is kept, so the segment says that its T is never reached.
+        startsAt = m.label;
+        continue;
+      }
       info = m.next;
       firstOfPassage = true;
       switch (m.kind) {
         case RouteMarkerKind.junction:
+          reached.add(m.label);
           junctions.add(
             RouteJunction(id: m.id, afterSegmentId: segment.id, label: m.label),
           );
@@ -109,11 +117,18 @@ PlanOverhead? overheadForStorage(DivePlan plan) {
   final next = {
     for (var i = 0; i + 1 < order.length; i++) order[i]: order[i + 1],
   };
+  // The older form has no place for a T before the first segment, but the
+  // passage it leads into is the one from the entrance.
+  final atStart = compiled.markers
+      .where((m) => m.afterSegmentId == RouteJunction.atStart)
+      .lastOrNull;
   return overhead.copyWith(
-    entrancePassage: stored(compiled.entrance, order.firstOrNull),
+    entrancePassage: stored(
+      atStart?.next ?? compiled.entrance,
+      order.firstOrNull,
+    ),
     markers: [
       for (final m in compiled.markers)
-        // The older form has no place before the first segment.
         if (m.afterSegmentId != RouteJunction.atStart)
           m.copyWith(next: stored(m.next, next[m.afterSegmentId])),
     ],

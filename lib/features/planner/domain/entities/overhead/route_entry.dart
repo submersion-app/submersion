@@ -379,6 +379,7 @@ bool routeEntryMapIsWhole(
   Object? raw, {
   required bool Function(Object? place) placed,
   required bool Function(Object? place) atStart,
+  bool idsStored = false,
 }) {
   if (raw is! Map) return false;
   final junctions = raw['junctions'];
@@ -390,7 +391,7 @@ bool routeEntryMapIsWhole(
             (atStart(entry['after']) || placed(entry['after'])) &&
             RouteJunction.tryFromJson({
                   ...entry,
-                  'id': 'check',
+                  if (!idsStored) 'id': 'check',
                   'after': 'check',
                 }) !=
                 null,

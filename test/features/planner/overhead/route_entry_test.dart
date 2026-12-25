@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
 import 'package:submersion/features/planner/domain/entities/overhead/route_entry.dart';
@@ -57,6 +59,70 @@ void main() {
       // The first segment gone, its T is at the start.
       final first = entry.withoutSegment('a', order);
       expect(first.junctions.first.afterSegmentId, RouteJunction.atStart);
+    });
+
+    group('what later segments took over stays when one is deleted:', () {
+      test('current and heading, with a T between them or not', () {
+        final entry = RouteEntry(
+          junctions: [_t('b', 'T1')],
+          segments: const {
+            'a': SegmentRoute(headingDeg: 90, againstMetersPerMinute: -10),
+          },
+        );
+        final without = routeWithoutSegment(entry, 'a', order);
+        expect(without.segments, const {
+          'b': SegmentRoute(headingDeg: 90, againstMetersPerMinute: -10),
+        });
+        final r = resolveRouteEntry(without, const ['b', 'c', 'd']);
+        expect(r['d']!.againstMetersPerMinute, -10);
+
+        // The T itself then comes first: only the segment after it can keep
+        // the current.
+        final first = routeWithoutSegment(
+          RouteEntry(junctions: [_t('a', 'T1')], segments: entry.segments),
+          'a',
+          order,
+        );
+        expect(first.segments, const {
+          'b': SegmentRoute(againstMetersPerMinute: -10),
+        });
+      });
+
+      test('still water after a current too', () {
+        const entry = RouteEntry(
+          segments: {
+            'a': SegmentRoute(againstMetersPerMinute: 5),
+            'b': SegmentRoute(againstMetersPerMinute: 0),
+          },
+        );
+        final without = routeWithoutSegment(entry, 'b', order);
+        expect(without.segment('c').againstMetersPerMinute, 0);
+        expect(without.segment('d'), SegmentRoute.empty);
+      });
+
+      test('the T it started at, unless the next one has its own', () {
+        RouteEntry entry({String? next, bool tBetween = false}) => RouteEntry(
+          junctions: [
+            _t('a', 'T1'),
+            _t('a', 'T2'),
+            if (tBetween) _t('c', 'T3'),
+          ],
+          segments: {
+            'c': const SegmentRoute(startsAt: 'T1'),
+            if (next != null) 'd': SegmentRoute(startsAt: next),
+          },
+        );
+        String? start(RouteEntry e) =>
+            routeWithoutSegment(e, 'c', order).segment('d').startsAt;
+        expect(start(entry()), 'T1');
+        expect(start(entry(next: 'T2')), 'T2');
+        expect(start(entry(tBetween: true)), isNull);
+        // Nothing after it to hand anything to.
+        expect(
+          routeWithoutSegment(entry(next: 'T2'), 'd', order).segments.keys,
+          ['c'],
+        );
+      });
     });
 
     test('a split segment keeps its start, its heading and the T after it', () {
@@ -183,10 +249,24 @@ void main() {
       expect(read.junctions.single.label, 'T1');
       expect(read.segments, const {'b': SegmentRoute(headingDeg: 90)});
 
-      bool whole(Object? route) => routeEntryMapIsWhole(
-        route,
-        placed: (after) => after == 'a',
-        atStart: (after) => after == '',
+      bool whole(Object? route, {bool idsStored = false}) =>
+          routeEntryMapIsWhole(
+            route,
+            placed: (after) => after == 'a',
+            atStart: (after) => after == '',
+            idsStored: idsStored,
+          );
+      // A plan file gives its Ts fresh ids; a stored one without is lost.
+      const noId = {
+        'junctions': [
+          {'after': 'a', 'label': 'T1'},
+        ],
+      };
+      expect(whole(noId), isTrue);
+      expect(whole(noId, idsStored: true), isFalse);
+      expect(
+        storedOverheadIsWhole(jsonEncode({'enabled': true, 'route': noId})),
+        isFalse,
       );
       expect(whole(const {}), isTrue);
       expect(whole(const RouteEntry().toJson()), isTrue);

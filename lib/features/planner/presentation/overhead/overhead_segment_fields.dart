@@ -63,13 +63,20 @@ class _OverheadSegmentFieldsState extends State<OverheadSegmentFields> {
       null => '',
     },
   );
+
+  /// The current's speed in metres per minute as stored, until the diver types
+  /// another: read back from the field it would be rounded.
+  late double? _metersPerMinute = switch (widget.route.againstMetersPerMinute) {
+    final against? when against != 0 => against.abs(),
+    _ => null,
+  };
   late final _speed = TextEditingController(
-    text: switch (widget.route.againstMetersPerMinute) {
-      final against? when against != 0 => formatRoundedForInput(
-        widget.units.speedDisplay(against.abs()),
-        0,
+    text: switch (_metersPerMinute) {
+      final speed? => formatRoundedForInput(
+        widget.units.speedDisplay(speed),
+        1,
       ),
-      _ => '',
+      null => '',
     },
   );
   late _CurrentChoice _choice = switch (widget.route.againstMetersPerMinute) {
@@ -98,12 +105,17 @@ class _OverheadSegmentFieldsState extends State<OverheadSegmentFields> {
     _ => widget.route,
   });
 
-  void _setCurrent(_CurrentChoice choice) {
-    setState(() => _choice = choice);
-    final speed = switch (readNumber(_speed.text, allowNegative: false)) {
+  void _setSpeed(NumberRead read) {
+    _metersPerMinute = switch (read) {
       NumberValue(:final value) => widget.units.speedMetersPerMin(value),
       NumberBlank() || NumberInvalid() => null,
     };
+    _setCurrent(_choice);
+  }
+
+  void _setCurrent(_CurrentChoice choice) {
+    setState(() => _choice = choice);
+    final speed = _metersPerMinute;
     widget.onChanged(switch (choice) {
       _CurrentChoice.asBefore => widget.route.copyWith(clearCurrent: true),
       _CurrentChoice.none => widget.route.copyWith(againstMetersPerMinute: 0),
@@ -219,7 +231,7 @@ class _OverheadSegmentFieldsState extends State<OverheadSegmentFields> {
               labelText: l10n.plannerOverhead_current,
               suffixText: widget.units.speedSymbol,
             ),
-            onChanged: (_) => _setCurrent(_choice),
+            onChanged: _setSpeed,
           ),
         ],
         if (takenOver.needsCurrentCheck &&

@@ -13,6 +13,7 @@ import 'package:submersion/features/equipment/presentation/providers/equipment_p
 import 'package:submersion/features/planner/domain/entities/mission/dpv_mission.dart';
 import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
 import 'package:submersion/features/planner/domain/entities/overhead/route_entry.dart';
+import 'package:submersion/features/planner/domain/services/overhead/route_entry_resolver.dart';
 import 'package:submersion/features/planner/domain/entities/plan_annotation.dart';
 import 'package:submersion/features/planner/domain/services/mission/mission_edits.dart';
 import 'package:submersion/features/planner/domain/services/mission/mission_engine.dart';
@@ -453,7 +454,8 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
   List<String> get _segmentOrder => [for (final s in state.segments) s.id];
 
   /// Remove a segment from the plan. On an overhead plan a T after it stays,
-  /// reached that much earlier (issue #6156).
+  /// reached that much earlier, and the segments after it keep the heading
+  /// and current they took over from it (issue #6156).
   void removeSegment(String id) {
     final segments = state.segments.where((s) => s.id != id).toList();
     _updateSegmentOrders(segments);
@@ -461,7 +463,7 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
     state = state.copyWith(
       segments: segments,
       overhead: overhead?.copyWith(
-        entry: overhead.route.withoutSegment(id, _segmentOrder),
+        entry: routeWithoutSegment(overhead.route, id, _segmentOrder),
       ),
       isDirty: true,
       updatedAt: DateTime.now(),

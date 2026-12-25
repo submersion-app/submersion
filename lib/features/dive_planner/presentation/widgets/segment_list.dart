@@ -216,6 +216,16 @@ class SegmentList extends ConsumerWidget {
         ? resolveRouteEntry(entry, order)
         : const <String, ResolvedSegmentRoute>{};
     final stranded = entry.strandedSegments(order).toSet();
+    // A way back carries the id of the segment it leads to.
+    final blocked = {
+      if (overhead)
+        ...?ref
+            .watch(planOutcomeProvider)
+            .overhead
+            ?.route
+            .ignoredMarkers
+            .map((marker) => marker.id),
+    };
     final legIndex = {for (final (i, id) in order.indexed) id: i};
 
     int flownSecondsFor(PlanSegment segment) =>
@@ -353,6 +363,7 @@ class SegmentList extends ConsumerWidget {
                             route: entry.segment(segmentId),
                             resolved: resolved,
                             stranded: stranded.contains(segmentId),
+                            blocked: blocked.contains(segmentId),
                           ),
                           null => null,
                         },
