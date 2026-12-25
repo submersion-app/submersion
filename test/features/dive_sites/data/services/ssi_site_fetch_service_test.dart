@@ -250,6 +250,23 @@ void main() {
       expect(result, isA<SsiSiteFetchFailed>());
     });
 
+    test('when redirects use up its 10 seconds between them', () {
+      fakeAsync((async) {
+        SsiSiteFetch? result;
+        var hop = 0;
+        serviceOf((_) async {
+          await Future<void>.delayed(const Duration(seconds: 4));
+          return _redirect('/en/explore/divesite/hop${hop++}-107845');
+        }).fetch(_id).then((r) => result = r);
+
+        async.elapse(const Duration(seconds: 9));
+        expect(result, isNull);
+        async.elapse(const Duration(seconds: 2));
+        expect(result, isA<SsiSiteFetchFailed>());
+        expect(requests.length, lessThanOrEqualTo(3));
+      });
+    });
+
     test('with no answer in 10 seconds', () {
       fakeAsync((async) {
         SsiSiteFetch? result;

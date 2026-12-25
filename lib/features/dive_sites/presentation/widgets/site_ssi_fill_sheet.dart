@@ -83,6 +83,20 @@ class _SiteSsiFillSheetState extends ConsumerState<SiteSsiFillSheet> {
   /// What the box said when it was last looked at.
   String _lastText = '';
 
+  /// The route this sheet is, to tell whether it is still the one on top.
+  ModalRoute<Object?>? _route;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _route = ModalRoute.of(context);
+  }
+
+  /// Whether the sheet is still the route on top. One that was swiped away
+  /// stays mounted while it leaves, and is then no longer the route a pop
+  /// would close: the page under it is.
+  bool get _isOnTop => _route?.isCurrent ?? true;
+
   @override
   void initState() {
     super.initState();
@@ -139,7 +153,13 @@ class _SiteSsiFillSheetState extends ConsumerState<SiteSsiFillSheet> {
       _reading = true;
       _trouble = null;
     });
-    final result = await ref.read(ssiSiteFetchServiceProvider).fetch(id);
+    SsiSiteFetch result;
+    try {
+      result = await ref.read(ssiSiteFetchServiceProvider).fetch(id);
+    } catch (_) {
+      // Whatever went wrong, the sheet must not stay reading for good.
+      result = const SsiSiteFetchFailed();
+    }
     if (!mounted || read != _reads) return;
     switch (result) {
       case SsiSiteNotFound():
@@ -148,7 +168,7 @@ class _SiteSsiFillSheetState extends ConsumerState<SiteSsiFillSheet> {
         _stop(_Trouble.failed);
       case SsiSiteFound(:final site):
         final place = await _placeOf(site);
-        if (!mounted || read != _reads) return;
+        if (!mounted || !_isOnTop || read != _reads) return;
         Navigator.of(context).pop((site: site, place: place));
     }
   }

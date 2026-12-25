@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:clock/clock.dart';
 import 'package:http/http.dart' as http;
 
 import 'package:submersion/core/services/location_service.dart';
@@ -63,7 +64,8 @@ class SsiSiteFetchService {
 
   final http.Client _client;
 
-  /// How long one request may take, its answer read.
+  /// How long one read may take, its redirects followed and its answer
+  /// read.
   final Duration _timeout;
 
   bool _closed = false;
@@ -81,9 +83,13 @@ class SsiSiteFetchService {
     final number = _digits.hasMatch(id) ? ssiSiteIdOf(id) : null;
     if (number == null) return const SsiSiteFetchFailed();
     try {
+      // One limit for the whole read: a redirect is not a fresh start.
+      final deadline = clock.now().add(_timeout);
       var url = ssiSitePageUrl(number);
       for (var hops = 0; ; hops++) {
-        final response = await _get(url);
+        final left = deadline.difference(clock.now());
+        if (left <= Duration.zero) throw TimeoutException('No time left');
+        final response = await _get(url, within: left);
         final status = response.statusCode;
         if (status == 404 || status == 410) return const SsiSiteNotFound();
         if (_redirectStatuses.contains(status)) {
@@ -113,11 +119,11 @@ class SsiSiteFetchService {
     }
   }
 
-  Future<http.Response> _get(Uri url) {
+  Future<http.Response> _get(Uri url, {required Duration within}) {
     final request = http.Request('GET', url)
       ..followRedirects = false
       ..headers['User-Agent'] = LocationService.userAgent;
-    return _client.send(request).then(_bounded).timeout(_timeout);
+    return _client.send(request).then(_bounded).timeout(within);
   }
 
   /// [streamed] read whole, unless it is larger than a site page can be.
@@ -156,7 +162,7 @@ class SsiSiteFetchService {
   /// Whether [url] is the locator's "not found" page, `/en/404`, and not
   /// the page of the site numbered 404.
   static bool _isNotFoundPage(Uri url) {
-    final segments = url.pathSegments.where((segment) => segment.isNotEmpty);
+    final segments = ssiPathSegments(url);
     return segments.isNotEmpty &&
         segments.last == '404' &&
         !segments.contains('divesite');

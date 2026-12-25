@@ -13,7 +13,7 @@ import 'package:submersion/features/dive_sites/domain/services/ssi_site_referenc
 /// and the photo are SSI's and stay there.
 
 final _block = RegExp(
-  r'''<script\b[^>]*\btype\s*=\s*["']application/ld\+json["'][^>]*>(.*?)</script\s*>''',
+  r'''<script\b[^>]*\btype\s*=\s*(?:["']application/ld\+json["']|application/ld\+json(?=[\s>]))[^>]*>(.*?)</script\s*>''',
   caseSensitive: false,
   dotAll: true,
 );
@@ -58,17 +58,25 @@ SsiDiveSite? readSsiSitePage(String html, {required String id}) {
   return unaddressed;
 }
 
+/// How deep lists and graphs are followed: a list of graphs of lists is
+/// already more than any page writes, and the page is another party's.
+const _maxDepth = 4;
+
 /// The objects a block may hold its place as: itself, the items of a list,
-/// and the items of a graph. A place nested inside another (the destination
-/// a site is in) is not one of them.
-Iterable<Map<String, Object?>> _candidatesOf(Object? json) sync* {
+/// and what its graph holds, each read the same way. A place nested inside
+/// another (the destination a site is in) is not one of them.
+Iterable<Map<String, Object?>> _candidatesOf(
+  Object? json, [
+  int depth = 0,
+]) sync* {
+  if (depth > _maxDepth) return;
   if (json is List) {
-    yield* json.whereType<Map<String, Object?>>();
+    for (final item in json) {
+      yield* _candidatesOf(item, depth + 1);
+    }
   } else if (json is Map<String, Object?>) {
     yield json;
-    if (json['@graph'] case final List graph) {
-      yield* graph.whereType<Map<String, Object?>>();
-    }
+    yield* _candidatesOf(json['@graph'], depth + 1);
   }
 }
 
@@ -92,7 +100,11 @@ Iterable<Map<String, Object?>> _candidatesOf(Object? json) sync* {
       id: id,
       name: name,
       location: location,
-      pageUrl: url ?? ssiSitePageUrl(id),
+      // The page alone, on the locator itself: a query, a port or user
+      // info in the page's own address is no part of a site's website.
+      pageUrl: url == null
+          ? ssiSitePageUrl(id)
+          : Uri(scheme: 'https', host: 'www.scubago.com', path: url.path),
     ),
     addressed: about != null,
   );
@@ -113,15 +125,28 @@ Uri? _ssiAddress(Object? value) {
 
 String? _nameOf(Object? value) {
   if (value is! String) return null;
-  final name = value
-      .replaceAllMapped(_entity, (match) => _decoded(match) ?? match[0]!)
-      .replaceAll(_whitespace, ' ')
-      .trim();
+  final decoded = value.replaceAllMapped(
+    _entity,
+    (match) => _decoded(match) ?? match[0]!,
+  );
+  // By code point, so a character outside the basic plane is never halved.
+  final name = String.fromCharCodes(
+    decoded.runes.where(_isDrawable),
+  ).replaceAll(_whitespace, ' ').trim();
   if (name.isEmpty) return null;
   final runes = name.runes;
   if (runes.length <= _maxNameLength) return name;
-  // By code point, so a character outside the basic plane is never halved.
   return String.fromCharCodes(runes.take(_maxNameLength)).trimRight();
+}
+
+/// Whether [rune] can stand in a name. Half of a surrogate pair cannot:
+/// text that holds one is not laid out at all, wherever it is shown. A
+/// control character draws nothing; the ones that are white space are kept,
+/// to be read as a space.
+bool _isDrawable(int rune) {
+  if (rune >= 0xD800 && rune <= 0xDFFF) return false;
+  final isControl = rune < 0x20 || (rune >= 0x7F && rune <= 0x9F);
+  return !isControl || (rune >= 0x09 && rune <= 0x0D);
 }
 
 /// The character an HTML entity stands for, or null to leave it as written.

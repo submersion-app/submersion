@@ -14,6 +14,7 @@ const _maxDigits = 12;
 final _digitsOnly = RegExp('^[0-9]{1,$_maxDigits}\$');
 final _trailingDigits = RegExp(r'(?:^|[^0-9])([0-9]+)$');
 final _leadingZeros = RegExp('^0+(?=[0-9])');
+final _scheme = RegExp(r'^[A-Za-z][A-Za-z0-9+.\-]*://');
 
 /// [digits] as the locator writes a site's number: 0107845 and 107845 are
 /// one site, and a page names it the second way.
@@ -29,17 +30,16 @@ bool isSsiHost(Uri url) =>
 String? ssiSiteIdOf(String text) {
   final trimmed = text.trim();
   if (_digitsOnly.hasMatch(trimmed)) return _number(trimmed);
+  // A scheme is one only at the start: a link may carry another address in
+  // its query.
   final url = Uri.tryParse(
-    trimmed.contains('://') ? trimmed : 'https://$trimmed',
+    _scheme.hasMatch(trimmed) ? trimmed : 'https://$trimmed',
   );
   if (url == null || !(url.isScheme('https') || url.isScheme('http'))) {
     return null;
   }
   if (!_hosts.contains(url.host.toLowerCase())) return null;
-  final segments = [
-    for (final segment in url.pathSegments)
-      if (segment.isNotEmpty) segment,
-  ];
+  final segments = ssiPathSegments(url);
   final at = segments.indexOf('explore');
   // The site is the segment after `explore/divesite`, and the last one.
   if (at < 0 || segments.length != at + 3 || segments[at + 1] != 'divesite') {
@@ -49,6 +49,15 @@ String? ssiSiteIdOf(String text) {
   if (digits == null || digits.length > _maxDigits) return null;
   return _number(digits);
 }
+
+/// The segments of [url]'s path as they are written, the empty ones left
+/// out. Not `Uri.pathSegments`, which decodes each and throws on an escape
+/// that is not UTF-8, as an older address writes an accented letter: what is
+/// looked for here is plain ASCII either way.
+List<String> ssiPathSegments(Uri url) => [
+  for (final segment in url.path.split('/'))
+    if (segment.isNotEmpty) segment,
+];
 
 /// The page of site [id] on the locator. English, whatever the diver's
 /// language: only the name and the position are read from it.

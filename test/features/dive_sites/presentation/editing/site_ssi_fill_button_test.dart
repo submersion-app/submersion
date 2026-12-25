@@ -38,8 +38,12 @@ final _site = SsiDiveSite(
   pageUrl: Uri.parse(_link),
 );
 
-/// An elevation lookup that finds nothing and keeps where it was asked.
+/// An elevation lookup that finds [metres], nothing by default, and keeps
+/// where it was asked.
 class _Elevation extends ElevationService {
+  _Elevation([this.metres]);
+
+  final double? metres;
   final asked = <GeoPoint>[];
 
   @override
@@ -48,7 +52,7 @@ class _Elevation extends ElevationService {
     required double longitude,
   }) async {
     asked.add(GeoPoint(latitude, longitude));
-    return null;
+    return metres;
   }
 }
 
@@ -196,6 +200,23 @@ void main() {
     expect(session.changedCardIds, isEmpty);
     await tester.pump(const Duration(seconds: 2));
     expect(elevation.asked, isEmpty);
+  });
+
+  testWidgets('Undo takes back the altitude the position brought', (
+    tester,
+  ) async {
+    elevation = _Elevation(1800);
+    final harness = await pump(tester);
+    await ask(tester);
+    await found(tester);
+    await tester.pump(const Duration(seconds: 2));
+    expect(harness.session.valueOf(siteAltitudeField), 1800);
+
+    await tester.tap(find.text(l.diveSites_list_merge_undo));
+    await tester.pumpAndSettle();
+
+    expect(harness.session.valueOf(siteLocationField), isNull);
+    expect(harness.session.valueOf(siteAltitudeField), isNull);
   });
 
   testWidgets('says so when the site has every detail already', (tester) async {

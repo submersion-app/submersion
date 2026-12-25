@@ -81,6 +81,36 @@ void main() {
       expect(site.location, const GeoPoint(-3.8481, -32.4408));
     });
 
+    test('in a graph that is one object', () {
+      final site = readSsiSitePage(_pageOf({'@graph': _place()}), id: _id);
+      expect(site?.name, 'Laje Dois Irmãos');
+    });
+
+    test('in a graph inside a list', () {
+      final site = readSsiSitePage(
+        _pageOf([
+          {
+            '@context': 'https://schema.org',
+            '@graph': [breadcrumbs, _place()],
+          },
+        ]),
+        id: _id,
+      );
+      expect(site?.name, 'Laje Dois Irmãos');
+    });
+
+    test('in a script tag whose type is not quoted', () {
+      const html = '<script type=application/ld+json>$_real</script>';
+      expect(readSsiSitePage(html, id: _id)?.name, 'Laje Dois Irmãos');
+    });
+
+    test('or nothing, without failing, in data nested without end', () {
+      final nested = '${'[' * 20000}${']' * 20000}';
+      expect(readSsiSitePage(_page(nested), id: _id), isNull);
+      final graphs = '${'{"@graph":' * 5000}1${'}' * 5000}';
+      expect(readSsiSitePage(_page(graphs), id: _id), isNull);
+    });
+
     test('among several types', () {
       final site = readSsiSitePage(
         _pageOf(
@@ -151,6 +181,21 @@ void main() {
       expect(nameOf('Caf&#xE9; &quot;Wall&quot; &lt;2&gt;'), 'Café "Wall" <2>');
     });
 
+    test('holds nothing that text cannot be drawn from', () {
+      // Written as JSON writes them: half of a surrogate pair, and a bell.
+      final escape = String.fromCharCode(92);
+      final fish = String.fromCharCode(0x1F41F);
+      final name = readSsiSitePage(
+        _page(
+          '{"@type":"Place","name":"Reef ${escape}ud83d end${escape}u0007x $fish"}',
+        ),
+        id: _id,
+      )!.name!;
+
+      expect(name, 'Reef endx $fish');
+      expect(utf8.decode(utf8.encode(name)), name);
+    });
+
     test('is cut where no site name reaches', () {
       final name = nameOf('${'Reef ' * 200}end')!;
       expect(name.length, lessThanOrEqualTo(200));
@@ -175,6 +220,15 @@ void main() {
 
     test('is the one the app asks when the page names none', () {
       expect(pageUrlOf(null), ssiSitePageUrl(_id));
+    });
+
+    test('keeps only the page, on the locator itself', () {
+      expect(
+        pageUrlOf(
+          'https://cdn@scubago.com:8443/en/explore/divesite/laje-dois-irmos-107845?x=1#top',
+        ),
+        Uri.parse(_pageUrl),
+      );
     });
 
     test('is the one the app asks when the page names another host', () {

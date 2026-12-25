@@ -24,6 +24,20 @@ class SsiDiveSite extends Equatable {
   /// The site's page on the locator.
   final Uri pageUrl;
 
+  SsiDiveSite copyWith({
+    String? id,
+    String? name,
+    bool clearName = false,
+    GeoPoint? location,
+    bool clearLocation = false,
+    Uri? pageUrl,
+  }) => SsiDiveSite(
+    id: id ?? this.id,
+    name: clearName ? null : (name ?? this.name),
+    location: clearLocation ? null : (location ?? this.location),
+    pageUrl: pageUrl ?? this.pageUrl,
+  );
+
   @override
   List<Object?> get props => [id, name, location, pageUrl];
 }

@@ -14,6 +14,10 @@ void main() {
       // As copied from a message, or typed: no scheme.
       'www.scubago.com/en/explore/divesite/laje-dois-irmos-107845',
       'scubago.com/explore/divesite/107845',
+      'www.scubago.com/en/explore/divesite/laje-107845?ref=https://example.org',
+      // An escape that is not UTF-8, as an older address writes an accent.
+      'https://www.scubago.com/en/explore/divesite/laje-dois-irm%E3os-107845',
+      'https://www.scubago.com/en/explore/divesite/x%FF-107845',
       // The same site, however many zeros lead its number.
       '0107845',
       'https://www.scubago.com/en/explore/divesite/laje-dois-irmos-000107845',
@@ -38,6 +42,7 @@ void main() {
       'ftp://www.scubago.com/en/explore/divesite/x-107845',
       'https://www.divessi.com/en/locator/divesites',
       'hello there',
+      'https://www.scubago.com/en/explore/destination/x%FF-107845',
       'www.scubago.com.example/en/explore/divesite/x-107845',
       'evil.example/www.scubago.com/en/explore/divesite/x-107845',
       'www.scubago.com/en/explore/destination/brazil-9749765',

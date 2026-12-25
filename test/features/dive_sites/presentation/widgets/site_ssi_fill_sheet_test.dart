@@ -305,6 +305,40 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets(
+    'a site read while the sheet is closing does not close the page',
+    (tester) async {
+      await open(tester, lookUpPlace: false);
+      await ask(tester, _link);
+
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      // On its way out, and still there to hear the answer.
+      expect(find.text(l.diveSites_ssiFill_title), findsOneWidget);
+      ssi.asked.single.answer.complete(SsiSiteFound(_site));
+      await tester.pumpAndSettle();
+
+      expect(find.text('open'), findsOneWidget);
+      expect(closed, 1);
+      expect(picked, isNull);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('a read that throws is a read that failed', (tester) async {
+    await open(tester);
+    await ask(tester, _link);
+    ssi.asked.single.answer.completeError(StateError('The reader broke'));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l.diveSites_ssiFill_failed), findsOneWidget);
+    expect(retry, findsOneWidget);
+    expect(box(tester).enabled, isTrue);
+    expect(closed, 0);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('an answer after the sheet was closed changes nothing', (
     tester,
   ) async {

@@ -7,6 +7,7 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/ssi_dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/services/site_contact_rules.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_coordinate_rows.dart';
+import 'package:submersion/features/dive_sites/presentation/editing/site_location_rules.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_plain_fields.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_ssi_fill.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
@@ -238,6 +239,86 @@ void main() {
       expect(session.valueOf(siteLocationField), _at);
       expect(session.valueOf(siteNameField), '');
     });
+  });
+
+  group('undo and the altitude the filled position brought', () {
+    /// The lookup that follows a move, answering [metres] at once.
+    Future<void> altitudeArrives(
+      EditSession<DiveSite> session,
+      double metres,
+    ) async {
+      scheduleAltitudeAfterMove(
+        session,
+        (_) async => metres,
+        delay: Duration.zero,
+      );
+      await session.settled();
+    }
+
+    test('takes it back with the position', () async {
+      final session = sittingOn(empty);
+      final fill = fillSiteFromSsi(session, _ssi, place: _place);
+      await altitudeArrives(session, 1800);
+      expect(session.valueOf(siteAltitudeField), 1800);
+
+      fill.undo();
+
+      expect(session.valueOf(siteLocationField), isNull);
+      expect(session.valueOf(siteAltitudeField), isNull);
+      expect(session.changedCardIds, isEmpty);
+    });
+
+    test('keeps one the diver has changed since', () async {
+      final session = sittingOn(empty);
+      final fill = fillSiteFromSsi(session, _ssi, place: _place);
+      await altitudeArrives(session, 1800);
+      session.set(siteAltitudeField, 5.0);
+
+      fill.undo();
+
+      expect(session.valueOf(siteAltitudeField), 5);
+    });
+
+    test('keeps one the site had before the fill', () async {
+      final session = sittingOn(
+        const DiveSite(id: 's1', name: '', altitude: 10),
+      );
+      final fill = fillSiteFromSsi(session, _ssi, place: _place);
+      await altitudeArrives(session, 1800);
+
+      fill.undo();
+
+      expect(session.valueOf(siteAltitudeField), 10);
+    });
+
+    test('keeps one found for the same place before the fill', () async {
+      final session = sittingOn(empty);
+      moveSiteTo(session, _at);
+      await altitudeArrives(session, 900);
+      session.set(siteLocationField, null);
+      final fill = fillSiteFromSsi(session, _ssi, place: _place);
+      await altitudeArrives(session, 1800);
+      expect(session.valueOf(siteAltitudeField), 900);
+
+      fill.undo();
+
+      expect(session.valueOf(siteAltitudeField), 900);
+    });
+
+    test(
+      'keeps it while the position stays for half-typed coordinates',
+      () async {
+        final session = sittingOn(empty);
+        final fill = fillSiteFromSsi(session, _ssi, place: _place);
+        await altitudeArrives(session, 1800);
+        rememberSiteHalfTypedCoordinates(session, true);
+
+        fill.undo();
+
+        expect(session.valueOf(siteLocationField), _at);
+        expect(session.valueOf(siteAltitudeField), 1800);
+      },
+    );
   });
 
   testWidgets('the coordinate rows say when they hold half a position', (

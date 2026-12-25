@@ -121,7 +121,9 @@ one of those is busy, as they are for each other. It is not built on the web.
   "Couldn't read the page from SSI" with Try again (no connection, a timeout
   of 10 seconds, a status other than 200, a redirect off the locator, or a
   page with no readable place, which includes a page about another site).
-- A place that was read closes the sheet and fills the site.
+- A place that was read closes the sheet and fills the site, unless the
+  diver has dismissed the sheet meanwhile: a read that ends while it leaves
+  fills nothing and closes nothing else.
 
 ## The read
 
@@ -130,7 +132,7 @@ one of those is busy, as they are for each other. It is not built on the web.
   never used as an address, so a link can only ever lead to SSI's locator.
 - One GET per press of Fill, with the app's own user agent, through
   `createPlatformHttpClient`. Nothing is cached and nothing runs in the
-  background.
+  background. The 10 seconds are for the whole read, redirects included.
 - The reader takes the first `application/ld+json` block that holds a
   `Place` (alone, in a list, or in an `@graph`) and reads `name`, `geo` and
   `url`. A latitude outside -90 to 90, a longitude outside -180 to 180, or
@@ -142,7 +144,10 @@ one of those is busy, as they are for each other. It is not built on the web.
   language), as "Use my location" does. A lookup that fails, finds nothing,
   or takes more than 8 seconds does not stop the fill.
 - An answer of more than 4 MB, about ten times a site page, is unreadable
-  and is not kept. A name is cut at 200 characters.
+  and is not kept. A name is cut at 200 characters, and loses what text
+  cannot be drawn from: half of a surrogate pair, control characters.
+- The Website is the path of the page's `url` on `https://www.scubago.com`,
+  without any query, port or user info that address carries.
 - The log names the reason a read failed (status, timeout, unreadable) and
   never the link or number the diver entered.
 
@@ -166,7 +171,9 @@ The fill changes the sitting only; nothing is saved until the diver saves.
   dive center fill uses; with nothing to fill it says so and has no Undo. The
   position counts as one detail.
 - Undo puts back each field the fill set, except any the diver has changed
-  since.
+  since. With the position goes the altitude that position brought: left
+  behind, it would outlast the position, since a later move fills only an
+  empty altitude.
 - A filled Website opens the Contact card, without moving the diver to it:
   a new site does not lay that card out, and the fill should be in view.
 
@@ -196,7 +203,7 @@ The fill changes the sitting only; nothing is saved until the diver saves.
 - How the coordinate rows tell the sitting that they hold a half-typed
   position, as the dive center Map card does.
 - Whether an altitude found for a position that Undo takes away is taken
-  away with it.
+  away with it. (It is: see Filling.)
 - Where the reader, service, provider and sheet live under
   `lib/features/dive_sites/`, following the dive center search files.
 
