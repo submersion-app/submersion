@@ -91,10 +91,16 @@ class _FillCylinderCardState extends ConsumerState<FillCylinderCard> {
     super.dispose();
   }
 
+  /// Without its He field the form could not show, or clear, helium that came
+  /// with a cylinder.
+  FillCylinderInput _withoutHiddenHelium(FillCylinderInput value) =>
+      widget.showHelium ? value : value.copyWith(mix: GasMix(o2: value.mix.o2));
+
   Future<void> _choose() async {
     final chosen = await pickFillCylinder(context, ref);
     if (chosen == null || !mounted) return;
-    widget.onChanged(widget.value.withCylinder(chosen));
+    // Helium the form does not show belongs to the cylinder it came with.
+    widget.onChanged(_withoutHiddenHelium(widget.value).withCylinder(chosen));
     ref.read(fillCalculatorsEpochProvider.notifier).state++;
   }
 
@@ -144,13 +150,7 @@ class _FillCylinderCardState extends ConsumerState<FillCylinderCard> {
                   ),
                   onDeleted: () {
                     widget.onChanged(
-                      // Without its He field the form could not show, or
-                      // clear, helium that came with the cylinder.
-                      widget.showHelium
-                          ? value.withoutCylinder()
-                          : value.withoutCylinder().copyWith(
-                              mix: GasMix(o2: value.mix.o2),
-                            ),
+                      _withoutHiddenHelium(value).withoutCylinder(),
                     );
                   },
                 ),

@@ -128,6 +128,12 @@ void main() {
       expect(container.read(nitroxFillProvider).start.mix.he, 45);
       expect(find.textContaining('holds helium'), findsOneWidget);
 
+      // Another cylinder does not inherit helium the form never showed.
+      await choose(tester, 'Steel 12L');
+      expect(container.read(nitroxFillProvider).start.mix.he, 0);
+      await choose(tester, 'Twin');
+      expect(container.read(nitroxFillProvider).start.mix.he, 45);
+
       await tester.tap(find.byTooltip('Delete'));
       await tester.pumpAndSettle();
       expect(container.read(nitroxFillProvider).start.mix.he, 0);
