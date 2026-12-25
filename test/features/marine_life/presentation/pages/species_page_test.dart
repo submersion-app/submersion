@@ -37,6 +37,7 @@ import 'package:submersion/features/query/presentation/providers/query_id_set_pr
 import 'package:submersion/features/query/presentation/widgets/query_chips_frame.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_download_prompt_providers.dart';
 
+import '../../../../helpers/global_test_defaults.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
 import '../../../media/presentation/support/media_widget_harness.dart';
@@ -605,7 +606,7 @@ void main() {
 
     testWidgets('is not offered in a view-only browser', (tester) async {
       ViewOnlyMode.instance.debugActive = true;
-      addTearDown(() => ViewOnlyMode.instance.debugActive = false);
+      addTearDown(applyGlobalTestDefaults);
       await open(tester, pick: () async => 'x');
       expect(find.byKey(key), findsNothing);
       expect(find.byKey(const ValueKey('species_map')), findsOneWidget);

@@ -1,5 +1,6 @@
 import 'package:path/path.dart' as p;
 
+import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
 
 /// Picture files sorted out by the species their names hold (issue #5694).
@@ -60,10 +61,7 @@ SpeciesFileMatches matchFilesToSpecies(
 }
 
 int _byFileName(String a, String b) {
-  final byName = p
-      .basename(a)
-      .toLowerCase()
-      .compareTo(p.basename(b).toLowerCase());
+  final byName = compareTextForSort(p.basename(a), p.basename(b));
   return byName != 0 ? byName : a.compareTo(b);
 }
 

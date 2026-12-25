@@ -1,3 +1,4 @@
+import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
 import 'package:submersion/features/marine_life/domain/entities/species_crop.dart';
 import 'package:submersion/features/marine_life/domain/species_file_matcher.dart';
@@ -125,6 +126,5 @@ FolderCoverPlan buildFolderCoverPlan({
   );
 }
 
-int _byScientificName(Species a, Species b) => (a.scientificName ?? '')
-    .toLowerCase()
-    .compareTo((b.scientificName ?? '').toLowerCase());
+int _byScientificName(Species a, Species b) =>
+    compareTextForSort(a.scientificName ?? '', b.scientificName ?? '');
