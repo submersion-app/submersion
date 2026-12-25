@@ -186,19 +186,25 @@ class _PickerSheetState extends State<_PickerSheet> {
                 ),
               ),
               if (shown.isEmpty)
-                Padding(
-                  key: const ValueKey('rule_pick_none'),
-                  padding: const EdgeInsets.all(Spacing.s24),
-                  child: Text(
-                    l10n.rules_picker_noMatch,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                // Scrolls, as a landscape keyboard can leave less than its
+                // height.
+                Flexible(
+                  child: SingleChildScrollView(
+                    key: const ValueKey('rule_pick_none'),
+                    padding: const EdgeInsets.all(Spacing.s24),
+                    child: Text(
+                      l10n.rules_picker_noMatch,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
                 )
               else
                 Flexible(
                   child: ListView(
+                    // A new search starts at the top, not at the last offset.
+                    key: ValueKey(_search),
                     shrinkWrap: true,
                     children: [
                       for (final s in shown) ...[

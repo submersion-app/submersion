@@ -289,6 +289,62 @@ void main() {
     expect(find.text('No action matches'), findsOneWidget);
   });
 
+  testWidgets('a search after scrolling starts at the group heading', (
+    tester,
+  ) async {
+    await pumpEditor(tester);
+    await tester.tap(find.byKey(const ValueKey('rule_add_action')));
+    await tester.pumpAndSettle();
+    // A phone with its keyboard open: the group is taller than the list.
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 336);
+    await tester.pumpAndSettle();
+    final list = find.descendant(
+      of: find.byType(BottomSheet),
+      matching: find.byType(ListView),
+    );
+    await tester.drag(list, const Offset(0, -5000));
+    await tester.pumpAndSettle();
+    expect(find.text('Append to notes'), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('rule_action_search')),
+      'water',
+    );
+    await tester.pumpAndSettle();
+
+    final position = tester
+        .state<ScrollableState>(
+          find.descendant(of: list, matching: find.byType(Scrollable)),
+        )
+        .position;
+    expect(position.maxScrollExtent, greaterThan(0));
+    expect(position.pixels, 0);
+    expect(find.text('Water and conditions'), findsOneWidget);
+    expect(find.text('Water type'), findsOneWidget);
+  });
+
+  testWidgets('the no-match line fits above a landscape keyboard', (
+    tester,
+  ) async {
+    await pumpEditor(tester);
+    await tester.tap(find.byKey(const ValueKey('rule_add_action')));
+    await tester.pumpAndSettle();
+    tester.view.physicalSize = const Size(800, 360);
+    tester.view.padding = const FakeViewPadding(top: 24);
+    tester.view.viewPadding = const FakeViewPadding(top: 24);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 220);
+    await tester.enterText(
+      find.byKey(const ValueKey('rule_action_search')),
+      'zzzz',
+    );
+    await tester.pumpAndSettle();
+
+    // Too little height shows up as a layout overflow.
+    expect(tester.takeException(), isNull);
+    expect(find.text('No action matches'), findsOneWidget);
+  });
+
   testWidgets('a picked field opens its editor under the full wording', (
     tester,
   ) async {
