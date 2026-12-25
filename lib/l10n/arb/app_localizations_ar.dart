@@ -7967,14 +7967,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveCenters_label_whatsapp => 'WhatsApp';
 
   @override
-  String get diveCenters_whatsapp_hint => 'أدرج رمز البلد، مثل ⁦+62⁩';
+  String get diveCenters_whatsapp_hint => 'أدرج رمز البلد، مثل ‎+62';
 
   @override
   String get diveCenters_whatsapp_sameAsPhone => 'نفس رقم الهاتف';
 
   @override
   String get diveCenters_whatsapp_needsCountryCode =>
-      'يحتاج WhatsApp إلى الرقم الكامل مع رمز البلد، مثل ⁦+62 812 3456 7890⁩';
+      'يحتاج WhatsApp إلى الرقم الكامل مع رمز البلد، مثل ‎+62 812 3456 7890';
 
   @override
   String get diveCenters_label_permanentlyClosed => 'مغلق نهائيًا';

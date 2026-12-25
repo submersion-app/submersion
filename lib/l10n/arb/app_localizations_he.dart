@@ -7649,14 +7649,14 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveCenters_whatsapp_hint =>
-      'יש לכלול את קידומת המדינה, למשל ⁦+62⁩';
+      'יש לכלול את קידומת המדינה, למשל ‎+62';
 
   @override
   String get diveCenters_whatsapp_sameAsPhone => 'זהה לטלפון';
 
   @override
   String get diveCenters_whatsapp_needsCountryCode =>
-      'WhatsApp צריך את המספר המלא עם קידומת המדינה, למשל ⁦+62 812 3456 7890⁩';
+      'WhatsApp צריך את המספר המלא עם קידומת המדינה, למשל ‎+62 812 3456 7890';
 
   @override
   String get diveCenters_label_permanentlyClosed => 'סגור לצמיתות';
