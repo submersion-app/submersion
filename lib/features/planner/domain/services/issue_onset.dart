@@ -95,9 +95,8 @@ int legOnsetRuntime({
   for (var i = 1; i < bounds.length; i++) {
     var lo = bounds[i - 1];
     var hi = bounds[i];
-    if (exceeds(depthAt(lo))) {
-      return startRuntime + (lo * durationSeconds).round();
-    }
+    // Within the limit at lo: the leg's start, or the end of a stretch that
+    // was passed over for being within it.
     if (!exceeds(depthAt(hi))) continue;
     for (var step = 0; step < 24; step++) {
       final mid = (lo + hi) / 2;

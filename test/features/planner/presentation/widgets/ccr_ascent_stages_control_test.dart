@@ -318,5 +318,13 @@ void main() {
       );
       expect(next.depthMeters, inInclusiveRange(1, 100));
     });
+
+    test('repeats the shallowest row when no whole depth is free', () {
+      final stages = [
+        for (var d = 1; d <= 100; d++)
+          SetpointStage(depthMeters: d.toDouble(), setpointBar: 1.3),
+      ];
+      expect(CcrAscentStagesEditor.nextStage(stages), stages.first);
+    });
   });
 }
