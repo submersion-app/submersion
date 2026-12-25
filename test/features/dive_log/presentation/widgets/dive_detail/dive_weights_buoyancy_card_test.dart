@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_log/data/services/buoyancy_twin_assembler.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_weight.dart';
@@ -10,7 +12,10 @@ import 'package:submersion/features/dive_log/presentation/providers/buoyancy_twi
 import 'package:submersion/features/dive_log/presentation/widgets/buoyancy_header_actions.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/dive_weights_buoyancy_card.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_figure.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_strings.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/l10n/arb/app_localizations_de.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
 
 import '../../../../../helpers/mock_providers.dart';
@@ -243,6 +248,92 @@ void main() {
       );
       expect(find.text('Check trim'), findsOneWidget);
     });
+
+    testWidgets('shows a small trim figure in the link (#5976)', (
+      tester,
+    ) async {
+      await pump(tester, outcome: buoyancyOutcome());
+      expect(
+        find.descendant(of: link, matching: find.byType(TrimFigure)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: link, matching: find.text('Check trim')),
+        findsOneWidget,
+      );
+    });
+
+    // At the narrowest phone, the figure beside the verdict left too little
+    // room, and a German verdict lost its roll, which the side view cannot
+    // show, to an ellipsis (#5976).
+    for (final textScale in [1.0, 2.0]) {
+      testWidgets('a two-axis verdict and Check trim read in full at 320 px '
+          'in German, text scale $textScale (#5976)', (tester) async {
+        await tester.binding.setSurfaceSize(const Size(320, 3000));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        final sided = Dive(
+          id: 'd1',
+          dateTime: DateTime.utc(2026, 3, 15, 10),
+          weights: const [
+            DiveWeight(
+              id: 'w1',
+              diveId: 'd1',
+              weightType: WeightType.integrated,
+              amountKg: 4,
+              side: WeightSide.right,
+            ),
+          ],
+        );
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
+              buoyancyTwinProvider(
+                'd1',
+              ).overrideWith((ref) async => buoyancyOutcome()),
+            ],
+            child: MaterialApp(
+              locale: const Locale('de'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              builder: (context, child) => MediaQuery(
+                data: MediaQuery.of(
+                  context,
+                ).copyWith(textScaler: TextScaler.linear(textScale)),
+                child: child!,
+              ),
+              home: Scaffold(
+                body: SingleChildScrollView(
+                  // The dive page's own padding around its cards.
+                  padding: const EdgeInsets.all(Spacing.s16),
+                  child: DiveWeightsBuoyancyCard(
+                    dive: sided,
+                    stored: sided,
+                    showWeights: true,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        final de = AppLocalizationsDe();
+        final verdict = trimVerdictLine(
+          tester.widget<TrimFigure>(find.byType(TrimFigure)).result,
+          de,
+        );
+        // Pitch and roll both, so there is a roll to lose.
+        expect(verdict, contains(', '));
+        for (final text in [verdict, de.trim_card_openCalculator]) {
+          final paragraph = tester.renderObject<RenderParagraph>(
+            find.descendant(of: link, matching: find.text(text)),
+          );
+          expect(paragraph.didExceedMaxLines, isFalse, reason: text);
+        }
+      });
+    }
 
     testWidgets('no model, no link, and the list still shows', (tester) async {
       await pump(tester, outcome: null);

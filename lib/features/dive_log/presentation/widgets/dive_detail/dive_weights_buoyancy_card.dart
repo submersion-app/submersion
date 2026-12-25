@@ -9,12 +9,14 @@ import 'package:submersion/features/dive_log/presentation/widgets/buoyancy_heade
 import 'package:submersion/features/dive_log/presentation/widgets/buoyancy_section.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/dive_weight_rows.dart';
 import 'package:submersion/features/trim_calculator/presentation/trim_calculator_navigation.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_preview_tile.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
 
 /// The dive page's Weights and buoyancy card: the lead the diver carried,
 /// then the modeled buoyancy of the dive (issue #5005). Once the model has
-/// an outcome, a link opens the dive in the trim calculator (issue #5028).
+/// an outcome, a small trim figure opens the dive in the trim calculator
+/// (issues #5028, #5976).
 ///
 /// It is the Weights section's card, so it can be edited in place: unlocked,
 /// its title row gains the pencil, which opens the weights editor in place of
@@ -47,7 +49,7 @@ class DiveWeightsBuoyancyCard extends ConsumerWidget {
   /// would rewrap and the row change height under the diver's finger.
   static const double _pencilWidth = 48;
 
-  /// The link that opens this dive in the trim calculator.
+  /// The small trim figure that opens this dive in the trim calculator.
   static const trimLinkKey = ValueKey('dive-weights-trim-link');
 
   /// The least the title keeps before the What if? button gives up its
@@ -92,14 +94,15 @@ class DiveWeightsBuoyancyCard extends ConsumerWidget {
               DiveWeightRows(dive: dive),
             ],
             if (outcome != null) ...[
-              SizedBox(height: showWeights ? Spacing.s4 : Spacing.s8),
-              TextButton.icon(
+              const SizedBox(height: Spacing.s12),
+              TrimPreviewTile(
                 key: trimLinkKey,
-                icon: const Icon(Icons.balance),
-                label: Text(context.l10n.trim_card_openCalculator),
+                dive: stored,
+                outcome: outcome,
+                units: units,
                 onPressed: () => openTrimCalculator(context, diveId: stored.id),
               ),
-              const Divider(height: Spacing.s16),
+              const Divider(height: Spacing.s24),
             ],
             BuoyancySection(diveId: stored.id, dive: stored, units: units),
           ],

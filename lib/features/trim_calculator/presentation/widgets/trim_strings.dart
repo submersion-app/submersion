@@ -46,6 +46,18 @@ String trimVerdictLine(TrimResult result, AppLocalizations l10n) {
   return roll == null ? pitch : l10n.trim_verdictLine(pitch, roll);
 }
 
+/// Every line [trimVerdictLine] can give in [l10n]'s language, for a host
+/// that reserves room for the longest (issue #5976).
+Iterable<String> trimVerdictLines(AppLocalizations l10n) sync* {
+  for (final pitch in TrimVerdict.values) {
+    final label = pitch.label(l10n);
+    for (final roll in RollVerdict.values) {
+      final phrase = roll.phrase(l10n);
+      yield phrase == null ? label : l10n.trim_verdictLine(label, phrase);
+    }
+  }
+}
+
 extension TrimSpotName on TrimSpot {
   String label(AppLocalizations l10n) => switch (this) {
     TrimSpot.head => l10n.trim_spot_head,
