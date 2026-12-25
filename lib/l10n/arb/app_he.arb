@@ -2242,6 +2242,7 @@
   "decoCalculator_waterType": "סוג מים",
   "decoCalculator_waterType_custom": "מותאם אישית",
   "decoCalculator_waterType_standard": "רגיל",
+  "decoCalculator_ccrSetpointNote": "ב-CCR, המחשבון המהיר הזה שומר על נקודת הצבה אחת לאורך כל הצלילה; העברה למתכנן עשויה לעבור בין נקודות ההצבה הנמוכה והגבוהה שהוגדרו.",
   "diveCenters_accessibility_markerLabel": "מרכז צלילה: {name}",
   "diveCenters_accessibility_selected": "נבחר",
   "diveCenters_accessibility_viewDetails": "הצג פרטים עבור {name}",

@@ -7014,7 +7014,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get decoCalculator_ccrSetpointNote =>
-      'On CCR, this quick calculator holds one setpoint throughout the dive; a planner handoff may switch between its configured low and high setpoints.';
+      '在 CCR 模式下，此快速计算器会在整个潜水过程中保持一个设定点；移交给计划器后，计划器可能会在配置的低设定点和高设定点之间切换。';
 
   @override
   String diveCenters_accessibility_markerLabel(Object name) {

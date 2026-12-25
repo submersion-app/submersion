@@ -2322,6 +2322,7 @@
   "decoCalculator_waterType": "水体类型",
   "decoCalculator_waterType_custom": "自定义",
   "decoCalculator_waterType_standard": "标准",
+  "decoCalculator_ccrSetpointNote": "在 CCR 模式下，此快速计算器会在整个潜水过程中保持一个设定点；移交给计划器后，计划器可能会在配置的低设定点和高设定点之间切换。",
   "diveCenters_accessibility_markerLabel": "潜水中心：{name}",
   "diveCenters_accessibility_selected": "已选择",
   "diveCenters_accessibility_viewDetails": "查看 {name} 的详细信息",

@@ -2268,6 +2268,7 @@
   "decoCalculator_waterType": "Wassertyp",
   "decoCalculator_waterType_custom": "Benutzerdefiniert",
   "decoCalculator_waterType_standard": "Standard",
+  "decoCalculator_ccrSetpointNote": "Im CCR-Modus verwendet dieser Schnellrechner während des gesamten Tauchgangs einen Sollwert; bei der Übergabe an den Planer kann zwischen den konfigurierten niedrigen und hohen Sollwerten gewechselt werden.",
   "diveCenters_accessibility_markerLabel": "Tauchcenter: {name}",
   "diveCenters_accessibility_selected": "ausgewählt",
   "diveCenters_accessibility_viewDetails": "Details für {name} anzeigen",

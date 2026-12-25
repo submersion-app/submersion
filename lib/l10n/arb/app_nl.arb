@@ -2242,6 +2242,7 @@
   "decoCalculator_waterType": "Watertype",
   "decoCalculator_waterType_custom": "Aangepast",
   "decoCalculator_waterType_standard": "Standaard",
+  "decoCalculator_ccrSetpointNote": "Bij CCR houdt deze snelle calculator tijdens de hele duik één setpoint aan; bij overdracht aan de planner kan worden gewisseld tussen de ingestelde lage en hoge setpoints.",
   "diveCenters_accessibility_markerLabel": "Duikcentrum: {name}",
   "diveCenters_accessibility_selected": "geselecteerd",
   "diveCenters_accessibility_viewDetails": "Bekijk details voor {name}",

@@ -7415,7 +7415,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get decoCalculator_ccrSetpointNote =>
-      'On CCR, this quick calculator holds one setpoint throughout the dive; a planner handoff may switch between its configured low and high setpoints.';
+      'No CCR, esta calculadora rápida mantém um único setpoint durante todo o mergulho; ao transferir para o planejador, ele pode alternar entre os setpoints baixo e alto configurados.';
 
   @override
   String diveCenters_accessibility_markerLabel(Object name) {

@@ -2244,6 +2244,7 @@
   "decoCalculator_waterType": "水の種類",
   "decoCalculator_waterType_custom": "カスタム",
   "decoCalculator_waterType_standard": "標準",
+  "decoCalculator_ccrSetpointNote": "CCRでは、この簡易計算機はダイビング全体を通して1つのセットポイントを維持します。プランナーへ引き渡すと、設定された低セットポイントと高セットポイントの間で切り替わる場合があります。",
   "diveCenters_accessibility_markerLabel": "ダイブセンター：{name}",
   "diveCenters_accessibility_selected": "選択中",
   "diveCenters_accessibility_viewDetails": "{name}の詳細を表示",

@@ -2242,6 +2242,7 @@
   "decoCalculator_waterType": "Type d'eau",
   "decoCalculator_waterType_custom": "Personnalisé",
   "decoCalculator_waterType_standard": "Standard",
+  "decoCalculator_ccrSetpointNote": "En CCR, cette calculatrice rapide maintient un seul point de consigne pendant toute la plongée ; le transfert vers le planificateur peut basculer entre les points de consigne bas et haut configurés.",
   "diveCenters_accessibility_markerLabel": "Centre de plongée : {name}",
   "diveCenters_accessibility_selected": "sélectionné",
   "diveCenters_accessibility_viewDetails": "Afficher les détails de {name}",

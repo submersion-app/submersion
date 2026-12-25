@@ -2242,6 +2242,7 @@
   "decoCalculator_waterType": "نوع الماء",
   "decoCalculator_waterType_custom": "مخصص",
   "decoCalculator_waterType_standard": "قياسي",
+  "decoCalculator_ccrSetpointNote": "في وضع CCR، يحافظ هذا الحاسب السريع على نقطة ضبط واحدة طوال الغوص؛ وقد يبدّل تسليم الخطة إلى المخطط بين نقطتي الضبط المنخفضة والعالية المهيأتين.",
   "diveCenters_accessibility_markerLabel": "مركز غوص: {name}",
   "diveCenters_accessibility_selected": "محدد",
   "diveCenters_accessibility_viewDetails": "عرض تفاصيل {name}",

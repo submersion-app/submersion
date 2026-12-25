@@ -2242,6 +2242,7 @@
   "decoCalculator_waterType": "Tipo de água",
   "decoCalculator_waterType_custom": "Personalizado",
   "decoCalculator_waterType_standard": "Padrão",
+  "decoCalculator_ccrSetpointNote": "No CCR, esta calculadora rápida mantém um único setpoint durante todo o mergulho; ao transferir para o planejador, ele pode alternar entre os setpoints baixo e alto configurados.",
   "diveCenters_accessibility_markerLabel": "Centro de mergulho: {name}",
   "diveCenters_accessibility_selected": "selecionado",
   "diveCenters_accessibility_viewDetails": "Ver detalhes de {name}",

@@ -2242,6 +2242,7 @@
   "decoCalculator_waterType": "Víztípus",
   "decoCalculator_waterType_custom": "Egyedi",
   "decoCalculator_waterType_standard": "Normál",
+  "decoCalculator_ccrSetpointNote": "CCR módban ez a gyors kalkulátor egyetlen alapértéket tart a merülés teljes ideje alatt; a terv átadása a tervezőnek átválthat a beállított alacsony és magas alapérték között.",
   "diveCenters_accessibility_markerLabel": "Búvárközpont: {name}",
   "diveCenters_accessibility_selected": "kiválasztva",
   "diveCenters_accessibility_viewDetails": "Részletek megtekintése: {name}",
