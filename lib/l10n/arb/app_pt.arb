@@ -7594,6 +7594,7 @@
   "settings_chartPresets_countNone": "Apenas o padrão",
   "settings_chartPresets_countSubtitle": "Padrão e mais {count}",
   "settings_chartPresets_help": "Um mergulho abre com a primeira predefinição abaixo cuja regra corresponde a ele. Arraste para alterar a ordem.",
+  "settings_chartPresets_helpViewOnly": "Um mergulho abre com a primeira predefinição abaixo cuja regra corresponde a ele.",
   "settings_chartPresets_defaultName": "Padrão",
   "settings_chartPresets_defaultSubtitle": "Usado quando nenhuma regra corresponde",
   "settings_chartPresets_add": "Adicionar predefinição",

@@ -26898,6 +26898,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'A dive opens with the first preset below whose rule matches it. Drag to change the order.';
 
   @override
+  String get settings_chartPresets_helpViewOnly =>
+      'A dive opens with the first preset below whose rule matches it.';
+
+  @override
   String get settings_chartPresets_defaultName => 'Default';
 
   @override

@@ -7756,6 +7756,7 @@
   "settings_chartPresets_countNone": "Nur Standard",
   "settings_chartPresets_countSubtitle": "Standard und {count} weitere",
   "settings_chartPresets_help": "Ein Tauchgang öffnet sich mit der ersten Voreinstellung unten, deren Regel zu ihm passt. Ziehe, um die Reihenfolge zu ändern.",
+  "settings_chartPresets_helpViewOnly": "Ein Tauchgang öffnet sich mit der ersten Voreinstellung unten, deren Regel zu ihm passt.",
   "settings_chartPresets_defaultName": "Standard",
   "settings_chartPresets_defaultSubtitle": "Wird verwendet, wenn keine Regel passt",
   "settings_chartPresets_add": "Voreinstellung hinzufügen",

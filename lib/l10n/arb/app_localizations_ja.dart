@@ -26211,6 +26211,10 @@ class AppLocalizationsJa extends AppLocalizations {
       'ダイブは、下の一覧でルールが最初に一致したプリセットで開きます。ドラッグして順序を変更できます。';
 
   @override
+  String get settings_chartPresets_helpViewOnly =>
+      'ダイブは、下の一覧でルールが最初に一致したプリセットで開きます。';
+
+  @override
   String get settings_chartPresets_defaultName => 'デフォルト';
 
   @override

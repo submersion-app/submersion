@@ -7308,6 +7308,7 @@
   "settings_chartPresets_countNone": "Csak az alapértelmezett",
   "settings_chartPresets_countSubtitle": "Alapértelmezett és még {count}",
   "settings_chartPresets_help": "A merülés az alábbiak közül az első olyan előbeállítással nyílik meg, amelynek szabálya illik rá. A sorrend húzással módosítható.",
+  "settings_chartPresets_helpViewOnly": "A merülés az alábbiak közül az első olyan előbeállítással nyílik meg, amelynek szabálya illik rá.",
   "settings_chartPresets_defaultName": "Alapértelmezett",
   "settings_chartPresets_defaultSubtitle": "Akkor használatos, ha egyik szabály sem illik",
   "settings_chartPresets_add": "Előbeállítás hozzáadása",

@@ -136,6 +136,7 @@ void main() {
     await open(tester);
 
     expect(find.textContaining('first preset below'), findsOneWidget);
+    expect(find.textContaining('Drag to change the order'), findsOneWidget);
     expect(find.text('Default'), findsOneWidget);
     expect(
       find.text('Used when no rule matches · Shown: $defaultShown'),
@@ -274,6 +275,10 @@ void main() {
     expect(find.text('Add preset'), findsNothing);
     expect(find.byTooltip('Delete preset'), findsNothing);
     expect(find.byKey(chartPresetDragHandleKey('b')), findsNothing);
+    // Nothing can be moved, so the help says how a preset is picked and
+    // not how to reorder.
+    expect(find.textContaining('first preset below'), findsOneWidget);
+    expect(find.textContaining('Drag'), findsNothing);
     // Nothing can be edited, so a row says only that it opens.
     expect(find.byTooltip('Edit preset'), findsNothing);
     expect(find.byIcon(Icons.chevron_right), findsNWidgets(4));

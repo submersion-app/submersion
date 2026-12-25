@@ -27248,6 +27248,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ein Tauchgang öffnet sich mit der ersten Voreinstellung unten, deren Regel zu ihm passt. Ziehe, um die Reihenfolge zu ändern.';
 
   @override
+  String get settings_chartPresets_helpViewOnly =>
+      'Ein Tauchgang öffnet sich mit der ersten Voreinstellung unten, deren Regel zu ihm passt.';
+
+  @override
   String get settings_chartPresets_defaultName => 'Standard';
 
   @override

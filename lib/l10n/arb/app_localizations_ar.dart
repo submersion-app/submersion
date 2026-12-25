@@ -27745,6 +27745,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'يُفتح الغوص بأول إعداد مسبق أدناه تنطبق قاعدته عليه. اسحب لتغيير الترتيب.';
 
   @override
+  String get settings_chartPresets_helpViewOnly =>
+      'يُفتح الغوص بأول إعداد مسبق أدناه تنطبق قاعدته عليه.';
+
+  @override
   String get settings_chartPresets_defaultName => 'الافتراضي';
 
   @override

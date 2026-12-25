@@ -7308,6 +7308,7 @@
   "settings_chartPresets_countNone": "Par défaut uniquement",
   "settings_chartPresets_countSubtitle": "Par défaut et {count} de plus",
   "settings_chartPresets_help": "Une plongée s'ouvre avec le premier préréglage ci-dessous dont la règle lui correspond. Faire glisser pour changer l'ordre.",
+  "settings_chartPresets_helpViewOnly": "Une plongée s'ouvre avec le premier préréglage ci-dessous dont la règle lui correspond.",
   "settings_chartPresets_defaultName": "Par défaut",
   "settings_chartPresets_defaultSubtitle": "Utilisé quand aucune règle ne correspond",
   "settings_chartPresets_add": "Ajouter un préréglage",

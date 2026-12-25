@@ -27280,6 +27280,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Una inmersión se abre con el primer ajuste de abajo cuya regla coincide con ella. Arrastra para cambiar el orden.';
 
   @override
+  String get settings_chartPresets_helpViewOnly =>
+      'Una inmersión se abre con el primer ajuste de abajo cuya regla coincide con ella.';
+
+  @override
   String get settings_chartPresets_defaultName => 'Predeterminado';
 
   @override

@@ -7594,6 +7594,7 @@
   "settings_chartPresets_countNone": "Solo el predeterminado",
   "settings_chartPresets_countSubtitle": "Predeterminado y {count} más",
   "settings_chartPresets_help": "Una inmersión se abre con el primer ajuste de abajo cuya regla coincide con ella. Arrastra para cambiar el orden.",
+  "settings_chartPresets_helpViewOnly": "Una inmersión se abre con el primer ajuste de abajo cuya regla coincide con ella.",
   "settings_chartPresets_defaultName": "Predeterminado",
   "settings_chartPresets_defaultSubtitle": "Se usa cuando ninguna regla coincide",
   "settings_chartPresets_add": "Añadir ajuste",

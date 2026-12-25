@@ -42714,6 +42714,12 @@ abstract class AppLocalizations {
   /// **'A dive opens with the first preset below whose rule matches it. Drag to change the order.'**
   String get settings_chartPresets_help;
 
+  /// No description provided for @settings_chartPresets_helpViewOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'A dive opens with the first preset below whose rule matches it.'**
+  String get settings_chartPresets_helpViewOnly;
+
   /// No description provided for @settings_chartPresets_defaultName.
   ///
   /// In en, this message translates to:

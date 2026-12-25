@@ -7598,6 +7598,7 @@
   "settings_chartPresets_countNone": "ברירת המחדל בלבד",
   "settings_chartPresets_countSubtitle": "ברירת מחדל ועוד {count}",
   "settings_chartPresets_help": "צלילה נפתחת עם ההגדרה הראשונה למטה שהכלל שלה מתאים לה. גרור כדי לשנות את הסדר.",
+  "settings_chartPresets_helpViewOnly": "צלילה נפתחת עם ההגדרה הראשונה למטה שהכלל שלה מתאים לה.",
   "settings_chartPresets_defaultName": "ברירת מחדל",
   "settings_chartPresets_defaultSubtitle": "בשימוש כשאף כלל לא מתאים",
   "settings_chartPresets_add": "הוספת הגדרה",

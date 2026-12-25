@@ -7308,6 +7308,7 @@
   "settings_chartPresets_countNone": "Solo la predefinita",
   "settings_chartPresets_countSubtitle": "Predefinita e altre {count}",
   "settings_chartPresets_help": "Un'immersione si apre con la prima preimpostazione qui sotto la cui regola le corrisponde. Trascina per cambiare l'ordine.",
+  "settings_chartPresets_helpViewOnly": "Un'immersione si apre con la prima preimpostazione qui sotto la cui regola le corrisponde.",
   "settings_chartPresets_defaultName": "Predefinita",
   "settings_chartPresets_defaultSubtitle": "Usata quando nessuna regola corrisponde",
   "settings_chartPresets_add": "Aggiungi preimpostazione",

@@ -7594,6 +7594,7 @@
   "settings_chartPresets_countNone": "الافتراضي فقط",
   "settings_chartPresets_countSubtitle": "الافتراضي و{count} أخرى",
   "settings_chartPresets_help": "يُفتح الغوص بأول إعداد مسبق أدناه تنطبق قاعدته عليه. اسحب لتغيير الترتيب.",
+  "settings_chartPresets_helpViewOnly": "يُفتح الغوص بأول إعداد مسبق أدناه تنطبق قاعدته عليه.",
   "settings_chartPresets_defaultName": "الافتراضي",
   "settings_chartPresets_defaultSubtitle": "يُستخدم عندما لا تنطبق أي قاعدة",
   "settings_chartPresets_add": "إضافة إعداد مسبق",

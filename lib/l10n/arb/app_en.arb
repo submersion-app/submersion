@@ -17334,6 +17334,7 @@
     }
   },
   "settings_chartPresets_help": "A dive opens with the first preset below whose rule matches it. Drag to change the order.",
+  "settings_chartPresets_helpViewOnly": "A dive opens with the first preset below whose rule matches it.",
   "settings_chartPresets_defaultName": "Default",
   "settings_chartPresets_defaultSubtitle": "Used when no rule matches",
   "settings_chartPresets_add": "Add preset",

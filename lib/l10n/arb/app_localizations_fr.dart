@@ -27343,6 +27343,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Une plongée s\'ouvre avec le premier préréglage ci-dessous dont la règle lui correspond. Faire glisser pour changer l\'ordre.';
 
   @override
+  String get settings_chartPresets_helpViewOnly =>
+      'Une plongée s\'ouvre avec le premier préréglage ci-dessous dont la règle lui correspond.';
+
+  @override
   String get settings_chartPresets_defaultName => 'Par défaut';
 
   @override

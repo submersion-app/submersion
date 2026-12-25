@@ -7594,6 +7594,7 @@
   "settings_chartPresets_countNone": "Alleen standaard",
   "settings_chartPresets_countSubtitle": "Standaard en nog {count}",
   "settings_chartPresets_help": "Een duik opent met de eerste voorinstelling hieronder waarvan de regel erbij past. Sleep om de volgorde te wijzigen.",
+  "settings_chartPresets_helpViewOnly": "Een duik opent met de eerste voorinstelling hieronder waarvan de regel erbij past.",
   "settings_chartPresets_defaultName": "Standaard",
   "settings_chartPresets_defaultSubtitle": "Gebruikt als geen regel past",
   "settings_chartPresets_add": "Voorinstelling toevoegen",

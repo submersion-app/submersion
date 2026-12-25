@@ -27124,6 +27124,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Een duik opent met de eerste voorinstelling hieronder waarvan de regel erbij past. Sleep om de volgorde te wijzigen.';
 
   @override
+  String get settings_chartPresets_helpViewOnly =>
+      'Een duik opent met de eerste voorinstelling hieronder waarvan de regel erbij past.';
+
+  @override
   String get settings_chartPresets_defaultName => 'Standaard';
 
   @override

@@ -7834,6 +7834,7 @@
   "settings_chartPresets_countNone": "デフォルトのみ",
   "settings_chartPresets_countSubtitle": "デフォルトとほか{count}件",
   "settings_chartPresets_help": "ダイブは、下の一覧でルールが最初に一致したプリセットで開きます。ドラッグして順序を変更できます。",
+  "settings_chartPresets_helpViewOnly": "ダイブは、下の一覧でルールが最初に一致したプリセットで開きます。",
   "settings_chartPresets_defaultName": "デフォルト",
   "settings_chartPresets_defaultSubtitle": "どのルールにも一致しない場合に使用",
   "settings_chartPresets_add": "プリセットを追加",

@@ -91,7 +91,11 @@ class _ChartPresetsPageState extends ConsumerState<ChartPresetsPage> {
                     Spacing.s8,
                   ),
                   child: Text(
-                    l10n.settings_chartPresets_help,
+                    // A view-only browser cannot reorder, so its help
+                    // leaves the dragging out.
+                    offersLogbookChanges
+                        ? l10n.settings_chartPresets_help
+                        : l10n.settings_chartPresets_helpViewOnly,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),

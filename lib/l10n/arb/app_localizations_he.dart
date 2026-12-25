@@ -26700,6 +26700,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'צלילה נפתחת עם ההגדרה הראשונה למטה שהכלל שלה מתאים לה. גרור כדי לשנות את הסדר.';
 
   @override
+  String get settings_chartPresets_helpViewOnly =>
+      'צלילה נפתחת עם ההגדרה הראשונה למטה שהכלל שלה מתאים לה.';
+
+  @override
   String get settings_chartPresets_defaultName => 'ברירת מחדל';
 
   @override

@@ -27283,6 +27283,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Um mergulho abre com a primeira predefinição abaixo cuja regra corresponde a ele. Arraste para alterar a ordem.';
 
   @override
+  String get settings_chartPresets_helpViewOnly =>
+      'Um mergulho abre com a primeira predefinição abaixo cuja regra corresponde a ele.';
+
+  @override
   String get settings_chartPresets_defaultName => 'Padrão';
 
   @override

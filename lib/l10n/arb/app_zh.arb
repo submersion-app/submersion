@@ -7736,6 +7736,7 @@
   "settings_chartPresets_countNone": "仅默认",
   "settings_chartPresets_countSubtitle": "默认及另外 {count} 个",
   "settings_chartPresets_help": "潜水会使用下方第一个规则与之匹配的预设打开。拖动可调整顺序。",
+  "settings_chartPresets_helpViewOnly": "潜水会使用下方第一个规则与之匹配的预设打开。",
   "settings_chartPresets_defaultName": "默认",
   "settings_chartPresets_defaultSubtitle": "没有规则匹配时使用",
   "settings_chartPresets_add": "添加预设",

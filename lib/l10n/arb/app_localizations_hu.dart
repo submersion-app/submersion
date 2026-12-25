@@ -27176,6 +27176,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'A merülés az alábbiak közül az első olyan előbeállítással nyílik meg, amelynek szabálya illik rá. A sorrend húzással módosítható.';
 
   @override
+  String get settings_chartPresets_helpViewOnly =>
+      'A merülés az alábbiak közül az első olyan előbeállítással nyílik meg, amelynek szabálya illik rá.';
+
+  @override
   String get settings_chartPresets_defaultName => 'Alapértelmezett';
 
   @override

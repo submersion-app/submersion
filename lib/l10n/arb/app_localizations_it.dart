@@ -27293,6 +27293,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Un\'immersione si apre con la prima preimpostazione qui sotto la cui regola le corrisponde. Trascina per cambiare l\'ordine.';
 
   @override
+  String get settings_chartPresets_helpViewOnly =>
+      'Un\'immersione si apre con la prima preimpostazione qui sotto la cui regola le corrisponde.';
+
+  @override
   String get settings_chartPresets_defaultName => 'Predefinita';
 
   @override

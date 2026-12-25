@@ -25837,6 +25837,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_chartPresets_help => '潜水会使用下方第一个规则与之匹配的预设打开。拖动可调整顺序。';
 
   @override
+  String get settings_chartPresets_helpViewOnly => '潜水会使用下方第一个规则与之匹配的预设打开。';
+
+  @override
   String get settings_chartPresets_defaultName => '默认';
 
   @override
