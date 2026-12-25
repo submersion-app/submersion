@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/services/network_credentials_service.dart';
 import 'package:submersion/features/media/data/services/network_video_cache.dart';
@@ -208,7 +209,9 @@ void main() {
 
     test('and so does a Find species run', () async {
       await play(VideoVersion.original);
-      expect(readsOriginal((await runVideoFileOf(ref(), item))!), isTrue);
+      final reader = await runVideoFileOf(ref(), item);
+      expect(await bytes(reader), [1, 2, 3]);
+      expect(readsOriginal(reader!), isTrue);
       expect(asked, [_original]);
     });
   });
@@ -267,7 +270,7 @@ void main() {
   group('the smaller copy picked by name', () {
     test('is read while the player holds the original', () async {
       await play(VideoVersion.original);
-      final reader = await smallerCopyReaderOf(ref(), item);
+      final reader = await container.read(smallerCopyReaderProvider)(item);
       expect(await bytes(reader), [9]);
       expect(readsOriginal(reader!), isFalse);
       expect(asked, [_original, _smaller]);
@@ -412,6 +415,36 @@ void main() {
       await pumpEventQueue();
       await cache.fileFor(Uri.parse('https://nas.example.com/next.mp4'));
       expect(File(path).existsSync(), isFalse);
+    });
+
+    test('says so when no server has the video any more', () async {
+      // Linked to a file on this device since: there is no version to pick.
+      await container
+          .read(originalScanLaneProvider.notifier)
+          .ask(item.copyWith(localPath: '/videos/m1.mp4'), again: false);
+      expect(
+        container.read(originalScanLaneProvider)['m1'],
+        isA<OriginalScanFailed>(),
+      );
+      expect(asked, isEmpty);
+    });
+
+    test('gives up its download when another logbook is opened', () async {
+      final held = Completer<void>();
+      hold = held.future;
+      final scanned = container
+          .read(originalScanLaneProvider.notifier)
+          .ask(item, again: false);
+      await waitUntil(() async => asked.isNotEmpty);
+      final before = DatabaseService.instance.database;
+      addTearDown(before.close);
+      await setUpTestDatabase();
+      await scanned.timeout(const Duration(seconds: 5));
+      expect(container.read(originalScanLaneProvider), isEmpty);
+      held.complete();
+      await pumpEventQueue();
+      expect(downloads.originalPathOf('m1'), isNull);
+      expect(service.isBusy('m1'), isFalse);
     });
 
     test('gives up a video deleted while it downloads', () async {

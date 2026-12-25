@@ -288,6 +288,27 @@ void main() {
       expect(service.requested, isEmpty);
     });
 
+    testWidgets('asks on mobile data too when the size is not '
+        'known', (tester) async {
+      await show(
+        tester,
+        originalByDefault: true,
+        versions: const VideoVersionSizes(smaller: 80000000),
+      );
+      await openMenu(tester);
+      await pick(tester, 'analyse');
+      expect(
+        find.text(
+          'You are not on Wi-Fi, and the size of the original is not known.',
+        ),
+        findsOneWidget,
+      );
+      expect(lane.asked, isEmpty);
+      await tester.tap(find.text('Analyse original'));
+      await tester.pumpAndSettle();
+      expect(lane.asked, [('v1', true)]);
+    });
+
     testWidgets('or reads the smaller copy', (tester) async {
       await askedOnMobileData(tester);
       await tester.tap(find.text('Analyse smaller copy'));

@@ -16,6 +16,7 @@ import 'package:submersion/features/species_id/data/repositories/identification_
 import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
 import 'package:submersion/features/species_id/data/services/identification_crop_store.dart';
 import 'package:submersion/features/species_id/data/services/media_identification_service.dart';
+import 'package:submersion/features/species_id/data/services/original_scan_record.dart';
 import 'package:submersion/features/species_id/data/services/video_identification_scan.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
 import 'package:submersion/features/species_id/domain/entities/video_detections.dart';
@@ -87,6 +88,7 @@ void main() {
       crops: IdentificationCropStore(supportPath: () async => support.path),
       divers: marks,
       diverTracks: tracks,
+      originalScans: OriginalScanRecord.unstored(),
       resolveImage: (item) async =>
           IdentificationImage.path('/photos/${item.id}.jpeg'),
       resolveVideo: reader,
@@ -278,6 +280,22 @@ void main() {
       await service.request(photo('m1'));
       await service.request(video());
       expect(await service.diversNeeded([photo('m1'), video()]), isEmpty);
+    });
+
+    test('leaves out a video scanned from its original, which a run leaves '
+        'alone (issue #6158)', () async {
+      await fishOnly('v2');
+      diverDetectionEnabled = false;
+      await service.requestOriginal(
+        video(),
+        again: false,
+        onScreen: true,
+        resolveVideo: (item) async => markOriginalReader((await reader(item))!),
+      );
+      diverDetectionEnabled = true;
+      expect(await tracks.checkFor('v1'), isNull);
+
+      expect(await service.diversNeeded([video(), video('v2')]), {'v2'});
     });
 
     test('is empty without a detector', () async {

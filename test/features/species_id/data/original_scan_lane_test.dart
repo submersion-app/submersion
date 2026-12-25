@@ -18,6 +18,9 @@ class _Target implements OriginalScanTarget {
   final events = <String>[];
   final scans = <String, Completer<void>>{};
 
+  /// Whether every scan throws.
+  var fails = false;
+
   @override
   void awaitOriginal(String mediaId) => events.add('await $mediaId');
 
@@ -35,6 +38,7 @@ class _Target implements OriginalScanTarget {
       'scan ${item.id}${again ? ' again' : ''}'
       '${onScreen ? ' on screen' : ''}',
     );
+    if (fails) throw StateError('no scan');
     return (scans[item.id] = Completer<void>()).future;
   }
 }
@@ -48,6 +52,9 @@ void main() {
   late OriginalScanLane lane;
   late Map<String, StreamController<List<int>>> servers;
   late Set<String> hereAlready;
+
+  /// Those whose file here cannot be looked at.
+  late Set<String> unreadable;
   late Set<String> rows;
   late int generation;
 
@@ -56,13 +63,16 @@ void main() {
     target = _Target();
     servers = {};
     hereAlready = {};
+    unreadable = {};
     rows = {'v1', 'v2', 'v3'};
     generation = 0;
     downloads = ScanVideoDownloads(root: () async => dir.path);
     lane = OriginalScanLane(
       target: target,
       downloads: downloads,
-      isHere: (item) async => hereAlready.contains(item.id),
+      isHere: (item) async => unreadable.contains(item.id)
+          ? throw const FileSystemException('unreadable')
+          : hereAlready.contains(item.id),
       open: (item) async => (
         bytes: (servers[item.id] = StreamController<List<int>>()).stream,
         length: 4,
@@ -128,6 +138,29 @@ void main() {
     await waitUntil(() async => servers.containsKey('v2'));
     await arrives('v2');
     expect(target.events, contains('scan v2'));
+  });
+
+  test('stays on screen until every viewer that shows it is gone', () async {
+    lane
+      ..shown('v1')
+      ..shown('v1')
+      ..hidden('v1');
+    await downloading('v1');
+    await arrives('v1');
+    expect(target.events, contains('scan v1 on screen'));
+  });
+
+  test('scans that throw are over: the next originals still have their '
+      'turn', () async {
+    target.fails = true;
+    hereAlready.addAll(rows);
+    for (final id in ['v1', 'v2', 'v3']) {
+      await lane
+          .ask(video(id), again: false)
+          .timeout(const Duration(seconds: 5));
+    }
+    expect(target.events, contains('scan v3'));
+    expect(lane.state, isEmpty);
   });
 
   test('one downloads at a time, in the order asked for', () async {
@@ -202,6 +235,14 @@ void main() {
       servers['v1']!.addError(const SocketException('gone'));
       await waitUntil(() async => servers.containsKey('v2'));
       expect(lane.state['v1'], isA<OriginalScanFailed>());
+    });
+
+    test('is said too when what is here cannot be looked at', () async {
+      unreadable.add('v1');
+      await lane.ask(video('v1'), again: false);
+      expect(lane.state['v1'], isA<OriginalScanFailed>());
+      expect(target.events, ['await v1', 'abandon v1']);
+      await downloading('v2');
     });
 
     test('is forgotten once asked for again, or dismissed', () async {

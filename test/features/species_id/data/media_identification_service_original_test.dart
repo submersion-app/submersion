@@ -18,6 +18,7 @@ import 'package:submersion/features/species_id/data/services/original_scan_recor
 import 'package:submersion/features/species_id/data/services/video_identification_scan.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
 import 'package:submersion/features/species_id/domain/entities/video_detections.dart';
+import 'package:submersion/features/species_id/domain/services/vision_engine.dart';
 
 import '../../../helpers/temp_dir.dart';
 import '../../../helpers/wait_until.dart';
@@ -252,6 +253,43 @@ void main() {
       await scanOriginal(again: true);
       expect((await stored()).runId, 'run-1');
       expect(record.contains('run-1'), isTrue);
+    });
+
+    test('coming back to it part way takes up the scan under way', () async {
+      late Future<void> back;
+      await partWay(scanOriginal, () {
+        expect(service.scansOriginal('v1'), isTrue);
+        service.cancelPending('v1');
+        back = scanOriginal();
+      });
+      // Not cut short, and not scanned a second time.
+      expect((await stored()).complete, isTrue);
+      final chunks = reads.length;
+      await back;
+      await waitUntil(() async => !service.isBusy('v1'));
+      expect(reads, hasLength(chunks));
+      expect((await stored()).runId, 'run-0');
+      expect(service.scansOriginal('v1'), isFalse);
+    });
+
+    test('is answered at once, unscanned, when the device is too warm to '
+        'scan off screen', () async {
+      engine.videoFailure = const VisionEngineException(
+        VisionEngineException.tooHot,
+      );
+      service.carryOn([
+        (item: photo('v0', type: MediaType.video), location: null),
+      ]);
+      await waitUntil(() async => !service.isBusy('v0'));
+      engine.videoFailure = null;
+      reads.clear();
+
+      await scanOriginal(onScreen: false).timeout(const Duration(seconds: 5));
+      expect(service.isBusy('v1'), isFalse);
+      expect(reads, isEmpty);
+      // One the diver is looking at still is.
+      await scanOriginal();
+      expect((await stored()).complete, isTrue);
     });
   });
 
@@ -552,6 +590,15 @@ void main() {
     expect(over, isFalse);
     await waitUntil(() async => over);
     expect((await stored()).complete, isTrue);
+  });
+
+  test('nobody waits for the scan of a service that closed', () async {
+    final held = holds.hold();
+    unawaited(scanOriginal(onScreen: false));
+    final over = service.originalScanOver('v1');
+    await service.dispose();
+    await over.timeout(const Duration(seconds: 5));
+    held();
   });
 
   test('a run has nothing to do on a video scanned from the original, and '

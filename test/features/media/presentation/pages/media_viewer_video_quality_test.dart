@@ -46,6 +46,10 @@ class _Players extends FakeVideoPlatform {
   /// Whether a source fails to open.
   bool Function(String uri) refuses = (_) => false;
 
+  /// Whether a player that is asked to move refuses, and who did.
+  var refusesSeek = false;
+  final Set<int> refusedSeek = {};
+
   /// While set, a new player waits for it before it is ready.
   Completer<void>? readyGate;
 
@@ -98,8 +102,14 @@ class _Players extends FakeVideoPlatform {
   Future<void> setVolume(int playerId, double volume) async =>
       volumeOf[playerId] = volume;
   @override
-  Future<void> seekTo(int playerId, Duration position) async =>
-      positions[playerId] = position;
+  Future<void> seekTo(int playerId, Duration position) async {
+    if (refusesSeek) {
+      refusedSeek.add(playerId);
+      throw PlatformException(code: 'seek');
+    }
+    positions[playerId] = position;
+  }
+
   @override
   Future<Duration> getPosition(int playerId) async =>
       positions[playerId] ?? Duration.zero;
@@ -160,6 +170,9 @@ void main() {
   late NetworkVideoCache cache;
   late List<StreamController<List<int>>> downloads;
 
+  /// The length the server gives a download; null when it gives none.
+  int? length;
+
   setUp(() async {
     await setUpTestDatabase();
     SharedPreferences.setMockInitialValues({});
@@ -167,6 +180,7 @@ void main() {
     dir = await Directory.systemTemp.createTemp('media_viewer_quality_');
     players = _Players();
     downloads = [];
+    length = 4;
     adapter = ImmichAccountAdapter(
       credentials: AccountCredentialsStore(storage: InMemoryKeychain()),
       httpClient: MockClient((_) async => http.Response('', 500)),
@@ -179,7 +193,7 @@ void main() {
         return http.StreamedResponse(
           body.stream,
           200,
-          contentLength: 4,
+          contentLength: length,
           headers: {'content-type': 'video/mp4'},
         );
       }),
@@ -339,6 +353,18 @@ void main() {
       await act(tester, () => tester.pumpWidget(const SizedBox()));
     });
 
+    testWidgets('still plays the version picked when it cannot be moved to '
+        'the place', (tester) async {
+      await pump(tester);
+      players.positions[1] = const Duration(seconds: 42);
+      players.refusesSeek = true;
+      await pick(tester, 'original');
+      expect(players.sources, [_playback, _uploaded]);
+      expect(label('Original'), findsOneWidget);
+      expect(find.text(_failedNotice), findsNothing);
+      expect(players.refusedSeek, {2});
+    });
+
     testWidgets('leaves a paused video paused, and goes back', (tester) async {
       await pump(tester);
       await pick(tester, 'original');
@@ -441,6 +467,17 @@ void main() {
       });
       expect(players.source, contains(NetworkVideoCache.fileNameOf(_original)));
       expect(label('Original'), findsOneWidget);
+    });
+
+    testWidgets('says it downloads when the server gives no size, and can '
+        'be left', (tester) async {
+      length = null;
+      await pump(tester, item: _synology);
+      await pick(tester, 'original');
+      await act(tester, () async => downloads.last.add([1, 2]));
+      expect(find.text('Downloading original'), findsOneWidget);
+      await act(tester, () => tester.tap(find.text('Play smaller copy')));
+      expect(label('Auto'), findsOneWidget);
     });
 
     testWidgets('"Play smaller copy" stops the download', (tester) async {
