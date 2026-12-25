@@ -8616,14 +8616,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_deco_tissueSlow => 'بطيئة';
 
   @override
-  String get diveLog_deco_title => 'حالة الديكو';
-
-  @override
-  String diveLog_deco_totalDecoTime(Object time) {
-    return 'الإجمالي: $time';
-  }
-
-  @override
   String get diveLog_deco_withheld_ccr =>
       'لم يُسجَّل لهذه الغطسة بجهاز إعادة التنفس أي نقطة ضبط (setpoint) ولا ppO2 للدائرة، لذا لا يمكن حساب تحميل الأنسجة وNDL وتخفيف الضغط. أضف نقطة الضبط عند تعديل الغطسة لحسابها.';
 

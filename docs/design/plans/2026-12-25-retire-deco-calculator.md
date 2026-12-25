@@ -14,7 +14,7 @@
 
 - Issue #6135, release v1.8.9.
 - Kept text keys, names unchanged: `decoCalculator_waterType`, `decoCalculator_waterType_custom`, `decoCalculator_diveParameters`. Every other `decoCalculator_*` key, both `info_decoCalculator_*` keys, both `planning_card_decoCalculator_*` keys and `navShortcut_short_deco` are removed from all 12 ARB files.
-- `DecoInfoPanel` and the tissue chart (in `lib/features/dive_log/`) are not touched.
+- The tissue chart (`TissuePressureBarChart`, in `lib/features/dive_log/`) is not touched. `DecoInfoPanel` was first listed here too; it turned out to have no other caller and was removed after Task 6 (see the spec's correction).
 - The path redirect is a plain redirect to `divePlannerLocation` (`/planning/dive-planner`). It never starts a new plan.
 - Retired shortcut ids are NOT added to `kRenamedNavIds`; `withLegacyNavIds` must never write a retired id back.
 - The path `/planning/deco-calculator` stays in `viewOnlyOpenRoutes`, as `/planning/gps-logger` does.

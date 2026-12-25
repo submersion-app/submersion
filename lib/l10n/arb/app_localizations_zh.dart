@@ -8014,14 +8014,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_deco_tissueSlow => '慢速';
 
   @override
-  String get diveLog_deco_title => '减压状态';
-
-  @override
-  String diveLog_deco_totalDecoTime(Object time) {
-    return '总计：$time';
-  }
-
-  @override
   String get diveLog_deco_withheld_ccr =>
       '这次循环呼吸器潜水没有记录设定点或回路 ppO2，因此无法计算其组织饱和度、免减压极限和减压。编辑潜水时添加设定点即可计算。';
 

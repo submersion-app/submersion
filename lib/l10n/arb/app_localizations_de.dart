@@ -8454,14 +8454,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveLog_deco_tissueSlow => 'Langsam';
 
   @override
-  String get diveLog_deco_title => 'Dekostatus';
-
-  @override
-  String diveLog_deco_totalDecoTime(Object time) {
-    return 'Gesamt: $time';
-  }
-
-  @override
   String get diveLog_deco_withheld_ccr =>
       'Für diesen Rebreather-Tauchgang wurde weder ein Setpoint noch ein Loop-ppO2 aufgezeichnet, daher lassen sich Gewebesättigung, NDL und Dekompression nicht berechnen. Trage den Setpoint beim Bearbeiten des Tauchgangs ein, um sie zu berechnen.';
 

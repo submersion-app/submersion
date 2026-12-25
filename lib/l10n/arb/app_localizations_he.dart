@@ -8278,14 +8278,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_deco_tissueSlow => 'איטית';
 
   @override
-  String get diveLog_deco_title => 'מצב דקו';
-
-  @override
-  String diveLog_deco_totalDecoTime(Object time) {
-    return 'סה\"כ: $time';
-  }
-
-  @override
   String get diveLog_deco_withheld_ccr =>
       'בצלילת הריבריד\'ר הזו לא תועדו נקודת קביעה (setpoint) או ppO2 של הלולאה, ולכן לא ניתן לחשב את עומס הרקמות, ה-NDL והדקומפרסיה. הוסף את נקודת הקביעה בעריכת הצלילה כדי לחשב אותם.';
 

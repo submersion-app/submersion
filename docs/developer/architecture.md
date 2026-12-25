@@ -140,7 +140,7 @@ lib/
 │   │       │   └── dive_edit_page.dart
 │   │       ├── widgets/
 │   │       │   ├── dive_profile_chart.dart
-│   │       │   └── deco_info_panel.dart
+│   │       │   └── compact_deco_status_card.dart
 │   │       └── providers/
 │   │           └── dive_providers.dart
 │   │

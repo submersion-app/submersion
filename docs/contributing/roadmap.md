@@ -397,7 +397,7 @@ request.
 | Gradient Factors | Implemented | v1.5 | GF Low/High configurable in settings |
 | NDL display | Implemented | v1.5 | Real-time NDL on profile chart |
 | Ceiling calculation | Implemented | v1.5 | M-values with gradient factors |
-| Tissue loading display | Implemented | v1.5 | 16-compartment bar chart (DecoInfoPanel) |
+| Tissue loading display | Implemented | v1.5 | 16-compartment bar chart (tissue loading card) |
 | TTS calculation | Implemented | v1.5 | Time To Surface with deco stops |
 | Deco stop schedule | Implemented | v1.5 | Stop depth/time with deep stop support |
 | Calculated vs DC ceiling | Implemented | v1.5 | Per-metric source switching (computer vs calculated) |
@@ -415,7 +415,7 @@ request.
 - [x] Deco schedule generation (stop depth/time)
 - [x] Display NDL/ceiling on profile chart
 - [x] TTS (Time To Surface) calculation
-- [x] DecoInfoPanel with tissue loading visualization
+- [x] DecoInfoPanel with tissue loading visualization (panel removed with the Deco Calculator in v1.8.9, issue #6135; the chart lives on in the tissue loading card)
 - [x] 141 unit tests for deco algorithms
 
 **v1.5 CCR/SCR Support (Complete):**

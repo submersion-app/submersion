@@ -8473,14 +8473,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveLog_deco_tissueSlow => 'Lent';
 
   @override
-  String get diveLog_deco_title => 'Statut déco';
-
-  @override
-  String diveLog_deco_totalDecoTime(Object time) {
-    return 'Total : $time';
-  }
-
-  @override
   String get diveLog_deco_withheld_ccr =>
       'Cette plongée recycleur n\'a enregistré ni consigne (setpoint) ni ppO2 de boucle ; sa saturation des tissus, la NDL et la décompression ne peuvent donc pas être calculées. Ajoutez la consigne en modifiant la plongée pour les calculer.';
 

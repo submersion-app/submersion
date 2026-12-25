@@ -8437,14 +8437,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveLog_deco_tissueSlow => 'Lassú';
 
   @override
-  String get diveLog_deco_title => 'Dekó állapot';
-
-  @override
-  String diveLog_deco_totalDecoTime(Object time) {
-    return 'Összes: $time';
-  }
-
-  @override
   String get diveLog_deco_withheld_ccr =>
       'Ehhez a rebreatheres merüléshez nincs rögzített setpoint vagy hurok-ppO2, ezért a szövetterheltség, az NDL és a dekompresszió nem számítható. A számításhoz add meg a setpointot a merülés szerkesztésekor.';
 

@@ -13108,18 +13108,6 @@ abstract class AppLocalizations {
   /// **'Slow'**
   String get diveLog_deco_tissueSlow;
 
-  /// No description provided for @diveLog_deco_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Deco Status'**
-  String get diveLog_deco_title;
-
-  /// No description provided for @diveLog_deco_totalDecoTime.
-  ///
-  /// In en, this message translates to:
-  /// **'Total: {time}'**
-  String diveLog_deco_totalDecoTime(Object time);
-
   /// No description provided for @diveLog_deco_withheld_ccr.
   ///
   /// In en, this message translates to:

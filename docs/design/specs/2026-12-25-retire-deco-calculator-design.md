@@ -79,8 +79,13 @@ matters for a while), and adding a live readout to the Quick plan dialog
 
 ## What is kept
 
-- `DecoInfoPanel` and the tissue chart. They belong to the dive log and are
-  used there.
+- The tissue chart (`TissuePressureBarChart`). It belongs to the dive log and
+  is used by its tissue loading card.
+- Correction, found while building: this section first listed `DecoInfoPanel`
+  as kept because the dive log used it. It did not; the calculator was its
+  only caller. With the maintainer's approval it was removed too, with its
+  test and the two text keys only it read (`diveLog_deco_title`,
+  `diveLog_deco_totalDecoTime`).
 - Text keys that other screens borrowed keep their current names, so no
   translation file changes for a rename: `decoCalculator_waterType` and
   `decoCalculator_waterType_custom` (Settings, the planner's environment

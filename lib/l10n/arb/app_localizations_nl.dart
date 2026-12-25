@@ -8409,14 +8409,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveLog_deco_tissueSlow => 'Langzaam';
 
   @override
-  String get diveLog_deco_title => 'Decostatus';
-
-  @override
-  String diveLog_deco_totalDecoTime(Object time) {
-    return 'Totaal: $time';
-  }
-
-  @override
   String get diveLog_deco_withheld_ccr =>
       'Voor deze rebreatherduik is geen setpoint of loop-ppO2 vastgelegd, dus de weefselbelading, NDL en decompressie kunnen niet worden berekend. Voeg het setpoint toe bij het bewerken van de duik om ze te berekenen.';
 

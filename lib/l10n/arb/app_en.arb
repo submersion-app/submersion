@@ -5113,8 +5113,6 @@
   },
   "diveLog_deco_tissueFast": "Fast",
   "diveLog_deco_tissueSlow": "Slow",
-  "diveLog_deco_title": "Deco Status",
-  "diveLog_deco_totalDecoTime": "Total: {time}",
   "diveLog_deco_withheld_ccr": "This rebreather dive has no recorded setpoint or loop ppO2, so its tissue loading, NDL and decompression cannot be calculated. Add the setpoint when editing the dive to calculate them.",
   "diveLog_deco_withheld_scr": "This semi-closed rebreather dive has no measured loop ppO2, so its tissue loading, NDL and decompression cannot be calculated.",
   "diveLog_delete_cancel": "Cancel",
@@ -7284,13 +7282,6 @@
   "@diveLog_deco_gf_tooltipRecordedAlgorithm": {
     "placeholders": {
       "algorithm": {
-        "type": "Object"
-      }
-    }
-  },
-  "@diveLog_deco_totalDecoTime": {
-    "placeholders": {
-      "time": {
         "type": "Object"
       }
     }

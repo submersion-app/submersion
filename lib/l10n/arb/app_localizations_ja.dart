@@ -8133,14 +8133,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_deco_tissueSlow => '遅い';
 
   @override
-  String get diveLog_deco_title => '減圧ステータス';
-
-  @override
-  String diveLog_deco_totalDecoTime(Object time) {
-    return '合計：$time';
-  }
-
-  @override
   String get diveLog_deco_withheld_ccr =>
       'このリブリーザーダイブにはセットポイントもループのppO2も記録されていないため、組織負荷、NDL、減圧を計算できません。計算するには、ダイブの編集でセットポイントを追加してください。';
 

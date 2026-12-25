@@ -8334,14 +8334,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_deco_tissueSlow => 'Slow';
 
   @override
-  String get diveLog_deco_title => 'Deco Status';
-
-  @override
-  String diveLog_deco_totalDecoTime(Object time) {
-    return 'Total: $time';
-  }
-
-  @override
   String get diveLog_deco_withheld_ccr =>
       'This rebreather dive has no recorded setpoint or loop ppO2, so its tissue loading, NDL and decompression cannot be calculated. Add the setpoint when editing the dive to calculate them.';
 

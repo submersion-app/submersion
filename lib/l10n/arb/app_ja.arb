@@ -2584,8 +2584,6 @@
   },
   "diveLog_deco_tissueFast": "速い",
   "diveLog_deco_tissueSlow": "遅い",
-  "diveLog_deco_title": "減圧ステータス",
-  "diveLog_deco_totalDecoTime": "合計：{time}",
   "diveLog_deco_withheld_ccr": "このリブリーザーダイブにはセットポイントもループのppO2も記録されていないため、組織負荷、NDL、減圧を計算できません。計算するには、ダイブの編集でセットポイントを追加してください。",
   "diveLog_deco_withheld_scr": "このセミクローズド・リブリーザーダイブにはループのppO2の測定値がないため、組織負荷、NDL、減圧を計算できません。",
   "diveLog_delete_cancel": "キャンセル",

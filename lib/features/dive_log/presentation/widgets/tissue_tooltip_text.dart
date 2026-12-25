@@ -6,8 +6,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/gas_exchange_s
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 /// The tooltip text for one compartment in [status], shared by the tissue
-/// bar chart, heat map, area chart and `DecoInfoPanel` so all of them read
-/// the same.
+/// bar chart, heat map and area chart so all of them read the same.
 ///
 /// Pure: the bar chart, which builds all 16 on every hover, memoizes them
 /// for its current status itself (see `TissuePressureBarChart`), so nothing

@@ -8460,14 +8460,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get diveLog_deco_tissueSlow => 'Lento';
 
   @override
-  String get diveLog_deco_title => 'Stato deco';
-
-  @override
-  String diveLog_deco_totalDecoTime(Object time) {
-    return 'Totale: $time';
-  }
-
-  @override
   String get diveLog_deco_withheld_ccr =>
       'Questa immersione con rebreather non ha né un setpoint né una ppO2 del loop registrati, quindi il carico tissutale, l\'NDL e la decompressione non possono essere calcolati. Aggiungi il setpoint modificando l\'immersione per calcolarli.';
 
