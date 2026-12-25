@@ -392,6 +392,65 @@ void main() {
         isNull,
       );
     });
+
+    test('a trip linking its base itself, joined by a plain link', () async {
+      // The layout of the spec's own <guide> example.
+      expect(
+        await centerOf(
+          _uddf(
+            bases: '$a$b',
+            diveLinks: '',
+            outerLinks: '<link ref="egypt"/>',
+            trips: trip('<link ref="base_2"/>'),
+          ),
+        ),
+        'base_2',
+      );
+    });
+
+    test('a trip part naming no base takes its trip\'s', () async {
+      const part =
+          '<trippart><relateddives><link ref="d-1"/></relateddives></trippart>';
+      expect(
+        await centerOf(
+          _uddf(
+            bases: '$a$b',
+            diveLinks: '',
+            trips: trip('<link ref="base_2"/>$part'),
+          ),
+        ),
+        'base_2',
+      );
+    });
+
+    test('a nameless base the dive links is not swapped for another', () async {
+      const site =
+          '<divebase id="base_3"/>'
+          '<site id="reef"><name>Reef</name><link ref="base_1"/></site>';
+      expect(
+        await centerOf(
+          _uddf(bases: '$a$site', diveLinks: '$toSite<link ref="base_3"/>'),
+        ),
+        isNull,
+      );
+    });
+
+    test('a site chooses only among the bases its trip names', () async {
+      const parts =
+          '<trippart><link ref="base_1"/></trippart>'
+          '<trippart><link ref="base_2"/></trippart>';
+      Future<Object?> withSiteBase(String id) => centerOf(
+        _uddf(
+          bases:
+              '$a$b<divebase id="base_4"><name>D</name></divebase>'
+              '<site id="reef"><name>Reef</name><link ref="$id"/></site>',
+          diveLinks: '$toSite<tripmembership ref="egypt"/>',
+          trips: trip(parts),
+        ),
+      );
+      expect(await withSiteBase('base_2'), 'base_2');
+      expect(await withSiteBase('base_4'), isNull);
+    });
   });
 
   group('a base with no usable id (#6149)', () {

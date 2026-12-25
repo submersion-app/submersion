@@ -49,21 +49,8 @@ class UddfDiveBases {
       }
     }
     for (final divetrip in uddf.findElements('divetrip')) {
-      for (final part in divetrip.findAllElements('trippart')) {
-        final linked = _refs(part);
-        // A part naming no base leaves open who ran its dives, so it must not
-        // pass for one that agrees with the trip's other parts.
-        final trip = part.parentElement?.getAttribute('id');
-        if (trip != null && !linked.any(bases.declares)) {
-          (bases._byTrip[trip] ??= {}).add(_noBase);
-        }
-        bases._add(bases._byTrip, trip, linked);
-        for (final related in part.findElements('relateddives')) {
-          for (final dive in _refs(related)) {
-            bases._add(bases._byDive, dive, linked);
-          }
-        }
-      }
+      bases._readTrip(divetrip);
+      divetrip.findElements('trip').forEach(bases._readTrip);
     }
     return bases;
   }
@@ -96,21 +83,36 @@ class UddfDiveBases {
   bool hasCenter(String ref) => _namedIds.contains(ref);
 
   /// The base [dive] belongs to going by its trip, then by its site, which
-  /// are the two routes the spec gives. Null when neither names a base, or
-  /// names several: which of them ran the dive is then not known.
+  /// are the two routes the spec gives. Null when neither settles on one.
+  ///
+  /// A route that names several bases leaves the choice to the next, which
+  /// can pick only among those, so a site never overrules the trip.
   String? inferredFor(XmlElement dive) {
     final before = dive.findElements('informationbeforedive').firstOrNull;
+    final links = [if (before != null) ..._refs(before), ..._refs(dive)];
     final trips = [
       if (before != null)
         for (final trip in before.findElements('tripmembership'))
           ?trip.getAttribute('ref'),
+      // The spec's own <guide> example joins a dive to its trip by <link>.
+      ...links,
     ];
-    return _only(_byDive, [
-          ?dive.getAttribute('id'),
-          ?dive.parentElement?.getAttribute('id'),
-        ]) ??
-        _only(_byTrip, trips) ??
-        _only(_bySite, [if (before != null) ..._refs(before), ..._refs(dive)]);
+    final group = dive.parentElement?.getAttribute('id');
+    Set<String>? open;
+    for (final named in [
+      // A named base the dive links is its center already, so what is left
+      // here is a base with no name. It still says who ran the dive.
+      links.where(declares).toSet(),
+      _under(_byDive, [?dive.getAttribute('id'), ?group]),
+      _under(_byTrip, trips),
+      _under(_bySite, links),
+    ]) {
+      if (named.isEmpty || named.contains(_noBase)) continue;
+      final left = open?.intersection(named) ?? named;
+      if (left.length <= 1) return left.where(hasCenter).firstOrNull;
+      open = left;
+    }
+    return null;
   }
 
   /// Adds to [diveCenters] each of [centers] whose id the file has not
@@ -140,11 +142,29 @@ class UddfDiveBases {
     if (bases.isNotEmpty) (index[key] ??= {}).addAll(bases);
   }
 
-  /// The one base [index] holds under [keys], or null when it holds none,
-  /// several, or one that became no center.
-  String? _only(Map<String, Set<String>> index, List<String> keys) {
-    final found = {for (final key in keys) ...?index[key]};
-    return found.length == 1 && hasCenter(found.single) ? found.single : null;
+  static Set<String> _under(
+    Map<String, Set<String>> index,
+    List<String> keys,
+  ) => {for (final key in keys) ...?index[key]};
+
+  /// Reads the bases [trip] and its parts link. A part that links none takes
+  /// the trip's own. When the trip has none either, who ran that part is not
+  /// known, so it must not pass for one that agrees with the other parts.
+  void _readTrip(XmlElement trip) {
+    final id = trip.getAttribute('id');
+    final own = _refs(trip).where(declares).toList();
+    _add(_byTrip, id, own);
+    for (final part in trip.findElements('trippart')) {
+      final linked = _refs(part).where(declares).toList();
+      final bases = linked.isEmpty ? own : linked;
+      _add(_byTrip, id, bases);
+      if (id != null && bases.isEmpty) (_byTrip[id] ??= {}).add(_noBase);
+      for (final related in part.findElements('relateddives')) {
+        for (final dive in _refs(related)) {
+          _add(_byDive, dive, bases);
+        }
+      }
+    }
   }
 
   /// [base]'s id, or null when it is missing or blank.
