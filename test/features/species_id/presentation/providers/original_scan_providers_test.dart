@@ -357,6 +357,27 @@ void main() {
       expect(record.contains(run?.runId), isTrue);
     });
 
+    test('fetches its own when the player gives up the one it waits '
+        'for', () async {
+      hold = Completer<void>().future;
+      final playing = cache.fileFor(_original);
+      await waitUntil(() async => asked.isNotEmpty);
+      final scanned = container
+          .read(originalScanLaneProvider.notifier)
+          .ask(item, again: false);
+      await pumpEventQueue();
+
+      hold = Future.value();
+      cache.cancel(_original);
+      expect(await playing, isNull);
+      await scanned;
+      expect(asked, [_original, _original]);
+      final run = await container
+          .read(mediaIdentificationRepositoryProvider)
+          .runFor('m1');
+      expect(record.contains(run?.runId), isTrue);
+    });
+
     test('can be stopped while it waits for the player\'s', () async {
       final answer = Completer<void>();
       hold = answer.future;
