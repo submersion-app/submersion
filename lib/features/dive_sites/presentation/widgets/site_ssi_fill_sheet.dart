@@ -1,0 +1,297 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import 'package:submersion/core/providers/location_service_provider.dart';
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/geocoding/place_lookup.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/dive_sites/data/services/ssi_site_fetch_service.dart';
+import 'package:submersion/features/dive_sites/domain/entities/ssi_dive_site.dart';
+import 'package:submersion/features/dive_sites/domain/services/ssi_site_reference.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/ssi_site_fetch_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
+
+/// A dive site read from SSI's locator, with what the app's own place
+/// lookup found at its position when that was asked for.
+typedef SiteSsiFillPick = ({SsiDiveSite site, PlaceLookup? place});
+
+/// Opens the sheet that reads a dive site from SSI's dive site locator
+/// (issue #5659). Pops with the site read, or null when closed; nothing is
+/// filled in here. With [lookUpPlace], the site's position is also looked
+/// up for its place names, which the site takes only with that position.
+Future<SiteSsiFillPick?> showSiteSsiFillSheet(
+  BuildContext context, {
+  required bool lookUpPlace,
+}) => showModalBottomSheet<SiteSsiFillPick>(
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  showDragHandle: true,
+  builder: (_) => SiteSsiFillSheet(lookUpPlace: lookUpPlace),
+);
+
+/// Why the sheet has no site to give.
+enum _Trouble {
+  /// The box names no SSI dive site. SSI was not asked.
+  notALink,
+
+  /// SSI has no site with that number.
+  notFound,
+
+  /// The page could not be reached or read.
+  failed,
+}
+
+/// The box and the one button of [showSiteSsiFillSheet].
+///
+/// It asks SSI on the button and on Enter, once each, and never while the
+/// diver types.
+class SiteSsiFillSheet extends ConsumerStatefulWidget {
+  const SiteSsiFillSheet({super.key, required this.lookUpPlace});
+
+  final bool lookUpPlace;
+
+  @override
+  ConsumerState<SiteSsiFillSheet> createState() => _SiteSsiFillSheetState();
+}
+
+class _SiteSsiFillSheetState extends ConsumerState<SiteSsiFillSheet> {
+  final _text = TextEditingController();
+  final _focus = FocusNode();
+
+  /// Counts the reads, so the answer to an older one is dropped.
+  int _reads = 0;
+
+  /// The site last asked for.
+  String? _lastId;
+
+  bool _reading = false;
+  _Trouble? _trouble;
+
+  @override
+  void initState() {
+    super.initState();
+    _text.addListener(_edited);
+  }
+
+  @override
+  void dispose() {
+    _text.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  /// What was said about the old text goes with it. That the page could not
+  /// be read is not about the text, and stays with its Try again.
+  void _edited() {
+    setState(() {
+      if (_trouble != _Trouble.failed) _trouble = null;
+    });
+  }
+
+  void _submit() {
+    if (_reading || _text.text.trim().isEmpty) return;
+    final id = ssiSiteIdOf(_text.text);
+    if (id == null) {
+      setState(() => _trouble = _Trouble.notALink);
+      return;
+    }
+    unawaited(_read(id));
+  }
+
+  /// Reads what the box says by now, or the same site when it is blank.
+  void _retry() {
+    final id = _lastId;
+    if (_text.text.trim().isEmpty && id != null) {
+      unawaited(_read(id));
+    } else {
+      _submit();
+    }
+  }
+
+  Future<void> _read(String id) async {
+    final read = ++_reads;
+    _lastId = id;
+    setState(() {
+      _reading = true;
+      _trouble = null;
+    });
+    final result = await ref.read(ssiSiteFetchServiceProvider).fetch(id);
+    if (!mounted || read != _reads) return;
+    switch (result) {
+      case SsiSiteNotFound():
+        _stop(_Trouble.notFound);
+      case SsiSiteFetchFailed():
+        _stop(_Trouble.failed);
+      case SsiSiteFound(:final site):
+        final place = await _placeOf(site);
+        if (!mounted || read != _reads) return;
+        Navigator.of(context).pop((site: site, place: place));
+    }
+  }
+
+  /// Says why there is no site, and hands the box back to the diver.
+  void _stop(_Trouble trouble) {
+    setState(() {
+      _reading = false;
+      _trouble = trouble;
+    });
+    // The box lost the focus when it was switched off.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _focus.requestFocus();
+    });
+  }
+
+  /// The place names at [site]'s position, as every other way of placing a
+  /// site looks them up. None found, or a lookup that fails, is no reason
+  /// to hold the site back.
+  Future<PlaceLookup?> _placeOf(SsiDiveSite site) async {
+    final point = site.location;
+    if (!widget.lookUpPlace || point == null) return null;
+    try {
+      return await ref
+          .read(locationServiceProvider)
+          .reverseGeocode(
+            point.latitude,
+            point.longitude,
+            languageCode: ref.read(placeNameLanguageProvider),
+          );
+    } on Exception {
+      return null;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Keeps the service, and the client it closes, for as long as the sheet.
+    ref.watch(ssiSiteFetchServiceProvider);
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final canSubmit = !_reading && _text.text.trim().isNotEmpty;
+    return SingleChildScrollView(
+      padding: EdgeInsets.only(
+        left: Spacing.s16,
+        right: Spacing.s16,
+        // The keyboard, or else the system's navigation bar: the sheet's own
+        // safe area leaves the bottom edge out.
+        bottom:
+            MediaQuery.viewInsetsOf(context).bottom +
+            MediaQuery.paddingOf(context).bottom +
+            Spacing.s16,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(l10n.diveSites_ssiFill_title, style: theme.textTheme.titleLarge),
+          const SizedBox(height: Spacing.s12),
+          Row(
+            spacing: Spacing.s8,
+            children: [
+              Expanded(
+                child: TextField(
+                  key: const ValueKey('site-ssi-fill-field'),
+                  controller: _text,
+                  focusNode: _focus,
+                  enabled: !_reading,
+                  autofocus: true,
+                  autocorrect: false,
+                  keyboardType: TextInputType.url,
+                  textInputAction: TextInputAction.go,
+                  onSubmitted: (_) => _submit(),
+                  decoration: InputDecoration(
+                    labelText: l10n.diveSites_ssiFill_field,
+                  ),
+                ),
+              ),
+              FilledButton(
+                key: const ValueKey('site-ssi-fill-submit'),
+                onPressed: canSubmit ? _submit : null,
+                child: Text(l10n.diveSites_ssiFill_submit),
+              ),
+            ],
+          ),
+          const SizedBox(height: Spacing.s8),
+          Text(
+            l10n.diveSites_ssiFill_hint,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: Spacing.s16),
+          if (_reading)
+            _StatusLine(
+              icon: const SizedBox.square(
+                dimension: Spacing.s16,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+              text: l10n.diveSites_ssiFill_reading,
+            )
+          else if (_trouble case final trouble?)
+            _StatusLine(
+              icon: Icon(switch (trouble) {
+                _Trouble.notALink => Icons.link_off,
+                _Trouble.notFound => Icons.search_off,
+                _Trouble.failed => Icons.cloud_off,
+              }, color: theme.colorScheme.error),
+              text: switch (trouble) {
+                _Trouble.notALink => l10n.diveSites_ssiFill_notALink,
+                _Trouble.notFound => l10n.diveSites_ssiFill_notFound,
+                _Trouble.failed => l10n.diveSites_ssiFill_failed,
+              },
+              color: theme.colorScheme.error,
+              action: trouble == _Trouble.failed
+                  ? OutlinedButton(
+                      key: const ValueKey('site-ssi-fill-retry'),
+                      onPressed: _retry,
+                      child: Text(l10n.recordEdit_tryAgain),
+                    )
+                  : null,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One line on where the read stands, read out when it changes: an icon
+/// and words, never colour alone.
+class _StatusLine extends StatelessWidget {
+  const _StatusLine({
+    required this.icon,
+    required this.text,
+    this.color,
+    this.action,
+  });
+
+  final Widget icon;
+  final String text;
+  final Color? color;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.bodyMedium;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: Spacing.s8,
+      children: [
+        Row(
+          spacing: Spacing.s8,
+          children: [
+            icon,
+            Expanded(
+              child: Semantics(
+                liveRegion: true,
+                child: Text(text, style: style?.copyWith(color: color)),
+              ),
+            ),
+          ],
+        ),
+        ?action,
+      ],
+    );
+  }
+}
