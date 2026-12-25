@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/gps_log/presentation/widgets/gps_record_card.dart';
 import 'package:submersion/features/gps_log/presentation/widgets/gps_track_date_filter_action.dart';
 import 'package:submersion/features/tracks/presentation/widgets/track_kind_filter_control.dart';
@@ -33,12 +34,12 @@ class TracksListHeader extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (showControls) ...[
-            if (canRecordGpsTracks) ...[
+            if (canRecordGpsTracks && offersLogbookChanges) ...[
               const GpsRecordCard(),
               const SizedBox(height: 16),
             ],
             const TracksSummaryStrip(),
-            const TracksPendingChoiceBanner(),
+            if (offersLogbookChanges) const TracksPendingChoiceBanner(),
             const SizedBox(height: 12),
             const TrackKindFilterControl(),
             const SizedBox(height: 8),
@@ -46,14 +47,16 @@ class TracksListHeader extends StatelessWidget {
               alignment: AlignmentDirectional.centerStart,
               child: GpsTrackDateFilterAction(),
             ),
-            const SizedBox(height: 8),
-            OutlinedButton.icon(
-              key: const ValueKey('tracks-match'),
-              icon: const Icon(Icons.add_location_alt_outlined),
-              label: Text(l10n.gpsLogger_matchButton),
-              // Null while a sweep runs, which disables the button.
-              onPressed: onMatch,
-            ),
+            if (offersLogbookChanges) ...[
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('tracks-match'),
+                icon: const Icon(Icons.add_location_alt_outlined),
+                label: Text(l10n.gpsLogger_matchButton),
+                // Null while a sweep runs, which disables the button.
+                onPressed: onMatch,
+              ),
+            ],
           ],
           if (isEmpty) const TracksEmptyState(),
         ],

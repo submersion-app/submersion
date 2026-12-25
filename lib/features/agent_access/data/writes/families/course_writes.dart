@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart' show Variable;
+import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/constants/certification_enums.dart';
 import 'package:submersion/core/constants/course_templates.dart';
@@ -10,6 +11,7 @@ import 'package:submersion/features/agent_access/data/writes/field_codec.dart';
 import 'package:submersion/features/agent_access/data/writes/writable_entity.dart';
 import 'package:submersion/features/agent_access/domain/agent_tool_error.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
+import 'package:submersion/features/courses/domain/entities/course_instructor.dart';
 import 'package:submersion/features/courses/domain/entities/course_requirement.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart'
     show DocumentOwner, DocumentOwnerKind;
@@ -300,6 +302,53 @@ class CourseWrites extends WritableEntry {
   Future<void> delete(String id, String? ownerId) =>
       _r.courses.deleteCourse(id);
 
+  static const _singleKeys = {
+    'instructor_id',
+    'instructor_name',
+    'instructor_number',
+  };
+
+  /// The course's instructors after [values] (issue #5728): a write naming
+  /// an instructor_* key edits the first Instructor, or puts a new one
+  /// first when there is none; otherwise they stay as they are.
+  static List<CourseInstructor> _instructorsApplied(
+    Course course,
+    Map<String, Object?> values,
+  ) {
+    if (!values.keys.any(_singleKeys.contains)) return course.instructors;
+    T? kept<T>(String key, T? held) =>
+        values.containsKey(key) ? values[key] as T? : held;
+    final at = course.instructors.indexWhere(
+      (e) => e.role == CourseInstructorRole.instructor,
+    );
+    final now = DateTime.now();
+    final lead = at >= 0
+        ? course.instructors[at]
+        : CourseInstructor(
+            id: const Uuid().v4(),
+            courseId: course.id,
+            createdAt: now,
+            updatedAt: now,
+          );
+    final edited = CourseInstructor(
+      id: lead.id,
+      courseId: lead.courseId,
+      buddyId: kept('instructor_id', lead.buddyId),
+      name: kept('instructor_name', lead.name),
+      number: kept('instructor_number', lead.number),
+      role: lead.role,
+      sortOrder: lead.sortOrder,
+      createdAt: lead.createdAt,
+      updatedAt: lead.updatedAt,
+    );
+    return at >= 0
+        ? [
+            for (final (i, e) in course.instructors.indexed)
+              i == at ? edited : e,
+          ]
+        : [edited, ...course.instructors];
+  }
+
   static Course _applied(Course course, Map<String, Object?> values) {
     T? kept<T>(String key, T? held) =>
         values.containsKey(key) ? values[key] as T? : held;
@@ -317,6 +366,7 @@ class CourseWrites extends WritableEntry {
       instructorId: kept('instructor_id', course.instructorId),
       instructorName: kept('instructor_name', course.instructorName),
       instructorNumber: kept('instructor_number', course.instructorNumber),
+      instructors: _instructorsApplied(course, values),
       certificationId: course.certificationId,
       location: kept('location', course.location),
       cost: values.containsKey('cost')

@@ -9,6 +9,7 @@ import 'package:submersion/features/courses/data/repositories/course_repository.
 import 'package:submersion/features/courses/data/services/course_edit_save_service.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart'
     as domain;
+import 'package:submersion/features/courses/domain/entities/course_instructor.dart';
 import 'package:submersion/features/courses/presentation/editing/course_edit_fields.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_field.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
@@ -183,13 +184,22 @@ void main() {
     });
   }
 
-  test('the instructor picked is written', () async {
-    final session = EditSession(await stored())
-      ..set(courseInstructorField, (id: 'b2', name: 'Alex', number: '9'));
+  test('the instructors are written, the first Instructor copied', () async {
+    final before = await stored();
+    final session = EditSession(before)
+      ..set(courseInstructorsField, (
+        // The one its old columns name, whom the diver replaces.
+        base: before.instructors,
+        entries: [
+          _instructor('i1', CourseInstructorRole.assistantInstructor, 'Kim'),
+          _instructor('i2', CourseInstructorRole.instructor, 'Alex', '9', 'b2'),
+        ],
+      ));
 
     await save(session);
 
     final after = await stored();
+    expect(after.instructors.map((e) => e.name), ['Kim', 'Alex']);
     expect(after.instructorId, 'b2');
     expect(after.instructorName, 'Alex');
     expect(after.instructorNumber, '9');
@@ -270,17 +280,24 @@ void main() {
       expect(ops.single['label'], 'record_edit:courses:n1:details,status');
     });
 
-    test('the instructor picked on a new course is written', () async {
+    test('the instructors of a new course are written', () async {
       await service.create(
         course: fresh().copyWith(
-          instructorId: 'b2',
-          instructorName: 'Alex',
-          instructorNumber: '9',
+          instructors: [
+            _instructor(
+              'i1',
+              CourseInstructorRole.instructor,
+              'Alex',
+              '9',
+              'b2',
+            ).copyWith(courseId: 'n1'),
+          ],
         ),
         changedCardIds: const ['status', 'instructor'],
       );
 
       final created = await stored('n1');
+      expect(created.instructors.single.name, 'Alex');
       expect(created.instructorId, 'b2');
       expect(created.instructorName, 'Alex');
       expect(created.instructorNumber, '9');
@@ -336,3 +353,20 @@ void main() {
     });
   });
 }
+
+CourseInstructor _instructor(
+  String id,
+  CourseInstructorRole role,
+  String name, [
+  String? number,
+  String? buddyId,
+]) => CourseInstructor(
+  id: id,
+  courseId: 'k1',
+  buddyId: buddyId,
+  name: name,
+  number: number,
+  role: role,
+  createdAt: DateTime(2026),
+  updatedAt: DateTime(2026),
+);

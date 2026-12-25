@@ -21,6 +21,7 @@ import 'package:submersion/features/transmitters/data/services/transmitter_auto_
 import 'package:submersion/features/cylinder_passports/data/repositories/cylinder_fill_repository.dart';
 import 'package:submersion/features/cylinder_passports/data/repositories/cylinder_passport_repository.dart';
 import 'package:submersion/features/cylinder_passports/data/services/csv_fill_importer.dart';
+import 'package:submersion/features/dive_import/data/services/uddf_course_instructors.dart';
 import 'package:submersion/features/dive_import/data/repositories/imported_file_repository.dart';
 import 'package:submersion/features/dive_import/data/services/imported_image.dart';
 import 'package:submersion/features/dive_import/data/services/imported_dive_start_repair.dart';
@@ -125,6 +126,7 @@ import 'package:submersion/features/universal_import/data/models/import_enums.da
 import 'package:submersion/features/universal_import/data/services/payload_merger.dart';
 import 'package:submersion/features/universal_import/data/models/import_tag_scopes.dart';
 import 'package:submersion/features/universal_import/data/models/source_diver.dart';
+import 'package:submersion/features/universal_import/data/models/undecoded_dive_log.dart';
 import 'package:submersion/features/universal_import/data/services/import_site_location.dart';
 import 'package:submersion/features/universal_import/data/services/import_tank_defaults.dart';
 import 'package:uuid/uuid.dart';
@@ -1518,8 +1520,17 @@ class UddfEntityImporter {
         email: centerData['email'] as String?,
         website: centerData['website'] as String?,
         affiliations: affiliations,
+        affiliationNumbers: switch (centerData['affiliationNumbers']) {
+          final Map<String, String> numbers => numbers,
+          _ => const {},
+        },
         rating: centerData['rating'] as double?,
         notes: centerData['notes'] as String? ?? '',
+        openingHours: decodeOpeningHours(centerData['openingHours'] as String?),
+        fillOpensAt: centerData['fillOpensAt'] as int?,
+        fillClosesAt: centerData['fillClosesAt'] as int?,
+        isPermanentlyClosed:
+            centerData['isPermanentlyClosed'] as bool? ?? false,
         createdAt: now,
         updatedAt: now,
       );
@@ -2674,6 +2685,13 @@ class UddfEntityImporter {
         instructorId: instructorId,
         instructorName: courseData['instructorName'] as String?,
         instructorNumber: courseData['instructorNumber'] as String?,
+        instructors: uddfCourseInstructors(
+          courseData,
+          courseId: newId,
+          buddyIdMapping: buddyIdMapping,
+          singleBuddyId: instructorId,
+          now: now,
+        ),
         location: courseData['location'] as String?,
         cost: asDoubleOrNull(courseData['cost']),
         costCurrency: courseData['costCurrency'] as String?,
@@ -3713,6 +3731,11 @@ class UddfEntityImporter {
       var computerIdByOrdinal = const <int, String?>{};
       if (sourceEntries.isEmpty) {
         final dataSourceId = _uuid.v4();
+        // A raw log this device could not decode goes where a download's
+        // does, so Re-parse dives finds it elsewhere (issue #4165).
+        final undecoded = UndecodedDiveLog.from(
+          diveData[UndecodedDiveLog.mapKey],
+        );
 
         await repos.diveRepository.saveComputerReading(
           DiveDataSourcesCompanion(
@@ -3734,6 +3757,10 @@ class UddfEntityImporter {
             ),
             sourceUuid: Value(diveData['sourceUuid'] as String?),
             sourceDiverKey: Value(sourceDiverKey),
+            rawData: Value(undecoded?.bytes),
+            descriptorVendor: Value(undecoded?.computer.vendor),
+            descriptorProduct: Value(undecoded?.computer.product),
+            descriptorModel: Value(undecoded?.computer.model),
             maxDepth: Value(asDoubleOrNull(diveData['maxDepth'])),
             avgDepth: Value(asDoubleOrNull(diveData['avgDepth'])),
             // The runtime the file reports; bottom time is derived and never

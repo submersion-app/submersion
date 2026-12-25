@@ -4029,6 +4029,7 @@
   "courses_action_sort": "Sort",
   "courses_action_sortTitle": "Sort Courses",
   "courses_card_instructor": "Instructor: {name}",
+  "courses_card_instructorMore": "Instructor: {name} +{count}",
   "courses_card_started": "Started {date}",
   "courses_card_starts": "Starts {date}",
   "courses_detail_noTrainingDives": "No training dives linked yet",
@@ -4048,6 +4049,13 @@
   "courses_field_courseNameHint": "e.g. Open Water Diver",
   "courses_field_instructorName": "Instructor Name",
   "courses_field_instructorNumber": "Instructor Number",
+  "courses_section_instructors": "Instructors",
+  "courses_action_addInstructor": "Add instructor",
+  "courses_action_removeInstructor": "Remove instructor",
+  "courses_field_instructorRole": "Role",
+  "courses_instructorRole_instructor": "Instructor",
+  "courses_instructorRole_assistantInstructor": "Assistant instructor",
+  "courses_instructorRole_diveMaster": "Divemaster",
   "courses_field_linkCertificationsHint": "Link the certifications earned from this course",
   "@courses_field_linkCertificationsHint": {
     "description": "Hint under the Earned Certifications header in the course editor"
@@ -4178,6 +4186,17 @@
   "courses_title_new": "New Course",
   "courses_title_singular": "Course",
   "courses_validation_nameRequired": "Please enter a course name",
+  "@courses_card_instructorMore": {
+    "description": "A course list row's first instructor and how many others taught the course",
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "@courses_card_instructor": {
     "placeholders": {
       "name": {
@@ -4589,6 +4608,8 @@
   "diveCenters_accessibility_viewFullscreenMap": "View fullscreen map",
   "diveCenters_accessibility_viewSavedCenter": "View saved dive center {name}",
   "diveCenters_action_addCenter": "Add Center",
+  "diveCenters_action_moreAgencies": "More agencies",
+  "@diveCenters_action_moreAgencies": {"description": "Chip after the affiliation chips of a dive center: opens the list of every agency"},
   "diveCenters_action_clearRating": "Clear",
   "diveCenters_action_import": "Import",
   "diveCenters_action_importToMyCenters": "Import to My Centers",
@@ -4625,6 +4646,13 @@
   "diveCenters_field_country": "Country",
   "diveCenters_field_latitude": "Latitude",
   "diveCenters_field_longitude": "Longitude",
+  "diveCenters_field_affiliationNumber": "{agency} center number",
+  "@diveCenters_field_affiliationNumber": {
+    "description": "Label of an optional text field: the number a training agency gives this dive center, such as SSI center number",
+    "placeholders": {
+      "agency": {"type": "String"}
+    }
+  },
   "diveCenters_field_nameRequired": "Name *",
   "diveCenters_field_postalCode": "Postal Code",
   "diveCenters_field_rating": "Rating",
@@ -4655,6 +4683,26 @@
   "diveCenters_import_searchError": "Search Error",
   "diveCenters_import_searchHint": "Try searching by name, country, or certification agency.",
   "diveCenters_import_searchTitle": "Search Dive Centers",
+  "diveCenters_search_title": "Search for details",
+  "diveCenters_search_field": "Name and town",
+  "diveCenters_search_submit": "Search",
+  "diveCenters_search_searching": "Searching OpenStreetMap",
+  "diveCenters_search_diveBusinesses": "Dive businesses",
+  "diveCenters_search_otherPlaces": "Other places",
+  "diveCenters_search_noMatches": "No matches",
+  "diveCenters_search_noMatchesHint": "Add a town, or try a shorter name.",
+  "diveCenters_search_failed": "Couldn't reach OpenStreetMap",
+  "diveCenters_search_filled": "{count, plural, =1{1 detail filled in} other{{count} details filled in}}",
+  "diveCenters_search_nothingToFill": "Nothing new to fill in",
+  "diveCenters_search_undo": "Undo",
+  "@diveCenters_search_filled": {
+    "description": "Message after a match from OpenStreetMap filled fields of the dive center form",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "diveCenters_label_alreadyImported": "Already Imported",
   "diveCenters_label_diveCount": "{count, plural, =1{1 dive} other{{count} dives}}",
   "diveCenters_label_email": "Email",
@@ -4710,6 +4758,7 @@
     "description": "A card's title on a record page unlocked for editing, and in History's list of the cards an edit changed."
   },
   "diveCenters_section_contact": "Contact",
+  "diveCenters_section_openingHours": "Opening hours",
   "diveCenters_section_fillHours": "Fill hours",
   "diveCenters_fillHours_caption": "When the station fills cylinders. The trip fill forecast uses the closing time.",
   "diveCenters_fillHours_opens": "Opens",
@@ -17282,17 +17331,6 @@
   "settings_appearance_metric_cns": "CNS% (O2 Toxicity)",
   "settings_appearance_metric_otu": "OTU (O2 Tolerance Units)",
   "settings_appearance_metric_photoMarkers": "Photo Markers",
-  "settings_appearance_metricsEnabledCount": "{count} of {total} enabled",
-  "@settings_appearance_metricsEnabledCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "settings_appearance_pressureThresholdMarkers": "Pressure threshold markers",
   "settings_appearance_pressureThresholdMarkers_subtitleFull": "Show markers when cylinder pressure crosses 2/3, 1/2, and 1/3 thresholds",
   "settings_appearance_metricsFollowViewport": "Keep overlays in view when zooming",
@@ -17305,7 +17343,93 @@
   "settings_appearance_viewerFullscreen_window": "Full window",
   "settings_appearance_viewerFullscreen_screen": "Full screen",
   "settings_appearance_subsection_decompressionMetrics": "Decompression Metrics",
-  "settings_appearance_subsection_defaultVisibleMetrics": "Default Visible Metrics",
+  "settings_chartPresets_title": "Chart presets",
+  "settings_chartPresets_countNone": "Default only",
+  "settings_chartPresets_countSubtitle": "Default and {count} more",
+  "@settings_chartPresets_countSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settings_chartPresets_help": "A dive opens with the first preset below whose rule matches it. Drag to change the order.",
+  "settings_chartPresets_helpViewOnly": "A dive opens with the first preset below whose rule matches it.",
+  "settings_chartPresets_defaultName": "Default",
+  "settings_chartPresets_defaultSubtitle": "Used when no rule matches",
+  "settings_chartPresets_add": "Add preset",
+  "settings_chartPresets_addDialog_title": "New preset",
+  "settings_chartPresets_nameLabel": "Name",
+  "settings_chartPresets_nameRequired": "Enter a name",
+  "settings_chartPresets_editTooltip": "Edit preset",
+  "settings_chartPresets_deleteTooltip": "Delete preset",
+  "settings_chartPresets_dragHandle": "Reorder {name}",
+  "@settings_chartPresets_dragHandle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settings_chartPresets_deleted": "{name} deleted",
+  "@settings_chartPresets_deleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settings_chartPresets_shownCount": "Shown: {count}",
+  "@settings_chartPresets_shownCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settings_chartPresets_listSeparator": ", ",
+  "settings_chartPresets_rule_byHand": "Picked by hand",
+  "settings_chartPresets_rule_unreadable": "Rule from a newer version",
+  "settings_chartPresets_mode_oc": "OC",
+  "settings_chartPresets_mode_ccr": "CCR",
+  "settings_chartPresets_mode_scr": "SCR",
+  "settings_chartPresets_mode_gauge": "Gauge",
+  "settings_chartPresets_condition_any": "Any",
+  "settings_chartPresets_helium_with": "With helium",
+  "settings_chartPresets_helium_without": "Without helium",
+  "settings_chartPresets_deco_deco": "Deco dives",
+  "settings_chartPresets_deco_noDeco": "No-deco dives",
+  "settings_chartPresets_editor_useAutomatically": "Use automatically",
+  "settings_chartPresets_editor_helium": "Helium",
+  "settings_chartPresets_editor_deco": "Decompression",
+  "settings_chartPresets_editor_ruleNone": "Only used when you pick it on a chart.",
+  "settings_chartPresets_editor_ruleSentence": "Opens with dives that match: {conditions}.",
+  "@settings_chartPresets_editor_ruleSentence": {
+    "placeholders": {
+      "conditions": {
+        "type": "String"
+      }
+    }
+  },
+  "settings_chartPresets_editor_ruleUnreadableNotice": "This rule was set in a newer version of Submersion and cannot be shown here. Setting a rule here replaces it.",
+  "settings_chartPresets_editor_duplicate": "Duplicate",
+  "settings_chartPresets_editor_copyName": "{name} copy",
+  "@settings_chartPresets_editor_copyName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settings_chartPresets_editor_group_markers": "Markers and axis",
+  "settings_chartPresets_editor_notFound": "This preset no longer exists.",
+  "settings_chartPresets_chart_edited": "edited",
+  "settings_chartPresets_chart_rowTooltip": "Chart preset",
+  "settings_chartPresets_chart_choosing": "Choosing preset",
+  "settings_chartPresets_chart_saveCurrentView": "Save current view",
+  "settings_chartPresets_chart_manage": "Manage presets",
+  "settings_chartPresets_chart_saveAsNew": "As a new preset",
+  "settings_chartPresets_chart_saveReplace": "Replace a preset",
   "settings_appearance_metricColors": "Metric Colors",
   "settings_appearance_metricColors_subtitleDefault": "Default colors",
   "settings_appearance_metricColors_subtitleCustomized": "{count, plural, one{{count} customized} other{{count} customized}}",
@@ -22738,6 +22862,10 @@
   "@importWizard_photos_skip": {
     "description": "Button to continue the import without photos"
   },
+  "importWizard_photos_browserUnsupported": "A browser cannot read a photo folder on your disk. To include the photos, run this import in the Submersion app on a computer. Dives and sites import normally.",
+  "@importWizard_photos_browserUnsupported": {
+    "description": "Shown in the web app, where a photo folder cannot be picked"
+  },
   "importWizard_photos_mobileUnsupported": "Importing photos needs a folder on this device's disk. Run this import on a computer to include them. Dives and sites import normally.",
   "@importWizard_photos_mobileUnsupported": {
     "description": "Shown on mobile, where a photo folder cannot be picked"
@@ -23198,11 +23326,9 @@
   "transfer_export_uddfSubtitle": "Universal Dive Data Format",
   "transfer_export_uddfTitle": "UDDF Export",
   "transfer_import_aboutContent": "File Import auto-detects your file format and source app. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT, and the logbook databases of MacDive, Diving Log, DiveMate and Shearwater Cloud.",
-  "transfer_import_aboutContentWeb": "File Import auto-detects your file format and source app. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT.",
   "transfer_import_aboutTitle": "About Import",
   "transfer_import_fileImportSemanticLabel": "Import dive data from file",
   "transfer_import_fileImportSubtitle": "CSV, UDDF, Subsurface XML, Garmin FIT, and logbooks from MacDive, Diving Log, DiveMate and Shearwater Cloud",
-  "transfer_import_fileImportSubtitleWeb": "CSV, UDDF, Subsurface XML, Garmin FIT",
   "transfer_import_fileImportTitle": "File Import",
   "transfer_import_sectionHeader": "Import Data",
   "transfer_pdfExport_cancelButton": "Cancel",
@@ -23231,7 +23357,6 @@
   "transfer_section_exportSubtitle": "CSV, UDDF, PDF logbook",
   "transfer_section_exportTitle": "File Export",
   "transfer_section_importSubtitle": "CSV, UDDF, and logbooks from other apps",
-  "transfer_section_importSubtitleWeb": "CSV, UDDF files",
   "transfer_section_importTitle": "File Import",
   "transfer_summary_description": "Import and export dive data",
   "transfer_summary_selectSection": "Select a section from the list",
@@ -24359,7 +24484,9 @@
   "universalImport_summary_noticeMacdiveProfileUndecodableTitle": "MacDive profiles not decoded",
   "universalImport_summary_noticeMacdiveProfileUndecodableBody": "MacDive stored these profiles in a form Submersion cannot read. To import them, export from MacDive as XML (File > Export > MacDive XML) and import that file instead.",
   "universalImport_summary_noticeProfileUndecodableOnPlatformTitle": "Profiles not decoded on this device",
-  "universalImport_summary_noticeProfileUndecodableOnPlatformBody": "This device could not decode the dive computer data in the file, so these dives were imported without depth profiles.",
+  "universalImport_summary_noticeProfileUndecodableOnPlatformBody": "This device could not decode the dive computer data in the file, so these dives were imported without depth profiles. The data was kept: to add the profiles, open Settings > Data > Data tools > Re-parse dives in Submersion on a phone or computer.",
+  "universalImport_summary_noticeMacdiveLogKeptTitle": "More dive computer data kept",
+  "universalImport_summary_noticeMacdiveLogKeptBody": "These dives were imported with MacDive's own depth profiles. The file also has their dive computer data, which this device could not decode and which can hold more, such as gas switches. The data was kept: to replace MacDive's profiles with the dive computer's, open Settings > Data > Data tools > Re-parse dives in Submersion on a phone or computer.",
   "universalImport_summary_noticeColumnsNotImportedTitle": "Some columns were not imported",
   "universalImport_summary_noticeColumnsNotImportedBody": "These columns matched a field that another column already fills, so they were left out: {names}. To use one of them instead, import the file again and choose it on the Map Fields step.",
   "@universalImport_summary_noticeColumnsNotImportedBody": {
@@ -24524,7 +24651,6 @@
   "universalImport_bulk_skipAll": "Skip all ({count})",
   "universalImport_bulk_replaceSourceAll": "Replace all ({count})",
   "universalImport_description_supportedFormats": "Select a dive log file to import. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT, and the logbook databases of MacDive, Diving Log, DiveMate and Shearwater Cloud.",
-  "universalImport_description_supportedFormatsWeb": "Select a dive log file to import. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT.",
   "universalImport_error_unsupportedFormat": "This format is not yet supported. Please export as UDDF or CSV.",
   "universalImport_fillDraft_ambiguous": "{count, plural, =1{Another dive fits this draft too. Choose the draft it fills.} other{Fits {count} drafts. Choose the one it fills.}}",
   "@universalImport_fillDraft_ambiguous": {
@@ -24978,18 +25104,6 @@
   },
   "@universalImport_description_supportedFormats": {
     "description": "Description text on the file selection step listing supported formats"
-  },
-  "@transfer_import_fileImportSubtitleWeb": {
-    "description": "Subtitle of the File Import row on the Transfer page in the web app, which reads no logbook databases"
-  },
-  "@transfer_import_aboutContentWeb": {
-    "description": "About File Import text on the Transfer page in the web app, which reads no logbook databases"
-  },
-  "@universalImport_description_supportedFormatsWeb": {
-    "description": "Supported formats on the file selection step in the web app, which reads no logbook databases"
-  },
-  "@transfer_section_importSubtitleWeb": {
-    "description": "Subtitle of the Import row in the Transfer list in the web app, which reads no logbook databases"
   },
   "@universalImport_detected_unknown": {
     "description": "Source confirmation step: the file's format was not recognized."
@@ -41659,6 +41773,50 @@
   "@demo_unavailable_title": {"description": "Demo mode (issue #3708)"},
   "demo_unavailable_body": "Demo mode keeps the sample logbook separate from your data, so nothing can be imported, exported, backed up or synced.",
   "@demo_unavailable_body": {"description": "Demo mode (issue #3708)"},
+  "viewOnly_title": "View only",
+  "@viewOnly_title": {"description": "View-only browser (issue #4165)"},
+  "viewOnly_page_body": "This browser shows your logbook and cannot change it. To edit here, forget this device in Settings and connect it again.",
+  "@viewOnly_page_body": {"description": "View-only browser (issue #4165)"},
+  "viewOnly_refused": "This browser is view only. Nothing was changed.",
+  "@viewOnly_refused": {"description": "View-only browser (issue #4165)"},
+  "viewOnly_bar_lastUpdated": "Last updated: {time}",
+  "@viewOnly_bar_lastUpdated": {
+    "description": "View-only browser (issue #4165): when the logbook was last updated, a relative time",
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "viewOnly_bar_never": "Not updated yet",
+  "@viewOnly_bar_never": {"description": "View-only browser (issue #4165)"},
+  "viewOnly_bar_updating": "Updating",
+  "@viewOnly_bar_updating": {"description": "View-only browser (issue #4165)"},
+  "viewOnly_bar_behind": "Not fully up to date",
+  "@viewOnly_bar_behind": {"description": "View-only browser (issue #4165)"},
+  "viewOnly_bar_refresh": "Update now",
+  "@viewOnly_bar_refresh": {"description": "View-only browser (issue #4165)"},
+  "viewOnly_behind_incomplete": "Some changes from your other devices could not be read, so your logbook may be missing them. The next update tries again.",
+  "@viewOnly_behind_incomplete": {"description": "View-only browser (issue #4165)"},
+  "viewOnly_behind_newer": "Your logbook was saved by a newer version of Submersion. Reload this page to get the latest version.",
+  "@viewOnly_behind_newer": {"description": "View-only browser (issue #4165)"},
+  "viewOnly_choice_question": "What can this browser do?",
+  "@viewOnly_choice_question": {"description": "View-only browser (issue #4165)"},
+  "viewOnly_choice_edit": "View and edit",
+  "@viewOnly_choice_edit": {"description": "View-only browser (issue #4165)"},
+  "viewOnly_choice_editDetail": "Add and change dives. They sync to your other devices.",
+  "@viewOnly_choice_editDetail": {"description": "View-only browser (issue #4165)"},
+  "viewOnly_choice_viewDetail": "Reads your logbook. Never changes it.",
+  "@viewOnly_choice_viewDetail": {"description": "View-only browser (issue #4165)"},
+  "viewOnly_useViewOnly": "Use view only",
+  "@viewOnly_useViewOnly": {"description": "View-only browser (issue #4165)"},
+  "viewOnly_cannotWrite": "This connection can read your files but not change them. View only needs nothing more.",
+  "@viewOnly_cannotWrite": {"description": "View-only browser (issue #4165)"},
+  "viewOnly_noLogbook": "There is no logbook here yet, so there is nothing to view. Nothing was connected.",
+  "@viewOnly_noLogbook": {"description": "View-only browser (issue #4165)"},
+  "viewOnly_moved": "{deviceName} moved this library to {destination}, so new dives may no longer arrive here. To follow the move, forget this device in Settings and connect to {destination}.",
+  "@viewOnly_moved": {
+    "description": "View-only browser (issue #4165): another device moved the library to another account; destination is the account's service",
+    "placeholders": {"deviceName": {"type": "String"}, "destination": {"type": "String"}}
+  },
+  "viewOnly_settings_note": "Units, language and theme apply to this browser only. Every other setting follows your logbook.",
+  "@viewOnly_settings_note": {"description": "View-only browser (issue #4165)"},
   "web_unavailable_title": "Not available in a browser",
   "@web_unavailable_title": {"description": "Web app (issue #4121)"},
   "web_unavailable_reason_hardware": "This needs hardware a web page cannot reach, such as Bluetooth, USB, NFC or the camera. Use the Submersion app on a phone or computer for it.",
@@ -42838,6 +42996,8 @@
   "@equipment_catalogueReview_changed": {"placeholders": {"fields": {"type": "String"}}},
   "equipment_catalogueReview_changedField": "{field} {value} (yours {yours})",
   "@equipment_catalogueReview_changedField": {"placeholders": {"field": {"type": "String"}, "value": {"type": "String"}, "yours": {"type": "String"}}},
+  "equipment_catalogueReview_corrects": "Corrects: {fields}",
+  "@equipment_catalogueReview_corrects": {"placeholders": {"fields": {"type": "String"}}},
   "equipment_catalogueReview_adds": "Adds: {fields}",
   "@equipment_catalogueReview_adds": {"placeholders": {"fields": {"type": "String"}}},
   "equipment_catalogueReview_addsLinks": "manufacturer links",
@@ -42873,6 +43033,7 @@
   "@equipment_catalogueBrowser_modelCount": {"placeholders": {"count": {"type": "int"}}},
   "equipment_catalogueBrowser_header": "{models} · catalogue of {date}",
   "@equipment_catalogueBrowser_header": {"placeholders": {"models": {"type": "String"}, "date": {"type": "String"}}},
+  "equipment_catalogueBrowser_closest": "No exact match. Closest models:",
   "equipment_catalogueBrowser_noMatch": "No models match in {type}.",
   "@equipment_catalogueBrowser_noMatch": {"placeholders": {"type": {"type": "String"}}},
   "equipment_catalogueBrowser_suggestModel": "Suggest a model",
@@ -43112,6 +43273,8 @@
   "@equipment_typePicker_noMatches": {"description": "Shown in the equipment type picker when the search matches no type"},
   "equipment_typePicker_anyType": "Any type",
   "@equipment_typePicker_anyType": {"description": "Service type editor: shown in the Applies to field when no equipment type is chosen, meaning the service type applies to every type"},
+  "settings_conflict_field_affiliationNumbers": "Affiliation numbers",
+  "@settings_conflict_field_affiliationNumbers": {"description": "Sync conflict field: the numbers agencies give a dive center, one for each of its affiliations"},
   "settings_conflict_field_pricesAsOf": "Prices as of",
   "@settings_conflict_field_pricesAsOf": {"description": "Sync conflict field: the date a dive center's price list was last checked"},
   "settings_conflict_field_priceKind": "Price type",

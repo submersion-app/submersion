@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     show GasMix;
 import 'package:submersion/features/dive_log/domain/entities/dive_data_source.dart';
@@ -15,6 +16,7 @@ import 'package:submersion/features/trips/presentation/providers/trip_gas_record
 import 'package:submersion/features/trips/presentation/widgets/cylinders/trip_cylinder_record_view.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../../../../helpers/global_test_defaults.dart';
 import '../../../../../helpers/mock_providers.dart';
 
 void main() {
@@ -582,5 +584,31 @@ void main() {
     await pump(tester, recordOf(rows: const []));
     expect(find.byKey(const Key('record-gaps')), findsNothing);
     expect(find.byKey(const Key('record-empty')), findsOneWidget);
+  });
+
+  testWidgets('a view-only browser lists the gaps and opens no editor (issue '
+      '#4165)', (tester) async {
+    ViewOnlyMode.instance.debugActive = true;
+    addTearDown(applyGlobalTestDefaults);
+    await pump(
+      tester,
+      recordOf(
+        unlinked: [
+          TripUnlinkedTank(
+            tankId: 'n1',
+            diveId: 'd7',
+            entryTime: at,
+            siteName: 'Klein Bonaire',
+            tankNumber: 2,
+          ),
+        ],
+      ),
+    );
+    await tester.tap(find.byKey(const Key('record-gaps')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Klein Bonaire'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Klein Bonaire'), findsOneWidget);
+    expect(find.text('EDIT DIVE'), findsNothing);
   });
 }

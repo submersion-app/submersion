@@ -357,6 +357,25 @@ void main() {
       expect(doc['dive_ids'], ['mine']);
     });
 
+    // Everyone who taught a course (issue #5728), seen through its course.
+    test('instructors follow their course', () async {
+      await db.customStatement(
+        'INSERT INTO course_instructors (id, course_id, name, number, role, '
+        'sort_order, created_at, updated_at) VALUES '
+        "('ci-a', 'course-a', 'Anna Lee', '123', 'instructor', 0, $t, $t), "
+        "('ci-b', 'course-b', 'Bo', NULL, 'diveMaster', 0, $t, $t)",
+      );
+      final doc = (await h.one('course_instructors', 'ci-a'))!;
+      expect(doc['course_id'], 'course-a');
+      expect(doc['name'], 'Anna Lee');
+      expect(doc['number'], '123');
+      expect(doc['role'], 'instructor');
+      expect(await h.one('course_instructors', 'ci-b'), isNull);
+      expect(await h.list('course_instructors', parentId: 'course-a'), [
+        'ci-a',
+      ]);
+    });
+
     test('requirements follow their course', () async {
       final doc = (await h.one('course_requirements', 'req-course-a'))!;
       expect(doc['course_id'], 'course-a');

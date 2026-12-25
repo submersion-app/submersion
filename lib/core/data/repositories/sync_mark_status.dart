@@ -2,8 +2,9 @@
 abstract final class SyncMarkStatus {
   static const synced = 'synced';
 
-  /// Changed here and not published yet. Until it is, a pull leaves the row
-  /// alone: another device's deletion of it is skipped.
+  /// Changed here and not published yet. Until it is, another device's
+  /// deletion or copy of the row is skipped when either side has no clock to
+  /// order them by.
   static const pending = 'pending';
 
   /// The diver has a choice to make between two versions.

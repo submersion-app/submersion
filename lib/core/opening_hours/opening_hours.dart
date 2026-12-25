@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-/// When a place is open (issue #5073): a dive site's gate, and later a dive
+/// When a place is open (issue #5073): a dive site's gate, and a dive
 /// center's counter (#4667). Pure data; how it is stored lives in
 /// `opening_hours_codec.dart`, and whether it is open at a given moment in
 /// `opening_status.dart`.

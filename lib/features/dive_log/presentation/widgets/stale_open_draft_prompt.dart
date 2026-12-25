@@ -5,6 +5,7 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_draft_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -49,7 +50,10 @@ class StaleOpenDraftPrompter {
   /// Shows the prompt over [context] (the root navigator's) when a dive has
   /// been open on this device for [kStaleOpenDraftAfter], whoever's it is:
   /// the one Surfaced would close.
+  /// Not in a view-only browser, which could not keep the answer; the device
+  /// the dive was marked on asks (issue #4165).
   Future<void> check(WidgetRef ref, BuildContext? context) async {
+    if (!offersLogbookChanges) return;
     // No diver yet means no dives yet, and no database read at launch.
     if (ref.read(currentDiverIdProvider) == null) return;
     final drafts = ref.read(diveDraftRepositoryProvider);

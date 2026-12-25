@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/divers/data/repositories/diver_merge_repository.dart';
 import 'package:submersion/features/divers/data/repositories/diver_repository.dart';
 import 'package:submersion/features/divers/domain/entities/diver.dart';
@@ -13,6 +14,7 @@ import 'package:submersion/features/divers/presentation/providers/misplaced_logb
 import 'package:submersion/features/divers/presentation/widgets/misplaced_logbook_banner.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
+import '../../../../helpers/global_test_defaults.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
 
@@ -353,5 +355,17 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(button('Merge').onPressed, isNotNull);
+  });
+
+  testWidgets('a view-only browser can switch, and not merge (issue #4165)', (
+    tester,
+  ) async {
+    ViewOnlyMode.instance.debugActive = true;
+    addTearDown(applyGlobalTestDefaults);
+    await pumpBanner(tester);
+
+    expect(find.text('Switch'), findsOne);
+    expect(find.text('Keep both'), findsOne);
+    expect(find.text('Merge'), findsNothing);
   });
 }

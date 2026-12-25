@@ -163,6 +163,8 @@ final coursesForDiveProvider = FutureProvider.family<List<Course>, String>((
   ref.invalidateSelfWhen(
     ref.watch(diveRepositoryProvider).watchDiveDetailChanges(),
   );
+  // A sync can change only who taught a course (issue #5728).
+  ref.invalidateSelfWhen(repository.watchCoursesChanges());
   return repository.getCoursesForDive(diveId);
 });
 

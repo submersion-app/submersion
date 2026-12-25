@@ -1,9 +1,10 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:sqlite3/common.dart';
 
+import 'package:submersion/core/platform/zlib/platform_zlib.dart';
+import 'package:submersion/core/utils/map_in_slices.dart';
 import 'package:submersion/features/universal_import/data/services/sqlite_temp_copy.dart';
 
 /// One GF99 reading from `dive_log_records`, in seconds from the start of
@@ -69,6 +70,10 @@ class ShearwaterRawDive {
   final double? endGF99;
   final String? fileName;
   final Uint8List? decompressedLogData;
+
+  /// Whether [decompressedLogData] ends before the log does, because its
+  /// packed bytes are damaged.
+  final bool logCutShort;
   final Map<String, dynamic>? tankProfileData;
   final Map<String, dynamic>? calculatedValues;
   final Map<String, dynamic>? headerJson;
@@ -126,6 +131,7 @@ class ShearwaterRawDive {
     this.endGF99,
     this.fileName,
     this.decompressedLogData,
+    this.logCutShort = false,
     this.tankProfileData,
     this.calculatedValues,
     this.headerJson,
@@ -241,8 +247,11 @@ ORDER BY currentTime
   ///
   /// Joins dive_details with log_data, decompresses binary profile data,
   /// and parses embedded JSON fields. Empty strings are normalized to null.
-  static Future<List<ShearwaterRawDive>> readDives(Uint8List bytes) {
-    return withTempSqliteCopy(
+  ///
+  /// The rows are read in one go, then unpacked in slices: unpacking is the
+  /// slow part, and thousands of logs would otherwise freeze the screen.
+  static Future<List<ShearwaterRawDive>> readDives(Uint8List bytes) async {
+    final rows = await withTempSqliteCopy(
       bytes,
       prefix: _tempPrefix,
       body: (db) {
@@ -259,15 +268,23 @@ ORDER BY currentTime
           // Bound as read: an integer key's text form would not match an
           // integer stored in an untyped key column.
           final Object? diveId = row['DiveId'];
-          return _rowToRawDive(
-            row,
+          return (
+            dive: row,
             header: _readDiveLogHeader(db, diveId, diveLogColumns),
             gf99Samples: hasGf99Records
                 ? _readGf99Samples(db, diveId)
-                : const [],
+                : const <ShearwaterGf99Sample>[],
           );
         }).toList();
       },
+    );
+    return mapInSlices(
+      rows,
+      (row) => _rowToRawDive(
+        row.dive,
+        header: row.header,
+        gf99Samples: row.gf99Samples,
+      ),
     );
   }
 
@@ -365,6 +382,7 @@ ORDER BY currentTime
     Row? header,
     List<ShearwaterGf99Sample> gf99Samples = const [],
   }) {
+    final log = _decompressDataBytes1(row['data_bytes_1']);
     return ShearwaterRawDive(
       diveId: row['DiveId'].toString(),
       diveDate: _str(row['DiveDate']),
@@ -397,7 +415,8 @@ ORDER BY currentTime
       issueNotes: _str(row['IssueNotes']),
       endGF99: _double(row['EndGF99']),
       fileName: _str(row['file_name']),
-      decompressedLogData: _decompressDataBytes1(row['data_bytes_1']),
+      decompressedLogData: log,
+      logCutShort: log != null && _isCutShort(log, row['data_bytes_1']),
       headerJson: _decodeJsonBlob(row['data_bytes_2']),
       footerJson: _decodeJsonBlob(row['data_bytes_3']),
       tankProfileData: _decodeJsonString(row['TankProfileData']),
@@ -440,15 +459,19 @@ ORDER BY currentTime
     return int.tryParse(value.toString());
   }
 
+  /// The largest unpacked dive log the reader accepts. A long technical dive
+  /// is a few hundred KB, so only a damaged file reaches it.
+  static const rawLogCeilingBytes = 64 * 1024 * 1024;
+
   /// Decompresses data_bytes_1: skip 4-byte length prefix, then decompress.
   ///
   /// Shearwater Cloud stores binary dive data as:
   ///   [4-byte LE decompressed size] [gzip stream]
   ///
   /// Some Shearwater Cloud databases produce gzip streams with zeroed-out
-  /// CRC32/ISIZE trailers, which Dart's strict [GZipCodec] rejects. We
-  /// try [GZipCodec] first, then fall back to raw deflate decompression
-  /// (skipping the 10-byte gzip header) which ignores the trailer.
+  /// CRC32/ISIZE trailers, which a gzip decoder rejects. We try gzip first,
+  /// then fall back to raw deflate decompression (skipping the gzip header)
+  /// which ignores the trailer.
   static Uint8List? _decompressDataBytes1(dynamic value) {
     if (value == null) return null;
     final Uint8List raw;
@@ -463,24 +486,46 @@ ORDER BY currentTime
 
     final gzipBytes = raw.sublist(4);
 
-    // Fast path: standard GZipCodec (works when CRC/trailer are valid).
+    // Fast path: works when the CRC and length trailer are valid.
     try {
-      return Uint8List.fromList(GZipCodec().decode(gzipBytes));
+      return PlatformZlib.inflateBounded(
+        gzipBytes,
+        maxBytes: rawLogCeilingBytes,
+        framing: ZlibFraming.gzip,
+      );
     } catch (_) {
       // Fall through to raw deflate.
     }
 
-    // Fallback: skip gzip header and decompress as raw deflate.
-    // This handles streams with zeroed-out CRC32/ISIZE trailers.
+    // Fallback for streams with zeroed-out CRC32/ISIZE trailers.
     try {
       final deflateStart = _gzipHeaderLength(gzipBytes);
       if (deflateStart == null) return null;
-      final deflateData = gzipBytes.sublist(deflateStart);
-      final decoded = ZLibDecoder(raw: true).convert(deflateData);
-      return Uint8List.fromList(decoded);
+      return PlatformZlib.inflateBounded(
+        gzipBytes.sublist(deflateStart),
+        maxBytes: rawLogCeilingBytes,
+        framing: ZlibFraming.raw,
+      );
     } catch (_) {
       return null;
     }
+  }
+
+  /// Whether [log], unpacked from [packed], ends before the log does.
+  ///
+  /// Damaged bytes can end the unpacking early with no error, in a browser
+  /// also where the native decoder reports one. The size is written twice, in
+  /// front of the stream and as its last four bytes. The second is zeroed in
+  /// some real files, so a log is whole when either agrees.
+  static bool _isCutShort(Uint8List log, Object? packed) {
+    if (packed is! List<int>) return false;
+    final bytes = ByteData.sublistView(
+      packed is Uint8List ? packed : Uint8List.fromList(packed),
+    );
+    final trailer = bytes.getUint32(bytes.lengthInBytes - 4, Endian.little);
+    if (trailer == log.length) return false;
+    final declared = bytes.getUint32(0, Endian.little);
+    return declared > log.length && declared <= rawLogCeilingBytes;
   }
 
   /// Returns the byte offset where the deflate data starts in a gzip stream.

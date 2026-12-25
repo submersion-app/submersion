@@ -66,16 +66,24 @@ class CourseCard extends ConsumerWidget {
     );
     final statusStr = text.status;
     final startStr = text.start(startDateStr);
-    final instructorStr = course.instructorName != null
-        ? ', ${context.l10n.courses_card_instructor(course.instructorName!)}'
-        : '';
+    // Everyone who taught it (issue #5728): the row names the first and
+    // counts the others; read aloud, every one is named.
+    final names = [
+      for (final e in course.instructors)
+        if (e.name?.trim() case final name? when name.isNotEmpty) name,
+    ];
+    final instructorStr = names.isEmpty
+        ? ''
+        : ', ${context.l10n.courses_card_instructor(names.join(', '))}';
+    // The count covers a buddy linked without a name written down too.
+    final others = course.instructors.where((e) => !e.isBlank).length - 1;
+    final instructorLine = names.isEmpty
+        ? null
+        : others > 0
+        ? context.l10n.courses_card_instructorMore(names.first, others)
+        : context.l10n.courses_card_instructor(names.first);
 
-    final details = [
-      agencyName,
-      startDateStr,
-      if (course.instructorName != null)
-        context.l10n.courses_card_instructor(course.instructorName!),
-    ].join(' - ');
+    final details = [agencyName, startDateStr, ?instructorLine].join(' - ');
 
     // Same shape as CertificationListTile and EquipmentListTile, so course
     // rows match every other section's size and spacing (issue #3382).

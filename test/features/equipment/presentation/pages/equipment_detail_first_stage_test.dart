@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_card_ids.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_details_editor.dart';
@@ -14,6 +15,7 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
 
 import '../../../../helpers/first_stage_fixtures.dart';
+import '../../../../helpers/global_test_defaults.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_database.dart';
 import 'equipment_detail_page_unlock_harness.dart';
@@ -160,6 +162,21 @@ void main() {
         ),
         findsOneWidget,
       );
+      expect(move, findsOneWidget);
+    });
+
+    testWidgets('offers no move in a view-only browser (issue #4165)', (
+      tester,
+    ) async {
+      ViewOnlyMode.instance.debugActive = true;
+      addTearDown(applyGlobalTestDefaults);
+      await pump(tester, set({'lp_ports': 5}), [dst]);
+
+      expect(
+        find.text(l.equipment_firstStage_ownDetails('LP ports: 5')),
+        findsOneWidget,
+      );
+      expect(move, findsNothing);
     });
   });
 

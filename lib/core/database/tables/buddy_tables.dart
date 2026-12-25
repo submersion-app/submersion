@@ -277,8 +277,9 @@ class Courses extends Table {
       text().references(Divers, #id, onDelete: KeyAction.cascade)();
   TextColumn get name => text()(); // e.g., "Advanced Open Water Diver"
   TextColumn get agency => text()(); // CertificationAgency enum
-  /// Null until the diver knows when the course will happen (v471).
-  IntColumn get startDate => integer().nullable()(); // Unix timestamp
+  /// Null until the diver knows when the course will happen (v640). A Unix
+  /// timestamp.
+  IntColumn get startDate => integer().nullable()();
   IntColumn get completionDate => integer().nullable()(); // null = in progress
   // Instructor can be a buddy reference OR just text fields
   TextColumn get instructorId =>
@@ -303,6 +304,44 @@ class Courses extends Table {
 
   /// v460: ISO 4217 code of [cost]; null means the diver's default currency.
   TextColumn get costCurrency => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// v610: everyone who taught a course (issue #5728), in order. Each entry is
+/// a buddy and/or a typed name, an instructor number and a role. Since v610
+/// this is the truth; courses.instructor_* only copy the first Instructor
+/// entry for older versions. The id is random, except for the entry made
+/// from a course's single-instructor columns, which is deterministic
+/// (courseInstructorLegacyId) so every device makes the same row.
+@DataClassName('CourseInstructorRow')
+class CourseInstructors extends Table {
+  TextColumn get id => text()();
+  TextColumn get courseId =>
+      text().references(Courses, #id, onDelete: KeyAction.cascade)();
+
+  /// The buddy picked; cleared when the buddy is deleted, leaving [name].
+  TextColumn get buddyId =>
+      text().nullable().references(Buddies, #id, onDelete: KeyAction.setNull)();
+
+  /// The name written down, the snapshot that survives a buddy delete.
+  TextColumn get name => text().nullable()();
+
+  /// The instructor's certification number.
+  TextColumn get number => text().nullable()();
+
+  /// A CourseInstructorRole name: instructor, assistantInstructor or
+  /// diveMaster. An unknown value reads as instructor.
+  TextColumn get role => text().withDefault(const Constant('instructor'))();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+
+  /// Hybrid Logical Clock for cross-device conflict resolution. Null on an
+  /// entry the migration made and nobody edited since, which then resolves
+  /// by updatedAt, so it cannot undo an edit made on another device.
+  TextColumn get hlc => text().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};

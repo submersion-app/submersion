@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_card_ids.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_card_slots.dart';
@@ -43,7 +44,7 @@ class TripPhotosTab extends ConsumerWidget {
     final session = slots.session;
     // Scans find photos by the trip's dates: none for a trip not dated yet
     // (issue #5287). Adding photos by hand still works.
-    final dated = slots.shown.hasDates;
+    final dated = slots.shown.hasDates && offersLogbookChanges;
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
