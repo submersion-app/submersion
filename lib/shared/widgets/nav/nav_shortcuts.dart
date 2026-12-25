@@ -248,7 +248,7 @@ final List<NavShortcut> kNavShortcuts = List.unmodifiable([
   NavShortcut(
     id: 'gas-blender-hub',
     group: NavShortcutGroup.planning,
-    icon: Icons.gas_meter,
+    icon: SubmersionIcons.gasBlender,
     label: (l10n) => l10n.planning_card_gasBlender_title,
     parentLabel: (l10n) => l10n.nav_planning,
     canonicalPath: '/planning/gas-blender',
@@ -257,7 +257,7 @@ final List<NavShortcut> kNavShortcuts = List.unmodifiable([
   _gasBlenderTool(
     'gas-blender',
     'trimix',
-    Icons.gas_meter,
+    SubmersionIcons.trimix,
     (l10n) => l10n.gasCalculators_tab_blender,
     navLabel: (l10n) => l10n.navShortcut_short_blender,
   ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/icons/mdi_icons.dart';
+import 'package:submersion/core/icons/submersion_icons.dart';
 import 'package:submersion/features/gas_calculators/presentation/gas_calculator_tools.dart';
 import 'package:submersion/features/settings/presentation/widgets/equipment_catalogue_updates_tile.dart';
 import 'package:submersion/features/settings/presentation/widgets/checklist_recheck_tile.dart';
@@ -93,7 +94,7 @@ class ManageSectionContent extends StatelessWidget {
             title: l10n.settings_manage_header_planning,
             tiles: [
               _ManageTile(
-                icon: Icons.gas_meter,
+                icon: SubmersionIcons.trimix,
                 title: l10n.settings_section_trimixMixer_title,
                 subtitle: l10n.settings_section_trimixMixer_subtitle,
                 route: kTrimixMixerSettingsRoute,

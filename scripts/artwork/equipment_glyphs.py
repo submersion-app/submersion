@@ -852,27 +852,33 @@ def _between(pts, top, bottom):
     return pts
 
 
-def _nitrox():
-    x, w, top, bottom = 6.25, 11.5, 5.0, 29.0
-    band_top, band_bottom, gap = 9.8, 25.4, 1.0
+def _banded_cylinder(band_top, band_bottom, *lettering):
+    """A cylinder with a wide contents band, and the lettering cut into it."""
+    x, w, top, bottom, gap = 6.25, 11.5, 5.0, 29.0, 1.0
     body = list(_cylinder_pts(x, top, w, bottom - top))
-    # The letters are drawn upright in a cw by ch box with stroke s, then
-    # turned to read from the foot of the cylinder to its valve.
-    cw, ch, s, spacing = 4.0, 6.7, 1.4, 0.8
-    mid, apex, rise = cw / 2, s * 0.55, ch * 0.08
-
-    def turned(index, pts, solid=False):
-        start = band_bottom - 1.0 - index * (cw + spacing)
-        return poly(
-            [(x + w / 2 - ch / 2 + py, start - px) for px, py in pts],
-            solid=solid,
-        )
-
     return g(
         _polys(_valve_pts(x + w / 2, top, 1.0, -1)),
         poly(_between(body, top, band_top - gap)),         # shoulder
         poly(_between(body, band_top, band_bottom)),       # band
         poly(_between(body, band_bottom + gap, bottom)),   # foot
+        *lettering,
+    )
+
+
+def _nitrox():
+    band_top, band_bottom = 9.8, 25.4
+    cw, ch, s, step = 4.0, 6.7, 1.4, 4.8
+    mid, apex, rise = cw / 2, s * 0.55, ch * 0.08
+
+    def turned(index, pts, solid=False):
+        # Drawn upright, turned to read from the foot to the valve.
+        start = band_bottom - 1.0 - index * step
+        return poly(
+            [(12 - ch / 2 + py, start - px) for px, py in pts], solid=solid
+        )
+
+    return _banded_cylinder(
+        band_top, band_bottom,
         turned(0, [
             (0, 0), (cw, 0), (cw, s), (s, s), (s, (ch - s) / 2),
             (cw * 0.9, (ch - s) / 2), (cw * 0.9, (ch + s) / 2),
@@ -899,6 +905,148 @@ add(
     "Nitrox",
     "An upright cylinder with a wide contents band that reads EAN.",
     _nitrox(),
+)
+
+# Trimix (#6157): the nitrox cylinder with Tx on its band. Two letters are
+# short enough to stand across the cylinder and stay legible at 24 px, so the
+# band is no taller than on a real sticker.
+def _trimix():
+    band_top, band_bottom = 11.2, 22.2
+    tw, xw, ch, s, spacing = 4.9, 4.4, 7.8, 1.6, 0.5
+    xt, d = ch * 0.3, 1.75       # top of the lower-case x, width of its strokes
+    xm, half, waist = (xt + ch) / 2, (ch - xt) / 2, d * 0.64
+    left = 12 - (tw + spacing + xw) / 2
+    top = (band_top + band_bottom - ch) / 2
+
+    def placed(offset, pts):
+        return poly(
+            [(left + offset + px, top + py) for px, py in pts], solid=False
+        )
+
+    return _banded_cylinder(
+        band_top, band_bottom,
+        placed(0, [
+            (0, 0), (tw, 0), (tw, s), ((tw + s) / 2, s), ((tw + s) / 2, ch),
+            ((tw - s) / 2, ch), ((tw - s) / 2, s), (0, s),
+        ]),
+        placed(tw + spacing, [
+            (0, xt), (d, xt), (xw / 2, xm - half * 0.36), (xw - d, xt),
+            (xw, xt), (xw / 2 + waist, xm), (xw, ch), (xw - d, ch),
+            (xw / 2, xm + half * 0.36), (d, ch), (0, ch),
+            (xw / 2 - waist, xm),
+        ]),
+    )
+
+
+add(
+    "trimix",
+    "Trimix",
+    "An upright cylinder with a wide contents band that reads Tx.",
+    _trimix(),
+)
+
+
+# Gas blender (#6157): O2, N2 and He in a cycle of arrows. The gases stand free
+# rather than on discs, which would cost a fifth of their size.
+def _ellipse_pts(cx, cy, rx, ry):
+    return _ring_pts(cx, cy, rx, ry, 0, 360)[:-1]
+
+
+def _ring_pts(cx, cy, rx, ry, start, end, steps=28):
+    """Points on an ellipse; angles in degrees, clockwise from the right."""
+    angles = [
+        math.radians(start + (end - start) * i / steps)
+        for i in range(steps + 1)
+    ]
+    return [(cx + rx * math.cos(a), cy + ry * math.sin(a)) for a in angles]
+
+
+def _letter_o(x, y, w, h, s):
+    cx, cy = x + w / 2, y + h / 2
+    return (
+        poly(_ellipse_pts(cx, cy, w / 2, h / 2))
+        + poly(_ellipse_pts(cx, cy, w / 2 - s, h / 2 - s), solid=False)
+    )
+
+
+def _letter_n(x, y, w, h, s):
+    return poly([
+        (x, y + h), (x, y), (x + s, y), (x + w - s, y + h * 0.6),
+        (x + w - s, y), (x + w, y), (x + w, y + h), (x + w - s, y + h),
+        (x + s, y + h * 0.4), (x + s, y + h),
+    ])
+
+
+def _letter_h(x, y, w, h, s):
+    return (
+        rrect(x, y, s, h, 0)
+        + rrect(x + w - s, y, s, h, 0)
+        + rrect(x, y + (h - s) / 2, w, s, 0)
+    )
+
+
+def _letter_e(x, y, w, h, s):
+    cx, cy, rx, ry = x + w / 2, y + h / 2, w / 2, h / 2
+    inner = _ellipse_pts(cx, cy, rx - s, ry - s)
+    mouth = (
+        _ring_pts(cx, cy, rx + 0.01, ry + 0.01, 8, 38, 6)
+        + _ring_pts(cx, cy, rx - s, ry - s, 38, 8, 6)
+    )
+    return (
+        poly(_ellipse_pts(cx, cy, rx, ry))
+        + poly(inner, solid=False)
+        + poly(_between(inner, cy - s * 0.42, cy + s * 0.42))
+        + poly(mouth, solid=False)
+    )
+
+
+def _digit_2(x, y, w, h, s):
+    r = w / 2
+    return poly(
+        _ring_pts(x + r, y + r, r, r, 180, 390, 14)
+        + [
+            (x + s * 1.45, y + h - s), (x + w, y + h - s), (x + w, y + h),
+            (x, y + h), (x, y + h - s * 0.9),
+        ]
+        + _ring_pts(x + r, y + r, r - s, r - s, 390, 180, 14)
+    )
+
+
+def _cycle_arrow(cx, cy, r, start, end):
+    """An arc of radius r with its head at end, both angles in degrees."""
+    width, head, spread = 1.5, 3.0, 4.4
+    neck = end - math.degrees(head / r)
+
+    def at(radius, degrees):
+        return _ring_pts(cx, cy, radius, radius, degrees, degrees, 1)[0]
+
+    return poly(
+        _ring_pts(cx, cy, r + width / 2, r + width / 2, start, neck, 16)
+        + _ring_pts(cx, cy, r - width / 2, r - width / 2, neck, start, 16)
+    ) + poly([at(r - spread / 2, neck), at(r + spread / 2, neck), at(r, end)])
+
+
+def _gas_blender():
+    s, small = 1.35, 0.97
+    return g(
+        # O2 at the top, He and N2 at the lower corners.
+        _letter_o(7.95, 0.4, 4.9, 6.0, s),
+        _digit_2(13.35, 3.4, 2.7, 4.1, small),
+        _letter_h(0.0, 13.3, 4.4, 6.0, s),
+        _letter_e(5.1, 14.9, 3.9, 4.4, s * 0.9),
+        _letter_n(15.6, 13.3, 4.5, 6.0, s),
+        _digit_2(20.6, 16.3, 2.7, 4.1, small),
+        _cycle_arrow(12, 12, 9.0, -50, -4),
+        _cycle_arrow(12, 12, 9.9, 66, 116),
+        _cycle_arrow(12, 12, 9.0, 184, 230),
+    )
+
+
+add(
+    "gas_blender",
+    "Gas blender",
+    "O2, N2 and He, joined by arrows into a cycle.",
+    _gas_blender(),
 )
 
 # Private Use Area code points, assigned in declaration order and never

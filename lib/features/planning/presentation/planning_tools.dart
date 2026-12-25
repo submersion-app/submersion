@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/icons/submersion_icons.dart';
 import 'package:submersion/features/trim_calculator/presentation/trim_calculator_navigation.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -123,7 +124,7 @@ List<PlanningTool> planningToolsOf(BuildContext context) {
     ),
     PlanningTool(
       id: kGasBlenderToolId,
-      icon: Icons.gas_meter,
+      icon: SubmersionIcons.gasBlender,
       color: colorScheme.primary,
       title: context.l10n.planning_card_gasBlender_title,
       subtitle: context.l10n.planning_card_gasBlender_subtitle,

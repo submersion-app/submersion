@@ -108,6 +108,8 @@ void main() {
       'shorts': SubmersionIcons.shorts,
       'tank_surface_supply': SubmersionIcons.tankSurfaceSupply,
       'nitrox': SubmersionIcons.nitrox,
+      'trimix': SubmersionIcons.trimix,
+      'gas_blender': SubmersionIcons.gasBlender,
     };
     final cmap = cmaps[SubmersionIcons.fontFamily]!;
     for (final entry in drawn.entries) {

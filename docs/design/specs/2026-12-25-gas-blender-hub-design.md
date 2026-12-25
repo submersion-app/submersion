@@ -32,7 +32,8 @@ A Planning card "Gas blender" beside "Gas Calculators", with four calculators:
 - **The nitrox blender mixes oxygen and air only.** Its form is a start and an
   end, and the result is the two amounts. Other top-up gases belong to the
   trimix blender. Its icon is a cylinder with a contents band that reads
-  EAN, the way nitrox cylinders are marked.
+  EAN, the way nitrox cylinders are marked. The trimix blender's reads Tx,
+  and the hub shows O2, N2 and He in a cycle of arrows.
 - **Transfill uses the settled temperature only.** How warm the receiving
   cylinder gets depends on the fill rate, which nobody enters. The info sheet
   says that it reads higher right after filling.

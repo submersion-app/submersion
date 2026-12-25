@@ -162,4 +162,10 @@ abstract final class SubmersionIcons {
   /// An upright cylinder with a wide contents band that reads EAN, the way
   /// a nitrox cylinder is marked (issue #6157).
   static const IconData nitrox = IconData(0xe922, fontFamily: fontFamily);
+
+  /// The counterpart of [nitrox], with a band that reads Tx (issue #6157).
+  static const IconData trimix = IconData(0xe923, fontFamily: fontFamily);
+
+  /// O2, N2 and He, joined by arrows into a cycle (issue #6157).
+  static const IconData gasBlender = IconData(0xe924, fontFamily: fontFamily);
 }

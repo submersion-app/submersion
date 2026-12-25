@@ -153,7 +153,7 @@ List<PlanningTool> gasBlenderToolsOf(BuildContext context) {
   return [
     PlanningTool(
       id: kTrimixBlenderId,
-      icon: Icons.gas_meter,
+      icon: SubmersionIcons.trimix,
       color: colorScheme.primary,
       title: l10n.gasCalculators_tab_blender,
       subtitle: l10n.gasCalculators_desc_blender,
