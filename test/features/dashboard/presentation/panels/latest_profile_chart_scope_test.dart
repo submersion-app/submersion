@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/profile_metrics.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dashboard/presentation/panels/latest_profile_chart_scope.dart';
+import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_legend_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
@@ -33,6 +34,18 @@ void main() {
     return c;
   }
 
+  // Issue #5504: Home's fixed set is never replaced by a chart preset.
+  test('Home loads no chart preset, the dive page does', () {
+    expect(
+      container().read(chartPresetSurfaceProvider),
+      ChartPresetSurface.none,
+    );
+    expect(
+      container(scoped: false).read(chartPresetSurfaceProvider),
+      ChartPresetSurface.full,
+    );
+  });
+
   test('Home draws depth, NDL, stops, ceiling, events, switches, photos', () {
     final c = container();
     final legend = c.read(profileLegendProvider);
@@ -54,8 +67,7 @@ void main() {
     expect(legend.showMaxDepthMarker, isFalse);
     expect(legend.showBuoyancy, isFalse);
     expect(legend.showDecoZone, isFalse);
-    expect(c.read(showMaxDepthMarkerProvider), isFalse);
-    expect(c.read(showPressureThresholdMarkersProvider), isFalse);
+    expect(legend.showPressureMarkers, isFalse);
   });
 
   // A diver who turned NDL off for the dive page still sees it on Home, and
@@ -72,6 +84,6 @@ void main() {
     expect(legend.showNdl, isFalse);
     expect(legend.showTemperature, isTrue);
     expect(legend.showPressure, isTrue);
-    expect(page.read(showMaxDepthMarkerProvider), isTrue);
+    expect(legend.showMaxDepthMarker, isTrue);
   });
 }

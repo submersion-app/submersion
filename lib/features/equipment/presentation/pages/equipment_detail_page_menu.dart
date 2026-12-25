@@ -56,58 +56,61 @@ extension _EquipmentDetailMenu on _EquipmentDetailContent {
     required bool canSuggest,
   }) {
     final operationsAvailable = recordOperationsAvailable(host.editController);
-    return [
-      changeLogHistoryMenuItem(
-        context,
-        rootTable: 'equipment',
-        rootId: equipmentId,
-      ),
-      openInConnectionsMenuItem(context),
-      PopupMenuItem(
-        value: 'clone',
-        child: ListTile(
-          leading: const Icon(Icons.copy),
-          title: Text(context.l10n.equipment_menu_clone),
-          contentPadding: EdgeInsets.zero,
+    return logbookMenuEntries(
+      [
+        changeLogHistoryMenuItem(
+          context,
+          rootTable: 'equipment',
+          rootId: equipmentId,
         ),
-      ),
-      // A model the catalogue lacks (issue #5301).
-      if (canSuggest)
+        openInConnectionsMenuItem(context),
         PopupMenuItem(
-          value: 'suggest-catalogue',
+          value: 'clone',
           child: ListTile(
-            leading: const Icon(Icons.add_comment_outlined),
-            title: Text(context.l10n.equipment_catalogueSuggest_menu),
+            leading: const Icon(Icons.copy),
+            title: Text(context.l10n.equipment_menu_clone),
             contentPadding: EdgeInsets.zero,
           ),
         ),
-      // Transfer and Delete are whole-record operations, under the lock.
-      if (canTransfer || canDelete)
-        ...recordOperationMenuCaption<String>(context, host.editController),
-      if (canTransfer)
-        PopupMenuItem(
-          value: 'transfer',
-          enabled: operationsAvailable,
-          child: ListTile(
-            leading: const Icon(Icons.swap_horiz),
-            title: Text(context.l10n.equipment_transfer_action),
-            contentPadding: EdgeInsets.zero,
-          ),
-        ),
-      if (canDelete)
-        PopupMenuItem(
-          value: 'delete',
-          enabled: operationsAvailable,
-          child: ListTile(
-            leading: const Icon(Icons.delete, color: Colors.red),
-            title: Text(
-              context.l10n.equipment_menu_delete,
-              style: const TextStyle(color: Colors.red),
+        // A model the catalogue lacks (issue #5301).
+        if (canSuggest)
+          PopupMenuItem(
+            value: 'suggest-catalogue',
+            child: ListTile(
+              leading: const Icon(Icons.add_comment_outlined),
+              title: Text(context.l10n.equipment_catalogueSuggest_menu),
+              contentPadding: EdgeInsets.zero,
             ),
-            contentPadding: EdgeInsets.zero,
           ),
-        ),
-    ];
+        // Transfer and Delete are whole-record operations, under the lock.
+        if (canTransfer || canDelete)
+          ...recordOperationMenuCaption<String>(context, host.editController),
+        if (canTransfer)
+          PopupMenuItem(
+            value: 'transfer',
+            enabled: operationsAvailable,
+            child: ListTile(
+              leading: const Icon(Icons.swap_horiz),
+              title: Text(context.l10n.equipment_transfer_action),
+              contentPadding: EdgeInsets.zero,
+            ),
+          ),
+        if (canDelete)
+          PopupMenuItem(
+            value: 'delete',
+            enabled: operationsAvailable,
+            child: ListTile(
+              leading: const Icon(Icons.delete, color: Colors.red),
+              title: Text(
+                context.l10n.equipment_menu_delete,
+                style: const TextStyle(color: Colors.red),
+              ),
+              contentPadding: EdgeInsets.zero,
+            ),
+          ),
+      ],
+      changing: const {'clone'},
+    );
   }
 
   Future<void> _handleMenuAction(

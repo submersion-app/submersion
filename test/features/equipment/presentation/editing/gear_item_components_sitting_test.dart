@@ -221,6 +221,58 @@ void main() {
       expect(after.first.role, 'Spare');
     });
 
+    group('a part a sync stored under another id meanwhile', () {
+      late EquipmentComponent loaded;
+
+      setUp(() async {
+        loaded = gearItemComponentsList.current(session)!.single;
+        await components.removeComponent(loaded.id);
+        await components.addComponent(
+          parentId: 'g1',
+          componentId: 'p1',
+          id: 'settled',
+        );
+      });
+
+      Future<List<(String, String, String)>> saved(
+        List<EquipmentComponent> parts,
+      ) async {
+        gearItemComponentsList.set(session, parts);
+        await session.runHeldWrites();
+        return [
+          for (final c in await components.getComponents('g1'))
+            (c.id, c.componentEquipmentId, c.role),
+        ];
+      }
+
+      test('is removed', () async {
+        expect(await saved(const []), isEmpty);
+      });
+
+      test('takes a new role', () async {
+        expect(await saved([loaded.copyWith(role: 'Spare')]), [
+          ('settled', 'p1', 'Spare'),
+        ]);
+      });
+
+      test('is swapped for another', () async {
+        expect(await saved([loaded.copyWith(componentEquipmentId: 'p2')]), [
+          ('settled', 'p2', ''),
+        ]);
+      });
+
+      test('takes its place in the order', () async {
+        await saved([row('new', 'p2'), loaded]);
+        expect(
+          [
+            for (final c in await components.getComponents('g1'))
+              (c.id, c.sortOrder),
+          ],
+          [('new', 0), ('settled', 1)],
+        );
+      });
+    });
+
     test('a part that would now make a loop refuses the Save', () async {
       final parts = gearItemComponentsList.current(session)!;
       gearItemComponentsList.set(session, [...parts, row('new', 'p2')]);

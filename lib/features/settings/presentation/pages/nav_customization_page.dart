@@ -6,6 +6,7 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/features/settings/presentation/widgets/nav_order_editor.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
+import 'package:submersion/shared/widgets/view_only_lock.dart';
 
 /// Lets the diver arrange the navigation destinations for each surface.
 ///
@@ -71,6 +72,7 @@ class _NavCustomizationPageState extends ConsumerState<NavCustomizationPage> {
         header: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            const ViewOnlySettingsNote(),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
               child: SegmentedButton<NavOrderScope>(
@@ -111,34 +113,36 @@ class _NavCustomizationPageState extends ConsumerState<NavCustomizationPage> {
             ),
             const Divider(height: 1),
             alwaysHideLabelsAsync.when(
-              data: (alwaysHideLabels) => SwitchListTile(
-                key: const ValueKey('navAlwaysHideLabelsSwitch'),
-                title: Text(
-                  l10n.settings_navCustomization_alwaysHideLabels_title,
-                ),
-                subtitle: Text(
-                  scope == NavOrderScope.phone
-                      ? l10n.settings_navCustomization_alwaysHideLabels_subtitle
-                      : l10n.settings_navCustomization_alwaysHideLabels_subtitleDesktop,
-                ),
-                value: alwaysHideLabels,
-                onChanged: (value) async {
-                  try {
-                    final repo = ref.read(appSettingsRepositoryProvider);
-                    if (scope == NavOrderScope.phone) {
-                      await repo.setNavAlwaysHideLabelsPhone(value);
-                      ref.invalidate(navAlwaysHideLabelsPhoneProvider);
-                    } else {
-                      await repo.setNavAlwaysHideLabelsDesktop(value);
-                      ref.invalidate(navAlwaysHideLabelsDesktopProvider);
+              data: (alwaysHideLabels) => ViewOnlyLock(
+                child: SwitchListTile(
+                  key: const ValueKey('navAlwaysHideLabelsSwitch'),
+                  title: Text(
+                    l10n.settings_navCustomization_alwaysHideLabels_title,
+                  ),
+                  subtitle: Text(
+                    scope == NavOrderScope.phone
+                        ? l10n.settings_navCustomization_alwaysHideLabels_subtitle
+                        : l10n.settings_navCustomization_alwaysHideLabels_subtitleDesktop,
+                  ),
+                  value: alwaysHideLabels,
+                  onChanged: (value) async {
+                    try {
+                      final repo = ref.read(appSettingsRepositoryProvider);
+                      if (scope == NavOrderScope.phone) {
+                        await repo.setNavAlwaysHideLabelsPhone(value);
+                        ref.invalidate(navAlwaysHideLabelsPhoneProvider);
+                      } else {
+                        await repo.setNavAlwaysHideLabelsDesktop(value);
+                        ref.invalidate(navAlwaysHideLabelsDesktopProvider);
+                      }
+                    } catch (_) {
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(l10n.common_error_tryAgain)),
+                      );
                     }
-                  } catch (_) {
-                    if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(l10n.common_error_tryAgain)),
-                    );
-                  }
-                },
+                  },
+                ),
               ),
               loading: () => const SizedBox.shrink(),
               error: (_, _) => const SizedBox.shrink(),

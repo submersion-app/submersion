@@ -22,7 +22,6 @@ class DeviceCapabilities {
     required this.backgroundTasks,
     required this.offlineMapTiles,
     required this.backupRestore,
-    required this.sqliteImport,
     required this.demoMode,
     required this.agentAccess,
     required this.autoUpdate,
@@ -68,9 +67,6 @@ class DeviceCapabilities {
   /// Restoring a backup file into this device.
   final bool backupRestore;
 
-  /// Imports that read another app's SQLite database directly.
-  final bool sqliteImport;
-
   /// The sample logbook.
   final bool demoMode;
 
@@ -115,7 +111,6 @@ class DeviceCapabilities {
     bool? backgroundTasks,
     bool? offlineMapTiles,
     bool? backupRestore,
-    bool? sqliteImport,
     bool? demoMode,
     bool? agentAccess,
     bool? autoUpdate,
@@ -138,7 +133,6 @@ class DeviceCapabilities {
     backgroundTasks: backgroundTasks ?? this.backgroundTasks,
     offlineMapTiles: offlineMapTiles ?? this.offlineMapTiles,
     backupRestore: backupRestore ?? this.backupRestore,
-    sqliteImport: sqliteImport ?? this.sqliteImport,
     demoMode: demoMode ?? this.demoMode,
     agentAccess: agentAccess ?? this.agentAccess,
     autoUpdate: autoUpdate ?? this.autoUpdate,
@@ -166,7 +160,6 @@ class DeviceCapabilities {
     offlineMapTiles: false,
     // The picker reads a backup into memory (issue #4121).
     backupRestore: true,
-    sqliteImport: false,
     // The sample logbook ships inside the site (issue #4121).
     demoMode: true,
     agentAccess: false,

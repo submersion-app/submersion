@@ -13,6 +13,7 @@ class DiverDataSummary {
     this.buddies = 0,
     this.tags = 0,
     this.sightings = 0,
+    this.groups = 0,
     this.photosAndVideos = 0,
     this.attachments = 0,
     this.customFields = 0,
@@ -32,8 +33,11 @@ class DiverDataSummary {
   final int buddies;
   final int tags;
 
-  /// Marine life sightings.
+  /// Marine life sightings that name a species.
   final int sightings;
+
+  /// Marine life sightings of a group of animals (issue #5692).
+  final int groups;
 
   /// Photos and videos linked to the dive.
   final int photosAndVideos;
@@ -59,6 +63,7 @@ class DiverDataSummary {
       buddies == 0 &&
       tags == 0 &&
       sightings == 0 &&
+      groups == 0 &&
       photosAndVideos == 0 &&
       attachments == 0 &&
       customFields == 0 &&

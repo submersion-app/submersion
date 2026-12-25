@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/ref_invalidate_on_change.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_import/data/repositories/imported_file_repository.dart';
@@ -11,6 +12,7 @@ import 'package:submersion/features/divers/presentation/providers/diver_provider
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/tank_presets/domain/services/default_tank_preset_resolver.dart';
 import 'package:submersion/features/tank_presets/presentation/providers/tank_preset_providers.dart';
+import 'package:submersion/features/universal_import/data/models/import_enums.dart';
 
 /// Shared [ImportedFileRepository]; overridable so tests can point it at their
 /// own database.
@@ -69,6 +71,9 @@ final diveResyncOrchestratorProvider = Provider<DiveResyncOrchestrator>((ref) {
 /// the file row has not arrived yet, or the peer that wrote the reference is
 /// below the schema floor. Gating on the reference alone would offer the
 /// action there, so the row lookup is part of the answer.
+///
+/// A Shearwater Cloud database counts only where its dive logs can be
+/// decoded, which a browser cannot do (issue #4165).
 final diveHasImportedFileProvider = FutureProvider.family<bool, String>((
   ref,
   diveId,
@@ -81,6 +86,9 @@ final diveHasImportedFileProvider = FutureProvider.family<bool, String>((
   // the two arrive independently: a sync that applies the reference first
   // leaves this provider holding a false nothing would ever recompute.
   ref.invalidateSelfWhen(importedFiles.watchImportedFilesChanges());
+  final decodesDiveLogs = ref.watch(
+    deviceCapabilitiesProvider.select((caps) => caps.diveComputerDownload),
+  );
   final db = DatabaseService.instance.database;
   final source =
       await (db.select(db.diveDataSources)
@@ -90,5 +98,9 @@ final diveHasImportedFileProvider = FutureProvider.family<bool, String>((
           .getSingleOrNull();
   final storedFileId = source?.importedFileId;
   if (storedFileId == null) return false;
+  if (!decodesDiveLogs &&
+      source!.sourceFileFormat == ImportFormat.shearwaterDb.name) {
+    return false;
+  }
   return importedFiles.exists(storedFileId);
 });

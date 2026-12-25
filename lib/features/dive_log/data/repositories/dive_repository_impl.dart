@@ -21,6 +21,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/dive_source_stamp.dart';
 import 'package:submersion/core/database/dive_stats_scope.dart';
 import 'package:submersion/core/database/existing_row_ids.dart';
+import 'package:submersion/core/util/gps_fix.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/courses/data/dive_course_links.dart';
@@ -294,6 +295,17 @@ class DiveRepository {
   Stream<void> watchDivesChanges() => _db
       .tableUpdates(TableUpdateQuery.onTable(_db.dives))
       .debounce(changeTickDebounce);
+
+  /// Change-tick for what [getNoFlyDiveInputs] reads: a dive, a dive site,
+  /// whose position says what zone the dive's times are in, and the profile
+  /// that says whether it was a deco dive. A sync pull writes the profile
+  /// after the dive, and without its tick the shorter wait would stay.
+  Stream<void> watchNoFlyInputChanges() => watchTables(const {
+    'dives',
+    'dive_sites',
+    'dive_profile_series',
+    'dive_profile_events',
+  });
 
   /// Change-tick for the dive LIST: fires when a table the list renders from
   /// is written.
@@ -7206,7 +7218,11 @@ class DiveRepository {
   ///
   /// A draft (issue #637) happened but has no readings, so it counts as a
   /// deco dive, and one still in the water ends at [now], wall clock
-  /// flagged UTC like the stored times (the device's clock by default).
+  /// flagged UTC like the stored times (the device's clock by default). It
+  /// also reports since when it has been in the water.
+  ///
+  /// Each comes with where it took place, for the zone its times are in: its
+  /// entry position, else its dive site.
   // stats-scope-exempt: flying-after-diving safety, an excluded dive still off-gassed
   Future<List<NoFlyDiveInput>> getNoFlyDiveInputs({
     required DateTime since,
@@ -7248,8 +7264,14 @@ class DiveRepository {
             'OR EXISTS(SELECT 1 FROM dive_profile_events e '
             'WHERE e.dive_id IN ($profileDives) '
             "AND e.event_type = 'decoStopStart')) "
-            'AS had_deco '
+            'AS had_deco, '
+            'CASE WHEN d.is_draft = 1 AND d.exit_time IS NULL '
+            'THEN COALESCE(d.entry_time, d.dive_date_time) END AS in_water_ms, '
+            'd.entry_latitude, d.entry_longitude, '
+            'site.latitude AS site_latitude, '
+            'site.longitude AS site_longitude '
             'FROM dives d '
+            'LEFT JOIN dive_sites site ON site.id = d.site_id '
             'WHERE $endMs >= ? '
             'AND NOT ${diveUndivedSql('d')} '
             '$diverClause',
@@ -7261,21 +7283,13 @@ class DiveRepository {
             ],
             readsFrom: {
               _db.dives,
+              _db.diveSites,
               _db.diveProfileSeries,
               _db.diveProfileEvents,
             },
           )
           .get();
-      return [
-        for (final row in rows)
-          NoFlyDiveInput(
-            endTime: DateTime.fromMillisecondsSinceEpoch(
-              row.read<int>('end_ms'),
-              isUtc: true,
-            ),
-            hadDecoObligation: row.read<int>('had_deco') == 1,
-          ),
-      ];
+      return [for (final row in rows) _noFlyDiveInput(row)];
     } catch (e, stackTrace) {
       _log.error(
         'Failed to load no-fly dive inputs',
@@ -7284,6 +7298,30 @@ class DiveRepository {
       );
       rethrow;
     }
+  }
+
+  static NoFlyDiveInput _noFlyDiveInput(QueryRow row) {
+    // A stored 0,0 is no place: read as one, it puts the dive on UTC and can
+    // hide a restriction.
+    ({double latitude, double longitude})? position(String lat, String lng) =>
+        parsedGpsFix(
+          row.readNullable<double>(lat),
+          row.readNullable<double>(lng),
+        );
+
+    final place =
+        position('entry_latitude', 'entry_longitude') ??
+        position('site_latitude', 'site_longitude');
+    final inWaterMs = row.readNullable<int>('in_water_ms');
+    return NoFlyDiveInput(
+      endTime: wallClockUtcFromMillis(row.read<int>('end_ms')),
+      hadDecoObligation: row.read<int>('had_deco') == 1,
+      latitude: place?.latitude,
+      longitude: place?.longitude,
+      inWaterSince: inWaterMs == null
+          ? null
+          : wallClockUtcFromMillis(inWaterMs),
+    );
   }
 
   /// Calculate surface interval between this dive and the previous dive
