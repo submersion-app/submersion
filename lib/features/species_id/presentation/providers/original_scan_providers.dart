@@ -1,36 +1,28 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/value_objects/video_version.dart';
+import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/network_video_providers.dart';
 import 'package:submersion/features/media/presentation/providers/video_version_providers.dart';
+import 'package:submersion/features/species_id/data/services/media_identification_service.dart';
+import 'package:submersion/features/species_id/data/services/original_scan_lane.dart';
 import 'package:submersion/features/species_id/data/services/original_scan_record.dart';
 import 'package:submersion/features/species_id/data/services/video_identification_scan.dart';
+import 'package:submersion/features/species_id/domain/entities/original_scan_state.dart';
 import 'package:submersion/features/species_id/presentation/providers/scan_video_download_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 
 /// Which scans on this device read a server video's original (issue
 /// #6158). Kept for this session only until `rootProviderOverrides` gives
 /// it the stored list.
-final originalScanRecordProvider = Provider<OriginalScanRecord>((ref) {
-  final record = OriginalScanRecord.unstored();
-  ref.onDispose(record.dispose);
-  return record;
-});
-
-/// Whether what is stored for the media with this id was found in the
-/// original of a server video, by a scan here.
-final scannedFromOriginalProvider = FutureProvider.autoDispose
-    .family<bool, String>((ref, mediaId) async {
-      final repository = ref.watch(mediaIdentificationRepositoryProvider);
-      final record = ref.watch(originalScanRecordProvider);
-      ref.invalidateSelfWhen(repository.watchChanges());
-      record.addListener(ref.invalidateSelf);
-      ref.onDispose(() => record.removeListener(ref.invalidateSelf));
-      if (record.isEmpty) return false;
-      return record.contains((await repository.runFor(mediaId))?.runId);
-    });
+final originalScanRecordProvider = Provider<OriginalScanRecord>(
+  (ref) => OriginalScanRecord.unstored(),
+);
 
 /// [reader] over the file at [path], marked when that file is the original
 /// of [item] (a Synology video the player has switched to it).
@@ -85,3 +77,91 @@ Future<VideoFileReader?> smallerCopyReaderOf(Ref ref, MediaItem item) async {
         extension: scanVideoExtension(item),
       );
 }
+
+/// The scan service as [OriginalScanLane] uses it, read when it is needed.
+class _ScanService implements OriginalScanTarget {
+  _ScanService(this._ref);
+
+  final Ref _ref;
+
+  MediaIdentificationService get _service =>
+      _ref.read(mediaIdentificationServiceProvider);
+
+  @override
+  void awaitOriginal(String mediaId) => _service.awaitOriginal(mediaId);
+
+  @override
+  void originalAbandoned(String mediaId) => _service.originalAbandoned(mediaId);
+
+  @override
+  Future<void> scan(
+    MediaItem item, {
+    GeoPoint? location,
+    required bool again,
+    required bool onScreen,
+  }) async {
+    final service = _service;
+    await service.requestOriginal(
+      item,
+      location: location,
+      again: again,
+      onScreen: onScreen,
+      resolveVideo: (item) => originalReaderOf(_ref, item),
+    );
+    await service.originalScanOver(item.id);
+  }
+}
+
+/// Downloads the originals the diver asked to have scanned (issue #6158).
+/// Held for the life of the app: a download goes on when the diver leaves
+/// the video.
+final originalScanLaneProvider =
+    StateNotifierProvider<OriginalScanLane, Map<String, OriginalScanState>>((
+      ref,
+    ) {
+      final lane = OriginalScanLane(
+        target: _ScanService(ref),
+        downloads: ref.watch(scanVideoDownloadsProvider),
+        isHere: (item) async => await originalHereOf(ref, item) != null,
+        open: (item) async {
+          final video = await serverVideoOf(ref, item);
+          if (video == null) throw StateError('No server has this video');
+          return serverVideoSourceOf(video, VideoVersion.original);
+        },
+        extensionOf: scanVideoExtension,
+        stillHere: (id) async =>
+            (await ref.read(mediaRepositoryProvider).getMediaByIds([
+              id,
+            ])).isNotEmpty,
+        databaseGeneration: () => DatabaseService.instance.generation,
+      );
+      // A video deleted, or another logbook opened, ends its download.
+      // Followed only while there is one.
+      StreamSubscription<void>? rows;
+      void follow() {
+        unawaited(rows?.cancel());
+        rows = ref
+            .read(mediaRepositoryProvider)
+            .watchMediaChanges()
+            .listen((_) => unawaited(lane.recheck()));
+      }
+
+      final states = lane.addListener((state) {
+        if (state.isEmpty) {
+          unawaited(rows?.cancel());
+          rows = null;
+        } else if (rows == null) {
+          follow();
+        }
+      });
+      final logbooks = DatabaseService.instance.generationChanges.listen((_) {
+        if (rows != null) follow();
+        unawaited(lane.recheck());
+      });
+      ref.onDispose(() {
+        states();
+        unawaited(rows?.cancel());
+        unawaited(logbooks.cancel());
+      });
+      return lane;
+    });

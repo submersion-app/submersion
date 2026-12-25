@@ -77,6 +77,18 @@ extension OriginalScans on MediaIdentificationService {
     return job.done.future;
   }
 
+  /// Completes once no scan of [mediaId] runs or waits, in the viewer, the
+  /// background or a run: nothing reads its original any more.
+  Future<void> originalScanOver(String mediaId) async {
+    while (!_disposed && isBusy(mediaId)) {
+      try {
+        await _activity.stream.first;
+      } on StateError {
+        return; // The service closed.
+      }
+    }
+  }
+
   /// Ends every scan of the smaller copy of [mediaId], waiting or running,
   /// and one of the original still waiting: another takes their place. A
   /// Find species run's request stays in its lane, where it finds the

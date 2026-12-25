@@ -17,7 +17,6 @@ import 'package:submersion/features/species_id/data/services/original_scan_recor
 import 'package:submersion/features/species_id/data/services/video_identification_scan.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
 import 'package:submersion/features/species_id/domain/entities/video_detections.dart';
-import 'package:submersion/features/species_id/domain/services/vision_engine.dart';
 
 import '../../../helpers/temp_dir.dart';
 import '../../../helpers/wait_until.dart';
@@ -443,6 +442,18 @@ void main() {
       expect((await stored()).complete, isTrue);
       expect(record.contains((await stored()).runId), isTrue);
     });
+  });
+
+  test('its file is free once nothing scans it, on screen or not', () async {
+    var over = false;
+    await partWay(scanOriginal, () {
+      service.cancelPending('v1');
+      unawaited(service.originalScanOver('v1').then((_) => over = true));
+    });
+    // Its caller is answered when the diver leaves; the scan goes on.
+    expect(over, isFalse);
+    await waitUntil(() async => over);
+    expect((await stored()).complete, isTrue);
   });
 
   test('a run has nothing to do on a video scanned from the original, and '

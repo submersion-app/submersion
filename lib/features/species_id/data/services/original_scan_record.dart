@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/features/species_id/data/services/video_identification_scan.dart';
 
@@ -19,7 +18,7 @@ bool readsOriginal(VideoFileReader reader) => _originals[reader] ?? false;
 /// The scans on this device that read a server video's original (issue
 /// #6158), by run id, kept after they finish. Another device that gets the
 /// results does not learn which version they came from.
-class OriginalScanRecord extends ChangeNotifier {
+class OriginalScanRecord {
   OriginalScanRecord(SharedPreferences prefs)
     : _prefs = prefs,
       _runs = (prefs.getStringList(_key) ?? const []).toSet();
@@ -50,7 +49,6 @@ class OriginalScanRecord extends ChangeNotifier {
 
   Future<void> _keep(Set<String> runs) async {
     _runs = runs;
-    notifyListeners();
     await _prefs?.setStringList(_key, runs.toList());
   }
 }

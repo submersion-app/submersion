@@ -147,6 +147,18 @@ class ScanVideoDownloads {
     return true;
   }
 
+  /// Removes the original of [mediaId], which nothing will scan.
+  Future<void> discardOriginal(String mediaId) async {
+    final path = _here(_originalKey(mediaId));
+    if (path == null) return;
+    _files.removeWhere((f) => f.path == path);
+    try {
+      await File(path).delete();
+    } on FileSystemException {
+      // Gone with the folder at the latest.
+    }
+  }
+
   /// Removes what no longer has a reason to stay, such as an original that
   /// has been scanned since a newer one arrived.
   Future<void> trim() => _evict();

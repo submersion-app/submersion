@@ -80,11 +80,7 @@ List<dynamic> rootProviderOverrides({
     boxLimitNotifierProvider.overrideWith((ref) => BoxLimitNotifier(prefs)),
     playOriginalsProvider.overrideWith((ref) => PlayOriginalsNotifier(prefs)),
     scanAtOriginalProvider.overrideWith((ref) => ScanAtOriginalNotifier(prefs)),
-    originalScanRecordProvider.overrideWith((ref) {
-      final record = OriginalScanRecord(prefs);
-      ref.onDispose(record.dispose);
-      return record;
-    }),
+    originalScanRecordProvider.overrideWith((ref) => OriginalScanRecord(prefs)),
     labelModeNotifierProvider.overrideWith((ref) => LabelModeNotifier(prefs)),
     overlayExportChoicesProvider.overrideWith(
       (ref) => OverlayExportChoicesNotifier(prefs),

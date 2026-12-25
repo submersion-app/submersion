@@ -1,13 +1,16 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:submersion/core/database/local_cache_database.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/services/network_credentials_service.dart';
 import 'package:submersion/features/media/data/services/network_video_cache.dart';
 import 'package:submersion/features/media/data/synology/synology_share_link.dart';
@@ -20,10 +23,14 @@ import 'package:submersion/features/media/presentation/providers/video_playback_
 import 'package:submersion/features/media/presentation/providers/video_quality_settings_providers.dart';
 import 'package:submersion/features/media/presentation/providers/video_version_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
+import 'package:submersion/features/species_id/data/repositories/identification_embedding_repository.dart';
+import 'package:submersion/features/species_id/data/services/identification_crop_store.dart';
+import 'package:submersion/features/species_id/data/services/media_identification_service.dart';
 import 'package:submersion/features/species_id/data/services/original_scan_record.dart';
 import 'package:submersion/features/species_id/data/services/scan_video_downloads.dart';
 import 'package:submersion/features/species_id/data/services/video_identification_scan.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
+import 'package:submersion/features/species_id/domain/entities/original_scan_state.dart';
 import 'package:submersion/features/species_id/presentation/providers/carry_on_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/dive_species_run_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/original_scan_providers.dart';
@@ -32,6 +39,9 @@ import 'package:submersion/features/species_id/presentation/providers/species_id
 
 import '../../../../helpers/temp_dir.dart';
 import '../../../../helpers/test_database.dart';
+import '../../../../helpers/wait_until.dart';
+import '../../data/fake_vision_engine.dart';
+import '../../data/media_identification_service_fixtures.dart';
 
 final _link = SynologyShareLink.tryParseShareLink(
   Uri.parse('https://nas.example.com:5001/mo/sharing/code1'),
@@ -56,6 +66,10 @@ void main() {
   late ScanVideoDownloads downloads;
   late OriginalScanRecord record;
   late ProviderContainer container;
+  late MediaIdentificationService service;
+
+  /// Holds the server's answers, when set.
+  Future<void>? hold;
 
   final item = MediaItem(
     id: 'm1',
@@ -73,8 +87,10 @@ void main() {
     record = OriginalScanRecord(await SharedPreferences.getInstance());
     dir = await Directory.systemTemp.createTemp('original_scan_providers_');
     asked = [];
+    hold = null;
     final client = MockClient((request) async {
       asked.add(request.url);
+      await hold;
       return http.Response.bytes(
         request.url == _original ? [1, 2, 3] : [9],
         200,
@@ -90,6 +106,8 @@ void main() {
     container = ProviderContainer(
       retry: (_, _) => null,
       overrides: [
+        // Read by the lane's tests only.
+        mediaIdentificationServiceProvider.overrideWith((ref) => service),
         deviceCapabilitiesProvider.overrideWithValue(
           currentDeviceCapabilities(),
         ),
@@ -231,22 +249,73 @@ void main() {
     });
   });
 
-  test('a video is known as scanned from the original, and no longer once '
-      'another scan takes its place', () async {
-    final watched = container.listen(
-      scannedFromOriginalProvider('m1'),
-      (_, _) {},
-    );
-    addTearDown(watched.close);
-    Future<bool> scanned() =>
-        container.read(scannedFromOriginalProvider('m1').future);
-    expect(await scanned(), isFalse);
-    await record.started('r1', original: true);
-    await storeRun('r1');
-    await pumpEventQueue();
-    expect(await scanned(), isTrue);
-    await record.replaced('r1');
-    await pumpEventQueue();
-    expect(await scanned(), isFalse);
+  group('the lane', () {
+    late FakeEngine engine;
+    late List<String> events;
+
+    setUp(() async {
+      await MediaRepository().createMedia(item);
+      engine = FakeEngine();
+      events = [];
+      final local = LocalCacheDatabase(NativeDatabase.memory());
+      addTearDown(local.close);
+      service = MediaIdentificationService(
+        engine: engine,
+        loadPack: () async => pack(),
+        identifications: container.read(mediaIdentificationRepositoryProvider),
+        embeddings: IdentificationEmbeddingRepository(database: local),
+        crops: IdentificationCropStore(supportPath: () async => dir.path),
+        resolveImage: (_) async => null,
+        resolveVideo: (_) async {
+          events.add('player');
+          return null;
+        },
+        originalScans: record,
+        taggedSpecies: (_) async => const [],
+        enabled: () => true,
+      );
+      addTearDown(service.dispose);
+    });
+
+    Future<MediaIdentificationRun?> run() =>
+        container.read(mediaIdentificationRepositoryProvider).runFor('m1');
+
+    test('downloads the original with the share\'s cookie, and scans '
+        'it', () async {
+      container.read(originalScanLaneProvider.notifier).ask(item, again: false);
+      expect(
+        container.read(originalScanLaneProvider)['m1'],
+        isA<OriginalScanQueued>(),
+      );
+      await waitUntil(() async => (await run())?.scanComplete ?? false);
+      expect(asked, [_original]);
+      expect(events, isEmpty);
+      expect(record.contains((await run())?.runId), isTrue);
+      expect(container.read(originalScanLaneProvider), isEmpty);
+    });
+
+    test('scans the one the player downloaded without another '
+        'download', () async {
+      await cache.fileFor(_original);
+      asked.clear();
+      container.read(originalScanLaneProvider.notifier).ask(item, again: false);
+      await waitUntil(() async => (await run())?.scanComplete ?? false);
+      expect(asked, isEmpty);
+      expect(record.contains((await run())?.runId), isTrue);
+    });
+
+    test('gives up a video deleted while it downloads', () async {
+      final held = Completer<void>();
+      hold = held.future;
+      container.read(originalScanLaneProvider.notifier).ask(item, again: false);
+      await waitUntil(() async => asked.isNotEmpty);
+      await MediaRepository().deleteMedia('m1');
+      await waitUntil(
+        () async => container.read(originalScanLaneProvider).isEmpty,
+      );
+      held.complete();
+      await pumpEventQueue();
+      expect(await run(), isNull);
+    });
   });
 }

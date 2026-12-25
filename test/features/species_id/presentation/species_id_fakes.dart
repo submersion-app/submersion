@@ -54,14 +54,19 @@ class RecordingIdentificationService extends MediaIdentificationService {
   final byHand = <bool>[];
   final fresh = <bool>[];
 
+  /// The version each request named, if any (issue #6158).
+  final resolvers = <VideoResolver?>[];
+
   @override
   Future<void> request(
     MediaItem item, {
     GeoPoint? location,
     bool byHand = false,
     bool fresh = false,
+    VideoResolver? resolveVideo,
   }) async {
     requested.add(item.id);
+    resolvers.add(resolveVideo);
     locations.add(location);
     this.byHand.add(byHand);
     this.fresh.add(fresh);

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/features/species_id/data/services/original_scan_record.dart';
@@ -33,15 +35,9 @@ void main() {
     expect(OriginalScanRecord(prefs).contains(null), isFalse);
   });
 
-  test('a change is seen at once, and told', () {
+  test('a change is seen before it is stored', () {
     final record = OriginalScanRecord(prefs);
-    var told = 0;
-    record.addListener(() => told++);
-    record.started('r1', original: true);
+    unawaited(record.started('r1', original: true));
     expect(record.contains('r1'), isTrue);
-    expect(told, 1);
-    record.started('r2', original: false);
-    record.replaced(null);
-    expect(told, 1);
   });
 }
