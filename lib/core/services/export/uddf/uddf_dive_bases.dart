@@ -23,17 +23,20 @@ class UddfDiveBases {
       for (final section in uddf.childElements)
         ...section.findElements('divebase'),
     ];
-    final centers = [for (final base in elements) ?_parseBase(base)];
+    final centers = [
+      for (final (index, base) in elements.indexed)
+        ?_parseBase(base, fallbackId: '$_mintedIdPrefix$index'),
+    ];
     final bases = UddfDiveBases._(
       centers,
-      {for (final base in elements) ?base.getAttribute('id')},
+      {for (final base in elements) ?_id(base)},
       {
         for (final center in centers)
           if (center['uddfId'] case final String id) id,
       },
     );
     for (final base in elements) {
-      final id = base.getAttribute('id');
+      final id = _id(base);
       if (id == null) continue;
       // A base's links name the sites it serves.
       for (final site in _refs(base)) {
@@ -48,11 +51,13 @@ class UddfDiveBases {
     for (final divetrip in uddf.findElements('divetrip')) {
       for (final part in divetrip.findAllElements('trippart')) {
         final linked = _refs(part);
-        bases._add(
-          bases._byTrip,
-          part.parentElement?.getAttribute('id'),
-          linked,
-        );
+        // A part naming no base leaves open who ran its dives, so it must not
+        // pass for one that agrees with the trip's other parts.
+        final trip = part.parentElement?.getAttribute('id');
+        if (trip != null && !linked.any(bases.declares)) {
+          (bases._byTrip[trip] ??= {}).add(_noBase);
+        }
+        bases._add(bases._byTrip, trip, linked);
         for (final related in part.findElements('relateddives')) {
           for (final dive in _refs(related)) {
             bases._add(bases._byDive, dive, linked);
@@ -62,6 +67,14 @@ class UddfDiveBases {
     }
     return bases;
   }
+
+  /// Prefix on the `uddfId` of a base the file gave no usable id. The spec
+  /// makes the id compulsory, but without one of its own the base would be
+  /// missed by the operator harvest, which then makes a second center.
+  static const _mintedIdPrefix = 'divebase:';
+
+  /// Stands in [_byTrip] for a trip part that names no base.
+  static const _noBase = '';
 
   /// The named bases, as dive center maps in the shape
   /// [UddfImportParsers.parseDiveCenter] gives.
@@ -115,27 +128,39 @@ class UddfDiveBases {
     }
   }
 
-  /// Records under [key] those of [refs] that name a base with a center.
+  /// Records under [key] those of [refs] that name a base. One that became
+  /// no center counts too: it still makes the choice between several open.
   void _add(
     Map<String, Set<String>> index,
     String? key,
     Iterable<String> refs,
   ) {
     if (key == null) return;
-    final named = refs.where(hasCenter);
-    if (named.isNotEmpty) (index[key] ??= {}).addAll(named);
+    final bases = refs.where(declares);
+    if (bases.isNotEmpty) (index[key] ??= {}).addAll(bases);
   }
 
-  static String? _only(Map<String, Set<String>> index, List<String> keys) {
+  /// The one base [index] holds under [keys], or null when it holds none,
+  /// several, or one that became no center.
+  String? _only(Map<String, Set<String>> index, List<String> keys) {
     final found = {for (final key in keys) ...?index[key]};
-    return found.length == 1 ? found.single : null;
+    return found.length == 1 && hasCenter(found.single) ? found.single : null;
+  }
+
+  /// [base]'s id, or null when it is missing or blank.
+  static String? _id(XmlElement base) {
+    final id = base.getAttribute('id');
+    return id == null || id.trim().isEmpty ? null : id;
   }
 
   static List<String> _refs(XmlElement element) => [
     for (final link in element.findElements('link')) ?link.getAttribute('ref'),
   ];
 
-  static Map<String, dynamic>? _parseBase(XmlElement base) {
+  static Map<String, dynamic>? _parseBase(
+    XmlElement base, {
+    required String fallbackId,
+  }) {
     final name = _text(base, 'name') ?? _text(base, 'aliasname');
     if (name == null) return null;
 
@@ -157,7 +182,7 @@ class UddfDiveBases {
 
     return {
       'name': name,
-      'uddfId': ?base.getAttribute('id'),
+      'uddfId': _id(base) ?? fallbackId,
       'street': ?_text(address, 'street'),
       'city': ?(_text(address, 'city') ?? _text(geography, 'location')),
       'stateProvince':

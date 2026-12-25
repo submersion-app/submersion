@@ -364,5 +364,62 @@ void main() {
         'base_1',
       );
     });
+
+    test('a trip part with no base leaves the trip undecided', () async {
+      expect(
+        await centerOf(
+          _uddf(
+            bases: '$a$b',
+            diveLinks: '<tripmembership ref="egypt"/>',
+            trips: trip(
+              '<trippart><link ref="base_1"/>'
+              '<relateddives><link ref="d-0"/></relateddives></trippart>'
+              '<trippart>'
+              '<relateddives><link ref="d-1"/></relateddives></trippart>',
+            ),
+          ),
+        ),
+        isNull,
+      );
+    });
+
+    test('a nameless base still makes a site undecided', () async {
+      const site =
+          '<divebase id="base_3"/><site id="reef"><name>Reef</name>'
+          '<link ref="base_1"/><link ref="base_3"/></site>';
+      expect(
+        await centerOf(_uddf(bases: '$a$site', diveLinks: toSite)),
+        isNull,
+      );
+    });
+  });
+
+  group('a base with no usable id (#6149)', () {
+    test('several blank ids are all kept', () async {
+      final r = await service.importAllDataFromUddf(
+        _uddf(
+          bases:
+              '<divebase id=""><name>A</name></divebase>'
+              '<divebase id=""><name>B</name></divebase>'
+              '<divebase><name>C</name></divebase>',
+          diveLinks: '',
+        ),
+      );
+
+      expect(r.diveCenters.map((c) => c['name']), ['A', 'B', 'C']);
+    });
+
+    test('an operator of the same name links to it', () async {
+      final r = await service.importAllDataFromUddf(
+        _uddf(
+          bases: '<divebase><name>A</name></divebase>',
+          diveLinks: '',
+          afterDive: '<diveoperator>A</diveoperator>',
+        ),
+      );
+
+      expect(r.diveCenters, hasLength(1));
+      expect(r.dives.single['diveCenterRef'], r.diveCenters.single['uddfId']);
+    });
   });
 }
