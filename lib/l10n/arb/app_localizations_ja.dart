@@ -26157,11 +26157,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_appearance_metric_photoMarkers => '写真マーカー';
 
   @override
-  String settings_appearance_metricsEnabledCount(int count, int total) {
-    return '$total件中$count件が有効';
-  }
-
-  @override
   String get settings_appearance_pressureThresholdMarkers => '圧力しきい値マーカー';
 
   @override
@@ -26201,8 +26196,154 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_appearance_subsection_decompressionMetrics => '減圧の指標';
 
   @override
-  String get settings_appearance_subsection_defaultVisibleMetrics =>
-      'デフォルトで表示する指標';
+  String get settings_chartPresets_title => 'チャートのプリセット';
+
+  @override
+  String get settings_chartPresets_countNone => 'デフォルトのみ';
+
+  @override
+  String settings_chartPresets_countSubtitle(int count) {
+    return 'デフォルトとほか$count件';
+  }
+
+  @override
+  String get settings_chartPresets_help =>
+      'ダイブは、下の一覧でルールが最初に一致したプリセットで開きます。ドラッグして順序を変更できます。';
+
+  @override
+  String get settings_chartPresets_helpViewOnly =>
+      'ダイブは、下の一覧でルールが最初に一致したプリセットで開きます。';
+
+  @override
+  String get settings_chartPresets_defaultName => 'デフォルト';
+
+  @override
+  String get settings_chartPresets_defaultSubtitle => 'どのルールにも一致しない場合に使用';
+
+  @override
+  String get settings_chartPresets_add => 'プリセットを追加';
+
+  @override
+  String get settings_chartPresets_addDialog_title => '新しいプリセット';
+
+  @override
+  String get settings_chartPresets_nameLabel => '名前';
+
+  @override
+  String get settings_chartPresets_nameRequired => '名前を入力してください';
+
+  @override
+  String get settings_chartPresets_editTooltip => 'プリセットを編集';
+
+  @override
+  String get settings_chartPresets_deleteTooltip => 'プリセットを削除';
+
+  @override
+  String settings_chartPresets_dragHandle(String name) {
+    return '$nameを並べ替え';
+  }
+
+  @override
+  String settings_chartPresets_deleted(String name) {
+    return '$nameを削除しました';
+  }
+
+  @override
+  String settings_chartPresets_shownCount(int count) {
+    return '表示: $count';
+  }
+
+  @override
+  String get settings_chartPresets_listSeparator => '、';
+
+  @override
+  String get settings_chartPresets_rule_byHand => '手動で選択';
+
+  @override
+  String get settings_chartPresets_rule_unreadable => '新しいバージョンのルール';
+
+  @override
+  String get settings_chartPresets_mode_oc => 'OC';
+
+  @override
+  String get settings_chartPresets_mode_ccr => 'CCR';
+
+  @override
+  String get settings_chartPresets_mode_scr => 'SCR';
+
+  @override
+  String get settings_chartPresets_mode_gauge => 'ゲージ';
+
+  @override
+  String get settings_chartPresets_condition_any => 'すべて';
+
+  @override
+  String get settings_chartPresets_helium_with => 'ヘリウムあり';
+
+  @override
+  String get settings_chartPresets_helium_without => 'ヘリウムなし';
+
+  @override
+  String get settings_chartPresets_deco_deco => '減圧ダイブ';
+
+  @override
+  String get settings_chartPresets_deco_noDeco => '無減圧ダイブ';
+
+  @override
+  String get settings_chartPresets_editor_useAutomatically => '自動で使用';
+
+  @override
+  String get settings_chartPresets_editor_helium => 'ヘリウム';
+
+  @override
+  String get settings_chartPresets_editor_deco => '減圧';
+
+  @override
+  String get settings_chartPresets_editor_ruleNone => 'チャートで選択したときにのみ使用されます。';
+
+  @override
+  String settings_chartPresets_editor_ruleSentence(String conditions) {
+    return '条件に一致するダイブで開きます: $conditions。';
+  }
+
+  @override
+  String get settings_chartPresets_editor_ruleUnreadableNotice =>
+      'このルールは新しいバージョンのSubmersionで設定されたため、ここでは表示できません。ここでルールを設定すると置き換えられます。';
+
+  @override
+  String get settings_chartPresets_editor_duplicate => '複製';
+
+  @override
+  String settings_chartPresets_editor_copyName(String name) {
+    return '$nameのコピー';
+  }
+
+  @override
+  String get settings_chartPresets_editor_group_markers => 'マーカーと軸';
+
+  @override
+  String get settings_chartPresets_editor_notFound => 'このプリセットはもう存在しません。';
+
+  @override
+  String get settings_chartPresets_chart_edited => '編集済み';
+
+  @override
+  String get settings_chartPresets_chart_rowTooltip => 'チャートのプリセット';
+
+  @override
+  String get settings_chartPresets_chart_choosing => 'プリセットを選択中';
+
+  @override
+  String get settings_chartPresets_chart_saveCurrentView => '現在の表示を保存';
+
+  @override
+  String get settings_chartPresets_chart_manage => 'プリセットを管理';
+
+  @override
+  String get settings_chartPresets_chart_saveAsNew => '新しいプリセットとして';
+
+  @override
+  String get settings_chartPresets_chart_saveReplace => 'プリセットを置き換え';
 
   @override
   String get settings_appearance_metricColors => '指標の色';

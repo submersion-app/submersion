@@ -33,6 +33,7 @@ const Map<String, ChangeLogClass> changeLogTables = {
   'checklist_template_items': ChangeLogClass.tracked,
   'checklist_template_sections': ChangeLogClass.tracked,
   'checklist_templates': ChangeLogClass.tracked,
+  'chart_presets': ChangeLogClass.tracked,
   'connection_maps': ChangeLogClass.tracked,
   'course_requirement_dives': ChangeLogClass.tracked,
   'course_requirements': ChangeLogClass.tracked,

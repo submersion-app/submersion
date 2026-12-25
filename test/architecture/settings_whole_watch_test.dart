@@ -17,10 +17,6 @@ final _allowed = <String, ({int watches, String reason})>{
     watches: 1,
     reason: 'edits the deco settings',
   ),
-  _page('default_visible_metrics_page.dart'): (
-    watches: 1,
-    reason: 'a toggle for each metric',
-  ),
   _page('safety_hub_page.dart'): (
     watches: 1,
     reason: 'summarises each safety settings page',

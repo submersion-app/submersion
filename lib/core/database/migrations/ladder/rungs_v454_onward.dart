@@ -179,5 +179,12 @@ extension RungsFromV454 on AppDatabase {
       await _seedCourseInstructorsFromLegacy();
     }
     if (from < 610) await reportProgress();
+
+    // v620 (issue #5504): chart_presets, a diver's named dive profile chart
+    // presets. A new synced table, re-asserted in beforeOpen. The floor
+    // does not move. Renumbered from 477, 494, 560 and then 600 as main
+    // passed them.
+    if (from < 620) await _assertChartPresetSchema();
+    if (from < 620) await reportProgress();
   }
 }

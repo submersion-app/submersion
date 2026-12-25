@@ -275,6 +275,9 @@ const viewOnlyOpenRoutes = <String>{
   '/settings/visibility-scales',
   '/settings/equipment-default-view',
   '/settings/default-metrics',
+  // Chart presets (issue #5504): shown, with every row locked.
+  '/settings/chart-presets',
+  '/settings/chart-presets/:presetId',
   '/settings/metric-colors',
   '/settings/themes',
   '/settings/language',

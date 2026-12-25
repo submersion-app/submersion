@@ -86,7 +86,9 @@ const _pages = <String, Set<String>>{
   '/settings/safety/equipment-condition': {'help'},
   '/settings/visibility-scales': {},
   '/settings/equipment-default-view': {},
-  '/settings/default-metrics': {},
+  // A row here opens a preset, to see what it holds.
+  '/settings/chart-presets': {},
+  '/settings/chart-presets/default': {},
   '/settings/metric-colors': {},
   '/settings/trimix-mixer': {},
 };

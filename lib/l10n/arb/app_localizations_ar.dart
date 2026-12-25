@@ -27687,11 +27687,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_appearance_metric_photoMarkers => 'علامات الصور';
 
   @override
-  String settings_appearance_metricsEnabledCount(int count, int total) {
-    return '$count من $total مفعّل';
-  }
-
-  @override
   String get settings_appearance_pressureThresholdMarkers =>
       'علامات عتبة الضغط';
 
@@ -27735,8 +27730,160 @@ class AppLocalizationsAr extends AppLocalizations {
       'مقاييس تخفيف الضغط';
 
   @override
-  String get settings_appearance_subsection_defaultVisibleMetrics =>
-      'المقاييس المرئية الافتراضية';
+  String get settings_chartPresets_title => 'إعدادات الرسم البياني المسبقة';
+
+  @override
+  String get settings_chartPresets_countNone => 'الافتراضي فقط';
+
+  @override
+  String settings_chartPresets_countSubtitle(int count) {
+    return 'الافتراضي و$count أخرى';
+  }
+
+  @override
+  String get settings_chartPresets_help =>
+      'يُفتح الغوص بأول إعداد مسبق أدناه تنطبق قاعدته عليه. اسحب لتغيير الترتيب.';
+
+  @override
+  String get settings_chartPresets_helpViewOnly =>
+      'يُفتح الغوص بأول إعداد مسبق أدناه تنطبق قاعدته عليه.';
+
+  @override
+  String get settings_chartPresets_defaultName => 'الافتراضي';
+
+  @override
+  String get settings_chartPresets_defaultSubtitle =>
+      'يُستخدم عندما لا تنطبق أي قاعدة';
+
+  @override
+  String get settings_chartPresets_add => 'إضافة إعداد مسبق';
+
+  @override
+  String get settings_chartPresets_addDialog_title => 'إعداد مسبق جديد';
+
+  @override
+  String get settings_chartPresets_nameLabel => 'الاسم';
+
+  @override
+  String get settings_chartPresets_nameRequired => 'أدخل اسمًا';
+
+  @override
+  String get settings_chartPresets_editTooltip => 'تعديل الإعداد المسبق';
+
+  @override
+  String get settings_chartPresets_deleteTooltip => 'حذف الإعداد المسبق';
+
+  @override
+  String settings_chartPresets_dragHandle(String name) {
+    return 'إعادة ترتيب $name';
+  }
+
+  @override
+  String settings_chartPresets_deleted(String name) {
+    return 'تم حذف $name';
+  }
+
+  @override
+  String settings_chartPresets_shownCount(int count) {
+    return 'المعروض: $count';
+  }
+
+  @override
+  String get settings_chartPresets_listSeparator => '، ';
+
+  @override
+  String get settings_chartPresets_rule_byHand => 'يُختار يدويًا';
+
+  @override
+  String get settings_chartPresets_rule_unreadable => 'قاعدة من إصدار أحدث';
+
+  @override
+  String get settings_chartPresets_mode_oc => 'OC';
+
+  @override
+  String get settings_chartPresets_mode_ccr => 'CCR';
+
+  @override
+  String get settings_chartPresets_mode_scr => 'SCR';
+
+  @override
+  String get settings_chartPresets_mode_gauge => 'مقياس';
+
+  @override
+  String get settings_chartPresets_condition_any => 'أي';
+
+  @override
+  String get settings_chartPresets_helium_with => 'مع هيليوم';
+
+  @override
+  String get settings_chartPresets_helium_without => 'بدون هيليوم';
+
+  @override
+  String get settings_chartPresets_deco_deco => 'غوصات تخفيف الضغط';
+
+  @override
+  String get settings_chartPresets_deco_noDeco => 'غوصات بدون تخفيف ضغط';
+
+  @override
+  String get settings_chartPresets_editor_useAutomatically =>
+      'الاستخدام تلقائيًا';
+
+  @override
+  String get settings_chartPresets_editor_helium => 'الهيليوم';
+
+  @override
+  String get settings_chartPresets_editor_deco => 'تخفيف الضغط';
+
+  @override
+  String get settings_chartPresets_editor_ruleNone =>
+      'يُستخدم فقط عندما تختاره في رسم بياني.';
+
+  @override
+  String settings_chartPresets_editor_ruleSentence(String conditions) {
+    return 'يُفتح مع الغوصات المطابقة: $conditions.';
+  }
+
+  @override
+  String get settings_chartPresets_editor_ruleUnreadableNotice =>
+      'تم ضبط هذه القاعدة في إصدار أحدث من Submersion ولا يمكن عرضها هنا. ضبط قاعدة هنا يستبدلها.';
+
+  @override
+  String get settings_chartPresets_editor_duplicate => 'تكرار';
+
+  @override
+  String settings_chartPresets_editor_copyName(String name) {
+    return 'نسخة من $name';
+  }
+
+  @override
+  String get settings_chartPresets_editor_group_markers => 'العلامات والمحور';
+
+  @override
+  String get settings_chartPresets_editor_notFound =>
+      'هذا الإعداد المسبق لم يعد موجودًا.';
+
+  @override
+  String get settings_chartPresets_chart_edited => 'معدَّل';
+
+  @override
+  String get settings_chartPresets_chart_rowTooltip =>
+      'إعداد الرسم البياني المسبق';
+
+  @override
+  String get settings_chartPresets_chart_choosing =>
+      'جارٍ اختيار الإعداد المسبق';
+
+  @override
+  String get settings_chartPresets_chart_saveCurrentView => 'حفظ العرض الحالي';
+
+  @override
+  String get settings_chartPresets_chart_manage => 'إدارة الإعدادات المسبقة';
+
+  @override
+  String get settings_chartPresets_chart_saveAsNew => 'كإعداد مسبق جديد';
+
+  @override
+  String get settings_chartPresets_chart_saveReplace => 'استبدال إعداد مسبق';
 
   @override
   String get settings_appearance_metricColors => 'ألوان المقاييس';

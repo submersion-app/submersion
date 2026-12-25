@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:submersion/core/icons/mdi_icons.dart';
 import 'package:submersion/core/constants/card_color.dart';
 import 'package:submersion/core/constants/list_view_mode.dart';
-import 'package:submersion/core/constants/profile_metrics.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/auto_trip_cover_tile.dart';
 import 'package:submersion/features/settings/presentation/widgets/card_photo_overlay_slider.dart';
@@ -616,36 +615,11 @@ class SectionAppearancePage extends ConsumerWidget {
 
   List<Widget> _buildDiveProfileSettings(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
+    final namedPresetCount = ref.watch(
+      chartPresetsProvider.select((presets) => presets.value?.length ?? 0),
+    );
 
     return [
-      ViewOnlyLock(
-        child: ListTile(
-          leading: const Icon(Icons.show_chart),
-          title: LabelWithControl(
-            label: Text(context.l10n.settings_appearance_rightYAxisMetric),
-            control: DropdownButton<ProfileRightAxisMetric>(
-              value: settings.defaultRightAxisMetric,
-              underline: const SizedBox(),
-              onChanged: (value) {
-                if (value != null) {
-                  ref
-                      .read(settingsProvider.notifier)
-                      .setDefaultRightAxisMetric(value);
-                }
-              },
-              items: ProfileRightAxisMetric.values.map((metric) {
-                return DropdownMenuItem(
-                  value: metric,
-                  child: Text(_getMetricDisplayName(context, metric)),
-                );
-              }).toList(),
-            ),
-          ),
-          subtitle: Text(
-            context.l10n.settings_appearance_rightYAxisMetric_subtitle,
-          ),
-        ),
-      ),
       // The Zoom choice (issue #5069): what zooming the profile scales,
       // stored as the viewport flag and the Time only flag together. The
       // value is the subtitle, not a dropdown, so a long choice wraps at
@@ -676,19 +650,6 @@ class SectionAppearancePage extends ConsumerWidget {
       ),
       ViewOnlyLock(
         child: SwitchListTile(
-          title: Text(context.l10n.settings_appearance_maxDepthMarker),
-          subtitle: Text(
-            context.l10n.settings_appearance_maxDepthMarker_subtitleFull,
-          ),
-          secondary: const Icon(Icons.vertical_align_bottom),
-          value: settings.showMaxDepthMarker,
-          onChanged: (value) {
-            ref.read(settingsProvider.notifier).setShowMaxDepthMarker(value);
-          },
-        ),
-      ),
-      ViewOnlyLock(
-        child: SwitchListTile(
           title: Text(context.l10n.settings_appearance_pinProfileOnScroll),
           subtitle: Text(
             context.l10n.settings_appearance_pinProfileOnScroll_subtitle,
@@ -700,81 +661,22 @@ class SectionAppearancePage extends ConsumerWidget {
           },
         ),
       ),
-      ViewOnlyLock(
-        child: SwitchListTile(
-          title: Text(
-            context.l10n.settings_appearance_pressureThresholdMarkers,
-          ),
-          subtitle: Text(
-            context
-                .l10n
-                .settings_appearance_pressureThresholdMarkers_subtitleFull,
-          ),
-          secondary: const Icon(MdiIcons.divingScubaTank),
-          value: settings.showPressureThresholdMarkers,
-          onChanged: (value) {
-            ref
-                .read(settingsProvider.notifier)
-                .setShowPressureThresholdMarkers(value);
-          },
-        ),
-      ),
-      ViewOnlyLock(
-        child: SwitchListTile(
-          title: Text(context.l10n.settings_appearance_gasSwitchMarkers),
-          subtitle: Text(
-            context.l10n.settings_appearance_gasSwitchMarkers_subtitle,
-          ),
-          secondary: const Icon(Icons.swap_horiz),
-          value: settings.defaultShowGasSwitchMarkers,
-          onChanged: (value) {
-            ref
-                .read(settingsProvider.notifier)
-                .setDefaultShowGasSwitchMarkers(value);
-          },
-        ),
-      ),
-      ViewOnlyLock(
-        child: SwitchListTile(
-          title: Text(context.l10n.settings_appearance_lateGasSwitches),
-          subtitle: Text(
-            context.l10n.settings_appearance_lateGasSwitches_subtitle,
-          ),
-          secondary: const Icon(Icons.timer_off_outlined),
-          value: settings.defaultShowLateGasSwitches,
-          onChanged: (value) {
-            ref
-                .read(settingsProvider.notifier)
-                .setDefaultShowLateGasSwitches(value);
-          },
-        ),
-      ),
-      ViewOnlyLock(
-        child: SwitchListTile(
-          title: Text(context.l10n.settings_appearance_gasTimeline),
-          subtitle: Text(context.l10n.settings_appearance_gasTimeline_subtitle),
-          secondary: const Icon(Icons.timeline),
-          value: settings.defaultShowGasTimeline,
-          onChanged: (value) {
-            ref
-                .read(settingsProvider.notifier)
-                .setDefaultShowGasTimeline(value);
-          },
-        ),
-      ),
+      // Chart presets (issue #5504): the default switches, the right axis
+      // metric and the marker switches that used to be rows here are the
+      // Default preset now, edited with the diver's named presets. The row
+      // only opens them, so a view-only browser keeps it.
       ListTile(
+        key: const ValueKey('settings-chart-presets'),
         leading: const Icon(Icons.visibility),
-        title: Text(
-          context.l10n.settings_appearance_subsection_defaultVisibleMetrics,
-        ),
-        subtitle: Text(
-          context.l10n.settings_appearance_metricsEnabledCount(
-            _countEnabledMetrics(settings),
-            _visibleMetricToggles(settings).length,
+        title: Text(context.l10n.settings_chartPresets_title),
+        subtitle: Text(switch (namedPresetCount) {
+          0 => context.l10n.settings_chartPresets_countNone,
+          final count => context.l10n.settings_chartPresets_countSubtitle(
+            count,
           ),
-        ),
+        }),
         trailing: const Icon(Icons.chevron_right),
-        onTap: () => context.push('/settings/default-metrics'),
+        onTap: () => context.push('/settings/chart-presets'),
       ),
       ListTile(
         leading: const Icon(Icons.palette_outlined),
@@ -885,40 +787,6 @@ class SectionAppearancePage extends ConsumerWidget {
     };
   }
 
-  String _getMetricDisplayName(
-    BuildContext context,
-    ProfileRightAxisMetric metric,
-  ) {
-    final l10n = context.l10n;
-    return switch (metric) {
-      ProfileRightAxisMetric.temperature => l10n.enum_profileMetric_temperature,
-      ProfileRightAxisMetric.pressure => l10n.enum_profileMetric_pressure,
-      ProfileRightAxisMetric.heartRate => l10n.enum_profileMetric_heartRate,
-      ProfileRightAxisMetric.sac => l10n.enum_profileMetric_sacRate,
-      ProfileRightAxisMetric.ascentRate => l10n.enum_profileMetric_ascentRate,
-      ProfileRightAxisMetric.ndl => l10n.enum_profileMetric_ndl,
-      ProfileRightAxisMetric.ppO2 => l10n.enum_profileMetric_ppO2,
-      ProfileRightAxisMetric.ppN2 => l10n.enum_profileMetric_ppN2,
-      ProfileRightAxisMetric.ppHe => l10n.enum_profileMetric_ppHe,
-      ProfileRightAxisMetric.gasDensity => l10n.enum_profileMetric_gasDensity,
-      ProfileRightAxisMetric.gf => l10n.enum_profileMetric_gf,
-      ProfileRightAxisMetric.surfaceGf => l10n.enum_profileMetric_surfaceGf,
-      ProfileRightAxisMetric.meanDepth => l10n.enum_profileMetric_meanDepth,
-      ProfileRightAxisMetric.tts => l10n.enum_profileMetric_tts,
-      ProfileRightAxisMetric.gtr => l10n.enum_profileMetric_gtr,
-      ProfileRightAxisMetric.cns => l10n.enum_profileMetric_cns,
-      ProfileRightAxisMetric.otu => l10n.enum_profileMetric_otu,
-      ProfileRightAxisMetric.o2CellMv => l10n.enum_profileMetric_o2CellMv,
-      ProfileRightAxisMetric.buoyancy => l10n.enum_profileMetric_buoyancy,
-      ProfileRightAxisMetric.aveloBuoyancy =>
-        l10n.enum_profileMetric_aveloBuoyancy,
-      ProfileRightAxisMetric.aveloGasRemaining =>
-        l10n.enum_profileMetric_aveloGasRemaining,
-      ProfileRightAxisMetric.computerRmv => l10n.enum_profileMetric_computerRmv,
-      ProfileRightAxisMetric.trim => l10n.enum_profileMetric_trim,
-    };
-  }
-
   String _getAttributeDisplayName(
     BuildContext context,
     CardColorAttribute attr,
@@ -934,42 +802,4 @@ class SectionAppearancePage extends ConsumerWidget {
         context.l10n.settings_appearance_cardColorAttribute_temperature,
     };
   }
-
-  /// One entry per SwitchListTile on [DefaultVisibleMetricsPage], in the same
-  /// order, so the enabled/total counts shown in the summary subtitle can
-  /// never drift out of sync with what that page actually renders.
-  List<bool> _visibleMetricToggles(AppSettings settings) => [
-    settings.defaultShowTemperature,
-    settings.defaultShowPressure,
-    settings.defaultShowHeartRate,
-    settings.defaultShowSac,
-    settings.defaultShowEvents,
-    settings.defaultShowPhotoMarkers,
-    settings.showCeilingOnProfile,
-    settings.defaultShowDecoZone,
-    settings.showDecoStopsOnProfile,
-    settings.showAscentRateColors,
-    settings.defaultShowAscentRateLine,
-    settings.showNdlOnProfile,
-    settings.defaultShowTts,
-    settings.defaultShowCns,
-    settings.defaultShowOtu,
-    settings.defaultShowPpO2,
-    settings.defaultShowPpN2,
-    settings.defaultShowPpHe,
-    settings.defaultShowGasDensity,
-    settings.defaultShowO2CellMv,
-    settings.defaultShowCounterdiffusion,
-    settings.defaultShowBuoyancy,
-    settings.defaultShowAveloBuoyancy,
-    settings.defaultShowAveloGasRemaining,
-    settings.defaultShowComputerRmv,
-    settings.defaultShowTrim,
-    settings.defaultShowGf,
-    settings.defaultShowSurfaceGf,
-    settings.defaultShowMeanDepth,
-  ];
-
-  int _countEnabledMetrics(AppSettings settings) =>
-      _visibleMetricToggles(settings).where((v) => v).length;
 }
