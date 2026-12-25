@@ -95,7 +95,9 @@ class DownloadSiteLinker {
   DownloadPhoneFixCapture? _capture;
   DownloadSiteAssigner? _assigner;
   String? _operationId;
-  bool _started = false;
+
+  /// A [start] is waiting for the settings.
+  bool _starting = false;
 
   /// The download has ended and none runs since: see [downloadEnded].
   bool _downloadEnded = false;
@@ -104,29 +106,32 @@ class DownloadSiteLinker {
   /// wizard went away.
   bool _ended = false;
 
-  /// Starts the phone's position capture when both switches are on and the
-  /// device has a receiver. One capture serves the whole wizard: a later
-  /// call, for a download tried again, only lets it look for a better fix
-  /// once more. Never throws.
+  /// Starts the phone's position capture for a download, when both switches
+  /// are on and the device has a receiver. A download tried again starts it
+  /// afresh: the diver may have moved since the last one, so a position from
+  /// then no longer counts. Never throws.
   ///
   /// It may ask for the location permission, so call it once every other
   /// permission the download needs is settled: Android answers one request
   /// at a time, and drops a second without an answer.
   Future<void> start() async {
     _downloadEnded = false;
-    _capture?.keepRefining();
-    if (_started || _ended || !phoneAvailable) return;
-    _started = true;
+    if (_starting || _ended || !phoneAvailable) return;
+    _starting = true;
     try {
-      await _settingsLoaded();
+      try {
+        await _settingsLoaded();
+      } finally {
+        _starting = false;
+      }
       if (_ended) return;
       final settings = _settings();
       if (!settings.enabled || !settings.usePhone) return;
-      final capture = _captureFactory();
-      _capture = capture;
+      final capture = _capture ??= _captureFactory();
+      final started = capture.start();
       // It ended while the settings were still loading.
       if (_downloadEnded) capture.settleFor(settings.radiusMeters);
-      await capture.start();
+      await started;
     } catch (e, stackTrace) {
       // Without the diver's own choice the phone is left alone.
       _log.warning(

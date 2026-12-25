@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/features/data_quality/presentation/providers/quality_inbox_providers.dart';
 import 'package:submersion/features/dive_computer/data/services/planned_dive_fill_service.dart';
-import 'package:submersion/features/dive_sites/presentation/providers/site_match_review_notifier.dart';
 import 'package:submersion/features/import_wizard/domain/models/diver_import_outcome.dart';
 import 'package:submersion/features/import_wizard/domain/models/import_bundle.dart';
 import 'package:submersion/features/import_wizard/domain/models/import_file_outcome.dart';
@@ -17,6 +16,7 @@ import 'package:submersion/features/import_wizard/presentation/widgets/auto_site
 import 'package:submersion/features/import_wizard/presentation/widgets/import_conditions_tile.dart';
 import 'package:submersion/features/import_wizard/presentation/widgets/import_cylinders_tile.dart';
 import 'package:submersion/features/import_wizard/presentation/widgets/import_trips_tile.dart';
+import 'package:submersion/features/import_wizard/presentation/widgets/import_match_sites_offer.dart';
 import 'package:submersion/features/import_wizard/presentation/widgets/import_summary_diver_outcomes.dart';
 import 'package:submersion/features/import_wizard/presentation/widgets/missing_dives_card.dart';
 import 'package:submersion/features/import_wizard/presentation/widgets/undo_fills_button.dart';
@@ -425,34 +425,7 @@ class _SuccessView extends StatelessWidget {
                 ],
               ],
             ),
-            Consumer(
-              builder: (context, ref, _) {
-                if (importedDiveIds.isEmpty) return const SizedBox.shrink();
-                final eligible = ref.watch(
-                  eligibleImportedDivesProvider(
-                    ImportedDiveIds(importedDiveIds),
-                  ),
-                );
-                return eligible.maybeWhen(
-                  data: (ids) => ids.isEmpty
-                      ? const SizedBox.shrink()
-                      : Padding(
-                          padding: const EdgeInsets.only(top: 12),
-                          child: FilledButton.icon(
-                            icon: const Icon(Icons.add_location_alt_outlined),
-                            label: Text(
-                              context.l10n.importSummary_matchSitesButton(
-                                ids.length,
-                              ),
-                            ),
-                            onPressed: () =>
-                                context.push('/dives/match-sites', extra: ids),
-                          ),
-                        ),
-                  orElse: () => const SizedBox.shrink(),
-                );
-              },
-            ),
+            ImportMatchSitesOffer(diveIds: importedDiveIds),
           ],
         ),
       ),

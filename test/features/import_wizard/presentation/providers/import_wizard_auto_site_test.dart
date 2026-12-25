@@ -102,11 +102,13 @@ void main() {
         assignerFor: (radius, fix) => DownloadSiteAssigner(
           loadDive: (id) async => dives[id],
           loadSites: (_) async => [reef],
-          setSite: (id, siteId) async {
+          setSite: (id, siteId, {required expectedSiteId}) async {
             if (siteId == null) await failUnlink?.call();
+            if (dives[id]!.site?.id != expectedSiteId) return false;
             dives[id] = siteId == null
                 ? dives[id]!.copyWith(clearSite: true)
                 : dives[id]!.copyWith(site: reef);
+            return true;
           },
           radiusMeters: radius,
           phoneFix: fix,

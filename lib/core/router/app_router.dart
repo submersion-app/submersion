@@ -636,7 +636,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 name: 'siteMatchReview',
                 builder: (context, state) {
                   final ids = (state.extra as List<dynamic>?)?.cast<String>();
-                  return SiteMatchReviewPage(diveIds: ids);
+                  return SiteMatchReviewPage(
+                    diveIds: ids,
+                    diverId: state
+                        .uri
+                        .queryParameters[SiteMatchReviewPage.diverQueryKey],
+                  );
                 },
               ),
               GoRoute(

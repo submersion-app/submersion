@@ -984,8 +984,12 @@ class DiveComputerAdapter
     // Over everything downloaded, not only what gets written: the phone's
     // position stands for this dive alone (issue #5967). Unknown when a
     // computer that sends its oldest dives first was cut off: the newest
-    // one is among those it did not send.
-    final newestDownload = _downloadInterrupted && _deliversOldestFirst
+    // one is among those it did not send. Unknown too when a dive came
+    // without its time: it carries the moment of the download instead, and
+    // may be older or newer than any other.
+    final newestDownload =
+        (_downloadInterrupted && _deliversOldestFirst) ||
+            _downloadedDives.any((dive) => !dive.startTimeReported)
         ? null
         : _newestOf(_downloadedDives);
     String? newestDownloadedDiveId;

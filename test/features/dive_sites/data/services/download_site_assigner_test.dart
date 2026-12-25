@@ -25,10 +25,20 @@ class _Log {
     return sitesByDiver[diverId] ?? const [];
   }
 
-  Future<void> setSite(String diveId, String? siteId) async {
+  /// Runs as a write starts: another writer (a sync, an edit) that got in
+  /// after the dive was read.
+  void Function()? beforeWrite;
+
+  Future<bool> setSite(
+    String diveId,
+    String? siteId, {
+    required String? expectedSiteId,
+  }) async {
+    beforeWrite?.call();
     if (failWriteIds.contains(diveId)) throw StateError('write failed');
+    final dive = dives[diveId];
+    if (dive == null || dive.site?.id != expectedSiteId) return false;
     writes.add((diveId, siteId));
-    final dive = dives[diveId]!;
     final site = siteId == null
         ? null
         : sitesByDiver.values
@@ -37,6 +47,7 @@ class _Log {
     dives[diveId] = site == null
         ? dive.copyWith(clearSite: true)
         : dive.copyWith(site: site);
+    return true;
   }
 
   DownloadSiteAssigner assigner({double radius = 100, PhoneFix? phoneFix}) =>
@@ -297,7 +308,7 @@ void main() {
       }
       final assigner = log.assigner();
       final result = await assigner.assign(profileA(['kept', 'moved', 'gone']));
-      await log.setSite('moved', 'jetty');
+      await log.setSite('moved', 'jetty', expectedSiteId: 'reef');
       log.dives.remove('gone');
 
       final still = await assigner.stillLinked(result.linked);
@@ -310,7 +321,7 @@ void main() {
       log.dives['gone'] = dive('gone', exit: origin);
       final assigner = log.assigner();
       final result = await assigner.assign(profileA(['moved', 'gone']));
-      await log.setSite('moved', 'jetty');
+      await log.setSite('moved', 'jetty', expectedSiteId: 'reef');
       log.dives.remove('gone');
       log.writes.clear();
 
@@ -319,6 +330,52 @@ void main() {
       expect(unlinked, isEmpty);
       expect(log.writes, isEmpty);
       expect(log.dives['moved']!.site?.id, 'jetty');
+    });
+  });
+
+  group('another writer that gets in first', () {
+    const wreck = DiveSite(id: 'wreck', name: 'Wreck');
+
+    test('keeps the site it gave the dive', () async {
+      log.dives['d1'] = dive('d1', exit: origin);
+      log.beforeWrite = () =>
+          log.dives['d1'] = log.dives['d1']!.copyWith(site: wreck);
+
+      final result = await log.assigner().assign(profileA(['d1']));
+
+      expect(result.linked, isEmpty);
+      expect(log.dives['d1']!.site?.id, 'wreck');
+      expect(log.writes, isEmpty);
+    });
+
+    test('leaves the phone position for the review', () async {
+      // The site it chose may have no coordinates; the review passes over
+      // one that has.
+      log.dives['d1'] = dive('d1');
+      log.beforeWrite = () =>
+          log.dives['d1'] = log.dives['d1']!.copyWith(site: wreck);
+
+      final result = await log
+          .assigner(phoneFix: phoneAt(north(80)))
+          .assign(profileA(['d1']), newestDiveId: 'd1');
+
+      expect(result.linked, isEmpty);
+      expect(result.phonePoints, {'d1': north(80)});
+    });
+
+    test('keeps its site through an undo', () async {
+      log.dives['d1'] = dive('d1', exit: origin);
+      log.dives['d2'] = dive('d2', exit: origin);
+      final assigner = log.assigner();
+      final result = await assigner.assign(profileA(['d1', 'd2']));
+      log.beforeWrite = () =>
+          log.dives['d1'] = log.dives['d1']!.copyWith(site: wreck);
+
+      final unlinked = await assigner.undo(result.linked);
+
+      expect(unlinked.map((l) => l.diveId), ['d2']);
+      expect(log.dives['d1']!.site?.id, 'wreck');
+      expect(log.dives['d2']!.site, isNull);
     });
   });
 

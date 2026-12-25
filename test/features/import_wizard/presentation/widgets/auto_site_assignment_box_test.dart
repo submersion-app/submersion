@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -23,9 +25,14 @@ class _Wizard extends ImportWizardNotifier {
   final bool undoFails;
   int undoCalls = 0;
 
+  /// What an Undo waits for, when set.
+  Completer<void>? undoing;
+
   @override
   Future<void> undoAutoSites() async {
     undoCalls++;
+    await undoing?.future;
+    if (!mounted) return;
     state = undoFails
         ? state.copyWith(autoSitesUndoFailed: true)
         : state.copyWith(autoSitesUndone: true);
@@ -147,6 +154,26 @@ void main() {
 
     expect(find.text('Could not undo the site links'), findsOneWidget);
     expect(find.text('Undo'), findsOneWidget);
+  });
+
+  testWidgets('closing the wizard during an Undo is harmless', (tester) async {
+    final wizard = await pump(
+      tester,
+      ImportWizardState(
+        autoSites: AutoSiteAssignment(
+          linked: [_linked('d1', 'reef', 'Reef', 40)],
+        ),
+      ),
+    );
+    wizard.undoing = Completer<void>();
+    await tester.tap(find.text('Undo'));
+    await tester.pump();
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    wizard.undoing!.complete();
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a long site list wraps at phone width', (tester) async {

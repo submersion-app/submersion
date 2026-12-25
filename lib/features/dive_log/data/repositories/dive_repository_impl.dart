@@ -1086,22 +1086,49 @@ class DiveRepository {
   /// Dive types are only added here. The form can take back what the previous
   /// site added in the same edit; a link made outside the form has no record
   /// of that, so it never removes a type.
-  Future<void> setSite(String diveId, String? siteId) async {
+  Future<void> setSite(String diveId, String? siteId) =>
+      _linkSite(diveId, siteId);
+
+  /// [setSite], only while the dive still points at [expectedSiteId] (null
+  /// for no site). The check and the write share one transaction, so a site
+  /// that a sync or an edit set after the caller read the dive is never
+  /// overwritten. Returns whether it wrote.
+  Future<bool> setSiteIfUnchanged(
+    String diveId,
+    String? siteId, {
+    required String? expectedSiteId,
+  }) => _linkSite(
+    diveId,
+    siteId,
+    onlyWhen: (dive) => dive.siteId == expectedSiteId,
+  );
+
+  /// Writes the site link of [setSite] and marks the dive pending, unless
+  /// [onlyWhen] turns the dive's current row down. Returns whether it wrote.
+  Future<bool> _linkSite(
+    String diveId,
+    String? siteId, {
+    bool Function(Dive dive)? onlyWhen,
+  }) async {
     try {
       final now = DateTime.now().millisecondsSinceEpoch;
-      await _db.transaction(() async {
+      final written = await _db.transaction(() async {
         final dive = await (_db.select(
           _db.dives,
         )..where((t) => t.id.equals(diveId))).getSingleOrNull();
-        if (dive == null) return;
+        if (dive == null) return onlyWhen == null;
+        if (onlyWhen != null && !onlyWhen(dive)) return false;
         await _writeSiteLink(dive, siteId, await _siteRowOrNull(siteId), now);
+        return true;
       });
+      if (!written) return false;
       await _syncRepository.markRecordPending(
         entityType: 'dives',
         recordId: diveId,
         localUpdatedAt: now,
       );
       SyncEventBus.notifyLocalChange();
+      return true;
     } catch (e, stackTrace) {
       _log.error(
         'Failed to set site on dive: $diveId',

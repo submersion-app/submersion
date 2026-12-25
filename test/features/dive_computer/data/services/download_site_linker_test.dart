@@ -72,13 +72,15 @@ void main() {
           sitesReadFor.add(diverId);
           return [reef];
         },
-        setSite: (id, siteId) async {
+        setSite: (id, siteId, {required expectedSiteId}) async {
           if (siteId == null && unlinkFailsOnce.remove(id)) {
             throw StateError('database is locked');
           }
+          if (dives[id]?.site?.id != expectedSiteId) return false;
           dives[id] = siteId == null
               ? dives[id]!.copyWith(clearSite: true)
               : dives[id]!.copyWith(site: reef);
+          return true;
         },
         radiusMeters: radius,
         phoneFix: fix,
@@ -226,20 +228,41 @@ void main() {
     expect(fixesGiven.single?.point, north(5));
   });
 
-  test('a download tried again goes on looking for a better fix', () async {
+  test('a download tried again forgets where the first one ran', () async {
     dives['d1'] = recentDive('d1');
     final l = linker();
     await l.start();
-    l.downloadEnded();
-    await l.start();
-
-    positions.add(fixAt(north(20), 60));
-    positions.add(fixAt(north(5), 12));
+    positions.add(fixAt(north(5), 8));
     await Future<void>.delayed(Duration.zero);
-    await l.link(resultOf(['d1']));
+    l.downloadEnded();
+
+    // The diver moved on before the second try.
+    await l.start();
+    positions.add(fixAt(north(3000), 60));
+    positions.add(fixAt(north(3010), 12));
+    await Future<void>.delayed(Duration.zero);
+    l.downloadEnded();
+    final result = await l.link(resultOf(['d1']));
 
     expect(capturesMade, 1);
-    expect(fixesGiven.single?.point, north(5));
+    expect(fixesGiven.single?.point, north(3010));
+    expect(result.linked, isEmpty);
+  });
+
+  test('a second try without a position links from none', () async {
+    dives['d1'] = recentDive('d1');
+    final l = linker();
+    await l.start();
+    positions.add(fixAt(north(5), 8));
+    await Future<void>.delayed(Duration.zero);
+    l.downloadEnded();
+    await l.start();
+    l.downloadEnded();
+
+    final result = await l.link(resultOf(['d1']));
+
+    expect(fixesGiven.single, isNull);
+    expect(result.isEmpty, isTrue);
   });
 
   test(

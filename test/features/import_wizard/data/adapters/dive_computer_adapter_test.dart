@@ -58,6 +58,7 @@ DiveComputer makeComputer({
 
 DownloadedDive makeDownloadedDive({
   DateTime? startTime,
+  bool startTimeReported = true,
   int durationSeconds = 47 * 60,
   double maxDepth = 32.4,
   double? avgDepth = 18.0,
@@ -68,6 +69,7 @@ DownloadedDive makeDownloadedDive({
 }) {
   return DownloadedDive(
     startTime: startTime ?? DateTime(2026, 3, 15, 10, 32),
+    startTimeReported: startTimeReported,
     durationSeconds: durationSeconds,
     maxDepth: maxDepth,
     avgDepth: avgDepth,
@@ -133,6 +135,7 @@ void main() {
       Map<int, DuplicateAction> actions = const {},
       bool interrupted = false,
       bool deliversOldestFirst = false,
+      List<DownloadedDive>? downloaded,
     }) async {
       when(
         mockImportService.importSingleDiveAsNew(
@@ -152,7 +155,7 @@ void main() {
       );
       // Newest first, as many computers send them.
       adapter.setDownloadedDives(
-        [afternoon, morning],
+        downloaded ?? [afternoon, morning],
         interrupted: interrupted,
         deliversOldestFirst: deliversOldestFirst,
       );
@@ -193,6 +196,17 @@ void main() {
 
     test('names it when an oldest-first download finished', () async {
       expect(await newestAfter({0, 1}, deliversOldestFirst: true), 'afternoon');
+    });
+
+    test('is null when a dive came without its time', () async {
+      // It carries the moment of the download, later than any real dive.
+      final undated = makeDownloadedDive(
+        startTime: DateTime(2026, 7, 1, 16),
+        startTimeReported: false,
+      );
+      expect(await newestAfter({0}, downloaded: [undated]), isNull);
+      // Nor is the newest dated one known to be the newest of all.
+      expect(await newestAfter({0, 1}, downloaded: [undated, morning]), isNull);
     });
   });
 

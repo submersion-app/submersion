@@ -298,17 +298,88 @@ void main() {
       expect(capture.bestFix?.point.latitude, 3);
       expect(controller.hasListener, isFalse);
     });
+  });
 
-    test('goes on refining when the download is tried again', () async {
-      capture
-        ..settleFor(100)
-        ..keepRefining();
-      controller.add(_fix(60, lat: 1));
-      controller.add(_fix(12, lat: 2));
+  // The diver may have moved between the two downloads.
+  group('started again for another download', () {
+    test('forgets the earlier position and looks for a new one', () async {
+      final controller = StreamController<PhoneFix>.broadcast();
+      var opened = 0;
+      final capture = DownloadPhoneFixCapture(
+        wallClockNow: () => _now,
+        openStream: () async {
+          opened++;
+          return controller.stream;
+        },
+      );
+      await capture.start();
+      controller.add(_fix(8, lat: 1));
+      await Future<void>.delayed(Duration.zero);
+      expect(controller.hasListener, isFalse);
+
+      await capture.start();
+      expect(capture.bestFix, isNull);
+      controller.add(_fix(40, lat: 2));
       await Future<void>.delayed(Duration.zero);
 
+      expect(opened, 2);
       expect(capture.bestFix?.point.latitude, 2);
+      await capture.stop();
+      expect(controller.hasListener, isFalse);
+      await controller.close();
+    });
+
+    test('opens a stream anew while the first still runs', () async {
+      // One beside a recorded track gives the phone's position only as it
+      // opens, so the running one may have nothing more to say.
+      final first = StreamController<PhoneFix>();
+      final second = StreamController<PhoneFix>();
+      final streams = [first.stream, second.stream];
+      final capture = DownloadPhoneFixCapture(
+        wallClockNow: () => _now,
+        openStream: () async => streams.removeAt(0),
+      );
+      await capture.start();
+      first.add(_fix(30, lat: 1));
+      await Future<void>.delayed(Duration.zero);
+      capture.settleFor(20);
+
+      await capture.start();
+      expect(first.hasListener, isFalse);
+      second.add(_fix(15, lat: 2));
+      second.add(_fix(12, lat: 3));
+      await Future<void>.delayed(Duration.zero);
+
+      // The end of the first download no longer settles it either.
+      expect(capture.bestFix?.point.latitude, 3);
+      expect(second.hasListener, isTrue);
+      await capture.stop();
+      await first.close();
+      await second.close();
+    });
+
+    test('waits for a stream still being opened', () async {
+      // The permission prompt is up: a second request would be dropped.
+      final opening = Completer<Stream<PhoneFix>?>();
+      final controller = StreamController<PhoneFix>();
+      var opened = 0;
+      final capture = DownloadPhoneFixCapture(
+        wallClockNow: () => _now,
+        openStream: () {
+          opened++;
+          return opening.future;
+        },
+      );
+      final starting = capture.start();
+      await capture.stop();
+      await capture.start();
+      opening.complete(controller.stream);
+      await starting;
+
+      expect(opened, 1);
       expect(controller.hasListener, isTrue);
+      await capture.stop();
+      await controller.close();
     });
   });
 

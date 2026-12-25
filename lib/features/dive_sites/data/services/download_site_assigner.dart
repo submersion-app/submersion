@@ -51,6 +51,15 @@ class AutoSiteAssignment {
   bool get isEmpty => linked.isEmpty && phonePoints.isEmpty;
 }
 
+/// Points a dive at [siteId], only while it still points at
+/// [expectedSiteId]. Returns whether it wrote.
+typedef SiteLinkWriter =
+    Future<bool> Function(
+      String diveId,
+      String? siteId, {
+      required String? expectedSiteId,
+    });
+
 /// The dives one profile's share of a download wrote.
 typedef DownloadedDivesOfProfile = ({String? diverId, List<String> diveIds});
 
@@ -67,7 +76,7 @@ class DownloadSiteAssigner {
   DownloadSiteAssigner({
     required Future<Dive?> Function(String diveId) loadDive,
     required Future<List<DiveSite>> Function(String? diverId) loadSites,
-    required Future<void> Function(String diveId, String? siteId) setSite,
+    required SiteLinkWriter setSite,
     required this.radiusMeters,
     this.phoneFix,
   }) : _loadDive = loadDive,
@@ -83,14 +92,14 @@ class DownloadSiteAssigner {
   }) => DownloadSiteAssigner(
     loadDive: diveRepository.getDiveById,
     loadSites: (diverId) => siteRepository.getAllSites(diverId: diverId),
-    setSite: diveRepository.setSite,
+    setSite: diveRepository.setSiteIfUnchanged,
     radiusMeters: radiusMeters,
     phoneFix: phoneFix,
   );
 
   final Future<Dive?> Function(String diveId) _loadDive;
   final Future<List<DiveSite>> Function(String? diverId) _loadSites;
-  final Future<void> Function(String diveId, String? siteId) _setSite;
+  final SiteLinkWriter _setSite;
 
   /// How far an own site may lie from the dive's position.
   final double radiusMeters;
@@ -167,7 +176,17 @@ class DownloadSiteAssigner {
           if (isPhone) phonePoints[dive.id] = position.point;
           continue;
         }
-        await _setSite(dive.id, nearest.site.id);
+        final written = await _setSite(
+          dive.id,
+          nearest.site.id,
+          expectedSiteId: null,
+        );
+        if (!written) {
+          // A sync or an edit gave it a site since it was read, which stays.
+          // The review passes over the dive when that site is located.
+          if (isPhone) phonePoints[dive.id] = position.point;
+          continue;
+        }
         linked.add(
           AutoAssignedDive(
             diveId: dive.id,
@@ -222,15 +241,13 @@ class DownloadSiteAssigner {
   ];
 
   /// Unlinks the dives in [linked] that still point at the site the
-  /// assignment chose ([stillLinked]); any other is left alone. Returns the
-  /// entries it unlinked. Throws when a write fails.
-  Future<List<AutoAssignedDive>> undo(List<AutoAssignedDive> linked) async {
-    final unlinked = await stillLinked(linked);
-    for (final entry in unlinked) {
-      await _setSite(entry.diveId, null);
-    }
-    return unlinked;
-  }
+  /// assignment chose, as each is written; any other is left alone. Returns
+  /// the entries it unlinked. Throws when a write fails.
+  Future<List<AutoAssignedDive>> undo(List<AutoAssignedDive> linked) async => [
+    for (final entry in linked)
+      if (await _setSite(entry.diveId, null, expectedSiteId: entry.siteId))
+        entry,
+  ];
 
   /// When [dive] ended, in its stored wall-clock-UTC form.
   static DateTime _endOf(Dive dive) {

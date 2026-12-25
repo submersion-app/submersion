@@ -54,7 +54,9 @@ class DownloadPhoneFixCapture {
 
   StreamSubscription<PhoneFix>? _subscription;
   Timer? _timeout;
-  bool _started = false;
+
+  /// A stream is being opened, which may be waiting on the permission prompt.
+  bool _opening = false;
   bool _stopped = false;
   PhoneFix? _best;
 
@@ -66,12 +68,21 @@ class DownloadPhoneFixCapture {
   /// The most accurate fix so far, or null when none arrived.
   PhoneFix? get bestFix => _best;
 
-  /// Starts listening. Safe to call more than once; never throws.
+  /// Starts listening for one download. Called again for another one, it
+  /// forgets the position held so far, since the phone may have moved in
+  /// between, and opens a new stream: a running one may have reported all it
+  /// has to say (see [geolocatorPhoneFixes]). One still being opened is
+  /// waited for instead, as it may be asking for the permission. Never
+  /// throws.
   Future<void> start() async {
-    if (_started || _stopped) return;
-    _started = true;
+    _best = null;
+    _usableMeters = null;
+    _stopped = false;
+    if (_opening) return;
+    _opening = true;
     final Stream<PhoneFix>? stream;
     try {
+      if (_subscription != null) await _close();
       stream = await _openStream();
     } catch (e, stackTrace) {
       _log.warning(
@@ -80,6 +91,8 @@ class DownloadPhoneFixCapture {
         stackTrace: stackTrace,
       );
       return;
+    } finally {
+      _opening = false;
     }
     // Stopped while the permission prompt was open.
     if (stream == null || _stopped) return;
@@ -123,13 +136,13 @@ class DownloadPhoneFixCapture {
     if (best != null && _endsCapture(best.accuracyMeters)) stop();
   }
 
-  /// The download runs again, at the site, so a better fix is worth waiting
-  /// for once more. Does not restart a capture that has stopped.
-  void keepRefining() => _usableMeters = null;
-
   /// Stops listening and keeps the best fix. Safe to call more than once.
-  Future<void> stop() async {
+  Future<void> stop() {
     _stopped = true;
+    return _close();
+  }
+
+  Future<void> _close() async {
     _timeout?.cancel();
     _timeout = null;
     final subscription = _subscription;

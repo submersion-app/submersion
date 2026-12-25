@@ -444,6 +444,63 @@ void main() {
     },
   );
 
+  group('dives an import wrote to another profile', () {
+    const theirs = ImportedDiveIds(['d1'], diverId: 'diver-2');
+
+    test('are looked up among that profile\'s dives', () async {
+      final container = makeContainer([_dive('d1', _eastMeters(33))]);
+
+      expect(
+        await container.read(eligibleImportedDivesProvider(theirs).future),
+        ['d1'],
+      );
+      verify(
+        dives.getDivesNeedingSiteMatch(
+          diverId: 'diver-2',
+          limitToIds: ['d1'],
+          alsoPositioned: anyNamed('alsoPositioned'),
+        ),
+      ).called(1);
+    });
+
+    test('are matched to its sites, and get new ones as its own', () async {
+      final container = makeContainer([_dive('d1', _eastMeters(0))]);
+      addTearDown(
+        container.listen(siteMatchReviewProvider(theirs), (_, _) {}).close,
+      );
+      await _settle();
+
+      expect(
+        container.read(siteMatchReviewProvider(theirs)).proposals,
+        hasLength(1),
+      );
+      verify(
+        dives.getDivesNeedingSiteMatch(
+          diverId: 'diver-2',
+          limitToIds: ['d1'],
+          alsoPositioned: anyNamed('alsoPositioned'),
+        ),
+      ).called(1);
+      verify(sites.getAllSites(diverId: 'diver-2')).called(1);
+
+      await container
+          .read(siteMatchReviewProvider(theirs).notifier)
+          .createSiteHere(
+            'd1',
+            const DiveSite(id: '', name: 'Wall', location: GeoPoint(0, 0)),
+          );
+      final created =
+          verify(
+                sites.createSite(
+                  captureAny,
+                  classification: anyNamed('classification'),
+                ),
+              ).captured.single
+              as DiveSite;
+      expect(created.diverId, 'diver-2');
+    });
+  });
+
   test('createSiteHere links the dive and drops its proposal', () async {
     final container = makeContainer([_dive('d1', _eastMeters(0))]);
     await _settle();

@@ -44,8 +44,9 @@ as a second position source for divers whose computer has no GPS.
    fix is within 10 m, when the wizard closes, or after 10 minutes. Once the
    download ends, the phone may leave the site: a fix at least as accurate as
    the matching distance ends the capture at once, and with none so far the
-   first such fix does. A download tried again in the same wizard goes on
-   looking for a better one. A fix older than 30 seconds as it arrives, or one
+   first such fix does. A download tried again in the same wizard forgets
+   the earlier fix and looks for a new one, since the diver may have moved in
+   between. A fix older than 30 seconds as it arrives, or one
    whose accuracy the phone does not give, is passed over. While a surface
    track is recording, the phone's position is also asked for once: the app
    has one position stream, and the recording's reports only when the phone
@@ -54,10 +55,14 @@ as a second position source for divers whose computer has no GPS.
    logbook rules, each new dive without a site gets a position by the rules
    above and is linked to the nearest own site within the matching distance.
    The writes run in their own change-log scope, so the change history names
-   them.
+   them. Each write checks, in its own transaction, that the dive still has
+   no site: one that a sync or an edit gave it meanwhile stays.
 3. A new dive that got a phone position but no own site within reach keeps
    that position for this session only, so the summary's **Match sites**
-   review can suggest catalogue sites around it.
+   review can suggest catalogue sites around it. Dives that went to another
+   profile get the offer in that profile's row under **By profile**; the
+   review then matches that profile's sites, and a site added there becomes
+   one of its own.
 4. The summary shows how many dives were linked, to which sites and how far,
    with **Undo**. Undo reverts the link's change-log operation, which also
    takes back what the site brought along (water type, entry and exit
@@ -147,7 +152,9 @@ Each records the question, the choice, the rejected alternative and why.
     download, by its end, counting every downloaded dive: when the newest
     was merged into a logged dive or left out, the phone stands for none. Nor
    does it when a computer that sends its oldest dives first (the Shearwater
-   Petrel) was cut off, since the newest dive is then one it did not send. A
+   Petrel) was cut off, since the newest dive is then one it did not send, or
+    when a downloaded dive came without its time, since it then carries the
+    moment of the download and which dive is the newest cannot be told. A
     day with two dives at two sites, downloaded at the second, would
     otherwise link both to the second site. Older dives
     without computer GPS go to the review. Rejected: every dive inside the

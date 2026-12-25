@@ -18,15 +18,32 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// then Confirm to write all matches. Reached post-download and from the
 /// dives-list overflow menu (diveIds == null = whole eligible backlog).
 class SiteMatchReviewPage extends ConsumerWidget {
-  const SiteMatchReviewPage({super.key, this.diveIds});
+  const SiteMatchReviewPage({super.key, this.diveIds, this.diverId});
+
+  /// Where the page is served. [diverId] names the profile of the dives when
+  /// it is not the active one.
+  static String location({String? diverId}) => Uri(
+    path: '/dives/match-sites',
+    queryParameters: diverId == null ? null : {diverQueryKey: diverId},
+  ).toString();
+
+  static const diverQueryKey = 'diver';
 
   final List<String>? diveIds;
+
+  /// The profile [diveIds] belong to; null for the active one. Its own sites
+  /// are matched, and a site added here becomes one of its sites.
+  final String? diverId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final state = ref.watch(siteMatchReviewProvider(diveIds));
-    final notifier = ref.read(siteMatchReviewProvider(diveIds).notifier);
+    final ids = diveIds;
+    final provider = siteMatchReviewProvider(
+      ids == null ? null : ImportedDiveIds(ids, diverId: diverId),
+    );
+    final state = ref.watch(provider);
+    final notifier = ref.read(provider.notifier);
 
     Future<void> onConfirm() async {
       final result = await notifier.confirm();
@@ -58,6 +75,7 @@ class SiteMatchReviewPage extends ConsumerWidget {
           ref,
           subject: RuleSubject.sites,
           ids: result.createdSiteIds,
+          diverId: diverId,
         ),
       );
       Navigator.of(context).pop();
@@ -99,7 +117,11 @@ class SiteMatchReviewPage extends ConsumerWidget {
       if (draft == null || !context.mounted) return;
       // Read now: the site exists even if the diver leaves while it is
       // made, and gets its logbook rules (#3513) either way.
-      final rulesAfterCreate = captureRulesAfterCreate(context, ref);
+      final rulesAfterCreate = captureRulesAfterCreate(
+        context,
+        ref,
+        diverId: diverId,
+      );
       final created = await notifier.createSiteHere(p.dive.id, draft);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

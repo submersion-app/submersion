@@ -72,18 +72,27 @@ class SiteMatchReviewState {
 }
 
 class SiteMatchReviewNotifier extends StateNotifier<SiteMatchReviewState> {
-  SiteMatchReviewNotifier(this._ref, this._diveIds, {bool autoInit = true})
-    : super(const SiteMatchReviewState()) {
+  SiteMatchReviewNotifier(
+    this._ref,
+    this._diveIds, {
+    String? diverId,
+    bool autoInit = true,
+  }) : _diverId = diverId,
+       super(const SiteMatchReviewState()) {
     if (autoInit) _init();
   }
 
   final Ref _ref;
   final List<String>? _diveIds;
+
+  /// The profile the dives belong to; null for the active one.
+  final String? _diverId;
   SiteMatchingService? _service;
 
   Future<void> _init() async {
     try {
-      final diverId = await _ref.read(validatedCurrentDiverIdProvider.future);
+      final diverId =
+          _diverId ?? await _ref.read(validatedCurrentDiverIdProvider.future);
       final diveRepo = _ref.read(diveRepositoryProvider);
 
       final dives = await diveRepo.getDivesNeedingSiteMatch(
@@ -230,18 +239,27 @@ class SiteMatchReviewNotifier extends StateNotifier<SiteMatchReviewState> {
   }
 }
 
+/// The review of the given dives, or of the active profile's whole eligible
+/// backlog for null.
 final siteMatchReviewProvider = StateNotifierProvider.autoDispose
-    .family<SiteMatchReviewNotifier, SiteMatchReviewState, List<String>?>(
-      (ref, diveIds) => SiteMatchReviewNotifier(ref, diveIds),
+    .family<SiteMatchReviewNotifier, SiteMatchReviewState, ImportedDiveIds?>(
+      (ref, dives) =>
+          SiteMatchReviewNotifier(ref, dives?.ids, diverId: dives?.diverId),
     );
 
-/// Value-equality key for [eligibleImportedDivesProvider] so the autoDispose
-/// family caches by the id set's contents (deep `==`), not list identity.
+/// Value-equality key for [eligibleImportedDivesProvider] and
+/// [siteMatchReviewProvider] so the autoDispose families cache by the id
+/// set's contents (deep `==`), not list identity.
 class ImportedDiveIds extends Equatable {
-  const ImportedDiveIds(this.ids);
+  const ImportedDiveIds(this.ids, {this.diverId});
   final List<String> ids;
+
+  /// The profile the dives belong to, when an import wrote them to one the
+  /// app is not showing; null for the active one.
+  final String? diverId;
+
   @override
-  List<Object?> get props => [ids];
+  List<Object?> get props => [ids, diverId];
 }
 
 /// Of the given imported dive ids, which are eligible for site matching
@@ -254,7 +272,8 @@ class ImportedDiveIds extends Equatable {
 final eligibleImportedDivesProvider = FutureProvider.autoDispose
     .family<List<String>, ImportedDiveIds>((ref, arg) async {
       if (arg.ids.isEmpty) return const [];
-      final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
+      final diverId =
+          arg.diverId ?? await ref.read(validatedCurrentDiverIdProvider.future);
       final dives = await ref
           .read(diveRepositoryProvider)
           .getDivesNeedingSiteMatch(

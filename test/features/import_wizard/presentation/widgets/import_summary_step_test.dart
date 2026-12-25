@@ -2250,6 +2250,96 @@ void main() {
       );
     });
 
+    /// The summary at a phone's width, where opening the site review shows
+    /// the profile and dives it was given.
+    Future<void> pumpWithReview(
+      WidgetTester tester, {
+      required List<String> eligible,
+    }) async {
+      await tester.binding.setSurfaceSize(const Size(360, 1400));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final notifier = _makeNotifier();
+      notifier.state = notifier.state.copyWith(
+        importResult: const UnifiedImportResult(
+          importedCounts: {ImportEntityType.dives: 1},
+          consolidatedCount: 0,
+          skippedCount: 0,
+          diverOutcomes: [
+            DiverImportOutcome(
+              diverId: 'bo',
+              name: 'Alex Glazer',
+              isNew: false,
+              isActive: false,
+              diveIds: ['d3', 'd4'],
+            ),
+          ],
+        ),
+      );
+      final router = GoRouter(
+        initialLocation: '/',
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => Scaffold(
+              body: ImportSummaryStep(onDone: () {}, onViewDives: () {}),
+            ),
+          ),
+          GoRoute(
+            path: '/dives/match-sites',
+            builder: (_, state) => Scaffold(
+              body: Text(
+                'review ${state.uri.queryParameters['diver']} ${state.extra}',
+              ),
+            ),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            importWizardNotifierProvider.overrideWith((_) => notifier),
+            eligibleImportedDivesProvider(
+              const ImportedDiveIds(['d3', 'd4'], diverId: 'bo'),
+            ).overrideWith((ref) => eligible),
+          ],
+          child: MaterialApp.router(
+            routerConfig: router,
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    // Issue #5967: such dives can hold a position from the phone.
+    testWidgets('offers the site review for another profile\'s dives', (
+      tester,
+    ) async {
+      await pumpWithReview(tester, eligible: ['d3']);
+      final offer = find.descendant(
+        of: find.byKey(const Key('import_summary_by_profile')),
+        matching: find.text('Match 1 dives to sites'),
+      );
+      expect(offer, findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(offer);
+      await tester.pumpAndSettle();
+
+      expect(find.text('review bo [d3]'), findsOneWidget);
+    });
+
+    testWidgets('offers no site review when none of them need one', (
+      tester,
+    ) async {
+      await pumpWithReview(tester, eligible: const []);
+      expect(find.text('Alex Glazer'), findsOneWidget);
+      expect(find.textContaining('to sites'), findsNothing);
+    });
+
     testWidgets('a later failure keeps the success view', (tester) async {
       await tester.binding.setSurfaceSize(const Size(800, 1200));
       addTearDown(() => tester.binding.setSurfaceSize(null));

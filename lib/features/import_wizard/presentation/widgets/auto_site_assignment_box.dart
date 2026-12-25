@@ -104,9 +104,11 @@ class _AutoSiteAssignmentBoxState extends ConsumerState<AutoSiteAssignmentBox> {
   Future<void> _undo() async {
     setState(() => _busy = true);
     await ref.read(importWizardNotifierProvider.notifier).undoAutoSites();
+    // The wizard may have closed meanwhile, and [ref] with it.
+    if (!mounted) return;
     // The unlinked dives may need the summary's Match sites offer again.
     ref.invalidate(eligibleImportedDivesProvider);
-    if (mounted) setState(() => _busy = false);
+    setState(() => _busy = false);
   }
 
   /// Each site once, at the shortest distance any dive had to it, in the
