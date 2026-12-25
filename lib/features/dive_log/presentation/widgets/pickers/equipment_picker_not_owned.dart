@@ -8,6 +8,8 @@ const _notOwnedShown = 5;
 mixin _PickerNotOwned on ConsumerState<EquipmentPickerSheet> {
   Map<String, EquipmentItem> get _picked;
 
+  void _toggle(EquipmentItem item, bool checked);
+
   /// Set by Show all, and by a tick below the fold: made under a filter, it
   /// would be hidden once the filter clears. Lasts as long as the sheet.
   bool _allNotOwned = false;
@@ -99,6 +101,11 @@ mixin _PickerNotOwned on ConsumerState<EquipmentPickerSheet> {
 
   /// Hands over the new item at once, with everything ticked so far: it was
   /// typed for this dive, so there is nothing left to choose.
+  ///
+  /// The add sheet can be closed before a slow save ends, and the picker with
+  /// it, or another sheet opened over it. The caller closes the picker by
+  /// popping the top route, which is then not the picker, so the item is only
+  /// ticked: it goes on with the diver's next Add.
   Future<void> _addNotOwned(EquipmentType? type) async {
     final item = await showAddNotOwnedGearSheet(
       context,
@@ -106,6 +113,12 @@ mixin _PickerNotOwned on ConsumerState<EquipmentPickerSheet> {
       initialType: type,
     );
     if (item == null || !mounted) return;
+    // Read from the route: ModalRoute.isCurrentOf is as of the last build,
+    // which is before the add sheet closed.
+    if (ModalRoute.of(context)?.isCurrent == false) {
+      _toggle(item, true);
+      return;
+    }
     widget.onEquipmentConfirmed!([..._picked.values, item]);
   }
 

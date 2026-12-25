@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -71,11 +73,15 @@ List<NotOwnedGear> _rentals(int count) => [
 class _FakeRepository extends EquipmentRepository {
   final created = <EquipmentItem>[];
 
+  /// Holds a save until it completes, as a busy database would.
+  Completer<void>? gate;
+
   @override
   Future<EquipmentItem> createEquipmentWithTags(
     EquipmentItem equipment,
     List<String> tagIds,
   ) async {
+    await gate?.future;
     created.add(equipment);
     return equipment.copyWith(id: 'created');
   }
@@ -420,6 +426,80 @@ void main() {
     final created = repository.created.single;
     expect((created.type, created.diverId), (EquipmentType.fins, 'reed'));
     expect(find.byType(EquipmentPickerSheet), findsNothing);
+  });
+
+  group('closed while the new item is still being saved', () {
+    final add = find.byKey(const ValueKey('not-owned-add'));
+
+    /// Asks for the item, then goes back to the picker before it is stored.
+    Future<List<List<EquipmentItem>>> addAndGoBack(WidgetTester tester) async {
+      repository.gate = Completer<void>();
+      final confirmed = await open(
+        tester,
+        filter: const EquipmentPickerFilter(type: EquipmentType.fins),
+      );
+      await tester.tap(addRow);
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('not-owned-name')),
+        'Avanti',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(add);
+      await tester.pump();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(add, findsNothing);
+      expect(find.byType(EquipmentPickerSheet), findsOneWidget);
+      return confirmed;
+    }
+
+    testWidgets('it goes on the dive once stored', (tester) async {
+      final confirmed = await addAndGoBack(tester);
+      repository.gate!.complete();
+      await tester.pumpAndSettle();
+
+      expect(confirmed.single.map((e) => e.id), ['created']);
+      expect(find.byType(EquipmentPickerSheet), findsNothing);
+      expect(find.text('open'), findsOneWidget);
+    });
+
+    testWidgets('a picker closing too leaves the page behind it', (
+      tester,
+    ) async {
+      final confirmed = await addAndGoBack(tester);
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      // Still sliding away.
+      expect(find.byType(EquipmentPickerSheet), findsOneWidget);
+      repository.gate!.complete();
+      await tester.pumpAndSettle();
+
+      expect(repository.created, hasLength(1));
+      expect(find.byType(EquipmentPickerSheet), findsNothing);
+      expect(find.text('open'), findsOneWidget);
+      expect(confirmed, isEmpty);
+    });
+
+    testWidgets('a sheet opened meanwhile stays, and the item is ticked', (
+      tester,
+    ) async {
+      final confirmed = await addAndGoBack(tester);
+      await tester.tap(addRow);
+      await tester.pumpAndSettle();
+      repository.gate!.complete();
+      await tester.pumpAndSettle();
+
+      expect(add, findsOneWidget);
+      expect(confirmed, isEmpty);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Add 1'));
+      await tester.pumpAndSettle();
+      expect(confirmed.single.map((e) => e.id), ['created']);
+    });
   });
 
   testWidgets('dismissing the sheet keeps the ticks', (tester) async {

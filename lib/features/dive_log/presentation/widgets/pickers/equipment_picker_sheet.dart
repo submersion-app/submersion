@@ -153,6 +153,7 @@ class _EquipmentPickerSheetState extends ConsumerState<EquipmentPickerSheet>
   @override
   bool get _multiSelect => widget.onEquipmentConfirmed != null;
 
+  @override
   void _toggle(EquipmentItem item, bool checked) {
     setState(() {
       _picked = checked
