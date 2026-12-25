@@ -75789,7 +75789,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get info_plannerOverhead_howToUse =>
-      'Umkehrregel, Stressfaktor und Zeit zur Problemlösung stammen aus den Eventualplänen und Gaseinstellungen des Plans. Füge deine Partner unter Team hinzu. Markiere Abzweigungen zwischen den Abschnitten, um Seitengänge und Schleifen zu planen. Gib einem Gang einen Kurs oder eine Strömung an, wenn du sie kennst.';
+      'Umkehrregel, Stressfaktor und Zeit zur Problemlösung stammen aus den Eventualplänen und Gaseinstellungen des Plans. Füge deine Partner unter Team hinzu. Erfasse die Segmente in der Reihenfolge, in der du sie tauchst, mit Kurs und Strömung, wenn du sie kennst, und füge ein T hinzu, wo du eines erreichst. Startet ein Segment ab einem früheren T, rechnet der Planer den Weg dorthin zurück.';
 
   @override
   String get plannerOverhead_enable => 'Als Overhead-Tauchgang planen';
@@ -75860,19 +75860,110 @@ class AppLocalizationsDe extends AppLocalizations {
   String get plannerOverhead_buddy_reserve => 'Reserve';
 
   @override
-  String get plannerOverhead_entrance => 'Gang ab dem Eingang';
-
-  @override
   String get plannerOverhead_heading => 'Kompasskurs';
 
   @override
   String get plannerOverhead_current => 'Strömung';
 
   @override
-  String get plannerOverhead_currentOut => 'Fließt hinaus';
+  String get plannerOverhead_t_add => 'T erreicht';
 
   @override
-  String get plannerOverhead_currentIn => 'Fließt hinein';
+  String plannerOverhead_t_row(String label) {
+    return '$label erreicht';
+  }
+
+  @override
+  String plannerOverhead_t_rowBack(String label) {
+    return 'Zurück am $label';
+  }
+
+  @override
+  String get plannerOverhead_t_edit => 'T bearbeiten';
+
+  @override
+  String get plannerOverhead_t_delete => 'T entfernen';
+
+  @override
+  String plannerOverhead_t_deleteTitle(String label) {
+    return 'Segmente starten ab $label';
+  }
+
+  @override
+  String plannerOverhead_t_deleteBody(String label, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Segmente starten ab $label. Ohne dieses T gehen sie vom letzten Punkt weiter.',
+      one:
+          'Ein Segment startet ab $label. Ohne dieses T geht es vom letzten Punkt weiter.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerOverhead_startsAt => 'Start ab';
+
+  @override
+  String get plannerOverhead_startsLast => 'Letzter Punkt';
+
+  @override
+  String plannerOverhead_headingAsBefore(String heading) {
+    return 'Leer: $heading, wie bisher';
+  }
+
+  @override
+  String get plannerOverhead_current_none => 'Keine Strömung';
+
+  @override
+  String get plannerOverhead_current_against => 'Gegen mich';
+
+  @override
+  String get plannerOverhead_current_with => 'Mit mir';
+
+  @override
+  String plannerOverhead_current_againstValue(String speed) {
+    return '$speed gegen mich';
+  }
+
+  @override
+  String plannerOverhead_current_withValue(String speed) {
+    return '$speed mit mir';
+  }
+
+  @override
+  String plannerOverhead_current_asBefore(String current) {
+    return 'Wie bisher: $current';
+  }
+
+  @override
+  String get plannerOverhead_current_check => 'Strömung prüfen';
+
+  @override
+  String get plannerOverhead_current_ok => 'Passt';
+
+  @override
+  String plannerOverhead_start_ignored(String label) {
+    return '$label wird vor diesem Segment nicht erreicht, es geht deshalb vom letzten Punkt weiter';
+  }
+
+  @override
+  String plannerOverhead_move_blocked(String label) {
+    return 'Nicht verschoben: Ein Segment startet ab $label, $label muss vorher erreicht sein';
+  }
+
+  @override
+  String plannerOverhead_result_checkCurrents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Strömungen nach einem T sind nur vorgeschlagen: bitte prüfen',
+      one: '1 Strömung nach einem T ist nur vorgeschlagen: bitte prüfen',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get plannerOverhead_pace => 'Team-Tempo';
@@ -75882,34 +75973,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Schwimmgeschwindigkeit des langsamsten Tauchers. Wird nur bei Gängen mit Strömung verwendet.';
 
   @override
-  String get plannerOverhead_marker_add => 'Abzweigung oder Umkehr hinzufügen';
-
-  @override
-  String get plannerOverhead_marker_title => 'Routenmarkierung';
-
-  @override
-  String get plannerOverhead_marker_junction => 'Abzweigung';
-
-  @override
-  String get plannerOverhead_marker_turnBack => 'Zurück zu';
-
-  @override
   String get plannerOverhead_marker_label => 'Name der Abzweigung';
 
   @override
   String get plannerOverhead_marker_labelHelp =>
       'Ein neuer Name markiert eine neue Abzweigung. Ein bereits verwendeter Name bedeutet, dass du über einen anderen Gang wieder an dieser Abzweigung bist.';
-
-  @override
-  String get plannerOverhead_marker_turnBackHelp =>
-      'Der Planer schwimmt die Gänge seit dieser Abzweigung auf demselben Weg zurück.';
-
-  @override
-  String get plannerOverhead_marker_nextPassage =>
-      'Gang nach dieser Markierung';
-
-  @override
-  String get plannerOverhead_marker_delete => 'Markierung entfernen';
 
   @override
   String plannerOverhead_marker_junctionChip(String label) {
@@ -75925,41 +75993,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get plannerOverhead_marker_bend => 'Knick';
 
   @override
-  String get plannerOverhead_marker_bendHelp =>
-      'Der Gang ändert hier die Richtung, ohne Abzweigung. Kurs und Strömung unten gelten ab hier.';
-
-  @override
   String plannerOverhead_marker_bendChip(String heading) {
     return 'Knick, Kompasskurs $heading°';
   }
-
-  @override
-  String get plannerOverhead_marker_ignored =>
-      'Diese Abzweigung wird vor diesem Punkt nicht erreicht, die Markierung wird ignoriert';
-
-  @override
-  String plannerOverhead_marker_dependentsTitle(String label) {
-    return 'Markierungen führen zu $label zurück';
-  }
-
-  @override
-  String plannerOverhead_marker_dependentsBody(int count, String label) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count Markierungen führen zu $label zurück. Ohne diese Abzweigung finden sie keinen Weg mehr dorthin und werden ignoriert.',
-      one:
-          'Eine Markierung führt zu $label zurück. Ohne diese Abzweigung findet sie keinen Weg mehr dorthin und wird ignoriert.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get plannerOverhead_marker_dependentsRemove => 'Mit entfernen';
-
-  @override
-  String get plannerOverhead_marker_dependentsKeep => 'Behalten';
 
   @override
   String plannerOverhead_result_turnAt(String minutes) {
@@ -76140,7 +76176,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get plannerOverhead_sheet_f6 =>
-      'Rückweg: der zeitlich kürzeste Weg durch Gänge, die in diesem Tauchgang betaucht werden.';
+      'Rückweg: der Weg mit dem geringsten Gasverbrauch durch Gänge, die in diesem Tauchgang betaucht werden.';
 
   @override
   String get plannerOverhead_sheet_f7 =>

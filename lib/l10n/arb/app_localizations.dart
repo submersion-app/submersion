@@ -117799,7 +117799,7 @@ abstract class AppLocalizations {
   /// No description provided for @info_plannerOverhead_howToUse.
   ///
   /// In en, this message translates to:
-  /// **'The turn rule, stress factor and problem-solving time come from the plan\'s Contingencies and gas settings. Add your buddies under Team. Mark junctions between the segments to plan side passages and loops. Add a heading or a current to a passage where you know it.'**
+  /// **'The turn rule, stress factor and problem-solving time come from the plan\'s Contingencies and gas settings. Add your buddies under Team. Enter the segments in the order you dive them, each with its heading and current where you know them, and add a T where you reach one. Let a segment start at an earlier T and the planner swims the way back.'**
   String get info_plannerOverhead_howToUse;
 
   /// No description provided for @plannerOverhead_enable.
@@ -117915,12 +117915,6 @@ abstract class AppLocalizations {
   /// **'Reserve'**
   String get plannerOverhead_buddy_reserve;
 
-  /// No description provided for @plannerOverhead_entrance.
-  ///
-  /// In en, this message translates to:
-  /// **'Passage from the entrance'**
-  String get plannerOverhead_entrance;
-
   /// No description provided for @plannerOverhead_heading.
   ///
   /// In en, this message translates to:
@@ -117933,17 +117927,131 @@ abstract class AppLocalizations {
   /// **'Current'**
   String get plannerOverhead_current;
 
-  /// No description provided for @plannerOverhead_currentOut.
+  /// No description provided for @plannerOverhead_t_add.
   ///
   /// In en, this message translates to:
-  /// **'Flows out'**
-  String get plannerOverhead_currentOut;
+  /// **'T reached'**
+  String get plannerOverhead_t_add;
 
-  /// No description provided for @plannerOverhead_currentIn.
+  /// No description provided for @plannerOverhead_t_row.
   ///
   /// In en, this message translates to:
-  /// **'Flows in'**
-  String get plannerOverhead_currentIn;
+  /// **'{label} reached'**
+  String plannerOverhead_t_row(String label);
+
+  /// No description provided for @plannerOverhead_t_rowBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back at {label}'**
+  String plannerOverhead_t_rowBack(String label);
+
+  /// No description provided for @plannerOverhead_t_edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit T'**
+  String get plannerOverhead_t_edit;
+
+  /// No description provided for @plannerOverhead_t_delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove T'**
+  String get plannerOverhead_t_delete;
+
+  /// No description provided for @plannerOverhead_t_deleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Segments start at {label}'**
+  String plannerOverhead_t_deleteTitle(String label);
+
+  /// No description provided for @plannerOverhead_t_deleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{One segment starts at {label}. Without this T it carries on from the last point.} other{{count} segments start at {label}. Without this T they carry on from the last point.}}'**
+  String plannerOverhead_t_deleteBody(String label, int count);
+
+  /// No description provided for @plannerOverhead_startsAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts at'**
+  String get plannerOverhead_startsAt;
+
+  /// No description provided for @plannerOverhead_startsLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last point'**
+  String get plannerOverhead_startsLast;
+
+  /// No description provided for @plannerOverhead_headingAsBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Left empty: {heading}, as before'**
+  String plannerOverhead_headingAsBefore(String heading);
+
+  /// No description provided for @plannerOverhead_current_none.
+  ///
+  /// In en, this message translates to:
+  /// **'No current'**
+  String get plannerOverhead_current_none;
+
+  /// No description provided for @plannerOverhead_current_against.
+  ///
+  /// In en, this message translates to:
+  /// **'Against me'**
+  String get plannerOverhead_current_against;
+
+  /// No description provided for @plannerOverhead_current_with.
+  ///
+  /// In en, this message translates to:
+  /// **'With me'**
+  String get plannerOverhead_current_with;
+
+  /// No description provided for @plannerOverhead_current_againstValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{speed} against me'**
+  String plannerOverhead_current_againstValue(String speed);
+
+  /// No description provided for @plannerOverhead_current_withValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{speed} with me'**
+  String plannerOverhead_current_withValue(String speed);
+
+  /// No description provided for @plannerOverhead_current_asBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'As before: {current}'**
+  String plannerOverhead_current_asBefore(String current);
+
+  /// No description provided for @plannerOverhead_current_check.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the current'**
+  String get plannerOverhead_current_check;
+
+  /// No description provided for @plannerOverhead_current_ok.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get plannerOverhead_current_ok;
+
+  /// No description provided for @plannerOverhead_start_ignored.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} is not reached before this segment, so it carries on from the last point'**
+  String plannerOverhead_start_ignored(String label);
+
+  /// No description provided for @plannerOverhead_move_blocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not moved: a segment starts at {label}, so {label} has to be reached first'**
+  String plannerOverhead_move_blocked(String label);
+
+  /// No description provided for @plannerOverhead_result_checkCurrents.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 current after a T is only suggested: check it} other{{count} currents after a T are only suggested: check them}}'**
+  String plannerOverhead_result_checkCurrents(int count);
 
   /// No description provided for @plannerOverhead_pace.
   ///
@@ -117957,30 +118065,6 @@ abstract class AppLocalizations {
   /// **'The slowest diver\'s swim speed. Used only where a passage has a current.'**
   String get plannerOverhead_paceHelp;
 
-  /// No description provided for @plannerOverhead_marker_add.
-  ///
-  /// In en, this message translates to:
-  /// **'Add junction or turn'**
-  String get plannerOverhead_marker_add;
-
-  /// No description provided for @plannerOverhead_marker_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Route marker'**
-  String get plannerOverhead_marker_title;
-
-  /// No description provided for @plannerOverhead_marker_junction.
-  ///
-  /// In en, this message translates to:
-  /// **'Junction'**
-  String get plannerOverhead_marker_junction;
-
-  /// No description provided for @plannerOverhead_marker_turnBack.
-  ///
-  /// In en, this message translates to:
-  /// **'Back to'**
-  String get plannerOverhead_marker_turnBack;
-
   /// No description provided for @plannerOverhead_marker_label.
   ///
   /// In en, this message translates to:
@@ -117992,24 +118076,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A new name marks a new junction. A name already used means you are back at that junction by another passage.'**
   String get plannerOverhead_marker_labelHelp;
-
-  /// No description provided for @plannerOverhead_marker_turnBackHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'The planner swims the passages since that junction back the same way.'**
-  String get plannerOverhead_marker_turnBackHelp;
-
-  /// No description provided for @plannerOverhead_marker_nextPassage.
-  ///
-  /// In en, this message translates to:
-  /// **'Passage after this marker'**
-  String get plannerOverhead_marker_nextPassage;
-
-  /// No description provided for @plannerOverhead_marker_delete.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove marker'**
-  String get plannerOverhead_marker_delete;
 
   /// No description provided for @plannerOverhead_marker_junctionChip.
   ///
@@ -118029,47 +118095,11 @@ abstract class AppLocalizations {
   /// **'Bend'**
   String get plannerOverhead_marker_bend;
 
-  /// No description provided for @plannerOverhead_marker_bendHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'The passage changes direction here, with no junction. The heading and current below apply from here on.'**
-  String get plannerOverhead_marker_bendHelp;
-
   /// No description provided for @plannerOverhead_marker_bendChip.
   ///
   /// In en, this message translates to:
   /// **'Bend, compass heading {heading}°'**
   String plannerOverhead_marker_bendChip(String heading);
-
-  /// No description provided for @plannerOverhead_marker_ignored.
-  ///
-  /// In en, this message translates to:
-  /// **'This junction is not reached before this point, so the marker is ignored'**
-  String get plannerOverhead_marker_ignored;
-
-  /// No description provided for @plannerOverhead_marker_dependentsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Markers lead back to {label}'**
-  String plannerOverhead_marker_dependentsTitle(String label);
-
-  /// No description provided for @plannerOverhead_marker_dependentsBody.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one{A marker leads back to {label}. Without this junction it finds no way there and is ignored.} other{{count} markers lead back to {label}. Without this junction they find no way there and are ignored.}}'**
-  String plannerOverhead_marker_dependentsBody(int count, String label);
-
-  /// No description provided for @plannerOverhead_marker_dependentsRemove.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove them too'**
-  String get plannerOverhead_marker_dependentsRemove;
-
-  /// No description provided for @plannerOverhead_marker_dependentsKeep.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep them'**
-  String get plannerOverhead_marker_dependentsKeep;
 
   /// No description provided for @plannerOverhead_result_turnAt.
   ///
@@ -118331,7 +118361,7 @@ abstract class AppLocalizations {
   /// No description provided for @plannerOverhead_sheet_f6.
   ///
   /// In en, this message translates to:
-  /// **'Exit: the shortest way by time through passages dived on this dive.'**
+  /// **'Exit: the way that needs the least gas, through passages dived on this dive.'**
   String get plannerOverhead_sheet_f6;
 
   /// No description provided for @plannerOverhead_sheet_f7.

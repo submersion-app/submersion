@@ -74404,7 +74404,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get info_plannerOverhead_howToUse =>
-      'כלל הפנייה, מקדם הלחץ וזמן פתרון התקלה לקוחים מתוכניות החירום ומהגדרות הגז של התוכנית. הוסף את בני הזוג שלך תחת צוות. סמן צמתים בין הקטעים כדי לתכנן מעברים צדדיים ולולאות. הוסף כיוון או זרם למעבר שבו אתה מכיר אותם.';
+      'כלל הפנייה, מקדם הלחץ וזמן פתרון התקלה לקוחים מתוכניות החירום ומהגדרות הגז של התוכנית. הוסף את בני הזוג שלך תחת צוות. הזן את הקטעים בסדר שבו אתה צולל אותם, עם כיוון וזרם היכן שאתה מכיר אותם, והוסף צומת במקום שבו אתה מגיע לאחד. אם קטע מתחיל בצומת קודם, המתכנן מחשב את הדרך חזרה.';
 
   @override
   String get plannerOverhead_enable => 'תכנון כצלילה בסביבה סגורה';
@@ -74474,19 +74474,108 @@ class AppLocalizationsHe extends AppLocalizations {
   String get plannerOverhead_buddy_reserve => 'עתודה';
 
   @override
-  String get plannerOverhead_entrance => 'מעבר מהכניסה';
-
-  @override
   String get plannerOverhead_heading => 'כיוון מצפן';
 
   @override
   String get plannerOverhead_current => 'זרם';
 
   @override
-  String get plannerOverhead_currentOut => 'זורם החוצה';
+  String get plannerOverhead_t_add => 'הגעה לצומת';
 
   @override
-  String get plannerOverhead_currentIn => 'זורם פנימה';
+  String plannerOverhead_t_row(String label) {
+    return 'הגעה אל $label';
+  }
+
+  @override
+  String plannerOverhead_t_rowBack(String label) {
+    return 'שוב ב$label';
+  }
+
+  @override
+  String get plannerOverhead_t_edit => 'עריכת צומת';
+
+  @override
+  String get plannerOverhead_t_delete => 'הסרת צומת';
+
+  @override
+  String plannerOverhead_t_deleteTitle(String label) {
+    return 'קטעים מתחילים ב$label';
+  }
+
+  @override
+  String plannerOverhead_t_deleteBody(String label, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count קטעים מתחילים ב$label. בלי הצומת הזה הם ממשיכים מהנקודה האחרונה.',
+      one: 'קטע אחד מתחיל ב$label. בלי הצומת הזה הוא ממשיך מהנקודה האחרונה.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerOverhead_startsAt => 'מתחיל ב';
+
+  @override
+  String get plannerOverhead_startsLast => 'הנקודה האחרונה';
+
+  @override
+  String plannerOverhead_headingAsBefore(String heading) {
+    return 'ריק: $heading, כמו קודם';
+  }
+
+  @override
+  String get plannerOverhead_current_none => 'אין זרם';
+
+  @override
+  String get plannerOverhead_current_against => 'נגדי';
+
+  @override
+  String get plannerOverhead_current_with => 'איתי';
+
+  @override
+  String plannerOverhead_current_againstValue(String speed) {
+    return '$speed נגדי';
+  }
+
+  @override
+  String plannerOverhead_current_withValue(String speed) {
+    return '$speed איתי';
+  }
+
+  @override
+  String plannerOverhead_current_asBefore(String current) {
+    return 'כמו קודם: $current';
+  }
+
+  @override
+  String get plannerOverhead_current_check => 'בדוק את הזרם';
+
+  @override
+  String get plannerOverhead_current_ok => 'נכון';
+
+  @override
+  String plannerOverhead_start_ignored(String label) {
+    return 'לא מגיעים אל $label לפני הקטע הזה, ולכן הוא ממשיך מהנקודה האחרונה';
+  }
+
+  @override
+  String plannerOverhead_move_blocked(String label) {
+    return 'לא הוזז: קטע מתחיל ב$label, ולכן צריך להגיע אל $label קודם';
+  }
+
+  @override
+  String plannerOverhead_result_checkCurrents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count זרמים אחרי צומת הם רק הצעה: בדוק אותם',
+      one: 'זרם אחד אחרי צומת הוא רק הצעה: בדוק אותו',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get plannerOverhead_pace => 'קצב הצוות';
@@ -74496,33 +74585,11 @@ class AppLocalizationsHe extends AppLocalizations {
       'מהירות השחייה של הצולל האיטי ביותר. משמשת רק במעבר שיש בו זרם.';
 
   @override
-  String get plannerOverhead_marker_add => 'הוספת צומת או פנייה';
-
-  @override
-  String get plannerOverhead_marker_title => 'סימון מסלול';
-
-  @override
-  String get plannerOverhead_marker_junction => 'צומת';
-
-  @override
-  String get plannerOverhead_marker_turnBack => 'חזרה אל';
-
-  @override
   String get plannerOverhead_marker_label => 'שם הצומת';
 
   @override
   String get plannerOverhead_marker_labelHelp =>
       'שם חדש מסמן צומת חדש. שם שכבר נמצא בשימוש אומר שחזרת לאותו צומת דרך מעבר אחר.';
-
-  @override
-  String get plannerOverhead_marker_turnBackHelp =>
-      'המתכנן שוחה חזרה את המעברים מאז אותו צומת באותה דרך.';
-
-  @override
-  String get plannerOverhead_marker_nextPassage => 'מעבר אחרי הסימון הזה';
-
-  @override
-  String get plannerOverhead_marker_delete => 'הסרת סימון';
 
   @override
   String plannerOverhead_marker_junctionChip(String label) {
@@ -74538,41 +74605,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get plannerOverhead_marker_bend => 'פנייה';
 
   @override
-  String get plannerOverhead_marker_bendHelp =>
-      'המעבר משנה כאן כיוון, ללא הסתעפות. הכיוון והזרם שלמטה חלים מכאן והלאה.';
-
-  @override
   String plannerOverhead_marker_bendChip(String heading) {
     return 'פנייה, כיוון מצפן $heading°';
   }
-
-  @override
-  String get plannerOverhead_marker_ignored =>
-      'הצומת הזה לא מושג לפני הנקודה הזו, ולכן מתעלמים מהסימון';
-
-  @override
-  String plannerOverhead_marker_dependentsTitle(String label) {
-    return 'סימונים מובילים חזרה אל $label';
-  }
-
-  @override
-  String plannerOverhead_marker_dependentsBody(int count, String label) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count סימונים מובילים חזרה אל $label. בלי הצומת הזה אין להם דרך לשם, ולכן מתעלמים מהם.',
-      one:
-          'סימון אחד מוביל חזרה אל $label. בלי הצומת הזה אין לו דרך לשם, ולכן מתעלמים ממנו.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get plannerOverhead_marker_dependentsRemove => 'להסיר גם אותם';
-
-  @override
-  String get plannerOverhead_marker_dependentsKeep => 'להשאיר אותם';
 
   @override
   String plannerOverhead_result_turnAt(String minutes) {
@@ -74751,7 +74786,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get plannerOverhead_sheet_f6 =>
-      'יציאה: הדרך הקצרה ביותר בזמן דרך מעברים שנצללו בצלילה הזו.';
+      'יציאה: הדרך שדורשת הכי מעט גז, דרך מעברים שנצללו בצלילה הזו.';
 
   @override
   String get plannerOverhead_sheet_f7 =>

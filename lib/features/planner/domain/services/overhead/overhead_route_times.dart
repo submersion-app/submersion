@@ -101,6 +101,8 @@ extension OverheadRouteTimes on OverheadRoute {
       }
       final at = wayIn[i].endSeconds;
       final heading = next.forward ? next.passage.info.headingDeg : null;
+      // Only the current changes here: nothing the team turns for.
+      if (next.startNode == here.endNode && _currentOnly(here, next)) continue;
       if (next.startNode == here.endNode) {
         pass(here.endNode, at, heading: heading);
         continue;
@@ -126,8 +128,22 @@ extension OverheadRouteTimes on OverheadRoute {
       }
     }
     for (final (i, end) in exitStepEnds.indexed) {
+      if (i + 1 < exitSteps.length &&
+          _currentOnly(exitSteps[i], exitSteps[i + 1])) {
+        continue;
+      }
       pass(exitSteps[i].endNode, end, onExit: true);
     }
     return result;
+  }
+
+  /// Whether the passages of [here] and [next] meet at a bend that a change
+  /// of current alone makes (issue #6156).
+  static bool _currentOnly(PassageStep here, PassageStep next) {
+    final a = here.passage.info;
+    final b = next.passage.info;
+    return here.endNode.startsWith(overheadBendNodePrefix) &&
+        a.asSwum &&
+        a.headingDeg == b.headingDeg;
   }
 }

@@ -37,10 +37,15 @@ class OverheadResultCard extends StatelessWidget {
     super.key,
     required this.outcome,
     required this.units,
+    this.currentsToCheck = 0,
   });
 
   final OverheadOutcome outcome;
   final OverheadUnits units;
+
+  /// How many currents after a T the plan suggests and the diver has not
+  /// confirmed yet (issue #6156): the numbers below rest on them.
+  final int currentsToCheck;
 
   @override
   Widget build(BuildContext context) {
@@ -82,6 +87,26 @@ class OverheadResultCard extends StatelessWidget {
               units.percent(outcome.adjustedFraction!),
             ),
             style: theme.textTheme.bodySmall,
+          ),
+        if (currentsToCheck > 0)
+          Padding(
+            padding: const EdgeInsets.only(top: Spacing.s4),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.help_outline,
+                  size: Spacing.s16,
+                  color: status.warn.accent,
+                ),
+                const SizedBox(width: Spacing.s4),
+                Expanded(
+                  child: Text(
+                    l10n.plannerOverhead_result_checkCurrents(currentsToCheck),
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ),
+              ],
+            ),
           ),
         const SizedBox(height: Spacing.s8),
         Table(

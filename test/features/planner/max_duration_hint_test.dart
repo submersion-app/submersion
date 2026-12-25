@@ -33,7 +33,7 @@ Widget _harness(
     maxSegmentDurationProvider.overrideWith((ref, _) async => result),
   ],
   child: MaxDurationHint(
-    request: request ?? (segment: _segment, isNew: false),
+    request: request ?? (segment: _segment, isNew: false, route: null),
     currentMinutes: currentMinutes,
     onApply: onApply ?? (_) {},
   ),
@@ -209,6 +209,7 @@ void main() {
       final edited = stateWithCandidate(base, (
         segment: _segment.copyWith(durationSeconds: 45 * 60, order: 9),
         isNew: false,
+        route: null,
       ));
       final bottom = edited.segments.firstWhere((s) => s.id == 'bottom');
       expect(bottom.durationSeconds, 45 * 60);
@@ -220,6 +221,7 @@ void main() {
       final added = stateWithCandidate(base, (
         segment: _segment.copyWith(id: 'new'),
         isNew: true,
+        route: null,
       ));
       expect(added.segments.last.id, 'new');
       expect(added.segments.last.order, 2);

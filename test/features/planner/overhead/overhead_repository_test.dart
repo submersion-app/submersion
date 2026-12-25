@@ -156,7 +156,12 @@ void main() {
 
     final b = (await plans.getPlan('b'))!;
     expect(_own(b), ['b-main', 'b-side', 'b-on']);
-    expect(b.segments, withOverheadSegments(b).segments);
+    expect(
+      b.segments.map((s) => (s.targetDepth, s.durationSeconds)),
+      withOverheadSegments(
+        b,
+      ).segments.map((s) => (s.targetDepth, s.durationSeconds)),
+    );
   });
 
   test('a duplicate plans the same dive as its source', () async {
@@ -167,12 +172,12 @@ void main() {
 
     // Only the diver's three segments are the copy's own.
     expect(_own(copy), hasLength(3));
-    // Every marker names a segment of the copy.
+    // The route names segments of the copy only.
     final ownIds = _own(copy).toSet();
-    expect(
-      copy.overhead!.markers.every((m) => ownIds.contains(m.afterSegmentId)),
-      isTrue,
-    );
+    final entry = copy.overhead!.route;
+    expect(ownIds, contains(entry.junctions.single.afterSegmentId));
+    expect(ownIds, containsAll(entry.segments.keys));
+    expect(entry.segments, isNotEmpty);
     // The same dive: as many segments, the same times and depths.
     expect(
       copy.segments.map((s) => (s.targetDepth, s.durationSeconds)),
@@ -221,7 +226,7 @@ void main() {
     expect(overheadRouteFor(copy)!.ignoredMarkers, isEmpty);
   });
 
-  test('segments saved under new ids keep their markers', () async {
+  test('segments saved under new ids keep their route', () async {
     await plans.savePlan(_cavePlan('a'));
     // Plan b reuses plan a's segment ids, so the save gives them new ones.
     final reused = withOverheadSegments(_cavePlan('a').copyWith(id: 'b'));
@@ -231,11 +236,10 @@ void main() {
 
     expect(_own(stored), isNot(contains('a-main')));
     final ownIds = _own(b).toSet();
-    expect(b.overhead!.markers, hasLength(2));
-    expect(
-      b.overhead!.markers.every((m) => ownIds.contains(m.afterSegmentId)),
-      isTrue,
-    );
+    final entry = b.overhead!.route;
+    expect(ownIds, contains(entry.junctions.single.afterSegmentId));
+    expect(ownIds, containsAll(entry.segments.keys));
+    expect(entry.segments, isNotEmpty);
     expect(overheadRouteFor(b)!.ignoredMarkers, isEmpty);
   });
 

@@ -76092,7 +76092,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get info_plannerOverhead_howToUse =>
-      'La règle de demi-tour, le facteur de stress et le temps de résolution du problème viennent des plans de secours et des réglages de gaz du plan. Ajoute tes équipiers sous Équipe. Marque des jonctions entre les segments pour planifier des galeries latérales et des boucles. Ajoute un cap ou un courant à une galerie quand tu les connais.';
+      'La règle de demi-tour, le facteur de stress et le temps de résolution du problème viennent des plans de secours et des réglages de gaz du plan. Ajoute tes équipiers sous Équipe. Saisis les segments dans l\'ordre où tu les plonges, avec leur cap et leur courant quand tu les connais, et ajoute une jonction là où tu en atteins une. Si un segment part d\'une jonction précédente, le planificateur calcule le retour.';
 
   @override
   String get plannerOverhead_enable =>
@@ -76164,19 +76164,111 @@ class AppLocalizationsFr extends AppLocalizations {
   String get plannerOverhead_buddy_reserve => 'Réserve';
 
   @override
-  String get plannerOverhead_entrance => 'Galerie depuis l\'entrée';
-
-  @override
   String get plannerOverhead_heading => 'Cap compas';
 
   @override
   String get plannerOverhead_current => 'Courant';
 
   @override
-  String get plannerOverhead_currentOut => 'Sort';
+  String get plannerOverhead_t_add => 'Jonction atteinte';
 
   @override
-  String get plannerOverhead_currentIn => 'Entre';
+  String plannerOverhead_t_row(String label) {
+    return '$label atteinte';
+  }
+
+  @override
+  String plannerOverhead_t_rowBack(String label) {
+    return 'De retour à $label';
+  }
+
+  @override
+  String get plannerOverhead_t_edit => 'Modifier la jonction';
+
+  @override
+  String get plannerOverhead_t_delete => 'Supprimer la jonction';
+
+  @override
+  String plannerOverhead_t_deleteTitle(String label) {
+    return 'Des segments partent de $label';
+  }
+
+  @override
+  String plannerOverhead_t_deleteBody(String label, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count segments partent de $label. Sans cette jonction, ils continuent depuis le dernier point.',
+      one:
+          'Un segment part de $label. Sans cette jonction, il continue depuis le dernier point.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerOverhead_startsAt => 'Départ de';
+
+  @override
+  String get plannerOverhead_startsLast => 'Dernier point';
+
+  @override
+  String plannerOverhead_headingAsBefore(String heading) {
+    return 'Vide : $heading, comme avant';
+  }
+
+  @override
+  String get plannerOverhead_current_none => 'Pas de courant';
+
+  @override
+  String get plannerOverhead_current_against => 'Contre moi';
+
+  @override
+  String get plannerOverhead_current_with => 'Avec moi';
+
+  @override
+  String plannerOverhead_current_againstValue(String speed) {
+    return '$speed contre moi';
+  }
+
+  @override
+  String plannerOverhead_current_withValue(String speed) {
+    return '$speed avec moi';
+  }
+
+  @override
+  String plannerOverhead_current_asBefore(String current) {
+    return 'Comme avant : $current';
+  }
+
+  @override
+  String get plannerOverhead_current_check => 'Vérifie le courant';
+
+  @override
+  String get plannerOverhead_current_ok => 'Correct';
+
+  @override
+  String plannerOverhead_start_ignored(String label) {
+    return '$label n\'est pas atteinte avant ce segment, il continue donc depuis le dernier point';
+  }
+
+  @override
+  String plannerOverhead_move_blocked(String label) {
+    return 'Non déplacé : un segment part de $label, il faut donc atteindre $label avant';
+  }
+
+  @override
+  String plannerOverhead_result_checkCurrents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count courants après une jonction sont seulement suggérés : vérifie-les',
+      one:
+          '$count courant après une jonction est seulement suggéré : vérifie-le',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get plannerOverhead_pace => 'Allure de l\'équipe';
@@ -76186,34 +76278,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'La vitesse de nage du plongeur le plus lent. Utilisée seulement là où une galerie a un courant.';
 
   @override
-  String get plannerOverhead_marker_add =>
-      'Ajouter une jonction ou un demi-tour';
-
-  @override
-  String get plannerOverhead_marker_title => 'Repère de parcours';
-
-  @override
-  String get plannerOverhead_marker_junction => 'Jonction';
-
-  @override
-  String get plannerOverhead_marker_turnBack => 'Retour à';
-
-  @override
   String get plannerOverhead_marker_label => 'Nom de la jonction';
 
   @override
   String get plannerOverhead_marker_labelHelp =>
       'Un nouveau nom marque une nouvelle jonction. Un nom déjà utilisé signifie que tu reviens à cette jonction par une autre galerie.';
-
-  @override
-  String get plannerOverhead_marker_turnBackHelp =>
-      'Le planificateur refait les galeries depuis cette jonction dans l\'autre sens, par le même chemin.';
-
-  @override
-  String get plannerOverhead_marker_nextPassage => 'Galerie après ce repère';
-
-  @override
-  String get plannerOverhead_marker_delete => 'Retirer le repère';
 
   @override
   String plannerOverhead_marker_junctionChip(String label) {
@@ -76229,41 +76298,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get plannerOverhead_marker_bend => 'Coude';
 
   @override
-  String get plannerOverhead_marker_bendHelp =>
-      'La galerie change de direction ici, sans embranchement. Le cap et le courant ci-dessous s\'appliquent à partir d\'ici.';
-
-  @override
   String plannerOverhead_marker_bendChip(String heading) {
     return 'Coude, cap compas $heading°';
   }
-
-  @override
-  String get plannerOverhead_marker_ignored =>
-      'Cette jonction n\'est pas atteinte avant ce point, le repère est donc ignoré';
-
-  @override
-  String plannerOverhead_marker_dependentsTitle(String label) {
-    return 'Des repères ramènent à $label';
-  }
-
-  @override
-  String plannerOverhead_marker_dependentsBody(int count, String label) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count repères ramènent à $label. Sans cette jonction, ils ne trouvent plus de chemin et sont ignorés.',
-      one:
-          'Un repère ramène à $label. Sans cette jonction, il ne trouve plus de chemin et est ignoré.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get plannerOverhead_marker_dependentsRemove => 'Les supprimer aussi';
-
-  @override
-  String get plannerOverhead_marker_dependentsKeep => 'Les conserver';
 
   @override
   String plannerOverhead_result_turnAt(String minutes) {
@@ -76444,7 +76481,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get plannerOverhead_sheet_f6 =>
-      'Sortie : le chemin le plus court en temps par des galeries parcourues pendant cette plongée.';
+      'Sortie : le chemin qui demande le moins de gaz, par des galeries parcourues pendant cette plongée.';
 
   @override
   String get plannerOverhead_sheet_f7 =>

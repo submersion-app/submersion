@@ -50,11 +50,11 @@ class _AssumptionsSheet extends StatelessWidget {
     final names = overheadDiverNames(context, [
       for (final d in o.divers) d.diver,
     ]);
-    // Each passage with a current, as entered: the factor k and the
+    // Each passage with a current, as first swum: the factor k and the
     // adjusted rule come from these (D16).
     final currents = [
       for (final p in o.route.passages)
-        if ((p.info.currentMetersPerMinute ?? 0) != 0) p,
+        if (p.againstMetersPerMinute != 0) p,
     ];
 
     Widget heading(String text) => Padding(
@@ -117,10 +117,10 @@ class _AssumptionsSheet extends StatelessWidget {
           line(
             l10n.plannerOverhead_sheet_passageCurrent(
               overheadPassageName(l10n, p),
-              p.info.currentMetersPerMinute! > 0
-                  ? l10n.plannerOverhead_currentOut
-                  : l10n.plannerOverhead_currentIn,
-              units.speed(p.info.currentMetersPerMinute!.abs()),
+              p.againstMetersPerMinute > 0
+                  ? l10n.plannerOverhead_current_against
+                  : l10n.plannerOverhead_current_with,
+              units.speed(p.againstMetersPerMinute.abs()),
             ),
           ),
         heading(l10n.plannerOverhead_sheet_divers),

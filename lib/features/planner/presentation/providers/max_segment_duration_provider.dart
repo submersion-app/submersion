@@ -5,6 +5,7 @@ import 'package:submersion/features/dive_planner/domain/entities/plan_result.dar
     show DivePlanState;
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
+import 'package:submersion/features/planner/domain/entities/overhead/route_entry.dart';
 import 'package:submersion/features/planner/domain/services/dive_plan_state_mapper.dart';
 import 'package:submersion/features/planner/domain/services/max_segment_duration.dart';
 import 'package:submersion/features/planner/domain/services/plan_state_outcome.dart';
@@ -12,8 +13,13 @@ import 'package:submersion/features/planner/presentation/providers/plan_backgrou
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
 
 /// A segment as the editor's fields describe it, and whether it is new (to
-/// be appended) or replaces the segment with its id.
-typedef MaxDurationRequest = ({PlanSegment segment, bool isNew});
+/// be appended) or replaces the segment with its id; on an overhead plan
+/// also what it carries of the route (issue #6156).
+typedef MaxDurationRequest = ({
+  PlanSegment segment,
+  bool isNew,
+  SegmentRoute? route,
+});
 
 /// [state] with [request]'s segment in place: replacing its namesake, or
 /// appended after the last segment for a new one.
@@ -22,6 +28,13 @@ DivePlanState stateWithCandidate(
   MaxDurationRequest request,
 ) {
   final segment = request.segment;
+  if ((state.overhead, request.route) case (final overhead?, final route?)) {
+    state = state.copyWith(
+      overhead: overhead.copyWith(
+        entry: overhead.route.withSegment(segment.id, route),
+      ),
+    );
+  }
   if (request.isNew) {
     final order = state.segments.isEmpty
         ? 0
