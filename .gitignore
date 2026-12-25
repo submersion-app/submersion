@@ -51,7 +51,12 @@ test/web/assets/
 *.db
 *.log
 .env
-.claude/
+# Local assistant state and private skills stay out, in every folder; only the
+# shared project skill is versioned.
+**/.claude/*
+!/.claude/skills/
+/.claude/skills/*
+!/.claude/skills/submersion-review/
 .agents/
 coverage/
 devtools_options.yaml

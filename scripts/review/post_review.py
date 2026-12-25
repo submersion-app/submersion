@@ -1,0 +1,266 @@
+#!/usr/bin/env python3
+"""Build a GitHub review from a submersion-review result file; never send it (#6027).
+
+Part of the submersion-review skill (.claude/skills/submersion-review/); see
+docs/design/specs/2026-12-22-submersion-review-skill-design.md.
+
+The review agent writes its findings to a JSON result file. This script
+turns them into the payload for `POST repos/OWNER/NAME/pulls/N/reviews`:
+
+* one review with event COMMENT, pinned to the reviewed head commit, so it
+  cannot land on code that changed after the review;
+* an inline comment per finding on a changed line, each starting with its
+  weight; findings outside the changed lines go into the review body,
+  because GitHub rejects inline comments there;
+* pre-existing findings and points other reviewers already raised are never
+  posted;
+* a header line in the style of the Copilot review that names the depth
+  and, unless --without-model is given, the model. The model is named by
+  family and version only (for example `opus-<version>`), without the vendor
+  prefix of its ID. The skill picks models by alias, so this is the newest
+  version at the time of the review.
+
+Sending is left to the caller (`gh api ... --input <payload>`), so the
+skill can show what will be posted and stop on a problem. Every comment is
+checked, header included, for text that must not reach GitHub in this
+project: tool attribution, local absolute paths and e-mail addresses. The
+repository's instruction file is named `CLAUDE.md`, so a reference to that
+file is allowed. A bare @name outside code spans (usually a Dart annotation)
+is put into a code span instead, so it notifies nobody.
+
+Usage:
+  post_review.py RESULT.json [--only 1,3] [--without-model] [--as-text]
+
+Writes RESULT.payload.json next to the result file. --as-text prints one
+Markdown comment to paste by hand instead, for sessions without GitHub
+access. Exit code 0 when fine, 1 when a problem was found (the payload is
+still written, but must not be sent), 2 when there is nothing to post.
+"""
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+WEIGHTS = ("Critical", "Medium", "Low")
+# Tool and vendor names in any case, except the repository's own names that
+# contain them: the instruction file CLAUDE.md, the .claude/ folder and the
+# CLAUDE_CONFIG_DIR variable.
+FORBIDDEN_NAMES = re.compile(
+    r"((?<![.\w$])claude\b(?!\.md)|\banthropic\b|co-authored-by)", re.IGNORECASE
+)
+# Local absolute paths, which show where and under which name a checkout
+# lives, and e-mail addresses. Any drive-letter path; POSIX paths with at
+# least two folders, not after a scheme or host (URLs) and not CI's
+# /home/runner/; repository paths are relative and never match. A home folder
+# names a person, so it counts wherever it starts (`HOME=/home/x`,
+# `file:///home/x`) and without anything after the name.
+FORBIDDEN_PERSONAL = re.compile(
+    r"((?<![\w])[A-Za-z]:[\\/][^\s`]*|"
+    r"(?<![\w.:/~-])/(?!home/runner/)[A-Za-z][\w.-]*/[\w.-]+/|"
+    r"(?<![\w.~-])/(?:Users|home)/(?!runner(?![\w-]))\w|"
+    r"\b[\w.+-]+@[\w-]+\.[A-Za-z]{2,}\b)"
+)
+# A bare @name would notify a GitHub user; Dart annotations look the same.
+# Wrapping it in a code span keeps the text and notifies nobody. The
+# lookbehind leaves e-mail addresses alone.
+MENTION = re.compile(r"(?<![\w.+-])@([A-Za-z][\w-]*)")
+CODE_SPAN = re.compile(r"(`+)(?:(?!\1).)+?\1", re.DOTALL)
+REQUIRED = ("head", "model", "depth", "files_changed", "findings")
+FINDING_KEYS = ("path", "line", "comment", "example", "weight")
+SHA = re.compile(r"^[0-9a-f]{40}$")
+# Model IDs carry the vendor name as a prefix; the header names the model
+# by family and version only.
+VENDOR_PREFIX = re.compile(r"^[a-z]+-(?=(opus|sonnet|haiku|fable)\b)", re.IGNORECASE)
+
+
+def model_name(model_id):
+    return VENDOR_PREFIX.sub("", str(model_id))
+
+
+def weight_of(finding):
+    """The weight in its canonical spelling, or None."""
+    value = str(finding.get("weight") or "").strip().lower()
+    for weight in WEIGHTS + ("Pre-existing",):
+        if weight.lower() == value:
+            return weight
+    return None
+
+
+def defuse_mentions(text):
+    """Wrap bare @names in code spans; text already in a code span stays."""
+    text = str(text)
+    parts, last = [], 0
+    for span in CODE_SPAN.finditer(text):
+        parts.append(MENTION.sub(r"`@\1`", text[last : span.start()]))
+        parts.append(span.group(0))
+        last = span.end()
+    parts.append(MENTION.sub(r"`@\1`", text[last:]))
+    return "".join(parts)
+
+
+def comment_body(finding):
+    head = "**%s**" % weight_of(finding)
+    if finding.get("raised"):
+        head += " (raised from %s: %s)" % (finding.get("severity") or "unknown", finding["raised"])
+    return defuse_mentions(
+        "%s: %s\n\nExample: %s" % (head, finding["comment"], finding["example"])
+    )
+
+
+def _plural(count, word):
+    return "%s %s%s" % (count, word, "" if count == 1 else "s")
+
+
+def header(result, selected, with_model=True):
+    counts = {w: sum(1 for f in selected if weight_of(f) == w) for w in WEIGHTS}
+    text = "Automated review · %s · %s (%d Critical, %d Medium, %d Low)" % (
+        _plural(result["files_changed"], "changed file"),
+        _plural(len(selected), "comment"),
+        counts["Critical"],
+        counts["Medium"],
+        counts["Low"],
+    )
+    if with_model:
+        text += " · model: %s%s" % (
+            model_name(result["model"]),
+            " (user-selected)" if result.get("model_user_selected") else "",
+        )
+    text += " · depth: %s%s" % (
+        result["depth"],
+        " (user-selected)" if result.get("depth_user_selected") else "",
+    )
+    if result.get("xhigh_files"):
+        text += ", plus xhigh on %s" % _plural(len(result["xhigh_files"]), "risk-flagged file")
+    return text
+
+
+def build(result, only=None, with_model=True):
+    findings = result.get("findings")
+    if not isinstance(findings, list):
+        raise ValueError("result file has no list of findings")
+    selected, inline, outside = [], [], []
+    for number, finding in enumerate(findings, 1):
+        if weight_of(finding) not in WEIGHTS or finding.get("already_reported"):
+            continue
+        if only is not None and number not in only:
+            continue
+        selected.append(finding)
+        body = comment_body(finding)
+        if finding.get("in_diff") and finding.get("path") and isinstance(finding.get("line"), int):
+            inline.append(
+                {"path": finding["path"], "line": finding["line"], "side": "RIGHT", "body": body}
+            )
+        else:
+            outside.append("- `%s:%s`: %s" % (finding.get("path"), finding.get("line"), body))
+    head = header(result, selected, with_model) if selected else ""
+    body = head
+    if outside:
+        body += "\n\nFindings outside the changed lines:\n\n" + "\n\n".join(outside)
+    return {"selected": selected, "inline": inline, "outside": outside, "header": head, "body": body}
+
+
+def problems(texts):
+    found = []
+    for text in texts:
+        for pattern in (FORBIDDEN_NAMES, FORBIDDEN_PERSONAL):
+            for match in pattern.finditer(text):
+                found.append("forbidden text %r in: %s" % (match.group(0), text[:60]))
+    return found
+
+
+def missing_keys(result):
+    """Keys the result file lacks, so a broken file fails with a message."""
+    missing = [k for k in REQUIRED if k not in result]
+    if "findings" in result and not isinstance(result["findings"], list):
+        missing.append("findings is not a list")
+    findings = result.get("findings") if isinstance(result.get("findings"), list) else []
+    for number, finding in enumerate(findings, 1):
+        if not isinstance(finding, dict):
+            missing.append("finding %d is not an object" % number)
+            continue
+        missing.extend("finding %d: %s" % (number, k) for k in FINDING_KEYS if k not in finding)
+    return missing
+
+
+def relative_path_problems(findings):
+    """GitHub needs repository-relative paths, and an absolute one would show
+    where the reviewer's checkout lives."""
+    found = []
+    for number, finding in enumerate(findings, 1):
+        path = str(finding.get("path") or "")
+        if path.startswith(("/", "\\")) or re.match(r"^[A-Za-z]:", path) or ".." in path.split("/"):
+            found.append("finding %d: path is not repository-relative: %s" % (number, path))
+    return found
+
+
+def as_text(built):
+    parts = [built["header"]]
+    for finding in built["selected"]:
+        parts.append("`%s:%s`\n\n%s" % (finding.get("path"), finding.get("line"), comment_body(finding)))
+    return "\n\n---\n\n".join(parts)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("result")
+    parser.add_argument("--only", help="comma-separated finding numbers")
+    parser.add_argument("--without-model", action="store_true")
+    parser.add_argument("--as-text", action="store_true")
+    args = parser.parse_args(argv)
+
+    path = Path(args.result)
+    try:
+        result = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        print("PROBLEM: result file unreadable: %s" % error)
+        return 1
+    if not isinstance(result, dict) or missing_keys(result):
+        print("PROBLEM: result file incomplete: %s" % (missing_keys(result) if isinstance(result, dict) else "not an object"))
+        return 1
+    only = None
+    if args.only:
+        try:
+            only = {int(x) for x in args.only.split(",")}
+        except ValueError:
+            parser.error("--only takes finding numbers separated by commas, such as 1,3")
+    built = build(result, only, with_model=not args.without_model)
+    if not built["selected"]:
+        print("Nothing to post.")
+        return 2
+    if not SHA.match(str(result.get("head", ""))):
+        print("PROBLEM: head is not a full commit SHA: %r" % result.get("head"))
+        return 1
+    found = relative_path_problems(built["selected"]) + problems(
+        [built["body"]] + [c["body"] for c in built["inline"]] + [c["path"] for c in built["inline"]]
+    )
+
+    if args.as_text:
+        # Text with a problem is not handed out for pasting either.
+        for problem in found:
+            print("PROBLEM:", problem)
+        if found:
+            return 1
+        print(as_text(built))
+        return 0
+
+    payload = {
+        "commit_id": result["head"],
+        "event": "COMMENT",
+        "body": built["body"],
+        "comments": built["inline"],
+    }
+    target = path.with_suffix(".payload.json")
+    target.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    print("Payload:", target)
+    print("Header:", built["header"])
+    print("Inline: %d, in the review body: %d" % (len(built["inline"]), len(built["outside"])))
+    for problem in found:
+        print("PROBLEM:", problem)
+    return 1 if found else 0
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.exit(main())
