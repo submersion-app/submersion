@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/divers/data/repositories/diver_merge_repository.dart';
 import 'package:submersion/features/divers/domain/misplaced_logbook.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -85,7 +86,7 @@ class _MisplacedLogbookBannerState
                 onPressed: busy ? null : () => _run(() => _switch(found)),
                 child: Text(l10n.divers_misplacedLogbook_switchTo),
               ),
-              if (found.canMerge)
+              if (found.canMerge && offersLogbookChanges)
                 FilledButton.tonal(
                   onPressed: busy
                       ? null

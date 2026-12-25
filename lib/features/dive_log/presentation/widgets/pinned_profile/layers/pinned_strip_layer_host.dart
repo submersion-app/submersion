@@ -212,16 +212,18 @@ class _PinnedStripLayerHostState extends ConsumerState<PinnedStripLayerHost> {
 
   /// [watchChartTankSeries], as one object while its sources are.
   EstimatedTankPressures? _tankSeries(String id) {
-    final estimated = ref.watch(
-      estimatedTankPressuresProvider(id).select((a) => a.value),
-    );
+    final showEstimates = watchShowEstimatedTankPressure(ref);
+    final estimated = showEstimates
+        ? ref.watch(estimatedTankPressuresProvider(id).select((a) => a.value))
+        : null;
     final measured = ref.watch(
       activeSourceTankPressuresProvider(id).select((a) => a.value),
     );
-    return _memo.remember('tanks', [
-      estimated,
-      measured,
-    ], () => chartTankSeries(estimated, measured));
+    return _memo.remember(
+      'tanks',
+      [estimated, measured, showEstimates],
+      () => chartTankSeries(estimated, measured, showEstimates: showEstimates),
+    );
   }
 
   /// The moment and depth of each photo or video placed on the profile,

@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/core/utils/currency_catalog.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/currency_picker.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/haptics/app_haptics.dart';
+import 'package:submersion/shared/widgets/view_only_lock.dart';
 
 const _tilePadding = EdgeInsetsDirectional.only(start: 8, end: 16);
 
@@ -118,16 +120,18 @@ class _CurrenciesPageState extends ConsumerState<CurrenciesPage> {
       appBar: AppBar(
         title: Text(l10n.settings_currencies_title),
         actions: [
-          IconButton(
-            key: const Key('currencies-reset'),
-            icon: const Icon(Icons.restart_alt),
-            tooltip: l10n.settings_currencies_reset,
-            onPressed: () => _reset(defaultCode, enabled),
-          ),
+          if (offersLogbookChanges)
+            IconButton(
+              key: const Key('currencies-reset'),
+              icon: const Icon(Icons.restart_alt),
+              tooltip: l10n.settings_currencies_reset,
+              onPressed: () => _reset(defaultCode, enabled),
+            ),
         ],
       ),
       body: CustomScrollView(
         slivers: [
+          const SliverToBoxAdapter(child: ViewOnlySettingsNote()),
           SliverToBoxAdapter(child: header(l10n.settings_currencies_enabled)),
           SliverToBoxAdapter(
             child: Padding(
@@ -149,16 +153,18 @@ class _CurrenciesPageState extends ConsumerState<CurrenciesPage> {
                 _reorder(enabled, oldIndex, newIndex),
             itemBuilder: (context, index) {
               final code = enabled[index];
-              return _EnabledCurrencyTile(
+              return ViewOnlyLock(
                 key: ValueKey('currency-enabled-$code'),
-                code: code,
-                index: index,
-                isDefault: code == defaultCode,
-                onSetDefault: () => _setDefault(code, enabled),
-                onDisable: () => _setEnabled([
-                  for (final c in enabled)
-                    if (c != code) c,
-                ]),
+                child: _EnabledCurrencyTile(
+                  code: code,
+                  index: index,
+                  isDefault: code == defaultCode,
+                  onSetDefault: () => _setDefault(code, enabled),
+                  onDisable: () => _setEnabled([
+                    for (final c in enabled)
+                      if (c != code) c,
+                  ]),
+                ),
               );
             },
           ),
@@ -193,20 +199,22 @@ class _CurrenciesPageState extends ConsumerState<CurrenciesPage> {
                 final name = isoCurrencyName(code);
                 // Laid out like an enabled row, with a gap where the drag
                 // handle sits, so codes and switches line up down the page.
-                return ListTile(
+                return ViewOnlyLock(
                   key: ValueKey('currency-other-$code'),
-                  contentPadding: _tilePadding,
-                  leading: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const SizedBox(width: _handleWidth),
-                      CurrencySymbolBox(code: code),
-                    ],
+                  child: ListTile(
+                    contentPadding: _tilePadding,
+                    leading: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const SizedBox(width: _handleWidth),
+                        CurrencySymbolBox(code: code),
+                      ],
+                    ),
+                    title: Text(code),
+                    subtitle: name == null ? null : Text(name),
+                    trailing: Switch(value: false, onChanged: (_) => enable()),
+                    onTap: enable,
                   ),
-                  title: Text(code),
-                  subtitle: name == null ? null : Text(name),
-                  trailing: Switch(value: false, onChanged: (_) => enable()),
-                  onTap: enable,
                 );
               },
             ),
@@ -222,7 +230,6 @@ class _CurrenciesPageState extends ConsumerState<CurrenciesPage> {
 /// currency's switch is locked on.
 class _EnabledCurrencyTile extends StatelessWidget {
   const _EnabledCurrencyTile({
-    super.key,
     required this.code,
     required this.index,
     required this.isDefault,

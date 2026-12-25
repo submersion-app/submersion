@@ -41,7 +41,7 @@ mixin _SpeciesDetailPageLayout
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _heroFor(species),
-          if (species.taxonomyClass != null) ...[
+          if (!species.isGroup && species.taxonomyClass != null) ...[
             const SizedBox(height: 8),
             _buildTaxonomyBadge(context, species.taxonomyClass!),
           ],

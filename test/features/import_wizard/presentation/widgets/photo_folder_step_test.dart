@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/features/import_wizard/data/adapters/universal_adapter.dart';
 import 'package:submersion/features/import_wizard/presentation/widgets/photo_folder_step.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -217,6 +218,32 @@ void main() {
       );
       // The count is still stated, so nothing is silently dropped.
       expect(find.text('1 photo referenced in this logbook'), findsOneWidget);
+    });
+  });
+
+  testWidgets('a desktop browser offers no folder it cannot read', (
+    tester,
+  ) async {
+    // On the web the target platform is the browser's operating system.
+    container.dispose();
+    container = ProviderContainer(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        deviceCapabilitiesProvider.overrideWithValue(DeviceCapabilities.web),
+      ],
+    );
+    await withPlatform(TargetPlatform.macOS, () async {
+      seedPictures(2);
+
+      await tester.pumpWidget(host(const PhotoFolderStep()));
+      await tester.pump();
+
+      expect(find.text('Choose photo folder...'), findsNothing);
+      expect(
+        find.textContaining('in the Submersion app on a computer'),
+        findsOneWidget,
+      );
+      expect(find.text('2 photos referenced in this logbook'), findsOneWidget);
     });
   });
 

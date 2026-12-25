@@ -35,6 +35,15 @@ void main() {
     expect(changeLogTableLabel(l, 'dive_dive_types'), 'Dive type');
   });
 
+  // Issue #5504: named in the diver's language, not by a humanized table.
+  test('a chart preset is named as its Settings page names it', () {
+    expect(changeLogTableLabel(l, 'chart_presets'), 'Chart presets');
+    expect(
+      changeLogTableLabel(AppLocalizationsDe(), 'chart_presets'),
+      'Diagramm-Voreinstellungen',
+    );
+  });
+
   test('the agent source has a label and an icon', () {
     expect(changeLogSourceLabel(l, ChangeLogSource.agent), 'Agent');
     expect(

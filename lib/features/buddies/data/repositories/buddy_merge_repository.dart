@@ -9,6 +9,7 @@ import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/buddies/data/repositories/buddy_card_columns.dart';
 import 'package:submersion/features/buddies/data/repositories/buddy_country_columns.dart';
 import 'package:submersion/features/buddies/data/repositories/buddy_affiliation_merge.dart';
+import 'package:submersion/features/buddies/data/repositories/buddy_merge_course_instructors.dart';
 import 'package:submersion/features/buddies/data/repositories/buddy_merge_snapshot.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart'
     as domain;
@@ -197,6 +198,7 @@ class BuddyMergeRepository {
       final documentOwners = <String, String>{};
       var mediaPeople = const MediaPeopleMergeSnapshot();
       var affiliations = const BuddyAffiliationMergeSnapshot();
+      var courseInstructors = const CourseInstructorMergeSnapshot();
       var placeLinks = const <String, String>{};
       var sellerLinks = const <String, SellerLinkSnapshot>{};
 
@@ -395,6 +397,14 @@ class BuddyMergeRepository {
           toBuddyId: survivorId,
           now: now,
         );
+        // Their course instructor links move to the survivor (#5728).
+        courseInstructors = await repointCourseInstructorsForMerge(
+          _db,
+          _syncRepository,
+          fromBuddyIds: duplicateIds,
+          toBuddyId: survivorId,
+          now: now,
+        );
         // Their people tags move to the survivor, and albums filtered on a
         // duplicate follow (issue #1745). Before the delete, whose cascade
         // would drop the tags untombstoned.
@@ -484,6 +494,7 @@ class BuddyMergeRepository {
           documentOriginalBuddyIds: documentOwners,
           mediaPeople: mediaPeople,
           affiliations: affiliations,
+          courseInstructors: courseInstructors,
           placeOriginalBuddyIds: placeLinks,
           sellerOriginals: sellerLinks,
         ),
@@ -637,6 +648,13 @@ class BuddyMergeRepository {
           _db,
           _syncRepository,
           snapshot.affiliations,
+          now: now,
+        );
+        // Course instructor links back (#5728).
+        await undoCourseInstructorMerge(
+          _db,
+          _syncRepository,
+          snapshot.courseInstructors,
           now: now,
         );
 

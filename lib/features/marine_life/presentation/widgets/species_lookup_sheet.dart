@@ -8,15 +8,18 @@ import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Opens the lookup sheet. Resolves to a [SpeciesLookupChosen] when the
 /// diver picked a taxon, a [SpeciesLookupCreateWithout] when they asked to
-/// skip the lookup, and null when they dismissed the sheet.
+/// skip the lookup, a [SpeciesLookupCreateGroup] when they asked for a group
+/// of animals, and null when they dismissed the sheet.
 ///
 /// Set [allowCreateWithout] to false when the caller has no name to fall
 /// back on, so the sheet does not offer to create a species out of an empty
-/// string.
+/// string. [allowCreateGroup] offers the group (issue #5692); it is off
+/// unless the caller has a name for it and acts on the answer.
 Future<SpeciesLookupOutcome?> showSpeciesLookupSheet(
   BuildContext context, {
   String initialQuery = '',
   bool allowCreateWithout = true,
+  bool allowCreateGroup = false,
 }) => showModalBottomSheet<SpeciesLookupOutcome>(
   context: context,
   isScrollControlled: true,
@@ -29,6 +32,7 @@ Future<SpeciesLookupOutcome?> showSpeciesLookupSheet(
     builder: (_, controller) => SpeciesLookupSheet(
       initialQuery: initialQuery,
       allowCreateWithout: allowCreateWithout,
+      allowCreateGroup: allowCreateGroup,
       scrollController: controller,
     ),
   ),
@@ -40,12 +44,14 @@ Future<SpeciesLookupOutcome?> showSpeciesLookupSheet(
 class SpeciesLookupSheet extends ConsumerStatefulWidget {
   final String initialQuery;
   final bool allowCreateWithout;
+  final bool allowCreateGroup;
   final ScrollController? scrollController;
 
   const SpeciesLookupSheet({
     super.key,
     required this.initialQuery,
     this.allowCreateWithout = true,
+    this.allowCreateGroup = false,
     this.scrollController,
   });
 
@@ -158,6 +164,15 @@ class _SpeciesLookupSheetState extends ConsumerState<SpeciesLookupSheet> {
             onPressed: () =>
                 Navigator.of(context).pop(const SpeciesLookupCreateWithout()),
             child: Text(l10n.marineLife_lookup_createWithout),
+          ),
+          const SizedBox(height: 8),
+        ],
+        if (widget.allowCreateGroup) ...[
+          OutlinedButton(
+            key: const ValueKey('lookup_create_group'),
+            onPressed: () =>
+                Navigator.of(context).pop(const SpeciesLookupCreateGroup()),
+            child: Text(l10n.marineLife_lookup_createGroup),
           ),
           const SizedBox(height: 8),
         ],

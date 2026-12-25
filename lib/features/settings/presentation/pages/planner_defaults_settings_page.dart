@@ -9,6 +9,7 @@ import 'package:submersion/features/settings/presentation/widgets/planner_rebrea
 import 'package:submersion/features/settings/presentation/widgets/settings_section_helpers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_units.dart';
+import 'package:submersion/shared/widgets/view_only_lock.dart';
 
 /// Global defaults for the dive planner's Setup accordion (issue #3552,
 /// follow-up to v304-307): Rates, Gas, Contingency, and DPV Team values a
@@ -42,6 +43,7 @@ class PlannerDefaultsSettingsContent extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          const ViewOnlySettingsNote(),
           buildSettingsSectionHeader(
             context,
             l10n.settings_decompression_header_plannerRates,
@@ -54,7 +56,7 @@ class PlannerDefaultsSettingsContent extends StatelessWidget {
           const SizedBox(height: 4),
           subtitle(l10n.settings_decompression_header_plannerRates_subtitle),
           const SizedBox(height: 8),
-          const PlannerRatesDefaultsSection(),
+          const ViewOnlyLock(child: PlannerRatesDefaultsSection()),
           const SizedBox(height: 24),
           buildSettingsSectionHeader(
             context,
@@ -68,7 +70,7 @@ class PlannerDefaultsSettingsContent extends StatelessWidget {
           const SizedBox(height: 4),
           subtitle(l10n.settings_decompression_header_plannerGas_subtitle),
           const SizedBox(height: 8),
-          const PlannerGasDefaultsSection(),
+          const ViewOnlyLock(child: PlannerGasDefaultsSection()),
           const SizedBox(height: 24),
           buildSettingsSectionHeader(
             context,
@@ -84,7 +86,7 @@ class PlannerDefaultsSettingsContent extends StatelessWidget {
             l10n.settings_decompression_header_plannerRebreather_subtitle,
           ),
           const SizedBox(height: 8),
-          const PlannerRebreatherDefaultsSection(),
+          const ViewOnlyLock(child: PlannerRebreatherDefaultsSection()),
           const SizedBox(height: 24),
           buildSettingsSectionHeader(
             context,
@@ -100,7 +102,7 @@ class PlannerDefaultsSettingsContent extends StatelessWidget {
             l10n.settings_decompression_header_plannerContingency_subtitle,
           ),
           const SizedBox(height: 8),
-          const PlannerContingencyDefaultsSection(),
+          const ViewOnlyLock(child: PlannerContingencyDefaultsSection()),
           const SizedBox(height: 24),
           buildSettingsSectionHeader(
             context,
@@ -114,7 +116,7 @@ class PlannerDefaultsSettingsContent extends StatelessWidget {
           const SizedBox(height: 4),
           subtitle(l10n.settings_decompression_header_plannerDpvTeam_subtitle),
           const SizedBox(height: 8),
-          const PlannerDpvTeamDefaultsSection(),
+          const ViewOnlyLock(child: PlannerDpvTeamDefaultsSection()),
         ],
       ),
     );
