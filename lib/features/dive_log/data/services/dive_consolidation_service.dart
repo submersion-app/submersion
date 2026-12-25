@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/features/dive_log/data/repositories/fill_card_links.dart';
 import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
@@ -535,6 +536,13 @@ class DiveConsolidationService {
               merged: tank,
               targetTankId: mergeInto,
               tankRows: keptTankRows,
+              now: now,
+            );
+            await foldFillCardInto(
+              _db,
+              _sync,
+              merged: tank,
+              targetTankId: mergeInto,
               now: now,
             );
           } else {

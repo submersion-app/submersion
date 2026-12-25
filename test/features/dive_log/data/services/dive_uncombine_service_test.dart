@@ -773,6 +773,91 @@ void main() {
       expect(await tankSeries.getSeriesForDive(mergedId), hasLength(1));
     });
 
+    group('fill cards (#6093)', () {
+      /// The (card, fills) on each of a dive's cylinders that has one.
+      Future<List<(String, int?)>> cardsOn(String diveId) async => [
+        for (final t in await (db.select(
+          db.diveTanks,
+        )..where((t) => t.diveId.equals(diveId))).get())
+          if (t.fillCardId case final card?) (card, t.fillCardFills),
+      ];
+
+      test('a cylinder only the later dive breathed takes its card', () async {
+        // Refilled in between, so two cylinders.
+        await seedDive(
+          'a',
+          entry: DateTime.utc(2026, 7, 1, 9),
+          startPressure: 200,
+          endPressure: 60,
+        );
+        await seedDive(
+          'b',
+          entry: DateTime.utc(2026, 7, 1, 10),
+          runtimeMin: 20,
+          startPressure: 200,
+          endPressure: 80,
+        );
+        final mergedId = (await merge.apply(['a', 'b'])).mergedDive.id;
+        final later = await (db.select(
+          db.gasSwitches,
+        )..where((t) => t.diveId.equals(mergedId))).get();
+        final first = later.reduce((a, b) => a.timestamp < b.timestamp ? a : b);
+        final last = later.reduce((a, b) => a.timestamp > b.timestamp ? a : b);
+        expect(first.tankId, isNot(last.tankId));
+        for (final (id, card) in [(first.tankId, 'c1'), (last.tankId, 'c2')]) {
+          await (db.update(db.diveTanks)..where((t) => t.id.equals(id))).write(
+            DiveTanksCompanion(
+              fillCardId: Value(card),
+              fillCardFills: const Value(1),
+            ),
+          );
+        }
+
+        final restoredId = (await service.separate(diveId: mergedId)).single;
+
+        expect(await cardsOn(mergedId), [('c1', 1)]);
+        expect(await cardsOn(restoredId), [('c2', 1)]);
+      });
+
+      test('a cylinder both breathed keeps it on the first dive', () async {
+        await seedDive(
+          'a',
+          entry: DateTime.utc(2026, 7, 1, 9),
+          startPressure: 207,
+          endPressure: 150,
+          pressures: const [
+            TankPressureSample(timestamp: 60, pressure: 205),
+            TankPressureSample(timestamp: 1700, pressure: 150),
+          ],
+        );
+        await seedDive(
+          'b',
+          entry: DateTime.utc(2026, 7, 1, 10),
+          runtimeMin: 20,
+          startPressure: 150,
+          endPressure: 88,
+          pressures: const [
+            TankPressureSample(timestamp: 60, pressure: 150),
+            TankPressureSample(timestamp: 1100, pressure: 90),
+          ],
+        );
+        final mergedId = (await merge.apply(['a', 'b'])).mergedDive.id;
+        await (db.update(
+          db.diveTanks,
+        )..where((t) => t.diveId.equals(mergedId))).write(
+          const DiveTanksCompanion(
+            fillCardId: Value('c1'),
+            fillCardFills: Value(2),
+          ),
+        );
+
+        final restoredId = (await service.separate(diveId: mergedId)).single;
+
+        expect(await cardsOn(mergedId), [('c1', 2)]);
+        expect(await cardsOn(restoredId), isEmpty);
+      });
+    });
+
     test('an unattributed series takes the only source of its segment '
         '(#2440)', () async {
       final mergedId = await mergeTwoImports();

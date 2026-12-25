@@ -78,6 +78,29 @@ void main() {
     );
   });
 
+  test('one cylinder logged twice keeps one card and one count', () {
+    const none = (cardId: null, fills: null);
+    // The first row with a card gives it.
+    expect(
+      foldFillCardLinks((cardId: 'a', fills: 1), (cardId: 'b', fills: 2)),
+      (cardId: 'a', fills: 1),
+    );
+    expect(foldFillCardLinks(none, (cardId: 'b', fills: 2)), (
+      cardId: 'b',
+      fills: 2,
+    ));
+    // Both naming one card is one fill recorded twice, not two fills.
+    expect(
+      foldFillCardLinks((cardId: 'a', fills: 1), (cardId: 'a', fills: 1)),
+      (cardId: 'a', fills: 1),
+    );
+    expect(
+      foldFillCardLinks((cardId: 'a', fills: 1), (cardId: 'a', fills: 2)),
+      (cardId: 'a', fills: 2),
+    );
+    expect(foldFillCardLinks(none, none), none);
+  });
+
   test('a twin set takes two fills, any other cylinder one', () {
     for (final role in TankRole.values) {
       expect(

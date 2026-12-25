@@ -64,7 +64,7 @@ bool sameCylinderGas(GasMix a, GasMix b) {
 /// Whether [tank] is the form's starter cylinder exactly as [starter]
 /// builds it, never touched since: no value the diver set by hand, no
 /// computer reading (a source index, a transmitter, another computer that
-/// logged it), no name, gear, regulator, trip slot or passport, and every
+/// logged it), no name, gear, regulator, trip slot, fill card or passport, and every
 /// value the form's default.
 ///
 /// Its source does not count: a merge attributes a cylinder the diver added
@@ -89,6 +89,7 @@ bool isUntouchedStarterCylinder(DiveTank tank, StarterCylinder starter) {
       tank.regulatorEquipmentId == null &&
       tank.extraRegulatorIds.isEmpty &&
       tank.tripCylinderId == null &&
+      tank.fillCardId == null &&
       tank.passportId == null &&
       tank.twinPassportId == null &&
       tank.usageDuration == null &&

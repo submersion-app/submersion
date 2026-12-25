@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -50,6 +52,23 @@ List<EquipmentItem> orderCardsForMix(List<EquipmentItem> cards, GasMix mix) =>
 /// otherwise: shops punch a card once per cylinder, and a twin set is two
 /// logged as one tank.
 int defaultFillsFor(TankRole role) => role == TankRole.twinSet ? 2 : 1;
+
+/// The fill card a tank row names and how many fills it took: both set, or
+/// both null.
+typedef FillCardLink = ({String? cardId, int? fills});
+
+/// What one row keeps when [later] folds into [earlier]: two recordings, or
+/// two halves, of one cylinder that was not refilled between them. The first
+/// row naming a card gives it. Both naming the same card is one fill
+/// recorded twice, so the larger count stands and the two never add up.
+FillCardLink foldFillCardLinks(FillCardLink earlier, FillCardLink later) {
+  if (earlier.cardId == null) return later;
+  if (earlier.cardId != later.cardId) return earlier;
+  return (
+    cardId: earlier.cardId,
+    fills: math.max(earlier.fills ?? 1, later.fills ?? 1),
+  );
+}
 
 /// The card to offer for [tank], or null: a pickable card for its gas,
 /// bought by the day of the dive. A card of the exact gas goes before an

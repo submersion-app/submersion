@@ -1,12 +1,12 @@
+import 'package:drift/drift.dart';
+
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/data/visibility/visibility_filter.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/dive_log/domain/services/fill_card_rules.dart';
 
-/// The fill card a tank row stores and how many fills it took (issue #6093):
-/// both set, or both null.
-typedef FillCardLink = ({String? cardId, int? fills});
-
-/// Decides which card links a dive save may store. Checked before the tank
+/// Decides which fill card links (issue #6093) a dive save may store. Checked before the tank
 /// rows are written, so a link to a card that is gone is dropped instead of
 /// failing the save on the foreign key.
 class FillCardLinkCheck {
@@ -54,5 +54,43 @@ Future<FillCardLinkCheck> loadFillCardLinkCheck(
   return FillCardLinkCheck(
     existing: existing,
     visible: existing.isEmpty ? existing : await cards(visibleOnly: true),
+  );
+}
+
+/// The [FillCardLink] a tank row stores.
+FillCardLink fillCardLinkOf(DiveTank row) =>
+    (cardId: row.fillCardId, fills: row.fillCardFills);
+
+/// Folds the card [merged] names into the tank [targetTankId], which now
+/// stands for both rows of one cylinder ([foldFillCardLinks]), and stages
+/// that tank when its link changed.
+Future<void> foldFillCardInto(
+  AppDatabase db,
+  SyncRepository sync, {
+  required DiveTank merged,
+  required String targetTankId,
+  required int now,
+}) async {
+  if (merged.fillCardId == null) return;
+  // Read now: an earlier secondary in this fold may have given it a card.
+  final target = await (db.select(
+    db.diveTanks,
+  )..where((t) => t.id.equals(targetTankId))).getSingleOrNull();
+  if (target == null) return;
+  final before = fillCardLinkOf(target);
+  final link = foldFillCardLinks(before, fillCardLinkOf(merged));
+  if (link == before) return;
+  await (db.update(
+    db.diveTanks,
+  )..where((t) => t.id.equals(targetTankId))).write(
+    DiveTanksCompanion(
+      fillCardId: Value(link.cardId),
+      fillCardFills: Value(link.fills),
+    ),
+  );
+  await sync.markRecordPending(
+    entityType: 'diveTanks',
+    recordId: targetTankId,
+    localUpdatedAt: now,
   );
 }

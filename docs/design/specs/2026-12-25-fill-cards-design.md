@@ -176,13 +176,14 @@ price per fill adds fills but no money.
 
 A fill happened once, so a copied tank row must not count it twice.
 
-- Duplicating a dive or a cylinder, the starter cylinder of a new dive and
-  the bulk tank template: no card.
+- The starter cylinder of a new dive and the bulk tank template: no card.
 - Splitting or uncombining a dive: a tank that lands in both parts keeps
-  its card on the first part only.
-- Consolidating dives: each tank row keeps its own link. Where two tank
-  rows fold into one, the result takes the card of the first that has one;
-  if both name the same card their counts add up.
+  its card on the first part that breathed it only.
+- Consolidating or combining dives, and merging a dive's duplicate
+  cylinders: each tank row keeps its own link. Where two tank rows fold
+  into one, they are two recordings of one cylinder that was not refilled,
+  so the result takes the card of the first that has one, and if both name
+  the same card the larger count, never the sum.
 - Bulk tank undo validates a restored link like any other write.
 - A tank with a card counts as edited by the diver, so a reparse or the
   unused-gas cleanup does not drop it.
