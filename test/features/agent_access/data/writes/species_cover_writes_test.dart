@@ -226,6 +226,12 @@ void main() {
       final block = await blockOf(deleteOp(entity, octopusCover));
       expect(block?.reason, BlockReason.notPermitted);
       expect(block?.detail, contains('set media_id to null'));
+      // Were a delete to get past the preview, it still takes nothing away.
+      expect(
+        () => h.writes.named(entity)!.delete(octopusCover, kDiverA),
+        throwsUnsupportedError,
+      );
+      expect(await row(octopusCover), isNotNull);
     });
   });
 
