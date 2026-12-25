@@ -1,0 +1,115 @@
+part of 'media_identification_service.dart';
+
+/// A way to reach a video's file.
+typedef VideoResolver = Future<VideoFileReader?> Function(MediaItem item);
+
+/// Scans of a server video's original (issue #6158), kept beside the queue
+/// they run in: the same library, so they share the service's private
+/// state.
+///
+/// A scan reads one version from start to end. The original is downloaded
+/// outside this queue, so it holds up nothing else: [awaitOriginal] when
+/// it is asked for, then [requestOriginal] once it is here, or
+/// [originalAbandoned].
+extension OriginalScans on MediaIdentificationService {
+  /// The original of [mediaId] was asked for: a scan of its smaller copy
+  /// stops, and none that nobody asked for starts, until the original is
+  /// here or given up. What was scanned already stays as it is.
+  void awaitOriginal(String mediaId) {
+    if (_disposed) return;
+    _awaitingOriginal.add(mediaId);
+    _supersede(mediaId);
+    _changed();
+  }
+
+  /// The original of [mediaId] is not coming: it is scanned as any other
+  /// video when next opened.
+  void originalAbandoned(String mediaId) {
+    if (_awaitingOriginal.remove(mediaId)) _changed();
+  }
+
+  /// Scans the original of [item], read through [resolveVideo]. It starts
+  /// over when the diver asked for that ([again]), or when what is stored
+  /// came from the smaller copy; otherwise it carries on.
+  ///
+  /// [onScreen] is whether the diver is looking at the video: if not, it is
+  /// scanned in the background, as one they left part way is.
+  Future<void> requestOriginal(
+    MediaItem item, {
+    GeoPoint? location,
+    required bool again,
+    required bool onScreen,
+    required VideoResolver resolveVideo,
+  }) {
+    _awaitingOriginal.remove(item.id);
+    if (_disposed || _settling.contains(item.id)) return Future<void>.value();
+    final running = _running;
+    if (!again &&
+        running != null &&
+        running.original &&
+        running.item.id == item.id) {
+      running.cancelled = false;
+      if (onScreen) running.carryOn = false;
+      return running.done.future;
+    }
+    _supersede(item.id);
+    // Too warm to scan in the background: none runs again until the next
+    // launch, so it is not left waiting.
+    if (!onScreen && _carryOnHot) {
+      _changed();
+      return Future<void>.value();
+    }
+    final job =
+        _Job.byViewer(
+            item,
+            location,
+            _databaseGeneration(),
+            byHand: true,
+            fresh: again,
+          )
+          ..asked = true
+          ..original = true
+          ..pickedReader = resolveVideo
+          ..carryOn = !onScreen;
+    (onScreen ? _waiting : _carryOnWaiting)[item.id] = job;
+    _changed();
+    _pump();
+    return job.done.future;
+  }
+
+  /// Ends every scan of the smaller copy of [mediaId], waiting or running,
+  /// and one of the original still waiting: another takes their place. A
+  /// Find species run's request stays in its lane, where it finds the
+  /// original's.
+  void _supersede(String mediaId) {
+    for (final lane in [_waiting, _carryOnWaiting]) {
+      lane.remove(mediaId)?.done.complete();
+    }
+    final running = _running;
+    if (running != null && running.item.id == mediaId && !running.original) {
+      running
+        ..cancelled = true
+        ..superseded = true;
+    }
+  }
+
+  /// Whether the original of [mediaId] is on its way, or waiting to be
+  /// scanned.
+  bool _originalDue(String mediaId) =>
+      _awaitingOriginal.contains(mediaId) ||
+      (_waiting[mediaId]?.original ?? false) ||
+      (_carryOnWaiting[mediaId]?.original ?? false);
+
+  /// Whether [run] read an original.
+  bool _readOriginal(MediaIdentificationRun? run) =>
+      _originalScans?.contains(run?.runId) ?? false;
+
+  /// The file [job] reads its video from; null, and [job] unreadable, when
+  /// there is none.
+  Future<VideoFileReader?> _readerFor(_Job job) async {
+    final resolve = job.pickedReader ?? job.resolveVideo ?? _resolveVideo;
+    final reader = await resolve(job.item);
+    if (reader == null) job.outcome = RunItemOutcome.unreadable;
+    return reader;
+  }
+}

@@ -20,6 +20,16 @@ extension _VideoScanning on MediaIdentificationService {
     required int generation,
   }) async {
     final manifest = pack.pack.manifest;
+    final ofOriginal = _readOriginal(run);
+    if (job.fromRun && ofOriginal) {
+      job.leftAlone = true;
+      return false;
+    }
+    if (job.original) {
+      // It starts over what the smaller copy found, and never what there
+      // is nothing of.
+      job.fresh = run != null && (job.fresh || !ofOriginal);
+    }
     // A fresh request scans from the start whatever the video needs.
     final action = job.fresh
         ? VideoRefreshAction.rescan
@@ -41,10 +51,22 @@ extension _VideoScanning on MediaIdentificationService {
         final renamed = await _identifications.runFor(job.item.id) ?? run;
         return _diversOnly(job, pack, cell, renamed, generation);
       case VideoRefreshAction.resume:
-        final reader = await (job.resolveVideo ?? _resolveVideo)(job.item);
-        if (reader == null) {
-          job.outcome = RunItemOutcome.unreadable;
-          return false;
+        final reader = await _readerFor(job);
+        if (reader == null) return false;
+        if (readsOriginal(reader) != ofOriginal) {
+          // One scan never mixes the versions (issue #6158): it waits for
+          // its own, unless the diver asked for this one.
+          if (!job.asked) return false;
+          job.fresh = true;
+          return _startOver(
+            job,
+            pack,
+            run,
+            stored,
+            reader,
+            cell: cell,
+            generation: generation,
+          );
         }
         var from = run!;
         final moved =
@@ -68,62 +90,89 @@ extension _VideoScanning on MediaIdentificationService {
         ];
         return _scanVideo(job, pack, cell, reader, from, generation, ahead);
       case VideoRefreshAction.rescan:
-        final reader = await (job.resolveVideo ?? _resolveVideo)(job.item);
-        if (reader == null) {
-          job.outcome = RunItemOutcome.unreadable;
-          return false;
-        }
-        // Dismissals come back only for a video that is looked at again.
-        var rows = stored;
-        if (job.fresh) {
-          // Its divers are found again from the start too (issue #5887).
-          await _diverTracks?.clear(job.item.id);
-          final reopened = await _reopen(job, stored);
-          if (reopened == null) return false;
-          rows = reopened;
-        }
-        // What the diver said about a fish (a decision, or a claim from
-        // the frame) is carried to the fresh track of the same fish; the
-        // app's own guesses are found again.
-        final carry = [
-          for (final i in rows)
-            if (i.saidByDiver) i,
-        ];
-        final dropped = [
-          for (final i in rows)
-            if (!carry.contains(i)) i.id,
-        ];
-        final start = MediaIdentificationRun(
-          mediaId: job.item.id,
-          packVersion: manifest.packVersion,
-          detectorId: videoRunDetectorId(manifest.detectorSetId),
-          classifierId: manifest.classifier.embeddingId,
-          locationCell: cell,
-          analysedAt: _now().toUtc(),
-          imageWidth: run?.imageWidth ?? 0,
-          imageHeight: run?.imageHeight ?? 0,
-          detectionCount: carry.length,
-          scannedMs: 0,
-          // Known already: the analysed stretches show from the start.
-          videoDurationMs: run?.videoDurationMs,
-          // A scan from the start is a new run here (issue #4876); its
-          // later chunks keep this id.
-          analysedBy: await _deviceId(),
-          runId: _newRunId(),
-          namingBars: NamingBars.fromNaming(manifest.naming),
+        // The app never puts the smaller copy's results in place of the
+        // original's by itself (issue #6158).
+        if (ofOriginal && !job.fresh && !job.asked) return false;
+        final reader = await _readerFor(job);
+        if (reader == null) return false;
+        return _startOver(
+          job,
+          pack,
+          run,
+          stored,
+          reader,
+          cell: cell,
+          generation: generation,
         );
-        if (_databaseGeneration() != generation) return false;
-        await _identifications.storeRun(
-          start,
-          insert: const [],
-          deleteIds: dropped,
-        );
-        await _embeddings.delete(dropped);
-        await _crops.delete(job.item.id, dropped);
-        // From here a job put back carries on rather than starting over.
-        job.freshStarted();
-        return _scanVideo(job, pack, cell, reader, start, generation, carry);
     }
+  }
+
+  /// Scans [job]'s video from the start through [reader], in place of
+  /// [run] and the rows [stored] with it.
+  Future<bool> _startOver(
+    _Job job,
+    LoadedPack pack,
+    MediaIdentificationRun? run,
+    List<MediaIdentification> stored,
+    VideoFileReader reader, {
+    required int? cell,
+    required int generation,
+  }) async {
+    final manifest = pack.pack.manifest;
+    // Dismissals come back only for a video that is looked at again.
+    var rows = stored;
+    if (job.fresh) {
+      // Its divers are found again from the start too (issue #5887).
+      await _diverTracks?.clear(job.item.id);
+      final reopened = await _reopen(job, stored);
+      if (reopened == null) return false;
+      rows = reopened;
+    }
+    // What the diver said about a fish (a decision, or a claim from
+    // the frame) is carried to the fresh track of the same fish; the
+    // app's own guesses are found again.
+    final carry = [
+      for (final i in rows)
+        if (i.saidByDiver) i,
+    ];
+    final dropped = [
+      for (final i in rows)
+        if (!carry.contains(i)) i.id,
+    ];
+    final runId = _newRunId();
+    final start = MediaIdentificationRun(
+      mediaId: job.item.id,
+      packVersion: manifest.packVersion,
+      detectorId: videoRunDetectorId(manifest.detectorSetId),
+      classifierId: manifest.classifier.embeddingId,
+      locationCell: cell,
+      analysedAt: _now().toUtc(),
+      imageWidth: run?.imageWidth ?? 0,
+      imageHeight: run?.imageHeight ?? 0,
+      detectionCount: carry.length,
+      scannedMs: 0,
+      // Known already: the analysed stretches show from the start.
+      videoDurationMs: run?.videoDurationMs,
+      // A scan from the start is a new run here (issue #4876); its
+      // later chunks keep this id.
+      analysedBy: await _deviceId(),
+      runId: runId,
+      namingBars: NamingBars.fromNaming(manifest.naming),
+    );
+    if (_databaseGeneration() != generation) return false;
+    final original = readsOriginal(reader);
+    await _originalScans?.started(runId, original: original);
+    await _identifications.storeRun(
+      start,
+      insert: const [],
+      deleteIds: dropped,
+    );
+    await _originalScans?.replaced(run?.runId);
+    await _embeddings.delete(dropped);
+    await _crops.delete(job.item.id, dropped);
+    // From here a job put back carries on rather than starting over.
+    job.freshStarted();
+    return _scanVideo(job, pack, cell, reader, start, generation, carry);
   }
 
   /// Whether a request for other media is waiting. One for this same video
@@ -167,6 +216,7 @@ extension _VideoScanning on MediaIdentificationService {
     List<MediaIdentification> carry, {
     bool fishWanted = true,
   }) async {
+    job.asked = false;
     final divers = await _videoDivers(job, pack);
     // One worker holds the candidate table for the whole scan; without it
     // each chunk's naming copies the table into a new isolate. A scan for

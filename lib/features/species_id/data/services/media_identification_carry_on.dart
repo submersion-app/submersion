@@ -37,6 +37,7 @@ extension CarryOnLane on MediaIdentificationService {
       // Media being settled for good is never taken up again.
       if (item.mediaType != MediaType.video ||
           isBusy(item.id) ||
+          _awaitingOriginal.contains(item.id) ||
           _settling.contains(item.id)) {
         continue;
       }
@@ -60,7 +61,8 @@ extension CarryOnLane on MediaIdentificationService {
   /// answered. Returns whether it did; otherwise [job] is the caller's to
   /// finish.
   bool _carryOnLeft(_Job job) {
-    if (!job.started ||
+    // An original was downloaded for its scan, begun or not (issue #6158).
+    if (!(job.started || job.original) ||
         job.fromRun ||
         job.carryOn ||
         job.item.mediaType != MediaType.video ||
@@ -75,7 +77,8 @@ extension CarryOnLane on MediaIdentificationService {
   /// resolver, once the device grew too warm, for media being settled, or
   /// in another logbook.
   bool _carryOnAgain(_Job job) {
-    final resolve = _resolveStoredVideo;
+    // A version picked by name is read to the end (issue #6158).
+    final resolve = job.pickedReader ?? _resolveStoredVideo;
     if (resolve == null ||
         _disposed ||
         _carryOnHot ||
@@ -85,16 +88,21 @@ extension CarryOnLane on MediaIdentificationService {
     }
     if (!job.done.isCompleted) job.done.complete();
     _carryOnWaiting = {
-      job.item.id: _Job.carriedOn(
-        job.item,
-        job.wasCarriedOn
-            ? job.carriedOnLocation
-            : job.location ?? job.carriedOnLocation,
-        job.generation,
-        resolve,
-        byHand: job.byHand,
-        wasFresh: job.wasFresh || job.fresh,
-      ),
+      job.item.id:
+          _Job.carriedOn(
+              job.item,
+              job.wasCarriedOn
+                  ? job.carriedOnLocation
+                  : job.location ?? job.carriedOnLocation,
+              job.generation,
+              resolve,
+              byHand: job.byHand,
+              wasFresh: job.wasFresh || job.fresh,
+            )
+            ..pickedReader = job.pickedReader
+            ..original = job.original
+            // One of the original not begun yet still starts over.
+            ..fresh = job.original && job.fresh,
       ..._carryOnWaiting,
     };
     return true;

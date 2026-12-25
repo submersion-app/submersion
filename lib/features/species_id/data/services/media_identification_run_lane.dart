@@ -45,11 +45,18 @@ extension RunLane on MediaIdentificationService {
     // run's job carries on from the stored stretches; one waiting gives up
     // its place. Cancelling the run hands the scan back.
     if (!fresh) {
-      if (running != null && running.carryOn && running.item.id == item.id) {
+      // One of the original keeps its place: the run leaves it alone
+      // (issue #6158).
+      if (running != null &&
+          running.carryOn &&
+          !running.original &&
+          running.item.id == item.id) {
         running.cancelled = true;
         job
           ..wasCarriedOn = true
           ..carriedOnLocation = running.location;
+      } else if (_carryOnWaiting[item.id]?.original ?? false) {
+        // Waiting its turn.
       } else if (_takeOverCarryOn(item.id) case final taken?) {
         job
           ..wasCarriedOn = true
@@ -178,6 +185,25 @@ class _Job {
   /// that joins it running sets it (issue #4872).
   bool byHand;
 
+  /// The diver tapped to have it analysed, and its scan has not begun:
+  /// unlike [byHand], never set because a scan was taken up again. Only
+  /// this may put one version's results in place of the other's (issue
+  /// #6158).
+  var asked = false;
+
+  /// Reads the version of the video the diver picked by name (issue
+  /// #6158), wherever the scan goes on; null reads what its lane reads.
+  VideoResolver? pickedReader;
+
+  /// It scans a server video's original, which was downloaded for it.
+  var original = false;
+
+  /// A scan of the original takes its place: it stops for good.
+  var superseded = false;
+
+  /// A run's request that found the video scanned from the original.
+  var leftAlone = false;
+
   /// Still to start over from the beginning: until its fresh start is
   /// stored ([freshStarted]), after which a job put back carries on.
   bool fresh;
@@ -256,6 +282,9 @@ class _Job {
           this.fresh || fresh,
         )
         ..wasFresh = wasFresh
+        ..asked = asked
+        ..pickedReader = pickedReader
+        ..original = original
         // Started already: left now, it carries on in the background,
         // from the place the scan it took over had, if any.
         ..started = started

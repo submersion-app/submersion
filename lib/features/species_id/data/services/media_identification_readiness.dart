@@ -11,6 +11,10 @@ extension Readiness on MediaIdentificationService {
   /// [read] is the items' runs and rows as the caller has read them already
   /// ([MediaIdentificationRepository.forMediaIdsWithRuns]), so they are not
   /// read twice; without it they are read here.
+  ///
+  /// A video scanned from the original, wholly or partly, is nothing to do
+  /// for a run, which leaves it alone (issue #6158). [originalsAsDone]
+  /// false judges it as any other, for saying how its scan stands.
   Future<Set<String>> upToDate(
     List<MediaItem> items, {
     required SpeciesPackManifest manifest,
@@ -20,6 +24,7 @@ extension Readiness on MediaIdentificationService {
       Map<String, List<MediaIdentification>>,
     )?
     read,
+    bool originalsAsDone = true,
   }) async {
     final ids = [for (final m in items) m.id];
     final (runs, stored) =
@@ -42,6 +47,10 @@ extension Readiness on MediaIdentificationService {
     for (final item in items) {
       final run = runs[item.id];
       if (run == null) continue;
+      if (originalsAsDone && _readOriginal(run)) {
+        current.add(item.id);
+        continue;
+      }
       final cell = _regionCell(manifest, locationOf(item));
       final madeHere = run.analysedBy == null || _madeBy(run, me);
       // Embeddings only choose between naming again and looking again,
@@ -92,7 +101,8 @@ extension Readiness on MediaIdentificationService {
   /// ([needsVideoDiverScan]). Empty with no diver model installed, and
   /// while the diver model is off after failing ([_peopleIsOff]): a run
   /// would do nothing for divers until the models load again. Apart from
-  /// [upToDate], which says nothing of divers.
+  /// [upToDate], which says nothing of divers. A video scanned from the
+  /// original is left out, since a run leaves it alone (issue #6158).
   Future<Set<String>> diversNeeded(List<MediaItem> items) async {
     if (items.isEmpty) return const {};
     final pack = _pack ??= await _loadPack();
@@ -112,7 +122,7 @@ extension Readiness on MediaIdentificationService {
             for (final item in items)
               if (item.mediaType == MediaType.video) item.id,
           ]);
-    return {
+    final needing = {
       for (final item in items)
         if (switch (item.mediaType) {
           MediaType.photo => photoChecks[item.id] != id,
@@ -126,6 +136,12 @@ extension Readiness on MediaIdentificationService {
         })
           item.id,
     };
+    if (_originalScans == null) return needing;
+    final runs = await _identifications.runsFor([
+      for (final item in items)
+        if (item.isVideo && needing.contains(item.id)) item.id,
+    ]);
+    return needing..removeWhere((id) => _readOriginal(runs[id]));
   }
 }
 

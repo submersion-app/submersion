@@ -20,6 +20,7 @@ import 'package:submersion/features/species_id/data/services/background_holds.da
 import 'package:submersion/features/species_id/data/services/crop_naming.dart';
 import 'package:submersion/features/species_id/data/services/identification_crop_store.dart';
 import 'package:submersion/features/species_id/data/services/memory_readout.dart';
+import 'package:submersion/features/species_id/data/services/original_scan_record.dart';
 import 'package:submersion/features/species_id/data/services/species_item_timing.dart';
 import 'package:submersion/features/species_id/data/services/video_crop_capper.dart';
 import 'package:submersion/features/species_id/data/services/video_diver_tracking.dart';
@@ -48,6 +49,7 @@ part 'media_identification_carry_on.dart';
 part 'media_identification_decision_writes.dart';
 part 'media_identification_divers.dart';
 part 'media_identification_fresh.dart';
+part 'media_identification_original.dart';
 part 'media_identification_queue.dart';
 part 'media_identification_readiness.dart';
 part 'media_identification_reads.dart';
@@ -89,6 +91,7 @@ class MediaIdentificationService {
     required Future<IdentificationImage?> Function(MediaItem item) resolveImage,
     Future<VideoFileReader?> Function(MediaItem item)? resolveVideo,
     Future<VideoFileReader?> Function(MediaItem item)? resolveStoredVideo,
+    OriginalScanRecord? originalScans,
     BackgroundHolds? holds,
     bool Function()? isForeground,
     Duration holdQuiet = const Duration(seconds: 3),
@@ -118,6 +121,7 @@ class MediaIdentificationService {
        _resolveImage = resolveImage,
        _resolveVideo = resolveVideo ?? ((_) async => null),
        _resolveStoredVideo = resolveStoredVideo,
+       _originalScans = originalScans,
        _holds = holds,
        _isForeground = isForeground ?? (() => false),
        _holdQuiet = holdQuiet,
@@ -162,6 +166,14 @@ class MediaIdentificationService {
   /// carried on in the background (issue #5334); null when the video has
   /// none. Without it a left video's scan stops, as it did before.
   final Future<VideoFileReader?> Function(MediaItem)? _resolveStoredVideo;
+
+  /// Which scans read a server video's original (issue #6158); null knows
+  /// of none.
+  final OriginalScanRecord? _originalScans;
+
+  /// Videos whose original is being downloaded to be scanned: no scan
+  /// nobody asked for starts on them ([OriginalScans.awaitOriginal]).
+  final _awaitingOriginal = <String>{};
 
   /// What the diver is using now that background scans wait for (issue
   /// #5334); this service's live naming takes one while it lasts.
@@ -319,17 +331,23 @@ class MediaIdentificationService {
   /// photos are identified on opening. [fresh] is the diver asking for it
   /// again from the start: analysed whatever it needs, dismissals brought
   /// back ([reopenDismissed]), and nothing tagged by the app after it.
+  ///
+  /// [resolveVideo] reads a version of the video the diver picked by name
+  /// (issue #6158), in place of the file the player holds.
   Future<void> request(
     MediaItem item, {
     GeoPoint? location,
     bool byHand = false,
     bool fresh = false,
+    VideoResolver? resolveVideo,
   }) {
     if (_disposed) return Future<void>.value();
     final running = _running;
     // A fresh request never joins the one running: it starts over after it.
+    // Nor does any join one that is making way for the original.
     if (!fresh &&
         running != null &&
+        !running.superseded &&
         running.item.id == item.id &&
         (location == null || location == running.location)) {
       // Back on a video whose scan was told to stop: it carries on, in a
@@ -366,6 +384,12 @@ class MediaIdentificationService {
             byHand: byHand || fresh,
             fresh: fresh,
           );
+    if (byHand || fresh) job.asked = true;
+    if (fresh || resolveVideo != null) {
+      job
+        ..pickedReader = resolveVideo
+        ..original = false;
+    }
     // In place of a scan carried on in the background (issue #5334): it is
     // that scan, started already, so leaving before it runs hands it back,
     // and it finishes whether or not media are identified on opening. It
@@ -377,6 +401,12 @@ class MediaIdentificationService {
         ..byHand = true
         ..wasFresh = job.wasFresh || carried.wasFresh
         ..carriedOnLocation = carried.location;
+      if (resolveVideo == null && carried.pickedReader != null) {
+        job
+          ..pickedReader = carried.pickedReader
+          ..original = carried.original
+          ..fresh = carried.fresh;
+      }
     }
     // Re-inserting moves it to the newest end.
     _waiting[item.id] = job;
@@ -716,6 +746,11 @@ class MediaIdentificationService {
       }
       if (video && !_videoRuns()) {
         job.outcome = RunItemOutcome.skipped;
+        return false;
+      }
+      // Its original is on its way, or waiting to be scanned: nothing reads
+      // the smaller copy meanwhile unless the diver picks it (issue #6158).
+      if (video && !job.original && !job.asked && _originalDue(item.id)) {
         return false;
       }
       // A carried-on scan was started already, on opening or by hand: it
