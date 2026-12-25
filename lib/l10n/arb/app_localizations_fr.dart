@@ -76264,7 +76264,8 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other:
           '$count courants après une jonction sont seulement suggérés : vérifie-les',
-      one: '1 courant après une jonction est seulement suggéré : vérifie-le',
+      one:
+          '$count courant après une jonction est seulement suggéré : vérifie-le',
     );
     return '$_temp0';
   }

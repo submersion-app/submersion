@@ -21727,7 +21727,7 @@
   "plannerOverhead_current_ok": "Correct",
   "plannerOverhead_start_ignored": "{label} n'est pas atteinte avant ce segment, il continue donc depuis le dernier point",
   "plannerOverhead_move_blocked": "Non déplacé : un segment part de {label}, il faut donc atteindre {label} avant",
-  "plannerOverhead_result_checkCurrents": "{count, plural, one{1 courant après une jonction est seulement suggéré : vérifie-le} other{{count} courants après une jonction sont seulement suggérés : vérifie-les}}",
+  "plannerOverhead_result_checkCurrents": "{count, plural, one{{count} courant après une jonction est seulement suggéré : vérifie-le} other{{count} courants après une jonction sont seulement suggérés : vérifie-les}}",
   "plannerOverhead_pace": "Allure de l'équipe",
   "plannerOverhead_paceHelp": "La vitesse de nage du plongeur le plus lent. Utilisée seulement là où une galerie a un courant.",
   "plannerOverhead_marker_label": "Nom de la jonction",

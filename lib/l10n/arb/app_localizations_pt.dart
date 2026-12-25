@@ -76024,9 +76024,9 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count segmentos começam em $label. Sem esta junção eles continuam a partir do último ponto.',
+          '$count segmentos começam em $label. Sem esta junção eles seguem a partir do último ponto.',
       one:
-          'Um segmento começa em $label. Sem esta junção ele continua a partir do último ponto.',
+          'Um segmento começa em $label. Sem esta junção ele segue a partir do último ponto.',
     );
     return '$_temp0';
   }
@@ -76074,7 +76074,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String plannerOverhead_start_ignored(String label) {
-    return '$label não é alcançada antes deste segmento, por isso ele continua a partir do último ponto';
+    return '$label não é alcançada antes deste segmento, por isso ele segue a partir do último ponto';
   }
 
   @override
@@ -76089,7 +76089,8 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other:
           '$count correntes depois de uma junção são apenas sugeridas: verifique-as',
-      one: '1 corrente depois de uma junção é apenas sugerida: verifique-a',
+      one:
+          '$count corrente depois de uma junção é apenas sugerida: verifique-a',
     );
     return '$_temp0';
   }

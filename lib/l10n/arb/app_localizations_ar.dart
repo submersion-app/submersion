@@ -77337,6 +77337,9 @@ class AppLocalizationsAr extends AppLocalizations {
       locale: localeName,
       other:
           'عدد المقاطع التي تبدأ من $label: $count. بدون هذا التقاطع تُكمل من آخر نقطة.',
+      many: '$count مقطعًا تبدأ من $label. بدون هذا التقاطع تُكمل من آخر نقطة.',
+      few: '$count مقاطع تبدأ من $label. بدون هذا التقاطع تُكمل من آخر نقطة.',
+      two: 'مقطعان يبدآن من $label. بدون هذا التقاطع يُكملان من آخر نقطة.',
       one: 'مقطع واحد يبدأ من $label. بدون هذا التقاطع يُكمل من آخر نقطة.',
     );
     return '$_temp0';
@@ -77399,6 +77402,9 @@ class AppLocalizationsAr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'عدد التيارات المقترحة فقط بعد التقاطعات: $count. تحقق منها',
+      many: '$count تيارًا بعد التقاطعات مقترحة فقط: تحقق منها',
+      few: '$count تيارات بعد التقاطعات مقترحة فقط: تحقق منها',
+      two: 'تياران بعد التقاطعات مقترحان فقط: تحقق منهما',
       one: 'تيار واحد بعد تقاطع مقترح فقط: تحقق منه',
     );
     return '$_temp0';
