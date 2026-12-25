@@ -6,6 +6,8 @@ import 'package:path/path.dart' as p;
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/marine_life/data/repositories/species_cover_repository.dart';
+import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
 import 'package:submersion/features/marine_life/data/services/species_cover_adopter.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
 import 'package:submersion/features/marine_life/domain/entities/species_crop.dart';
@@ -14,9 +16,14 @@ import 'package:submersion/features/marine_life/presentation/providers/species_c
 import 'package:submersion/features/marine_life/presentation/providers/species_cover_providers.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_gallery_providers.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_providers.dart';
+import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_species_repository.dart';
 import 'package:submersion/features/media/data/services/media_file_types.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
 
 import '../../../../helpers/mock_providers.dart';
+import '../../../../helpers/test_database.dart';
+import '../../../media/data/repositories/species_photo_fixtures.dart';
 
 Species _species(String id, String scientificName) => Species(
   id: id,
@@ -221,6 +228,65 @@ void main() {
     c.listen(provider, (_, _) {});
     await expectLater(c.read(provider.future), throwsStateError);
     expect(adopter.calls, isEmpty);
+  });
+
+  // The Species page behind this one holds the pictures, but is off screen,
+  // so they are not kept up to date between two readings.
+  test('a species given a picture since the last reading has one', () async {
+    await setUpTestDatabase();
+    addTearDown(tearDownTestDatabase);
+    await insertTestDiver('d1');
+    await insertTestSpecies(id: 'octopus', name: 'Common Octopus');
+    await SpeciesRepository().updateSpecies(
+      _species('octopus', 'Octopus vulgaris'),
+    );
+    scan = (_) async => [octopus];
+    final c = ProviderContainer(
+      overrides: [
+        currentDiverIdProvider.overrideWith((ref) => diver),
+        folderPhotoScannerProvider.overrideWithValue((path) => scan(path)),
+      ],
+    );
+    addTearDown(c.dispose);
+    final behind = [
+      c.listen(speciesPicturesProvider, (_, _) {}),
+      c.listen(speciesPicturesCompleteProvider, (_, _) {}),
+    ];
+    await c.read(speciesPicturesProvider.future);
+    await c.read(speciesPicturesCompleteProvider.future);
+    for (final sub in behind) {
+      sub.pause();
+    }
+    await open(c);
+    expect(planOf(c).ready.single.ticked, isTrue);
+
+    final at = DateTime.utc(2024, 3, 14);
+    final media = await MediaRepository().createMedia(
+      MediaItem(
+        id: '',
+        filePath: octopus,
+        mediaType: MediaType.photo,
+        retainInLibrary: true,
+        takenAt: at,
+        createdAt: at,
+        updatedAt: at,
+      ),
+    );
+    await MediaSpeciesRepository().addTag(
+      mediaId: media.id,
+      speciesId: 'octopus',
+    );
+    await SpeciesCoverRepository().setCover(
+      diverId: 'd1',
+      speciesId: 'octopus',
+      mediaId: media.id,
+    );
+    await pumpEventQueue();
+    c.invalidate(provider);
+    await c.read(provider.future);
+
+    expect(planOf(c).ready, isEmpty);
+    expect(planOf(c).covered.single.ticked, isFalse);
   });
 
   group('the app scanner', () {

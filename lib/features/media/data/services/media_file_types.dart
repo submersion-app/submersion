@@ -51,13 +51,12 @@ Future<List<String>> scanFolderForMediaFiles(String rootPath) async {
   final results = <String>[];
   final dir = Directory(rootPath);
   if (!dir.existsSync()) return results;
+  // Opened once by itself, which throws when it may not be. Below, an error's
+  // path cannot tell this folder from one inside it: Windows adds `\*` to it.
+  await dir.list(followLinks: false).isEmpty;
   final entities = dir
       .list(recursive: true, followLinks: false)
-      .handleError(
-        (Object _) {},
-        test: (e) =>
-            e is FileSystemException && !p.equals(e.path ?? rootPath, rootPath),
-      );
+      .handleError((Object _) {}, test: (e) => e is FileSystemException);
   await for (final entity in entities) {
     if (entity is! File || !isLinkableMediaPath(entity.path)) continue;
     final relative = p.split(p.relative(entity.path, from: rootPath));

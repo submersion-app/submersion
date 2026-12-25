@@ -130,6 +130,32 @@ void main() {
     expect((saved.mediaId, saved.identificationId), (second, null));
   });
 
+  test('naming the photo a crop is from shows the whole photo', () async {
+    final media = await photo(dive: 'd1');
+    await SpeciesCoverRepository().setCover(
+      diverId: kDiverA,
+      speciesId: 'octopus',
+      mediaId: media,
+      identificationId: 'crop-1',
+    );
+
+    final plan = await h.preview([
+      updateOp(entity, octopusCover, {'media_id': media}),
+    ]);
+    expect(plan.items.single.fields.keys, ['identification_id']);
+    await h.apply(plan);
+
+    final saved = (await row(octopusCover))!;
+    expect((saved.mediaId, saved.identificationId), (media, null));
+
+    // With no crop left to drop, naming it again changes nothing.
+    final again = await h.preview([
+      updateOp(entity, octopusCover, {'media_id': media}),
+    ]);
+    expect(again.items, isEmpty);
+    expect(again.unchanged, hasLength(1));
+  });
+
   test('null clears the cover and keeps the row', () async {
     await h.run([choose(await photo(dive: 'd1'))]);
 

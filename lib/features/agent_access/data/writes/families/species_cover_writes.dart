@@ -53,6 +53,10 @@ class SpeciesCoverWrites extends WritableEntry {
   @override
   Set<String> get createOnly => const {_species};
 
+  /// Naming the photo a crop is from still drops the crop.
+  @override
+  Set<String> get effectFields => const {_media};
+
   /// So the confirm dialog can show the title in the diver's language.
   @override
   Set<String> get displayContext => const {_species};

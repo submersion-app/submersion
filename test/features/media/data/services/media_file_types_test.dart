@@ -4,6 +4,26 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:submersion/features/media/data/services/media_file_types.dart';
 
+/// A folder that may not be opened, as Windows reports it: the error names
+/// the pattern it searched for, not the folder.
+class _LockedOnWindows extends Fake implements Directory {
+  _LockedOnWindows(this.path);
+
+  @override
+  final String path;
+
+  @override
+  bool existsSync() => true;
+
+  @override
+  Stream<FileSystemEntity> list({
+    bool recursive = false,
+    bool followLinks = true,
+  }) => Stream.error(
+    FileSystemException('Directory listing failed', p.join(path, '*')),
+  );
+}
+
 void main() {
   group('isLinkableMediaPath', () {
     test('accepts photo and video extensions in any case', () {
@@ -100,6 +120,16 @@ void main() {
         throwsA(isA<FileSystemException>()),
       );
     }, skip: noChmod);
+
+    test('throws when Windows may not open the folder itself', () async {
+      await IOOverrides.runZoned(
+        () => expectLater(
+          scanFolderForMediaFiles(root.path),
+          throwsA(isA<FileSystemException>()),
+        ),
+        createDirectory: _LockedOnWindows.new,
+      );
+    });
 
     test('returns nothing for a folder that does not exist', () async {
       final found = await scanFolderForMediaFiles(p.join(root.path, 'gone'));

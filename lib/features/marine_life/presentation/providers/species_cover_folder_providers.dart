@@ -109,10 +109,13 @@ class SpeciesCoverFolderNotifier extends AsyncNotifier<FolderCoverState> {
     final diverId = ref.read(currentDiverIdProvider);
     if (diverId == null) throw StateError('No current diver');
     _diverId = diverId;
+    // The Species page behind this one holds these paused, so they answer
+    // from before the covers the last folder set unless they catch up.
+    final container = ref.container;
     final (species, pictures, complete) = await (
-      ref.read(allSpeciesProvider.future),
-      ref.read(speciesPicturesProvider.future),
-      ref.read(speciesPicturesCompleteProvider.future),
+      container.awaitCaughtUpFuture(allSpeciesProvider.future),
+      container.awaitCaughtUpFuture(speciesPicturesProvider.future),
+      container.awaitCaughtUpFuture(speciesPicturesCompleteProvider.future),
     ).wait;
     return FolderCoverReview(
       buildFolderCoverPlan(

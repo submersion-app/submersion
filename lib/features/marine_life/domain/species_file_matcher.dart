@@ -1,5 +1,6 @@
 import 'package:path/path.dart' as p;
 
+import 'package:submersion/core/text/fuzzy_match.dart';
 import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
 
@@ -28,13 +29,15 @@ final _word = RegExp(
   unicode: true,
 );
 
+/// The words of [text] in lower case and without accents, which a Mac stores
+/// apart from their letters in a file name.
 List<String> _wordsOf(String text) => [
-  for (final match in _word.allMatches(text.toLowerCase())) match[0]!,
+  for (final match in _word.allMatches(foldForSearch(text))) match[0]!,
 ];
 
 /// Matches each of [paths] to the species whose full scientific name its
-/// file name holds as whole words in a row, ignoring case and what stands
-/// between them. The folder's name counts for nothing.
+/// file name holds as whole words in a row, ignoring case, accents and what
+/// stands between them. The folder's name counts for nothing.
 ///
 /// The name with most words wins, so a subspecies is preferred to its
 /// species; between equals, the one named first. Groups have no scientific

@@ -57,6 +57,18 @@ void main() {
     }
   });
 
+  // A Mac stores an accented letter as the letter and its accent.
+  test('an accent counts the same however it is written, or left out', () {
+    final quillwort = _species('quillwort', 'Iso\u00ebtes lacustris');
+    for (final name in [
+      'Iso\u00ebtes lacustris.jpg',
+      'Isoe\u0308tes lacustris.jpg',
+      'isoetes_lacustris.jpg',
+    ]) {
+      expect(matchOf(name, [quillwort]), 'quillwort', reason: name);
+    }
+  });
+
   group('a name does not match with', () {
     for (final name in [
       'Octopus vulgarisimus.jpg',
