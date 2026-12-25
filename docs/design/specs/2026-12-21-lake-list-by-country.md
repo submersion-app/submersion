@@ -18,7 +18,9 @@ folded; the countries the diver opens stay open across restarts.
   grouping needs no localisation and is tested on its own.
 - **Country names** (`presentation/lake_country_name.dart`): the CLDR name in
   the app's UI language (`cldrCountryDisplayNames`), else the English name
-  from `isoCountryNames`, else the code itself.
+  from `isoCountryNames`, else the English CLDR name
+  (`cldrEnglishCountryNames`), which also covers the territories the site
+  field does not suggest (Greenland, the Faroe Islands), else the code itself.
 - **Open countries** (`presentation/providers/lake_list_folds_provider.dart`):
   a notifier holding the set of open country codes, stored per device in
   SharedPreferences under `lake_list_open_countries`. Writes run one after
