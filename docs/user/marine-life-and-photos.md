@@ -99,6 +99,18 @@ Any [groups](#groups-when-you-cannot-name-the-species) you have logged are liste
 
 **Practice**, the **Species map** and **Manage catalog** are in the menu at the top of the page.
 
+#### Covers from a folder
+
+On a computer, the menu's **Covers from a folder** sets many covers at once from a folder of pictures, such as fish ID shots. Put each species' scientific name in its file name, for example `Octopus vulgaris.jpg`. Capitals, numbers, other words and what separates them do not matter, so `IMG_2041_octopus-vulgaris 2.jpg` matches too.
+
+After you choose the folder, a page lists what was found in it and its subfolders, and nothing changes until you press **Set covers**:
+
+- **Ready to set**: species with no picture yet, already ticked.
+- **Already have a picture**: the picture you have beside the new one, not ticked. Tick the ones to replace.
+- **Matched no species**: files whose names hold no scientific name in your catalog.
+
+When several files name one species, tap the one you want. The files stay where they are and Submersion links to them, so keep the folder in place. With [Media Sync](media-sync.md) on, covers are copied to your cloud storage and show on your phone too.
+
 ### A species' page
 
 A species' page opens on a large picture of the animal. For a crop of a photo, the page shows the original photo zoomed to the animal, so it stays sharp; when the original is not on this device it shows the stored crop. Below it, a strip holds every crop of the species, one per photo, newest first. Tap one to open the photo, or the video at the moment the animal appears. Long-press (or right-click) a crop to **Use as cover**, or to **Remove cover**. Covers are yours alone and sync to your other devices.
