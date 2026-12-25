@@ -241,7 +241,6 @@ import 'package:submersion/features/tracks/domain/track_kind.dart';
 import 'package:submersion/features/tracks/presentation/pages/tracks_map_page.dart';
 import 'package:submersion/features/tracks/presentation/pages/tracks_page.dart';
 import 'package:submersion/features/weight_planner/presentation/pages/weight_planner_page.dart';
-import 'package:submersion/features/deco_calculator/presentation/pages/deco_calculator_page.dart';
 import 'package:submersion/features/gas_calculators/presentation/gas_calculator_tools.dart';
 import 'package:submersion/features/gas_calculators/presentation/pages/blender_settings_page.dart';
 import 'package:submersion/features/gas_calculators/presentation/pages/blender_invoice_archive_detail_page.dart';
@@ -286,6 +285,7 @@ import 'package:submersion/core/router/view_only_routes.dart';
 import 'package:submersion/core/router/web_unavailable_routes.dart';
 import 'package:submersion/shared/widgets/view_only_page.dart';
 import 'package:submersion/core/router/dive_day_location.dart';
+import 'package:submersion/core/router/retired_planning_tools.dart';
 import 'package:submersion/features/dive_day/presentation/dive_day_availability.dart';
 import 'package:submersion/features/dive_day/presentation/pages/dive_day_page.dart';
 import 'package:submersion/shared/widgets/web_unavailable_page.dart';
@@ -444,6 +444,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/planning',
                 name: 'planning',
+                // The hub with a removed tool selected (?tool=<id>).
+                redirect: (context, state) =>
+                    retiredPlanningToolRedirect(state.uri),
                 pageBuilder: (context, state) {
                   // The hub is the landing surface on every width; the shell
                   // decides how much width it gets.
@@ -494,10 +497,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     name: 'plannedDives',
                     builder: (context, state) => const PlannedDivesPage(),
                   ),
+                  // The Deco Calculator was removed in favour of the Dive
+                  // Planner (#6135); keep old deep links working.
                   GoRoute(
                     path: 'deco-calculator',
-                    name: 'decoCalculator',
-                    builder: (context, state) => const DecoCalculatorPage(),
+                    redirect: (context, state) =>
+                        kRetiredPlanningToolLocations['deco-calculator'],
                   ),
                   GoRoute(
                     path: 'gas-calculators',
