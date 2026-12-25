@@ -2,14 +2,14 @@ import 'package:drift/drift.dart' show Value;
 
 import 'package:submersion/features/media/data/parsers/manifest_entry.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
-import 'package:submersion/features/media/data/services/manifest_duplicate_merge.dart';
 import 'package:submersion/features/media/data/services/manifest_entry_rekey.dart';
 import 'package:submersion/features/media/data/synology/synology_share_link.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 
 /// The photo a Synology API URL names across every album of its NAS:
-/// origin, prefix and item id, without the share code (issue #5983). Null
-/// for any other URL.
+/// origin and item id, without the share code (issue #5983). Null for any
+/// other URL.
 String? synologyNasItemIdentity(String url) {
   final uri = Uri.tryParse(url);
   if (uri == null) return null;
@@ -20,10 +20,18 @@ String? synologyNasItemIdentity(String url) {
 
 /// Who owns a row of another album, as far as this device knows.
 enum CrossAlbumOwner {
-  /// A subscription this device has.
+  /// A subscription this device polls.
   live,
 
-  /// A subscription that was deleted (its tombstone is here), or none.
+  /// A subscription this device polls and has not been able to read for a
+  /// while, or never: its share was revoked, or its password is not saved
+  /// here (passwords stay on the device). Its rows do not load here.
+  unreadable,
+
+  /// A subscription the diver paused, or a one-off import's.
+  paused,
+
+  /// A subscription that was deleted, or none.
   gone,
 
   /// A subscription this device has not received yet: neither its row nor
@@ -64,19 +72,25 @@ class CrossAlbumPlan {
 /// the rows of the same NAS outside it.
 ///
 /// An entry whose photo has an active row of a live album, or any row of an
-/// album not received yet, is held elsewhere. Otherwise a missing row of a
-/// live album or a row of a deleted one is taken over, the oldest first so
-/// every device picks the same. Entries with no Synology identity, and those
-/// no row knows, are fresh.
+/// album not received yet, is held elsewhere, unless that row shows a
+/// preview (its album allows no downloads) and the entry the original.
+/// Otherwise the row is taken over: an active one first, then the oldest,
+/// so every device picks the same. Entries with no Synology identity, and
+/// those no row knows, are fresh; a row whose file name or pixel size
+/// disagree with the entry's is another photo (a rebuilt Synology database
+/// gives its ids out again).
+///
+/// [takesOver] false is for a one-off import, which moves no rows: what a
+/// live or paused album shows is held, and anything else is imported.
 CrossAlbumPlan planSynologyCrossAlbum(
   List<ManifestEntry> entries,
-  List<CrossAlbumRow> others,
-) {
+  List<CrossAlbumRow> others, {
+  bool takesOver = true,
+}) {
   if (entries.isEmpty) return CrossAlbumPlan.empty;
   final byItem = <String, List<CrossAlbumRow>>{};
   for (final other in others) {
-    final url = other.row.url;
-    final item = url == null ? null : synologyNasItemIdentity(url);
+    final item = synologyItemOf(other.row);
     if (item == null) continue;
     (byItem[item] ??= []).add(other);
   }
@@ -85,24 +99,19 @@ CrossAlbumPlan planSynologyCrossAlbum(
   final fresh = <ManifestEntry>[];
   for (final entry in entries) {
     final item = synologyNasItemIdentity(entry.url);
-    final candidates = item == null ? null : byItem[item];
-    if (candidates == null || candidates.isEmpty) {
-      fresh.add(entry);
-      continue;
-    }
-    final holds = candidates.any(
-      (c) =>
-          c.owner == CrossAlbumOwner.unknown ||
-          (c.owner == CrossAlbumOwner.live && !c.row.isOrphaned),
-    );
-    if (holds) {
+    final candidates = [
+      for (final c in byItem[item] ?? const <CrossAlbumRow>[])
+        if (!synologyEntryDisagrees(c.row, entry)) c,
+    ];
+    if (candidates.any((c) => _holds(c, entry, takesOver: takesOver))) {
       held.add(entry);
       continue;
     }
     final free = [
-      for (final c in candidates)
-        if (!takeOver.containsKey(c.row.id)) c.row,
-    ]..sort(_oldestFirst);
+      if (takesOver)
+        for (final c in candidates)
+          if (!takeOver.containsKey(c.row.id)) c.row,
+    ]..sort(_activeThenOldest);
     if (free.isEmpty) {
       fresh.add(entry);
     } else {
@@ -112,48 +121,107 @@ CrossAlbumPlan planSynologyCrossAlbum(
   return CrossAlbumPlan(heldElsewhere: held, takeOver: takeOver, fresh: fresh);
 }
 
+bool _holds(CrossAlbumRow c, ManifestEntry entry, {required bool takesOver}) {
+  if (c.owner == CrossAlbumOwner.unknown) return true;
+  if (c.row.isOrphaned) return false;
+  if (!takesOver) {
+    return c.owner == CrossAlbumOwner.live || c.owner == CrossAlbumOwner.paused;
+  }
+  return c.owner == CrossAlbumOwner.live &&
+      (_offersOriginal(c.row.url) || !_offersOriginal(entry.url));
+}
+
+/// The NAS item [row] shows, as [synologyNasItemIdentity] gives it.
+String? synologyItemOf(MediaItem row) {
+  final url = row.url;
+  return url == null ? null : synologyNasItemIdentity(url);
+}
+
+/// The items [entries] name, as [synologyNasItemIdentity] gives them.
+Set<String> synologyItemsOf(Iterable<ManifestEntry> entries) => {
+  for (final e in entries) ?synologyNasItemIdentity(e.url),
+};
+
+/// Whether [entry] cannot be the file [row] shows although both name one
+/// item.
+bool synologyEntryDisagrees(MediaItem row, ManifestEntry entry) =>
+    manifestFilesDisagree(
+      (name: row.originalFilename, width: row.width, height: row.height),
+      (name: entry.filename, width: entry.width, height: entry.height),
+    );
+
+bool _offersOriginal(String? url) {
+  final uri = url == null ? null : Uri.tryParse(url);
+  return uri != null && SynologyShareLink.offersOriginal(uri);
+}
+
 /// [rows] without those on another diver's dive than [diverId]'s: in a
 /// logbook of several divers, each diver's album keeps its own row of a
 /// photo they share, and neither holds it for the other. A row with no
-/// dive, or on a dive with no diver, stays; a null [diverId] keeps all.
+/// dive, or on any dive of the diver's or of no diver, stays; a null
+/// [diverId] keeps all.
+///
+/// [diversOf] is asked once for every dive, so a NAS with thousands of
+/// photos costs one lookup.
 Future<List<CrossAlbumRow>> sameDiverRows(
   List<CrossAlbumRow> rows,
   String? diverId,
-  Future<String?> Function(String diveId) diverOf,
+  Future<Map<String, String?>> Function(Set<String> diveIds) diversOf,
 ) async {
   if (diverId == null || rows.isEmpty) return rows;
-  final owners = <String, String?>{};
-  final kept = <CrossAlbumRow>[];
-  for (final r in rows) {
-    final dive = r.row.diveId;
-    if (dive != null) {
-      final owner = owners.containsKey(dive)
-          ? owners[dive]
-          : (owners[dive] = await diverOf(dive));
-      if (owner != null && owner != diverId) continue;
-    }
-    kept.add(r);
+  final dives = {
+    for (final r in rows) ...r.row.owners.idsOf(MediaOwnerKind.dive),
+  };
+  if (dives.isEmpty) return rows;
+  final divers = await diversOf(dives);
+  bool isTheirs(CrossAlbumRow r) {
+    final on = r.row.owners.idsOf(MediaOwnerKind.dive);
+    return on.isNotEmpty &&
+        on.every((d) => divers[d] != null && divers[d] != diverId);
   }
-  return kept;
+
+  return [
+    for (final r in rows)
+      if (!isTheirs(r)) r,
+  ];
 }
+
+/// A copy of a photo, and the row that keeps it. With [keeperMoves] the
+/// keeper then takes the copy's place in its album.
+typedef CrossAlbumCopy = ({
+  MediaItem missing,
+  MediaItem twin,
+  bool keeperMoves,
+});
 
 /// Copies of one photo held by more than one live album of a NAS (made
 /// before #5983, or by a device on an older version), each paired with the
 /// row that keeps the photo: the oldest active one, so every device merges
-/// the same way. Only copies on the same dive are paired: two divers'
-/// rows of a shared photo, or a photo the diver put on two dives, stay
-/// apart. A group without an active row, or whose files disagree, is left
-/// alone. [rows] are rows of active albums only.
-List<ManifestDuplicate> findSynologyCrossAlbumCopies(Iterable<MediaItem> rows) {
+/// the same way and none deletes the row another one kept. Only copies on
+/// the same dive are paired: two divers' rows of a shared photo, or a photo
+/// the diver put on two dives, stay apart. A group without an active row,
+/// or whose files disagree, is left alone. [rows] are rows of active albums
+/// only.
+///
+/// [readable] names the albums this device can read; null means all. A
+/// group with no active row of such an album stays as it is: the copy that
+/// loads elsewhere must not go. The keeper takes the place of the copy whose
+/// album is readable and offers the original where its own does not, and
+/// that pair comes first in its group.
+List<CrossAlbumCopy> findSynologyCrossAlbumCopies(
+  Iterable<MediaItem> rows, {
+  Set<String>? readable,
+}) {
   final byItem = <String, List<MediaItem>>{};
   for (final row in rows) {
-    final url = row.url;
-    final item = url == null ? null : synologyNasItemIdentity(url);
+    final item = synologyItemOf(row);
     final dive = row.diveId;
     if (item == null || row.subscriptionId == null || dive == null) continue;
     (byItem['$item|$dive'] ??= []).add(row);
   }
-  final pairs = <ManifestDuplicate>[];
+  bool reads(MediaItem row) =>
+      readable == null || readable.contains(row.subscriptionId);
+  final pairs = <CrossAlbumCopy>[];
   for (final group in byItem.values) {
     if (group.length < 2) continue;
     if (group.map((r) => r.subscriptionId).toSet().length < 2) continue;
@@ -161,12 +229,30 @@ List<ManifestDuplicate> findSynologyCrossAlbumCopies(Iterable<MediaItem> rows) {
       ..sort(_oldestFirst);
     if (active.isEmpty) continue;
     final keeper = active.first;
-    for (final copy in group) {
-      if (copy.id == keeper.id) continue;
-      if (copy.subscriptionId == keeper.subscriptionId) continue;
-      if (_filesDisagree(copy, keeper)) continue;
-      pairs.add((missing: copy, twin: keeper));
-    }
+    final copies = [
+      for (final copy in group)
+        if (copy.id != keeper.id &&
+            copy.subscriptionId != keeper.subscriptionId &&
+            !_filesDisagree(copy, keeper))
+          copy,
+    ];
+    final places = [
+      if (reads(keeper)) keeper,
+      for (final copy in active)
+        if (copies.contains(copy) && reads(copy) && copy.entryKey != null) copy,
+    ];
+    if (places.isEmpty) continue;
+    final place = places.firstWhere(
+      (r) => _offersOriginal(r.url),
+      orElse: () => places.first,
+    );
+    pairs.addAll([
+      if (place.id != keeper.id)
+        (missing: place, twin: keeper, keeperMoves: true),
+      for (final copy in copies)
+        if (copy.id != place.id)
+          (missing: copy, twin: keeper, keeperMoves: false),
+    ]);
   }
   return pairs;
 }
@@ -182,8 +268,84 @@ bool stillSynologyCrossAlbumCopy(MediaItem copy, MediaItem keeper) {
   if (a == null || b == null || a == b) return false;
   final item = copy.url == null ? null : synologyNasItemIdentity(copy.url!);
   if (item == null) return false;
-  return item == synologyNasItemIdentity(keeper.url ?? '') &&
-      !_filesDisagree(copy, keeper);
+  return item == synologyItemOf(keeper) && !_filesDisagree(copy, keeper);
+}
+
+/// What an album that lists photos other albums lost does about their rows:
+/// the ones it takes over, and the ones it only gives a working URL.
+class SynologyRestorePlan {
+  const SynologyRestorePlan({required this.takeOver, required this.lend});
+
+  /// Rows of items the album holds no row for, keyed by row id.
+  final Map<String, ({MediaItem row, ManifestEntry entry})> takeOver;
+
+  /// Rows of items the album already shows on another dive, such as another
+  /// diver's: the album has one row per photo, so these keep their owner
+  /// and take the album's URL.
+  final List<({MediaItem row, ManifestEntry entry})> lend;
+}
+
+/// The rows of [others] that lost their photo and that the album listing
+/// [entries] can bring back, whichever diver's dive they are on. [own] are
+/// the album's rows as they are now.
+///
+/// A row lost its photo when it is marked missing, or when its album is
+/// deleted and no album in [activeCodes] (their share codes) stands for its
+/// URL. A row on a dive that shows the photo already is left alone.
+SynologyRestorePlan planSynologyRestores({
+  required List<ManifestEntry> entries,
+  required List<MediaItem> own,
+  required List<CrossAlbumRow> others,
+  required Set<String> activeCodes,
+}) {
+  final byItem = {for (final e in entries) ?synologyNasItemIdentity(e.url): e};
+  final held = <String>{for (final m in own) ?synologyItemOf(m)};
+  final heldKeys = {for (final m in own) ?m.entryKey};
+  bool lost(CrossAlbumRow c) => switch (c.owner) {
+    CrossAlbumOwner.unknown => false,
+    CrossAlbumOwner.gone =>
+      c.row.isOrphaned || !activeCodes.contains(synologyShareCodeOf(c.row)),
+    _ => c.row.isOrphaned,
+  };
+  // Where each item can be seen: a dive never gets the photo twice.
+  final shown = <String>{
+    for (final m in [
+      for (final m in own)
+        if (!m.isOrphaned) m,
+      for (final o in others)
+        if (!lost(o)) o.row,
+    ])
+      for (final dive in m.owners.idsOf(MediaOwnerKind.dive))
+        '${synologyItemOf(m)}|$dive',
+  };
+  final takeOver = <String, ({MediaItem row, ManifestEntry entry})>{};
+  final lend = <({MediaItem row, ManifestEntry entry})>[];
+  final candidates = others.where(lost).toList()
+    ..sort((a, b) => _activeThenOldest(a.row, b.row));
+  for (final (:row, owner: _) in candidates) {
+    final item = synologyItemOf(row);
+    final entry = byItem[item];
+    if (item == null || entry == null) continue;
+    if (synologyEntryDisagrees(row, entry)) continue;
+    final dives = row.owners.idsOf(MediaOwnerKind.dive);
+    if (dives.any((d) => shown.contains('$item|$d'))) continue;
+    if (held.contains(item) || heldKeys.contains(entry.entryKey)) {
+      if (dives.isEmpty) continue;
+      lend.add((row: row, entry: entry));
+    } else {
+      takeOver[row.id] = (row: row, entry: entry);
+      held.add(item);
+    }
+    shown.addAll([for (final d in dives) '$item|$d']);
+  }
+  return SynologyRestorePlan(takeOver: takeOver, lend: lend);
+}
+
+/// The share code of the album whose URL [row] carries.
+String? synologyShareCodeOf(MediaItem row) {
+  final url = row.url;
+  final uri = url == null ? null : Uri.tryParse(url);
+  return uri == null ? null : SynologyShareLink.tryParseApiUri(uri)?.code;
 }
 
 /// Moves the rows of [takeOver] under [subscriptionId], each with the key
@@ -191,6 +353,10 @@ bool stillSynologyCrossAlbumCopy(MediaItem copy, MediaItem keeper) {
 /// share that no longer exists), and clears a missing mark, guarded on the
 /// verification stamp read with the row. The dive link and everything the
 /// user added stay. Returns how many rows moved.
+///
+/// The capture time stays the row's: the poll that finds it corrected also
+/// checks which dive it belongs on, and only a time that still differs
+/// tells it to.
 Future<int> takeOverSynologyRows(
   MediaRepository mediaRepo,
   Map<String, ({MediaItem row, ManifestEntry entry})> takeOver,
@@ -202,27 +368,44 @@ Future<int> takeOverSynologyRows(
       id: v.entry.entryKey,
   }, subscriptionId);
   for (final (:row, :entry) in takeOver.values) {
-    final before = row.copyWith(entryKey: entry.entryKey);
-    await mediaRepo.updateManifestFields(
-      before,
-      before.copyWith(
-        url: entry.url,
-        takenAt: entry.takenAt ?? row.takenAt,
-        width: entry.width ?? row.width,
-        height: entry.height ?? row.height,
-        durationSeconds: entry.durationSeconds ?? row.durationSeconds,
-        originalFilename: row.originalFilename ?? entry.filename,
-      ),
+    await showSynologyEntry(
+      mediaRepo,
+      row.copyWith(entryKey: entry.entryKey),
+      entry,
     );
-    if (row.isOrphaned) {
-      await mediaRepo.markOrphaned(
-        row.id,
-        false,
-        ifLastVerifiedAt: Value(row.lastVerifiedAt),
-      );
-    }
   }
   return takeOver.length;
+}
+
+/// Points [row] at the file [entry] names and clears its missing mark,
+/// leaving its album, entry key and capture time alone.
+Future<void> showSynologyEntry(
+  MediaRepository mediaRepo,
+  MediaItem row,
+  ManifestEntry entry,
+) async {
+  await mediaRepo.updateManifestFields(
+    row,
+    row.copyWith(
+      url: entry.url,
+      width: entry.width ?? row.width,
+      height: entry.height ?? row.height,
+      durationSeconds: entry.durationSeconds ?? row.durationSeconds,
+      originalFilename: row.originalFilename ?? entry.filename,
+    ),
+  );
+  if (row.isOrphaned) {
+    await mediaRepo.markOrphaned(
+      row.id,
+      false,
+      ifLastVerifiedAt: Value(row.lastVerifiedAt),
+    );
+  }
+}
+
+int _activeThenOldest(MediaItem a, MediaItem b) {
+  if (a.isOrphaned != b.isOrphaned) return a.isOrphaned ? 1 : -1;
+  return _oldestFirst(a, b);
 }
 
 int _oldestFirst(MediaItem a, MediaItem b) {

@@ -7,6 +7,7 @@ import 'package:submersion/features/media/data/parsers/manifest_parse_result.dar
 import 'package:submersion/features/media/data/repositories/manifest_subscription_repository.dart';
 import 'package:submersion/features/media/data/services/manifest_fetch_service.dart';
 import 'package:submersion/features/media/presentation/pages/synology_albums_page.dart';
+import 'package:submersion/features/media/presentation/providers/manifest_tab_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
 import 'package:submersion/features/media/presentation/providers/network_sources_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/manifest_mode_panel.dart';
@@ -126,6 +127,12 @@ void main() {
     // Always subscribed: no switch to turn it off, only the interval.
     expect(find.byType(Checkbox), findsNothing);
     expect(find.text('Poll every:'), findsOneWidget);
+
+    // The photo picker's URL tab knows nothing of what was read here.
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(ManifestModePanel)),
+    );
+    expect(container.read(manifestTabProvider), isA<ManifestTabIdle>());
   });
 
   testWidgets('a link that is no Synology share is refused before reading', (

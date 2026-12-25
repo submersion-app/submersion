@@ -5,6 +5,8 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/equipment/data/repositories/gear_photo_repository.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_cover_repository.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
+import 'package:submersion/features/media/data/repositories/cover_photo_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_color_adjustment_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_gear_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_diver_dismissal_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_people_repository.dart';
@@ -14,6 +16,7 @@ import 'package:submersion/features/media/data/repositories/media_species_reposi
 import 'package:submersion/features/media/data/services/manifest_duplicate_merge.dart';
 import 'package:submersion/features/media/data/services/species_tagging_service.dart';
 import 'package:submersion/features/media/data/services/synology_cross_album.dart';
+import 'package:submersion/features/media/domain/cover_owner.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_person_tag.dart';
 import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
@@ -80,8 +83,9 @@ String mergedSightingId(String diveId, String speciesId) => const Uuid().v5(
 ///   divers the diver asked not to be asked about, tags and gear;
 /// - caption when the twin has none, favourite when either is, and the
 ///   moment set on the profile when both rows are on the same dive;
+/// - the colours the diver adjusted, when the twin has none of its own;
 /// - the site and gear item the row stands for, when the twin has none,
-///   and the species and gear covers naming it;
+///   and the species, gear, dive, site and trip covers naming it;
 /// - species ID decisions, onto the twin's identification of the same
 ///   animal (boxes overlapping) that the diver has not decided: a rejection
 ///   or another name also takes the app's tag of that species from the
@@ -109,6 +113,8 @@ class ManifestDuplicateMerger {
     MediaIdentificationRepository? identifications,
     SpeciesCoverRepository? speciesCovers,
     GearPhotoRepository? gearPhotos,
+    CoverPhotoRepository? coverPhotos,
+    MediaColorAdjustmentRepository? colors,
     AppDatabase? Function()? database,
   }) : _unlink = unlink,
        _afterCommit = afterCommit,
@@ -124,6 +130,8 @@ class ManifestDuplicateMerger {
        _identifications = identifications ?? MediaIdentificationRepository(),
        _speciesCovers = speciesCovers ?? SpeciesCoverRepository(),
        _gearPhotos = gearPhotos ?? GearPhotoRepository(),
+       _coverPhotos = coverPhotos ?? CoverPhotoRepository(),
+       _colors = colors ?? MediaColorAdjustmentRepository(),
        _database = database ?? (() => DatabaseService.instance.databaseOrNull);
 
   /// How much two boxes must overlap to be the same animal. Both rows were
@@ -162,6 +170,8 @@ class ManifestDuplicateMerger {
   final MediaIdentificationRepository _identifications;
   final SpeciesCoverRepository _speciesCovers;
   final GearPhotoRepository _gearPhotos;
+  final CoverPhotoRepository _coverPhotos;
+  final MediaColorAdjustmentRepository _colors;
   final AppDatabase? Function() _database;
 
   late final _tagging = SpeciesTaggingService(
@@ -190,18 +200,22 @@ class ManifestDuplicateMerger {
   /// Merges [pairs]; how many missing rows were removed. A pair that fails
   /// to carry over keeps both rows as they were, so nothing the diver gave
   /// it is lost; the next poll tries again.
-  Future<int> merge(List<ManifestDuplicate> pairs) =>
-      _mergeAll(pairs, crossAlbum: false);
+  Future<int> merge(List<ManifestDuplicate> pairs) => _mergeAll([
+    for (final p in pairs)
+      (missing: p.missing, twin: p.twin, keeperMoves: false),
+  ], crossAlbum: false);
 
   /// Merges copies of one photo that two albums of a Synology NAS hold
   /// (issue #5983): each pair's `missing` is the copy, active or not, and
   /// `twin` the row that keeps the photo. Carried over as [merge] carries
-  /// it; how many copies were removed.
-  Future<int> mergeAcrossAlbums(List<ManifestDuplicate> pairs) =>
+  /// it, with every record the copy is on, since both show the photo where
+  /// the diver put it. A keeper whose pair says so then takes the copy's
+  /// place in its album. How many copies were removed.
+  Future<int> mergeAcrossAlbums(List<CrossAlbumCopy> pairs) =>
       _mergeAll(pairs, crossAlbum: true);
 
   Future<int> _mergeAll(
-    List<ManifestDuplicate> pairs, {
+    List<CrossAlbumCopy> pairs, {
     required bool crossAlbum,
   }) async {
     if (pairs.isEmpty) return 0;
@@ -269,7 +283,7 @@ class ManifestDuplicateMerger {
   /// may be active too.
   Future<List<String>?> _mergePair(
     AppDatabase? db,
-    ManifestDuplicate pair, {
+    CrossAlbumCopy pair, {
     required bool crossAlbum,
   }) async {
     final missing = await _media.getMediaById(pair.missing.id);
@@ -277,6 +291,8 @@ class ManifestDuplicateMerger {
     if (missing == null || twin == null) return null;
     if (crossAlbum) {
       if (!stillSynologyCrossAlbumCopy(missing, twin)) return null;
+      // The keeper needs the copy to be alive to take its place.
+      if (pair.keeperMoves && missing.isOrphaned) return null;
     } else {
       if (!missing.isOrphaned || twin.isOrphaned) return null;
       if (!stillManifestDuplicate(
@@ -301,10 +317,50 @@ class ManifestDuplicateMerger {
     if (gearIds.isNotEmpty) await _gear.addGear([twin.id], gearIds);
 
     await _carryDetails(missing, twin, sameDive: sameDive);
+    if (crossAlbum) await _carryOwners(missing, twin);
+    if (twin.colorAdjustment == null && missing.colorAdjustment != null) {
+      await _colors.setColorAdjustment(twin.id, missing.colorAdjustment);
+    }
     final named = await _carryDecisions(missing.id, twin.id);
     if (db != null) await _carryCovers(db, missing, twin);
     await _unlink([missing.id]);
+    if (pair.keeperMoves) await _takePlaceOf(missing, twin);
     return named;
+  }
+
+  /// Every record [copy] is on that [keeper] is not: a second dive, a site,
+  /// a gear item or a dive center (issue #5272).
+  Future<void> _carryOwners(MediaItem copy, MediaItem keeper) async {
+    final links = MediaOwnerLinkRepository();
+    for (final owner in copy.owners.refs) {
+      if (keeper.owners.has(owner)) continue;
+      // A trip shows only what is on none of its dives, and a pair always
+      // is on one.
+      if (owner.kind == MediaOwnerKind.trip) continue;
+      await links.link(keeper.id, owner, notify: false);
+    }
+  }
+
+  /// Puts [keeper] where [copy] was: its album, entry key and file. Run
+  /// once the copy is gone, since the unique (subscription, entry key)
+  /// index allows one row there. The capture time stays the keeper's: the
+  /// album's next poll corrects it, with the dive it belongs on.
+  Future<void> _takePlaceOf(MediaItem copy, MediaItem keeper) async {
+    final subscriptionId = copy.subscriptionId;
+    final entryKey = copy.entryKey;
+    if (subscriptionId == null || entryKey == null) {
+      throw StateError('${copy.id} has no place in an album to take');
+    }
+    await _media.adoptManifestEntries({keeper.id: entryKey}, subscriptionId);
+    await _media.updateManifestFields(
+      keeper,
+      keeper.copyWith(
+        url: copy.url,
+        width: copy.width ?? keeper.width,
+        height: copy.height ?? keeper.height,
+        durationSeconds: copy.durationSeconds ?? keeper.durationSeconds,
+      ),
+    );
   }
 
   Future<void> _carrySpeciesTags(
@@ -538,10 +594,10 @@ class ManifestDuplicateMerger {
 
   /// The covers that name the missing row move to the twin: a species'
   /// cover with its crop on the twin's identification of the same animal
-  /// (the whole photo when none matches), and a gear item's cover when the
-  /// twin can stand for the item. Run after [_carryDetails], which gives
-  /// the twin the item; a gear cover it cannot take is cleared with the
-  /// row, as Unlink clears it.
+  /// (the whole photo when none matches), and a gear item's, dive's, site's
+  /// or trip's cover when the twin can stand for it. Run after
+  /// [_carryDetails] and [_carryOwners], which give the twin its records; a
+  /// gear cover it cannot take is cleared with the row, as Unlink clears it.
   Future<void> _carryCovers(
     AppDatabase db,
     MediaItem missing,
@@ -575,6 +631,15 @@ class ManifestDuplicateMerger {
         await _gearPhotos.setCover(item.id, twin.id);
       } on ArgumentError catch (e) {
         _log.debug('The twin cannot stand for ${item.id}', error: e);
+      }
+    }
+    for (final owner in CoverOwner.values) {
+      for (final id in await _coverPhotos.ownersShowing(owner, missing.id)) {
+        try {
+          await _coverPhotos.setCover(owner, id, twin.id);
+        } on ArgumentError catch (e) {
+          _log.debug('The twin cannot stand for ${owner.name} $id', error: e);
+        }
       }
     }
   }

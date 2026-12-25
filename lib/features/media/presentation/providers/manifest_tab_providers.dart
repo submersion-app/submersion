@@ -142,7 +142,7 @@ class ManifestTabNotifier extends StateNotifier<ManifestTabState> {
   /// [subscribe] is what the preview starts with. The Synology Photos page
   /// passes true (issue #5984): an album is added to be kept up to date,
   /// while the photo picker's URL tab keeps a one-off import as its default.
-  /// Passed per fetch, not kept here: the notifier is shared by both.
+  /// Passed per fetch, not kept here: a retry says it again.
   Future<void> fetch(String urlText, {bool subscribe = false}) async {
     final trimmed = urlText.trim();
     final url = Uri.tryParse(trimmed);
@@ -271,11 +271,25 @@ class ManifestTabNotifier extends StateNotifier<ManifestTabState> {
   }
 }
 
+/// A provider of one panel's state.
+typedef ManifestTabProvider =
+    StateNotifierProvider<ManifestTabNotifier, ManifestTabState>;
+
 /// StateNotifierProvider for the Manifest panel. Composes the existing
 /// [manifestFetchServiceProvider] from
 /// `media_resolver_providers.dart` so both the panel and the
 /// subscription poller share one fetch service instance.
 final manifestTabProvider =
+    StateNotifierProvider<ManifestTabNotifier, ManifestTabState>(
+      (ref) => ManifestTabNotifier(
+        fetchService: ref.watch(manifestFetchServiceProvider),
+      ),
+    );
+
+/// The Add album page's own panel state (issue #5984). Apart from
+/// [manifestTabProvider], or an album read there and not imported would show
+/// up in the photo picker's URL tab.
+final synologyAddAlbumTabProvider =
     StateNotifierProvider<ManifestTabNotifier, ManifestTabState>(
       (ref) => ManifestTabNotifier(
         fetchService: ref.watch(manifestFetchServiceProvider),

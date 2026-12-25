@@ -102,10 +102,10 @@ class _SynologyAddAlbumPageState extends ConsumerState<SynologyAddAlbumPage> {
   @override
   void initState() {
     super.initState();
-    // The panel's state outlives it: start empty, not with what the photo
-    // picker's URL tab last read.
+    // The panel's state outlives it: start empty, not with what this page
+    // last read.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) ref.read(manifestTabProvider.notifier).reset();
+      if (mounted) ref.read(synologyAddAlbumTabProvider.notifier).reset();
     });
   }
 
@@ -117,6 +117,7 @@ class _SynologyAddAlbumPageState extends ConsumerState<SynologyAddAlbumPage> {
       body: Padding(
         padding: const EdgeInsets.all(Spacing.s16),
         child: ManifestModePanel(
+          tabProvider: synologyAddAlbumTabProvider,
           urlLabel: l10n.media_synologyAdd_linkLabel,
           urlHint: 'https://nas.example.com:5001/mo/sharing/...',
           idleHint: l10n.media_synologyAdd_idle,

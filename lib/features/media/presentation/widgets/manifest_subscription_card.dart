@@ -371,19 +371,23 @@ class _SubscriptionTile extends ConsumerWidget {
     );
     if (ok != true) return;
     if (!context.mounted) return;
+    // Read before the delete: it refreshes the list, which can take this
+    // tile away, and its ref with it, before the delete returns.
+    final subscriptions = ref.read(manifestSubscriptionRepositoryProvider);
+    final poller = isSynologySubscription(sub)
+        ? ref.read(subscriptionPollerProvider)
+        : null;
     try {
-      await ref.read(manifestSubscriptionRepositoryProvider).deleteById(sub.id);
+      await subscriptions.deleteById(sub.id);
       // The other albums of the NAS take over the photos they still list
       // (issue #5983), now rather than at their next poll.
-      if (isSynologySubscription(sub)) {
+      if (poller != null) {
         unawaited(
-          ref
-              .read(subscriptionPollerProvider)
-              .pollOtherAlbumsOnNas(
-                sub.manifestUrl,
-                clock.now().toUtc(),
-                exceptSubscriptionId: sub.id,
-              ),
+          poller.pollOtherAlbumsOnNas(
+            sub.manifestUrl,
+            clock.now().toUtc(),
+            exceptSubscriptionId: sub.id,
+          ),
         );
       }
       if (!context.mounted) return;

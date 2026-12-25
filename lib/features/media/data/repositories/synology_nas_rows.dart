@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 import 'package:submersion/features/media/data/repositories/media_row_mapper.dart';
 import 'package:submersion/features/media/data/services/synology_cross_album.dart';
 import 'package:submersion/features/media/data/synology/synology_share_link.dart';
@@ -15,96 +16,174 @@ class SynologyNasRows {
 
   final AppDatabase Function() _database;
 
+  /// How long an album that was read before may fail, past its poll
+  /// interval, until its rows count as unreadable here: a NAS that is off
+  /// for a weekend must not have every shared photo change albums.
+  static const Duration unreadableAfter = Duration(days: 2);
+
+  /// How far a sync must postdate a row for the row's subscription to have
+  /// arrived with it. Covers two devices' clocks being apart.
+  static const Duration _syncSlack = Duration(hours: 1);
+
   /// The manifest rows whose URL names an item of [link]'s NAS, except the
-  /// rows of [excludeSubscriptionId].
+  /// rows of [excludeSubscriptionId]. With [items], only those showing one
+  /// of them (as [synologyNasItemIdentity] names it).
   ///
-  /// A row's owner is [CrossAlbumOwner.live] when this device has its
-  /// subscription and it is active, [CrossAlbumOwner.gone] when it has
-  /// none, a tombstone says it was deleted, or it is paused (a paused album
-  /// is not polled, so it must not keep a photo from an album that is), and
-  /// [CrossAlbumOwner.unknown] otherwise: a
-  /// subscription that has not synced here yet, as
-  /// `MediaRepository.getDetachedManifestEntriesByUrl` treats it.
+  /// A row's owner is [CrossAlbumOwner.unknown] when this device has neither
+  /// its subscription nor a tombstone of it, as
+  /// `MediaRepository.getDetachedManifestEntriesByUrl` treats it, but only
+  /// until a sync finished after the row was last written: the subscription
+  /// would have come with it. After that it was deleted and its tombstone
+  /// has been cleared, which sync does after a month, so the owner is
+  /// [CrossAlbumOwner.gone].
   Future<List<CrossAlbumRow>> otherAlbumsOf(
     SynologyShareLink link, {
     required String excludeSubscriptionId,
+    Set<String>? items,
   }) async {
+    if (items != null && items.isEmpty) return const [];
     final db = _database();
-    final prefix = link.apiUrlPrefix;
-    final rows =
-        await (db.select(db.media)..where(
-              (t) =>
-                  t.sourceType.equals('manifestEntry') &
-                  t.url.like('$prefix?%') &
-                  (t.subscriptionId.isNull() |
-                      t.subscriptionId.equals(excludeSubscriptionId).not()),
-            ))
-            .get();
+    final rows = await _rowsOf(
+      db,
+      link,
+      (t) =>
+          t.subscriptionId.isNull() |
+          t.subscriptionId.equals(excludeSubscriptionId).not(),
+      items: items,
+    );
     if (rows.isEmpty) return const [];
-    final known = await db.select(db.mediaSubscriptions).get();
-    final live = {
-      for (final s in known)
-        if (s.isActive) s.id,
+    final owners = {
+      for (final s in await db.select(db.mediaSubscriptions).get())
+        s.id: s.isActive ? CrossAlbumOwner.live : CrossAlbumOwner.paused,
     };
-    final paused = {
-      for (final s in known)
-        if (!s.isActive) s.id,
-    };
+    for (final (:id, :state, :interval) in await _pollStates(db)) {
+      if (owners[id] == CrossAlbumOwner.live &&
+          _isUnreadable(state, interval)) {
+        owners[id] = CrossAlbumOwner.unreadable;
+      }
+    }
     final deleted = {
       for (final d in await (db.select(
         db.deletionLog,
       )..where((t) => t.entityType.equals('mediaSubscriptions'))).get())
         d.recordId,
     };
-    final nasPrefix = 'synology-nas|${link.nasKey}|';
-    final items = await withOwners(db, [
-      for (final r in rows)
-        if (r.url != null &&
-            (synologyNasItemIdentity(r.url!)?.startsWith(nasPrefix) ?? false))
-          mediaItemFromRow(r, null),
-    ]);
-    return [
-      for (final MediaItem m in items)
-        (
-          row: m,
-          owner: _ownerOf(m.subscriptionId, live, {...deleted, ...paused}),
-        ),
-    ];
+    final syncedAt = await _lastSyncAt(db);
+    CrossAlbumOwner ownerOf(MediaItem m) {
+      final id = m.subscriptionId;
+      if (id == null) return CrossAlbumOwner.gone;
+      final known = owners[id];
+      if (known != null) return known;
+      if (deleted.contains(id)) return CrossAlbumOwner.gone;
+      return syncedAt != null && syncedAt.isAfter(m.updatedAt.add(_syncSlack))
+          ? CrossAlbumOwner.gone
+          : CrossAlbumOwner.unknown;
+    }
+
+    return [for (final m in rows) (row: m, owner: ownerOf(m))];
   }
 
   /// The rows of the active subscriptions on [link]'s NAS, [link]'s own
   /// album included: what the cross-album merge looks at.
-  Future<List<MediaItem>> liveAlbumsOf(SynologyShareLink link) async {
+  Future<List<MediaItem>> liveAlbumsOf(SynologyShareLink link) {
     final db = _database();
-    final prefix = link.apiUrlPrefix;
     final live = db.selectOnly(db.mediaSubscriptions)
       ..addColumns([db.mediaSubscriptions.id])
       ..where(db.mediaSubscriptions.isActive.equals(true));
+    return _rowsOf(db, link, (t) => t.subscriptionId.isInQuery(live));
+  }
+
+  /// The subscriptions whose last poll on this device worked. An album not
+  /// polled here yet is not among them: nothing says it can be read.
+  Future<Set<String>> readableAlbums() async => {
+    for (final (:id, :state, interval: _) in await _pollStates(_database()))
+      if (state.lastPolledAt != null && state.lastError == null) id,
+  };
+
+  /// Each of [diveIds]' diver, null for a dive without one; a dive that is
+  /// gone is absent. Only the two columns: a dive's profile is large.
+  Future<Map<String, String?>> diversOf(Set<String> diveIds) async {
+    final db = _database();
+    final out = <String, String?>{};
+    for (final chunk in seriesIdChunks(diveIds.toList())) {
+      final rows =
+          await (db.selectOnly(db.dives)
+                ..addColumns([db.dives.id, db.dives.diverId])
+                ..where(db.dives.id.isIn(chunk)))
+              .get();
+      for (final r in rows) {
+        out[r.read(db.dives.id)!] = r.read(db.dives.diverId);
+      }
+    }
+    return out;
+  }
+
+  Future<List<MediaItem>> _rowsOf(
+    AppDatabase db,
+    SynologyShareLink link,
+    Expression<bool> Function($MediaTable t) where, {
+    Set<String>? items,
+  }) async {
     final rows =
         await (db.select(db.media)..where(
               (t) =>
                   t.sourceType.equals('manifestEntry') &
-                  t.url.like('$prefix?%') &
-                  t.subscriptionId.isInQuery(live),
+                  link.apiUrlPrefixes
+                      .map<Expression<bool>>((p) => t.url.like('$p?%'))
+                      .reduce((a, b) => a | b) &
+                  where(t),
             ))
             .get();
     final nasPrefix = 'synology-nas|${link.nasKey}|';
+    bool wanted(MediaData r) {
+      final url = r.url;
+      final item = url == null ? null : synologyNasItemIdentity(url);
+      if (item == null || !item.startsWith(nasPrefix)) return false;
+      return items == null || items.contains(item);
+    }
+
     return withOwners(db, [
       for (final r in rows)
-        if (r.url != null &&
-            (synologyNasItemIdentity(r.url!)?.startsWith(nasPrefix) ?? false))
-          mediaItemFromRow(r, null),
+        if (wanted(r)) mediaItemFromRow(r, null),
     ]);
   }
 
-  static CrossAlbumOwner _ownerOf(
-    String? subscriptionId,
-    Set<String> live,
-    Set<String> deleted,
-  ) {
-    if (subscriptionId == null) return CrossAlbumOwner.gone;
-    if (live.contains(subscriptionId)) return CrossAlbumOwner.live;
-    if (deleted.contains(subscriptionId)) return CrossAlbumOwner.gone;
-    return CrossAlbumOwner.unknown;
+  Future<List<({String id, MediaSubscriptionStateData state, int interval})>>
+  _pollStates(AppDatabase db) async {
+    final rows = await db.select(db.mediaSubscriptionState).join([
+      innerJoin(
+        db.mediaSubscriptions,
+        db.mediaSubscriptions.id.equalsExp(
+          db.mediaSubscriptionState.subscriptionId,
+        ),
+      ),
+    ]).get();
+    return [
+      for (final r in rows)
+        (
+          id: r.readTable(db.mediaSubscriptions).id,
+          state: r.readTable(db.mediaSubscriptionState),
+          interval: r.readTable(db.mediaSubscriptions).pollIntervalSeconds,
+        ),
+    ];
+  }
+
+  static bool _isUnreadable(MediaSubscriptionStateData state, int interval) {
+    final failedAt = state.lastErrorAt;
+    if (state.lastError == null || failedAt == null) return false;
+    final readAt = state.lastPolledAt;
+    if (readAt == null) return true;
+    return failedAt - readAt >
+        Duration(seconds: interval).inMilliseconds +
+            unreadableAfter.inMilliseconds;
+  }
+
+  static Future<DateTime?> _lastSyncAt(AppDatabase db) async {
+    final newest = db.syncMetadata.lastSyncTimestamp.max();
+    final row = await (db.selectOnly(
+      db.syncMetadata,
+    )..addColumns([newest])).getSingle();
+    final at = row.read(newest);
+    return at == null ? null : DateTime.fromMillisecondsSinceEpoch(at);
   }
 }

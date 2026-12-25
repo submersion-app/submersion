@@ -1,10 +1,13 @@
 // Issue #5983: a photo in two subscribed Synology albums of one NAS is held
 // by one row, owned by one album. Real in-memory database and repositories,
 // scripted manifests per album, as in subscription_poller_rekey_test.dart.
+import 'dart:async';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
@@ -18,10 +21,10 @@ import 'package:submersion/features/media/data/repositories/manifest_subscriptio
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_row_mapper.dart';
 import 'package:submersion/features/media/data/services/dive_link_matcher.dart';
-import 'package:submersion/features/media/data/services/manifest_duplicate_merge.dart';
 import 'package:submersion/features/media/data/services/manifest_fetch_service.dart';
 import 'package:submersion/features/media/data/services/network_fetch_pipeline.dart';
 import 'package:submersion/features/media/data/services/subscription_poller.dart';
+import 'package:submersion/features/media/data/services/synology_cross_album.dart';
 import 'package:submersion/features/media/data/services/url_metadata_extractor.dart';
 import 'package:submersion/features/media/data/synology/synology_share_link.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
@@ -38,6 +41,12 @@ class _ScriptedFetcher extends ManifestFetchService {
   final Map<String, List<ManifestEntry>> entries = {};
   final List<String> fetched = [];
 
+  /// Albums whose share refuses to be read.
+  final Set<String> refused = {};
+
+  /// Runs while an album is being read, after what it lists was taken.
+  Future<void> Function(String url)? whileReading;
+
   @override
   Future<ManifestFetchOutcome> fetch(
     Uri url, {
@@ -46,11 +55,13 @@ class _ScriptedFetcher extends ManifestFetchService {
     String? ifModifiedSince,
   }) async {
     fetched.add(url.toString());
+    final listed = entries[url.toString()] ?? const <ManifestEntry>[];
+    if (refused.contains(url.toString())) {
+      return const ManifestFetchFailure(message: 'refused');
+    }
+    await whileReading?.call(url.toString());
     return ManifestFetchSuccess(
-      parsed: ManifestParseResult(
-        format: ManifestFormat.json,
-        entries: entries[url.toString()] ?? const [],
-      ),
+      parsed: ManifestParseResult(format: ManifestFormat.json, entries: listed),
     );
   }
 }
@@ -122,8 +133,9 @@ void main() {
   late ManifestSubscriptionRepository subscriptions;
   late MediaRepository mediaRepo;
   late _ScriptedFetcher fetcher;
-  late List<List<ManifestDuplicate>> crossMerges;
+  late List<List<CrossAlbumCopy>> crossMerges;
   late SubscriptionPoller poller;
+  late List<domain.Dive> dives;
   String? activeDiver;
 
   final diveStart = DateTime.utc(2024, 6, 1, 11, 50);
@@ -137,12 +149,23 @@ void main() {
       'CREATE UNIQUE INDEX IF NOT EXISTS idx_media_subscription_entry '
       'ON media(subscription_id, entry_key) WHERE subscription_id IS NOT NULL',
     );
-    for (final id in ['d1', 'd2']) {
+    for (final (id, diver) in [('d1', 'me'), ('d2', 'buddy')]) {
+      await db
+          .into(db.divers)
+          .insert(
+            DiversCompanion(
+              id: Value(diver),
+              name: Value(diver),
+              createdAt: Value(diveStart.millisecondsSinceEpoch),
+              updatedAt: Value(diveStart.millisecondsSinceEpoch),
+            ),
+          );
       await db
           .into(db.dives)
           .insert(
             DivesCompanion(
               id: Value(id),
+              diverId: Value(diver),
               diveDateTime: Value(diveStart.millisecondsSinceEpoch),
               createdAt: Value(diveStart.millisecondsSinceEpoch),
               updatedAt: Value(diveStart.millisecondsSinceEpoch),
@@ -161,23 +184,25 @@ void main() {
       fetchService: fetcher,
       pipeline: NetworkFetchPipeline(db: db, extractor: _NoExtractExtractor()),
       diveLinkMatcher: DiveLinkMatcher(
-        diveRepository: _FakeDiveRepo([
-          domain.Dive(
-            id: 'd1',
-            diverId: 'me',
-            dateTime: diveStart,
-            entryTime: diveStart,
-            exitTime: diveStart.add(const Duration(minutes: 50)),
-          ),
-          // A buddy's dive at the same time, in the same logbook.
-          domain.Dive(
-            id: 'd2',
-            diverId: 'buddy',
-            dateTime: diveStart,
-            entryTime: diveStart,
-            exitTime: diveStart.add(const Duration(minutes: 50)),
-          ),
-        ]),
+        diveRepository: _FakeDiveRepo(
+          dives = [
+            domain.Dive(
+              id: 'd1',
+              diverId: 'me',
+              dateTime: diveStart,
+              entryTime: diveStart,
+              exitTime: diveStart.add(const Duration(minutes: 50)),
+            ),
+            // A buddy's dive at the same time, in the same logbook.
+            domain.Dive(
+              id: 'd2',
+              diverId: 'buddy',
+              dateTime: diveStart,
+              entryTime: diveStart,
+              exitTime: diveStart.add(const Duration(minutes: 50)),
+            ),
+          ],
+        ),
       ),
       activeDiverId: () => activeDiver,
       mergeAcrossAlbums: (pairs) async {
@@ -490,4 +515,217 @@ void main() {
       expect(await allManifestRows(), hasLength(1));
     },
   );
+
+  Set<int?> showing(List<MediaItem> rows) => {
+    for (final m in rows)
+      if (!m.isOrphaned) SynologyShareLink.itemIdOf(Uri.parse(m.url!)),
+  };
+
+  test('photos swapped between two albums are both back after one poll, a '
+      'drop during the hand-over included', () async {
+    final a = await subscribe(_albumA);
+    final b = await subscribe(_albumB);
+    fetcher.entries[_albumA] = [_synology(_albumA, 1, shot(1))];
+    fetcher.entries[_albumB] = [_synology(_albumB, 2, shot(2))];
+    await poller.pollNow(a, now);
+    await poller.pollNow(b, now);
+
+    fetcher.entries[_albumA] = [_synology(_albumA, 2, shot(2))];
+    fetcher.entries[_albumB] = [_synology(_albumB, 1, shot(1))];
+    await poller.pollNow(a, now);
+
+    expect(showing(await rowsOf(a)), {2});
+    expect(showing(await rowsOf(b)), {1});
+    expect((await allManifestRows()).where((m) => m.isOrphaned), isEmpty);
+  });
+
+  test('a hand-over does not settle for a poll that began before it', () async {
+    final a = await subscribe(_albumA);
+    final b = await subscribe(_albumB);
+    fetcher.entries[_albumA] = [_synology(_albumA, 1, shot(1))];
+    await poller.pollNow(a, now);
+    // The poll of B that is under way read the album before it listed the
+    // photo; it does by the time A is deleted.
+    final reading = Completer<void>();
+    final goOn = Completer<void>();
+    fetcher.entries[_albumB] = [_synology(_albumB, 5, shot(5))];
+    fetcher.whileReading = (_) {
+      if (reading.isCompleted) return Future.value();
+      reading.complete();
+      return goOn.future;
+    };
+    final running = poller.pollNow(b, now);
+    await reading.future;
+    fetcher.entries[_albumB] = [
+      _synology(_albumB, 5, shot(5)),
+      _synology(_albumB, 1, shot(1)),
+    ];
+    await subscriptions.deleteById(a);
+    final handOver = poller.pollOtherAlbumsOnNas(
+      _albumA,
+      now,
+      exceptSubscriptionId: a,
+    );
+    goOn.complete();
+    await Future.wait([running, handOver]);
+
+    expect(showing(await rowsOf(b)), {1, 5});
+  });
+
+  test('an album that was never readable here gives its photos up', () async {
+    final a = await subscribe(_albumA);
+    final b = await subscribe(_albumB);
+    final entry = _synology(_albumA, 1, shot(1));
+    await mediaRepo.createMedia(
+      MediaItem(
+        id: 'synced',
+        mediaType: MediaType.photo,
+        sourceType: MediaSourceType.manifestEntry,
+        url: entry.url,
+        entryKey: entry.entryKey,
+        subscriptionId: a,
+        diveId: 'd1',
+        takenAt: shot(1),
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    fetcher.refused.add(_albumA);
+    fetcher.entries[_albumB] = [_synology(_albumB, 1, shot(1))];
+    await poller.pollNow(a, now);
+    await poller.pollNow(b, now);
+
+    final taken = (await rowsOf(b)).single;
+    expect(taken.id, 'synced');
+    expect(taken.url, _synology(_albumB, 1, shot(1)).url);
+  });
+
+  test('an album gives its photos up only after failing for days', () async {
+    final a = await subscribe(_albumA);
+    final b = await subscribe(_albumB);
+    fetcher.entries[_albumA] = [_synology(_albumA, 1, shot(1))];
+    fetcher.entries[_albumB] = [_synology(_albumB, 1, shot(1))];
+    await poller.pollNow(a, now);
+    fetcher.refused.add(_albumA);
+    await poller.pollNow(a, now.add(const Duration(days: 1)));
+    await poller.pollNow(b, now.add(const Duration(days: 1)));
+    expect(await rowsOf(b), isEmpty);
+
+    await poller.pollNow(a, now.add(const Duration(days: 4)));
+    await poller.pollNow(b, now.add(const Duration(days: 4)));
+    expect(await rowsOf(b), hasLength(1));
+  });
+
+  test('an album deleted so long ago that its tombstone is cleared holds '
+      'nothing', () async {
+    final a = await subscribe(_albumA);
+    final b = await subscribe(_albumB);
+    fetcher.entries[_albumA] = [_synology(_albumA, 1, shot(1))];
+    await poller.pollNow(a, now);
+    await subscriptions.deleteById(a);
+    await db.delete(db.deletionLog).go();
+    await SyncRepository().updateLastSyncTime(
+      DateTime.now().add(const Duration(days: 40)),
+    );
+
+    fetcher.entries[_albumB] = [_synology(_albumB, 1, shot(1))];
+    await poller.pollNow(b, now);
+
+    expect(showing(await rowsOf(b)), {1});
+    expect(await allManifestRows(), hasLength(1));
+  });
+
+  test('a link copied with /photo reaches the same NAS', () async {
+    const prefixed = 'https://nas.example.com/photo/mo/sharing/codeB';
+    final a = await subscribe(_albumA);
+    final b = await subscribe(prefixed);
+    fetcher.entries[_albumA] = [_synology(_albumA, 1, shot(1))];
+    fetcher.entries[prefixed] = [_synology(prefixed, 1, shot(1))];
+    await poller.pollNow(a, now);
+    await poller.pollNow(b, now);
+    expect(await allManifestRows(), hasLength(1));
+
+    await subscriptions.deleteById(a);
+    await poller.pollOtherAlbumsOnNas(_albumA, now, exceptSubscriptionId: a);
+    expect(await rowsOf(b), hasLength(1));
+  });
+
+  test(
+    'a taken-over photo whose time was corrected moves to its dive',
+    () async {
+      // The dive the corrected time falls in.
+      final later = diveStart.add(const Duration(hours: 5));
+      dives.add(
+        domain.Dive(
+          id: 'd3',
+          diverId: 'me',
+          dateTime: later,
+          entryTime: later,
+          exitTime: later.add(const Duration(minutes: 50)),
+        ),
+      );
+      await db
+          .into(db.dives)
+          .insert(
+            DivesCompanion(
+              id: const Value('d3'),
+              diverId: const Value('me'),
+              diveDateTime: Value(later.millisecondsSinceEpoch),
+              createdAt: Value(later.millisecondsSinceEpoch),
+              updatedAt: Value(later.millisecondsSinceEpoch),
+            ),
+          );
+      final a = await subscribe(_albumA);
+      final b = await subscribe(_albumB);
+      fetcher.entries[_albumA] = [_synology(_albumA, 1, shot(1))];
+      await poller.pollNow(a, now);
+      await subscriptions.deleteById(a);
+
+      final corrected = later.add(const Duration(minutes: 10));
+      fetcher.entries[_albumB] = [_synology(_albumB, 1, corrected)];
+      await poller.pollNow(b, now);
+
+      final taken = (await rowsOf(b)).single;
+      expect(taken.takenAt, corrected);
+      expect(taken.diveId, 'd3');
+    },
+  );
+
+  test('a photo one album drops comes back for its diver although the other '
+      'album shows it on a buddy\'s dive, until that album drops it '
+      'too', () async {
+    final a = await subscribe(_albumA);
+    final b = await subscribe(_albumB);
+    fetcher.entries[_albumA] = [
+      _synology(_albumA, 1, shot(1)),
+      _synology(_albumA, 7, shot(7)),
+    ];
+    fetcher.entries[_albumB] = [
+      _synology(_albumB, 1, shot(1)),
+      _synology(_albumB, 8, shot(8)),
+    ];
+    await poller.pollNow(a, now);
+    final mine = (await rowsOf(
+      a,
+    )).firstWhere((m) => SynologyShareLink.itemIdOf(Uri.parse(m.url!)) == 1);
+    activeDiver = 'buddy';
+    await poller.pollNow(b, now);
+    expect(showing(await rowsOf(b)), {1, 8});
+
+    fetcher.entries[_albumA] = [_synology(_albumA, 7, shot(7))];
+    await poller.pollNow(a, now);
+    var row = (await mediaRepo.getMediaById(mine.id))!;
+    expect(row.isOrphaned, isFalse);
+    expect(row.url, _synology(_albumB, 1, shot(1)).url);
+    expect(row.diveId, 'd1');
+
+    // A's own polls leave it alone; B dropping the photo marks it missing.
+    await poller.pollNow(a, now);
+    row = (await mediaRepo.getMediaById(mine.id))!;
+    expect(row.isOrphaned, isFalse);
+    fetcher.entries[_albumB] = [_synology(_albumB, 8, shot(8))];
+    await poller.pollNow(b, now);
+    row = (await mediaRepo.getMediaById(mine.id))!;
+    expect(row.isOrphaned, isTrue);
+  });
 }

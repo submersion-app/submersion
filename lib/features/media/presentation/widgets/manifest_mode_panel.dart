@@ -21,6 +21,7 @@
 // deletes the inserted [MediaItem] rows AND, for one-shot imports, the
 // sentinel subscription.
 
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -31,10 +32,9 @@ import 'package:submersion/features/media/data/repositories/manifest_subscriptio
 import 'package:submersion/features/media/data/repositories/synology_nas_rows.dart';
 import 'package:submersion/features/media/data/services/dive_link_matcher.dart';
 import 'package:submersion/features/media/data/services/manifest_entry_adoption.dart';
-import 'package:submersion/features/media/data/services/network_credentials_service.dart';
 import 'package:submersion/features/media/data/services/network_import_targets.dart';
+import 'package:submersion/features/media/data/services/subscription_poller.dart';
 import 'package:submersion/features/media/data/services/synology_cross_album.dart';
-import 'package:submersion/features/media/data/synology/synology_album_source.dart';
 import 'package:submersion/features/media/data/synology/synology_share_link.dart';
 import 'package:submersion/features/media/domain/entities/import_candidate.dart';
 import 'package:submersion/features/media/domain/value_objects/media_attach_target.dart';
@@ -42,13 +42,12 @@ import 'package:submersion/features/media/presentation/pages/media_import_review
 import 'package:submersion/features/media/presentation/providers/manifest_tab_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
-import 'package:submersion/features/media/presentation/providers/network_sources_providers.dart';
 import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
 import 'package:submersion/features/media_store/data/media_deletion_coordinator.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/manifest_preview_pane.dart';
 import 'package:submersion/features/media/presentation/widgets/poll_interval_options.dart';
-import 'package:submersion/features/media/presentation/widgets/synology_password_dialog.dart';
+import 'package:submersion/features/media/presentation/widgets/synology_password_form.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Standard poll-interval choices surfaced in the dropdown, shared with the
@@ -65,7 +64,11 @@ class ManifestModePanel extends ConsumerStatefulWidget {
     this.alwaysSubscribe = false,
     this.notAShareMessage,
     this.onImported,
+    this.tabProvider,
   });
+
+  /// Where the panel keeps its state; null shares [manifestTabProvider].
+  final ManifestTabProvider? tabProvider;
 
   /// The read button's label; null keeps the manifest wording.
   final String? fetchLabel;
@@ -97,6 +100,8 @@ class ManifestModePanel extends ConsumerStatefulWidget {
 class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
   final TextEditingController _urlController = TextEditingController();
 
+  ManifestTabProvider get _tab => widget.tabProvider ?? manifestTabProvider;
+
   @override
   void dispose() {
     _urlController.dispose();
@@ -104,7 +109,7 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
   }
 
   Future<void> _fetch() async {
-    final notifier = ref.read(manifestTabProvider.notifier);
+    final notifier = ref.read(_tab.notifier);
     final refusal = widget.notAShareMessage;
     final text = _urlController.text.trim();
     if (refusal != null && SynologyShareLink.tryParseShareUrl(text) == null) {
@@ -124,7 +129,7 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
   /// the snackbar and the pushed review fire correctly across the async
   /// gap, and bails out via `mounted` if the user navigated away.
   Future<void> _commit() async {
-    final current = ref.read(manifestTabProvider);
+    final current = ref.read(_tab);
     if (current is ManifestTabShowingPreview &&
         SynologyShareLink.tryParseShareLink(Uri.parse(current.url)) != null) {
       return _commitShare();
@@ -138,7 +143,7 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
     bool subscriptionPersisted = false;
 
     await ref
-        .read(manifestTabProvider.notifier)
+        .read(_tab.notifier)
         .commit(
           onCommit: (shown) async {
             // A page that always subscribes does so whatever the preview
@@ -272,21 +277,24 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
         : await entriesNotYetIn(mediaRepo, existing.id, preview.result.entries);
     final plan = await planManifestAdoption(mediaRepo, pending);
     final share = SynologyShareLink.tryParseShareUrl(preview.url);
+    final nasRows = SynologyNasRows();
     final cross = share == null
         ? CrossAlbumPlan.empty
         : planSynologyCrossAlbum(
             plan.fresh,
             // Another diver's row of a shared photo is theirs.
             await sameDiverRows(
-              await SynologyNasRows().otherAlbumsOf(
+              await nasRows.otherAlbumsOf(
                 share,
                 excludeSubscriptionId: existing?.id ?? '',
+                items: synologyItemsOf(plan.fresh),
               ),
               ref.read(currentDiverIdProvider),
-              DiveLinkMatcher(
-                diveRepository: ref.read(diveRepositoryProvider),
-              ).diverOf,
+              nasRows.diversOf,
             ),
+            // A one-off import moves no rows, so it imports what a
+            // subscription would take over.
+            takesOver: preview.subscribe || (existing?.isActive ?? false),
           );
     return (
       existing: existing,
@@ -344,9 +352,10 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
     var held = 0;
     var reused = false;
     var subscribe = false;
+    String? shareUrl;
 
     await ref
-        .read(manifestTabProvider.notifier)
+        .read(_tab.notifier)
         .commit(
           onCommit: (shown) async {
             // A page that always subscribes does so whatever the preview
@@ -367,6 +376,7 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
             final sub = await _subscriptionFor(preview, prepared.existing);
             reused = prepared.existing != null;
             committedSubscriptionId = sub.id;
+            shareUrl = preview.url;
             subscribe = reused
                 ? sub.isActive || preview.subscribe
                 : preview.subscribe;
@@ -397,7 +407,8 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
     final ids = committedMediaIds;
     final subId = committedSubscriptionId;
     if (ids == null || subId == null) return;
-    final undo = _undoServices();
+    final undo = _undoServices(share: true);
+    final alwaysSubscribe = widget.alwaysSubscribe;
     messenger.showSnackBar(
       SnackBar(
         // TODO(media): l10n, pluralization
@@ -421,8 +432,11 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
             mediaIds: ids,
             subscriptionId: subId,
             // A subscription that existed before this import is never
-            // removed by its Undo.
-            deleteSubscription: !reused && !subscribe,
+            // removed by its Undo. One this page made is, although it
+            // polls: the diver had no say in subscribing, and it would
+            // import every photo again.
+            deleteSubscription: !reused && (!subscribe || alwaysSubscribe),
+            tookOverFrom: adopted > 0 ? shareUrl : null,
           ),
         ),
       ),
@@ -435,6 +449,9 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
   /// row. When the user opted into a real subscription (`Subscribe` ON),
   /// the subscription stays — only the imported entries are removed.
   ///
+  /// [tookOverFrom] is the share whose import took rows of other albums
+  /// over: once its subscription is gone, those albums get them back.
+  ///
   /// [services] are read while the panel is mounted: Undo stays on screen
   /// after the page that imported was closed (the Synology add page returns
   /// to its list), when this state can no longer read providers.
@@ -443,21 +460,31 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
     required List<String> mediaIds,
     required String subscriptionId,
     required bool deleteSubscription,
+    String? tookOverFrom,
   }) async {
-    await services.deletion.deleteMultipleMedia(mediaIds);
+    // The subscription first, or a poll in between imports the rows again.
     if (deleteSubscription) {
       await services.subscriptions.deleteById(subscriptionId);
     }
+    await services.deletion.deleteMultipleMedia(mediaIds);
+    if (deleteSubscription && tookOverFrom != null) {
+      await services.poller?.pollOtherAlbumsOnNas(
+        tookOverFrom,
+        clock.now().toUtc(),
+        exceptSubscriptionId: subscriptionId,
+      );
+    }
   }
 
-  _UndoServices _undoServices() => (
+  _UndoServices _undoServices({bool share = false}) => (
     deletion: ref.read(mediaDeletionCoordinatorProvider),
     subscriptions: ref.read(manifestSubscriptionRepositoryProvider),
+    poller: share ? ref.read(subscriptionPollerProvider) : null,
   );
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(manifestTabProvider);
+    final state = ref.watch(_tab);
     final isFetching = state is ManifestTabFetching;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -488,6 +515,7 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
         const SizedBox(height: 16),
         Expanded(
           child: _Body(
+            tab: _tab,
             state: state,
             onImport: _commit,
             idleHint: widget.idleHint,
@@ -504,6 +532,7 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
 /// sealed [ManifestTabState] reads top-to-bottom in one place.
 class _Body extends ConsumerWidget {
   const _Body({
+    required this.tab,
     required this.state,
     required this.onImport,
     this.idleHint,
@@ -511,6 +540,7 @@ class _Body extends ConsumerWidget {
     this.errorPrefix,
   });
 
+  final ManifestTabProvider tab;
   final ManifestTabState state;
   final Future<void> Function() onImport;
   final String? idleHint;
@@ -543,7 +573,13 @@ class _Body extends ConsumerWidget {
             ? SynologyShareLink.tryParseShareLink(uri)
             : null;
         if (share != null) {
-          return _SynologyPasswordForm(url: url, share: share, reason: detail);
+          return SynologyPasswordForm(
+            tab: tab,
+            url: url,
+            share: share,
+            subscribe: alwaysSubscribe,
+            reason: detail,
+          );
         }
         return Align(
           alignment: Alignment.topLeft,
@@ -568,9 +604,7 @@ class _Body extends ConsumerWidget {
                 result: result,
                 formatOverride: formatOverride,
                 onFormatOverrideChanged: (format) {
-                  ref
-                      .read(manifestTabProvider.notifier)
-                      .changeFormatOverride(format);
+                  ref.read(tab.notifier).changeFormatOverride(format);
                 },
               ),
               const SizedBox(height: 16),
@@ -579,12 +613,10 @@ class _Body extends ConsumerWidget {
                 subscribe: subscribe,
                 pollIntervalSeconds: pollIntervalSeconds,
                 onSubscribeChanged: (value) {
-                  ref.read(manifestTabProvider.notifier).setSubscribe(value);
+                  ref.read(tab.notifier).setSubscribe(value);
                 },
                 onPollIntervalChanged: (seconds) {
-                  ref
-                      .read(manifestTabProvider.notifier)
-                      .setPollInterval(seconds);
+                  ref.read(tab.notifier).setPollInterval(seconds);
                 },
               ),
               const SizedBox(height: 16),
@@ -689,129 +721,9 @@ class _SubscribeRow extends StatelessWidget {
   }
 }
 
-/// Asks for a Synology Photos share's password when fetching its link was
-/// refused, saves it for this share (each share has its own) and fetches
-/// again.
-class _SynologyPasswordForm extends ConsumerStatefulWidget {
-  const _SynologyPasswordForm({
-    required this.url,
-    required this.share,
-    this.reason,
-  });
-
-  final String url;
-  final SynologyShareLink share;
-
-  /// Why the share refused: no password yet, or a rejected one.
-  final String? reason;
-
-  @override
-  ConsumerState<_SynologyPasswordForm> createState() =>
-      _SynologyPasswordFormState();
-}
-
-class _SynologyPasswordFormState extends ConsumerState<_SynologyPasswordForm> {
-  final TextEditingController _password = TextEditingController();
-  bool _saving = false;
-
-  @override
-  void dispose() {
-    _password.dispose();
-    super.dispose();
-  }
-
-  Future<void> _save() async {
-    final password = _password.text;
-    if (password.isEmpty || _saving) return;
-    final messenger = ScaffoldMessenger.of(context);
-    final l10n = context.l10n;
-    setState(() => _saving = true);
-    try {
-      await ref
-          .read(networkCredentialsServiceProvider)
-          .save(
-            hostname: NetworkCredentialsService.synologyShareKey(widget.share),
-            authType: kSynologyShareAuthType,
-            password: password,
-            // No display name: the row is named after its album where one
-            // reads the share, and a stored label would stay in one language.
-          );
-      if (!mounted) return;
-      // The Saved hosts list reads the store once; show the new row.
-      ref.invalidate(savedHostsProvider);
-      await ref.read(manifestTabProvider.notifier).fetch(widget.url);
-    } catch (e) {
-      // A keychain that refuses the write: say so, or the button simply
-      // comes back and the share still asks for its password.
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.media_credentials_saveError('$e'))),
-      );
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l10n = context.l10n;
-    return SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l10n.media_sharePassword_needed,
-            style: theme.textTheme.bodyMedium,
-          ),
-          if (widget.reason != null &&
-              widget.reason != kSynologyPasswordMissingMessage) ...[
-            const SizedBox(height: 4),
-            Text(
-              localizedPollError(l10n, widget.reason!),
-              key: const Key('synologySharePasswordError'),
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.error,
-              ),
-            ),
-          ],
-          const SizedBox(height: 4),
-          Text(
-            l10n.media_sharePassword_keychainNote,
-            style: theme.textTheme.bodySmall,
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            key: const Key('synologySharePassword'),
-            controller: _password,
-            obscureText: true,
-            autofocus: true,
-            textInputAction: TextInputAction.done,
-            onSubmitted: (_) => _save(),
-            decoration: InputDecoration(
-              labelText: l10n.media_sharePassword_title,
-              border: const OutlineInputBorder(),
-            ),
-          ),
-          const SizedBox(height: 12),
-          FilledButton.icon(
-            key: const Key('synologySharePasswordSave'),
-            icon: _saving
-                ? const SizedBox.square(
-                    dimension: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.lock_open),
-            label: Text(l10n.media_sharePassword_formSave),
-            onPressed: _saving ? null : _save,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// What a pending Undo needs, read while the panel is still mounted.
 typedef _UndoServices = ({
   MediaDeletionCoordinator deletion,
   ManifestSubscriptionRepository subscriptions,
+  SubscriptionPoller? poller,
 });

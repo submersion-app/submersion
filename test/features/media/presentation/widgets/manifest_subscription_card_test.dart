@@ -23,6 +23,8 @@
 //   pass them as fixed UTC instants.
 // - Mocks: hand-rolled fakes mirror Task 6's pattern.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -89,7 +91,11 @@ class _FakeRepo implements ManifestSubscriptionRepository {
   Future<void> deleteById(String id) async {
     deletedIds.add(id);
     subs.removeWhere((s) => s.id == id);
+    await whileDeleting?.call();
   }
+
+  /// Runs before a delete returns, after its row is gone.
+  Future<void> Function()? whileDeleting;
 
   @override
   Future<void> updateUrlAndDisplayName(
@@ -735,6 +741,36 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(repo.deletedIds, ['2']);
+      expect(poller.handOvers, [(url: shareUrl, except: '2')]);
+    });
+
+    testWidgets('the hand-over survives the tile going away before the '
+        'delete returns', (tester) async {
+      final repo = _FakeRepo([_sub('2', manifestUrl: shareUrl)]);
+      final poller = _FakePoller();
+      final deleting = Completer<void>();
+      repo.whileDeleting = () => deleting.future;
+      await tester.pumpWidget(
+        _wrap(
+          const ManifestSubscriptionCard(
+            kind: SubscriptionListKind.synologyAlbums,
+          ),
+          repo: repo,
+          poller: poller,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('More'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+      await tester.pumpAndSettle();
+
+      await tester.pumpWidget(const SizedBox());
+      deleting.complete();
+      await tester.pumpAndSettle();
+
       expect(poller.handOvers, [(url: shareUrl, except: '2')]);
     });
 
