@@ -19,6 +19,10 @@ class _TestSettingsNotifier extends StateNotifier<AppSettings>
   Future<void> setMapStyle(MapStyle style) async =>
       state = state.copyWith(mapStyle: style);
 
+  /// What a sync does when the diver switched units on another device.
+  void receiveDepthUnit(DepthUnit unit) =>
+      state = state.copyWith(depthUnit: unit);
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -226,6 +230,45 @@ void main() {
     final segments = container.read(divePlanNotifierProvider).segments;
     expect(segments.single.targetDepth, 18);
     expect(segments.single.durationSeconds, 45 * 60);
+  });
+
+  // The earlier value is a number in the display unit: 18 m put back after a
+  // switch to feet would plan 18 ft.
+  testWidgets('an emptied depth keeps its depth when the unit has changed', (
+    tester,
+  ) async {
+    // The switch can land before the box is emptied, or while it is empty and
+    // before the next digits are typed and deleted.
+    for (final edits in [
+      [''],
+      ['', '1', ''],
+    ]) {
+      await tester.pumpWidget(
+        KeyedSubtree(key: ValueKey(edits.length), child: _harness()),
+      );
+      await tester.pumpAndSettle();
+      final container = _container(tester);
+      await tester.tap(_field('Depth:'));
+      if (edits.length > 1) await tester.enterText(_field('Depth:'), '');
+      await tester.pumpAndSettle();
+
+      (container.read(settingsProvider.notifier) as _TestSettingsNotifier)
+          .receiveDepthUnit(DepthUnit.feet);
+      await tester.pumpAndSettle();
+      for (final text in edits) {
+        await tester.enterText(_field('Depth:'), text);
+        await tester.pumpAndSettle();
+      }
+
+      await tester.tap(find.text('Create'));
+      await tester.pumpAndSettle();
+      final segments = container.read(divePlanNotifierProvider).segments;
+      expect(
+        segments.single.targetDepth,
+        closeTo(18, 0.01),
+        reason: 'after $edits',
+      );
+    }
   });
 
   testWidgets('a bottom time outside the band is refused, never clamped', (

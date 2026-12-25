@@ -130,6 +130,12 @@ class PlanNumberFieldState extends State<PlanNumberField> {
   @override
   void didUpdateWidget(covariant PlanNumberField oldWidget) {
     super.didUpdateWidget(oldWidget);
+    // Another unit makes the remembered number another value: 18 m put back
+    // as 18 ft. The owner converts what it holds, so that takes its place.
+    if (oldWidget.suffixText != widget.suffixText) {
+      _beforeEdit = null;
+      _rememberBeforeEdit();
+    }
     if (oldWidget.value != widget.value) {
       final newText = widget.value != null ? _seed(widget.value!) : '';
       if (_controller.text != newText && !_alreadyReads(newText)) {
