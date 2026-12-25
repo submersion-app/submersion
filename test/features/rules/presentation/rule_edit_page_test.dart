@@ -295,6 +295,7 @@ void main() {
     await pumpEditor(tester);
     await tester.tap(find.byKey(const ValueKey('rule_add_action')));
     await tester.pumpAndSettle();
+    addTearDown(tester.view.reset);
     // A phone with its keyboard open: the group is taller than the list.
     tester.view.physicalSize = const Size(390, 844);
     tester.view.viewInsets = const FakeViewPadding(bottom: 336);
@@ -330,6 +331,7 @@ void main() {
     await pumpEditor(tester);
     await tester.tap(find.byKey(const ValueKey('rule_add_action')));
     await tester.pumpAndSettle();
+    addTearDown(tester.view.reset);
     tester.view.physicalSize = const Size(800, 360);
     tester.view.padding = const FakeViewPadding(top: 24);
     tester.view.viewPadding = const FakeViewPadding(top: 24);
