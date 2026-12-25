@@ -50,6 +50,10 @@ class PlanningTool {
   /// its calculators pass `/planning/gas-calculators` and route under it.
   final String routePrefix;
 
+  /// Size of [icon] in the list's 44 px tile. Larger for an icon made of
+  /// lettering, which is hard to read at the usual size.
+  final double iconSize;
+
   /// How this tool opens. See [PlanningToolPresentation].
   final PlanningToolPresentation presentation;
 
@@ -59,6 +63,7 @@ class PlanningTool {
     required this.color,
     required this.title,
     required this.subtitle,
+    this.iconSize = 24,
     this.routePrefix = '/planning',
     this.presentation = PlanningToolPresentation.detailPane,
   });
@@ -125,6 +130,7 @@ List<PlanningTool> planningToolsOf(BuildContext context) {
     PlanningTool(
       id: kGasBlenderToolId,
       icon: SubmersionIcons.gasBlender,
+      iconSize: 38,
       color: colorScheme.primary,
       title: context.l10n.planning_card_gasBlender_title,
       subtitle: context.l10n.planning_card_gasBlender_subtitle,

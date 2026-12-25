@@ -981,22 +981,20 @@ def _letter_h(x, y, w, h, s):
     return (
         rrect(x, y, s, h, 0)
         + rrect(x + w - s, y, s, h, 0)
-        + rrect(x, y + (h - s) / 2, w, s, 0)
+        + rrect(x + s / 2, y + (h - s) / 2, w - s, s, 0)
     )
 
 
 def _letter_e(x, y, w, h, s):
     cx, cy, rx, ry = x + w / 2, y + h / 2, w / 2, h / 2
-    inner = _ellipse_pts(cx, cy, rx - s, ry - s)
-    mouth = (
-        _ring_pts(cx, cy, rx + 0.01, ry + 0.01, 8, 38, 6)
-        + _ring_pts(cx, cy, rx - s, ry - s, 38, 8, 6)
-    )
+    beam = s * 0.84
     return (
-        poly(_ellipse_pts(cx, cy, rx, ry))
-        + poly(inner, solid=False)
-        + poly(_between(inner, cy - s * 0.42, cy + s * 0.42))
-        + poly(mouth, solid=False)
+        # An open ring, from the lower lip round to the crossbar.
+        poly(
+            _ring_pts(cx, cy, rx, ry, 40, 360)
+            + _ring_pts(cx, cy, rx - s, ry - s, 360, 40)
+        )
+        + rrect(x + s / 2, cy - beam / 2, w - s / 2 - 0.15, beam, 0)
     )
 
 
@@ -1016,29 +1014,30 @@ def _cycle_arrow(cx, cy, r, start, end):
     """An arc of radius r with its head at end, both angles in degrees."""
     width, head, spread = 1.5, 3.0, 4.4
     neck = end - math.degrees(head / r)
+    shaft = neck + 3  # into the head, so that no hairline opens between them
 
     def at(radius, degrees):
         return _ring_pts(cx, cy, radius, radius, degrees, degrees, 1)[0]
 
     return poly(
-        _ring_pts(cx, cy, r + width / 2, r + width / 2, start, neck, 16)
-        + _ring_pts(cx, cy, r - width / 2, r - width / 2, neck, start, 16)
+        _ring_pts(cx, cy, r + width / 2, r + width / 2, start, shaft, 16)
+        + _ring_pts(cx, cy, r - width / 2, r - width / 2, shaft, start, 16)
     ) + poly([at(r - spread / 2, neck), at(r + spread / 2, neck), at(r, end)])
 
 
 def _gas_blender():
-    s, small = 1.35, 0.97
+    s, small = 1.6, 1.15
     return g(
         # O2 at the top, He and N2 at the lower corners.
-        _letter_o(7.95, 0.4, 4.9, 6.0, s),
-        _digit_2(13.35, 3.4, 2.7, 4.1, small),
-        _letter_h(0.0, 13.3, 4.4, 6.0, s),
-        _letter_e(5.1, 14.9, 3.9, 4.4, s * 0.9),
-        _letter_n(15.6, 13.3, 4.5, 6.0, s),
-        _digit_2(20.6, 16.3, 2.7, 4.1, small),
-        _cycle_arrow(12, 12, 9.0, -50, -4),
-        _cycle_arrow(12, 12, 9.9, 66, 116),
-        _cycle_arrow(12, 12, 9.0, 184, 230),
+        _letter_o(7.3, 0.0, 5.7, 7.1, s),
+        _digit_2(13.5, 3.5, 3.2, 4.8, small),
+        _letter_h(0.0, 13.0, 5.1, 7.1, s),
+        _letter_e(5.8, 14.8, 4.6, 5.3, s * 0.9),
+        _letter_n(14.4, 13.0, 5.3, 7.1, s),
+        _digit_2(20.2, 16.4, 3.2, 4.8, small),
+        _cycle_arrow(12, 12, 9.3, -44, 0),
+        _cycle_arrow(12, 12.6, 10.4, 68, 112),
+        _cycle_arrow(12, 12, 9.3, 180, 226),
     )
 
 

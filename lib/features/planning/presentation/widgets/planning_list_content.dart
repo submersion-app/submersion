@@ -309,7 +309,7 @@ class PlanningTile extends StatelessWidget {
               color: tool.color.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(tool.icon, color: tool.color, size: 24),
+            child: Icon(tool.icon, color: tool.color, size: tool.iconSize),
           ),
         ),
         title: Text(
