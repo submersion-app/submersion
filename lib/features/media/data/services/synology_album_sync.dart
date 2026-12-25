@@ -184,18 +184,15 @@ class SynologyAlbumSync {
   }
 
   /// Merges copies of one photo that several albums of [share]'s NAS hold.
-  /// [subscriptionId] is the album being polled, read just now. A merge that
-  /// fails costs only the merge.
-  Future<void> mergeAcrossAlbums(
-    String subscriptionId,
-    SynologyShareLink share,
-  ) async {
+  /// [share] is the album being polled, read just now. A merge that fails
+  /// costs only the merge.
+  Future<void> mergeAcrossAlbums(SynologyShareLink share) async {
     final merge = mergeCopies;
     if (merge == null) return;
     try {
       final pairs = findSynologyCrossAlbumCopies(
         await nasRows.liveAlbumsOf(share),
-        readable: {subscriptionId, ...await nasRows.readableAlbums()},
+        readable: {share.code, ...await nasRows.readableShares()},
       );
       if (pairs.isEmpty) return;
       final merged = await merge(pairs);

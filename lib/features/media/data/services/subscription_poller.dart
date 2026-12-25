@@ -313,11 +313,14 @@ class SubscriptionPoller {
             'skipped, e.g. ${warnings.take(3).join(' | ')}',
           );
         }
-        if (outcome.parsed.entries.isEmpty && await _holdsLiveRows(sub.id)) {
+        if (outcome.parsed.entries.isEmpty &&
+            !outcome.parsed.confirmedEmpty &&
+            await _holdsLiveRows(sub.id)) {
           // A feed that suddenly lists nothing has far more likely changed
           // its format or lost its contents by accident than been emptied
           // on purpose, and taking it at its word marks every photo of the
-          // subscription missing on every device.
+          // subscription missing on every device. A shared album that also
+          // counts no photos was emptied: another album may still list them.
           const error =
               'The feed listed no entries; nothing was marked missing';
           _log.warning('Poll of subscription ${sub.id}: $error');
@@ -439,7 +442,7 @@ class SubscriptionPoller {
     }
 
     await _mergeDuplicates(sub.id);
-    if (share != null) await _albums.mergeAcrossAlbums(sub.id, share);
+    if (share != null) await _albums.mergeAcrossAlbums(share);
 
     // Fresh entries are resolved first and inserted only against a
     // confident dive match: nobody is here to pick a dive, and a row with

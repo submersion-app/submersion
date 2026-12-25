@@ -160,6 +160,9 @@ class SynologyAlbumSource {
         title: title,
         entries: mapped.entries,
         warnings: mapped.warnings,
+        // The album's own count comes from another call than the list, so
+        // the two agree only on an album that was emptied.
+        confirmedEmpty: items.isEmpty && albumInfo?['item_count'] == 0,
       ),
     );
   }

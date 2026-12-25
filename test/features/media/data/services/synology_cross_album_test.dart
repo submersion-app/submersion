@@ -321,7 +321,7 @@ void main() {
           _row('keep', sub: 'a', code: 'A'),
           _row('copy', sub: 'b', code: 'B', created: DateTime.utc(2025)),
         ],
-        readable: {'b'},
+        readable: {'B'},
       );
       expect(pairs.single.twin.id, 'keep');
       expect(pairs.single.missing.id, 'copy');
@@ -331,9 +331,21 @@ void main() {
     test('copies no readable album holds stay as they are', () {
       final pairs = findSynologyCrossAlbumCopies(
         [_row('keep', sub: 'a', code: 'A'), _row('copy', sub: 'b', code: 'B')],
-        readable: {'c'},
+        readable: {'C'},
       );
       expect(pairs, isEmpty);
+    });
+
+    test('a row is as readable as the album its photo is shown through', () {
+      final pairs = findSynologyCrossAlbumCopies(
+        [
+          _row('keep', sub: 'a', code: 'B'),
+          _row('copy', sub: 'c', code: 'C', created: DateTime.utc(2025)),
+        ],
+        readable: {'A', 'C'},
+      );
+      expect(pairs.single.twin.id, 'keep');
+      expect(pairs.single.keeperMoves, isTrue);
     });
 
     test('the keeper takes the place of the copy with the original', () {

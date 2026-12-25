@@ -29,6 +29,7 @@ import 'package:submersion/features/dive_log/presentation/providers/dive_reposit
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/media/data/parsers/manifest_entry.dart';
 import 'package:submersion/features/media/data/repositories/manifest_subscription_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/repositories/synology_nas_rows.dart';
 import 'package:submersion/features/media/data/services/dive_link_matcher.dart';
 import 'package:submersion/features/media/data/services/manifest_entry_adoption.dart';
@@ -37,6 +38,7 @@ import 'package:submersion/features/media/data/services/subscription_poller.dart
 import 'package:submersion/features/media/data/services/synology_cross_album.dart';
 import 'package:submersion/features/media/data/synology/synology_share_link.dart';
 import 'package:submersion/features/media/domain/entities/import_candidate.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/value_objects/media_attach_target.dart';
 import 'package:submersion/features/media/presentation/pages/media_import_review_page.dart';
 import 'package:submersion/features/media/presentation/providers/manifest_tab_providers.dart';
@@ -354,6 +356,8 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
     var switchedOn = false;
     var subscribe = false;
     String? shareUrl;
+    // The rows taken over from other albums, as they were before, for Undo.
+    var takenOver = const <MediaItem>[];
 
     await ref
         .read(_tab.notifier)
@@ -390,6 +394,9 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
             // Only a subscription takes rows of other albums over: a one-off
             // import's Undo removes its own rows, not the ones it moved.
             if (subscribe) {
+              takenOver = [
+                for (final v in prepared.cross.takeOver.values) v.row,
+              ];
               adopted += await takeOverSynologyRows(
                 ref.read(mediaRepositoryProvider),
                 prepared.cross.takeOver,
@@ -441,6 +448,7 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
             // Likewise one it switched on again goes back to paused.
             pauseSubscription: switchedOn && alwaysSubscribe,
             tookOverFrom: adopted > 0 ? shareUrl : null,
+            takenOver: takenOver,
           ),
         ),
       ),
@@ -457,8 +465,9 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
   /// import switched it on: it is paused again, not removed.
   ///
   /// [tookOverFrom] is the share whose import took rows of other albums
-  /// over: once its subscription is gone or paused, those albums get them
-  /// back.
+  /// over, and [takenOver] those rows as they were: once its subscription is
+  /// gone or paused, they go back, and any album that is polled and still
+  /// lists one that was missing is asked for it.
   ///
   /// [services] are read while the panel is mounted: Undo stays on screen
   /// after the page that imported was closed (the Synology add page returns
@@ -470,6 +479,7 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
     required bool deleteSubscription,
     bool pauseSubscription = false,
     String? tookOverFrom,
+    List<MediaItem> takenOver = const [],
   }) async {
     // The subscription first, or a poll in between imports the rows again.
     if (deleteSubscription) {
@@ -479,6 +489,9 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
     }
     await services.deletion.deleteMultipleMedia(mediaIds);
     if ((deleteSubscription || pauseSubscription) && tookOverFrom != null) {
+      // Polling alone cannot do this: an album that is paused, or cannot be
+      // read here, would never get its photos back.
+      await returnSynologyRows(services.media, takenOver, subscriptionId);
       await services.poller?.pollOtherAlbumsOnNas(
         tookOverFrom,
         clock.now().toUtc(),
@@ -489,6 +502,7 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
 
   _UndoServices _undoServices({bool share = false}) => (
     deletion: ref.read(mediaDeletionCoordinatorProvider),
+    media: ref.read(mediaRepositoryProvider),
     subscriptions: ref.read(manifestSubscriptionRepositoryProvider),
     poller: share ? ref.read(subscriptionPollerProvider) : null,
   );
@@ -738,6 +752,7 @@ class _SubscribeRow extends StatelessWidget {
 /// What a pending Undo needs, read while the panel is still mounted.
 typedef _UndoServices = ({
   MediaDeletionCoordinator deletion,
+  MediaRepository media,
   ManifestSubscriptionRepository subscriptions,
   SubscriptionPoller? poller,
 });

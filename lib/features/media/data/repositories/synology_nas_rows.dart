@@ -37,6 +37,14 @@ class SynologyNasRows {
   /// has been cleared, which sync does after a month, so the owner is
   /// [CrossAlbumOwner.gone]. So it is on a device that does not sync, where
   /// nothing can still arrive: restoring a backup clears the tombstones.
+  ///
+  /// A row that shows its photo through another album's share
+  /// (`planSynologyRestores`) is only as good as that share. Where it cannot
+  /// be read the owner is [CrossAlbumOwner.cutOff], whatever became of the
+  /// row's own album; else a polled album's row does as the lending album
+  /// does, live or paused. [link] is being read, so it counts as live. A
+  /// share no subscription has says nothing: the row's own album marks it
+  /// missing at its next poll.
   Future<List<CrossAlbumRow>> otherAlbumsOf(
     SynologyShareLink link, {
     required String excludeSubscriptionId,
@@ -53,16 +61,32 @@ class SynologyNasRows {
       items: items,
     );
     if (rows.isEmpty) return const [];
+    final albums = await db.select(db.mediaSubscriptions).get();
     final owners = {
-      for (final s in await db.select(db.mediaSubscriptions).get())
+      for (final s in albums)
         s.id: s.isActive ? CrossAlbumOwner.live : CrossAlbumOwner.paused,
     };
-    for (final (:id, :state, :interval) in await _pollStates(db)) {
+    for (final (:id, url: _, :state, :interval) in await _pollStates(db)) {
       if (owners[id] == CrossAlbumOwner.live &&
           _isUnreadable(state, interval)) {
         owners[id] = CrossAlbumOwner.unreadable;
       }
     }
+    final codes = <String, String>{};
+    final shares = <String, CrossAlbumOwner>{};
+    for (final s in albums) {
+      final share = SynologyShareLink.tryParseShareUrl(s.manifestUrl);
+      if (share == null || share.nasKey != link.nasKey) continue;
+      codes[s.id] = share.code;
+      // Two subscriptions of one share: the one that does best, which is the
+      // order the owners are declared in.
+      final state = owners[s.id]!;
+      final other = shares[share.code];
+      if (other == null || state.index < other.index) {
+        shares[share.code] = state;
+      }
+    }
+    shares[link.code] = CrossAlbumOwner.live;
     final deleted = {
       for (final d in await (db.select(
         db.deletionLog,
@@ -81,7 +105,31 @@ class SynologyNasRows {
           : CrossAlbumOwner.unknown;
     }
 
-    return [for (final m in rows) (row: m, owner: ownerOf(m))];
+    return [
+      for (final m in rows)
+        (
+          row: m,
+          owner: _throughShare(ownerOf(m), m, codes[m.subscriptionId], shares),
+        ),
+    ];
+  }
+
+  /// [owner], unless its row [m] shows its photo through another share than
+  /// its album's [ownCode]: then how that one does, per [shares].
+  static CrossAlbumOwner _throughShare(
+    CrossAlbumOwner owner,
+    MediaItem m,
+    String? ownCode,
+    Map<String, CrossAlbumOwner> shares,
+  ) {
+    if (owner == CrossAlbumOwner.unknown) return owner;
+    final code = synologyShareCodeOf(m);
+    if (code == null || code == ownCode) return owner;
+    final share = shares[code];
+    if (share == CrossAlbumOwner.unreadable) return CrossAlbumOwner.cutOff;
+    final isPolled =
+        owner == CrossAlbumOwner.live || owner == CrossAlbumOwner.unreadable;
+    return isPolled ? share ?? owner : owner;
   }
 
   /// The rows of the active subscriptions on [link]'s NAS, [link]'s own
@@ -94,11 +142,14 @@ class SynologyNasRows {
     return _rowsOf(db, link, (t) => t.subscriptionId.isInQuery(live));
   }
 
-  /// The subscriptions whose last poll on this device worked. An album not
-  /// polled here yet is not among them: nothing says it can be read.
-  Future<Set<String>> readableAlbums() async => {
-    for (final (:id, :state, interval: _) in await _pollStates(_database()))
-      if (state.lastPolledAt != null && state.lastError == null) id,
+  /// The share codes of the albums whose last poll on this device worked. An
+  /// album not polled here yet is not among them: nothing says it can be read.
+  Future<Set<String>> readableShares() async => {
+    for (final (id: _, :url, :state, interval: _) in await _pollStates(
+      _database(),
+    ))
+      if (state.lastPolledAt != null && state.lastError == null)
+        ?SynologyShareLink.tryParseShareUrl(url)?.code,
   };
 
   /// Each of [diveIds]' diver, null for a dive without one; a dive that is
@@ -151,7 +202,11 @@ class SynologyNasRows {
     ]);
   }
 
-  Future<List<({String id, MediaSubscriptionStateData state, int interval})>>
+  Future<
+    List<
+      ({String id, String url, MediaSubscriptionStateData state, int interval})
+    >
+  >
   _pollStates(AppDatabase db) async {
     final rows = await db.select(db.mediaSubscriptionState).join([
       innerJoin(
@@ -165,6 +220,7 @@ class SynologyNasRows {
       for (final r in rows)
         (
           id: r.readTable(db.mediaSubscriptions).id,
+          url: r.readTable(db.mediaSubscriptions).manifestUrl,
           state: r.readTable(db.mediaSubscriptionState),
           interval: r.readTable(db.mediaSubscriptions).pollIntervalSeconds,
         ),

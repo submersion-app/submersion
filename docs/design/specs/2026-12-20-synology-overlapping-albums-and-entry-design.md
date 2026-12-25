@@ -53,6 +53,12 @@ adoption, is checked against the rows of the same NAS outside S
 | row of a deleted subscription or with no subscription | takes it over |
 | none | imports the entry as before |
 
+A row can show its photo through another album's share (see "Several divers
+in one logbook"). The table then goes by that share: a row of a live album
+whose lender cannot be read here holds nothing, although its own album still
+polls well, and one whose lender is read stays put although its own album
+cannot be read. The merge below judges a row by the share in its URL too.
+
 Taking over moves the row under S with S's entry key and S's URL (the old
 URL may point at a share that no longer exists), clears the missing mark
 (guarded on the verification stamp, as adoption does) and keeps the dive
@@ -67,6 +73,12 @@ subscription would have arrived with it, so it counts as deleted. So it does
 on a device without a sync provider that never synced: nothing can still
 arrive there, and restoring a backup clears the tombstones.
 
+Undo after Add album returns the rows the import took over to their album,
+key and URL, and marks those missing again that were
+(`returnSynologyRows`). A paused album, or one that cannot be read here, is
+not polled, so nothing else would give its photos back. A row that has moved
+on, or whose old place was filled since, stays where it is.
+
 A one-off import (Subscribe off) moves no rows: a photo a live or paused
 album shows is reported as already in the library, anything else is imported.
 
@@ -80,6 +92,11 @@ as before. A hand-over never joins a poll already under way, which may have
 read the rows too early. Where a polled album drops photos itself (two photos
 swapped between two albums), the albums before it get one more round.
 
+A feed that suddenly lists nothing is treated as broken and marks nothing
+missing. A shared album is taken at its word when its own record also counts
+no photos (`item_count`, read in another call than the list): it was emptied,
+and its photos are handed over like any others it drops.
+
 ### Several divers in one logbook
 
 An album has one row per photo, and another diver's row neither keeps the
@@ -90,7 +107,8 @@ albums lost, whichever diver they belong to: S takes a row over where it has
 none for the photo, else the row keeps its album and gets S's URL
 (`planSynologyRestores`). The share code in the URL says who vouches for the
 row: the owning album's poll leaves it alone, and S marks it missing when it
-drops the photo. While S lists the photo, S's poll also writes a changed URL
+drops the photo. When S's share cannot be read here, the next album that
+lists the photo brings the row back the same way. While S lists the photo, S's poll also writes a changed URL
 or capture time over the row, as over its own, and keeps the row's album and
 key (`reviewLentRows`). Where the NAS indexed the file again under a new id,
 the row follows it by capture time, size and name; an id that names another

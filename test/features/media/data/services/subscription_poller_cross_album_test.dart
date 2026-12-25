@@ -32,6 +32,7 @@ import 'package:submersion/features/media/domain/entities/media_source_type.dart
 
 const _albumA = 'https://nas.example.com/mo/sharing/codeA';
 const _albumB = 'https://nas.example.com/mo/sharing/codeB';
+const _albumC = 'https://nas.example.com/mo/sharing/codeC';
 const _otherNas = 'https://other.example.org/mo/sharing/codeC';
 
 /// Serves each album's manifest as the test last set it.
@@ -43,6 +44,9 @@ class _ScriptedFetcher extends ManifestFetchService {
 
   /// Albums whose share refuses to be read.
   final Set<String> refused = {};
+
+  /// Albums whose share says that they hold no photo.
+  final Set<String> emptied = {};
 
   /// Runs while an album is being read, after what it lists was taken.
   Future<void> Function(String url)? whileReading;
@@ -61,7 +65,11 @@ class _ScriptedFetcher extends ManifestFetchService {
     }
     await whileReading?.call(url.toString());
     return ManifestFetchSuccess(
-      parsed: ManifestParseResult(format: ManifestFormat.json, entries: listed),
+      parsed: ManifestParseResult(
+        format: ManifestFormat.json,
+        entries: listed,
+        confirmedEmpty: emptied.contains(url.toString()),
+      ),
     );
   }
 }
@@ -899,5 +907,155 @@ void main() {
     expect(ofPhotoOne.map((m) => m.id), [rowId]);
     expect(ofPhotoOne.single.url, relisted.url);
     expect(ofPhotoOne.single.takenAt, shot(20));
+  });
+
+  test('an album that was emptied hands its last photo over at once', () async {
+    final a = await subscribe(_albumA);
+    final b = await subscribe(_albumB);
+    fetcher.entries[_albumA] = [_synology(_albumA, 1, shot(1))];
+    fetcher.entries[_albumB] = [_synology(_albumB, 1, shot(1))];
+    await poller.pollNow(a, now);
+    await poller.pollNow(b, now);
+    final held = (await rowsOf(a)).single;
+
+    fetcher.entries[_albumA] = const [];
+    fetcher.emptied.add(_albumA);
+    await poller.pollNow(a, now);
+
+    expect(await rowsOf(a), isEmpty);
+    final taken = (await rowsOf(b)).single;
+    expect(taken.id, held.id);
+    expect(taken.isOrphaned, isFalse);
+    expect((await subscriptions.getById(a))!.lastError, isNull);
+  });
+
+  test('an album that lists nothing without saying it is empty keeps its '
+      'photos', () async {
+    final a = await subscribe(_albumA);
+    final b = await subscribe(_albumB);
+    fetcher.entries[_albumA] = [_synology(_albumA, 1, shot(1))];
+    fetcher.entries[_albumB] = [_synology(_albumB, 1, shot(1))];
+    await poller.pollNow(a, now);
+    await poller.pollNow(b, now);
+
+    fetcher.entries[_albumA] = const [];
+    await poller.pollNow(a, now);
+
+    expect(showing(await rowsOf(a)), {1});
+    expect(await rowsOf(b), isEmpty);
+  });
+
+  group('a photo shown through a share that was revoked', () {
+    final later = now.add(const Duration(days: 4));
+
+    /// [lendPhotoOne], after which B's share is refused for days and album
+    /// C lists the photo too.
+    Future<({String a, String b, String c, String rowId})> revokeB() async {
+      final (:a, :b, :rowId) = await lendPhotoOne();
+      final c = await subscribe(_albumC);
+      fetcher.entries[_albumC] = [_synology(_albumC, 1, shot(1))];
+      fetcher.refused.add(_albumB);
+      await poller.pollNow(b, later);
+      // Its own album is still read, and still does not list the photo.
+      await poller.pollNow(a, later);
+      expect(
+        (await mediaRepo.getMediaById(rowId))!.url,
+        _synology(_albumB, 1, shot(1)).url,
+      );
+      return (a: a, b: b, c: c, rowId: rowId);
+    }
+
+    test('goes to a readable album that lists it', () async {
+      final (a: _, b: _, :c, :rowId) = await revokeB();
+      activeDiver = 'me';
+      await poller.pollNow(c, later);
+
+      final row = (await mediaRepo.getMediaById(rowId))!;
+      expect(row.subscriptionId, c);
+      expect(row.url, _synology(_albumC, 1, shot(1)).url);
+      expect(row.diveId, 'd1');
+    });
+
+    test('is shown through a readable album that has it on a buddy\'s '
+        'dive', () async {
+      final (:a, b: _, :c, :rowId) = await revokeB();
+      activeDiver = 'buddy';
+      await poller.pollNow(c, later);
+
+      expect((await rowsOf(c)).single.diveId, 'd2');
+      final row = (await mediaRepo.getMediaById(rowId))!;
+      expect(row.subscriptionId, a);
+      expect(row.url, _synology(_albumC, 1, shot(1)).url);
+    });
+
+    for (final (name, change) in [
+      ('paused', (String a) => subscriptions.setActive(a, false)),
+      ('deleted', (String a) => subscriptions.deleteById(a)),
+    ]) {
+      test('is brought back when its own album was $name', () async {
+        final (:a, b: _, :c, :rowId) = await revokeB();
+        await change(a);
+        activeDiver = 'buddy';
+        await poller.pollNow(c, later);
+
+        final row = (await mediaRepo.getMediaById(rowId))!;
+        expect(row.url, _synology(_albumC, 1, shot(1)).url);
+        expect(row.diveId, 'd1');
+      });
+    }
+
+    test('gives way to a copy that loads', () async {
+      final (a: _, b: _, :c, :rowId) = await revokeB();
+      final entry = _synology(_albumC, 1, shot(1));
+      await mediaRepo.createMedia(
+        MediaItem(
+          id: 'copy',
+          mediaType: MediaType.photo,
+          sourceType: MediaSourceType.manifestEntry,
+          url: entry.url,
+          entryKey: entry.entryKey,
+          subscriptionId: c,
+          diveId: 'd1',
+          takenAt: shot(1),
+          createdAt: later,
+          updatedAt: later,
+        ),
+      );
+      crossMerges.clear();
+      await poller.pollNow(c, later);
+
+      final pair = crossMerges.single.single;
+      expect(pair.twin.id, rowId);
+      expect(pair.missing.id, 'copy');
+      expect(pair.keeperMoves, isTrue);
+    });
+  });
+
+  test('a photo shown through a paused album goes to one that is '
+      'polled', () async {
+    final (a: _, :b, :rowId) = await lendPhotoOne();
+    final c = await subscribe(_albumC);
+    fetcher.entries[_albumC] = [_synology(_albumC, 1, shot(1))];
+    await subscriptions.setActive(b, false);
+    activeDiver = 'me';
+    await poller.pollNow(c, now);
+
+    expect((await mediaRepo.getMediaById(rowId))!.subscriptionId, c);
+  });
+
+  test('a photo shown through a readable album stays when its own album '
+      'cannot be read', () async {
+    final (:a, b: _, :rowId) = await lendPhotoOne();
+    final c = await subscribe(_albumC);
+    fetcher.entries[_albumC] = [_synology(_albumC, 1, shot(1))];
+    fetcher.refused.add(_albumA);
+    final later = now.add(const Duration(days: 4));
+    await poller.pollNow(a, later);
+    activeDiver = 'me';
+    await poller.pollNow(c, later);
+
+    final row = (await mediaRepo.getMediaById(rowId))!;
+    expect(row.subscriptionId, a);
+    expect(row.url, _synology(_albumB, 1, shot(1)).url);
   });
 }

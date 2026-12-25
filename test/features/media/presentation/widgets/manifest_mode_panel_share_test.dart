@@ -36,6 +36,7 @@ import '../../../../helpers/mock_providers.dart'
 
 const _albumA = 'https://nas.example.com/mo/sharing/codeA';
 const _albumB = 'https://nas.example.com/mo/sharing/codeB';
+const _albumC = 'https://nas.example.com/mo/sharing/codeC';
 final _shot = DateTime.utc(2024, 6, 1, 12);
 
 ManifestEntry _entry(String album, int id) => ManifestEntry(
@@ -262,6 +263,105 @@ void main() {
     expect(await subscriptions.findByManifestUrl(_albumB), isNull);
     expect(deletion.deleted, ['m0']);
     expect(poller.handOvers, [(url: _albumB, except: sub.id)]);
+  });
+
+  /// Album C, whose photo 2 is on the diver's dive as row 'theirs'.
+  Future<String> otherAlbum({
+    required bool isActive,
+    bool missing = false,
+  }) async {
+    final c = await subscriptions.createSubscription(
+      manifestUrl: _albumC,
+      format: ManifestFormat.json,
+      isActive: isActive,
+    );
+    final entry = _entry(_albumC, 2);
+    await MediaRepository().createMedia(
+      MediaItem(
+        id: 'theirs',
+        mediaType: MediaType.photo,
+        sourceType: MediaSourceType.manifestEntry,
+        url: entry.url,
+        entryKey: 'old-key',
+        subscriptionId: c.id,
+        diveId: 'd1',
+        isOrphaned: missing,
+        takenAt: _shot,
+        createdAt: _shot,
+        updatedAt: _shot,
+      ),
+    );
+    return c.id;
+  }
+
+  Future<MediaItem> theirs() async =>
+      (await MediaRepository().getMediaById('theirs'))!;
+
+  Future<void> undo(WidgetTester tester) async {
+    tester.widget<SnackBarAction>(find.byType(SnackBarAction)).onPressed();
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('Undo after Add album gives a paused album its photo back', (
+    tester,
+  ) async {
+    final c = await otherAlbum(isActive: false);
+    await import(tester, subscribe: true, addAlbumPage: true);
+    expect((await theirs()).subscriptionId, isNot(c));
+    expect((await theirs()).url, _entry(_albumB, 2).url);
+    // What the diver adds meanwhile stays.
+    await MediaRepository().updateMedia(
+      (await theirs()).copyWith(caption: 'Frogfish'),
+    );
+
+    await undo(tester);
+
+    final row = await theirs();
+    expect(row.subscriptionId, c);
+    expect(row.entryKey, 'old-key');
+    expect(row.url, _entry(_albumC, 2).url);
+    expect(row.isOrphaned, isFalse);
+    expect(row.caption, 'Frogfish');
+    expect(poller.handOvers, hasLength(1));
+  });
+
+  testWidgets('Undo after Add album marks a photo missing again that was '
+      'missing before', (tester) async {
+    final c = await otherAlbum(isActive: true, missing: true);
+    await import(tester, subscribe: true, addAlbumPage: true);
+    expect((await theirs()).isOrphaned, isFalse);
+
+    await undo(tester);
+
+    final row = await theirs();
+    expect(row.subscriptionId, c);
+    expect(row.isOrphaned, isTrue);
+  });
+
+  testWidgets('Undo leaves a photo that moved on to another album '
+      'meanwhile', (tester) async {
+    await otherAlbum(isActive: false);
+    await import(tester, subscribe: true, addAlbumPage: true);
+    await MediaRepository().adoptManifestEntries({'theirs': 'k9'}, 'elsewhere');
+
+    await undo(tester);
+
+    expect((await theirs()).subscriptionId, 'elsewhere');
+    expect((await theirs()).entryKey, 'k9');
+  });
+
+  testWidgets('Undo leaves a photo whose old place was filled '
+      'meanwhile', (tester) async {
+    final c = await otherAlbum(isActive: false);
+    await import(tester, subscribe: true, addAlbumPage: true);
+    final taken = await theirs();
+    await MediaRepository().createMedia(
+      taken.copyWith(id: 'again', subscriptionId: c, entryKey: 'old-key'),
+    );
+
+    await undo(tester);
+
+    expect((await theirs()).subscriptionId, taken.subscriptionId);
   });
 
   testWidgets('Undo after adding a paused album again pauses it again', (
