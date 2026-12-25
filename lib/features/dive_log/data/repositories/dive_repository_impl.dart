@@ -8,6 +8,7 @@ import 'package:submersion/core/services/database_repair/repair_debt.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/features/dive_log/data/repositories/cylinder_numbers_query.dart';
 import 'package:submersion/features/dive_log/data/repositories/depth_bucket_sql.dart';
+import 'package:submersion/features/dive_log/data/repositories/fill_card_links.dart';
 import 'package:submersion/features/dive_log/data/repositories/trip_cylinder_links.dart';
 import 'package:submersion/features/dive_log/data/sql/dive_gas_class_sql.dart';
 import 'package:submersion/core/constants/dive_search.dart';
@@ -2716,6 +2717,7 @@ class DiveRepository {
         _db,
         dive.tripId ?? dive.trip?.id,
       );
+      final cardLinks = await loadFillCardLinkCheck(_db, diverId: dive.diverId);
 
       // One transaction for the dive and every child it owns. The profile
       // used to be written inside the child batch below and is now a
@@ -2911,6 +2913,10 @@ class DiveRepository {
           for (var i = 0; i < dive.tanks.length; i++) {
             final tank = dive.tanks[i];
             final regs = _regulatorValues(tank);
+            final card = cardLinks.resolve(
+              cardId: tank.fillCardId,
+              fills: tank.fillCardFills,
+            );
             batch.insert(
               _db.diveTanks,
               // A hose row stores no cylinder data (issue #5753).
@@ -2939,6 +2945,8 @@ class DiveRepository {
                   tripCylinderId: Value(
                     validTripCylinderLink(tank.tripCylinderId, validSlots),
                   ),
+                  fillCardId: Value(card.cardId),
+                  fillCardFills: Value(card.fills),
                   passportId: Value(tank.passportId),
                   twinPassportId: Value(tank.twinPassportId),
                   sourceTankIndex: Value(tank.sourceTankIndex),
@@ -3104,6 +3112,7 @@ class DiveRepository {
         _db,
         dive.tripId ?? dive.trip?.id,
       );
+      final cardLinks = await loadFillCardLinkCheck(_db, diverId: dive.diverId);
 
       // One transaction for the dive and every child it owns, the way
       // createDive already does it. Without one, a throw partway through
@@ -3264,6 +3273,9 @@ class DiveRepository {
         final storedRoles = {
           for (final row in existingTankRows) row.id: row.tankRole,
         };
+        final storedCards = {
+          for (final row in existingTankRows) row.id: row.fillCardId,
+        };
         final updatedTankIds = <String>{};
 
         // Update or insert tanks
@@ -3272,6 +3284,11 @@ class DiveRepository {
           final tankId = tank.id;
           updatedTankIds.add(tankId);
           final regs = _regulatorValues(tank);
+          final card = cardLinks.resolve(
+            cardId: tank.fillCardId,
+            fills: tank.fillCardFills,
+            stored: storedCards[tankId],
+          );
 
           if (existingTankIds.contains(tankId)) {
             // Update existing tank
@@ -3313,6 +3330,8 @@ class DiveRepository {
                   tripCylinderId: Value(
                     validTripCylinderLink(tank.tripCylinderId, validSlots),
                   ),
+                  fillCardId: Value(card.cardId),
+                  fillCardFills: Value(card.fills),
                   // The tagged cylinder is user-authored like the slot, so an
                   // edit writes it (issue #2650).
                   passportId: Value(tank.passportId),
@@ -3361,6 +3380,8 @@ class DiveRepository {
                       tripCylinderId: Value(
                         validTripCylinderLink(tank.tripCylinderId, validSlots),
                       ),
+                      fillCardId: Value(card.cardId),
+                      fillCardFills: Value(card.fills),
                       passportId: Value(tank.passportId),
                       twinPassportId: Value(tank.twinPassportId),
                       sourceTankIndex: Value(tank.sourceTankIndex),
@@ -5793,6 +5814,8 @@ class DiveRepository {
               regulatorEquipmentId: t.regulatorEquipmentId,
               extraRegulatorIds: decodeExtraRegulatorIds(t.extraRegulatorIds),
               tripCylinderId: t.tripCylinderId,
+              fillCardId: t.fillCardId,
+              fillCardFills: t.fillCardFills,
               passportId: t.passportId,
               twinPassportId: t.twinPassportId,
               equipmentId: t.equipmentId,
@@ -6269,6 +6292,8 @@ class DiveRepository {
           regulatorEquipmentId: t.regulatorEquipmentId,
           extraRegulatorIds: decodeExtraRegulatorIds(t.extraRegulatorIds),
           tripCylinderId: t.tripCylinderId,
+          fillCardId: t.fillCardId,
+          fillCardFills: t.fillCardFills,
           passportId: t.passportId,
           twinPassportId: t.twinPassportId,
           equipmentId: t.equipmentId,
@@ -9754,8 +9779,18 @@ class DiveRepository {
     if (rows.isEmpty) return;
     final now = DateTime.now().millisecondsSinceEpoch;
     final slotsByDive = <String, Set<String>>{};
+    // Links as captured, so only a card deleted since is dropped.
+    final cards = rows.any((r) => r.fillCardId != null)
+        ? (await loadFillCardLinkCheck(_db, diverId: null)).existing
+        : const <String>{};
     for (final row in rows) {
       var companion = row.toCompanion(false);
+      if (row.fillCardId != null && !cards.contains(row.fillCardId)) {
+        companion = companion.copyWith(
+          fillCardId: const Value(null),
+          fillCardFills: const Value(null),
+        );
+      }
       final link = row.tripCylinderId;
       if (link != null) {
         // The captured link may name a slot deleted since the capture.
