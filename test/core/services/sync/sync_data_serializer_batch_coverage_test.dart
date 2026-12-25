@@ -200,6 +200,7 @@ void main() {
             table: db.mediaSmartAlbums.actualTableName,
           ),
           (type: 'connectionMaps', table: db.connectionMaps.actualTableName),
+          (type: 'chartPresets', table: db.chartPresets.actualTableName),
           (type: 'tideRecords', table: db.tideRecords.actualTableName),
           (type: 'species', table: db.species.actualTableName),
           (type: 'sightings', table: db.sightings.actualTableName),

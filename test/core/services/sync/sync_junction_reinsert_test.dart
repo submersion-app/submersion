@@ -4,6 +4,7 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/services/sync/hlc.dart';
 import 'package:submersion/core/services/sync/sync_data_serializer.dart';
 import 'package:submersion/core/services/sync/sync_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
@@ -275,6 +276,66 @@ void main() {
             're-inserts: the corrupted device self-heals',
       );
     });
+
+    // The base apply has a second, inline path for when its parse worker
+    // cannot start.
+    for (final inline in [false, true]) {
+      test('an item removed here after the peer put it back stays off'
+          '${inline ? ', through a base file applied inline' : ''}', () async {
+        final serializer = SyncDataSerializer();
+        final db = DatabaseService.instance.database;
+        await serializer.upsertRecord(
+          'equipment',
+          equipmentRow('gear-5', 'Torch', 'light'),
+        );
+        await serializer.upsertRecord('equipmentSets', {
+          'id': 'set-5',
+          'name': 'Night',
+          'description': '',
+          'isDefault': false,
+          'createdAt': 1000,
+          'updatedAt': 1000,
+        });
+        // Later than both clocks of the peer below.
+        await SyncRepository().logDeletion(
+          entityType: 'equipmentSetItems',
+          recordId: 'set-5|gear-5',
+        );
+
+        final payload = payloadOf(
+          SyncData(
+            equipmentSetItems: [
+              {
+                'setId': 'set-5',
+                'equipmentId': 'gear-5',
+                'updatedAt': 5001,
+                'hlc': const Hlc(5001, 0, 'peer-dev').toString(),
+              },
+            ],
+          ),
+          {
+            'equipmentSetItems': [
+              SyncDeletion(
+                id: 'set-5|gear-5',
+                deletedAt: 5000,
+                hlc: const Hlc(5000, 0, 'peer-dev').toString(),
+              ),
+            ],
+          },
+        );
+        await seedPeerBaseFromPayload(cloud, 'peer-dev', payload);
+        final service = buildService();
+        if (inline) {
+          service.baseParseClientSpawn = (_, {gzipped = false}) async =>
+              throw StateError('forced inline base apply');
+        }
+
+        final result = await service.performSync();
+        expect(result.status, isNot(SyncResultStatus.error));
+
+        expect(await db.select(db.equipmentSetItems).get(), isEmpty);
+      });
+    }
 
     test(
       'a set edit keeps survivors and removes one in the same payload',

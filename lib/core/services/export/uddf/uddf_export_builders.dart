@@ -1150,6 +1150,22 @@ class UddfExportBuilders {
                             nest: center.affiliations.join(','),
                           );
                         }
+                        // The number each agency gives it (issue #5661).
+                        if (center.affiliationNumbers.isNotEmpty) {
+                          builder.element(
+                            'affiliationnumbers',
+                            nest: () {
+                              for (final MapEntry(:key, :value)
+                                  in center.affiliationNumbers.entries) {
+                                builder.element(
+                                  'number',
+                                  attributes: {'agency': key},
+                                  nest: value,
+                                );
+                              }
+                            },
+                          );
+                        }
                         if (center.rating != null) {
                           builder.element(
                             'rating',
@@ -1158,6 +1174,27 @@ class UddfExportBuilders {
                         }
                         if (center.notes.isNotEmpty) {
                           builder.element('notes', nest: center.notes);
+                        }
+                        // The daily fill hours, minutes after midnight, for
+                        // the trip fill forecast; set together or not at all.
+                        if ((center.fillOpensAt, center.fillClosesAt) case (
+                          final int opens,
+                          final int closes,
+                        )) {
+                          builder.element('fillopensat', nest: '$opens');
+                          builder.element('fillclosesat', nest: '$closes');
+                        }
+                        // Out of business: without it a restored center
+                        // with hours would read "Open now" (#4667).
+                        if (center.isPermanentlyClosed) {
+                          builder.element('permanentlyclosed', nest: 'true');
+                        }
+                        // Opening hours (issue #4667), as a site's are.
+                        final openingHours = encodeOpeningHours(
+                          center.openingHours,
+                        );
+                        if (openingHours != null) {
+                          builder.element('openinghours', nest: openingHours);
                         }
                       },
                     );
@@ -1652,6 +1689,38 @@ class UddfExportBuilders {
                           builder.element(
                             'instructornumber',
                             nest: course.instructorNumber,
+                          );
+                        }
+                        // Everyone who taught it (issue #5728); the single
+                        // fields above keep the first Instructor for other
+                        // readers and older Submersion builds.
+                        if (course.instructors.isNotEmpty) {
+                          builder.element(
+                            'instructors',
+                            nest: () {
+                              for (final e in course.instructors) {
+                                builder.element(
+                                  'instructor',
+                                  attributes: {'role': e.role.name},
+                                  nest: () {
+                                    if (e.name != null) {
+                                      builder.element('name', nest: e.name);
+                                    }
+                                    if (e.number != null) {
+                                      builder.element('number', nest: e.number);
+                                    }
+                                    if (e.buddyId != null) {
+                                      builder.element(
+                                        'link',
+                                        attributes: {
+                                          'ref': 'buddy_${e.buddyId}',
+                                        },
+                                      );
+                                    }
+                                  },
+                                );
+                              }
+                            },
                           );
                         }
                         if (course.location != null) {

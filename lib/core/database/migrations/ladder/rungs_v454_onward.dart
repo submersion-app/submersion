@@ -153,12 +153,46 @@ extension RungsFromV454 on AppDatabase {
     if (from < 540) await _assertSpeciesGroupColumn();
     if (from < 540) await reportProgress();
 
-    // v542 (issue #5786): diver_health_measurements, the provenance retained
+    // v570 (issue #4667): dive_centers.opening_hours, when a center is open.
+    // Nullable, no backfill, re-asserted in beforeOpen. The floor does not
+    // move. Renumbered from 474 as main passed it.
+    if (from < 570) await _assertDiveCenterOpeningHoursColumn();
+    if (from < 570) await reportProgress();
+
+    // v590 (issue #5661): dive_centers.affiliation_numbers, the number each
+    // agency gives a center. Nullable, no backfill, re-asserted in
+    // beforeOpen. The floor moves to 590: an older reader would drop the
+    // numbers and later publish them as null. Renumbered from 550 when #6087
+    // passed it.
+    if (from < 590) await _assertAffiliationNumbersColumn();
+    if (from < 590) await reportProgress();
+
+    // v610 (issue #5728): course_instructors, everyone who taught a course.
+    // A new synced table, seeded with each course's single instructor under
+    // a deterministic id (courseInstructorLegacyId), so every device makes
+    // the same row. The schema is re-asserted in beforeOpen; the seed runs
+    // here only. The floor does not move. Renumbered from 476, 478, 540 and
+    // then 580 as main passed them: a database past a rung never runs it.
+    // Numbered 610: main holds 590, and an open PR claims 600.
+    if (from < 610) {
+      await _assertCourseInstructorSchema();
+      await _seedCourseInstructorsFromLegacy();
+    }
+    if (from < 610) await reportProgress();
+
+    // v620 (issue #5504): chart_presets, a diver's named dive profile chart
+    // presets. A new synced table, re-asserted in beforeOpen. The floor
+    // does not move. Renumbered from 477, 494, 560 and then 600 as main
+    // passed them.
+    if (from < 620) await _assertChartPresetSchema();
+    if (from < 620) await reportProgress();
+
+    // v641 (issue #5786): diver_health_measurements, the provenance retained
     // for body measurements imported from Apple Health. The table is additive
-    // and local to a diver, so the compatibility floor remains 541. v541 is
-    // reserved for #6043 and v543 for #6048; merge order must stay #6043,
+    // and local to a diver, so the compatibility floor remains 590. v640 is
+    // reserved for #6043 and v642 for #6048; merge order must stay #6043,
     // #6045, #6048 or the later migrations need renumbering again.
-    if (from < 542) await _assertDiverHealthMeasurementsTable();
-    if (from < 542) await reportProgress();
+    if (from < 641) await _assertDiverHealthMeasurementsTable();
+    if (from < 641) await reportProgress();
   }
 }

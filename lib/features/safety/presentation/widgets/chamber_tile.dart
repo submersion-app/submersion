@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/safety/domain/entities/chamber_listing.dart';
 import 'package:submersion/features/safety/domain/entities/emergency_info.dart';
 import 'package:submersion/features/safety/presentation/providers/emergency_providers.dart';
@@ -88,7 +89,8 @@ class ChamberTile extends ConsumerWidget {
               Text(provenance, style: theme.textTheme.bodySmall),
           ],
         ),
-        trailing: showActions
+        // Hiding a chamber and deleting one change the logbook.
+        trailing: showActions && offersLogbookChanges
             ? _ChamberMenu(chamber: chamber)
             : const Icon(Icons.phone_outlined),
         onTap: () => onCall(chamber.callNumber),

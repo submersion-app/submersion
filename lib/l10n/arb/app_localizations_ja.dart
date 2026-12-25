@@ -6380,6 +6380,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String courses_card_instructorMore(Object name, int count) {
+    return 'インストラクター：$name +$count';
+  }
+
+  @override
   String courses_card_started(Object date) {
     return '開始$date';
   }
@@ -6443,6 +6448,27 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get courses_field_instructorNumber => 'インストラクター番号';
+
+  @override
+  String get courses_section_instructors => 'インストラクター';
+
+  @override
+  String get courses_action_addInstructor => 'インストラクターを追加';
+
+  @override
+  String get courses_action_removeInstructor => 'インストラクターを削除';
+
+  @override
+  String get courses_field_instructorRole => '役割';
+
+  @override
+  String get courses_instructorRole_instructor => 'インストラクター';
+
+  @override
+  String get courses_instructorRole_assistantInstructor => 'アシスタントインストラクター';
+
+  @override
+  String get courses_instructorRole_diveMaster => 'ダイブマスター';
 
   @override
   String get courses_field_linkCertificationsHint => 'このコースで取得した認定をリンク';
@@ -7149,6 +7175,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveCenters_action_addCenter => 'センターを追加';
 
   @override
+  String get diveCenters_action_moreAgencies => 'その他の団体';
+
+  @override
   String get diveCenters_action_clearRating => 'クリア';
 
   @override
@@ -7290,6 +7319,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveCenters_field_longitude => '経度';
 
   @override
+  String diveCenters_field_affiliationNumber(String agency) {
+    return '$agencyのセンター番号';
+  }
+
+  @override
   String get diveCenters_field_nameRequired => '名前 *';
 
   @override
@@ -7388,6 +7422,50 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveCenters_import_searchTitle => 'ダイブセンターを検索';
+
+  @override
+  String get diveCenters_search_title => '詳細を検索';
+
+  @override
+  String get diveCenters_search_field => '名称と市町村';
+
+  @override
+  String get diveCenters_search_submit => '検索';
+
+  @override
+  String get diveCenters_search_searching => 'OpenStreetMapを検索中';
+
+  @override
+  String get diveCenters_search_diveBusinesses => 'ダイビング事業者';
+
+  @override
+  String get diveCenters_search_otherPlaces => 'その他の場所';
+
+  @override
+  String get diveCenters_search_noMatches => '一致する場所がありません';
+
+  @override
+  String get diveCenters_search_noMatchesHint => '町名を追加するか、名称を短くしてお試しください。';
+
+  @override
+  String get diveCenters_search_failed => 'OpenStreetMapに接続できませんでした';
+
+  @override
+  String diveCenters_search_filled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件の情報を入力しました',
+      one: '1件の情報を入力しました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveCenters_search_nothingToFill => '新しく入力する情報はありません';
+
+  @override
+  String get diveCenters_search_undo => '元に戻す';
 
   @override
   String get diveCenters_label_alreadyImported => 'インポート済み';
@@ -7542,6 +7620,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveCenters_section_contact => '連絡先';
+
+  @override
+  String get diveCenters_section_openingHours => '営業時間';
 
   @override
   String get diveCenters_section_fillHours => '充填受付時間';
@@ -26120,11 +26201,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_appearance_metric_photoMarkers => '写真マーカー';
 
   @override
-  String settings_appearance_metricsEnabledCount(int count, int total) {
-    return '$total件中$count件が有効';
-  }
-
-  @override
   String get settings_appearance_pressureThresholdMarkers => '圧力しきい値マーカー';
 
   @override
@@ -26164,8 +26240,154 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_appearance_subsection_decompressionMetrics => '減圧の指標';
 
   @override
-  String get settings_appearance_subsection_defaultVisibleMetrics =>
-      'デフォルトで表示する指標';
+  String get settings_chartPresets_title => 'チャートのプリセット';
+
+  @override
+  String get settings_chartPresets_countNone => 'デフォルトのみ';
+
+  @override
+  String settings_chartPresets_countSubtitle(int count) {
+    return 'デフォルトとほか$count件';
+  }
+
+  @override
+  String get settings_chartPresets_help =>
+      'ダイブは、下の一覧でルールが最初に一致したプリセットで開きます。ドラッグして順序を変更できます。';
+
+  @override
+  String get settings_chartPresets_helpViewOnly =>
+      'ダイブは、下の一覧でルールが最初に一致したプリセットで開きます。';
+
+  @override
+  String get settings_chartPresets_defaultName => 'デフォルト';
+
+  @override
+  String get settings_chartPresets_defaultSubtitle => 'どのルールにも一致しない場合に使用';
+
+  @override
+  String get settings_chartPresets_add => 'プリセットを追加';
+
+  @override
+  String get settings_chartPresets_addDialog_title => '新しいプリセット';
+
+  @override
+  String get settings_chartPresets_nameLabel => '名前';
+
+  @override
+  String get settings_chartPresets_nameRequired => '名前を入力してください';
+
+  @override
+  String get settings_chartPresets_editTooltip => 'プリセットを編集';
+
+  @override
+  String get settings_chartPresets_deleteTooltip => 'プリセットを削除';
+
+  @override
+  String settings_chartPresets_dragHandle(String name) {
+    return '$nameを並べ替え';
+  }
+
+  @override
+  String settings_chartPresets_deleted(String name) {
+    return '$nameを削除しました';
+  }
+
+  @override
+  String settings_chartPresets_shownCount(int count) {
+    return '表示: $count';
+  }
+
+  @override
+  String get settings_chartPresets_listSeparator => '、';
+
+  @override
+  String get settings_chartPresets_rule_byHand => '手動で選択';
+
+  @override
+  String get settings_chartPresets_rule_unreadable => '新しいバージョンのルール';
+
+  @override
+  String get settings_chartPresets_mode_oc => 'OC';
+
+  @override
+  String get settings_chartPresets_mode_ccr => 'CCR';
+
+  @override
+  String get settings_chartPresets_mode_scr => 'SCR';
+
+  @override
+  String get settings_chartPresets_mode_gauge => 'ゲージ';
+
+  @override
+  String get settings_chartPresets_condition_any => 'すべて';
+
+  @override
+  String get settings_chartPresets_helium_with => 'ヘリウムあり';
+
+  @override
+  String get settings_chartPresets_helium_without => 'ヘリウムなし';
+
+  @override
+  String get settings_chartPresets_deco_deco => '減圧ダイブ';
+
+  @override
+  String get settings_chartPresets_deco_noDeco => '無減圧ダイブ';
+
+  @override
+  String get settings_chartPresets_editor_useAutomatically => '自動で使用';
+
+  @override
+  String get settings_chartPresets_editor_helium => 'ヘリウム';
+
+  @override
+  String get settings_chartPresets_editor_deco => '減圧';
+
+  @override
+  String get settings_chartPresets_editor_ruleNone => 'チャートで選択したときにのみ使用されます。';
+
+  @override
+  String settings_chartPresets_editor_ruleSentence(String conditions) {
+    return '条件に一致するダイブで開きます: $conditions。';
+  }
+
+  @override
+  String get settings_chartPresets_editor_ruleUnreadableNotice =>
+      'このルールは新しいバージョンのSubmersionで設定されたため、ここでは表示できません。ここでルールを設定すると置き換えられます。';
+
+  @override
+  String get settings_chartPresets_editor_duplicate => '複製';
+
+  @override
+  String settings_chartPresets_editor_copyName(String name) {
+    return '$nameのコピー';
+  }
+
+  @override
+  String get settings_chartPresets_editor_group_markers => 'マーカーと軸';
+
+  @override
+  String get settings_chartPresets_editor_notFound => 'このプリセットはもう存在しません。';
+
+  @override
+  String get settings_chartPresets_chart_edited => '編集済み';
+
+  @override
+  String get settings_chartPresets_chart_rowTooltip => 'チャートのプリセット';
+
+  @override
+  String get settings_chartPresets_chart_choosing => 'プリセットを選択中';
+
+  @override
+  String get settings_chartPresets_chart_saveCurrentView => '現在の表示を保存';
+
+  @override
+  String get settings_chartPresets_chart_manage => 'プリセットを管理';
+
+  @override
+  String get settings_chartPresets_chart_saveAsNew => '新しいプリセットとして';
+
+  @override
+  String get settings_chartPresets_chart_saveReplace => 'プリセットを置き換え';
 
   @override
   String get settings_appearance_metricColors => '指標の色';
@@ -37228,6 +37450,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get importWizard_photos_skip => '写真をスキップ';
 
   @override
+  String get importWizard_photos_browserUnsupported =>
+      'ブラウザーはディスク上の写真フォルダーを読み取れません。写真も含めるには、コンピューターの Submersion アプリでこのインポートを実行してください。ダイブとサイトは通常どおりインポートされます。';
+
+  @override
   String get importWizard_photos_mobileUnsupported =>
       '写真のインポートには、このデバイスのディスク上のフォルダーが必要です。写真も含めるには、コンピューターでこのインポートを実行してください。ダイブとサイトは通常どおりインポートされます。';
 
@@ -38137,10 +38363,6 @@ class AppLocalizationsJa extends AppLocalizations {
       'ファイルインポートでは、ファイル形式と作成元のアプリを自動で判別します。CSV、UDDF、Subsurface XML、Garmin FIT のほか、MacDive・Diving Log・DiveMate・Shearwater Cloud のログブックデータベースにも対応しています。';
 
   @override
-  String get transfer_import_aboutContentWeb =>
-      'ファイルインポートでは、ファイル形式と作成元のアプリを自動で判別します。CSV、UDDF、Subsurface XML、Garmin FIT などに対応しています。';
-
-  @override
   String get transfer_import_aboutTitle => 'インポートについて';
 
   @override
@@ -38149,10 +38371,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get transfer_import_fileImportSubtitle =>
       'CSV、UDDF、Subsurface XML、Garmin FIT、および MacDive・Diving Log・DiveMate・Shearwater Cloud のログブック';
-
-  @override
-  String get transfer_import_fileImportSubtitleWeb =>
-      'CSV、UDDF、Subsurface XML、Garmin FIT';
 
   @override
   String get transfer_import_fileImportTitle => 'ファイルインポート';
@@ -38244,9 +38462,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get transfer_section_importSubtitle => 'CSV、UDDF、他のアプリのログブック';
-
-  @override
-  String get transfer_section_importSubtitleWeb => 'CSV、UDDFファイル';
 
   @override
   String get transfer_section_importTitle => 'ファイルインポート';
@@ -40047,7 +40262,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get universalImport_summary_noticeProfileUndecodableOnPlatformBody =>
-      'このデバイスではファイル内のダイブコンピューターのデータをデコードできなかったため、これらのダイブは水深プロファイルなしでインポートされました。';
+      'このデバイスではファイル内のダイブコンピューターのデータをデコードできなかったため、これらのダイブは水深プロファイルなしでインポートされました。データは保存されています。プロファイルを追加するには、スマートフォンまたはパソコンの Submersion で「設定 > データ > データツール > ダイブを再解析」を開いてください。';
+
+  @override
+  String get universalImport_summary_noticeMacdiveLogKeptTitle =>
+      'ダイブコンピューターの追加データを保存しました';
+
+  @override
+  String get universalImport_summary_noticeMacdiveLogKeptBody =>
+      'これらのダイブは MacDive 独自の水深プロファイルでインポートされました。ファイルにはダイブコンピューターのデータも含まれていますが、このデバイスではデコードできませんでした。このデータには、ガス切り替えなど、より多くの情報が含まれている場合があります。データは保存されています。MacDive のプロファイルをダイブコンピューターのものに置き換えるには、スマートフォンまたはパソコンの Submersion で「設定 > データ > データツール > ダイブを再解析」を開いてください。';
 
   @override
   String get universalImport_summary_noticeColumnsNotImportedTitle =>
@@ -40330,10 +40553,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get universalImport_description_supportedFormats =>
       'インポートするダイブログファイルを選択してください。CSV、UDDF、Subsurface XML、Garmin FIT のほか、MacDive・Diving Log・DiveMate・Shearwater Cloud のログブックデータベースにも対応しています。';
-
-  @override
-  String get universalImport_description_supportedFormatsWeb =>
-      'インポートするダイブログファイルを選択してください。CSV、UDDF、Subsurface XML、Garmin FIT などに対応しています。';
 
   @override
   String get universalImport_error_unsupportedFormat =>
@@ -67475,6 +67694,72 @@ class AppLocalizationsJa extends AppLocalizations {
       'デモモードではサンプルのログブックをあなたのデータと分けて扱うため、インポート、エクスポート、バックアップ、同期はできません。';
 
   @override
+  String get viewOnly_title => '閲覧のみ';
+
+  @override
+  String get viewOnly_page_body =>
+      'このブラウザはログブックを表示するだけで、変更はできません。ここで編集するには、設定でこのデバイスを登録解除してから接続し直してください。';
+
+  @override
+  String get viewOnly_refused => 'このブラウザは閲覧のみです。何も変更されていません。';
+
+  @override
+  String viewOnly_bar_lastUpdated(String time) {
+    return '最終更新: $time';
+  }
+
+  @override
+  String get viewOnly_bar_never => 'まだ更新されていません';
+
+  @override
+  String get viewOnly_bar_updating => '更新中';
+
+  @override
+  String get viewOnly_bar_behind => '完全には最新ではありません';
+
+  @override
+  String get viewOnly_bar_refresh => '今すぐ更新';
+
+  @override
+  String get viewOnly_behind_incomplete =>
+      'ほかのデバイスの変更の一部を読み取れなかったため、ログブックに反映されていない可能性があります。次回の更新で再試行します。';
+
+  @override
+  String get viewOnly_behind_newer =>
+      'ログブックは新しいバージョンのSubmersionで保存されています。このページを再読み込みして最新版にしてください。';
+
+  @override
+  String get viewOnly_choice_question => 'このブラウザでできること';
+
+  @override
+  String get viewOnly_choice_edit => '閲覧と編集';
+
+  @override
+  String get viewOnly_choice_editDetail => 'ダイブの追加と変更ができ、ほかのデバイスと同期されます。';
+
+  @override
+  String get viewOnly_choice_viewDetail => 'ログブックを読み取ります。変更することはありません。';
+
+  @override
+  String get viewOnly_useViewOnly => '閲覧のみで使う';
+
+  @override
+  String get viewOnly_cannotWrite =>
+      'この接続ではファイルの読み取りはできますが、変更はできません。閲覧のみであればこれで十分です。';
+
+  @override
+  String get viewOnly_noLogbook => 'ここにはまだログブックがないため、表示するものがありません。何も接続されていません。';
+
+  @override
+  String viewOnly_moved(String deviceName, String destination) {
+    return '$deviceNameがこのライブラリを$destinationに移動したため、新しいダイブがここに届かなくなる可能性があります。移動先に合わせるには、設定でこのデバイスを登録解除してから$destinationに接続してください。';
+  }
+
+  @override
+  String get viewOnly_settings_note =>
+      '単位、言語、テーマはこのブラウザにのみ適用されます。その他の設定はログブックに従います。';
+
+  @override
   String get web_unavailable_title => 'ブラウザでは利用できません';
 
   @override
@@ -70813,6 +71098,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String equipment_catalogueReview_corrects(String fields) {
+    return '修正：$fields';
+  }
+
+  @override
   String equipment_catalogueReview_adds(String fields) {
     return '追加：$fields';
   }
@@ -70928,6 +71218,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String equipment_catalogueBrowser_header(String models, String date) {
     return '$models · $date のカタログ';
   }
+
+  @override
+  String get equipment_catalogueBrowser_closest => '完全に一致するモデルはありません。近いモデル：';
 
   @override
   String equipment_catalogueBrowser_noMatch(String type) {
@@ -71506,6 +71799,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get equipment_typePicker_anyType => 'すべての種類';
+
+  @override
+  String get settings_conflict_field_affiliationNumbers => '加盟番号';
 
   @override
   String get settings_conflict_field_pricesAsOf => '価格の基準日';

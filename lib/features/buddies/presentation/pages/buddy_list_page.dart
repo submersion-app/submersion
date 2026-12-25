@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/query/presentation/widgets/entity_search_action.dart';
 import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:submersion/features/buddies/domain/constants/buddy_field.dart';
@@ -10,6 +11,7 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/selection/table_selection_owner.dart';
 import 'package:submersion/shared/widgets/entity_table/entity_table_column_picker.dart';
 import 'package:submersion/shared/widgets/list_view_mode_toggle.dart';
+import 'package:submersion/shared/widgets/logbook_menu.dart';
 import 'package:submersion/shared/widgets/master_detail/master_detail_scaffold.dart';
 import 'package:submersion/shared/widgets/master_detail/remembered_selection.dart';
 import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
@@ -42,22 +44,24 @@ class _BuddyListPageState extends ConsumerState<BuddyListPage>
   @override
   Widget build(BuildContext context) {
     ref.watch(certificationCatalogSyncProvider);
-    final fab = FloatingActionButton.extended(
-      onPressed: () {
-        final isDesktop = ResponsiveBreakpoints.isMasterDetail(context);
-        final viewMode = ref.read(buddyListViewModeProvider);
-        if (isDesktop && viewMode != ListViewMode.table) {
-          final state = GoRouterState.of(context);
-          final currentPath = state.uri.path;
-          context.go('$currentPath?mode=new');
-        } else {
-          openNewBuddy(context);
-        }
-      },
-      tooltip: context.l10n.buddies_action_addTooltip,
-      icon: const Icon(Icons.person_add),
-      label: Text(context.l10n.buddies_action_add),
-    );
+    final fab = !offersLogbookChanges
+        ? null
+        : FloatingActionButton.extended(
+            onPressed: () {
+              final isDesktop = ResponsiveBreakpoints.isMasterDetail(context);
+              final viewMode = ref.read(buddyListViewModeProvider);
+              if (isDesktop && viewMode != ListViewMode.table) {
+                final state = GoRouterState.of(context);
+                final currentPath = state.uri.path;
+                context.go('$currentPath?mode=new');
+              } else {
+                openNewBuddy(context);
+              }
+            },
+            tooltip: context.l10n.buddies_action_addTooltip,
+            icon: const Icon(Icons.person_add),
+            label: Text(context.l10n.buddies_action_add),
+          );
 
     resetTableSelectionOffTable(buddyListViewModeProvider);
 
@@ -147,20 +151,23 @@ class _BuddyListPageState extends ConsumerState<BuddyListPage>
               },
               itemBuilder: (context) {
                 final currentMode = ref.read(buddyListViewModeProvider);
-                return [
-                  ...tableSelectItemsEntries(context),
-                  ...ListViewModeToggle.menuItems(
-                    context,
-                    currentMode: currentMode,
-                    modes: const [
-                      ListViewMode.detailed,
-                      ListViewMode.compact,
-                      ListViewMode.table,
-                    ],
-                  ),
-                  const PopupMenuDivider(),
-                  manageBuddyGroupsMenuItem(context),
-                ];
+                return logbookMenuEntries(
+                  [
+                    ...tableSelectItemsEntries(context),
+                    ...ListViewModeToggle.menuItems(
+                      context,
+                      currentMode: currentMode,
+                      modes: const [
+                        ListViewMode.detailed,
+                        ListViewMode.compact,
+                        ListViewMode.table,
+                      ],
+                    ),
+                    const PopupMenuDivider(),
+                    manageBuddyGroupsMenuItem(context),
+                  ],
+                  changing: const {manageBuddyGroupsMenuValue},
+                );
               },
             ),
           ],

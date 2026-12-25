@@ -8,6 +8,7 @@ import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/device_local_fields.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/equipment/domain/models/equipment_arrangement.dart';
 import 'package:submersion/features/gas_calculators/domain/blending/blender_preferences.dart';
 
@@ -32,6 +33,12 @@ class AppSettingsRepository {
   static const _blenderPrefsKey = 'gas_blender_prefs';
   static const _equipmentArrangementKey = 'equipment_arrangement';
   static const _equipmentGroupByLocationKey = 'equipment_group_by_location';
+
+  /// A view-only browser takes a choice of view, or a calculator's inputs,
+  /// for as long as the page is open and keeps none of it (issue #4165): the
+  /// `settings` table is the logbook's. Written off quietly rather than
+  /// refused, since the diver asked only to look at something differently.
+  bool get _keepsNothing => !offersLogbookChanges;
 
   /// Emits whenever the `settings` table changes so providers holding a
   /// setting refresh after a sync applies a remote change.
@@ -206,6 +213,7 @@ class AppSettingsRepository {
   /// Persist the blender preferences. Rethrows so a failed save is visible,
   /// matching [setNavPrimaryIds].
   Future<void> setBlenderPreferences(BlenderPreferences prefs) async {
+    if (_keepsNothing) return;
     try {
       final now = DateTime.now().millisecondsSinceEpoch;
       await _db
@@ -283,6 +291,7 @@ class AppSettingsRepository {
   /// Persist the gear arrangement. Rethrows so a failed save is visible,
   /// matching [setNavPrimaryIds].
   Future<void> setEquipmentArrangement(EquipmentArrangement arrangement) async {
+    if (_keepsNothing) return;
     try {
       final now = DateTime.now().millisecondsSinceEpoch;
       await _db
@@ -334,6 +343,7 @@ class AppSettingsRepository {
   }
 
   Future<void> setShareByDefault(bool value) async {
+    if (_keepsNothing) return;
     try {
       final now = DateTime.now().millisecondsSinceEpoch;
       await _db
@@ -386,6 +396,7 @@ class AppSettingsRepository {
   /// Writes rethrow (unlike reads) so a caller can tell the user their change
   /// did not take.
   Future<void> setRawSetting(String key, String value) async {
+    if (_keepsNothing) return;
     try {
       final now = DateTime.now().millisecondsSinceEpoch;
       await _db

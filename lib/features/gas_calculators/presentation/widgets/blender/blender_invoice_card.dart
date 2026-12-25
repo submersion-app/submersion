@@ -10,6 +10,7 @@ import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/core/utils/unit_formatter_settings.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
 import 'package:submersion/features/demo_mode/presentation/demo_seal_guard.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -272,12 +273,13 @@ class _BlenderInvoiceCardState extends ConsumerState<BlenderInvoiceCard> {
                           : const Icon(Icons.ios_share, size: 18),
                       label: Text(context.l10n.gasCalculators_blender_export),
                     ),
-                    FilledButton.icon(
-                      key: const Key('blender-pay'),
-                      onPressed: _confirmPay,
-                      icon: const Icon(Icons.check_circle_outline, size: 18),
-                      label: Text(context.l10n.gasCalculators_blender_pay),
-                    ),
+                    if (offersLogbookChanges)
+                      FilledButton.icon(
+                        key: const Key('blender-pay'),
+                        onPressed: _confirmPay,
+                        icon: const Icon(Icons.check_circle_outline, size: 18),
+                        label: Text(context.l10n.gasCalculators_blender_pay),
+                      ),
                   ],
                 ),
               ],

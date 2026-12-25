@@ -80,6 +80,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:submersion/features/settings/presentation/widgets/settings_section_helpers.dart';
 import 'package:submersion/core/data/visibility/shared_item_policy.dart';
 import 'package:submersion/shared/widgets/shared_items/item_bulk_share.dart';
+import 'package:submersion/shared/widgets/view_only_lock.dart';
 
 /// Main settings page with master-detail layout on desktop.
 ///
@@ -465,6 +466,7 @@ class _UnitsSectionContent extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          const ViewOnlySettingsNote(),
           buildSettingsSectionHeader(
             context,
             context.l10n.settings_units_header_unitSystem,
@@ -578,27 +580,31 @@ class _UnitsSectionContent extends ConsumerWidget {
                       _showGasConsumptionPicker(context, ref, settings),
                 ),
                 const Divider(height: 1),
-                _buildUnitTile(
-                  context,
-                  title: context.l10n.settings_units_gasModel,
-                  value: settings.gasModel == GasModel.ideal
-                      ? context.l10n.settings_units_gasModel_ideal
-                      : context.l10n.settings_units_gasModel_real,
-                  onTap: () =>
-                      _showGasModelPicker(context, ref, settings.gasModel),
+                ViewOnlyLock(
+                  child: _buildUnitTile(
+                    context,
+                    title: context.l10n.settings_units_gasModel,
+                    value: settings.gasModel == GasModel.ideal
+                        ? context.l10n.settings_units_gasModel_ideal
+                        : context.l10n.settings_units_gasModel_real,
+                    onTap: () =>
+                        _showGasModelPicker(context, ref, settings.gasModel),
+                  ),
                 ),
                 const Divider(height: 1),
-                _buildUnitTile(
-                  context,
-                  title: context.l10n.settings_units_waterType,
-                  value: _plannerWaterTypeLabel(
+                ViewOnlyLock(
+                  child: _buildUnitTile(
                     context,
-                    settings.defaultPlannerWaterType,
-                  ),
-                  onTap: () => _showPlannerWaterTypePicker(
-                    context,
-                    ref,
-                    settings.defaultPlannerWaterType,
+                    title: context.l10n.settings_units_waterType,
+                    value: _plannerWaterTypeLabel(
+                      context,
+                      settings.defaultPlannerWaterType,
+                    ),
+                    onTap: () => _showPlannerWaterTypePicker(
+                      context,
+                      ref,
+                      settings.defaultPlannerWaterType,
+                    ),
                   ),
                 ),
               ],
@@ -646,13 +652,16 @@ class _UnitsSectionContent extends ConsumerWidget {
                       showCoordinateFormatPicker(context, ref, settings),
                 ),
                 const Divider(height: 1),
-                _buildUnitTile(
-                  context,
-                  title: context.l10n.settings_placeNameLanguage_title,
-                  subtitle: context.l10n.settings_placeNameLanguage_subtitle,
-                  value: placeNameLanguageLabel(settings.placeNameLanguage),
-                  onTap: () =>
-                      unawaited(_pickPlaceNameLanguage(context, ref, settings)),
+                ViewOnlyLock(
+                  child: _buildUnitTile(
+                    context,
+                    title: context.l10n.settings_placeNameLanguage_title,
+                    subtitle: context.l10n.settings_placeNameLanguage_subtitle,
+                    value: placeNameLanguageLabel(settings.placeNameLanguage),
+                    onTap: () => unawaited(
+                      _pickPlaceNameLanguage(context, ref, settings),
+                    ),
+                  ),
                 ),
                 const Divider(height: 1),
                 _buildUnitTile(
@@ -1301,6 +1310,7 @@ class _AppearanceSectionContentState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          const ViewOnlySettingsNote(),
           buildSettingsSectionHeader(
             context,
             context.l10n.settings_appearance_general,
@@ -1388,6 +1398,7 @@ class _NotificationsSectionContent extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          const ViewOnlySettingsNote(),
           buildSettingsSectionHeader(
             context,
             context.l10n.settings_notifications_header_serviceReminders,
@@ -1397,160 +1408,169 @@ class _NotificationsSectionContent extends ConsumerWidget {
               SettingsInfoSection.notifications,
             ),
           ),
-          const SizedBox(height: 8),
-          Card(
-            child: Column(
-              children: [
-                SwitchListTile(
-                  title: Text(
-                    context.l10n.settings_notifications_enableServiceReminders,
-                  ),
-                  subtitle: Text(
-                    context
-                        .l10n
-                        .settings_notifications_enableServiceReminders_subtitle,
-                  ),
-                  secondary: const Icon(Icons.notifications_active),
-                  value: settings.notificationsEnabled,
-                  onChanged: (value) async {
-                    if (value) {
-                      // Request permission when enabling
-                      final granted = await NotificationService.instance
-                          .requestPermission();
-                      if (!granted && context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              context
-                                  .l10n
-                                  .settings_notifications_permissionRequired,
-                            ),
-                          ),
-                        );
-                        return;
-                      }
-                    }
-                    ref
-                        .read(settingsProvider.notifier)
-                        .setNotificationsEnabled(value);
-                  },
-                ),
-                if (settings.notificationsEnabled) ...[
-                  const Divider(height: 1),
-                  permissionAsync.when(
-                    data: (granted) {
-                      if (!granted) {
-                        return const NotificationPermissionCard();
-                      }
-                      return const SizedBox.shrink();
-                    },
-                    loading: () => const SizedBox.shrink(),
-                    error: (_, _) => const SizedBox.shrink(),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          if (settings.notificationsEnabled) ...[
-            const SizedBox(height: 24),
-            buildSettingsSectionHeader(
-              context,
-              context.l10n.settings_notifications_header_reminderSchedule,
-            ),
+          ...viewOnlyLocked([
             const SizedBox(height: 8),
             Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      context.l10n.settings_notifications_remindBeforeDue,
-                      style: Theme.of(context).textTheme.bodyMedium,
+              child: Column(
+                children: [
+                  SwitchListTile(
+                    title: Text(
+                      context
+                          .l10n
+                          .settings_notifications_enableServiceReminders,
                     ),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8,
-                      children: [7, 14, 30].map((days) {
-                        final isSelected = settings.serviceReminderDays
-                            .contains(days);
-                        return FilterChip(
-                          label: Text(
-                            context.l10n.settings_notifications_days(days),
-                          ),
-                          selected: isSelected,
-                          onSelected: (_) {
-                            ref
-                                .read(settingsProvider.notifier)
-                                .toggleReminderDay(days);
-                          },
-                        );
-                      }).toList(),
+                    subtitle: Text(
+                      context
+                          .l10n
+                          .settings_notifications_enableServiceReminders_subtitle,
                     ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.access_time),
-                title: Text(context.l10n.settings_notifications_reminderTime),
-                subtitle: Text(
-                  '${settings.reminderTime.hour.toString().padLeft(2, '0')}:${settings.reminderTime.minute.toString().padLeft(2, '0')}',
-                ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => _showTimePicker(context, ref, settings),
-              ),
-            ),
-            const SizedBox(height: 16),
-            const DraftReminderSwitch(),
-            const SizedBox(height: 16),
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.luggage),
-                title: LabelWithControl(
-                  label: Text(
-                    context.l10n.settings_notifications_tripLeadTitle,
-                  ),
-                  control: DropdownButton<int>(
-                    value: settings.tripServiceLeadDays,
-                    underline: const SizedBox.shrink(),
-                    // Always include the persisted value so a non-standard lead
-                    // time (a future UI, manual edit, or migration) never trips
-                    // DropdownButton's "value must appear in items" assertion.
-                    items:
-                        ({7, 14, 21, 30, settings.tripServiceLeadDays}.toList()
-                              ..sort())
-                            .map(
-                              (days) => DropdownMenuItem(
-                                value: days,
-                                child: Text('$days'),
+                    secondary: const Icon(Icons.notifications_active),
+                    value: settings.notificationsEnabled,
+                    onChanged: (value) async {
+                      if (value) {
+                        // Request permission when enabling
+                        final granted = await NotificationService.instance
+                            .requestPermission();
+                        if (!granted && context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                context
+                                    .l10n
+                                    .settings_notifications_permissionRequired,
                               ),
-                            )
-                            .toList(),
-                    onChanged: (days) {
-                      if (days != null) {
-                        ref
-                            .read(settingsProvider.notifier)
-                            .setTripServiceLeadDays(days);
+                            ),
+                          );
+                          return;
+                        }
                       }
+                      ref
+                          .read(settingsProvider.notifier)
+                          .setNotificationsEnabled(value);
                     },
                   ),
-                ),
-                subtitle: Text(
-                  context.l10n.settings_notifications_tripLeadDays(
-                    settings.tripServiceLeadDays,
+                  if (settings.notificationsEnabled) ...[
+                    const Divider(height: 1),
+                    permissionAsync.when(
+                      data: (granted) {
+                        if (!granted) {
+                          return const NotificationPermissionCard();
+                        }
+                        return const SizedBox.shrink();
+                      },
+                      loading: () => const SizedBox.shrink(),
+                      error: (_, _) => const SizedBox.shrink(),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            if (settings.notificationsEnabled) ...[
+              const SizedBox(height: 24),
+              buildSettingsSectionHeader(
+                context,
+                context.l10n.settings_notifications_header_reminderSchedule,
+              ),
+              const SizedBox(height: 8),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        context.l10n.settings_notifications_remindBeforeDue,
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 8,
+                        children: [7, 14, 30].map((days) {
+                          final isSelected = settings.serviceReminderDays
+                              .contains(days);
+                          return FilterChip(
+                            label: Text(
+                              context.l10n.settings_notifications_days(days),
+                            ),
+                            selected: isSelected,
+                            onSelected: (_) {
+                              ref
+                                  .read(settingsProvider.notifier)
+                                  .toggleReminderDay(days);
+                            },
+                          );
+                        }).toList(),
+                      ),
+                    ],
                   ),
                 ),
               ),
-            ),
-          ],
-          // Firmware update checks and notifications (issue #5104). Outside
-          // the service reminder block: they govern a network read and
-          // notices of their own, so they stay reachable when it is off.
-          // The widget brings its own gap, so a build without it has none.
-          const FirmwareSettingsSwitches(),
+              const SizedBox(height: 16),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.access_time),
+                  title: Text(context.l10n.settings_notifications_reminderTime),
+                  subtitle: Text(
+                    '${settings.reminderTime.hour.toString().padLeft(2, '0')}:${settings.reminderTime.minute.toString().padLeft(2, '0')}',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => _showTimePicker(context, ref, settings),
+                ),
+              ),
+              const SizedBox(height: 16),
+              const DraftReminderSwitch(),
+              const SizedBox(height: 16),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.luggage),
+                  title: LabelWithControl(
+                    label: Text(
+                      context.l10n.settings_notifications_tripLeadTitle,
+                    ),
+                    control: DropdownButton<int>(
+                      value: settings.tripServiceLeadDays,
+                      underline: const SizedBox.shrink(),
+                      // Always include the persisted value so a non-standard lead
+                      // time (a future UI, manual edit, or migration) never trips
+                      // DropdownButton's "value must appear in items" assertion.
+                      items:
+                          ({
+                                7,
+                                14,
+                                21,
+                                30,
+                                settings.tripServiceLeadDays,
+                              }.toList()..sort())
+                              .map(
+                                (days) => DropdownMenuItem(
+                                  value: days,
+                                  child: Text('$days'),
+                                ),
+                              )
+                              .toList(),
+                      onChanged: (days) {
+                        if (days != null) {
+                          ref
+                              .read(settingsProvider.notifier)
+                              .setTripServiceLeadDays(days);
+                        }
+                      },
+                    ),
+                  ),
+                  subtitle: Text(
+                    context.l10n.settings_notifications_tripLeadDays(
+                      settings.tripServiceLeadDays,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+            // Firmware update checks and notifications (issue #5104). Outside
+            // the service reminder block: they govern a network read and
+            // notices of their own, so they stay reachable when it is off.
+            // The widget brings its own gap, so a build without it has none.
+            const FirmwareSettingsSwitches(),
+          ]),
           const HapticFeedbackSettingsGroup(),
         ],
       ),

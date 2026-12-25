@@ -327,6 +327,21 @@ A field that holds an id uses `FieldCodec.reference`, and the planner checks
 it as it checks a relation's links, and names what it points at so the dialog
 shows a dive's or a species' name. A reference into a table with no
 `updated_at`, such as `species`, is marked by whether the row still exists.
+`FieldCodec.referenceList` holds a list of ids, such as a site's own
+`dive_type_ids`. Only an id the stored list lacks is checked, so a list may
+keep one this profile cannot see. The site writer refuses a list that drops
+one, since only its owner can, as in the site editor.
+
+A record's cover photo, `cover_media_id`, goes through `cover_writes.dart` for
+sites, dives, trips and gear. `coverProblem` asks the app's own cover rule
+whether the photo may stand for the record, and `writeCover` runs last, so the
+photo is judged against the record as the change leaves it. A create cannot
+name one, and a cover alone never runs the record's own save.
+
+A reference is judged by what the record's owner sees. On a record another
+profile shares with the active one, a field in `viewerReferences` (a cover, or
+a site's `dive_type_ids`) also takes what the active profile sees, as the
+app's own pickers offer it.
 
 A marker's `readFootprint` lives as long as the plan, up to 15 minutes, so it
 must not capture the preview pass: the pass holds the database strongly, and a
@@ -597,18 +612,18 @@ Every repository write is an agent write or exempt with a reason, and
 write fails the guard until it is covered or exempt. The writers, one family
 per file under `data/writes/families/`:
 
-- Logbook: dives (with buddy roles, the trip link and the dive center link),
-  tanks, weights, sightings, custom fields, gas switches, annotations,
-  scenarios, safety finding dismissals, media.
-- Places and people: sites (types, sharing, hiding, features, merges),
+- Logbook: dives (with buddy roles, the trip link, the dive center link and
+  the cover), tanks, weights, sightings, custom fields, gas switches,
+  annotations, scenarios, safety finding dismissals, media.
+- Places and people: sites (types, sharing, hiding, features, cover, merges),
   buddies (merges), dive centers and their gear notes, divers and weight
   entries.
-- Gear: equipment, sets, locations and moves, components, service kinds,
-  schedules and records, check-ins, cylinder fills and passports,
-  transmitters, dive computer settings and merges.
-- Trips: trips (dives, packed gear, sharing, hiding), liveaboard details,
-  itinerary days, the cylinder board and its fills, checklists with their
-  sections and items.
+- Gear: equipment (with its cover), sets, locations and moves, components,
+  service kinds, schedules and records, check-ins, cylinder fills and
+  passports, transmitters, dive computer settings and merges.
+- Trips: trips (dives, packed gear, sharing, hiding, cover), liveaboard
+  details, itinerary days, the cylinder board and its fills, checklists with
+  their sections and items.
 - Training: certifications, currency rules, settings and events, courses and
   requirements.
 - Catalogs: tags, dive types, roles, site types, species, agencies and

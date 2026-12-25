@@ -122,7 +122,7 @@ void main() {
       DiveSite(id: 's', name: 'X', openingHours: satHours),
       now: DateTime(2026, 11, 28, 9),
     );
-    expect(find.byKey(const ValueKey('site_hours_heading')), findsNothing);
+    expect(find.byKey(const ValueKey('opening_hours_heading')), findsNothing);
 
     await pumpCard(
       tester,
