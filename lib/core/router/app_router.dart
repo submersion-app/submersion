@@ -287,6 +287,8 @@ import 'package:submersion/core/router/view_only_routes.dart';
 import 'package:submersion/core/router/web_unavailable_routes.dart';
 import 'package:submersion/shared/widgets/view_only_page.dart';
 import 'package:submersion/core/router/dive_day_location.dart';
+import 'package:submersion/core/services/window_fullscreen.dart'
+    show hasDesktopWindow;
 import 'package:submersion/features/dive_day/presentation/dive_day_availability.dart';
 import 'package:submersion/features/dive_day/presentation/pages/dive_day_page.dart';
 import 'package:submersion/shared/widgets/web_unavailable_page.dart';
@@ -2544,10 +2546,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 builder: (context, state) => const SpeciesPracticePage(),
               ),
               // Covers from a folder of pictures (issue #5694), the folder in
-              // `extra`. Before `:speciesId`, which would take it for an id.
+              // `extra`. Only a computer has folders to choose from. Before
+              // `:speciesId`, which would take it for an id.
               GoRoute(
                 path: 'covers-from-folder',
                 name: 'speciesCoversFromFolder',
+                redirect: (context, state) =>
+                    hasDesktopWindow() ? null : '/species',
                 builder: (context, state) =>
                     SpeciesCoverFolderPage(folder: state.extra as String?),
               ),
