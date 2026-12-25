@@ -13,6 +13,7 @@ import 'package:submersion/features/trips/presentation/widgets/cylinders/trip_cy
 import 'package:submersion/features/trips/presentation/editing/trip_cylinder_events_sitting.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/core/platform/desktop_target_platform.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 
 /// Asks before deleting [cylinder], naming how many dives used it, then
 /// deletes it. The dives keep their tanks; only the link goes. Returns true
@@ -190,7 +191,8 @@ class TripCylinderSlotCard extends ConsumerWidget {
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _menu(context, ref),
+            // All of it changes the logbook, Log dive included.
+            if (offersLogbookChanges) _menu(context, ref),
             if (handle)
               ReorderableDragStartListener(
                 key: Key('slot-drag-${c.id}'),

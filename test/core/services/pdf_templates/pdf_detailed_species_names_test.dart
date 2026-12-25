@@ -111,6 +111,34 @@ void main() {
       expect(text.indexOf('Walhai'), lessThan(text.indexOf('Weißer Hai')));
     });
 
+    test('groups print after the species (issue #5692)', () async {
+      final text = pdfVisibleText(
+        await PdfTemplateDetailed().buildPdf(
+          dives: [
+            sharks.copyWith(
+              sightings: [
+                const MarineSighting(
+                  id: 'g',
+                  speciesId: 'butterflyfish',
+                  speciesName: 'Butterflyfish',
+                  isGroup: true,
+                ),
+                ...sharks.sightings,
+              ],
+            ),
+          ],
+          pageSize: PdfPageSize.a4,
+          dates: dates,
+          units: units,
+          localization: PdfLocalization.forLanguageCode('en'),
+        ),
+      );
+      expect(
+        text.indexOf('Whale Shark'),
+        lessThan(text.indexOf('Butterflyfish')),
+      );
+    });
+
     test('English prints by the English names', () async {
       final text = await renderSharks('en');
 

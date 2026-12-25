@@ -15,6 +15,7 @@ import 'package:submersion/features/certifications/presentation/pages/certificat
 import 'package:submersion/features/certifications/presentation/providers/certification_providers.dart';
 import 'package:submersion/features/certifications/presentation/widgets/certification_card_photos_layout.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
+import 'package:submersion/features/courses/domain/entities/course_instructor.dart';
 import 'package:submersion/features/courses/presentation/providers/course_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -574,6 +575,16 @@ void main() {
       agency: CertificationAgency.padi.name,
       startDate: DateTime(2019, 6, 1),
       instructorName: 'Made Wirawan',
+      // As a repository read carries it (issue #5728).
+      instructors: [
+        CourseInstructor(
+          id: 'made',
+          courseId: 'course-1',
+          name: 'Made Wirawan',
+          createdAt: DateTime(2019),
+          updatedAt: DateTime(2019),
+        ),
+      ],
       createdAt: DateTime(2019),
       updatedAt: DateTime(2019),
     );

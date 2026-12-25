@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:submersion/core/router/view_only_routes.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/shared/widgets/profile_photo/profile_photo_picker.dart';
 import 'package:submersion/shared/widgets/profile_photo/profile_avatar.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -113,12 +115,14 @@ class DiverProfileHubPage extends ConsumerWidget {
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
-            const SizedBox(height: 24),
-            FilledButton.icon(
-              onPressed: () => context.push('/settings/diver-profile/new'),
-              icon: const Icon(Icons.add),
-              label: Text(context.l10n.settings_profileHub_addNewDiver),
-            ),
+            if (offersLogbookChanges) ...[
+              const SizedBox(height: 24),
+              FilledButton.icon(
+                onPressed: () => context.push('/settings/diver-profile/new'),
+                icon: const Icon(Icons.add),
+                label: Text(context.l10n.settings_profileHub_addNewDiver),
+              ),
+            ],
           ],
         ),
       ),
@@ -158,12 +162,16 @@ class DiverProfileHubPage extends ConsumerWidget {
           child: Column(
             children: [
               Semantics(
-                button: true,
-                label: context.l10n.profilePhoto_sheet_title,
+                button: offersLogbookChanges,
+                label: offersLogbookChanges
+                    ? context.l10n.profilePhoto_sheet_title
+                    : null,
                 child: GestureDetector(
                   // Contacts hold buddies, not the diver using the app, so
                   // that source is deliberately not offered here.
-                  onTap: () => _editPhoto(context, ref, diver),
+                  onTap: offersLogbookChanges
+                      ? () => _editPhoto(context, ref, diver)
+                      : null,
                   child: Stack(
                     children: [
                       ProfileAvatar(
@@ -174,21 +182,22 @@ class DiverProfileHubPage extends ConsumerWidget {
                         foregroundColor: theme.colorScheme.onPrimaryContainer,
                         textStyle: theme.textTheme.headlineMedium,
                       ),
-                      Positioned(
-                        bottom: 0,
-                        right: 0,
-                        child: ExcludeSemantics(
-                          child: CircleAvatar(
-                            radius: 14,
-                            backgroundColor: theme.colorScheme.primary,
-                            child: Icon(
-                              Icons.camera_alt,
-                              size: 14,
-                              color: theme.colorScheme.onPrimary,
+                      if (offersLogbookChanges)
+                        Positioned(
+                          bottom: 0,
+                          right: 0,
+                          child: ExcludeSemantics(
+                            child: CircleAvatar(
+                              radius: 14,
+                              backgroundColor: theme.colorScheme.primary,
+                              child: Icon(
+                                Icons.camera_alt,
+                                size: 14,
+                                color: theme.colorScheme.onPrimary,
+                              ),
                             ),
                           ),
                         ),
-                      ),
                     ],
                   ),
                 ),
@@ -350,12 +359,15 @@ class DiverProfileHubPage extends ConsumerWidget {
     required String subtitle,
     required String route,
   }) {
+    // In a view-only browser a tile whose page only edits still says what it
+    // holds, and opens nothing.
+    final opens = offersLogbookChanges || !viewOnlySeals(route);
     return ListTile(
       leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
       title: Text(title),
       subtitle: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
-      trailing: const Icon(Icons.chevron_right),
-      onTap: () => context.push(route),
+      trailing: opens ? const Icon(Icons.chevron_right) : null,
+      onTap: opens ? () => context.push(route) : null,
     );
   }
 
@@ -375,16 +387,18 @@ class DiverProfileHubPage extends ConsumerWidget {
               trailing: const Icon(Icons.chevron_right),
               onTap: () => showDiverSwitcherSheet(context),
             ),
-            const Divider(height: 1),
-            ListTile(
-              leading: Icon(
-                Icons.person_add,
-                color: Theme.of(context).colorScheme.primary,
+            if (offersLogbookChanges) ...[
+              const Divider(height: 1),
+              ListTile(
+                leading: Icon(
+                  Icons.person_add,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+                title: Text(context.l10n.settings_profileHub_addNewDiver),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/settings/diver-profile/new'),
               ),
-              title: Text(context.l10n.settings_profileHub_addNewDiver),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push('/settings/diver-profile/new'),
-            ),
+            ],
           ],
         ),
       ),

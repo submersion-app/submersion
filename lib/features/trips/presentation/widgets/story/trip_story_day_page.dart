@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/providers/async_value_extensions.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_summary.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/dive_type_label_resolver.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_list_item.dart';
@@ -189,7 +190,7 @@ class _TripStoryDayPageState extends ConsumerState<TripStoryDayPage> {
             courses: widget.courses,
           )
         : null;
-    final onEditNote = widget.onEditNote;
+    final onEditNote = offersLogbookChanges ? widget.onEditNote : null;
     // Under the plan, or where it would be: the note it adds lands there.
     final editNote = onEditNote == null
         ? null

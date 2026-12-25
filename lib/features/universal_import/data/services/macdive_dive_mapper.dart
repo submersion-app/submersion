@@ -11,6 +11,7 @@ import 'package:submersion/features/universal_import/data/models/import_enums.da
 import 'package:submersion/features/universal_import/data/models/import_payload.dart';
 import 'package:submersion/features/universal_import/data/models/import_warning.dart';
 import 'package:submersion/features/universal_import/data/models/source_diver.dart';
+import 'package:submersion/features/universal_import/data/models/undecoded_dive_log.dart';
 import 'package:submersion/features/universal_import/data/services/dive_computer_descriptor_index.dart';
 import 'package:submersion/features/universal_import/data/services/import_site_location.dart';
 import 'package:submersion/features/universal_import/data/services/macdive_media_entries.dart';
@@ -149,9 +150,11 @@ class MacDiveDiveMapper {
     // Dives that end up without a profile, split by what the user can do
     // about it: bytes that were read and rejected (the XML export can still
     // rescue those) versus a raw download this platform could not attempt on
-    // a dive with nothing else to read.
+    // a dive with nothing else to read. The second kind keeps the download.
     var unreadable = 0;
     var platformBlocked = 0;
+    // Dives read from MacDive's samples whose download was kept as well.
+    var logsKept = 0;
 
     // The descriptor list is a static table inside libdivecomputer, identical
     // for every dive, so it is read once per import rather than once per dive.
@@ -207,16 +210,20 @@ class MacDiveDiveMapper {
         samples = _attachSamples(d, map, converter);
         attached = samples == _SamplesOutcome.attached;
       }
+      // A download this platform could not attempt could still be read
+      // elsewhere, so it is kept, also beside a profile from the samples:
+      // only the download records gas switches.
+      final undecoded = ffiAvailable ? null : _undecodedLog(d);
+      if (undecoded != null) map[UndecodedDiveLog.mapKey] = undecoded;
+      if (attached && undecoded != null) logsKept++;
       if (!attached && _hasProfileBytes(d)) {
         if (samples == _SamplesOutcome.none && !_hasRawProfile(d)) {
           // MacDive drew no profile for this dive and there was no other
           // column to try. Nothing was lost, so there is nothing to report.
-        } else if (!ffiAvailable &&
-            _hasRawProfile(d) &&
-            samples == _SamplesOutcome.none) {
+        } else if (undecoded != null && samples == _SamplesOutcome.none) {
           // The raw download was the only source that could have produced a
-          // profile, and this platform could not attempt it. An XML export
-          // would not help: MacDive has no samples of its own to export.
+          // profile. An XML export would not help: MacDive has no samples of
+          // its own to export.
           platformBlocked++;
         } else {
           unreadable++;
@@ -271,6 +278,20 @@ class MacDiveDiveMapper {
               '$platformBlocked dive(s) had dive computer data that could '
               'not be decoded on this platform. Their details were imported '
               'without depth profiles.',
+          entityType: ImportEntityType.dives,
+        ),
+      );
+    }
+    if (logsKept > 0) {
+      warnings.add(
+        ImportWarning(
+          severity: ImportWarningSeverity.info,
+          code: ImportWarningCode.macdiveLogKept,
+          count: logsKept,
+          message:
+              "$logsKept dive(s) were imported with MacDive's own depth "
+              'profile. Their dive computer data could not be decoded on this '
+              'platform and was kept.',
           entityType: ImportEntityType.dives,
         ),
       );
@@ -471,6 +492,36 @@ class MacDiveDiveMapper {
     'Shearwater': ShearwaterRawDecompressor.decompress,
   };
 
+  /// [d]'s `ZRAWDATA` in the form libdivecomputer reads for [computer], or
+  /// null when it is not in the form MacDive stores for that vendor.
+  static Uint8List? _decoderBytes(
+    MacDiveRawDive d,
+    DiveComputerModel computer,
+  ) {
+    final prePass = _rawPrePasses[computer.vendor];
+    final bytes = prePass == null ? d.rawDataBlob! : prePass(d.rawDataBlob!);
+    return bytes == null || bytes.isEmpty ? null : bytes;
+  }
+
+  /// [d]'s raw download with the computer that wrote it, for a device with no
+  /// libdivecomputer. Null when there is none, or when nothing could decode
+  /// it: a computer libdivecomputer does not know, or damaged bytes.
+  ///
+  /// Of a name libdivecomputer lists twice the first is kept. Which of them
+  /// wrote the log only shows when it is decoded, so Re-parse dives tries
+  /// each (see decodeSourceLog).
+  static UndecodedDiveLog? _undecodedLog(MacDiveRawDive d) {
+    if (!_hasRawProfile(d)) return null;
+    final computer = DiveComputerDescriptorIndex.bundled
+        .resolve(d.computer)
+        .firstOrNull;
+    if (computer == null) return null;
+    final bytes = _decoderBytes(d, computer);
+    return bytes == null
+        ? null
+        : UndecodedDiveLog(computer: computer, bytes: bytes);
+  }
+
   /// Decodes [d]'s `ZRAWDATA` into profile samples on [map]. Returns false
   /// when the dive carries raw bytes we could not turn into a profile, so the
   /// caller can count it toward the aggregated warning.
@@ -485,9 +536,8 @@ class MacDiveDiveMapper {
 
     // Every candidate shares a vendor and product and differs only by model
     // number, so the pre-pass runs once rather than per candidate.
-    final prePass = _rawPrePasses[candidates.first.vendor];
-    final payload = prePass == null ? d.rawDataBlob! : prePass(d.rawDataBlob!);
-    if (payload == null || payload.isEmpty) return false;
+    final payload = _decoderBytes(d, candidates.first);
+    if (payload == null) return false;
 
     for (final candidate in candidates) {
       final parsed = await _tryParse(parse, candidate, payload);

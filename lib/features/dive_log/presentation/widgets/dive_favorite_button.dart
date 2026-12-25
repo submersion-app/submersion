@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/app_colors.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/favorite_tap.dart';
@@ -52,15 +53,20 @@ class _DiveFavoriteButtonState extends ConsumerState<DiveFavoriteButton>
         size: widget.compact ? 20 : null,
       ),
       visualDensity: widget.compact ? VisualDensity.compact : null,
-      tooltip: favorite
+      tooltip: !offersLogbookChanges
+          ? null
+          : favorite
           ? l10n.diveLog_detail_tooltip_removeFromFavorites
           : l10n.diveLog_detail_tooltip_addToFavorites,
-      onPressed: () => tapFavorite(
-        (next) => ref
-            .read(paginatedDiveListProvider.notifier)
-            .setFavorite(widget.diveId, next),
-        DiveFavoriteButton,
-      ),
+      // A view-only browser shows it and does not change it.
+      onPressed: !offersLogbookChanges
+          ? null
+          : () => tapFavorite(
+              (next) => ref
+                  .read(paginatedDiveListProvider.notifier)
+                  .setFavorite(widget.diveId, next),
+              DiveFavoriteButton,
+            ),
     );
   }
 }

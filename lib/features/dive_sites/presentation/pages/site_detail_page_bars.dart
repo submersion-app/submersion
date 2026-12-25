@@ -146,7 +146,7 @@ extension _SiteDetailBars on _SiteDetailContentState {
               e is PopupMenuItem<String> &&
               kSiteRecordActions.contains(e.value),
         );
-    return [
+    return logbookMenuEntries([
       if (historyItem)
         changeLogHistoryMenuItem(
           context,
@@ -154,13 +154,13 @@ extension _SiteDetailBars on _SiteDetailContentState {
           rootId: site.id,
         ),
       openInConnectionsMenuItem(context),
-      duplicateSiteMenuItem(context),
+      if (offersLogbookChanges) duplicateSiteMenuItem(context),
       displayOptionsMenuItem(context, 'displayOptions'),
       if (reason != null && offersRecordAction)
         recordOperationCaption<String>(context, reason),
       ...library,
       ...owned,
-    ];
+    ]);
   }
 
   /// The lock for an editor; for a shared site library's reader, "Suggest

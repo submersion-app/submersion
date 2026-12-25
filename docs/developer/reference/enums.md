@@ -216,11 +216,20 @@ Current equipment status.
 | Value | Display Name |
 |-------|--------------|
 | `active` | Active |
+| `spare` | Spare |
+| `rental` | Rental |
 | `needsService` | Needs Service |
 | `inService` | In Service |
 | `retired` | Retired |
+| `sold` | Sold |
 | `loaned` | Loaned Out |
 | `lost` | Lost |
+| `wanted` | Wanted |
+
+`rental` is gear the diver dives but does not own. It stays in the kit (the
+dive gear pickers and gear sets offer it) and is left out of everything that
+maintains gear or accounts for owning it: test `EquipmentItem.isMaintained`
+rather than the status at such a surface.
 
 ### ServiceCategory
 

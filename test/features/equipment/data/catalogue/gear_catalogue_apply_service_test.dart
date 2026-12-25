@@ -100,6 +100,131 @@ void main() {
     expect(operations.map((row) => row.data['label']), ['bulk_edit']);
   });
 
+  group('a misspelled item (issue #5770)', () {
+    const perdix = EquipmentCatalogueRecord(
+      id: 'shearwater-perdix-2',
+      manufacturer: 'Shearwater',
+      model: 'Perdix 2',
+      type: EquipmentType.computer,
+    );
+    final catalogue = EquipmentCatalogue(
+      EquipmentCatalogueFile(
+        format: 1,
+        generatedAt: DateTime.utc(2026, 12, 23),
+        records: const [perdix],
+      ),
+    );
+    Future<EquipmentItem> applied(Set<String> ticked) async {
+      await repo.createEquipment(
+        const EquipmentItem(
+          id: 'a',
+          name: 'Computer',
+          type: EquipmentType.computer,
+          brand: 'Shearwatr',
+          model: 'Perdx 2',
+        ),
+      );
+      final stored = (await repo.getEquipmentById('a'))!;
+      final pair = findGearCataloguePairs([stored], catalogue).single;
+      expect(
+        await service.apply(catalogue: catalogue, [
+          (pair: pair, ticked: ticked),
+        ]),
+        1,
+      );
+      return (await repo.getEquipmentById('a'))!;
+    }
+
+    test('is linked with its spelling corrected', () async {
+      final item = await applied({'brand', 'model'});
+      expect((item.brand, item.model), ('Shearwater', 'Perdix 2'));
+      expect(item.catalogueId, perdix.id);
+    });
+
+    test('is linked with its own spelling when the diver keeps it', () async {
+      final item = await applied(const {});
+      expect((item.brand, item.model), ('Shearwatr', 'Perdx 2'));
+      expect(item.catalogueId, perdix.id);
+      expect(catalogueIdAfterRename(item, catalogue), perdix.id);
+      expect(findGearCataloguePairs([item], catalogue), isEmpty);
+    });
+
+    test('is linked to the model it misspells, not a shorter one', () async {
+      const heated = EquipmentCatalogueRecord(
+        id: 'santi-bz420x-heated',
+        manufacturer: 'Santi',
+        model: 'BZ420X Heated',
+        type: EquipmentType.undersuit,
+      );
+      final suits = EquipmentCatalogue(
+        EquipmentCatalogueFile(
+          format: 1,
+          generatedAt: DateTime.utc(2026, 12, 23),
+          records: const [
+            EquipmentCatalogueRecord(
+              id: 'santi-bz420x',
+              manufacturer: 'Santi',
+              model: 'BZ420X',
+              type: EquipmentType.undersuit,
+            ),
+            heated,
+          ],
+        ),
+      );
+      await repo.createEquipment(
+        const EquipmentItem(
+          id: 'a',
+          name: 'Undersuit',
+          type: EquipmentType.undersuit,
+          brand: 'Santy',
+          model: 'BZ420X Heatd',
+        ),
+      );
+      final stored = (await repo.getEquipmentById('a'))!;
+      final pair = findGearCataloguePairs([stored], suits).single;
+      final applied = await service.apply(catalogue: suits, [
+        (pair: pair, ticked: const {'brand', 'model'}),
+      ]);
+      expect(applied, 1);
+      final item = (await repo.getEquipmentById('a'))!;
+      expect((item.brand, item.model), ('Santi', 'BZ420X Heated'));
+      expect(item.catalogueId, heated.id);
+    });
+
+    test('keeps its spelling without giving up the brand for good', () async {
+      final kept = await applied(const {'model'});
+      expect((kept.brand, kept.model), ('Shearwatr', 'Perdix 2'));
+      // Later the diver clears the brand, and Save drops the link.
+      final cleared = EquipmentItem(
+        id: kept.id,
+        name: kept.name,
+        type: kept.type,
+        model: kept.model,
+        catalogueAnswers: kept.catalogueAnswers,
+      );
+      await repo.updateEquipment(cleared);
+      await repo.setCatalogueLink(
+        kept.id,
+        catalogueId: null,
+        answers: kept.catalogueAnswers,
+      );
+      final stored = (await repo.getEquipmentById(kept.id))!;
+      final pair = findGearCataloguePairs([stored], catalogue).single;
+      final ticked = {
+        for (final row in pair.offer.rows)
+          if (row.startTicked) row.fieldName,
+      };
+      expect(ticked, {'brand'});
+      expect(
+        await service.apply(catalogue: catalogue, [
+          (pair: pair, ticked: ticked),
+        ]),
+        1,
+      );
+      expect((await repo.getEquipmentById(kept.id))!.brand, 'Shearwater');
+    });
+  });
+
   test('a value changed since listing is not overwritten', () async {
     final pair = await listed(_item('a'));
     final changed = (await repo.getEquipmentById('a'))!.copyWith(

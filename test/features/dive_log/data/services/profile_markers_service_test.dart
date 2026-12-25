@@ -73,6 +73,48 @@ void main() {
       }
     });
 
+    test('labels each cylinder by its number on the dive page '
+        '(issue #5806)', () {
+      // Stored deco first. In gas order the unmeasured 18/45 is Cylinder 1,
+      // the air Cylinder 2 and the EAN50 Cylinder 3.
+      const tanks = [
+        DiveTank(
+          id: 'ean50',
+          startPressure: 200,
+          endPressure: 50,
+          gasMix: GasMix(o2: 50),
+        ),
+        DiveTank(id: 'air', startPressure: 200, endPressure: 50, order: 1),
+        DiveTank(id: 'lean', gasMix: GasMix(o2: 18, he: 45), order: 2),
+      ];
+      final estimated = ProfileMarkersService.getPressureThresholdMarkers(
+        profile: profile,
+        tanks: tanks,
+      );
+      final fromSeries = ProfileMarkersService.getPressureThresholdMarkers(
+        profile: profile,
+        tanks: tanks,
+        tankPressures: {
+          for (final id in ['ean50', 'air'])
+            id: [
+              TankPressurePoint(tankId: id, timestamp: 0, pressure: 200),
+              TankPressurePoint(tankId: id, timestamp: 1200, pressure: 50),
+            ],
+        },
+      );
+
+      for (final markers in [estimated, fromSeries]) {
+        expect(
+          {
+            for (final m in markers)
+              if (m.type == ProfileMarkerType.pressureHalf)
+                m.tankId: (m.chartLabel, m.tankName),
+          },
+          {'ean50': ('T3 1/2', 'Cylinder 3'), 'air': ('T2 1/2', 'Cylinder 2')},
+        );
+      }
+    });
+
     test('returns empty when tanks have no start pressure', () {
       const tank = DiveTank(id: 't1');
       final markers = ProfileMarkersService.getPressureThresholdMarkers(

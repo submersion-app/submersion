@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/connections/data/repositories/connection_map_repository.dart';
 import 'package:submersion/features/connections/domain/entities/connection_kind.dart';
 import 'package:submersion/features/connections/domain/entities/saved_connection_map.dart';
@@ -16,6 +17,7 @@ import 'package:submersion/features/connections/presentation/providers/saved_con
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../../../helpers/global_test_defaults.dart';
 import '../../../../helpers/mock_providers.dart';
 
 class _FakeMaps implements ConnectionMapRepository {
@@ -281,5 +283,27 @@ void main() {
         tester.getTopLeft(find.byKey(const ValueKey('saved-map-bon'))).dy,
       ),
     );
+  });
+
+  testWidgets('a view-only browser applies saved maps and changes none '
+      '(issue #4165)', (tester) async {
+    ViewOnlyMode.instance.debugActive = true;
+    addTearDown(applyGlobalTestDefaults);
+    await _pump(tester, const PresetGrid());
+    final saved = find.byKey(const ValueKey('saved-map-bon'));
+    expect(saved, findsOneWidget);
+    expect(
+      find.descendant(
+        of: saved,
+        matching: find.byType(PopupMenuButton<String>),
+      ),
+      findsNothing,
+    );
+
+    await _pump(tester, const MapEditor());
+    await tester.tap(find.text('Build your own'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('min-shared-slider')), findsOneWidget);
+    expect(find.byKey(const ValueKey('save-as-map')), findsNothing);
   });
 }

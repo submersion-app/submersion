@@ -659,8 +659,10 @@ def fetch_wikidata(taxon_names, work):
 
 
 def load_species(path=_SPECIES):
+    """The catalogue's species. A group ("Turtle") is no one species, so no
+    source names it and it is left out."""
     with open(path, encoding="utf-8") as fh:
-        return json.load(fh)["species"]
+        return [s for s in json.load(fh)["species"] if not s.get("isGroup")]
 
 
 def available_locales(arb_dir=_ARB_DIR):

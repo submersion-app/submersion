@@ -2,9 +2,9 @@ import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_prefill.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_picker/site_picker_sheet.dart';
@@ -20,8 +20,6 @@ import 'package:submersion/features/trips/presentation/providers/trip_site_wish_
 import 'package:submersion/features/trips/presentation/widgets/site_wishes/trip_site_wish_row.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
-
-const _uuid = Uuid();
 
 /// The trip's site wish list, at the head of its Dives tab: the sites the
 /// diver hopes to dive there, each marked wished, planned, dived or ticked
@@ -81,7 +79,7 @@ class TripSiteWishSection extends ConsumerWidget {
           for (final d in dives)
             if (d.isPlanned) d.id,
         };
-    final canEdit = slots != null;
+    final canEdit = slots != null && offersLogbookChanges;
     // A planned dive would date a trip not dated yet (issue #5287).
     final canPlan =
         (slots?.shown ?? ref.watch(tripByIdProvider(tripId)).value)?.hasDates ??
@@ -218,7 +216,6 @@ class TripSiteWishSection extends ConsumerWidget {
         list,
         tripId: tripId,
         siteId: site.id,
-        id: _uuid.v4(),
         now: clock.now(),
       ),
     );
