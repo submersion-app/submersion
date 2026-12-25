@@ -10,6 +10,8 @@ import 'package:submersion/features/dive_planner/presentation/widgets/segment_ed
 import 'package:submersion/features/dive_planner/presentation/widgets/segment_list.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     show PlanMode;
+import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
+import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 import '../../../../helpers/test_app.dart';
@@ -381,6 +383,50 @@ void main() {
 
     // 10′13″ is printed 10 in the table (#5038), not rounded up to 11.
     expect(subtitleAt(tester, 0), contains('RT 10′'));
+  });
+
+  testWidgets('RT gives way to a short stop where the runtime table does', (
+    tester,
+  ) async {
+    await tester.pumpWidget(harness());
+    final container = containerOf(tester);
+    final tank = container.read(divePlanNotifierProvider).tanks.first;
+    final notifier = container.read(divePlanNotifierProvider.notifier);
+    PlanSegment segment(String id, double depth, int seconds) => PlanSegment(
+      id: id,
+      targetDepth: depth,
+      durationSeconds: seconds,
+      tankId: tank.id,
+      gasMix: tank.gasMix,
+    );
+    notifier
+      ..updateGradientFactors(30, 70)
+      ..addSegment(segment('down', 30, 100))
+      ..addSegment(segment('bottom', 30, 20 * 60))
+      // Reaches 12 m at :40, where the computed stops start.
+      ..addSegment(segment('up', 12, 120));
+
+    // A stop there of 20 s ends in the minute the last leg rounds up to
+    // (#5929), so the table prints that leg a minute lower.
+    var gaveWay = 0;
+    for (var minutes = 14; minutes <= 30; minutes++) {
+      notifier.updateSegment('bottom', segment('bottom', 30, minutes * 60));
+      await tester.pumpAndSettle();
+      final lines = scheduleLines(container.read(planOutcomeProvider).schedule);
+      for (var i = 0; i < 3; i++) {
+        final line = lines[i];
+        expect(
+          subtitleAt(tester, i),
+          contains('RT ${line.runtimeMinutes}′'),
+          reason: '$minutes min, segment $i',
+        );
+        if (line.runtimeMinutes <
+            ScheduleLine.minutesOf(line.row.runtimeSeconds)) {
+          gaveWay++;
+        }
+      }
+    }
+    expect(gaveWay, greaterThan(0));
   });
 
   group('subtitle', () {

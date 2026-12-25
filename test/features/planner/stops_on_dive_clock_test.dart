@@ -170,4 +170,52 @@ void main() {
       );
     }
   });
+
+  test('a first stop of seconds prints the minute it is left too', () {
+    // #5929: a first stop can end within the minute the leg to it rounds up
+    // to. Every dive here owes stops; some of them open with such a stop.
+    var shortFirstStops = 0;
+    for (var depth = 24; depth <= 45; depth += 3) {
+      for (var minutes = 14; minutes <= 40; minutes += 2) {
+        final base = _plan(domain.PlanMode.oc, const []);
+        final outcome = const PlanEngine().compute(
+          base.copyWith(
+            gfLow: 30,
+            gfHigh: 70,
+            segments: [
+              PlanSegment.travel(
+                id: 'down',
+                fromDepth: 0,
+                targetDepth: depth.toDouble(),
+                ratePerMinute: 18,
+                tankId: 'main',
+                gasMix: _air,
+                order: 0,
+              ),
+              PlanSegment.hold(
+                id: 'bottom',
+                depth: depth.toDouble(),
+                durationMinutes: minutes,
+                tankId: 'main',
+                gasMix: _air,
+                order: 1,
+              ),
+            ],
+          ),
+        );
+        if (outcome.stops.isEmpty) continue;
+        if (outcome.stops.first.durationSeconds <= 30) shortFirstStops++;
+        for (final line in scheduleLines(outcome.schedule)) {
+          if (line.row.kind != PlanScheduleRowKind.stop) continue;
+          expect(
+            line.runtimeMinutes * 60,
+            line.row.runtimeSeconds,
+            reason:
+                '$depth m for $minutes min, the ${line.row.depthMeters} m stop',
+          );
+        }
+      }
+    }
+    expect(shortFirstStops, greaterThan(0));
+  });
 }

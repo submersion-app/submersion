@@ -12,7 +12,9 @@ import '../../../../helpers/planner_results.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
 
-PlanOutcome _outcomeWithStop({int stopSeconds = 180}) {
+/// A 6 m stop of [stopSeconds] ending at 18:00, after [travelSeconds] of
+/// ascent folded into its line.
+PlanOutcome _outcomeWithStop({int stopSeconds = 180, int travelSeconds = 0}) {
   return PlanOutcome(
     runtimeSeconds: 1200,
     maxDepth: 21,
@@ -33,8 +35,8 @@ PlanOutcome _outcomeWithStop({int stopSeconds = 180}) {
       PlanScheduleRow(
         kind: PlanScheduleRowKind.level,
         depthMeters: 21,
-        durationSeconds: 1080 - stopSeconds,
-        runtimeSeconds: 1080 - stopSeconds,
+        durationSeconds: 1080 - stopSeconds - travelSeconds,
+        runtimeSeconds: 1080 - stopSeconds - travelSeconds,
         gasFO2: 0.21,
         gasFHe: 0,
       ),
@@ -45,6 +47,15 @@ PlanOutcome _outcomeWithStop({int stopSeconds = 180}) {
         runtimeSeconds: 1080,
         gasFO2: 0.21,
         gasFHe: 0,
+        foldedTravel: [
+          if (travelSeconds > 0)
+            PlanFoldedTravel(
+              fromDepthMeters: 9,
+              toDepthMeters: 6,
+              seconds: travelSeconds,
+              tankId: null,
+            ),
+        ],
       ),
     ],
     segmentOutcomes: const [],
@@ -65,6 +76,7 @@ PlanOutcome _outcomeWithStop({int stopSeconds = 180}) {
 Future<DivePlanNotifier> _pumpSheet(
   WidgetTester tester, {
   int stopSeconds = 180,
+  int travelSeconds = 0,
 }) async {
   final notifier = DivePlanNotifier();
   await tester.pumpWidget(
@@ -74,7 +86,10 @@ Future<DivePlanNotifier> _pumpSheet(
         ...plannerResultsInline(),
         settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
         activePlanOutcomeProvider.overrideWithValue(
-          _outcomeWithStop(stopSeconds: stopSeconds),
+          _outcomeWithStop(
+            stopSeconds: stopSeconds,
+            travelSeconds: travelSeconds,
+          ),
         ),
         divePlanNotifierProvider.overrideWith((ref) => notifier),
       ],
@@ -110,9 +125,7 @@ void main() {
     },
   );
 
-  testWidgets('a stop of seconds opens with the minute its line prints', (
-    tester,
-  ) async {
+  testWidgets('a stop of seconds opens on one minute', (tester) async {
     // A stop held only until the dive clock's next minute can last seconds
     // (#5929). The table prints it as one minute; the dialog must not open
     // on 0, which applied would clear the minimum.
@@ -125,6 +138,30 @@ void main() {
       '1',
     );
   });
+
+  for (final (held, opensOn) in [(180, '3'), (150, '2')]) {
+    testWidgets('a stop held $held s opens on its own whole minutes, without '
+        'the travel its line folds in', (tester) async {
+      // The minimum applies to the hold alone: a seed above it would lengthen
+      // the stop when applied unedited.
+      final notifier = await _pumpSheet(
+        tester,
+        stopSeconds: held,
+        travelSeconds: 240 - held,
+      );
+      expect(find.text('4′'), findsWidgets);
+      await tester.tap(find.text('6m'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        opensOn,
+      );
+
+      await tester.tap(find.text('Apply'));
+      await tester.pumpAndSettle();
+      expect(notifier.state.stopMinimums[6], lessThanOrEqualTo(held));
+    });
+  }
 
   testWidgets(
     'applying 0 minutes clears the minimum instead of persisting a no-op 0',

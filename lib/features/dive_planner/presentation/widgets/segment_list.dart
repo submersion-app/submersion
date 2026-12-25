@@ -163,16 +163,30 @@ class SegmentList extends ConsumerWidget {
         gasSwitchStopSeconds: config.gasSwitchStopSeconds,
       ),
     );
-    // Each leg's RT as the runtime table prints it (#5038): a leg that takes
-    // any time moves the printed runtime on by at least a minute.
+    // Each leg's RT as the runtime table prints it (#5038), found by where
+    // the leg ends: a short stop after it can lower its minute (#5929), which
+    // the authored legs alone do not show. The table is the edited plan's; a
+    // leg it has no line for moves the runtime on by at least a minute, as a
+    // line does.
+    final tableMinutes =
+        plan == null || identical(plan, ref.watch(divePlanNotifierProvider))
+        ? {
+            for (final line in scheduleLines(
+              ref.watch(planOutcomeProvider).schedule,
+            ))
+              line.row.runtimeSeconds: line.runtimeMinutes,
+          }
+        : const <int, int>{};
     final printedMinutes = <String, int>{};
     var previousMinutes = 0;
     for (final leg in adjustedLegs) {
-      previousMinutes = printedRuntimeMinutes(
-        previousMinutes: previousMinutes,
-        runtimeSeconds: leg.runtimeSeconds,
-        durationSeconds: leg.durationSeconds,
-      );
+      previousMinutes =
+          tableMinutes[leg.runtimeSeconds] ??
+          printedRuntimeMinutes(
+            previousMinutes: previousMinutes,
+            runtimeSeconds: leg.runtimeSeconds,
+            durationSeconds: leg.durationSeconds,
+          );
       printedMinutes[leg.segment.id] = previousMinutes;
     }
     int runtimeMinutesFor(String segmentId) => printedMinutes[segmentId]!;

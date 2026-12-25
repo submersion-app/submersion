@@ -57,6 +57,54 @@ void main() {
     expect(lines.map((l) => l.durationMinutes), [39, 1, 1]);
   });
 
+  group('a stop shorter than its leg rounds up by (#5929)', () {
+    test('still prints the minute it is left at', () {
+      // Air, 30 m for 22 min: 25:40 at 12 m, 20 s to 26:00, then the 9 m
+      // stop to 27:00. The leg rounded up would take the stop's minute and
+      // every line after it would run one late.
+      final lines = scheduleLines([
+        _row(PlanScheduleRowKind.descent, 30, 100, 100),
+        _row(PlanScheduleRowKind.level, 30, 23 * 60 + 40, 22 * 60),
+        _row(PlanScheduleRowKind.ascent, 12, 25 * 60 + 40, 120),
+        _row(PlanScheduleRowKind.stop, 12, 26 * 60, 20),
+        _row(PlanScheduleRowKind.stop, 9, 27 * 60, 30),
+        _row(PlanScheduleRowKind.ascent, 0, 30 * 60, 180),
+      ]);
+      expect(lines.map((l) => l.runtimeMinutes), [2, 24, 25, 26, 27, 30]);
+      expect(lines.map((l) => l.durationMinutes), [2, 22, 1, 1, 1, 3]);
+    });
+
+    test('holds back the bottom too when the leg is under a minute', () {
+      // The bottom ends at 17:40 and the leg at 18:10: both have to give way
+      // for the stop to print 19.
+      final lines = scheduleLines([
+        _row(PlanScheduleRowKind.level, 30, 17 * 60 + 40, 17 * 60 + 40),
+        _row(PlanScheduleRowKind.ascent, 24, 18 * 60 + 10, 30),
+        _row(PlanScheduleRowKind.stop, 24, 19 * 60, 50),
+      ]);
+      expect(lines.map((l) => l.runtimeMinutes), [17, 18, 19]);
+    });
+
+    test('holds back a leg split at a gas switch', () {
+      final lines = scheduleLines([
+        _row(PlanScheduleRowKind.level, 40, 20 * 60, 20 * 60),
+        _row(PlanScheduleRowKind.ascent, 22, 21 * 60 + 40, 100),
+        _row(PlanScheduleRowKind.ascent, 15, 22 * 60 + 35, 55),
+        _row(PlanScheduleRowKind.stop, 15, 23 * 60, 25),
+      ]);
+      expect(lines.map((l) => l.runtimeMinutes), [20, 21, 22, 23]);
+    });
+
+    test('leaves a leg no short stop follows rounded to the nearest', () {
+      final lines = scheduleLines([
+        _row(PlanScheduleRowKind.level, 30, 23 * 60 + 40, 23 * 60 + 40),
+        _row(PlanScheduleRowKind.ascent, 12, 25 * 60 + 40, 120),
+        _row(PlanScheduleRowKind.stop, 12, 27 * 60, 80),
+      ]);
+      expect(lines.map((l) => l.runtimeMinutes), [24, 26, 27]);
+    });
+  });
+
   test('a line with no duration does not invent a minute', () {
     final lines = scheduleLines([
       _row(PlanScheduleRowKind.level, 50, 35 * 60, 30 * 60),

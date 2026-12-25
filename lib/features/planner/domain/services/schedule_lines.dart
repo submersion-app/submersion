@@ -46,30 +46,65 @@ class ScheduleLine {
 /// "1 min" and the stop after it gives that minute back, exactly as
 /// Subsurface prints a twenty-second leg. Printing the odd seconds instead
 /// was tried and read as minutes at a glance; a slate has one unit.
+///
+/// A stop prints the minute it is left at: where the lines before it have
+/// used that minute up, they give way instead ([_makeRoomForStop]).
 List<ScheduleLine> scheduleLines(List<PlanScheduleRow> rows) {
-  final lines = <ScheduleLine>[];
-  var previousMinutes = 0;
-  for (final row in rows) {
-    final minutes = printedRuntimeMinutes(
-      previousMinutes: previousMinutes,
-      runtimeSeconds: row.runtimeSeconds,
-      durationSeconds: row.durationSeconds,
-    );
-    lines.add(
-      ScheduleLine(
-        row: row,
-        runtimeMinutes: minutes,
-        durationMinutes: minutes - previousMinutes,
+  final printed = <int>[];
+  for (final (index, row) in rows.indexed) {
+    printed.add(
+      printedRuntimeMinutes(
+        previousMinutes: printed.lastOrNull ?? 0,
+        runtimeSeconds: row.runtimeSeconds,
+        durationSeconds: row.durationSeconds,
       ),
     );
-    previousMinutes = minutes;
+    if (row.kind == PlanScheduleRowKind.stop) {
+      _makeRoomForStop(rows, printed, index);
+    }
   }
-  return lines;
+  return [
+    for (final (index, row) in rows.indexed)
+      ScheduleLine(
+        row: row,
+        runtimeMinutes: printed[index],
+        durationMinutes: printed[index] - (index == 0 ? 0 : printed[index - 1]),
+      ),
+  ];
+}
+
+/// Moves the [printed] runtimes before the stop at [stopIndex] down where
+/// they have pushed it past the minute it ends in.
+///
+/// A stop held only to the dive clock's next minute can last seconds
+/// (#5929), so the leg to it can round up to the very minute the stop ends
+/// at. Left alone, the stop and every stop after it would print a minute
+/// late. The leg gives way instead, and the bottom before it when the leg is
+/// under a minute, but no line goes below the minute its own end falls in:
+/// where that leaves too little room, the lines stay as they were.
+void _makeRoomForStop(
+  List<PlanScheduleRow> rows,
+  List<int> printed,
+  int stopIndex,
+) {
+  final lowered = <int, int>{};
+  var latest = ScheduleLine.minutesOf(rows[stopIndex].runtimeSeconds);
+  for (var i = stopIndex; i >= 0 && printed[i] > latest; i--) {
+    if (latest < rows[i].runtimeSeconds ~/ 60) return;
+    lowered[i] = latest;
+    if (rows[i].durationSeconds > 0) latest--;
+  }
+  // A timed first line still prints at least one minute.
+  if (latest < 0) return;
+  for (final MapEntry(key: index, value: minutes) in lowered.entries) {
+    printed[index] = minutes;
+  }
 }
 
 /// The runtime a line ending at [runtimeSeconds] prints after a line printed
 /// at [previousMinutes]: to the nearest minute, and at least one minute on
-/// when the line takes any time at all, as [scheduleLines] prints it.
+/// when the line takes any time at all. [scheduleLines] prints it so too,
+/// unless a short stop after it needs the minute.
 int printedRuntimeMinutes({
   required int previousMinutes,
   required int runtimeSeconds,
