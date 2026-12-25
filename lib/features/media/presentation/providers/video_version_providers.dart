@@ -137,10 +137,22 @@ final openVideoVersionProvider = StateProvider.family<VideoVersion?, String>(
 Future<VideoVersion> playVersionOf(Ref ref, MediaItem item) async {
   final chosen = ref.watch(chosenVideoVersionProvider(item.id));
   final setting = ref.read(playOriginalsProvider);
+  // No original wanted: the smaller copy plays with nothing looked up.
+  if (chosen == VideoVersion.smaller ||
+      (chosen == null && setting == PlayOriginals.never)) {
+    return VideoVersion.smaller;
+  }
   final needsNetwork = chosen == null && setting == PlayOriginals.onWifi;
   final network = needsNetwork ? ref.read(networkKindProvider) : null;
+  bool hasOriginal;
+  try {
+    hasOriginal = await serverVideoOf(ref, item) != null;
+  } on Object {
+    // Versions that cannot be looked up never keep a video from playing.
+    hasOriginal = false;
+  }
   return versionToPlay(
-    hasOriginal: await serverVideoOf(ref, item) != null,
+    hasOriginal: hasOriginal,
     chosen: chosen,
     setting: setting,
     network: network == null ? null : await network(),

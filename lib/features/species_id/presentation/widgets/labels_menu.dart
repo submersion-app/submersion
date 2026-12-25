@@ -272,6 +272,7 @@ Future<void> showMarineLifeLabelsMenu(
                 ? l10n.media_labels_analyseAgain
                 : l10n.media_labels_analyse,
             bytes: choices.first.bytes,
+            enabled: choices.first.enabled,
           ),
         ),
         // The version Analyse does not read (issue #6158).
@@ -287,6 +288,7 @@ Future<void> showMarineLifeLabelsMenu(
                 VideoVersion.smaller => l10n.media_labels_analyseSmaller,
               },
               bytes: other.bytes,
+              enabled: other.enabled,
             ),
           ),
         if (choices.stop)
@@ -360,11 +362,19 @@ Future<void> showMarineLifeLabelsMenu(
 /// An action of the menu: its icon and [text], over the size of what it
 /// downloads, if any.
 class _ActionRow extends StatelessWidget {
-  const _ActionRow({required this.icon, required this.text, this.bytes});
+  const _ActionRow({
+    required this.icon,
+    required this.text,
+    this.bytes,
+    this.enabled = true,
+  });
 
   final IconData icon;
   final String text;
   final int? bytes;
+
+  /// Whether the item can be picked: the size is as faint as its name.
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -386,7 +396,9 @@ class _ActionRow extends StatelessWidget {
                 Text(
                   formatBytes(bytes),
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
+                    color: enabled
+                        ? theme.colorScheme.onSurfaceVariant
+                        : DefaultTextStyle.of(context).style.color,
                   ),
                 ),
             ],

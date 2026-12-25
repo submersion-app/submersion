@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -313,6 +314,25 @@ void main() {
       expect(find.text('ring 0.4'), findsOneWidget);
       await openMenu(tester);
       expect(find.text('Downloading original, 40%'), findsOneWidget);
+    });
+
+    testWidgets('the size on the disabled item is as faint as its name', (
+      tester,
+    ) async {
+      lane.show('v1', const OriginalScanDownloading(0.4));
+      await show(tester);
+      await openMenu(tester);
+      Color? colourOf(Finder text) => tester
+          .renderObject<RenderParagraph>(
+            find.descendant(of: entry('analyse_other'), matching: text),
+          )
+          .text
+          .style
+          ?.color;
+      expect(
+        colourOf(find.textContaining('GB')),
+        colourOf(find.text('Analyse original')),
+      );
     });
 
     testWidgets('downloading, of a size not known', (tester) async {

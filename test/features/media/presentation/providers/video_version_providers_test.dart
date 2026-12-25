@@ -299,4 +299,30 @@ void main() {
 
     expect(c.read(chosenVideoVersionProvider('m1')), isNull);
   });
+
+  // Such a video played before there was a choice, and has to still.
+  for (final setting in PlayOriginals.values) {
+    test('a lookup of the versions that fails plays the smaller copy, with '
+        'the default at ${setting.name}', () async {
+      final c = ProviderContainer(
+        retry: (_, _) => null,
+        overrides: [
+          networkCredentialsServiceProvider.overrideWith(
+            (ref) => throw StateError('no logbook'),
+          ),
+          networkKindProvider.overrideWithValue(
+            () async => NetworkKind.unmetered,
+          ),
+          playOriginalsProvider.overrideWith(
+            (ref) => PlayOriginalsNotifier.unstored(setting),
+          ),
+        ],
+      );
+      addTearDown(c.dispose);
+      expect(
+        await c.read(_version(_network(stream)).future),
+        VideoVersion.smaller,
+      );
+    });
+  }
 }
