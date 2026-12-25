@@ -23,6 +23,7 @@ import 'package:submersion/features/lake_map/presentation/providers/lake_site_pr
 import 'package:submersion/features/lake_map/presentation/render/lake_marker_layer.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_site_marker.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_source_sheet.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_tile_activity.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/site_lake_scene.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -284,18 +285,21 @@ void main() {
     await tester.pump(const Duration(minutes: 1));
   });
 
-  testWidgets('the legend and the credit let touches through', (tester) async {
+  testWidgets('the legend lets touches through, the credit opens its '
+      'sources', (tester) async {
     await pumpScene(tester);
     view(tester).onStatus!(LakeViewStatus.ready);
     await tester.pump();
-    for (final key in ['lakeMapLegend', 'lakeMapAttribution']) {
-      final overlay = find.byKey(ValueKey(key));
-      final hits = tester
-          .hitTestOnBinding(tester.getCenter(overlay))
-          .path
-          .map((entry) => entry.target);
-      expect(hits, isNot(contains(tester.renderObject(overlay))), reason: key);
-    }
+    final legend = find.byKey(const ValueKey('lakeMapLegend'));
+    final hits = tester
+        .hitTestOnBinding(tester.getCenter(legend))
+        .path
+        .map((entry) => entry.target);
+    expect(hits, isNot(contains(tester.renderObject(legend))));
+    await tester.tap(find.textContaining('Depth data:'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(LakeSourceSheet), findsOneWidget);
   });
 
   testWidgets('tiles on their way show a small spinner beside the legend', (

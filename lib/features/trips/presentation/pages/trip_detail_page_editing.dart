@@ -140,7 +140,8 @@ mixin _TripDetailPageEditing
   /// Whether the strip offers [id]: an empty card, or the Plan from the
   /// trip's first day, when the story has no place of its own for it. The
   /// Overview is laid out from the trip as stored while unlocked; a new
-  /// trip's always has the Plan row.
+  /// trip's always has the Plan row. The Courses are asked of the sitting,
+  /// which holds them.
   bool _offered(TripCardId id, Trip working) {
     if (id == TripCardId.plan) {
       // A new trip's Overview always draws its Plan row (plan 11).
@@ -149,6 +150,12 @@ mixin _TripDetailPageEditing
       // A trip not dated yet shows the prepare Overview, which draws the
       // Plan row (issue #5287).
       return stored.hasDates && !stored.startsAfter(clock.now());
+    }
+    if (id == TripCardId.courses) {
+      // A new trip has its courses added once it exists.
+      final session = maybeEditController?.session;
+      if (isCreating || session == null) return false;
+      return tripCoursesInSitting(ref.read, session)?.isEmpty ?? false;
     }
     return tripEditCards[id]!.isEmpty(working);
   }

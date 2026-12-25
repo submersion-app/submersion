@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -460,25 +461,27 @@ class SiteSummaryWidget extends ConsumerWidget {
           spacing: 12,
           runSpacing: 12,
           children: [
-            FilledButton.icon(
-              onPressed: () {
-                final state = GoRouterState.of(context);
-                final currentPath = state.uri.path;
-                context.go('$currentPath?mode=new');
-              },
-              icon: const Icon(Icons.add_location),
-              label: Text(context.l10n.diveSites_summary_action_addSite),
-            ),
+            if (offersLogbookChanges)
+              FilledButton.icon(
+                onPressed: () {
+                  final state = GoRouterState.of(context);
+                  final currentPath = state.uri.path;
+                  context.go('$currentPath?mode=new');
+                },
+                icon: const Icon(Icons.add_location),
+                label: Text(context.l10n.diveSites_summary_action_addSite),
+              ),
             OutlinedButton.icon(
               onPressed: () => context.push('/sites/map'),
               icon: const Icon(Icons.map),
               label: Text(context.l10n.diveSites_summary_action_viewMap),
             ),
-            OutlinedButton.icon(
-              onPressed: () => context.push('/sites/import'),
-              icon: const Icon(Icons.travel_explore),
-              label: Text(context.l10n.diveSites_summary_action_import),
-            ),
+            if (offersLogbookChanges)
+              OutlinedButton.icon(
+                onPressed: () => context.push('/sites/import'),
+                icon: const Icon(Icons.travel_explore),
+                label: Text(context.l10n.diveSites_summary_action_import),
+              ),
           ],
         ),
       ],

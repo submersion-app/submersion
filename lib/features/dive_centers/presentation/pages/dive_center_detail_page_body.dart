@@ -82,6 +82,18 @@ extension _DiveCenterDetailPageBody on _DiveCenterDetailPageState {
                       )),
             ),
           ),
+          // Opening hours (issue #4667): left out while there are none.
+          if (!(center.openingHours?.isEmpty ?? true) ||
+              _showsWhileEmpty(DiveCenterCardId.openingHours)) ...[
+            const Divider(height: Spacing.s32),
+            _framed(
+              DiveCenterCardId.openingHours,
+              DiveCenterOpeningHoursSection(
+                center: center,
+                pencil: _pencil(DiveCenterCardId.openingHours),
+              ),
+            ),
+          ],
           if (center.notes.isNotEmpty ||
               _showsWhileEmpty(DiveCenterCardId.notes)) ...[
             const Divider(height: 32),
@@ -90,6 +102,19 @@ extension _DiveCenterDetailPageBody on _DiveCenterDetailPageState {
               _NotesSection(
                 notes: center.notes,
                 pencil: _pencil(DiveCenterCardId.notes),
+              ),
+            ),
+          ],
+          // Its stamp (issue #6013): left out while there is none, unless
+          // brought in from the strip.
+          if (drawableStamp(center.stampSvg) != null ||
+              _showsWhileEmpty(DiveCenterCardId.stamp)) ...[
+            const Divider(height: Spacing.s32),
+            _framed(
+              DiveCenterCardId.stamp,
+              DiveCenterStampSection(
+                center: center,
+                pencil: _pencil(DiveCenterCardId.stamp),
               ),
             ),
           ],

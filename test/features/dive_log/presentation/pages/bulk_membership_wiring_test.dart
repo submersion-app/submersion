@@ -696,6 +696,11 @@ void main() {
             .hideAssemblyParts,
         isTrue,
       );
+      // And offers gear the diver does not own (#3326).
+      expect(
+        find.byKey(const ValueKey('equipment-picker-add-not-owned')),
+        findsOneWidget,
+      );
       await tester.tapAt(const Offset(20, 20)); // dismiss
       await tester.pumpAndSettle();
 

@@ -21,6 +21,11 @@ class Species extends Table {
   TextColumn get description => text().nullable()();
   TextColumn get photoPath => text().nullable()();
   BoolColumn get isBuiltIn => boolean().withDefault(const Constant(false))();
+
+  /// v540 (issue #5692): the entry stands for a kind of animal ("Turtle")
+  /// rather than one species. A group has no scientific name and is left
+  /// out of species counts.
+  BoolColumn get isGroup => boolean().withDefault(const Constant(false))();
   TextColumn get hlc => text().nullable()();
 
   @override

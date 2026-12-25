@@ -106,6 +106,7 @@ class LakeSource extends Equatable {
     required this.attribution,
     required this.license,
     required this.url,
+    this.licenseUrl,
   });
 
   final String id;
@@ -114,22 +115,28 @@ class LakeSource extends Equatable {
   final String license;
   final Uri url;
 
+  /// The link to the licence text, when the pack names one (`licenseUrl`).
+  /// Older packs carry the link inside [license] instead.
+  final Uri? licenseUrl;
+
   LakeSource copyWith({
     String? id,
     String? name,
     String? attribution,
     String? license,
     Uri? url,
+    Uri? licenseUrl,
   }) => LakeSource(
     id: id ?? this.id,
     name: name ?? this.name,
     attribution: attribution ?? this.attribution,
     license: license ?? this.license,
     url: url ?? this.url,
+    licenseUrl: licenseUrl ?? this.licenseUrl,
   );
 
   @override
-  List<Object?> get props => [id, name, attribution, license, url];
+  List<Object?> get props => [id, name, attribution, license, url, licenseUrl];
 }
 
 /// One water body of the pack: a PMTiles archive of Terrarium-encoded
@@ -411,7 +418,19 @@ LakeSource _source(Map<String, Object?> json) {
     attribution: _string(json, 'attribution'),
     license: _string(json, 'license'),
     url: _httpsUrl(json, 'url'),
+    licenseUrl: _optionalHttpsUrl(json, 'licenseUrl'),
   );
+}
+
+/// A link that only adds to what the pack says: when it is missing or no
+/// https link, it is left out and the pack stays usable.
+Uri? _optionalHttpsUrl(Map<String, Object?> json, String key) {
+  final value = json[key];
+  if (value is! String) return null;
+  final uri = Uri.tryParse(value);
+  return uri != null && uri.isScheme('https') && uri.host.isNotEmpty
+      ? uri
+      : null;
 }
 
 LakeBbox _bbox(Map<String, Object?> json) {

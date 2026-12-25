@@ -11,7 +11,9 @@ import 'package:submersion/features/equipment/domain/constants/equipment_attribu
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_details_editor.dart';
+import 'package:submersion/features/equipment/presentation/widgets/keep_with_gear_switch.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
+import 'package:submersion/features/equipment/presentation/editing/gear_status_change.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
@@ -163,6 +165,183 @@ void main() {
     expect(session.working.serialNumber, 'S9');
     expect(session.working.parentEquipmentId, 'r1');
     expect(find.byKey(const ValueKey('gear-edit-serial')), findsOneWidget);
+  });
+
+  group('gear not owned (#3326)', () {
+    const from = ValueKey('gear-borrowed-from');
+    final hidden = <Finder>[
+      find.byKey(const ValueKey('gear-edit-serial')),
+      find.byKey(const ValueKey('gear-edit-purchase-date')),
+      find.byKey(const ValueKey('equipment-purchase-price')),
+      find.byKey(const ValueKey('gear-edit-seller')),
+      find.text(l.equipment_edit_purchaseInfoTitle),
+      find.text(l.equipment_edit_currencyLabel),
+      find.text(l.attrLabel_sku),
+      find.text(l.attrLabel_product_url),
+      parentPicker,
+    ];
+
+    testWidgets('shows From, and nothing about buying or fitting it', (
+      tester,
+    ) async {
+      final fitted = cell.copyWith(
+        parentEquipmentId: 'r1',
+        purchasePrice: 90,
+        purchaseDate: DateTime(2024, 5, 6),
+      );
+      final session = await pumpEditor(tester, fitted);
+      expect(find.byKey(from), findsNothing);
+      for (final finder in hidden) {
+        expect(finder, findsOneWidget);
+      }
+
+      setGearStatus(session, EquipmentStatus.rental);
+      session.set(gearKeptField, false);
+      await tester.pumpAndSettle();
+      expect(find.byKey(from), findsOneWidget);
+      for (final finder in hidden) {
+        expect(finder, findsNothing);
+      }
+      expect(find.text(l.equipment_detail_ownedForLabel), findsNothing);
+
+      // Back to owned: every hidden value is still there.
+      setGearStatus(session, EquipmentStatus.active);
+      await tester.pumpAndSettle();
+      for (final finder in hidden) {
+        expect(finder, findsOneWidget);
+      }
+      final item = session.working;
+      expect(item.serialNumber, 'S9');
+      expect(item.parentEquipmentId, 'r1');
+      expect(item.purchasePrice, 90);
+      expect(item.purchaseDate, DateTime(2024, 5, 6));
+    });
+
+    testWidgets('a typed From is held, trimmed, and cleared when blank', (
+      tester,
+    ) async {
+      final session = await pumpEditor(
+        tester,
+        regulator.copyWith(status: EquipmentStatus.rental, isActive: false),
+      );
+
+      await tester.enterText(find.byKey(from), 'Reef Divers ');
+      await tester.pumpAndSettle();
+      expect(session.working.borrowedFrom, 'Reef Divers');
+      expect(session.changedCardIds, {'details'});
+
+      await tester.enterText(find.byKey(from), '  ');
+      await tester.pumpAndSettle();
+      expect(session.working.borrowedFrom, isNull);
+      expect(session.isDirty, isFalse);
+    });
+
+    const keep = ValueKey('gear-edit-keep-with-gear');
+    bool isOn(WidgetTester tester) => tester
+        .widget<SwitchListTile>(
+          find.descendant(
+            of: find.byKey(keep),
+            matching: find.byType(SwitchListTile),
+          ),
+        )
+        .value;
+
+    testWidgets('the switch shows for a rental alone, on, above From', (
+      tester,
+    ) async {
+      final session = await pumpEditor(tester, regulator);
+      for (final status in EquipmentStatus.values) {
+        setGearStatus(session, status);
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(keep),
+          status == EquipmentStatus.rental ? findsOneWidget : findsNothing,
+          reason: status.name,
+        );
+      }
+
+      setGearStatus(session, EquipmentStatus.rental);
+      await tester.pumpAndSettle();
+      expect(isOn(tester), isTrue);
+      expect(find.text(l.equipment_edit_keepWithMyGear), findsOneWidget);
+      expect(
+        find.text(l.equipment_edit_keepWithMyGear_caption),
+        findsOneWidget,
+      );
+      double top(Finder finder) => tester.getTopLeft(finder).dy;
+      final order = [
+        top(find.byKey(const ValueKey('gear-edit-status'))),
+        top(find.byKey(keep)),
+        top(find.byKey(from)),
+      ];
+      expect(order, [...order]..sort());
+    });
+
+    testWidgets('the switch opens as stored and takes the item out of the '
+        'kit and back', (tester) async {
+      final session = await pumpEditor(
+        tester,
+        cell.copyWith(status: EquipmentStatus.rental, isActive: false),
+      );
+      expect(isOn(tester), isFalse);
+      expect(parentPicker, findsNothing);
+
+      await tester.tap(find.byKey(keep));
+      await tester.pumpAndSettle();
+      expect(isOn(tester), isTrue);
+      expect(session.working.isActive, isTrue);
+      expect(session.working.status, EquipmentStatus.rental);
+      expect(session.changedCardIds, {'details'});
+      // In the kit, so it can be fitted to something.
+      expect(parentPicker, findsOneWidget);
+
+      await tester.tap(find.byKey(keep));
+      await tester.pumpAndSettle();
+      expect(session.working.isActive, isFalse);
+      expect(session.isDirty, isFalse);
+    });
+
+    testWidgets('the switch fits a narrow phone with large text', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('de'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: const TextScaler.linear(2)),
+            child: child!,
+          ),
+          home: Scaffold(
+            body: KeepWithGearSwitch(value: true, onChanged: (_) {}),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.byType(SwitchListTile), findsOneWidget);
+    });
+
+    testWidgets('a price it cannot read blocks no Save once hidden', (
+      tester,
+    ) async {
+      final session = await pumpEditor(tester, regulator);
+      await tester.enterText(
+        find.byKey(const ValueKey('equipment-purchase-price')),
+        'abc',
+      );
+      await tester.pumpAndSettle();
+      expect(gearDetailsValid(session), isFalse);
+
+      session.set(gearStatusField, EquipmentStatus.rental);
+      await tester.pumpAndSettle();
+      expect(gearDetailsValid(session), isTrue);
+    });
   });
 
   testWidgets('calculated rows are read only inside the editor', (

@@ -83,6 +83,38 @@ void main() {
     expect(p.brand, isNull);
   });
 
+  // Issue #5838: a rental's service is the shop's, so its tag carries none
+  // and a service recorded before it became a rental never makes it stale.
+  group('a rental', () {
+    final rental = _item().copyWith(status: EquipmentStatus.rental);
+
+    test('gets a tag with no last service date', () {
+      final payload = gearPayloadForItem(
+        item: rental,
+        passportId: _id,
+        now: DateTime(2026, 5, 1),
+        lastService: DateTime(2026, 3, 2),
+      );
+      expect(payload.lastService, isNull);
+    });
+
+    test('is not made stale by a later service record', () {
+      final tag = gearPayloadForItem(
+        item: rental,
+        passportId: _id,
+        now: DateTime(2026, 1, 1),
+      );
+      expect(
+        gearTagIsStale(
+          tag: tag,
+          item: rental,
+          lastService: DateTime(2026, 3, 2),
+        ),
+        isFalse,
+      );
+    });
+  });
+
   group('staleness', () {
     final tag = gearPayloadForItem(
       item: _item(),

@@ -186,4 +186,22 @@ void main() {
 
     expect(tester.widget<ListTile>(find.byType(ListTile)).selected, isTrue);
   });
+
+  testWidgets('a group shows its badge, not a scientific name (issue #5692)', (
+    tester,
+  ) async {
+    final base = _whaleShark();
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: await getBaseOverrides(),
+        child: SeenSpeciesTile(
+          entry: base.copyWith(species: base.species.copyWith(isGroup: true)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Group'), findsOneWidget);
+    expect(find.text('Rhincodon typus'), findsNothing);
+  });
 }

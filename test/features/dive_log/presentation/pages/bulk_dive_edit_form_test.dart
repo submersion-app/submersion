@@ -33,6 +33,8 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_database.dart';
 import '../../../../helpers/role_sheet.dart';
+import 'package:submersion/shared/widgets/forms/enum_picker_row.dart';
+import '../../../../helpers/picker_row_tester.dart';
 
 void main() {
   group('BulkDiveEditPage', () {
@@ -327,7 +329,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.descendant(of: gate, matching: find.text('Range')));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Good'));
+      await pickFromRow(
+        tester,
+        find.byType(EnumPickerRow<VisibilityBand>),
+        'Good',
+      );
       await tester.pumpAndSettle();
 
       await tester.ensureVisible(find.text('Save'));
@@ -399,7 +405,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.descendant(of: gate, matching: find.text('Range')));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Good'));
+      await pickFromRow(
+        tester,
+        find.byType(EnumPickerRow<VisibilityBand>),
+        'Good',
+      );
       await tester.pumpAndSettle();
 
       // No one range fits both dives, so none is shown.

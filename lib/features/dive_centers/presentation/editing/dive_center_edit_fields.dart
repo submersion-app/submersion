@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import 'package:submersion/core/opening_hours/opening_hours.dart';
+import 'package:submersion/features/dive_centers/domain/affiliation_numbers.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_card_ids.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -11,8 +13,10 @@ import 'package:submersion/shared/widgets/record_editing/edit_field.dart';
 final String _header = DiveCenterCardId.header.name;
 final String _map = DiveCenterCardId.map.name;
 final String _contact = DiveCenterCardId.contact.name;
+final String _openingHours = DiveCenterCardId.openingHours.name;
 final String _notes = DiveCenterCardId.notes.name;
 final String _prices = DiveCenterCardId.prices.name;
+final String _stamp = DiveCenterCardId.stamp.name;
 
 const Object _keep = Object();
 
@@ -35,12 +39,15 @@ DiveCenter _with(
   Object? email = _keep,
   Object? website = _keep,
   List<String>? affiliations,
+  Map<String, String>? affiliationNumbers,
   Object? rating = _keep,
   String? notes,
   Object? fillOpensAt = _keep,
   Object? fillClosesAt = _keep,
+  Object? openingHours = _keep,
   bool? isPermanentlyClosed,
   Object? logo = _keep,
+  Object? stampSvg = _keep,
   Object? pricesAsOf = _keep,
 }) => DiveCenter(
   id: c.id,
@@ -57,12 +64,15 @@ DiveCenter _with(
   email: _or<String>(email, c.email),
   website: _or<String>(website, c.website),
   affiliations: affiliations ?? c.affiliations,
+  affiliationNumbers: affiliationNumbers ?? c.affiliationNumbers,
   rating: _or<double>(rating, c.rating),
   notes: notes ?? c.notes,
   fillOpensAt: _or<int>(fillOpensAt, c.fillOpensAt),
   fillClosesAt: _or<int>(fillClosesAt, c.fillClosesAt),
+  openingHours: _or<OpeningHours>(openingHours, c.openingHours),
   isPermanentlyClosed: isPermanentlyClosed ?? c.isPermanentlyClosed,
   logo: _or<Uint8List>(logo, c.logo),
+  stampSvg: _or<String>(stampSvg, c.stampSvg),
   pricesAsOf: _or<DateTime>(pricesAsOf, c.pricesAsOf),
   createdAt: c.createdAt,
   updatedAt: c.updatedAt,
@@ -96,6 +106,15 @@ final diveCenterLogoField = EditField<DiveCenter, Uint8List?>(
   write: (c, v) => _with(c, logo: v),
   equals: (a, b) =>
       identical(a, b) || (a != null && b != null && listEquals(a, b)),
+);
+
+/// The center's stamp (issue #6013): an SVG document from the stamp
+/// editor, or null for none.
+final diveCenterStampField = EditField<DiveCenter, String?>(
+  id: 'stampSvg',
+  cardId: _stamp,
+  read: (c) => c.stampSvg,
+  write: (c, v) => _with(c, stampSvg: v),
 );
 
 /// Required: a sitting with it blank cannot be saved.
@@ -158,6 +177,34 @@ final diveCenterAffiliationsField = EditField<DiveCenter, List<String>>(
   equals: (a, b) => setEquals(a.toSet(), b.toSet()),
 );
 
+/// The number [affiliation]'s agency gives the centre (issue #5661), blank
+/// for none. A field of its own for each agency, so changing one number
+/// leaves the others following the stored centre.
+///
+/// A number keeps its affiliation: one a sync drops while the number is
+/// being typed comes back with it, since a number without one is not saved.
+EditField<DiveCenter, String> diveCenterAffiliationNumberField(
+  String affiliation,
+) => EditField<DiveCenter, String>(
+  id: 'affiliationNumber:$affiliation',
+  cardId: _header,
+  read: (c) => c.affiliationNumbers[affiliation] ?? '',
+  write: (c, v) => _with(
+    c,
+    affiliations:
+        cleanAffiliationNumber(v).isEmpty ||
+            c.affiliations.contains(affiliation)
+        ? null
+        : List.unmodifiable([...c.affiliations, affiliation]),
+    affiliationNumbers: Map.unmodifiable({
+      for (final entry in c.affiliationNumbers.entries)
+        if (entry.key != affiliation) entry.key: entry.value,
+      if (v.trim().isNotEmpty) affiliation: v,
+    }),
+  ),
+  equals: (a, b) => cleanAffiliationNumber(a) == cleanAffiliationNumber(b),
+);
+
 final diveCenterClosedField = EditField<DiveCenter, bool>(
   id: 'isPermanentlyClosed',
   cardId: _header,
@@ -209,6 +256,15 @@ final diveCenterFillHoursField = EditField<DiveCenter, DiveCenterFillHours>(
   cardId: _contact,
   read: (c) => (opensAt: c.fillOpensAt, closesAt: c.fillClosesAt),
   write: (c, v) => _with(c, fillOpensAt: v.opensAt, fillClosesAt: v.closesAt),
+);
+
+/// When the center is open (issue #4667), on its own card; hours with
+/// nothing in them are written as none.
+final diveCenterOpeningHoursField = EditField<DiveCenter, OpeningHours?>(
+  id: 'openingHours',
+  cardId: _openingHours,
+  read: (c) => c.openingHours,
+  write: (c, v) => _with(c, openingHours: v == null || v.isEmpty ? null : v),
 );
 
 final diveCenterNotesField = EditField<DiveCenter, String>(

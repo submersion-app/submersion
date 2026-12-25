@@ -57,6 +57,30 @@ void main() {
     },
   );
 
+  // Several people taught a course (issue #5728): each course's planned
+  // instructor is its Instructor, and one course shows a helper too.
+  test('each course has its Instructor and one also a helper', () async {
+    final rows = await ctx.db
+        .customSelect(
+          'SELECT course_id, buddy_id, role FROM course_instructors '
+          'ORDER BY course_id, sort_order',
+        )
+        .get();
+    for (final c in ctx.plan.courses) {
+      final first = rows.firstWhere((r) => r.read<String>('course_id') == c.id);
+      expect(first.read<String>('role'), 'instructor', reason: c.id);
+      expect(
+        first.read<String?>('buddy_id'),
+        ctx.buddyId(c.instructorId),
+        reason: c.id,
+      );
+    }
+    expect(
+      rows.where((r) => r.read<String>('role') != 'instructor'),
+      isNotEmpty,
+    );
+  });
+
   test('the trimix card lists a CMAS credential with its own number', () async {
     final row = await ctx.db
         .customSelect(

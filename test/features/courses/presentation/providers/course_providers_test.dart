@@ -1,10 +1,16 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/database/database.dart'
+    show CourseInstructorsCompanion;
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/database_service.dart';
 
+import 'package:submersion/features/courses/data/repositories/course_instructor_edits.dart';
 import 'package:submersion/features/courses/data/repositories/course_repository.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
+import 'package:submersion/features/courses/domain/entities/course_instructor.dart';
 import 'package:submersion/features/courses/presentation/providers/course_providers.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -282,6 +288,49 @@ void main() {
       }
 
       expect(container.read(courseListNotifierProvider).hasError, isTrue);
+    });
+  });
+
+  // The training signature is prefilled from these courses, and a sync can
+  // change an instructor alone, without the course row (issue #5728).
+  group('coursesForDiveProvider', () {
+    test('follows a change to an instructor alone', () async {
+      final diver = await seedCurrentDiver();
+      final (course, dive, _) = await seedCourseWithTwoDives(diver);
+      await courseRepo.addInstructor(
+        course.id,
+        CourseInstructor(
+          id: '',
+          courseId: course.id,
+          name: 'Ana',
+          createdAt: DateTime(2024),
+          updatedAt: DateTime(2024),
+        ),
+      );
+
+      final container = makeContainer();
+      addTearDown(container.dispose);
+      final provider = coursesForDiveProvider(dive.id);
+      final sub = container.listen(provider, (_, _) {});
+      addTearDown(sub.close);
+      expect(
+        (await container.read(provider.future)).single.instructorName,
+        'Ana',
+      );
+
+      final db = DatabaseService.instance.database;
+      await db
+          .update(db.courseInstructors)
+          .write(const CourseInstructorsCompanion(name: Value('Anna Lee')));
+
+      final courses = await pollUntil(
+        () => container.read(provider.future),
+        (c) => c.single.instructorName == 'Anna Lee',
+        awaiting: 'the renamed instructor',
+        provider: 'coursesForDiveProvider',
+        describe: (c) => '${c.single.instructorName}',
+      );
+      expect(courses.single.instructors.single.name, 'Anna Lee');
     });
   });
 

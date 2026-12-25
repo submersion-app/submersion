@@ -1,7 +1,7 @@
-import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/data/visibility/visibility_filter.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
+import 'package:submersion/features/equipment/data/kit_status_sql.dart';
 import 'package:submersion/features/equipment/domain/services/equipment_ownership.dart';
 
 /// Which equipment a diver may see or apply once items are shared between
@@ -16,9 +16,9 @@ class EquipmentVisibilityQueries {
   /// of the chunk, so this stays well under SQLite's variable floor.
   static const int _chunk = 450;
 
-  /// The members of a set, in [ids] order, that applying it gives
-  /// [diverId]'s dive ([isSetMemberUsableBy]), less any member on the
-  /// wishlist (#2025). Missing rows apply as they always have.
+  /// The members of a set, in [ids] order, that applying it gives [diverId]'s
+  /// dive ([isSetMemberUsableBy]), less any member that is not the diver's gear
+  /// (#2025, #3326). Missing rows apply as they always have.
   Future<List<String>> usableSetMemberIds(
     List<String> ids,
     String diverId,
@@ -30,12 +30,13 @@ class EquipmentVisibilityQueries {
           ..addColumns([_db.equipmentShares.equipmentId])
           ..where(_db.equipmentShares.diverId.equals(diverId)),
       );
+      final outsideTheKit = outsideKit(_db.equipment);
       final rows =
           await (_db.selectOnly(_db.equipment)
                 ..addColumns([
                   _db.equipment.id,
                   _db.equipment.diverId,
-                  _db.equipment.status,
+                  outsideTheKit,
                   shared,
                 ])
                 ..where(_db.equipment.id.isIn(chunk)))
@@ -43,14 +44,15 @@ class EquipmentVisibilityQueries {
       for (final r in rows) {
         // Gear on the wishlist is not owned yet (#2025), so applying a set
         // never puts it on a dive, even if a member was later set to Wanted.
-        final wanted =
-            r.read(_db.equipment.status) == EquipmentStatus.wanted.name;
+        // A set is the diver's kit, so a rental not kept with their gear
+        // (#3326) is skipped too.
+        final outside = r.read(outsideTheKit) ?? false;
         final usable = isSetMemberUsableBy(
           ownerId: r.read(_db.equipment.diverId),
           diverId: diverId,
           sharedWithDiver: r.read(shared) ?? false,
         );
-        if (wanted || !usable) hidden.add(r.read(_db.equipment.id)!);
+        if (outside || !usable) hidden.add(r.read(_db.equipment.id)!);
       }
     }
     return [

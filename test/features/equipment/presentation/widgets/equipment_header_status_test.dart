@@ -40,6 +40,15 @@ void main() {
       );
     });
 
+    test('gear not owned is named, active flag or not (#3326)', () {
+      for (final isActive in [false, true]) {
+        expect(
+          headerStatusOf(_item(EquipmentStatus.rental, isActive: isActive)),
+          EquipmentStatus.rental,
+        );
+      }
+    });
+
     test('a legacy inactive row reads as retired', () {
       expect(
         headerStatusOf(_item(EquipmentStatus.needsService, isActive: false)),
@@ -75,6 +84,12 @@ void main() {
 
       expect(find.text('Wanted'), findsOneWidget);
       expect(find.text('Mark as purchased'), findsNothing);
+    });
+
+    testWidgets('gear not owned shows Not owned (#3326)', (tester) async {
+      await pump(tester, _item(EquipmentStatus.rental, isActive: false));
+
+      expect(find.text('Not owned'), findsOneWidget);
     });
 
     testWidgets('active gear renders nothing', (tester) async {

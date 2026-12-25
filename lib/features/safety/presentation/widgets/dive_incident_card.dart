@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/safety/domain/entities/incident.dart';
 import 'package:submersion/features/safety/presentation/formatters/incident_labels.dart';
 import 'package:submersion/features/safety/presentation/widgets/incident_severity_badge.dart';
@@ -32,7 +33,10 @@ class IncidentCard extends StatelessWidget {
       shape: shape,
       child: InkWell(
         customBorder: shape,
-        onTap: () => context.push('/incidents/${incident.id}'),
+        // Opens the editor, which a view-only browser does not have.
+        onTap: !offersLogbookChanges
+            ? null
+            : () => context.push('/incidents/${incident.id}'),
         child: Padding(
           padding: const EdgeInsets.all(Spacing.s12),
           child: Column(

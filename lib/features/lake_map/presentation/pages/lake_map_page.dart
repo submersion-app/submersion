@@ -276,8 +276,8 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
             }),
             opaque: true,
           ),
-        // Both let touches and the wheel through to the terrain: there is
-        // nothing to tap on them, and a drag may well start there.
+        // Both let drags and the wheel through to the terrain, which may well
+        // start there; a tap on the credit opens its sources (issue #6003).
         if (_status == LakeViewStatus.ready) ...[
           Positioned(
             right: Spacing.s8,
@@ -308,21 +308,19 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
             left: Spacing.s8,
             right: Spacing.s8,
             bottom: Spacing.s8,
-            child: IgnorePointer(
-              child: SafeArea(
-                child: Align(
-                  alignment: Alignment.bottomLeft,
-                  heightFactor: 1,
-                  child: LakeMapAttribution(
-                    sources: lakeCreditOf(
-                      water,
-                      published: manifest,
-                      copy: copy.value,
-                    ),
-                    imageryCredit: look.wantsImagery
-                        ? imagery?.attribution
-                        : null,
+            child: SafeArea(
+              child: Align(
+                alignment: Alignment.bottomLeft,
+                heightFactor: 1,
+                child: LakeMapAttribution(
+                  sources: lakeCreditOf(
+                    water,
+                    published: manifest,
+                    copy: copy.value,
                   ),
+                  imageryCredit: look.wantsImagery
+                      ? imagery?.attribution
+                      : null,
                 ),
               ),
             ),

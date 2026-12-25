@@ -496,7 +496,7 @@ packages:
     source: hosted
     version: "0.20.0"
   dbus:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: dbus
       sha256: "792974a4007974fbc5c1b5433eb2330a9db3e368c3f906253af4c007d0f49a91"
@@ -2378,6 +2378,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.4.1"
+  submersion_google_sign_in_web:
+    dependency: "direct main"
+    description:
+      path: "packages/submersion_google_sign_in_web"
+      relative: true
+    source: path
+    version: "0.1.0"
   submersion_nl:
     dependency: "direct main"
     description:

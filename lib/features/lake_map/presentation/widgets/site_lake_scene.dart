@@ -246,18 +246,19 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
             // Clear of a notch in landscape where the view fills the screen;
             // the card of a scrolling page is not at its edges.
             // Touches and the wheel go through to the terrain, as on the
-            // full lake map.
-            child: IgnorePointer(
-              child: SafeArea(
-                left: !widget.insideScrollingPage,
-                right: !widget.insideScrollingPage,
-                top: false,
-                bottom: false,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Row(
+            // full lake map; only a tap on the credit stays there and opens
+            // its sources (issue #6003).
+            child: SafeArea(
+              left: !widget.insideScrollingPage,
+              right: !widget.insideScrollingPage,
+              top: false,
+              bottom: false,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  IgnorePointer(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
@@ -271,22 +272,22 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: Spacing.s4),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: LakeMapAttribution(
-                        sources: lakeCreditOf(
-                          water,
-                          published: manifest,
-                          copy: copy.value,
-                        ),
-                        imageryCredit: look.wantsImagery
-                            ? imagery?.attribution
-                            : null,
+                  ),
+                  const SizedBox(height: Spacing.s4),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: LakeMapAttribution(
+                      sources: lakeCreditOf(
+                        water,
+                        published: manifest,
+                        copy: copy.value,
                       ),
+                      imageryCredit: look.wantsImagery
+                          ? imagery?.attribution
+                          : null,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),

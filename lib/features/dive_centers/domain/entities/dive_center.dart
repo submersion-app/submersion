@@ -2,6 +2,9 @@ import 'dart:typed_data';
 
 import 'package:equatable/equatable.dart';
 
+import 'package:submersion/core/opening_hours/opening_hours.dart';
+import 'package:submersion/features/dive_centers/domain/affiliation_numbers.dart';
+
 /// Represents a dive center/operator
 class DiveCenter extends Equatable {
   final String id;
@@ -18,6 +21,10 @@ class DiveCenter extends Equatable {
   final String? email;
   final String? website;
   final List<String> affiliations; // PADI, SSI, etc.
+
+  /// The number each agency gives this center (v590, issue #5661), by its
+  /// name in [affiliations]. An affiliation with no number has no entry.
+  final Map<String, String> affiliationNumbers;
   final double? rating;
   final String notes;
 
@@ -25,6 +32,10 @@ class DiveCenter extends Equatable {
   /// cylinders, for the trip fill forecast's deadline. Both or neither.
   final int? fillOpensAt;
   final int? fillClosesAt;
+
+  /// When the center is open, day by day (v570, issue #4667); null when not
+  /// recorded. Apart from the fill hours, which the forecast reads.
+  final OpeningHours? openingHours;
 
   /// Out of business (v313, #3379). Kept for past dives and statistics, but
   /// never offered as a nearby center in the picker.
@@ -34,6 +45,12 @@ class DiveCenter extends Equatable {
   /// or null to draw the store icon. Pass the repository's instance through
   /// unchanged: avatar image caching is keyed by its identity.
   final Uint8List? logo;
+
+  /// Stamp (v500, #6013): the center's stamp as a one-colour SVG document
+  /// written by the stamp vectorizer, or null when the diver has none.
+  /// Validate it with `StampSvg.parse` before drawing it: it can arrive by
+  /// sync or restore.
+  final String? stampSvg;
 
   /// When the diver last checked the price list (v414, issue #5286): UTC
   /// midnight of that day, or null when never set.
@@ -56,12 +73,15 @@ class DiveCenter extends Equatable {
     this.email,
     this.website,
     this.affiliations = const [],
+    this.affiliationNumbers = const {},
     this.rating,
     this.notes = '',
     this.fillOpensAt,
     this.fillClosesAt,
+    this.openingHours,
     this.isPermanentlyClosed = false,
     this.logo,
+    this.stampSvg,
     this.pricesAsOf,
     required this.createdAt,
     required this.updatedAt,
@@ -116,6 +136,11 @@ class DiveCenter extends Equatable {
   String get affiliationsDisplay =>
       affiliations.isEmpty ? '' : affiliations.join(', ');
 
+  /// [affiliation] with the number its agency gives this center, such as
+  /// "SSI #810100", or its name alone when it has none.
+  String affiliationLabel(String affiliation) =>
+      affiliationWithNumber(affiliation, affiliationNumbers[affiliation] ?? '');
+
   /// Create a copy with updated fields
   DiveCenter copyWith({
     String? id,
@@ -132,12 +157,15 @@ class DiveCenter extends Equatable {
     String? email,
     String? website,
     List<String>? affiliations,
+    Map<String, String>? affiliationNumbers,
     double? rating,
     String? notes,
     Object? fillOpensAt = _undefined,
     Object? fillClosesAt = _undefined,
+    Object? openingHours = _undefined,
     bool? isPermanentlyClosed,
     Object? logo = _undefined,
+    Object? stampSvg = _undefined,
     Object? pricesAsOf = _undefined,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -157,6 +185,7 @@ class DiveCenter extends Equatable {
       email: email ?? this.email,
       website: website ?? this.website,
       affiliations: affiliations ?? this.affiliations,
+      affiliationNumbers: affiliationNumbers ?? this.affiliationNumbers,
       rating: rating ?? this.rating,
       notes: notes ?? this.notes,
       fillOpensAt: fillOpensAt == _undefined
@@ -165,8 +194,12 @@ class DiveCenter extends Equatable {
       fillClosesAt: fillClosesAt == _undefined
           ? this.fillClosesAt
           : fillClosesAt as int?,
+      openingHours: openingHours == _undefined
+          ? this.openingHours
+          : openingHours as OpeningHours?,
       isPermanentlyClosed: isPermanentlyClosed ?? this.isPermanentlyClosed,
       logo: logo == _undefined ? this.logo : logo as Uint8List?,
+      stampSvg: stampSvg == _undefined ? this.stampSvg : stampSvg as String?,
       pricesAsOf: pricesAsOf == _undefined
           ? this.pricesAsOf
           : pricesAsOf as DateTime?,
@@ -197,12 +230,15 @@ class DiveCenter extends Equatable {
     email,
     website,
     affiliations,
+    affiliationNumbers,
     rating,
     notes,
     fillOpensAt,
     fillClosesAt,
+    openingHours,
     isPermanentlyClosed,
     logo,
+    stampSvg,
     pricesAsOf,
     createdAt,
     updatedAt,

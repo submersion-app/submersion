@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/global_search/data/global_search_plan.dart';
 import 'package:submersion/features/global_search/domain/global_search_models.dart';
 
@@ -29,7 +30,12 @@ class GlobalSearchRepository {
       for (final p in compiled.params) Variable<Object>(p as Object),
       ...scope.variables,
     ];
-    final limit = source.previewLimit;
+    // A view-only browser has no species list to open, so its section expands
+    // in place, as the types with no list do.
+    final hasList =
+        source.hasList &&
+        (offersLogbookChanges || source.kind != GlobalSearchKind.species);
+    final limit = hasList ? source.previewLimit : null;
 
     // The window counts every match before LIMIT applies, so one scan answers
     // both the total and the preview.
@@ -46,7 +52,7 @@ class GlobalSearchRepository {
       total: rows.isEmpty ? 0 : rows.first.read<int>('total'),
       ids: [for (final row in rows) row.read<String>('id')],
       query: run.query,
-      hasList: source.hasList,
+      hasList: hasList,
     );
   }
 }

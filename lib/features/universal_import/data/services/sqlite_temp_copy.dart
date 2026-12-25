@@ -1,48 +1,9 @@
-import 'dart:io';
-import 'dart:typed_data';
-
-import 'package:path/path.dart' as p;
-import 'package:sqlite3/common.dart';
-
-import 'package:submersion/core/platform/sqlite/raw_sqlite.dart';
-
-/// Writes [bytes] into a private temp directory, opens the copy read-only,
-/// runs [body], and always removes the directory.
+/// Opens the bytes of another app's SQLite database for reading.
 ///
-/// The directory comes from `createTemp`, which the OS guarantees to be
-/// unique. A timestamp-derived name does not: two calls landing in the same
-/// millisecond (or microsecond) would share a path, and each would delete or
-/// overwrite the file the other was still reading. [prefix] only makes the
-/// directory recognisable in the temp folder.
-///
-/// [body] must be synchronous: the database is closed and the copy deleted as
-/// soon as it returns.
-Future<T> withTempSqliteCopy<T>(
-  Uint8List bytes, {
-  required String prefix,
-  required T Function(CommonDatabase db) body,
-}) async {
-  final tmpDir = await Directory.systemTemp.createTemp(prefix);
-  try {
-    final tmpFile = File(p.join(tmpDir.path, 'import.sqlite'));
-    await tmpFile.writeAsBytes(bytes);
-    final db = RawSqlite.open(tmpFile.path, mode: OpenMode.readOnly);
-    try {
-      final result = body(db);
-      assert(result is! Future, 'body must not be async; the db closes first');
-      return result;
-    } finally {
-      db.close();
-    }
-  } finally {
-    _deleteTempDir(tmpDir);
-  }
-}
+/// Natively they are copied to a private temporary file; in a browser they
+/// stay in the page's memory, on the copy of sqlite3.wasm the backup checks
+/// use (issue #4165). Neither changes the bytes it is given.
+library;
 
-void _deleteTempDir(Directory dir) {
-  try {
-    if (dir.existsSync()) dir.deleteSync(recursive: true);
-  } catch (_) {
-    // Best-effort cleanup.
-  }
-}
+export 'package:submersion/features/universal_import/data/services/sqlite_temp_copy_io.dart'
+    if (dart.library.js_interop) 'package:submersion/features/universal_import/data/services/sqlite_temp_copy_web.dart';

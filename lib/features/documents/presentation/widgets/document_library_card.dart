@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/documents/presentation/providers/document_library_providers.dart';
@@ -41,7 +42,7 @@ class DocumentLibraryCard extends ConsumerWidget {
     final attribution = document.isShared
         ? _attribution(context, ref, view.libraryId)
         : null;
-    if (!view.canEdit) {
+    if (!view.canEdit || !offersLogbookChanges) {
       if (!document.isShared) return const SizedBox.shrink();
       return Card(
         child: ListTile(

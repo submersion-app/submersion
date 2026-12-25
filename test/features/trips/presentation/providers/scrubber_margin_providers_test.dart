@@ -189,6 +189,40 @@ void main() {
     },
   );
 
+  test('a rebreather the diver does not own has none (#3326)', () async {
+    // Its repack clock is stored but shown nowhere, so nothing could correct
+    // the figure. It counts again once the unit is the diver's.
+    final repository = EquipmentRepository();
+    final ccr = await repository.createEquipment(
+      const EquipmentItem(
+        id: '',
+        name: 'Club CCR',
+        type: EquipmentType.rebreather,
+        status: EquipmentStatus.rental,
+        attributes: [
+          EquipmentAttribute(
+            id: '',
+            equipmentId: '',
+            key: 'scrubber_duration_h',
+            valueNum: 5,
+          ),
+        ],
+      ),
+    );
+    final june = await trip('June', DateTime(2026, 6, 1), DateTime(2026, 6, 5));
+    Future<List<ScrubberMargin>> margins() {
+      container.invalidate(tripScrubberMarginsProvider(june.id));
+      return container.read(tripScrubberMarginsProvider(june.id).future);
+    }
+
+    expect(await margins(), isEmpty);
+
+    await repository.updateEquipment(
+      ccr.copyWith(status: EquipmentStatus.active),
+    );
+    expect(await margins(), hasLength(1));
+  });
+
   test('a stale summary gives way to the runtime in the consumed '
       'minutes', () async {
     // A loop dive edited after its summary was built: the stored scrubber

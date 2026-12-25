@@ -77,6 +77,32 @@ void main() {
     });
   });
 
+  group('dive computer plugin', () {
+    test('an engine attaches its log on registration, detaches it on the '
+        'way out', () {
+      // One log link shared by every engine would leave the app without
+      // native log lines once a background engine had come and gone
+      // (issue #6088). NativeLoggerTests covers the logger itself.
+      final plugin = File(
+        p.join(
+          'packages',
+          'libdivecomputer_plugin',
+          'ios',
+          'Classes',
+          'LibdivecomputerPlugin.swift',
+        ),
+      ).readAsStringSync();
+      final register = swiftBodyAfter(plugin, 'static func register(with');
+      expect(register, contains('NativeLogger.attach('));
+      // Only a published plugin is told that its engine is going away.
+      expect(register, contains('registrar.publish('));
+      expect(
+        swiftBodyAfter(plugin, 'func detachFromEngine(for'),
+        contains('NativeLogger.detach('),
+      );
+    });
+  });
+
   group('AppDelegate', () {
     late String source;
     late String launch;
@@ -120,6 +146,31 @@ void main() {
       expect(restOfLaunch, isNot(contains('GeneratedPluginRegistrant')));
       expect(restOfLaunch, isNot(contains('register(with:')));
       expect(launch, isNot(contains('registrar(forPlugin:')));
+    });
+
+    test('a background engine gets the handlers a backup needs', () {
+      // GeneratedPluginRegistrant knows only the plugins, so without these a
+      // scheduled backup cannot reach a custom database folder, the backup
+      // folder or iCloud (issue #6088).
+      final callback = swiftBodyAfter(launch, 'setPluginRegistrantCallback');
+      expect(callback, contains('registerBackgroundHandlers(with: registry)'));
+      final background = swiftBodyAfter(
+        source,
+        'func registerBackgroundHandlers',
+      );
+      for (final handler in const [
+        'SecurityScopedBookmarkHandler',
+        'BackupBookmarkHandler',
+        'ICloudContainerHandler',
+      ]) {
+        expect(
+          background,
+          contains('registry.registrar(forPlugin: "$handler")'),
+        );
+        // Published so the engine keeps the handler: its channel holds it
+        // only weakly.
+        expect(background, contains('registrar.publish($handler('));
+      }
     });
 
     test("releases an earlier engine's handlers before creating new ones", () {

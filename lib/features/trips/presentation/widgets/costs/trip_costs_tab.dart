@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_centers/presentation/price_labels.dart';
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -20,10 +20,10 @@ import 'package:submersion/features/trips/presentation/editing/trip_costs_sittin
 import 'package:submersion/features/trips/presentation/providers/trip_cost_providers.dart';
 import 'package:submersion/features/trips/presentation/widgets/costs/trip_cost_estimate_sheet.dart';
 import 'package:submersion/features/trips/presentation/widgets/costs/trip_cost_line_sheet.dart';
+import 'package:submersion/features/trips/presentation/widgets/costs/trip_cost_rows.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/sitting_list.dart';
-import 'package:submersion/shared/widgets/tile_subtitle_action.dart';
 
 /// The trip page's Costs tab (issue #5286): the active diver's cost lines,
 /// planned and paid, the trip's fills and dives that carry a cost, and a
@@ -83,7 +83,7 @@ class TripCostsTab extends ConsumerWidget {
       for (final c in ref.watch(allDiveCentersProvider).value ?? const [])
         c.id: c.name,
     };
-    final canEdit = slots != null;
+    final canEdit = slots != null && offersLogbookChanges;
     if (failed) return _note(context, l10n.trips_costs_errorLoading);
     if (lines == null) {
       return const Center(child: CircularProgressIndicator.adaptive());
@@ -91,40 +91,48 @@ class TripCostsTab extends ConsumerWidget {
     final summary = buildTripCostSummary(
       lines: lines,
       fills: inputs?.fills ?? const [],
-      diveCosts: inputs?.diveCosts ?? const [],
-      loggedDives: inputs?.loggedDives ?? 0,
+      dives: inputs?.dives ?? const [],
+      tabTripId: trip.id,
+      parentLines: inputs?.parentLines ?? const [],
+      parentTripName: inputs?.parentTripName,
       defaultCurrency: fallback,
       sideTripNames: inputs?.sideTripNames ?? const {},
       titleOf: (cost) => tripCostTitle(l10n, cost),
     );
 
-    final actions = Padding(
-      padding: const EdgeInsets.fromLTRB(
-        Spacing.s16,
-        Spacing.s12,
-        Spacing.s16,
-        Spacing.s4,
-      ),
-      child: Wrap(
-        alignment: WrapAlignment.end,
-        spacing: Spacing.s8,
-        runSpacing: Spacing.s8,
-        children: [
-          TextButton.icon(
-            key: const Key('trip-costs-estimate'),
-            icon: const Icon(Icons.calculate_outlined),
-            label: Text(l10n.trips_costs_estimate),
-            onPressed: canEdit ? () => _estimate(context, ref, lines) : null,
-          ),
-          FilledButton.icon(
-            key: const Key('trip-costs-add'),
-            icon: const Icon(Icons.add),
-            label: Text(l10n.trips_costs_addLine),
-            onPressed: canEdit ? () => _edit(context, ref, null) : null,
-          ),
-        ],
-      ),
-    );
+    final actions = !offersLogbookChanges
+        ? const SizedBox.shrink()
+        : Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Spacing.s16,
+              Spacing.s12,
+              Spacing.s16,
+              Spacing.s4,
+            ),
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              spacing: Spacing.s8,
+              runSpacing: Spacing.s8,
+              children: [
+                TextButton.icon(
+                  key: const Key('trip-costs-estimate'),
+                  icon: const Icon(Icons.calculate_outlined),
+                  label: Text(l10n.trips_costs_estimate),
+                  onPressed: canEdit
+                      ? () => _estimate(context, ref, lines)
+                      : null,
+                ),
+                FilledButton.icon(
+                  key: const Key('trip-costs-add'),
+                  icon: const Icon(Icons.add),
+                  label: Text(l10n.trips_costs_addLine),
+                  onPressed: canEdit
+                      ? () => _edit(context, ref, lines, null)
+                      : null,
+                ),
+              ],
+            ),
+          );
 
     return ListView(
       padding: const EdgeInsets.only(bottom: Spacing.s16),
@@ -135,29 +143,39 @@ class TripCostsTab extends ConsumerWidget {
         else ...[
           for (final entry in summary.entries)
             switch (entry) {
-              TripCostLineEntry(:final cost, :final sideTripName) => _LineRow(
-                key: Key('trip-cost-${cost.id}'),
-                cost: cost,
-                paidOn: cost.paidOn == null
-                    ? null
-                    : ref.watch(unitFormatterProvider).formatDate(cost.paidOn),
-                currency: cost.currency ?? fallback,
-                centerName: centers[cost.diveCenterId],
-                sideTripName: sideTripName,
-                onTap: canEdit ? () => _edit(context, ref, cost) : null,
-                onMarkPaid: canEdit && !cost.isPaid
-                    ? () => _change(
-                        context,
-                        ref,
-                        (list) => costsMarkedPaid(list, cost.id, _today()),
-                      )
-                    : null,
-              ),
+              TripCostLineEntry(
+                :final cost,
+                :final sideTripName,
+                :final moreAtCenter,
+              ) =>
+                TripCostLineRow(
+                  key: Key('trip-cost-${cost.id}'),
+                  cost: cost,
+                  paidOn: cost.paidOn == null
+                      ? null
+                      : ref
+                            .watch(unitFormatterProvider)
+                            .formatDate(cost.paidOn),
+                  currency: cost.currency ?? fallback,
+                  centerName: centers[cost.diveCenterId],
+                  sideTripName: sideTripName,
+                  moreAtCenter: moreAtCenter,
+                  onTap: canEdit
+                      ? () => _edit(context, ref, lines, cost)
+                      : null,
+                  onMarkPaid: canEdit && !cost.isPaid
+                      ? () => _change(
+                          context,
+                          ref,
+                          (list) => costsMarkedPaid(list, cost.id, _today()),
+                        )
+                      : null,
+                ),
               TripCostFillEntry(:final fills, :final amount, :final currency) =>
                 ListTile(
                   leading: const Icon(Icons.propane_tank_outlined),
                   title: Text(l10n.trips_costs_fillsRow(fills)),
-                  trailing: _Amount(formatMoney(amount, currency)),
+                  trailing: TripCostAmount(formatMoney(amount, currency)),
                 ),
               TripCostDiveEntry(
                 :final diveId,
@@ -172,17 +190,44 @@ class TripCostsTab extends ConsumerWidget {
                         ? l10n.trips_costs_diveRowUnnumbered
                         : l10n.trips_costs_diveRow(diveNumber),
                   ),
-                  trailing: _Amount(formatMoney(amount, currency)),
+                  trailing: TripCostAmount(formatMoney(amount, currency)),
+                  onTap: () => context.push('/dives/$diveId'),
+                ),
+              TripCostCoveredDiveEntry(
+                :final diveId,
+                :final diveNumber,
+                :final line,
+                :final tripName,
+              ) =>
+                ListTile(
+                  leading: const Icon(Icons.scuba_diving),
+                  title: Text(
+                    diveNumber == null
+                        ? l10n.trips_costs_diveUnnumbered
+                        : l10n.trips_costs_diveName(diveNumber),
+                  ),
+                  subtitle: Text(
+                    tripName == null
+                        ? l10n.trips_costs_onOtherLine(
+                            tripCostTitle(l10n, line),
+                          )
+                        : l10n.trips_costs_diveOnParentLine(
+                            tripCostTitle(l10n, line),
+                            tripName,
+                          ),
+                  ),
                   onTap: () => context.push('/dives/$diveId'),
                 ),
             },
           const Divider(),
           for (final total in summary.totals)
-            _TotalRow(
+            TripCostTotalRow(
               key: Key('trip-cost-total-${total.currency}'),
               total: total,
-              loggedDives: inputs?.loggedDives ?? 0,
+              loggedDives: inputs?.dives.length ?? 0,
             ),
+          if (summary.packageDivesLeft > 0)
+            TripCostDivesLeft(summary.packageDivesLeft),
         ],
       ],
     );
@@ -206,21 +251,51 @@ class TripCostsTab extends ConsumerWidget {
     );
   }
 
-  /// Opens the line sheet for [cost], a new line when null, and holds what
-  /// it returns in the sitting.
+  /// What the sheets read besides the lines: as read before when a new read
+  /// fails or is slow, or null when there is none. A failed read is tried
+  /// again for a while, and a sheet opens without it rather than wait.
+  Future<TripCostInputs?> _inputs(WidgetRef ref) async {
+    final provider = tripCostInputsProvider(trip.id);
+    final read = ref.read(provider);
+    if (read.hasError) return read.value;
+    try {
+      return await ref.read(provider.future).timeout(_inputsWait);
+    } catch (_) {
+      return read.value;
+    }
+  }
+
+  /// Whether the trip page is still the one in front: a tap waits for what
+  /// its sheet needs, and by then another may have opened one, or the diver
+  /// gone on to another page.
+  static bool _isInFront(BuildContext context) =>
+      ModalRoute.of(context)?.isCurrent ?? true;
+
+  /// Opens the line sheet for [cost] of [lines], a new line when null, and
+  /// holds what it returns in the sitting.
   Future<void> _edit(
     BuildContext context,
     WidgetRef ref,
+    List<TripCost> lines,
     TripCost? cost,
   ) async {
     final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
     if (diverId == null || !context.mounted) return;
+    final inputs = await _inputs(ref);
+    if (!context.mounted || !_isInFront(context)) return;
     final edit = await showTripCostLineSheet(
       context,
       trip: trip,
       diverId: diverId,
       editing: cost,
       currency: cost?.currency ?? ref.read(defaultCurrencyProvider),
+      dives: inputs?.dives,
+      // The lines held here come last: they say where a dive is now, and the
+      // larger trip's are as stored.
+      otherLines: [
+        for (final other in [...?inputs?.parentLines, ...lines])
+          if (other.id != cost?.id) other,
+      ],
     );
     if (edit == null || !context.mounted) return;
     await _change(
@@ -240,13 +315,13 @@ class TripCostsTab extends ConsumerWidget {
   ) async {
     final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
     if (diverId == null || !context.mounted) return;
-    final inputs = await ref.read(tripCostInputsProvider(trip.id).future);
-    if (!context.mounted) return;
+    final inputs = await _inputs(ref);
+    if (!context.mounted || !_isInFront(context)) return;
     final added = await showTripCostEstimateSheet(
       context,
       trip: trip,
       diverId: diverId,
-      loggedDives: inputs.loggedDives,
+      loggedDives: inputs?.dives.length ?? 0,
       tripCenterIds: {for (final l in lines) ?l.diveCenterId},
     );
     if (added == null || added.isEmpty || !context.mounted) return;
@@ -271,128 +346,5 @@ class TripCostsTab extends ConsumerWidget {
   }
 }
 
-/// One cost line: what it was for, its status as a word and an icon, the
-/// centre and side trip it belongs to, and its total.
-class _LineRow extends StatelessWidget {
-  const _LineRow({
-    super.key,
-    required this.cost,
-    required this.currency,
-    this.paidOn,
-    this.centerName,
-    this.sideTripName,
-    this.onTap,
-    this.onMarkPaid,
-  });
-
-  final TripCost cost;
-  final String currency;
-
-  /// When a paid line was paid, in the diver's date format.
-  final String? paidOn;
-  final String? centerName;
-  final String? sideTripName;
-  final VoidCallback? onTap;
-  final VoidCallback? onMarkPaid;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final title = tripCostTitle(l10n, cost);
-    final quantity = cost.quantity == 1
-        ? null
-        : '${NumberFormat.decimalPattern(locale).format(cost.quantity)} x '
-              '${formatMoney(cost.unitAmount, currency)}';
-    final details = [
-      tripCostStatusName(l10n, cost.status),
-      if (cost.isPaid) ?paidOn,
-      ?centerName,
-      if (sideTripName != null) l10n.trips_costs_onSideTrip(sideTripName!),
-      ?quantity,
-    ].join(' · ');
-    return ListTile(
-      onTap: onTap,
-      leading: Icon(
-        cost.isPaid ? Icons.check_circle_outline : Icons.schedule,
-        color: cost.isPaid
-            ? theme.colorScheme.primary
-            : theme.colorScheme.onSurfaceVariant,
-      ),
-      title: Text(title),
-      subtitle: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(details),
-          if (onMarkPaid != null)
-            TileSubtitleAction(
-              actionKey: Key('trip-cost-mark-paid-${cost.id}'),
-              label: l10n.trips_costs_markPaid,
-              onPressed: onMarkPaid!,
-            ),
-        ],
-      ),
-      trailing: _Amount(formatMoney(cost.total, currency)),
-    );
-  }
-}
-
-/// A currency's paid and planned totals, and paid per logged dive.
-class _TotalRow extends StatelessWidget {
-  const _TotalRow({super.key, required this.total, required this.loggedDives});
-
-  final TripCurrencyTotal total;
-  final int loggedDives;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final c = total.currency;
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: Spacing.s16,
-        vertical: Spacing.s4,
-      ),
-      child: Wrap(
-        spacing: Spacing.s16,
-        runSpacing: Spacing.s4,
-        children: [
-          Text(
-            l10n.trips_costs_totalPaid(formatMoney(total.paid, c)),
-            style: theme.textTheme.titleSmall,
-          ),
-          if (total.planned > 0)
-            Text(
-              l10n.trips_costs_totalPlanned(formatMoney(total.planned, c)),
-              style: theme.textTheme.bodyMedium,
-            ),
-          if (total.perDive case final perDive?)
-            Text(
-              l10n.trips_costs_perDive(formatMoney(perDive, c), loggedDives),
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-/// An amount at the end of a row, in the weight the line totals use.
-class _Amount extends StatelessWidget {
-  const _Amount(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Text(
-    text,
-    style: Theme.of(
-      context,
-    ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
-  );
-}
+/// How long a tap waits for the trip's dives and fills on their first read.
+const Duration _inputsWait = Duration(seconds: 2);

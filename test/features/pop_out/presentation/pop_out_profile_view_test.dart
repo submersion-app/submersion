@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_providers.dart';
 import 'package:submersion/features/dive_log/presentation/pages/fullscreen_profile_page.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/gas_switch_providers.dart';
@@ -50,6 +53,8 @@ void main() {
     WidgetTester tester,
     PopOutLaunch launch, {
     Map<String, Dive?> dives = const {},
+    List<dynamic> extra = const [],
+    bool settle = true,
   }) async {
     SharedPreferences.setMockInitialValues({currentDiverIdKey: 'diver-1'});
     final prefs = await SharedPreferences.getInstance();
@@ -69,6 +74,7 @@ void main() {
               ref.watch(diverRepositoryProvider),
             ),
           ),
+          ...extra.cast(),
           for (final entry in dives.entries) ...[
             diveProvider(entry.key).overrideWith((ref) async => entry.value),
             profileAnalysisProvider(
@@ -89,8 +95,32 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    // A dive that never loads keeps its spinner turning, and never settles.
+    settle ? await tester.pumpAndSettle() : await tester.pump();
   }
+
+  // Issue #5504: the chart masks itself while the preset list loads. The
+  // page creates the chart state as it builds, and the chart state reads the
+  // list, so the list loads beside the dive, not after it.
+  testWidgets('the preset list is read while the dive is still loading', (
+    tester,
+  ) async {
+    var presetReads = 0;
+    await pump(
+      tester,
+      launchOn('slow'),
+      extra: [
+        diveProvider('slow').overrideWith((ref) => Completer<Dive?>().future),
+        chartPresetsProvider.overrideWith((ref) async {
+          presetReads++;
+          return const [];
+        }),
+      ],
+      settle: false,
+    );
+
+    expect(presetReads, 1);
+  });
 
   testWidgets('no dive shows the select placeholder', (tester) async {
     await pump(tester, launchOn(null));

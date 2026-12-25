@@ -14,21 +14,29 @@ import 'package:submersion/core/services/export/export_service.dart';
 import 'package:submersion/core/services/pdf_templates/pdf_date_formatter.dart';
 import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/shared/widgets/logbook_menu.dart';
 import 'package:submersion/shared/widgets/master_detail/detail_scroll_retainer.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
 import 'package:submersion/features/certifications/presentation/certification_title_l10n.dart';
 import 'package:submersion/features/courses/data/services/course_edit_save_service.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
+import 'package:submersion/features/courses/domain/entities/course_instructor.dart';
+import 'package:submersion/features/courses/presentation/course_instructor_role_display.dart';
 import 'package:submersion/features/courses/presentation/course_status_colors.dart';
 import 'package:submersion/features/courses/presentation/course_status_text.dart';
 import 'package:submersion/features/courses/presentation/editing/course_card_ids.dart';
 import 'package:submersion/features/courses/presentation/editing/course_certifications_sitting.dart';
 import 'package:submersion/features/courses/presentation/editing/course_edit_cards.dart';
 import 'package:submersion/features/courses/presentation/editing/course_requirements_sitting.dart';
+import 'package:submersion/features/courses/presentation/editing/course_trips_sitting.dart';
 import 'package:submersion/features/courses/presentation/providers/course_providers.dart';
+import 'package:submersion/features/courses/presentation/providers/course_trip_cost_providers.dart';
+import 'package:submersion/features/courses/presentation/widgets/course_trip_cost_row.dart';
 import 'package:submersion/features/courses/presentation/widgets/course_certification_thumbnail.dart';
 import 'package:submersion/features/courses/presentation/widgets/course_requirements_section.dart';
+import 'package:submersion/features/courses/presentation/widgets/course_trips_builder.dart';
+import 'package:submersion/features/courses/presentation/widgets/course_trips_card.dart';
 import 'package:submersion/core/constants/dive_field.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/dive_card_title.dart';
@@ -40,6 +48,7 @@ import 'package:submersion/features/certification_agencies/presentation/provider
 import 'package:submersion/features/documents/presentation/editing/record_document_links_sitting.dart';
 import 'package:submersion/features/documents/presentation/widgets/documents_section.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
+import 'package:submersion/features/trips/presentation/providers/trip_course_providers.dart';
 import 'package:submersion/shared/widgets/detail_row/detail_row_group.dart';
 import 'package:submersion/shared/widgets/detail_row/detail_row.dart';
 import 'package:submersion/shared/widgets/markdown_notes/markdown_notes_view.dart';
@@ -137,6 +146,8 @@ class _CourseDetailPageState extends ConsumerState<CourseDetailPage>
     }
     final courseAsync = ref.watch(courseByIdProvider(widget.courseId));
     followStored(courseByIdProvider(widget.courseId));
+    // The strip offers Trips while there are none ([_isEmptyInSitting]).
+    if (isSittingOpen) ref.watch(courseTripInputsProvider(widget.courseId));
 
     return courseAsync.when(
       data: (course) {
@@ -246,7 +257,10 @@ class _CourseDetailContent extends ConsumerWidget {
           _framed(CourseCardId.status, _buildStatusCard(context, ref)),
           const SizedBox(height: 16),
 
-          _framed(CourseCardId.details, _buildDetailsCard(context, formatter)),
+          _framed(
+            CourseCardId.details,
+            _buildDetailsCard(context, ref, formatter),
+          ),
           const SizedBox(height: 16),
 
           if (_showsInstructor()) ...[
@@ -272,6 +286,15 @@ class _CourseDetailContent extends ConsumerWidget {
                 shown: host.maybeEditController?.session,
               ),
               topGap: 16,
+            ),
+
+          // The trips it is taken on, planned or dived (issue #5913).
+          if (!_creating)
+            CourseTripsCard(
+              course: course,
+              session: host.maybeEditController?.session,
+              showsWhileEmpty: _shows(CourseCardId.trips),
+              frame: (card) => _framed(CourseCardId.trips, card),
             ),
 
           // Training dives: set from the dive's side.
@@ -361,7 +384,7 @@ class _CourseDetailContent extends ConsumerWidget {
           _exportTrainingLog(context, ref);
         }
       },
-      itemBuilder: (context) => [
+      itemBuilder: (context) => logbookMenuEntries([
         changeLogHistoryMenuItem(
           context,
           rootTable: 'courses',
@@ -398,7 +421,7 @@ class _CourseDetailContent extends ConsumerWidget {
             ],
           ),
         ),
-      ],
+      ]),
     );
   }
 

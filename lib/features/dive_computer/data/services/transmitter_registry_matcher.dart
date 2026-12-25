@@ -320,7 +320,9 @@ List<TankData> applyTransmitterRegistry(
         volumeL: entry.volumeL,
         workingPressureBar: entry.workingPressureBar,
         material: entry.material,
-        equipmentId: entry.equipmentId,
+        // A transmitter on rental cylinders feeds no gear cylinder (issue
+        // #5838), whatever link an older peer left on the entry.
+        equipmentId: entry.onRentalCylinders ? null : entry.equipmentId,
         presetName: entry.presetName,
       );
     }),

@@ -94,6 +94,48 @@ void main() {
       expect(m.sourceById(w.shoreSourceId!)!.name, 'swissALTI3D');
     });
 
+    group('the link to a source\'s licence text', () {
+      // Sets licenseUrl on source [i]: the literal lists and maps are typed by
+      // their values, so the whole list is replaced by one that holds any.
+      void setLicenseUrl(Map<String, Object?> json, int i, Object? value) {
+        final sources = json['sources'] as List<Object?>;
+        json['sources'] = <Object?>[
+          for (var k = 0; k < sources.length; k++)
+            if (k == i)
+              <String, Object?>{
+                ...(sources[k] as Map<String, Object?>),
+                'licenseUrl': value,
+              }
+            else
+              sources[k],
+        ];
+      }
+
+      test('is read when the pack names one', () {
+        final json = _manifest();
+        setLicenseUrl(json, 0, 'https://creativecommons.org/licenses/by/4.0/');
+        final m = _parse(json);
+        expect(
+          m.sources.first.licenseUrl,
+          Uri.parse('https://creativecommons.org/licenses/by/4.0/'),
+        );
+        expect(m.sources.last.licenseUrl, isNull);
+      });
+
+      test('is dropped when it is no https link, the pack stays usable', () {
+        for (final bad in <Object?>[
+          'http://example.org/licence',
+          'not a link',
+          '',
+          42,
+        ]) {
+          final json = _manifest();
+          setLicenseUrl(json, 0, bad);
+          expect(_parse(json).sources.first.licenseUrl, isNull, reason: '$bad');
+        }
+      });
+    });
+
     test('outlines are optional', () {
       expect(_parse(_manifest()).outlines, isNull);
     });

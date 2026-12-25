@@ -53,8 +53,10 @@ one size, is left out rather than guessed.
 
 - As you type a **Brand**, the field suggests your own brands first, then
   the catalogue's makers. With a brand typed, **Model** suggests that
-  maker's models of the item's type. Picking a name only fills in the
-  spelling; you can always type your own.
+  maker's models of the item's type. When no name contains what you typed,
+  the fields suggest the ones closest to it in spelling, so "Shearwatr"
+  still finds Shearwater. Picking a name only fills in the spelling; you can
+  always type your own.
 - When the brand and model are a catalogue model, a line under them says
   the catalogue has details for it. Tap **Review** to see them beside your
   own values. A field you have left empty is ticked; a field where your
@@ -69,9 +71,11 @@ one size, is left out rather than guessed.
   catalogue**, in the card's menu, removes the link and keeps your values.
   Changing a linked item's brand or model to another model also unlinks it
   at **Save**. Extra words keep the link: an item linked to the MTX-R stays
-  linked as "MTX-R 2nd stage". A name that is exactly another catalogue
+  linked as "MTX-R 2nd stage". So does a small typo in a longer word, such
+  as "Perdx 2" for the Perdix 2. A name that is exactly another catalogue
   model is that model, so an item linked to the XTX50 Nitrox and renamed
-  "XTX50" is unlinked.
+  "XTX50" is unlinked. So is one renamed to a typo of another model, such as
+  "BZ420X Heatd" for an item linked to the BZ420X.
 - Under an empty **Dry weight** or **Buoyancy**, the editor may offer an
   estimate: "About 2 kg, like the Apeks WTX-D40", from the closest catalogue
   model of the same type (same maker first, then the most matching specs).
@@ -99,17 +103,23 @@ be checked against it all at once.
 - **Same model** lists items whose brand and model are a catalogue model
   (by name or a known alternative spelling). They arrive ticked.
 - **Check these** lists near misses, unticked: a model with extra words
-  ("MTX-R 2nd stage" for the MTX-R), or an item with no brand whose model,
-  or name when it has no model, is exactly one catalogue model of its type.
-  When two models fit equally well, nothing is offered: to link it, type
-  the model in the item's editor as the catalogue spells it (the **Model**
-  field suggests the names). A typo ("MXT-R") is never matched.
+  ("MTX-R 2nd stage" for the MTX-R), a brand or model with a small typo
+  ("Shearwatr Perdx 2" for the Shearwater Perdix 2), or an item with no
+  brand whose model, or name when it has no model, is exactly one catalogue
+  model of its type. A typo is looked for before extra words. When two models fit equally well, nothing is offered:
+  to link it, type the model in the item's editor as the catalogue spells
+  it (the **Model** field suggests the names). Only words of four letters or
+  more may hold a typo: a different number, short code or Roman numeral
+  ("MXT-R", "Mark II") may be another model, so it is never matched.
 - Each row shows your item, the catalogue model when its name differs from
-  yours, and what applying adds. Tick a section's title to tick or untick
+  yours, what applying corrects and what it adds. Tick a section's title to tick or untick
   every row in it.
 - **Apply** links each ticked item and fills its empty fields (and any
-  weight or buoyancy that is only an estimate). It never replaces a value
-  you entered and never touches the name or notes. The whole batch is one
+  weight or buoyancy that is only an estimate). For an item with a typo it
+  also corrects the brand or model, as the row's **Corrects** line says; to
+  keep your own spelling and still link the item, tap the row and untick it.
+  It replaces no other value you entered and never touches the name or
+  notes. The whole batch is one
   change in the change log. A row you leave unticked stays for next time.
 - Tap a row to see its details side by side, as in the editor. There you
   can tick a field where your value differs. **Apply** applies that row
@@ -172,6 +182,7 @@ Submersion has 48 equipment types:
 |--------|---------|
 | **Active** | In use |
 | **Spare** | Usable but on the shelf, such as a spare hose. Serviced and reminded like active gear, but left out of the pickers when you add gear to a dive. |
+| **Not owned** | Gear you dive but don't own: rented, borrowed or tried. It has no service clocks or reminders, no location and no purchase details, and it is left out of the inventory, cost and service reports. See [Gear you do not own](#gear-you-do-not-own). |
 | **Needs Service** | Marked by you as due for service |
 | **In Service** | At the shop or being repaired |
 | **Retired** | No longer in use; kept for its history |
@@ -183,6 +194,10 @@ Submersion has 48 equipment types:
 Retired, sold and wanted items stay out of the dive pickers, sets and
 statistics.
 
+Setting an item to **Not owned** deletes nothing. Its service clocks, service
+history, location and purchase details are kept and come back if you later
+change the status, for example when you buy a suit you used to rent.
+
 When you set an item to **Retired**, **Sold** or **Lost**, a date appears
 under the status: **Retired on**, **Sold on** or **Lost on**. It starts at
 today; change it to the day the item really left you, or clear it. How long
@@ -190,6 +205,52 @@ you owned the item then runs from the purchase date to that day. An item that
 is gone but has no date shows no ownership time at all, rather than counting
 up to today. Setting the item back to a status such as Active clears the date.
 Gear imported from divelogs.de brings its discard date along.
+
+### Gear you do not own
+
+Rented, borrowed and tried gear all has the status **Not owned**. The switch
+**Keep with my gear**, under the status, says how much of it you see:
+
+- **On**, for gear you dive again and again, such as the suit you rent every
+  season: it is in your Equipment list, the pickers, sets and trips, with a
+  **Not owned** badge.
+- **Off**, for a rental BCD on one trip or a mask from a test event: only a
+  dive's gear picker offers it, in a section of its own.
+
+To add such gear from a dive:
+
+1. On the dive's page, unlock it (**Unlock to edit**), open the **Equipment**
+   card and tap **Add**.
+2. Tap **Add gear you don't own**.
+3. Choose a type and enter a name. **From** (who it belongs to) and **Notes**
+   are optional.
+4. Tap **Add to dive**.
+
+Gear added this way starts with the switch off. Gear you set to **Not owned** on
+its own page starts with it on. Turning the switch off removes nothing: sets and
+trips that name the item skip it until you turn it on again.
+
+Gear you do not own has no **Retired** status, because it was never yours to
+retire. In the Equipment list, **Retire Equipment** turns the switch off for the
+items you select and **Reactivate** turns it on. Both leave them **Not owned**.
+
+The dive lists the item with a **Not owned** badge and where it came from. You
+can check it in like your own gear, to note how it fitted or what was wrong with
+it. A regulator you do not own can also be chosen on a cylinder.
+
+Next time, pick it again from the same picker. Its **Not owned** section lists
+the gear you used most recently first.
+
+Whichever way the switch is set, gear you do not own counts where the question
+is what you dived with: the dive's exposure protection, the suit statistics and
+dive filters. It is always left out of what is about owning or looking after
+gear: service clocks and reminders, value, and the reports. To see all of it,
+filter the Equipment list by the **Not owned** status.
+
+If you buy the item, open its page, unlock it (**Unlock to edit**), open the
+header and tap **I own it now**. It becomes active gear, bought today unless you
+set another **Purchase Date**. It keeps the dives you already used it on, and its
+service clocks start from the purchase date.
 
 ## The item page
 
@@ -346,6 +407,16 @@ with its own service clocks. A component's page shows what it is **Part of**,
 and an installed cell or battery shows what it is **Installed in**. **Replace**
 retires an installed part and puts a new one in the same slot.
 
+A regulator with a first stage under **Components** takes its connection, DIN
+thread, ports, cold-water rating and environmental seal from that first stage.
+Its **Details** show them under **From first stage**, one block for each first
+stage; tap the heading to open that item and change them there. Filters and the
+equipment catalogue use the first stage's values too.
+
+If the regulator still holds such values of its own, **Details** lists them with
+**Move to first stage**. Where the two differ, you choose which value to keep.
+Nothing changes until you tap **Save**.
+
 ## Locations
 
 Record where your gear is: in storage, left at a dive center, at a service
@@ -422,7 +493,8 @@ Optional settings on a set:
 On the dive's page, unlock it (**Unlock to edit**), open the **Equipment**
 card, tap **Use Set** and choose a set. All of
 its items are added to the dive, and you can still add or remove items after.
-**Save as Set** turns a dive's current equipment into a new set. See
+**Save as Set** turns a dive's current equipment into a new set, leaving out
+gear you do not own unless you keep it with your gear. See
 [Logging Dives](dive-logging.md).
 
 Gear added through a set remembers the set it came from. That is what

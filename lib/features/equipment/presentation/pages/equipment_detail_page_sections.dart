@@ -100,8 +100,14 @@ extension _EquipmentDetailSections on _EquipmentDetailContent {
     final diveCountAsync = ref.watch(equipmentDiveCountProvider(equipmentId));
     final tripCountAsync = ref.watch(equipmentTripCountProvider(equipmentId));
     // The item this one is installed in. A parent id naming nothing (a
-    // parent row that never arrived) resolves to null and shows no row.
-    final parentId = equipment.parentEquipmentId;
+    // parent row that never arrived) resolves to null and shows no row. Gear
+    // not owned (#3326) keeps what it holds about being bought and owned,
+    // shown again once it is the diver's, and about being fitted while it is
+    // not kept with their own gear.
+    final notOwned = equipment.isRental;
+    final parentId = notOwned && equipment.isOutsideKit
+        ? null
+        : equipment.parentEquipmentId;
     final host = parentId == null
         ? null
         : ref.watch(equipmentItemProvider(parentId)).value;
@@ -136,6 +142,13 @@ extension _EquipmentDetailSections on _EquipmentDetailContent {
                 // is_active alone agrees with the Retired on row below.
                 equipment.effectiveStatus.localizedName(context.l10n),
               ),
+              if (notOwned)
+                if (equipment.borrowedFrom case final from?)
+                  _buildDetailRow(
+                    context,
+                    context.l10n.attrLabel_borrowed_from,
+                    from,
+                  ),
               // When a retired, sold or lost item left (issue #5588).
               if (equipment.hasEndedOwnership)
                 if (ownershipEndLabel(context.l10n, equipment.effectiveStatus)
@@ -212,32 +225,27 @@ extension _EquipmentDetailSections on _EquipmentDetailContent {
                   context.l10n.equipment_detail_modelLabel,
                   equipment.model!,
                 ),
-              if (equipment.serialNumber != null)
+              if (!notOwned && equipment.serialNumber != null)
                 _buildDetailRow(
                   context,
                   context.l10n.equipment_detail_serialNumberLabel,
                   equipment.serialNumber!,
                   copyable: true,
                 ),
-              // Curated specs in catalog order, then custom fields. The
-              // purchase group is held back to the purchase block below, and
-              // the install date to the installed-in row while it shows one.
-              for (final def
-                  in EquipmentAttributeCatalog.attributesFor(
-                    equipment.type,
-                  ).where(
-                    (d) =>
-                        d.group == AttributeGroup.spec &&
-                        !(showsInstallAge &&
-                            d.key == EquipmentAttrKeys.installedDate) &&
-                        // A DIN thread only under a DIN connection (#5808).
-                        attributeDependencyMet(d, equipment.attrText),
-                  ))
-                if (equipment.attributes.firstWhereOrNull(
-                      (a) => !a.isCustom && a.key == def.key,
-                    )
-                    case final attr? when attr.hasValue)
-                  _buildSpecRow(context, ref, equipment, def, attr, units),
+              // The specification, a regulator set's first-stage values
+              // from its first stage (issue #5807).
+              FirstStagesBuilder(
+                item: equipment,
+                session: _session,
+                builder: (context, stages) => _buildSpecs(
+                  context,
+                  ref,
+                  equipment,
+                  units,
+                  stages: stages,
+                  showsInstallAge: showsInstallAge,
+                ),
+              ),
               // The item's colour (issue #2326): its own row with a swatch,
               // only when the stored value is a colour code and the type has
               // a colour. On a type without one it shows as a custom field
@@ -268,45 +276,49 @@ extension _EquipmentDetailSections on _EquipmentDetailContent {
                     ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder)))
                 if (attr.hasValue)
                   _buildDetailRow(context, attr.key, attr.valueText ?? ''),
-              if (equipment.purchaseDate != null)
-                _buildDetailRow(
-                  context,
-                  context.l10n.equipment_detail_purchaseDateLabel,
-                  units.formatDate(equipment.purchaseDate),
-                ),
-              if (equipment.purchasePrice != null)
-                _buildDetailRow(
-                  context,
-                  // Wishlist gear (#2025) has a price to pay, not one paid.
-                  equipment.isWanted
-                      ? context.l10n.equipment_edit_expectedPriceLabel
-                      : context.l10n.equipment_detail_purchasePriceLabel,
-                  formatMoney(
-                    equipment.purchasePrice!,
-                    equipment.purchaseCurrency,
+              // Gear the diver does not own (issues #3326, #5838) was never
+              // bought: purchase values stored before are kept, not shown.
+              if (!notOwned) ...[
+                if (equipment.purchaseDate != null)
+                  _buildDetailRow(
+                    context,
+                    context.l10n.equipment_detail_purchaseDateLabel,
+                    units.formatDate(equipment.purchaseDate),
                   ),
-                ),
-              // Purchase record (issue #1517): the receipt trail, shown with
-              // the date and price rather than among the physical specs.
-              for (final def in EquipmentAttributeCatalog.purchase)
-                // Who sold it: a buddy or centre to open, or a typed name
-                // (issue #5140).
-                if (def.key == EquipmentAttrKeys.retailer)
-                  ?_buildSellerRow(context, ref, equipment)
-                else if (equipment.attributes.firstWhereOrNull(
-                      (a) => !a.isCustom && a.key == def.key,
-                    )
-                    case final attr? when attr.hasValue)
-                  _buildPurchaseAttributeRow(context, ref, def, attr, units),
-              if (equipment.ownershipDuration != null)
-                _buildDetailRow(
-                  context,
-                  context.l10n.equipment_detail_ownedForLabel,
-                  equipmentOwnedForText(
-                    context.l10n,
-                    equipment.ownershipDuration!,
+                if (equipment.purchasePrice != null)
+                  _buildDetailRow(
+                    context,
+                    // Wishlist gear (#2025) has a price to pay, not one paid.
+                    equipment.isWanted
+                        ? context.l10n.equipment_edit_expectedPriceLabel
+                        : context.l10n.equipment_detail_purchasePriceLabel,
+                    formatMoney(
+                      equipment.purchasePrice!,
+                      equipment.purchaseCurrency,
+                    ),
                   ),
-                ),
+                // Purchase record (issue #1517): the receipt trail, shown with
+                // the date and price rather than among the physical specs.
+                for (final def in EquipmentAttributeCatalog.purchase)
+                  // Who sold it: a buddy or centre to open, or a typed name
+                  // (issue #5140).
+                  if (def.key == EquipmentAttrKeys.retailer)
+                    ?_buildSellerRow(context, ref, equipment)
+                  else if (equipment.attributes.firstWhereOrNull(
+                        (a) => !a.isCustom && a.key == def.key,
+                      )
+                      case final attr? when attr.hasValue)
+                    _buildPurchaseAttributeRow(context, ref, def, attr, units),
+                if (equipment.ownershipDuration != null)
+                  _buildDetailRow(
+                    context,
+                    context.l10n.equipment_detail_ownedForLabel,
+                    equipmentOwnedForText(
+                      context.l10n,
+                      equipment.ownershipDuration!,
+                    ),
+                  ),
+              ],
             ],
           ),
         ),
@@ -534,6 +546,70 @@ extension _EquipmentDetailSections on _EquipmentDetailContent {
         ],
       ),
     );
+  }
+
+  /// Curated specs in catalog order. The purchase group is held back to the
+  /// purchase block, and the install date to the installed-in row while it
+  /// shows one.
+  ///
+  /// [stages] are the first stages a regulator is assembled from, null
+  /// while they are being read. With any, the first-stage values are
+  /// theirs, in blocks after the item's own.
+  Widget _buildSpecs(
+    BuildContext context,
+    WidgetRef ref,
+    EquipmentItem equipment,
+    UnitFormatter units, {
+    required List<EquipmentItem>? stages,
+    required bool showsInstallAge,
+  }) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      for (final def
+          in EquipmentAttributeCatalog.attributesFor(equipment.type).where(
+            (d) =>
+                d.group == AttributeGroup.spec &&
+                !(showsInstallAge &&
+                    d.key == EquipmentAttrKeys.installedDate) &&
+                !((stages == null || stages.isNotEmpty) &&
+                    kFirstStageSpecKeys.contains(d.key)) &&
+                // A DIN thread only under a DIN connection (#5808).
+                attributeDependencyMet(d, equipment.attrText),
+          ))
+        if (equipment.attributes.firstWhereOrNull(
+              (a) => !a.isCustom && a.key == def.key,
+            )
+            case final attr? when attr.hasValue)
+          _buildSpecRow(context, ref, equipment, def, attr, units),
+      if (stages != null && stages.isNotEmpty)
+        FirstStageSpecsSection(
+          set: equipment,
+          stages: stages,
+          units: units,
+          onMove: () => _moveToFirstStage(context, stages),
+        ),
+    ],
+  );
+
+  /// Moves the set's own first-stage values to [stages], once the diver has
+  /// settled what to keep where the two differ: starts editing if the page
+  /// is locked, opens Details and holds the change for Save. Dismissing the
+  /// question leaves the page as it was.
+  Future<void> _moveToFirstStage(
+    BuildContext context,
+    List<EquipmentItem> stages,
+  ) async {
+    final targets = await chooseFirstStageMove(
+      context,
+      set: equipment,
+      stages: stages,
+    );
+    if (targets == null || !host.mounted) return;
+    final controller = host.editController..unlock(equipment);
+    final session = controller.session;
+    if (session == null) return;
+    holdFirstStageMove(session, targets);
+    controller.openCard(GearItemCardId.details.name, focus: false);
   }
 
   /// A curated spec's row. A value the diver took as an estimate from a

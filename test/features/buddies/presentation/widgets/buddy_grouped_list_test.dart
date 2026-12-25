@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy_group.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy_with_dive_count.dart';
@@ -13,6 +14,7 @@ import 'package:submersion/features/tags/domain/entities/tag.dart';
 import 'package:submersion/features/tags/presentation/providers/tag_link_providers.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
 
+import '../../../../helpers/global_test_defaults.dart';
 import '../../../../helpers/keyboard_navigation_contract.dart';
 import '../../../../helpers/test_app.dart';
 
@@ -42,6 +44,8 @@ void main() {
     List<BuddyGroup> groups = const [],
     Map<String, Set<String>> membership = const {},
     Map<String, List<Tag>> tags = const {},
+    ScrollController? controller,
+    Future<void> Function()? onRefresh,
   }) async {
     final built = <String>[];
     await tester.pumpWidget(
@@ -59,7 +63,8 @@ void main() {
           currentBuddyId: null,
           onMove: (_) {},
           onActivate: (_, _) {},
-          onRefresh: () async {},
+          controller: controller,
+          onRefresh: onRefresh ?? () async {},
           tileBuilder: (context, e, _) {
             built.add(e.buddy.id);
             return ListTile(title: Text('tile ${e.buddy.id}'));
@@ -112,6 +117,23 @@ void main() {
     },
   );
 
+  testWidgets('a few buddies that fit the screen can be pulled to refresh', (
+    tester,
+  ) async {
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    var refreshes = 0;
+    await pump(
+      tester,
+      groups: [group('g1', 'Club')],
+      controller: controller,
+      onRefresh: () async => refreshes++,
+    );
+    await tester.fling(find.text('tile Ana'), const Offset(0, 400), 1000);
+    await tester.pumpAndSettle();
+    expect(refreshes, 1);
+  });
+
   testWidgets('tapping a header folds it and tapping again opens it', (
     tester,
   ) async {
@@ -157,6 +179,17 @@ void main() {
     expect(find.byType(BuddyGroupEmptyHint), findsOneWidget);
     expect(find.text('Manage groups'), findsOneWidget);
     expect(find.text('No group'), findsOneWidget);
+  });
+
+  testWidgets('a view-only browser offers no groups to manage (issue #4165)', (
+    tester,
+  ) async {
+    ViewOnlyMode.instance.debugActive = true;
+    addTearDown(applyGlobalTestDefaults);
+    await pump(tester);
+    expect(find.text('No group'), findsOneWidget);
+    expect(find.byType(BuddyGroupEmptyHint), findsNothing);
+    expect(find.text('Manage groups'), findsNothing);
   });
 
   testWidgets('the keyboard walks past a buddy shown in two groups', (

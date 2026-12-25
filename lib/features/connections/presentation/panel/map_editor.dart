@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/connections/domain/entities/connection_kind.dart';
 import 'package:submersion/features/connections/domain/views/map_spec.dart';
 import 'package:submersion/features/connections/presentation/canvas/connection_kind_colors.dart';
@@ -146,15 +147,16 @@ class _MapEditorState extends ConsumerState<MapEditor> {
             _edit((s) => s.withMinimum(v.round()));
           },
         ),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: OutlinedButton.icon(
-            key: const ValueKey('save-as-map'),
-            icon: const Icon(Icons.bookmark_add_outlined),
-            label: Text(l10n.connections_editor_saveAsMap),
-            onPressed: _save,
+        if (offersLogbookChanges)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: OutlinedButton.icon(
+              key: const ValueKey('save-as-map'),
+              icon: const Icon(Icons.bookmark_add_outlined),
+              label: Text(l10n.connections_editor_saveAsMap),
+              onPressed: _save,
+            ),
           ),
-        ),
       ],
     );
   }

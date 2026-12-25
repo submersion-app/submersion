@@ -31,7 +31,7 @@ MediaStoreErrorKind mediaStoreKindFor(WebDavErrorCode code) => switch (code) {
 /// parents are created on demand (the client caches them), and listing
 /// walks with Depth 1 because `Depth: infinity` is often disabled.
 class WebDavMediaObjectStore
-    implements MediaObjectStore, RangeReadStore, ResumableDownloadStore {
+    implements MediaObjectStore, WholeReadStore, ResumableDownloadStore {
   WebDavMediaObjectStore({
     required WebDavClient client,
     this.downloadChunkBytes = 8 * 1024 * 1024,
@@ -145,11 +145,12 @@ class WebDavMediaObjectStore
         partial: partial,
         total: total,
         chunkBytes: downloadChunkBytes,
-        readRange: (start, end) => _rangeHonoured(key, start, end),
+        readRange: (start, end) =>
+            readHonouredRange(key, start: start, endInclusive: end),
         onProgress: onProgress,
         isCancelled: isCancelled,
       );
-    } on _RangeIgnored {
+    } on RangeIgnored {
       // A server that ignores Range sends the whole object every time:
       // fetched chunk by chunk, it would come down once per chunk. One
       // streamed download replaces the partial instead. It cannot stop part
@@ -160,32 +161,42 @@ class WebDavMediaObjectStore
     }
   }
 
-  /// Bytes [start] to [endInclusive] of [key], or [_RangeIgnored] when the
-  /// server answers with the whole object; it stops reading at once.
-  Future<Uint8List> _rangeHonoured(String key, int start, int endInclusive) =>
-      _guard(() async {
-        final response = await _client.request(
-          'GET',
-          _client.uriFor(_path(key)),
-          headers: {'Range': 'bytes=$start-$endInclusive'},
-        );
-        if (response.statusCode == 200) {
-          // Listening and cancelling at once stops the rest coming.
-          await response.stream.listen(null).cancel();
-          throw const _RangeIgnored();
-        }
-        final read = BytesBuilder(copy: false);
-        await for (final chunk in response.stream) {
-          read.add(chunk);
-          if (read.length >= endInclusive - start + 1) break;
-        }
-        return rangeOfAnswer(
-          response.statusCode,
-          read.takeBytes(),
-          start: start,
-          endInclusive: endInclusive,
-        );
-      });
+  @override
+  Future<Uint8List> readHonouredRange(
+    String key, {
+    required int start,
+    required int endInclusive,
+  }) => _guard(() async {
+    final response = await _client.request(
+      'GET',
+      _client.uriFor(_path(key)),
+      headers: {'Range': 'bytes=$start-$endInclusive'},
+    );
+    if (response.statusCode == 200) {
+      // Listening and cancelling at once stops the rest coming.
+      await response.stream.listen(null).cancel();
+      throw const RangeIgnored();
+    }
+    final read = BytesBuilder(copy: false);
+    await for (final chunk in response.stream) {
+      read.add(chunk);
+      if (read.length >= endInclusive - start + 1) break;
+    }
+    return rangeOfAnswer(
+      response.statusCode,
+      read.takeBytes(),
+      start: start,
+      endInclusive: endInclusive,
+    );
+  });
+
+  @override
+  Stream<List<int>> readWhole(String key) async* {
+    final response = await _guard(
+      () => _client.request('GET', _client.uriFor(_path(key))),
+    );
+    yield* response.stream;
+  }
 
   @override
   Future<Uint8List> getBytes(String key) =>
@@ -268,9 +279,4 @@ class WebDavMediaObjectStore
   Future<int> reapStaleUploadSessions({required DateTime olderThan}) async {
     return _guard(() => ChunkedUpload(_client).reapStale(olderThan));
   }
-}
-
-/// A server answered a ranged GET with the whole object.
-class _RangeIgnored implements Exception {
-  const _RangeIgnored();
 }

@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
+import 'package:submersion/core/theme/chart_tooltip_colors.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_gate.dart';
+import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_providers.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/dive_title.dart';
 import 'package:submersion/features/dive_log/presentation/utils/chart_drag_crossing.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
@@ -153,13 +157,11 @@ class _DiveProfilePanelContentState
       Offset(0, chartBox.size.height),
     );
 
-    final colorScheme = Theme.of(context).colorScheme;
-    final onSurface = colorScheme.onInverseSurface;
-    final rowStyle = TextStyle(
+    const rowStyle = TextStyle(
       fontFamily: 'RobotoMono',
       fontSize: 14,
-      color: onSurface,
-      fontFeatures: const [FontFeature.tabularFigures()],
+      color: ChartTooltipColors.text,
+      fontFeatures: [FontFeature.tabularFigures()],
     );
 
     // Convert global coords to overlay-local and clamp within chart bounds
@@ -190,8 +192,11 @@ class _DiveProfilePanelContentState
         child: IgnorePointer(
           child: Material(
             elevation: 8,
-            borderRadius: BorderRadius.circular(8),
-            color: colorScheme.inverseSurface,
+            shape: RoundedRectangleBorder(
+              side: const BorderSide(color: ChartTooltipColors.outline),
+              borderRadius: BorderRadius.circular(Radii.r8),
+            ),
+            color: ChartTooltipColors.background,
             child: Padding(
               padding: const EdgeInsets.all(8),
               child: Column(
@@ -333,10 +338,12 @@ class _DiveProfilePanelContentState
     );
 
     // Profile markers (same as dive detail page)
-    final showMaxDepthMarker = ref.watch(showMaxDepthMarkerProvider);
-    final showPressureThresholdMarkers = ref.watch(
-      showPressureThresholdMarkersProvider,
-    );
+    // Both markers are on offer wherever the chart picks presets (issue
+    // #5504). Whether each is drawn is the chart state's own switch, which
+    // the chart reads itself, so one switched off there can be switched
+    // back on.
+    final showMaxDepthMarker = watchChartOffersMarkers(ref);
+    final showPressureThresholdMarkers = showMaxDepthMarker;
     final markers = <ProfileMarker>[];
     if (chartProfile.isNotEmpty) {
       if (showMaxDepthMarker && analysis != null) {
@@ -374,84 +381,89 @@ class _DiveProfilePanelContentState
           onPointerMove: (e) => _onPointerUpdate(e.position),
           child: Padding(
             padding: const EdgeInsets.only(left: 4, right: 4),
-            child: DiveProfileChart(
-              profile: chartProfile,
-              activeComputerId: activeSourceProfile?.computerId,
-              diveDuration: dive.effectiveRuntime,
-              maxDepth: dive.maxDepth,
-              ceilingCurve: analysis?.ceilingCurve,
-              decoZoneCurve: analysis?.decoZoneCurve,
-              decoZoneEntry: analysis?.decoZoneEntry,
-              decoStopCurve: analysis?.decoStopCurve,
-              labelCeilingAsCalculated:
-                  analysis?.computerStopsWithCalculatedCeiling ?? false,
-              hasComputerStopInfo: analysis?.hasComputerStopInfo,
-              decoIsPlanned: analysis?.decoIsPlanned ?? true,
-              recordedComputerMetrics: analysis?.recordedComputerMetrics,
-              ascentRates: analysis?.ascentRates,
-              events: chartEvents,
-              ndlCurve: analysis?.displayNdlCurve,
-              sacCurve: analysis?.smoothedSacCurve,
-              environment: analysis?.environment ?? DiveEnvironment.standard,
-              ppO2Curve: analysis?.ppO2Curve,
-              o2SensorCurves: analysis?.o2SensorCurves,
-              o2CellMvCurves: analysis?.o2CellMvCurves,
-              ppO2FromSensorAverage: analysis?.ppO2FromSensorAverage ?? false,
-              ppN2Curve: analysis?.ppN2Curve,
-              ppHeCurve: analysis?.ppHeCurve,
-              modCurve: analysis?.modCurve,
-              densityCurve: analysis?.densityCurve,
-              buoyancyCurve: buoyancy.curve,
-              buoyancyAvailable: buoyancy.available,
-              gfCurve: analysis?.gfCurve,
-              surfaceGfCurve: analysis?.surfaceGfCurve,
-              meanDepthCurve: analysis?.meanDepthCurve,
-              ttsCurve: analysis?.displayTtsCurve,
-              gasSwitchEfficiency: analysis?.gasSwitchEfficiency,
-              counterdiffusion: analysis?.counterdiffusion,
-              gtrCurve: analysis?.gtrCurve,
-              cnsCurve: analysis?.displayCnsCurve,
-              otuCurve: analysis?.otuCurve,
-              // As the detail and fullscreen charts (#3109, #5308): the
-              // curve is in bar of the reference cylinder, and the dive's
-              // own litres per bar convert it under the gas model.
-              tankVolume: sacCurveLitersPerBar(
-                dive,
-                ref.watch(gasModelProvider),
+            child: ChartPresetGate(
+              dive: dive,
+              child: DiveProfileChart(
+                profile: chartProfile,
+                activeComputerId: activeSourceProfile?.computerId,
+                diveDuration: dive.effectiveRuntime,
+                maxDepth: dive.maxDepth,
+                ceilingCurve: analysis?.ceilingCurve,
+                decoZoneCurve: analysis?.decoZoneCurve,
+                decoZoneEntry: analysis?.decoZoneEntry,
+                decoStopCurve: analysis?.decoStopCurve,
+                labelCeilingAsCalculated:
+                    analysis?.computerStopsWithCalculatedCeiling ?? false,
+                hasComputerStopInfo: analysis?.hasComputerStopInfo,
+                decoIsPlanned: analysis?.decoIsPlanned ?? true,
+                recordedComputerMetrics: analysis?.recordedComputerMetrics,
+                ascentRates: analysis?.ascentRates,
+                events: chartEvents,
+                ndlCurve: analysis?.displayNdlCurve,
+                sacCurve: analysis?.smoothedSacCurve,
+                environment: analysis?.environment ?? DiveEnvironment.standard,
+                ppO2Curve: analysis?.ppO2Curve,
+                o2SensorCurves: analysis?.o2SensorCurves,
+                o2CellMvCurves: analysis?.o2CellMvCurves,
+                ppO2FromSensorAverage: analysis?.ppO2FromSensorAverage ?? false,
+                ppN2Curve: analysis?.ppN2Curve,
+                ppHeCurve: analysis?.ppHeCurve,
+                modCurve: analysis?.modCurve,
+                densityCurve: analysis?.densityCurve,
+                buoyancyCurve: buoyancy.curve,
+                buoyancyAvailable: buoyancy.available,
+                gfCurve: analysis?.gfCurve,
+                surfaceGfCurve: analysis?.surfaceGfCurve,
+                meanDepthCurve: analysis?.meanDepthCurve,
+                ttsCurve: analysis?.displayTtsCurve,
+                gasSwitchEfficiency: analysis?.gasSwitchEfficiency,
+                counterdiffusion: analysis?.counterdiffusion,
+                gtrCurve: analysis?.gtrCurve,
+                cnsCurve: analysis?.displayCnsCurve,
+                otuCurve: analysis?.otuCurve,
+                // As the detail and fullscreen charts (#3109, #5308): the
+                // curve is in bar of the reference cylinder, and the dive's
+                // own litres per bar convert it under the gas model.
+                tankVolume: sacCurveLitersPerBar(
+                  dive,
+                  ref.watch(gasModelProvider),
+                ),
+                markers: markers,
+                showMaxDepthMarker: showMaxDepthMarker,
+                showPressureThresholdMarkers: showPressureThresholdMarkers,
+                tanks: dive.tanks,
+                onLoop: dive.isRebreather,
+                tankPressures: chartTankPressures?.pressures,
+                estimatedTankIds: chartTankPressures?.estimatedTankIds,
+                gasSwitches: gasSwitches,
+                gasSegments: (dive.tanks.isEmpty || chartProfile.isEmpty)
+                    ? null
+                    : activeGasUsageSegments(
+                        dive,
+                        gasSwitches: gasSwitches,
+                        profile: chartProfile,
+                        computerId: activeSourceProfile?.computerId,
+                      ),
+                diveDurationSeconds: chartProfile.isEmpty
+                    ? null
+                    : chartProfile.last.timestamp,
+                tooltipPresentation: TooltipPresentation.external,
+                highlightedTimestamp:
+                    trackingIndex != null && trackingIndex < chartProfile.length
+                    ? chartProfile[trackingIndex].timestamp
+                    : null,
+                onPointSelected: (index) {
+                  ref
+                          .read(
+                            profileTrackingIndexProvider(
+                              widget.diveId,
+                            ).notifier,
+                          )
+                          .state =
+                      index;
+                },
+                onTooltipData: _onTooltipData,
               ),
-              markers: markers,
-              showMaxDepthMarker: showMaxDepthMarker,
-              showPressureThresholdMarkers: showPressureThresholdMarkers,
-              tanks: dive.tanks,
-              onLoop: dive.isRebreather,
-              tankPressures: chartTankPressures?.pressures,
-              estimatedTankIds: chartTankPressures?.estimatedTankIds,
-              gasSwitches: gasSwitches,
-              gasSegments: (dive.tanks.isEmpty || chartProfile.isEmpty)
-                  ? null
-                  : activeGasUsageSegments(
-                      dive,
-                      gasSwitches: gasSwitches,
-                      profile: chartProfile,
-                      computerId: activeSourceProfile?.computerId,
-                    ),
-              diveDurationSeconds: chartProfile.isEmpty
-                  ? null
-                  : chartProfile.last.timestamp,
-              tooltipPresentation: TooltipPresentation.external,
-              highlightedTimestamp:
-                  trackingIndex != null && trackingIndex < chartProfile.length
-                  ? chartProfile[trackingIndex].timestamp
-                  : null,
-              onPointSelected: (index) {
-                ref
-                        .read(
-                          profileTrackingIndexProvider(widget.diveId).notifier,
-                        )
-                        .state =
-                    index;
-              },
-              onTooltipData: _onTooltipData,
             ),
           ),
         ),

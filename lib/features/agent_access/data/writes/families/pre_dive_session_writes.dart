@@ -174,11 +174,11 @@ class PreDiveSessionWrites extends WritableEntry {
     final setGearIds = set == null
         ? null
         : await _r.equipmentSets.getEffectiveEquipmentIds(set.id);
-    // The set's members bar the wishlist, which is not in the kit, as the
+    // The set's members bar gear outside the kit (#2025, #3326), as the
     // start sheet checks them; single items keep their remembered device.
     final gear = [
       for (final g in all)
-        if (!g.isWanted &&
+        if (!g.isOutsideKit &&
             ((setGearIds?.contains(g.id) ?? false) ||
                 templateItems.any((i) => i.equipmentId == g.id)))
           g,
@@ -218,7 +218,13 @@ class PreDiveSessionWrites extends WritableEntry {
     }
     switch (v['status']) {
       case 'completed':
-        await repo.completeSession(id);
+        if (!await repo.completeSession(id)) {
+          throw AgentToolException(
+            AgentToolErrorCode.writeRefused,
+            'Pre-dive run $id has a required item open again.',
+            details: {'id': id},
+          );
+        }
       case 'aborted':
         await repo.abortSession(id);
     }

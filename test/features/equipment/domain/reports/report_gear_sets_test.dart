@@ -34,6 +34,24 @@ ComponentsIndex _index(List<(String, String)> edges) =>
     ]);
 
 void main() {
+  group('rental gear (issue #5838)', () {
+    test('is in no ownership report', () {
+      final rental = _item('hire', status: EquipmentStatus.rental);
+      expect(isOwnedNow(rental, 'me'), isFalse);
+      expect(isServiceable(rental), isFalse);
+      expect(isEverOwned(rental, 'me'), isFalse);
+      expect(isIdleCandidate(rental, 'me'), isFalse);
+    });
+
+    test('the same item as the diver\'s own is in all of them', () {
+      final mine = _item('mine');
+      expect(isOwnedNow(mine, 'me'), isTrue);
+      expect(isServiceable(mine), isTrue);
+      expect(isEverOwned(mine, 'me'), isTrue);
+      expect(isIdleCandidate(mine, 'me'), isTrue);
+    });
+  });
+
   group('withAssemblyParents', () {
     String? parentOf(List<EquipmentItem> items, String id) =>
         items.firstWhere((i) => i.id == id).parentEquipmentId;
@@ -167,6 +185,19 @@ void main() {
         isFalse,
       );
       expect(isEverOwned(_item('a', diverId: 'them'), 'me'), isFalse);
+    });
+
+    test('gear not owned is never owned, even as a root (#3326)', () {
+      for (final isActive in [false, true]) {
+        final rental = _item(
+          'rental',
+          status: EquipmentStatus.rental,
+          isActive: isActive,
+        );
+        expect(isEverOwned(rental, 'me'), isFalse);
+        expect(isOwnedNow(rental, 'me'), isFalse);
+        expect(gearWithParts({'rental'}, [rental], _index(const [])), isEmpty);
+      }
     });
 
     test('idle candidates drop spares', () {

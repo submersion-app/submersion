@@ -3,8 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/models/log_entry.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media/presentation/providers/photo_access_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
+import 'package:submersion/features/media/presentation/widgets/first_tap_detector.dart';
+import 'package:submersion/features/media/presentation/widgets/media_nav_arrows.dart';
+import 'package:submersion/features/media/presentation/widgets/unavailable_media_placeholder.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// "Allow full access" and "Choose photo again", for a photo outside the
@@ -12,11 +17,19 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// to the system, and [onChanged] fires once the user is back, so the
 /// caller can look for the photo again.
 class LimitedAccessActions extends ConsumerStatefulWidget {
-  const LimitedAccessActions({super.key, required this.onChanged});
+  const LimitedAccessActions({
+    super.key,
+    required this.onChanged,
+    this.overPhoto = false,
+  });
 
   /// Called once the user is back from either action, whether or not it
   /// succeeded: they may have changed access in the meantime.
   final VoidCallback onChanged;
+
+  /// On a full-size viewer page, whose own tap layer would take their taps
+  /// otherwise (see [FirstTapDetector]).
+  final bool overPhoto;
 
   @override
   ConsumerState<LimitedAccessActions> createState() =>
@@ -95,15 +108,60 @@ class _LimitedAccessActionsState extends ConsumerState<LimitedAccessActions> {
       alignment: WrapAlignment.center,
       spacing: 8,
       children: [
-        TextButton(
-          onPressed: _openSettings,
-          child: Text(l10n.media_limitedAccess_allowFullAccess),
-        ),
-        TextButton(
-          onPressed: _chooseMorePhotos,
-          child: Text(l10n.media_limitedAccess_choosePhotoAgain),
-        ),
+        _button(l10n.media_limitedAccess_allowFullAccess, _openSettings),
+        _button(l10n.media_limitedAccess_choosePhotoAgain, _chooseMorePhotos),
       ],
     );
   }
+
+  Widget _button(String label, VoidCallback onPressed) {
+    final button = TextButton(
+      onPressed: onPressed,
+      child: Text(label, textAlign: TextAlign.center),
+    );
+    return widget.overPhoto
+        ? FirstTapDetector(
+            onTap: onPressed,
+            excludeFromSemantics: true,
+            child: button,
+          )
+        : button;
+  }
+}
+
+/// A full-size viewer page for a photo outside the user's limited selection:
+/// what is wrong, with the ways back right below it. In the middle of the
+/// page, since the viewers lay their date and tags over its bottom edge, and
+/// between their arrows.
+class LimitedAccessPage extends StatelessWidget {
+  const LimitedAccessPage({
+    super.key,
+    required this.data,
+    required this.onChanged,
+  });
+
+  final UnavailableData data;
+
+  /// As [LimitedAccessActions.onChanged].
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    color: Theme.of(context).colorScheme.surfaceContainerHighest,
+    alignment: Alignment.center,
+    child: SafeArea(
+      minimum: const EdgeInsets.symmetric(vertical: Spacing.s8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: MediaNavArrows.reach),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: Spacing.s8,
+          children: [
+            UnavailableMediaMessage(data: data),
+            LimitedAccessActions(onChanged: onChanged, overPhoto: true),
+          ],
+        ),
+      ),
+    ),
+  );
 }

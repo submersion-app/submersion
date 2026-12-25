@@ -33,10 +33,17 @@ mixin TableSelectionOwner<T extends ConsumerStatefulWidget>
   ///
   /// Read as the menu opens, and empty while selecting, where the entry would
   /// do nothing.
-  List<PopupMenuEntry<String>> tableSelectItemsEntries(BuildContext context) =>
-      tableSelection.value.isActive
+  /// [offersReading] as for [selectItemsMenuEntries].
+  List<PopupMenuEntry<String>> tableSelectItemsEntries(
+    BuildContext context, {
+    bool offersReading = false,
+  }) => tableSelection.value.isActive
       ? const []
-      : selectItemsMenuEntries(context, onSelect: tableSelection.enterExplicit);
+      : selectItemsMenuEntries(
+          context,
+          onSelect: tableSelection.enterExplicit,
+          offersReading: offersReading,
+        );
 
   @override
   void dispose() {
