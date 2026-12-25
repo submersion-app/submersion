@@ -50,7 +50,11 @@ class ScheduleLine {
 ///
 /// A stop prints the minute it is left at: where the lines before it have
 /// used that minute up, they give way instead ([_makeRoomForStop]), down to
-/// a leg that prints no minute of its own.
+/// a leg that prints no minute of its own. A stop of no duration has no minute
+/// to keep, so nothing gives way to it.
+///
+/// Lines that end at the same second print the same runtime: a line of no
+/// duration keeps the minute of the line before it.
 List<ScheduleLine> scheduleLines(List<PlanScheduleRow> rows) {
   final printed = <int>[];
   for (final (index, row) in rows.indexed) {
@@ -61,7 +65,7 @@ List<ScheduleLine> scheduleLines(List<PlanScheduleRow> rows) {
         durationSeconds: row.durationSeconds,
       ),
     );
-    if (row.kind == PlanScheduleRowKind.stop) {
+    if (row.kind == PlanScheduleRowKind.stop && row.durationSeconds > 0) {
       _makeRoomForStop(rows, printed, index);
     }
   }
@@ -134,17 +138,17 @@ Map<int, int>? _loweredTo(
 
 /// The runtime a line ending at [runtimeSeconds] prints after a line printed
 /// at [previousMinutes]: to the nearest minute, and at least one minute on
-/// when the line takes any time at all. [scheduleLines] prints it so too,
-/// unless a short stop after it needs the minute.
+/// when the line takes any time at all, or that same minute when it takes
+/// none. [scheduleLines] prints it so too, unless a short stop after it needs
+/// the minute.
 int printedRuntimeMinutes({
   required int previousMinutes,
   required int runtimeSeconds,
   required int durationSeconds,
 }) {
   final minutes = ScheduleLine.minutesOf(runtimeSeconds);
-  return durationSeconds > 0 && minutes <= previousMinutes
-      ? previousMinutes + 1
-      : minutes;
+  if (minutes > previousMinutes) return minutes;
+  return durationSeconds > 0 ? previousMinutes + 1 : previousMinutes;
 }
 
 /// A whole plan of [runtimeSeconds] as its table's last line prints it when

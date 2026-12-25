@@ -152,6 +152,45 @@ void main() {
     expect(lines[1].durationMinutes, 0);
   });
 
+  test('lines that end together print the same runtime', () {
+    // 20 s up from 20:00 prints 21, then a level planned for no time at all.
+    // It ends at the same second as the leg, so it prints the same minute,
+    // whatever kind of line it is, and the lines after it carry on from there.
+    for (final kind in [PlanScheduleRowKind.level, PlanScheduleRowKind.stop]) {
+      final lines = scheduleLines([
+        _row(PlanScheduleRowKind.level, 30, 20 * 60, 20 * 60),
+        _row(PlanScheduleRowKind.ascent, 27, 20 * 60 + 20, 20),
+        _row(kind, 27, 20 * 60 + 20, 0),
+        _row(PlanScheduleRowKind.ascent, 9, 22 * 60 + 20, 120),
+      ]);
+      expect(lines.map((l) => l.runtimeMinutes), [
+        20,
+        21,
+        21,
+        22,
+      ], reason: '$kind');
+      expect(lines.map((l) => l.durationMinutes), [
+        20,
+        1,
+        0,
+        1,
+      ], reason: '$kind');
+    }
+  });
+
+  test('lines that end together give way to a short stop together', () {
+    // 20:40 rounds up to the minute the 9 m stop ends in, so the leg and the
+    // level of no time at its end both print a minute lower.
+    final lines = scheduleLines([
+      _row(PlanScheduleRowKind.level, 30, 19 * 60, 19 * 60),
+      _row(PlanScheduleRowKind.ascent, 9, 20 * 60 + 40, 100),
+      _row(PlanScheduleRowKind.level, 9, 20 * 60 + 40, 0),
+      _row(PlanScheduleRowKind.stop, 9, 21 * 60, 20),
+    ]);
+    expect(lines.map((l) => l.runtimeMinutes), [19, 20, 20, 21]);
+    expect(lines.map((l) => l.durationMinutes), [19, 1, 0, 1]);
+  });
+
   group('durationLabel', () {
     ScheduleLine line({int airBreakSeconds = 0}) => scheduleLines([
       PlanScheduleRow(

@@ -429,6 +429,42 @@ void main() {
     expect(gaveWay, greaterThan(0));
   });
 
+  testWidgets('RT matches the runtime table where a leg of no time follows a '
+      'short one', (tester) async {
+    await tester.pumpWidget(harness());
+    final container = containerOf(tester);
+    final tank = container.read(divePlanNotifierProvider).tanks.first;
+    final notifier = container.read(divePlanNotifierProvider.notifier);
+    // The last two legs end at the same second, 20:20.
+    for (final (id, depth, seconds) in [
+      ('down', 30.0, 100),
+      ('bottom', 30.0, 1100),
+      ('up', 27.0, 20),
+      ('none', 27.0, 0),
+    ]) {
+      notifier.addSegment(
+        PlanSegment(
+          id: id,
+          targetDepth: depth,
+          durationSeconds: seconds,
+          tankId: tank.id,
+          gasMix: tank.gasMix,
+        ),
+      );
+    }
+    await tester.pumpAndSettle();
+
+    final lines = scheduleLines(container.read(planOutcomeProvider).schedule);
+    for (final (i, minutes) in [2, 20, 21, 21].indexed) {
+      expect(lines[i].runtimeMinutes, minutes, reason: 'table line $i');
+      expect(
+        subtitleAt(tester, i),
+        contains('RT $minutes′'),
+        reason: 'segment $i',
+      );
+    }
+  });
+
   group('subtitle', () {
     testWidgets(
       'a leg breathing a different tank is labelled as a gas switch',
