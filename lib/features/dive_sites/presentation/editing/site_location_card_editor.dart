@@ -11,6 +11,7 @@ import 'package:submersion/features/dive_sites/domain/services/site_suggestions.
 import 'package:submersion/features/dive_sites/presentation/editing/site_coordinate_rows.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_location_rules.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_plain_fields.dart';
+import 'package:submersion/features/dive_sites/presentation/editing/site_ssi_fill_button.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/place_name_replace_dialog.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_text_binding.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_types_rows.dart';
@@ -25,15 +26,16 @@ import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/field_text_binding.dart';
 
 /// The Location card's editor: the position, with Use my location, Pick
-/// from map and Look up from coordinates, the five place names, each
-/// keeping the form's rules (issue #4527, phase 2), and the site's types and
-/// the dive types it adds (issue #5693).
+/// from map, From SSI (issue #5659) and Look up from coordinates, the five
+/// place names, each keeping the form's rules (issue #4527, phase 2), and
+/// the site's types and the dive types it adds (issue #5693).
 class SiteLocationCardEditor extends ConsumerStatefulWidget {
   const SiteLocationCardEditor({
     super.key,
     required this.session,
     this.pickLocation = pickSiteLocationOnMap,
     this.isPhone,
+    this.offerSsiFill,
   });
 
   final EditSession<DiveSite> session;
@@ -41,6 +43,11 @@ class SiteLocationCardEditor extends ConsumerStatefulWidget {
   /// Whether the device is a phone, whose location settings the diver can
   /// be sent to; null asks the platform. A test says which.
   final bool? isPhone;
+
+  /// Whether From SSI is offered; null offers it wherever SSI's page can be
+  /// read, which a browser may not do (the page allows no other site's
+  /// script to read it). A test says which.
+  final bool? offerSsiFill;
 
   /// Asks the diver for a point on the map, starting at [initial]; null when
   /// they backed out. A test hands in its own answer.
@@ -331,6 +338,13 @@ class _SiteLocationCardEditorState
                     icon: const Icon(Icons.map, size: 16),
                     label: Text(l10n.diveSites_edit_gps_pickFromMap),
                   ),
+                  if (widget.offerSsiFill ?? !HostPlatform.isWeb)
+                    SiteSsiFillButton(
+                      session: _session,
+                      // As Pick from map: not on top of a position on its way.
+                      enabled: !_busy,
+                      onMoved: _moved,
+                    ),
                 ],
               ),
             ),
