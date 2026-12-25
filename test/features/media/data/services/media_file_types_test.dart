@@ -72,6 +72,35 @@ void main() {
       expect(found, [p.join(root.path, 'P1.jpg')]);
     });
 
+    // A folder's rights cannot be taken away this way on Windows.
+    final noChmod = Platform.isWindows ? 'needs chmod' : null;
+
+    void lock(Directory folder) {
+      Process.runSync('chmod', ['000', folder.path]);
+      addTearDown(() => Process.runSync('chmod', ['755', folder.path]));
+    }
+
+    test('skips a subfolder it may not open', () async {
+      // Such as the Photos library inside a Mac's Pictures (issue #5694).
+      final locked = Directory(p.join(root.path, 'locked'))..createSync();
+      final open = Directory(p.join(root.path, 'open'))..createSync();
+      File(p.join(locked.path, 'a.jpg')).writeAsStringSync('x');
+      File(p.join(open.path, 'b.jpg')).writeAsStringSync('x');
+      lock(locked);
+
+      final found = await scanFolderForMediaFiles(root.path);
+
+      expect(found, [p.join(open.path, 'b.jpg')]);
+    }, skip: noChmod);
+
+    test('throws when the folder itself may not be opened', () async {
+      lock(root);
+      await expectLater(
+        scanFolderForMediaFiles(root.path),
+        throwsA(isA<FileSystemException>()),
+      );
+    }, skip: noChmod);
+
     test('returns nothing for a folder that does not exist', () async {
       final found = await scanFolderForMediaFiles(p.join(root.path, 'gone'));
 

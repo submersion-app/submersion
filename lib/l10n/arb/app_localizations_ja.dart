@@ -20917,6 +20917,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get marineLife_coverFolder_unreadable => 'このフォルダーを読み取れませんでした';
 
   @override
+  String marineLife_coverFolder_partial(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '最初の $countString 件の写真と動画だけを読み取りました。残りは小さいフォルダーを選択してください。';
+  }
+
+  @override
   String get marineLife_coverFolder_noMatch => '学名を含むファイル名がありません';
 
   @override

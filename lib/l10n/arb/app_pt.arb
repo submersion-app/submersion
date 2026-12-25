@@ -6433,6 +6433,7 @@
   "marineLife_coverFolder_refused": "Não foi possível definir a capa",
   "marineLife_coverFolder_noPhotos": "Nenhuma foto nesta pasta",
   "marineLife_coverFolder_unreadable": "Não foi possível ler esta pasta",
+  "marineLife_coverFolder_partial": "Só foram lidos os primeiros {count} arquivos, entre fotos e vídeos. Escolha uma pasta menor para o restante.",
   "marineLife_coverFolder_noMatch": "Nenhum nome de arquivo contém o nome científico de uma espécie",
   "marineLife_coverFolder_rule": "Coloque o nome científico no nome do arquivo, por exemplo Octopus vulgaris.jpg",
   "marineLife_coverFolder_choose": "Escolher uma pasta",

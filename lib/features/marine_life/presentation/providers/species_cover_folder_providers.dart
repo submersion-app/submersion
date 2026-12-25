@@ -25,8 +25,12 @@ class FolderCoverUnreadable extends FolderCoverState {
 
 /// The matches, for the diver to look over. Nothing is written yet.
 class FolderCoverReview extends FolderCoverState {
-  const FolderCoverReview(this.plan);
+  const FolderCoverReview(this.plan, {this.partial = false});
   final FolderCoverPlan plan;
+
+  /// Whether the folder may hold more files than one scan reads
+  /// ([maxScannedMediaFiles]), so the plan is not all of it.
+  final bool partial;
 }
 
 /// Covers are being set, one after another.
@@ -109,6 +113,7 @@ class SpeciesCoverFolderNotifier extends AsyncNotifier<FolderCoverState> {
         pictures: pictures,
         picturesComplete: complete,
       ),
+      partial: files.length >= maxScannedMediaFiles,
     );
   }
 
@@ -128,8 +133,8 @@ class SpeciesCoverFolderNotifier extends AsyncNotifier<FolderCoverState> {
   );
 
   void _changePlan(FolderCoverPlan Function(FolderCoverPlan plan) change) {
-    if (state.value case FolderCoverReview(:final plan)) {
-      state = AsyncData(FolderCoverReview(change(plan)));
+    if (state.value case FolderCoverReview(:final plan, :final partial)) {
+      state = AsyncData(FolderCoverReview(change(plan), partial: partial));
     }
   }
 

@@ -20636,6 +20636,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get marineLife_coverFolder_unreadable => '无法读取此文件夹';
 
   @override
+  String marineLife_coverFolder_partial(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '仅读取了前 $countString 个照片和视频。其余文件请选择较小的文件夹。';
+  }
+
+  @override
   String get marineLife_coverFolder_noMatch => '没有文件名包含物种的学名';
 
   @override

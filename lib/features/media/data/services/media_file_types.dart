@@ -34,7 +34,10 @@ bool isLinkablePhotoPath(String path) =>
     !_linkableVideoExtensions.contains(p.extension(path).toLowerCase());
 
 /// Recursively lists the photos and videos under [rootPath], sorted, up to
-/// [maxScannedMediaFiles]. A folder that does not exist yields nothing.
+/// [maxScannedMediaFiles]. A folder that does not exist yields nothing, and
+/// one that may not be opened throws a [FileSystemException]. A subfolder that
+/// may not be opened is skipped, such as the Photos library inside a Mac's
+/// Pictures.
 ///
 /// Hidden files and folders are skipped, the way the dive-log folder scan
 /// skips them. Camera cards formatted exFAT and read on macOS carry an
@@ -48,7 +51,14 @@ Future<List<String>> scanFolderForMediaFiles(String rootPath) async {
   final results = <String>[];
   final dir = Directory(rootPath);
   if (!dir.existsSync()) return results;
-  await for (final entity in dir.list(recursive: true, followLinks: false)) {
+  final entities = dir
+      .list(recursive: true, followLinks: false)
+      .handleError(
+        (Object _) {},
+        test: (e) =>
+            e is FileSystemException && !p.equals(e.path ?? rootPath, rootPath),
+      );
+  await for (final entity in entities) {
     if (entity is! File || !isLinkableMediaPath(entity.path)) continue;
     final relative = p.split(p.relative(entity.path, from: rootPath));
     if (relative.any((segment) => segment.startsWith('.'))) continue;

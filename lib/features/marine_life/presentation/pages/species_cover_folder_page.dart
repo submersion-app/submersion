@@ -9,6 +9,7 @@ import 'package:submersion/features/marine_life/domain/species_cover_folder_plan
 import 'package:submersion/features/marine_life/presentation/helpers/species_cover_folder_picker.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_cover_folder_providers.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_cover_folder_row.dart';
+import 'package:submersion/features/media/data/services/media_file_types.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/middle_ellipsis_text.dart';
 
@@ -80,14 +81,23 @@ class _SpeciesCoverFolderPageState
       FolderCoverUnreadable() => _message(
         l10n.marineLife_coverFolder_unreadable,
       ),
-      FolderCoverReview(:final plan) when plan.photoCount == 0 => _message(
-        l10n.marineLife_coverFolder_noPhotos,
+      FolderCoverReview(:final plan, :final partial)
+          when plan.photoCount == 0 =>
+        _message(
+          l10n.marineLife_coverFolder_noPhotos,
+          detail: partial ? _partialNote : null,
+        ),
+      FolderCoverReview(:final plan, :final partial) => _review(
+        plan,
+        partial: partial,
       ),
-      FolderCoverReview(:final plan) => _review(plan),
       FolderCoverSetting(:final done, :final total) => _progress(done, total),
       FolderCoverDone() => _result(state),
     };
   }
+
+  String get _partialNote =>
+      context.l10n.marineLife_coverFolder_partial(maxScannedMediaFiles);
 
   SpeciesCoverFolderNotifier get _notifier =>
       ref.read(speciesCoverFolderProvider(_folder!).notifier);
@@ -121,7 +131,7 @@ class _SpeciesCoverFolderPageState
     ),
   ];
 
-  Widget _review(FolderCoverPlan plan) {
+  Widget _review(FolderCoverPlan plan, {required bool partial}) {
     final l10n = context.l10n;
     final nothingMatched = plan.rows.isEmpty;
     final showsUnmatched = _showsUnmatched || nothingMatched;
@@ -130,6 +140,13 @@ class _SpeciesCoverFolderPageState
         final wide = constraints.maxWidth >= _wideFrom;
         return CustomScrollView(
           slivers: [
+            if (partial)
+              SliverToBoxAdapter(
+                child: ListTile(
+                  leading: const Icon(Icons.info_outline),
+                  title: Text(_partialNote),
+                ),
+              ),
             if (nothingMatched)
               SliverPadding(
                 padding: const EdgeInsets.all(Spacing.s24),

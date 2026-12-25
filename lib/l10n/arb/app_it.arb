@@ -6147,6 +6147,7 @@
   "marineLife_coverFolder_refused": "Impossibile impostare la copertina",
   "marineLife_coverFolder_noPhotos": "Nessuna foto in questa cartella",
   "marineLife_coverFolder_unreadable": "Impossibile leggere questa cartella",
+  "marineLife_coverFolder_partial": "Sono stati letti solo i primi {count} file tra foto e video. Scegli una cartella più piccola per il resto.",
   "marineLife_coverFolder_noMatch": "Nessun nome di file contiene il nome scientifico di una specie",
   "marineLife_coverFolder_rule": "Inserisci il nome scientifico nel nome del file, per esempio Octopus vulgaris.jpg",
   "marineLife_coverFolder_choose": "Scegli una cartella",

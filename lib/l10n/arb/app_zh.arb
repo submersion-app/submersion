@@ -6568,6 +6568,7 @@
   "marineLife_coverFolder_refused": "无法设置封面",
   "marineLife_coverFolder_noPhotos": "此文件夹中没有照片",
   "marineLife_coverFolder_unreadable": "无法读取此文件夹",
+  "marineLife_coverFolder_partial": "仅读取了前 {count} 个照片和视频。其余文件请选择较小的文件夹。",
   "marineLife_coverFolder_noMatch": "没有文件名包含物种的学名",
   "marineLife_coverFolder_rule": "请在文件名中写入学名，例如 Octopus vulgaris.jpg",
   "marineLife_coverFolder_choose": "选择文件夹",

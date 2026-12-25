@@ -20,9 +20,13 @@ class SpeciesFileMatches {
 
 typedef _Name = ({List<String> words, String speciesId});
 
-/// A run of letters: digits and punctuation both separate words, so a
-/// number stuck to a name (`vulgaris2`) is not part of it.
-final _word = RegExp(r'\p{L}+', unicode: true);
+/// A run of letters, Latin or not: digits and punctuation separate words, so
+/// a number stuck to a name (`vulgaris2`) is not part of it, and so does a
+/// change of script, as Chinese and Japanese put no space beside a name.
+final _word = RegExp(
+  r'\p{Script=Latin}+|[^\P{L}\p{Script=Latin}]+',
+  unicode: true,
+);
 
 List<String> _wordsOf(String text) => [
   for (final match in _word.allMatches(text.toLowerCase())) match[0]!,

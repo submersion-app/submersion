@@ -21649,6 +21649,15 @@ class AppLocalizationsHu extends AppLocalizations {
   String get marineLife_coverFolder_unreadable => 'Ez a mappa nem olvasható';
 
   @override
+  String marineLife_coverFolder_partial(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Csak az első $countString fotó és videó lett beolvasva. A többihez válassz kisebb mappát.';
+  }
+
+  @override
   String get marineLife_coverFolder_noMatch =>
       'Egyik fájlnév sem tartalmazza egy faj tudományos nevét';
 

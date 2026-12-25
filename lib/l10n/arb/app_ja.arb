@@ -6232,6 +6232,7 @@
   "marineLife_coverFolder_refused": "表紙を設定できませんでした",
   "marineLife_coverFolder_noPhotos": "このフォルダーに写真はありません",
   "marineLife_coverFolder_unreadable": "このフォルダーを読み取れませんでした",
+  "marineLife_coverFolder_partial": "最初の {count} 件の写真と動画だけを読み取りました。残りは小さいフォルダーを選択してください。",
   "marineLife_coverFolder_noMatch": "学名を含むファイル名がありません",
   "marineLife_coverFolder_rule": "ファイル名に学名を入れてください。例: Octopus vulgaris.jpg",
   "marineLife_coverFolder_choose": "フォルダーを選択",

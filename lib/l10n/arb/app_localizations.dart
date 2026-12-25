@@ -34159,6 +34159,12 @@ abstract class AppLocalizations {
   /// **'This folder could not be read'**
   String get marineLife_coverFolder_unreadable;
 
+  /// The chosen folder holds more files than are read at once, so some were left out
+  ///
+  /// In en, this message translates to:
+  /// **'Only the first {count} photos and videos were read. Choose a smaller folder for the rest.'**
+  String marineLife_coverFolder_partial(int count);
+
   /// The folder has photos, but none matched a species
   ///
   /// In en, this message translates to:

@@ -6433,6 +6433,7 @@
   "marineLife_coverFolder_refused": "De omslag kon niet worden ingesteld",
   "marineLife_coverFolder_noPhotos": "Geen foto's in deze map",
   "marineLife_coverFolder_unreadable": "Deze map kon niet worden gelezen",
+  "marineLife_coverFolder_partial": "Alleen de eerste {count} foto's en video's zijn gelezen. Kies voor de rest een kleinere map.",
   "marineLife_coverFolder_noMatch": "Geen bestandsnaam bevat de wetenschappelijke naam van een soort",
   "marineLife_coverFolder_rule": "Zet de wetenschappelijke naam in de bestandsnaam, bijvoorbeeld Octopus vulgaris.jpg",
   "marineLife_coverFolder_choose": "Een map kiezen",

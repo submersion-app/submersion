@@ -14,6 +14,7 @@ import 'package:submersion/features/marine_life/presentation/providers/species_c
 import 'package:submersion/features/marine_life/presentation/providers/species_cover_providers.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_gallery_providers.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_providers.dart';
+import 'package:submersion/features/media/data/services/media_file_types.dart';
 
 import '../../../../helpers/mock_providers.dart';
 
@@ -164,6 +165,26 @@ void main() {
     adopter.gate!.complete();
     await running;
     expect(adopter.calls, hasLength(2));
+  });
+
+  test('a folder with more files than one scan reads says so', () async {
+    final c = container();
+    await open(c);
+    FolderCoverReview review() =>
+        c.read(provider).requireValue as FolderCoverReview;
+    expect(review().partial, isFalse);
+
+    scan = (_) async => [
+      octopus,
+      for (var i = 1; i < maxScannedMediaFiles; i++) p.join('pics', '$i.jpg'),
+    ];
+    c.invalidate(provider);
+    await c.read(provider.future);
+    expect(review().partial, isTrue);
+    // Still so once the diver changed something.
+    c.read(provider.notifier).toggle('octopus');
+    expect(planOf(c).tickedCount, 0);
+    expect(review().partial, isTrue);
   });
 
   test('a folder that cannot be read says so', () async {

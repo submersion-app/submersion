@@ -103,7 +103,7 @@ Any [groups](#groups-when-you-cannot-name-the-species) you have logged are liste
 
 On a computer, the menu's **Covers from a folder** sets many covers at once from a folder of pictures, such as fish ID shots. Put each species' scientific name in its file name, for example `Octopus vulgaris.jpg`. Capitals, numbers, other words and what separates them do not matter, so `IMG_2041_octopus-vulgaris 2.jpg` matches too.
 
-After you choose the folder, a page lists what was found in it and its subfolders, and nothing changes until you press **Set covers**:
+After you choose the folder, a page lists what was found in it and its subfolders (up to 5,000 photos and videos), and nothing changes until you press **Set covers**:
 
 - **Ready to set**: species with no picture yet, already ticked.
 - **Already have a picture**: the picture you have beside the new one, not ticked. Tick the ones to replace.

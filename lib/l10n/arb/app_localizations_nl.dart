@@ -21598,6 +21598,15 @@ class AppLocalizationsNl extends AppLocalizations {
       'Deze map kon niet worden gelezen';
 
   @override
+  String marineLife_coverFolder_partial(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Alleen de eerste $countString foto\'s en video\'s zijn gelezen. Kies voor de rest een kleinere map.';
+  }
+
+  @override
   String get marineLife_coverFolder_noMatch =>
       'Geen bestandsnaam bevat de wetenschappelijke naam van een soort';
 

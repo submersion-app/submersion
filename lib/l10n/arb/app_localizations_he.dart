@@ -21261,6 +21261,15 @@ class AppLocalizationsHe extends AppLocalizations {
       'לא ניתן היה לקרוא את התיקייה';
 
   @override
+  String marineLife_coverFolder_partial(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'נקראו רק $countString התמונות והסרטונים הראשונים. יש לבחור תיקייה קטנה יותר עבור השאר.';
+  }
+
+  @override
   String get marineLife_coverFolder_noMatch =>
       'אף שם קובץ אינו מכיל שם מדעי של מין';
 

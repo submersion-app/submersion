@@ -6585,6 +6585,7 @@
   "marineLife_coverFolder_refused": "Das Titelbild konnte nicht festgelegt werden",
   "marineLife_coverFolder_noPhotos": "Keine Fotos in diesem Ordner",
   "marineLife_coverFolder_unreadable": "Dieser Ordner konnte nicht gelesen werden",
+  "marineLife_coverFolder_partial": "Nur die ersten {count} Fotos und Videos wurden gelesen. Wähle für den Rest einen kleineren Ordner.",
   "marineLife_coverFolder_noMatch": "Kein Dateiname enthält den wissenschaftlichen Namen einer Art",
   "marineLife_coverFolder_rule": "Schreibe den wissenschaftlichen Namen in den Dateinamen, zum Beispiel Octopus vulgaris.jpg",
   "marineLife_coverFolder_choose": "Ordner auswählen",

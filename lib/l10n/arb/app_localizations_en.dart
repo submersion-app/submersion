@@ -21411,6 +21411,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'This folder could not be read';
 
   @override
+  String marineLife_coverFolder_partial(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Only the first $countString photos and videos were read. Choose a smaller folder for the rest.';
+  }
+
+  @override
   String get marineLife_coverFolder_noMatch =>
       'No file name holds a species\' scientific name';
 

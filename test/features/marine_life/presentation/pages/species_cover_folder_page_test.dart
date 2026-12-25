@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
@@ -16,6 +17,7 @@ import 'package:submersion/features/marine_life/presentation/providers/species_c
 import 'package:submersion/features/marine_life/presentation/providers/species_gallery_providers.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_providers.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_cover_folder_row.dart';
+import 'package:submersion/features/media/data/services/media_file_types.dart';
 import 'package:submersion/shared/widgets/middle_ellipsis_text.dart';
 
 import '../../../../helpers/mock_providers.dart';
@@ -56,12 +58,14 @@ void main() {
   late Map<String, SpeciesPicture> pictures;
   late Future<List<String>> Function(String) scan;
   String? picked;
+  Object? pickError;
   var picks = 0;
 
   setUp(() {
     adopter = _Adopter();
     picks = 0;
     picked = 'other';
+    pickError = null;
     catalogue = [
       _species('octopus', 'Common Octopus', 'Octopus vulgaris'),
       _species('eel', 'Ribbon Eel', 'Rhinomuraena quaesita'),
@@ -98,6 +102,7 @@ void main() {
           folderPhotoScannerProvider.overrideWithValue((path) => scan(path)),
           speciesCoverFolderPickerProvider.overrideWithValue(() async {
             picks++;
+            if (pickError case final error?) throw error;
             return picked;
           }),
           speciesCoverAdopterProvider.overrideWithValue(adopter),
@@ -190,6 +195,93 @@ void main() {
       ('octopus', 'Octopus vulgaris 2.jpg'),
       ('eel', 'Rhinomuraena quaesita.jpg'),
     ]);
+  });
+
+  testWidgets('a mouse drags the strip to pictures out of sight', (
+    tester,
+  ) async {
+    String name(int i) => 'Octopus vulgaris ${'$i'.padLeft(2, '0')}.jpg';
+    scan = (_) async => [for (var i = 0; i < 40; i++) _in(name(i))];
+    await pump(tester);
+    final last = find.byKey(ValueKey('cover_choice_${_in(name(39))}'));
+    expect(last, findsNothing);
+    await tester.drag(
+      find.byKey(ValueKey('cover_choice_${_in(name(5))}')),
+      const Offset(-3000, 0),
+      kind: PointerDeviceKind.mouse,
+    );
+    await tester.pumpAndSettle();
+    expect(last, findsOneWidget);
+  });
+
+  testWidgets('focus shows over a picture, not behind it', (tester) async {
+    await pump(tester);
+    final choice = find.byKey(
+      ValueKey('cover_choice_${_in('Octopus vulgaris 2.jpg')}'),
+    );
+    // The ink is painted on a Material of its own, which lies over the
+    // picture: the InkWell holds no picture that would cover it.
+    expect(
+      find.descendant(of: choice, matching: find.byType(Image)),
+      findsNothing,
+    );
+    final stack = find.ancestor(of: choice, matching: find.byType(Stack)).first;
+    final children = tester.widget<Stack>(stack).children;
+    bool holds(Widget child, Finder target) => find
+        .descendant(of: find.byWidget(child), matching: target, matchRoot: true)
+        .evaluate()
+        .isNotEmpty;
+    expect(
+      children.indexWhere((c) => holds(c, find.byType(Image))),
+      lessThan(children.indexWhere((c) => holds(c, choice))),
+    );
+    final material = tester.widget<Material>(
+      find.ancestor(of: choice, matching: find.byType(Material)).first,
+    );
+    expect(material.type, MaterialType.transparency);
+  });
+
+  group('a folder with more files than one scan reads', () {
+    const note =
+        'Only the first 5,000 photos and videos were read. '
+        'Choose a smaller folder for the rest.';
+
+    testWidgets('says so over the matches', (tester) async {
+      scan = (_) async => [
+        _in('Mobula birostris.jpg'),
+        for (var i = 1; i < maxScannedMediaFiles; i++) _in('$i.jpg'),
+      ];
+      await pump(tester);
+      expect(find.text(note), findsOneWidget);
+      expect(find.text('Manta'), findsOneWidget);
+    });
+
+    testWidgets('says so when only videos were read', (tester) async {
+      scan = (_) async => [
+        for (var i = 0; i < maxScannedMediaFiles; i++) _in('$i.mp4'),
+      ];
+      await pump(tester);
+      expect(find.text('No photos in this folder'), findsOneWidget);
+      expect(find.text(note), findsOneWidget);
+    });
+
+    testWidgets('a smaller one has no such note', (tester) async {
+      await pump(tester);
+      expect(find.text(note), findsNothing);
+    });
+  });
+
+  testWidgets('a folder dialog that cannot open says so', (tester) async {
+    pickError = StateError('no file chooser');
+    await pump(tester, folder: null);
+    await tester.tap(find.text('Choose a folder'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(
+      find.text('Something went wrong. Please try again.'),
+      findsOneWidget,
+    );
+    expect(find.text('Choose a folder'), findsOneWidget);
   });
 
   testWidgets('shows progress, then what was set and what failed', (

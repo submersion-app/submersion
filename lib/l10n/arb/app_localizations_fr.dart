@@ -21768,6 +21768,15 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ce dossier n\'a pas pu être lu';
 
   @override
+  String marineLife_coverFolder_partial(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Seuls les $countString premiers fichiers (photos et vidéos) ont été lus. Choisissez un dossier plus petit pour le reste.';
+  }
+
+  @override
   String get marineLife_coverFolder_noMatch =>
       'Aucun nom de fichier ne contient le nom scientifique d\'une espèce';
 

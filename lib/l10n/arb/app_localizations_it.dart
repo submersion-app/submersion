@@ -21733,6 +21733,15 @@ class AppLocalizationsIt extends AppLocalizations {
       'Impossibile leggere questa cartella';
 
   @override
+  String marineLife_coverFolder_partial(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Sono stati letti solo i primi $countString file tra foto e video. Scegli una cartella più piccola per il resto.';
+  }
+
+  @override
   String get marineLife_coverFolder_noMatch =>
       'Nessun nome di file contiene il nome scientifico di una specie';
 

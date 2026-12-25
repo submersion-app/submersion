@@ -6433,6 +6433,7 @@
   "marineLife_coverFolder_refused": "No se pudo asignar la portada",
   "marineLife_coverFolder_noPhotos": "No hay fotos en esta carpeta",
   "marineLife_coverFolder_unreadable": "No se pudo leer esta carpeta",
+  "marineLife_coverFolder_partial": "Solo se leyeron las primeras {count} fotos y vídeos. Elige una carpeta más pequeña para el resto.",
   "marineLife_coverFolder_noMatch": "Ningún nombre de archivo contiene el nombre científico de una especie",
   "marineLife_coverFolder_rule": "Pon el nombre científico en el nombre del archivo, por ejemplo Octopus vulgaris.jpg",
   "marineLife_coverFolder_choose": "Elegir una carpeta",

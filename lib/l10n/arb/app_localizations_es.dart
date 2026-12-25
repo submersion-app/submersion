@@ -21714,6 +21714,15 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudo leer esta carpeta';
 
   @override
+  String marineLife_coverFolder_partial(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Solo se leyeron las primeras $countString fotos y vídeos. Elige una carpeta más pequeña para el resto.';
+  }
+
+  @override
   String get marineLife_coverFolder_noMatch =>
       'Ningún nombre de archivo contiene el nombre científico de una especie';
 

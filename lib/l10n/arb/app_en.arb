@@ -13104,6 +13104,8 @@
   "@marineLife_coverFolder_noPhotos": {"description": "The chosen folder holds no photos"},
   "marineLife_coverFolder_unreadable": "This folder could not be read",
   "@marineLife_coverFolder_unreadable": {"description": "The chosen folder is gone or may not be read"},
+  "marineLife_coverFolder_partial": "Only the first {count} photos and videos were read. Choose a smaller folder for the rest.",
+  "@marineLife_coverFolder_partial": {"description": "The chosen folder holds more files than are read at once, so some were left out", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
   "marineLife_coverFolder_noMatch": "No file name holds a species' scientific name",
   "@marineLife_coverFolder_noMatch": {"description": "The folder has photos, but none matched a species"},
   "marineLife_coverFolder_rule": "Put the scientific name in the file name, for example Octopus vulgaris.jpg",

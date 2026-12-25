@@ -49,6 +49,9 @@ void main() {
       // A number stuck to a word is not part of it.
       ('octopus vulgaris2.jpg', 'octopus'),
       ('AdobeStock_99octopus vulgaris.jpg', 'octopus'),
+      // Nor is a name in another script, written with no space between.
+      ('真蛸octopus vulgaris.jpg', 'octopus'),
+      ('Octopus vulgarisマダコ.jpg', 'octopus'),
     ]) {
       test(name, () => expect(matchOf(name, [_octopus, _eel]), id));
     }

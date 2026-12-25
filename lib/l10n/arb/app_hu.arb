@@ -6147,6 +6147,7 @@
   "marineLife_coverFolder_refused": "A borító nem állítható be",
   "marineLife_coverFolder_noPhotos": "Nincs fotó ebben a mappában",
   "marineLife_coverFolder_unreadable": "Ez a mappa nem olvasható",
+  "marineLife_coverFolder_partial": "Csak az első {count} fotó és videó lett beolvasva. A többihez válassz kisebb mappát.",
   "marineLife_coverFolder_noMatch": "Egyik fájlnév sem tartalmazza egy faj tudományos nevét",
   "marineLife_coverFolder_rule": "Írd a tudományos nevet a fájlnévbe, például Octopus vulgaris.jpg",
   "marineLife_coverFolder_choose": "Mappa kiválasztása",

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 
@@ -116,17 +117,23 @@ class SpeciesCoverFolderRow extends StatelessWidget {
         if (row.files.length > 1)
           SizedBox(
             height: _side + Spacing.s16,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsetsDirectional.fromSTEB(
-                _titleStart,
-                0,
-                Spacing.s16,
-                Spacing.s16,
+            // A mouse drags it too: this page is only on computers.
+            child: ScrollConfiguration(
+              behavior: ScrollConfiguration.of(
+                context,
+              ).copyWith(dragDevices: PointerDeviceKind.values.toSet()),
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsetsDirectional.fromSTEB(
+                  _titleStart,
+                  0,
+                  Spacing.s16,
+                  Spacing.s16,
+                ),
+                itemCount: row.files.length,
+                separatorBuilder: (_, _) => const SizedBox(width: Spacing.s8),
+                itemBuilder: (context, index) => _choice(context, index),
               ),
-              itemCount: row.files.length,
-              separatorBuilder: (_, _) => const SizedBox(width: Spacing.s8),
-              itemBuilder: (context, index) => _choice(context, index),
             ),
           ),
       ],
@@ -143,40 +150,46 @@ class SpeciesCoverFolderRow extends StatelessWidget {
       button: true,
       selected: chosen,
       label: p.basename(path),
-      child: InkWell(
-        key: ValueKey('cover_choice_$path'),
-        onTap: () => onChoose(path),
-        borderRadius: BorderRadius.circular(Radii.r8),
-        child: Stack(
-          children: [
-            _FilePicture(path: path, side: _side),
-            if (chosen) ...[
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    border: Border.all(color: colors.primary, width: 2),
-                    borderRadius: BorderRadius.circular(Radii.r8),
-                  ),
+      child: Stack(
+        children: [
+          _FilePicture(path: path, side: _side),
+          if (chosen) ...[
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border.all(color: colors.primary, width: 2),
+                  borderRadius: BorderRadius.circular(Radii.r8),
                 ),
               ),
-              Positioned(
-                right: Spacing.s2,
-                bottom: Spacing.s2,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: colors.primary,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.check,
-                    size: Spacing.s16,
-                    color: colors.onPrimary,
-                  ),
+            ),
+            Positioned(
+              right: Spacing.s2,
+              bottom: Spacing.s2,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: colors.primary,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.check,
+                  size: Spacing.s16,
+                  color: colors.onPrimary,
                 ),
               ),
-            ],
+            ),
           ],
-        ),
+          // Over the picture, which would hide the focus and hover colours.
+          Positioned.fill(
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                key: ValueKey('cover_choice_$path'),
+                onTap: () => onChoose(path),
+                borderRadius: BorderRadius.circular(Radii.r8),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -6433,6 +6433,7 @@
   "marineLife_coverFolder_refused": "تعذر تعيين الغلاف",
   "marineLife_coverFolder_noPhotos": "لا توجد صور في هذا المجلد",
   "marineLife_coverFolder_unreadable": "تعذرت قراءة هذا المجلد",
+  "marineLife_coverFolder_partial": "تمت قراءة أول {count} من الصور ومقاطع الفيديو فقط. اختر مجلدًا أصغر للباقي.",
   "marineLife_coverFolder_noMatch": "لا يحتوي أي اسم ملف على الاسم العلمي لنوع",
   "marineLife_coverFolder_rule": "ضع الاسم العلمي في اسم الملف، مثل Octopus vulgaris.jpg",
   "marineLife_coverFolder_choose": "اختيار مجلد",
