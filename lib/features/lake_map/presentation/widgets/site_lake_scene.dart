@@ -142,10 +142,9 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
       );
     }
     // A copy downloaded for offline use is read instead of the published
-    // archive, whatever its revision; one of another revision is drawn with
-    // its own box, zoom range and water level. Waited for: the view would
-    // read over the network first, or start over and lose the camera once the
-    // copy is known.
+    // archive, whatever its revision, and drawn with its own box, zoom range
+    // and water level. Waited for: the view would read over the network
+    // first, or start over and lose the camera once the copy is known.
     final copy = ref.watch(offlineLakeCopyProvider(widget.water.id));
     if (overlay == null || repository == null || !copy.hasSettled) {
       return const Center(child: CircularProgressIndicator());
@@ -176,7 +175,7 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
     final paths = [...overlay.paths, ?active];
     final manifest = ref.watch(lakePackManifestProvider).value;
     final water = widget.water;
-    final read = lakeReadOf(water, copy.value);
+    final read = copy.value?.waters.single ?? water;
     final staticMarkers = _markers(overlay, paths);
     final imagery = ref.watch(lakeImageryClientProvider);
 
@@ -189,8 +188,7 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
             final diver = active?.pointAt(scrub);
             return LakeTerrainView(
               key: ValueKey(
-                'siteLake_${water.id}_${read.asset.sha256}_'
-                '${read.waterLevelM}_$exaggeration',
+                'siteLake_${water.id}_${read.asset.sha256}_$exaggeration',
               ),
               water: read,
               readTile: (z, x, y) => repository.tile(read, z, x, y),

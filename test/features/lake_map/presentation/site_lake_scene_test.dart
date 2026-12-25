@@ -238,14 +238,6 @@ void main() {
     expect(find.textContaining('Survey A'), findsNothing);
   });
 
-  testWidgets('a copy of the current archive is drawn with the water level '
-      'the release has since corrected', (tester) async {
-    final copy = overlay.water.copyWith(waterLevelM: 399);
-    await pumpScene(tester, copy: lakeCopy(copy));
-    expect(view(tester).water, overlay.water);
-    expect(overlay.water.waterLevelM, isNot(399));
-  });
-
   testWidgets('legend and credit keep clear of a notch in landscape, but '
       'not in the card of a page', (tester) async {
     tester.view.physicalSize = const Size(852, 393);
