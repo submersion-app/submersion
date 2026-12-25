@@ -169,6 +169,39 @@ void main() {
     });
   });
 
+  test('an edit counts its own unsaved fills, once', () {
+    final card = fillCard(capacity: 8);
+    final other = fillCard(id: 'c2', capacity: 8);
+    const none = DiveTank(id: 'x');
+    DiveTank on(String id, String card, int fills) =>
+        DiveTank(id: id, fillCardId: card, fillCardFills: fills);
+    // Three fills stored, two of them this dive's.
+    final usages = {'c1': used(card, 3), 'c2': used(other, 0)};
+
+    final edited = fillCardUsagesInEdit(
+      usages,
+      stored: [on('a', 'c1', 2), none],
+      working: [on('a', 'c1', 1), on('b', 'c2', 2), none],
+    );
+    expect(edited['c1']!.usedOnDives, 2);
+    expect(edited['c2']!.usedOnDives, 2);
+  });
+
+  test('a tank is listed the cards it can use, and the one it has', () {
+    final spent = fillCard(id: 'spent', name: 'Spent', capacity: 1);
+    final open = fillCard(id: 'open', name: 'Open');
+    final choices = (
+      cards: [spent, open],
+      usages: {'spent': used(spent, 1), 'open': used(open, 0)},
+    );
+    List<String> listed(DiveTank tank) => [
+      for (final c in fillCardsForTank(tank, choices, diveDate)) c.id,
+    ];
+    expect(listed(tank), ['open']);
+    expect(listed(tank.copyWith(fillCardId: 'spent')), ['open', 'spent']);
+    expect(listed(tank.copyWith(role: TankRole.surfaceSupply)), isEmpty);
+  });
+
   group('diveFillShare', () {
     DiveTank on(String card, int fills) =>
         tank.copyWith(fillCardId: card, fillCardFills: fills);

@@ -12143,6 +12143,33 @@ class AppLocalizationsHe extends AppLocalizations {
       'הוצע מתוך הבלונים המלאים של הטיול';
 
   @override
+  String get diveLog_tank_fillCardNone => 'ללא';
+
+  @override
+  String diveLog_tank_fillCardSuggest(String card, String fills) {
+    return 'להשתמש ב-$card? ($fills)';
+  }
+
+  @override
+  String diveLog_tank_fillCardLine(String card) {
+    return 'כרטיסיית מילויים: $card';
+  }
+
+  @override
+  String get diveLog_detail_label_fillsFromCards => 'מילויים מכרטיסיות';
+
+  @override
+  String diveLog_fillCard_fillCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count מילויים',
+      one: '$count מילוי',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveLog_tissue_title => 'עומס רקמות';
 
   @override
@@ -15558,6 +15585,61 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get enum_equipmentType_fillCard => 'כרטיסיית מילויים';
+
+  @override
+  String equipment_fillCard_left(int left, int capacity) {
+    return 'נותרו $left מתוך $capacity';
+  }
+
+  @override
+  String equipment_fillCard_used(int count) {
+    return '$count נוצלו';
+  }
+
+  @override
+  String get equipment_fillCard_usedUp => 'נוצלה';
+
+  @override
+  String equipment_fillCard_usedUpOver(int count) {
+    return 'נוצלה, חריגה של $count';
+  }
+
+  @override
+  String equipment_fillCard_expired(String date) {
+    return 'פגה ב-$date';
+  }
+
+  @override
+  String get equipment_fillCard_addFill => 'מילוי נוסף';
+
+  @override
+  String get equipment_fillCard_removeFill => 'מילוי אחד פחות';
+
+  @override
+  String get equipment_fillCard_sectionTitle => 'מילויים';
+
+  @override
+  String get equipment_fillCard_fillsLeft => 'מילויים שנותרו';
+
+  @override
+  String get equipment_fillCard_usedOnDives => 'נוצלו בצלילות';
+
+  @override
+  String get equipment_fillCard_pricePerFill => 'מחיר למילוי';
+
+  @override
+  String get equipment_fillCard_divesTitle => 'צלילות בכרטיסייה זו';
+
+  @override
+  String equipment_fillCard_otherProfiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count מילויים בצלילות של פרופילים אחרים',
+      one: '$count מילוי בצלילות של פרופילים אחרים',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get enum_equipmentType_computer => 'מחשב צלילה';

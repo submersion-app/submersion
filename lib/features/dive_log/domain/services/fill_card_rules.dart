@@ -48,6 +48,55 @@ List<EquipmentItem> orderCardsForMix(List<EquipmentItem> cards, GasMix mix) =>
       return byMatch != 0 ? byMatch : compareTextForSort(a.name, b.name);
     });
 
+/// The cards a dive's cylinders may name, with what is used of each.
+typedef FillCardChoices = ({
+  List<EquipmentItem> cards,
+  Map<String, FillCardUsage> usages,
+});
+
+/// The cards [tank]'s picker lists on a dive on [diveDate], in order: those
+/// it can be filled from, and the one it already names. Empty for a hose,
+/// and for a diver with no card to use, who is shown no picker.
+List<EquipmentItem> fillCardsForTank(
+  DiveTank tank,
+  FillCardChoices choices,
+  DateTime diveDate,
+) {
+  if (!tank.role.isCylinder) return const [];
+  return orderCardsForMix([
+    for (final card in choices.cards)
+      if (choices.usages[card.id] case final usage?
+          when card.id == tank.fillCardId ||
+              cardIsPickable(card, usage, diveDate))
+        card,
+  ], tank.gasMix);
+}
+
+/// [usages] as they will be once a dive's edit is saved: the fills its
+/// [stored] tanks took are replaced by those its [working] tanks take. Two
+/// cylinders of one edit then cannot both be offered a card's last fill.
+Map<String, FillCardUsage> fillCardUsagesInEdit(
+  Map<String, FillCardUsage> usages, {
+  required Iterable<DiveTank> stored,
+  required Iterable<DiveTank> working,
+}) {
+  final change = <String, int>{};
+  void count(Iterable<DiveTank> tanks, int sign) {
+    for (final tank in tanks) {
+      if (tank.fillCardId case final card?) {
+        change[card] = (change[card] ?? 0) + sign * (tank.fillCardFills ?? 1);
+      }
+    }
+  }
+
+  count(stored, -1);
+  count(working, 1);
+  return {
+    for (final MapEntry(key: id, value: usage) in usages.entries)
+      id: usage.withUsedOnDives(usage.usedOnDives + (change[id] ?? 0)),
+  };
+}
+
 /// How many fills a cylinder in [role] takes until the diver says
 /// otherwise: shops punch a card once per cylinder, and a twin set is two
 /// logged as one tank.

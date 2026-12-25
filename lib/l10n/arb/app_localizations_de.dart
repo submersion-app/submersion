@@ -12401,6 +12401,33 @@ class AppLocalizationsDe extends AppLocalizations {
       'Vorschlag aus den vollen Flaschen der Reise';
 
   @override
+  String get diveLog_tank_fillCardNone => 'Keine';
+
+  @override
+  String diveLog_tank_fillCardSuggest(String card, String fills) {
+    return '$card verwenden? ($fills)';
+  }
+
+  @override
+  String diveLog_tank_fillCardLine(String card) {
+    return 'Füllkarte: $card';
+  }
+
+  @override
+  String get diveLog_detail_label_fillsFromCards => 'Füllungen von Karten';
+
+  @override
+  String diveLog_fillCard_fillCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Füllungen',
+      one: '$count Füllung',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveLog_tissue_title => 'Gewebesättigung';
 
   @override
@@ -15887,6 +15914,61 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get enum_equipmentType_fillCard => 'Füllkarte';
+
+  @override
+  String equipment_fillCard_left(int left, int capacity) {
+    return 'Noch $left von $capacity';
+  }
+
+  @override
+  String equipment_fillCard_used(int count) {
+    return '$count verbraucht';
+  }
+
+  @override
+  String get equipment_fillCard_usedUp => 'Aufgebraucht';
+
+  @override
+  String equipment_fillCard_usedUpOver(int count) {
+    return 'Aufgebraucht, $count zu viel';
+  }
+
+  @override
+  String equipment_fillCard_expired(String date) {
+    return 'Abgelaufen am $date';
+  }
+
+  @override
+  String get equipment_fillCard_addFill => 'Eine Füllung mehr';
+
+  @override
+  String get equipment_fillCard_removeFill => 'Eine Füllung weniger';
+
+  @override
+  String get equipment_fillCard_sectionTitle => 'Füllungen';
+
+  @override
+  String get equipment_fillCard_fillsLeft => 'Verbleibende Füllungen';
+
+  @override
+  String get equipment_fillCard_usedOnDives => 'Bei Tauchgängen verbraucht';
+
+  @override
+  String get equipment_fillCard_pricePerFill => 'Preis pro Füllung';
+
+  @override
+  String get equipment_fillCard_divesTitle => 'Tauchgänge mit dieser Karte';
+
+  @override
+  String equipment_fillCard_otherProfiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Füllungen bei Tauchgängen anderer Profile',
+      one: '$count Füllung bei Tauchgängen anderer Profile',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get enum_equipmentType_computer => 'Tauchcomputer';

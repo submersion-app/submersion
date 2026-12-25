@@ -42,6 +42,15 @@ class FillCardUsage extends Equatable {
   final double? pricePerFill;
   final String currency;
 
+  /// This usage with another count of fills on dives.
+  FillCardUsage withUsedOnDives(int usedOnDives) => FillCardUsage(
+    capacity: capacity,
+    usedOnDives: usedOnDives,
+    otherUsed: otherUsed,
+    pricePerFill: pricePerFill,
+    currency: currency,
+  );
+
   int get used => usedOnDives + otherUsed;
 
   /// The fills left, below zero for a card gone over; null when the card

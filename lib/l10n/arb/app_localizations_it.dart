@@ -12415,6 +12415,33 @@ class AppLocalizationsIt extends AppLocalizations {
       'Suggerita tra le bombole piene del viaggio';
 
   @override
+  String get diveLog_tank_fillCardNone => 'Nessuna';
+
+  @override
+  String diveLog_tank_fillCardSuggest(String card, String fills) {
+    return 'Usare $card? ($fills)';
+  }
+
+  @override
+  String diveLog_tank_fillCardLine(String card) {
+    return 'Tessera ricariche: $card';
+  }
+
+  @override
+  String get diveLog_detail_label_fillsFromCards => 'Ricariche da tessere';
+
+  @override
+  String diveLog_fillCard_fillCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ricariche',
+      one: '$count ricarica',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveLog_tissue_title => 'Carico tissutale';
 
   @override
@@ -15891,6 +15918,61 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get enum_equipmentType_fillCard => 'Tessera ricariche';
+
+  @override
+  String equipment_fillCard_left(int left, int capacity) {
+    return '$left di $capacity rimaste';
+  }
+
+  @override
+  String equipment_fillCard_used(int count) {
+    return '$count usate';
+  }
+
+  @override
+  String get equipment_fillCard_usedUp => 'Esaurita';
+
+  @override
+  String equipment_fillCard_usedUpOver(int count) {
+    return 'Esaurita, $count in più';
+  }
+
+  @override
+  String equipment_fillCard_expired(String date) {
+    return 'Scaduta il $date';
+  }
+
+  @override
+  String get equipment_fillCard_addFill => 'Una ricarica in più';
+
+  @override
+  String get equipment_fillCard_removeFill => 'Una ricarica in meno';
+
+  @override
+  String get equipment_fillCard_sectionTitle => 'Ricariche';
+
+  @override
+  String get equipment_fillCard_fillsLeft => 'Ricariche rimaste';
+
+  @override
+  String get equipment_fillCard_usedOnDives => 'Usate in immersione';
+
+  @override
+  String get equipment_fillCard_pricePerFill => 'Prezzo per ricarica';
+
+  @override
+  String get equipment_fillCard_divesTitle => 'Immersioni con questa tessera';
+
+  @override
+  String equipment_fillCard_otherProfiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ricariche su immersioni di altri profili',
+      one: '$count ricarica su immersioni di altri profili',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get enum_equipmentType_computer => 'Computer subacqueo';

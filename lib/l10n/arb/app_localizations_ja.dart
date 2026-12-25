@@ -11944,6 +11944,33 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_tank_tripCylinderSuggested => 'トリップの充填済みタンクからのおすすめ';
 
   @override
+  String get diveLog_tank_fillCardNone => 'なし';
+
+  @override
+  String diveLog_tank_fillCardSuggest(String card, String fills) {
+    return '$cardを使いますか？（$fills）';
+  }
+
+  @override
+  String diveLog_tank_fillCardLine(String card) {
+    return '充填カード: $card';
+  }
+
+  @override
+  String get diveLog_detail_label_fillsFromCards => 'カードからの充填';
+
+  @override
+  String diveLog_fillCard_fillCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '充填$count回',
+      one: '充填$count回',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveLog_tissue_title => '組織負荷';
 
   @override
@@ -15305,6 +15332,61 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get enum_equipmentType_fillCard => '充填カード';
+
+  @override
+  String equipment_fillCard_left(int left, int capacity) {
+    return '残り$left/$capacity回';
+  }
+
+  @override
+  String equipment_fillCard_used(int count) {
+    return '$count回使用';
+  }
+
+  @override
+  String get equipment_fillCard_usedUp => '使い切り';
+
+  @override
+  String equipment_fillCard_usedUpOver(int count) {
+    return '使い切り、$count回超過';
+  }
+
+  @override
+  String equipment_fillCard_expired(String date) {
+    return '$dateに期限切れ';
+  }
+
+  @override
+  String get equipment_fillCard_addFill => '充填を1回増やす';
+
+  @override
+  String get equipment_fillCard_removeFill => '充填を1回減らす';
+
+  @override
+  String get equipment_fillCard_sectionTitle => '充填';
+
+  @override
+  String get equipment_fillCard_fillsLeft => '残りの充填';
+
+  @override
+  String get equipment_fillCard_usedOnDives => 'ダイブで使用';
+
+  @override
+  String get equipment_fillCard_pricePerFill => '1回あたりの料金';
+
+  @override
+  String get equipment_fillCard_divesTitle => 'このカードのダイブ';
+
+  @override
+  String equipment_fillCard_otherProfiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '他のプロフィールのダイブで充填$count回',
+      one: '他のプロフィールのダイブで充填$count回',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get enum_equipmentType_computer => 'ダイブコンピューター';

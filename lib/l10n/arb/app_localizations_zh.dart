@@ -11785,6 +11785,32 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_tank_tripCylinderSuggested => '从行程中已充满的气瓶建议';
 
   @override
+  String get diveLog_tank_fillCardNone => '无';
+
+  @override
+  String diveLog_tank_fillCardSuggest(String card, String fills) {
+    return '使用 $card？（$fills）';
+  }
+
+  @override
+  String diveLog_tank_fillCardLine(String card) {
+    return '充气卡：$card';
+  }
+
+  @override
+  String get diveLog_detail_label_fillsFromCards => '充气卡充气';
+
+  @override
+  String diveLog_fillCard_fillCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次充气',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveLog_tissue_title => '组织饱和度';
 
   @override
@@ -15104,6 +15130,60 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get enum_equipmentType_fillCard => '充气卡';
+
+  @override
+  String equipment_fillCard_left(int left, int capacity) {
+    return '剩余 $left/$capacity 次';
+  }
+
+  @override
+  String equipment_fillCard_used(int count) {
+    return '已用 $count 次';
+  }
+
+  @override
+  String get equipment_fillCard_usedUp => '已用完';
+
+  @override
+  String equipment_fillCard_usedUpOver(int count) {
+    return '已用完，超出 $count 次';
+  }
+
+  @override
+  String equipment_fillCard_expired(String date) {
+    return '已于 $date 到期';
+  }
+
+  @override
+  String get equipment_fillCard_addFill => '增加一次充气';
+
+  @override
+  String get equipment_fillCard_removeFill => '减少一次充气';
+
+  @override
+  String get equipment_fillCard_sectionTitle => '充气';
+
+  @override
+  String get equipment_fillCard_fillsLeft => '剩余充气';
+
+  @override
+  String get equipment_fillCard_usedOnDives => '潜水已用';
+
+  @override
+  String get equipment_fillCard_pricePerFill => '每次充气价格';
+
+  @override
+  String get equipment_fillCard_divesTitle => '使用此卡的潜水';
+
+  @override
+  String equipment_fillCard_otherProfiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '其他档案的潜水使用了 $count 次充气',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get enum_equipmentType_computer => '潜水电脑';
