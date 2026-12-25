@@ -22069,5 +22069,7 @@
   "plannerCanvas_slate_formatPrintable": "可打印",
   "plannerCanvas_slate_formatPrintableSubtitle": "适合打印的高对比度紧凑布局",
   "plannerCanvas_slate_formatGraphic": "图形",
-  "plannerCanvas_slate_formatGraphicSubtitle": "采用规划器风格的可视化布局"
+  "plannerCanvas_slate_formatGraphicSubtitle": "采用规划器风格的可视化布局",
+  "plannerCanvas_setpointFlag": "SP {setpoint}",
+  "divePlanner_segmentList_setpointChange": "设定点切换至 {setpoint} bar"
 }

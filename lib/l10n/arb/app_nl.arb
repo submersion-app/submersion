@@ -22069,5 +22069,7 @@
   "plannerCanvas_slate_formatPrintable": "Afdrukbaar",
   "plannerCanvas_slate_formatPrintableSubtitle": "Compacte indeling met hoog contrast voor afdrukken",
   "plannerCanvas_slate_formatGraphic": "Grafisch",
-  "plannerCanvas_slate_formatGraphicSubtitle": "Visuele indeling in de stijl van de planner"
+  "plannerCanvas_slate_formatGraphicSubtitle": "Visuele indeling in de stijl van de planner",
+  "plannerCanvas_setpointFlag": "SP {setpoint}",
+  "divePlanner_segmentList_setpointChange": "Setpointwissel naar {setpoint} bar"
 }

@@ -22069,5 +22069,7 @@
   "plannerCanvas_slate_formatPrintable": "قابل للطباعة",
   "plannerCanvas_slate_formatPrintableSubtitle": "تخطيط مدمج عالي التباين للطباعة",
   "plannerCanvas_slate_formatGraphic": "رسومي",
-  "plannerCanvas_slate_formatGraphicSubtitle": "تخطيط مرئي بأسلوب المخطط"
+  "plannerCanvas_slate_formatGraphicSubtitle": "تخطيط مرئي بأسلوب المخطط",
+  "plannerCanvas_setpointFlag": "SP {setpoint}",
+  "divePlanner_segmentList_setpointChange": "تغيير نقطة الضبط إلى {setpoint} bar"
 }

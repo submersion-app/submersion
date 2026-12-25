@@ -22069,5 +22069,7 @@
   "plannerCanvas_slate_formatPrintable": "Nyomtatható",
   "plannerCanvas_slate_formatPrintableSubtitle": "Kontrasztos, kompakt elrendezés nyomtatáshoz",
   "plannerCanvas_slate_formatGraphic": "Grafikus",
-  "plannerCanvas_slate_formatGraphicSubtitle": "A tervező felületéhez illő vizuális elrendezés"
+  "plannerCanvas_slate_formatGraphicSubtitle": "A tervező felületéhez illő vizuális elrendezés",
+  "plannerCanvas_setpointFlag": "SP {setpoint}",
+  "divePlanner_segmentList_setpointChange": "Setpoint-váltás erre: {setpoint} bar"
 }

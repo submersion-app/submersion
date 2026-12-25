@@ -22069,5 +22069,7 @@
   "plannerCanvas_slate_formatPrintable": "Imprimível",
   "plannerCanvas_slate_formatPrintableSubtitle": "Layout compacto de alto contraste para impressão",
   "plannerCanvas_slate_formatGraphic": "Gráfico",
-  "plannerCanvas_slate_formatGraphicSubtitle": "Layout visual no estilo do planejador"
+  "plannerCanvas_slate_formatGraphicSubtitle": "Layout visual no estilo do planejador",
+  "plannerCanvas_setpointFlag": "SP {setpoint}",
+  "divePlanner_segmentList_setpointChange": "Troca de setpoint para {setpoint} bar"
 }

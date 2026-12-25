@@ -22069,5 +22069,7 @@
   "plannerCanvas_slate_formatPrintable": "להדפסה",
   "plannerCanvas_slate_formatPrintableSubtitle": "פריסה קומפקטית עם ניגודיות גבוהה להדפסה",
   "plannerCanvas_slate_formatGraphic": "גרפי",
-  "plannerCanvas_slate_formatGraphicSubtitle": "פריסה חזותית בסגנון המתכנן"
+  "plannerCanvas_slate_formatGraphicSubtitle": "פריסה חזותית בסגנון המתכנן",
+  "plannerCanvas_setpointFlag": "SP {setpoint}",
+  "divePlanner_segmentList_setpointChange": "שינוי נקודת כיוון ל-{setpoint} bar"
 }

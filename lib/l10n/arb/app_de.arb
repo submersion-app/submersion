@@ -22194,5 +22194,7 @@
   "plannerCanvas_slate_formatPrintable": "Druckversion",
   "plannerCanvas_slate_formatPrintableSubtitle": "Kompaktes kontrastreiches Layout zum Drucken",
   "plannerCanvas_slate_formatGraphic": "Grafisch",
-  "plannerCanvas_slate_formatGraphicSubtitle": "Visuelles Layout im Stil des Planers"
+  "plannerCanvas_slate_formatGraphicSubtitle": "Visuelles Layout im Stil des Planers",
+  "plannerCanvas_setpointFlag": "SP {setpoint}",
+  "divePlanner_segmentList_setpointChange": "Setpointwechsel zu {setpoint} bar"
 }

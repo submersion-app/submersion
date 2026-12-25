@@ -22068,5 +22068,7 @@
   "plannerCanvas_slate_formatPrintable": "印刷用",
   "plannerCanvas_slate_formatPrintableSubtitle": "印刷向けの高コントラストなコンパクトレイアウト",
   "plannerCanvas_slate_formatGraphic": "グラフィック",
-  "plannerCanvas_slate_formatGraphicSubtitle": "プランナー風のビジュアルレイアウト"
+  "plannerCanvas_slate_formatGraphicSubtitle": "プランナー風のビジュアルレイアウト",
+  "plannerCanvas_setpointFlag": "SP {setpoint}",
+  "divePlanner_segmentList_setpointChange": "セットポイントを{setpoint} barに変更"
 }

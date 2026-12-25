@@ -22069,5 +22069,7 @@
   "plannerCanvas_slate_formatPrintable": "Imprimable",
   "plannerCanvas_slate_formatPrintableSubtitle": "Mise en page compacte à contraste élevé pour l'impression",
   "plannerCanvas_slate_formatGraphic": "Graphique",
-  "plannerCanvas_slate_formatGraphicSubtitle": "Mise en page visuelle inspirée du planificateur"
+  "plannerCanvas_slate_formatGraphicSubtitle": "Mise en page visuelle inspirée du planificateur",
+  "plannerCanvas_setpointFlag": "SP {setpoint}",
+  "divePlanner_segmentList_setpointChange": "Changement de setpoint vers {setpoint} bar"
 }
