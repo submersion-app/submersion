@@ -91,23 +91,6 @@ class TripMediaScanner {
   /// (60 min) — see [defaultPostBufferMinutes].
   static const int defaultBufferMinutes = defaultPreBufferMinutes;
 
-  /// Match a photo timestamp to a dive from a list of dives.
-  ///
-  /// Returns the dive if the photo was taken:
-  /// - During the dive (between entry and exit time), or
-  /// - Within [bufferMinutes] of the dive boundaries (before entry or after exit)
-  ///
-  /// If the photo matches multiple dives, returns the one with the closest
-  /// time boundary. Exact matches (during dive) are preferred over buffer matches.
-  ///
-  /// Falls back to [Dive.dateTime] + [Dive.duration] if entry/exit times are not set.
-  ///
-  /// Returns null if no dive matches.
-  @Deprecated(
-    'Use DivePhotoMatcher.match() instead. This static helper is retained '
-    'only for legacy test coverage; its symmetric 30-minute buffer differs '
-    'from DivePhotoMatcher\'s asymmetric 30 pre / 60 post (per spec).',
-  )
   /// Scan the device gallery for photos within a trip date range.
   ///
   /// [dives] - List of dives in the trip to match photos against.

@@ -20,6 +20,28 @@ void main() {
     material: TankMaterial.steel,
   );
 
+  group('writeTagTo', () {
+    TagNdefPlan? planFor(int maxMessageBytes) =>
+        planPassportMessage(payload, maxMessageBytes: maxMessageBytes);
+
+    test('a write is confirmed by reading the tag back', () async {
+      final tag = FakeTagHandle();
+      final result = await writeTagTo(tag, planFor);
+      expect(tag.writes, 1);
+      expect((result as TagWritten).plan.message, tag.stored);
+    });
+
+    test('a tag that reads back differently was not written', () async {
+      final tag = FakeTagHandle(
+        readBackOverride: NdefMessage(
+          records: [uriRecord('https://example.com/')],
+        ),
+      );
+      expect(await writeTagTo(tag, planFor), isA<TagReadBackMismatch>());
+      expect(tag.writes, 1);
+    });
+  });
+
   group('readPassportFrom', () {
     final text = PassportPayloadCodec.httpsUrl(payload);
 

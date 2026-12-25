@@ -176,6 +176,138 @@ void main() {
     });
   });
 
+  // The takeover reads the placeholder's row afresh, so what a sync did to it
+  // between the clash and the save decides, not the row the clash returned.
+  group('takeOverKey, when the row changed since the clash', () {
+    Future<void> insertComputer() => db
+        .into(db.diveComputers)
+        .insert(
+          DiveComputersCompanion.insert(
+            id: 'dc',
+            name: 'dc',
+            createdAt: 0,
+            updatedAt: 0,
+          ),
+        );
+
+    Future<void> syncDeletes(Transmitter row) =>
+        (db.delete(db.transmitters)..where((t) => t.id.equals(row.id))).go();
+
+    Future<void> syncWrites(Transmitter row, TransmittersCompanion change) =>
+        (db.update(
+          db.transmitters,
+        )..where((t) => t.id.equals(row.id))).write(change);
+
+    test('a placeholder set up meanwhile refuses the save', () async {
+      final placeholder = await registerFromDownload();
+      final unclaimed = await holderOfSerial();
+      await syncWrites(
+        unclaimed,
+        const TransmittersCompanion(isConfigured: Value(true)),
+      );
+
+      await expectLater(
+        repo.takeOverKey(keyOn('mine'), unclaimed),
+        throwsA(
+          isA<TransmitterConflictException>().having(
+            (e) => e.existing.id,
+            'existing',
+            unclaimed.id,
+          ),
+        ),
+      );
+
+      expect((await holderOfSerial()).transmitterEquipmentId, placeholder);
+      expect(await repo.getForEquipment('mine'), isEmpty);
+    });
+
+    test('a placeholder that let the serial go is left alone', () async {
+      final placeholder = await registerFromDownload();
+      final unclaimed = await holderOfSerial();
+      await syncWrites(
+        unclaimed,
+        const TransmittersCompanion(transmitterSerial: Value('99')),
+      );
+
+      final saved = await repo.takeOverKey(keyOn('mine'), unclaimed);
+
+      expect(saved.id, 'new-key');
+      final left = await repo.getById(unclaimed.id);
+      expect(left?.transmitterSerial, '99');
+      expect(left?.transmitterEquipmentId, placeholder);
+      expect(
+        (await repo.getForEquipment('mine')).single.transmitterSerial,
+        serial,
+      );
+    });
+
+    test('a placeholder gone meanwhile saves a new key', () async {
+      await registerFromDownload();
+      final unclaimed = await holderOfSerial();
+      await syncDeletes(unclaimed);
+
+      final saved = await repo.takeOverKey(keyOn('mine'), unclaimed);
+
+      expect(saved.id, 'new-key');
+      expect((await repo.getById('new-key'))?.transmitterSerial, serial);
+    });
+
+    test('a placeholder gone meanwhile saves the edited key', () async {
+      await registerFromDownload();
+      await repo.create(
+        keyOn('mine', id: 'typed-key', transmitterSerial: '076287'),
+      );
+      final editing = await repo.getById('typed-key');
+      final unclaimed = await holderOfSerial();
+      await syncDeletes(unclaimed);
+
+      final saved = await repo.takeOverKey(
+        editing!.copyWith(transmitterSerial: serial),
+        unclaimed,
+      );
+
+      expect(saved.id, 'typed-key');
+      expect((await repo.getById('typed-key'))?.transmitterSerial, serial);
+      // The key was edited in place, so no deletion may reach the peers.
+      final logged = await (db.select(
+        db.deletionLog,
+      )..where((t) => t.recordId.equals('typed-key'))).get();
+      expect(logged, isEmpty);
+    });
+
+    test('a clash with a third entry refuses before anything moves', () async {
+      final placeholder = await registerFromDownload();
+      await insertComputer();
+      await insertItem('third', name: 'Third');
+      await repo.create(
+        keyOn(
+          'third',
+          id: 'third-key',
+          transmitterSerial: null,
+          diveComputerId: 'dc',
+          channelIndex: 2,
+        ),
+      );
+
+      await expectLater(
+        repo.takeOverKey(
+          keyOn('mine', diveComputerId: 'dc', channelIndex: 2),
+          await holderOfSerial(),
+        ),
+        throwsA(
+          isA<TransmitterConflictException>().having(
+            (e) => e.existing.id,
+            'existing',
+            'third-key',
+          ),
+        ),
+      );
+
+      expect((await holderOfSerial()).transmitterEquipmentId, placeholder);
+      expect(await repo.getForEquipment('mine'), isEmpty);
+    });
+  });
+
   // Inside an editor's sitting the key is written in its transaction, and
   // the fold, its own History entry, runs after the commit (issue #4527).
   group('writeTransmitterKey and foldTakenOverPlaceholder', () {

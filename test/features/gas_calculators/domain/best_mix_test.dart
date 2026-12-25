@@ -320,6 +320,15 @@ void main() {
       expect(withDensity.recommended.exceedsCriticalDensity, isFalse);
     });
 
+    test('density-driven helium rounds up to 1 percent, not 5', () {
+      // The limit needs between 46 and 47 percent at 70 m: a 5 percent step
+      // would give 50, and rounding to nearest could leave the mix too dense.
+      final r = tec(70, densityAware: true);
+      expect(r.heliumDriver, HeliumDriver.density);
+      expect(r.recommended.mix.he, 47);
+      expect(r.recommended.exceedsCriticalDensity, isFalse);
+    });
+
     test('both reasons active report HeliumDriver.both', () {
       final r = tec(90, endLimit: 30, densityAware: true);
       expect(r.recommended.mix.isTrimix, isTrue);

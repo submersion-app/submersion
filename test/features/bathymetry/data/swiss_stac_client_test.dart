@@ -13,7 +13,62 @@ void main() {
   const overlappingBbox = [8.535, 47.235, 8.555, 47.255];
   const decoyBbox = [9.5, 46.0, 9.51, 46.01];
 
-  group('SwissStacClient.findAsset', () {
+  group('SwissStacClient.findAssetCandidates', () {
+    Future<List<SwissBathyAsset>> candidatesFor(Map<String, Object?> item) =>
+        SwissStacClient(
+          client: MockClient(
+            (_) async => http.Response(
+              jsonEncode({
+                'features': [
+                  {'bbox': overlappingBbox, ...item},
+                ],
+              }),
+              200,
+            ),
+          ),
+        ).findAssetCandidates(
+          collectionId: 'ch.swisstopo.swissbathy3d',
+          bbox: bbox,
+        );
+
+    test('picks an ESRI ASCII grid asset over an XYZ one', () async {
+      // The XYZ archive comes first, so taking the first zip would fail.
+      final asset = (await candidatesFor({
+        'assets': {
+          'xyz': {'href': 'https://example.org/tile_2685_1240.xyz.zip'},
+          'grid': {'href': 'https://example.org/tile_2685_1240_grid.zip'},
+        },
+      })).single;
+      expect(asset.format, 'esri-ascii');
+      expect(asset.href, 'https://example.org/tile_2685_1240_grid.zip');
+    });
+
+    test('the version token is the datetime, then "updated", then '
+        '"created"', () async {
+      Future<String?> tokenFor(Map<String, String>? properties) async =>
+          (await candidatesFor({
+            'properties': ?properties,
+            'assets': {
+              'grid': {'href': 'https://example.org/tile_grid.zip'},
+            },
+          })).single.datetime;
+
+      const datetime = '2023-05-01T00:00:00Z';
+      const updated = '2022-01-01T00:00:00Z';
+      const created = '2021-01-01T00:00:00Z';
+      expect(
+        await tokenFor({
+          'created': created,
+          'updated': updated,
+          'datetime': datetime,
+        }),
+        datetime,
+      );
+      expect(await tokenFor({'created': created, 'updated': updated}), updated);
+      expect(await tokenFor({'created': created}), created);
+      expect(await tokenFor(null), isNull);
+    });
+
     test('skips a feature whose bbox contains non-numeric coordinates instead '
         'of throwing a raw TypeError, and still returns the valid candidates '
         'around it', () async {
@@ -46,9 +101,7 @@ void main() {
       );
       expect(candidates.map((a) => a.href), ['https://example.org/valid.zip']);
     });
-  });
 
-  group('SwissStacClient.findAssetCandidates', () {
     test(
       'returns every bbox-overlapping feature, not just the first',
       () async {
