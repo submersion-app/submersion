@@ -107507,6 +107507,90 @@ abstract class AppLocalizations {
   /// **'Append to description'**
   String get rules_picker_appendDescription;
 
+  /// Action picker heading of the group of actions about: Lists
+  ///
+  /// In en, this message translates to:
+  /// **'Lists'**
+  String get rules_pickerGroup_lists;
+
+  /// Action picker heading of the group of actions about: Dive and statistics
+  ///
+  /// In en, this message translates to:
+  /// **'Dive and statistics'**
+  String get rules_pickerGroup_diveStats;
+
+  /// Action picker heading of the group of actions about: Organization
+  ///
+  /// In en, this message translates to:
+  /// **'Organization'**
+  String get rules_pickerGroup_organization;
+
+  /// Action picker heading of the group of actions about: Water and conditions
+  ///
+  /// In en, this message translates to:
+  /// **'Water and conditions'**
+  String get rules_pickerGroup_waterConditions;
+
+  /// Action picker heading of the group of actions about: Weather
+  ///
+  /// In en, this message translates to:
+  /// **'Weather'**
+  String get rules_pickerGroup_weather;
+
+  /// Action picker heading of the group of actions about: Deco and dive computer
+  ///
+  /// In en, this message translates to:
+  /// **'Deco and dive computer'**
+  String get rules_pickerGroup_decoComputer;
+
+  /// Action picker heading of the group of actions about: Dive mode and rebreather
+  ///
+  /// In en, this message translates to:
+  /// **'Dive mode and rebreather'**
+  String get rules_pickerGroup_rebreather;
+
+  /// Action picker heading of the group of actions about: Equipment
+  ///
+  /// In en, this message translates to:
+  /// **'Equipment'**
+  String get rules_pickerGroup_equipment;
+
+  /// Action picker heading of the group of actions about: Notes
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get rules_pickerGroup_notes;
+
+  /// Action picker heading of the group of actions about: Location
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get rules_pickerGroup_location;
+
+  /// Action picker heading of the group of actions about: Dive site
+  ///
+  /// In en, this message translates to:
+  /// **'Dive site'**
+  String get rules_pickerGroup_site;
+
+  /// Action picker heading of the group of actions about: Access and safety
+  ///
+  /// In en, this message translates to:
+  /// **'Access and safety'**
+  String get rules_pickerGroup_accessSafety;
+
+  /// Action picker heading of the group of actions about: Description
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get rules_pickerGroup_description;
+
+  /// Shown in the action picker when the search matches no action
+  ///
+  /// In en, this message translates to:
+  /// **'No action matches'**
+  String get rules_picker_noMatch;
+
   /// Label of a set-field action's value input
   ///
   /// In en, this message translates to:

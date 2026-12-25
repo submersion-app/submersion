@@ -69905,6 +69905,48 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rules_picker_appendDescription => 'إلحاق بالوصف';
 
   @override
+  String get rules_pickerGroup_lists => 'القوائم';
+
+  @override
+  String get rules_pickerGroup_diveStats => 'الغوصة والإحصاءات';
+
+  @override
+  String get rules_pickerGroup_organization => 'التنظيم';
+
+  @override
+  String get rules_pickerGroup_waterConditions => 'المياه والظروف';
+
+  @override
+  String get rules_pickerGroup_weather => 'الطقس';
+
+  @override
+  String get rules_pickerGroup_decoComputer => 'تخفيف الضغط وحاسوب الغوص';
+
+  @override
+  String get rules_pickerGroup_rebreather => 'وضع الغوص وجهاز إعادة التنفس';
+
+  @override
+  String get rules_pickerGroup_equipment => 'المعدات';
+
+  @override
+  String get rules_pickerGroup_notes => 'الملاحظات';
+
+  @override
+  String get rules_pickerGroup_location => 'الموقع';
+
+  @override
+  String get rules_pickerGroup_site => 'موقع الغوص';
+
+  @override
+  String get rules_pickerGroup_accessSafety => 'الوصول والسلامة';
+
+  @override
+  String get rules_pickerGroup_description => 'الوصف';
+
+  @override
+  String get rules_picker_noMatch => 'لا يوجد إجراء مطابق';
+
+  @override
   String get rules_actionEditor_value => 'القيمة';
 
   @override

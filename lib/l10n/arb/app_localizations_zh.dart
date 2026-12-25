@@ -64585,6 +64585,48 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rules_picker_appendDescription => '追加到描述';
 
   @override
+  String get rules_pickerGroup_lists => '列表';
+
+  @override
+  String get rules_pickerGroup_diveStats => '潜水与统计';
+
+  @override
+  String get rules_pickerGroup_organization => '组织';
+
+  @override
+  String get rules_pickerGroup_waterConditions => '水域与条件';
+
+  @override
+  String get rules_pickerGroup_weather => '天气';
+
+  @override
+  String get rules_pickerGroup_decoComputer => '减压与潜水电脑';
+
+  @override
+  String get rules_pickerGroup_rebreather => '潜水模式与循环呼吸器';
+
+  @override
+  String get rules_pickerGroup_equipment => '装备';
+
+  @override
+  String get rules_pickerGroup_notes => '备注';
+
+  @override
+  String get rules_pickerGroup_location => '位置';
+
+  @override
+  String get rules_pickerGroup_site => '潜点';
+
+  @override
+  String get rules_pickerGroup_accessSafety => '交通与安全';
+
+  @override
+  String get rules_pickerGroup_description => '描述';
+
+  @override
+  String get rules_picker_noMatch => '没有匹配的操作';
+
+  @override
   String get rules_actionEditor_value => '值';
 
   @override

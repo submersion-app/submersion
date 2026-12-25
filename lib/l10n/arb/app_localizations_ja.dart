@@ -65959,6 +65959,48 @@ class AppLocalizationsJa extends AppLocalizations {
   String get rules_picker_appendDescription => '説明に追記';
 
   @override
+  String get rules_pickerGroup_lists => 'リスト';
+
+  @override
+  String get rules_pickerGroup_diveStats => 'ダイブと統計';
+
+  @override
+  String get rules_pickerGroup_organization => '手配';
+
+  @override
+  String get rules_pickerGroup_waterConditions => '水と海況';
+
+  @override
+  String get rules_pickerGroup_weather => '天気';
+
+  @override
+  String get rules_pickerGroup_decoComputer => '減圧とダイブコンピューター';
+
+  @override
+  String get rules_pickerGroup_rebreather => 'ダイブモードとリブリーザー';
+
+  @override
+  String get rules_pickerGroup_equipment => '器材';
+
+  @override
+  String get rules_pickerGroup_notes => 'メモ';
+
+  @override
+  String get rules_pickerGroup_location => '場所';
+
+  @override
+  String get rules_pickerGroup_site => 'ダイブサイト';
+
+  @override
+  String get rules_pickerGroup_accessSafety => 'アクセスと安全';
+
+  @override
+  String get rules_pickerGroup_description => '説明';
+
+  @override
+  String get rules_picker_noMatch => '一致するアクションはありません';
+
+  @override
   String get rules_actionEditor_value => '値';
 
   @override
