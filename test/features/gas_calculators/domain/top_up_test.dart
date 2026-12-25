@@ -102,4 +102,11 @@ void main() {
       throwsBlend(BlendError.implausibleStartMix),
     );
   });
+
+  test('rejects a pressure no gauge can show', () {
+    for (final bar in [-1.0, double.nan, double.infinity]) {
+      expect(() => topUp(from: bar), throwsArgumentError);
+      expect(() => topUp(to: bar), throwsArgumentError);
+    }
+  });
 }

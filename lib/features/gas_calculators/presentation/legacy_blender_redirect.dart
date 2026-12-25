@@ -17,7 +17,15 @@ String? legacyBlenderRedirect(Uri uri) {
   }
   if (uri.path == kGasCalculatorsRoutePrefix &&
       uri.queryParameters['calc'] == kLegacyBlenderId) {
-    return '$kGasBlenderRoutePrefix?calc=$kTrimixBlenderId';
+    return uri
+        .replace(
+          path: kGasBlenderRoutePrefix,
+          queryParameters: {
+            ...uri.queryParametersAll,
+            'calc': kTrimixBlenderId,
+          },
+        )
+        .toString();
   }
   return null;
 }

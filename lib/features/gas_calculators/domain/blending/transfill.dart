@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     show GasMix;
 import 'package:submersion/features/gas_calculators/domain/blending/top_up.dart'
-    show isPureNitrogen;
+    show checkPressure, isPureNitrogen;
 import 'package:submersion/features/gas_calculators/domain/blending/equation_of_state.dart';
 import 'package:submersion/features/gas_calculators/domain/gas_blender.dart';
 
@@ -78,6 +78,8 @@ class TransfillResult {
   final bool increaseReached;
 }
 
+/// The state after the transfer. Throws [TransfillException] for input that
+/// describes none, and [ArgumentError] for a pressure no gauge can show.
 TransfillResult computeTransfill(TransfillInputs inputs) {
   final model = inputs.model;
   final storageMix = inputs.storageMix;
@@ -88,6 +90,8 @@ TransfillResult computeTransfill(TransfillInputs inputs) {
   final vReceiver = inputs.receiverLiters;
   final increase = inputs.increaseBar;
 
+  checkPressure(pStorage, 'storagePressureBar');
+  checkPressure(pReceiver, 'receiverPressureBar');
   if (!isValidGasMix(storageMix) || !isValidGasMix(receiverMix)) {
     throw const TransfillException(TransfillError.invalidMix);
   }

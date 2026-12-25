@@ -24,6 +24,17 @@ void main() {
     );
   });
 
+  test('a redirect keeps the other query parameters', () {
+    expect(
+      redirect('/planning/gas-calculators?calc=blender&source=a&source=b'),
+      '/planning/gas-blender?calc=trimix&source=a&source=b',
+    );
+    expect(
+      redirect('/planning/gas-calculators/blender?source=a'),
+      '/planning/gas-blender/trimix?source=a',
+    );
+  });
+
   test('every other location stays where it is', () {
     for (final location in [
       '/planning/gas-calculators',

@@ -46,7 +46,8 @@ class TopUpResult {
 }
 
 /// The mix in the cylinder after topping it up. Throws [BlendException] for
-/// the same input errors as [computeBlend].
+/// the same input errors as [computeBlend], and [ArgumentError] for a pressure
+/// no gauge can show.
 TopUpResult computeTopUp(TopUpInputs inputs) {
   final pi = inputs.startPressureBar;
   final pf = inputs.endPressureBar;
@@ -54,6 +55,8 @@ TopUpResult computeTopUp(TopUpInputs inputs) {
   final gas = inputs.fillGas;
   final model = inputs.model;
 
+  checkPressure(pi, 'startPressureBar');
+  checkPressure(pf, 'endPressureBar');
   if (!isValidGasMix(start) || !isValidGasMix(gas)) {
     throw const BlendException(BlendError.invalidMix);
   }
@@ -99,6 +102,14 @@ TopUpResult computeTopUp(TopUpInputs inputs) {
         ? pf
         : pressureAt(model, startMol + added, mix, fillK),
   );
+}
+
+/// Throws unless [bar] is finite and not negative. The forms never pass on
+/// anything else, so it is a caller's mistake rather than a diver's entry.
+void checkPressure(double bar, String name) {
+  if (!bar.isFinite || bar < 0) {
+    throw ArgumentError.value(bar, name, 'must be finite and not negative');
+  }
 }
 
 /// Whether [mix] holds neither oxygen nor helium. No fill station stocks it.

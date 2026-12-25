@@ -129,4 +129,11 @@ void main() {
       throwsTransfill(TransfillError.implausibleMix),
     );
   });
+
+  test('rejects a pressure no gauge can show', () {
+    for (final bar in [-1.0, double.nan, double.infinity]) {
+      expect(() => transfill(storageBar: bar), throwsArgumentError);
+      expect(() => transfill(receiverBar: bar), throwsArgumentError);
+    }
+  });
 }
