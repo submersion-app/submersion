@@ -15,9 +15,10 @@ import 'package:submersion/features/equipment/domain/entities/equipment_item.dar
 ///
 /// Wanted gear (#2025) never joined the kit, but it is just as absent from
 /// it, so it is badged Wanted (never Retired): a wishlist part still linked
-/// into an assembly must not read as fitted.
+/// into an assembly must not read as fitted. Gear the diver does not own
+/// (#3326) is badged Not owned for the same reason.
 EquipmentStatus? departedStatusOf(EquipmentItem item) {
-  if (item.isWanted) return EquipmentStatus.wanted;
+  if (item.isOutsideKit) return item.status;
   if (item.status == EquipmentStatus.sold) return EquipmentStatus.sold;
   if (item.status == EquipmentStatus.lost) return EquipmentStatus.lost;
   if (item.status == EquipmentStatus.retired || !item.isActive) {
