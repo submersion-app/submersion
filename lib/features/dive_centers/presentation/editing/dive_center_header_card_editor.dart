@@ -5,7 +5,9 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_affiliations_editor.dart';
+import 'package:submersion/features/dive_centers/presentation/editing/dive_center_autofill.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_edit_fields.dart';
+import 'package:submersion/features/dive_centers/presentation/editing/dive_center_search_button.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_logo_field.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/profile_photo/profile_photo_picker.dart';
@@ -98,10 +100,9 @@ class _DiveCenterHeaderCardEditorState
         if (diveCenterAddressLine(session.working) != address) return;
         // Coordinates set meanwhile, by the diver or another lookup, stand.
         if (session.valueOf(diveCenterCoordinatesField) != null) return;
-        session.set(diveCenterCoordinatesField, (
-          latitude: result.latitude,
-          longitude: result.longitude,
-        ));
+        final found = (latitude: result.latitude, longitude: result.longitude);
+        rememberAddressCoordinates(session, found);
+        session.set(diveCenterCoordinatesField, found);
       } catch (_) {
         // The automatic lookup says nothing; the Map card looks up on ask.
       }
@@ -187,7 +188,9 @@ class _DiveCenterHeaderCardEditorState
                     : null,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: Spacing.s8),
+            DiveCenterSearchButton(session: _session),
+            const SizedBox(height: Spacing.s16),
             _rating(context),
             const SizedBox(height: 16),
             Text(

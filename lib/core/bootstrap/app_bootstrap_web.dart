@@ -54,6 +54,7 @@ Future<void> bootstrapWeb({
   // so crashes are diagnosable from the user-shared log (issue #318).
   installGlobalErrorHandlers();
   registerBundledLicenses();
+  followHostedLookupSettings();
 
   // Store videos from Google Drive and WebDAV stream through this worker
   // (issue #4162). Started now, not awaited, so it controls the page by

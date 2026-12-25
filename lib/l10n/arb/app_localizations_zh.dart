@@ -7312,6 +7312,50 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveCenters_import_searchTitle => '搜索潜水中心';
 
   @override
+  String get diveCenters_search_title => '搜索详细信息';
+
+  @override
+  String get diveCenters_search_field => '名称和城镇';
+
+  @override
+  String get diveCenters_search_submit => '搜索';
+
+  @override
+  String get diveCenters_search_searching => '正在搜索 OpenStreetMap';
+
+  @override
+  String get diveCenters_search_diveBusinesses => '潜水商家';
+
+  @override
+  String get diveCenters_search_otherPlaces => '其他地点';
+
+  @override
+  String get diveCenters_search_noMatches => '没有匹配项';
+
+  @override
+  String get diveCenters_search_noMatchesHint => '请添加城镇名，或尝试更短的名称。';
+
+  @override
+  String get diveCenters_search_failed => '无法连接 OpenStreetMap';
+
+  @override
+  String diveCenters_search_filled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已填写 $count 项信息',
+      one: '已填写 1 项信息',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveCenters_search_nothingToFill => '没有新的信息可填写';
+
+  @override
+  String get diveCenters_search_undo => '撤消';
+
+  @override
   String get diveCenters_label_alreadyImported => '已导入';
 
   @override

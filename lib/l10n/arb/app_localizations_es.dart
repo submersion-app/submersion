@@ -7731,6 +7731,53 @@ class AppLocalizationsEs extends AppLocalizations {
   String get diveCenters_import_searchTitle => 'Buscar Centros de Buceo';
 
   @override
+  String get diveCenters_search_title => 'Buscar datos';
+
+  @override
+  String get diveCenters_search_field => 'Nombre y localidad';
+
+  @override
+  String get diveCenters_search_submit => 'Buscar';
+
+  @override
+  String get diveCenters_search_searching => 'Buscando en OpenStreetMap';
+
+  @override
+  String get diveCenters_search_diveBusinesses => 'Negocios de buceo';
+
+  @override
+  String get diveCenters_search_otherPlaces => 'Otros lugares';
+
+  @override
+  String get diveCenters_search_noMatches => 'Sin coincidencias';
+
+  @override
+  String get diveCenters_search_noMatchesHint =>
+      'Añade una localidad o prueba con un nombre más corto.';
+
+  @override
+  String get diveCenters_search_failed =>
+      'No se pudo conectar con OpenStreetMap';
+
+  @override
+  String diveCenters_search_filled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count datos completados',
+      one: '1 dato completado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveCenters_search_nothingToFill =>
+      'No hay datos nuevos que completar';
+
+  @override
+  String get diveCenters_search_undo => 'Deshacer';
+
+  @override
   String get diveCenters_label_alreadyImported => 'Ya Importado';
 
   @override
