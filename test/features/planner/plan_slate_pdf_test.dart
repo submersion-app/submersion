@@ -6,6 +6,7 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/planner/data/services/plan_slate_pdf_service.dart';
+import 'package:submersion/features/planner/data/services/plan_slate_overhead.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/domain/entities/plan_annotation.dart';
@@ -13,6 +14,8 @@ import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/services/bailout_solver.dart';
 import 'package:submersion/features/planner/domain/services/contingency_service.dart';
 import 'package:submersion/features/planner/domain/services/plan_engine.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
+import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
 import 'package:submersion/features/planner/domain/services/range_table_service.dart';
 import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_export_files.dart';
@@ -74,6 +77,52 @@ final _labels = PlanSlateLabels(
   noEligibleBailoutGas: (depth, deepestMod) => 'No gas: $depth, $deepestMod',
 );
 
+final _overheadLabels = PlanSlateLabels(
+  runtimeTable: _labels.runtimeTable,
+  gasPlan: _labels.gasPlan,
+  contingencies: _labels.contingencies,
+  lostGasLabel: _labels.lostGasLabel,
+  rangeTable: _labels.rangeTable,
+  bailout: _labels.bailout,
+  duration: _labels.duration,
+  depth: _labels.depth,
+  runtime: _labels.runtime,
+  gas: _labels.gas,
+  turnAt: _labels.turnAt,
+  minGas: _labels.minGas,
+  problemSolving: _labels.problemSolving,
+  noTurnRule: _labels.noTurnRule,
+  noStartPressure: _labels.noStartPressure,
+  noVolume: _labels.noVolume,
+  base: _labels.base,
+  notes: _labels.notes,
+  note: _labels.note,
+  minutes: _labels.minutes,
+  maxPrefix: _labels.maxPrefix,
+  noEligibleBailoutGas: _labels.noEligibleBailoutGas,
+  overhead: PlanSlateOverheadLabels(
+    team: 'Team',
+    diver: 'Diver',
+    start: 'Start',
+    turn: 'Turn',
+    atTurn: 'At turn',
+    worstCase: 'Worst case',
+    you: 'You',
+    defaultName: (number) => 'Diver $number',
+    sketch: 'Route',
+    entrance: 'Entrance',
+    turnMark: 'Turn',
+    assumptions: (rule, stress, minutes) => '$rule | $stress | $minutes',
+    noRule: 'No rule',
+    turnAt: (minutes) => 'Turn at $minutes min',
+    turnEnd: (minutes) => 'Turn at end, $minutes min',
+    turnNoRule: 'No turn rule',
+    adjusted: (fraction) => 'Adjusted $fraction',
+    disclaimer: 'Plan, not a guarantee.',
+    warning: (issue, units) => issue.message,
+  ),
+);
+
 domain.DivePlan _plan({domain.PlanMode mode = domain.PlanMode.oc}) {
   return domain.DivePlan(
     id: 'plan-1',
@@ -107,6 +156,63 @@ domain.DivePlan _plan({domain.PlanMode mode = domain.PlanMode.oc}) {
   );
 }
 
+PlanSegment _overheadSegment(String id, int seconds, int order) => PlanSegment(
+  id: id,
+  targetDepth: 15,
+  durationSeconds: seconds,
+  tankId: 'back',
+  gasMix: _air,
+  order: order,
+);
+
+domain.DivePlan _overheadPlan() => withOverheadSegments(
+  domain.DivePlan(
+    id: 'cave',
+    name: 'Cave',
+    mode: domain.PlanMode.oc,
+    turnPressureRule: domain.TurnPressureRule.thirds,
+    sacBottom: 15,
+    sacStressed: 30,
+    reservePressure: 50,
+    tanks: const [
+      DiveTank(
+        id: 'back',
+        volume: 24,
+        startPressure: 230,
+        gasMix: _air,
+        role: TankRole.backGas,
+      ),
+    ],
+    segments: [
+      _overheadSegment('main', 900, 0),
+      _overheadSegment('side', 300, 1),
+      _overheadSegment('on', 600, 2),
+    ],
+    overhead: const PlanOverhead(
+      team: [
+        OverheadBuddy(
+          id: 'buddy',
+          name: '',
+          sacLitersPerMinute: 25,
+          cylinderLiters: 12,
+          startBar: 200,
+          reserveBar: 50,
+        ),
+      ],
+      markers: [
+        RouteMarker(
+          id: 'turn',
+          afterSegmentId: 'main',
+          kind: RouteMarkerKind.turnBack,
+          label: 'T1',
+        ),
+      ],
+    ),
+    createdAt: DateTime(2026, 7, 5),
+    updatedAt: DateTime(2026, 7, 5),
+  ),
+);
+
 Future<List<int>> _build(
   domain.DivePlan plan, {
   List<PlanSlateProfilePoint> profile = const [],
@@ -115,6 +221,7 @@ Future<List<int>> _build(
   RangeTable? rangeTable,
   BailoutOutcome? bailout,
   PlanOutcome? outcome,
+  PlanSlateLabels? labels,
 }) {
   const engine = PlanEngine();
   const contingency = ContingencyService();
@@ -128,7 +235,7 @@ Future<List<int>> _build(
     rangeTable: rangeTable ?? rangeService.compute(plan),
     bailout: bailout ?? const BailoutSolver().solve(plan),
     units: const UnitFormatter(AppSettings()),
-    labels: _labels,
+    labels: labels ?? _labels,
     deviationDepthDelta: plan.deviationDepthDelta ?? 5.0,
     deviationTimeMinutes: plan.deviationTimeMinutes ?? 5,
     gfLow: plan.gfLow ?? 50,
@@ -254,6 +361,27 @@ void main() {
       settings: const [PlanSlateSetting('Last stop', '6 m')],
     );
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+  });
+
+  test('graphic settings-only slate renders without a range table', () async {
+    final bytes = await _build(
+      _plan(),
+      rangeTable: const RangeTable(depthDeltas: [], timeDeltas: [], cells: []),
+      settings: const [PlanSlateSetting('Last stop', '6 m')],
+      format: PlanSlatePdfFormat.graphic,
+    );
+    expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+  });
+
+  test('printable and graphic slates render overhead team sections', () async {
+    final printable = await _build(_overheadPlan(), labels: _overheadLabels);
+    final graphic = await _build(
+      _overheadPlan(),
+      labels: _overheadLabels,
+      format: PlanSlatePdfFormat.graphic,
+    );
+    expect(String.fromCharCodes(printable.take(5)), '%PDF-');
+    expect(String.fromCharCodes(graphic.take(5)), '%PDF-');
   });
 
   test('localized PDF labels replace prime minute marks', () {
@@ -625,6 +753,13 @@ void main() {
           percentUsed: 1,
           turnPressureGap: PlanGasLimitGap.noStartPressure,
           minGasGap: PlanGasLimitGap.noVolume,
+        ),
+        const PlanTankUsage(
+          tankId: 'min-no-start',
+          litersUsed: 10,
+          percentUsed: 1,
+          turnPressureBar: 100,
+          minGasGap: PlanGasLimitGap.noStartPressure,
         ),
         const PlanTankUsage(
           tankId: 'computed',

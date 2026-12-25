@@ -244,6 +244,33 @@ void main() {
     expect(sharePlatform.calls, hasLength(1));
   });
 
+  testWidgets(
+    'slate export prints a resolved standard turn rule and salinity',
+    (tester) async {
+      tester.view.physicalSize = const Size(1400, 1000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        harness(
+          settings: const AppSettings(
+            plannerTurnPressureRule: domain.TurnPressureRule.thirds,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(PlanCanvasPage)),
+      );
+      loadPlan(container, ordinaryOcPlan().copyWith(salinityPpt: 34.5));
+      await tester.pumpAndSettle();
+
+      await exportFromOverflow(tester, 'Export slate (PDF)', format: 'Graphic');
+      expect(sharePlatform.calls, hasLength(1));
+    },
+  );
+
   testWidgets('leaving the canvas while the slate waits still delivers it', (
     tester,
   ) async {

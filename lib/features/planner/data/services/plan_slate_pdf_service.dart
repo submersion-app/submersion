@@ -517,7 +517,7 @@ class PlanSlatePdfService {
         _printablePair(
           _printableSection(
             labels.cylinders,
-            _cylinderTable(plan, outcome, units, labels, graphic: false),
+            _cylinderTable(plan, outcome, units, labels),
           ),
           _printableSection(
             labels.bailout,
@@ -529,7 +529,7 @@ class PlanSlatePdfService {
         ),
       ] else ...[
         _sectionTitle(labels.cylinders),
-        _cylinderTable(plan, outcome, units, labels, graphic: false),
+        _cylinderTable(plan, outcome, units, labels),
       ],
       pw.SizedBox(height: 10),
       _printablePair(
@@ -539,7 +539,7 @@ class PlanSlatePdfService {
         ),
         _printableSection(
           labels.gasPlan,
-          _gasTable(plan, outcome, units, labels, graphic: false),
+          _gasTable(plan, outcome, units, labels),
         ),
       ),
       if (plan.annotations.isNotEmpty) ...[
@@ -1288,25 +1288,19 @@ class PlanSlatePdfService {
     domain.DivePlan plan,
     PlanOutcome outcome,
     UnitFormatter units,
-    PlanSlateLabels labels, {
-    required bool graphic,
-  }) {
+    PlanSlateLabels labels,
+  ) {
     final usageByTank = {
       for (final usage in outcome.tankUsages) usage.tankId: usage,
     };
 
     pw.Widget cell(String text, {bool header = false}) => pw.Container(
-      color: graphic && header ? PdfColor.fromHex('#1565C0') : null,
-      padding: pw.EdgeInsets.symmetric(
-        horizontal: graphic ? 4 : 2,
-        vertical: graphic ? 2 : 1,
-      ),
+      padding: const pw.EdgeInsets.symmetric(horizontal: 2, vertical: 1),
       child: pw.Text(
         text,
         style: pw.TextStyle(
-          fontSize: graphic ? 8 : 7.2,
+          fontSize: 7.2,
           fontWeight: header ? pw.FontWeight.bold : null,
-          color: graphic && header ? PdfColors.white : null,
         ),
       ),
     );
@@ -1662,9 +1656,8 @@ class PlanSlatePdfService {
     domain.DivePlan plan,
     PlanOutcome outcome,
     UnitFormatter units,
-    PlanSlateLabels labels, {
-    required bool graphic,
-  }) {
+    PlanSlateLabels labels,
+  ) {
     String tankLabel(String tankId) {
       final tank = plan.tanks.where((t) => t.id == tankId).firstOrNull;
       if (tank == null) return '--';
@@ -1672,17 +1665,12 @@ class PlanSlatePdfService {
     }
 
     pw.Widget cell(String text, {bool header = false}) => pw.Container(
-      color: graphic && header ? PdfColor.fromHex('#1565C0') : null,
-      padding: pw.EdgeInsets.symmetric(
-        horizontal: graphic ? 4 : 2,
-        vertical: graphic ? 2 : 1,
-      ),
+      padding: const pw.EdgeInsets.symmetric(horizontal: 2, vertical: 1),
       child: pw.Text(
         text,
         style: pw.TextStyle(
-          fontSize: graphic ? 9 : 7.5,
+          fontSize: 7.5,
           fontWeight: header ? pw.FontWeight.bold : null,
-          color: graphic && header ? PdfColors.white : null,
         ),
       ),
     );
