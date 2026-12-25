@@ -232,11 +232,18 @@ class DiveMirrorService {
     // Other Divers too, and Other Diver, which describes someone else,
     // never becomes the target's own role. A target who was Solo dived with
     // nobody either (issue #5978), but keeps Solo as their own role.
+    final targetWasSolo = targetRoleIds.contains(DiveRole.soloId);
     final targetWasNoBuddy =
-        targetRoleIds.contains(DiveRole.soloId) ||
-        targetRoleIds.any(DiveRole.othersOnlyIds.contains);
+        targetWasSolo || targetRoleIds.any(DiveRole.othersOnlyIds.contains);
     if (targetWasNoBuddy) {
-      sourceRoleIds = [...sourceRoleIds, DiveRole.otherDiverId];
+      // The owner of a Solo target is Solo in turn, so the target's buddy
+      // rankings count the owner as the owner's count the target. Solo
+      // stands beside no other role, so an owner who holds one keeps it as
+      // an Other Diver.
+      final ownerHasRole = sourceRoleIds.any((id) => id != DiveRole.buddyId);
+      sourceRoleIds = targetWasSolo && !ownerHasRole
+          ? const [DiveRole.soloId]
+          : [...sourceRoleIds, DiveRole.otherDiverId];
       targetRoleIds = [
         for (final id in targetRoleIds)
           if (!DiveRole.othersOnlyIds.contains(id)) id,

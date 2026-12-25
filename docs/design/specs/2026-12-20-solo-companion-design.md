@@ -42,9 +42,12 @@ not linked.
 `DiveMirrorService` gives a companion's profile its own copy of a dive and
 swaps the two people's roles. Both copies must give the same answer, so:
 
-- A target who was Solo on the source was not the owner's buddy. Like the
-  copy of an Other Diver (#5361), theirs lists the owner and everyone else
-  as Other Divers. They keep Solo as their own role.
+- A target who was Solo on the source was not the owner's buddy. They keep
+  Solo as their own role, and the owner is Solo on their copy, so each one's
+  buddy rankings count the other. Solo stands beside no other role, so an
+  owner with a role such as Instructor keeps it as an Other Diver instead,
+  whom the rankings leave out. Everyone else on the dive is an Other Diver,
+  as on the copy of an Other Diver (#5361).
 - The owner's own Solo is never their role on the copy of a real buddy: a
   recorded buddy wins over Solo on the source, so the owner is a plain Buddy
   there.
@@ -82,11 +85,14 @@ swaps the two people's roles. Both copies must give the same answer, so:
    leaves it stored, so the dive would otherwise lose its buddy the moment an
    Other Diver was added. Names match as the free-text conversion matches
    them (`legacyNameKey`), and a name that begins with the whole of the other
-   ("Kai", "Kai Berg") is the same person. Rejected: ignoring the text on any
-   dive with a linked person, as the dive page does when it decides what to
-   show. Known limit: a companion renamed to something unrelated after the
-   import no longer matches the text, so the dive reads as a buddy dive, as
-   it did before.
+   ("Kai", "Kai Berg") is the same person. Each linked person accounts for
+   one name, so a linked "Kai" is not both "Kai Berg" and "Kai Lund". A
+   linked name with a separator in it ("Berg, Kai") also matches by its
+   parts, but only exactly, so it does not cover "Kai Lund". Rejected:
+   ignoring the text on any dive with a linked person, as the dive page does
+   when it decides what to show. Known limit: a companion renamed to
+   something unrelated after the import no longer matches the text, so the
+   dive reads as a buddy dive, as it did before.
 7. **Parameter binding.** Chosen: the Solo id is written into the SQL as a
    constant, like `buddyLinkCountsSql` writes Other Diver. Rejected: keeping
    it as a bound parameter, which made every caller put it first in its
