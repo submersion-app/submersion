@@ -7337,108 +7337,13 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get decoCalculator_addToPlanner => 'Agregar al Planificador';
-
-  @override
-  String decoCalculator_bottomTimeSemantics(Object time) {
-    return 'Tiempo de fondo: $time minutos';
-  }
-
-  @override
-  String get decoCalculator_createPlanTooltip =>
-      'Crear un plan de inmersión con los parámetros actuales';
-
-  @override
-  String decoCalculator_createdPlanSnackbar(
-    Object depth,
-    Object depthSymbol,
-    Object time,
-    Object gasMixName,
-  ) {
-    return 'Plan creado: $depth$depthSymbol por ${time}min en $gasMixName';
-  }
-
-  @override
-  String get decoCalculator_customMixTrimix => 'Mezcla Personalizada (Trimix)';
-
-  @override
-  String decoCalculator_depthSemantics(Object depth, Object depthSymbol) {
-    return 'Profundidad: $depth $depthSymbol';
-  }
-
-  @override
   String get decoCalculator_diveParameters => 'Parámetros de Inmersión';
-
-  @override
-  String get decoCalculator_endCaution => 'Precaución';
-
-  @override
-  String get decoCalculator_endDanger => 'Peligro';
-
-  @override
-  String get decoCalculator_endSafe => 'Seguro';
-
-  @override
-  String get decoCalculator_field_bottomTime => 'Tiempo de Fondo';
-
-  @override
-  String get decoCalculator_field_depth => 'Profundidad';
-
-  @override
-  String get decoCalculator_field_gasMix => 'Mezcla de Gas';
-
-  @override
-  String get decoCalculator_gasSafety => 'Seguridad del Gas';
-
-  @override
-  String get decoCalculator_hideCustomMix => 'Ocultar Mezcla Personalizada';
-
-  @override
-  String get decoCalculator_hideCustomMixSemantics =>
-      'Ocultar selector de mezcla de gas personalizada';
-
-  @override
-  String get decoCalculator_modExceeded => 'MOD Excedida';
-
-  @override
-  String get decoCalculator_modSafe => 'MOD Segura';
-
-  @override
-  String get decoCalculator_ppO2Caution => 'ppO2 Precaución';
-
-  @override
-  String get decoCalculator_ppO2Danger => 'ppO2 Peligro';
-
-  @override
-  String get decoCalculator_ppO2Hypoxic => 'ppO2 Hipóxica';
-
-  @override
-  String get decoCalculator_ppO2Safe => 'ppO2 Segura';
-
-  @override
-  String get decoCalculator_resetToDefaults =>
-      'Restablecer valores predeterminados';
-
-  @override
-  String get decoCalculator_showCustomMixSemantics =>
-      'Mostrar selector de mezcla de gas personalizada';
-
-  @override
-  String decoCalculator_timeValueMin(Object time) {
-    return '$time min';
-  }
-
-  @override
-  String get decoCalculator_title => 'Calculadora de Descompresión';
 
   @override
   String get decoCalculator_waterType => 'Tipo de agua';
 
   @override
   String get decoCalculator_waterType_custom => 'Personalizado';
-
-  @override
-  String get decoCalculator_waterType_standard => 'Estándar';
 
   @override
   String diveCenters_accessibility_markerLabel(Object name) {
@@ -25471,13 +25376,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get planning_appBar_title => 'Planificación';
 
   @override
-  String get planning_card_decoCalculator_subtitle =>
-      'Planifica inmersiones con paradas de descompresión';
-
-  @override
-  String get planning_card_decoCalculator_title => 'Calculadora de deco';
-
-  @override
   String get planning_card_divePlanner_subtitle =>
       'Crea planes de inmersión multinivel';
 
@@ -27641,9 +27539,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get navShortcut_offlineMaps => 'Mapas sin conexión';
-
-  @override
-  String get navShortcut_short_deco => 'Deco';
 
   @override
   String get navShortcut_short_gasCalculators => 'Calc. gas';
@@ -73400,14 +73295,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get info_calculators_blender_howToUse =>
       'Introduce lo que ya hay en la botella y la mezcla objetivo. La última etapa de toda mezcla es analizar la mezcla terminada.';
-
-  @override
-  String get info_decoCalculator_summary =>
-      'Una inmersión a un solo nivel pasada por el modelo Buhlmann ZHL-16C, con sus límites de gas, paradas y carga tisular.';
-
-  @override
-  String get info_decoCalculator_howToUse =>
-      'Fija la profundidad, el tiempo, el gas y las condiciones del agua. Los límites del gas, las paradas y el gráfico de tejidos se actualizan con cada cambio. El tiempo cuenta desde que se deja la superficie, así que el descenso a la velocidad de descenso del planificador forma parte de él.';
 
   @override
   String get info_surfaceIntervalTool_summary =>

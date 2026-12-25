@@ -7225,107 +7225,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get decoCalculator_addToPlanner => 'Add to Planner';
-
-  @override
-  String decoCalculator_bottomTimeSemantics(Object time) {
-    return 'Bottom time: $time minutes';
-  }
-
-  @override
-  String get decoCalculator_createPlanTooltip =>
-      'Create a dive plan from current parameters';
-
-  @override
-  String decoCalculator_createdPlanSnackbar(
-    Object depth,
-    Object depthSymbol,
-    Object time,
-    Object gasMixName,
-  ) {
-    return 'Created plan: $depth$depthSymbol for ${time}min on $gasMixName';
-  }
-
-  @override
-  String get decoCalculator_customMixTrimix => 'Custom Mix (Trimix)';
-
-  @override
-  String decoCalculator_depthSemantics(Object depth, Object depthSymbol) {
-    return 'Depth: $depth $depthSymbol';
-  }
-
-  @override
   String get decoCalculator_diveParameters => 'Dive Parameters';
-
-  @override
-  String get decoCalculator_endCaution => 'Caution';
-
-  @override
-  String get decoCalculator_endDanger => 'Danger';
-
-  @override
-  String get decoCalculator_endSafe => 'Safe';
-
-  @override
-  String get decoCalculator_field_bottomTime => 'Bottom Time';
-
-  @override
-  String get decoCalculator_field_depth => 'Depth';
-
-  @override
-  String get decoCalculator_field_gasMix => 'Gas Mix';
-
-  @override
-  String get decoCalculator_gasSafety => 'Gas Safety';
-
-  @override
-  String get decoCalculator_hideCustomMix => 'Hide Custom Mix';
-
-  @override
-  String get decoCalculator_hideCustomMixSemantics =>
-      'Hide custom gas mix selector';
-
-  @override
-  String get decoCalculator_modExceeded => 'MOD Exceeded';
-
-  @override
-  String get decoCalculator_modSafe => 'MOD Safe';
-
-  @override
-  String get decoCalculator_ppO2Caution => 'ppO2 Caution';
-
-  @override
-  String get decoCalculator_ppO2Danger => 'ppO2 Danger';
-
-  @override
-  String get decoCalculator_ppO2Hypoxic => 'ppO2 Hypoxic';
-
-  @override
-  String get decoCalculator_ppO2Safe => 'ppO2 Safe';
-
-  @override
-  String get decoCalculator_resetToDefaults => 'Reset to defaults';
-
-  @override
-  String get decoCalculator_showCustomMixSemantics =>
-      'Show custom gas mix selector';
-
-  @override
-  String decoCalculator_timeValueMin(Object time) {
-    return '$time min';
-  }
-
-  @override
-  String get decoCalculator_title => 'Deco Calculator';
 
   @override
   String get decoCalculator_waterType => 'Water type';
 
   @override
   String get decoCalculator_waterType_custom => 'Custom';
-
-  @override
-  String get decoCalculator_waterType_standard => 'Standard';
 
   @override
   String diveCenters_accessibility_markerLabel(Object name) {
@@ -25116,13 +25022,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planning_appBar_title => 'Planning';
 
   @override
-  String get planning_card_decoCalculator_subtitle =>
-      'Plan dives with decompression stops';
-
-  @override
-  String get planning_card_decoCalculator_title => 'Deco Calculator';
-
-  @override
   String get planning_card_divePlanner_subtitle =>
       'Create multi-level dive plans';
 
@@ -27253,9 +27152,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navShortcut_offlineMaps => 'Offline maps';
-
-  @override
-  String get navShortcut_short_deco => 'Deco';
 
   @override
   String get navShortcut_short_gasCalculators => 'Gas calcs';
@@ -72255,14 +72151,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get info_calculators_blender_howToUse =>
       'Enter what is already in the cylinder and the target mix. The last step of every blend is analyzing the finished mix.';
-
-  @override
-  String get info_decoCalculator_summary =>
-      'A single-level dive run through the Buhlmann ZHL-16C model, showing its gas limits, stops and tissue loading.';
-
-  @override
-  String get info_decoCalculator_howToUse =>
-      'Set the depth, the time, the gas and the water conditions. The gas limits, the stops and the tissue chart update as each value changes. The time counts from leaving the surface, so the descent at the planner\'s descent rate is part of it.';
 
   @override
   String get info_surfaceIntervalTool_summary =>
