@@ -135,6 +135,16 @@ void main() {
       expect(nameOf('Caf&#xE9; &quot;Wall&quot; &lt;2&gt;'), 'Café "Wall" <2>');
     });
 
+    test('is cut where no site name reaches', () {
+      final name = nameOf('${'Reef ' * 200}end')!;
+      expect(name.length, lessThanOrEqualTo(200));
+      expect(name, startsWith('Reef Reef'));
+      expect(name, isNot(endsWith(' ')));
+      // Never through the middle of a character outside the basic plane.
+      final fish = nameOf(String.fromCharCodes(List.filled(300, 0x1F41F)))!;
+      expect(fish.runes.length, 200);
+    });
+
     test('is none when blank or not text', () {
       expect(nameOf('   '), isNull);
       expect(nameOf(42), isNull);

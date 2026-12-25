@@ -22,17 +22,22 @@ class FakeSsiSiteFetch implements SsiSiteFetchService {
     asked.add(site);
     return site.answer.future;
   }
+
+  @override
+  void close() {}
 }
 
 /// One position the sheet asked the place of.
 typedef AskedPlace = ({double latitude, double longitude, String language});
 
 /// A place lookup that answers [place], or throws when there is none, and
-/// keeps what it was asked.
+/// keeps what it was asked. It holds each answer until [gate] completes
+/// when one is set.
 class FakePlaceLookup implements LocationService {
-  FakePlaceLookup([this.place]);
+  FakePlaceLookup([this.place, this.gate]);
 
   final PlaceLookup? place;
+  final Completer<void>? gate;
   final asked = <AskedPlace>[];
 
   @override
@@ -46,6 +51,7 @@ class FakePlaceLookup implements LocationService {
       longitude: longitude,
       language: languageCode,
     ));
+    await gate?.future;
     return place ?? (throw Exception('The place lookup broke'));
   }
 

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -54,15 +55,33 @@ class SsiSiteFetchService {
   static const _maxRedirects = 3;
   static const _redirectStatuses = {301, 302, 303, 307, 308};
 
+  /// Ten times a site page as the locator serves it (375 KB in December
+  /// 2026). More than this is not a site page, and is not kept in memory.
+  static const _maxPageBytes = 4 * 1024 * 1024;
+
+  static final _digits = RegExp(r'^[0-9]+$');
+
   final http.Client _client;
 
   /// How long one request may take, its answer read.
   final Duration _timeout;
 
-  /// The site numbered [id] on the locator.
+  bool _closed = false;
+
+  /// Closes the client. A read still running ends as failed, and is not
+  /// logged as a failure: it was abandoned, not refused.
+  void close() {
+    _closed = true;
+    _client.close();
+  }
+
+  /// The site numbered [id] on the locator. Anything but digits is asked
+  /// of nobody: the address is built from [id], and must name a site.
   Future<SsiSiteFetch> fetch(String id) async {
+    final number = _digits.hasMatch(id) ? ssiSiteIdOf(id) : null;
+    if (number == null) return const SsiSiteFetchFailed();
     try {
-      var url = ssiSitePageUrl(id);
+      var url = ssiSitePageUrl(number);
       for (var hops = 0; ; hops++) {
         final response = await _get(url);
         final status = response.statusCode;
@@ -78,16 +97,18 @@ class SsiSiteFetchService {
         if (status != 200) throw _Refused(status);
         final site = readSsiSitePage(
           utf8.decode(response.bodyBytes, allowMalformed: true),
-          id: id,
+          id: number,
         );
         if (site == null) throw const FormatException('No place on the page');
         return SsiSiteFound(site);
       }
     } on Exception catch (e, stackTrace) {
-      _log.warning(
-        'SSI dive site read failed: ${_reasonOf(e)}',
-        stackTrace: stackTrace,
-      );
+      if (!_closed) {
+        _log.warning(
+          'SSI dive site read failed: ${_reasonOf(e)}',
+          stackTrace: stackTrace,
+        );
+      }
       return const SsiSiteFetchFailed();
     }
   }
@@ -96,10 +117,22 @@ class SsiSiteFetchService {
     final request = http.Request('GET', url)
       ..followRedirects = false
       ..headers['User-Agent'] = LocationService.userAgent;
-    return _client
-        .send(request)
-        .then(http.Response.fromStream)
-        .timeout(_timeout);
+    return _client.send(request).then(_bounded).timeout(_timeout);
+  }
+
+  /// [streamed] read whole, unless it is larger than a site page can be.
+  static Future<http.Response> _bounded(http.StreamedResponse streamed) async {
+    if ((streamed.contentLength ?? 0) > _maxPageBytes) throw const _TooLarge();
+    final bytes = BytesBuilder(copy: false);
+    await for (final chunk in streamed.stream) {
+      bytes.add(chunk);
+      if (bytes.length > _maxPageBytes) throw const _TooLarge();
+    }
+    return http.Response.bytes(
+      bytes.takeBytes(),
+      streamed.statusCode,
+      headers: streamed.headers,
+    );
   }
 
   /// Where [response] sends the request, which must still be the locator.
@@ -127,6 +160,7 @@ class SsiSiteFetchService {
   static String _reasonOf(Exception e) => switch (e) {
     _Refused(:final status) => 'status $status',
     _Misdirected() => 'redirect not followed',
+    _TooLarge() => 'page too large',
     TimeoutException() => 'no answer in time',
     FormatException() => 'unreadable page',
     http.ClientException() => 'no connection',
@@ -144,4 +178,9 @@ class _Refused implements Exception {
 /// A redirect with no address, off the locator, or one too many.
 class _Misdirected implements Exception {
   const _Misdirected();
+}
+
+/// An answer larger than a site page can be.
+class _TooLarge implements Exception {
+  const _TooLarge();
 }

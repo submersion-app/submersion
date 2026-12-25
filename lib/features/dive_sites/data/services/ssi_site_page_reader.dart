@@ -21,6 +21,10 @@ final _block = RegExp(
 final _entity = RegExp(r'&(#[xX][0-9a-fA-F]{1,6}|#[0-9]{1,7}|[a-zA-Z]+);');
 final _whitespace = RegExp(r'\s+');
 
+/// Longer than any dive site's name. The page is another party's text, and
+/// a name is drawn in every list row and title it reaches.
+const _maxNameLength = 200;
+
 const _namedEntities = {
   'amp': '&',
   'lt': '<',
@@ -101,7 +105,11 @@ String? _nameOf(Object? value) {
       .replaceAllMapped(_entity, (match) => _decoded(match) ?? match[0]!)
       .replaceAll(_whitespace, ' ')
       .trim();
-  return name.isEmpty ? null : name;
+  if (name.isEmpty) return null;
+  final runes = name.runes;
+  if (runes.length <= _maxNameLength) return name;
+  // By code point, so a character outside the basic plane is never halved.
+  return String.fromCharCodes(runes.take(_maxNameLength)).trimRight();
 }
 
 /// The character an HTML entity stands for, or null to leave it as written.

@@ -182,13 +182,14 @@ from.
 ### Filling a dive site from SSI
 
 When you add or edit a dive site, **From SSI** on its Location card asks
-scubago.com, SSI's dive site locator, for one dive site's public page. Tapping
-Fill sends that site's number, taken from the link or number you entered, and
-nothing else: nothing about you or your dives, and nothing while you type.
-scubago.com sees that number and the IP address the request came from. If your
-site has no position yet, the position SSI gives is then looked up on
-OpenStreetMap Nominatim for its place names, as any position is. From SSI is
-not in the web app.
+scubago.com, SSI's dive site locator, for one dive site's public page. Each
+time you start a read, with Fill, Enter or Try again, it sends that site's
+number, taken from the link or number you entered, and nothing else: nothing
+about you or your dives, and nothing while you type. scubago.com sees that
+number and the IP address the request came from. If your site has no position
+yet, it takes the one SSI gives, and that position is then sent to
+OpenStreetMap Nominatim for its place names and to Open-Meteo for its
+altitude, as any position you give a site is. From SSI is not in the web app.
 
 ### Where place lookups are sent
 

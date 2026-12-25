@@ -7,7 +7,7 @@ import 'package:submersion/features/dive_sites/data/services/ssi_site_fetch_serv
 final ssiSiteFetchServiceProvider = Provider.autoDispose<SsiSiteFetchService>((
   ref,
 ) {
-  final client = createPlatformHttpClient();
-  ref.onDispose(client.close);
-  return SsiSiteFetchService(client: client);
+  final service = SsiSiteFetchService(client: createPlatformHttpClient());
+  ref.onDispose(service.close);
+  return service;
 });

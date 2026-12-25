@@ -1,6 +1,15 @@
 # Dive site "From SSI" Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task, in the session that holds it. Steps use checkbox (`- [ ]`) syntax for tracking.
+> Executed inline, task by task, test first. Steps use checkboxes.
+
+**As built:** the button is left out of a browser by a device capability,
+`DeviceCapabilities.ssiSiteFill` (false in the web table), as
+`docs/developer/web.md` asks, and not by `HostPlatform.isWeb` or the
+`offerSsiFill` argument Task 6 names. Each locale file gained 11 strings, not
+the 12 Task 4 says. `PRIVACY.md` gained a section and no table row: that table
+lists features that send a site's coordinates. The review after the PR added
+a link with no scheme, numbers with leading zeros, a limit on the place
+lookup, on the page's size and on a name's length; the spec has them.
 
 **Goal:** A diver pastes an SSI dive site link or number on a site's Location card and the site's empty name, position, Website and place names are filled in.
 

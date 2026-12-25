@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -234,6 +236,27 @@ void main() {
     await ask(tester, _link);
     await answer(tester, SsiSiteFound(_site));
 
+    expect(closed, 1);
+    expect(picked?.site, _site);
+    expect(picked?.place, isNull);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a place lookup that takes too long does not hold the site', (
+    tester,
+  ) async {
+    places = FakePlaceLookup(_place, Completer<void>());
+    await open(tester);
+    await ask(tester, _link);
+    ssi.asked.single.answer.complete(SsiSiteFound(_site));
+    await tester.pump();
+
+    await tester.pump(const Duration(seconds: 7));
+    expect(closed, 0);
+    expect(find.text(l.diveSites_ssiFill_reading), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
     expect(closed, 1);
     expect(picked?.site, _site);
     expect(picked?.place, isNull);

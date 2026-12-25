@@ -13,17 +13,25 @@ const _maxDigits = 12;
 
 final _digitsOnly = RegExp('^[0-9]{1,$_maxDigits}\$');
 final _trailingDigits = RegExp(r'(?:^|[^0-9])([0-9]+)$');
+final _leadingZeros = RegExp('^0+(?=[0-9])');
+
+/// [digits] as the locator writes a site's number: 0107845 and 107845 are
+/// one site, and a page names it the second way.
+String _number(String digits) => digits.replaceFirst(_leadingZeros, '');
 
 /// Whether [url] is on SSI's locator, over https.
 bool isSsiHost(Uri url) =>
     url.isScheme('https') && _hosts.contains(url.host.toLowerCase());
 
 /// The number of the SSI dive site [text] names: digits alone, or a link to
-/// the site's page on the locator. Null for anything else.
+/// the site's page on the locator, with or without its scheme (a link
+/// copied from a message often has none). Null for anything else.
 String? ssiSiteIdOf(String text) {
   final trimmed = text.trim();
-  if (_digitsOnly.hasMatch(trimmed)) return trimmed;
-  final url = Uri.tryParse(trimmed);
+  if (_digitsOnly.hasMatch(trimmed)) return _number(trimmed);
+  final url = Uri.tryParse(
+    trimmed.contains('://') ? trimmed : 'https://$trimmed',
+  );
   if (url == null || !(url.isScheme('https') || url.isScheme('http'))) {
     return null;
   }
@@ -39,7 +47,7 @@ String? ssiSiteIdOf(String text) {
   }
   final digits = _trailingDigits.firstMatch(segments[at + 2])?.group(1);
   if (digits == null || digits.length > _maxDigits) return null;
-  return digits;
+  return _number(digits);
 }
 
 /// The page of site [id] on the locator. English, whatever the diver's

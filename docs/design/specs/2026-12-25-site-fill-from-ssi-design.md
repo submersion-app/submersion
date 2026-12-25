@@ -108,11 +108,11 @@ one of those is busy, as they are for each other. It is not built on the web.
 - Fill, or Enter, reads the box. Fill is off while the box is blank or a read
   is running. Typing alone never asks SSI anything.
 - While it reads, the box and Fill are off and a progress line shows.
-- What the box may hold: digits alone, or an `http` or `https` link whose
-  host is `scubago.com` or `www.scubago.com` and whose path holds
-  `/explore/divesite/` followed by a segment that ends in digits (with or
-  without a language segment before `explore`). Surrounding spaces are
-  dropped. Anything else is "That isn't an SSI dive site link or number",
+- What the box may hold: digits alone, or a link, with an `http` or `https`
+  scheme or with none, whose host is `scubago.com` or `www.scubago.com` and
+  whose path holds `/explore/divesite/` followed by a segment that ends in
+  digits (with or without a language segment before `explore`). Surrounding
+  spaces are dropped, and so are zeros that lead the number. Anything else is "That isn't an SSI dive site link or number",
   said under the box without asking SSI.
 - Three outcomes stay in the sheet, each in its own words: that one; "SSI
   has no dive site with that number" (the redirect to the 404 page); and
@@ -137,8 +137,10 @@ one of those is busy, as they are for each other. It is not built on the web.
   in. A place with neither a name nor a position is unreadable.
 - Before the sheet closes, a place with a position also gets the app's own
   place lookup (`LocationService.reverseGeocode`, in the diver's place name
-  language), as "Use my location" does. A lookup that fails or finds nothing
-  does not stop the fill.
+  language), as "Use my location" does. A lookup that fails, finds nothing,
+  or takes more than 8 seconds does not stop the fill.
+- An answer of more than 4 MB, about ten times a site page, is unreadable
+  and is not kept. A name is cut at 200 characters.
 - The log names the reason a read failed (status, timeout, unreadable) and
   never the link or number the diver entered.
 

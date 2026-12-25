@@ -11,6 +11,12 @@ void main() {
       'https://www.scubago.com/en/explore/divesite/laje-dois-irmos-107845',
       'http://scubago.com/explore/divesite/107845',
       'https://WWW.Scubago.com/de/explore/divesite/laje-dois-irmos-107845/?utm=x#top',
+      // As copied from a message, or typed: no scheme.
+      'www.scubago.com/en/explore/divesite/laje-dois-irmos-107845',
+      'scubago.com/explore/divesite/107845',
+      // The same site, however many zeros lead its number.
+      '0107845',
+      'https://www.scubago.com/en/explore/divesite/laje-dois-irmos-000107845',
     ]) {
       test('reads the site from "${text.trim()}"', () {
         expect(ssiSiteIdOf(text), '107845');
@@ -31,14 +37,21 @@ void main() {
       'https://www.scubago.com/en/explore/divesite/laje-dois-irmos',
       'ftp://www.scubago.com/en/explore/divesite/x-107845',
       'https://www.divessi.com/en/locator/divesites',
+      'hello there',
+      'www.scubago.com.example/en/explore/divesite/x-107845',
+      'evil.example/www.scubago.com/en/explore/divesite/x-107845',
+      'www.scubago.com/en/explore/destination/brazil-9749765',
+      'mailto:www.scubago.com/en/explore/divesite/x-107845',
     ]) {
       test('refuses "$text"', () {
         expect(ssiSiteIdOf(text), isNull);
       });
     }
 
-    test('keeps a number as it was typed', () {
-      expect(ssiSiteIdOf('007'), '007');
+    test('reads a number without the zeros that lead it', () {
+      expect(ssiSiteIdOf('007'), '7');
+      expect(ssiSiteIdOf('000'), '0');
+      expect(ssiSiteIdOf('0'), '0');
     });
   });
 

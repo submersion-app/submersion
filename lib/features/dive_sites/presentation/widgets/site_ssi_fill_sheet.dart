@@ -58,6 +58,11 @@ class SiteSsiFillSheet extends ConsumerStatefulWidget {
 }
 
 class _SiteSsiFillSheetState extends ConsumerState<SiteSsiFillSheet> {
+  /// How long a site already read waits for its place names. The lookup
+  /// allows itself far longer, and the names can be looked up from the card
+  /// afterwards; closing the sheet to stop waiting would lose the site.
+  static const _placeLookupLimit = Duration(seconds: 8);
+
   final _text = TextEditingController();
   final _focus = FocusNode();
 
@@ -145,8 +150,8 @@ class _SiteSsiFillSheetState extends ConsumerState<SiteSsiFillSheet> {
   }
 
   /// The place names at [site]'s position, as every other way of placing a
-  /// site looks them up. None found, or a lookup that fails, is no reason
-  /// to hold the site back.
+  /// site looks them up. None found, a lookup that fails, or one that takes
+  /// longer than [_placeLookupLimit], is no reason to hold the site back.
   Future<PlaceLookup?> _placeOf(SsiDiveSite site) async {
     final point = site.location;
     if (!widget.lookUpPlace || point == null) return null;
@@ -157,7 +162,8 @@ class _SiteSsiFillSheetState extends ConsumerState<SiteSsiFillSheet> {
             point.latitude,
             point.longitude,
             languageCode: ref.read(placeNameLanguageProvider),
-          );
+          )
+          .timeout(_placeLookupLimit);
     } on Exception {
       return null;
     }
