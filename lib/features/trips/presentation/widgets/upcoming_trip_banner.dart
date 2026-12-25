@@ -27,9 +27,9 @@ class UpcomingTripBanner extends ConsumerWidget {
   /// the same as the section it sits in (#5384). Defaults to the clock.
   final DateTime? today;
 
-  /// Whether a trip in progress says so. The trip list turns it off for a
-  /// row under its Current Trip header (#5710), and keeps it for a running
-  /// side trip whose larger trip puts it in another section.
+  /// Whether a trip in progress says so. The trip list turns it off for the
+  /// trips its Current Trip header speaks for (#5710), and keeps it for a
+  /// running side trip, whichever section its larger trip puts it in.
   final bool labelInProgress;
 
   const UpcomingTripBanner({

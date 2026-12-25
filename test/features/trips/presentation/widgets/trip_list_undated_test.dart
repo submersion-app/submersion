@@ -16,6 +16,7 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
 import 'package:submersion/shared/models/entity_table_config.dart';
 import 'package:submersion/shared/providers/entity_table_config_providers.dart';
+import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
 
 import '../../../../helpers/mock_providers.dart';
 
@@ -206,6 +207,43 @@ void main() {
 
     expect(find.text(l10n.trips_list_currentSection(1)), findsNothing);
     expect(find.text(l10n.trips_list_inProgress), findsOneWidget);
+  });
+
+  testWidgets('a running side trip under a running larger trip says so', (
+    tester,
+  ) async {
+    // The Current Trip header speaks for the larger trip alone. Of its side
+    // trips one has ended, one is under way and one is still to come, so the
+    // one under way keeps its label.
+    await setSize(tester, const Size(800, 1200));
+    Trip side(String id, String name, int from, int to) =>
+        dated(id, name, from, to).copyWith(parentTripId: 'indonesia');
+    await tester.pumpWidget(
+      _buildTestWidget(
+        overrides: overrides([
+          TripWithStats(trip: dated('indonesia', 'Indonesia', -11, 18)),
+          TripWithStats(trip: side('ended', 'Raja Ampat', -10, -4)),
+          TripWithStats(trip: side('now', 'Komodo', -2, 4)),
+          TripWithStats(trip: side('later', 'Bali', 8, 13)),
+        ]),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.trips_list_currentSection(1)), findsOneWidget);
+    // Once in the list, and in Komodo's row: not in the larger trip's.
+    final label = find.text(l10n.trips_list_inProgress);
+    expect(label, findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.ancestor(
+          of: find.text('Komodo'),
+          matching: find.byType(KeyboardListItem),
+        ),
+        matching: label,
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('two running trips are Current Trips', (tester) async {
