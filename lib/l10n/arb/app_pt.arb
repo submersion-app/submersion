@@ -9003,6 +9003,7 @@
   "settings_conflict_field_shallowAscentRate": "Velocidade de subida entre paradas rasas",
   "settings_conflict_field_sharedComputerIds": "Compartilhado com computadores",
   "settings_conflict_field_extraRegulatorIds": "Reguladores adicionais",
+  "settings_conflict_field_fillCardFills": "Cargas do cartão",
   "settings_conflict_field_shoreSwimM": "Natação até a margem",
   "settings_conflict_field_shoreWalkM": "Caminhada até a margem",
   "settings_conflict_field_shortName": "Nome curto",

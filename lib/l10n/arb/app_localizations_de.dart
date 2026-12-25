@@ -31041,6 +31041,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Zusätzliche Atemregler';
 
   @override
+  String get settings_conflict_field_fillCardFills => 'Füllungen von der Karte';
+
+  @override
   String get settings_conflict_field_shoreSwimM => 'Schwimmstrecke zum Ufer';
 
   @override

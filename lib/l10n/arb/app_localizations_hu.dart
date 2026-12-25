@@ -30943,6 +30943,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settings_conflict_field_extraRegulatorIds => 'További reduktorok';
 
   @override
+  String get settings_conflict_field_fillCardFills => 'Töltések a kártyáról';
+
+  @override
   String get settings_conflict_field_shoreSwimM => 'Úszás a partig';
 
   @override

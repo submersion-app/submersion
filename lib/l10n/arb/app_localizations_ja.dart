@@ -29731,6 +29731,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_extraRegulatorIds => '追加のレギュレーター';
 
   @override
+  String get settings_conflict_field_fillCardFills => 'カードからの充填回数';
+
+  @override
   String get settings_conflict_field_shoreSwimM => 'ビーチからの水面移動';
 
   @override

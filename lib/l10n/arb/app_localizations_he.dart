@@ -30347,6 +30347,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_conflict_field_extraRegulatorIds => 'וסתים נוספים';
 
   @override
+  String get settings_conflict_field_fillCardFills => 'מילויים מהכרטיסייה';
+
+  @override
   String get settings_conflict_field_shoreSwimM => 'שחייה לחוף';
 
   @override

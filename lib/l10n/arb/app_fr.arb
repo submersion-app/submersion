@@ -8717,6 +8717,7 @@
   "settings_conflict_field_shallowAscentRate": "Vitesse de remontée entre les paliers peu profonds",
   "settings_conflict_field_sharedComputerIds": "Partagé avec les ordinateurs",
   "settings_conflict_field_extraRegulatorIds": "Détendeurs supplémentaires",
+  "settings_conflict_field_fillCardFills": "Gonflages de la carte",
   "settings_conflict_field_shoreSwimM": "Nage jusqu'au rivage",
   "settings_conflict_field_shoreWalkM": "Marche jusqu'au rivage",
   "settings_conflict_field_shortName": "Nom court",

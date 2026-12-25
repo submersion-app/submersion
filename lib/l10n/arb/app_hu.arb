@@ -8717,6 +8717,7 @@
   "settings_conflict_field_shallowAscentRate": "Feljövetel sebessége a sekély megállók között",
   "settings_conflict_field_sharedComputerIds": "Megosztva komputerekkel",
   "settings_conflict_field_extraRegulatorIds": "További reduktorok",
+  "settings_conflict_field_fillCardFills": "Töltések a kártyáról",
   "settings_conflict_field_shoreSwimM": "Úszás a partig",
   "settings_conflict_field_shoreWalkM": "Gyaloglás a partig",
   "settings_conflict_field_shortName": "Rövid név",

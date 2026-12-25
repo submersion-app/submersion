@@ -29292,6 +29292,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_extraRegulatorIds => '额外调节器';
 
   @override
+  String get settings_conflict_field_fillCardFills => '充气卡扣除次数';
+
+  @override
   String get settings_conflict_field_shoreSwimM => '游回岸边';
 
   @override

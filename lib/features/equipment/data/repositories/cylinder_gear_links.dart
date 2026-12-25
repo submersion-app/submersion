@@ -8,20 +8,21 @@ import 'package:submersion/features/dive_log/data/repositories/trip_cylinder_lin
 import 'package:submersion/features/dive_log/domain/entities/tank_extra_regulators.dart';
 import 'package:submersion/features/equipment/data/repositories/tank_regulator_sql.dart';
 
-/// Chunk size for the `IN (...)` lists. The select binds each chunk three
-/// times (the cylinder, the first regulator and the extra regulators), so
-/// it must stay under a third of SQLite's ~999 limit.
-const _chunkSize = 300;
+/// Chunk size for the `IN (...)` lists. The select binds each chunk four
+/// times (the cylinder, the first regulator, the extra regulators and the
+/// fill card), so it must stay under a quarter of SQLite's ~999 limit.
+const _chunkSize = 240;
 
 /// Clears every dive tank link to the gear items in [equipmentIds], both the
-/// cylinder's own item (`equipment_id`, written by the transmitter registry)
-/// and the regulators it was breathed from (`regulator_equipment_id` and
-/// `extra_regulator_ids`), and stages each cleared tank for sync. A deleted
+/// cylinder's own item (`equipment_id`, written by the transmitter registry),
+/// the regulators it was breathed from (`regulator_equipment_id` and
+/// `extra_regulator_ids`) and the fill card it was filled from
+/// (`fill_card_id`, issue #6093), and stages each cleared tank for sync. A deleted
 /// first regulator hands its place to the next extra (issue #3375).
 ///
 /// Call it inside the deleting transaction, before the items go. The schema
-/// sets the two id links null on delete (v202, v210), but that write reaches
-/// no peer, and the extras are a JSON list with no foreign key at all.
+/// sets the id links null on delete (v202, v210, v660), but that write reaches
+/// no peer and leaves a card's fill count behind, and the extras are a JSON list with no foreign key at all.
 /// `dive_tanks` has no `updated_at`; staging a tank stamps its `hlc`, and a
 /// pending tank is exported on its own
 /// (SyncDataSerializer.parentGatedChildEntities). The parent dive is
@@ -48,8 +49,9 @@ Future<void> clearCylinderGearLinks(
         .customSelect(
           'SELECT t.id, t.regulator_equipment_id, t.extra_regulator_ids '
           'FROM dive_tanks t WHERE t.equipment_id IN ($marks) '
-          'OR ${tankNamesAnyRegulatorSql('t', marks)}',
-          variables: [...vars, ...vars, ...vars],
+          'OR ${tankNamesAnyRegulatorSql('t', marks)} '
+          'OR t.fill_card_id IN ($marks)',
+          variables: [...vars, ...vars, ...vars, ...vars],
         )
         .get();
     if (tanks.isEmpty) continue;
@@ -60,6 +62,16 @@ Future<void> clearCylinderGearLinks(
       db.diveTanks,
     )..where((t) => t.equipmentId.isIn(chunk))).write(
       DiveTanksCompanion(equipmentId: const Value(null), hlc: Value(clearedAt)),
+    );
+    // The count goes with its card.
+    await (db.update(
+      db.diveTanks,
+    )..where((t) => t.fillCardId.isIn(chunk))).write(
+      DiveTanksCompanion(
+        fillCardId: const Value(null),
+        fillCardFills: const Value(null),
+        hlc: Value(clearedAt),
+      ),
     );
     // A tank with no extras only loses its first regulator: one statement
     // per chunk, as before extras existed.

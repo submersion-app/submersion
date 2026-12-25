@@ -30602,6 +30602,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_conflict_field_extraRegulatorIds => 'Extra regulators';
 
   @override
+  String get settings_conflict_field_fillCardFills => 'Fills from card';
+
+  @override
   String get settings_conflict_field_shoreSwimM => 'Shore swim';
 
   @override

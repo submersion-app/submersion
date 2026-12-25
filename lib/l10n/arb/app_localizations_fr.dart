@@ -31167,6 +31167,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Détendeurs supplémentaires';
 
   @override
+  String get settings_conflict_field_fillCardFills => 'Gonflages de la carte';
+
+  @override
   String get settings_conflict_field_shoreSwimM => 'Nage jusqu\'au rivage';
 
   @override

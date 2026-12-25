@@ -50,4 +50,34 @@ void main() {
       expect(tank.read<String?>('equipment_id'), isNull);
     },
   );
+
+  test('applying a fill card deletion leaves no count behind', () async {
+    final db = DatabaseService.instance.database;
+    await serializer.upsertRecord('equipment', {
+      'id': 'card',
+      'name': 'Nitrox card',
+      'type': 'fillCard',
+      'status': 'active',
+      'purchaseCurrency': 'EUR',
+      'notes': '',
+      'isActive': true,
+      'createdAt': 1000,
+      'updatedAt': 1000,
+    });
+    await db.customStatement(
+      'INSERT INTO dives (id, dive_date_time, created_at, updated_at) '
+      "VALUES ('d1', 1000, 1000, 1000)",
+    );
+    await db.customStatement(
+      'INSERT INTO dive_tanks (id, dive_id, fill_card_id, fill_card_fills) '
+      "VALUES ('t1', 'd1', 'card', 2)",
+    );
+
+    await serializer.deleteRecord('equipment', 'card');
+
+    final tank = await db
+        .customSelect('SELECT fill_card_id, fill_card_fills FROM dive_tanks')
+        .getSingle();
+    expect(tank.data, {'fill_card_id': null, 'fill_card_fills': null});
+  });
 }

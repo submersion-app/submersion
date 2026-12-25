@@ -30911,6 +30911,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settings_conflict_field_extraRegulatorIds => 'Extra ademautomaten';
 
   @override
+  String get settings_conflict_field_fillCardFills => 'Vullingen van de kaart';
+
+  @override
   String get settings_conflict_field_shoreSwimM => 'Zwemmen naar de kant';
 
   @override

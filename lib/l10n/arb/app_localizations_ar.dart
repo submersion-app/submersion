@@ -31488,6 +31488,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_conflict_field_extraRegulatorIds => 'منظمات تنفس إضافية';
 
   @override
+  String get settings_conflict_field_fillCardFills => 'التعبئات من البطاقة';
+
+  @override
   String get settings_conflict_field_shoreSwimM => 'السباحة إلى الشاطئ';
 
   @override

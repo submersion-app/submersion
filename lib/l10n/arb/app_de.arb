@@ -9165,6 +9165,7 @@
   "settings_conflict_field_shallowAscentRate": "Aufstiegsgeschwindigkeit zwischen flachen Stopps",
   "settings_conflict_field_sharedComputerIds": "Geteilt mit Computern",
   "settings_conflict_field_extraRegulatorIds": "Zusätzliche Atemregler",
+  "settings_conflict_field_fillCardFills": "Füllungen von der Karte",
   "settings_conflict_field_shoreSwimM": "Schwimmstrecke zum Ufer",
   "settings_conflict_field_shoreWalkM": "Fußweg zum Ufer",
   "settings_conflict_field_shortName": "Kurzname",

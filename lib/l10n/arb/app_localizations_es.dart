@@ -31103,6 +31103,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Reguladores adicionales';
 
   @override
+  String get settings_conflict_field_fillCardFills => 'Cargas de la tarjeta';
+
+  @override
   String get settings_conflict_field_shoreSwimM => 'Nado hasta la orilla';
 
   @override

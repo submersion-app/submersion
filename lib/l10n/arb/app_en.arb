@@ -18773,6 +18773,7 @@
   "settings_conflict_field_shallowAscentRate": "Ascent rate between shallow stops",
   "settings_conflict_field_sharedComputerIds": "Shared with computers",
   "settings_conflict_field_extraRegulatorIds": "Extra regulators",
+  "settings_conflict_field_fillCardFills": "Fills from card",
   "settings_conflict_field_shoreSwimM": "Shore swim",
   "settings_conflict_field_shoreWalkM": "Shore walk",
   "settings_conflict_field_shortName": "Short name",

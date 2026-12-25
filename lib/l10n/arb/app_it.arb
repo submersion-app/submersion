@@ -8717,6 +8717,7 @@
   "settings_conflict_field_shallowAscentRate": "Velocità di risalita tra le soste poco profonde",
   "settings_conflict_field_sharedComputerIds": "Condiviso con i computer",
   "settings_conflict_field_extraRegulatorIds": "Erogatori aggiuntivi",
+  "settings_conflict_field_fillCardFills": "Ricariche dalla tessera",
   "settings_conflict_field_shoreSwimM": "Nuoto fino alla riva",
   "settings_conflict_field_shoreWalkM": "Cammino fino alla riva",
   "settings_conflict_field_shortName": "Nome breve",

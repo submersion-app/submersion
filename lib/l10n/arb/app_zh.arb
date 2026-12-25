@@ -9145,6 +9145,7 @@
   "settings_conflict_field_shallowAscentRate": "浅停留之间的上升速度",
   "settings_conflict_field_sharedComputerIds": "与电脑共享",
   "settings_conflict_field_extraRegulatorIds": "额外调节器",
+  "settings_conflict_field_fillCardFills": "充气卡扣除次数",
   "settings_conflict_field_shoreSwimM": "游回岸边",
   "settings_conflict_field_shoreWalkM": "步行回岸",
   "settings_conflict_field_shortName": "简称",

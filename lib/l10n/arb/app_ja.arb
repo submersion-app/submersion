@@ -9061,6 +9061,7 @@
   "settings_conflict_field_shallowAscentRate": "浅い停止間の浮上速度",
   "settings_conflict_field_sharedComputerIds": "共有するコンピューター",
   "settings_conflict_field_extraRegulatorIds": "追加のレギュレーター",
+  "settings_conflict_field_fillCardFills": "カードからの充填回数",
   "settings_conflict_field_shoreSwimM": "ビーチからの水面移動",
   "settings_conflict_field_shoreWalkM": "ビーチでの徒歩移動",
   "settings_conflict_field_shortName": "略称",

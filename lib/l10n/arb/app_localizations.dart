@@ -48885,6 +48885,12 @@ abstract class AppLocalizations {
   /// **'Extra regulators'**
   String get settings_conflict_field_extraRegulatorIds;
 
+  /// No description provided for @settings_conflict_field_fillCardFills.
+  ///
+  /// In en, this message translates to:
+  /// **'Fills from card'**
+  String get settings_conflict_field_fillCardFills;
+
   /// No description provided for @settings_conflict_field_shoreSwimM.
   ///
   /// In en, this message translates to:

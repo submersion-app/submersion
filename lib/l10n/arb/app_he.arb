@@ -9007,6 +9007,7 @@
   "settings_conflict_field_shallowAscentRate": "קצב עלייה בין עצירות רדודות",
   "settings_conflict_field_sharedComputerIds": "משותף עם מחשבים",
   "settings_conflict_field_extraRegulatorIds": "וסתים נוספים",
+  "settings_conflict_field_fillCardFills": "מילויים מהכרטיסייה",
   "settings_conflict_field_shoreSwimM": "שחייה לחוף",
   "settings_conflict_field_shoreWalkM": "הליכה לחוף",
   "settings_conflict_field_shortName": "שם מקוצר",

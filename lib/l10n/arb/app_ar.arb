@@ -9003,6 +9003,7 @@
   "settings_conflict_field_shallowAscentRate": "سرعة الصعود بين المحطات الضحلة",
   "settings_conflict_field_sharedComputerIds": "مشترك مع الحواسيب",
   "settings_conflict_field_extraRegulatorIds": "منظمات تنفس إضافية",
+  "settings_conflict_field_fillCardFills": "التعبئات من البطاقة",
   "settings_conflict_field_shoreSwimM": "السباحة إلى الشاطئ",
   "settings_conflict_field_shoreWalkM": "المشي إلى الشاطئ",
   "settings_conflict_field_shortName": "الاسم المختصر",

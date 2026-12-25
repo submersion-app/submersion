@@ -31120,6 +31120,9 @@ class AppLocalizationsIt extends AppLocalizations {
       'Erogatori aggiuntivi';
 
   @override
+  String get settings_conflict_field_fillCardFills => 'Ricariche dalla tessera';
+
+  @override
   String get settings_conflict_field_shoreSwimM => 'Nuoto fino alla riva';
 
   @override

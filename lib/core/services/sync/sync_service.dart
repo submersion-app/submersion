@@ -4233,6 +4233,10 @@ class SyncService {
     'navTracks': {
       'diveId': ['linkMode'],
     },
+    // A fill count says nothing without its card (v660, issue #6093).
+    'diveTanks': {
+      'fillCardId': ['fillCardFills'],
+    },
   };
 
   /// A device that has not connected a shared site library holds no copy of its
@@ -4468,6 +4472,9 @@ class SyncService {
       // v232: the trip cylinder slot; nullable, so a slot the peer never
       // sent, or has deleted, only clears the link.
       (field: 'tripCylinderId', parent: 'tripCylinders', nullable: true),
+      // v660: the fill card (issue #6093); a deleted card clears the link and
+      // the count with it, see [alsoClearedWithParent].
+      (field: 'fillCardId', parent: 'equipment', nullable: true),
       (field: 'computerId', parent: 'diveComputers', nullable: true),
       // v251: the data source the tank row came from (#2716); nullable, as
       // on tank pressure series, so a source the peer deleted only clears

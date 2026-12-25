@@ -9003,6 +9003,7 @@
   "settings_conflict_field_shallowAscentRate": "Opstijgsnelheid tussen ondiepe stops",
   "settings_conflict_field_sharedComputerIds": "Gedeeld met computers",
   "settings_conflict_field_extraRegulatorIds": "Extra ademautomaten",
+  "settings_conflict_field_fillCardFills": "Vullingen van de kaart",
   "settings_conflict_field_shoreSwimM": "Zwemmen naar de kant",
   "settings_conflict_field_shoreWalkM": "Lopen naar de kant",
   "settings_conflict_field_shortName": "Korte naam",
