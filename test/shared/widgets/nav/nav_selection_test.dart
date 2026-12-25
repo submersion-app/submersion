@@ -27,11 +27,11 @@ final _dives = _d('dives', '/dives');
 final _blender = _d(
   'shortcut:gas-blender',
   '/shortcut/gas-blender',
-  extra: ['/planning/gas-calculators/blender'],
+  extra: ['/planning/gas-blender/trimix'],
   selection: const NavSelectionMatch(
-    path: '/planning/gas-calculators',
+    path: '/planning/gas-blender',
     queryKey: 'calc',
-    queryValue: 'blender',
+    queryValue: 'trimix',
   ),
 );
 final _deco = _d(
@@ -60,7 +60,7 @@ void main() {
     });
 
     test('a canonical path outscores its section', () {
-      final uri = Uri.parse('/planning/gas-calculators/blender/invoices');
+      final uri = Uri.parse('/planning/gas-blender/trimix/invoices');
       expect(
         navMatchScore(_blender, uri),
         greaterThan(navMatchScore(_planning, uri)),
@@ -78,7 +78,7 @@ void main() {
     });
 
     test('the desktop selection form of a gas calculator matches it', () {
-      final uri = Uri.parse('/planning/gas-calculators?calc=blender');
+      final uri = Uri.parse('/planning/gas-blender?calc=trimix');
       expect(navMatchScore(_blender, uri), 3);
     });
   });
@@ -87,7 +87,7 @@ void main() {
     test('the shortcut wins over its section', () {
       final rail = [_home, _planning, _blender];
       expect(
-        railSelectedIndex(rail, Uri.parse('/planning/gas-calculators/blender')),
+        railSelectedIndex(rail, Uri.parse('/planning/gas-blender/trimix')),
         2,
       );
       expect(railSelectedIndex(rail, Uri.parse('/planning/no-fly')), 1);
@@ -114,7 +114,7 @@ void main() {
         phoneSelectedIndex(
           primary: [_home, _blender, _dives, _more],
           overflow: [_planning],
-          location: Uri.parse('/planning/gas-calculators/blender'),
+          location: Uri.parse('/planning/gas-blender/trimix'),
         ),
         1,
       );
@@ -125,7 +125,7 @@ void main() {
         phoneSelectedIndex(
           primary: [_home, _planning, _dives, _more],
           overflow: [_blender],
-          location: Uri.parse('/planning/gas-calculators/blender'),
+          location: Uri.parse('/planning/gas-blender/trimix'),
         ),
         3,
       );
@@ -183,18 +183,18 @@ void main() {
     test('the hub opened as a shortcut selects a calculator shortcut', () {
       final rail = [
         _home,
-        shortcut('gas-calculators'),
+        shortcut('gas-blender-hub'),
         shortcut('gas-blender'),
       ];
       expect(
         railSelectedIndex(
           rail,
-          Uri.parse('/shortcut/gas-calculators?calc=blender'),
+          Uri.parse('/shortcut/gas-blender-hub?calc=trimix'),
         ),
         2,
       );
       expect(
-        railSelectedIndex(rail, Uri.parse('/shortcut/gas-calculators')),
+        railSelectedIndex(rail, Uri.parse('/shortcut/gas-blender-hub')),
         1,
       );
     });

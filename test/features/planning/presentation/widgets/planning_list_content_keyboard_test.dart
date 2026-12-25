@@ -36,9 +36,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(opened, ['deco-calculator']);
 
-    // Gas Calculators opens a split view of its own, so Down only rests on it.
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.pumpAndSettle();
+    // Gas Calculators and Gas blender open a split view of their own, so Down
+    // only rests on them.
+    for (var i = 0; i < 2; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+    }
     expect(opened, ['deco-calculator']);
 
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
@@ -46,7 +49,7 @@ void main() {
     expect(opened, ['deco-calculator', 'weight-calculator']);
 
     // Up past the tools reaches the planner, a full page, which waits too.
-    for (var i = 0; i < 3; i++) {
+    for (var i = 0; i < 4; i++) {
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
       await tester.pumpAndSettle();
     }

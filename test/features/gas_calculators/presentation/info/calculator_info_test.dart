@@ -22,7 +22,7 @@ void main() {
       content.terms.map((e) => e.term).toList();
 
   test('every calculator has a summary and how to use', () {
-    for (final id in kGasCalculatorIds) {
+    for (final id in [...kGasCalculatorIds, ...kGasBlenderIds]) {
       final content = calculatorInfo(l10n, units, id);
       expect(content.summary, isNotEmpty, reason: id);
       expect(content.howToUse, isNotEmpty, reason: id);

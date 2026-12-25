@@ -1751,6 +1751,7 @@ void main() {
         'editPlan',
         'decoCalculator',
         'gasCalculators',
+        'gasBlender',
         'weightCalculator',
         'surfaceInterval',
         'noFly',
@@ -1773,6 +1774,13 @@ void main() {
           gasCalculatorPaths,
           contains(id),
           reason: 'gas calculator "$id" is not inside the gated shell',
+        );
+      }
+      for (final id in kGasBlenderIds) {
+        expect(
+          gasCalculatorPaths,
+          contains(id),
+          reason: 'gas blender calculator "$id" is not inside the gated shell',
         );
       }
     });
