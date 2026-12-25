@@ -1,16 +1,19 @@
 import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
+import 'package:submersion/core/services/database_location_service.dart';
+import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/changeset_log/changeset_log_layout.dart';
 import 'package:submersion/core/services/sync/library_epoch_store.dart';
 import 'package:submersion/core/services/sync/peer_device_name_store.dart';
 import 'package:submersion/core/services/sync/sync_clock.dart';
 import 'package:submersion/core/services/sync/sync_preferences.dart'
-    show syncLastProviderPrefsKey;
+    show syncFreshIdentityPendingPrefsKey, syncLastProviderPrefsKey;
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -94,10 +97,24 @@ class SyncInitializer {
     required SharedPreferences prefs,
     AppLocalizations Function()? localizations,
     PeerDeviceNameStore? peerNames,
+    Future<bool> Function()? isDefaultLibraryOpen,
   }) : _syncRepository = syncRepository,
        _prefs = prefs,
+       _isDefaultLibraryOpen =
+           isDefaultLibraryOpen ?? (() => _defaultLibraryIsOpen(prefs)),
        _peerNames = peerNames,
        _localizations = localizations ?? _englishLocalizations;
+
+  /// Whether the open library is the one at the default path, where a copy
+  /// of another install's library is put.
+  final Future<bool> Function() _isDefaultLibraryOpen;
+
+  static Future<bool> _defaultLibraryIsOpen(SharedPreferences prefs) async {
+    final open = DatabaseService.instance.currentPath;
+    if (open == null) return false;
+    final location = DatabaseLocationService(prefs);
+    return p.equals(open, await location.getDefaultDatabasePath());
+  }
 
   /// Get the last used cloud provider type
   CloudProviderType? getLastProvider() => lastCloudProviderFromPrefs(_prefs);
@@ -139,6 +156,10 @@ class SyncInitializer {
   ///   preserve through the re-baseline.
   ///
   /// Outcomes:
+  /// - The library was copied from another install
+  ///   ([syncFreshIdentityPendingPrefsKey]): reset sync and mint an identity,
+  ///   so the two never upload as one device ([DeviceIdentityStatus.copied]).
+  ///   Another library open instead keeps its own, and the copy waits.
   /// - No anchors yet: establish them ([DeviceIdentityStatus.seeded]). A restore
   ///   predating the anchors cannot be detected and needs a one-time manual
   ///   Reset Sync State to recover.
@@ -154,6 +175,17 @@ class SyncInitializer {
     // describe; comparing them would read as a restore (issue #3708).
     if (DemoModeGate.instance.isActive) return DeviceIdentityStatus.demoMode;
     try {
+      if ((_prefs.getBool(syncFreshIdentityPendingPrefsKey) ?? false) &&
+          await _isDefaultLibraryOpen()) {
+        // As the user-facing Reset Sync State does: tombstones are data
+        // history and stay, the other install's transport position goes.
+        await _syncRepository.resetSyncState(clearDeletionLog: false);
+        await adoptFreshIdentity();
+        // Last, so a failure above tries again on the next launch.
+        await _prefs.remove(syncFreshIdentityPendingPrefsKey);
+        return DeviceIdentityStatus.copied;
+      }
+
       final deviceId = await _syncRepository.getDeviceId();
       final dbToken = await _syncRepository.getInstanceToken();
       final mirroredToken = _prefs.getString(_dbInstanceTokenKey);
@@ -636,6 +668,10 @@ enum DeviceIdentityStatus {
   /// or a changed device id: a restore replaced the database. Sync was
   /// re-baselined and the live identity restored.
   rebaselined,
+
+  /// The library is a copy of another install's. Sync was reset and a fresh
+  /// identity adopted, so the copy syncs as a device of its own.
+  copied,
 
   /// Demo mode is on, so the open database is the sample logbook and nothing
   /// was compared, seeded or rotated (issue #3708).

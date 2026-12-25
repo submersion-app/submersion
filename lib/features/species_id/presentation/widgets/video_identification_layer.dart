@@ -14,6 +14,9 @@ import 'package:submersion/features/media/presentation/providers/species_media_p
 import 'package:submersion/features/media/presentation/widgets/video_playhead_builder.dart';
 import 'package:submersion/features/species_id/domain/entities/label_mode.dart';
 import 'package:submersion/features/species_id/domain/services/identification_rules.dart';
+import 'package:submersion/features/species_id/presentation/providers/video_diver_providers.dart';
+import 'package:submersion/features/species_id/domain/services/diver_rules.dart';
+import 'package:submersion/features/species_id/domain/entities/video_detections.dart';
 import 'package:submersion/features/species_id/domain/services/track_labels.dart';
 import 'package:submersion/features/species_id/presentation/providers/label_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
@@ -96,19 +99,31 @@ class VideoIdentificationLayer extends ConsumerWidget {
       for (final s in ref.watch(allSpeciesProvider).value ?? const <Species>[])
         s.id: s,
     };
+    // The divers followed here (issue #5887): an unnamed fish's dot on one
+    // gives way to it, as on a photo.
+    final divers = videoDiversShown(ref, item.id, sitting);
     // Labels follow the playhead frame by frame, not the player's position
     // reports a few times a second (issue #4759).
     return VideoPlayheadBuilder(
       playback: playback,
       builder: (context, value, playhead) {
         if (value.size.isEmpty) return const SizedBox.shrink();
-        final labels = labelsAt(
-          shown,
-          playhead.inMilliseconds,
-          playing: value.isPlaying,
-          mode: mode,
-          unconfirmedSpeciesIds: unconfirmed,
-        );
+        final diverBoxes = [
+          for (final d in divers.labelsAt(playhead.inMilliseconds))
+            DetectedBox(box: d.box, score: 1),
+        ];
+        final labels = [
+          for (final label in labelsAt(
+            shown,
+            playhead.inMilliseconds,
+            playing: value.isPlaying,
+            mode: mode,
+            unconfirmedSpeciesIds: unconfirmed,
+          ))
+            if (label.kind != TrackLabelKind.dot ||
+                !fishDotHiddenBy(label.box, diverBoxes))
+              label,
+        ];
         if (labels.isEmpty) return const SizedBox.shrink();
         // A name picked here is held in the video's sitting until Save
         // (issue #4527): the labels take taps only while it is open.

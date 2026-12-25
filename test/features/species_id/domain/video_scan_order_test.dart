@@ -297,4 +297,50 @@ void main() {
       );
     });
   });
+
+  group('clipToCoverage (issue #5887)', () {
+    test('ends a chunk where the fish stop being scanned', () {
+      expect(
+        clipToCoverage(
+          (startMs: 0, endMs: 10000),
+          fish: ScannedRanges.of([(startMs: 0, endMs: 4000)]),
+          divers: const ScannedRanges(),
+        ),
+        (startMs: 0, endMs: 4000),
+      );
+    });
+
+    test('ends a chunk where the divers start being scanned', () {
+      expect(
+        clipToCoverage(
+          (startMs: 0, endMs: 10000),
+          fish: const ScannedRanges(),
+          divers: ScannedRanges.of([(startMs: 6000, endMs: 9000)]),
+        ),
+        (startMs: 0, endMs: 6000),
+      );
+    });
+
+    test('a chunk the same throughout is unchanged', () {
+      expect(
+        clipToCoverage(
+          (startMs: 0, endMs: 10000),
+          fish: ScannedRanges.of([(startMs: 0, endMs: 10000)]),
+          divers: const ScannedRanges(),
+        ),
+        (startMs: 0, endMs: 10000),
+      );
+    });
+
+    test('without divers it is unchanged', () {
+      expect(
+        clipToCoverage(
+          (startMs: 0, endMs: 10000),
+          fish: ScannedRanges.of([(startMs: 0, endMs: 4000)]),
+          divers: null,
+        ),
+        (startMs: 0, endMs: 10000),
+      );
+    });
+  });
 }

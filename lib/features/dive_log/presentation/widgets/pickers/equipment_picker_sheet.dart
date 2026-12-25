@@ -52,6 +52,10 @@ class EquipmentPickerSheet extends ConsumerStatefulWidget {
   /// bury the gear actually worn. The transmitter registry leaves it off.
   final bool hideSpare;
 
+  /// Leave out [EquipmentStatus.rental] gear (#5838). Set by the one caller
+  /// that picks gear to lend: a rental is not the diver's to lend out.
+  final bool hideRental;
+
   /// Offer a switch that adds retired and sold gear (#3210). Set by the
   /// callers that log what a dive used, where a dive entered after the fact
   /// may well have used gear since retired. The planner, trips and the
@@ -92,6 +96,7 @@ class EquipmentPickerSheet extends ConsumerStatefulWidget {
     required this.selectedEquipmentIds,
     this.typeFilter,
     this.hideSpare = false,
+    this.hideRental = false,
     this.offerLeftKit = false,
     this.hideAssemblyParts = false,
     this.onEquipmentSelected,
@@ -105,11 +110,12 @@ class EquipmentPickerSheet extends ConsumerStatefulWidget {
        );
 
   /// The caller's own constraints on what may be offered, before the
-  /// diver's filter: the [typeFilter] and [hideSpare].
+  /// diver's filter: the [typeFilter], [hideSpare] and [hideRental].
   Iterable<EquipmentItem> _callerAllowed(Iterable<EquipmentItem> equipment) =>
       equipment
           .where((e) => typeFilter == null || e.type == typeFilter)
-          .where((e) => !hideSpare || e.status != EquipmentStatus.spare);
+          .where((e) => !hideSpare || e.status != EquipmentStatus.spare)
+          .where((e) => !hideRental || !e.isRental);
 
   @override
   ConsumerState<EquipmentPickerSheet> createState() =>

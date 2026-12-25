@@ -54,6 +54,10 @@ class BulkAction {
   /// such as "select by date range", and so stay enabled at zero checked.
   final bool alwaysEnabled;
 
+  /// Whether the action changes the logbook, so a view-only browser does not
+  /// offer it (issue #4165). True unless an action only reads.
+  final bool changesData;
+
   /// Extra condition on *which* items are checked, not just how many.
   ///
   /// Count gates cannot express "every checked item is still active" or
@@ -86,6 +90,7 @@ class BulkAction {
     this.maxCount,
     this.isDestructive = false,
     this.alwaysEnabled = false,
+    this.changesData = true,
     this.isEnabled,
     this.exitsSelectionOnComplete = true,
   });

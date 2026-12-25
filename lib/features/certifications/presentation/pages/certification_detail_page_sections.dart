@@ -14,7 +14,7 @@ extension _CertificationDetailSections on _CertificationDetailContent {
             if (value == 'delete') _requestDelete(context, ref);
             if (value == 'archive') _requestArchive(context, ref);
           },
-          itemBuilder: (context) => [
+          itemBuilder: (context) => logbookMenuEntries([
             changeLogHistoryMenuItem(
               context,
               rootTable: 'certifications',
@@ -61,7 +61,7 @@ extension _CertificationDetailSections on _CertificationDetailContent {
                 ],
               ),
             ),
-          ],
+          ]),
         );
 
   Widget _buildCourseSection(BuildContext context, WidgetRef ref) {

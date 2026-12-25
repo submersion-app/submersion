@@ -390,7 +390,7 @@ both.
 
 | Platform | Minimum |
 |----------|---------|
-| iOS | 15.0 |
+| iOS | 15.0 (widget and Live Activity: 16.2) |
 | Android | 8.0 (API 26) |
 | macOS | 12.0 |
 | Windows | 10 |

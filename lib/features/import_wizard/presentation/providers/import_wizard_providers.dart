@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:submersion/core/services/database_repair/repair_debt.dart';
 import 'package:submersion/features/dive_import/data/services/dive_health_metrics_service.dart';
 import 'package:submersion/features/dive_import/domain/services/dive_matcher.dart';
 import 'package:submersion/features/dive_import/presentation/health_auto_import_feedback.dart';
@@ -1196,63 +1197,73 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
         DatabaseService.instance.databaseOrNull,
         source: ChangeLogSource.import,
         label: _adapter.displayName,
-        body: () async {
-          final result = await _adapter.performImport(
-            bundle,
-            state.selections,
-            state.duplicateActions,
-            // A source with no numbers has nothing to retain; the review step
-            // disables the option for it, and this keeps a stale "on" from
-            // reaching the adapter anyway (issue #1832).
-            retainSourceDiveNumbers:
-                state.retainSourceDiveNumbers && bundle.hasSourceDiveNumbers,
-            onProgress: (phase, current, total) =>
-                _report(token, phase, current, total),
-            cancelToken: token,
-          );
-          written = result;
-          // The last photo phase would otherwise sit at 100% while the work
-          // below runs (#3555).
-          _report(token, ImportPhase.finishing, 0, 0);
+        // Inside the scope, so a repaired row belongs to this import and
+        // undoing the import takes it back too (issue #6053).
+        body: () => RepairDebt.guard(
+          DatabaseService.instance.databaseOrNull,
+          () async {
+            final result = await _adapter.performImport(
+              bundle,
+              state.selections,
+              state.duplicateActions,
+              // A source with no numbers has nothing to retain; the review step
+              // disables the option for it, and this keeps a stale "on" from
+              // reaching the adapter anyway (issue #1832).
+              retainSourceDiveNumbers:
+                  state.retainSourceDiveNumbers && bundle.hasSourceDiveNumbers,
+              onProgress: (phase, current, total) =>
+                  _report(token, phase, current, total),
+              cancelToken: token,
+            );
+            written = result;
+            // The last photo phase would otherwise sit at 100% while the work
+            // below runs (#3555).
+            _report(token, ImportPhase.finishing, 0, 0);
 
-          // Position the dives from any recorded surface track before the
-          // summary, whose "Match sites" offer needs them (issue #3704). Here,
-          // not in an adapter, so every source gets it. Never throws.
-          final gps = _gpsTrackMatchService;
-          if (!token.isCancelled && gps != null) {
-            final positioned = await stampImportedDivesFromTracks(gps, result);
-            // Gear was chosen when the dives were written, without the
-            // position; choose again now that it is known. Never throws.
-            final defaulter = _equipmentDefaulter;
-            if (defaulter != null) {
-              await reequipPositionedDives(
-                defaulter,
+            // Position the dives from any recorded surface track before the
+            // summary, whose "Match sites" offer needs them (issue #3704). Here,
+            // not in an adapter, so every source gets it. Never throws.
+            final gps = _gpsTrackMatchService;
+            if (!token.isCancelled && gps != null) {
+              final positioned = await stampImportedDivesFromTracks(
+                gps,
                 result,
-                positionedDiveIds: positioned,
-                sourceType: _adapter.sourceType,
               );
+              // Gear was chosen when the dives were written, without the
+              // position; choose again now that it is known. Never throws.
+              final defaulter = _equipmentDefaulter;
+              if (defaulter != null) {
+                await reequipPositionedDives(
+                  defaulter,
+                  result,
+                  positionedDiveIds: positioned,
+                  sourceType: _adapter.sourceType,
+                );
+              }
             }
-          }
 
-          // Apply import tags to all imported dives.
-          // Tag application is non-fatal: dives are already imported, so we
-          // keep the result and advance to summary even if tagging fails.
-          // Skip it entirely if cancellation was requested: the user asked
-          // us to stop, not to do one more round of DB work.
-          if (!token.isCancelled &&
-              importTags.isNotEmpty &&
-              (result.importedDiveIds.isNotEmpty ||
-                  result.diverOutcomes.any((o) => o.diveIds.isNotEmpty)) &&
-              _tagRepository != null) {
-            try {
-              await _applyImportTags(result, importTags);
-            } catch (e) {
-              _log.warning('Tag application failed after import: $e');
-              tagWarning = 'Dives imported successfully but tagging failed: $e';
+            // Apply import tags to all imported dives.
+            // Tag application is non-fatal: dives are already imported, so we
+            // keep the result and advance to summary even if tagging fails.
+            // Skip it entirely if cancellation was requested: the user asked
+            // us to stop, not to do one more round of DB work.
+            if (!token.isCancelled &&
+                importTags.isNotEmpty &&
+                (result.importedDiveIds.isNotEmpty ||
+                    result.mergedOrReplacedDiveIds.isNotEmpty ||
+                    result.diverOutcomes.any((o) => o.diveIds.isNotEmpty)) &&
+                _tagRepository != null) {
+              try {
+                await _applyImportTags(result, importTags);
+              } catch (e) {
+                _log.warning('Tag application failed after import: $e');
+                tagWarning =
+                    'Dives imported successfully but tagging failed: $e';
+              }
             }
-          }
-          return result;
-        },
+            return result;
+          },
+        ),
       );
 
       // Logbook rules run once the import has written everything (#3513);
@@ -1341,14 +1352,37 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
     UnifiedImportResult result,
     List<TagSelection> importTags,
   ) async {
-    final divesByDiver = <String?, List<String>>{
+    final createdByDiver = <String?, List<String>>{
       if (result.diverOutcomes.isEmpty)
         _diverId: result.importedDiveIds
       else
         for (final outcome in result.diverOutcomes)
           if (outcome.diveIds.isNotEmpty) outcome.diverId: outcome.diveIds,
     };
-    final total = divesByDiver.values.fold<int>(0, (n, ids) => n + ids.length);
+    // Existing dives the import merged into or replaced the source of take
+    // the tags too (issue #5731), each under the profile that owns it, since
+    // a tag belongs to one profile.
+    final created = {for (final ids in createdByDiver.values) ...ids};
+    final merged = {
+      for (final id in result.mergedOrReplacedDiveIds)
+        if (!created.contains(id)) id,
+    };
+    final (:owners, :failure) = await _ownersOfMergedDives(merged);
+    // A dive with no owner goes under the active profile; one that no longer
+    // exists has no entry and is left out, as no tag can link to it.
+    final mergedByDiver = <String?, List<String>>{};
+    for (final id in merged) {
+      if (!owners.containsKey(id)) continue;
+      mergedByDiver.putIfAbsent(owners[id] ?? _diverId, () => []).add(id);
+    }
+    // Every profile's created dives come first, so a merged dive that cannot
+    // be tagged never costs them their tags. A profile with no dives is left
+    // out, or its tag would be created for nothing.
+    final groups = [
+      for (final entry in [...createdByDiver.entries, ...mergedByDiver.entries])
+        if (entry.value.isNotEmpty) (diverId: entry.key, diveIds: entry.value),
+    ];
+    final total = groups.fold<int>(0, (n, group) => n + group.diveIds.length);
     if (mounted) {
       state = state.copyWith(
         importPhase: ImportPhase.applyingTags,
@@ -1358,21 +1392,12 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
     }
 
     var done = 0;
-    for (final MapEntry(key: diverId, value: diveIds) in divesByDiver.entries) {
-      // Resolve tag selections to this diver's tag IDs.
-      final tagIds = <String>[];
-      for (final tagSelection in importTags) {
-        if (!tagSelection.isNew && diverId == _diverId) {
-          tagIds.add(tagSelection.existingTagId!);
-        } else {
-          // A new one is offered everywhere, as any new tag is (#4407).
-          final tag = await _tagRepository!.getOrCreateTag(
-            tagSelection.name,
-            diverId: diverId,
-          );
-          tagIds.add(tag.id);
-        }
-      }
+    final tagIdsByDiver = <String?, List<String>>{};
+    for (final (:diverId, :diveIds) in groups) {
+      final tagIds = tagIdsByDiver[diverId] ??= await _importTagIdsFor(
+        diverId,
+        importTags,
+      );
 
       // Apply each tag to each of the diver's imported dives.
       for (final diveId in diveIds) {
@@ -1382,6 +1407,53 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
         done++;
         if (mounted) state = state.copyWith(importCurrent: done);
       }
+    }
+
+    // The merged dives missed their tags: fail now, once the created dives
+    // are tagged, so the summary warns that tagging did not finish.
+    if (failure case (final error, final stackTrace)) {
+      Error.throwWithStackTrace(error, stackTrace);
+    }
+  }
+
+  /// The ids of [diverId]'s own tags for the chosen [importTags].
+  Future<List<String>> _importTagIdsFor(
+    String? diverId,
+    List<TagSelection> importTags,
+  ) async => [
+    for (final tagSelection in importTags)
+      if (!tagSelection.isNew && diverId == _diverId)
+        tagSelection.existingTagId!
+      else
+        // A new one is offered everywhere, as any new tag is (#4407).
+        (await _tagRepository!.getOrCreateTag(
+          tagSelection.name,
+          diverId: diverId,
+        )).id,
+  ];
+
+  /// The owner of each merged dive that still exists. When the lookup fails
+  /// the map is empty and [failure] holds the error: the created dives are
+  /// still tagged then, as they were before merged dives took tags (issue
+  /// #5731), and only the merged ones miss out.
+  Future<({Map<String, String?> owners, (Object, StackTrace)? failure})>
+  _ownersOfMergedDives(Set<String> merged) async {
+    if (merged.isEmpty) {
+      return (owners: const <String, String?>{}, failure: null);
+    }
+    try {
+      return (
+        owners: await _tagRepository!.getDiveOwners(merged),
+        failure: null,
+      );
+    } catch (e, stackTrace) {
+      _log.warning(
+        'Could not read the owners of ${merged.length} merged dives; '
+        'tagging only the dives this import created',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      return (owners: const <String, String?>{}, failure: (e, stackTrace));
     }
   }
 

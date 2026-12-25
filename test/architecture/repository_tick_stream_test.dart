@@ -8,6 +8,7 @@ import 'package:submersion/features/cylinder_configs/data/repositories/cylinder_
 import 'package:submersion/features/cylinder_passports/data/repositories/cylinder_fill_repository.dart';
 import 'package:submersion/features/connections/data/repositories/connection_map_repository.dart';
 import 'package:submersion/features/query/data/repositories/saved_query_repository.dart';
+import 'package:submersion/features/dive_log/data/repositories/chart_preset_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_computer_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_custom_field_repository.dart';
@@ -224,6 +225,8 @@ void main() {
           CylinderFillRepository().watchFillsChanges(),
       'ConnectionMapRepository.watchConnectionMapsChanges': () =>
           ConnectionMapRepository().watchConnectionMapsChanges(),
+      'ChartPresetRepository.watchChartPresetsChanges': () =>
+          ChartPresetRepository().watchChartPresetsChanges(),
       'SavedQueryRepository.watchSavedQueriesChanges': () =>
           SavedQueryRepository().watchSavedQueriesChanges(),
       'DiveComputerRepository.watchComputersChanges': () =>
@@ -797,6 +800,39 @@ void main() {
                   diverId: 'diver-tick',
                   name: 'Tick',
                   spec: '{"kinds":["buddy"],"links":[],"min":1}',
+                  createdAt: now,
+                  updatedAt: now,
+                ),
+              ),
+        ),
+        isTrue,
+      );
+    });
+  });
+
+  group('chart presets', () {
+    test('watchChartPresetsChanges fires on a preset write', () async {
+      await db
+          .into(db.divers)
+          .insert(
+            DiversCompanion.insert(
+              id: 'diver-preset-tick',
+              name: 'Tick',
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+      expect(
+        await fires(
+          ChartPresetRepository().watchChartPresetsChanges(),
+          () => db
+              .into(db.chartPresets)
+              .insert(
+                ChartPresetsCompanion.insert(
+                  id: 'preset-tick',
+                  diverId: 'diver-preset-tick',
+                  name: 'Tick',
+                  config: '{}',
                   createdAt: now,
                   updatedAt: now,
                 ),

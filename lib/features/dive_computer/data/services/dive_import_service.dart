@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
+import 'package:submersion/core/services/database_repair/repair_debt.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_computer_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/services/starter_cylinder_store.dart';
@@ -511,16 +512,19 @@ class DiveImportService {
     DatabaseService.instance.databaseOrNull,
     source: ChangeLogSource.download,
     label: computer.displayName,
-    body: () => _importDivesInner(
-      dives: dives,
-      computer: computer,
-      mode: mode,
-      defaultResolution: defaultResolution,
-      diverId: diverId,
-      descriptorVendor: descriptorVendor,
-      descriptorProduct: descriptorProduct,
-      descriptorModel: descriptorModel,
-      libdivecomputerVersion: libdivecomputerVersion,
+    body: () => RepairDebt.guard(
+      DatabaseService.instance.databaseOrNull,
+      () => _importDivesInner(
+        dives: dives,
+        computer: computer,
+        mode: mode,
+        defaultResolution: defaultResolution,
+        diverId: diverId,
+        descriptorVendor: descriptorVendor,
+        descriptorProduct: descriptorProduct,
+        descriptorModel: descriptorModel,
+        libdivecomputerVersion: libdivecomputerVersion,
+      ),
     ),
   );
 

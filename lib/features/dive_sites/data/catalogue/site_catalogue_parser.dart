@@ -7,6 +7,7 @@ import 'package:submersion/features/dive_sites/data/catalogue/catalogue_enum_nam
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_withdrawal.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/dive_sites/domain/services/inland_site_types.dart';
 
 /// A catalogue file, read.
 class ParsedSiteCatalogue {
@@ -68,11 +69,6 @@ const Set<String> kParsedCatalogueFields = {
 
 /// Names the sea at a position, or null when it is inland or unknown.
 typedef SeaNamer = String? Function(double latitude, double longitude);
-
-/// Site types that are fresh water wherever they are. The sea table
-/// reaches a few kilometres inland, to catch sites recorded from a beach,
-/// and one of these that close to a coast is still not in the sea.
-const _inlandTypeIds = {'lake', 'quarry', 'river', 'spring', 'cenote', 'pool'};
 
 /// Reads the text of `assets/data/site_catalogue.json`.
 ///
@@ -202,7 +198,8 @@ String? _sea(
   SeaNamer? seaAt,
 ) {
   if (location == null || seaAt == null) return null;
-  if (waterType == WaterType.fresh || typeIds.any(_inlandTypeIds.contains)) {
+  if (waterType == WaterType.fresh ||
+      typeIds.any(kInlandSiteTypeIds.contains)) {
     return null;
   }
   return seaAt(location.latitude, location.longitude);

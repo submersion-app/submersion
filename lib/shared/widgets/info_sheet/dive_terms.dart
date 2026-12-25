@@ -67,6 +67,7 @@ enum DiveTerm {
   salinity,
   isobaricCounterdiffusion,
   counterdiffusionProfile,
+  gasSharing,
   buoyancyProfile,
   aveloProfile,
   trimProfile,
@@ -248,6 +249,7 @@ String _label(AppLocalizations l10n, DiveTerm term) {
       l10n.info_term_isobaricCounterdiffusion_label,
     DiveTerm.counterdiffusionProfile =>
       l10n.info_term_counterdiffusionProfile_label,
+    DiveTerm.gasSharing => l10n.safetySettings_rule_gasSharing,
     DiveTerm.buoyancyProfile => l10n.info_term_buoyancyProfile_label,
     DiveTerm.aveloProfile => l10n.info_term_aveloProfile_label,
     DiveTerm.trimProfile => l10n.info_term_trimProfile_label,
@@ -397,6 +399,7 @@ String _body(AppLocalizations l10n, UnitFormatter units, DiveTerm term) {
       l10n.info_term_isobaricCounterdiffusion_body,
     DiveTerm.counterdiffusionProfile =>
       l10n.info_term_counterdiffusionProfile_body,
+    DiveTerm.gasSharing => l10n.info_term_gasSharing_body,
     DiveTerm.buoyancyProfile => l10n.info_term_buoyancyProfile_body,
     DiveTerm.aveloProfile => l10n.info_term_aveloProfile_body,
     DiveTerm.trimProfile => l10n.info_term_trimProfile_body,

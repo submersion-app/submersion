@@ -782,6 +782,88 @@ class ProfileAnalysisService {
   /// The gradient factors this service decompresses with, and their origin.
   GradientFactorSource get gfSource => _gfSource;
 
+  /// The decompression statuses [analyze] works out for the same arguments,
+  /// one sample at a time: nearly all of what a long dive costs.
+  ///
+  /// For a caller with no isolate to run on (the browser), which can let the
+  /// page respond between samples (#6050). Iterate it once and to the end,
+  /// then hand the list to [analyze] as `replayed`, on this same service.
+  Iterable<DecoStatus> replayDecoStatuses({
+    required List<double> depths,
+    required List<int> timestamps,
+    double o2Fraction = airO2Fraction,
+    double heFraction = 0.0,
+    DiveMode diveMode = DiveMode.oc,
+    List<TissueCompartment>? startCompartments,
+    List<ProfileGasSegment>? gasSegments,
+    AscentGasPlan? ascentGasPlan,
+  }) {
+    // As analyze answers these: with no decompression at all.
+    if (depths.isEmpty ||
+        depths.length != timestamps.length ||
+        diveMode == DiveMode.gauge) {
+      return const [];
+    }
+    return _replay(
+      depths: repairDepthOutliers(depths, timestamps),
+      timestamps: timestamps,
+      o2Fraction: o2Fraction,
+      heFraction: heFraction,
+      diveMode: diveMode,
+      startCompartments: startCompartments,
+      gasSegments: gasSegments,
+      ascentGasPlan: ascentGasPlan,
+    );
+  }
+
+  /// [replayDecoStatuses] over depths already repaired.
+  Iterable<DecoStatus> _replay({
+    required List<double> depths,
+    required List<int> timestamps,
+    required double o2Fraction,
+    required double heFraction,
+    required DiveMode diveMode,
+    required List<TissueCompartment>? startCompartments,
+    required List<ProfileGasSegment>? gasSegments,
+    required AscentGasPlan? ascentGasPlan,
+  }) {
+    if (startCompartments != null) {
+      if (startCompartments.length != zhl16CompartmentCount) {
+        throw ArgumentError(
+          'startCompartments must have exactly $zhl16CompartmentCount '
+          'elements, got ${startCompartments.length}',
+        );
+      }
+      _buhlmannAlgorithm.setCompartments(startCompartments);
+    } else {
+      _buhlmannAlgorithm.reset();
+    }
+    // Withheld on a rebreather with no loop schedule: see
+    // tissueLoadingWithheld in [analyze].
+    if (gasSegments == null &&
+        (diveMode == DiveMode.ccr || diveMode == DiveMode.scr)) {
+      return const [];
+    }
+    // Gas segments drive the deco integration whenever provided: for OC they
+    // carry the recorded tank/switch schedule; for CCR they carry the diluent
+    // fractions plus the loop setpoint per segment, which the engine turns into
+    // constant-ppO2 loading and a loop-held ascent (issue #455).
+    return _buhlmannAlgorithm.replayProfile(
+      depths: depths,
+      timestamps: timestamps,
+      gasSegments:
+          gasSegments ??
+          [
+            ProfileGasSegment(
+              startTimestamp: 0,
+              fN2: 1.0 - o2Fraction - heFraction,
+              fHe: heFraction,
+            ),
+          ],
+      ascentGasPlan: gasSegments == null ? null : ascentGasPlan,
+    );
+  }
+
   /// Analyze a complete dive profile.
   ///
   /// [diveId] is the dive's unique identifier.
@@ -812,6 +894,9 @@ class ProfileAnalysisService {
   /// measured loop ppO2 rather than a setpoint or OC depth x FO2 fallback. A
   /// curve whose length does not match [depths] is treated as absent and the
   /// usual setpoint/SCR fallback applies.
+  /// [replayed] is every status [replayDecoStatuses] gave on this service for
+  /// the same arguments, when the caller already has them; else they are
+  /// worked out here.
   ProfileAnalysis analyze({
     required String diveId,
     required List<double> depths,
@@ -834,6 +919,7 @@ class ProfileAnalysisService {
     AscentGasPlan? ascentGasPlan,
     List<double>? rebreatherPpO2Curve,
     double gtrReserveBar = defaultGtrReserveBar,
+    List<DecoStatus>? replayed,
   }) {
     if (depths.isEmpty || depths.length != timestamps.length) {
       // Still an answer from a configured service, so it can say which
@@ -918,25 +1004,8 @@ class ProfileAnalysisService {
       );
     }
 
-    // Calculate decompression data
-    if (startCompartments != null) {
-      if (startCompartments.length != zhl16CompartmentCount) {
-        throw ArgumentError(
-          'startCompartments must have exactly $zhl16CompartmentCount '
-          'elements, got ${startCompartments.length}',
-        );
-      }
-      _buhlmannAlgorithm.setCompartments(startCompartments);
-    } else {
-      _buhlmannAlgorithm.reset();
-    }
-    // Gas segments drive the deco integration whenever provided: for OC they
-    // carry the recorded tank/switch schedule; for CCR they carry the diluent
-    // fractions plus the loop setpoint per segment, which the engine turns into
-    // constant-ppO2 loading and a loop-held ascent (issue #455). The OC
-    // gas-aware CNS/OTU/fraction metrics below remain OC-only: rebreather
+    // The OC gas-aware CNS/OTU/fraction metrics below are OC-only: rebreather
     // CNS/OTU come from the resolved loop ppO2 curve instead.
-    final useGasSegmentsForDeco = gasSegments != null;
     final useOcGasSegments = diveMode == DiveMode.oc && gasSegments != null;
     // A rebreather's inspired inert pressure depends on the loop ppO2. With no
     // loop schedule there is nothing to load the tissues from: the first
@@ -944,21 +1013,18 @@ class ProfileAnalysisService {
     // not, and its numbers would be fiction (issue #2593). Withhold them.
     final isRebreather = diveMode == DiveMode.ccr || diveMode == DiveMode.scr;
     final tissueLoadingWithheld = isRebreather && gasSegments == null;
-    final decoStatuses = tissueLoadingWithheld
-        ? const <DecoStatus>[]
-        : useGasSegmentsForDeco
-        ? _buhlmannAlgorithm.processProfileWithGasSegments(
-            depths: depths,
-            timestamps: timestamps,
-            gasSegments: gasSegments,
-            ascentGasPlan: ascentGasPlan,
-          )
-        : _buhlmannAlgorithm.processProfile(
-            depths: depths,
-            timestamps: timestamps,
-            fN2: n2Fraction,
-            fHe: heFraction,
-          );
+    final decoStatuses =
+        replayed ??
+        _replay(
+          depths: depths,
+          timestamps: timestamps,
+          o2Fraction: o2Fraction,
+          heFraction: heFraction,
+          diveMode: diveMode,
+          startCompartments: startCompartments,
+          gasSegments: gasSegments,
+          ascentGasPlan: ascentGasPlan,
+        ).toList();
     final ceilingCurve = decoStatuses.map((s) => s.ceilingMeters).toList();
     final decoStopCurve = decoStopCurveFromStatuses(decoStatuses);
     final ndlCurve = decoStatuses.map((s) => s.ndlSeconds).toList();

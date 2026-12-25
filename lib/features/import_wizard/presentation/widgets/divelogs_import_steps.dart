@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/services/divelogs/divelogs_api_client.dart';
 import 'package:submersion/core/services/divelogs/divelogs_auth.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -387,7 +388,7 @@ class _DivelogsFetchStepState extends ConsumerState<DivelogsFetchStep> {
     final client = widget.client;
     if (client == null) return;
     final includePhotos =
-        PhotoFolderStep.canPickFolder &&
+        PhotoFolderStep.canPickFolder(ref.read(deviceCapabilitiesProvider)) &&
         ref.read(divelogsIncludePhotosProvider);
     // Until this fetch succeeds, nothing fetched earlier may be imported:
     // not the flag, not the payload, selections or photo decisions.
@@ -474,7 +475,9 @@ class _DivelogsFetchStepState extends ConsumerState<DivelogsFetchStep> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final canListPhotos = PhotoFolderStep.canPickFolder;
+    final canListPhotos = PhotoFolderStep.canPickFolder(
+      ref.watch(deviceCapabilitiesProvider),
+    );
 
     Widget fetchButton() => FilledButton.icon(
       onPressed: widget.client == null ? null : _fetch,

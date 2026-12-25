@@ -4,7 +4,9 @@ import 'package:drift/drift.dart';
 import 'package:meta/meta.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/core/services/database_repair/repair_debt.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
+import 'package:submersion/features/dive_log/data/repositories/cylinder_numbers_query.dart';
 import 'package:submersion/features/dive_log/data/repositories/depth_bucket_sql.dart';
 import 'package:submersion/features/dive_log/data/repositories/trip_cylinder_links.dart';
 import 'package:submersion/features/dive_log/data/sql/dive_gas_class_sql.dart';
@@ -19,6 +21,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/dive_source_stamp.dart';
 import 'package:submersion/core/database/dive_stats_scope.dart';
 import 'package:submersion/core/database/existing_row_ids.dart';
+import 'package:submersion/core/util/gps_fix.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/courses/data/dive_course_links.dart';
@@ -290,6 +293,17 @@ class DiveRepository {
   Stream<void> watchDivesChanges() => _db
       .tableUpdates(TableUpdateQuery.onTable(_db.dives))
       .debounce(changeTickDebounce);
+
+  /// Change-tick for what [getNoFlyDiveInputs] reads: a dive, a dive site,
+  /// whose position says what zone the dive's times are in, and the profile
+  /// that says whether it was a deco dive. A sync pull writes the profile
+  /// after the dive, and without its tick the shorter wait would stay.
+  Stream<void> watchNoFlyInputChanges() => watchTables(const {
+    'dives',
+    'dive_sites',
+    'dive_profile_series',
+    'dive_profile_events',
+  });
 
   /// Change-tick for the dive LIST: fires when a table the list renders from
   /// is written.
@@ -1993,6 +2007,8 @@ class DiveRepository {
             ],
             now: now,
           );
+          // As for a new dive: the data repairs give it its source.
+          if (primarySource == null) await RepairDebt.leaveToNextOpen(_db);
         }
 
         // Recalculate dive stats from edited profile
@@ -3033,6 +3049,13 @@ class DiveRepository {
             ],
             now: now,
           );
+        }
+        // Its data source, and the link to a computer it only names, are the
+        // caller's to write. One that writes neither leaves them to the data
+        // repairs (issue #6053).
+        if (dive.profile.isNotEmpty ||
+            (dive.diveComputerModel?.trim().isNotEmpty ?? false)) {
+          await RepairDebt.leaveToNextOpen(_db);
         }
 
         // Insert tag associations
@@ -5526,6 +5549,7 @@ class DiveRepository {
         notes: center.notes,
         isPermanentlyClosed: center.isPermanentlyClosed,
         logo: center.logo,
+        stampSvg: center.stampSvg,
         createdAt: DateTime.fromMillisecondsSinceEpoch(center.createdAt),
         updatedAt: DateTime.fromMillisecondsSinceEpoch(center.updatedAt),
       );
@@ -5978,6 +6002,7 @@ class DiveRepository {
           notes: centerRow.notes,
           isPermanentlyClosed: centerRow.isPermanentlyClosed,
           logo: centerRow.logo,
+          stampSvg: centerRow.stampSvg,
           createdAt: DateTime.fromMillisecondsSinceEpoch(centerRow.createdAt),
           updatedAt: DateTime.fromMillisecondsSinceEpoch(centerRow.updatedAt),
         );
@@ -6748,7 +6773,8 @@ class DiveRepository {
             ..orderBy([OrderingTerm.asc(_db.gasSwitches.timestamp)]);
 
       final rows = await query.get();
-      return rows.map(_mapGasSwitchRow).toList();
+      final numbers = await _numbersOfUnnamedCylinders(rows);
+      return [for (final row in rows) _mapGasSwitchRow(row, numbers)];
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get gas switches for dive: $diveId',
@@ -6763,7 +6789,8 @@ class DiveRepository {
   /// dive without switches is absent.
   ///
   /// One statement per [kSeriesIdChunkSize] ids instead of one per dive, so
-  /// the full UDDF export costs the same for any logbook size (issue #1867).
+  /// the full UDDF export costs the same for any logbook size (issue #1867),
+  /// and one more for all of them where a switch names an unnamed cylinder.
   /// Each dive keeps the per-dive read's timestamp order, and a failure is
   /// logged and yields no switches, as that read's does.
   Future<Map<String, List<GasSwitchWithTank>>> getGasSwitchesForDives(
@@ -6771,24 +6798,23 @@ class DiveRepository {
   ) async {
     if (diveIds.isEmpty) return {};
     try {
+      final rows = [
+        for (final chunk in seriesIdChunks(diveIds))
+          ...await (_db.select(_db.gasSwitches).join([
+                  innerJoin(
+                    _db.diveTanks,
+                    _db.diveTanks.id.equalsExp(_db.gasSwitches.tankId),
+                  ),
+                ])
+                ..where(_db.gasSwitches.diveId.isIn(chunk))
+                ..orderBy([OrderingTerm.asc(_db.gasSwitches.timestamp)]))
+              .get(),
+      ];
+      final numbers = await _numbersOfUnnamedCylinders(rows);
       final byDive = <String, List<GasSwitchWithTank>>{};
-      for (final chunk in seriesIdChunks(diveIds)) {
-        final rows =
-            await (_db.select(_db.gasSwitches).join([
-                    innerJoin(
-                      _db.diveTanks,
-                      _db.diveTanks.id.equalsExp(_db.gasSwitches.tankId),
-                    ),
-                  ])
-                  ..where(_db.gasSwitches.diveId.isIn(chunk))
-                  ..orderBy([OrderingTerm.asc(_db.gasSwitches.timestamp)]))
-                .get();
-        for (final row in rows) {
-          final gasSwitch = _mapGasSwitchRow(row);
-          byDive
-              .putIfAbsent(gasSwitch.gasSwitch.diveId, () => [])
-              .add(gasSwitch);
-        }
+      for (final row in rows) {
+        final gasSwitch = _mapGasSwitchRow(row, numbers);
+        byDive.putIfAbsent(gasSwitch.gasSwitch.diveId, () => []).add(gasSwitch);
       }
       return byDive;
     } catch (e, stackTrace) {
@@ -6801,8 +6827,23 @@ class DiveRepository {
     }
   }
 
-  /// A `gas_switches` row joined to its `dive_tanks` row.
-  GasSwitchWithTank _mapGasSwitchRow(TypedResult row) {
+  /// The dive page's number for each cylinder of the dives on which a switch
+  /// in [rows] names one without a name of its own, by tank id: it goes by
+  /// that number (issue #5806). Nothing is read when every one has a name.
+  Future<Map<String, int>> _numbersOfUnnamedCylinders(List<TypedResult> rows) =>
+      cylinderNumbersOfDives(_db, {
+        for (final row in rows)
+          if (row.readTable(_db.diveTanks) case final tank
+              when tank.tankName == null)
+            tank.diveId,
+      });
+
+  /// A `gas_switches` row joined to its `dive_tanks` row. [numbers] are
+  /// [_numbersOfUnnamedCylinders].
+  GasSwitchWithTank _mapGasSwitchRow(
+    TypedResult row,
+    Map<String, int> numbers,
+  ) {
     final gs = row.readTable(_db.gasSwitches);
     final tank = row.readTable(_db.diveTanks);
 
@@ -6816,7 +6857,7 @@ class DiveRepository {
         createdAt: DateTime.fromMillisecondsSinceEpoch(gs.createdAt),
         computerId: gs.computerId,
       ),
-      tankName: tank.tankName ?? 'Cylinder ${tank.tankOrder + 1}',
+      tankName: tank.tankName ?? 'Cylinder ${numbers[tank.id] ?? 1}',
       gasMix: _formatGasMixName(tank.o2Percent, tank.hePercent),
       o2Fraction: tank.o2Percent / 100.0,
       heFraction: tank.hePercent / 100.0,
@@ -7092,7 +7133,11 @@ class DiveRepository {
   ///
   /// A draft (issue #637) happened but has no readings, so it counts as a
   /// deco dive, and one still in the water ends at [now], wall clock
-  /// flagged UTC like the stored times (the device's clock by default).
+  /// flagged UTC like the stored times (the device's clock by default). It
+  /// also reports since when it has been in the water.
+  ///
+  /// Each comes with where it took place, for the zone its times are in: its
+  /// entry position, else its dive site.
   // stats-scope-exempt: flying-after-diving safety, an excluded dive still off-gassed
   Future<List<NoFlyDiveInput>> getNoFlyDiveInputs({
     required DateTime since,
@@ -7134,8 +7179,14 @@ class DiveRepository {
             'OR EXISTS(SELECT 1 FROM dive_profile_events e '
             'WHERE e.dive_id IN ($profileDives) '
             "AND e.event_type = 'decoStopStart')) "
-            'AS had_deco '
+            'AS had_deco, '
+            'CASE WHEN d.is_draft = 1 AND d.exit_time IS NULL '
+            'THEN COALESCE(d.entry_time, d.dive_date_time) END AS in_water_ms, '
+            'd.entry_latitude, d.entry_longitude, '
+            'site.latitude AS site_latitude, '
+            'site.longitude AS site_longitude '
             'FROM dives d '
+            'LEFT JOIN dive_sites site ON site.id = d.site_id '
             'WHERE $endMs >= ? '
             'AND NOT ${diveUndivedSql('d')} '
             '$diverClause',
@@ -7147,21 +7198,13 @@ class DiveRepository {
             ],
             readsFrom: {
               _db.dives,
+              _db.diveSites,
               _db.diveProfileSeries,
               _db.diveProfileEvents,
             },
           )
           .get();
-      return [
-        for (final row in rows)
-          NoFlyDiveInput(
-            endTime: DateTime.fromMillisecondsSinceEpoch(
-              row.read<int>('end_ms'),
-              isUtc: true,
-            ),
-            hadDecoObligation: row.read<int>('had_deco') == 1,
-          ),
-      ];
+      return [for (final row in rows) _noFlyDiveInput(row)];
     } catch (e, stackTrace) {
       _log.error(
         'Failed to load no-fly dive inputs',
@@ -7170,6 +7213,30 @@ class DiveRepository {
       );
       rethrow;
     }
+  }
+
+  static NoFlyDiveInput _noFlyDiveInput(QueryRow row) {
+    // A stored 0,0 is no place: read as one, it puts the dive on UTC and can
+    // hide a restriction.
+    ({double latitude, double longitude})? position(String lat, String lng) =>
+        parsedGpsFix(
+          row.readNullable<double>(lat),
+          row.readNullable<double>(lng),
+        );
+
+    final place =
+        position('entry_latitude', 'entry_longitude') ??
+        position('site_latitude', 'site_longitude');
+    final inWaterMs = row.readNullable<int>('in_water_ms');
+    return NoFlyDiveInput(
+      endTime: wallClockUtcFromMillis(row.read<int>('end_ms')),
+      hadDecoObligation: row.read<int>('had_deco') == 1,
+      latitude: place?.latitude,
+      longitude: place?.longitude,
+      inWaterSince: inWaterMs == null
+          ? null
+          : wallClockUtcFromMillis(inWaterMs),
+    );
   }
 
   /// Calculate surface interval between this dive and the previous dive
@@ -8053,6 +8120,11 @@ class DiveRepository {
     await (_db.update(_db.dives)..where((t) => t.id.isIn(diveIds))).write(
       partial.copyWith(updatedAt: Value(now)),
     );
+    // A computer named here is only text until the data repairs link the
+    // dive to it, which the computer filter reads (issue #6053).
+    if (partial.diveComputerModel.value?.trim().isNotEmpty ?? false) {
+      await RepairDebt.leaveToNextOpen(_db);
+    }
     for (final diveId in diveIds) {
       await _syncRepository.markRecordPending(
         entityType: 'dives',

@@ -25,13 +25,21 @@ enum ReplaceJoinOutcome {
 }
 
 class ReplaceJoinResult {
-  const ReplaceJoinResult(this.outcome, {this.newerSchemaPeerNames = const {}});
+  const ReplaceJoinResult(
+    this.outcome, {
+    this.newerSchemaPeerNames = const {},
+    this.unreadFiles = const {},
+  });
 
   final ReplaceJoinOutcome outcome;
 
   /// The devices that published from a newer schema, by id, for
   /// [ReplaceJoinOutcome.newerSchema].
   final Map<String, String> newerSchemaPeerNames;
+
+  /// The files that were downloaded and could not be used, by name, for a
+  /// library read to be merged.
+  final Set<String> unreadFiles;
 }
 
 /// The account's library, downloaded and checked, with nothing changed on
@@ -66,7 +74,7 @@ class ReplaceJoinPrepared {
   final List<String> baseFilePaths;
   final List<int> baseExportedAt;
   final List<SyncPayload> changesets;
-  final List<({String deviceId, int baseSeq, int appliedThrough})> cursors;
+  final List<({String deviceId, int? baseSeq, int appliedThrough})> cursors;
 
   bool _disposed = false;
 
@@ -87,7 +95,15 @@ extension SyncServiceReplaceJoin on SyncService {
   /// Downloads and checks the account's library; changes nothing here.
   /// Exactly one of the two fields is set.
   Future<({ReplaceJoinPrepared? prepared, ReplaceJoinResult? refused})>
-  prepareReplaceJoin() async {
+  prepareReplaceJoin() => _prepareLibrary();
+
+  /// [prepareReplaceJoin], and with [toMerge] what a view-only browser needs
+  /// instead (issue #4165). It merges the library rather than refilling from
+  /// the full copies, so the devices that have none count too; a manifest
+  /// that cannot be read refuses, since that device's dives would go missing;
+  /// and [keptEpochId] stands in for a marker that went missing.
+  Future<({ReplaceJoinPrepared? prepared, ReplaceJoinResult? refused})>
+  _prepareLibrary({bool toMerge = false, String? keptEpochId}) async {
     final provider = _cloudProvider;
     if (provider == null) {
       throw StateError('Replace and join needs a sync account');
@@ -120,6 +136,41 @@ extension SyncServiceReplaceJoin on SyncService {
     // also tell, after the collect, whether every device's copy arrived.
     final live = await _readLiveManifests(provider, files, retired);
     if (live.locked) return needsPassphrase;
+    final epochId = marker?.epochId ?? keptEpochId;
+    if (toMerge) {
+      if (live.unreadable) {
+        return (
+          prepared: null,
+          refused: const ReplaceJoinResult(ReplaceJoinOutcome.stillUploading),
+        );
+      }
+      for (final manifest in live.manifests.values) {
+        _recordWriterSchema(
+          manifest.deviceId,
+          manifest.writerSchemaVersion ?? manifest.schemaVersion,
+        );
+      }
+      // The collector finds these too, but only after it has downloaded the
+      // full copies of the devices it met before them.
+      final newer = {
+        for (final m in live.manifests.values)
+          if (m.epochId == epochId &&
+              (m.schemaVersion ?? 0) > AppDatabase.currentSchemaVersion)
+            m.deviceId: switch (m.deviceName) {
+              final name? when name.isNotEmpty => name,
+              _ => m.deviceId,
+            },
+      };
+      if (newer.isNotEmpty) {
+        return (
+          prepared: null,
+          refused: ReplaceJoinResult(
+            ReplaceJoinOutcome.newerSchema,
+            newerSchemaPeerNames: newer,
+          ),
+        );
+      }
+    }
     // This device's own log is part of the account's library: dives it
     // published before are its peers' too, and leaving them out would split
     // the fleet.
@@ -127,7 +178,7 @@ extension SyncServiceReplaceJoin on SyncService {
       List<String> baseFilePaths,
       List<int> baseExportedAt,
       List<SyncPayload> changesets,
-      List<({String deviceId, int baseSeq, int appliedThrough})> cursors,
+      List<({String deviceId, int? baseSeq, int appliedThrough})> cursors,
       Set<String> newerSchemaPeerDeviceIds,
       Map<String, String> newerSchemaPeerNames,
     })
@@ -136,8 +187,9 @@ extension SyncServiceReplaceJoin on SyncService {
       sources = await _collectEpochBaseSources(
         provider,
         folderId,
-        marker?.epochId,
+        epochId,
         excludeDeviceIds: retired,
+        withoutFullCopy: toMerge,
       );
     } on SyncEncryptionRequired {
       return needsPassphrase;
@@ -154,7 +206,21 @@ extension SyncServiceReplaceJoin on SyncService {
         ),
       );
     }
-    if (sources.baseFilePaths.isEmpty) {
+    // The collector skips a device whose copy has not fully arrived, which
+    // a merge can wait out but a replace must not apply: refuse until every
+    // device's copy is complete.
+    final short = _shortDevices(
+      live.manifests,
+      epochId,
+      sources.cursors,
+      withoutFullCopy: toMerge,
+    );
+    final unreadFiles = {
+      if (toMerge)
+        for (final (:manifest, :through) in short)
+          ..._stoppedAt(manifest, through),
+    };
+    if (sources.cursors.isEmpty) {
       // A marker with no readable base for its epoch is a replace that has
       // not finished uploading, which adopt waits out too.
       return (
@@ -163,6 +229,7 @@ extension SyncServiceReplaceJoin on SyncService {
           marker == null
               ? ReplaceJoinOutcome.noLibrary
               : ReplaceJoinOutcome.stillUploading,
+          unreadFiles: unreadFiles,
         ),
       );
     }
@@ -174,14 +241,14 @@ extension SyncServiceReplaceJoin on SyncService {
       changesets: sources.changesets,
       cursors: sources.cursors,
     );
-    // The collector skips a device whose copy has not fully arrived, which
-    // a merge can wait out but a replace must not apply: refuse until every
-    // device's copy is complete.
-    if (_libraryIncomplete(live.manifests, marker?.epochId, sources.cursors)) {
+    if (short.isNotEmpty) {
       await prepared.dispose();
       return (
         prepared: null,
-        refused: const ReplaceJoinResult(ReplaceJoinOutcome.stillUploading),
+        refused: ReplaceJoinResult(
+          ReplaceJoinOutcome.stillUploading,
+          unreadFiles: unreadFiles,
+        ),
       );
     }
     return (prepared: prepared, refused: null);
@@ -220,16 +287,7 @@ extension SyncServiceReplaceJoin on SyncService {
         // The roster syncs, so the apply removed this device's accounts the
         // library has not seen yet. They are this device's, kept (spec
         // 6.4.1 step 4), and join the library's roster on the next sync.
-        final present = {
-          for (final row in await db.select(db.connectedAccounts).get()) row.id,
-        };
-        final kept = [
-          for (final row in roster)
-            if (!present.contains(row.id)) row,
-        ];
-        for (final row in kept) {
-          await db.into(db.connectedAccounts).insert(row);
-        }
+        final kept = await _putBackAccounts(db, roster);
         await _syncRepository.resetSyncState(clearDeletionLog: true);
         final cursorStore = PeerCursorStore(db);
         for (final c in prepared.cursors) {
@@ -294,41 +352,72 @@ extension SyncServiceReplaceJoin on SyncService {
     return const ReplaceJoinResult(ReplaceJoinOutcome.replaced);
   }
 
-  /// Whether a live device of [epochId] has published a base the collector
-  /// could not assemble (no cursor for it), or changesets past the first
-  /// gap or damaged one it found (a cursor short of the manifest's head). Pull
-  /// waits out both; a replace must not apply a library they leave short. A
-  /// device with no base yet publishes changesets only, which pull applies on
-  /// its own, so it does not count. [manifests] were read before the collect,
-  /// so a device that published more since is measured against what it
-  /// had then, which the collector's copy covers.
-  bool _libraryIncomplete(
+  /// Puts back the accounts in [roster] the applied library lacks, and
+  /// returns them.
+  Future<List<ConnectedAccount>> _putBackAccounts(
+    AppDatabase db,
+    List<ConnectedAccount> roster,
+  ) async {
+    final present = {
+      for (final row in await db.select(db.connectedAccounts).get()) row.id,
+    };
+    final kept = [
+      for (final row in roster)
+        if (!present.contains(row.id)) row,
+    ];
+    for (final row in kept) {
+      await db.into(db.connectedAccounts).insert(row);
+    }
+    return kept;
+  }
+
+  /// The live devices of [epochId] that have published a base the collector
+  /// could not assemble (no cursor for it, `through` null), or changesets past
+  /// the first gap or damaged one it found (`through` short of the manifest's
+  /// head). Pull waits out both; a replace must not apply a library they leave
+  /// short. A device with no base yet publishes changesets only, which pull
+  /// applies on its own, so it does not count. [manifests] were read before
+  /// the collect, so a device that published more since is measured against
+  /// what it had then, which the collector's copy covers.
+  /// With [withoutFullCopy] it does count, its changesets being collected.
+  List<({SyncManifest manifest, int? through})> _shortDevices(
     Map<String, SyncManifest> manifests,
     String? epochId,
-    List<({String deviceId, int baseSeq, int appliedThrough})> cursors,
-  ) {
+    List<({String deviceId, int? baseSeq, int appliedThrough})> cursors, {
+    bool withoutFullCopy = false,
+  }) {
     final applied = {for (final c in cursors) c.deviceId: c.appliedThrough};
-    for (final MapEntry(key: id, value: manifest) in manifests.entries) {
-      if (manifest.epochId != epochId || manifest.baseSeq == null) continue;
-      final through = applied[id];
-      if (through == null || through < manifest.headSeq) return true;
-    }
-    return false;
+    return [
+      for (final MapEntry(key: id, value: manifest) in manifests.entries)
+        if (manifest.epochId == epochId &&
+            (manifest.baseSeq != null || withoutFullCopy))
+          if (applied[id] case final through
+              when through == null || through < manifest.headSeq)
+            (manifest: manifest, through: through),
+    ];
   }
+
+  /// What the collector could not use of [manifest]'s device: its full copy,
+  /// or the change after [through], the last one it could.
+  Set<String> _stoppedAt(SyncManifest manifest, int? through) => through == null
+      ? SyncServiceViewOnly._fullCopyOf(manifest)
+      : {ChangesetLogLayout.changesetName(manifest.deviceId, through + 1)};
 
   /// Every live device's manifest among [files], read once, and whether any
   /// is an envelope this device cannot open. With the library key held, the
   /// provider decrypts on download and no envelope reaches here. A download
   /// that fails is rethrown, so a passing network error is never read as a
   /// device with nothing to check; a manifest that downloads but does not
-  /// parse is left out, as pull and the collector skip it.
-  Future<({bool locked, Map<String, SyncManifest> manifests})>
+  /// parse is left out, as pull and the collector skip it, and reported as
+  /// unreadable.
+  Future<({bool locked, bool unreadable, Map<String, SyncManifest> manifests})>
   _readLiveManifests(
     CloudStorageProvider provider,
     List<CloudFileInfo> files,
     Set<String> retired,
   ) async {
     final manifests = <String, SyncManifest>{};
+    var unreadable = false;
     for (final f in files) {
       final id = ChangesetLogLayout.deviceIdOf(f.name);
       if (id == null || retired.contains(id)) continue;
@@ -338,17 +427,23 @@ extension SyncServiceReplaceJoin on SyncService {
         bytes = await provider.downloadFile(f.id);
       } on SyncEncryptionRequired {
         // Sealed under a key other than the one this device holds.
-        return (locked: true, manifests: const <String, SyncManifest>{});
+        return _lockedLibrary;
       }
       if (SyncEnvelope.hasMagic(bytes)) {
-        return (locked: true, manifests: const <String, SyncManifest>{});
+        return _lockedLibrary;
       }
       try {
         manifests[id] = SyncManifest.fromBytes(bytes);
       } catch (_) {
-        // Unreadable: skipped by pull and the collector alike.
+        unreadable = true;
       }
     }
-    return (locked: false, manifests: manifests);
+    return (locked: false, unreadable: unreadable, manifests: manifests);
   }
 }
+
+const _lockedLibrary = (
+  locked: true,
+  unreadable: false,
+  manifests: <String, SyncManifest>{},
+);

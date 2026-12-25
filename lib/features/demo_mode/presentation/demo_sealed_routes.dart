@@ -24,6 +24,7 @@ const demoSealedRoutePrefixes = <String, DemoSealedFeature>{
   '/settings/connected-accounts': DemoSealedFeature.sync,
   '/settings/shared-libraries': DemoSealedFeature.sharedLibrary,
   '/settings/storage': DemoSealedFeature.databaseFile,
+  '/settings/repair-database': DemoSealedFeature.databaseFile,
   '/settings/setup-assistant': DemoSealedFeature.databaseFile,
   '/settings/setup': DemoSealedFeature.databaseFile,
   '/settings/wearable-import': DemoSealedFeature.cloudImport,

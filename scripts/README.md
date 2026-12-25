@@ -86,7 +86,7 @@ Running tests and reporting on them, locally and in CI.
 - `scripts/testing/run_perf_tests.sh`: runs the performance benchmarks in
   `test/performance/`.
 - `scripts/testing/run_color_encode_it.sh`: the colour-encode integration
-  check on macOS, Windows or Android.
+  check on macOS, Windows, Linux or Android.
 - `scripts/testing/generate_scrubber_sample_dives.py`: regenerates
   `test/dives/scrubber-1500-dives.uddf`, 1,500 synthetic rebreather dives.
 - `scripts/testing/generate_otu_run_sample_dives.py`: regenerates
@@ -101,6 +101,8 @@ Preparing a CI runner, or fixing a build output before it ships.
   from a slow regional mirror.
 - `scripts/ci/fix_macho_symbol_order.py`: sorts the exported symbol table of
   the macOS App.framework so older dyld can resolve it.
+- `scripts/ci/pull_image.py`: pulls a pinned Docker Hub image through a
+  mirror first, with retries.
 
 ## release/
 
@@ -291,14 +293,20 @@ The demo-mode sample logbook (the Dart side is `tool/demo_data/`).
 Building, serving and testing the browser app.
 
 - `scripts/web/build_web.sh`: builds the browser app into `build/web`.
+- `scripts/web/build_web_image.sh`: builds and checks the web app's container
+  image, and publishes it for a release.
 - `scripts/web/fetch_sqlite3_wasm.sh`: fetches the pinned `sqlite3.wasm`.
 - `scripts/web/check_sqlite3_wasm_lock.py`: checks the `sqlite3.wasm` pin.
 - `scripts/web/compile_workers.sh`: compiles the browser workers with
   dart2js.
+- `scripts/web/create_read_only_key.sh`: gives a running MinIO container a
+  key that can only read, for the view-only browser tests.
 - `scripts/web/serve_bundle.py`: serves a built bundle the way a configured
   host would.
 - `scripts/web/stage_hosted_site.py`: stages a release bundle for
   web.submersion.app or beta.web.submersion.app.
+- `scripts/web/web_image_tags.py`: chooses the tags for the published web
+  app image.
 - `scripts/web/test_web.sh`: runs the browser test suite under `test/web`.
 - `scripts/web/check_junit_ran.py`: fails when a JUnit report ran no tests
   or skipped any.
@@ -317,6 +325,8 @@ Dart developer tools. Run them with `dart run <path>`.
   card photo crop.
 - `tool/generate_sql_column_notes.dart`: writes the column notes
   `submersion://schema` shows.
+- `tool/generate_dive_computer_models.dart`: writes the app's copy of
+  libdivecomputer's computer list; run it after moving the submodule.
 - `tool/generate_catalog_species.dart`: turns one species batch seed in
   `tool/data/species_batches/` into catalog rows.
 - `tool/generate_species_arb_keys.dart`: adds species name and description

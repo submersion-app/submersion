@@ -10,6 +10,7 @@ import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dar
 import 'package:submersion/features/equipment/data/repositories/tank_regulator_sql.dart';
 import 'package:submersion/features/explore/domain/query_model.dart';
 import 'package:submersion/features/insights/data/dive_filter_sql.dart';
+import 'package:submersion/features/marine_life/data/species_group_sql.dart';
 
 /// Queries Explore needs that no existing repository offers.
 class ExploreRepository {
@@ -64,7 +65,9 @@ class ExploreRepository {
           id: 'j.buddy_id',
         ),
         ParsedSubject.species => (
-          join: 'JOIN sightings s ON s.dive_id = d.id',
+          join:
+              'JOIN sightings s ON s.dive_id = d.id '
+              'AND ${notGroupSql('s.species_id')}',
           id: 's.species_id',
         ),
         // The dive gear union: linked through dive_equipment, a cylinder

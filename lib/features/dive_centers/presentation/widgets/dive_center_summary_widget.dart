@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/utils/number_display.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_providers.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_closed_tag.dart';
@@ -42,8 +43,10 @@ class DiveCenterSummaryWidget extends ConsumerWidget {
               loading: () => const SizedBox(),
               error: (_, _) => const SizedBox(),
             ),
-            const SizedBox(height: 24),
-            _buildQuickActions(context),
+            if (offersLogbookChanges) ...[
+              const SizedBox(height: 24),
+              _buildQuickActions(context),
+            ],
             const SizedBox(height: 32),
           ],
         ),

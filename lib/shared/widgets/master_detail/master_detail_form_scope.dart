@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import 'package:submersion/core/view_only/view_only_mode.dart';
+
 /// Tells a master-detail list whether a create or edit form is open in the
 /// detail pane beside it.
 ///
@@ -26,6 +28,11 @@ class MasterDetailFormScope extends InheritedWidget {
           .dependOnInheritedWidgetOfExactType<MasterDetailFormScope>()
           ?.isFormOpen ??
       false;
+
+  /// Whether [context]'s list hides its own create buttons: while a form is
+  /// open beside it, and always in a view-only browser (issue #4165).
+  static bool hidesCreateOf(BuildContext context) =>
+      isFormOpenOf(context) || !offersLogbookChanges;
 
   @override
   bool updateShouldNotify(MasterDetailFormScope oldWidget) =>

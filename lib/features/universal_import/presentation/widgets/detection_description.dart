@@ -9,8 +9,8 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 /// A format's name is spliced in as it is, since the formats are named
 /// after a product or an app. The two that are not get a sentence of their
 /// own: an unrecognised file, whose name is the English "Unknown", and a
-/// SQLite database this device could not tell apart (the web app opens
-/// none), whose name is "SQLite Database".
+/// SQLite database that is no logbook the app knows, whose name is
+/// "SQLite Database".
 String detectionDescription(AppLocalizations l10n, DetectionResult detection) =>
     switch (detection.format) {
       ImportFormat.unknown => l10n.universalImport_detected_unknown,

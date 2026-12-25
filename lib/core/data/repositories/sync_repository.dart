@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/core/data/repositories/sync_mark_status.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -14,6 +15,7 @@ import 'package:submersion/core/services/sync/event_scope_tombstone.dart';
 import 'package:submersion/core/services/sync/hlc.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/services/sync/sync_clock.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 
 /// Sync status for individual records
 enum SyncStatus { synced, pending, conflict }
@@ -57,6 +59,7 @@ class SyncRepository {
     'itineraryDays': (table: 'trip_itinerary_days', pk: 'id'),
     'tripDayWeather': (table: 'trip_day_weather', pk: 'id'),
     'tripSiteWishes': (table: 'trip_site_wishes', pk: 'id'),
+    'tripCourses': (table: 'trip_courses', pk: 'id'),
     'siteTypeDiveTypes': (table: 'site_type_dive_types', pk: 'id'),
     'tripCosts': (table: 'trip_costs', pk: 'id'),
     'tripCylinders': (table: 'trip_cylinders', pk: 'id'),
@@ -138,6 +141,7 @@ class SyncRepository {
     'transmitters': (table: 'transmitters', pk: 'id'),
     'cylinderFills': (table: 'cylinder_fills', pk: 'id'),
     'connectionMaps': (table: 'connection_maps', pk: 'id'),
+    'chartPresets': (table: 'chart_presets', pk: 'id'),
     'savedQueries': (table: 'saved_queries', pk: 'id'),
     'rules': (table: 'rules', pk: 'id'),
     'ruleRuns': (table: 'rule_runs', pk: 'id'),
@@ -150,6 +154,7 @@ class SyncRepository {
     'speciesPractice': (table: 'species_practice', pk: 'id'),
     'tags': (table: 'tags', pk: 'id'),
     'courses': (table: 'courses', pk: 'id'),
+    'courseInstructors': (table: 'course_instructors', pk: 'id'),
     // HLC merge-root only: the courseRequirementDives junction is clockless
     // and rides the parent requirement's hlc (equipment_set_items pattern).
     'courseRequirements': (table: 'course_requirements', pk: 'id'),
@@ -217,6 +222,7 @@ class SyncRepository {
     'equipmentSetItems': (table: 'equipment_set_items', pk: 'set_id'),
     'diveBuddies': (table: 'dive_buddies', pk: 'id'),
     'courseRequirementDives': (table: 'course_requirement_dives', pk: 'id'),
+    'tripCostDives': (table: 'trip_cost_dives', pk: 'id'),
     'diveTags': (table: 'dive_tags', pk: 'id'),
     'diveDiveTypes': (table: 'dive_dive_types', pk: 'id'),
     'diveCourses': (table: 'dive_courses', pk: 'id'),
@@ -522,8 +528,16 @@ class SyncRepository {
   /// account of the same kind: its time still reads as the last sync, but
   /// `getLastSyncTime(forProvider: providerId)` reads null, so the new
   /// account's first sync is first contact (the Combine check runs, and no
-  /// cursor from the old account is reused).
+  /// cursor from the old account is reused). Where the old account's log
+  /// stood goes too: this device publishes its library in full to the new
+  /// one, even a library it took over and so never published as its own.
   Future<void> retireCursor(String providerId) async {
+    await (_db.delete(
+      _db.syncPeerCursors,
+    )..where((t) => t.provider.equals(providerId))).go();
+    await (_db.delete(
+      _db.localPublishStates,
+    )..where((t) => t.provider.equals(providerId))).go();
     final metadata = await getOrCreateMetadata();
     if (metadata.lastSyncTimestamp == null) return;
     final stamped = metadata.lastSyncProvider;
@@ -714,6 +728,7 @@ class SyncRepository {
     String recordId,
     int localUpdatedAt,
   ) async {
+    if (ViewOnlyMode.instance.isActive) return;
     final now = DateTime.now().millisecondsSinceEpoch;
     final id = '${entityType}_$recordId';
     await _db
@@ -845,24 +860,27 @@ class SyncRepository {
     String clockColumn,
   ) async {
     final target = hlcTargets[entityType]!;
+    final viewOnly = ViewOnlyMode.instance.isActive;
     await _db.transaction(() async {
       final now = DateTime.now().millisecondsSinceEpoch;
-      await _db.batch(
-        (b) => b.insertAllOnConflictUpdate(_db.syncRecords, [
-          for (final recordId in recordIds)
-            SyncRecordsCompanion(
-              id: Value('${entityType}_$recordId'),
-              entityType: Value(entityType),
-              recordId: Value(recordId),
-              localUpdatedAt: Value(localUpdatedAt),
-              syncStatus: const Value('pending'),
-              createdAt: Value(now),
-              updatedAt: Value(now),
-            ),
-        ]),
-      );
+      if (!viewOnly) {
+        await _db.batch(
+          (b) => b.insertAllOnConflictUpdate(_db.syncRecords, [
+            for (final recordId in recordIds)
+              SyncRecordsCompanion(
+                id: Value('${entityType}_$recordId'),
+                entityType: Value(entityType),
+                recordId: Value(recordId),
+                localUpdatedAt: Value(localUpdatedAt),
+                syncStatus: const Value('pending'),
+                createdAt: Value(now),
+                updatedAt: Value(now),
+              ),
+          ]),
+        );
+      }
       await ensureSyncClockConfigured();
-      final hlc = SyncClock.instance.issue();
+      final hlc = _issueClock();
       if (hlc == null) return;
       // Chunked: one statement may bind only so many variables.
       for (var i = 0; i < recordIds.length; i += _clockChunk) {
@@ -872,7 +890,8 @@ class SyncRepository {
         );
         final marks = List.filled(chunk.length, '?').join(', ');
         await _db.customStatement(
-          'UPDATE "${target.table}" SET "$clockColumn" = ? '
+          'UPDATE "${target.table}" SET '
+          '"$clockColumn" = ${viewOnly ? 'COALESCE("$clockColumn", ?)' : '?'} '
           'WHERE "${target.pk}" IN ($marks)',
           [hlc, ...chunk],
         );
@@ -881,6 +900,21 @@ class SyncRepository {
   }
 
   static const _clockChunk = 500;
+
+  /// The clock for a row written on this device.
+  ///
+  /// A view-only browser (issue #4165) saves only what it works out, and the
+  /// store's copy must win over it. It issues the oldest clock there is, and
+  /// the stamps here give it only to a row that has none: a row from the
+  /// store keeps the clock it came with, so the next copy of it still
+  /// arrives and an older one from another device still does not.
+  String? _issueClock() {
+    final current = SyncClock.instance.current;
+    if (!ViewOnlyMode.instance.isActive || current == null) {
+      return SyncClock.instance.issue();
+    }
+    return Hlc(0, 0, current.nodeId).toString();
+  }
 
   /// This device's node id as its clock writes it into every HLC it issues.
   /// A row whose clock ends in it was last written on this device. Null when
@@ -1267,7 +1301,7 @@ class SyncRepository {
     final target = hlcTargets[entityType];
     if (target == null || columns.isEmpty) return;
     await ensureSyncClockConfigured();
-    final hlc = SyncClock.instance.issue();
+    final hlc = _issueClock();
     if (hlc == null) return;
     // Every fact group starts life with a clock, whichever path inserted the
     // row (createMedia, the network fetch pipeline, a signature insert).
@@ -1291,7 +1325,11 @@ class SyncRepository {
                 g.clockColumn,
           ];
     final set = [
-      ...columns.map((c) => '"$c" = ?'),
+      ...columns.map(
+        (c) => ViewOnlyMode.instance.isActive
+            ? '"$c" = COALESCE("$c", ?)'
+            : '"$c" = ?',
+      ),
       ...factColumns.map((c) => '"$c" = COALESCE("$c", ?)'),
     ].join(', ');
     final values = [
@@ -1715,7 +1753,11 @@ class SyncRepository {
   ///
   /// A null [providerId] means no cloud provider is configured, so nothing has
   /// ever been published and every tombstone counts.
+  ///
+  /// Nothing waits in a view-only browser (issue #4165): the deletions it has
+  /// on record came from the store.
   Future<int> getUnsyncedChangeCount({required String? providerId}) async {
+    if (ViewOnlyMode.instance.isActive) return 0;
     final pending = await getPendingCount();
     if (providerId == null) {
       return pending + await getUnpublishedDeletionCount(upToHlc: null);
@@ -1740,8 +1782,9 @@ class SyncRepository {
     return pending + await getUnpublishedDeletionCount(upToHlc: watermark);
   }
 
-  /// Clear pending sync records; with [markedBefore], only those marked
-  /// before it.
+  /// Clear pending sync records, and the marks to send a row once more
+  /// ([SyncMarkStatus.doneWhenPublished]); with [markedBefore], only those
+  /// marked before it.
   ///
   /// A publish passes the time its export snapshot was read. Pending marks
   /// are an export source for clockless children (they travel on their own,
@@ -1751,7 +1794,7 @@ class SyncRepository {
     try {
       await (_db.delete(_db.syncRecords)..where(
             (t) =>
-                t.syncStatus.equals('pending') &
+                t.syncStatus.isIn(SyncMarkStatus.doneWhenPublished) &
                 (markedBefore == null
                     ? const Constant(true)
                     : t.updatedAt.isSmallerThanValue(markedBefore)),
@@ -1804,12 +1847,26 @@ class SyncRepository {
 
   /// Clear all sync records (useful after full sync); with [markedBefore],
   /// only those marked before it (see [clearPendingRecords]).
-  Future<void> clearAllSyncRecords({int? markedBefore}) async {
+  ///
+  /// [keepConflicts] spares unresolved conflicts, whatever their age: they
+  /// are rows here until the diver resolves them, and the clear after a
+  /// sync that found none of its own used to take them with it.
+  Future<void> clearAllSyncRecords({
+    int? markedBefore,
+    bool keepConflicts = false,
+  }) async {
     try {
       final delete = _db.delete(_db.syncRecords);
-      if (markedBefore != null) {
-        delete.where((t) => t.updatedAt.isSmallerThanValue(markedBefore));
-      }
+      delete.where((t) {
+        Expression<bool> keep = const Constant(true);
+        if (markedBefore != null) {
+          keep = keep & t.updatedAt.isSmallerThanValue(markedBefore);
+        }
+        if (keepConflicts) {
+          keep = keep & t.syncStatus.equals('conflict').not();
+        }
+        return keep;
+      });
       await delete.go();
       _log.info('Cleared all sync records');
     } catch (e, stackTrace) {
@@ -1853,6 +1910,9 @@ class SyncRepository {
     bool relayed = false,
     String? originHlc,
   }) async {
+    // A view-only browser deletes only results it worked out, which the
+    // store may still hold and hand back (issue #4165).
+    if (!relayed && ViewOnlyMode.instance.isActive) return;
     try {
       final id = _uuid.v4();
       final now = deletedAt ?? DateTime.now().millisecondsSinceEpoch;
@@ -1914,7 +1974,7 @@ class SyncRepository {
     required Iterable<String> recordIds,
   }) async {
     final ids = recordIds.toSet().toList();
-    if (ids.isEmpty) return;
+    if (ids.isEmpty || ViewOnlyMode.instance.isActive) return;
     try {
       final now = DateTime.now().millisecondsSinceEpoch;
       await ensureSyncClockConfigured();
@@ -1955,7 +2015,7 @@ class SyncRepository {
     await ensureSyncClockConfigured();
     // Configured just above, and issue() is null only on an unconfigured
     // clock.
-    return SyncClock.instance.issue()!;
+    return _issueClock()!;
   }
 
   /// One tombstone for a whole set of events (see [EventScopeTombstone]),
@@ -1965,12 +2025,26 @@ class SyncRepository {
     recordId: scope.encode(),
   );
 
-  /// Stores a peer's scope tombstone for relay. Unlike
-  /// [logDeletionIfMissing], a stored copy is replaced when the incoming
-  /// delete is newer: a later delete of the same scope covers every row the
-  /// earlier one did and more, so keeping the first copy would relay the
-  /// narrower one.
+  /// Stores a peer's scope tombstone for relay, the newest copy of it
+  /// ([relayNewestDeletion]): a later delete of the same scope covers every
+  /// row the earlier one did and more, so keeping the first copy would relay
+  /// the narrower one.
   Future<void> relayScopedDeletion({
+    required String recordId,
+    required int deletedAt,
+    String? originHlc,
+  }) => relayNewestDeletion(
+    entityType: EventScopeTombstone.entityType,
+    recordId: recordId,
+    deletedAt: deletedAt,
+    originHlc: originHlc,
+  );
+
+  /// Stores a peer's tombstone for relay. Unlike [logDeletionIfMissing], a
+  /// stored copy is replaced when the incoming delete is newer, for an id
+  /// that can be deleted more than once.
+  Future<void> relayNewestDeletion({
+    required String entityType,
     required String recordId,
     required int deletedAt,
     String? originHlc,
@@ -1978,8 +2052,7 @@ class SyncRepository {
     final existing =
         await (_db.select(_db.deletionLog)..where(
               (t) =>
-                  t.entityType.equals(EventScopeTombstone.entityType) &
-                  t.recordId.equals(recordId),
+                  t.entityType.equals(entityType) & t.recordId.equals(recordId),
             ))
             .get();
     if (existing.isNotEmpty) {
@@ -1989,7 +2062,7 @@ class SyncRepository {
       if (stored != null && incoming.compareTo(stored) <= 0) return;
     }
     await logDeletion(
-      entityType: EventScopeTombstone.entityType,
+      entityType: entityType,
       recordId: recordId,
       deletedAt: deletedAt,
       relayed: true,
@@ -2029,6 +2102,21 @@ class SyncRepository {
       );
       rethrow;
     }
+  }
+
+  /// The tombstones of [entityTypes] this device logged after [since], or all
+  /// of them, whenever the rows were deleted.
+  Future<List<DeletionLogData>> deletionsLoggedSince(
+    DateTime? since, {
+    required Iterable<String> entityTypes,
+  }) {
+    final query = _db.select(_db.deletionLog)
+      ..where((t) => t.entityType.isIn(entityTypes));
+    if (since != null) {
+      final from = Hlc(since.millisecondsSinceEpoch, 0, '').toString();
+      query.where((t) => t.hlc.isBiggerThanValue(from));
+    }
+    return query.get();
   }
 
   /// Get all deletions

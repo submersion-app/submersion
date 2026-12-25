@@ -125,6 +125,78 @@ void main() {
     expect((await read('sp_a')).commonName, 'Old');
   });
 
+  test('the seed, a catalog upgrade and a reset keep a group a group '
+      '(issue #5692)', () async {
+    domain.Species group(String name) => domain.Species(
+      id: 'sp_group_turtle',
+      commonName: name,
+      category: SpeciesCategory.turtle,
+      isBuiltIn: true,
+      isGroup: true,
+    );
+    final store = InMemorySeedVersionStore();
+    SpeciesSeedService.overrideCatalog(_catalog(1, [group('Turtle')]));
+    await repository.seedBuiltInSpecies(versionStore: store);
+    expect((await read('sp_group_turtle')).isGroup, isTrue);
+
+    // A row seeded as a species by a build that did not know the flag.
+    await db.customStatement('UPDATE species SET is_group = 0');
+    SpeciesSeedService.overrideCatalog(_catalog(2, [group('Turtles')]));
+    await repository.seedBuiltInSpecies(versionStore: store);
+    expect((await read('sp_group_turtle')).isGroup, isTrue);
+
+    await repository.updateSpecies(group('Mine').copyWith(isGroup: false));
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await db
+        .into(db.dives)
+        .insert(
+          DivesCompanion(
+            id: const Value('d1'),
+            diveDateTime: Value(now),
+            createdAt: Value(now),
+            updatedAt: Value(now),
+          ),
+        );
+    await repository.addSighting(diveId: 'd1', speciesId: 'sp_group_turtle');
+    await repository.resetBuiltInSpecies();
+    expect((await read('sp_group_turtle')).isGroup, isTrue);
+  });
+
+  test('an upgrade adds the groups and changes no edited row '
+      '(issue #5692)', () async {
+    final store = InMemorySeedVersionStore();
+    SpeciesSeedService.overrideCatalog(
+      _catalog(1, [_row('sp_a', 'A'), _row('sp_b', 'B')]),
+    );
+    await repository.seedBuiltInSpecies(versionStore: store);
+    await repository.updateSpecies(
+      (await repository.getSpeciesById('sp_a'))!.copyWith(commonName: 'Mine'),
+    );
+    final own = await repository.createSpecies(
+      commonName: 'Turtle',
+      category: SpeciesCategory.turtle,
+    );
+
+    SpeciesSeedService.overrideCatalog(
+      _catalog(2, [
+        _row('sp_a', 'A'),
+        _row('sp_b', 'B'),
+        const domain.Species(
+          id: 'sp_group_turtle',
+          commonName: 'Turtle',
+          category: SpeciesCategory.turtle,
+          isBuiltIn: true,
+          isGroup: true,
+        ),
+      ]),
+    );
+    await repository.seedBuiltInSpecies(versionStore: store);
+
+    expect((await read('sp_group_turtle')).isGroup, isTrue);
+    expect((await read('sp_a')).commonName, 'Mine');
+    expect((await read(own.id)).isGroup, isFalse);
+  });
+
   // A reset publishes the restored catalog text of every row the diver had
   // edited, so other devices drop the edit too (issue #3669).
   test(

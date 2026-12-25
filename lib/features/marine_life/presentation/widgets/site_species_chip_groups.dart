@@ -19,11 +19,16 @@ class SiteSpeciesChipData {
   /// Times spotted at the site, shown after the name; null shows none.
   final int? count;
 
+  /// Whether the chip names a group of animals, not a species: drawn after
+  /// its category's species (issue #5692).
+  final bool isGroup;
+
   const SiteSpeciesChipData({
     required this.speciesId,
     required this.name,
     required this.category,
     this.count,
+    this.isGroup = false,
   });
 }
 
@@ -107,7 +112,10 @@ class _SiteSpeciesChipGroupsState extends State<SiteSpeciesChipGroups> {
     final categories = species.map((s) => s.category).toSet();
     final drawn = [
       for (final category in categories)
-        ...species.where((s) => s.category == category),
+        ...groupsLast(
+          species.where((s) => s.category == category),
+          isGroup: (s) => s.isGroup,
+        ),
     ];
     // Cut in drawn order, so Show all only adds chips after those already
     // shown. A category the cut leaves out entirely drops out with its name.

@@ -54,6 +54,32 @@ void main() {
       expect(plan.waypoints[2].name, isNull);
     });
 
+    test(
+      'reads plan and waypoint names the console wrote as UTF-8 (#6035)',
+      () {
+        final bytes = Uint8List.fromList(
+          utf8.encode(
+            'PLAN:\r\n'
+            '@Mühle_Plan_1\r\n'
+            '#1\r\n'
+            '\$47.0000000 8.0000000 0\r\n'
+            '50 20 0 Brücke\r\n'
+            '##END\r\n',
+          ),
+        );
+        final plan = readSeacraftEncSettings(bytes).plan!;
+        expect(plan.name, 'Mühle_Plan_1');
+        expect(plan.waypoints.single.name, 'Brücke');
+      },
+    );
+
+    test('still reads a .T file written as Latin-1 (#6035)', () {
+      final plan = readSeacraftEncSettings(
+        _t('PLAN:\r\n@Mühle\r\n#0\r\n##END\r\n'),
+      ).plan!;
+      expect(plan.name, 'Mühle');
+    });
+
     test('names the selected target, 1-based', () {
       final settings = readSeacraftEncSettings(_t(_full));
       expect(settings.selectedWaypoint, 1);

@@ -71,6 +71,23 @@ void main() {
         'cichlid in species_oscar_name',
         keys: {'training_flags_oscar_name'},
       ),
+      'fusion': _Homograph(
+        'RPM Fusion, the name of a Fedora package repository, and the noun '
+        'fusión',
+        keys: {
+          'settings_speciesId_linuxFfmpegHint',
+          'settings_mediaStorage_quality_linuxFfmpegHint',
+        },
+      ),
+      'duro': _Homograph(
+        'the adjective duro, hard, and the past tense duró, it lasted',
+        keys: {
+          'species_group_crab_desc',
+          'species_group_lobster_desc',
+          'species_group_hard_coral_name',
+          'species_group_soft_coral_desc',
+        },
+      ),
       'fallo': _Homograph(
         'the noun fallo, and the past tense falló',
         keys: {
@@ -91,6 +108,8 @@ void main() {
           'diveImport_healthkit_accessGrantedBody',
           'startup_migrating_progress',
           'backup_operation_upgrading',
+          'preDive_recheck_question',
+          'preDive_recheck_no',
           'connections_reach_steps',
         },
       ),
@@ -218,7 +237,11 @@ void main() {
       ),
       'vem': _Homograph(
         'the singular vem, and the plural vêm',
-        keys: {'settings_media_provenanceBadgesSubtitle'},
+        keys: {
+          'settings_media_provenanceBadgesSubtitle',
+          'species_group_dolphin_desc',
+          'species_group_whale_desc',
+        },
       ),
       'le': _Homograph(
         'Bluetooth LE, and the verb lê',
