@@ -7709,6 +7709,51 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveCenters_import_searchTitle => 'Búvárközpontok keresése';
 
   @override
+  String get diveCenters_search_title => 'Adatok keresése';
+
+  @override
+  String get diveCenters_search_field => 'Név és város';
+
+  @override
+  String get diveCenters_search_submit => 'Keresés';
+
+  @override
+  String get diveCenters_search_searching => 'Keresés az OpenStreetMapen';
+
+  @override
+  String get diveCenters_search_diveBusinesses => 'Búvárvállalkozások';
+
+  @override
+  String get diveCenters_search_otherPlaces => 'Egyéb helyek';
+
+  @override
+  String get diveCenters_search_noMatches => 'Nincs találat';
+
+  @override
+  String get diveCenters_search_noMatchesHint =>
+      'Adj meg egy várost, vagy próbálkozz rövidebb névvel.';
+
+  @override
+  String get diveCenters_search_failed => 'Az OpenStreetMap nem érhető el';
+
+  @override
+  String diveCenters_search_filled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count adat kitöltve',
+      one: '1 adat kitöltve',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveCenters_search_nothingToFill => 'Nincs új kitöltendő adat';
+
+  @override
+  String get diveCenters_search_undo => 'Visszavonás';
+
+  @override
   String get diveCenters_label_alreadyImported => 'Már importálva';
 
   @override

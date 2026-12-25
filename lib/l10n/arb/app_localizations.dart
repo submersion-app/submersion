@@ -11966,6 +11966,78 @@ abstract class AppLocalizations {
   /// **'Search Dive Centers'**
   String get diveCenters_import_searchTitle;
 
+  /// No description provided for @diveCenters_search_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for details'**
+  String get diveCenters_search_title;
+
+  /// No description provided for @diveCenters_search_field.
+  ///
+  /// In en, this message translates to:
+  /// **'Name and town'**
+  String get diveCenters_search_field;
+
+  /// No description provided for @diveCenters_search_submit.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get diveCenters_search_submit;
+
+  /// No description provided for @diveCenters_search_searching.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching OpenStreetMap'**
+  String get diveCenters_search_searching;
+
+  /// No description provided for @diveCenters_search_diveBusinesses.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive businesses'**
+  String get diveCenters_search_diveBusinesses;
+
+  /// No description provided for @diveCenters_search_otherPlaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Other places'**
+  String get diveCenters_search_otherPlaces;
+
+  /// No description provided for @diveCenters_search_noMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No matches'**
+  String get diveCenters_search_noMatches;
+
+  /// No description provided for @diveCenters_search_noMatchesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a town, or try a shorter name.'**
+  String get diveCenters_search_noMatchesHint;
+
+  /// No description provided for @diveCenters_search_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach OpenStreetMap'**
+  String get diveCenters_search_failed;
+
+  /// Message after a match from OpenStreetMap filled fields of the dive center form
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 detail filled in} other{{count} details filled in}}'**
+  String diveCenters_search_filled(int count);
+
+  /// No description provided for @diveCenters_search_nothingToFill.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing new to fill in'**
+  String get diveCenters_search_nothingToFill;
+
+  /// No description provided for @diveCenters_search_undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get diveCenters_search_undo;
+
   /// No description provided for @diveCenters_label_alreadyImported.
   ///
   /// In en, this message translates to:

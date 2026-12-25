@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/bootstrap/app_bootstrap_web.dart';
 import 'package:submersion/core/presentation/pages/startup_page.dart';
 import 'package:submersion/core/services/database_location_service.dart';
+import 'package:submersion/core/services/geocoding/nominatim_host.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/data_quality/domain/detectors/quality_detector_toggles.dart';
@@ -34,6 +35,7 @@ void main() {
     final originalCacheBytes = imageCache.maximumSizeBytes;
     final originalFileLevel = LoggerService.minimumFileLevel;
     final originalDisabledDetectors = QualityDetectorToggles.disabled;
+    final originalNominatimHost = NominatimHost.current;
     addTearDown(() {
       FlutterError.onError = originalFlutterOnError;
       PlatformDispatcher.instance.onError = originalPlatformOnError;
@@ -41,6 +43,7 @@ void main() {
       LoggerService.setFileService(null);
       LoggerService.setMinimumFileLevel(originalFileLevel);
       QualityDetectorToggles.disabled = originalDisabledDetectors;
+      NominatimHost.current = originalNominatimHost;
     });
 
     Widget? handed;
@@ -81,6 +84,11 @@ void main() {
       reason: 'a view-only browser is locked before the first frame (#4165)',
     );
     expect(environmentLogged, 1);
+    expect(
+      NominatimHost.current,
+      isNot(same(originalNominatimHost)),
+      reason: 'place lookups follow the hosted settings (#4663)',
+    );
     expect(swept, [
       kWebDatabasePath,
     ], reason: 'the libraries a restore replaced are swept at launch');
@@ -99,6 +107,7 @@ void main() {
     final originalCacheBytes = imageCache.maximumSizeBytes;
     final originalFileLevel = LoggerService.minimumFileLevel;
     final originalDisabledDetectors = QualityDetectorToggles.disabled;
+    final originalNominatimHost = NominatimHost.current;
     addTearDown(() {
       FlutterError.onError = originalFlutterOnError;
       PlatformDispatcher.instance.onError = originalPlatformOnError;
@@ -106,6 +115,7 @@ void main() {
       LoggerService.setFileService(null);
       LoggerService.setMinimumFileLevel(originalFileLevel);
       QualityDetectorToggles.disabled = originalDisabledDetectors;
+      NominatimHost.current = originalNominatimHost;
       bootstrapSemanticsHandle = null;
     });
 

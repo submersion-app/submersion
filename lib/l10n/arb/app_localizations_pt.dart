@@ -7733,6 +7733,52 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveCenters_import_searchTitle => 'Buscar Centros de Mergulho';
 
   @override
+  String get diveCenters_search_title => 'Buscar detalhes';
+
+  @override
+  String get diveCenters_search_field => 'Nome e cidade';
+
+  @override
+  String get diveCenters_search_submit => 'Buscar';
+
+  @override
+  String get diveCenters_search_searching => 'Buscando no OpenStreetMap';
+
+  @override
+  String get diveCenters_search_diveBusinesses => 'Empresas de mergulho';
+
+  @override
+  String get diveCenters_search_otherPlaces => 'Outros lugares';
+
+  @override
+  String get diveCenters_search_noMatches => 'Nenhuma correspondência';
+
+  @override
+  String get diveCenters_search_noMatchesHint =>
+      'Adicione uma cidade ou tente um nome mais curto.';
+
+  @override
+  String get diveCenters_search_failed =>
+      'Não foi possível acessar o OpenStreetMap';
+
+  @override
+  String diveCenters_search_filled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count detalhes preenchidos',
+      one: '$count detalhe preenchido',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveCenters_search_nothingToFill => 'Nada novo para preencher';
+
+  @override
+  String get diveCenters_search_undo => 'Desfazer';
+
+  @override
   String get diveCenters_label_alreadyImported => 'Já Importado';
 
   @override
