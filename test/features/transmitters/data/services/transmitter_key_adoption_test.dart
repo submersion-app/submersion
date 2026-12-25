@@ -77,6 +77,17 @@ void main() {
     'd1',
   )).singleWhere((t) => t.transmitterSerial == serial);
 
+  Future<void> insertComputer() => db
+      .into(db.diveComputers)
+      .insert(
+        DiveComputersCompanion.insert(
+          id: 'dc',
+          name: 'dc',
+          createdAt: 0,
+          updatedAt: 0,
+        ),
+      );
+
   Future<bool> itemExists(String id) async =>
       await (db.select(
         db.equipment,
@@ -176,20 +187,58 @@ void main() {
     });
   });
 
+  // The diver typed the serial wrong, downloaded, then corrected it: the
+  // corrected key lands on the download's row, and the typed one goes.
+  group('takeOverKey, for an edited key', () {
+    test('replaces the key that was edited', () async {
+      await registerFromDownload();
+      await repo.create(
+        keyOn('mine', id: 'typed-key', transmitterSerial: '076287'),
+      );
+      final editing = await repo.getById('typed-key');
+      final unclaimed = await holderOfSerial();
+
+      final saved = await repo.takeOverKey(
+        editing!.copyWith(transmitterSerial: serial),
+        unclaimed,
+      );
+
+      expect(saved.id, unclaimed.id);
+      final left = (await repo.getForEquipment('mine')).single;
+      expect(left.id, unclaimed.id);
+      expect(left.transmitterSerial, serial);
+      expect(await repo.getById('typed-key'), isNull);
+    });
+
+    test('does not clash with its own computer and channel', () async {
+      await registerFromDownload();
+      await insertComputer();
+      await repo.create(
+        keyOn(
+          'mine',
+          id: 'typed-key',
+          transmitterSerial: '076287',
+          diveComputerId: 'dc',
+          channelIndex: 3,
+        ),
+      );
+      final editing = await repo.getById('typed-key');
+
+      await repo.takeOverKey(
+        editing!.copyWith(transmitterSerial: serial),
+        await holderOfSerial(),
+      );
+
+      final left = (await repo.getForEquipment('mine')).single;
+      expect(left.transmitterSerial, serial);
+      expect(left.diveComputerId, 'dc');
+      expect(left.channelIndex, 3);
+    });
+  });
+
   // The takeover reads the placeholder's row afresh, so what a sync did to it
   // between the clash and the save decides, not the row the clash returned.
   group('takeOverKey, when the row changed since the clash', () {
-    Future<void> insertComputer() => db
-        .into(db.diveComputers)
-        .insert(
-          DiveComputersCompanion.insert(
-            id: 'dc',
-            name: 'dc',
-            createdAt: 0,
-            updatedAt: 0,
-          ),
-        );
-
     Future<void> syncDeletes(Transmitter row) =>
         (db.delete(db.transmitters)..where((t) => t.id.equals(row.id))).go();
 
@@ -339,6 +388,54 @@ void main() {
 
       expect(await itemExists(placeholder), isFalse);
       expect(await itemExists('mine'), isTrue);
+    });
+
+    test('the fold keeps an item the diver made, which the download only '
+        'matched by its serial number', () async {
+      await insertItem('handmade', name: 'T2 left');
+      await (db.update(db.equipment)..where((t) => t.id.equals('handmade')))
+          .write(const EquipmentCompanion(serialNumber: Value(serial)));
+      expect(await registerFromDownload(), 'handmade');
+      final write = await writeTransmitterKey(
+        keyOn('mine'),
+        isNew: true,
+        repository: repo,
+      );
+
+      await foldTakenOverPlaceholder(write);
+
+      expect(await itemExists('handmade'), isTrue);
+      expect(await repo.getForEquipment('handmade'), isEmpty);
+      expect(
+        (await repo.getForEquipment('mine')).single.transmitterSerial,
+        serial,
+      );
+    });
+
+    test('the fold keeps a placeholder that still has another key', () async {
+      final placeholder = await registerFromDownload();
+      await insertComputer();
+      await repo.create(
+        keyOn(
+          placeholder,
+          id: 'channel-key',
+          transmitterSerial: null,
+          diveComputerId: 'dc',
+          channelIndex: 1,
+        ),
+      );
+      final write = await writeTransmitterKey(
+        keyOn('mine'),
+        isNew: true,
+        repository: repo,
+      );
+
+      await foldTakenOverPlaceholder(write);
+
+      expect(await itemExists(placeholder), isTrue);
+      expect((await repo.getForEquipment(placeholder)).map((t) => t.id), [
+        'channel-key',
+      ]);
     });
 
     test(

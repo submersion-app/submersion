@@ -286,6 +286,7 @@ void main() {
       // below, so these tests isolate the density path.
       double endLimit = 200,
       bool densityAware = false,
+      GasDensityTemperature temperature = GasDensityTemperature.zeroC,
     }) => computeBestMix(
       BestMixInputs(
         depthMeters: depth,
@@ -295,6 +296,7 @@ void main() {
         mode: BestMixMode.ocTec,
         waterType: WaterType.salt,
         densityAware: densityAware,
+        temperature: temperature,
       ),
     );
 
@@ -327,6 +329,19 @@ void main() {
       expect(r.heliumDriver, HeliumDriver.density);
       expect(r.recommended.mix.he, 47);
       expect(r.recommended.exceedsCriticalDensity, isFalse);
+    });
+
+    test('warmer gas is less dense, so it needs less helium', () {
+      final cold = tec(70, densityAware: true);
+      final warm = tec(
+        70,
+        densityAware: true,
+        temperature: GasDensityTemperature.twentyC,
+      );
+      expect(warm.heliumDriver, HeliumDriver.density);
+      expect(warm.recommended.mix.he, greaterThan(0));
+      expect(warm.recommended.mix.he, lessThan(cold.recommended.mix.he));
+      expect(warm.recommended.exceedsCriticalDensity, isFalse);
     });
 
     test('both reasons active report HeliumDriver.both', () {

@@ -69,6 +69,38 @@ void main() {
       expect(await tokenFor(null), isNull);
     });
 
+    Future<List<SwissBathyAsset>> candidatesFrom(http.Response reply) =>
+        SwissStacClient(
+          client: MockClient((_) async => reply),
+        ).findAssetCandidates(
+          collectionId: 'ch.swisstopo.swissbathy3d',
+          bbox: bbox,
+        );
+
+    test('a 404 says the collection is missing, so the caller can try the '
+        'next id', () async {
+      await expectLater(
+        candidatesFrom(http.Response('not found', 404)),
+        throwsA(isA<SwissStacCollectionNotFoundException>()),
+      );
+    });
+
+    test('any other error status throws SwissStacException', () async {
+      await expectLater(
+        // Readable JSON, so only the status can refuse it.
+        candidatesFrom(http.Response('{"features": []}', 500)),
+        throwsA(isA<SwissStacException>()),
+      );
+    });
+
+    test('an HTML page with status 200, as a Wi-Fi login sends, throws '
+        'SwissStacException', () async {
+      await expectLater(
+        candidatesFrom(http.Response('<html></html>', 200)),
+        throwsA(isA<SwissStacException>()),
+      );
+    });
+
     test('skips a feature whose bbox contains non-numeric coordinates instead '
         'of throwing a raw TypeError, and still returns the valid candidates '
         'around it', () async {
