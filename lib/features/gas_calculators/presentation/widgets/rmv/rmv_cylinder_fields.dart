@@ -36,6 +36,10 @@ class _RmvCylinderFieldsState extends ConsumerState<RmvCylinderFields> {
   /// field starts over with the new figure.
   int _capacityRevision = 0;
 
+  /// Whether the diver emptied the working pressure field, which then no
+  /// longer shows [_assumedWorkingBar].
+  bool _ratingCleared = false;
+
   RmvCalculatorNotifier get _notifier =>
       ref.read(rmvCalculatorProvider.notifier);
 
@@ -59,7 +63,9 @@ class _RmvCylinderFieldsState extends ConsumerState<RmvCylinderFields> {
     // The rating the shown capacity was worked out with, when none is known.
     final bar =
         cylinder.workingPressureBar ??
-        (cylinder.volumeLiters != null && cylinder.ratedCuft == null
+        (cylinder.volumeLiters != null &&
+                cylinder.ratedCuft == null &&
+                !_ratingCleared
             ? _assumedWorkingBar
             : null);
     _notifier.setSize(
@@ -73,6 +79,7 @@ class _RmvCylinderFieldsState extends ConsumerState<RmvCylinderFields> {
   }
 
   void _onWorkingPressure(double? bar) {
+    _ratingCleared = bar == null;
     final cylinder = _cylinder;
     final cuft = cylinder.ratedCuft;
     if (cuft != null) {
@@ -91,7 +98,9 @@ class _RmvCylinderFieldsState extends ConsumerState<RmvCylinderFields> {
       volumeLiters: cylinder.volumeLiters,
       workingBar: bar,
     );
-    if (cylinder.volumeLiters != null) setState(() => _capacityRevision++);
+    if (bar != null && cylinder.volumeLiters != null) {
+      setState(() => _capacityRevision++);
+    }
   }
 
   @override
@@ -221,6 +230,7 @@ class _SizeChips extends ConsumerWidget {
                 0,
                 volumeLiters: choice.waterVolumeLiters,
                 workingBar: choice.workingPressureBar,
+                ratedCuft: metric ? null : choice.ratedCapacityCuft,
               ),
         ),
     ],

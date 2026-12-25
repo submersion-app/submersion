@@ -24,7 +24,7 @@ Future<String?> showDivePickerSheet(BuildContext context, {String? title}) =>
 
 /// As [showDivePickerSheet], resolving to the picked row, for a caller that
 /// names the dive afterwards (the library's Move to dive asks first).
-/// [loggedOnly] leaves planned dives out.
+/// [loggedOnly] leaves plans and drafts out.
 Future<DivePickerRow?> showDivePickerRowSheet(
   BuildContext context, {
   String? title,

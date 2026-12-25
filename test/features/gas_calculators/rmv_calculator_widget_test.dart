@@ -335,6 +335,55 @@ void main() {
     expect(_text(tester, 'Cylinder Size'), isNot(before));
   });
 
+  testWidgets('a size typed beside a cleared working pressure is not used', (
+    tester,
+  ) async {
+    final container = await _pump(tester, settings: _imperial);
+    container
+        .read(rmvCalculatorProvider.notifier)
+        .useDive(_dive(), label: '#7');
+    await tester.pumpAndSettle();
+    await _enter(tester, {'Working pressure': ''});
+    await _enter(tester, {'Cylinder Size': '100'});
+
+    expect(find.text('Still missing: Working pressure'), findsOneWidget);
+  });
+
+  testWidgets('a cylinder chip keeps its capacity at another rating', (
+    tester,
+  ) async {
+    final container = await _pump(tester, settings: _imperial);
+    await tester.tap(find.byType(ChoiceChip).last);
+    await tester.pumpAndSettle();
+    final capacity = _text(tester, 'Cylinder Size');
+    double? volume() => container
+        .read(rmvCalculatorProvider)
+        .inputs
+        .cylinders
+        .single
+        .volumeLiters;
+    final before = volume()!;
+    await _enter(tester, {'Working pressure': '2640'});
+
+    expect(_text(tester, 'Cylinder Size'), capacity);
+    expect(volume(), greaterThan(before));
+  });
+
+  testWidgets('names the size a diver using liters does not see', (
+    tester,
+  ) async {
+    final container = await _pump(tester);
+    container.read(rmvCalculatorProvider.notifier).setSize(0, ratedCuft: 80);
+    await _enter(tester, {
+      'Start Pressure': '200',
+      'End Pressure': '50',
+      'Dive Time': '45',
+      'Average Depth': '15',
+    });
+
+    expect(find.text('Still missing: Cylinder Size'), findsOneWidget);
+  });
+
   testWidgets('the steps lead to the RMV for a diver using psi', (
     tester,
   ) async {

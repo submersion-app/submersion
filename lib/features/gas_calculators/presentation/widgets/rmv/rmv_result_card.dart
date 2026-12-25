@@ -55,7 +55,8 @@ String _missingText(AppLocalizations l10n, RmvInputs inputs, VolumeUnit unit) {
     for (final (i, c) in cylinders.indexed)
       if (c.isIncomplete)
         for (final name in [
-          if (c.volumeLiters == null && c.ratedCuft == null)
+          if (c.volumeLiters == null &&
+              (c.ratedCuft == null || unit == VolumeUnit.liters))
             l10n.gasCalculators_tankSize,
           if (unit == VolumeUnit.cubicFeet &&
               c.volumeLiters == null &&

@@ -26,10 +26,10 @@ a rate the diver already knows.
 | Time and depth of a chosen dive | Those of `Dive.rmvBasis`, without surface time, with a note | The logged runtime | The rate would differ from the detail page |
 | Empty calculator | Empty fields and a prompt | Example values, as other calculators have | An example RMV could be taken into a plan as the diver's own |
 | Text that is no number | The result clears | Keep the last readable value | A result must not stand beside a figure it does not use |
-| A cylinder with gaps | Passed over when the logbook has it so, as on the detail page; any edit makes it count as missing | Always pass it over | A cleared field would halve the RMV |
+| A cylinder with gaps | Passed over beside one that gave gas, as on the detail page; any edit makes it count as missing | Always pass it over | A cleared field would halve the RMV |
 | Working pressure of a logged cylinder (cuft) | Its water volume stays, the capacity shown follows | Keep the capacity | The volume is what the logbook knows |
 | Ambient pressure in the steps | Always in bar | The diver's unit | The gas is measured at 1 bar, so psi would not add up |
-| Planned dives | Left out of the dive list | Offer them | A plan's pressures come from an assumed RMV, not a measured one |
+| Planned dives and drafts | Left out of the dive list | Offer them | Their pressures come from an assumed RMV, not a measured one |
 | Rebreather, Avelo Hydrotank | A message saying why there is no RMV | Let the diver calculate anyway | The cylinder pressures do not show what was breathed |
 | Handing over to Consumption | Rounded up to the slider's step; refused above its range | Rounding to nearest, clamping | Both would plan too little gas |
 | Handing over to Rock Bottom | Not offered | A second button | It asks for the stressed rate |

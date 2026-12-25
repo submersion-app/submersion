@@ -146,14 +146,22 @@ class RmvInputs extends Equatable {
     final underwater = dive.gasUse;
     // A dive missing a figure the rate needs still fills in the others: from
     // its profile, whose time leaves the surface out, else as logged.
-    final minutes =
-        basis?.minutes ??
-        (underwater != null && underwater.seconds > 0 && runtimeSeconds > 0
-            ? math.min(underwater.seconds, runtimeSeconds) / 60
-            : runtimeSeconds > 0
-            ? runtimeSeconds / 60
-            : null);
-    final depth = basis?.avgDepth ?? underwater?.avgDepth ?? dive.avgDepth;
+    final seconds =
+        underwater != null && underwater.seconds > 0 && runtimeSeconds > 0
+        ? math.min(underwater.seconds, runtimeSeconds)
+        : runtimeSeconds;
+    final loggedDepth = underwater?.avgDepth ?? dive.avgDepth;
+    // Entered surface minutes count at 0 m, as in [Dive.rmvBasis]. They need
+    // a depth to be weighed against.
+    final total = loggedDepth != null && seconds > 0
+        ? seconds + dive.rmvSurfaceSeconds
+        : seconds;
+    final minutes = basis?.minutes ?? (total > 0 ? total / 60 : null);
+    final depth =
+        basis?.avgDepth ??
+        (loggedDepth != null && total > 0
+            ? loggedDepth * seconds / total
+            : loggedDepth);
     final reference = dive.sacReferenceTank;
     return RmvInputs(
       cylinders: breathing.isEmpty
@@ -171,6 +179,10 @@ class RmvInputs extends Equatable {
   }
 
   static RmvCylinder _loggedCylinder(DiveTank tank, List<DiveTank> breathing) {
+    bool fell(DiveTank t) =>
+        t.startPressure != null &&
+        t.endPressure != null &&
+        t.startPressure! > t.endPressure!;
     RmvCylinder cylinder({required bool idle}) => RmvCylinder(
       volumeLiters: consumptionVolume(tank, breathing),
       workingPressureBar: tank.workingPressure,
@@ -181,8 +193,16 @@ class RmvInputs extends Equatable {
     );
     final logged = cylinder(idle: false);
     // The detail page passes over a cylinder with gaps beside one that gave
-    // gas. A dive's only cylinder has nothing to be passed over for.
-    return cylinder(idle: breathing.length > 1 && logged.isIncomplete);
+    // gas. While no cylinder has every figure, one whose pressure fell has to
+    // be completed: it gave gas that only lacks a size.
+    final anotherGave = breathing.any(
+      (t) => fell(t) && consumptionVolume(t, breathing) != null,
+    );
+    return cylinder(
+      idle:
+          logged.isIncomplete &&
+          (anotherGave || (!fell(tank) && breathing.any(fell))),
+    );
   }
 
   RmvInputs withCylinder(int index, RmvCylinder cylinder) => _with(
@@ -284,15 +304,11 @@ RmvOutcome computeRmv(RmvInputs inputs, GasModel model) {
     liters += cylinder.litersUsed(model) ?? 0;
   }
   if (liters <= 0) {
-    final pressuresGiven = inputs.cylinders.every(
-      (c) => c.startBar != null && c.endBar != null,
+    // Every cylinder that counts has its figures by now.
+    final oneFalls = inputs.cylinders.any(
+      (c) => !c.idle && (c.startBar ?? 0) > (c.endBar ?? 0),
     );
-    final noneFalls = inputs.cylinders.every(
-      (c) => (c.startBar ?? 0) <= (c.endBar ?? 0),
-    );
-    return pressuresGiven && noneFalls
-        ? const RmvPressureNotFalling()
-        : const RmvIncomplete();
+    return oneFalls ? const RmvIncomplete() : const RmvPressureNotFalling();
   }
 
   final minutes = inputs.minutes;

@@ -199,6 +199,64 @@ void main() {
     }
   });
 
+  test('cylinders that all lack a size have to be completed one by one', () {
+    var inputs = RmvInputs.fromDive(
+      _dive([
+        _tank('a', volume: null),
+        _tank('b', role: TankRole.stage, volume: null),
+        _tank('c', role: TankRole.deco, volume: null, start: null, end: null),
+      ]),
+    );
+    RmvInputs sized(int i) => inputs.withCylinder(
+      i,
+      inputs.cylinders[i].withSize(volumeLiters: 12, workingPressureBar: null),
+    );
+
+    inputs = sized(0);
+    expect(computeRmv(inputs, GasModel.ideal), isA<RmvIncomplete>());
+    inputs = sized(1);
+    final result = computeRmv(inputs, GasModel.ideal) as RmvResult;
+    expect(result.litersUsed, 3600);
+  });
+
+  test('swapped pressures are named beside an idle cylinder', () {
+    final inputs = RmvInputs.fromDive(
+      _dive([
+        _tank('a'),
+        _tank('b', role: TankRole.stage, start: null, end: null),
+      ]),
+    );
+    final swapped = inputs.cylinders[0].withPressures(start: 50, end: 200);
+
+    expect(
+      computeRmv(inputs.withCylinder(0, swapped), GasModel.ideal),
+      isA<RmvPressureNotFalling>(),
+    );
+  });
+
+  test('entered surface minutes count without a logged average depth', () {
+    const profile = [
+      DiveProfilePoint(timestamp: 0, depth: 15),
+      DiveProfilePoint(timestamp: 1800, depth: 15),
+    ];
+    Dive dive(double? avgDepth) => _dive(
+      [
+        _tank(
+          'a',
+        ).copyWith(surfaceBreathingDuration: const Duration(minutes: 10)),
+      ],
+      avgDepth: avgDepth,
+      runtime: const Duration(minutes: 30),
+      profile: profile,
+    );
+
+    final logged = RmvInputs.fromDive(dive(15));
+    final fallback = RmvInputs.fromDive(dive(null));
+    expect(logged.minutes, 40);
+    expect(fallback.minutes, logged.minutes);
+    expect(fallback.avgDepthMeters, closeTo(logged.avgDepthMeters!, 1e-9));
+  });
+
   test('without a logged average depth the profile gives time and depth', () {
     final inputs = RmvInputs.fromDive(
       _dive(

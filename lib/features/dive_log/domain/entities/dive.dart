@@ -676,10 +676,13 @@ class Dive extends Equatable {
   /// calculator starts from the same two figures, so it gives the same rate
   /// (issue #6160). Null when the dive has no rate; see [_consumptionBasis].
   ({double minutes, double avgDepth})? get rmvBasis {
+    return _consumptionBasis(rmvSurfaceSeconds);
+  }
+
+  /// The surface seconds [rmvBasis] counts, at 0 m.
+  int get rmvSurfaceSeconds {
     final breathing = breathingTanks;
-    return _consumptionBasis(
-      _surfaceSecondsWhere((t) => consumptionVolume(t, breathing) != null),
-    );
+    return _surfaceSecondsWhere((t) => consumptionVolume(t, breathing) != null);
   }
 
   /// The underwater part of the recording, which [sac] and [rmvFor] divide by

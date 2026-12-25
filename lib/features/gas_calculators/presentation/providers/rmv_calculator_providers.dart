@@ -88,12 +88,14 @@ class RmvCalculatorNotifier extends StateNotifier<RmvCalculatorState> {
     int cylinder, {
     required double volumeLiters,
     required double workingBar,
+    double? ratedCuft,
   }) => _replace(
     state.inputs.withCylinder(
       cylinder,
       state.inputs.cylinders[cylinder].withSize(
         volumeLiters: volumeLiters,
         workingPressureBar: workingBar,
+        ratedCuft: ratedCuft,
       ),
     ),
     diveLabel: state.diveLabel,
