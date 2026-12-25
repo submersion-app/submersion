@@ -13,10 +13,13 @@ import 'package:submersion/features/media/data/resolvers/local_file_resolver.dar
 import 'package:submersion/features/media/data/services/single_flight.dart';
 import 'package:submersion/features/media/data/streaming/video_playback_plan.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/value_objects/video_version.dart';
 import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_stream_providers.dart';
+import 'package:submersion/features/media/presentation/providers/network_video_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/providers/video_color_track_provider.dart';
+import 'package:submersion/features/media/presentation/providers/video_version_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 
 const _log = LoggerService('VideoPlayback', category: LogCategory.media);
@@ -97,10 +100,19 @@ final videoPlaybackProvider = FutureProvider.family<VideoPlayback, MediaItem>(
     ref.onDispose(() => live._remove(item));
     final resolving = ref.keepAlive();
     try {
+      // Watches the diver's choice of version, so switching asks again.
+      final version = await playVersionOf(ref, item);
       // An Immich video streams from its server; nothing is downloaded.
-      final immich = await immichStreamPlayback(ref, item);
+      final immich = await immichStreamPlayback(ref, item, version: version);
       if (immich != null) return immich;
       if (!ref.watch(deviceCapabilitiesProvider).isBrowser) {
+        if (version == VideoVersion.original) {
+          final original = await _originalFile(ref, item);
+          if (original != null) return FilePlayback(original);
+          // Switched back while it downloaded: this answer is dropped, and
+          // the one that replaced it finds the smaller copy.
+          if (!ref.mounted) return const NoPlayback(NoPlaybackReason.notFound);
+        }
         return switch (await _bookmarkedPlayback(ref, item)) {
           _Opened(:final playback) => playback,
           // The share it is on: the plain path would wait on it again.
@@ -128,6 +140,13 @@ final videoPlaybackProvider = FutureProvider.family<VideoPlayback, MediaItem>(
   isAutoDispose: true,
   retry: (_, _) => null,
 );
+
+/// The original of a shared album's video, downloaded to play from disk;
+/// null when it could not be fetched, and the conversion plays instead.
+Future<String?> _originalFile(Ref ref, MediaItem item) async {
+  final url = networkVideoUrl(item, original: true);
+  return url == null ? null : ref.read(networkVideoCacheProvider).fileFor(url);
+}
 
 /// What a row's security-scoped bookmark gave.
 sealed class _Bookmarked {

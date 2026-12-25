@@ -1,3 +1,5 @@
+import 'package:path/path.dart' as p;
+
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/storage/cache_location.dart';
 import 'package:submersion/features/media/data/services/network_video_cache.dart';
@@ -15,16 +17,6 @@ final networkVideoCacheProvider = Provider<NetworkVideoCache>((ref) {
     headersFor: credentials.headersFor,
   );
 });
-
-/// Whether the diver chose to play the original of a video whose row points
-/// at a smaller conversion (a shared album's 720p stream), by media id.
-/// For this viewing only: the video's page in the viewer watches it while
-/// it is built, so the choice lasts while the diver pages nearby and ends
-/// with the viewer; the next open plays the conversion again.
-final playVideoOriginalProvider = StateProvider.family<bool, String>(
-  (ref, mediaId) => false,
-  isAutoDispose: true,
-);
 
 /// Whether [item] is a network video this app plays through
 /// [networkVideoCacheProvider].
@@ -79,4 +71,12 @@ Uri? networkVideoUrl(MediaItem item, {required bool original}) {
   if (uri == null) return null;
   if (!original) return uri;
   return SynologyShareLink.originalFor(uri) ?? uri;
+}
+
+/// Whether the file at [path] is the original of [item] rather than its
+/// conversion, for a reader handed the file the player holds.
+bool isOriginalCopy(MediaItem item, String path) {
+  if (!hasPlayableOriginal(item)) return false;
+  final original = networkVideoUrl(item, original: true)!;
+  return p.basename(path) == NetworkVideoCache.fileNameOf(original);
 }

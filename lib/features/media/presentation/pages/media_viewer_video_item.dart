@@ -197,7 +197,8 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
   /// reopened from the original, which [resolvedFilePathProvider] fetches
   /// once the choice is set. The viewer's loading state covers the download.
   void _playOriginal() {
-    ref.read(playVideoOriginalProvider(widget.item.id).notifier).state = true;
+    ref.read(chosenVideoVersionProvider(widget.item.id).notifier).state =
+        VideoVersion.original;
     _release();
     setState(() {});
     _initializeVideo();
@@ -359,9 +360,9 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
     // on, or the page sits next to the current one (the viewer's galleries
     // keep a neighbour built with allowImplicitScrolling). Paged further
     // away, the page is disposed and the conversion plays again.
-    final playingOriginal = ref.watch(
-      playVideoOriginalProvider(widget.item.id),
-    );
+    final playingOriginal =
+        ref.watch(chosenVideoVersionProvider(widget.item.id)) ==
+        VideoVersion.original;
     final resolved = _resolvedFor;
     if (widget.isCurrent && resolved != null) {
       ref.listen(videoPlaybackProvider(resolved), (_, _) {});

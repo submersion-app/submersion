@@ -242,6 +242,47 @@ void main() {
     },
   );
 
+  group('the version playing (issue #6158)', () {
+    late _Candidate original;
+    late _Candidate rendition;
+    setUp(() {
+      original = _Candidate('original', ServedTier.original);
+      rendition = _Candidate('rendition', ServedTier.rendition);
+    });
+
+    test('is the one that opened', () async {
+      final opener = openerFor([original, rendition]);
+      expect(opener.playing, isNull);
+      await opener.open();
+      expect(opener.playing!.tier, ServedTier.original);
+    });
+
+    test('is the next one when the first does not open', () async {
+      platform.failing.add('https://store.test/original/1');
+      final opener = openerFor([original, rendition]);
+      await opener.open();
+      expect(opener.playing!.tier, ServedTier.rendition);
+    });
+
+    test(
+      'moves on when the reopened one does not open, where it was',
+      () async {
+        final opener = openerFor([original, rendition]);
+        final first = await opener.open();
+        await first.seekTo(const Duration(seconds: 42));
+        await first.play();
+        // The server no longer hands the original out.
+        platform.failing.add('https://store.test/original/2');
+        final next = await opener.reopenAfterError(first);
+        expect(next!.dataSource, 'https://store.test/rendition/1');
+        expect(opener.playing!.tier, ServedTier.rendition);
+        final id = platform.idOf(next);
+        expect(platform.seeks[id], const Duration(seconds: 42));
+        expect(platform.playing, contains(id));
+      },
+    );
+  });
+
   group('watch', () {
     test(
       'a player that fails is reopened where it was and as it was',

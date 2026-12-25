@@ -92,6 +92,10 @@ class VideoPlaybackOpener {
   Uri? _url;
   final List<(StreamCandidate, Uri)> _open = [];
 
+  /// The version of a stream playing now; null for a file, and before one
+  /// has opened.
+  StreamCandidate? get playing => _candidate;
+
   /// Where the last reopen resumed; null when none is pending proof.
   Duration? _resumedAt;
 
@@ -199,8 +203,9 @@ class VideoPlaybackOpener {
   /// A new player for what [failed] was playing, at its position and play
   /// state: the same candidate from a fresh address, or, when it failed
   /// again before playing past the last resume point (it will not decode),
-  /// the next candidate. Null when there is none left or the video is not
-  /// streamed. The caller releases [failed].
+  /// the next candidate, as it does when it no longer opens at all. Null
+  /// when there is none left or the video is not streamed. The caller
+  /// releases [failed].
   Future<VideoPlayerController?> reopenAfterError(
     VideoPlayerController failed,
   ) async {
@@ -210,12 +215,24 @@ class VideoPlaybackOpener {
     final position = value.hasError ? _lastPosition : value.position;
     final wasPlaying = value.hasError ? _lastPlaying : value.isPlaying;
     final resumedAt = _resumedAt;
-    final candidate = resumedAt != null && position <= resumedAt
+    StreamCandidate? candidate = resumedAt != null && position <= resumedAt
         ? _after(current)
         : current;
     if (candidate == null) return null;
     final stale = _url;
-    final controller = await _openCandidate(candidate);
+    // One that no longer opens leads to the next: a video that was playing
+    // is not lost while another version of it plays.
+    late final VideoPlayerController controller;
+    while (true) {
+      try {
+        controller = await _openCandidate(candidate!);
+        break;
+      } on Object {
+        final next = _disposed ? null : _after(candidate!);
+        if (next == null) rethrow;
+        candidate = next;
+      }
+    }
     if (stale != null) _close(current, stale);
     try {
       await controller.seekTo(position);

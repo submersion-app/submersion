@@ -285,4 +285,18 @@ void main() {
       expect(await c.read(_version(item).future), VideoVersion.smaller);
     });
   });
+
+  test('a choice ends with its viewer', () async {
+    final c = container();
+    final viewer = c.listen(chosenVideoVersionProvider('m1'), (_, _) {});
+    c.read(chosenVideoVersionProvider('m1').notifier).state =
+        VideoVersion.original;
+    expect(c.read(chosenVideoVersionProvider('m1')), VideoVersion.original);
+
+    // The viewer closes: nothing watches the choice any more.
+    viewer.close();
+    await c.pump();
+
+    expect(c.read(chosenVideoVersionProvider('m1')), isNull);
+  });
 }

@@ -195,6 +195,118 @@ void main() {
     expect(File(next!).existsSync(), isTrue);
   });
 
+  group('a download under way (issue #6158)', () {
+    late List<StreamController<List<int>>> bodies;
+
+    setUp(() => bodies = []);
+    tearDown(() async {
+      for (final body in bodies) {
+        unawaited(body.close());
+      }
+    });
+
+    /// A cache whose downloads send what the test adds to [bodies].
+    NetworkVideoCache streaming({int? length}) => NetworkVideoCache(
+      client: MockClient.streaming((request, _) async {
+        requests.add(request);
+        final body = StreamController<List<int>>();
+        bodies.add(body);
+        return http.StreamedResponse(
+          body.stream,
+          200,
+          contentLength: length,
+          headers: {'content-type': 'video/mp4'},
+        );
+      }),
+      directory: () async => Directory(p.join(dir.path, 'videos')),
+      headersFor: (_) async => null,
+    );
+
+    Future<void> started(int count) async {
+      while (bodies.length < count) {
+        await Future<void>.delayed(const Duration(milliseconds: 1));
+      }
+    }
+
+    List<String> parts() => [
+      for (final e in Directory(p.join(dir.path, 'videos')).listSync())
+        if (e.path.endsWith('.part')) e.path,
+    ];
+
+    test('says how far it has got', () async {
+      final c = streaming(length: 4);
+      expect(c.progressOf(url), isNull);
+      final file = c.fileFor(url);
+      await started(1);
+      final told = c.changes.firstWhere((_) => c.progressOf(url) == 0.5);
+      bodies.single.add([1, 2]);
+      await told;
+      bodies.single.add([3, 4]);
+      unawaited(bodies.single.close());
+      expect(await File((await file)!).readAsBytes(), [1, 2, 3, 4]);
+      expect(c.progressOf(url), isNull);
+    });
+
+    test('has no progress when the server gives no length', () async {
+      final c = streaming();
+      final file = c.fileFor(url);
+      await started(1);
+      bodies.single.add([1, 2]);
+      await pumpEventQueue();
+      expect(c.progressOf(url), isNull);
+      unawaited(bodies.single.close());
+      expect(await file, isNotNull);
+    });
+
+    test('ends at once when cancelled, and leaves no part behind', () async {
+      final c = streaming(length: 4);
+      final file = c.fileFor(url);
+      await started(1);
+      bodies.single.add([1, 2]);
+      await pumpEventQueue();
+      // The server sends nothing more: the cancel does not wait for it.
+      c.cancel(url);
+      expect(await file, isNull);
+      expect(parts(), isEmpty);
+    });
+
+    test('starts afresh when asked for right after a cancel', () async {
+      final c = streaming(length: 2);
+      final first = c.fileFor(url);
+      await started(1);
+      c.cancel(url);
+      final second = c.fileFor(url);
+      expect(await first, isNull);
+      await started(2);
+      bodies.last.add([5, 6]);
+      unawaited(bodies.last.close());
+      expect(await File((await second)!).readAsBytes(), [5, 6]);
+    });
+
+    test('is cancelled alone', () async {
+      final c = streaming(length: 2);
+      final other = Uri.parse('https://nas.example.com:5001/v.mp4?id=2');
+      final first = c.fileFor(url);
+      await started(1);
+      final second = c.fileFor(other);
+      await started(2);
+      c.cancel(url);
+      expect(await first, isNull);
+      bodies.last.add([5, 6]);
+      unawaited(bodies.last.close());
+      expect(await second, isNotNull);
+    });
+
+    test('nothing under way is nothing to cancel', () async {
+      final c = cache((_) async => video(10));
+      c.cancel(url);
+      expect(await c.fileFor(url), isNotNull);
+      c.cancel(url);
+      expect(await c.fileFor(url), isNotNull);
+      expect(requests, hasLength(1));
+    });
+  });
+
   group('motion photos', () {
     final photo = Uri.parse('https://nas.example.com:5001/p.jpg?id=2');
     final clip = [0, 0, 0, 16, ...'ftypmp42'.codeUnits, 0, 0, 0, 0, 5, 5];

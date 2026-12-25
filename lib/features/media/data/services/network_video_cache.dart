@@ -9,6 +9,7 @@ import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/media/data/services/cancellable_transfer.dart';
 import 'package:submersion/features/media/data/services/motion_photo.dart';
 
 /// Downloads network videos into a directory so the player can open them as
@@ -65,11 +66,30 @@ class NetworkVideoCache {
   final _log = LoggerService.forClass(NetworkVideoCache);
   final Map<String, Future<String?>> _downloads = {};
 
+  /// The video downloads under way, by key.
+  final _transfers = <String, CancellableTransfer>{};
+  final _changes = StreamController<void>.broadcast();
+
+  /// Fires when a video's download reaches another whole percent, or ends.
+  Stream<void> get changes => _changes.stream;
+
+  /// How far the download of the video at [url] has got, 0 to 1. Null when
+  /// none is under way, or the server did not say how long it is.
+  double? progressOf(Uri url) => _transfers[_keyOf(url)]?.progress;
+
+  /// Ends the download of the video at [url] at once, if one is under way:
+  /// everyone waiting on it gets null, and its partial file goes.
+  void cancel(Uri url) => _transfers[_keyOf(url)]?.cancel();
+
   /// Where [fileFor] keeps the video at [url], whether or not it is there:
   /// downloads nothing. A Find species run that downloads only to look
   /// notes it first and removes the file once done (issue #5127).
   Future<File> cachedFileOf(Uri url) async =>
-      File(p.join((await _directory()).path, '${_keyOf(url)}.mp4'));
+      File(p.join((await _directory()).path, fileNameOf(url)));
+
+  /// The name the video at [url] is kept under, so a path can be told for
+  /// one version of a video or another.
+  static String fileNameOf(Uri url) => '${_keyOf(url)}.mp4';
 
   static String _keyOf(Uri url) =>
       sha1.convert(utf8.encode(url.toString())).toString();
@@ -79,6 +99,12 @@ class NetworkVideoCache {
   /// viewer shows its own "not found" then).
   Future<String?> fileFor(Uri url) {
     final key = _keyOf(url);
+    final running = _downloads[key];
+    if (running != null && (_transfers[key]?.cancelled ?? false)) {
+      // Cancelled and still tidying up: its partial file has to be gone
+      // before a new download writes one under the same name.
+      return running.then((_) => fileFor(url));
+    }
     // The callback must return nothing: whenComplete waits for a Future it
     // returns, and Map.remove would return this very future, which then
     // waits on itself forever.
@@ -246,10 +272,17 @@ class NetworkVideoCache {
     _log.info('Downloading video from ${url.host} into the cache: $key');
     await dir.create(recursive: true);
     final part = File('${target.path}.part');
+    final transfer = _transfers[key] = CancellableTransfer(onProgress: _tell);
     try {
-      final headers = await _headersFor(url) ?? const <String, String>{};
-      final response = await _send(
-        http.Request('GET', url)..headers.addAll(headers),
+      final headers =
+          await transfer.race(_headersFor(url)) ?? const <String, String>{};
+      final response = await transfer.race(
+        _send(http.Request('GET', url)..headers.addAll(headers)).then((r) {
+          // Answered after a cancel: nobody reads it, so the connection is
+          // let go here.
+          if (transfer.cancelled) unawaited(r.stream.listen(null).cancel());
+          return r;
+        }),
       );
       final type = response.headers['content-type'] ?? '';
       // A source that answers an error as a page or JSON (a share's lost
@@ -267,7 +300,9 @@ class NetworkVideoCache {
       }
       final sink = part.openWrite();
       try {
-        await _body(response).pipe(sink);
+        await sink.addStream(
+          transfer.follow(_body(response), length: response.contentLength),
+        );
       } finally {
         await sink.close();
       }
@@ -275,13 +310,25 @@ class NetworkVideoCache {
       await _evict(dir, keep: target.path);
       return target.path;
     } catch (e, st) {
-      _log.warning('Video download failed for ${url.host}: $e', stackTrace: st);
+      if (e is TransferCancelled) {
+        _log.info('Video download from ${url.host} cancelled: $key');
+      } else {
+        _log.warning(
+          'Video download failed for ${url.host}: $e',
+          stackTrace: st,
+        );
+      }
       try {
         if (await part.exists()) await part.delete();
       } catch (_) {}
       return null;
+    } finally {
+      _transfers.remove(key);
+      _tell();
     }
   }
+
+  void _tell() => _changes.add(null);
 
   /// The cleanup running now; the next one waits for it.
   Future<void> _evicting = Future<void>.value();
