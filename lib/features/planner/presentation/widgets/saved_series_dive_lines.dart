@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/log_failure.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart';
 import 'package:submersion/features/planner/domain/entities/plan_series.dart';
 import 'package:submersion/features/planner/domain/utils/saved_plan_rows.dart';
@@ -105,7 +106,9 @@ class SavedSeriesDiveLines extends ConsumerWidget {
                     ),
                 ],
               ),
-              trailing: linkActions ? _LinkMenu(dive: dive) : null,
+              trailing: linkActions && offersLogbookChanges
+                  ? _LinkMenu(dive: dive)
+                  : null,
               onTap: () => onOpen(dive.id),
             ),
         ],

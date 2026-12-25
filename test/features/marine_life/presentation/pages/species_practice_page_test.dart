@@ -37,12 +37,18 @@ class _RecordingPractice extends SpeciesPracticeRepository {
   Stream<void> watchChanges() => const Stream.empty();
 }
 
-SeenSpecies _seen(String id, String name, {String? scientific}) => SeenSpecies(
+SeenSpecies _seen(
+  String id,
+  String name, {
+  String? scientific,
+  bool isGroup = false,
+}) => SeenSpecies(
   species: Species(
     id: id,
     commonName: name,
     scientificName: scientific,
     category: SpeciesCategory.fish,
+    isGroup: isGroup,
   ),
   totalSightings: 1,
   diveCount: 1,
@@ -137,6 +143,19 @@ void main() {
   ) async {
     await pump(tester, seen: _species.take(3).toList());
     expect(find.textContaining('at least 4 species'), findsOneWidget);
+  });
+
+  testWidgets('a group is never one of the species to practise (issue #5692)', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      seen: [
+        ..._species.take(3),
+        _seen('butterflyfish', 'Butterflyfish', isGroup: true),
+      ],
+    );
+    expect(find.byType(IdentificationCrop), findsNothing);
   });
 
   testWidgets('a right answer saves box 2', (tester) async {

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/equipment/domain/catalogue/catalogue_similarity.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
@@ -121,7 +122,7 @@ class CatalogueModelView extends ConsumerWidget {
               label: Text(l10n.equipment_catalogueModel_useThisModel),
               onPressed: () => onPick(record),
             )
-          else ...[
+          else if (offersLogbookChanges) ...[
             FilledButton.icon(
               key: const ValueKey('catalogue-add-gear'),
               icon: const Icon(Icons.add),

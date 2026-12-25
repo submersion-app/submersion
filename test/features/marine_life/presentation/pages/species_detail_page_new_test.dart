@@ -140,4 +140,13 @@ void main() {
     expect(created.category, SpeciesCategory.ray);
     expect(created.taxonomyClass, 'Elasmobranchii');
   });
+
+  testWidgets('a new entry can be a group (issue #5692)', (tester) async {
+    final harness = await pumpNewSpeciesPage(tester);
+    await typeName(tester, 'Spanish Lobster');
+    await tester.tap(find.byKey(const ValueKey('species_header_is_group')));
+    await tester.pumpAndSettle();
+    await tapSave(tester);
+    expect(harness.save.creates.single.species.isGroup, isTrue);
+  });
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dashboard/presentation/home_layout.dart';
 import 'package:submersion/features/dashboard/presentation/home_panel_accent.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_data.dart';
@@ -68,7 +69,7 @@ class GearServicePanel extends ConsumerWidget {
           ? '${updates.first.item.name} '
                 '${l10n.firmware_home_version(updates.first.status.latest.version)}'
           : emptyText,
-      onTap: bars.hasValue && list.isEmpty && !hasGear
+      onTap: offersLogbookChanges && bars.hasValue && list.isEmpty && !hasGear
           ? () => context.push('/equipment/new')
           : due != null
           ? () => openEquipmentWithServiceDue(context, ref, due)
@@ -87,7 +88,7 @@ class GearServicePanel extends ConsumerWidget {
         emptyIcon: Icons.build_outlined,
         // Only a diver with dives is asked to add gear here: on an empty
         // log the first-dive panel holds the one action on the page.
-        emptyAction: !hasGear && homeLogHasDives(ref)
+        emptyAction: offersLogbookChanges && !hasGear && homeLogHasDives(ref)
             ? HomePanelEmptyAction(
                 label: l10n.dashboard_panel_addGear,
                 onTap: () => context.push('/equipment/new'),

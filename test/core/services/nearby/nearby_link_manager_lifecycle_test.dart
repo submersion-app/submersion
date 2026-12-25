@@ -316,6 +316,30 @@ void main() {
     expect((await outcome)?.error, NearbyPeerError.notPaired);
   });
 
+  test('a device counts as synced from when its session started, as a change '
+      'made since may not be in it', () async {
+    final a = await device('A');
+    final b = await device('B');
+    await pairNearbyTestDevices(a, b);
+    a.engine
+      ..marks = {...a.engine.marks, 'Z': fakeHlc(5, 'Z')}
+      ..fullContent = '{}'
+      ..exportDelay = const Duration(milliseconds: 300);
+    final started = a.now;
+    await a.manager.setForeground(true);
+    await b.manager.setForeground(true);
+    for (var i = 0; i < 50; i++) {
+      if (a.manager.state == NearbyLinkState.syncing) break;
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+    a.now = started.add(const Duration(minutes: 5));
+    await a.manager.syncNow('B');
+
+    final row = (await a.peers.get('B'))!;
+    expect(row.lastSyncedAt, started.millisecondsSinceEpoch);
+    expect(row.lastSeenAt, a.now.millisecondsSinceEpoch);
+  });
+
   test('a device is seen as soon as its session starts, not only when a '
       'long copy ends', () async {
     final a = await device('A');

@@ -94,6 +94,12 @@ extension SiteMigrations on AppDatabase {
     );
   }
 
+  /// dive_centers.affiliation_numbers (v590, issue #5661). Column only, no
+  /// backfill. Called from the v590 rung and the beforeOpen backstop.
+  Future<void> _assertAffiliationNumbersColumn() async {
+    await _addColumnIfMissing('dive_centers', 'affiliation_numbers', 'TEXT');
+  }
+
   /// The site_hides table (v250, issue #2594). Called from the v250 rung
   /// and the beforeOpen backstop. Skipped on a partial migration-test
   /// fixture that lacks a parent table.

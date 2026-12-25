@@ -239,6 +239,10 @@ Future<void> _changeEverySetting(SettingsNotifier n) {
     n.setPinProfileOnScroll(!d.pinProfileOnScroll),
     n.setShowPressureThresholdMarkers(!d.showPressureThresholdMarkers),
     n.setDefaultRightAxisMetric(ProfileRightAxisMetric.values.last),
+    // The Default chart preset's editor writes its switches through this.
+    n.updateChartDefaults(
+      (s) => s.copyWith(defaultShowTemperature: !d.defaultShowTemperature),
+    ),
     n.setDefaultShowTemperature(!d.defaultShowTemperature),
     n.setDefaultShowPressure(!d.defaultShowPressure),
     n.setDefaultShowHeartRate(!d.defaultShowHeartRate),

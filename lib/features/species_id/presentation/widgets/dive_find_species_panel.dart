@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
@@ -25,6 +26,8 @@ import 'package:submersion/core/theme/spacing.dart';
 /// #4727): something to review (every device), or a model to look at the
 /// dive's photos and videos with.
 bool diveFindSpeciesWanted(WidgetRef ref, Dive dive) {
+  // Finding and reviewing both change the logbook.
+  if (!offersLogbookChanges) return false;
   final toReview =
       ref.watch(speciesReviewCountProvider(DiveReviewScope(dive.id))).value ??
       0;

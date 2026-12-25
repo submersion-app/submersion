@@ -345,9 +345,7 @@ void main() {
   group('supported formats (issue #5945)', () {
     final en = lookupAppLocalizations(const Locale('en'));
 
-    testWidgets('names the logbook databases where SQLite opens', (
-      tester,
-    ) async {
+    testWidgets('names the logbook databases', (tester) async {
       await tester.pumpWidget(harness());
 
       expect(
@@ -356,7 +354,7 @@ void main() {
       );
     });
 
-    testWidgets('names only the file formats in the web app', (tester) async {
+    testWidgets('names them in the web app too', (tester) async {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
@@ -374,7 +372,7 @@ void main() {
       );
 
       expect(
-        find.text(en.universalImport_description_supportedFormatsWeb),
+        find.text(en.universalImport_description_supportedFormats),
         findsOneWidget,
       );
     });

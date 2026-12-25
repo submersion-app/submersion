@@ -65,6 +65,34 @@ void main() {
     await expectLater(db.customSelect('SELECT 1').get(), completes);
   });
 
+  test('a purge that throws after the pack does not fail the open', () async {
+    final raw = sqlite3.sqlite3.openInMemory();
+    addTearDown(raw.close);
+    // Already past v183, so no rung runs and the backstop itself packs, drops
+    // and purges. migration_v183_rung_resilience_test covers the rung's purge.
+    legacyDdlAt180(raw, userVersion: AppDatabase.currentSchemaVersion);
+    seedParents(raw);
+    seedProfiles(raw);
+    // Without entity_type, the column the purge deletes on.
+    raw.execute(
+      'CREATE TABLE sync_records (id TEXT NOT NULL PRIMARY KEY, '
+      'record_id TEXT NOT NULL)',
+    );
+
+    final db = AppDatabase(
+      NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
+    );
+    addTearDown(db.close);
+    await expectLater(db.customSelect('SELECT 1').get(), completes);
+
+    // The pack and the drop come before the purge, so both still happened.
+    expect(raw.select('SELECT id FROM dive_profile_series'), hasLength(4));
+    expect(
+      raw.select("SELECT 1 FROM sqlite_master WHERE name = 'dive_profiles'"),
+      isEmpty,
+    );
+  });
+
   test('a legacy row with a null timestamp is skipped, counted, and does not '
       'fail the open', () async {
     final raw = sqlite3.sqlite3.openInMemory();

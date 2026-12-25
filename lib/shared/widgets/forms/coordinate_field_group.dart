@@ -23,6 +23,7 @@ class CoordinateFieldGroup extends StatefulWidget {
     this.longitudeLabel,
     this.errorText,
     this.messages,
+    this.onHalfTyped,
   });
 
   final TextEditingController latitudeController;
@@ -35,6 +36,11 @@ class CoordinateFieldGroup extends StatefulWidget {
   /// Shown, and used to fail form validation, while the entry is not a
   /// position. Null disables the validation.
   final CoordinateValidationMessages? messages;
+
+  /// Told on each edit whether the entry is neither blank nor a position,
+  /// and that it is not once the controllers' position is shown over it. The
+  /// controllers keep their last text meanwhile, so they cannot say so.
+  final ValueChanged<bool>? onHalfTyped;
 
   @override
   State<CoordinateFieldGroup> createState() => _CoordinateFieldGroupState();
@@ -79,6 +85,7 @@ class _CoordinateFieldGroupState extends State<CoordinateFieldGroup> {
   }
 
   void _onChanged(CoordinateInputValue value) {
+    widget.onHalfTyped?.call(value.isInvalid);
     // An entry that is neither blank nor a position is a typo or a half-typed
     // coordinate. Writing it through as empty would destroy the stored
     // position -- and because the form's range validators treat empty as "no
@@ -108,6 +115,7 @@ class _CoordinateFieldGroupState extends State<CoordinateFieldGroup> {
       latitude: _latitude,
       longitude: _longitude,
       onChanged: _onChanged,
+      onReseeded: () => widget.onHalfTyped?.call(false),
       latitudeLabel: widget.latitudeLabel,
       longitudeLabel: widget.longitudeLabel,
       errorText: widget.errorText,

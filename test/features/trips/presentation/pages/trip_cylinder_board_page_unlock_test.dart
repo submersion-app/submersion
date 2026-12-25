@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/trips/data/services/trip_fill_passport_copy.dart';
 import 'package:submersion/features/trips/domain/entities/itinerary_day.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
@@ -16,6 +17,7 @@ import 'package:submersion/features/trips/presentation/widgets/cylinders/trip_cy
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 
+import '../../../../helpers/global_test_defaults.dart';
 import 'trip_detail_page_unlock_harness.dart';
 
 /// The cylinder board is a satellite page of its trip behind the phase 3
@@ -270,5 +272,15 @@ void main() {
     );
     expect(chip.onPressed, isNull);
     expect(harness.itinerary.saved, isEmpty);
+  });
+
+  testWidgets('a slot has no menu in a view-only browser (issue #4165)', (
+    tester,
+  ) async {
+    ViewOnlyMode.instance.debugActive = true;
+    addTearDown(applyGlobalTestDefaults);
+    await pumpBoard(tester);
+    expect(find.text('Truck 1'), findsOneWidget);
+    expect(find.byKey(const Key('slot-menu-c1')), findsNothing);
   });
 }

@@ -796,6 +796,44 @@
       "total": {"type": "int"}
     }
   },
+  "equipment_firstStage_gone": "The first stage these details move to no longer exists. Cancel and try again.",
+  "equipment_firstStage_from": "From first stage: {name}",
+  "@equipment_firstStage_from": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "equipment_firstStage_empty": "No details entered yet",
+  "equipment_firstStage_ownDetails": "This set still holds its own first-stage details: {details}",
+  "@equipment_firstStage_ownDetails": {
+    "placeholders": {
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "equipment_firstStage_move": "Move to first stage",
+  "equipment_firstStage_moveTitle": "Move details to first stage",
+  "equipment_firstStage_whichStages": "Which first stages get these details?",
+  "equipment_firstStage_onSet": "On the set: {value}",
+  "@equipment_firstStage_onSet": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "equipment_firstStage_onStage": "On the first stage: {value}",
+  "@equipment_firstStage_onStage": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "equipment_firstStage_moveAction": "Move",
   "equipment_components_totalsSection": "Total",
   "@diveLog_o2tox_label_timeAboveLimit": {
     "placeholders": {
@@ -1447,7 +1485,7 @@
   "diveLog_bulkEdit_tankRoleByPosition": "Role by cylinder position",
   "diveLog_bulkEdit_tankRoleAddPosition": "Add position",
   "diveLog_bulkEdit_tankRoleRemovePosition": "Remove position",
-  "diveLog_bulkEdit_tankRolesByPositionHint": "{count, plural, one{Only dives with exactly {count} cylinder get this role.} other{Only dives with exactly {count} cylinders get these roles, in cylinder order.}}",
+  "diveLog_bulkEdit_tankRolesByPositionHint": "{count, plural, one{Only dives with exactly {count} cylinder get this role.} other{Only dives with exactly {count} cylinders get these roles, in the order they were logged.}}",
   "@diveLog_bulkEdit_tankRolesByPositionHint": {
     "placeholders": {
       "count": {
@@ -3991,6 +4029,7 @@
   "courses_action_sort": "Sort",
   "courses_action_sortTitle": "Sort Courses",
   "courses_card_instructor": "Instructor: {name}",
+  "courses_card_instructorMore": "Instructor: {name} +{count}",
   "courses_card_started": "Started {date}",
   "courses_card_starts": "Starts {date}",
   "courses_detail_noTrainingDives": "No training dives linked yet",
@@ -4010,6 +4049,13 @@
   "courses_field_courseNameHint": "e.g. Open Water Diver",
   "courses_field_instructorName": "Instructor Name",
   "courses_field_instructorNumber": "Instructor Number",
+  "courses_section_instructors": "Instructors",
+  "courses_action_addInstructor": "Add instructor",
+  "courses_action_removeInstructor": "Remove instructor",
+  "courses_field_instructorRole": "Role",
+  "courses_instructorRole_instructor": "Instructor",
+  "courses_instructorRole_assistantInstructor": "Assistant instructor",
+  "courses_instructorRole_diveMaster": "Divemaster",
   "courses_field_linkCertificationsHint": "Link the certifications earned from this course",
   "@courses_field_linkCertificationsHint": {
     "description": "Hint under the Earned Certifications header in the course editor"
@@ -4140,6 +4186,17 @@
   "courses_title_new": "New Course",
   "courses_title_singular": "Course",
   "courses_validation_nameRequired": "Please enter a course name",
+  "@courses_card_instructorMore": {
+    "description": "A course list row's first instructor and how many others taught the course",
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "@courses_card_instructor": {
     "placeholders": {
       "name": {
@@ -4551,6 +4608,8 @@
   "diveCenters_accessibility_viewFullscreenMap": "View fullscreen map",
   "diveCenters_accessibility_viewSavedCenter": "View saved dive center {name}",
   "diveCenters_action_addCenter": "Add Center",
+  "diveCenters_action_moreAgencies": "More agencies",
+  "@diveCenters_action_moreAgencies": {"description": "Chip after the affiliation chips of a dive center: opens the list of every agency"},
   "diveCenters_action_clearRating": "Clear",
   "diveCenters_action_import": "Import",
   "diveCenters_action_importToMyCenters": "Import to My Centers",
@@ -4587,6 +4646,13 @@
   "diveCenters_field_country": "Country",
   "diveCenters_field_latitude": "Latitude",
   "diveCenters_field_longitude": "Longitude",
+  "diveCenters_field_affiliationNumber": "{agency} center number",
+  "@diveCenters_field_affiliationNumber": {
+    "description": "Label of an optional text field: the number a training agency gives this dive center, such as SSI center number",
+    "placeholders": {
+      "agency": {"type": "String"}
+    }
+  },
   "diveCenters_field_nameRequired": "Name *",
   "diveCenters_field_postalCode": "Postal Code",
   "diveCenters_field_rating": "Rating",
@@ -4617,6 +4683,26 @@
   "diveCenters_import_searchError": "Search Error",
   "diveCenters_import_searchHint": "Try searching by name, country, or certification agency.",
   "diveCenters_import_searchTitle": "Search Dive Centers",
+  "diveCenters_search_title": "Search for details",
+  "diveCenters_search_field": "Name and town",
+  "diveCenters_search_submit": "Search",
+  "diveCenters_search_searching": "Searching OpenStreetMap",
+  "diveCenters_search_diveBusinesses": "Dive businesses",
+  "diveCenters_search_otherPlaces": "Other places",
+  "diveCenters_search_noMatches": "No matches",
+  "diveCenters_search_noMatchesHint": "Add a town, or try a shorter name.",
+  "diveCenters_search_failed": "Couldn't reach OpenStreetMap",
+  "diveCenters_search_filled": "{count, plural, =1{1 detail filled in} other{{count} details filled in}}",
+  "diveCenters_search_nothingToFill": "Nothing new to fill in",
+  "diveCenters_search_undo": "Undo",
+  "@diveCenters_search_filled": {
+    "description": "Message after a match from OpenStreetMap filled fields of the dive center form",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "diveCenters_label_alreadyImported": "Already Imported",
   "diveCenters_label_diveCount": "{count, plural, =1{1 dive} other{{count} dives}}",
   "diveCenters_label_email": "Email",
@@ -4672,6 +4758,7 @@
     "description": "A card's title on a record page unlocked for editing, and in History's list of the cards an edit changed."
   },
   "diveCenters_section_contact": "Contact",
+  "diveCenters_section_openingHours": "Opening hours",
   "diveCenters_section_fillHours": "Fill hours",
   "diveCenters_fillHours_caption": "When the station fills cylinders. The trip fill forecast uses the closing time.",
   "diveCenters_fillHours_opens": "Opens",
@@ -5272,7 +5359,6 @@
   "diveLog_detail_weight_fromEquipment": "From equipment",
   "diveLog_detail_signatureDescription": "Tap to add instructor verification for this training dive",
   "diveLog_detail_soloDive": "Solo dive or no buddies recorded",
-  "diveLog_detail_speciesCount": "{count} species",
   "diveLog_detail_stat_bottomTime": "Bottom Time",
   "diveLog_detail_stat_maxDepth": "Max Depth",
   "diveLog_detail_stat_runtime": "Runtime",
@@ -5671,15 +5757,6 @@
   "diveLog_edit_summary_notes": "notes",
   "@diveLog_edit_summary_notes": {
     "description": "Collapsed summary fragment indicating notes exist"
-  },
-  "diveLog_edit_summary_species": "{count, plural, one{1 species} other{{count} species}}",
-  "@diveLog_edit_summary_species": {
-    "description": "Collapsed summary fragment: sighting species count",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
   },
   "diveLog_edit_tankCard_done": "Done",
   "@diveLog_edit_tankCard_done": {
@@ -7259,13 +7336,6 @@
     }
   },
   "@diveLog_detail_profilePoints": {
-    "placeholders": {
-      "count": {
-        "type": "Object"
-      }
-    }
-  },
-  "@diveLog_detail_speciesCount": {
     "placeholders": {
       "count": {
         "type": "Object"
@@ -9683,6 +9753,7 @@
   "enum_equipmentStatus_retired": "Retired",
   "enum_equipmentStatus_sold": "Sold",
   "enum_equipmentStatus_spare": "Spare",
+  "enum_equipmentStatus_rental": "Rental",
   "enum_equipmentStatus_wanted": "Wanted",
   "enum_equipmentType_backplate": "Backplate",
   "enum_equipmentType_bcd": "BCD",
@@ -11196,6 +11267,8 @@
   "equipment_edit_snackbar_showAction": "Show",
   "equipment_edit_snackbar_updated": "Equipment updated",
   "equipment_edit_statusLabel": "Status",
+  "equipment_edit_statusRentalHelper": "Gear you dive but don't own. It has no service clocks, location or purchase details.",
+  "@equipment_edit_statusRentalHelper": {"description": "Gear editor: helper text under the Status field while Rental is selected"},
   "equipment_edit_tagsLabel": "Tags",
   "equipment_edit_parentLabel": "Installed in",
   "equipment_edit_parentNone": "Not installed in anything",
@@ -12915,6 +12988,10 @@
   "marineLife_lookup_searchHint": "Common or scientific name",
   "marineLife_lookup_search": "Look up",
   "marineLife_lookup_createWithout": "Create without lookup",
+  "marineLife_lookup_createGroup": "Create as a group",
+  "@marineLife_lookup_createGroup": {
+    "description": "Button that adds the typed name as a group of animals, not a species (issue #5692)."
+  },
   "marineLife_lookup_attribution": "Species data and photos from iNaturalist",
   "marineLife_lookup_idle": "Type a name and tap Look up.",
   "marineLife_lookup_empty": "No species found for \"{query}\"",
@@ -13045,6 +13122,43 @@
     "placeholders": {
       "count": {
         "type": "int"
+      }
+    }
+  },
+  "marineLife_groupsCount": "{count, plural, =1{{count} group} other{{count} groups}}",
+  "@marineLife_groupsCount": {
+    "description": "How many groups of animals a list holds (issue #5692). A group is an entry such as Turtle that names no single species.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "marineLife_groupBadge": "Group",
+  "@marineLife_groupBadge": {
+    "description": "Badge on an entry that is a group of animals, such as Turtle, not a species (issue #5692)."
+  },
+  "marineLife_speciesPage_groupsTitle": "Groups",
+  "@marineLife_speciesPage_groupsTitle": {
+    "description": "Heading of the groups of animals under the species on the Species page (issue #5692)."
+  },
+  "marineLife_speciesPage_groupsNote": "Not counted as species",
+  "@marineLife_speciesPage_groupsNote": {
+    "description": "Under the Groups heading on the Species page: the groups are left out of the species count (issue #5692)."
+  },
+  "marineLife_speciesEdit_isGroupLabel": "This is a group, not a species",
+  "@marineLife_speciesEdit_isGroupLabel": {
+    "description": "Switch on a diver's own species entry: it stands for a group of animals, such as Turtle (issue #5692)."
+  },
+  "marineLife_speciesAndGroups": "{species}, {groups}",
+  "@marineLife_speciesAndGroups": {
+    "description": "One line summing up a list of species and groups of animals, for example: 3 species, 1 group. Both parts are already worded with their number (issue #5692).",
+    "placeholders": {
+      "species": {
+        "type": "String"
+      },
+      "groups": {
+        "type": "String"
       }
     }
   },
@@ -13209,14 +13323,6 @@
   "speciesMap_card_nothingLogged": "Nothing logged here yet",
   "speciesMap_card_close": "Close",
   "speciesMap_card_openSite": "Open site",
-  "speciesMap_card_speciesCount": "{count, plural, one{{count} species} other{{count} species}}",
-  "@speciesMap_card_speciesCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "speciesMap_card_sightingRow": "{date}, dive {number}, ×{count}",
   "@speciesMap_card_sightingRow": {
     "placeholders": {
@@ -13255,14 +13361,14 @@
   "speciesMap_error_loading": "Could not load the species map.",
   "speciesMap_suggestPublic": "You have not logged this species at a mapped site. Turn on public records to see where others have.",
   "speciesMap_attribution": "Records: GBIF.org",
-  "speciesMap_semantics_sitePin": "{site}, {count, plural, one{{count} species} other{{count} species}}",
+  "speciesMap_semantics_sitePin": "{site}, {tally}",
   "@speciesMap_semantics_sitePin": {
     "placeholders": {
       "site": {
         "type": "String"
       },
-      "count": {
-        "type": "int"
+      "tally": {
+        "type": "String"
       }
     }
   },
@@ -17225,17 +17331,6 @@
   "settings_appearance_metric_cns": "CNS% (O2 Toxicity)",
   "settings_appearance_metric_otu": "OTU (O2 Tolerance Units)",
   "settings_appearance_metric_photoMarkers": "Photo Markers",
-  "settings_appearance_metricsEnabledCount": "{count} of {total} enabled",
-  "@settings_appearance_metricsEnabledCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "settings_appearance_pressureThresholdMarkers": "Pressure threshold markers",
   "settings_appearance_pressureThresholdMarkers_subtitleFull": "Show markers when cylinder pressure crosses 2/3, 1/2, and 1/3 thresholds",
   "settings_appearance_metricsFollowViewport": "Keep overlays in view when zooming",
@@ -17248,7 +17343,93 @@
   "settings_appearance_viewerFullscreen_window": "Full window",
   "settings_appearance_viewerFullscreen_screen": "Full screen",
   "settings_appearance_subsection_decompressionMetrics": "Decompression Metrics",
-  "settings_appearance_subsection_defaultVisibleMetrics": "Default Visible Metrics",
+  "settings_chartPresets_title": "Chart presets",
+  "settings_chartPresets_countNone": "Default only",
+  "settings_chartPresets_countSubtitle": "Default and {count} more",
+  "@settings_chartPresets_countSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settings_chartPresets_help": "A dive opens with the first preset below whose rule matches it. Drag to change the order.",
+  "settings_chartPresets_helpViewOnly": "A dive opens with the first preset below whose rule matches it.",
+  "settings_chartPresets_defaultName": "Default",
+  "settings_chartPresets_defaultSubtitle": "Used when no rule matches",
+  "settings_chartPresets_add": "Add preset",
+  "settings_chartPresets_addDialog_title": "New preset",
+  "settings_chartPresets_nameLabel": "Name",
+  "settings_chartPresets_nameRequired": "Enter a name",
+  "settings_chartPresets_editTooltip": "Edit preset",
+  "settings_chartPresets_deleteTooltip": "Delete preset",
+  "settings_chartPresets_dragHandle": "Reorder {name}",
+  "@settings_chartPresets_dragHandle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settings_chartPresets_deleted": "{name} deleted",
+  "@settings_chartPresets_deleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settings_chartPresets_shownCount": "Shown: {count}",
+  "@settings_chartPresets_shownCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settings_chartPresets_listSeparator": ", ",
+  "settings_chartPresets_rule_byHand": "Picked by hand",
+  "settings_chartPresets_rule_unreadable": "Rule from a newer version",
+  "settings_chartPresets_mode_oc": "OC",
+  "settings_chartPresets_mode_ccr": "CCR",
+  "settings_chartPresets_mode_scr": "SCR",
+  "settings_chartPresets_mode_gauge": "Gauge",
+  "settings_chartPresets_condition_any": "Any",
+  "settings_chartPresets_helium_with": "With helium",
+  "settings_chartPresets_helium_without": "Without helium",
+  "settings_chartPresets_deco_deco": "Deco dives",
+  "settings_chartPresets_deco_noDeco": "No-deco dives",
+  "settings_chartPresets_editor_useAutomatically": "Use automatically",
+  "settings_chartPresets_editor_helium": "Helium",
+  "settings_chartPresets_editor_deco": "Decompression",
+  "settings_chartPresets_editor_ruleNone": "Only used when you pick it on a chart.",
+  "settings_chartPresets_editor_ruleSentence": "Opens with dives that match: {conditions}.",
+  "@settings_chartPresets_editor_ruleSentence": {
+    "placeholders": {
+      "conditions": {
+        "type": "String"
+      }
+    }
+  },
+  "settings_chartPresets_editor_ruleUnreadableNotice": "This rule was set in a newer version of Submersion and cannot be shown here. Setting a rule here replaces it.",
+  "settings_chartPresets_editor_duplicate": "Duplicate",
+  "settings_chartPresets_editor_copyName": "{name} copy",
+  "@settings_chartPresets_editor_copyName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settings_chartPresets_editor_group_markers": "Markers and axis",
+  "settings_chartPresets_editor_notFound": "This preset no longer exists.",
+  "settings_chartPresets_chart_edited": "edited",
+  "settings_chartPresets_chart_rowTooltip": "Chart preset",
+  "settings_chartPresets_chart_choosing": "Choosing preset",
+  "settings_chartPresets_chart_saveCurrentView": "Save current view",
+  "settings_chartPresets_chart_manage": "Manage presets",
+  "settings_chartPresets_chart_saveAsNew": "As a new preset",
+  "settings_chartPresets_chart_saveReplace": "Replace a preset",
   "settings_appearance_metricColors": "Metric Colors",
   "settings_appearance_metricColors_subtitleDefault": "Default colors",
   "settings_appearance_metricColors_subtitleCustomized": "{count, plural, one{{count} customized} other{{count} customized}}",
@@ -18338,6 +18519,7 @@
   "settings_conflict_field_intervalHours": "Interval in hours",
   "settings_conflict_field_isArchived": "Archived",
   "settings_conflict_field_isBuiltIn": "Built in",
+  "settings_conflict_field_isGroup": "Is a group",
   "settings_conflict_field_isCustom": "Custom",
   "settings_conflict_field_isDefault": "Default",
   "settings_conflict_field_isDone": "Done",
@@ -20951,6 +21133,102 @@
   "@insights_map_change_manyFewer": {"placeholders": {"count": {"type": "int"}}},
   "insights_map_change_manyMore": "{count, plural, one{At least {count} more dive} other{At least {count} more dives}}",
   "@insights_map_change_manyMore": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_group_routesAndTrips": "Tracks and trips",
+  "insights_map_group_lifeAndPhotos": "Life and photos",
+  "insights_map_layer_entryExit": "Entry and exit points",
+  "insights_map_layer_records": "Records and extremes",
+  "insights_map_layer_planned": "Planned dives",
+  "insights_map_layer_gpsTracks": "GPS tracks",
+  "insights_map_layer_routes": "Underwater tracks",
+  "insights_map_layer_coverage": "Underwater coverage",
+  "insights_map_layer_trips": "Trips",
+  "insights_map_layer_sightings": "Species sightings",
+  "insights_map_layer_photos": "Photos",
+  "insights_map_layer_photoDensity": "Photo density",
+  "insights_map_legend_none": "None in this view",
+  "insights_map_legend_loadFailed": "Couldn't load this layer",
+  "insights_map_legend_capped": "Showing the newest {shown} of {total}",
+  "@insights_map_legend_capped": {"placeholders": {"shown": {"type": "int"}, "total": {"type": "int"}}},
+  "insights_map_legend_tracksNoLine": "{count, plural, one{{count} track has no recorded positions} other{{count} tracks have no recorded positions}}",
+  "@insights_map_legend_tracksNoLine": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_semantics_mark": "{layer}, {detail}",
+  "@insights_map_semantics_mark": {"placeholders": {"layer": {"type": "String"}, "detail": {"type": "String"}}},
+  "insights_map_semantics_area": "{count} in this area",
+  "@insights_map_semantics_area": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_legend_entry": "Entry",
+  "insights_map_legend_exit": "Exit",
+  "insights_map_legend_drift": "Drift from entry to exit",
+  "insights_map_legend_fixCount": "Dives with a GPS fix: {fixed} of {total}",
+  "@insights_map_legend_fixCount": {"placeholders": {"fixed": {"type": "int"}, "total": {"type": "int"}}},
+  "insights_map_card_drift": "Drift: {distance} at {bearing}°",
+  "@insights_map_card_drift": {"placeholders": {"distance": {"type": "String"}, "bearing": {"type": "int"}}},
+  "insights_map_card_openDive": "Open dive",
+  "insights_map_record_northernmost": "Northernmost dive",
+  "insights_map_record_southernmost": "Southernmost dive",
+  "insights_map_record_highestAltitude": "Highest altitude",
+  "insights_map_record_short_deepest": "Deepest",
+  "insights_map_record_short_longest": "Longest",
+  "insights_map_record_short_coldest": "Coldest",
+  "insights_map_record_short_warmest": "Warmest",
+  "insights_map_record_short_shallowest": "Shallowest",
+  "insights_map_record_short_first": "First dive",
+  "insights_map_record_short_last": "Latest dive",
+  "insights_map_record_short_northernmost": "Northernmost",
+  "insights_map_record_short_southernmost": "Southernmost",
+  "insights_map_record_short_highestAltitude": "Highest",
+  "insights_map_record_flag": "{record} {value}",
+  "@insights_map_record_flag": {"placeholders": {"record": {"type": "String"}, "value": {"type": "String"}}},
+  "insights_map_record_more": "+{count}",
+  "@insights_map_record_more": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_cluster_records": "{count, plural, one{{count} record} other{{count} records}}",
+  "@insights_map_cluster_records": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_legend_recordsOffMap": "Not on the map: {names}",
+  "@insights_map_legend_recordsOffMap": {"placeholders": {"names": {"type": "String"}}},
+  "insights_map_card_planned": "{count, plural, one{{count} planned dive} other{{count} planned dives}}",
+  "@insights_map_card_planned": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_card_nextPlanned": "Next: {date}",
+  "@insights_map_card_nextPlanned": {"placeholders": {"date": {"type": "String"}}},
+  "insights_map_legend_plannedOffMap": "{count, plural, one{{count} planned dive isn't on the map} other{{count} planned dives aren't on the map}}",
+  "@insights_map_legend_plannedOffMap": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_legend_trackStart": "Start of a track",
+  "insights_map_card_openTrack": "Open track",
+  "insights_map_legend_unplacedTracks": "{count, plural, one{{count} underwater track isn't placed on the map} other{{count} underwater tracks aren't placed on the map}}",
+  "@insights_map_legend_unplacedTracks": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_legend_routesNoLine": "{count, plural, one{{count} underwater track has no recorded positions} other{{count} underwater tracks have no recorded positions}}",
+  "@insights_map_legend_routesNoLine": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_card_distance": "Distance: {distance}",
+  "@insights_map_card_distance": {"placeholders": {"distance": {"type": "String"}}},
+  "insights_map_card_deepest": "Deepest: {depth}",
+  "@insights_map_card_deepest": {"placeholders": {"depth": {"type": "String"}}},
+  "insights_map_legend_coverageOnce": "Passed once",
+  "insights_map_legend_coverageMore": "Passed more than once",
+  "insights_map_legend_coverageWidth": "Within {width} of each track",
+  "@insights_map_legend_coverageWidth": {"placeholders": {"width": {"type": "String"}}},
+  "insights_map_legend_coverageZoom": "Zoom in to a site to see it",
+  "insights_map_legend_tripName": "Trip",
+  "insights_map_legend_tripRoute": "Liveaboard route",
+  "insights_map_legend_tripsOffMap": "{count, plural, one{{count} trip isn't on the map} other{{count} trips aren't on the map}}",
+  "@insights_map_legend_tripsOffMap": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_cluster_trips": "{count, plural, one{{count} trip} other{{count} trips}}",
+  "@insights_map_cluster_trips": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_card_openTrip": "Open trip",
+  "insights_map_sightings_species": "Species",
+  "insights_map_sightings_all": "All species",
+  "insights_map_card_sightings": "{count, plural, one{{count} sighting} other{{count} sightings}}",
+  "@insights_map_card_sightings": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_card_seenOnDives": "{count, plural, one{Seen on {count} dive} other{Seen on {count} dives}}",
+  "@insights_map_card_seenOnDives": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_card_moreSpecies": "and {count} more",
+  "@insights_map_card_moreSpecies": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_legend_sightingsOffMap": "{count, plural, one{{count} sighting isn't on the map} other{{count} sightings aren't on the map}}",
+  "@insights_map_legend_sightingsOffMap": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_card_photos": "{count, plural, one{{count} photo} other{{count} photos}}",
+  "@insights_map_card_photos": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_legend_photoSpot": "Photos taken here",
+  "insights_map_legend_photosOffMap": "{count, plural, one{{count} photo has no position} other{{count} photos have no position}}",
+  "@insights_map_legend_photosOffMap": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_legend_photoDensityLow": "Fewer photos",
+  "insights_map_legend_photoDensityHigh": "More photos",
   "insights_category_marineLife_subtitle": "Species sightings",
   "insights_category_marineLife_title": "Species",
   "insights_category_overview_title": "Overview",
@@ -22584,6 +22862,10 @@
   "@importWizard_photos_skip": {
     "description": "Button to continue the import without photos"
   },
+  "importWizard_photos_browserUnsupported": "A browser cannot read a photo folder on your disk. To include the photos, run this import in the Submersion app on a computer. Dives and sites import normally.",
+  "@importWizard_photos_browserUnsupported": {
+    "description": "Shown in the web app, where a photo folder cannot be picked"
+  },
   "importWizard_photos_mobileUnsupported": "Importing photos needs a folder on this device's disk. Run this import on a computer to include them. Dives and sites import normally.",
   "@importWizard_photos_mobileUnsupported": {
     "description": "Shown on mobile, where a photo folder cannot be picked"
@@ -23044,11 +23326,9 @@
   "transfer_export_uddfSubtitle": "Universal Dive Data Format",
   "transfer_export_uddfTitle": "UDDF Export",
   "transfer_import_aboutContent": "File Import auto-detects your file format and source app. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT, and the logbook databases of MacDive, Diving Log, DiveMate and Shearwater Cloud.",
-  "transfer_import_aboutContentWeb": "File Import auto-detects your file format and source app. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT.",
   "transfer_import_aboutTitle": "About Import",
   "transfer_import_fileImportSemanticLabel": "Import dive data from file",
   "transfer_import_fileImportSubtitle": "CSV, UDDF, Subsurface XML, Garmin FIT, and logbooks from MacDive, Diving Log, DiveMate and Shearwater Cloud",
-  "transfer_import_fileImportSubtitleWeb": "CSV, UDDF, Subsurface XML, Garmin FIT",
   "transfer_import_fileImportTitle": "File Import",
   "transfer_import_sectionHeader": "Import Data",
   "transfer_pdfExport_cancelButton": "Cancel",
@@ -23077,7 +23357,6 @@
   "transfer_section_exportSubtitle": "CSV, UDDF, PDF logbook",
   "transfer_section_exportTitle": "File Export",
   "transfer_section_importSubtitle": "CSV, UDDF, and logbooks from other apps",
-  "transfer_section_importSubtitleWeb": "CSV, UDDF files",
   "transfer_section_importTitle": "File Import",
   "transfer_summary_description": "Import and export dive data",
   "transfer_summary_selectSection": "Select a section from the list",
@@ -24205,7 +24484,9 @@
   "universalImport_summary_noticeMacdiveProfileUndecodableTitle": "MacDive profiles not decoded",
   "universalImport_summary_noticeMacdiveProfileUndecodableBody": "MacDive stored these profiles in a form Submersion cannot read. To import them, export from MacDive as XML (File > Export > MacDive XML) and import that file instead.",
   "universalImport_summary_noticeProfileUndecodableOnPlatformTitle": "Profiles not decoded on this device",
-  "universalImport_summary_noticeProfileUndecodableOnPlatformBody": "This device could not decode the dive computer data in the file, so these dives were imported without depth profiles.",
+  "universalImport_summary_noticeProfileUndecodableOnPlatformBody": "This device could not decode the dive computer data in the file, so these dives were imported without depth profiles. The data was kept: to add the profiles, open Settings > Data > Data tools > Re-parse dives in Submersion on a phone or computer.",
+  "universalImport_summary_noticeMacdiveLogKeptTitle": "More dive computer data kept",
+  "universalImport_summary_noticeMacdiveLogKeptBody": "These dives were imported with MacDive's own depth profiles. The file also has their dive computer data, which this device could not decode and which can hold more, such as gas switches. The data was kept: to replace MacDive's profiles with the dive computer's, open Settings > Data > Data tools > Re-parse dives in Submersion on a phone or computer.",
   "universalImport_summary_noticeColumnsNotImportedTitle": "Some columns were not imported",
   "universalImport_summary_noticeColumnsNotImportedBody": "These columns matched a field that another column already fills, so they were left out: {names}. To use one of them instead, import the file again and choose it on the Map Fields step.",
   "@universalImport_summary_noticeColumnsNotImportedBody": {
@@ -24370,7 +24651,6 @@
   "universalImport_bulk_skipAll": "Skip all ({count})",
   "universalImport_bulk_replaceSourceAll": "Replace all ({count})",
   "universalImport_description_supportedFormats": "Select a dive log file to import. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT, and the logbook databases of MacDive, Diving Log, DiveMate and Shearwater Cloud.",
-  "universalImport_description_supportedFormatsWeb": "Select a dive log file to import. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT.",
   "universalImport_error_unsupportedFormat": "This format is not yet supported. Please export as UDDF or CSV.",
   "universalImport_fillDraft_ambiguous": "{count, plural, =1{Another dive fits this draft too. Choose the draft it fills.} other{Fits {count} drafts. Choose the one it fills.}}",
   "@universalImport_fillDraft_ambiguous": {
@@ -24824,18 +25104,6 @@
   },
   "@universalImport_description_supportedFormats": {
     "description": "Description text on the file selection step listing supported formats"
-  },
-  "@transfer_import_fileImportSubtitleWeb": {
-    "description": "Subtitle of the File Import row on the Transfer page in the web app, which reads no logbook databases"
-  },
-  "@transfer_import_aboutContentWeb": {
-    "description": "About File Import text on the Transfer page in the web app, which reads no logbook databases"
-  },
-  "@universalImport_description_supportedFormatsWeb": {
-    "description": "Supported formats on the file selection step in the web app, which reads no logbook databases"
-  },
-  "@transfer_section_importSubtitleWeb": {
-    "description": "Subtitle of the Import row in the Transfer list in the web app, which reads no logbook databases"
   },
   "@universalImport_detected_unknown": {
     "description": "Source confirmation step: the file's format was not recognized."
@@ -29310,6 +29578,49 @@
       }
     }
   },
+  "surfaceStatus_noFly": "No-fly",
+  "surfaceStatus_surfaceIntervalShort": "SI",
+  "@surfaceStatus_surfaceIntervalShort": {
+    "description": "Abbreviation of \"surface interval\", on the smallest Lock Screen widget"
+  },
+  "surfaceStatus_since": "Since {time}",
+  "@surfaceStatus_since": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "surfaceStatus_guideline_single": "{hours} h guideline, single dive",
+  "@surfaceStatus_guideline_single": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "surfaceStatus_guideline_repetitive": "{hours} h guideline, repetitive dives",
+  "@surfaceStatus_guideline_repetitive": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "surfaceStatus_guideline_deco": "{hours} h guideline, decompression dive",
+  "@surfaceStatus_guideline_deco": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "surfaceStatus_noRecentDives": "No recent dives",
+  "surfaceStatus_inWater": "Dive in progress",
+  "surfaceStatus_didYouSurface": "Did you surface? Open Submersion",
+  "surfaceStatus_switch_title": "Live Activity after a dive",
+  "surfaceStatus_switch_subtitle": "Surface interval and no-fly time on the Lock Screen, in the Dynamic Island and on Apple Watch",
+  "surfaceStatus_switch_offInSettings": "Live Activities are off for Submersion in iOS Settings",
   "safetyHub_noFly_disclaimer": "DAN/UHMS guideline intervals from your last dive. Not a substitute for your dive computer's no-fly time.",
   "diveLog_detail_altitudeMismatch_title": "Site is at altitude",
   "diveLog_detail_altitudeMismatch_subtitle": "This site records an altitude but the dive has none set, so decompression analysis assumed sea level. Set the dive's altitude to correct it.",
@@ -33761,6 +34072,86 @@
   "species_two_banded_seabream_desc": "Silvery seabream with two broad black bands, one at the nape and one before the tail, schooling over Mediterranean and eastern Atlantic rocky reefs.",
   "species_bowmouth_guitarfish_name": "Bowmouth Guitarfish",
   "species_bowmouth_guitarfish_desc": "Shark-like ray with a broad rounded head, thorny ridges over the eyes and along the back, and white spots on grey, resting on sand near Indo-West Pacific reefs.",
+  "species_group_angelfish_name": "Angelfish",
+  "species_group_angelfish_desc": "Deep-bodied, often brightly patterned reef fish with a small mouth and a spine on each cheek.",
+  "species_group_barracuda_name": "Barracuda",
+  "species_group_barracuda_desc": "Long, silvery hunting fish with a jutting lower jaw and large teeth, seen alone or in schools.",
+  "species_group_butterflyfish_name": "Butterflyfish",
+  "species_group_butterflyfish_desc": "Small, thin, disc-shaped reef fish with a pointed snout, often swimming in pairs.",
+  "species_group_clownfish_name": "Clownfish",
+  "species_group_clownfish_desc": "Small, bright reef fish with pale bars that lives among the tentacles of an anemone.",
+  "species_group_frogfish_name": "Frogfish",
+  "species_group_frogfish_desc": "Lumpy, well-camouflaged fish that walks on its fins and lures prey with a tiny rod on its head.",
+  "species_group_goby_name": "Goby",
+  "species_group_goby_desc": "Small bottom-dwelling fish that rests on sand, coral or sponge and darts into cover when approached.",
+  "species_group_grouper_name": "Grouper",
+  "species_group_grouper_desc": "Stout, large-mouthed fish that waits near ledges and caves and can grow very large.",
+  "species_group_lionfish_name": "Lionfish",
+  "species_group_lionfish_desc": "Striped fish with long, fan-like fins and venomous spines, often hovering near ledges.",
+  "species_group_moray_eel_name": "Moray Eel",
+  "species_group_moray_eel_desc": "Muscular eel without side fins, usually seen with its head out of a hole, opening and closing its mouth.",
+  "species_group_parrotfish_name": "Parrotfish",
+  "species_group_parrotfish_desc": "Colorful reef fish with a beak that scrapes algae from coral and rock, often audibly.",
+  "species_group_pufferfish_name": "Pufferfish",
+  "species_group_pufferfish_desc": "Round, slow-swimming fish with a beak-like mouth that can inflate itself when threatened.",
+  "species_group_scorpionfish_name": "Scorpionfish",
+  "species_group_scorpionfish_desc": "Mottled bottom-dwelling fish with venomous back spines that lies still and is easily overlooked.",
+  "species_group_seahorse_name": "Seahorse",
+  "species_group_seahorse_desc": "Upright-swimming fish with a horse-like head that grips grass, coral or rope with its tail.",
+  "species_group_triggerfish_name": "Triggerfish",
+  "species_group_triggerfish_desc": "Deep-bodied fish with a small, strong mouth and a back spine it can lock upright; some guard their nests.",
+  "species_group_wrasse_name": "Wrasse",
+  "species_group_wrasse_desc": "Active, often colorful reef fish that swims mainly with its side fins; some clean other fish.",
+  "species_group_shark_name": "Shark",
+  "species_group_shark_desc": "Streamlined fish with a cartilage skeleton, five or more gill slits on each side and a strong tail.",
+  "species_group_ray_name": "Ray",
+  "species_group_ray_desc": "Flat-bodied relative of the sharks with wide, wing-like fins, resting on the bottom or gliding above it.",
+  "species_group_stingray_name": "Stingray",
+  "species_group_stingray_desc": "Flat, disc-shaped ray with a whip-like tail that carries a venomous spine, often half buried in sand.",
+  "species_group_manta_ray_name": "Manta Ray",
+  "species_group_manta_ray_desc": "Very large ray with pointed wings and two head fins that filters plankton in open water.",
+  "species_group_turtle_name": "Turtle",
+  "species_group_turtle_desc": "Air-breathing marine reptile with a shell and paddle-like flippers, often feeding or resting on reefs.",
+  "species_group_dolphin_name": "Dolphin",
+  "species_group_dolphin_desc": "Fast, social marine mammal with a beak or rounded head that surfaces to breathe.",
+  "species_group_whale_name": "Whale",
+  "species_group_whale_desc": "Very large marine mammal that surfaces to breathe with a visible blow, sometimes heard underwater.",
+  "species_group_seal_or_sea_lion_name": "Seal or Sea Lion",
+  "species_group_seal_or_sea_lion_desc": "Playful marine mammal with flippers and whiskers that hunts underwater and rests on shore.",
+  "species_group_anemone_name": "Anemone",
+  "species_group_anemone_desc": "Soft animal fixed to the bottom with a ring of stinging tentacles, often home to small fish or shrimp.",
+  "species_group_crab_name": "Crab",
+  "species_group_crab_desc": "Hard-shelled animal with ten legs, the front pair usually claws, that often walks sideways.",
+  "species_group_cuttlefish_name": "Cuttlefish",
+  "species_group_cuttlefish_desc": "Broad-bodied relative of the squid with a fin around its edge that changes color and pattern in an instant.",
+  "species_group_jellyfish_name": "Jellyfish",
+  "species_group_jellyfish_desc": "Drifting, bell-shaped animal with trailing tentacles that can sting.",
+  "species_group_lobster_name": "Lobster",
+  "species_group_lobster_desc": "Long-bodied, hard-shelled animal with long antennae that hides in crevices by day.",
+  "species_group_nudibranch_name": "Nudibranch",
+  "species_group_nudibranch_desc": "Small, often vividly colored sea slug without a shell, with feathery gills or finger-like growths on its back.",
+  "species_group_octopus_name": "Octopus",
+  "species_group_octopus_desc": "Soft-bodied animal with eight arms lined with suckers that lives in dens and changes color to hide.",
+  "species_group_sea_cucumber_name": "Sea Cucumber",
+  "species_group_sea_cucumber_desc": "Soft, sausage-shaped animal that creeps over the bottom and feeds on what it sifts from the sand.",
+  "species_group_sea_star_name": "Sea Star",
+  "species_group_sea_star_desc": "Star-shaped animal, usually with five arms, that moves on many tiny tube feet.",
+  "species_group_sea_urchin_name": "Sea Urchin",
+  "species_group_sea_urchin_desc": "Round animal covered in movable spines that grazes on algae and shelters in crevices.",
+  "species_group_shrimp_name": "Shrimp",
+  "species_group_shrimp_desc": "Small, long-bodied animal with ten legs and long antennae, often found in anemones or cleaning fish.",
+  "species_group_squid_name": "Squid",
+  "species_group_squid_desc": "Torpedo-shaped swimmer with ten arms and large eyes, often hovering in small groups over the reef.",
+  "species_group_hard_coral_name": "Hard Coral",
+  "species_group_hard_coral_desc": "Coral with a rigid limestone skeleton, in branching, plate, boulder or brain shapes, that builds reefs.",
+  "species_group_soft_coral_name": "Soft Coral",
+  "species_group_soft_coral_desc": "Flexible coral without a hard skeleton that sways in the current, often tree-shaped or leathery.",
+  "species_group_kelp_name": "Kelp",
+  "species_group_kelp_desc": "Large brown seaweed that forms tall underwater forests in cool water.",
+  "species_group_seagrass_name": "Seagrass",
+  "species_group_seagrass_desc": "Flowering plant with grass-like leaves that forms meadows on sandy bottoms and shelters young animals.",
+  "species_group_sea_snake_name": "Sea Snake",
+  "species_group_sea_snake_desc": "Air-breathing snake with a flattened, paddle-like tail; most are venomous but rarely bite divers.",
   "common_action_done": "Done",
   "common_action_more": "More",
   "common_label_displayName": "Display name",
@@ -38751,6 +39142,8 @@
   "transmitters_add": "Add transmitter",
   "transmitters_emptyItems": "No transmitters yet. A download that reads one adds it here, or add one by hand.",
   "transmitters_noCylinder": "No cylinder set up",
+  "transmitters_onRentalCylinders": "On rental cylinders",
+  "@transmitters_onRentalCylinders": {"description": "Transmitter lines: the transmitter is used on rented cylinders, in place of a cylinder's name"},
   "transmitters_section_noKey": "No serial or channel yet. Add the one your dive computer reports for this transmitter.",
   "transmitters_key_remove": "Remove this key",
   "transmitters_key_removeTitle": "Remove this key?",
@@ -38813,6 +39206,10 @@
   "transmitters_field_role": "Role",
   "transmitters_field_gear": "Cylinder from gear",
   "transmitters_field_gear_subtitle": "The cylinder this transmitter reports pressure for",
+  "transmitters_field_onRentalCylinders": "Used on rental cylinders",
+  "@transmitters_field_onRentalCylinders": {"description": "Transmitter key editor: switch for a transmitter the diver moves between rented cylinders"},
+  "transmitters_field_onRentalCylinders_subtitle": "For a transmitter you move between rented cylinders. It counts as set up.",
+  "@transmitters_field_onRentalCylinders_subtitle": {"description": "Transmitter key editor: caption under the rental cylinders switch"},
   "transmitters_field_material": "Material",
   "transmitters_gear_none": "None",
   "transmitters_hint_missingSize": "This cylinder has no size or pressure on file, so size will stay empty on the dive",
@@ -41390,6 +41787,50 @@
   "@demo_unavailable_title": {"description": "Demo mode (issue #3708)"},
   "demo_unavailable_body": "Demo mode keeps the sample logbook separate from your data, so nothing can be imported, exported, backed up or synced.",
   "@demo_unavailable_body": {"description": "Demo mode (issue #3708)"},
+  "viewOnly_title": "View only",
+  "@viewOnly_title": {"description": "View-only browser (issue #4165)"},
+  "viewOnly_page_body": "This browser shows your logbook and cannot change it. To edit here, forget this device in Settings and connect it again.",
+  "@viewOnly_page_body": {"description": "View-only browser (issue #4165)"},
+  "viewOnly_refused": "This browser is view only. Nothing was changed.",
+  "@viewOnly_refused": {"description": "View-only browser (issue #4165)"},
+  "viewOnly_bar_lastUpdated": "Last updated: {time}",
+  "@viewOnly_bar_lastUpdated": {
+    "description": "View-only browser (issue #4165): when the logbook was last updated, a relative time",
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "viewOnly_bar_never": "Not updated yet",
+  "@viewOnly_bar_never": {"description": "View-only browser (issue #4165)"},
+  "viewOnly_bar_updating": "Updating",
+  "@viewOnly_bar_updating": {"description": "View-only browser (issue #4165)"},
+  "viewOnly_bar_behind": "Not fully up to date",
+  "@viewOnly_bar_behind": {"description": "View-only browser (issue #4165)"},
+  "viewOnly_bar_refresh": "Update now",
+  "@viewOnly_bar_refresh": {"description": "View-only browser (issue #4165)"},
+  "viewOnly_behind_incomplete": "Some changes from your other devices could not be read, so your logbook may be missing them. The next update tries again.",
+  "@viewOnly_behind_incomplete": {"description": "View-only browser (issue #4165)"},
+  "viewOnly_behind_newer": "Your logbook was saved by a newer version of Submersion. Reload this page to get the latest version.",
+  "@viewOnly_behind_newer": {"description": "View-only browser (issue #4165)"},
+  "viewOnly_choice_question": "What can this browser do?",
+  "@viewOnly_choice_question": {"description": "View-only browser (issue #4165)"},
+  "viewOnly_choice_edit": "View and edit",
+  "@viewOnly_choice_edit": {"description": "View-only browser (issue #4165)"},
+  "viewOnly_choice_editDetail": "Add and change dives. They sync to your other devices.",
+  "@viewOnly_choice_editDetail": {"description": "View-only browser (issue #4165)"},
+  "viewOnly_choice_viewDetail": "Reads your logbook. Never changes it.",
+  "@viewOnly_choice_viewDetail": {"description": "View-only browser (issue #4165)"},
+  "viewOnly_useViewOnly": "Use view only",
+  "@viewOnly_useViewOnly": {"description": "View-only browser (issue #4165)"},
+  "viewOnly_cannotWrite": "This connection can read your files but not change them. View only needs nothing more.",
+  "@viewOnly_cannotWrite": {"description": "View-only browser (issue #4165)"},
+  "viewOnly_noLogbook": "There is no logbook here yet, so there is nothing to view. Nothing was connected.",
+  "@viewOnly_noLogbook": {"description": "View-only browser (issue #4165)"},
+  "viewOnly_moved": "{deviceName} moved this library to {destination}, so new dives may no longer arrive here. To follow the move, forget this device in Settings and connect to {destination}.",
+  "@viewOnly_moved": {
+    "description": "View-only browser (issue #4165): another device moved the library to another account; destination is the account's service",
+    "placeholders": {"deviceName": {"type": "String"}, "destination": {"type": "String"}}
+  },
+  "viewOnly_settings_note": "Units, language and theme apply to this browser only. Every other setting follows your logbook.",
+  "@viewOnly_settings_note": {"description": "View-only browser (issue #4165)"},
   "web_unavailable_title": "Not available in a browser",
   "@web_unavailable_title": {"description": "Web app (issue #4121)"},
   "web_unavailable_reason_hardware": "This needs hardware a web page cannot reach, such as Bluetooth, USB, NFC or the camera. Use the Submersion app on a phone or computer for it.",
@@ -41410,13 +41851,15 @@
   "@web_rememberOnThisDevice_subtitle": {"description": "Web app (issue #4121)"},
   "web_rememberOnThisDevice_subtitleInMemory": "Keep the sign-in details and passphrase in this browser. Off, they are forgotten when the tab closes. This browser keeps no dives after the tab closes, whether this is on or off.",
   "@web_rememberOnThisDevice_subtitleInMemory": {"description": "Web app, remember switch subtitle when the browser keeps nothing after the tab closes (issue #4187)"},
+  "web_rememberOnThisDevice_failed": "This browser could not store your sign-in details, so they last only until the tab closes.",
+  "@web_rememberOnThisDevice_failed": {"description": "Web app, message when the browser refuses to keep the sign-in details (issue #4167)"},
   "web_unavailable_offer_icloud": "Only the Submersion app on an Apple device can reach iCloud.",
   "@web_unavailable_offer_icloud": {"description": "Web app (issue #4121)"},
   "web_unavailable_offer_git": "Git hosts do not accept requests from a web page.",
   "@web_unavailable_offer_git": {"description": "Web app (issue #4121)"},
   "web_googleClientId_title": "Google client id",
   "@web_googleClientId_title": {"description": "Web app (issue #4121)"},
-  "web_googleClientId_body": "A web page signs in to Google with a client id from your own Google Cloud project: type Web application, with this site's address as an authorised JavaScript origin. Paste it here. It is kept with your other sign-in details.",
+  "web_googleClientId_body": "A web page signs in to Google with a client id from your own Google Cloud project: type Web application, with this site's address as an authorised JavaScript origin. Paste it here. It is kept in this browser until you forget this device.",
   "@web_googleClientId_body": {"description": "Web app (issue #4121)"},
   "web_googleClientId_ownProjectNote": "A client id of your own sees only a Google Drive library this site starts. Google keeps each project's Drive folder apart, so the library your phone and computer sync to Google Drive cannot open here.",
   "@web_googleClientId_ownProjectNote": {"description": "Web app (issue #4121)"},
@@ -41426,6 +41869,20 @@
   "@web_googleClientId_invalid": {"description": "Web app (issue #4121)"},
   "web_googleClientId_help": "How to create one",
   "@web_googleClientId_help": {"description": "Web app (issue #4121)"},
+  "web_googleClientId_change": "Change client id",
+  "@web_googleClientId_change": {"description": "Web app (issue #4167)"},
+  "web_googleClientId_otherProject": "This id is from a different Google Cloud project, so it opens a different Google Drive library. Anything synced with the current id stays in the old project.",
+  "@web_googleClientId_otherProject": {"description": "Web app (issue #4167)"},
+  "web_googleClientId_reloadTitle": "Reload to use the new client id?",
+  "@web_googleClientId_reloadTitle": {"description": "Web app (issue #4167)"},
+  "web_googleClientId_reloadBody": "Google sign-in has already started on this page with the old id.",
+  "@web_googleClientId_reloadBody": {"description": "Web app (issue #4167)"},
+  "web_googleClientId_reloadForgets": "Reloading also forgets your other sign-in details and the passphrase.",
+  "@web_googleClientId_reloadForgets": {"description": "Web app (issue #4167)"},
+  "web_googleClientId_reloadLosesDives": "This browser cannot keep dives, so the ones on this page are lost.",
+  "@web_googleClientId_reloadLosesDives": {"description": "Web app (issue #4167)"},
+  "web_googleClientId_reloadLater": "Later",
+  "@web_googleClientId_reloadLater": {"description": "Web app (issue #4167)"},
   "web_cors_title_blockedByCors": "The store blocks browser requests",
   "@web_cors_title_blockedByCors": {"description": "Web app (issue #4121)"},
   "web_cors_explain_blockedByCors": "The browser asked the store and got no answer it was allowed to read. The store's CORS rules must allow this site's address. Add the rule below to the store, then check again.",
@@ -42555,6 +43012,8 @@
   "@equipment_catalogueReview_changed": {"placeholders": {"fields": {"type": "String"}}},
   "equipment_catalogueReview_changedField": "{field} {value} (yours {yours})",
   "@equipment_catalogueReview_changedField": {"placeholders": {"field": {"type": "String"}, "value": {"type": "String"}, "yours": {"type": "String"}}},
+  "equipment_catalogueReview_corrects": "Corrects: {fields}",
+  "@equipment_catalogueReview_corrects": {"placeholders": {"fields": {"type": "String"}}},
   "equipment_catalogueReview_adds": "Adds: {fields}",
   "@equipment_catalogueReview_adds": {"placeholders": {"fields": {"type": "String"}}},
   "equipment_catalogueReview_addsLinks": "manufacturer links",
@@ -42590,6 +43049,7 @@
   "@equipment_catalogueBrowser_modelCount": {"placeholders": {"count": {"type": "int"}}},
   "equipment_catalogueBrowser_header": "{models} · catalogue of {date}",
   "@equipment_catalogueBrowser_header": {"placeholders": {"models": {"type": "String"}, "date": {"type": "String"}}},
+  "equipment_catalogueBrowser_closest": "No exact match. Closest models:",
   "equipment_catalogueBrowser_noMatch": "No models match in {type}.",
   "@equipment_catalogueBrowser_noMatch": {"placeholders": {"type": {"type": "String"}}},
   "equipment_catalogueBrowser_suggestModel": "Suggest a model",
@@ -42829,6 +43289,8 @@
   "@equipment_typePicker_noMatches": {"description": "Shown in the equipment type picker when the search matches no type"},
   "equipment_typePicker_anyType": "Any type",
   "@equipment_typePicker_anyType": {"description": "Service type editor: shown in the Applies to field when no equipment type is chosen, meaning the service type applies to every type"},
+  "settings_conflict_field_affiliationNumbers": "Affiliation numbers",
+  "@settings_conflict_field_affiliationNumbers": {"description": "Sync conflict field: the numbers agencies give a dive center, one for each of its affiliations"},
   "settings_conflict_field_pricesAsOf": "Prices as of",
   "@settings_conflict_field_pricesAsOf": {"description": "Sync conflict field: the date a dive center's price list was last checked"},
   "settings_conflict_field_priceKind": "Price type",

@@ -22,6 +22,7 @@ import 'package:submersion/core/utils/coordinates/coordinate_format.dart';
 import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/core/utils/log_failure.dart';
 import 'package:submersion/core/utils/unit_formatter_settings.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_sites/domain/matching/site_match_sensitivity.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/app_theme_preset.dart';
@@ -57,6 +58,7 @@ import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.d
 import 'package:submersion/features/dive_log/presentation/widgets/tissue_color_schemes.dart';
 import 'package:submersion/features/settings/data/repositories/app_settings_repository.dart';
 import 'package:submersion/features/settings/data/repositories/diver_settings_repository.dart';
+import 'package:submersion/features/settings/data/view_only_settings_overlay.dart';
 import 'package:submersion/features/settings/domain/list_arrangements.dart';
 import 'package:submersion/features/species_id/domain/entities/naming_level.dart';
 
@@ -2211,6 +2213,18 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
 
   final bool _readOnly;
 
+  /// Whether the library's settings are only read: always in a pop-out, and
+  /// in a view-only browser (issue #4165), which may become one after this
+  /// notifier was built.
+  bool get _leavesRowAlone => _readOnly || ViewOnlyMode.instance.isActive;
+
+  ViewOnlySettingsOverlay get _overlay =>
+      ViewOnlySettingsOverlay(_ref.read(sharedPreferencesProvider));
+
+  /// [settings] with this browser's own choices over them in view only.
+  AppSettings _withOwnChoices(AppSettings settings) =>
+      ViewOnlyMode.instance.isActive ? _overlay.over(settings) : settings;
+
   /// Reads the diver's row and this device's prefs again, keeping [state]
   /// until the fresh load lands. For a desktop pop-out window (issue #5078)
   /// whose in-memory prefs the main window just replaced: a new notifier
@@ -2282,7 +2296,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
         // Only an EARLIER load's settings need replacing. When none has
         // landed (a failed startup load) state already holds the defaults.
         if (_landedGeneration != 0) {
-          state = _withDeviceLocalPrefs(const AppSettings());
+          state = _withDeviceLocalPrefs(_withOwnChoices(const AppSettings()));
         }
       }
       rethrow;
@@ -2408,7 +2422,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     if (diverId == null) {
       // No diver selected, use defaults
       _replaceBase(null);
-      state = AppSettings(
+      state = _withOwnChoices(const AppSettings()).copyWith(
         hiddenHomeChips: hiddenHomeChips,
         hiddenHomeCards: hiddenHomeCards,
         homePanelOrder: homePanelOrder,
@@ -2433,13 +2447,13 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
       return;
     }
 
-    if (_readOnly) {
+    if (_leavesRowAlone) {
       // Read the row as it is: no adoption, no creation, no pref retired.
       final settings =
           await _repository.getSettingsForDiver(diverId) ?? const AppSettings();
       if (!_isCurrentLoad(generation)) return;
       _replaceBase(settings);
-      state = settings.copyWith(
+      state = _withOwnChoices(settings).copyWith(
         hiddenHomeChips: hiddenHomeChips,
         hiddenHomeCards: hiddenHomeCards,
         homePanelOrder: homePanelOrder,
@@ -2454,6 +2468,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
         perdixOverlayY: perdixOverlayY,
       );
       _landedGeneration = generation;
+      if (!_readOnly) await _writeCachedTheme(prefs);
       return;
     }
 
@@ -2669,6 +2684,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
         await _writeCachedTheme(prefs);
       }
 
+      if (_leavesRowAlone) return;
       if (diverId == null) {
         if (!devicePrefs) return;
         // No diver yet: these prefs are the pSCR ratio's and viewport
@@ -2754,11 +2770,12 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
       }
       if (DiverSettingsRepository.storesSameSettings(stored, base)) return;
       _replaceBase(stored);
-      state = _withDeviceLocalPrefs(stored);
+      state = _withDeviceLocalPrefs(_withOwnChoices(stored));
       // A read-only notifier (a desktop pop-out, issue #5078) only shows the
       // change: the cached theme and the notifications are the main window's.
       if (_readOnly) return;
       await _writeCachedTheme(_ref.read(sharedPreferencesProvider));
+      if (_leavesRowAlone) return;
       _scheduleNotificationsIfNeeded();
       return;
     }
@@ -2826,6 +2843,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
       final next = change(current);
       if (identical(next, current)) return;
       state = next;
+      if (ViewOnlyMode.instance.isActive) await _overlay.keep(current, next);
       await _saveSettings(devicePrefs: devicePrefs);
     }
 
@@ -2872,6 +2890,8 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
   /// created gets 500 psi rather than 725. A reserve the diver set to any
   /// other value is kept.
   static double _plannerReserveFor(AppSettings settings, PressureUnit unit) {
+    // The reserve follows the library in view only; the unit does not.
+    if (ViewOnlyMode.instance.isActive) return settings.plannerReservePressure;
     const metric = 50.0;
     final imperial = PressureUnit.psi.convert(500, PressureUnit.bar);
     final current = settings.plannerReservePressure;
@@ -3964,6 +3984,14 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
   Future<void> setDefaultShowAscentRateLine(bool value) =>
       _update((s) => s.copyWith(defaultShowAscentRateLine: value));
 
+  /// Changes the Default chart preset (issue #5504): the default-visibility
+  /// switches and the default right axis metric, any number of them in one
+  /// write. [change] returning its argument means nothing changed, and
+  /// nothing is saved.
+  Future<void> updateChartDefaults(
+    AppSettings Function(AppSettings current) change,
+  ) => _update(change);
+
   // Notification settings setters
 
   Future<void> setNotificationsEnabled(bool value) =>
@@ -4686,18 +4714,8 @@ final showDiveCenterCountryFlagsProvider = Provider<bool>((ref) {
   );
 });
 
-final showMaxDepthMarkerProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.showMaxDepthMarker));
-});
-
 final pinProfileOnScrollProvider = Provider<bool>((ref) {
   return ref.watch(settingsProvider.select((s) => s.pinProfileOnScroll));
-});
-
-final showPressureThresholdMarkersProvider = Provider<bool>((ref) {
-  return ref.watch(
-    settingsProvider.select((s) => s.showPressureThresholdMarkers),
-  );
 });
 
 /// Time/Date format convenience providers
