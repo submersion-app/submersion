@@ -88,6 +88,45 @@ void main() {
       ('+33 6 12 34 56 78 bureau', 'https://wa.me/33612345678'),
       ('+62 812 3456 7890.', chat),
       ('(+62 812 3456 7890)', chat),
+      // The country code and a zero may come up again later in the number.
+      ('+20 100 200 1234', 'https://wa.me/201002001234'),
+      ('+62 812 3620 1234', 'https://wa.me/6281236201234'),
+      ('+1 305 510 0188', 'https://wa.me/13055100188'),
+      ('+2 0100 123 4567', 'https://wa.me/201001234567'),
+      // The zero is part of the number in these countries, "(0)" or not.
+      ('+39 (0)565 123456', 'https://wa.me/390565123456'),
+      ('+39 (0) 30 1234567', 'https://wa.me/390301234567'),
+      ('+225 (0)7 12 34 56 78', 'https://wa.me/2250712345678'),
+      ('+226 07 12 34 56', 'https://wa.me/22607123456'),
+      ('+992 01 234 5678', 'https://wa.me/992012345678'),
+      // Hungary dials 06 inside the country.
+      ('+36 06 20 123 4567', 'https://wa.me/36201234567'),
+      ('+36 (06) 20 123 4567', 'https://wa.me/36201234567'),
+      ('+36 20 123 4567', 'https://wa.me/36201234567'),
+      // A plus before a parenthesis.
+      ('+(62) 812 3456 7890', chat),
+      ('+ (62)812-3456-7890', chat),
+      // The zero dialled inside the country is not counted.
+      ('+49 (0)33203/123456', 'https://wa.me/4933203123456'),
+      ('+49 (038392) 12345', 'https://wa.me/493839212345'),
+      ('+880 (01812) 341668', 'https://wa.me/8801812341668'),
+      // Numbers that end in a group of three and one of two.
+      ('+261 32 12 345 67 WhatsApp', 'https://wa.me/261321234567'),
+      ('+421 2 314 347 66 WhatsApp', 'https://wa.me/421231434766'),
+      ('+46 70 123 45 67 WhatsApp', 'https://wa.me/46701234567'),
+      // Links with spaces in the number, as typed or as a browser copies it.
+      ('https://api.whatsapp.com/send?phone=+62 812 3456 7890', chat),
+      ('https://api.whatsapp.com/send?phone=62 812-3456-7890&text=Hi', chat),
+      (
+        'https://api.whatsapp.com/send?phone=6281234567890 24 hours',
+        'https://api.whatsapp.com/send?phone=6281234567890',
+      ),
+      ('https://wa.me/+62%20812%203456%207890', chat),
+      ('wa.me/62812%203456%207890?text=Hi', '$chat?text=Hi'),
+      ('https://wa.me/%2B6281234567890', chat),
+      // A toll-free number is longer than the others; its link is right.
+      ('https://wa.me/9118001234567', 'https://wa.me/9118001234567'),
+      ('+359 56 138 32 WhatsApp', 'https://wa.me/3595613832'),
     ]) {
       test('"$text"', () => expect(whatsAppUri(text)?.toString(), link));
     }
@@ -127,6 +166,16 @@ void main() {
       ('a North American number cut short', '+1 305 555'),
       ('a link with no country code', 'wa.me/0812 3456 7890'),
       ('a link with two numbers', 'wa.me/+65 6123 4567 / 4568'),
+      ('hours after a number in pairs', '+33 6 12 34 56 78 24 heures'),
+      ('hours after a Swedish number', '+46 70 123 45 67 24 h'),
+      ('a digit after a number in pairs', '+47 22 12 34 56 2 etasje'),
+      ('hours after a number that could be longer', '+62 812 345 678 24 jam'),
+      ('more digits than the country has', '+65 6123 4567 24'),
+      (
+        'a send link with no country code',
+        'https://api.whatsapp.com/send?phone=0812 3456 7890',
+      ),
+      ('a link with a broken escape', 'wa.me/62812%2 3456 7890'),
       ('blank', '  '),
       ('words', 'ask at the desk'),
       ('a look-alike host', 'https://wa.me.example.com/6281234567890'),

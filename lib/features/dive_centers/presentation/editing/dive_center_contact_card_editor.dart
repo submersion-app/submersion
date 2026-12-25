@@ -83,10 +83,11 @@ class _DiveCenterContactCardEditorState
     final l10n = context.l10n;
     final units = ref.watch(unitFormatterProvider);
     // A number reads left to right in Arabic and Hebrew too, but stays on
-    // the side the page starts from.
+    // the side the page starts from. The field's hint and helper text get
+    // the same alignment and read the page's way, so it names the side.
     final numberAlign = Directionality.of(context) == TextDirection.rtl
-        ? TextAlign.end
-        : TextAlign.start;
+        ? TextAlign.right
+        : TextAlign.left;
     return ListenableBuilder(
       listenable: _session,
       builder: (context, _) {
@@ -103,6 +104,7 @@ class _DiveCenterContactCardEditorState
               decoration: InputDecoration(
                 labelText: l10n.diveCenters_label_phone,
                 hintText: l10n.diveCenters_hint_phone,
+                hintTextDirection: TextDirection.ltr,
                 prefixIcon: const Icon(Icons.phone_outlined),
               ),
             ),

@@ -1,4 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_card_ids.dart';
@@ -78,9 +81,40 @@ void main() {
       );
       expect(text.textDirection, TextDirection.ltr);
       // Still on the side the page starts from.
-      expect(text.textAlign, TextAlign.end);
+      expect(text.textAlign, TextAlign.right);
     }
   });
+
+  for (final locale in ['he', 'ar']) {
+    testWidgets('the texts around the numbers start on the right in $locale', (
+      tester,
+    ) async {
+      await pump(tester, center(), locale: locale);
+      final l10n = lookupAppLocalizations(Locale(locale));
+      // Shown while the field is empty and focused.
+      await tester.tap(find.byKey(phone));
+      await tester.pumpAndSettle();
+      for (final (field, text) in [
+        (phone, l10n.diveCenters_hint_phone),
+        (whatsapp, l10n.diveCenters_whatsapp_hint),
+      ]) {
+        final shown = find.descendant(
+          of: find.byKey(field),
+          matching: find.text(text),
+        );
+        final line = tester.renderObject<RenderParagraph>(
+          find.descendant(of: shown, matching: find.byType(RichText)),
+        );
+        final boxes = line.getBoxesForSelection(
+          TextSelection(baseOffset: 0, extentOffset: text.length),
+        );
+        final right = boxes.map((b) => b.right).reduce(math.max);
+        final edge = line.localToGlobal(Offset(right, 0)).dx;
+        final middle = tester.getCenter(find.byKey(field)).dx;
+        expect(edge, greaterThan(middle), reason: text);
+      }
+    });
+  }
 
   testWidgets('Same as phone copies the phone number, once', (tester) async {
     final session = await pump(tester, center(phone: '+62 361 555 0188'));

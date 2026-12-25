@@ -57,17 +57,22 @@ in Arabic and Hebrew too, here and on the center's page.
 **Center page.** A WhatsApp tile under Phone, only when there is a number. A
 tap opens the chat, a long press copies the number, as on the other tiles.
 
-**What a tap opens.** One pure function turns the stored text into a link:
+**What a tap opens.** One pure function turns the stored text into a link. A
+small table of country codes tells it the digits dialled only inside a country
+and how long the country's numbers are:
 
 | Stored | Opens |
 | --- | --- |
 | `+62 812-3456-7890` or `0062 812 3456 7890` | `https://wa.me/6281234567890` |
-| `+62 0812 3456 7890` | The same chat, without the zero dialled only inside the country. It stays where numbers keep it, such as Italy. |
+| `+62 0812 3456 7890` or `+62 (0)812 3456 7890` | The same chat, without the zero dialled only inside the country (06 in Hungary). It stays where numbers keep it, such as Italy, "(0)" or not. |
 | The number in Arabic, Persian or full-width digits | The same chat |
-| A `wa.me` or `whatsapp.com` link, with or without text around it | That link, over https |
+| A `wa.me` or `whatsapp.com` link, with or without text around it | That link, over https. A number in it may have spaces, as typed or as `%20`. |
 | A number with no country code (`0812 3456 7890`), or dialled from Australia or Asia (`0011 62 ...`, `001 65 ...`) | Nothing. A message asks for the country code. |
 | A number and a note in words (`+62 812 3456 7890 (WA)`) | The chat with that number. |
-| Two numbers, or a note with digits (`... / 4568`, `... (24h)`) | Nothing, with the same message. Running the digits together would open a stranger's chat. |
+| Two numbers, a note with digits (`... / 4568`, `... (24h)`), or more digits than the country's numbers have | Nothing, with the same message. Running the digits together would open a stranger's chat. |
+
+Where a country's numbers vary in length (Austria, Germany, Italy), a note's
+digits after a number written in pairs cannot be told from the number.
 
 `wa.me` opens the app where it is installed and a web page where it is not, so
 it needs no per-platform setup. If nothing can open it, a message says so.
