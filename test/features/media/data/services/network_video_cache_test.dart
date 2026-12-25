@@ -251,11 +251,13 @@ void main() {
       final c = streaming();
       final file = c.fileFor(url);
       await started(1);
+      expect(c.isDownloading(url), isTrue);
       bodies.single.add([1, 2]);
       await pumpEventQueue();
       expect(c.progressOf(url), isNull);
       unawaited(bodies.single.close());
       expect(await file, isNotNull);
+      expect(c.isDownloading(url), isFalse);
     });
 
     test('ends at once when cancelled, and leaves no part behind', () async {

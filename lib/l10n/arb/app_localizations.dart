@@ -36282,11 +36282,53 @@ abstract class AppLocalizations {
   /// **'{current} / {total}'**
   String media_photoViewer_pageIndicator(Object current, Object total);
 
-  /// Video viewer button: a shared album video plays as a smaller conversion; this plays the original file instead
+  /// Video quality menu and button in the media viewer (issue #6158): play the smaller copy the server made of the video
   ///
   /// In en, this message translates to:
-  /// **'Play original'**
-  String get media_viewer_playOriginal;
+  /// **'Auto'**
+  String get media_quality_auto;
+
+  /// Second line of the Auto choice in the video quality menu (media_quality_auto): what it plays
+  ///
+  /// In en, this message translates to:
+  /// **'Smaller copy from the server'**
+  String get media_quality_autoHint;
+
+  /// Video quality menu and button in the media viewer (issue #6158): play the file as it was uploaded to the server
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get media_quality_original;
+
+  /// Tooltip of the button in the media viewer that opens the video quality menu (Auto or Original)
+  ///
+  /// In en, this message translates to:
+  /// **'Video quality'**
+  String get media_quality_tooltip;
+
+  /// Brief notice after the diver picked Original for a video (media_quality_original) and it could not be played; the smaller copy plays instead
+  ///
+  /// In en, this message translates to:
+  /// **'The original could not be played'**
+  String get media_quality_originalFailed;
+
+  /// Shown in the media viewer while the original of a shared album video downloads before it plays, when its size is not known
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading original'**
+  String get media_quality_downloading;
+
+  /// Shown in the media viewer while the original of a shared album video downloads before it plays; percent is how far it has got, already formatted
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading original, {percent}'**
+  String media_quality_downloadingPercent(String percent);
+
+  /// Button under the progress of an original video download in the media viewer: stop it and play the smaller copy
+  ///
+  /// In en, this message translates to:
+  /// **'Play smaller copy'**
+  String get media_quality_playSmaller;
 
   /// Photo viewer button: plays the short video a motion photo carries
   ///

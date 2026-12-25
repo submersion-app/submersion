@@ -1,0 +1,458 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:path/path.dart' as p;
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:submersion/core/services/accounts/account_credentials_store.dart';
+import 'package:submersion/core/services/accounts/account_kind.dart';
+import 'package:submersion/core/services/accounts/adapters/immich_account_adapter.dart';
+import 'package:submersion/core/services/accounts/connected_account.dart';
+import 'package:submersion/features/media/data/services/network_credentials_service.dart';
+import 'package:submersion/features/media/data/services/network_video_cache.dart';
+import 'package:submersion/features/media/data/synology/synology_share_link.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/domain/value_objects/video_version.dart';
+import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
+import 'package:submersion/features/media/presentation/providers/network_video_providers.dart';
+import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
+import 'package:submersion/features/media/presentation/providers/video_quality_settings_providers.dart';
+import 'package:submersion/features/media/presentation/providers/video_version_providers.dart';
+import 'package:video_player_platform_interface/video_player_platform_interface.dart';
+
+import '../../../../helpers/marine_life_id_off.dart';
+import '../../../../helpers/test_database.dart';
+import '../../../../support/fake_keychain_storage.dart';
+import 'video_viewer_test_harness.dart';
+
+/// Players told apart by what they play, each with a position of its own.
+class _Players extends FakeVideoPlatform {
+  final List<String> sources = [];
+  final Map<int, Duration> positions = {};
+  final Map<int, StreamController<VideoEvent>> _events = {};
+  final Map<int, double> volumeOf = {};
+  final Set<int> playingNow = {};
+  final Set<int> released = {};
+
+  /// Whether a source fails to open.
+  bool Function(String uri) refuses = (_) => false;
+
+  /// While set, a new player waits for it before it is ready.
+  Completer<void>? readyGate;
+
+  int get last => sources.length;
+  String get source => sources.last;
+
+  @override
+  Future<int?> createWithOptions(VideoCreationOptions options) async {
+    created++;
+    final uri = options.dataSource.uri ?? '';
+    sources.add(uri);
+    final id = sources.length;
+    late final StreamController<VideoEvent> events;
+    events = _events[id] = StreamController<VideoEvent>.broadcast(
+      onListen: () async {
+        await readyGate?.future;
+        if (refuses(uri)) {
+          events.addError(
+            PlatformException(code: 'VideoError', message: 'refused'),
+          );
+          return;
+        }
+        events.add(
+          VideoEvent(
+            eventType: VideoEventType.initialized,
+            duration: const Duration(minutes: 3),
+            size: const Size(640, 360),
+            rotationCorrection: 0,
+          ),
+        );
+      },
+    );
+    return id;
+  }
+
+  @override
+  Stream<VideoEvent> videoEventsFor(int playerId) => _events[playerId]!.stream;
+  @override
+  Future<void> dispose(int playerId) async {
+    disposed++;
+    released.add(playerId);
+    playingNow.remove(playerId);
+  }
+
+  @override
+  Future<void> play(int playerId) async => playingNow.add(playerId);
+  @override
+  Future<void> pause(int playerId) async => playingNow.remove(playerId);
+  @override
+  Future<void> setVolume(int playerId, double volume) async =>
+      volumeOf[playerId] = volume;
+  @override
+  Future<void> seekTo(int playerId, Duration position) async =>
+      positions[playerId] = position;
+  @override
+  Future<Duration> getPosition(int playerId) async =>
+      positions[playerId] ?? Duration.zero;
+
+  /// Fails the player on screen after it started, as a refused stream does.
+  void failLast() => _events[last]!.addError(
+    PlatformException(code: 'VideoError', message: 'refused'),
+  );
+}
+
+class _Credentials extends Fake implements NetworkCredentialsService {
+  @override
+  Future<Map<String, String>?> headersFor(Uri uri) async => const {};
+}
+
+const _server = 'https://immich.example.test';
+final _link = SynologyShareLink.tryParseShareLink(
+  Uri.parse('https://nas.example.com:5001/mo/sharing/code1'),
+)!;
+final _conversion = _link.streamUri(id: 7, cacheKey: '7_1');
+final _original = _link.originalUri(id: 7, cacheKey: '7_1');
+
+MediaItem _immich([String id = 'v1']) => MediaItem(
+  id: id,
+  mediaType: MediaType.video,
+  sourceType: MediaSourceType.serviceConnector,
+  connectorAccountId: 'im1',
+  remoteAssetId: 'asset-$id',
+  takenAt: DateTime.utc(2026, 7, 1, 10),
+  createdAt: DateTime.utc(2026, 7, 1),
+  updatedAt: DateTime.utc(2026, 7, 1),
+);
+
+final _synology = MediaItem(
+  id: 'v1',
+  mediaType: MediaType.video,
+  sourceType: MediaSourceType.manifestEntry,
+  url: _conversion.toString(),
+  takenAt: DateTime.utc(2026, 7, 1, 10),
+  createdAt: DateTime.utc(2026, 7, 1),
+  updatedAt: DateTime.utc(2026, 7, 1),
+);
+
+const _playback = '$_server/api/assets/asset-v1/video/playback';
+const _uploaded = '$_server/api/assets/asset-v1/original';
+const _failedNotice = 'The original could not be played';
+
+/// Switching a server video between its versions in the viewer (issue
+/// #6158).
+void main() {
+  // As in media_viewer_video_test.dart: the page is built inside runAsync.
+  turnOffMarineLifeIdForEachTest();
+
+  late SharedPreferences prefs;
+  late Directory dir;
+  late ImmichAccountAdapter adapter;
+  late _Players players;
+  late NetworkVideoCache cache;
+  late List<StreamController<List<int>>> downloads;
+
+  setUp(() async {
+    await setUpTestDatabase();
+    SharedPreferences.setMockInitialValues({});
+    prefs = await SharedPreferences.getInstance();
+    dir = await Directory.systemTemp.createTemp('media_viewer_quality_');
+    players = _Players();
+    downloads = [];
+    adapter = ImmichAccountAdapter(
+      credentials: AccountCredentialsStore(storage: InMemoryKeychain()),
+      httpClient: MockClient((_) async => http.Response('', 500)),
+    );
+    await adapter.saveApiKey('im1', 'key');
+    cache = NetworkVideoCache(
+      client: MockClient.streaming((request, _) async {
+        final body = StreamController<List<int>>();
+        downloads.add(body);
+        return http.StreamedResponse(
+          body.stream,
+          200,
+          contentLength: 4,
+          headers: {'content-type': 'video/mp4'},
+        );
+      }),
+      directory: () async => Directory(p.join(dir.path, 'videos')),
+      headersFor: (_) async => null,
+    );
+  });
+
+  tearDown(() async {
+    for (final body in downloads) {
+      unawaited(body.close());
+    }
+    await tearDownTestDatabase();
+    if (await dir.exists()) await dir.delete(recursive: true);
+  });
+
+  /// Runs [action] and what follows from it on real time, as the page was
+  /// built: work begun on the test's own clock would wait for it forever.
+  Future<void> act(WidgetTester tester, [Future<void> Function()? action]) =>
+      tester.runAsync(() async {
+        await action?.call();
+        // A tap over the gallery counts once its double tap's 300 ms are up.
+        if (action != null) {
+          await Future<void>.delayed(const Duration(milliseconds: 350));
+        }
+        for (var i = 0; i < 5; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+          await Future<void>.delayed(const Duration(milliseconds: 25));
+        }
+        await tester.pump();
+      });
+
+  Future<void> settle(WidgetTester tester) => act(tester);
+
+  Future<void> pump(
+    WidgetTester tester, {
+    MediaItem? item,
+    List<MediaItem>? items,
+    PlayOriginals setting = PlayOriginals.never,
+    VideoVersionSizes? sizes = const VideoVersionSizes(
+      smaller: 10,
+      original: 4080218931,
+    ),
+  }) async {
+    await pumpVideoViewer(
+      tester,
+      prefs,
+      platform: players,
+      mediaList: items ?? [item ?? _immich()],
+      overrides: <Override>[
+        immichAccountsProvider.overrideWith(
+          (ref) async => [
+            ConnectedAccount(
+              id: 'im1',
+              kind: AccountKind.immich,
+              label: 'Immich',
+              accountIdentifier: _server,
+              createdAt: DateTime.utc(2026),
+              updatedAt: DateTime.utc(2026),
+            ),
+          ],
+        ),
+        immichAccountAdapterProvider.overrideWithValue(adapter),
+        networkCredentialsServiceProvider.overrideWithValue(_Credentials()),
+        networkVideoCacheProvider.overrideWithValue(cache),
+        videoVersionSizesProvider.overrideWith((ref, item) async => sizes),
+        playOriginalsProvider.overrideWith(
+          (ref) => PlayOriginalsNotifier.unstored(setting),
+        ),
+      ],
+    );
+    await settle(tester);
+  }
+
+  final button = find.byKey(const Key('videoQuality'));
+
+  Future<void> pick(WidgetTester tester, String version) async {
+    await act(tester, () => tester.tap(button));
+    await act(
+      tester,
+      () => tester.tap(find.byKey(ValueKey('video_quality_$version'))),
+    );
+  }
+
+  Finder label(String text) =>
+      find.descendant(of: button, matching: find.text(text));
+
+  group('the button', () {
+    testWidgets('shows where there is a choice, with what plays', (
+      tester,
+    ) async {
+      await pump(tester);
+      expect(players.sources, [_playback]);
+      expect(label('Auto'), findsOneWidget);
+    });
+
+    for (final (why, sizes) in [
+      ('both are one file', const VideoVersionSizes(smaller: 9, original: 9)),
+      (
+        'the original is refused',
+        const VideoVersionSizes(smaller: 9, originalRefused: true),
+      ),
+      ('the video has no versions', null),
+    ]) {
+      testWidgets('is not there when $why', (tester) async {
+        await pump(tester, sizes: sizes);
+        expect(players.sources, hasLength(1));
+        expect(button, findsNothing);
+      });
+    }
+
+    testWidgets('comes and goes with the controls in full screen', (
+      tester,
+    ) async {
+      await pump(tester);
+      await act(tester, () => tester.tap(find.byTooltip('Full screen')));
+      expect(button, findsNothing);
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: const Offset(10, 300));
+      await mouse.moveTo(const Offset(20, 310));
+      await tester.pump();
+      expect(button, findsOneWidget);
+      await mouse.removePointer();
+    });
+  });
+
+  group('switching', () {
+    testWidgets('keeps the place, the sound, and that it plays', (
+      tester,
+    ) async {
+      await pump(tester);
+      players.positions[1] = const Duration(seconds: 42);
+      await act(tester, () => tester.tapAt(const Offset(400, 300)));
+      // The player reports its place every so often while it plays.
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 600)),
+      );
+      await tester.pump();
+      expect(players.playingNow, {1});
+
+      // Playing hides the controls: a mouse move brings them back.
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: const Offset(10, 300));
+      await mouse.moveTo(const Offset(20, 310));
+      await tester.pump();
+      await pick(tester, 'original');
+      await mouse.removePointer();
+
+      expect(players.sources, [_playback, _uploaded]);
+      expect(players.positions[2], const Duration(seconds: 42));
+      expect(players.playingNow, {2});
+      expect(players.volumeOf[2], players.volumeOf[1]);
+      expect(players.released, {1});
+      // A player still playing asks for its position on a timer.
+      await act(tester, () => tester.pumpWidget(const SizedBox()));
+    });
+
+    testWidgets('leaves a paused video paused, and goes back', (tester) async {
+      await pump(tester);
+      await pick(tester, 'original');
+      expect(players.source, _uploaded);
+      expect(players.playingNow, isEmpty);
+      expect(label('Original'), findsOneWidget);
+
+      await pick(tester, 'auto');
+      expect(players.source, _playback);
+      expect(label('Auto'), findsOneWidget);
+    });
+  });
+
+  group('an original that does not play', () {
+    testWidgets('is said when it was picked, and the smaller copy plays', (
+      tester,
+    ) async {
+      players.refuses = (uri) => uri == _uploaded;
+      await pump(tester);
+      await pick(tester, 'original');
+      expect(players.sources, [_playback, _uploaded, _playback]);
+      expect(label('Auto'), findsOneWidget);
+      expect(find.text(_failedNotice), findsOneWidget);
+    });
+
+    testWidgets('is not said when only the default asked for it', (
+      tester,
+    ) async {
+      players.refuses = (uri) => uri == _uploaded;
+      await pump(tester, setting: PlayOriginals.always);
+      expect(players.sources, [_uploaded, _playback]);
+      expect(label('Auto'), findsOneWidget);
+      expect(find.text(_failedNotice), findsNothing);
+    });
+
+    testWidgets('part way through leads to the smaller copy too', (
+      tester,
+    ) async {
+      await pump(tester, setting: PlayOriginals.always);
+      expect(label('Original'), findsOneWidget);
+      players.refuses = (uri) => uri == _uploaded;
+      await act(tester, () async => players.failLast());
+      expect(players.source, _playback);
+      expect(label('Auto'), findsOneWidget);
+    });
+  });
+
+  group("a share's original", () {
+    Future<void> arrive(WidgetTester tester) => act(tester, () async {
+      downloads.last.add([1, 2, 3, 4]);
+      unawaited(downloads.last.close());
+    });
+
+    testWidgets('shows how far its download has got, then plays', (
+      tester,
+    ) async {
+      await pump(tester, item: _synology);
+      await pick(tester, 'original');
+      expect(downloads, hasLength(1));
+      expect(find.text('Downloading original, 0%'), findsOneWidget);
+      await act(tester, () async => downloads.last.add([1, 2]));
+      expect(find.text('Downloading original, 50%'), findsOneWidget);
+      await act(tester, () async {
+        downloads.last.add([3, 4]);
+        unawaited(downloads.last.close());
+      });
+      expect(players.source, contains(NetworkVideoCache.fileNameOf(_original)));
+      expect(label('Original'), findsOneWidget);
+    });
+
+    testWidgets('"Play smaller copy" stops the download', (tester) async {
+      await pump(tester, item: _synology);
+      await pick(tester, 'original');
+      await act(tester, () => tester.tap(find.text('Play smaller copy')));
+      expect(players.last, 2);
+      expect(players.source, isNot(contains(cachedName)));
+      expect(label('Auto'), findsOneWidget);
+      expect(find.text(_failedNotice), findsNothing);
+      expect(cache.progressOf(_original), isNull);
+    });
+
+    testWidgets('that is here but will not open plays the conversion', (
+      tester,
+    ) async {
+      players.refuses = (uri) =>
+          uri.contains(NetworkVideoCache.fileNameOf(_original));
+      await pump(tester, item: _synology);
+      players.positions[1] = const Duration(seconds: 42);
+      await pick(tester, 'original');
+      await arrive(tester);
+      expect(players.last, 3);
+      expect(label('Auto'), findsOneWidget);
+      expect(find.text(_failedNotice), findsOneWidget);
+    });
+  });
+
+  testWidgets('swiping on while the original opens releases its player', (
+    tester,
+  ) async {
+    await pump(tester, items: [_immich(), _immich('v2'), _immich('v3')]);
+    final gate = players.readyGate = Completer<void>();
+    await pick(tester, 'original');
+    expect(players.source, _uploaded);
+
+    await act(tester, () => tester.sendKeyEvent(LogicalKeyboardKey.arrowRight));
+    await act(tester, () async {
+      players.readyGate = null;
+      gate.complete();
+    });
+
+    // Only the second video's player is left.
+    expect(players.source, contains('asset-v2'));
+    expect(players.created - players.released.length, 1);
+    expect(players.released, containsAll(<int>[1, 2]));
+    // The page next to it is still built, without a button of its own.
+    expect(label('Auto'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}
+
+final cachedName = NetworkVideoCache.fileNameOf(_original);

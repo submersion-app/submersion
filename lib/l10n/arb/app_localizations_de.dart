@@ -23221,7 +23221,31 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get media_viewer_playOriginal => 'Original abspielen';
+  String get media_quality_auto => 'Auto';
+
+  @override
+  String get media_quality_autoHint => 'Kleinere Kopie vom Server';
+
+  @override
+  String get media_quality_original => 'Original';
+
+  @override
+  String get media_quality_tooltip => 'Videoqualität';
+
+  @override
+  String get media_quality_originalFailed =>
+      'Das Original konnte nicht abgespielt werden';
+
+  @override
+  String get media_quality_downloading => 'Original wird geladen';
+
+  @override
+  String media_quality_downloadingPercent(String percent) {
+    return 'Original wird geladen, $percent';
+  }
+
+  @override
+  String get media_quality_playSmaller => 'Kleinere Kopie abspielen';
 
   @override
   String get media_viewer_playMotion => 'Bewegung abspielen';

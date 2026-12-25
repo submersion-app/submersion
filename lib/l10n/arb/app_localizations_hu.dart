@@ -23146,7 +23146,31 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get media_viewer_playOriginal => 'Eredeti lejátszása';
+  String get media_quality_auto => 'Automatikus';
+
+  @override
+  String get media_quality_autoHint => 'Kisebb másolat a szerverről';
+
+  @override
+  String get media_quality_original => 'Eredeti';
+
+  @override
+  String get media_quality_tooltip => 'Videóminőség';
+
+  @override
+  String get media_quality_originalFailed =>
+      'Az eredetit nem sikerült lejátszani';
+
+  @override
+  String get media_quality_downloading => 'Eredeti letöltése';
+
+  @override
+  String media_quality_downloadingPercent(String percent) {
+    return 'Eredeti letöltése, $percent';
+  }
+
+  @override
+  String get media_quality_playSmaller => 'Kisebb másolat lejátszása';
 
   @override
   String get media_viewer_playMotion => 'Mozgás lejátszása';

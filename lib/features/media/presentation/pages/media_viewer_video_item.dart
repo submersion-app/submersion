@@ -106,6 +106,11 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
   /// that finishes after its page moved on knows to release its player.
   int _loadGeneration = 0;
 
+  /// Where the video was, and whether it played, when the diver switched to
+  /// its other version (issue #6158). Held until a player opens there, over
+  /// a version that fails on the way.
+  ({Duration at, bool play})? _resume;
+
   @override
   void initState() {
     super.initState();
@@ -128,6 +133,7 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
     if (!oldWidget.isCurrent && widget.isCurrent) {
       _initializeVideo();
     } else if (oldWidget.isCurrent && !widget.isCurrent) {
+      _resume = null;
       _release();
     }
   }
@@ -193,15 +199,78 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
     return KeyEventResult.ignored;
   }
 
-  /// Switches this video to its original file: the player is let go and
-  /// reopened from the original, which [resolvedFilePathProvider] fetches
-  /// once the choice is set. The viewer's loading state covers the download.
-  void _playOriginal() {
+  /// Switches this video to its other [version] (issue #6158): the player
+  /// is let go and one opens on that version where this one was. The
+  /// viewer's loading state covers a download.
+  void _switchVersion(VideoVersion version) {
+    // Picked from a menu, which can outlive the page it opened over.
+    if (!mounted || !widget.isCurrent) return;
+    final value = _controller?.value;
+    if (value != null) {
+      _resume = (at: value.position, play: value.isPlaying);
+    }
     ref.read(chosenVideoVersionProvider(widget.item.id).notifier).state =
-        VideoVersion.original;
+        version;
     _release();
     setState(() {});
     _initializeVideo();
+  }
+
+  /// Gives up on an original still downloading. The choice comes first: the
+  /// playback waiting on that download is then no longer wanted, and does
+  /// not take its end for a failure.
+  void _playSmallerInstead(Uri original) {
+    _switchVersion(VideoVersion.smaller);
+    ref.read(networkVideoCacheProvider).cancel(original);
+  }
+
+  /// The original did not play and the smaller copy does instead. Said only
+  /// when the diver picked the original by hand, and the choice goes back,
+  /// so picking it again tries again.
+  void _originalFailed() {
+    final chosen = chosenVideoVersionProvider(widget.item.id);
+    final byHand = ref.read(chosen) == VideoVersion.original;
+    ref.read(chosen.notifier).state = VideoVersion.smaller;
+    if (!byHand) return;
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(
+        key: const ValueKey('video_original_failed'),
+        // Brief: it must never sit over the next page.
+        persist: false,
+        content: Text(context.l10n.media_quality_originalFailed),
+      ),
+    );
+  }
+
+  /// Notes which version the player has open, for the button and for what
+  /// else reads this video's file.
+  void _setOpenVersion(VideoVersion version) {
+    final mediaId = widget.item.id;
+    ref.read(openVideoVersionProvider(mediaId).notifier).state = version;
+    if (version == VideoVersion.smaller &&
+        ref.read(chosenVideoVersionProvider(mediaId)) ==
+            VideoVersion.original) {
+      _originalFailed();
+    }
+  }
+
+  static VideoVersion _versionOf(ServedTier? tier) =>
+      tier == ServedTier.original
+      ? VideoVersion.original
+      : VideoVersion.smaller;
+
+  /// Moves [controller] to where the version before it was. A seek the
+  /// player refuses leaves it at the start.
+  Future<void> _seekToResume(VideoPlayerController controller) async {
+    final resume = _resume;
+    if (resume == null) return;
+    // Not taken for a new open and moved to a sighting (issue #5084).
+    markDiverMoved(controller);
+    try {
+      await controller.seekTo(resume.at);
+    } on Object catch (e) {
+      _log.warning('Video ${widget.item.id} did not resume', error: e);
+    }
   }
 
   Future<void> _initializeVideo() async {
@@ -210,6 +279,9 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
     bool stale() => !mounted || generation != _loadGeneration;
     final mediaId = widget.item.id;
     _resolvedFor = widget.item;
+    // Whether the file being opened is a downloaded original, which has the
+    // smaller copy to fall back on (a stream has it in its opener).
+    var openingOriginalFile = false;
     try {
       final playback = await ref.read(
         videoPlaybackProvider(widget.item).future,
@@ -225,6 +297,9 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
         return;
       }
       _playbackPath = playback is FilePlayback ? playback.path : null;
+      openingOriginalFile =
+          playback is FilePlayback &&
+          isOriginalCopy(widget.item, playback.path);
       // The opener releases every player that fails to start, so a throw
       // below leaves no native decoder or texture behind.
       final opener = VideoPlaybackOpener(
@@ -238,6 +313,7 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
         lease: ref.read(videoFileLeaseProvider),
       );
       final controller = await opener.open();
+      if (!stale()) await _seekToResume(controller);
 
       if (stale()) {
         _releaseController(controller, mediaId);
@@ -256,6 +332,15 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
       _applyAudio();
       // Ownership has moved to _controller; dispose() owns it from here.
       widget.onControllerChanged(mediaId, controller);
+      _setOpenVersion(
+        openingOriginalFile
+            ? VideoVersion.original
+            : _versionOf(opener.playing?.tier),
+      );
+      final resume = _resume;
+      _resume = null;
+      // After the page follows the player, so its controls' clock starts.
+      if (resume?.play ?? false) unawaited(controller.play());
       opener.watch(controller, onReplaced: _onReplaced);
     } catch (e, stackTrace) {
       _log.warning(
@@ -264,6 +349,11 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
         stackTrace: stackTrace,
       );
       if (!stale()) {
+        if (openingOriginalFile) {
+          _originalFailed();
+          unawaited(_initializeVideo());
+          return;
+        }
         setState(() {
           _error = 'failedToLoadVideo';
           _isLoading = false;
@@ -298,6 +388,8 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
     // seeked and resumed, reached only the failed player.
     _applyAudio();
     widget.onControllerChanged(mediaId, next);
+    // The original may have led to the smaller copy.
+    _setOpenVersion(_versionOf(_opener?.playing?.tier));
   }
 
   @override
@@ -359,10 +451,13 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
     // what keeps the choice alive while the overlay is hidden, tag mode is
     // on, or the page sits next to the current one (the viewer's galleries
     // keep a neighbour built with allowImplicitScrolling). Paged further
-    // away, the page is disposed and the conversion plays again.
-    final playingOriginal =
-        ref.watch(chosenVideoVersionProvider(widget.item.id)) ==
-        VideoVersion.original;
+    // away, the page is disposed and the default applies again.
+    final chosen = ref.watch(chosenVideoVersionProvider(widget.item.id));
+    // Not while off screen, where no player is open: this page then lets go
+    // of it, which clears it.
+    final playingVersion = widget.isCurrent
+        ? ref.watch(openVideoVersionProvider(widget.item.id))
+        : null;
     final resolved = _resolvedFor;
     if (widget.isCurrent && resolved != null) {
       ref.listen(videoPlaybackProvider(resolved), (_, _) {});
@@ -375,6 +470,17 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
     }
 
     if (_isLoading) {
+      // A shared album's original downloads whole before it plays.
+      final original =
+          chosen != VideoVersion.smaller && hasPlayableOriginal(widget.item)
+          ? networkVideoUrl(widget.item, original: true)
+          : null;
+      if (original != null) {
+        return OriginalDownloadView(
+          url: original,
+          onPlaySmaller: () => _playSmallerInstead(original),
+        );
+      }
       return const Center(
         child: CircularProgressIndicator(color: Colors.white54),
       );
@@ -435,6 +541,11 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
     final controlsInset = widget.fullscreen
         ? (showBar ? barBottom + VideoControlsBar.height : 0.0)
         : widget.controlsInset;
+
+    // Asked as the video comes on screen; nothing waits on the answer.
+    final sizes = widget.isCurrent
+        ? ref.watch(videoVersionSizesProvider(widget.item)).value
+        : null;
 
     return Focus(
       focusNode: _focusNode,
@@ -571,23 +682,24 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
                     ),
             ),
 
-          // A shared album's video plays its smaller conversion; the
-          // original is one tap away. Gone once chosen, and in tag mode.
-          if (widget.isCurrent &&
-              (!widget.fullscreen || widget.showOverlay) &&
+          // Which version of a server video plays (issue #6158). Hidden with
+          // the controls, and in tag mode.
+          if ((!widget.fullscreen || widget.showOverlay) &&
               !widget.people.active &&
-              hasPlayableOriginal(widget.item) &&
-              !playingOriginal)
+              playingVersion != null &&
+              (sizes?.offersChoice ?? false))
             // Below the viewer's top bar (close, lock, info, share), which
             // draws over this page.
             Positioned(
-              top: MediaQuery.paddingOf(context).top + kToolbarHeight + 16,
-              right: 16,
-              child: FilledButton.tonalIcon(
-                key: const Key('videoPlayOriginal'),
-                icon: const Icon(Icons.high_quality_outlined),
-                label: Text(context.l10n.media_viewer_playOriginal),
-                onPressed: _playOriginal,
+              top:
+                  MediaQuery.paddingOf(context).top +
+                  kToolbarHeight +
+                  Spacing.s16,
+              right: Spacing.s16,
+              child: VideoQualityButton(
+                playing: playingVersion,
+                originalBytes: sizes?.original,
+                onPick: _switchVersion,
               ),
             ),
 

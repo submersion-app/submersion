@@ -22381,7 +22381,30 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get media_viewer_playOriginal => 'オリジナルを再生';
+  String get media_quality_auto => '自動';
+
+  @override
+  String get media_quality_autoHint => 'サーバーの軽量コピー';
+
+  @override
+  String get media_quality_original => 'オリジナル';
+
+  @override
+  String get media_quality_tooltip => '動画の画質';
+
+  @override
+  String get media_quality_originalFailed => 'オリジナルを再生できませんでした';
+
+  @override
+  String get media_quality_downloading => 'オリジナルをダウンロード中';
+
+  @override
+  String media_quality_downloadingPercent(String percent) {
+    return 'オリジナルをダウンロード中（$percent）';
+  }
+
+  @override
+  String get media_quality_playSmaller => '軽量コピーを再生';
 
   @override
   String get media_viewer_playMotion => 'モーションを再生';

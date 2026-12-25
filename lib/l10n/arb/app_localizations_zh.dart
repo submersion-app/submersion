@@ -22068,7 +22068,30 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get media_viewer_playOriginal => '播放原始视频';
+  String get media_quality_auto => '自动';
+
+  @override
+  String get media_quality_autoHint => '服务器上的较小副本';
+
+  @override
+  String get media_quality_original => '原始视频';
+
+  @override
+  String get media_quality_tooltip => '视频画质';
+
+  @override
+  String get media_quality_originalFailed => '无法播放原始视频';
+
+  @override
+  String get media_quality_downloading => '正在下载原始视频';
+
+  @override
+  String media_quality_downloadingPercent(String percent) {
+    return '正在下载原始视频，$percent';
+  }
+
+  @override
+  String get media_quality_playSmaller => '播放较小副本';
 
   @override
   String get media_viewer_playMotion => '播放动态';

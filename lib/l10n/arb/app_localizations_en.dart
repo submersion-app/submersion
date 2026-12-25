@@ -22915,7 +22915,30 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get media_viewer_playOriginal => 'Play original';
+  String get media_quality_auto => 'Auto';
+
+  @override
+  String get media_quality_autoHint => 'Smaller copy from the server';
+
+  @override
+  String get media_quality_original => 'Original';
+
+  @override
+  String get media_quality_tooltip => 'Video quality';
+
+  @override
+  String get media_quality_originalFailed => 'The original could not be played';
+
+  @override
+  String get media_quality_downloading => 'Downloading original';
+
+  @override
+  String media_quality_downloadingPercent(String percent) {
+    return 'Downloading original, $percent';
+  }
+
+  @override
+  String get media_quality_playSmaller => 'Play smaller copy';
 
   @override
   String get media_viewer_playMotion => 'Play motion';

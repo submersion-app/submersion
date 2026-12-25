@@ -23698,7 +23698,30 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get media_viewer_playOriginal => 'تشغيل الأصل';
+  String get media_quality_auto => 'تلقائي';
+
+  @override
+  String get media_quality_autoHint => 'نسخة أصغر من الخادم';
+
+  @override
+  String get media_quality_original => 'الأصل';
+
+  @override
+  String get media_quality_tooltip => 'جودة الفيديو';
+
+  @override
+  String get media_quality_originalFailed => 'تعذّر تشغيل الأصل';
+
+  @override
+  String get media_quality_downloading => 'جارٍ تنزيل الأصل';
+
+  @override
+  String media_quality_downloadingPercent(String percent) {
+    return 'جارٍ تنزيل الأصل، $percent';
+  }
+
+  @override
+  String get media_quality_playSmaller => 'تشغيل النسخة الأصغر';
 
   @override
   String get media_viewer_playMotion => 'تشغيل الحركة';

@@ -70,12 +70,16 @@ class NetworkVideoCache {
   final _transfers = <String, CancellableTransfer>{};
   final _changes = StreamController<void>.broadcast();
 
-  /// Fires when a video's download reaches another whole percent, or ends.
+  /// Fires when a video's download starts, reaches another whole percent, or
+  /// ends.
   Stream<void> get changes => _changes.stream;
 
   /// How far the download of the video at [url] has got, 0 to 1. Null when
   /// none is under way, or the server did not say how long it is.
   double? progressOf(Uri url) => _transfers[_keyOf(url)]?.progress;
+
+  /// Whether the video at [url] is being downloaded now.
+  bool isDownloading(Uri url) => _transfers.containsKey(_keyOf(url));
 
   /// Ends the download of the video at [url] at once, if one is under way:
   /// everyone waiting on it gets null, and its partial file goes.
@@ -273,6 +277,7 @@ class NetworkVideoCache {
     await dir.create(recursive: true);
     final part = File('${target.path}.part');
     final transfer = _transfers[key] = CancellableTransfer(onProgress: _tell);
+    _tell();
     try {
       final headers =
           await transfer.race(_headersFor(url)) ?? const <String, String>{};

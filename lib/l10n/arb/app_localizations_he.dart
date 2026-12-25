@@ -22753,7 +22753,30 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get media_viewer_playOriginal => 'הפעלת המקור';
+  String get media_quality_auto => 'אוטומטי';
+
+  @override
+  String get media_quality_autoHint => 'עותק קטן יותר מהשרת';
+
+  @override
+  String get media_quality_original => 'מקור';
+
+  @override
+  String get media_quality_tooltip => 'איכות הסרטון';
+
+  @override
+  String get media_quality_originalFailed => 'לא ניתן היה להפעיל את המקור';
+
+  @override
+  String get media_quality_downloading => 'מוריד את המקור';
+
+  @override
+  String media_quality_downloadingPercent(String percent) {
+    return 'מוריד את המקור, $percent';
+  }
+
+  @override
+  String get media_quality_playSmaller => 'הפעלת העותק הקטן יותר';
 
   @override
   String get media_viewer_playMotion => 'הפעלת התנועה';
