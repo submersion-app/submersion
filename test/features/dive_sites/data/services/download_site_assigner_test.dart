@@ -12,6 +12,7 @@ class _Log {
   final writes = <(String, String?)>[];
   Object? failSitesWith;
   final failDiveIds = <String>{};
+  final failWriteIds = <String>{};
 
   Future<Dive?> loadDive(String id) async {
     if (failDiveIds.contains(id)) throw StateError('read failed');
@@ -25,6 +26,7 @@ class _Log {
   }
 
   Future<void> setSite(String diveId, String? siteId) async {
+    if (failWriteIds.contains(diveId)) throw StateError('write failed');
     writes.add((diveId, siteId));
     final dive = dives[diveId]!;
     final site = siteId == null
@@ -318,5 +320,18 @@ void main() {
       expect(log.writes, isEmpty);
       expect(log.dives['moved']!.site?.id, 'jetty');
     });
+  });
+
+  test('a failed site write leaves that dive and links the rest', () async {
+    log.dives['a'] = dive('a', exit: origin);
+    log.dives['b'] = dive('b', exit: origin);
+    log.failWriteIds.add('a');
+
+    final result = await log.assigner().assign([
+      (diverId: 'diver-a', diveIds: ['a', 'b']),
+    ]);
+
+    expect([for (final l in result.linked) l.diveId], ['b']);
+    expect(log.dives['a']!.site, isNull);
   });
 }
