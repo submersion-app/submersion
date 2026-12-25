@@ -120,6 +120,13 @@ void main() {
 
     expect(estimator.seenMet, MetEnergyEstimator.defaultMet);
   });
+
+  test('uses the database weight repository by default', () async {
+    final result = await DiveEnergyService(energy: energy).recalculate(dive());
+
+    expect(result, isNotNull);
+    expect(result!.activeKilocalories, closeTo(330.75, 0.0001));
+  });
 }
 
 class _FixedEstimator implements DiveEnergyEstimator {
