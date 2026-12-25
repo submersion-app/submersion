@@ -97,8 +97,9 @@ Matched no species (1)                             v
   name as whole words, ignoring case. Spaces, underscores, hyphens and dots
   between words count the same, so `adobe_rhinomuraena-quaesita_2.jpg` matches.
 - Every species is considered, built-in and custom, seen or not. Groups have no
-  scientific name and never match. Naming a picture's species logs no sighting,
-  since the picture is on no dive.
+  scientific name and never match. A new picture is on no dive, so tagging it
+  logs no sighting. A file the diver already has on a dive is reused, and its
+  tag logs the sighting there, as tagging a dive photo does everywhere.
 - When a custom species repeats a built-in one's name, the built-in one wins, as
   `findSpeciesByScientificName` already decides.
 - The longest name wins, so a subspecies is preferred to its species. A file
