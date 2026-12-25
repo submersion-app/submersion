@@ -13,6 +13,7 @@ import 'package:submersion/core/services/export/uddf/uddf_avelo_samples.dart';
 import 'package:submersion/core/services/export/uddf/uddf_computer_tissue.dart';
 import 'package:submersion/core/services/export/uddf/uddf_swell_range.dart';
 import 'package:submersion/core/services/export/uddf/uddf_visibility_range.dart';
+import 'package:submersion/core/services/export/uddf/uddf_dive_bases.dart';
 import 'package:submersion/core/services/export/uddf/uddf_dive_custom_fields.dart';
 import 'package:submersion/core/services/export/uddf/uddf_dive_durations.dart';
 import 'package:submersion/core/services/export/uddf/uddf_dive_logistics.dart';
@@ -210,6 +211,10 @@ class UddfFullImportService {
       siteMap[alias.key] = siteMap[alias.value]!;
     }
 
+    // Dive centers declared the standard way, as <divebase> elements, read
+    // before the dives so a dive's <link> to one resolves (#6149).
+    final diveBases = UddfDiveBases.parse(uddfElement);
+
     // Parse trips. Submersion writes one <divetrip> per trip, carrying the
     // trip's fields directly; UDDF 3.2 and Subsurface's exporter instead wrap
     // <trip> children in a single <divetrip> container. Reading only the
@@ -343,11 +348,19 @@ class UddfFullImportService {
             gasMixes,
             decoModels,
             diveComputersMap,
+            diveBases,
             cnsPercentPerUnit: cnsPercentPerUnit,
           );
           if (diveData.isNotEmpty) {
             if (diveData.remove(_unresolvedSiteRefKey) == true) {
               divesMissingSite++;
+            }
+            // The operator a dive names outranks the center its trip or site
+            // suggests; UddfOperatorCenters links that one below.
+            if (diveData['diveCenterRef'] == null &&
+                diveData['diveOperator'] == null) {
+              final base = diveBases.inferredFor(diveElement);
+              if (base != null) diveData['diveCenterRef'] = base;
             }
             dives.add(diveData);
             // Extract sightings from dive
@@ -803,6 +816,9 @@ class UddfFullImportService {
     }
 
     _harvestCustomDiveTypes(dives, customDiveTypes);
+    // After the Submersion block, whose record of a center wins, and before
+    // the operator harvest, so an operator naming a base links to it.
+    diveBases.mergeInto(diveCenters);
     UddfOperatorCenters.harvest(dives, diveCenters);
     UddfSightingSpecies.resolve(dives, species);
 
@@ -1337,7 +1353,8 @@ class UddfFullImportService {
     Map<String, Map<String, dynamic>> buddies,
     Map<String, GasMix> gasMixes,
     Map<String, Map<String, int>> decoModels,
-    Map<String, Map<String, String>> diveComputers, {
+    Map<String, Map<String, String>> diveComputers,
+    UddfDiveBases diveBases, {
     required double cnsPercentPerUnit,
   }) {
     // Standard UDDF dive fields first, then the Submersion extensions.
@@ -1348,6 +1365,7 @@ class UddfFullImportService {
       gasMixes,
       decoModels,
       diveComputers,
+      diveBases,
       cnsPercentPerUnit: cnsPercentPerUnit,
     );
     UddfImportParsers.dropInventedSubmersionProfile(diveElement, diveData);
@@ -2116,6 +2134,7 @@ class UddfFullImportService {
     Map<String, Map<String, dynamic>> buddies,
     Map<String, Map<String, int>> decoModels,
     Map<String, Map<String, String>> diveComputers,
+    UddfDiveBases diveBases,
   ) {
     var sawDanglingRef = false;
     for (final linkElement in links) {
@@ -2157,6 +2176,11 @@ class UddfFullImportService {
           if (computer['manufacturer']?.isNotEmpty == true) {
             diveData['diveComputerManufacturer'] = computer['manufacturer'];
           }
+        }
+        // A dive base the file declares is the dive's center (#6149), and
+        // not a lost site.
+        else if (diveBases.declares(ref)) {
+          if (diveBases.hasCenter(ref)) diveData['diveCenterRef'] ??= ref;
         } else if (!_isNonSiteRef(ref)) {
           sawDanglingRef = true;
         }
@@ -2182,7 +2206,8 @@ class UddfFullImportService {
     Map<String, Map<String, dynamic>> buddies,
     Map<String, GasMix> gasMixes,
     Map<String, Map<String, int>> decoModels,
-    Map<String, Map<String, String>> diveComputers, {
+    Map<String, Map<String, String>> diveComputers,
+    UddfDiveBases diveBases, {
     required double cnsPercentPerUnit,
   }) {
     final diveData = <String, dynamic>{};
@@ -2322,6 +2347,7 @@ class UddfFullImportService {
         buddies,
         decoModels,
         diveComputers,
+        diveBases,
       );
 
       // Also check equipmentused for dive computer links (Shearwater style)
@@ -2357,6 +2383,7 @@ class UddfFullImportService {
         buddies,
         decoModels,
         diveComputers,
+        diveBases,
       );
     }
 
