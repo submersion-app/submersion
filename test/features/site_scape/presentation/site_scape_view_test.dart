@@ -170,7 +170,7 @@ void main() {
     // New coverage ends the wait for the pack and drops the grids in memory.
     ProviderScope.containerOf(
       tester.element(find.byType(SiteScapeModeToggle)),
-    ).invalidate(bathymetryGridProvider);
+    ).invalidate(bathymetryGridProvider, asReload: true);
     await tester.pumpWidget(app(LakePackCheck.idle));
     await tester.pump();
     expect(reads, 2);
@@ -185,6 +185,38 @@ void main() {
     await tester.pump();
     expect(button().onPressed, isNull);
     expect(button().tooltip, 'No bathymetry available for this location');
+  });
+
+  testWidgets('3D stays closed while a grid that could not be fetched is '
+      'asked for again', (tester) async {
+    // The first answer is a failed fetch; the retry is still on its way.
+    var reads = 0;
+    await tester.pumpWidget(
+      _app(
+        const _Host(selectedSiteId: 'site-1', selectedSiteLocation: _loc),
+        overrides: [
+          bathymetryGridProvider.overrideWith(
+            (ref, key) => reads++ == 0
+                ? Future.value()
+                : Completer<BathymetryGrid?>().future,
+          ),
+        ],
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    // What the provider's own retry timer does.
+    ProviderScope.containerOf(
+      tester.element(find.byType(SiteScapeModeToggle)),
+    ).invalidate(bathymetryGridProvider);
+    await tester.pump();
+    await tester.pump();
+    expect(reads, 2);
+    final button = tester.widget<IconButton>(
+      find.byKey(const ValueKey('siteScape3dButton')),
+    );
+    expect(button.onPressed, isNull);
+    expect(button.tooltip, 'No bathymetry available for this location');
   });
 
   testWidgets('after a failed load, 3D stays closed: no pack, no lake known', (

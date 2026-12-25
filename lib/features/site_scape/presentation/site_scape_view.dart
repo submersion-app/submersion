@@ -47,10 +47,12 @@ class SiteScapeModeToggle extends ConsumerWidget {
             bathymetryGridProvider(BathymetryRepository.quantize(location)),
           );
     // A reload keeps the old null until it answers. The lake pack's arrival
-    // starts one, and the lake's tiles are still on their way then.
+    // starts one, and the lake's tiles are still on their way then. The
+    // retry after a failed fetch is a refresh instead, and changes nothing
+    // here: the button would open and close with every attempt.
     final gridKnownAbsent =
         gridAsync != null &&
-        !gridAsync.isLoading &&
+        !gridAsync.isReloading &&
         gridAsync.hasValue &&
         gridAsync.value == null;
     // A grid missing while the lake pack is still on its way may be a lake
