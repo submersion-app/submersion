@@ -5,7 +5,8 @@ import 'package:submersion/core/providers/provider.dart';
 
 import 'package:submersion/core/opening_hours/opening_hours.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
-import 'package:submersion/features/dive_sites/presentation/editing/site_opening_hours_card_editor.dart';
+import 'package:submersion/shared/widgets/opening_hours/opening_hours_card_editor.dart';
+import 'package:submersion/shared/widgets/opening_hours/opening_hours_validation.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_plain_fields.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
@@ -27,7 +28,10 @@ void main() {
     return pumpSiteEditor(
       tester,
       s,
-      (session) => SiteOpeningHoursCardEditor(session: session),
+      (session) => OpeningHoursCardEditor(
+        session: session,
+        field: siteOpeningHoursField,
+      ),
     );
   }
 
@@ -170,7 +174,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(siteOpeningHoursIsValid(h.session), isFalse);
+    expect(openingHoursCanBeSaved(h.session, siteOpeningHoursField), isFalse);
     expect(find.text(l.diveSites_hours_invalid), findsOneWidget);
   });
 
@@ -343,7 +347,10 @@ void main() {
           body: SingleChildScrollView(
             child: RecordEditScope<DiveSite>(
               controller: c,
-              child: SiteOpeningHoursCardEditor(session: c.session!),
+              child: OpeningHoursCardEditor(
+                session: c.session!,
+                field: siteOpeningHoursField,
+              ),
             ),
           ),
         ),

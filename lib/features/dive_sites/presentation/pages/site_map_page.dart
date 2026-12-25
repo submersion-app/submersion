@@ -4,6 +4,7 @@ import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/number_display.dart';
@@ -188,11 +189,13 @@ class _SiteMapPageState extends ConsumerState<SiteMapPage>
           : (selectedSite != null
                 ? _buildMapInfoCard(context, selectedSite)
                 : null),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => openNewSite(context),
-        icon: const Icon(Icons.add_location),
-        label: Text(context.l10n.diveSites_fab_label),
-      ),
+      floatingActionButton: !offersLogbookChanges
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: () => openNewSite(context),
+              icon: const Icon(Icons.add_location),
+              label: Text(context.l10n.diveSites_fab_label),
+            ),
       actions: [
         const BuiltInLayersButton(),
         const HeatMapToggleButton(),

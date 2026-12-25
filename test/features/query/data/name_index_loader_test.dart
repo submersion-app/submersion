@@ -152,6 +152,24 @@ void main() {
     );
   });
 
+  // Issue #5692: a sentence that names a group asks which species was meant,
+  // so every label of the group says it is one.
+  test('a group of animals is marked on all its names', () async {
+    await db.customStatement(
+      "INSERT INTO species (id, common_name, category, is_built_in, is_group) "
+      "VALUES ('sp_group_turtle', 'Turtle', 'turtle', 1, 1), "
+      "('own', 'Reef Beastie', 'other', 0, 1), "
+      "('sp_whale_shark', 'Whale Shark', 'shark', 1, 0)",
+    );
+    final de = l10nForLocaleTag('de');
+    final index = await NameIndexLoader(db).load(diverId: 'me', l10n: de);
+    final marked = {
+      for (final e in index.forSubject(QuerySubject.species))
+        if (e.isGroup) e.label,
+    };
+    expect(marked, {de.species_group_turtle_name, 'Turtle', 'Reef Beastie'});
+  });
+
   // Issue #3669: a renamed built-in species is the diver's own name, so it
   // stays the rank-0 label and the catalog name is not offered at all.
   test('a renamed built-in species ranks its stored name first', () async {

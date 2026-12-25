@@ -137,10 +137,36 @@ Tap **+** (or **Add Center** on desktop). The new center opens on its own page, 
 | **Phone** | Optional. |
 | **Email** | Optional. |
 | **Website** | Optional. |
-| **Affiliations** | Choose from PADI, SSI, NAUI, SDI/TDI, GUE, RAID, BSAC, CMAS, FFESSM, IANTD and PSAI; shown as chips on the detail page. |
+| **Affiliations** | Tap the agencies the center works with; **More agencies** lists every agency the app knows and your custom ones. Each chosen agency has an optional field for the number it gives the center. The detail page shows them as chips, such as **SSI #810100**. |
 | **Rating** | One to five stars. Map markers are color-coded by rating (dark green from 4.5, green from 4.0, blue from 3.0, orange from 2.0, red below). |
 | **Fill hours** | When the station fills cylinders (**Opens** and **Closes**). The trip fill forecast uses the closing time. |
+| **Opening hours** | When the center is open, day by day: closed, open 24 hours, or one or more time ranges. Add a schedule for each season if the hours change through the year, or switch on **Open 24/7**. The note holds what a schedule cannot say, such as gases filled only on certain days. The detail page shows whether the center is open now, in the center's own time zone when it has coordinates. Kept apart from **Fill hours**. |
 | **Notes** | Free text. |
+
+### Filling in a center's details from its name
+
+Type the center's name and tap **Search for details** under it. The app looks the name up on OpenStreetMap, together with the city and country if you have filled them in, and lists what it finds, with dive businesses first. Tap the right one to fill in its address, coordinates, phone, email, website and opening hours, where OpenStreetMap has them. Opening hours that do not fit a plain week, such as different hours by season, go in the opening hours note as OpenStreetMap has them.
+
+Only empty fields are filled, so nothing you typed is replaced; coordinates the app looked up from the address are the exception, because the match is more exact. The message that says how many details were filled has an **Undo**, and nothing is stored until you tap **Save**.
+
+If the center is not in the list, add its town or shorten the name and search again. The search needs an internet connection and sends the text in the search box to OpenStreetMap; it does not search while you type.
+
+### A dive center's stamp
+
+Many dive centers stamp your paper logbook to confirm a dive. You can keep that stamp with the center: photograph it once and the app traces it into a clean, one-colour image.
+
+1. Open the dive center and tap the lock.
+2. Tap **Stamp** in the **Add** strip (or the pencil on the **Stamp** card if the center already has one).
+3. Tap **Add stamp**, then take a photo of the stamp (on a phone) or choose a photo or file. Crop it close around the stamp, with a little paper left on every side. If a wide stamp does not fit the square, zoom out until all of it shows.
+4. On **Adjust Stamp**, compare the **Traced stamp** with the **Photo**. Move **Ink** toward **Lighter** if specks of paper show up as ink, or toward **Bolder** if thin lines or small letters break up. Under **Ink color**, keep **As photographed** or pick **Black**, **Blue**, **Red** or **Purple**. If the stamp sits on a lined or squared page, or inside a printed box, the app leaves those lines out and shows **Remove paper lines**: turn it off if it took away part of the stamp itself.
+5. Tap **Save** on **Adjust Stamp**, then **Save** on the center.
+
+A center has one stamp. **Replace stamp** swaps it for a new one and **Remove stamp** takes it away. Only the traced stamp is kept, not the photo. The stamp is always shown on a light, paper-coloured background, also in dark mode, so its ink stays readable.
+
+The stamp can also be printed in your PDF logbook. Export with the **Detailed** template and turn on **Include Verification Areas**, then **Print Dive Center Stamps**: the **Official Stamp** box of each dive at this center then holds its stamp. The second switch is off unless you turn it on, so the boxes stay empty to stamp by hand. So does the box of a dive at a center without a stamp, or with no dive center.
+
+> [!TIP]
+> Photograph the stamp flat, in even daylight, and fill most of the frame with it. Leave a little paper around it: the app tells ink from paper by comparing the two. If the app says it found no stamp, try more light or crop closer; if it says the stamp has too much detail, crop closer.
 
 ### Importing dive centers from the built-in database
 

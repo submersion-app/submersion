@@ -1,6 +1,8 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/opening_hours/opening_hours.dart';
+import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_centers/data/repositories/dive_center_repository.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
@@ -117,6 +119,55 @@ void main() {
 
         final read = await dives.getDiveById(dive.id);
         expect(read!.diveCenter!.logo, [1, 2, 3]);
+      });
+    });
+
+    group('stamp', () {
+      const stamp =
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">'
+          '<path d="M0 0L10 0L10 10Z" fill="#1a3a8a" fill-rule="evenodd"/>'
+          '</svg>';
+
+      test('a created center keeps its stamp', () async {
+        final created = await repository.createDiveCenter(
+          createTestCenter(name: 'Blue Reef').copyWith(stampSvg: stamp),
+        );
+
+        final read = await repository.getDiveCenterById(created.id);
+        expect(read!.stampSvg, stamp);
+      });
+
+      test('updating with stampSvg null removes it', () async {
+        final created = await repository.createDiveCenter(
+          createTestCenter(name: 'Blue Reef').copyWith(stampSvg: stamp),
+        );
+
+        await repository.updateDiveCenter(created.copyWith(stampSvg: null));
+
+        final read = await repository.getDiveCenterById(created.id);
+        expect(read!.stampSvg, isNull);
+      });
+
+      test('the search results read the stamp', () async {
+        await repository.createDiveCenter(
+          createTestCenter(name: 'Blue Reef').copyWith(stampSvg: stamp),
+        );
+
+        final found = await repository.searchDiveCenters('blue');
+        expect(found.single.stampSvg, stamp);
+      });
+
+      test('dive reads carry their center stamp', () async {
+        final center = await repository.createDiveCenter(
+          createTestCenter(name: 'Blue Reef').copyWith(stampSvg: stamp),
+        );
+        final dives = DiveRepository();
+        final dive = await dives.createDive(
+          Dive(id: '', dateTime: DateTime(2024, 1, 1), diveCenter: center),
+        );
+
+        expect((await dives.getAllDives()).single.diveCenter!.stampSvg, stamp);
+        expect((await dives.getDiveById(dive.id))!.diveCenter!.stampSvg, stamp);
       });
     });
 
@@ -284,6 +335,47 @@ void main() {
         final result = await repository.getDiveCenterById(center.id);
 
         expect(result!.affiliations, containsAll(['PADI', 'SSI', 'NAUI']));
+      });
+    });
+
+    // The number each agency gives a center (issue #5661).
+    group('affiliation numbers', () {
+      Future<DiveCenter> create() => repository.createDiveCenter(
+        createTestCenter(
+          name: 'Numbered Center',
+          affiliations: ['SSI'],
+        ).copyWith(affiliationNumbers: const {'SSI': '#810100', 'GUE': '7'}),
+      );
+
+      test('are saved clean, without one for an agency not chosen', () async {
+        final center = await create();
+
+        final result = await repository.getDiveCenterById(center.id);
+        expect(result!.affiliationNumbers, {'SSI': '810100'});
+      });
+
+      test('come back from a search', () async {
+        await create();
+
+        final results = await repository.searchDiveCenters('Numbered');
+        expect(results.single.affiliationNumbers, {'SSI': '810100'});
+      });
+
+      test('go with their affiliation', () async {
+        final center = await create();
+
+        await repository.updateDiveCenter(
+          (await repository.getDiveCenterById(
+            center.id,
+          ))!.copyWith(affiliations: ['PADI']),
+        );
+
+        final result = await repository.getDiveCenterById(center.id);
+        expect(result!.affiliationNumbers, isEmpty);
+        final row = await DatabaseService.instance.database
+            .customSelect('SELECT affiliation_numbers FROM dive_centers')
+            .getSingle();
+        expect(row.read<String?>('affiliation_numbers'), isNull);
       });
     });
 
@@ -490,6 +582,58 @@ void main() {
 
         expect(countries, equals(['USA']));
       });
+    });
+  });
+
+  group('opening hours (#4667)', () {
+    final hours = OpeningHours(
+      schedules: [
+        OpeningSchedule(
+          days: {
+            DateTime.monday: DayHours.ranges(const [TimeRange(1020, 1200)]),
+            DateTime.saturday: DayHours.ranges(const [
+              TimeRange(600, 840),
+              TimeRange(900, 1020),
+            ]),
+          },
+        ),
+      ],
+      note: 'Trimix on Wednesdays',
+    );
+
+    test('round-trip through both mappers and clear', () async {
+      final created = await repository.createDiveCenter(
+        createTestCenter(name: 'Dive Friends').copyWith(openingHours: hours),
+      );
+      final byId = await repository.getDiveCenterById(created.id);
+      expect(byId!.openingHours, hours);
+      final found = await repository.searchDiveCenters('Dive Friends');
+      expect(found.single.openingHours, hours);
+
+      await repository.updateDiveCenter(byId.copyWith(openingHours: null));
+      final cleared = await repository.getDiveCenterById(created.id);
+      expect(cleared!.openingHours, isNull);
+    });
+
+    // An older app must not strip what a newer one wrote.
+    test('hours from a newer version survive another edit', () async {
+      const newer = '{"v":2,"alwaysOpen":true,"holidays":["12-25"]}';
+      final created = await repository.createDiveCenter(
+        createTestCenter(name: 'Dive Friends'),
+      );
+      final db = DatabaseService.instance.database;
+      await db.customStatement(
+        'UPDATE dive_centers SET opening_hours = ? WHERE id = ?',
+        [newer, created.id],
+      );
+      final stored = await repository.getDiveCenterById(created.id);
+
+      await repository.updateDiveCenter(stored!.copyWith(name: 'Renamed'));
+
+      final row = await db
+          .customSelect('SELECT name, opening_hours FROM dive_centers')
+          .getSingle();
+      expect(row.data, {'name': 'Renamed', 'opening_hours': newer});
     });
   });
 

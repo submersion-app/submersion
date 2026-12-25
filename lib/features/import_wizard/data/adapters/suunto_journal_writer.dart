@@ -11,6 +11,7 @@ import 'package:submersion/features/dive_log/data/repositories/dive_water_types.
 import 'package:submersion/features/dive_log/domain/entities/dive_weight.dart';
 import 'package:submersion/features/import_wizard/data/adapters/suunto_journal_mapping.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
+import 'package:submersion/features/marine_life/data/services/imported_species_resolver.dart';
 
 /// Brings the dive details a diver logged in the Suunto app (the workout
 /// journal) onto the imported dive (issue #3491): dive center, visibility,
@@ -158,10 +159,12 @@ class SuuntoJournalWriter {
         };
       });
       // Each animal on its own, so one failing does not cost the others.
+      // Suunto gives a bare name, which may be a group's (issue #5692).
       if (sighted != null) {
+        final resolver = ImportedSpeciesResolver(_species);
         for (final name in journal.marineLife) {
           await _try('sighting of $name', diveId, () async {
-            final species = await _species.getOrCreateSpecies(
+            final species = await resolver.resolve(
               commonName: name,
               category: SpeciesCategory.other,
             );

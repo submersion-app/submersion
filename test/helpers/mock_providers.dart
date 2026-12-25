@@ -731,6 +731,9 @@ class MockSettingsNotifier extends StateNotifier<AppSettings>
   @override
   Future<void> setShowTripCountryFlags(bool value) async =>
       state = state.copyWith(showTripCountryFlags: value);
+  @override
+  Future<void> setAutoTripCover(bool value) async =>
+      state = state.copyWith(autoTripCover: value);
 
   @override
   Future<void> setShowDiveCenterCountryFlags(bool value) async =>
@@ -875,6 +878,10 @@ class MockSettingsNotifier extends StateNotifier<AppSettings>
   @override
   Future<void> setDefaultShowAscentRateLine(bool value) async =>
       state = state.copyWith(defaultShowAscentRateLine: value);
+  @override
+  Future<void> updateChartDefaults(
+    AppSettings Function(AppSettings current) change,
+  ) async => state = change(state);
   @override
   Future<void> setDefaultShowPpO2(bool value) async =>
       state = state.copyWith(defaultShowPpO2: value);

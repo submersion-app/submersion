@@ -230,6 +230,8 @@ pick:
   **NAUI Style** (laid out like those agencies' paper logbooks).
 - **Page size**: **A4** or **Letter**.
 - **Include Certification Cards**: add scanned certification card images to the PDF.
+- **Include Verification Areas** (Detailed only): add an **Official Stamp** box and large signature boxes to each dive.
+- **Print Dive Center Stamps** (with verification areas on): fill each stamp box with the [stamp saved for the dive's center](buddies-and-dive-centers.md#a-dive-centers-stamp). Off, the boxes stay empty to stamp by hand.
 
 You can also export a single dive as a PDF from its own detail page. Exporting a
 whole trip is not available yet; select the trip's dives in the dive list and use

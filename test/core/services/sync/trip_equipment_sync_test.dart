@@ -205,8 +205,14 @@ void main() {
         db.syncRecords,
       )..where((r) => r.entityType.equals('tripEquipment'))).get();
       expect(marks.map((m) => (m.recordId, m.syncStatus)), [
-        ('a-peer', 'pending'),
+        ('a-peer', 'resend'),
       ]);
+      final sent = await serializer.exportChangeset(
+        deviceId: 'here',
+        hlcWatermark: '000000999999999:000000:here',
+        deletions: const [],
+      );
+      expect(sent.data.tripEquipment.single['bagEquipmentId'], 'duffel');
     });
   });
 

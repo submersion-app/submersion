@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/feature_flags.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
@@ -22,6 +23,7 @@ import 'package:submersion/features/species_id/presentation/providers/species_re
 import 'package:submersion/features/species_id/presentation/widgets/species_review_banner.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 
+import '../../../helpers/global_test_defaults.dart';
 import '../../media/presentation/support/media_widget_harness.dart';
 import '../domain/manifest_fixture.dart';
 
@@ -586,5 +588,19 @@ void main() {
       expect(find.byType(AlertDialog), findsNothing);
       expect(run.started, ['d1']);
     });
+  });
+
+  testWidgets('a view-only browser reviews no species (issue #4165)', (
+    tester,
+  ) async {
+    ViewOnlyMode.instance.debugActive = true;
+    addTearDown(applyGlobalTestDefaults);
+    await pumpCard(tester, toReview: 3, installed: pack);
+
+    expect(
+      find.byKey(const ValueKey('dive_species_review_link')),
+      findsNothing,
+    );
+    expect(find.byKey(const ValueKey('dive_species_find')), findsNothing);
   });
 }

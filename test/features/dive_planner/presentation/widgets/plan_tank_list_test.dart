@@ -8,6 +8,7 @@ import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
+import 'package:submersion/features/dive_planner/presentation/widgets/plan_tank_chip.dart';
 import 'package:submersion/features/dive_planner/presentation/widgets/plan_tank_list.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     show PlanMode;
@@ -1071,6 +1072,97 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(modField(), findsNothing);
+    });
+  });
+
+  group('gas order (issue #5806)', () {
+    Future<List<String?>> chips(
+      WidgetTester tester,
+      List<DiveTank> added, {
+      PlanMode? mode,
+    }) async {
+      await tester.pumpWidget(
+        testApp(
+          locale: const Locale('en'),
+          overrides: [
+            settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
+          ],
+          child: const SingleChildScrollView(child: PlanTankList()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(PlanTankList)),
+      );
+      final notifier = container.read(divePlanNotifierProvider.notifier);
+      final plan = container.read(divePlanNotifierProvider);
+      notifier.loadPlan(plan.copyWith(tanks: added, mode: mode));
+      await tester.pumpAndSettle();
+      return [
+        for (final chip in tester.widgetList<PlanTankChip>(
+          find.byType(PlanTankChip),
+        ))
+          chip.tank.name,
+      ];
+    }
+
+    testWidgets('an open circuit plan lists the bottom gas first', (
+      tester,
+    ) async {
+      expect(
+        await chips(tester, const [
+          DiveTank(
+            id: 'rich',
+            name: 'Rich',
+            gasMix: GasMix(o2: 50),
+            role: TankRole.deco,
+          ),
+          DiveTank(
+            id: 'lean',
+            name: 'Lean',
+            gasMix: GasMix(o2: 18, he: 45),
+            order: 1,
+          ),
+        ]),
+        ['Lean', 'Rich'],
+      );
+    });
+
+    testWidgets('a rebreather plan sorts its bailouts after the loop', (
+      tester,
+    ) async {
+      expect(
+        await chips(tester, const [
+          DiveTank(
+            id: 'rich',
+            name: 'Rich',
+            gasMix: GasMix(o2: 50),
+            role: TankRole.bailout,
+          ),
+          DiveTank(
+            id: 'lean',
+            name: 'Lean',
+            gasMix: GasMix(o2: 18, he: 45),
+            role: TankRole.bailout,
+            order: 1,
+          ),
+          DiveTank(
+            id: 'o2',
+            name: 'Loop O2',
+            gasMix: GasMix(o2: 100),
+            role: TankRole.oxygenSupply,
+            order: 2,
+          ),
+          DiveTank(
+            id: 'dil',
+            name: 'Loop dil',
+            gasMix: GasMix(o2: 10, he: 50),
+            role: TankRole.diluent,
+            order: 3,
+          ),
+        ], mode: PlanMode.ccr),
+        ['Loop dil', 'Loop O2', 'Lean', 'Rich'],
+      );
     });
   });
 }

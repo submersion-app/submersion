@@ -63,6 +63,12 @@ class _MockTripListNotifier
   _MockTripListNotifier(List<TripWithStats> trips)
     : super(AsyncValue.data(trips));
 
+  /// How often the list was pulled to refresh.
+  int refreshes = 0;
+
+  @override
+  Future<void> refresh() async => refreshes++;
+
   /// Ids bulk delete actually asked to remove.
   final deleted = <String>[];
 
@@ -209,6 +215,36 @@ Future<List<Override>> _buildPhoneOverrides({
 }
 
 void main() {
+  // Rows that all fit leave nothing to scroll, and the list still has to take
+  // the pull.
+  testWidgets('a few trips that fit the screen can be pulled to refresh', (
+    tester,
+  ) async {
+    final overrides = await _buildPhoneOverrides(
+      trips: [
+        _makeTrip(id: 't1', name: 'Alpha Trip'),
+        _makeTrip(id: 't2', name: 'Bravo Trip'),
+      ],
+    );
+    await tester.pumpWidget(
+      testApp(
+        overrides: overrides,
+        child: const TripListContent(showAppBar: true),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final notifier =
+        ProviderScope.containerOf(
+              tester.element(find.byType(TripListContent)),
+            ).read(tripListNotifierProvider.notifier)
+            as _MockTripListNotifier;
+
+    await tester.fling(find.text('Alpha Trip'), const Offset(0, 400), 1000);
+    await tester.pumpAndSettle();
+
+    expect(notifier.refreshes, 1);
+  });
+
   // A selection made outside the list (the map, a deep link, the detail
   // pane's previous and next) brings its row into view (#3301).
   testWidgets('scrolls to a trip selected from outside the list', (

@@ -11,6 +11,7 @@ import 'package:submersion/core/theme/app_theme_registry.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/equipment/data/services/gear_item_edit_save_service.dart';
 import 'package:submersion/features/equipment/domain/entities/condition_trend.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_component.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_exposure_totals.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_finding.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
@@ -131,6 +132,7 @@ Future<GearPageHarness> pumpGearPage(
   VoidCallback? onSittingEnded,
   VoidCallback? onDeleted,
   List<EquipmentItem> children = const [],
+  List<EquipmentComponent> components = const [],
   List<EquipmentFinding> findings = const [],
   List<Object> extraOverrides = const [],
   MockSettingsNotifier? settingsNotifier,
@@ -165,7 +167,7 @@ Future<GearPageHarness> pumpGearPage(
         equipmentTripCountProvider(shown.id).overrideWith((ref) async => 0),
         equipmentComponentsProvider(
           shown.id,
-        ).overrideWith((ref) async => const []),
+        ).overrideWith((ref) async => components),
         equipmentPartOfProvider(shown.id).overrideWith((ref) async => const []),
         equipmentExposureTotalsProvider(
           shown.id,
