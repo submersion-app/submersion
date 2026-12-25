@@ -178,6 +178,72 @@ void main() {
     expect(marked[2], 1.1);
   });
 
+  // An ascent that ends exactly on the switch depth is on the high setpoint
+  // all the way: the change belongs to the leg after it (#6021 review).
+  test('an authored ascent to the switch depth reads the high setpoint', () {
+    final outcome = engine.compute(
+      _planWith([
+        _hold('bottom', order: 1, minutes: 10),
+        PlanSegment.travel(
+          id: 'up',
+          fromDepth: 40,
+          targetDepth: 10,
+          tankId: 'dil',
+          gasMix: _diluent,
+          order: 2,
+          ratePerMinute: 9,
+        ),
+        PlanSegment.hold(
+          id: 'stop',
+          depth: 10,
+          durationMinutes: 5,
+          tankId: 'dil',
+          gasMix: _diluent,
+          order: 3,
+        ),
+      ]),
+    );
+    expect(outcome.schedule.take(4).map((r) => (r.depthMeters, r.ppO2)), [
+      (40.0, 1.3),
+      (40.0, 1.3),
+      (10.0, 1.3),
+      (10.0, 0.7),
+    ]);
+    expect(setpointChangesByRow(outcome.schedule, outcome.setpointChanges), {
+      0: 1.3,
+      3: 0.7,
+    });
+  });
+
+  test('a descent to the switch depth reads the low setpoint', () {
+    final plan = _plan();
+    final outcome = engine.compute(
+      plan.copyWith(
+        segments: [
+          PlanSegment.travel(
+            id: 'part',
+            fromDepth: 0,
+            targetDepth: 10,
+            tankId: 'dil',
+            gasMix: _diluent,
+            order: 0,
+            ratePerMinute: 20,
+          ),
+          PlanSegment.travel(
+            id: 'rest',
+            fromDepth: 10,
+            targetDepth: 40,
+            tankId: 'dil',
+            gasMix: _diluent,
+            order: 1,
+            ratePerMinute: 20,
+          ),
+        ],
+      ),
+    );
+    expect(outcome.schedule.take(2).map((r) => r.ppO2), [0.7, 1.3]);
+  });
+
   test('with the switch off the setpoint never changes', () {
     expect(engine.compute(_plan(switchOff: true)).setpointChanges, isEmpty);
   });

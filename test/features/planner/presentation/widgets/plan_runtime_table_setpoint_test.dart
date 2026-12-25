@@ -202,6 +202,47 @@ void main() {
     ]);
   });
 
+  testWidgets('an authored ascent to the switch depth leaves the mark to the '
+      'stop', (tester) async {
+    // #6021 review: on its own 1.1 bar at the bottom, then up to the 9 m
+    // switch on 1.3 bar. The ascent read 0.70 with "SP 1.3" under it.
+    final plan = _shallow([
+      PlanSegment.travel(
+        id: 'up',
+        fromDepth: 18,
+        targetDepth: 9,
+        tankId: 'dil',
+        gasMix: _air,
+        order: 2,
+        ratePerMinute: 9,
+      ),
+      PlanSegment.hold(
+        id: 'stop',
+        depth: 9,
+        durationMinutes: 5,
+        tankId: 'dil',
+        gasMix: _air,
+        order: 3,
+      ),
+    ]).copyWith(setpointSwitchDepth: 9);
+    await _pumpPlan(
+      tester,
+      plan.copyWith(
+        segments: [
+          for (final s in plan.segments)
+            s.id == 'bottom' ? s.copyWith(setpointBar: 1.1) : s,
+        ],
+      ),
+    );
+    expect(_ppO2Cells(tester), [
+      ('1.30', true),
+      ('1.10', true),
+      ('1.30', true),
+      ('0.70', true),
+      ('0.70', false),
+    ]);
+  });
+
   testWidgets('open circuit highlights no ppO2', (tester) async {
     await _pump(tester, domain.PlanMode.oc);
     expect(_ppO2Cells(tester).where((c) => c.$2), isEmpty);

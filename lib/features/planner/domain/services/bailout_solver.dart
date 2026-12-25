@@ -818,7 +818,7 @@ class BailoutSolver {
           : breathingFor(
               plan,
               leg.segment.gasMix,
-              depth,
+              legEndSetpointDepth(plan, leg, depth, config: config),
               config: config,
               segment: leg.segment,
             ).inspiredAt(ambient).pO2;

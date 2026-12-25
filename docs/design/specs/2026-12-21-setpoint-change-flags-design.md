@@ -64,6 +64,10 @@ changes out from the ppO2 column.
   stays on that line rather than moving to the next, which a no-stop ascent
   does not have and which an authored ascent, read at its end, does not
   need.
+  An authored leg that ends exactly on the switch depth reads the setpoint
+  it was flown on, so an ascent to a stop at the switch depth reads the high
+  one and the stop carries the mark. The bailout table's loop lines read the
+  same way.
 - **Segment list.** A leg on which the setpoint changes adds "Setpoint change
   to 1.3 bar" to its subtitle, as a gas switch adds "Gas switch to EAN50".
   A leg with two changes, such as a descent leaving an override for the low
