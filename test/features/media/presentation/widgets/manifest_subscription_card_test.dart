@@ -774,6 +774,57 @@ void main() {
       expect(poller.handOvers, [(url: shareUrl, except: '2')]);
     });
 
+    /// Opens Edit on the one album, types [link] and saves.
+    Future<_FakeRepo> editLink(WidgetTester tester, String link) async {
+      final repo = _FakeRepo([_sub('2', manifestUrl: shareUrl)]);
+      await tester.pumpWidget(
+        _wrap(
+          const ManifestSubscriptionCard(
+            kind: SubscriptionListKind.synologyAlbums,
+          ),
+          repo: repo,
+          poller: _FakePoller(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('More'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Edit'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, link);
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      return repo;
+    }
+
+    testWidgets('Edit refuses a link that is no share link', (tester) async {
+      final repo = await editLink(
+        tester,
+        'https://nas.example.com:5001/#/album/12',
+      );
+
+      expect(repo.editCalls, isEmpty);
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(
+        find.textContaining('This is not a Synology Photos share link'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('Edit drops spaces around a share link', (tester) async {
+      final repo = await editLink(
+        tester,
+        ' https://nas.example.com:5001/mo/sharing/code2 ',
+      );
+
+      expect(
+        repo.editCalls.single.url,
+        'https://nas.example.com:5001/mo/sharing/code2',
+      );
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(repo.subs.where(isSynologySubscription), hasLength(1));
+    });
+
     testWidgets('deleting a feed polls no other album', (tester) async {
       final repo = _FakeRepo([_sub('1')]);
       final poller = _FakePoller();

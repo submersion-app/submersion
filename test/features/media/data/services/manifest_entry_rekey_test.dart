@@ -12,6 +12,12 @@ final _link = SynologyShareLink.tryParseShareUrl(
 String _original(int id, String cacheKey) =>
     _link.originalUri(id: id, cacheKey: cacheKey).toString();
 
+/// [_original] with the URL another album of the same NAS gives the item.
+String _throughOtherAlbum(int id, String cacheKey) =>
+    SynologyShareLink.tryParseShareUrl(
+      'https://nas.example.com/mo/sharing/code2',
+    )!.originalUri(id: id, cacheKey: cacheKey).toString();
+
 MediaItem _row(String id, String key, String url) => MediaItem(
   id: id,
   mediaType: MediaType.photo,
@@ -56,9 +62,17 @@ void main() {
       );
     });
 
-    test('the same item id in another share is a different item', () {
+    test('one item is the same item through another share of its NAS', () {
+      // A row can show its photo through another album's URL (#5983).
+      expect(
+        manifestItemIdentity(_original(42, '42_1')),
+        manifestItemIdentity(_throughOtherAlbum(42, '42_1')),
+      );
+    });
+
+    test('the same item id on another NAS is a different item', () {
       final other = SynologyShareLink.tryParseShareUrl(
-        'https://nas.example.com/mo/sharing/code2',
+        'https://other.example.org/mo/sharing/code1',
       )!;
       expect(
         manifestItemIdentity(_original(42, '42_1')),
@@ -222,6 +236,18 @@ void main() {
       expect(
         keyPassedToAnotherItem(
           _row('r43', 't200-s6', _original(43, '43_1')),
+          _entry('t200-s6', _original(42, '42_2')),
+          listed,
+        ),
+        isTrue,
+      );
+    });
+
+    test('a key passed on while the row shows its item through another '
+        'album', () {
+      expect(
+        keyPassedToAnotherItem(
+          _row('r43', 't200-s6', _throughOtherAlbum(43, '43_1')),
           _entry('t200-s6', _original(42, '42_2')),
           listed,
         ),

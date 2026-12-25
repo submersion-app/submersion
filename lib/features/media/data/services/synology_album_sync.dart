@@ -32,16 +32,24 @@ class SynologyAlbumSync {
       ?SynologyShareLink.tryParseShareUrl(s.manifestUrl)?.code,
   };
 
-  /// Marks missing the rows of other albums that show their photo through
-  /// [share] (see [restoreLostRows]) and whose item it lists no more; the
-  /// album that owns such a row does not list it either, so nobody else
-  /// would. Returns whether there were any.
-  Future<bool> dropLentRows(
+  /// Looks after the rows of other albums that show their photo through
+  /// [share] (see [restoreLostRows]); the album that owns such a row does
+  /// not list the photo, so nobody else would.
+  ///
+  /// A row whose item [entries] list no more is marked missing; `dropped`
+  /// says whether there were any. The others come back in `shown`, each with
+  /// what the album says about its photo now under the row's own key, for
+  /// the poll to write over the row as over its own.
+  Future<({bool dropped, List<({MediaItem row, ManifestEntry entry})> shown})>
+  reviewLentRows(
     String subscriptionId,
     SynologyShareLink share,
     List<ManifestEntry> entries,
   ) async {
-    final listed = synologyItemsOf(entries);
+    final listed = {
+      for (final e in entries) ?synologyNasItemIdentity(e.url): e,
+    };
+    final shown = <({MediaItem row, ManifestEntry entry})>[];
     var dropped = false;
     for (final (:row, :owner) in await nasRows.otherAlbumsOf(
       share,
@@ -49,11 +57,17 @@ class SynologyAlbumSync {
     )) {
       if (row.isOrphaned || owner == CrossAlbumOwner.unknown) continue;
       if (synologyShareCodeOf(row) != share.code) continue;
-      if (listed.contains(synologyItemOf(row))) continue;
-      await mediaRepo.markOrphaned(row.id, true);
-      dropped = true;
+      final entry = listed[synologyItemOf(row)];
+      if (entry == null) {
+        await mediaRepo.markOrphaned(row.id, true);
+        dropped = true;
+        continue;
+      }
+      final key = row.entryKey;
+      if (key == null || synologyEntryDisagrees(row, entry)) continue;
+      shown.add((row: row, entry: entry.withKey(key)));
     }
-    return dropped;
+    return (dropped: dropped, shown: shown);
   }
 
   /// Splits [entries], what the album does not hold yet: the rows it took

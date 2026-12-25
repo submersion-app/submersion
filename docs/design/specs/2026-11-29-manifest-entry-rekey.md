@@ -23,9 +23,10 @@ changed.
 ### Recognising the same item
 
 `manifestItemIdentity(url)` names the item a manifest URL shows,
-independent of the entry key: for a Synology share API URL, share (origin,
-prefix, code) plus item id (`SynologyShareLink.itemIdOf`). The URL's
-`cache_key` changes whenever the file is rewritten; the id does not.
+independent of the entry key: for a Synology share API URL, the NAS (origin)
+plus item id (`SynologyShareLink.itemIdOf`). The URL's `cache_key` changes
+whenever the file is rewritten; the id does not. The share code is left out
+since #5983: a row can show its photo through another album's URL.
 
 Any other feed's URL names no item. A JSON or CSV feed without an `id` keys
 an entry on a hash of URL and capture time, so a new key at the same URL is

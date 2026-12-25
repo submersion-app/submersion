@@ -691,9 +691,9 @@ void main() {
     },
   );
 
-  test('a photo one album drops comes back for its diver although the other '
-      'album shows it on a buddy\'s dive, until that album drops it '
-      'too', () async {
+  /// Album A dropped photo 1, whose row on the diver's dive now shows it
+  /// through album B, which holds a row of its own on a buddy's dive.
+  Future<({String a, String b, String rowId})> lendPhotoOne() async {
     final a = await subscribe(_albumA);
     final b = await subscribe(_albumB);
     fetcher.entries[_albumA] = [
@@ -714,18 +714,61 @@ void main() {
 
     fetcher.entries[_albumA] = [_synology(_albumA, 7, shot(7))];
     await poller.pollNow(a, now);
-    var row = (await mediaRepo.getMediaById(mine.id))!;
+    return (a: a, b: b, rowId: mine.id);
+  }
+
+  test('a photo one album drops comes back for its diver although the other '
+      'album shows it on a buddy\'s dive, until that album drops it '
+      'too', () async {
+    final (:a, :b, :rowId) = await lendPhotoOne();
+    var row = (await mediaRepo.getMediaById(rowId))!;
     expect(row.isOrphaned, isFalse);
     expect(row.url, _synology(_albumB, 1, shot(1)).url);
     expect(row.diveId, 'd1');
 
     // A's own polls leave it alone; B dropping the photo marks it missing.
     await poller.pollNow(a, now);
-    row = (await mediaRepo.getMediaById(mine.id))!;
+    row = (await mediaRepo.getMediaById(rowId))!;
     expect(row.isOrphaned, isFalse);
     fetcher.entries[_albumB] = [_synology(_albumB, 8, shot(8))];
     await poller.pollNow(b, now);
-    row = (await mediaRepo.getMediaById(mine.id))!;
+    row = (await mediaRepo.getMediaById(rowId))!;
     expect(row.isOrphaned, isTrue);
+  });
+
+  test('a photo shown through another album follows its file on the '
+      'NAS', () async {
+    final (:a, :b, :rowId) = await lendPhotoOne();
+    final before = (await mediaRepo.getMediaById(rowId))!;
+
+    // The capture time is corrected: a new time, key and cache key.
+    final corrected = _synology(_albumB, 1, shot(20));
+    fetcher.entries[_albumB] = [corrected, _synology(_albumB, 8, shot(8))];
+    await poller.pollNow(b, now);
+
+    final row = (await mediaRepo.getMediaById(rowId))!;
+    expect(row.takenAt, shot(20));
+    expect(row.url, corrected.url);
+    expect(row.subscriptionId, a, reason: 'it stays its album\'s');
+    expect(row.entryKey, before.entryKey);
+    expect(row.diveId, 'd1');
+  });
+
+  test('a photo shown through another album keeps its row when its own album '
+      'lists it again under a new key', () async {
+    final (:a, b: _, :rowId) = await lendPhotoOne();
+
+    final relisted = _synology(_albumA, 1, shot(20));
+    fetcher.entries[_albumA] = [relisted, _synology(_albumA, 7, shot(7))];
+    activeDiver = 'me';
+    await poller.pollNow(a, now);
+
+    final ofPhotoOne = [
+      for (final m in await rowsOf(a))
+        if (SynologyShareLink.itemIdOf(Uri.parse(m.url!)) == 1) m,
+    ];
+    expect(ofPhotoOne.map((m) => m.id), [rowId]);
+    expect(ofPhotoOne.single.url, relisted.url);
+    expect(ofPhotoOne.single.takenAt, shot(20));
   });
 }

@@ -405,56 +405,75 @@ class _SubscriptionTile extends ConsumerWidget {
     final nameController = TextEditingController(text: sub.displayName ?? '');
     var interval = sub.pollIntervalSeconds;
     final intervals = pollIntervalOptionsIncluding(sub.pollIntervalSeconds);
+    // An album is listed and read by its share link: any other link would
+    // take it off the Synology Photos page and never load.
+    final album = isSynologySubscription(sub);
+    String? linkError;
     final saved = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(dialogContext.l10n.media_manifest_editTitle),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: urlController,
-              decoration: InputDecoration(
-                labelText: dialogContext.l10n.media_manifest_urlLabel,
+      builder: (_) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          scrollable: true,
+          title: Text(dialogContext.l10n.media_manifest_editTitle),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: urlController,
+                decoration: InputDecoration(
+                  labelText: dialogContext.l10n.media_manifest_urlLabel,
+                  errorText: linkError,
+                  errorMaxLines: 4,
+                ),
               ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: nameController,
+                decoration: InputDecoration(
+                  labelText: dialogContext.l10n.common_label_displayName,
+                ),
+              ),
+              const SizedBox(height: 16),
+              DropdownButtonFormField<int>(
+                key: const Key('manifestSubscriptionInterval'),
+                initialValue: interval,
+                decoration: InputDecoration(
+                  labelText: context.l10n.media_pollInterval_checkEvery,
+                ),
+                items: [
+                  for (final option in intervals)
+                    DropdownMenuItem(
+                      value: option.seconds,
+                      child: Text(option.label(context.l10n)),
+                    ),
+                ],
+                onChanged: (v) {
+                  if (v != null) interval = v;
+                },
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(dialogContext.l10n.common_action_cancel),
             ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: nameController,
-              decoration: InputDecoration(
-                labelText: dialogContext.l10n.common_label_displayName,
-              ),
-            ),
-            const SizedBox(height: 16),
-            DropdownButtonFormField<int>(
-              key: const Key('manifestSubscriptionInterval'),
-              initialValue: interval,
-              decoration: InputDecoration(
-                labelText: context.l10n.media_pollInterval_checkEvery,
-              ),
-              items: [
-                for (final option in intervals)
-                  DropdownMenuItem(
-                    value: option.seconds,
-                    child: Text(option.label(context.l10n)),
-                  ),
-              ],
-              onChanged: (v) {
-                if (v != null) interval = v;
+            FilledButton(
+              onPressed: () {
+                final link = urlController.text.trim();
+                if (album && SynologyShareLink.tryParseShareUrl(link) == null) {
+                  setDialogState(
+                    () => linkError =
+                        dialogContext.l10n.media_synologyAdd_notAShare,
+                  );
+                  return;
+                }
+                Navigator.of(dialogContext).pop(true);
               },
+              child: Text(dialogContext.l10n.common_action_save),
             ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(dialogContext.l10n.common_action_cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(dialogContext.l10n.common_action_save),
-          ),
-        ],
       ),
     );
     if (saved != true) return;
@@ -464,7 +483,7 @@ class _SubscriptionTile extends ConsumerWidget {
       final repo = ref.read(manifestSubscriptionRepositoryProvider);
       await repo.updateUrlAndDisplayName(
         sub.id,
-        manifestUrl: urlController.text,
+        manifestUrl: urlController.text.trim(),
         displayName: nameController.text.isEmpty ? null : nameController.text,
       );
       if (interval != sub.pollIntervalSeconds) {

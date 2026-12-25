@@ -351,6 +351,7 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
     var adopted = 0;
     var held = 0;
     var reused = false;
+    var switchedOn = false;
     var subscribe = false;
     String? shareUrl;
 
@@ -375,6 +376,7 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
             );
             final sub = await _subscriptionFor(preview, prepared.existing);
             reused = prepared.existing != null;
+            switchedOn = reused && !sub.isActive && preview.subscribe;
             committedSubscriptionId = sub.id;
             shareUrl = preview.url;
             subscribe = reused
@@ -436,6 +438,8 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
             // polls: the diver had no say in subscribing, and it would
             // import every photo again.
             deleteSubscription: !reused && (!subscribe || alwaysSubscribe),
+            // Likewise one it switched on again goes back to paused.
+            pauseSubscription: switchedOn && alwaysSubscribe,
             tookOverFrom: adopted > 0 ? shareUrl : null,
           ),
         ),
@@ -449,8 +453,12 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
   /// row. When the user opted into a real subscription (`Subscribe` ON),
   /// the subscription stays — only the imported entries are removed.
   ///
+  /// [pauseSubscription] is for a subscription that was paused until this
+  /// import switched it on: it is paused again, not removed.
+  ///
   /// [tookOverFrom] is the share whose import took rows of other albums
-  /// over: once its subscription is gone, those albums get them back.
+  /// over: once its subscription is gone or paused, those albums get them
+  /// back.
   ///
   /// [services] are read while the panel is mounted: Undo stays on screen
   /// after the page that imported was closed (the Synology add page returns
@@ -460,14 +468,17 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
     required List<String> mediaIds,
     required String subscriptionId,
     required bool deleteSubscription,
+    bool pauseSubscription = false,
     String? tookOverFrom,
   }) async {
     // The subscription first, or a poll in between imports the rows again.
     if (deleteSubscription) {
       await services.subscriptions.deleteById(subscriptionId);
+    } else if (pauseSubscription) {
+      await services.subscriptions.setActive(subscriptionId, false);
     }
     await services.deletion.deleteMultipleMedia(mediaIds);
-    if (deleteSubscription && tookOverFrom != null) {
+    if ((deleteSubscription || pauseSubscription) && tookOverFrom != null) {
       await services.poller?.pollOtherAlbumsOnNas(
         tookOverFrom,
         clock.now().toUtc(),

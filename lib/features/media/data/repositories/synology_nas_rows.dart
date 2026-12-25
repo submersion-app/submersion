@@ -134,12 +134,14 @@ class SynologyNasRows {
                   where(t),
             ))
             .get();
-    final nasPrefix = 'synology-nas|${link.nasKey}|';
     bool wanted(MediaData r) {
       final url = r.url;
-      final item = url == null ? null : synologyNasItemIdentity(url);
-      if (item == null || !item.startsWith(nasPrefix)) return false;
-      return items == null || items.contains(item);
+      final uri = url == null ? null : Uri.tryParse(url);
+      if (url == null || uri == null) return false;
+      final share = SynologyShareLink.tryParseApiUri(uri);
+      if (share?.nasKey != link.nasKey) return false;
+      final item = synologyNasItemIdentity(url);
+      return item != null && (items == null || items.contains(item));
     }
 
     return withOwners(db, [

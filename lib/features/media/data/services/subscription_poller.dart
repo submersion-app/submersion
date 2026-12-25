@@ -429,9 +429,10 @@ class SubscriptionPoller {
       }
     }
 
-    if (share != null &&
-        await _albums.dropLentRows(sub.id, share, parsed.entries)) {
-      droppedShared = true;
+    if (share != null) {
+      final lent = await _albums.reviewLentRows(sub.id, share, parsed.entries);
+      await _updateRows(lent.shown);
+      if (lent.dropped) droppedShared = true;
     }
 
     await _mergeDuplicates(sub.id);

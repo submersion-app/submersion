@@ -264,6 +264,42 @@ void main() {
     expect(poller.handOvers, [(url: _albumB, except: sub.id)]);
   });
 
+  testWidgets('Undo after adding a paused album again pauses it again', (
+    tester,
+  ) async {
+    final paused = await subscriptions.createSubscription(
+      manifestUrl: _albumB,
+      format: ManifestFormat.json,
+      isActive: false,
+    );
+    await import(tester, subscribe: true, addAlbumPage: true);
+    expect((await subscriptions.getById(paused.id))!.isActive, isTrue);
+
+    tester.widget<SnackBarAction>(find.byType(SnackBarAction)).onPressed();
+    await tester.pumpAndSettle();
+
+    expect((await subscriptions.getById(paused.id))!.isActive, isFalse);
+    expect(deletion.deleted, ['m0']);
+    expect(poller.handOvers, [(url: _albumB, except: paused.id)]);
+  });
+
+  testWidgets('Undo after adding an album that was on leaves it on', (
+    tester,
+  ) async {
+    final on = await subscriptions.createSubscription(
+      manifestUrl: _albumB,
+      format: ManifestFormat.json,
+    );
+    await import(tester, subscribe: true, addAlbumPage: true);
+
+    tester.widget<SnackBarAction>(find.byType(SnackBarAction)).onPressed();
+    await tester.pumpAndSettle();
+
+    expect((await subscriptions.getById(on.id))!.isActive, isTrue);
+    expect(deletion.deleted, ['m0']);
+    expect(poller.handOvers, isEmpty);
+  });
+
   testWidgets('Undo in the photo picker keeps an album the diver chose to '
       'subscribe to', (tester) async {
     await import(tester, subscribe: true, addAlbumPage: false);

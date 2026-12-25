@@ -26,6 +26,7 @@
 //   override marker").
 import 'package:flutter_riverpod/legacy.dart';
 
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/media/data/parsers/manifest_format.dart';
 import 'package:submersion/features/media/data/parsers/manifest_parse_result.dart';
 import 'package:submersion/features/media/data/services/manifest_fetch_service.dart';
@@ -136,6 +137,15 @@ class ManifestTabNotifier extends StateNotifier<ManifestTabState> {
 
   final ManifestFetchService _fetchService;
 
+  /// Counts what the user asked for: a read, an import, a reset. A read or
+  /// an import answers only while nothing was asked since, or a slow read of
+  /// one album would replace the one being added now.
+  int _request = 0;
+
+  bool _isCurrent(int request) => mounted && request == _request;
+
+  final _log = LoggerService.forClass(ManifestTabNotifier);
+
   /// Triggered by the Fetch button. Validates the URL, transitions to
   /// `Fetching`, then either `ShowingPreview` (success) or `Error`
   /// (any failure mode).
@@ -144,6 +154,7 @@ class ManifestTabNotifier extends StateNotifier<ManifestTabState> {
   /// while the photo picker's URL tab keeps a one-off import as its default.
   /// Passed per fetch, not kept here: a retry says it again.
   Future<void> fetch(String urlText, {bool subscribe = false}) async {
+    final request = ++_request;
     final trimmed = urlText.trim();
     final url = Uri.tryParse(trimmed);
     if (url == null || !url.hasScheme || !url.hasAuthority) {
@@ -153,6 +164,7 @@ class ManifestTabNotifier extends StateNotifier<ManifestTabState> {
     }
     state = ManifestTabFetching(trimmed);
     final outcome = await _fetchService.fetch(url);
+    if (!_isCurrent(request)) return;
     switch (outcome) {
       case ManifestFetchSuccess():
         state = ManifestTabShowingPreview(
@@ -187,9 +199,11 @@ class ManifestTabNotifier extends StateNotifier<ManifestTabState> {
   Future<void> changeFormatOverride(ManifestFormat? format) async {
     final current = state;
     if (current is! ManifestTabShowingPreview) return;
+    final request = ++_request;
     state = ManifestTabFetching(current.url);
     final url = Uri.parse(current.url);
     final outcome = await _fetchService.fetch(url, formatOverride: format);
+    if (!_isCurrent(request)) return;
     switch (outcome) {
       case ManifestFetchSuccess():
         state = ManifestTabShowingPreview(
@@ -237,12 +251,17 @@ class ManifestTabNotifier extends StateNotifier<ManifestTabState> {
 
   /// Drop back to the idle state (used by the panel's "try again" /
   /// reset path after an error).
-  void reset() => state = const ManifestTabIdle();
+  void reset() {
+    _request++;
+    state = const ManifestTabIdle();
+  }
 
   /// Shows [message] for [url] without reading it: a page that only takes
   /// a certain kind of link refuses the others before any request.
-  void refuse(String url, String message) =>
-      state = ManifestTabError(url: url, message: message);
+  void refuse(String url, String message) {
+    _request++;
+    state = ManifestTabError(url: url, message: message);
+  }
 
   /// Triggered by the Import button. Transitions
   /// `ShowingPreview` -> `Committing` -> `Idle` (success) or
@@ -260,11 +279,18 @@ class ManifestTabNotifier extends StateNotifier<ManifestTabState> {
   }) async {
     final s = state;
     if (s is! ManifestTabShowingPreview) return;
+    final request = ++_request;
     state = ManifestTabCommitting(s);
     try {
       await onCommit(s);
+      if (!_isCurrent(request)) return;
       state = const ManifestTabIdle();
-    } catch (e) {
+    } catch (e, stack) {
+      if (!_isCurrent(request)) {
+        // The panel shows something else by now, or is gone.
+        _log.warning('An import failed', error: e, stackTrace: stack);
+        return;
+      }
       // TODO(media): l10n
       state = ManifestTabError(url: s.url, message: '$e');
     }

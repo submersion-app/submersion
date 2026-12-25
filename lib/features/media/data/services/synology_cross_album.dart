@@ -9,14 +9,8 @@ import 'package:submersion/features/media/domain/value_objects/media_owners.dart
 
 /// The photo a Synology API URL names across every album of its NAS:
 /// origin and item id, without the share code (issue #5983). Null for any
-/// other URL.
-String? synologyNasItemIdentity(String url) {
-  final uri = Uri.tryParse(url);
-  if (uri == null) return null;
-  final link = SynologyShareLink.tryParseApiUri(uri);
-  final id = link == null ? null : SynologyShareLink.itemIdOf(uri);
-  return id == null ? null : 'synology-nas|${link!.nasKey}|$id';
-}
+/// other URL. The identity rows of one album are matched by, too.
+String? synologyNasItemIdentity(String url) => manifestItemIdentity(url);
 
 /// Who owns a row of another album, as far as this device knows.
 enum CrossAlbumOwner {

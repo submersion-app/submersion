@@ -27,6 +27,11 @@ and both forms reach the same albums. An id alone is not enough when the file
 name or the pixel size disagree (`manifestFilesDisagree`): a rebuilt Synology
 database gives its ids out again, and such a row is another photo.
 
+The rows of one album are matched with its entries by the same identity
+(`manifestItemIdentity`), also without the share code: a row can show its
+photo through another album's URL (see "Several divers in one logbook"), and
+its own album listing the photo again under a new key must find that row.
+
 ### Rule: a photo belongs to one album
 
 During a poll of subscription S (and during the first import from the
@@ -80,7 +85,13 @@ albums lost, whichever diver they belong to: S takes a row over where it has
 none for the photo, else the row keeps its album and gets S's URL
 (`planSynologyRestores`). The share code in the URL says who vouches for the
 row: the owning album's poll leaves it alone, and S marks it missing when it
-drops the photo.
+drops the photo. While S lists the photo, S's poll also writes a changed URL
+or capture time over the row, as over its own, and keeps the row's album and
+key (`reviewLentRows`).
+
+Such a row opens with S's password, not with its own album's. "Check now" on
+the photo therefore asks for the album whose share code is in the row's URL
+(`subscriptionOpening`).
 
 ### Merge copies that exist already
 
@@ -121,8 +132,14 @@ per-subscription check of #5404 is unchanged.
     (status, last poll, error, Poll now, edit, pause, delete);
   - "Add album": opens `SynologyAddAlbumPage`, which hosts the existing
     `ManifestModePanel` with share-specific labels. Paste, password if
-    needed, preview, subscribe; the panel already handles shares.
-  - an empty state when there are none.
+    needed, preview, subscribe; the panel already handles shares. Only the
+    link read last is shown: a slower read of an earlier one is dropped.
+    Undo removes an album this import added, and pauses one it switched on
+    again;
+  - Edit takes only a share link, as Add album does: any other link would
+    take the album off this page;
+  - an empty state when there are none;
+  - demo mode seals the page, as it seals Immich.
 - **Network sources** lists only the non-Synology subscriptions. A
   Synology subscription is recognised by its URL
   (`SynologyShareLink.tryParseShareUrl`), so no stored value changes and
