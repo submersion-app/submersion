@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/insights/domain/dive_spending.dart';
@@ -7,7 +8,8 @@ import 'package:submersion/features/trips/data/side_trip_sql.dart';
 import 'package:submersion/features/trips/data/trip_cost_dive_sql.dart';
 
 /// Reads what a diver spent on diving (issue #5286): their paid trip cost
-/// lines, the fills with a cost on their trips, and their dives' own costs.
+/// lines, the fills with a cost on their trips, the fill cards they bought
+/// (issue #6093), and their dives' own costs.
 /// Money counts whatever the statistics exclusions say: a dive left out of
 /// the averages still cost what it cost. Planned dives and open drafts
 /// never count, and neither does the own cost of a dive on a paid line: the
@@ -23,11 +25,20 @@ class DiveSpendingRepository {
       _db.tripCylinderEvents,
       _db.dives,
       _db.trips,
+      _db.equipment,
     ]),
   );
 
   static DateTime _utc(int ms) =>
       DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true);
+
+  /// The calendar day of a gear date, which is stored as local midnight,
+  /// held as UTC like the other sources' days: read as UTC, a card bought on
+  /// New Year's Day east of Greenwich would fall in the year before.
+  static DateTime _localDay(int ms) {
+    final local = DateTime.fromMillisecondsSinceEpoch(ms);
+    return DateTime.utc(local.year, local.month, local.day);
+  }
 
   /// The sources of [diverId]'s spending and the logged dives of each trip
   /// (its side trips' included), for the per-dive figure.
@@ -90,6 +101,19 @@ class DiveSpendingRepository {
           readsFrom: {_db.dives, _db.tripCostDives, _db.tripCosts, _db.trips},
         )
         .get();
+    // A card is spent when it is bought, not fill by fill. A shared one is
+    // its owner's money.
+    final cards = await _db
+        .customSelect(
+          'SELECT e.purchase_price AS amount, e.purchase_currency AS currency, '
+          'COALESCE(e.purchase_date, e.created_at) AS day, '
+          'e.seller_dive_center_id AS dive_center_id, NULL AS trip_id '
+          'FROM equipment e WHERE e.diver_id = ?1 AND e.type = ?2 '
+          "AND e.status <> 'wanted' AND e.purchase_price IS NOT NULL",
+          variables: [id, Variable.withString(EquipmentType.fillCard.name)],
+          readsFrom: {_db.equipment},
+        )
+        .get();
     final counts = await _db
         .customSelect(
           'SELECT t.id AS trip_id, COUNT(d.id) AS n FROM trips t '
@@ -114,10 +138,11 @@ class DiveSpendingRepository {
       String? diveId,
       int covered = 0,
       List<String> lineDiveIds = const [],
+      DateTime? date,
     }) => SpendingSource(
       amount: (r.data['amount'] as num).toDouble(),
       currency: r.data['currency'] as String?,
-      date: _utc(r.data['day'] as int),
+      date: date ?? _utc(r.data['day'] as int),
       centerId: r.data['dive_center_id'] as String?,
       tripId: r.data['trip_id'] as String?,
       diveId: diveId,
@@ -133,6 +158,7 @@ class DiveSpendingRepository {
             lineDiveIds: divesOfLine[r.data['id']] ?? const [],
           ),
         for (final r in fills) source(r),
+        for (final r in cards) source(r, date: _localDay(r.data['day'] as int)),
         for (final r in dives) source(r, diveId: r.data['id'] as String),
       ],
       loggedDivesByTrip: {

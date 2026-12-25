@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/insights/data/repositories/dive_spending_repository.dart';
@@ -124,6 +125,89 @@ void main() {
       );
       await db.delete(db.tripCostDives).go();
       await tick;
+    });
+  });
+
+  group('fill cards (#6093)', () {
+    /// A gear item of diver [owner]. Dates are stored as the local midnight
+    /// the date picker gives.
+    Future<void> item(
+      String id, {
+      String type = 'fillCard',
+      String owner = 'd1',
+      double? price = 75,
+      DateTime? bought,
+      String status = 'active',
+      String? center,
+    }) => db.customStatement(
+      'INSERT INTO equipment (id, diver_id, name, type, status, is_active, '
+      'purchase_price, purchase_currency, purchase_date, '
+      'seller_dive_center_id, created_at, updated_at) '
+      "VALUES ('$id', '$owner', '$id', '$type', '$status', 1, "
+      "${price ?? 'NULL'}, 'EUR', ${bought?.millisecondsSinceEpoch ?? 'NULL'}, "
+      "${center == null ? 'NULL' : "'$center'"}, "
+      '${DateTime(2025, 7, 1, 12).millisecondsSinceEpoch}, 0)',
+    );
+
+    test(
+      'a card counts once, on the day and at the shop it was bought',
+      () async {
+        await db.customStatement(
+          'INSERT INTO dive_centers (id, name, created_at, updated_at) '
+          "VALUES ('c1', 'Dive Shack', 0, 0)",
+        );
+        // New Year's Day where the diver is, whatever UTC says.
+        await item('card', bought: DateTime(2026), center: 'c1');
+
+        final source = (await DiveSpendingRepository().load(
+          'd1',
+        )).sources.single;
+        expect(source.amount, 75);
+        expect(source.currency, 'EUR');
+        expect(
+          (source.date.year, source.date.month, source.date.day),
+          (2026, 1, 1),
+        );
+        expect(source.centerId, 'c1');
+        expect(source.tripId, isNull);
+        expect(source.diveId, isNull);
+      },
+    );
+
+    test('with no purchase date it counts when it was added', () async {
+      await item('card');
+      final source = (await DiveSpendingRepository().load('d1')).sources.single;
+      expect((source.date.year, source.date.month), (2025, 7));
+    });
+
+    test('a spent card still counts; others\', wanted and other gear do '
+        'not', () async {
+      await item('retired', price: 10, status: 'retired');
+      await item('sold', price: 20, status: 'sold');
+      await item('wanted', price: 40, status: 'wanted');
+      await item('unpriced', price: null);
+      await item('theirs', price: 80, owner: 'd2');
+      await item('reg', price: 500, type: 'regulator');
+      // Shared with the diver: its owner paid for it.
+      await db.customStatement(
+        'INSERT INTO equipment_shares (id, equipment_id, diver_id, '
+        "created_at) VALUES ('s', 'theirs', 'd1', 0)",
+      );
+
+      final data = await DiveSpendingRepository().load('d1');
+      expect(data.sources.map((s) => s.amount), unorderedEquals([10, 20]));
+    });
+
+    test('ticks the report when a price changes', () async {
+      await item('card');
+      final ticks = <void>[];
+      final sub = DiveSpendingRepository().watchChanges().listen(ticks.add);
+      addTearDown(sub.cancel);
+      await (db.update(db.equipment)..where((t) => t.id.equals('card'))).write(
+        const EquipmentCompanion(purchasePrice: Value(90)),
+      );
+      await pumpEventQueue();
+      expect(ticks, isNotEmpty);
     });
   });
 }
