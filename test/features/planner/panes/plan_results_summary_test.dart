@@ -371,6 +371,36 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('a screen reader follows keyboard focus to the warnings', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester);
+    expect(
+      tester.getSemantics(find.bySemanticsLabel("Runtime: 51'")),
+      isSemantics(label: "Runtime: 51'", isButton: false, hasTapAction: false),
+    );
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Warnings: 1')),
+      isSemantics(
+        label: 'Warnings: 1',
+        isButton: true,
+        isFocusable: true,
+        isFocused: true,
+        hasTapAction: true,
+        hasFocusAction: true,
+      ),
+    );
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(find.byType(PlanWarningsSection), findsOneWidget);
+    handle.dispose();
+  });
+
   testWidgets('a warning that arrives while the sheet is open joins it', (
     tester,
   ) async {

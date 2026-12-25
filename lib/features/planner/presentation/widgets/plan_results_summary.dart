@@ -283,11 +283,12 @@ class _Metric extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final color = warning ? scheme.error : scheme.onSurface;
+    // One announcement per metric. The tap and the keyboard focus come from the
+    // InkWell, so only the texts and icons under it are left out.
     final metric = Semantics(
+      container: true,
       label: '$label: $value',
       button: onTap != null,
-      onTap: onTap,
-      excludeSemantics: true,
       child: Ink(
         decoration: BoxDecoration(
           color: warning
@@ -302,44 +303,50 @@ class _Metric extends StatelessWidget {
         ),
         child: InkWell(
           onTap: onTap,
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 64),
-            padding: const EdgeInsets.symmetric(
-              horizontal: _inset,
-              vertical: Spacing.s8,
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label.toUpperCase(),
-                  style: _labelStyle(
-                    theme,
-                  )?.copyWith(color: warning ? color : scheme.onSurfaceVariant),
-                ),
-                const SizedBox(height: 2),
-                Row(
-                  children: [
-                    if (warning) ...[
-                      Icon(
-                        Icons.warning_amber_rounded,
-                        size: _iconSize,
-                        color: color,
-                      ),
-                      const SizedBox(width: _iconGap),
-                    ],
-                    Flexible(
-                      child: Text(
-                        value,
-                        style: _valueStyle(theme)?.copyWith(color: color),
-                      ),
+          child: ExcludeSemantics(
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 64),
+              padding: const EdgeInsets.symmetric(
+                horizontal: _inset,
+                vertical: Spacing.s8,
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label.toUpperCase(),
+                    style: _labelStyle(theme)?.copyWith(
+                      color: warning ? color : scheme.onSurfaceVariant,
                     ),
-                    if (onTap != null)
-                      Icon(Icons.chevron_right, size: _iconSize, color: color),
-                  ],
-                ),
-              ],
+                  ),
+                  const SizedBox(height: 2),
+                  Row(
+                    children: [
+                      if (warning) ...[
+                        Icon(
+                          Icons.warning_amber_rounded,
+                          size: _iconSize,
+                          color: color,
+                        ),
+                        const SizedBox(width: _iconGap),
+                      ],
+                      Flexible(
+                        child: Text(
+                          value,
+                          style: _valueStyle(theme)?.copyWith(color: color),
+                        ),
+                      ),
+                      if (onTap != null)
+                        Icon(
+                          Icons.chevron_right,
+                          size: _iconSize,
+                          color: color,
+                        ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),
