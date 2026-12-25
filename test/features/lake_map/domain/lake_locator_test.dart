@@ -85,6 +85,23 @@ void main() {
     expect(only.outlines.map((o) => o.waterId), ['ch-a']);
   });
 
+  test('with thousands of waters it keeps exactly the listed outlines', () {
+    // Every second water is listed; outlines come for all of them and for
+    // one the manifest does not know at all.
+    final listed = [for (var i = 0; i < 4000; i += 2) 'ch-l$i'];
+    final many = LakeLocator(
+      manifest: _manifest(listed),
+      outlines: [
+        for (var i = 0; i < 4000; i++) _square('ch-l$i', 9.0),
+        _square('ch-unknown', 9.2),
+      ],
+    );
+    expect(many.outlines.map((o) => o.waterId), listed);
+    expect(many.outlineOf('ch-l1'), isNull);
+    expect(many.outlineOf('ch-l2')!.waterId, 'ch-l2');
+    expect(many.outlineOf('ch-unknown'), isNull);
+  });
+
   test('a water without an outline is never matched by its bbox alone', () {
     final noOutline = LakeLocator(manifest: _manifest(['ch-a']), outlines: []);
     expect(noOutline.waterAt(const GeoPoint(47.05, 9.05)), isNull);

@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:equatable/equatable.dart';
 
+import 'package:submersion/core/utils/off_isolate.dart';
+
 /// Why a lake pack manifest could not be used.
 enum LakePackManifestFailure {
   /// Not the shape this build expects.
@@ -250,12 +252,18 @@ class LakePackManifest extends Equatable {
     return null;
   }
 
-  LakeWater? waterById(String id) {
+  /// Built on first use and kept: a manifest lists thousands of waters, and
+  /// the lake locator asks once per outline (issue #6033). With a duplicate
+  /// id (which [parse] rejects) the first water wins, as a scan would.
+  late final Map<String, LakeWater> _watersById = () {
+    final byId = <String, LakeWater>{};
     for (final w in waters) {
-      if (w.id == id) return w;
+      byId.putIfAbsent(w.id, () => w);
     }
-    return null;
-  }
+    return byId;
+  }();
+
+  LakeWater? waterById(String id) => _watersById[id];
 
   LakePackManifest copyWith({
     int? schemaVersion,
@@ -282,6 +290,21 @@ class LakePackManifest extends Equatable {
     waters,
     outlines,
   ];
+
+  /// [parse] on a background isolate once [source] is large enough to stall
+  /// the UI (a release manifest is over a megabyte; issue #6032), inline
+  /// below that and on the web. A [LakePackManifestException] reaches the
+  /// caller as [parse] throws it.
+  static Future<LakePackManifest> parseOffIsolate(
+    String source, {
+    bool allowLoopbackHttp = false,
+    OffIsolateRunner runner = isolateRun,
+  }) => runOffIsolate(
+    () => parse(source, allowLoopbackHttp: allowLoopbackHttp),
+    bytes: source.length,
+    isExpected: (e) => e is LakePackManifestException,
+    runner: runner,
+  );
 
   /// Throws [LakePackManifestException] when [source] is not a manifest
   /// this build can use.
