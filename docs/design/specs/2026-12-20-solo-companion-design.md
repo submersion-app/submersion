@@ -101,10 +101,14 @@ swaps the two people's roles. Both copies must give the same answer, so:
   `COALESCE` keeps a null role from turning the `NOT` into null.
 - *Two links for one person, Solo and Buddy (legacy duplicates).* The Buddy
   link makes it a buddy dive, the safe reading.
-- *Large logs.* Two correlated `EXISTS` per dive (`has_linked` and
-  `is_solo`), each an index seek on `idx_dive_buddies_dive_id` that stops at
-  the first matching row. The linked names are read only on a dive with
-  free text, by the same index.
+- *Large logs.* Up to three correlated subqueries per dive where there was
+  one: `has_linked` as before, plus `is_solo` (only when the diver has no
+  own role) and `linked_names` (only on a dive with free text). Each is a
+  seek on `idx_dive_buddies_dive_id`; the names add a primary-key lookup per
+  linked person. The card's count reads `has_linked` once more than
+  before, and SQLite repeats the seek for each read. On 15,000 synthetic
+  dives, all with free text and one link, the count went from about 40 ms to
+  about 95 ms on a desktop.
 
 ## Out of scope
 
