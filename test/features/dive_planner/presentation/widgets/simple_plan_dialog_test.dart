@@ -291,24 +291,56 @@ void main() {
     expect(_createEnabled(tester), isFalse);
   });
 
-  // Text that is no whole number leaves the dialog on the depth from before
+  // Text that is no whole number leaves the dialog on the value from before
   // the edit, so creating a plan from it would swap the dive just as silently.
-  testWidgets('Create keeps the dialog open on an unreadable depth', (
+  testWidgets('Create stays off while a box is unreadable', (tester) async {
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+
+    for (final label in ['Depth:', 'Time:']) {
+      await tester.enterText(_field(label), '30.5');
+      await tester.pumpAndSettle();
+      expect(_text(tester, label), '30.5');
+      expect(_hasError(tester, label), isTrue);
+      expect(_createEnabled(tester), isFalse, reason: label);
+
+      // Leaving the box corrects nothing.
+      await tester.tap(_field(label == 'Time:' ? 'Depth:' : 'Time:'));
+      await tester.pumpAndSettle();
+      expect(_text(tester, label), '30.5');
+      expect(_createEnabled(tester), isFalse, reason: label);
+
+      // Emptying it does: an empty box stands for its earlier value.
+      await tester.enterText(_field(label), '');
+      await tester.pumpAndSettle();
+      expect(_createEnabled(tester), isTrue, reason: label);
+
+      await tester.enterText(_field(label), '30.5');
+      await tester.enterText(_field(label), '30');
+      await tester.pumpAndSettle();
+      expect(_createEnabled(tester), isTrue, reason: label);
+    }
+  });
+
+  testWidgets('a unit change leaves an unreadable depth to be corrected', (
     tester,
   ) async {
     await tester.pumpWidget(_harness());
     await tester.pumpAndSettle();
     final container = _container(tester);
-
     await tester.enterText(_field('Depth:'), '30.5');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Create'));
-    await tester.pumpAndSettle();
 
-    expect(find.byType(SimplePlanDialog), findsOneWidget);
-    expect(container.read(divePlanNotifierProvider).segments, isEmpty);
+    (container.read(settingsProvider.notifier) as _TestSettingsNotifier)
+        .receiveDepthUnit(DepthUnit.feet);
+    await tester.pumpAndSettle();
     expect(_text(tester, 'Depth:'), '30.5');
     expect(_hasError(tester, 'Depth:'), isTrue);
+    expect(_createEnabled(tester), isFalse);
+
+    await tester.enterText(_field('Depth:'), '100');
+    await tester.pumpAndSettle();
+    expect(_createEnabled(tester), isTrue);
   });
 
   // The bottom time includes the descent (#5183), so it must outlast it or

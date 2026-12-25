@@ -32,6 +32,7 @@ class PlanNumberField extends StatefulWidget {
     this.semanticsLabel,
     this.rangeText,
     this.outOfRangeText,
+    this.onUnreadableChanged,
   });
 
   /// Current value in display units; null shows the hint only.
@@ -69,11 +70,16 @@ class PlanNumberField extends StatefulWidget {
   /// then stays as typed with this message under it, and still reaches
   /// [onChanged]: the owner holds what the box shows and must not act on it
   /// while it is out of range. Text that is no number stays in the box too;
-  /// see [PlanNumberFieldState.isUnreadable].
+  /// see [onUnreadableChanged].
   ///
   /// Unless [allowEmpty], emptying the box reports the value from before the
   /// edit rather than null, and leaving it puts that value back.
   final String? outOfRangeText;
+
+  /// Told when a field with an [outOfRangeText] comes to hold text that is no
+  /// number, and when that text is gone. [onChanged] is silent about it, so
+  /// the owner holds a value the box does not show and must not act on it.
+  final ValueChanged<bool>? onUnreadableChanged;
 
   // Same box size as the planner altitude field. The unit sits outside
   // so every number box lines up; tweak [unitWidth] if a suffix clips.
@@ -99,11 +105,6 @@ class PlanNumberFieldState extends State<PlanNumberField> {
   /// message under the row: a red border alone says something is wrong but
   /// not what (#1900).
   bool _unreadable = false;
-
-  /// Whether the box holds text that is no number, which [PlanNumberField]'s
-  /// owner never hears about. A refusing field keeps such text through
-  /// [commit], so a submit button has to check this before using the value.
-  bool get isUnreadable => _unreadable;
 
   /// The last value inside the band when an edit began. A refusing field
   /// reports every digit, so by the time backspace has emptied the box its
@@ -138,7 +139,7 @@ class PlanNumberFieldState extends State<PlanNumberField> {
     }
     if (oldWidget.value != widget.value) {
       final newText = widget.value != null ? _seed(widget.value!) : '';
-      if (_controller.text != newText && !_alreadyReads(newText)) {
+      if (_controller.text != newText && !_keepsText(newText)) {
         _controller.text = newText;
         // The red border belonged to the text just replaced; a value from the
         // parent is one the plan holds. build() follows, so no setState.
@@ -176,15 +177,18 @@ class PlanNumberFieldState extends State<PlanNumberField> {
       (widget.min == null || value >= widget.min!) &&
       (widget.max == null || value <= widget.max!);
 
-  /// Whether a refusing field's text is the value [seeded] in another
-  /// spelling. It reports every number typed, so its owner answers "00" (100
-  /// on the way to 200) with 0: reseeding would take the caret mid-edit.
-  bool _alreadyReads(String seeded) {
+  /// Whether a refusing field's text stays when its value changes to one that
+  /// seeds as [seeded]. It does when it is that value in another spelling: the
+  /// field reports every number typed, so its owner answers "00" (100 on the
+  /// way to 200) with 0, and reseeding would take the caret mid-edit.
+  bool _keepsText(String seeded) {
     if (!_refusesOutOfRange) return false;
     // An empty box stands for the value and is refilled on commit.
     if (_controller.text.trim().isEmpty) return true;
     final typed = _parse(_controller.text);
-    return typed != null && _seed(typed) == seeded;
+    // Text that is no number is the diver's to correct. Clearing it here, in
+    // the middle of a build, could not be reported to the owner either.
+    return typed == null || _seed(typed) == seeded;
   }
 
   /// Whether [text], or the held value an empty box stands for, is outside
@@ -199,7 +203,9 @@ class PlanNumberFieldState extends State<PlanNumberField> {
   }
 
   void _setUnreadable(bool value) {
-    if (_unreadable != value) setState(() => _unreadable = value);
+    if (_unreadable == value) return;
+    setState(() => _unreadable = value);
+    widget.onUnreadableChanged?.call(value);
   }
 
   void _onChanged(String text) {

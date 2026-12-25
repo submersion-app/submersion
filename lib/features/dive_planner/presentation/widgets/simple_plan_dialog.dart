@@ -13,9 +13,10 @@ import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Simple dialog for creating a basic rectangular dive plan.
 ///
-/// Takes a depth (5-150 m) and a bottom time (up to 120 minutes) counted from
-/// leaving the surface, descent included (#5183). The ascent and any stops
-/// are computed by the planner.
+/// Takes a depth (5-150 m) and a bottom time (up to 120 minutes, or as long as
+/// a slower descent and a minute at depth take) counted from leaving the
+/// surface, descent included (#5183). The ascent and any stops are computed by
+/// the planner.
 ///
 /// A value outside its band is refused in view, never moved to the nearest
 /// end of it: that would plan a different dive from the one typed (#6016).
@@ -30,6 +31,11 @@ class _SimplePlanDialogState extends ConsumerState<SimplePlanDialog> {
   // What the boxes show, which can be outside the band until corrected.
   double _depth = 18;
   int _bottomTime = 45;
+
+  // Whether a box shows text that is no number. Its value above is then the
+  // one from before that text.
+  bool _depthUnreadable = false;
+  bool _timeUnreadable = false;
 
   final _depthField = GlobalKey<PlanNumberFieldState>();
   final _timeField = GlobalKey<PlanNumberFieldState>();
@@ -51,13 +57,8 @@ class _SimplePlanDialogState extends ConsumerState<SimplePlanDialog> {
     // Tapping Create on a touch screen leaves focus in whichever box was
     // being edited, so settle both the way leaving them would before reading
     // _depth and _bottomTime.
-    final fields = [_depthField.currentState, _timeField.currentState];
-    for (final field in fields) {
-      field?.commit();
-    }
-    // Neither value covers text that is no number, which its box is already
-    // reporting.
-    if (fields.any((field) => field?.isUnreadable ?? false)) return;
+    _depthField.currentState?.commit();
+    _timeField.currentState?.commit();
     ref
         .read(divePlanNotifierProvider.notifier)
         .addSimplePlan(maxDepth: _depth, bottomTimeMinutes: _bottomTime);
@@ -85,6 +86,9 @@ class _SimplePlanDialogState extends ConsumerState<SimplePlanDialog> {
     // A slow descent to a deep bottom can outlast the usual limit.
     final maxTime = math.max(_maxBottomTime, minTime);
     final timeInBand = _bottomTime >= minTime && _bottomTime <= maxTime;
+
+    final canCreate =
+        depthInBand && timeInBand && !_depthUnreadable && !_timeUnreadable;
 
     return AlertDialog(
       // The keyboard leaves a phone too little height for the whole dialog.
@@ -124,6 +128,7 @@ class _SimplePlanDialogState extends ConsumerState<SimplePlanDialog> {
             semanticsLabel: l10n.divePlanner_quickPlan_depthSemantics(
               units.formatDepth(_depth),
             ),
+            onUnreadableChanged: (v) => setState(() => _depthUnreadable = v),
             onChanged: (v) {
               if (v == null) return;
               setState(() => _depth = units.depthToMeters(v));
@@ -152,6 +157,7 @@ class _SimplePlanDialogState extends ConsumerState<SimplePlanDialog> {
             semanticsLabel: l10n.divePlanner_quickPlan_bottomTimeSemantics(
               _bottomTime,
             ),
+            onUnreadableChanged: (v) => setState(() => _timeUnreadable = v),
             onChanged: (v) {
               if (v == null) return;
               setState(() => _bottomTime = v.round());
@@ -214,7 +220,7 @@ class _SimplePlanDialogState extends ConsumerState<SimplePlanDialog> {
           child: Text(l10n.common_action_cancel),
         ),
         FilledButton(
-          onPressed: depthInBand && timeInBand ? _create : null,
+          onPressed: canCreate ? _create : null,
           child: Text(l10n.divePlanner_quickPlan_create),
         ),
       ],

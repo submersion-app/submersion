@@ -16,6 +16,7 @@ Widget _harness({
   bool allowEmpty = true,
   String? rangeText,
   String? outOfRangeText,
+  ValueChanged<bool>? onUnreadableChanged,
   Key? fieldKey,
 }) => testApp(
   locale: const Locale('en'),
@@ -34,6 +35,7 @@ Widget _harness({
         allowEmpty: allowEmpty,
         rangeText: rangeText,
         outOfRangeText: outOfRangeText,
+        onUnreadableChanged: onUnreadableChanged,
         onChanged: onChanged,
       ),
       const TextField(key: Key('elsewhere')),
@@ -386,7 +388,7 @@ void main() {
       required double? value,
       required ValueChanged<double?> onChanged,
       double min = 5,
-      Key? fieldKey,
+      ValueChanged<bool>? onUnreadableChanged,
     }) => _harness(
       value: value,
       min: min,
@@ -394,7 +396,7 @@ void main() {
       allowEmpty: false,
       rangeText: 'the band',
       outOfRangeText: 'outside the band',
-      fieldKey: fieldKey,
+      onUnreadableChanged: onUnreadableChanged,
       onChanged: onChanged,
     );
 
@@ -442,20 +444,28 @@ void main() {
     });
 
     testWidgets('keeps unreadable text and says so', (tester) async {
-      final key = GlobalKey<PlanNumberFieldState>();
+      final unreadable = <bool>[];
       await tester.pumpWidget(
-        harness(value: 9, fieldKey: key, onChanged: (_) {}),
+        harness(
+          value: 9,
+          onUnreadableChanged: unreadable.add,
+          onChanged: (_) {},
+        ),
       );
       await tester.pumpAndSettle();
-      expect(key.currentState!.isUnreadable, isFalse);
 
       await tester.enterText(find.byType(TextField).first, '9.5');
       await tester.tap(find.byKey(const Key('elsewhere')));
       await tester.pumpAndSettle();
 
-      expect(key.currentState!.isUnreadable, isTrue);
+      expect(unreadable, [true]);
       expect(_field(tester).controller!.text, '9.5');
       expect(find.text('the band'), findsNothing);
+
+      await tester.enterText(find.byType(TextField).first, '9');
+      await tester.pumpAndSettle();
+      expect(unreadable, [true, false]);
+      expect(find.text('the band'), findsOneWidget);
     });
 
     testWidgets('an emptied box comes back to the value held', (tester) async {

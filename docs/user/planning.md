@@ -154,11 +154,12 @@ elsewhere in the plan, does the editor just name it.
 For a quick start, choose **Quick Plan** from the menu: give a depth (5 to 150
 m, default 18) and a bottom time (up to 120 minutes, default 45), and it
 replaces the segments with a simple square dive. Each box shows the values it
-takes, and **Create** stays off while a value is outside them. The bottom time
-counts from leaving the surface to the start of the ascent, the descent
+takes, and **Create** stays off until both boxes hold one of them. The bottom
+time counts from leaving the surface to the start of the ascent, the descent
 included, the way the logbook and the dive tables count it, so it is at least
-the descent plus a minute at depth. **Plan as DPV mission** instead builds the
-profile from a scooter route.
+the descent plus a minute at depth. When a very slow descent makes that more
+than 120 minutes, the limit rises with it. **Plan as DPV mission** instead
+builds the profile from a scooter route.
 
 ### Cave and overhead dives
 
