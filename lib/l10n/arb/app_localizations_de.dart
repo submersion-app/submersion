@@ -7813,6 +7813,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveCenters_label_website => 'Website';
 
   @override
+  String get diveCenters_label_whatsapp => 'WhatsApp';
+
+  @override
+  String get diveCenters_whatsapp_hint => 'Mit Ländervorwahl, zum Beispiel +62';
+
+  @override
+  String get diveCenters_whatsapp_sameAsPhone => 'Wie Telefon';
+
+  @override
+  String get diveCenters_whatsapp_needsCountryCode =>
+      'WhatsApp braucht die vollständige Nummer mit Ländervorwahl, zum Beispiel +62 812 3456 7890';
+
+  @override
   String get diveCenters_label_permanentlyClosed => 'Dauerhaft geschlossen';
 
   @override
@@ -53203,6 +53216,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get enum_diveCenterField_phone => 'Telefon';
 
   @override
+  String get enum_diveCenterField_whatsapp => 'WhatsApp';
+
+  @override
   String get enum_diveCenterField_email => 'E-Mail';
 
   @override
@@ -53246,6 +53262,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get enum_diveCenterField_phone_short => 'Telefon';
+
+  @override
+  String get enum_diveCenterField_whatsapp_short => 'WhatsApp';
 
   @override
   String get enum_diveCenterField_email_short => 'E-Mail';

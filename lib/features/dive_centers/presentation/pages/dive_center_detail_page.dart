@@ -7,7 +7,10 @@ import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
+import 'package:submersion/core/icons/mdi_icons.dart';
+import 'package:submersion/core/util/whatsapp_uri.dart';
 import 'package:submersion/core/utils/number_display.dart';
+import 'package:submersion/features/dive_sites/presentation/helpers/site_link_launcher.dart';
 import 'package:submersion/features/change_log/presentation/widgets/change_log_history_menu_item.dart';
 import 'package:submersion/features/connections/domain/entities/connection_kind.dart';
 import 'package:submersion/features/connections/domain/entities/node_ref.dart';
@@ -322,7 +325,7 @@ class _HeaderSection extends StatelessWidget {
   }
 }
 
-class _ContactSection extends StatelessWidget {
+class _ContactSection extends ConsumerWidget {
   final DiveCenter center;
   final UnitFormatter units;
 
@@ -340,11 +343,12 @@ class _ContactSection extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final opens = center.fillOpensAt;
     final closes = center.fillClosesAt;
     final hasContact =
         center.phone != null ||
+        center.whatsapp != null ||
         center.email != null ||
         center.website != null ||
         (opens != null && closes != null);
@@ -375,6 +379,14 @@ class _ContactSection extends StatelessWidget {
               value: center.phone!,
               onTap: () => _launchPhone(center.phone!),
               onLongPress: () => _copyToClipboard(context, center.phone!),
+            ),
+          if (center.whatsapp case final whatsapp?)
+            _ContactTile(
+              icon: MdiIcons.whatsapp,
+              label: context.l10n.diveCenters_label_whatsapp,
+              value: whatsapp,
+              onTap: () => _openWhatsApp(context, ref, whatsapp),
+              onLongPress: () => _copyToClipboard(context, whatsapp),
             ),
           if (center.email != null)
             _ContactTile(
@@ -414,6 +426,21 @@ class _ContactSection extends StatelessWidget {
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri);
     }
+  }
+
+  /// Opens the chat with [number], or says what is missing from it.
+  Future<void> _openWhatsApp(
+    BuildContext context,
+    WidgetRef ref,
+    String number,
+  ) async {
+    final uri = whatsAppUri(number);
+    if (uri != null) return openSiteLink(context, ref, uri);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(context.l10n.diveCenters_whatsapp_needsCountryCode),
+      ),
+    );
   }
 
   Future<void> _launchEmail(String email) async {
