@@ -53,10 +53,13 @@ FORBIDDEN_NAMES = re.compile(
 # Local absolute paths, which show where and under which name a checkout
 # lives, and e-mail addresses. Any drive-letter path; POSIX paths with at
 # least two folders, not after a scheme or host (URLs) and not CI's
-# /home/runner/; repository paths are relative and never match.
+# /home/runner/; repository paths are relative and never match. A home folder
+# names a person, so it counts wherever it starts (`HOME=/home/x`,
+# `file:///home/x`) and without anything after the name.
 FORBIDDEN_PERSONAL = re.compile(
     r"((?<![\w])[A-Za-z]:[\\/][^\s`]*|"
     r"(?<![\w.:/~-])/(?!home/runner/)[A-Za-z][\w.-]*/[\w.-]+/|"
+    r"(?<![\w.~-])/(?:Users|home)/(?!runner(?![\w-]))\w|"
     r"\b[\w.+-]+@[\w-]+\.[A-Za-z]{2,}\b)"
 )
 # A bare @name would notify a GitHub user; Dart annotations look the same.

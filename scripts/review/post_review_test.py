@@ -160,6 +160,12 @@ class ProblemsTest(unittest.TestCase):
             "see C:/work/project-x/lib/a.dart",
             "see D:\\dev\\project\\repo",
             "see /srv/checkouts/repo/lib",
+            "the default is /Users/someone",
+            "the default is /home/someone.",
+            "set HOME=/home/someone",
+            "open file:///home/someone/x/y",
+            "PATH=/usr/bin:/Users/someone",
+            "log in /home/runner-up/x",
         ):
             with self.subTest(text=text):
                 self.assertTrue(post.problems([text]))
@@ -201,6 +207,10 @@ class ProblemsTest(unittest.TestCase):
             "reads $CLAUDE_CONFIG_DIR first",
             "calls repos/o/n/users/x via the API",
             "CI writes to /home/runner/work",
+            "CI's home is /home/runner.",
+            "HOME=/home/runner",
+            "lib/features/home/presentation/home_page.dart",
+            "see https://example.org/home/page",
         ):
             with self.subTest(text=text):
                 self.assertEqual(post.problems([text]), [])
