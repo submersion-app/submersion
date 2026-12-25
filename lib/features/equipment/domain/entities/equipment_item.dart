@@ -4,6 +4,7 @@ import 'package:submersion/features/equipment/domain/entities/equipment_catalogu
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
+import 'package:submersion/features/equipment/domain/entities/fill_gas_kind.dart';
 
 /// Diving equipment entity
 class EquipmentItem extends Equatable {
@@ -116,6 +117,29 @@ class EquipmentItem extends Equatable {
   int? get cellSlot {
     final slot = attrNum(EquipmentAttrKeys.cellSlot)?.round();
     return slot != null && slot >= 1 && slot <= 6 ? slot : null;
+  }
+
+  /// The fills a fill card was sold with (issue #6093), or null when unset or
+  /// below one, which no card is.
+  int? get fillCapacity {
+    final fills = attrNum(EquipmentAttrKeys.fillCapacity)?.round();
+    return fills != null && fills >= 1 ? fills : null;
+  }
+
+  /// The gas a fill card pays for; any gas when unset.
+  FillGasKind get fillGasKind =>
+      FillGasKind.fromKey(attrText(EquipmentAttrKeys.fillGasKind));
+
+  /// The fills used from a card that are on no logged dive.
+  int get otherFillsUsed {
+    final fills = attrNum(EquipmentAttrKeys.otherFillsUsed)?.round() ?? 0;
+    return fills < 0 ? 0 : fills;
+  }
+
+  /// The last day a fill card can be used, as the local day picked.
+  DateTime? get fillCardExpiresOn {
+    final ms = attrNum(EquipmentAttrKeys.expiresOn);
+    return ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms.round());
   }
 
   /// When a child item was installed in its parent; the parent's dives on or

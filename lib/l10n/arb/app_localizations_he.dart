@@ -46778,6 +46778,18 @@ class AppLocalizationsHe extends AppLocalizations {
   String get attrLabel_rechargeable => 'נטענת';
 
   @override
+  String get attrLabel_fill_capacity => 'מספר מילויים';
+
+  @override
+  String get attrLabel_fill_gas_kind => 'גז';
+
+  @override
+  String get attrLabel_other_fills_used => 'מילויים אחרים שנוצלו';
+
+  @override
+  String get attrLabel_expires_on => 'בתוקף עד';
+
+  @override
   String get attrLabel_battery_type => 'סוללה';
 
   @override
@@ -47391,6 +47403,18 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get attrChoice_battery_type_lithium_primary => 'ליתיום (לא נטענת)';
+
+  @override
+  String get attrChoice_fill_gas_kind_air => 'אוויר';
+
+  @override
+  String get attrChoice_fill_gas_kind_nitrox => 'ניטרוקס';
+
+  @override
+  String get attrChoice_fill_gas_kind_trimix => 'טרימיקס';
+
+  @override
+  String get attrChoice_fill_gas_kind_any => 'כל גז';
 
   @override
   String get attrChoice_motor_type_brushless => 'ללא מברשות';

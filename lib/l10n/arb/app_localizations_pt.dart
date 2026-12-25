@@ -47906,6 +47906,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get attrLabel_rechargeable => 'Recarregável';
 
   @override
+  String get attrLabel_fill_capacity => 'Cargas';
+
+  @override
+  String get attrLabel_fill_gas_kind => 'Gás';
+
+  @override
+  String get attrLabel_other_fills_used => 'Outras cargas usadas';
+
+  @override
+  String get attrLabel_expires_on => 'Expira em';
+
+  @override
   String get attrLabel_battery_type => 'Bateria';
 
   @override
@@ -48524,6 +48536,18 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get attrChoice_battery_type_lithium_primary =>
       'Lítio (não recarregável)';
+
+  @override
+  String get attrChoice_fill_gas_kind_air => 'Ar';
+
+  @override
+  String get attrChoice_fill_gas_kind_nitrox => 'Nitrox';
+
+  @override
+  String get attrChoice_fill_gas_kind_trimix => 'Trimix';
+
+  @override
+  String get attrChoice_fill_gas_kind_any => 'Qualquer gás';
 
   @override
   String get attrChoice_motor_type_brushless => 'Sem escovas';

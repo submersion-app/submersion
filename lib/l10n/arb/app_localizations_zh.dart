@@ -45009,6 +45009,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get attrLabel_rechargeable => '可充电';
 
   @override
+  String get attrLabel_fill_capacity => '充气次数';
+
+  @override
+  String get attrLabel_fill_gas_kind => '气体';
+
+  @override
+  String get attrLabel_other_fills_used => '其他已用次数';
+
+  @override
+  String get attrLabel_expires_on => '到期日';
+
+  @override
   String get attrLabel_battery_type => '电池';
 
   @override
@@ -45622,6 +45634,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get attrChoice_battery_type_lithium_primary => '锂（不可充电）';
+
+  @override
+  String get attrChoice_fill_gas_kind_air => '空气';
+
+  @override
+  String get attrChoice_fill_gas_kind_nitrox => '高氧空气';
+
+  @override
+  String get attrChoice_fill_gas_kind_trimix => '三混气';
+
+  @override
+  String get attrChoice_fill_gas_kind_any => '任意气体';
 
   @override
   String get attrChoice_motor_type_brushless => '无刷';

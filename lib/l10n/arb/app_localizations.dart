@@ -74395,6 +74395,30 @@ abstract class AppLocalizations {
   /// **'Rechargeable'**
   String get attrLabel_rechargeable;
 
+  /// No description provided for @attrLabel_fill_capacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Fills'**
+  String get attrLabel_fill_capacity;
+
+  /// No description provided for @attrLabel_fill_gas_kind.
+  ///
+  /// In en, this message translates to:
+  /// **'Gas'**
+  String get attrLabel_fill_gas_kind;
+
+  /// No description provided for @attrLabel_other_fills_used.
+  ///
+  /// In en, this message translates to:
+  /// **'Other fills used'**
+  String get attrLabel_other_fills_used;
+
+  /// No description provided for @attrLabel_expires_on.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires'**
+  String get attrLabel_expires_on;
+
   /// No description provided for @attrLabel_battery_type.
   ///
   /// In en, this message translates to:
@@ -75612,6 +75636,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Lithium (non-rechargeable)'**
   String get attrChoice_battery_type_lithium_primary;
+
+  /// No description provided for @attrChoice_fill_gas_kind_air.
+  ///
+  /// In en, this message translates to:
+  /// **'Air'**
+  String get attrChoice_fill_gas_kind_air;
+
+  /// No description provided for @attrChoice_fill_gas_kind_nitrox.
+  ///
+  /// In en, this message translates to:
+  /// **'Nitrox'**
+  String get attrChoice_fill_gas_kind_nitrox;
+
+  /// No description provided for @attrChoice_fill_gas_kind_trimix.
+  ///
+  /// In en, this message translates to:
+  /// **'Trimix'**
+  String get attrChoice_fill_gas_kind_trimix;
+
+  /// No description provided for @attrChoice_fill_gas_kind_any.
+  ///
+  /// In en, this message translates to:
+  /// **'Any gas'**
+  String get attrChoice_fill_gas_kind_any;
 
   /// No description provided for @attrChoice_motor_type_brushless.
   ///

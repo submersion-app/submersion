@@ -48684,6 +48684,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get attrLabel_rechargeable => 'قابلة لإعادة الشحن';
 
   @override
+  String get attrLabel_fill_capacity => 'عدد التعبئات';
+
+  @override
+  String get attrLabel_fill_gas_kind => 'الغاز';
+
+  @override
+  String get attrLabel_other_fills_used => 'تعبئات أخرى مستخدمة';
+
+  @override
+  String get attrLabel_expires_on => 'تنتهي في';
+
+  @override
   String get attrLabel_battery_type => 'البطارية';
 
   @override
@@ -49298,6 +49310,18 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get attrChoice_battery_type_lithium_primary =>
       'ليثيوم (غير قابلة لإعادة الشحن)';
+
+  @override
+  String get attrChoice_fill_gas_kind_air => 'هواء';
+
+  @override
+  String get attrChoice_fill_gas_kind_nitrox => 'نيتروكس';
+
+  @override
+  String get attrChoice_fill_gas_kind_trimix => 'ترايمكس';
+
+  @override
+  String get attrChoice_fill_gas_kind_any => 'أي غاز';
 
   @override
   String get attrChoice_motor_type_brushless => 'بدون فرشات';

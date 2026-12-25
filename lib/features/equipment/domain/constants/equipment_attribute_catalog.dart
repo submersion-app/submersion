@@ -196,6 +196,12 @@ abstract final class EquipmentAttrKeys {
   static const installedDate = 'installed_date';
   static const rechargeable = 'rechargeable';
 
+  // Fill cards (issue #6093).
+  static const fillCapacity = 'fill_capacity';
+  static const fillGasKind = 'fill_gas_kind';
+  static const otherFillsUsed = 'other_fills_used';
+  static const expiresOn = 'expires_on';
+
   // DPV mission planning (issue #2086). The three existing keys are named
   // here so the planner never spells a raw string; the two tow factors are
   // new and default when absent (see ScooterSpec).
@@ -244,6 +250,11 @@ class EquipmentAttributeDef {
   /// stands on its own.
   final AttributeDependency? shownWhen;
 
+  /// Whether a date may be ahead of today. Most record something that has
+  /// happened (a hydro test, an install) and stop at today; a fill card's
+  /// expiry (issue #6093) is ahead.
+  final bool allowsFutureDate;
+
   const EquipmentAttributeDef({
     required this.key,
     required this.kind,
@@ -253,6 +264,7 @@ class EquipmentAttributeDef {
     this.metricOnly = false,
     this.dualScale = false,
     this.shownWhen,
+    this.allowsFutureDate = false,
   });
 }
 
@@ -1145,7 +1157,35 @@ abstract final class EquipmentAttributeCatalog {
         kind: AttributeKind.flag,
       ),
     ],
+    EquipmentType.fillCard: [
+      EquipmentAttributeDef(
+        key: EquipmentAttrKeys.fillCapacity,
+        kind: AttributeKind.number,
+      ),
+      // The options are FillGasKind's names.
+      EquipmentAttributeDef(
+        key: EquipmentAttrKeys.fillGasKind,
+        kind: AttributeKind.choice,
+        choiceKeys: ['air', 'nitrox', 'trimix', 'any'],
+      ),
+      EquipmentAttributeDef(
+        key: EquipmentAttrKeys.otherFillsUsed,
+        kind: AttributeKind.number,
+      ),
+      EquipmentAttributeDef(
+        key: EquipmentAttrKeys.expiresOn,
+        kind: AttributeKind.date,
+        allowsFutureDate: true,
+      ),
+    ],
     EquipmentType.other: [],
+  };
+
+  /// Universal attributes a fill card (issue #6093) has no use for: it never
+  /// goes in the water.
+  static const Set<String> _notOnFillCards = {
+    EquipmentAttrKeys.buoyancyKg,
+    EquipmentAttrKeys.dryWeightKg,
   };
 
   /// Curated attributes for [type]: type-specific first, then universal,
@@ -1154,7 +1194,10 @@ abstract final class EquipmentAttributeCatalog {
   /// [EquipmentAttributeDef.group].
   static List<EquipmentAttributeDef> attributesFor(EquipmentType type) => [
     ...(_byType[type] ?? const []),
-    ...universal,
+    if (type == EquipmentType.fillCard)
+      ...universal.where((d) => !_notOnFillCards.contains(d.key))
+    else
+      ...universal,
     ...purchase,
     ...ownership,
     if (!_noAppearance.contains(type)) ...appearance,

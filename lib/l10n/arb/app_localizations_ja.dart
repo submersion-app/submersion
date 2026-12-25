@@ -45805,6 +45805,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get attrLabel_rechargeable => '充電式';
 
   @override
+  String get attrLabel_fill_capacity => '充填回数';
+
+  @override
+  String get attrLabel_fill_gas_kind => 'ガス';
+
+  @override
+  String get attrLabel_other_fills_used => 'その他の使用済み充填';
+
+  @override
+  String get attrLabel_expires_on => '有効期限';
+
+  @override
   String get attrLabel_battery_type => 'バッテリー';
 
   @override
@@ -46418,6 +46430,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get attrChoice_battery_type_lithium_primary => 'リチウム（充電不可）';
+
+  @override
+  String get attrChoice_fill_gas_kind_air => '空気';
+
+  @override
+  String get attrChoice_fill_gas_kind_nitrox => 'ナイトロックス';
+
+  @override
+  String get attrChoice_fill_gas_kind_trimix => 'トライミックス';
+
+  @override
+  String get attrChoice_fill_gas_kind_any => 'すべてのガス';
 
   @override
   String get attrChoice_motor_type_brushless => 'ブラシレス';
