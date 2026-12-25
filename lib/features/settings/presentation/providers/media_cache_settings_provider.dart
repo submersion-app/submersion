@@ -4,7 +4,34 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/media/data/media_cache_settings.dart';
 import 'package:submersion/features/media/data/network_cache_config.dart';
+import 'package:submersion/features/media_store/data/media_cache_store.dart';
 import 'package:submersion/features/settings/presentation/providers/serial_preference_writes.dart';
+
+/// How emptying the thumbnail disk cache went (issue #6008).
+enum EmptyDiskCacheStatus {
+  /// Every file and index row is gone.
+  emptied,
+
+  /// A file held open elsewhere (a locked file on Windows) survived. It is
+  /// still in the index, and the space freed is less than the pool held.
+  partlyEmptied,
+
+  /// Nothing could be emptied, or there is no cache to empty.
+  failed,
+}
+
+/// The outcome of emptying the thumbnail disk cache (issue #6008).
+class EmptyDiskCacheResult {
+  const EmptyDiskCacheResult(this.status, {this.freedBytes = 0});
+
+  static const failed = EmptyDiskCacheResult(EmptyDiskCacheStatus.failed);
+
+  final EmptyDiskCacheStatus status;
+
+  /// What this clear freed, measured by the clear itself: zero when the
+  /// pool was already empty, as for a second tap racing the first.
+  final int freedBytes;
+}
 
 /// The media cache sizes: how much decoded image is kept in memory and how
 /// much thumbnail is kept on disk (issue #3337).
@@ -22,7 +49,7 @@ class MediaCacheSettingsNotifier extends StateNotifier<MediaCacheSettings>
     SharedPreferences prefs, {
     void Function(int bytes)? applyMemoryCap,
     Future<void> Function()? onDiskCapChanged,
-    Future<void> Function()? onEmptyDiskCache,
+    Future<PoolClearResult> Function()? onEmptyDiskCache,
   }) : _prefs = prefs,
        _applyMemoryCap = applyMemoryCap ?? _applyToImageCache,
        _onDiskCapChanged = onDiskCapChanged,
@@ -43,7 +70,9 @@ class MediaCacheSettingsNotifier extends StateNotifier<MediaCacheSettings>
   final SharedPreferences? _prefs;
   final void Function(int bytes) _applyMemoryCap;
   final Future<void> Function()? _onDiskCapChanged;
-  final Future<void> Function()? _onEmptyDiskCache;
+
+  /// Empties the pool and says what it freed (see `emptyThumbnailCache`).
+  final Future<PoolClearResult> Function()? _onEmptyDiskCache;
   final _log = LoggerService.forClass(MediaCacheSettingsNotifier);
 
   static void _applyToImageCache(int bytes) =>
@@ -68,22 +97,27 @@ class MediaCacheSettingsNotifier extends StateNotifier<MediaCacheSettings>
     await _persist(kMediaMemoryCacheMbKey, snapped);
   }
 
-  /// Empties the thumbnail disk cache. True when it was emptied; false when
-  /// it could not be, or there is no cache behind this notifier. Never
-  /// throws: the caller is a button.
-  Future<bool> emptyDiskCache() async {
+  /// Empties the thumbnail disk cache. [EmptyDiskCacheResult.failed] when it
+  /// could not be, or there is no cache behind this notifier. Never throws:
+  /// the caller is a button.
+  Future<EmptyDiskCacheResult> emptyDiskCache() async {
     final empty = _onEmptyDiskCache;
-    if (empty == null) return false;
+    if (empty == null) return EmptyDiskCacheResult.failed;
     try {
-      await empty();
-      return true;
+      final result = await empty();
+      return EmptyDiskCacheResult(
+        result.complete
+            ? EmptyDiskCacheStatus.emptied
+            : EmptyDiskCacheStatus.partlyEmptied,
+        freedBytes: result.freedBytes,
+      );
     } on Object catch (e, stackTrace) {
       _log.warning(
         'Could not empty the thumbnail cache',
         error: e,
         stackTrace: stackTrace,
       );
-      return false;
+      return EmptyDiskCacheResult.failed;
     }
   }
 

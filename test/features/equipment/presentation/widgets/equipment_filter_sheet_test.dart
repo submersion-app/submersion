@@ -137,6 +137,18 @@ void main() {
       expect(_isSelected(tester, _typeChip(null)), isFalse);
     });
 
+    testWidgets('offers a Not owned status (#3326)', (tester) async {
+      _useTallSurface(tester);
+      final container = await _container();
+
+      await _openSheet(tester, container);
+      final chip = _statusChip(EquipmentStatus.rental);
+      expect(
+        find.descendant(of: chip, matching: find.text('Not owned')),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('offers only the categories the diver owns', (tester) async {
       _useTallSurface(tester);
       final container = await _container();

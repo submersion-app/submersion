@@ -48,6 +48,7 @@ void main() {
               _item('Regulator'),
               _item('Retired reg', status: EquipmentStatus.retired),
               _item('Wish reg', status: EquipmentStatus.wanted),
+              _item('Rental reg', status: EquipmentStatus.rental),
             ],
           ),
         ],
@@ -153,6 +154,7 @@ void main() {
 
     expect(find.text('Retired reg'), findsWidgets);
     expect(find.text('Wish reg'), findsNothing);
+    expect(find.text('Rental reg'), findsNothing);
   });
 
   testWidgets('costs can be turned off', (tester) async {

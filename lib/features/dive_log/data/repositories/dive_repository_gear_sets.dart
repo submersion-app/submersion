@@ -27,12 +27,8 @@ extension DiveGearSets on DiveRepository {
           'WHERE inc.set_id IN ($placeholders) '
           'AND inc.included_set_id != inc.set_id'
           ') m JOIN equipment g ON g.id = m.equipment_id '
-          'WHERE g.status != ? ORDER BY m.equipment_id',
-          variables: [
-            ...variables,
-            ...variables,
-            Variable<String>(EquipmentStatus.wanted.name),
-          ],
+          'WHERE NOT ${outsideKitSql('g')} ORDER BY m.equipment_id',
+          variables: [...variables, ...variables],
           readsFrom: {
             _db.equipmentSetItems,
             _db.equipmentSetIncludes,

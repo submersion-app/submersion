@@ -186,36 +186,45 @@ void main() {
       expect(await updatedAtOf('a'), stamp);
     });
 
-    test('a member on the wishlist stays off the dive (#2025)', () async {
-      await db
-          .into(db.equipment)
-          .insert(
-            EquipmentCompanion.insert(
-              id: 'wish',
-              name: 'wish',
-              type: 'computer',
-              createdAt: 1,
-              updatedAt: 1,
-              diverId: const Value('d1'),
-              status: const Value('wanted'),
-            ),
-          );
-      await db
-          .into(db.equipmentSetItems)
-          .insert(
-            EquipmentSetItemsCompanion.insert(
-              setId: 'warm',
-              equipmentId: 'wish',
-            ),
-          );
+    for (final (status, isActive) in [
+      ('wanted', true),
+      ('rental', false),
+      ('rental', true),
+    ]) {
+      final joins = status == 'rental' && isActive;
+      test('a $status member, active: $isActive, joins the dive: $joins '
+          '(#2025, #3326)', () async {
+        await db
+            .into(db.equipment)
+            .insert(
+              EquipmentCompanion.insert(
+                id: 'wish',
+                name: 'wish',
+                type: 'computer',
+                createdAt: 1,
+                updatedAt: 1,
+                diverId: const Value('d1'),
+                status: Value(status),
+                isActive: Value(isActive),
+              ),
+            );
+        await db
+            .into(db.equipmentSetItems)
+            .insert(
+              EquipmentSetItemsCompanion.insert(
+                setId: 'warm',
+                equipmentId: 'wish',
+              ),
+            );
 
-      await repo.bulkAddEquipmentSets(['a'], ['warm']);
+        await repo.bulkAddEquipmentSets(['a'], ['warm']);
 
-      expect(
-        (await rowsOf('a')).keys,
-        unorderedEquals(['reg', 'first', 'bcd']),
-      );
-    });
+        expect(
+          (await rowsOf('a')).keys,
+          unorderedEquals(['reg', 'first', 'bcd', if (joins) 'wish']),
+        );
+      });
+    }
 
     test('an empty set or no set changes nothing', () async {
       expect(await repo.bulkAddEquipmentSets(['a'], ['empty']), isEmpty);
