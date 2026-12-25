@@ -2,10 +2,6 @@ import 'package:submersion/features/equipment/domain/entities/equipment_item.dar
 import 'package:submersion/features/equipment/domain/services/fill_card_usage.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
-/// How many days before it expires a fill card starts saying so (issue
-/// #6093), and when its first reminder comes.
-const int kFillCardExpiryNoticeDays = 30;
-
 /// What is left on a card: "5 of 8 left", "Used up", "Used up, 1 over", or
 /// "3 used" for a card whose capacity is not known.
 String fillCardLeftText(AppLocalizations l10n, FillCardUsage usage) {

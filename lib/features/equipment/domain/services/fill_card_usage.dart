@@ -78,6 +78,10 @@ class FillCardUsage extends Equatable {
   ];
 }
 
+/// How many days before it expires a fill card starts saying so, and when
+/// its first reminder comes.
+const int kFillCardExpiryNoticeDays = 30;
+
 /// Whether [card] is one the diver still holds: in the kit and not lost.
 /// Whether it has a fill left is [FillCardUsage.usedUp].
 bool isFillCardInUse(EquipmentItem card) =>

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/notification_service.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
+import 'package:submersion/features/equipment/data/repositories/fill_card_repository.dart';
 import 'package:submersion/features/equipment/data/repositories/service_kind_repository.dart';
 import 'package:submersion/features/equipment/data/repositories/service_record_repository.dart';
 import 'package:submersion/features/equipment/data/repositories/service_schedule_repository.dart';
@@ -10,6 +11,9 @@ import 'package:submersion/features/equipment/data/services/loaded_service_clock
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/entities/service_clock_status.dart';
 import 'package:submersion/features/equipment/domain/entities/service_kind.dart';
+import 'package:submersion/features/equipment/domain/services/fill_card_reminder_plan.dart';
+import 'package:submersion/features/equipment/domain/services/fill_card_usage.dart';
+import 'package:submersion/features/equipment/presentation/utils/fill_card_text.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_draft_repository.dart';
 import 'package:submersion/features/notifications/data/repositories/scheduled_notification_repository.dart';
@@ -37,6 +41,7 @@ class NotificationScheduler {
   final TripRepository _tripRepository;
   final ScheduledNotificationRepository _scheduledNotificationRepository;
   final DocumentRepository _documentRepository;
+  final FillCardRepository _fillCards;
   final DiveDraftRepository _drafts;
   final Future<bool> Function() _draftRemindersOn;
 
@@ -59,12 +64,14 @@ class NotificationScheduler {
     TripRepository? tripRepository,
     ScheduledNotificationRepository? scheduledNotificationRepository,
     DocumentRepository? documentRepository,
+    FillCardRepository? fillCardRepository,
     DiveDraftRepository? draftRepository,
     Future<bool> Function()? draftRemindersOn,
     DateTime Function()? clock,
     Stream<Map<String, Set<String>>>? clearanceDeletes,
   }) : _clearanceDeletes = clearanceDeletes ?? ClearanceDeleteEvents.stream,
        _documentRepository = documentRepository ?? DocumentRepository(),
+       _fillCards = fillCardRepository ?? FillCardRepository(),
        _drafts = draftRepository ?? DiveDraftRepository(),
        _draftRemindersOn = draftRemindersOn ?? _draftRemindersSwitch,
        _clock = clock ?? DateTime.now,
@@ -138,6 +145,8 @@ class NotificationScheduler {
     );
 
     await _scheduleDocumentReminders(settings: settings, diverId: diverId);
+
+    await updateFillCardReminders(settings: settings, diverId: diverId);
 
     await updateDraftReminders(settings: settings, diverId: diverId);
 
@@ -655,6 +664,68 @@ class NotificationScheduler {
         stage: r.stage,
         scheduledDate: r.fireAt,
       );
+    }
+  }
+
+  /// Sets the expiry reminders of the fill cards (issue #6093) [diverId]
+  /// owns to what each card calls for now, and cancels those of cards gone,
+  /// retired or used up since, here or on another device. A card shared with
+  /// the diver reminds its owner, on the owner's device.
+  Future<void> updateFillCardReminders({
+    required AppSettings settings,
+    String? diverId,
+  }) async {
+    if (DemoModeGate.instance.isActive) return;
+    final pending = await _notificationService.pendingFillCardReminders();
+    final cards = <String, EquipmentItem>{
+      for (final item in await _equipmentRepository.getAllEquipment(
+        diverId: diverId,
+      ))
+        if (item.isFillCard) item.id: item,
+      // Another profile's, or gone: read by id, since the list has neither.
+      for (final id in pending)
+        id: ?await _equipmentRepository.getEquipmentById(id),
+    };
+    for (final id in pending) {
+      if (!cards.containsKey(id)) {
+        await _notificationService.cancelFillCardReminders(id);
+      }
+    }
+    if (cards.isEmpty) return;
+    final used = await _fillCards.fillsUsedByCard();
+    final now = DateTime.now();
+    final l10n = l10nForLocaleTag(settings.locale);
+    for (final card in cards.values) {
+      final owner = card.diverId;
+      if (owner != null && diverId != null && owner != diverId) continue;
+      final usage = FillCardUsage.of(card, usedOnDives: used[card.id] ?? 0);
+      final reminders = settings.notificationsEnabled && card.isFillCard
+          ? fillCardReminders(card, usage, settings.reminderTime)
+          : const <DocumentReminder>[];
+      await _notificationService.cancelFillCardReminders(
+        card.id,
+        passed: {
+          for (final r in reminders)
+            if (!r.fireAt.isAfter(now)) r.stage: r.fireAt,
+        },
+      );
+      final left = fillCardLeftText(l10n, usage);
+      for (final r in reminders) {
+        if (!r.fireAt.isAfter(now)) continue;
+        final today = r.stage == DocumentReminderStage.expiryDay;
+        await _notificationService.scheduleFillCardReminder(
+          cardId: card.id,
+          title: today
+              ? l10n.notifications_document_expiresToday_title(card.name)
+              : l10n.notifications_document_expiresSoon_title(card.name),
+          body: today
+              ? left
+              : '$left\n'
+                    '${l10n.notifications_document_expiresSoon_body(r.daysLeft)}',
+          stage: r.stage,
+          scheduledDate: r.fireAt,
+        );
+      }
     }
   }
 
