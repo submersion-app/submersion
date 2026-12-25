@@ -132,7 +132,7 @@ class PdfCourseExportService {
                     _buildInfoRow(
                       l10n.pdf_startDate,
                       course.startDate == null
-                          ? l10n.trips_list_datesNotSet
+                          ? l10n.common_placeholder_notSet
                           : localDates.date(course.startDate!),
                     ),
                     if (course.completionDate != null)

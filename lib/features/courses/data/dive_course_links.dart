@@ -15,8 +15,16 @@ class DiveCourseLinks {
 
   static const int _chunkSize = 500;
 
-  /// Each dive's course ids, the stored representative first, then by course
-  /// start date, name and id. A dive with no junction rows falls back to its
+  /// SQL ordering the courses of a dive, aliased [alias], earliest first:
+  /// each by the day Course.listedDate gives it, one not dated yet last, then
+  /// by name and id (issue #5677).
+  static String earliestFirstSql(String alias) =>
+      'COALESCE($alias.start_date, $alias.completion_date) IS NULL, '
+      'COALESCE($alias.start_date, $alias.completion_date), '
+      '$alias.name, $alias.id';
+
+  /// Each dive's course ids, the stored representative first, then in
+  /// [earliestFirstSql] order. A dive with no junction rows falls back to its
   /// representative column (a link made by an older app version that the
   /// seed has not reached yet). Dives with no course are absent.
   Future<Map<String, List<String>>> courseIdsForDives(
@@ -32,7 +40,7 @@ class DiveCourseLinks {
             'JOIN dives d ON d.id = dc.dive_id '
             'WHERE dc.dive_id IN ($placeholders) '
             'ORDER BY dc.dive_id, (dc.course_id IS d.course_id) DESC, '
-            'c.start_date IS NULL, c.start_date, c.name, c.id',
+            '${earliestFirstSql('c')}',
             variables: [for (final id in chunk) Variable<String>(id)],
             readsFrom: {_db.diveCourses, _db.courses, _db.dives},
           )
@@ -108,10 +116,10 @@ class DiveCourseLinks {
     await refreshRepresentative(diveId, now: now, markPending: markPending);
   }
 
-  /// Rewrites `dives.course_id` from the set (earliest course start date,
-  /// then name, then id) and returns it. With [markPending], a changed dive
-  /// is also stamped for sync, for callers that are not already saving the
-  /// dive, such as a course delete.
+  /// Rewrites `dives.course_id` from the set (the first in
+  /// [earliestFirstSql] order) and returns it. With [markPending], a changed
+  /// dive is also stamped for sync, for callers that are not already saving
+  /// the dive, such as a course delete.
   Future<String?> refreshRepresentative(
     String diveId, {
     required int now,
@@ -122,7 +130,7 @@ class DiveCourseLinks {
           'SELECT dc.course_id FROM dive_courses dc '
           'JOIN courses c ON c.id = dc.course_id '
           'WHERE dc.dive_id = ? '
-          'ORDER BY c.start_date IS NULL, c.start_date, c.name, c.id LIMIT 1',
+          'ORDER BY ${earliestFirstSql('c')} LIMIT 1',
           variables: [Variable<String>(diveId)],
           readsFrom: {_db.diveCourses, _db.courses},
         )

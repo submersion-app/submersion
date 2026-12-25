@@ -210,8 +210,8 @@ class CourseRepository {
     }
   }
 
-  /// A dive's courses, the representative (`dives.course_id`) first, then by
-  /// start date, name and id (issue #2515).
+  /// A dive's courses, the representative (`dives.course_id`) first, then the
+  /// earliest first, as [DiveCourseLinks] orders them (issue #2515).
   // stats-scope-exempt: course credit is deliberate, not descriptive
   Future<List<domain.Course>> getCoursesForDive(String diveId) async {
     try {
@@ -231,7 +231,7 @@ class CourseRepository {
             )
         ) u
         ORDER BY (u.id IS (SELECT course_id FROM dives WHERE id = ?1)) DESC,
-          u.start_date IS NULL, u.start_date, u.name, u.id
+          ${DiveCourseLinks.earliestFirstSql('u')}
       ''',
             // The second arm is a representative-only link from an older app
             // version that the seed has not reached yet.
@@ -457,8 +457,8 @@ class CourseRepository {
               before?.instructorName != null ||
               before?.instructorNumber != null,
         );
-        // A dive's representative is its earliest course by start date, then
-        // name, so editing either can move it (#2515). Only a dive whose value
+        // A dive's representative is its earliest course by date, then name,
+        // so editing either can move it (#2515). Only a dive whose value
         // actually changes is stamped for sync.
         final links = await (_db.select(
           _db.diveCourses,

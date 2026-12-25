@@ -128,4 +128,39 @@ void main() {
       expect(courses.map((c) => c.id), ['old', 'mid', 'new', 'planned']);
     },
   );
+
+  test('clearing the start of a completed course keeps it the dive\'s first '
+      'course', () async {
+    await seedCourses();
+    await db
+        .into(db.dives)
+        .insert(
+          DivesCompanion(
+            id: const Value('dive'),
+            diverId: const Value('d1'),
+            diveDateTime: Value(DateTime(2024).millisecondsSinceEpoch),
+            createdAt: const Value(0),
+            updatedAt: const Value(0),
+          ),
+        );
+    await repository.linkDiveToCourse('dive', 'new');
+    await repository.linkDiveToCourse('dive', 'old');
+
+    final old = (await repository.getCourseById('old'))!;
+    await repository.updateCourse(
+      old.copyWith(startDate: null, completionDate: DateTime(2022, 2)),
+    );
+    // A third course, so the order is not the representative's alone.
+    await repository.createCourse(
+      course(id: 'done', name: 'Done', completionDate: DateTime(2023)),
+    );
+    await repository.linkDiveToCourse('dive', 'done');
+
+    final dive = await (db.select(
+      db.dives,
+    )..where((t) => t.id.equals('dive'))).getSingle();
+    expect(dive.courseId, 'old');
+    final courses = await repository.getCoursesForDive('dive');
+    expect(courses.map((c) => c.id), ['old', 'done', 'new']);
+  });
 }

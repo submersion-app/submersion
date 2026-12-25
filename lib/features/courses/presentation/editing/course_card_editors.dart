@@ -219,7 +219,7 @@ class _CourseDetailsCardEditorState
               title: Text(l10n.courses_label_startDate),
               subtitle: Text(
                 _session.valueOf(courseStartDateField) == null
-                    ? l10n.trips_list_datesNotSet
+                    ? l10n.common_placeholder_notSet
                     : formatter.formatDate(
                         _session.valueOf(courseStartDateField)!,
                       ),
@@ -229,7 +229,7 @@ class _CourseDetailsCardEditorState
                 children: [
                   if (_session.valueOf(courseStartDateField) != null)
                     IconButton(
-                      tooltip: l10n.trips_edit_clearDates,
+                      tooltip: l10n.equipment_edit_clearDate,
                       icon: const Icon(Icons.clear),
                       onPressed: () => _session.set(courseStartDateField, null),
                     ),

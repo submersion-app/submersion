@@ -101,7 +101,7 @@ extension _CourseDetailSections on _CourseDetailContent {
                 context,
                 context.l10n.courses_label_startDate,
                 course.startDate == null
-                    ? context.l10n.trips_list_datesNotSet
+                    ? context.l10n.common_placeholder_notSet
                     : formatter.formatDate(course.startDate!),
                 Icons.calendar_today,
               ),

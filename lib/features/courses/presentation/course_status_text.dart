@@ -35,10 +35,18 @@ class CourseStatusText {
         : _l10n.courses_status_daysSinceStart(-_daysUntilStart);
   }
 
-  /// The start [date], as a start to come or one that has passed.
-  String start(String date) => _course.startDate == null
-      ? _l10n.trips_list_datesNotSet
-      : isUpcoming
-      ? _l10n.courses_card_starts(date)
-      : _l10n.courses_card_started(date);
+  /// The day the lists show, written by [format]: a start to come or one that
+  /// has passed, or the completion of a course with no recorded start.
+  String date(String Function(DateTime date) format) {
+    final start = _course.startDate;
+    if (start != null) {
+      return isUpcoming
+          ? _l10n.courses_card_starts(format(start))
+          : _l10n.courses_card_started(format(start));
+    }
+    final completion = _course.completionDate;
+    return completion == null
+        ? _l10n.trips_list_datesNotSet
+        : '${_l10n.courses_label_completionDate}: ${format(completion)}';
+  }
 }

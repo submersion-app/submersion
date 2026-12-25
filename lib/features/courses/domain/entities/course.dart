@@ -68,6 +68,11 @@ class Course extends Equatable {
   /// in progress here: the lists know only these two groups.
   bool get isInProgress => completionDate == null;
 
+  /// The day the lists place and show a course by: its start or, for a
+  /// completed course with no recorded start, its completion. Null only for a
+  /// course not dated yet.
+  DateTime? get listedDate => startDate ?? completionDate;
+
   /// Whether this is a course being planned before its dates are known.
   bool get isUndated => !isCompleted && startDate == null;
 

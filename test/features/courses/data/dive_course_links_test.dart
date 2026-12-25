@@ -126,6 +126,32 @@ void main() {
     expect(await representative('v1'), 'c3');
   });
 
+  test('a completed course with no start is placed by its completion '
+      '(#5677)', () async {
+    await db
+        .into(db.courses)
+        .insert(
+          const CoursesCompanion(
+            id: Value('done'),
+            diverId: Value('d'),
+            name: Value('Open Water'),
+            agency: Value('tdi'),
+            completionDate: Value(20),
+            createdAt: Value(0),
+            updatedAt: Value(0),
+          ),
+        );
+
+    await links.writeCourseSet('v1', ['c1', 'c3', 'done'], now: 1);
+    expect(await representative('v1'), 'done');
+
+    // With another representative stored, the rest still go by date.
+    await db.customStatement(
+      "UPDATE dives SET course_id = 'c1' WHERE id = 'v1'",
+    );
+    expect((await links.courseIdsForDives(['v1']))['v1'], ['c1', 'done', 'c3']);
+  });
+
   test('a dive with only the legacy column hydrates from it', () async {
     await db.customStatement(
       "UPDATE dives SET course_id = 'c1' WHERE id = 'v1'",

@@ -5,6 +5,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
 import 'package:submersion/features/courses/domain/entities/course_instructor.dart';
 import 'package:submersion/features/courses/presentation/widgets/course_card.dart';
+import 'package:submersion/shared/selection/selection_leading.dart';
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
 
 import '../../../../helpers/mock_providers.dart';
@@ -100,6 +101,65 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.bySemanticsLabel(RegExp('Dates not set')), findsWidgets);
+  });
+
+  testWidgets('a completed course with no start shows its completion date '
+      '(#5677)', (tester) async {
+    await tester.pumpWidget(
+      testApp(
+        overrides: await getBaseOverrides(),
+        locale: const Locale('en'),
+        child: CourseCard(
+          course: _course.copyWith(
+            startDate: null,
+            completionDate: DateTime(2023, 7, 4),
+          ),
+          onTap: () {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('2023'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp(r'Completion Date: .*2023')),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Dates not set'), findsNothing);
+  });
+
+  testWidgets('every status has its own icon', (tester) async {
+    final statuses = {
+      'plan': _course.copyWith(startDate: null),
+      'upcoming': _course.copyWith(startDate: DateTime(2025, 12, 28)),
+      'in progress': _course.copyWith(startDate: DateTime(2025, 12, 1)),
+      'completed': _course.copyWith(completionDate: DateTime(2025, 12, 2)),
+    };
+    final icons = <IconData?>{};
+    await withClock(Clock.fixed(DateTime(2025, 12, 25, 20)), () async {
+      for (final course in statuses.values) {
+        await tester.pumpWidget(
+          testApp(
+            overrides: await getBaseOverrides(),
+            locale: const Locale('en'),
+            child: CourseCard(course: course, onTap: () {}),
+          ),
+        );
+        await tester.pumpAndSettle();
+        icons.add(
+          tester
+              .widget<Icon>(
+                find.descendant(
+                  of: find.byType(SelectionLeading),
+                  matching: find.byType(Icon),
+                ),
+              )
+              .icon,
+        );
+      }
+    });
+
+    expect(icons, hasLength(statuses.length));
   });
 
   // Courses used a bespoke padded card, so its rows were taller, wider inset

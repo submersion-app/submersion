@@ -321,12 +321,12 @@ void main() {
       addTearDown(session.dispose);
       await pumpEditor(tester, CourseDetailsCardEditor(session: session));
 
-      await tester.tap(find.byTooltip('Clear dates'));
+      await tester.tap(find.byTooltip('Clear Date'));
       await tester.pumpAndSettle();
 
       expect(session.working.startDate, isNull);
-      expect(find.byTooltip('Clear dates'), findsNothing);
-      expect(find.text('Dates not set'), findsOneWidget);
+      expect(find.byTooltip('Clear Date'), findsNothing);
+      expect(find.text('Not set'), findsOneWidget);
     });
   });
 

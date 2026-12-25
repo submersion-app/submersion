@@ -162,6 +162,33 @@ void main() {
     });
   });
 
+  testWidgets('a completed course with no start shows its completion date '
+      '(#5677)', (tester) async {
+    final db = DatabaseService.instance.database;
+    await db
+        .into(db.courses)
+        .insert(
+          CoursesCompanion(
+            id: const Value('done'),
+            diverId: const Value('d'),
+            name: const Value('Rescue'),
+            agency: const Value('tdi'),
+            completionDate: Value(DateTime(2023, 7, 4).millisecondsSinceEpoch),
+            createdAt: const Value(0),
+            updatedAt: const Value(0),
+          ),
+        );
+    await pumpField(tester, []);
+    await tester.tap(find.byType(InputDecorator));
+    await settle(tester);
+
+    expect(
+      find.textContaining(RegExp(r'Completion Date: .*2023')),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Dates not set'), findsNothing);
+  });
+
   testWidgets('a cancelled new course chooses nothing', (tester) async {
     final changes = await pumpField(tester, ['an']);
     await tester.tap(find.byType(InputDecorator));

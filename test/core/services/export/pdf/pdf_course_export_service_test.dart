@@ -230,6 +230,13 @@ void main() {
     },
   );
 
+  test('a completed course with no start prints Not set beside Start Date '
+      '(#5677)', () async {
+    final text = await exportText([], of: course.copyWith(startDate: null));
+    expect(text, contains('Not set'));
+    expect(text, isNot(contains('Dates not set')));
+  });
+
   test('Total Minutes sums runtime, not bottom time', () async {
     final text = await exportText([
       trainingDive(
