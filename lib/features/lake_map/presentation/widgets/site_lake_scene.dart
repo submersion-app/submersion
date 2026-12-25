@@ -56,7 +56,10 @@ class SiteLakeScene extends ConsumerStatefulWidget {
   final Set<SceneOverlay> visible;
   final ValueListenable<double> scrub;
   final SiteActivePathOverlayRequest? activePath;
-  final ValueChanged<LakeViewStatus>? onStatus;
+
+  /// Told each new status, and the water the view reporting it was given:
+  /// an older offline copy, or one a release has just replaced.
+  final void Function(LakeViewStatus status, LakeWater drawn)? onStatus;
 
   /// See [LakeTerrainView.insideScrollingPage].
   final bool insideScrollingPage;
@@ -72,6 +75,9 @@ class SiteLakeScene extends ConsumerStatefulWidget {
 
 class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
   LakeViewStatus _status = LakeViewStatus.starting;
+
+  /// The archive and level [_status] is about.
+  String? _revision;
   double? _exaggeration;
   Timer? _settle;
 
@@ -103,10 +109,10 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
     return current;
   }
 
-  void _setStatus(LakeViewStatus status) {
+  void _setStatus(LakeViewStatus status, LakeWater drawn) {
     if (_status == status) return;
     setState(() => _status = status);
-    widget.onStatus?.call(status);
+    widget.onStatus?.call(status, drawn);
   }
 
   @override
@@ -177,6 +183,13 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
     final manifest = ref.watch(lakePackManifestProvider).value;
     final water = widget.water;
     final read = lakeToDraw(water, copy.value);
+    final revision = LakePackCoverage.revisionOf(read);
+    if (_revision != revision) {
+      // A new view starts for it: what the last one said is about another
+      // archive, and the same answer from this one is news.
+      _revision = revision;
+      _status = LakeViewStatus.starting;
+    }
     final staticMarkers = _markers(overlay, paths);
     final imagery = ref.watch(lakeImageryClientProvider);
 
@@ -188,10 +201,7 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
           builder: (context, scrub, _) {
             final diver = active?.pointAt(scrub);
             return LakeTerrainView(
-              key: ValueKey(
-                'siteLake_${water.id}_${LakePackCoverage.revisionOf(read)}_'
-                '$exaggeration',
-              ),
+              key: ValueKey('siteLake_${water.id}_${revision}_$exaggeration'),
               water: read,
               readTile: (z, x, y) => repository.tile(read, z, x, y),
               rejectTile: (z, x, y) => repository.forget(read, z, x, y),
@@ -222,7 +232,7 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
                     kind: LakeMarkerKind.diver,
                   ),
               ],
-              onStatus: _setStatus,
+              onStatus: (status) => _setStatus(status, read),
               insideScrollingPage: widget.insideScrollingPage,
               markerBuilder: (context, marker) =>
                   _marker(context, marker, overlay.features),

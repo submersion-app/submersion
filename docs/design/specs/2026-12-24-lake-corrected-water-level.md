@@ -28,8 +28,11 @@ Issue: #6127. Part of the 3D lake map, see
 - `FirstViewState.empty` and `LakeViewStatus.empty` stand for "every wanted tile
   answered, none has data". The lake map shows its existing "no lake data"
   message, and a site's pane falls back to its seascape, as it does when a lake
-  cannot be loaded. An open pane tries the lake again when the archive it would
-  read changes: a release replaced it, or an older offline copy was removed.
+  cannot be loaded. The pane remembers which archive gave no terrain, and why.
+  It tries the lake again when it would read another archive: a release replaced
+  it, or an older offline copy was removed. A lake that could not be loaded is
+  also tried again when the network changes or its copy is downloaded; an empty
+  archive is not, since it would answer the same again.
 - An offline copy is checked by its SHA-256 alone. The published size does not
   count, so a release that lists a wrong one cannot get a good copy deleted.
 

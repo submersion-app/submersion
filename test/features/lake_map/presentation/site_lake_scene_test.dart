@@ -112,7 +112,7 @@ void main() {
                 visible: visible,
                 scrub: position,
                 activePath: activePath,
-                onStatus: reported.add,
+                onStatus: (status, _) => reported.add(status),
                 insideScrollingPage: insideScrollingPage,
               ),
             ),
@@ -244,6 +244,26 @@ void main() {
     await tester.pump();
     expect(view(tester).water.waterLevelM, 400);
     expect(view(tester).key, isNot(before));
+  });
+
+  testWidgets('the view of a replaced archive reports for itself', (
+    tester,
+  ) async {
+    final water = ValueNotifier(overlay.water);
+    addTearDown(water.dispose);
+    final scene = await pumpScene(tester, water: water);
+    view(tester).onStatus!(LakeViewStatus.empty);
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    water.value = overlay.water.copyWith(
+      asset: overlay.water.asset.copyWith(sha256: 'c' * 64),
+    );
+    await tester.pump();
+    // The new view starts over, and the same answer is news from it.
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    view(tester).onStatus!(LakeViewStatus.empty);
+    await tester.pump();
+    expect(scene.reported, [LakeViewStatus.empty, LakeViewStatus.empty]);
   });
 
   testWidgets('an outdated offline copy is drawn with its own data', (
