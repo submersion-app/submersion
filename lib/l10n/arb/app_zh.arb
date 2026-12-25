@@ -22064,5 +22064,7 @@
   "voiceActions_demoMode": "Submersion 正在显示示例日志。请打开应用查看你的潜水记录。",
   "voiceActions_unreadable": "Submersion 现在无法读取你的日志。请打开应用后重试。",
   "voiceActions_folderUnreachable": "Siri 无法读取保存在你所选文件夹中的日志。请打开应用查看你的潜水记录。",
-  "voiceActions_upgradePending": "请先打开一次 Submersion 完成更新，然后再问一次。"
+  "voiceActions_upgradePending": "请先打开一次 Submersion 完成更新，然后再问一次。",
+  "plannerCanvas_setpointFlag": "SP {setpoint}",
+  "divePlanner_segmentList_setpointChange": "设定点切换至 {setpoint} bar"
 }
