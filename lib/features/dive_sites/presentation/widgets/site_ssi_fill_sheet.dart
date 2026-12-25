@@ -220,7 +220,7 @@ class _SiteSsiFillSheetState extends ConsumerState<SiteSsiFillSheet> {
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: Spacing.s16),
+          if (_reading || _trouble != null) const SizedBox(height: Spacing.s16),
           if (_reading)
             _StatusLine(
               icon: const SizedBox.square(
