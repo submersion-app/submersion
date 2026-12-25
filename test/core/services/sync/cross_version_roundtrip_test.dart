@@ -71,6 +71,10 @@
 // (#5661): v590 adds the synced column dive_centers.affiliation_numbers. The
 // direction the floor cannot reach, an older peer's edit of a center
 // arriving here without the key, is the last group below.
+//
+// The floor moved 590 -> 650 with a dive center's WhatsApp number (#5660):
+// v650 adds the synced column dive_centers.whatsapp, covered by the same
+// group.
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -1538,13 +1542,15 @@ void main() {
       SyncClock.instance.reset();
     });
 
-    test('an old peer that edits a center leaves its numbers', () async {
+    test('an old peer that edits a center leaves its numbers and its '
+        'WhatsApp number', () async {
       final center = await DiveCenterRepository().createDiveCenter(
         DiveCenter(
           id: '',
           name: 'Reef Divers',
           affiliations: const ['SSI'],
           affiliationNumbers: const {'SSI': '810100'},
+          whatsapp: '+599 717 9000',
           createdAt: DateTime(2026),
           updatedAt: DateTime(2026),
         ),
@@ -1554,10 +1560,12 @@ void main() {
         center.id,
       );
       expect(row!['affiliationNumbers'], isNotNull, reason: 'precondition');
+      expect(row['whatsapp'], isNotNull, reason: 'precondition');
       await SyncRepository().resetSyncState();
 
       final peerRow = Map<String, dynamic>.from(row)
         ..remove('affiliationNumbers')
+        ..remove('whatsapp')
         ..['phone'] = '+599 717 2500'
         ..['hlc'] = Hlc(
           Hlc.parse(row['hlc'] as String).physicalTime + 60000,
@@ -1586,6 +1594,7 @@ void main() {
       final after = await DiveCenterRepository().getDiveCenterById(center.id);
       expect(after!.phone, '+599 717 2500');
       expect(after.affiliationNumbers, {'SSI': '810100'});
+      expect(after.whatsapp, '+599 717 9000');
     });
   });
 }

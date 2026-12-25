@@ -186,5 +186,12 @@ extension RungsFromV454 on AppDatabase {
     // passed them.
     if (from < 620) await _assertChartPresetSchema();
     if (from < 620) await reportProgress();
+
+    // v650 (issue #5660): dive_centers.whatsapp, a center's WhatsApp number.
+    // Nullable, no backfill, re-asserted in beforeOpen. The floor moves to
+    // 650: an older reader would drop the number and later publish it as
+    // null. Numbered 650: main is at 620, and open work claims 630 and 640.
+    if (from < 650) await _assertDiveCenterWhatsappColumn();
+    if (from < 650) await reportProgress();
   }
 }

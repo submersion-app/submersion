@@ -399,7 +399,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 620;
+  static const int currentSchemaVersion = 650;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -660,7 +660,14 @@ class AppDatabase extends _$AppDatabase {
   /// numbers on every device. Peers below 590 are held until they update.
   /// Their own payloads still arrive here and decode cleanly: a missing key
   /// keeps this device's numbers, or is none for a center new here.
-  static const int minimumCompatibleSchemaVersion = 590;
+  ///
+  /// Raised 590 -> 650 by a dive center's WhatsApp number (#5660): v650 adds
+  /// the synced column dive_centers.whatsapp, where null is none. A peer
+  /// below 650 would drop it and later erase it on every device, as with
+  /// the affiliation numbers above, so it is held until it updates. Its own
+  /// payloads still arrive here and decode cleanly: a missing key keeps this
+  /// device's number.
+  static const int minimumCompatibleSchemaVersion = 650;
 
   /// Every schema version that has a migration block in onUpgrade.
   /// Used to calculate progress step counts. When adding a new migration,
@@ -2314,6 +2321,10 @@ class AppDatabase extends _$AppDatabase {
     // (#5959, #5913, #6087, #6118); numbered 620: main holds 610, and no
     // open work claims a number above it.
     620,
+    // v650: dive_centers.whatsapp, a center's WhatsApp number (issue #5660).
+    // A synced column, and the floor moves to it. Numbered 650: main holds
+    // 620, and open work claims 630 and 640.
+    650,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

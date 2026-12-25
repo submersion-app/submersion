@@ -233,6 +233,7 @@ class CenterWrites extends WritableEntry {
       longitude: kept('longitude', center.longitude),
       country: kept('country', center.country),
       phone: kept('phone', center.phone),
+      whatsapp: center.whatsapp,
       email: kept('email', center.email),
       website: kept('website', center.website),
       affiliations: affiliations is String

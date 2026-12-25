@@ -114,6 +114,7 @@ class CenterTableEditorEntity
       longitude: pick<double?>(DiveCenterField.longitude, c.longitude),
       country: pick<String?>(DiveCenterField.country, c.country),
       phone: pick<String?>(DiveCenterField.phone, c.phone),
+      whatsapp: c.whatsapp,
       email: pick<String?>(DiveCenterField.email, c.email),
       website: pick<String?>(DiveCenterField.website, c.website),
       affiliations: c.affiliations,
