@@ -19,6 +19,7 @@ import 'package:submersion/features/equipment/domain/entities/equipment_item.dar
 import 'package:submersion/features/equipment/domain/entities/equipment_set.dart';
 import 'package:submersion/features/equipment/domain/services/gear_expander.dart';
 import 'package:submersion/features/equipment/presentation/helpers/gear_expansion.dart';
+import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_arrange_sheet.dart';
 import 'package:submersion/features/gear_passports/presentation/utils/scan_owned_item.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -200,10 +201,18 @@ class _DiveEquipmentCardEditorState
       builder: (context, _) {
         final dive = _session.working;
         final links = _session.valueOf(diveGearField);
-        // What Save as set would save, and what it leaves out (#3326).
+        // What Save as set would save, and what it leaves out (#3326). By
+        // each item as it is now: the sitting holds it as it was when picked,
+        // and its own page may have changed it since.
+        final current = {
+          for (final item
+              in ref.watch(allEquipmentProvider).value ??
+                  const <EquipmentItem>[])
+            item.id: item,
+        };
         final topLevel = [
           for (final link in links)
-            if (link.isTopLevel) link.item,
+            if (link.isTopLevel) current[link.item.id] ?? link.item,
         ];
         final setIds = [
           for (final item in topLevel)

@@ -11,6 +11,7 @@ import 'package:submersion/features/equipment/domain/entities/equipment_item.dar
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/widgets/borrowed_from_field.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_type_field.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Records gear the diver rented, borrowed or tried (issue #3326) as an item
@@ -126,6 +127,8 @@ class _AddNotOwnedGearSheetState extends ConsumerState<_AddNotOwnedGearSheet> {
       // transaction, so a save that fails halfway leaves no item behind for
       // the next try to double.
       final repository = ref.read(equipmentRepositoryProvider);
+      // As for any new item: a price typed once it is bought is in it.
+      final currency = ref.read(defaultCurrencyProvider);
       final diverId =
           widget.diverId ??
           await ref.read(validatedCurrentDiverIdProvider.future);
@@ -137,6 +140,7 @@ class _AddNotOwnedGearSheetState extends ConsumerState<_AddNotOwnedGearSheet> {
           type: type,
           status: EquipmentStatus.rental,
           isActive: false,
+          purchaseCurrency: currency,
           notes: notes,
           attributes: [
             if (from.isNotEmpty)

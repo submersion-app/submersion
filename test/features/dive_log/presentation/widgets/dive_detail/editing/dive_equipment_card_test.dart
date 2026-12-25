@@ -325,6 +325,37 @@ void main() {
       expect(sets.single.equipmentIds, unorderedEquals(own.map((e) => e.id)));
     });
 
+    testWidgets('but not an item kept with their gear since it was picked', (
+      tester,
+    ) async {
+      final equipment = EquipmentRepository();
+      final stored = (await tester.runAsync(
+        () => equipment.createEquipment(rental),
+      ))!;
+      // The dive holds the item as it was when it was picked.
+      await pump(tester, dive.copyWith(gear: [GearLink(item: stored)]));
+      TextButton button() => tester.widget<TextButton>(
+        find.ancestor(
+          of: find.text(l.diveLog_edit_saveAsSet),
+          matching: find.bySubtype<TextButton>(),
+        ),
+      );
+      expect(button().onPressed, isNull);
+
+      // Keep with my gear turned on, on the item's own page.
+      await tester.runAsync(() async {
+        await equipment.updateEquipment(stored.copyWith(isActive: true));
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+      });
+      await tester.pumpAndSettle();
+      expect(button().onPressed, isNotNull);
+
+      await tester.tap(find.text(l.diveLog_edit_saveAsSet));
+      await tester.pumpAndSettle();
+      expect(find.text(l.diveLog_edit_saveAsSetDialog_content(1)), findsOne);
+      expect(find.text("1 item you don't own is left out."), findsNothing);
+    });
+
     testWidgets('with nothing else on the dive it is off', (tester) async {
       await pump(tester, dive.copyWith(gear: const [GearLink(item: rental)]));
       expect(

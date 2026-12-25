@@ -16,6 +16,7 @@ import 'package:submersion/features/equipment/domain/constants/equipment_attribu
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../../helpers/test_database.dart';
@@ -81,6 +82,7 @@ void main() {
         overrides: [
           equipmentRepositoryProvider.overrideWithValue(repository),
           validatedCurrentDiverIdProvider.overrideWith((ref) async => 'me'),
+          defaultCurrencyProvider.overrideWithValue('EUR'),
           allBuddiesProvider.overrideWith(
             (ref) async => [
               Buddy(id: 'b1', name: 'Reed', createdAt: t, updatedAt: t),
@@ -186,6 +188,8 @@ void main() {
     expect(item.diverId, 'reed');
     expect(item.borrowedFrom, 'Reef Divers');
     expect(item.notes, 'Size L');
+    // What a price typed after buying it is read in.
+    expect(item.purchaseCurrency, 'EUR');
     expect(add, findsNothing);
     expect(results.single!.id, 'new-1');
   });
