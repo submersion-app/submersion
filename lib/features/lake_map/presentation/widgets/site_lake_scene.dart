@@ -25,6 +25,7 @@ import 'package:submersion/features/lake_map/presentation/render/lake_terrain_vi
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_legend.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_message.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_tile_activity.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_site_marker.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/site_scape/presentation/site_feature_glyph.dart';
@@ -81,9 +82,13 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
   double? _exaggeration;
   Timer? _settle;
 
+  /// Whether the view is still bringing in tiles (issue #6036).
+  final ValueNotifier<bool> _tilesLoading = ValueNotifier(false);
+
   @override
   void dispose() {
     _settle?.cancel();
+    _tilesLoading.dispose();
     super.dispose();
   }
 
@@ -206,6 +211,7 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
               readTile: (z, x, y) => repository.tile(read, z, x, y),
               rejectTile: (z, x, y) => repository.forget(read, z, x, y),
               pool: ref.read(lakeMeshPoolProvider.future),
+              tilesLoading: _tilesLoading,
               controls: ref.watch(lakeMapControlsNotifierProvider),
               focus: LakeOverlayPoint(
                 longitude: overlay.center.longitude,
@@ -264,9 +270,19 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   IgnorePointer(
-                    child: LakeMapLegend(
-                      deepestMeters: look.legendDeepestMeters,
-                      bands: look.rampBands,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        LakeTileActivity(loading: _tilesLoading),
+                        const SizedBox(width: Spacing.s8),
+                        Flexible(
+                          child: LakeMapLegend(
+                            deepestMeters: look.legendDeepestMeters,
+                            bands: look.rampBands,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: Spacing.s4),

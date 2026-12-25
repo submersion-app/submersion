@@ -76432,6 +76432,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String get lakeMap_error_noPack => 'Geen meergegevens beschikbaar.';
 
   @override
+  String get lakeMap_pack_loading => 'Merengegevens worden geladen…';
+
+  @override
+  String get lakeMap_pack_loadFailed =>
+      'De merengegevens konden niet worden geladen. Controleer de verbinding en probeer het opnieuw.';
+
+  @override
   String get lakeMap_error_unsupported =>
       'Dit apparaat kan de 3D-meerkaart niet weergeven.';
 

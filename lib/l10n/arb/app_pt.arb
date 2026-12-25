@@ -21923,6 +21923,8 @@
   "lakeMap_attribution": "Dados de profundidade: {sources}",
   "lakeMap_error_load": "Não foi possível carregar o lago. Verifique a ligação e tente novamente.",
   "lakeMap_error_noPack": "Não há dados do lago disponíveis.",
+  "lakeMap_pack_loading": "A carregar os dados dos lagos…",
+  "lakeMap_pack_loadFailed": "Não foi possível carregar os dados dos lagos. Verifique a ligação e tente novamente.",
   "lakeMap_error_unsupported": "Este dispositivo não consegue mostrar o mapa 3D do lago.",
   "lakeMap_offline_section": "Mapa 3D de lagos",
   "lakeMap_offline_cache_title": "Blocos de lagos visualizados",

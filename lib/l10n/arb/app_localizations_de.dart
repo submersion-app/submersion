@@ -76730,6 +76730,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get lakeMap_error_noPack => 'Keine Seedaten verfügbar.';
 
   @override
+  String get lakeMap_pack_loading => 'Seedaten werden geladen …';
+
+  @override
+  String get lakeMap_pack_loadFailed =>
+      'Die Seedaten konnten nicht geladen werden. Prüfe die Verbindung und versuche es erneut.';
+
+  @override
   String get lakeMap_error_unsupported =>
       'Dieses Gerät kann die 3D-Seekarte nicht darstellen.';
 

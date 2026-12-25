@@ -18,6 +18,7 @@ import 'package:submersion/features/dive_sites/presentation/providers/site_featu
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_pack_pending_message.dart';
 import 'package:submersion/features/site_scape/presentation/site_lake_pane_body.dart';
 import 'package:submersion/features/site_scape/presentation/site_terrain_dock.dart';
 import 'package:submersion/features/site_scape/presentation/site_terrain_overlay_chips.dart';
@@ -328,7 +329,13 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
     DepthUnit depthUnit,
   ) {
     return stateAsync.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      // On a first start the grid and the lake pack load side by side: the
+      // pack's note already shows here. A failed pack is reported once the
+      // grid is known to be missing, below.
+      loading: () => const LakePackPendingMessage(
+        offerRetry: false,
+        child: Center(child: CircularProgressIndicator()),
+      ),
       error: (e, _) {
         // The fallback text blames missing data; surface the real error
         // in debug builds so a provider failure is never mistaken for it.
@@ -342,8 +349,10 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
         SiteSeascapeNoCoordinates() => Center(
           child: Text(context.l10n.dive3d_seascape_noCoordinates),
         ),
-        SiteSeascapeNoData() => Center(
-          child: Text(context.l10n.dive3d_seascape_noData),
+        // No terrain here may only mean the lake pack is still on its way
+        // (issue #6036): that says so, and the lake follows when it comes.
+        SiteSeascapeNoData() => LakePackPendingMessage(
+          child: Center(child: Text(context.l10n.dive3d_seascape_noData)),
         ),
         SiteSeascapeReady(
           :final scene,

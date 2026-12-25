@@ -21923,6 +21923,8 @@
   "lakeMap_attribution": "Données de profondeur : {sources}",
   "lakeMap_error_load": "Le lac n'a pas pu être chargé. Vérifiez la connexion et réessayez.",
   "lakeMap_error_noPack": "Aucune donnée de lac disponible.",
+  "lakeMap_pack_loading": "Chargement des données des lacs…",
+  "lakeMap_pack_loadFailed": "Les données des lacs n'ont pas pu être chargées. Vérifiez la connexion et réessayez.",
   "lakeMap_error_unsupported": "Cet appareil ne peut pas afficher la carte 3D du lac.",
   "lakeMap_offline_section": "Carte 3D des lacs",
   "lakeMap_offline_cache_title": "Tuiles de lacs consultées",

@@ -78173,6 +78173,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lakeMap_error_noPack => 'لا تتوفر بيانات للبحيرة.';
 
   @override
+  String get lakeMap_pack_loading => 'جارٍ تحميل بيانات البحيرات…';
+
+  @override
+  String get lakeMap_pack_loadFailed =>
+      'تعذّر تحميل بيانات البحيرات. تحقق من الاتصال وحاول مرة أخرى.';
+
+  @override
   String get lakeMap_error_unsupported =>
       'لا يمكن لهذا الجهاز عرض خريطة البحيرة ثلاثية الأبعاد.';
 

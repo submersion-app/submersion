@@ -77038,6 +77038,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get lakeMap_error_noPack => 'Aucune donnée de lac disponible.';
 
   @override
+  String get lakeMap_pack_loading => 'Chargement des données des lacs…';
+
+  @override
+  String get lakeMap_pack_loadFailed =>
+      'Les données des lacs n\'ont pas pu être chargées. Vérifiez la connexion et réessayez.';
+
+  @override
   String get lakeMap_error_unsupported =>
       'Cet appareil ne peut pas afficher la carte 3D du lac.';
 

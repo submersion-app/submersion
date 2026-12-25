@@ -72034,6 +72034,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lakeMap_error_noPack => '没有可用的湖泊数据。';
 
   @override
+  String get lakeMap_pack_loading => '正在加载湖泊数据…';
+
+  @override
+  String get lakeMap_pack_loadFailed => '无法加载湖泊数据。请检查网络连接后重试。';
+
+  @override
   String get lakeMap_error_unsupported => '此设备无法显示3D湖泊地图。';
 
   @override

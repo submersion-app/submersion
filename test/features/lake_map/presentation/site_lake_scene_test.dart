@@ -24,6 +24,7 @@ import 'package:submersion/features/lake_map/presentation/render/lake_marker_lay
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_site_marker.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_source_sheet.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_tile_activity.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/site_lake_scene.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
@@ -345,6 +346,25 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(LakeSourceSheet), findsOneWidget);
+  });
+
+  testWidgets('tiles on their way show a small spinner beside the legend', (
+    tester,
+  ) async {
+    await pumpScene(tester);
+    view(tester).onStatus!(LakeViewStatus.ready);
+    await tester.pump();
+    Finder spinner() => find.descendant(
+      of: find.byType(LakeTileActivity),
+      matching: find.byType(CircularProgressIndicator),
+    );
+    expect(spinner(), findsNothing);
+    view(tester).tilesLoading!.value = true;
+    await tester.pump();
+    expect(spinner(), findsOneWidget);
+    view(tester).tilesLoading!.value = false;
+    await tester.pump(const Duration(seconds: 1));
+    expect(spinner(), findsNothing);
   });
 
   testWidgets('switched off overlays leave their markers out', (tester) async {
