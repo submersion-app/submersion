@@ -19,10 +19,9 @@ final phoneLocationAvailableProvider = Provider<bool>(
   (ref) => !HostPlatform.isWeb && HostPlatform.isMobile,
 );
 
-/// Set once a download asked for the location permission, on this device
-/// (a permission belongs to the device, not to a profile).
-const kDownloadLocationPermissionAskedKey =
-    'download_location_permission_asked';
+/// Set once the diver declined the location permission a download asked for,
+/// on this device (a permission belongs to the device, not to a profile).
+const kDownloadLocationDeclinedKey = 'download_location_declined';
 
 /// A [DownloadSiteLinker] for one dive computer download wizard, over the
 /// app's providers (issue #5967).
@@ -32,6 +31,10 @@ const kDownloadLocationPermissionAskedKey =
 /// permission request made while another one is waiting for its answer. By
 /// the time a download connects, every scan has had its answer.
 DownloadSiteLinker downloadSiteLinkerFor(Ref ref) {
+  // Read now: a link or an undo still running when the diver leaves the
+  // wizard records its positions afterwards, when [ref] can no longer be
+  // used. The points belong to the app, so they outlive the wizard.
+  final phonePoints = ref.read(downloadPhonePointsProvider.notifier);
   final linker = DownloadSiteLinker(
     settings: () {
       final settings = ref.read(settingsProvider);
@@ -49,18 +52,15 @@ DownloadSiteLinker downloadSiteLinkerFor(Ref ref) {
       radiusMeters: radiusMeters,
       phoneFix: fix,
     ),
-    recordPhonePoints: (points) => ref
-        .read(downloadPhonePointsProvider.notifier)
-        .update((current) => {...current, ...points}),
+    recordPhonePoints: (points) =>
+        phonePoints.update((current) => {...current, ...points}),
     phoneAvailable: ref.read(phoneLocationAvailableProvider),
     captureFactory: () {
       final prefs = ref.read(sharedPreferencesProvider);
       return DownloadPhoneFixCapture(
         openStream: () => geolocatorPhoneFixes(
-          mayAsk:
-              !(prefs.getBool(kDownloadLocationPermissionAskedKey) ?? false),
-          onAsked: () =>
-              prefs.setBool(kDownloadLocationPermissionAskedKey, true),
+          mayAsk: !(prefs.getBool(kDownloadLocationDeclinedKey) ?? false),
+          onDeclined: () => prefs.setBool(kDownloadLocationDeclinedKey, true),
           isRecording: () => ref.read(gpsTrackRecorderProvider).isRecording,
         ),
       );
@@ -71,7 +71,11 @@ DownloadSiteLinker downloadSiteLinkerFor(Ref ref) {
       _,
       downloading,
     ) {
-      if (downloading) unawaited(linker.start());
+      if (downloading) {
+        unawaited(linker.start());
+      } else {
+        linker.downloadEnded();
+      }
     });
   }
   return linker;

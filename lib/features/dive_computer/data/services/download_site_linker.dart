@@ -97,17 +97,24 @@ class DownloadSiteLinker {
   String? _operationId;
   bool _started = false;
 
+  /// The download has ended and none runs since: see [downloadEnded].
+  bool _downloadEnded = false;
+
   /// Set once a position could no longer be used: the link ran, or the
   /// wizard went away.
   bool _ended = false;
 
   /// Starts the phone's position capture when both switches are on and the
-  /// device has a receiver. Only the first call does anything. Never throws.
+  /// device has a receiver. One capture serves the whole wizard: a later
+  /// call, for a download tried again, only lets it look for a better fix
+  /// once more. Never throws.
   ///
   /// It may ask for the location permission, so call it once every other
   /// permission the download needs is settled: Android answers one request
   /// at a time, and drops a second without an answer.
   Future<void> start() async {
+    _downloadEnded = false;
+    _capture?.keepRefining();
     if (_started || _ended || !phoneAvailable) return;
     _started = true;
     try {
@@ -117,6 +124,8 @@ class DownloadSiteLinker {
       if (!settings.enabled || !settings.usePhone) return;
       final capture = _captureFactory();
       _capture = capture;
+      // It ended while the settings were still loading.
+      if (_downloadEnded) capture.settleFor(settings.radiusMeters);
       await capture.start();
     } catch (e, stackTrace) {
       // Without the diver's own choice the phone is left alone.
@@ -126,6 +135,15 @@ class DownloadSiteLinker {
         stackTrace: stackTrace,
       );
     }
+  }
+
+  /// The download is over, whatever came of it, while the diver reviews the
+  /// dives. The phone may leave the site from now on, so its position is
+  /// settled: the one held when that is accurate enough to be used, else the
+  /// next one that is.
+  void downloadEnded() {
+    _downloadEnded = true;
+    _capture?.settleFor(_settings().radiusMeters);
   }
 
   /// Links the dives [result] wrote as new, each profile against its own
@@ -184,13 +202,23 @@ class DownloadSiteLinker {
   /// what the site brought along. Logging never blocks a write, so the log
   /// may hold less than was written, or nothing: whatever is still linked
   /// afterwards is unlinked here. A dive placed by the phone keeps that
-  /// position for the site review. Throws when a write fails.
+  /// position for the site review, also when this fails part way: a second
+  /// try no longer sees the dives the first one unlinked. Throws when a
+  /// write fails.
   Future<void> undo(List<AutoAssignedDive> linked) async {
     final assigner = _assigner;
     final operationId = _operationId;
     if (assigner == null || operationId == null) return;
     final undoing = await assigner.stillLinked(linked);
     if (undoing.isEmpty) return;
+    // Before any write. The review passes over a dive that still has a
+    // located site, so a position kept for one does no harm.
+    final phonePoints = {
+      for (final entry in undoing)
+        if (entry.source == AutoSitePointSource.phone)
+          entry.diveId: entry.point,
+    };
+    if (phonePoints.isNotEmpty) _recordPhonePoints(phonePoints);
     await _undoOperation(operationId, {
       for (final entry in undoing) entry.diveId,
     });
@@ -202,12 +230,6 @@ class DownloadSiteLinker {
         () => assigner.undo(left),
       );
     }
-    final phonePoints = {
-      for (final entry in undoing)
-        if (entry.source == AutoSitePointSource.phone)
-          entry.diveId: entry.point,
-    };
-    if (phonePoints.isNotEmpty) _recordPhonePoints(phonePoints);
   }
 
   /// Stops the phone capture when the wizard goes away.

@@ -129,9 +129,11 @@ void main() {
     final afternoon = makeDownloadedDive(startTime: DateTime(2026, 7, 1, 14));
 
     Future<String?> newestAfter(
-      Set<int> selected, [
+      Set<int> selected, {
       Map<int, DuplicateAction> actions = const {},
-    ]) async {
+      bool interrupted = false,
+      bool deliversOldestFirst = false,
+    }) async {
       when(
         mockImportService.importSingleDiveAsNew(
           any,
@@ -149,7 +151,11 @@ void main() {
             : 'afternoon',
       );
       // Newest first, as many computers send them.
-      adapter.setDownloadedDives([afternoon, morning]);
+      adapter.setDownloadedDives(
+        [afternoon, morning],
+        interrupted: interrupted,
+        deliversOldestFirst: deliversOldestFirst,
+      );
       final result = await adapter.performImport(
         await adapter.buildBundle(),
         {ImportEntityType.dives: selected},
@@ -167,7 +173,26 @@ void main() {
     });
 
     test('is null when the newest dive was skipped as a duplicate', () async {
-      expect(await newestAfter({1}, {0: DuplicateAction.skip}), isNull);
+      expect(
+        await newestAfter({1}, actions: {0: DuplicateAction.skip}),
+        isNull,
+      );
+    });
+
+    test('is null when the computer may still hold newer dives', () async {
+      // Sent oldest first, and cut off: what is missing is the newest.
+      expect(
+        await newestAfter({0, 1}, interrupted: true, deliversOldestFirst: true),
+        isNull,
+      );
+    });
+
+    test('names it when a cut off download sent the newest first', () async {
+      expect(await newestAfter({0, 1}, interrupted: true), 'afternoon');
+    });
+
+    test('names it when an oldest-first download finished', () async {
+      expect(await newestAfter({0, 1}, deliversOldestFirst: true), 'afternoon');
     });
   });
 

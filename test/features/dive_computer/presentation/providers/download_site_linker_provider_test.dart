@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
@@ -9,6 +11,7 @@ import 'package:submersion/features/dive_computer/presentation/providers/downloa
 import 'package:submersion/features/dive_computer/presentation/providers/download_site_linker_provider.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/download_phone_points_provider.dart';
 import 'package:submersion/features/import_wizard/domain/models/unified_import_result.dart';
@@ -26,6 +29,13 @@ class _CountingGeolocator extends GeolocatorPlatform
   int permissionRequests = 0;
   Position? position;
 
+  /// The diver's answer to the prompt, for this once: [checkPermission]
+  /// reads as denied again at the next download.
+  LocationPermission answer = LocationPermission.whileInUse;
+
+  /// The running stream, when set; otherwise [position] once, then done.
+  Stream<Position>? positions;
+
   @override
   Future<bool> isLocationServiceEnabled() async {
     serviceChecks++;
@@ -39,13 +49,34 @@ class _CountingGeolocator extends GeolocatorPlatform
   @override
   Future<LocationPermission> requestPermission() async {
     permissionRequests++;
-    return LocationPermission.whileInUse;
+    return answer;
   }
 
   @override
   Stream<Position> getPositionStream({LocationSettings? locationSettings}) =>
-      Stream.value(position!);
+      positions ?? Stream.value(position!);
 }
+
+Position _positionAt(double latitude, {required double accuracy}) => Position(
+  latitude: latitude,
+  longitude: 7.5,
+  timestamp: DateTime.now(),
+  accuracy: accuracy,
+  altitude: 0,
+  altitudeAccuracy: 0,
+  heading: 0,
+  headingAccuracy: 0,
+  speed: 0,
+  speedAccuracy: 0,
+);
+
+const _oneDive = UnifiedImportResult(
+  importedCounts: {},
+  consolidatedCount: 0,
+  skippedCount: 0,
+  importedDiveIds: ['d1'],
+  newestDownloadedDiveId: 'd1',
+);
 
 final _linkerProvider = Provider((ref) => downloadSiteLinkerFor(ref));
 
@@ -107,49 +138,123 @@ void main() {
     expect(geolocator.serviceChecks, 0);
   });
 
-  test('remembers it asked, and keeps the phone position of a dive with no '
-      'site around for the review', () async {
-    final now = DateTime.now();
-    geolocator.position = Position(
-      latitude: 46.5,
-      longitude: 7.5,
-      timestamp: now,
-      accuracy: 8,
-      altitude: 0,
-      altitudeAccuracy: 0,
-      heading: 0,
-      headingAccuracy: 0,
-      speed: 0,
-      speedAccuracy: 0,
-    );
-    await DiveRepository().createDive(
-      Dive(
-        id: 'd1',
-        dateTime: asWallClockUtc(now).subtract(const Duration(hours: 1)),
-      ),
-    );
-    settings.finishLoad(const AppSettings());
-    final linker = container.read(_linkerProvider);
+  Future<void> createRecentDive() => DiveRepository().createDive(
+    Dive(
+      id: 'd1',
+      dateTime: asWallClockUtc(
+        DateTime.now(),
+      ).subtract(const Duration(hours: 1)),
+    ),
+  );
+
+  /// One download, from a wizard opened for it.
+  Future<void> downloadOnce() async {
+    container.invalidate(_linkerProvider);
+    container.read(_linkerProvider);
     download.markDownloading();
     await pumpEventQueue();
+    download.finish();
+    await pumpEventQueue();
+  }
+
+  test('asks again once a permission given for one time has lapsed', () async {
+    settings.finishLoad(const AppSettings());
+    geolocator.position = _positionAt(46.5, accuracy: 8);
+
+    await downloadOnce();
+    expect(geolocator.permissionRequests, 1);
+    await downloadOnce();
+    expect(geolocator.permissionRequests, 2);
+  });
+
+  test('does not ask again a diver who said no', () async {
+    settings.finishLoad(const AppSettings());
+    geolocator
+      ..position = _positionAt(46.5, accuracy: 8)
+      ..answer = LocationPermission.denied;
+
+    await downloadOnce();
+    await downloadOnce();
 
     expect(geolocator.permissionRequests, 1);
     expect(
       container
           .read(sharedPreferencesProvider)
-          .getBool(kDownloadLocationPermissionAskedKey),
+          .getBool(kDownloadLocationDeclinedKey),
       isTrue,
     );
+  });
 
-    final result = await linker.link(
-      const UnifiedImportResult(
-        importedCounts: {},
-        consolidatedCount: 0,
-        skippedCount: 0,
-        importedDiveIds: ['d1'],
-        newestDownloadedDiveId: 'd1',
+  test('takes no better position once the download has ended', () async {
+    final positions = StreamController<Position>.broadcast();
+    addTearDown(positions.close);
+    geolocator
+      ..position = _positionAt(46.5, accuracy: 14)
+      ..positions = positions.stream;
+    await createRecentDive();
+    settings.finishLoad(const AppSettings());
+    final linker = container.read(_linkerProvider);
+    download.markDownloading();
+    await pumpEventQueue();
+    positions.add(_positionAt(46.5, accuracy: 14));
+    await pumpEventQueue();
+
+    download.finish();
+    await pumpEventQueue();
+    positions.add(_positionAt(46.6, accuracy: 9));
+    await pumpEventQueue();
+    await linker.link(_oneDive);
+
+    expect(
+      container.read(downloadPhonePointsProvider)['d1'],
+      const GeoPoint(46.5, 7.5),
+    );
+  });
+
+  test('keeps the phone position when the wizard closes during an '
+      'undo', () async {
+    geolocator.position = _positionAt(46.5, accuracy: 8);
+    await SiteRepository().createSite(
+      const DiveSite(
+        id: 'reef',
+        name: 'Reef',
+        location: GeoPoint(46.5001, 7.5),
       ),
     );
+    await createRecentDive();
+    settings.finishLoad(const AppSettings());
+    // As the wizard does: its provider lives in a scope of its own, which
+    // goes with it.
+    final wizard = ProviderContainer(
+      parent: container,
+      overrides: [_linkerProvider.overrideWith(downloadSiteLinkerFor)],
+    );
+    final linker = wizard.read(_linkerProvider);
+    download.markDownloading();
+    await pumpEventQueue();
+    final result = await linker.link(_oneDive);
+    expect(result.linked.single.siteId, 'reef');
+
+    wizard.dispose();
+    await linker.undo(result.linked);
+
+    expect((await DiveRepository().getDiveById('d1'))!.site, isNull);
+    expect(
+      container.read(downloadPhonePointsProvider)['d1'],
+      const GeoPoint(46.5, 7.5),
+    );
+  });
+
+  test('keeps the phone position of a dive with no site around for the '
+      'review', () async {
+    geolocator.position = _positionAt(46.5, accuracy: 8);
+    await createRecentDive();
+    settings.finishLoad(const AppSettings());
+    final linker = container.read(_linkerProvider);
+    download.markDownloading();
+    await pumpEventQueue();
+
+    final result = await linker.link(_oneDive);
 
     expect(result.linked, isEmpty);
     expect(

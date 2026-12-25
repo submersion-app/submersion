@@ -252,45 +252,106 @@ void main() {
     });
   });
 
+  // From here on the phone may leave the site: a sharper fix from the car
+  // park must not replace the one from the water's edge.
+  group('once the download has ended', () {
+    late StreamController<PhoneFix> controller;
+    late DownloadPhoneFixCapture capture;
+
+    setUp(() async {
+      controller = StreamController<PhoneFix>();
+      capture = DownloadPhoneFixCapture(
+        wallClockNow: () => _now,
+        openStream: () async => controller.stream,
+      );
+      await capture.start();
+    });
+
+    tearDown(() async {
+      await capture.stop();
+      await controller.close();
+    });
+
+    test('keeps a usable fix and stops listening', () async {
+      controller.add(_fix(14, lat: 1));
+      await Future<void>.delayed(Duration.zero);
+
+      capture.settleFor(100);
+      expect(controller.hasListener, isFalse);
+      controller.add(_fix(9, lat: 2));
+      await Future<void>.delayed(Duration.zero);
+
+      expect(capture.bestFix?.point.latitude, 1);
+    });
+
+    test('takes the first usable fix when it holds none', () async {
+      controller.add(_fix(400, lat: 1));
+      await Future<void>.delayed(Duration.zero);
+
+      capture.settleFor(100);
+      expect(controller.hasListener, isTrue);
+      controller.add(_fix(250, lat: 2));
+      controller.add(_fix(60, lat: 3));
+      controller.add(_fix(12, lat: 4));
+      await Future<void>.delayed(Duration.zero);
+
+      expect(capture.bestFix?.point.latitude, 3);
+      expect(controller.hasListener, isFalse);
+    });
+
+    test('goes on refining when the download is tried again', () async {
+      capture
+        ..settleFor(100)
+        ..keepRefining();
+      controller.add(_fix(60, lat: 1));
+      controller.add(_fix(12, lat: 2));
+      await Future<void>.delayed(Duration.zero);
+
+      expect(capture.bestFix?.point.latitude, 2);
+      expect(controller.hasListener, isTrue);
+    });
+  });
+
   group('geolocatorPhoneFixes', () {
     final defaultGeolocator = GeolocatorPlatform.instance;
     tearDown(() => GeolocatorPlatform.instance = defaultGeolocator);
 
-    test('asks for the permission once when allowed to', () async {
+    test('asks for the permission when allowed to', () async {
       final fake = _FakeGeolocator();
       GeolocatorPlatform.instance = fake;
-      var asked = 0;
+      var declined = 0;
 
       final stream = await geolocatorPhoneFixes(
         mayAsk: true,
-        onAsked: () => asked++,
+        onDeclined: () => declined++,
       );
 
       expect(fake.requests, 1);
-      expect(asked, 1);
+      // Granted, perhaps for this once only: the next download may ask.
+      expect(declined, 0);
       final fix = await stream!.first;
       expect(fix.accuracyMeters, 12);
       expect(fix.point.latitude, 46.5);
     });
 
-    test('counts as asked only once an answer arrived', () async {
+    test('counts as declined only once the diver said no', () async {
       final fake = _FakeGeolocator()..answer = Completer<LocationPermission>();
       GeolocatorPlatform.instance = fake;
-      var asked = 0;
+      var declined = 0;
 
       final opening = geolocatorPhoneFixes(
         mayAsk: true,
-        onAsked: () => asked++,
+        onDeclined: () => declined++,
       );
       await Future<void>.delayed(Duration.zero);
       // Android drops a request made while another prompt is up, without an
       // answer: the next download has to ask again.
       expect(fake.requests, 1);
-      expect(asked, 0);
+      expect(declined, 0);
 
       fake.answer!.complete(LocationPermission.denied);
       expect(await opening, isNull);
-      expect(asked, 1);
+      expect(declined, 1);
     });
 
     test('asks for the position itself while a track is recording', () async {
@@ -346,7 +407,7 @@ void main() {
       expect(fake.currentRequests, 0);
     });
 
-    test('never asks again once it has asked', () async {
+    test('never asks when it may not', () async {
       final fake = _FakeGeolocator();
       GeolocatorPlatform.instance = fake;
 

@@ -982,8 +982,12 @@ class DiveComputerAdapter
     final writtenDives = <DownloadedDive>[];
     final importedDiveIds = <String>[];
     // Over everything downloaded, not only what gets written: the phone's
-    // position stands for this dive alone (issue #5967).
-    final newestDownload = _newestOf(_downloadedDives);
+    // position stands for this dive alone (issue #5967). Unknown when a
+    // computer that sends its oldest dives first was cut off: the newest
+    // one is among those it did not send.
+    final newestDownload = _downloadInterrupted && _deliversOldestFirst
+        ? null
+        : _newestOf(_downloadedDives);
     String? newestDownloadedDiveId;
     void noteWrittenAsNew(DownloadedDive dive, String diveId) {
       importedDiveIds.add(diveId);

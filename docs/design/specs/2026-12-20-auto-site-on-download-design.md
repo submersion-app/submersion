@@ -38,14 +38,18 @@ as a second position source for divers whose computer has no GPS.
 
 ## Flow
 
-1. When the download starts and both switches are on, on Android and iOS
-   only, the phone starts a position stream. The switches are read once the
-   diver's saved settings have loaded. It keeps the most accurate fix, stops
-   once a fix is within 10 m, when the wizard closes, or after 10 minutes. A
-   fix older than 30 seconds as it arrives, or one whose accuracy the phone
-   does not give, is passed over. While a surface track is recording, the
-   phone's position is also asked for once: the app has one position stream,
-   and the recording's reports only when the phone moves.
+1. When the download starts and both switches are on, on Android and iOS only,
+   the phone starts a position stream. The switches are read once the diver's
+   saved settings have loaded. It keeps the most accurate fix, stops once a
+   fix is within 10 m, when the wizard closes, or after 10 minutes. Once the
+   download ends, the phone may leave the site: a fix at least as accurate as
+   the matching distance ends the capture at once, and with none so far the
+   first such fix does. A download tried again in the same wizard goes on
+   looking for a better one. A fix older than 30 seconds as it arrives, or one
+   whose accuracy the phone does not give, is passed over. While a surface
+   track is recording, the phone's position is also asked for once: the app
+   has one position stream, and the recording's reports only when the phone
+   moves.
 2. After the import has written the dives, stamped surface tracks and run the
    logbook rules, each new dive without a site gets a position by the rules
    above and is linked to the nearest own site within the matching distance.
@@ -60,15 +64,18 @@ as a second position source for divers whose computer has no GPS.
    methods, dive types), for the dives that still point at the chosen site.
    A dive the diver gave another site since keeps it, and so does any other
    value changed since. Dives the log left linked are then unlinked. A dive
-   placed by the phone keeps that position for the summary's review.
+   placed by the phone keeps that position for the summary's review. The
+   position is kept before anything is unlinked, so an Undo that fails part
+   way, or one the diver does not wait for, does not lose it.
 
 ## Settings (Settings > Data > Advanced > Import options)
 
 - **Assign dive site automatically**, on by default
   (`diver_settings.auto_assign_site_on_download`).
 - **Use phone location**, on by default, shown on Android and iOS only
-  (`diver_settings.use_phone_location_for_site`). The first download on a
-  device asks for the location permission; later downloads only check it.
+  (`diver_settings.use_phone_location_for_site`). A download asks for the
+  location permission when it is missing, unless the diver declined it for a
+  download on this device before.
 - **Auto site matching** keeps Strict/Balanced/Relaxed and now shows each
   level's matching distance in the diver's distance unit. The default for a
   new diver becomes **Strict**.
@@ -102,12 +109,13 @@ Each records the question, the choice, the rejected alternative and why.
    can revert later. Rejected: a per-dive flag with source and distance,
    which would need a schema change on `dives`, sync and a place to show it,
    for little use once the diver has seen the summary.
-5. **Asking for the permission.** The first download on a device asks
-   through the operating system's own prompt, and records that it asked in
-   the device's preferences once the diver has answered; later downloads
-   only check the permission. The prompt comes as the download starts, after
-   the scan's Bluetooth prompt: Android drops a request made while another
-   is waiting for its answer.
+5. **Asking for the permission.** The first download on a device asks through
+   the operating system's own prompt. A refusal is recorded in the device's
+   preferences, and later downloads then only check the permission. A yes is
+   not recorded: one given for a single use ("Allow Once", "Only this time")
+   reads as never given once it has lapsed, and the next download asks again.
+   The prompt comes as the download starts, after the scan's Bluetooth prompt:
+   Android drops a request made while another is waiting for its answer.
    Android reports a declined permission as askable again, so asking at
    every download would meet a diver who said no with the prompt each time.
    A diver who changes their mind grants it in the system settings.
@@ -125,16 +133,21 @@ Each records the question, the choice, the rejected alternative and why.
 8. **Separation margin.** Ignored for the automatic link, as the issue asks:
    the diver downloading at the site stands next to the nearest one.
 9. **Waiting for a fix after the download.** The import does not wait. The
-   stream has been running since the download started, through the
-   connection and the transfer, which takes long enough for a fix in most
-   cases. A fix that is not good enough by then gives no automatic link, and
-   the dive falls back to the review page. Rejected: holding the summary up
-   to 30 seconds, which would make every download slower for divers at home.
+   stream has been running since the download started, through the connection
+   and the transfer, which takes long enough for a fix in most cases. While
+   the diver reviews the dives it still takes the first usable fix when there
+   is none, but no longer a more accurate one: that may be from the car park,
+   or from the next site. A fix that is not good enough by then gives no
+   automatic link, and the dive falls back to the review page. Rejected:
+   holding the summary up to 30 seconds, which would make every download
+   slower for divers at home.
 10. **Desktop and web.** No phone capture: a desktop position comes from
     Wi-Fi at best, and the web has no download.
 11. **Which dive the phone stands for.** Only the newest dive of the
     download, by its end, counting every downloaded dive: when the newest
-    was merged into a logged dive or left out, the phone stands for none. A
+    was merged into a logged dive or left out, the phone stands for none. Nor
+   does it when a computer that sends its oldest dives first (the Shearwater
+   Petrel) was cut off, since the newest dive is then one it did not send. A
     day with two dives at two sites, downloaded at the second, would
     otherwise link both to the second site. Older dives
     without computer GPS go to the review. Rejected: every dive inside the

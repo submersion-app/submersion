@@ -32,6 +32,10 @@ void main() {
   late bool operationReverts;
   late Completer<void> settingsLoaded;
 
+  /// Dives whose unlink fails once, as while another write holds the
+  /// database.
+  late Set<String> unlinkFailsOnce;
+
   setUp(() {
     dives = {};
     sitesReadFor = [];
@@ -44,6 +48,7 @@ void main() {
     operationsUndone = [];
     operationReverts = true;
     settingsLoaded = Completer<void>()..complete();
+    unlinkFailsOnce = {};
   });
 
   tearDown(() => positions.close());
@@ -68,6 +73,9 @@ void main() {
           return [reef];
         },
         setSite: (id, siteId) async {
+          if (siteId == null && unlinkFailsOnce.remove(id)) {
+            throw StateError('database is locked');
+          }
           dives[id] = siteId == null
               ? dives[id]!.copyWith(clearSite: true)
               : dives[id]!.copyWith(site: reef);
@@ -178,6 +186,60 @@ void main() {
     expect(result.linked.single.source, AutoSitePointSource.phone);
     expect(changeLogLabels, ['auto_site_link']);
     expect(sitesReadFor, ['me']);
+  });
+
+  PhoneFix fixAt(GeoPoint point, double accuracy) =>
+      PhoneFix(point: point, accuracyMeters: accuracy, takenAtWallClock: now);
+
+  test('keeps the fix of the download when the diver walks away', () async {
+    dives['d1'] = recentDive('d1');
+    final l = linker();
+    await l.start();
+    positions.add(fixAt(north(5), 14));
+    await Future<void>.delayed(Duration.zero);
+
+    l.downloadEnded();
+    // The car park, while the dives are reviewed.
+    positions.add(fixAt(north(-200), 9));
+    await Future<void>.delayed(Duration.zero);
+    final result = await l.link(resultOf(['d1']));
+
+    expect(fixesGiven.single?.point, north(5));
+    expect(result.linked.single.siteId, 'reef');
+  });
+
+  test('a download that ends before the settings load still settles for the '
+      'first usable fix', () async {
+    settingsLoaded = Completer<void>();
+    dives['d1'] = recentDive('d1');
+    final l = linker();
+    final starting = l.start();
+    l.downloadEnded();
+    settingsLoaded.complete();
+    await starting;
+
+    positions.add(fixAt(north(5), 60));
+    positions.add(fixAt(north(-200), 9));
+    await Future<void>.delayed(Duration.zero);
+    await l.link(resultOf(['d1']));
+
+    expect(fixesGiven.single?.point, north(5));
+  });
+
+  test('a download tried again goes on looking for a better fix', () async {
+    dives['d1'] = recentDive('d1');
+    final l = linker();
+    await l.start();
+    l.downloadEnded();
+    await l.start();
+
+    positions.add(fixAt(north(20), 60));
+    positions.add(fixAt(north(5), 12));
+    await Future<void>.delayed(Duration.zero);
+    await l.link(resultOf(['d1']));
+
+    expect(capturesMade, 1);
+    expect(fixesGiven.single?.point, north(5));
   });
 
   test(
@@ -336,6 +398,32 @@ void main() {
 
     await l.undo(result.linked);
 
+    expect(recorded, [
+      {'d1': north(20)},
+    ]);
+  });
+
+  test('an undo that fails part way still hands the phone-placed dive to the '
+      'review', () async {
+    operationReverts = false;
+    unlinkFailsOnce = {'d2'};
+    dives['d1'] = recentDive('d1');
+    dives['d2'] = recentDive('d2', exit: origin);
+    final l = linker();
+    await l.start();
+    positions.add(fixAt(north(20), 9));
+    await Future<void>.delayed(Duration.zero);
+    final result = await l.link(resultOf(['d1', 'd2']));
+    expect(result.linked, hasLength(2));
+
+    await expectLater(l.undo(result.linked), throwsStateError);
+    expect(dives['d1']!.site, isNull);
+    expect(dives['d2']!.site?.id, 'reef');
+
+    // The second try sees only d2 as still linked.
+    await l.undo(result.linked);
+
+    expect(dives['d2']!.site, isNull);
     expect(recorded, [
       {'d1': north(20)},
     ]);

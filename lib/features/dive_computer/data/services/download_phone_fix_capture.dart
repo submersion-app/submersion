@@ -25,7 +25,9 @@ const Duration _currentPositionTimeout = Duration(seconds: 30);
 
 /// Keeps the most accurate phone position seen while a dive computer
 /// download runs (issue #5967). Started with the download, so the receiver
-/// has the whole connection and transfer to find a fix.
+/// has the whole connection and transfer to find a fix. Once the download
+/// has ended the diver may walk or sail off, so a usable position is no
+/// longer replaced ([settleFor]).
 ///
 /// Counts live positions only: one older than [kPhoneFixMaxAge] as it
 /// arrives is passed over, however accurate it is.
@@ -55,6 +57,11 @@ class DownloadPhoneFixCapture {
   bool _started = false;
   bool _stopped = false;
   PhoneFix? _best;
+
+  /// Set once the download has ended: how accurate a fix has to be to end
+  /// the capture from then on, when that is less than [goodEnoughMeters]
+  /// asks for.
+  double? _usableMeters;
 
   /// The most accurate fix so far, or null when none arrived.
   PhoneFix? get bestFix => _best;
@@ -99,8 +106,26 @@ class DownloadPhoneFixCapture {
     final accuracy = fix.accuracyMeters;
     final best = _best;
     if (best == null || accuracy <= best.accuracyMeters) _best = fix;
-    if (accuracy <= goodEnoughMeters) stop();
+    if (_endsCapture(accuracy)) stop();
   }
+
+  bool _endsCapture(double accuracyMeters) =>
+      accuracyMeters <= goodEnoughMeters ||
+      accuracyMeters <= (_usableMeters ?? 0);
+
+  /// The download has ended, and the phone may leave the site from now on.
+  /// Stops with the best fix when that is accurate to [usableMeters], else
+  /// with the first one that is: a more accurate one taken later may be from
+  /// the car park.
+  void settleFor(double usableMeters) {
+    _usableMeters = usableMeters;
+    final best = _best;
+    if (best != null && _endsCapture(best.accuracyMeters)) stop();
+  }
+
+  /// The download runs again, at the site, so a better fix is worth waiting
+  /// for once more. Does not restart a capture that has stopped.
+  void keepRefining() => _usableMeters = null;
 
   /// Stops listening and keeps the best fix. Safe to call more than once.
   Future<void> stop() async {
@@ -124,11 +149,13 @@ PhoneFix phoneFixFromPosition(Position position) => PhoneFix(
 /// The device's live positions. Null when location is off or the
 /// permission not granted.
 ///
-/// Asks for the permission only when [mayAsk] says so, and calls [onAsked]
-/// once an answer arrived: the wizard asks once per device, so a diver who
-/// declined is not met by the prompt at every download (Android keeps
-/// reporting a declined permission as askable). A request that got no
-/// answer does not count: Android drops one made while another prompt is up.
+/// Asks for the permission only when [mayAsk] says so, and calls
+/// [onDeclined] when the diver said no, so one who did is not met by the
+/// prompt at every download (Android keeps reporting a declined permission
+/// as askable). A permission given for one time only reads as never given
+/// once it has lapsed, so a yes is not reported: the next download asks
+/// again. Nor is a request that got no answer: Android drops one made while
+/// another prompt is up.
 ///
 /// The app has one position stream, and the first caller's settings hold
 /// for everyone. While a surface track [isRecording] that stream reports
@@ -136,25 +163,25 @@ PhoneFix phoneFixFromPosition(Position position) => PhoneFix(
 /// phone's position is asked for once beside it.
 Future<Stream<PhoneFix>?> geolocatorPhoneFixes({
   bool mayAsk = false,
-  void Function()? onAsked,
+  void Function()? onDeclined,
   bool Function()? isRecording,
 }) async {
   if (!await Geolocator.isLocationServiceEnabled()) return null;
   var permission = await Geolocator.checkPermission();
   if (permission == LocationPermission.denied && mayAsk) {
     permission = await Geolocator.requestPermission();
-    onAsked?.call();
+    if (!_isGranted(permission)) onDeclined?.call();
   }
-  if (permission == LocationPermission.denied ||
-      permission == LocationPermission.deniedForever ||
-      permission == LocationPermission.unableToDetermine) {
-    return null;
-  }
+  if (!_isGranted(permission)) return null;
   final live = Geolocator.getPositionStream(
     locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
   ).map(phoneFixFromPosition);
   return isRecording?.call() ?? false ? _withCurrentPosition(live) : live;
 }
+
+bool _isGranted(LocationPermission permission) =>
+    permission == LocationPermission.whileInUse ||
+    permission == LocationPermission.always;
 
 /// [live], and beside it the position the phone gives when asked once.
 /// Failing to give one leaves [live] running.
