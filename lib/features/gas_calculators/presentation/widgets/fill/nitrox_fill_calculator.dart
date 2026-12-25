@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
-import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
@@ -16,9 +15,9 @@ import 'package:submersion/features/gas_calculators/presentation/widgets/blender
 import 'package:submersion/features/gas_calculators/presentation/widgets/blender/blender_section_title.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/fill/fill_calculator_frame.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/fill/fill_cylinder_card.dart';
+import 'package:submersion/features/gas_calculators/presentation/widgets/fill/fill_mod_lines.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/fill/fill_notices.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/fill/fill_result_card.dart';
-import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_units.dart';
 
@@ -145,9 +144,6 @@ class _NitroxFillFormState extends ConsumerState<_NitroxFillForm> {
       ];
     }
     final target = GasMix(o2: fill.targetO2);
-    final (working, deco) = ref.watch(
-      settingsProvider.select((s) => (s.ppO2MaxWorking, s.ppO2MaxDeco)),
-    );
     final decimals = pressureDecimalsFor(units.settings.pressureUnit);
     final settledTemp = ref.watch(blenderSettledTempProvider);
     final color = Theme.of(context).colorScheme.onPrimaryContainer;
@@ -196,17 +192,7 @@ class _NitroxFillFormState extends ConsumerState<_NitroxFillForm> {
                 ).textTheme.bodyMedium?.copyWith(color: color),
               ),
             ),
-          const Divider(height: Spacing.s24),
-          for (final ppO2 in {working, deco})
-            Text(
-              l10n.gasBlender_mod(
-                formatFixedForDisplay(ppO2, 2),
-                units.formatDepthFloor(target.mod(ppO2: ppO2)),
-              ),
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(color: color),
-            ),
+          FillModLines(mix: target),
         ],
       ),
       FillNotices(

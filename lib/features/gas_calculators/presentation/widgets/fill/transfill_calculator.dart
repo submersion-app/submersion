@@ -12,6 +12,7 @@ import 'package:submersion/features/gas_calculators/presentation/widgets/blender
 import 'package:submersion/features/gas_calculators/presentation/widgets/blender/blender_number_field.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/fill/fill_calculator_frame.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/fill/fill_cylinder_card.dart';
+import 'package:submersion/features/gas_calculators/presentation/widgets/fill/fill_mod_lines.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/fill/fill_notices.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/fill/fill_result_card.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -166,6 +167,7 @@ class _TransfillFormState extends ConsumerState<_TransfillForm> {
               ).textTheme.bodyMedium?.copyWith(color: color),
             ),
           ),
+        FillModLines(mix: result.receiverMix),
         Align(
           alignment: AlignmentDirectional.centerEnd,
           child: TextButton.icon(

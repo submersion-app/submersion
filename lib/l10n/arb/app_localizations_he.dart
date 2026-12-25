@@ -72014,6 +72014,20 @@ class AppLocalizationsHe extends AppLocalizations {
   String get gasBlender_finishedMix => 'תערובת סופית';
 
   @override
+  String get gasBlender_settingsShared =>
+      'הגדרות משותפות: שינוי כאן חל על כל המחשבונים בערבוב הגזים.';
+
+  @override
+  String gasBlender_settingsFillTempNotFor(String calculator) {
+    return 'טמפרטורת המילוי אינה בשימוש ב: $calculator.';
+  }
+
+  @override
+  String gasBlender_settingsOnlyFor(String calculator) {
+    return 'רק עבור: $calculator';
+  }
+
+  @override
   String gasBlender_mod(String ppO2, String depth) {
     return 'MOD ב-ppO₂ $ppO2: $depth';
   }

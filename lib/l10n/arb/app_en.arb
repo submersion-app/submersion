@@ -42764,9 +42764,31 @@
   "gasBlender_topUpGas": "Top-up gas",
   "gasBlender_result": "Result",
   "gasBlender_finishedMix": "Finished mix",
+  "gasBlender_settingsShared": "Shared settings: a change here applies to every calculator in the Gas blender.",
+  "@gasBlender_settingsShared": {
+    "description": "Above the blending conditions in the blender settings."
+  },
+  "gasBlender_settingsFillTempNotFor": "Fill temperature is not used in: {calculator}.",
+  "@gasBlender_settingsFillTempNotFor": {
+    "description": "Follows gasBlender_settingsShared. The placeholder is a calculator name.",
+    "placeholders": {
+      "calculator": {
+        "type": "String"
+      }
+    }
+  },
+  "gasBlender_settingsOnlyFor": "Only for: {calculator}",
+  "@gasBlender_settingsOnlyFor": {
+    "description": "Above blender settings that a single calculator uses, named by the placeholder.",
+    "placeholders": {
+      "calculator": {
+        "type": "String"
+      }
+    }
+  },
   "gasBlender_mod": "MOD at ppO₂ {ppO2}: {depth}",
   "@gasBlender_mod": {
-    "description": "Result line of the nitrox blender: the maximum operating depth of the target mix at one ppO2 limit.",
+    "description": "Result line of the nitrox, top-up and transfill calculators: the maximum operating depth of the finished mix at one ppO2 limit.",
     "placeholders": {
       "ppO2": {
         "type": "String"

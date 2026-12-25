@@ -18,6 +18,7 @@ import 'package:submersion/features/gas_calculators/presentation/widgets/blender
 import 'package:submersion/features/gas_calculators/presentation/widgets/blender/blender_section_title.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/fill/fill_calculator_frame.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/fill/fill_cylinder_card.dart';
+import 'package:submersion/features/gas_calculators/presentation/widgets/fill/fill_mod_lines.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/fill/fill_notices.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/fill/fill_result_card.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -162,6 +163,7 @@ class _TopUpFormState extends ConsumerState<_TopUpForm> {
                   ),
                 ),
             ],
+            children: [FillModLines(mix: result.mix)],
           ),
           FillNotices(
             finishedMix: result.mix,

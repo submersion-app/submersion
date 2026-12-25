@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/number_input.dart';
+import 'package:submersion/features/gas_calculators/presentation/gas_calculator_tools.dart';
 import 'package:submersion/features/gas_calculators/presentation/providers/gas_blender_providers.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/blender/blender_conditions_card.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/blender/blender_fill_gases_card.dart';
+import 'package:submersion/features/gas_calculators/presentation/widgets/blender/blender_settings_scope.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/blender/blender_volume_conversion.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/blender/mix_template_manager.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -18,8 +20,16 @@ import 'package:submersion/shared/widgets/view_only_lock.dart';
 /// defaults of its own left to configure here: the currency always follows
 /// Settings -> Units -> Default currency (issue #44 follow-up removed the
 /// mixer's own, now-redundant read-only mirror of that setting).
+///
+/// The blending conditions are shared by every Gas blender calculator, so the
+/// page says which settings reach how far, and shows a calculator other than
+/// the trimix blender only the ones it uses (issue #6157).
 class BlenderSettingsPage extends ConsumerWidget {
-  const BlenderSettingsPage({super.key});
+  const BlenderSettingsPage({super.key, this.toolId});
+
+  /// The calculator to show the settings of, one of [kGasBlenderIds]. Arrives
+  /// from the URL, so it may be anything; null and unknown show everything.
+  final String? toolId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -35,12 +45,27 @@ class BlenderSettingsPage extends ConsumerWidget {
     // its own initState, onto the freshly loaded values -- the same contract
     // the calculator uses for its own fields.
     final epoch = ref.watch(blenderResetEpochProvider);
-    return _BlenderSettingsBody(key: ValueKey(epoch));
+    final shared =
+        toolId != kTrimixBlenderId && kGasBlenderIds.contains(toolId);
+    return _BlenderSettingsBody(
+      key: ValueKey(epoch),
+      sharedOnly: shared,
+      // How warm a transfilled cylinder gets is not modelled.
+      showFillTemperature: toolId != 'transfill',
+    );
   }
 }
 
 class _BlenderSettingsBody extends ConsumerStatefulWidget {
-  const _BlenderSettingsBody({super.key});
+  const _BlenderSettingsBody({
+    super.key,
+    required this.sharedOnly,
+    required this.showFillTemperature,
+  });
+
+  /// Leaves out what only the trimix blender uses.
+  final bool sharedOnly;
+  final bool showFillTemperature;
 
   @override
   ConsumerState<_BlenderSettingsBody> createState() =>
@@ -98,9 +123,20 @@ class _BlenderSettingsBodyState extends ConsumerState<_BlenderSettingsBody> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final names = {
+      for (final tool in gasBlenderToolsOf(context)) tool.id: tool.title,
+    };
+    final trimixOnly = BlenderSettingsScope(
+      l10n.gasBlender_settingsOnlyFor(names[kTrimixBlenderId]!),
+    );
     return Scaffold(
       appBar: AppBar(
-        title: Text(context.l10n.settings_section_trimixMixer_title),
+        title: Text(
+          widget.sharedOnly
+              ? l10n.nav_settings
+              : l10n.settings_section_trimixMixer_title,
+        ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -112,20 +148,37 @@ class _BlenderSettingsBodyState extends ConsumerState<_BlenderSettingsBody> {
               children: [
                 const ViewOnlySettingsNote(),
                 ...viewOnlyLocked([
-                  BlenderFillGasesCard(
-                    topupO2Controller: _topupO2,
-                    priceControllers: _gasPrices,
-                    flushVolumeControllers: _flushVolumes,
-                  ),
-                  const SizedBox(height: 16),
-                  const BlenderConditionsCard(),
-                  const SizedBox(height: 16),
-                  const Card(
-                    child: Padding(
-                      padding: EdgeInsets.all(16),
-                      child: MixTemplateManager(),
+                  if (!widget.sharedOnly) ...[
+                    trimixOnly,
+                    BlenderFillGasesCard(
+                      topupO2Controller: _topupO2,
+                      priceControllers: _gasPrices,
+                      flushVolumeControllers: _flushVolumes,
                     ),
+                    const SizedBox(height: 16),
+                  ],
+                  BlenderSettingsScope(
+                    [
+                      l10n.gasBlender_settingsShared,
+                      if (widget.showFillTemperature)
+                        l10n.gasBlender_settingsFillTempNotFor(
+                          names['transfill']!,
+                        ),
+                    ].join(' '),
                   ),
+                  BlenderConditionsCard(
+                    showFillTemperature: widget.showFillTemperature,
+                  ),
+                  if (!widget.sharedOnly) ...[
+                    const SizedBox(height: 16),
+                    trimixOnly,
+                    const Card(
+                      child: Padding(
+                        padding: EdgeInsets.all(16),
+                        child: MixTemplateManager(),
+                      ),
+                    ),
+                  ],
                 ]),
               ],
             ),

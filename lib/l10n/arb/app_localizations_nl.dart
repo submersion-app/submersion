@@ -73069,6 +73069,20 @@ class AppLocalizationsNl extends AppLocalizations {
   String get gasBlender_finishedMix => 'Eindmengsel';
 
   @override
+  String get gasBlender_settingsShared =>
+      'Gedeelde instellingen: een wijziging geldt voor alle calculators in de gasmenger.';
+
+  @override
+  String gasBlender_settingsFillTempNotFor(String calculator) {
+    return 'De vultemperatuur wordt niet gebruikt bij: $calculator.';
+  }
+
+  @override
+  String gasBlender_settingsOnlyFor(String calculator) {
+    return 'Alleen voor: $calculator';
+  }
+
+  @override
   String gasBlender_mod(String ppO2, String depth) {
     return 'MOD bij ppO₂ $ppO2: $depth';
   }

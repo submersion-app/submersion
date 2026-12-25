@@ -26,12 +26,13 @@ A Planning card "Gas blender" beside "Gas Calculators", with four calculators:
 
 - **One gas model for all four.** Real-gas model, fill temperature and settled
   temperature come from the Trimix Mixer settings, so the same cylinder never
-  gets two answers. The settings gear is on every calculator but the nitrox
-  blender, which uses nothing else from that page.
+  gets two answers. The settings gear is on every calculator. The trimix
+  blender's opens the whole page, the others' only the settings they use, and
+  the page says which settings are shared.
 - **The nitrox blender mixes oxygen and air only.** Its form is a start and an
   end, and the result is the two amounts. Other top-up gases belong to the
-  trimix blender. Its icon is a cylinder with a contents band, the way nitrox
-  cylinders are marked.
+  trimix blender. Its icon is a cylinder with a contents band that reads
+  EAN, the way nitrox cylinders are marked.
 - **Transfill uses the settled temperature only.** How warm the receiving
   cylinder gets depends on the fill rate, which nobody enters. The info sheet
   says that it reads higher right after filling.

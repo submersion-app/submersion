@@ -114318,7 +114318,25 @@ abstract class AppLocalizations {
   /// **'Finished mix'**
   String get gasBlender_finishedMix;
 
-  /// Result line of the nitrox blender: the maximum operating depth of the target mix at one ppO2 limit.
+  /// Above the blending conditions in the blender settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared settings: a change here applies to every calculator in the Gas blender.'**
+  String get gasBlender_settingsShared;
+
+  /// Follows gasBlender_settingsShared. The placeholder is a calculator name.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill temperature is not used in: {calculator}.'**
+  String gasBlender_settingsFillTempNotFor(String calculator);
+
+  /// Above blender settings that a single calculator uses, named by the placeholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Only for: {calculator}'**
+  String gasBlender_settingsOnlyFor(String calculator);
+
+  /// Result line of the nitrox, top-up and transfill calculators: the maximum operating depth of the finished mix at one ppO2 limit.
   ///
   /// In en, this message translates to:
   /// **'MOD at ppO₂ {ppO2}: {depth}'**

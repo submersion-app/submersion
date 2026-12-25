@@ -2203,7 +2203,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: 'trimix-mixer',
                 name: 'trimixMixerSettings',
-                builder: (context, state) => const BlenderSettingsPage(),
+                builder: (context, state) => BlenderSettingsPage(
+                  toolId: state.uri.queryParameters[kBlenderSettingsToolParam],
+                ),
               ),
               GoRoute(
                 path: 'media-sources',

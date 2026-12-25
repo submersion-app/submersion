@@ -498,8 +498,8 @@ Four calculators for filling cylinders.
 |------------|--------------|
 | **Trimix blender** | The fill procedure for a trimix blend, with billing and a record of past fills |
 | **Nitrox blender** | Enter pressure and oxygen content at the start and at the end. It shows how much oxygen and how much air to add, and the MOD of the result. When the cylinder already holds too much, it says how far to drain it. |
-| **Top-up** | Which mix you get when you top up a part-filled cylinder with one gas, such as air on leftover trimix |
-| **Transfill** | What both cylinders read, and which mix is in the receiving one, after gas flows over from a storage cylinder. Nitrox and trimix work in both. **Equalize** lets the pressures meet; **Raise pressure by** stops after a fixed increase. **Carry over storage pressure** sets up the next cylinder. |
+| **Top-up** | Which mix you get when you top up a part-filled cylinder with one gas, such as air on leftover trimix, and its MOD |
+| **Transfill** | What both cylinders read, and which mix is in the receiving one, with its MOD, after gas flows over from a storage cylinder. Nitrox and trimix work in both. **Equalize** lets the pressures meet; **Raise pressure by** stops after a fixed increase. **Carry over storage pressure** sets up the next cylinder. |
 
 In the last three, **Choose cylinder** takes the details from one of your own
 cylinders (by list or by scanning its label) or from a tank preset. A cylinder
@@ -510,9 +510,11 @@ mix that is not breathable at the surface, and gas rich enough in oxygen that
 the cylinder must be oxygen clean. These notes never stop you from calculating.
 
 All four use the gas model and the temperatures from **Settings > Manage >
-Trimix Mixer**, which the gear at the top opens (not in the Nitrox blender). Transfill results are for
-cylinders that have settled at the settled temperature: right after filling, the
-receiving cylinder is warm and reads higher.
+Trimix Mixer**, so a change there reaches all of them; only Transfill leaves out
+the fill temperature. The gear at the top of a calculator opens the settings that
+calculator uses. Transfill results are for cylinders that have settled at the
+settled temperature: right after filling, the receiving cylinder is warm and
+reads higher.
 
 ---
 

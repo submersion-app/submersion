@@ -73480,6 +73480,20 @@ class AppLocalizationsPt extends AppLocalizations {
   String get gasBlender_finishedMix => 'Mistura final';
 
   @override
+  String get gasBlender_settingsShared =>
+      'Definições partilhadas: uma alteração aplica-se a todas as calculadoras da mistura de gases.';
+
+  @override
+  String gasBlender_settingsFillTempNotFor(String calculator) {
+    return 'A temperatura de enchimento não é usada em: $calculator.';
+  }
+
+  @override
+  String gasBlender_settingsOnlyFor(String calculator) {
+    return 'Apenas para: $calculator';
+  }
+
+  @override
   String gasBlender_mod(String ppO2, String depth) {
     return 'MOD a ppO₂ $ppO2: $depth';
   }

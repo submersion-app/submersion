@@ -67,10 +67,7 @@ void main() {
       await pump(tester, GasBlenderDetailPage(toolId: id));
       expect(find.byType(type), findsOneWidget);
       expect(find.byType(AppBar), findsOneWidget);
-      expect(
-        find.byKey(const Key('blender-settings')),
-        id == 'nitrox' ? findsNothing : findsOneWidget,
-      );
+      expect(find.byKey(const Key('blender-settings')), findsOneWidget);
 
       await pump(tester, GasBlenderDetailPage(toolId: id, embedded: true));
       expect(find.byType(type), findsOneWidget);

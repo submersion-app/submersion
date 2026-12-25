@@ -234,6 +234,8 @@ void main() {
       await tester.enterText(field('O₂ (%)'), '32');
       await tester.pump();
       expect(find.text('EAN21.8'), findsOneWidget);
+      // 1.4 / 0.21825 is 6.41 bar.
+      expect(find.textContaining('MOD at ppO₂ 1.40: 54.1m'), findsOneWidget);
     });
 
     testWidgets('asks for a clean cylinder when only the finished mix is '
@@ -276,6 +278,8 @@ void main() {
       await tester.pump();
       expect(find.text('171.0 bar'), findsNWidgets(2));
       expect(find.text('Tx 18.9/31.8'), findsOneWidget);
+      expect(find.textContaining('MOD at ppO₂ 1.40: 64.'), findsOneWidget);
+      expect(find.textContaining('MOD at ppO₂ 1.60: '), findsOneWidget);
     });
 
     testWidgets('fills by an increase, then carries the pressure over', (

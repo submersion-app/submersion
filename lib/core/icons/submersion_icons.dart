@@ -159,7 +159,7 @@ abstract final class SubmersionIcons {
     fontFamily: fontFamily,
   );
 
-  /// An upright cylinder with a wide contents band that carries an N, the way
+  /// An upright cylinder with a wide contents band that reads EAN, the way
   /// a nitrox cylinder is marked (issue #6157).
   static const IconData nitrox = IconData(0xe922, fontFamily: fontFamily);
 }

@@ -73360,6 +73360,20 @@ class AppLocalizationsDe extends AppLocalizations {
   String get gasBlender_finishedMix => 'Fertiges Gemisch';
 
   @override
+  String get gasBlender_settingsShared =>
+      'Gemeinsame Einstellungen: Eine Änderung gilt für alle Rechner im Gasblender.';
+
+  @override
+  String gasBlender_settingsFillTempNotFor(String calculator) {
+    return 'Die Fülltemperatur wird hier nicht verwendet: $calculator.';
+  }
+
+  @override
+  String gasBlender_settingsOnlyFor(String calculator) {
+    return 'Nur für: $calculator';
+  }
+
+  @override
   String gasBlender_mod(String ppO2, String depth) {
     return 'MOD bei ppO₂ $ppO2: $depth';
   }

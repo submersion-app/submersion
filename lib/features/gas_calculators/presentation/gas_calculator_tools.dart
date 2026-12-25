@@ -31,6 +31,18 @@ const String kBlenderInvoiceArchiveRoute =
 /// second way of reaching the page.
 const String kTrimixMixerSettingsRoute = '/settings/trimix-mixer';
 
+/// Query parameter of [kTrimixMixerSettingsRoute]: the calculator whose
+/// settings to show. Without it the page shows all of them.
+const String kBlenderSettingsToolParam = 'for';
+
+/// Where the settings gear of the Gas blender calculator [toolId] leads.
+String blenderSettingsLocation(String toolId) => toolId == kTrimixBlenderId
+    ? kTrimixMixerSettingsRoute
+    : Uri(
+        path: kTrimixMixerSettingsRoute,
+        queryParameters: {kBlenderSettingsToolParam: toolId},
+      ).toString();
+
 /// Ids of the calculators, in display order.
 ///
 /// Shared by the router, the detail page, and the tests so a new calculator

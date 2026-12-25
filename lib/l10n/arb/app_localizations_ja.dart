@@ -70449,6 +70449,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get gasBlender_finishedMix => '完成した混合ガス';
 
   @override
+  String get gasBlender_settingsShared => '共通設定：ここでの変更はガスブレンダーのすべての計算機に適用されます。';
+
+  @override
+  String gasBlender_settingsFillTempNotFor(String calculator) {
+    return '充填時の温度を使用しない計算機：$calculator。';
+  }
+
+  @override
+  String gasBlender_settingsOnlyFor(String calculator) {
+    return '$calculator専用';
+  }
+
+  @override
   String gasBlender_mod(String ppO2, String depth) {
     return 'ppO₂ $ppO2でのMOD：$depth';
   }

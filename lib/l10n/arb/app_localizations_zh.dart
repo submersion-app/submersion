@@ -68915,6 +68915,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gasBlender_finishedMix => '最终混合气';
 
   @override
+  String get gasBlender_settingsShared => '共用设置：此处的更改适用于气体混合中的所有计算器。';
+
+  @override
+  String gasBlender_settingsFillTempNotFor(String calculator) {
+    return '以下计算器不使用充气温度：$calculator。';
+  }
+
+  @override
+  String gasBlender_settingsOnlyFor(String calculator) {
+    return '仅用于：$calculator';
+  }
+
+  @override
   String gasBlender_mod(String ppO2, String depth) {
     return 'ppO₂ $ppO2 时的 MOD：$depth';
   }

@@ -73082,6 +73082,20 @@ class AppLocalizationsHu extends AppLocalizations {
   String get gasBlender_finishedMix => 'Kész keverék';
 
   @override
+  String get gasBlender_settingsShared =>
+      'Közös beállítások: a módosítás a gázkeverő összes kalkulátorára érvényes.';
+
+  @override
+  String gasBlender_settingsFillTempNotFor(String calculator) {
+    return 'A töltési hőmérsékletet nem használja: $calculator.';
+  }
+
+  @override
+  String gasBlender_settingsOnlyFor(String calculator) {
+    return 'Csak ehhez: $calculator';
+  }
+
+  @override
   String gasBlender_mod(String ppO2, String depth) {
     return 'MOD $ppO2 ppO₂ mellett: $depth';
   }

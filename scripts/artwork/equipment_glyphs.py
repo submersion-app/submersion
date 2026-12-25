@@ -833,10 +833,10 @@ add(
 
 # Nitrox (#6157): what tells a nitrox cylinder apart is the wide band round it
 # that names the gas. Colour is not available to a glyph, so the band is set
-# off by a gap above and below and carries an N. "EAN" closes up at 24 px. The
-# cylinder is cut into three solids, because a gap as wide as the cylinder
-# would leave hairlines at its edges. Appended last: code points are assigned
-# in declaration order.
+# off by a gap above and below. EAN runs along the cylinder: across it, the
+# letters close up at 24 px. The cylinder is cut into three solids, because a
+# gap as wide as the cylinder would leave hairlines at its edges. Appended
+# last: code points are assigned in declaration order.
 def _between(pts, top, bottom):
     """The part of a convex outline between two horizontal lines."""
     for limit, sign in ((top, 1), (bottom, -1)):
@@ -853,32 +853,51 @@ def _between(pts, top, bottom):
 
 
 def _nitrox():
-    x, y, w, h = 5.0, 5.6, 14.0, 18.4
-    band_top, band_bottom, gap = 11.4, 20.6, 1.1
-    left, right, top, bottom = 8.2, 15.8, 12.8, 19.2
-    stem, slant = 2.0, 2.6
-    body = list(_cylinder_pts(x, y, w, h))
+    x, w, top, bottom = 6.25, 11.5, 5.0, 29.0
+    band_top, band_bottom, gap = 9.8, 25.4, 1.0
+    body = list(_cylinder_pts(x, top, w, bottom - top))
+    # The letters are drawn upright in a cw by ch box with stroke s, then
+    # turned to read from the foot of the cylinder to its valve.
+    cw, ch, s, spacing = 4.0, 6.7, 1.4, 0.8
+    mid, apex, rise = cw / 2, s * 0.55, ch * 0.08
+
+    def turned(index, pts, solid=False):
+        start = band_bottom - 1.0 - index * (cw + spacing)
+        return poly(
+            [(x + w / 2 - ch / 2 + py, start - px) for px, py in pts],
+            solid=solid,
+        )
+
     return g(
-        _polys(_valve_pts(x + w / 2, y, 1.0, -1)),
-        poly(_between(body, y, band_top - gap)),       # shoulder
-        poly(_between(body, band_top, band_bottom)),   # band
-        poly(_between(body, band_bottom + gap, y + h)),  # foot
-        poly(
-            [
-                (left, bottom), (left, top), (left + stem, top),
-                (right - stem, bottom - slant), (right - stem, top),
-                (right, top), (right, bottom), (right - stem, bottom),
-                (left + stem, top + slant), (left + stem, bottom),
-            ],
-            solid=False,
-        ),
+        _polys(_valve_pts(x + w / 2, top, 1.0, -1)),
+        poly(_between(body, top, band_top - gap)),         # shoulder
+        poly(_between(body, band_top, band_bottom)),       # band
+        poly(_between(body, band_bottom + gap, bottom)),   # foot
+        turned(0, [
+            (0, 0), (cw, 0), (cw, s), (s, s), (s, (ch - s) / 2),
+            (cw * 0.9, (ch - s) / 2), (cw * 0.9, (ch + s) / 2),
+            (s, (ch + s) / 2), (s, ch - s), (cw, ch - s), (cw, ch), (0, ch),
+        ]),
+        turned(1, [
+            (0, ch), (mid - apex, 0), (mid + apex, 0), (cw, ch),
+            (cw - s * 1.05, ch), (cw - s * 1.05 - rise, ch * 0.8),
+            (s * 1.05 + rise, ch * 0.8), (s * 1.05, ch),
+        ]),
+        turned(1, [
+            (mid - cw * 0.13, ch * 0.58), (mid + cw * 0.13, ch * 0.58),
+            (mid, ch * 0.3),
+        ], solid=True),
+        turned(2, [
+            (0, ch), (0, 0), (s, 0), (cw - s, ch * 0.6), (cw - s, 0),
+            (cw, 0), (cw, ch), (cw - s, ch), (s, ch * 0.4), (s, ch),
+        ]),
     )
 
 
 add(
     "nitrox",
     "Nitrox",
-    "An upright cylinder with a wide contents band that carries an N.",
+    "An upright cylinder with a wide contents band that reads EAN.",
     _nitrox(),
 )
 
