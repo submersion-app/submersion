@@ -56425,6 +56425,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_cache_cardTitle => 'キャッシュ管理';
 
   @override
+  String get media_cache_cardDescription =>
+      'URL、マニフェストフィード、Synology の共有から読み込んだ画像です。古い項目は一定期間後に自動的に削除されるため、ここで設定するサイズはありません。';
+
+  @override
   String get media_cache_clearAction => 'キャッシュを消去';
 
   @override
@@ -61294,14 +61298,14 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_mediaCache_memory_subtitle =>
-      'ギャラリーと全画面ビューアー用にメモリに保持するデコード済み画像です。すぐに反映され、このデバイスにのみ適用されます。';
+      'ギャラリーと全画面ビューアー用にメモリに保持するデコード済み画像です。すぐに反映され、このデバイスにのみ適用されます。アプリを閉じると空になります。';
 
   @override
   String get settings_mediaCache_disk_title => 'サムネイルのディスクキャッシュ';
 
   @override
   String get settings_mediaCache_disk_subtitle =>
-      'このデバイスに保存するサムネイルです。オリジナルと圧縮コピーは含まれません。';
+      'このデバイスに保存するサムネイルです。オリジナル、圧縮コピー、Synology などのネットワークソースの画像は含まれません。ネットワーク画像には「ネットワークソース」に専用のキャッシュがあります。';
 
   @override
   String get settings_mediaCache_disk_empty => 'キャッシュを空にする';
@@ -61311,6 +61315,27 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_mediaCache_disk_emptyFailed => 'サムネイルのキャッシュを空にできませんでした';
+
+  @override
+  String get settings_mediaCache_disk_partlyEmptied =>
+      '一部のサムネイルは使用中のため削除できませんでした。後でもう一度お試しください。';
+
+  @override
+  String settings_mediaCache_inUse(String size) {
+    return '使用中: $size';
+  }
+
+  @override
+  String settings_mediaCache_disk_emptiedFreed(String size) {
+    return 'サムネイルのキャッシュを空にしました（$size 解放）';
+  }
+
+  @override
+  String get settings_mediaCache_storageUsage_title => 'ストレージ使用量をすべて表示';
+
+  @override
+  String get settings_mediaCache_storageUsage_subtitle =>
+      'オリジナル、圧縮コピー、ネットワーク画像など、このデバイス上のすべて';
 
   @override
   String get media_status_transferFailed => 'アップロードに失敗しました';

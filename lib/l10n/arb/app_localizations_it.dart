@@ -58864,6 +58864,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get media_cache_cardTitle => 'Gestione della cache';
 
   @override
+  String get media_cache_cardDescription =>
+      'Immagini caricate da URL, feed manifest e condivisioni Synology. Le voci vecchie vengono rimosse da sole dopo un po’, quindi qui non c’è una dimensione da impostare.';
+
+  @override
   String get media_cache_clearAction => 'Svuota la cache';
 
   @override
@@ -63983,14 +63987,14 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settings_mediaCache_memory_subtitle =>
-      'Immagini decodificate tenute in memoria per le gallerie e il visualizzatore a schermo intero. Si applica subito, solo su questo dispositivo.';
+      'Immagini decodificate tenute in memoria per le gallerie e il visualizzatore a schermo intero. Si applica subito, solo su questo dispositivo. Viene svuotata alla chiusura dell’app.';
 
   @override
   String get settings_mediaCache_disk_title => 'Cache su disco delle miniature';
 
   @override
   String get settings_mediaCache_disk_subtitle =>
-      'Miniature conservate su questo dispositivo. Gli originali e le copie compresse non vengono conteggiati.';
+      'Miniature conservate su questo dispositivo. Gli originali, le copie compresse e le immagini da sorgenti di rete come Synology non vengono conteggiati; le immagini di rete hanno una propria cache in Sorgenti di rete.';
 
   @override
   String get settings_mediaCache_disk_empty => 'Svuota cache';
@@ -64002,6 +64006,28 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get settings_mediaCache_disk_emptyFailed =>
       'Impossibile svuotare la cache delle miniature';
+
+  @override
+  String get settings_mediaCache_disk_partlyEmptied =>
+      'Alcune miniature sono ancora in uso e non è stato possibile rimuoverle. Riprova più tardi.';
+
+  @override
+  String settings_mediaCache_inUse(String size) {
+    return 'In uso: $size';
+  }
+
+  @override
+  String settings_mediaCache_disk_emptiedFreed(String size) {
+    return 'Cache delle miniature svuotata, $size liberati';
+  }
+
+  @override
+  String get settings_mediaCache_storageUsage_title =>
+      'Mostra tutto l’utilizzo dello spazio';
+
+  @override
+  String get settings_mediaCache_storageUsage_subtitle =>
+      'Originali, copie compresse, immagini di rete e tutto il resto su questo dispositivo';
 
   @override
   String get media_status_transferFailed => 'Caricamento non riuscito';

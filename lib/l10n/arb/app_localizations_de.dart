@@ -58716,6 +58716,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get media_cache_cardTitle => 'Cache-Verwaltung';
 
   @override
+  String get media_cache_cardDescription =>
+      'Bilder, die von URLs, Manifest-Feeds und Synology-Freigaben geladen wurden. Alte Einträge werden nach einiger Zeit von selbst entfernt, daher lässt sich hier keine Größe einstellen.';
+
+  @override
   String get media_cache_clearAction => 'Cache leeren';
 
   @override
@@ -63832,7 +63836,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_mediaCache_memory_subtitle =>
-      'Dekodierte Bilder, die für die Galerien und die Vollbildansicht im Arbeitsspeicher bleiben. Gilt sofort und nur auf diesem Gerät.';
+      'Dekodierte Bilder, die für die Galerien und die Vollbildansicht im Arbeitsspeicher bleiben. Gilt sofort und nur auf diesem Gerät. Wird beim Schließen der App geleert.';
 
   @override
   String get settings_mediaCache_disk_title =>
@@ -63840,7 +63844,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_mediaCache_disk_subtitle =>
-      'Auf diesem Gerät gespeicherte Miniaturen. Originale und komprimierte Kopien zählen nicht mit.';
+      'Auf diesem Gerät gespeicherte Miniaturen. Originale, komprimierte Kopien und Bilder aus Netzwerkquellen wie Synology zählen nicht mit; Netzwerkbilder haben einen eigenen Cache unter Netzwerkquellen.';
 
   @override
   String get settings_mediaCache_disk_empty => 'Cache leeren';
@@ -63851,6 +63855,28 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settings_mediaCache_disk_emptyFailed =>
       'Der Miniaturen-Cache konnte nicht geleert werden';
+
+  @override
+  String get settings_mediaCache_disk_partlyEmptied =>
+      'Einige Miniaturen sind noch in Gebrauch und konnten nicht entfernt werden. Versuche es später erneut.';
+
+  @override
+  String settings_mediaCache_inUse(String size) {
+    return 'Belegt: $size';
+  }
+
+  @override
+  String settings_mediaCache_disk_emptiedFreed(String size) {
+    return 'Miniaturen-Cache geleert, $size freigegeben';
+  }
+
+  @override
+  String get settings_mediaCache_storageUsage_title =>
+      'Gesamte Speichernutzung anzeigen';
+
+  @override
+  String get settings_mediaCache_storageUsage_subtitle =>
+      'Originale, komprimierte Kopien, Netzwerkbilder und alles Weitere auf diesem Gerät';
 
   @override
   String get media_status_transferFailed => 'Upload fehlgeschlagen';

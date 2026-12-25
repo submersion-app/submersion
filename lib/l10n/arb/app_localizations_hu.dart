@@ -58519,6 +58519,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get media_cache_cardTitle => 'Gyorsítótár kezelése';
 
   @override
+  String get media_cache_cardDescription =>
+      'URL-ekről, manifest hírcsatornákból és Synology-megosztásokból betöltött képek. A régi bejegyzések egy idő után maguktól törlődnek, ezért itt nincs beállítható méret.';
+
+  @override
   String get media_cache_clearAction => 'Gyorsítótár törlése';
 
   @override
@@ -63614,7 +63618,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_mediaCache_memory_subtitle =>
-      'A galériákhoz és a teljes képernyős megjelenítőhöz memóriában tartott, dekódolt képek. Azonnal érvénybe lép, csak ezen az eszközön.';
+      'A galériákhoz és a teljes képernyős megjelenítőhöz memóriában tartott, dekódolt képek. Azonnal érvénybe lép, csak ezen az eszközön. Az alkalmazás bezárásakor kiürül.';
 
   @override
   String get settings_mediaCache_disk_title =>
@@ -63622,7 +63626,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_mediaCache_disk_subtitle =>
-      'Az ezen az eszközön tárolt bélyegképek. Az eredeti fájlok és a tömörített másolatok nem számítanak bele.';
+      'Az ezen az eszközön tárolt bélyegképek. Az eredeti fájlok, a tömörített másolatok és a hálózati forrásokból (például Synology) származó képek nem számítanak bele; a hálózati képeknek saját gyorsítótáruk van a Hálózati források alatt.';
 
   @override
   String get settings_mediaCache_disk_empty => 'Gyorsítótár ürítése';
@@ -63634,6 +63638,28 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settings_mediaCache_disk_emptyFailed =>
       'Nem sikerült kiüríteni a bélyegképek gyorsítótárát';
+
+  @override
+  String get settings_mediaCache_disk_partlyEmptied =>
+      'Néhány bélyegkép még használatban van, ezért nem sikerült eltávolítani. Próbáld újra később.';
+
+  @override
+  String settings_mediaCache_inUse(String size) {
+    return 'Foglalt: $size';
+  }
+
+  @override
+  String settings_mediaCache_disk_emptiedFreed(String size) {
+    return 'A bélyegképek gyorsítótára kiürítve, $size felszabadult';
+  }
+
+  @override
+  String get settings_mediaCache_storageUsage_title =>
+      'Teljes tárhelyhasználat megjelenítése';
+
+  @override
+  String get settings_mediaCache_storageUsage_subtitle =>
+      'Eredeti fájlok, tömörített másolatok, hálózati képek és minden más ezen az eszközön';
 
   @override
   String get media_status_transferFailed => 'A feltöltés sikertelen';

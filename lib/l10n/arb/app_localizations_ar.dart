@@ -59744,6 +59744,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get media_cache_cardTitle => 'إدارة التخزين المؤقت';
 
   @override
+  String get media_cache_cardDescription =>
+      'صور محمّلة من عناوين URL وخلاصات البيان ومشاركات Synology. تُحذف الإدخالات القديمة تلقائيًا بعد مدة، لذا لا يوجد حجم لضبطه هنا.';
+
+  @override
   String get media_cache_clearAction => 'مسح التخزين المؤقت';
 
   @override
@@ -65023,7 +65027,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_mediaCache_memory_subtitle =>
-      'الصور المفكوكة المحفوظة في الذاكرة للمعارض والعارض بملء الشاشة. يسري فورا وعلى هذا الجهاز فقط.';
+      'الصور المفكوكة المحفوظة في الذاكرة للمعارض والعارض بملء الشاشة. يسري فورا وعلى هذا الجهاز فقط. يُفرَّغ عند إغلاق التطبيق.';
 
   @override
   String get settings_mediaCache_disk_title =>
@@ -65031,7 +65035,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_mediaCache_disk_subtitle =>
-      'الصور المصغرة المحفوظة على هذا الجهاز. لا تحتسب الملفات الأصلية والنسخ المضغوطة.';
+      'الصور المصغرة المحفوظة على هذا الجهاز. لا تحتسب الملفات الأصلية والنسخ المضغوطة والصور من مصادر الشبكة مثل Synology؛ لصور الشبكة تخزين مؤقت خاص بها ضمن مصادر الشبكة.';
 
   @override
   String get settings_mediaCache_disk_empty => 'إفراغ التخزين المؤقت';
@@ -65043,6 +65047,28 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settings_mediaCache_disk_emptyFailed =>
       'تعذر إفراغ التخزين المؤقت للصور المصغرة';
+
+  @override
+  String get settings_mediaCache_disk_partlyEmptied =>
+      'بعض الصور المصغرة لا تزال قيد الاستخدام وتعذّر حذفها. حاول مرة أخرى لاحقًا.';
+
+  @override
+  String settings_mediaCache_inUse(String size) {
+    return 'المستخدم: $size';
+  }
+
+  @override
+  String settings_mediaCache_disk_emptiedFreed(String size) {
+    return 'تم إفراغ التخزين المؤقت للصور المصغرة وتحرير $size';
+  }
+
+  @override
+  String get settings_mediaCache_storageUsage_title =>
+      'عرض استخدام التخزين بالكامل';
+
+  @override
+  String get settings_mediaCache_storageUsage_subtitle =>
+      'الملفات الأصلية والنسخ المضغوطة وصور الشبكة وكل ما سواها على هذا الجهاز';
 
   @override
   String get media_status_transferFailed => 'فشل الرفع';

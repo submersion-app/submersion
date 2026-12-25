@@ -55220,6 +55220,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_cache_cardTitle => '缓存管理';
 
   @override
+  String get media_cache_cardDescription =>
+      '从 URL、清单订阅源和 Synology 共享加载的图像。旧条目会在一段时间后自动删除，因此这里无需设置大小。';
+
+  @override
   String get media_cache_clearAction => '清除缓存';
 
   @override
@@ -59971,13 +59975,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_mediaCache_memory_subtitle =>
-      '为图库和全屏查看器保留在内存中的已解码图像。立即生效，仅限此设备。';
+      '为图库和全屏查看器保留在内存中的已解码图像。立即生效，仅限此设备。关闭应用时清空。';
 
   @override
   String get settings_mediaCache_disk_title => '缩略图磁盘缓存';
 
   @override
-  String get settings_mediaCache_disk_subtitle => '保存在此设备上的缩略图。原始文件和压缩副本不计入。';
+  String get settings_mediaCache_disk_subtitle =>
+      '保存在此设备上的缩略图。原始文件、压缩副本以及来自 Synology 等网络来源的图像不计入；网络图像在“网络来源”下有单独的缓存。';
 
   @override
   String get settings_mediaCache_disk_empty => '清空缓存';
@@ -59987,6 +59992,26 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_mediaCache_disk_emptyFailed => '无法清空缩略图缓存';
+
+  @override
+  String get settings_mediaCache_disk_partlyEmptied => '部分缩略图仍在使用中，无法删除。请稍后重试。';
+
+  @override
+  String settings_mediaCache_inUse(String size) {
+    return '已使用：$size';
+  }
+
+  @override
+  String settings_mediaCache_disk_emptiedFreed(String size) {
+    return '缩略图缓存已清空，释放了 $size';
+  }
+
+  @override
+  String get settings_mediaCache_storageUsage_title => '查看完整存储使用情况';
+
+  @override
+  String get settings_mediaCache_storageUsage_subtitle =>
+      '原始文件、压缩副本、网络图像以及此设备上的其他所有内容';
 
   @override
   String get media_status_transferFailed => '上传失败';
