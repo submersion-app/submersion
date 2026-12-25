@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/accessibility/semantic_helpers.dart';
+import 'package:submersion/core/icons/submersion_icons.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/planner/domain/utils/saved_plan_rows.dart';
@@ -167,7 +168,7 @@ class PlanningListContent extends ConsumerWidget {
 /// The planner's own row, which always opens as a full page.
 PlanningTool _plannerTool(BuildContext context) => PlanningTool(
   id: kDivePlannerToolId,
-  icon: Icons.edit_calendar,
+  icon: SubmersionIcons.divePlanner,
   color: Theme.of(context).colorScheme.primary,
   title: context.l10n.planning_card_divePlanner_title,
   subtitle: context.l10n.planning_card_divePlanner_subtitle,
@@ -178,7 +179,7 @@ PlanningTool _plannerTool(BuildContext context) => PlanningTool(
 /// fit usefully beside a 440px master pane).
 PlanningTool _plannedDivesTool(BuildContext context) => PlanningTool(
   id: kPlannedDivesToolId,
-  icon: Icons.event_note,
+  icon: SubmersionIcons.divePlans,
   color: Theme.of(context).colorScheme.primary,
   title: context.l10n.planning_summary_savedPlans,
   subtitle: context.l10n.planning_card_savedPlans_subtitle,

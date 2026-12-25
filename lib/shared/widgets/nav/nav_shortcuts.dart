@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/icons/submersion_icons.dart';
 import 'package:submersion/core/icons/mdi_icons.dart';
+import 'package:submersion/core/icons/submersion_icons.dart';
 import 'package:submersion/core/router/shortcut_locations.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/nav/nav_destinations.dart';
@@ -163,7 +164,7 @@ final List<NavShortcut> kNavShortcuts = List.unmodifiable([
   // whole window, so neither has a detail-pane form.
   _planningTool(
     'dive-planner',
-    Icons.edit_calendar,
+    SubmersionIcons.divePlanner,
     (l10n) => l10n.planning_card_divePlanner_title,
     inDetailPane: false,
   ),

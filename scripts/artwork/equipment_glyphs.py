@@ -1048,6 +1048,130 @@ add(
     _gas_blender(),
 )
 
+# Planning: the dive planner is a plan sheet with a calculator in front of it,
+# and the sheet alone is the Planning section and a saved plan. The sheet
+# carries a dive profile, which is what makes it a dive plan rather than any
+# document. Appended last: code points are assigned in declaration order.
+def _stroke(points, w, solid=True):
+    """A polyline as one contour, with mitred joins and round caps.
+
+    `bar` segments cannot cut a line out of a solid: where two holes overlap
+    the winding goes to -1, which nonzero fills again.
+    """
+    r = w / 2
+    dirs = []
+    for (x1, y1), (x2, y2) in zip(points, points[1:]):
+        length = math.hypot(x2 - x1, y2 - y1)
+        dirs.append(((x2 - x1) / length, (y2 - y1) / length))
+
+    def side(sign):
+        out = []
+        for i in range(1, len(points) - 1):
+            (ax, ay), (bx, by) = dirs[i - 1], dirs[i]
+            k = sign * r / (1 + ax * bx + ay * by)
+            x, y = points[i]
+            out.append((x - (ay + by) * k, y + (ax + bx) * k))
+        return out
+
+    def cap(point, angle):
+        steps = 12
+        return [
+            (
+                point[0] + r * math.cos(angle - math.pi * i / steps),
+                point[1] + r * math.sin(angle - math.pi * i / steps),
+            )
+            for i in range(steps + 1)
+        ]
+
+    end = math.atan2(dirs[-1][1], dirs[-1][0]) + math.pi / 2
+    start = math.atan2(dirs[0][1], dirs[0][0]) - math.pi / 2
+    return poly(
+        side(1) + cap(points[-1], end) + side(-1)[::-1] + cap(points[0], start),
+        solid,
+    )
+
+
+def _dive_planner():
+    # The sheet, its lower right corner cut back to leave a gap round the
+    # calculator.
+    sheet = (
+        "M4 2H15A2 2 0 0 1 17 4V8.7H13.7A3 3 0 0 0 10.7 11.7V21"
+        "H4A2 2 0 0 1 2 19V4A2 2 0 0 1 4 2Z"
+    )
+    profile = [(4.8, 5.8), (5.8, 11.2), (8.8, 11.2), (10.2, 8), (12, 8), (13.6, 5.8)]
+    return g(
+        sheet,
+        _stroke(profile, 1.6, solid=False),            # dive profile
+        rrect(4.55, 15.15, 4.5, 1.7, 0.85, solid=False),  # line of text
+        rrect(12.5, 10.5, 9.5, 11.5, 1.8),             # calculator
+        rrect(14.2, 12.2, 6.1, 2.3, 0.5, solid=False),  # display
+        *[
+            rrect(x, y, 2.2, 1.6, 0.4, solid=False)    # keys
+            for x in (14.2, 18.1)
+            for y in (16, 18.6)
+        ],
+    )
+
+
+def _dive_plan(outlined):
+    # The outline's frame takes room from the profile, so it is drawn narrower.
+    left, right = (7.7, 16.3) if outlined else (7, 17)
+    profile = [
+        (left, 6.4),
+        (left + 1.1, 12.2),
+        (11.4, 12.2),
+        (13.1, 8.8),
+        (14.8, 8.8),
+        (right, 6.4),
+    ]
+    return g(
+        rrect(4, 2, 16, 20, 2),                        # sheet
+        *([rrect(5.8, 3.8, 12.4, 16.4, 0.6, solid=False)] if outlined else []),
+        _stroke(profile, 1.7, solid=outlined),         # dive profile
+        rrect(left, 15, right - left, 1.6, 0.8, solid=outlined),  # text
+        rrect(left, 17.6, 5.5, 1.6, 0.8, solid=outlined),
+    )
+
+
+def _dive_plans():
+    profile = [(4.4, 10.7), (5.3, 15.2), (7.8, 15.2), (9.1, 12.6), (10.6, 12.6), (12, 10.7)]
+    return g(
+        rrect(2, 7.5, 12.5, 14.5, 1.8),                # front sheet
+        _stroke(profile, 1.5, solid=False),            # dive profile
+        rrect(4.4, 17.9, 7.6, 1.5, 0.75, solid=False),  # line of text
+        _stroke([(6.2, 5.2), (15.8, 5.2), (16.5, 5.5), (16.8, 6.2), (16.8, 18)], 1.6),  # second sheet
+        _stroke([(9.3, 2.1), (18.9, 2.1), (19.6, 2.4), (19.9, 3.1), (19.9, 14.9)], 1.6),  # third sheet
+    )
+
+
+add(
+    "dive_planner",
+    "Dive Planner",
+    "A plan sheet with a dive profile, a pocket calculator in front of it.",
+    _dive_planner(),
+)
+
+add(
+    "dive_plan",
+    "Dive Plan",
+    "The plan sheet alone, with its dive profile and two lines of text.",
+    _dive_plan(outlined=False),
+)
+
+add(
+    "dive_plan_outlined",
+    "Dive Plan (outlined)",
+    "The plan sheet alone, as an outline.",
+    _dive_plan(outlined=True),
+)
+
+add(
+    "dive_plans",
+    "Dive Plans",
+    "Several plan sheets stacked with an offset, the front one whole.",
+    _dive_plans(),
+)
+
 # Private Use Area code points, assigned in declaration order and never
 # renumbered: they are baked into the committed font and into
 # lib/core/icons/submersion_icons.dart.

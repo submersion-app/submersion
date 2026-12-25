@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/constants/gas_mix_display.dart';
+import 'package:submersion/core/icons/submersion_icons.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/deco_calculator/presentation/info/deco_calculator_info.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -47,7 +48,7 @@ class DecoCalculatorPage extends ConsumerWidget {
         child: AppBarTextAction(
           label: context.l10n.decoCalculator_addToPlanner,
           onPressed: () => _addToPlan(context, ref),
-          icon: const Icon(Icons.edit_calendar),
+          icon: const Icon(SubmersionIcons.divePlanner),
         ),
       ),
     ];

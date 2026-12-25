@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/icons/mdi_icons.dart';
+import 'package:submersion/core/icons/submersion_icons.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/router/global_search_location.dart';
 import 'package:submersion/core/router/track_locations.dart';
@@ -202,8 +203,8 @@ final List<NavDestination> kNavDestinations = List.unmodifiable([
   NavDestination(
     id: 'planning',
     route: '/planning',
-    icon: Icons.edit_calendar_outlined,
-    selectedIcon: Icons.edit_calendar,
+    icon: SubmersionIcons.divePlanOutlined,
+    selectedIcon: SubmersionIcons.divePlan,
     label: (l10n) => l10n.nav_planning,
     subtitle: (l10n) => l10n.nav_planningSubtitle,
   ),

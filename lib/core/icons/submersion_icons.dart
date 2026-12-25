@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 
-/// Dive-gear glyphs drawn for Submersion, vendored alongside the font they
-/// live in.
+/// Dive-gear and dive-planning glyphs drawn for Submersion, vendored alongside
+/// the font they live in.
 ///
 /// Neither Material Icons nor Material Design Icons has a wetsuit, a drysuit,
 /// a BCD, a rebreather, a hood, a glove, a dive bootie, a reel, a DPV or a
@@ -168,4 +168,23 @@ abstract final class SubmersionIcons {
 
   /// O2, N2 and He, joined by arrows into a cycle (issue #6157).
   static const IconData gasBlender = IconData(0xe924, fontFamily: fontFamily);
+
+  // Planning. The planner is the plan sheet with a calculator in front of it;
+  // the sheet alone stands for a plan and for the Planning section.
+
+  /// A plan sheet with a dive profile, a pocket calculator in front of it:
+  /// the dive planner.
+  static const IconData divePlanner = IconData(0xe925, fontFamily: fontFamily);
+
+  /// The plan sheet alone: a dive plan, and the selected Planning section.
+  static const IconData divePlan = IconData(0xe926, fontFamily: fontFamily);
+
+  /// The plan sheet as an outline: the unselected Planning section.
+  static const IconData divePlanOutlined = IconData(
+    0xe927,
+    fontFamily: fontFamily,
+  );
+
+  /// Several plan sheets stacked with an offset: the saved dive plans.
+  static const IconData divePlans = IconData(0xe928, fontFamily: fontFamily);
 }

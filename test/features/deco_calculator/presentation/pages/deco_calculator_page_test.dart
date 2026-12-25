@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/icons/submersion_icons.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/deco_calculator/presentation/pages/deco_calculator_page.dart';
 import 'package:submersion/features/deco_calculator/presentation/providers/deco_calculator_providers.dart';
@@ -67,7 +68,7 @@ void main() {
   Future<void> tapAddToPlanner(WidgetTester tester) async {
     // The action's icon, not its localized label, so a copy change does not
     // break the test.
-    await tester.tap(find.byIcon(Icons.edit_calendar));
+    await tester.tap(find.byIcon(SubmersionIcons.divePlanner));
     await tester.pumpAndSettle();
     expect(find.text('Planner destination'), findsOneWidget);
     // Dismiss the confirmation SnackBar so its timer is not left pending at

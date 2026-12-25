@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/icons/submersion_icons.dart';
 import 'package:submersion/features/deco_calculator/presentation/pages/deco_calculator_page.dart';
 import 'package:submersion/features/planning/presentation/widgets/planning_tool_pane.dart';
 import 'package:submersion/features/safety/presentation/pages/cns_otu_page.dart';
@@ -100,7 +101,7 @@ void main() {
   testWidgets('embedded tools keep their actions', (tester) async {
     await pump(tester, const DecoCalculatorPage(embedded: true));
     expect(find.byIcon(Icons.refresh), findsOneWidget);
-    expect(find.byIcon(Icons.edit_calendar), findsOneWidget);
+    expect(find.byIcon(SubmersionIcons.divePlanner), findsOneWidget);
 
     await pump(tester, const SurfaceIntervalToolPage(embedded: true));
     expect(find.byIcon(Icons.refresh), findsOneWidget);

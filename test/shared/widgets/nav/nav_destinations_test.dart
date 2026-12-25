@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/icons/submersion_icons.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/shared/widgets/nav/nav_destinations.dart';
 import 'package:submersion/shared/widgets/nav/nav_selection.dart';
@@ -10,6 +11,12 @@ void main() {
       final insights = kNavDestinations.singleWhere((d) => d.id == 'insights');
       expect(insights.icon, Icons.insights_outlined);
       expect(insights.selectedIcon, Icons.insights);
+    });
+
+    test('Planning uses the dive plan glyph', () {
+      final planning = kNavDestinations.singleWhere((d) => d.id == 'planning');
+      expect(planning.icon, SubmersionIcons.divePlanOutlined);
+      expect(planning.selectedIcon, SubmersionIcons.divePlan);
     });
 
     test('has exactly 16 entries (15 routable + more sentinel)', () {
