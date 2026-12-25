@@ -1548,6 +1548,47 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get equipment_firstStage_gone =>
+      'O primeiro estágio que recebe estes dados já não existe. Cancele e tente novamente.';
+
+  @override
+  String equipment_firstStage_from(String name) {
+    return 'Do primeiro estágio: $name';
+  }
+
+  @override
+  String get equipment_firstStage_empty => 'Ainda sem dados';
+
+  @override
+  String equipment_firstStage_ownDetails(String details) {
+    return 'Este regulador ainda guarda os seus próprios dados do primeiro estágio: $details';
+  }
+
+  @override
+  String get equipment_firstStage_move => 'Mover para o primeiro estágio';
+
+  @override
+  String get equipment_firstStage_moveTitle =>
+      'Mover os dados para o primeiro estágio';
+
+  @override
+  String get equipment_firstStage_whichStages =>
+      'Que primeiros estágios recebem estes dados?';
+
+  @override
+  String equipment_firstStage_onSet(String value) {
+    return 'No regulador: $value';
+  }
+
+  @override
+  String equipment_firstStage_onStage(String value) {
+    return 'No primeiro estágio: $value';
+  }
+
+  @override
+  String get equipment_firstStage_moveAction => 'Mover';
+
+  @override
   String get equipment_components_totalsSection => 'Total';
 
   @override
@@ -2455,7 +2496,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Apenas mergulhos com exatamente $count cilindros recebem estas funções, pela ordem dos cilindros.',
+          'Apenas mergulhos com exatamente $count cilindros recebem estas funções, pela ordem em que foram registados.',
       one:
           'Apenas mergulhos com exatamente $count cilindro recebem esta função.',
     );
@@ -5903,6 +5944,99 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get preDive_recheck_title => 'Esteve ausente durante algum tempo';
+
+  @override
+  String preDive_recheck_body(String elapsed) {
+    return 'A sua última marcação foi há $elapsed, em:';
+  }
+
+  @override
+  String get preDive_recheck_question => 'Concluiu este passo?';
+
+  @override
+  String get preDive_recheck_yes => 'Sim, está feito';
+
+  @override
+  String get preDive_recheck_no => 'Não, voltar ao passo';
+
+  @override
+  String preDive_runner_reconfirmedLine(String time, String elapsed) {
+    return 'Reconfirmado às $time após uma pausa de $elapsed';
+  }
+
+  @override
+  String preDive_runner_recheckFailedLine(String time) {
+    return 'Não estava feito na nova verificação, $time';
+  }
+
+  @override
+  String get preDive_outOfRange_title => 'Fora do intervalo esperado';
+
+  @override
+  String preDive_outOfRange_between(
+    String label,
+    String value,
+    String min,
+    String max,
+  ) {
+    return '$label: introduziu $value. Esperado de $min a $max.';
+  }
+
+  @override
+  String preDive_outOfRange_atLeast(String label, String value, String min) {
+    return '$label: introduziu $value. Esperado pelo menos $min.';
+  }
+
+  @override
+  String preDive_outOfRange_atMost(String label, String value, String max) {
+    return '$label: introduziu $value. Esperado no máximo $max.';
+  }
+
+  @override
+  String get preDive_outOfRange_linearityLabel => 'Linearidade';
+
+  @override
+  String get preDive_outOfRange_fix => 'Corrigir';
+
+  @override
+  String get preDive_outOfRange_keep => 'Manter e sinalizar';
+
+  @override
+  String get preDive_runner_valueRequired => 'Introduza uma leitura';
+
+  @override
+  String preDive_outOfRange_percent(String value) {
+    return '$value%';
+  }
+
+  @override
+  String get preDive_runner_hideDone => 'Ocultar concluídos';
+
+  @override
+  String preDive_runner_sectionCount(int resolved, int total) {
+    return '$resolved / $total';
+  }
+
+  @override
+  String get preDive_runner_allResolved => 'Todos os passos estão tratados.';
+
+  @override
+  String preDive_runner_expectedBetween(String min, String max) {
+    return 'Esperado de $min a $max';
+  }
+
+  @override
+  String preDive_runner_expectedAtLeast(String min) {
+    return 'Esperado pelo menos $min';
+  }
+
+  @override
+  String preDive_runner_expectedAtMost(String max) {
+    return 'Esperado no máximo $max';
+  }
+
+  @override
   String get preDive_runner_locked =>
       'Esta lista de verificação está bloqueada';
 
@@ -6175,6 +6309,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String preDive_sessions_abortedAt(String when) {
     return 'Cancelada $when';
   }
+
+  @override
+  String get settings_manage_checklistRecheck =>
+      'Verificar novamente após uma pausa';
+
+  @override
+  String get settings_manage_checklistRecheck_subtitle =>
+      'Para listas de verificação com ordem estrita';
 
   @override
   String get settings_manage_preDiveChecklists =>
@@ -6506,6 +6648,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String courses_card_instructorMore(Object name, int count) {
+    return 'Instrutor: $name +$count';
+  }
+
+  @override
   String courses_card_started(Object date) {
     return 'Iniciado em $date';
   }
@@ -6575,6 +6722,28 @@ class AppLocalizationsPt extends AppLocalizations {
   String get courses_field_instructorNumber => 'Número do Instrutor';
 
   @override
+  String get courses_section_instructors => 'Instrutores';
+
+  @override
+  String get courses_action_addInstructor => 'Adicionar instrutor';
+
+  @override
+  String get courses_action_removeInstructor => 'Remover instrutor';
+
+  @override
+  String get courses_field_instructorRole => 'Função';
+
+  @override
+  String get courses_instructorRole_instructor => 'Instrutor';
+
+  @override
+  String get courses_instructorRole_assistantInstructor =>
+      'Instrutor assistente';
+
+  @override
+  String get courses_instructorRole_diveMaster => 'Divemaster';
+
+  @override
   String get courses_field_linkCertificationsHint =>
       'Vincular as certificações obtidas neste curso';
 
@@ -6615,6 +6784,18 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get courses_label_cost => 'Custo';
+
+  @override
+  String get courses_label_plannedCost => 'Custo previsto';
+
+  @override
+  String courses_costFromTrip(String name) {
+    return 'De $name';
+  }
+
+  @override
+  String get courses_costSetByTrip =>
+      'Os custos da viagem definem o custo deste curso. O que você digitar aqui não é contado.';
 
   @override
   String get courses_label_location => 'Local';
@@ -7289,6 +7470,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveCenters_action_addCenter => 'Adicionar Centro';
 
   @override
+  String get diveCenters_action_moreAgencies => 'Mais agências';
+
+  @override
   String get diveCenters_action_clearRating => 'Limpar';
 
   @override
@@ -7439,6 +7623,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveCenters_field_longitude => 'Longitude';
 
   @override
+  String diveCenters_field_affiliationNumber(String agency) {
+    return 'Número do centro $agency';
+  }
+
+  @override
   String get diveCenters_field_nameRequired => 'Nome *';
 
   @override
@@ -7544,6 +7733,52 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveCenters_import_searchTitle => 'Buscar Centros de Mergulho';
 
   @override
+  String get diveCenters_search_title => 'Buscar detalhes';
+
+  @override
+  String get diveCenters_search_field => 'Nome e cidade';
+
+  @override
+  String get diveCenters_search_submit => 'Buscar';
+
+  @override
+  String get diveCenters_search_searching => 'Buscando no OpenStreetMap';
+
+  @override
+  String get diveCenters_search_diveBusinesses => 'Empresas de mergulho';
+
+  @override
+  String get diveCenters_search_otherPlaces => 'Outros lugares';
+
+  @override
+  String get diveCenters_search_noMatches => 'Nenhuma correspondência';
+
+  @override
+  String get diveCenters_search_noMatchesHint =>
+      'Adicione uma cidade ou tente um nome mais curto.';
+
+  @override
+  String get diveCenters_search_failed =>
+      'Não foi possível acessar o OpenStreetMap';
+
+  @override
+  String diveCenters_search_filled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count detalhes preenchidos',
+      one: '$count detalhe preenchido',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveCenters_search_nothingToFill => 'Nada novo para preencher';
+
+  @override
+  String get diveCenters_search_undo => 'Desfazer';
+
+  @override
   String get diveCenters_label_alreadyImported => 'Já Importado';
 
   @override
@@ -7590,6 +7825,80 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveCenters_field_logo => 'Logotipo';
 
   @override
+  String get diveCenters_field_stamp => 'Carimbo';
+
+  @override
+  String get diveCenters_stamp_editorTitle => 'Ajustar carimbo';
+
+  @override
+  String get diveCenters_stamp_photo => 'Foto';
+
+  @override
+  String get diveCenters_stamp_traced => 'Carimbo traçado';
+
+  @override
+  String get diveCenters_stamp_ink => 'Tinta';
+
+  @override
+  String get diveCenters_stamp_inkLighter => 'Mais claro';
+
+  @override
+  String get diveCenters_stamp_inkBolder => 'Mais forte';
+
+  @override
+  String get diveCenters_stamp_paperLines => 'Remover linhas do papel';
+
+  @override
+  String get diveCenters_stamp_paperLinesHint =>
+      'Deixa de fora do carimbo linhas, quadrículas e molduras impressas.';
+
+  @override
+  String get diveCenters_stamp_color => 'Cor da tinta';
+
+  @override
+  String get diveCenters_stamp_color_photo => 'Como na foto';
+
+  @override
+  String get diveCenters_stamp_color_black => 'Preto';
+
+  @override
+  String get diveCenters_stamp_color_blue => 'Azul';
+
+  @override
+  String get diveCenters_stamp_color_red => 'Vermelho';
+
+  @override
+  String get diveCenters_stamp_color_purple => 'Roxo';
+
+  @override
+  String get diveCenters_stamp_tracing => 'Traçando o carimbo';
+
+  @override
+  String get diveCenters_stamp_error_noInk =>
+      'Nenhum carimbo encontrado nesta foto. Tente com mais luz ou recorte mais perto do carimbo.';
+
+  @override
+  String get diveCenters_stamp_error_tooComplex =>
+      'Este carimbo tem detalhes demais para ser salvo. Recorte mais perto do carimbo ou mova Tinta para Mais claro.';
+
+  @override
+  String get diveCenters_stamp_error_unreadable =>
+      'Não foi possível ler esta foto. Tente outra foto.';
+
+  @override
+  String get diveCenters_stamp_add => 'Adicionar carimbo';
+
+  @override
+  String get diveCenters_stamp_replace => 'Substituir carimbo';
+
+  @override
+  String get diveCenters_stamp_remove => 'Remover carimbo';
+
+  @override
+  String get diveCenters_stamp_emptyHint =>
+      'Fotografe o carimbo que este centro de mergulho coloca no seu logbook. Ele é impresso no logbook em PDF ao exportar com o modelo Detalhado e ativar Incluir áreas de verificação e Imprimir carimbos dos centros de mergulho.';
+
+  @override
   String get diveCenters_map_addCoordinatesHint =>
       'Adicione coordenadas aos seus centros de mergulho para vê-los no mapa';
 
@@ -7625,6 +7934,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get diveCenters_section_contact => 'Contato';
+
+  @override
+  String get diveCenters_section_openingHours => 'Horário';
 
   @override
   String get diveCenters_section_fillHours => 'Horário de enchimento';
@@ -8663,11 +8975,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Mergulho solo ou sem duplas registradas';
 
   @override
-  String diveLog_detail_speciesCount(Object count) {
-    return '$count espécies';
-  }
-
-  @override
   String get diveLog_detail_stat_bottomTime => 'Tempo de Fundo';
 
   @override
@@ -9293,17 +9600,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get diveLog_edit_summary_notes => 'notas';
-
-  @override
-  String diveLog_edit_summary_species(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count espécies',
-      one: '$count espécie',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get diveLog_edit_tankCard_done => 'Concluído';
@@ -10204,6 +10500,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get diveLog_fetchConditions_noneNeededSelected =>
       'Nenhum dos mergulhos selecionados está sem condições.';
+
+  @override
+  String get diveLog_fetchConditions_noneLocated =>
+      'Os mergulhos sem condições não têm coordenadas do local nem posição GPS.';
 
   @override
   String get diveLog_fetchConditions_noneLocatedSelected =>
@@ -15561,6 +15861,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get enum_equipmentStatus_spare => 'Reserva';
 
   @override
+  String get enum_equipmentStatus_rental => 'Alugado';
+
+  @override
   String get enum_equipmentStatus_wanted => 'Desejado';
 
   @override
@@ -18204,6 +18507,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get equipment_edit_statusLabel => 'Status';
+
+  @override
+  String get equipment_edit_statusRentalHelper =>
+      'Equipamento com que você mergulha, mas que não é seu. Não tem prazos de manutenção, localização nem dados de compra.';
 
   @override
   String get equipment_edit_tagsLabel => 'Etiquetas';
@@ -21208,6 +21515,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get marineLife_lookup_createWithout => 'Criar sem pesquisar';
 
   @override
+  String get marineLife_lookup_createGroup => 'Criar como grupo';
+
+  @override
   String get marineLife_lookup_attribution =>
       'Dados e fotos de espécies do iNaturalist';
 
@@ -21394,6 +21704,35 @@ class AppLocalizationsPt extends AppLocalizations {
       one: '$count espécie',
     );
     return '$_temp0';
+  }
+
+  @override
+  String marineLife_groupsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count grupos',
+      one: '$count grupo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get marineLife_groupBadge => 'Grupo';
+
+  @override
+  String get marineLife_speciesPage_groupsTitle => 'Grupos';
+
+  @override
+  String get marineLife_speciesPage_groupsNote => 'Não contam como espécies';
+
+  @override
+  String get marineLife_speciesEdit_isGroupLabel =>
+      'Isto é um grupo, não uma espécie';
+
+  @override
+  String marineLife_speciesAndGroups(String species, String groups) {
+    return '$species, $groups';
   }
 
   @override
@@ -21684,17 +22023,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get speciesMap_card_openSite => 'Abrir local';
 
   @override
-  String speciesMap_card_speciesCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count espécies',
-      one: '$count espécie',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String speciesMap_card_sightingRow(String date, String number, int count) {
     return '$date, mergulho $number, ×$count';
   }
@@ -21735,14 +22063,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get speciesMap_attribution => 'Registos: GBIF.org';
 
   @override
-  String speciesMap_semantics_sitePin(String site, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count espécies',
-      one: '$count espécie',
-    );
-    return '$site, $_temp0';
+  String speciesMap_semantics_sitePin(String site, String tally) {
+    return '$site, $tally';
   }
 
   @override
@@ -22786,6 +23108,14 @@ class AppLocalizationsPt extends AppLocalizations {
       'A preparação do vídeo parou quando o Submersion foi para segundo plano. Compartilhe novamente para recomeçar.';
 
   @override
+  String get media_share_browserNoStorage =>
+      'Esta janela do navegador não consegue armazenar um vídeo durante o download. Tente em uma janela normal (não privada).';
+
+  @override
+  String get media_share_browserNoRoom =>
+      'Não há armazenamento livre suficiente no navegador para baixar este vídeo.';
+
+  @override
   String get media_overlayExport_action => 'Exportar com sobreposições';
 
   @override
@@ -22799,6 +23129,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get media_overlayExport_layerSpecies => 'Nomes das espécies';
+
+  @override
+  String get media_overlayExport_layerDivers => 'Nomes dos mergulhadores';
 
   @override
   String get media_overlayExport_size => 'Tamanho da sobreposição';
@@ -22842,13 +23175,28 @@ class AppLocalizationsPt extends AppLocalizations {
       'Nenhuma espécie identificada';
 
   @override
+  String get media_overlayExport_reasonNoNamedDivers =>
+      'Nenhum mergulhador identificado';
+
+  @override
+  String media_overlayExport_namedDivers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mergulhadores identificados',
+      one: '$count mergulhador identificado',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String media_overlayExport_scanned(String done, String total) {
     return 'Analisado $done de $total';
   }
 
   @override
   String get media_overlayExport_noVideoHere =>
-      'A exportação de vídeo não está disponível no Linux';
+      'Para exportar vídeos é preciso o ffmpeg com x264. Instale-o e tente novamente.';
 
   @override
   String media_overlayExport_done(int exported, int skipped) {
@@ -25618,6 +25966,31 @@ class AppLocalizationsPt extends AppLocalizations {
       'Uma troca de gás violou a regra dos quintos';
 
   @override
+  String get safetySettings_rule_gasSharing => 'Partilha de gás';
+
+  @override
+  String safetyReview_gasSharing_donor_title(String duration) {
+    return 'Deu gás a um companheiro durante $duration';
+  }
+
+  @override
+  String safetyReview_gasSharing_receiver_title(String duration) {
+    return 'Respirou o gás de um companheiro durante $duration';
+  }
+
+  @override
+  String diveLog_tooltip_gasSharing_donor(String ratio) {
+    return '${ratio}x consumo normal';
+  }
+
+  @override
+  String get diveLog_tooltip_gasSharing_receiver => 'garrafa não usada';
+
+  @override
+  String get info_term_gasSharing_body =>
+      'Dois mergulhadores respiram de uma só garrafa, por exemplo num exercício de falta de gás ou para igualar o gás da equipa. A análise deteta-o quando dois perfis de mergulhador registaram o mesmo mergulho com pressão da garrafa: uma garrafa deixa de descer enquanto a outra desce muito mais depressa do que o habitual, e os dois mergulhadores estão à mesma profundidade.';
+
+  @override
   String get safetySettings_rule_highSurfaceGf =>
       'Fator de gradiente alto ao emergir';
 
@@ -26550,6 +26923,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Elementos marcados no mapa do ponto';
 
   @override
+  String get siteDetailSection_weather_description =>
+      'Tempo atual e previsão de cinco dias';
+
+  @override
   String get siteDetailSection_tide_description =>
       'Gráfico do ciclo de maré e horários';
 
@@ -26626,6 +27003,16 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settings_appearance_header_equipmentDetails =>
       'Detalhes do equipamento';
+
+  @override
+  String get settings_appearance_header_tripDetails => 'Detalhes da viagem';
+
+  @override
+  String get settings_appearance_autoTripCover => 'Foto automática da viagem';
+
+  @override
+  String get settings_appearance_autoTripCover_subtitle =>
+      'Mostrar uma das fotos da viagem no topo da página até você escolher uma foto de capa';
 
   @override
   String get settings_conflict_field_equipmentDetailSections =>
@@ -26883,11 +27270,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settings_appearance_metric_photoMarkers => 'Marcadores de fotos';
 
   @override
-  String settings_appearance_metricsEnabledCount(int count, int total) {
-    return '$count de $total ativados';
-  }
-
-  @override
   String get settings_appearance_pressureThresholdMarkers =>
       'Marcadores de limite de pressão';
 
@@ -26932,8 +27314,162 @@ class AppLocalizationsPt extends AppLocalizations {
       'Métricas de Descompressão';
 
   @override
-  String get settings_appearance_subsection_defaultVisibleMetrics =>
-      'Métricas Visíveis Padrão';
+  String get settings_chartPresets_title => 'Predefinições do gráfico';
+
+  @override
+  String get settings_chartPresets_countNone => 'Apenas o padrão';
+
+  @override
+  String settings_chartPresets_countSubtitle(int count) {
+    return 'Padrão e mais $count';
+  }
+
+  @override
+  String get settings_chartPresets_help =>
+      'Um mergulho abre com a primeira predefinição abaixo cuja regra corresponde a ele. Arraste para alterar a ordem.';
+
+  @override
+  String get settings_chartPresets_helpViewOnly =>
+      'Um mergulho abre com a primeira predefinição abaixo cuja regra corresponde a ele.';
+
+  @override
+  String get settings_chartPresets_defaultName => 'Padrão';
+
+  @override
+  String get settings_chartPresets_defaultSubtitle =>
+      'Usado quando nenhuma regra corresponde';
+
+  @override
+  String get settings_chartPresets_add => 'Adicionar predefinição';
+
+  @override
+  String get settings_chartPresets_addDialog_title => 'Nova predefinição';
+
+  @override
+  String get settings_chartPresets_nameLabel => 'Nome';
+
+  @override
+  String get settings_chartPresets_nameRequired => 'Introduza um nome';
+
+  @override
+  String get settings_chartPresets_editTooltip => 'Editar predefinição';
+
+  @override
+  String get settings_chartPresets_deleteTooltip => 'Eliminar predefinição';
+
+  @override
+  String settings_chartPresets_dragHandle(String name) {
+    return 'Reordenar $name';
+  }
+
+  @override
+  String settings_chartPresets_deleted(String name) {
+    return '$name eliminada';
+  }
+
+  @override
+  String settings_chartPresets_shownCount(int count) {
+    return 'Visíveis: $count';
+  }
+
+  @override
+  String get settings_chartPresets_listSeparator => ', ';
+
+  @override
+  String get settings_chartPresets_rule_byHand => 'Escolhida à mão';
+
+  @override
+  String get settings_chartPresets_rule_unreadable =>
+      'Regra de uma versão mais recente';
+
+  @override
+  String get settings_chartPresets_mode_oc => 'OC';
+
+  @override
+  String get settings_chartPresets_mode_ccr => 'CCR';
+
+  @override
+  String get settings_chartPresets_mode_scr => 'SCR';
+
+  @override
+  String get settings_chartPresets_mode_gauge => 'Gauge';
+
+  @override
+  String get settings_chartPresets_condition_any => 'Qualquer';
+
+  @override
+  String get settings_chartPresets_helium_with => 'Com hélio';
+
+  @override
+  String get settings_chartPresets_helium_without => 'Sem hélio';
+
+  @override
+  String get settings_chartPresets_deco_deco => 'Mergulhos com deco';
+
+  @override
+  String get settings_chartPresets_deco_noDeco => 'Mergulhos sem deco';
+
+  @override
+  String get settings_chartPresets_editor_useAutomatically =>
+      'Usar automaticamente';
+
+  @override
+  String get settings_chartPresets_editor_helium => 'Hélio';
+
+  @override
+  String get settings_chartPresets_editor_deco => 'Descompressão';
+
+  @override
+  String get settings_chartPresets_editor_ruleNone =>
+      'Usada apenas quando a escolhe num gráfico.';
+
+  @override
+  String settings_chartPresets_editor_ruleSentence(String conditions) {
+    return 'Abre com os mergulhos correspondentes: $conditions.';
+  }
+
+  @override
+  String get settings_chartPresets_editor_ruleUnreadableNotice =>
+      'Esta regra foi definida numa versão mais recente do Submersion e não pode ser mostrada aqui. Definir uma regra aqui substitui-a.';
+
+  @override
+  String get settings_chartPresets_editor_duplicate => 'Duplicar';
+
+  @override
+  String settings_chartPresets_editor_copyName(String name) {
+    return '$name cópia';
+  }
+
+  @override
+  String get settings_chartPresets_editor_group_markers => 'Marcadores e eixo';
+
+  @override
+  String get settings_chartPresets_editor_notFound =>
+      'Esta predefinição já não existe.';
+
+  @override
+  String get settings_chartPresets_chart_edited => 'editada';
+
+  @override
+  String get settings_chartPresets_chart_rowTooltip =>
+      'Predefinição do gráfico';
+
+  @override
+  String get settings_chartPresets_chart_choosing => 'A escolher predefinição';
+
+  @override
+  String get settings_chartPresets_chart_saveCurrentView =>
+      'Guardar vista atual';
+
+  @override
+  String get settings_chartPresets_chart_manage => 'Gerir predefinições';
+
+  @override
+  String get settings_chartPresets_chart_saveAsNew => 'Como nova predefinição';
+
+  @override
+  String get settings_chartPresets_chart_saveReplace =>
+      'Substituir uma predefinição';
 
   @override
   String get settings_appearance_metricColors => 'Cores das métricas';
@@ -29262,6 +29798,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settings_conflict_field_diveCount => 'Número de mergulhos';
 
   @override
+  String get settings_conflict_field_divesEach => 'Mergulhos por unidade';
+
+  @override
+  String get settings_conflict_field_tripCostId => 'Linha de custo';
+
+  @override
   String get settings_conflict_field_diveDetailLayout =>
       'Layout dos detalhes do mergulho';
 
@@ -29683,6 +30225,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settings_conflict_field_isBuiltIn => 'Integrado';
+
+  @override
+  String get settings_conflict_field_isGroup => 'É um grupo';
 
   @override
   String get settings_conflict_field_isCustom => 'Personalizado';
@@ -30140,6 +30685,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settings_conflict_field_logo => 'Logotipo';
+
+  @override
+  String get settings_conflict_field_stampSvg => 'Carimbo';
 
   @override
   String get settings_conflict_field_photoBack => 'Verso do cartão';
@@ -30644,6 +31192,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Bandeiras dos países (viagens)';
 
   @override
+  String get settings_conflict_field_autoTripCover =>
+      'Foto automática da viagem';
+
+  @override
   String get settings_conflict_field_showDiveCenterCountryFlags =>
       'Bandeiras dos países (centros de mergulho)';
 
@@ -30791,6 +31343,17 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settings_conflict_field_startTimestamp =>
       'Começa em (tempo no mergulho)';
+
+  @override
+  String get settings_conflict_field_checklistRecheckMinutes =>
+      'Verificar novamente após uma pausa';
+
+  @override
+  String get settings_conflict_field_recheckFailedAt =>
+      'Não estava feito na nova verificação';
+
+  @override
+  String get settings_conflict_field_reconfirmedAt => 'Reconfirmado';
 
   @override
   String get settings_conflict_field_startedAt => 'Iniciado';
@@ -32474,7 +33037,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settings_speciesId_linuxFfmpegHint =>
-      'Instale o ffmpeg para identificar as espécies também nos seus vídeos.';
+      'Instale a versão completa do ffmpeg (no Fedora, pelo RPM Fusion) para identificar as espécies em todos os seus vídeos.';
 
   @override
   String get settings_speciesId_model => 'Modelo';
@@ -35508,6 +36071,348 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get insights_map_group_routesAndTrips => 'Trilhas e viagens';
+
+  @override
+  String get insights_map_group_lifeAndPhotos => 'Vida marinha e fotos';
+
+  @override
+  String get insights_map_layer_entryExit => 'Pontos de entrada e saída';
+
+  @override
+  String get insights_map_layer_records => 'Recordes e extremos';
+
+  @override
+  String get insights_map_layer_planned => 'Mergulhos previstos';
+
+  @override
+  String get insights_map_layer_gpsTracks => 'Trilhos GPS';
+
+  @override
+  String get insights_map_layer_routes => 'Trilhas subaquáticas';
+
+  @override
+  String get insights_map_layer_coverage => 'Cobertura subaquática';
+
+  @override
+  String get insights_map_layer_trips => 'Viagens';
+
+  @override
+  String get insights_map_layer_sightings => 'Avistamentos de espécies';
+
+  @override
+  String get insights_map_layer_photos => 'Fotos';
+
+  @override
+  String get insights_map_layer_photoDensity => 'Densidade de fotos';
+
+  @override
+  String get insights_map_legend_none => 'Nada nesta vista';
+
+  @override
+  String get insights_map_legend_loadFailed =>
+      'Não foi possível carregar esta camada';
+
+  @override
+  String insights_map_legend_capped(int shown, int total) {
+    return 'Os $shown mais recentes de $total';
+  }
+
+  @override
+  String insights_map_legend_tracksNoLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count trilhos não têm posições registradas',
+      one: '$count trilho não tem posições registradas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_semantics_mark(String layer, String detail) {
+    return '$layer, $detail';
+  }
+
+  @override
+  String insights_map_semantics_area(int count) {
+    return '$count nesta área';
+  }
+
+  @override
+  String get insights_map_legend_entry => 'Entrada';
+
+  @override
+  String get insights_map_legend_exit => 'Saída';
+
+  @override
+  String get insights_map_legend_drift => 'Deriva da entrada à saída';
+
+  @override
+  String insights_map_legend_fixCount(int fixed, int total) {
+    return 'Mergulhos com posição GPS: $fixed de $total';
+  }
+
+  @override
+  String insights_map_card_drift(String distance, int bearing) {
+    return 'Deriva: $distance no rumo $bearing°';
+  }
+
+  @override
+  String get insights_map_card_openDive => 'Abrir mergulho';
+
+  @override
+  String get insights_map_record_northernmost => 'Mergulho mais ao norte';
+
+  @override
+  String get insights_map_record_southernmost => 'Mergulho mais ao sul';
+
+  @override
+  String get insights_map_record_highestAltitude => 'Maior altitude';
+
+  @override
+  String get insights_map_record_short_deepest => 'Mais profundo';
+
+  @override
+  String get insights_map_record_short_longest => 'Mais longo';
+
+  @override
+  String get insights_map_record_short_coldest => 'Mais frio';
+
+  @override
+  String get insights_map_record_short_warmest => 'Mais quente';
+
+  @override
+  String get insights_map_record_short_shallowest => 'Mais raso';
+
+  @override
+  String get insights_map_record_short_first => 'Primeiro mergulho';
+
+  @override
+  String get insights_map_record_short_last => 'Último mergulho';
+
+  @override
+  String get insights_map_record_short_northernmost => 'Mais ao norte';
+
+  @override
+  String get insights_map_record_short_southernmost => 'Mais ao sul';
+
+  @override
+  String get insights_map_record_short_highestAltitude => 'Mais alto';
+
+  @override
+  String insights_map_record_flag(String record, String value) {
+    return '$record $value';
+  }
+
+  @override
+  String insights_map_record_more(int count) {
+    return '+$count';
+  }
+
+  @override
+  String insights_map_cluster_records(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count recordes',
+      one: '$count recorde',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_recordsOffMap(String names) {
+    return 'Fora do mapa: $names';
+  }
+
+  @override
+  String insights_map_card_planned(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mergulhos previstos',
+      one: '$count mergulho previsto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_nextPlanned(String date) {
+    return 'Próximo: $date';
+  }
+
+  @override
+  String insights_map_legend_plannedOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mergulhos previstos não estão no mapa',
+      one: '$count mergulho previsto não está no mapa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_legend_trackStart => 'Início de uma trilha';
+
+  @override
+  String get insights_map_card_openTrack => 'Abrir trilha';
+
+  @override
+  String insights_map_legend_unplacedTracks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count trilhas subaquáticas não estão posicionadas no mapa',
+      one: '$count trilha subaquática não está posicionada no mapa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_routesNoLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count trilhas subaquáticas não têm posições registradas',
+      one: '$count trilha subaquática não tem posições registradas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_distance(String distance) {
+    return 'Distância: $distance';
+  }
+
+  @override
+  String insights_map_card_deepest(String depth) {
+    return 'Profundidade máxima: $depth';
+  }
+
+  @override
+  String get insights_map_legend_coverageOnce => 'Uma passagem';
+
+  @override
+  String get insights_map_legend_coverageMore => 'Mais de uma passagem';
+
+  @override
+  String insights_map_legend_coverageWidth(String width) {
+    return 'A até $width de cada trilha';
+  }
+
+  @override
+  String get insights_map_legend_coverageZoom =>
+      'Aproxime um ponto de mergulho para ver';
+
+  @override
+  String get insights_map_legend_tripName => 'Viagem';
+
+  @override
+  String get insights_map_legend_tripRoute => 'Rota do liveaboard';
+
+  @override
+  String insights_map_legend_tripsOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count viagens não estão no mapa',
+      one: '$count viagem não está no mapa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_cluster_trips(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count viagens',
+      one: '$count viagem',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_card_openTrip => 'Abrir viagem';
+
+  @override
+  String get insights_map_sightings_species => 'Espécies';
+
+  @override
+  String get insights_map_sightings_all => 'Todas as espécies';
+
+  @override
+  String insights_map_card_sightings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count avistamentos',
+      one: '$count avistamento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_seenOnDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Vista em $count mergulhos',
+      one: 'Vista em $count mergulho',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_moreSpecies(int count) {
+    return 'e mais $count';
+  }
+
+  @override
+  String insights_map_legend_sightingsOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count avistamentos não estão no mapa',
+      one: '$count avistamento não está no mapa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_photos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fotos',
+      one: '$count foto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_legend_photoSpot => 'Fotos tiradas aqui';
+
+  @override
+  String insights_map_legend_photosOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fotos não têm posição',
+      one: '$count foto não tem posição',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_legend_photoDensityLow => 'Menos fotos';
+
+  @override
+  String get insights_map_legend_photoDensityHigh => 'Mais fotos';
+
+  @override
   String get insights_category_marineLife_subtitle =>
       'Avistamentos de espécies';
 
@@ -38322,6 +39227,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get importWizard_photos_skip => 'Ignorar fotos';
 
   @override
+  String get importWizard_photos_browserUnsupported =>
+      'Um navegador não consegue ler uma pasta de fotos no seu disco. Para incluir as fotos, execute esta importação no aplicativo Submersion em um computador. Os mergulhos e locais são importados normalmente.';
+
+  @override
   String get importWizard_photos_mobileUnsupported =>
       'Importar fotos requer uma pasta no disco deste dispositivo. Execute esta importação num computador para as incluir. Os mergulhos e locais são importados normalmente.';
 
@@ -39272,10 +40181,6 @@ class AppLocalizationsPt extends AppLocalizations {
       '\"Importar Dados\" detecta automaticamente o formato do arquivo e o aplicativo de origem. Os formatos suportados incluem CSV, UDDF, Subsurface XML e Garmin FIT, além dos bancos de dados de registro do MacDive, Diving Log, DiveMate e Shearwater Cloud.';
 
   @override
-  String get transfer_import_aboutContentWeb =>
-      '\"Importar Dados\" detecta automaticamente o formato do arquivo e o aplicativo de origem. Os formatos suportados incluem CSV, UDDF, Subsurface XML e Garmin FIT.';
-
-  @override
   String get transfer_import_aboutTitle => 'Sobre Importação';
 
   @override
@@ -39285,10 +40190,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get transfer_import_fileImportSubtitle =>
       'CSV, UDDF, Subsurface XML, Garmin FIT e registros do MacDive, Diving Log, DiveMate e Shearwater Cloud';
-
-  @override
-  String get transfer_import_fileImportSubtitleWeb =>
-      'CSV, UDDF, Subsurface XML, Garmin FIT';
 
   @override
   String get transfer_import_fileImportTitle => 'Importar Dados';
@@ -39320,6 +40221,14 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get transfer_pdfExport_includeVerificationAreasSubtitle =>
       'Adicionar caixas de carimbo e assinatura para verificação';
+
+  @override
+  String get transfer_pdfExport_printCenterStamps =>
+      'Imprimir carimbos dos centros de mergulho';
+
+  @override
+  String get transfer_pdfExport_printCenterStampsSubtitle =>
+      'Preencher a caixa de carimbo com o carimbo salvo do centro de mergulho';
 
   @override
   String get transfer_pdfExport_languageHeader => 'Idioma';
@@ -39378,9 +40287,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get transfer_section_importSubtitle =>
       'CSV, UDDF e registros de outros apps';
-
-  @override
-  String get transfer_section_importSubtitleWeb => 'Arquivos CSV, UDDF';
 
   @override
   String get transfer_section_importTitle => 'Importar arquivo';
@@ -39688,14 +40594,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get trips_visibilityScale_intro =>
-      'Escolha que distâncias medidas contam como Excelente, Boa, Moderada ou Fraca nos mergulhos desta viagem. Ao guardar, pode reavaliar os mergulhos já avaliados com um chip.';
+      'Escolha que distâncias medidas contam como Excelente, Boa, Moderada ou Fraca nos mergulhos desta viagem. Ao guardar, pode reavaliar os mergulhos já avaliados com uma faixa de visibilidade.';
 
   @override
   String get trips_visibilityReRate_title => 'Reavaliar a visibilidade?';
 
   @override
   String get trips_visibilityReRate_body =>
-      'Alguns mergulhos desta viagem foram avaliados com um chip de visibilidade na escala antiga. Reavaliá-los na nova?';
+      'Alguns mergulhos desta viagem foram avaliados com uma faixa de visibilidade na escala antiga. Reavaliá-los na nova?';
 
   @override
   String trips_visibilityReRate_line(
@@ -41236,7 +42142,15 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get universalImport_summary_noticeProfileUndecodableOnPlatformBody =>
-      'Este dispositivo não conseguiu decodificar os dados do computador de mergulho no arquivo, então esses mergulhos foram importados sem perfil de profundidade.';
+      'Este dispositivo não conseguiu decodificar os dados do computador de mergulho no arquivo, então esses mergulhos foram importados sem perfil de profundidade. Os dados foram mantidos: para adicionar os perfis, abra Configurações > Dados > Ferramentas de dados > Reanalisar mergulhos no Submersion em um celular ou computador.';
+
+  @override
+  String get universalImport_summary_noticeMacdiveLogKeptTitle =>
+      'Mais dados do computador de mergulho mantidos';
+
+  @override
+  String get universalImport_summary_noticeMacdiveLogKeptBody =>
+      'Esses mergulhos foram importados com os perfis de profundidade do próprio MacDive. O arquivo também contém os dados do computador de mergulho, que este dispositivo não conseguiu decodificar e que podem trazer mais informações, como as trocas de gás. Os dados foram mantidos: para substituir os perfis do MacDive pelos do computador de mergulho, abra Configurações > Dados > Ferramentas de dados > Reanalisar mergulhos no Submersion em um celular ou computador.';
 
   @override
   String get universalImport_summary_noticeColumnsNotImportedTitle =>
@@ -41525,10 +42439,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get universalImport_description_supportedFormats =>
       'Selecione um arquivo de registro de mergulho para importar. Os formatos suportados incluem CSV, UDDF, Subsurface XML e Garmin FIT, além dos bancos de dados de registro do MacDive, Diving Log, DiveMate e Shearwater Cloud.';
-
-  @override
-  String get universalImport_description_supportedFormatsWeb =>
-      'Selecione um arquivo de registro de mergulho para importar. Os formatos suportados incluem CSV, UDDF, Subsurface XML e Garmin FIT.';
 
   @override
   String get universalImport_error_unsupportedFormat =>
@@ -44359,6 +45269,20 @@ class AppLocalizationsPt extends AppLocalizations {
       'Exibir gráfico de perfil de mergulho acima da tabela por padrão';
 
   @override
+  String get settings_checklistRecheck_off => 'Desativado';
+
+  @override
+  String settings_checklistRecheck_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutos',
+      one: '$count minuto',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get settings_appearance_trendGaps =>
       'Recolher pausas nos gráficos de tendência';
 
@@ -44779,6 +45703,122 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settings_relinkSources_failed =>
       'Não foi possível vincular as fontes de dados. Nada foi alterado.';
+
+  @override
+  String get settings_repairDatabase_title => 'Reparar banco de dados';
+
+  @override
+  String get settings_repairDatabase_subtitle =>
+      'Corrige problemas deixados por versões antigas, importações ou sincronização';
+
+  @override
+  String get settings_repairDatabase_intro =>
+      'Verifica seu registro de mergulho e corrige problemas deixados por versões antigas, importações ou sincronização. Seus mergulhos, notas e fotos não são excluídos.';
+
+  @override
+  String get settings_repairDatabase_backupFirst =>
+      'Um backup é feito primeiro.';
+
+  @override
+  String get settings_repairDatabase_downloadFirst =>
+      'Um backup é baixado primeiro.';
+
+  @override
+  String get settings_repairDatabase_otherDevices =>
+      'A maioria das correções fica neste dispositivo. Seus outros dispositivos fazem as mesmas quando são atualizados, ou quando você executa isto neles.';
+
+  @override
+  String get settings_repairDatabase_action => 'Verificar e reparar';
+
+  @override
+  String get settings_repairDatabase_waitForSync =>
+      'Disponível quando a sincronização atual terminar.';
+
+  @override
+  String get settings_repairDatabase_waitForImport =>
+      'Disponível quando a importação atual terminar.';
+
+  @override
+  String get settings_repairDatabase_stepFile => 'Arquivo do banco de dados';
+
+  @override
+  String get settings_repairDatabase_stepBackup => 'Backup';
+
+  @override
+  String get settings_repairDatabase_stepStructure => 'Tabelas e índices';
+
+  @override
+  String get settings_repairDatabase_stepDives => 'Detalhes dos mergulhos';
+
+  @override
+  String get settings_repairDatabase_stepComputers =>
+      'Computadores de Mergulho';
+
+  @override
+  String get settings_repairDatabase_waiting => 'Aguardando';
+
+  @override
+  String get settings_repairDatabase_working => 'Em andamento';
+
+  @override
+  String get settings_repairDatabase_notRun => 'Não executado';
+
+  @override
+  String get settings_repairDatabase_noDamage => 'Nenhum dano encontrado';
+
+  @override
+  String get settings_repairDatabase_backupSaved => 'Salvo';
+
+  @override
+  String get settings_repairDatabase_failed => 'Não concluído';
+
+  @override
+  String settings_repairDatabase_failedPartly(String fixed) {
+    return 'Não concluído. $fixed';
+  }
+
+  @override
+  String settings_repairDatabase_fixed(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString problemas corrigidos',
+      one: '$countString problema corrigido',
+      zero: 'Nada a corrigir',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_repairDatabase_resultClean =>
+      'Nenhum problema encontrado.';
+
+  @override
+  String get settings_repairDatabase_resultRepaired =>
+      'Seu banco de dados foi reparado.';
+
+  @override
+  String get settings_repairDatabase_resultPartly =>
+      'Alguns reparos não puderam ser concluídos. Você pode tentar novamente.';
+
+  @override
+  String get settings_repairDatabase_resultDamaged =>
+      'O arquivo do banco de dados não passou na verificação, por isso nada foi alterado. Se acontecer de novo, restaure um backup.';
+
+  @override
+  String get settings_repairDatabase_resultNoBackup =>
+      'Não foi possível salvar o backup, por isso nada foi alterado.';
+
+  @override
+  String get settings_repairDatabase_openBackups => 'Abrir backups';
+
+  @override
+  String get settings_repairDatabase_backupNote =>
+      'Antes de reparar o banco de dados';
 
   @override
   String get settings_reparseDives_intro =>
@@ -46487,8 +47527,8 @@ class AppLocalizationsPt extends AppLocalizations {
       'Quando um dispositivo emparelhado está aberto por perto, via Bluetooth';
 
   @override
-  String get settings_nearby_linuxNote =>
-      'Outros dispositivos não conseguem encontrar este computador, por isso ele sincroniza com qualquer dispositivo próximo, exceto outro computador Linux';
+  String get settings_nearby_notFindableNote =>
+      'Outros dispositivos não conseguem encontrar o Bluetooth deste computador, por isso ele sincroniza com qualquer dispositivo próximo, exceto outro computador como este';
 
   @override
   String get settings_nearby_pair => 'Emparelhar um dispositivo';
@@ -46666,6 +47706,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get media_unavailablePlaceholder_accessDenied =>
       'Sem acesso à biblioteca de fotos';
+
+  @override
+  String get media_unavailablePlaceholder_fileAccessDenied =>
+      'Sem acesso a este arquivo';
 
   @override
   String get media_unavailablePlaceholder_limitedAccess =>
@@ -47798,6 +48842,52 @@ class AppLocalizationsPt extends AppLocalizations {
   String safetyHub_noFly_category_deco(int hours) {
     return 'Após um mergulho com descompressão: orientação de $hours h';
   }
+
+  @override
+  String get surfaceStatus_noFly => 'Não voar';
+
+  @override
+  String get surfaceStatus_surfaceIntervalShort => 'IS';
+
+  @override
+  String surfaceStatus_since(String time) {
+    return 'Desde $time';
+  }
+
+  @override
+  String surfaceStatus_guideline_single(int hours) {
+    return 'Orientação de $hours h, mergulho único';
+  }
+
+  @override
+  String surfaceStatus_guideline_repetitive(int hours) {
+    return 'Orientação de $hours h, mergulhos repetitivos';
+  }
+
+  @override
+  String surfaceStatus_guideline_deco(int hours) {
+    return 'Orientação de $hours h, mergulho com descompressão';
+  }
+
+  @override
+  String get surfaceStatus_noRecentDives => 'Nenhum mergulho recente';
+
+  @override
+  String get surfaceStatus_inWater => 'Mergulho em andamento';
+
+  @override
+  String get surfaceStatus_didYouSurface => 'Você emergiu? Abra o Submersion';
+
+  @override
+  String get surfaceStatus_switch_title => 'Atividade ao Vivo após um mergulho';
+
+  @override
+  String get surfaceStatus_switch_subtitle =>
+      'Intervalo de superfície e tempo de não voar na Tela Bloqueada, na Dynamic Island e no Apple Watch';
+
+  @override
+  String get surfaceStatus_switch_offInSettings =>
+      'As Atividades ao Vivo estão desativadas para o Submersion nos Ajustes do iOS';
 
   @override
   String get safetyHub_noFly_disclaimer =>
@@ -50637,7 +51727,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settings_mediaStorage_quality_linuxFfmpegHint =>
-      'Instale o ffmpeg para ativar a compressão de vídeo. Até lá, os originais são enviados.';
+      'Instale a versão completa do ffmpeg (no Fedora, pelo RPM Fusion) para ativar a compressão de vídeo. Até lá, os originais são enviados.';
 
   @override
   String get settings_mediaStorage_quality_saveFailed =>
@@ -57277,6 +58367,286 @@ class AppLocalizationsPt extends AppLocalizations {
       'Raia com aspeto de tubarão, cabeça larga e arredondada, cristas espinhosas sobre os olhos e ao longo do dorso e pintas brancas sobre fundo cinzento, que repousa na areia junto aos recifes do Indo-Pacífico ocidental.';
 
   @override
+  String get species_group_angelfish_name => 'Peixe-anjo';
+
+  @override
+  String get species_group_angelfish_desc =>
+      'Peixe de recife de corpo alto, muitas vezes com padrões vivos, boca pequena e um espinho em cada face.';
+
+  @override
+  String get species_group_barracuda_name => 'Barracuda';
+
+  @override
+  String get species_group_barracuda_desc =>
+      'Peixe caçador longo e prateado, de mandíbula saliente e dentes grandes, solitário ou em cardume.';
+
+  @override
+  String get species_group_butterflyfish_name => 'Peixe-borboleta';
+
+  @override
+  String get species_group_butterflyfish_desc =>
+      'Pequeno peixe de recife, fino e em forma de disco, de focinho pontiagudo, que nada muitas vezes aos pares.';
+
+  @override
+  String get species_group_clownfish_name => 'Peixe-palhaço';
+
+  @override
+  String get species_group_clownfish_desc =>
+      'Pequeno peixe de recife vistoso, com faixas claras, que vive entre os tentáculos de uma anémona.';
+
+  @override
+  String get species_group_frogfish_name => 'Peixe-sapo';
+
+  @override
+  String get species_group_frogfish_desc =>
+      'Peixe atarracado e bem camuflado que anda sobre as barbatanas e atrai presas com uma pequena cana na cabeça.';
+
+  @override
+  String get species_group_goby_name => 'Góbio';
+
+  @override
+  String get species_group_goby_desc =>
+      'Pequeno peixe de fundo que repousa na areia, em corais ou esponjas e foge para o abrigo quando nos aproximamos.';
+
+  @override
+  String get species_group_grouper_name => 'Garoupa';
+
+  @override
+  String get species_group_grouper_desc =>
+      'Peixe robusto de boca grande que espera junto a saliências e grutas e pode crescer muito.';
+
+  @override
+  String get species_group_lionfish_name => 'Peixe-leão';
+
+  @override
+  String get species_group_lionfish_desc =>
+      'Peixe listrado de barbatanas longas em leque e espinhos venenosos, muitas vezes a pairar junto a saliências.';
+
+  @override
+  String get species_group_moray_eel_name => 'Moreia';
+
+  @override
+  String get species_group_moray_eel_desc =>
+      'Enguia musculosa sem barbatanas laterais, geralmente com a cabeça fora de um buraco, a abrir e fechar a boca.';
+
+  @override
+  String get species_group_parrotfish_name => 'Peixe-papagaio';
+
+  @override
+  String get species_group_parrotfish_desc =>
+      'Peixe de recife colorido com um bico que raspa algas do coral e da rocha, muitas vezes de forma audível.';
+
+  @override
+  String get species_group_pufferfish_name => 'Peixe-balão';
+
+  @override
+  String get species_group_pufferfish_desc =>
+      'Peixe redondo de natação lenta, com boca em forma de bico, que pode inchar quando ameaçado.';
+
+  @override
+  String get species_group_scorpionfish_name => 'Peixe-escorpião';
+
+  @override
+  String get species_group_scorpionfish_desc =>
+      'Peixe de fundo mosqueado com espinhos dorsais venenosos, que fica imóvel e passa facilmente despercebido.';
+
+  @override
+  String get species_group_seahorse_name => 'Cavalo-marinho';
+
+  @override
+  String get species_group_seahorse_desc =>
+      'Peixe que nada na vertical, com cabeça semelhante à de um cavalo, e se agarra com a cauda a ervas, corais ou cabos.';
+
+  @override
+  String get species_group_triggerfish_name => 'Peixe-porco';
+
+  @override
+  String get species_group_triggerfish_desc =>
+      'Peixe de corpo alto com boca pequena e forte e um espinho dorsal que pode travar erguido; alguns defendem o ninho.';
+
+  @override
+  String get species_group_wrasse_name => 'Bodião';
+
+  @override
+  String get species_group_wrasse_desc =>
+      'Peixe de recife ativo, muitas vezes colorido, que nada sobretudo com as barbatanas laterais; alguns limpam outros peixes.';
+
+  @override
+  String get species_group_shark_name => 'Tubarão';
+
+  @override
+  String get species_group_shark_desc =>
+      'Peixe hidrodinâmico de esqueleto cartilagíneo, com cinco ou mais fendas branquiais de cada lado e cauda forte.';
+
+  @override
+  String get species_group_ray_name => 'Raia';
+
+  @override
+  String get species_group_ray_desc =>
+      'Parente achatado dos tubarões, com barbatanas largas em forma de asas, que repousa no fundo ou plana sobre ele.';
+
+  @override
+  String get species_group_stingray_name => 'Uge';
+
+  @override
+  String get species_group_stingray_desc =>
+      'Raia achatada em forma de disco, com cauda em chicote e ferrão venenoso, muitas vezes meio enterrada na areia.';
+
+  @override
+  String get species_group_manta_ray_name => 'Raia-manta';
+
+  @override
+  String get species_group_manta_ray_desc =>
+      'Raia muito grande de asas pontiagudas e duas barbatanas na cabeça, que filtra plâncton em águas abertas.';
+
+  @override
+  String get species_group_turtle_name => 'Tartaruga-marinha';
+
+  @override
+  String get species_group_turtle_desc =>
+      'Réptil marinho que respira ar, com carapaça e barbatanas em forma de remo, que come ou repousa muitas vezes nos recifes.';
+
+  @override
+  String get species_group_dolphin_name => 'Golfinho';
+
+  @override
+  String get species_group_dolphin_desc =>
+      'Mamífero marinho rápido e sociável, com bico ou cabeça arredondada, que vem à superfície para respirar.';
+
+  @override
+  String get species_group_whale_name => 'Baleia';
+
+  @override
+  String get species_group_whale_desc =>
+      'Mamífero marinho muito grande que vem respirar com um sopro visível e por vezes se ouve debaixo de água.';
+
+  @override
+  String get species_group_seal_or_sea_lion_name => 'Foca ou leão-marinho';
+
+  @override
+  String get species_group_seal_or_sea_lion_desc =>
+      'Mamífero marinho brincalhão, com barbatanas e bigodes, que caça debaixo de água e descansa em terra.';
+
+  @override
+  String get species_group_anemone_name => 'Anémona-do-mar';
+
+  @override
+  String get species_group_anemone_desc =>
+      'Animal mole fixo ao fundo, com uma coroa de tentáculos urticantes, muitas vezes abrigo de pequenos peixes ou camarões.';
+
+  @override
+  String get species_group_crab_name => 'Caranguejo';
+
+  @override
+  String get species_group_crab_desc =>
+      'Animal de carapaça dura e dez patas, as da frente geralmente pinças, que anda muitas vezes de lado.';
+
+  @override
+  String get species_group_cuttlefish_name => 'Choco';
+
+  @override
+  String get species_group_cuttlefish_desc =>
+      'Parente da lula de corpo largo, com uma barbatana em todo o bordo, que muda de cor e padrão num instante.';
+
+  @override
+  String get species_group_jellyfish_name => 'Alforreca';
+
+  @override
+  String get species_group_jellyfish_desc =>
+      'Animal à deriva em forma de sino, com tentáculos pendentes que podem picar.';
+
+  @override
+  String get species_group_lobster_name => 'Lagosta';
+
+  @override
+  String get species_group_lobster_desc =>
+      'Animal alongado de carapaça dura e antenas longas que se esconde em fendas durante o dia.';
+
+  @override
+  String get species_group_nudibranch_name => 'Nudibrânquio';
+
+  @override
+  String get species_group_nudibranch_desc =>
+      'Pequena lesma-do-mar sem concha, muitas vezes de cores vivas, com brânquias plumosas ou prolongamentos como dedos no dorso.';
+
+  @override
+  String get species_group_octopus_name => 'Polvo';
+
+  @override
+  String get species_group_octopus_desc =>
+      'Animal de corpo mole com oito braços com ventosas, que vive em tocas e muda de cor para se esconder.';
+
+  @override
+  String get species_group_sea_cucumber_name => 'Pepino-do-mar';
+
+  @override
+  String get species_group_sea_cucumber_desc =>
+      'Animal mole em forma de salsicha que rasteja pelo fundo e se alimenta do que filtra da areia.';
+
+  @override
+  String get species_group_sea_star_name => 'Estrela-do-mar';
+
+  @override
+  String get species_group_sea_star_desc =>
+      'Animal em forma de estrela, geralmente com cinco braços, que se move sobre muitos pés minúsculos.';
+
+  @override
+  String get species_group_sea_urchin_name => 'Ouriço-do-mar';
+
+  @override
+  String get species_group_sea_urchin_desc =>
+      'Animal redondo coberto de espinhos móveis que come algas e se abriga em fendas.';
+
+  @override
+  String get species_group_shrimp_name => 'Camarão';
+
+  @override
+  String get species_group_shrimp_desc =>
+      'Pequeno animal alongado com dez patas e antenas longas, muitas vezes em anémonas ou a limpar peixes.';
+
+  @override
+  String get species_group_squid_name => 'Lula';
+
+  @override
+  String get species_group_squid_desc =>
+      'Nadador em forma de torpedo, com dez braços e olhos grandes, muitas vezes a pairar em pequenos grupos sobre o recife.';
+
+  @override
+  String get species_group_hard_coral_name => 'Coral duro';
+
+  @override
+  String get species_group_hard_coral_desc =>
+      'Coral de esqueleto calcário rígido, em forma de ramos, placas, blocos ou cérebro, que constrói recifes.';
+
+  @override
+  String get species_group_soft_coral_name => 'Coral mole';
+
+  @override
+  String get species_group_soft_coral_desc =>
+      'Coral flexível sem esqueleto duro que balança na corrente, muitas vezes em forma de árvore ou de aspeto coriáceo.';
+
+  @override
+  String get species_group_kelp_name => 'Kelp';
+
+  @override
+  String get species_group_kelp_desc =>
+      'Grande alga castanha que forma altas florestas submarinas em águas frias.';
+
+  @override
+  String get species_group_seagrass_name => 'Erva-marinha';
+
+  @override
+  String get species_group_seagrass_desc =>
+      'Planta com flor e folhas como erva que forma pradarias em fundos arenosos e abriga animais jovens.';
+
+  @override
+  String get species_group_sea_snake_name => 'Serpente-marinha';
+
+  @override
+  String get species_group_sea_snake_desc =>
+      'Serpente que respira ar, com cauda achatada em forma de remo; a maioria é venenosa, mas raramente morde mergulhadores.';
+
+  @override
   String get common_action_done => 'Concluído';
 
   @override
@@ -57924,6 +59294,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get common_action_remove => 'Remover';
+
+  @override
+  String common_action_removeNamed(String name) {
+    return 'Remover $name';
+  }
 
   @override
   String get equipment_documents_linkedTitle => 'Ficheiros ligados';
@@ -61599,46 +62974,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get speciesReview_title => 'Espécies para revisar';
 
   @override
-  String get speciesReview_tagged => 'O app marcou estas';
-
-  @override
-  String get speciesReview_suggested => 'O app acha que podem ser estas';
-
-  @override
-  String speciesReview_taggedInDives(int species, int dives) {
-    String _temp0 = intl.Intl.pluralLogic(
-      species,
-      locale: localeName,
-      other: '$species espécies etiquetadas',
-      one: '$species espécie etiquetada',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '$dives mergulhos',
-      one: '$dives mergulho',
-    );
-    return '$_temp0 em $_temp1';
-  }
-
-  @override
-  String speciesReview_suggestedInDives(int species, int dives) {
-    String _temp0 = intl.Intl.pluralLogic(
-      species,
-      locale: localeName,
-      other: '$species espécies sugeridas',
-      one: '$species espécie sugerida',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '$dives mergulhos',
-      one: '$dives mergulho',
-    );
-    return '$_temp0 em $_temp1';
-  }
-
-  @override
   String speciesReview_onPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -61826,16 +63161,36 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get speciesReview_yesToAll => 'Sim para todas';
+  String get speciesReview_rightSpecies => 'É a espécie certa?';
 
   @override
-  String get speciesReview_yesToAllDives => 'Sim em todos os mergulhos';
+  String speciesReview_progress(int done, int total) {
+    return 'Respondidas: $done de $total';
+  }
 
   @override
-  String get speciesReview_noToAll => 'Não para todas';
+  String get speciesReview_answerAll => 'Responder a todas';
 
   @override
-  String get speciesReview_noToAllDives => 'Não em todos os mergulhos';
+  String get speciesReview_yesToTags => 'Sim para todas as marcações do app';
+
+  @override
+  String get speciesReview_yesToSuggestions => 'Sim para todas as sugestões';
+
+  @override
+  String get speciesReview_noToSuggestions => 'Não para todas as sugestões';
+
+  @override
+  String get speciesReview_yesToTagsAllDives =>
+      'Sim para as marcações do app em todos os mergulhos';
+
+  @override
+  String get speciesReview_yesToSuggestionsAllDives =>
+      'Sim para as sugestões em todos os mergulhos';
+
+  @override
+  String get speciesReview_noToSuggestionsAllDives =>
+      'Não para as sugestões em todos os mergulhos';
 
   @override
   String speciesReview_more(int count) {
@@ -61977,6 +63332,17 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count deles não estão neste dispositivo.',
       one: '$count deles não está neste dispositivo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_diversOnly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count deles só são verificados quanto a mergulhadores.',
+      one: '$count deles só é verificado quanto a mergulhadores.',
     );
     return '$_temp0';
   }
@@ -64443,6 +65809,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get transmitters_noCylinder => 'Nenhum cilindro configurado';
 
   @override
+  String get transmitters_onRentalCylinders => 'Em cilindros alugados';
+
+  @override
   String get transmitters_section_noKey =>
       'Ainda não há número de série nem canal. Adicione o que seu computador de mergulho informa para este transmissor.';
 
@@ -64560,6 +65929,14 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get transmitters_field_gear_subtitle =>
       'O cilindro cuja pressão este transmissor reporta';
+
+  @override
+  String get transmitters_field_onRentalCylinders =>
+      'Usado em cilindros alugados';
+
+  @override
+  String get transmitters_field_onRentalCylinders_subtitle =>
+      'Para um transmissor que você passa de um cilindro alugado para outro. Conta como configurado.';
 
   @override
   String get transmitters_field_material => 'Material';
@@ -69266,6 +70643,75 @@ class AppLocalizationsPt extends AppLocalizations {
       'O modo de demonstração mantém o diário de exemplo separado dos seus dados, por isso nada pode ser importado, exportado, copiado ou sincronizado.';
 
   @override
+  String get viewOnly_title => 'Só ver';
+
+  @override
+  String get viewOnly_page_body =>
+      'Este navegador mostra o seu registo de mergulhos e não o pode alterar. Para editar aqui, esqueça este dispositivo nas Configurações e volte a ligá-lo.';
+
+  @override
+  String get viewOnly_refused =>
+      'Este navegador é só para ver. Nada foi alterado.';
+
+  @override
+  String viewOnly_bar_lastUpdated(String time) {
+    return 'Última atualização: $time';
+  }
+
+  @override
+  String get viewOnly_bar_never => 'Ainda não atualizado';
+
+  @override
+  String get viewOnly_bar_updating => 'A atualizar';
+
+  @override
+  String get viewOnly_bar_behind => 'Não está totalmente atualizado';
+
+  @override
+  String get viewOnly_bar_refresh => 'Atualizar agora';
+
+  @override
+  String get viewOnly_behind_incomplete =>
+      'Algumas alterações dos seus outros dispositivos não puderam ser lidas e podem faltar no seu registo. A próxima atualização tenta de novo.';
+
+  @override
+  String get viewOnly_behind_newer =>
+      'O seu registo foi guardado por uma versão mais recente do Submersion. Recarregue esta página para obter a versão mais recente.';
+
+  @override
+  String get viewOnly_choice_question => 'O que pode este navegador fazer?';
+
+  @override
+  String get viewOnly_choice_edit => 'Ver e editar';
+
+  @override
+  String get viewOnly_choice_editDetail =>
+      'Adicione e altere mergulhos. São sincronizados com os seus outros dispositivos.';
+
+  @override
+  String get viewOnly_choice_viewDetail => 'Lê o seu registo. Nunca o altera.';
+
+  @override
+  String get viewOnly_useViewOnly => 'Usar só ver';
+
+  @override
+  String get viewOnly_cannotWrite =>
+      'Esta ligação pode ler os seus ficheiros, mas não alterá-los. Para só ver não é preciso mais nada.';
+
+  @override
+  String get viewOnly_noLogbook =>
+      'Ainda não há nenhum registo aqui, por isso não há nada para ver. Nada foi ligado.';
+
+  @override
+  String viewOnly_moved(String deviceName, String destination) {
+    return '$deviceName moveu esta biblioteca para $destination, por isso os novos mergulhos podem já não chegar aqui. Para acompanhar a mudança, esqueça este dispositivo nas Configurações e ligue-o a $destination.';
+  }
+
+  @override
+  String get viewOnly_settings_note =>
+      'As unidades, o idioma e o tema aplicam-se só a este navegador. Todas as outras configurações seguem o seu registo.';
+
+  @override
   String get web_unavailable_title => 'Indisponível num navegador';
 
   @override
@@ -69305,6 +70751,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Guarda os dados de acesso e a frase-passe neste navegador. Desligado, são esquecidos quando o separador fecha. Este navegador não guarda mergulhos depois de o separador fechar, esteja ligado ou desligado.';
 
   @override
+  String get web_rememberOnThisDevice_failed =>
+      'Este navegador não conseguiu guardar os seus dados de acesso, por isso só duram até o separador fechar.';
+
+  @override
   String get web_unavailable_offer_icloud =>
       'Só a app Submersion num dispositivo Apple consegue aceder ao iCloud.';
 
@@ -69317,7 +70767,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get web_googleClientId_body =>
-      'Uma página web inicia sessão no Google com um ID de cliente do seu próprio projeto Google Cloud: do tipo Aplicação Web, com o endereço deste site como origem JavaScript autorizada. Cole-o aqui. Fica guardado com os seus outros dados de acesso.';
+      'Uma página web inicia sessão no Google com um ID de cliente do seu próprio projeto Google Cloud: do tipo Aplicação Web, com o endereço deste site como origem JavaScript autorizada. Cole-o aqui. Fica neste navegador até esquecer este dispositivo.';
 
   @override
   String get web_googleClientId_ownProjectNote =>
@@ -69333,6 +70783,32 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get web_googleClientId_help => 'Como criar um';
+
+  @override
+  String get web_googleClientId_change => 'Alterar ID de cliente';
+
+  @override
+  String get web_googleClientId_otherProject =>
+      'Este ID é de outro projeto Google Cloud, por isso abre outra biblioteca do Google Drive. Tudo o que foi sincronizado com o ID atual fica no projeto antigo.';
+
+  @override
+  String get web_googleClientId_reloadTitle =>
+      'Recarregar para usar o novo ID de cliente?';
+
+  @override
+  String get web_googleClientId_reloadBody =>
+      'O início de sessão no Google já começou nesta página com o ID antigo.';
+
+  @override
+  String get web_googleClientId_reloadForgets =>
+      'Recarregar também esquece os seus outros dados de acesso e a frase-passe.';
+
+  @override
+  String get web_googleClientId_reloadLosesDives =>
+      'Este navegador não consegue guardar mergulhos, por isso os desta página perdem-se.';
+
+  @override
+  String get web_googleClientId_reloadLater => 'Mais tarde';
 
   @override
   String get web_cors_title_blockedByCors =>
@@ -69687,6 +71163,9 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get changeLog_label_removeGearPhotos =>
       'Fotos do equipamento removidas';
+
+  @override
+  String get changeLog_label_databaseRepair => 'Reparo do banco de dados';
 
   @override
   String get changeLog_label_visibilityReRate =>
@@ -70366,6 +71845,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get media_cover_choose => 'Escolher foto de capa';
+
+  @override
+  String get media_cover_automatic => 'Escolhida automaticamente';
 
   @override
   String get media_cover_remove => 'Remover foto de capa';
@@ -72694,6 +74176,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String equipment_catalogueReview_corrects(String fields) {
+    return 'Corrige: $fields';
+  }
+
+  @override
   String equipment_catalogueReview_adds(String fields) {
     return 'Adiciona: $fields';
   }
@@ -72815,6 +74302,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String equipment_catalogueBrowser_header(String models, String date) {
     return '$models · catálogo de $date';
   }
+
+  @override
+  String get equipment_catalogueBrowser_closest =>
+      'Nenhuma correspondência exata. Modelos mais próximos:';
 
   @override
   String equipment_catalogueBrowser_noMatch(String type) {
@@ -73276,6 +74767,61 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settings_conflict_field_checkedOffAt => 'Marcado';
 
   @override
+  String get trips_courses_add => 'Adicionar curso';
+
+  @override
+  String trips_courses_days(int count, String days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dias $days',
+      one: 'Dia $days',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_courses_dayRange(int from, int to) {
+    return '$from a $to';
+  }
+
+  @override
+  String get trips_courses_noDays => 'Nenhum dia escolhido';
+
+  @override
+  String get trips_courses_daysOutside =>
+      'Os dias estão fora das datas da viagem';
+
+  @override
+  String get trips_courses_fromDives => 'Dos seus mergulhos';
+
+  @override
+  String trips_courses_sideTrip(String tripName) {
+    return 'Em $tripName';
+  }
+
+  @override
+  String get trips_courses_loggedDay =>
+      'Você registrou um mergulho deste curso neste dia';
+
+  @override
+  String get trips_courses_errorLoading =>
+      'Não foi possível carregar os cursos';
+
+  @override
+  String get courses_trips_add => 'Adicionar viagem';
+
+  @override
+  String get courses_trips_alreadyAdded => 'Já adicionada';
+
+  @override
+  String get courses_trips_errorLoading =>
+      'Não foi possível carregar as viagens';
+
+  @override
+  String get settings_conflict_field_tripCourses_days => 'Dias';
+
+  @override
   String get dashboard_greeting_afternoon => 'Boa tarde';
 
   @override
@@ -73368,6 +74914,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get equipment_typePicker_anyType => 'Qualquer tipo';
+
+  @override
+  String get settings_conflict_field_affiliationNumbers =>
+      'Números de afiliação';
 
   @override
   String get settings_conflict_field_pricesAsOf => 'Preços em';
@@ -73607,7 +75157,20 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveLog_edit_costFromPriceList => 'Da lista de preços do centro';
 
   @override
+  String diveLog_edit_costSetByPackage(String name, String amount) {
+    return '$name define o custo deste mergulho ($amount). O que você digitar aqui não é contado.';
+  }
+
+  @override
   String get diveLog_detail_label_cost => 'Custo';
+
+  @override
+  String get diveLog_detail_label_plannedCost => 'Custo previsto';
+
+  @override
+  String diveLog_detail_costFrom(String name) {
+    return 'De $name';
+  }
 
   @override
   String get trips_detail_tab_costs => 'Custos';
@@ -73674,6 +75237,57 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trips_costs_errorLoading => 'Não foi possível carregar os custos';
 
   @override
+  String trips_costs_diveName(int number) {
+    return 'Mergulho $number';
+  }
+
+  @override
+  String get trips_costs_diveUnnumbered => 'Um mergulho';
+
+  @override
+  String trips_costs_divesUsedShort(int used, int covered, int left) {
+    return '$used de $covered mergulhos usados, restam $left';
+  }
+
+  @override
+  String trips_costs_divesOver(int used, int covered) {
+    String _temp0 = intl.Intl.pluralLogic(
+      used,
+      locale: localeName,
+      other: '$used mergulhos',
+      one: '$used mergulho',
+    );
+    return '$_temp0 em um pacote de $covered';
+  }
+
+  @override
+  String trips_costs_moreAtCenter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mergulhos',
+      one: '$count mergulho',
+    );
+    return 'Mais $_temp0 neste centro';
+  }
+
+  @override
+  String trips_costs_packageDivesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Restam $count mergulhos de pacote',
+      one: 'Resta $count mergulho de pacote',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_costs_diveOnParentLine(String line, String trip) {
+    return 'Em $line, $trip';
+  }
+
+  @override
   String get trips_costs_sheetTitleNew => 'Nova linha de custo';
 
   @override
@@ -73700,6 +75314,96 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get trips_costs_quantityInvalid =>
       'Insira uma quantidade maior que zero';
+
+  @override
+  String get trips_costs_divesEachLabel => 'Mergulhos em cada';
+
+  @override
+  String get trips_costs_divesEachInvalid =>
+      'Insira um número inteiro de 1 ou mais';
+
+  @override
+  String trips_costs_divesEachFromPrice(int count) {
+    return 'Usar $count da lista de preços';
+  }
+
+  @override
+  String trips_costs_divesInAll(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mergulhos',
+      one: '$count mergulho',
+    );
+    return '$_temp0 no total, $amount por mergulho';
+  }
+
+  @override
+  String get trips_costs_divesRow => 'Mergulhos';
+
+  @override
+  String trips_costs_divesUsed(int used, int covered, int left, String amount) {
+    return '$used de $covered usados, restam $left ($amount)';
+  }
+
+  @override
+  String trips_costs_divesReleased(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'os $count mergulhos são liberados',
+      one: 'o mergulho é liberado',
+    );
+    return 'Ao salvar, $_temp0';
+  }
+
+  @override
+  String get trips_costs_chooseDives => 'Mergulhos deste pacote';
+
+  @override
+  String trips_costs_chooseCount(int ticked, int covered) {
+    return '$ticked de $covered';
+  }
+
+  @override
+  String get trips_costs_allUsed =>
+      'Todos os mergulhos foram usados. Desmarque um para trocá-lo.';
+
+  @override
+  String trips_costs_tooMany(int count) {
+    return 'Desmarque $count para caber no pacote';
+  }
+
+  @override
+  String get trips_costs_tickCenter => 'Marcar mergulhos neste centro';
+
+  @override
+  String trips_costs_ownCostSetAside(String amount) {
+    return 'Tem custo próprio ($amount), não contado em um pacote';
+  }
+
+  @override
+  String trips_costs_ownCostUntilPaid(String amount) {
+    return 'Tem custo próprio ($amount), contado até isto ser pago';
+  }
+
+  @override
+  String trips_costs_onOtherLine(String name) {
+    return 'Em $name';
+  }
+
+  @override
+  String get trips_costs_noLoggedDives =>
+      'Esta viagem ainda não tem mergulhos registrados';
+
+  @override
+  String get trips_costs_useDives => 'Usar estes mergulhos';
+
+  @override
+  String get trips_costs_courseLabel => 'Curso (opcional)';
+
+  @override
+  String get trips_costs_noCourse => 'Nenhum';
 
   @override
   String get trips_costs_estimate_center => 'Centro de mergulho';
@@ -74030,6 +75734,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settings_storageUsage_category_offlineCopies => 'Cópias offline';
 
   @override
+  String get settings_storageUsage_category_lakeTiles =>
+      'Blocos de profundidade de lagos';
+
+  @override
+  String get settings_storageUsage_category_offlineLakes => 'Lagos offline';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title => 'Tempo do novo local?';
 
   @override
@@ -74049,6 +75760,111 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settings_conflict_field_siteDiveTypeIds =>
       'Tipos de mergulho aqui';
+
+  @override
+  String get siteWeather_title => 'Tempo';
+
+  @override
+  String get siteWeather_now => 'Agora';
+
+  @override
+  String siteWeather_wind(String speed) {
+    return 'Vento $speed';
+  }
+
+  @override
+  String siteWeather_windFrom(String speed, String direction) {
+    return 'Vento $speed $direction';
+  }
+
+  @override
+  String siteWeather_gusts(String speed) {
+    return 'Rajadas $speed';
+  }
+
+  @override
+  String siteWeather_waves(String height) {
+    return 'Ondas $height';
+  }
+
+  @override
+  String siteWeather_wavesPeriod(String height, String seconds) {
+    return 'Ondas $height, $seconds s';
+  }
+
+  @override
+  String siteWeather_seaTemp(String temperature) {
+    return 'Mar $temperature';
+  }
+
+  @override
+  String siteWeather_high(String temperature) {
+    return 'Máxima $temperature';
+  }
+
+  @override
+  String siteWeather_low(String temperature) {
+    return 'Mínima $temperature';
+  }
+
+  @override
+  String siteWeather_rainChance(String percent) {
+    return 'Chuva $percent%';
+  }
+
+  @override
+  String get siteWeather_morning => 'Manhã';
+
+  @override
+  String get siteWeather_midday => 'Meio-dia';
+
+  @override
+  String get siteWeather_afternoon => 'Tarde';
+
+  @override
+  String siteWeather_updated(String time) {
+    return 'Atualizado $time';
+  }
+
+  @override
+  String get siteWeather_couldNotUpdate => 'Não foi possível atualizar';
+
+  @override
+  String get siteWeather_unavailable => 'Previsão indisponível';
+
+  @override
+  String get siteWeather_wavesUnavailable => 'Ondas indisponíveis';
+
+  @override
+  String get siteWeather_offshoreEstimate =>
+      'As ondas são uma estimativa em mar aberto.';
+
+  @override
+  String get siteWeather_credit => 'Dados meteorológicos de Open-Meteo.com';
+
+  @override
+  String get siteWeather_dir_n => 'N';
+
+  @override
+  String get siteWeather_dir_ne => 'NE';
+
+  @override
+  String get siteWeather_dir_e => 'E';
+
+  @override
+  String get siteWeather_dir_se => 'SE';
+
+  @override
+  String get siteWeather_dir_s => 'S';
+
+  @override
+  String get siteWeather_dir_sw => 'SO';
+
+  @override
+  String get siteWeather_dir_w => 'O';
+
+  @override
+  String get siteWeather_dir_nw => 'NO';
 
   @override
   String siteTypes_addsDiveTypes(String names) {
@@ -74910,6 +76726,139 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveIncidents_lessonsLearned => 'O que ajudaria da próxima vez';
 
   @override
+  String get lakeMap_title => 'Mapa 3D do lago';
+
+  @override
+  String get lakeMap_action_open => 'Mapa 3D do lago';
+
+  @override
+  String get lakeMap_lakes_title => 'Lagos em 3D';
+
+  @override
+  String get lakeMap_action_home => 'Voltar à vista inicial';
+
+  @override
+  String get lakeMap_controls_title => 'Controlos';
+
+  @override
+  String get lakeMap_controls_help =>
+      'Um dedo olha à volta, o gesto de pinça aproxima em direção aos dedos, dois dedos arrastam o mapa e rodar dois dedos roda-o. Com o rato, o botão esquerdo olha à volta, a roda aproxima e o botão do meio arrasta o mapa; W, A, S, D, Q e E voam.';
+
+  @override
+  String get lakeMap_controls_invertX => 'Inverter esquerda e direita ao olhar';
+
+  @override
+  String get lakeMap_controls_invertY => 'Inverter cima e baixo ao olhar';
+
+  @override
+  String get lakeMap_controls_invertGrab => 'Inverter o arrastar do mapa';
+
+  @override
+  String lakeMap_legend_deeper(String depth) {
+    return '$depth+';
+  }
+
+  @override
+  String lakeMap_attribution(String sources) {
+    return 'Dados de profundidade: $sources';
+  }
+
+  @override
+  String get lakeMap_error_load =>
+      'Não foi possível carregar o lago. Verifique a ligação e tente novamente.';
+
+  @override
+  String get lakeMap_error_noPack => 'Não há dados do lago disponíveis.';
+
+  @override
+  String get lakeMap_error_unsupported =>
+      'Este dispositivo não consegue mostrar o mapa 3D do lago.';
+
+  @override
+  String get lakeMap_offline_section => 'Mapa 3D de lagos';
+
+  @override
+  String get lakeMap_offline_cache_title => 'Blocos de lagos visualizados';
+
+  @override
+  String lakeMap_offline_cache_subtitle(String size) {
+    return '$size neste dispositivo';
+  }
+
+  @override
+  String get lakeMap_offline_cache_clear =>
+      'Eliminar os blocos de lagos visualizados';
+
+  @override
+  String get lakeMap_offline_cache_cleared =>
+      'Blocos de lagos visualizados eliminados';
+
+  @override
+  String get lakeMap_offline_hint =>
+      'Transfira um lago para o ver em 3D sem ligação.';
+
+  @override
+  String lakeMap_offline_saved(String size) {
+    return 'Offline · $size';
+  }
+
+  @override
+  String lakeMap_offline_progress(String received, String total) {
+    return '$received de $total';
+  }
+
+  @override
+  String get lakeMap_offline_download => 'Transferir para utilização offline';
+
+  @override
+  String get lakeMap_offline_cancel => 'Parar a transferência';
+
+  @override
+  String get lakeMap_offline_remove => 'Remover a cópia offline';
+
+  @override
+  String lakeMap_offline_removeTitle(String lake) {
+    return 'Remover $lake?';
+  }
+
+  @override
+  String get lakeMap_offline_removeMessage =>
+      'A cópia offline é eliminada. O lago volta a ser carregado pela rede.';
+
+  @override
+  String lakeMap_offline_failed(String lake) {
+    return 'Não foi possível transferir $lake. Verifique a ligação e o espaço livre e tente novamente.';
+  }
+
+  @override
+  String get lakeMap_action_openFull => 'Abrir no mapa 3D de lagos';
+
+  @override
+  String lakeMap_offline_outdated(String size) {
+    return 'Cópia offline antiga · atualização: $size';
+  }
+
+  @override
+  String get lakeMap_offline_update => 'Atualizar a cópia offline';
+
+  @override
+  String get lakeMap_offline_cache_clearFailed =>
+      'Alguns blocos de lagos estão em uso e não foram eliminados. Feche o mapa de lagos e tente novamente.';
+
+  @override
+  String lakeMap_offline_removeFailed(String lake) {
+    return '$lake está em uso e não foi possível removê-lo por completo. Feche o mapa de lagos e tente novamente.';
+  }
+
+  @override
+  String lakeMap_overlay_open(String lake) {
+    return '$lake em 3D';
+  }
+
+  @override
+  String get lakeMap_action_sites => 'Ir para um local de mergulho';
+
+  @override
   String get buddies_list_groupBy_none => 'Nenhum';
 
   @override
@@ -74921,6 +76870,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settings_conflict_field_buddyListGroupBy =>
       'Companheiros: agrupamento';
+
+  @override
+  String get settings_conflict_field_buddyPickerSort =>
+      'Seleção de companheiros: ordenação';
 
   @override
   String get settings_conflict_field_appliesToBuddies =>
@@ -75275,4 +77228,227 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'EUA';
+
+  @override
+  String get diveDay_title => 'Dia de mergulho';
+
+  @override
+  String get diveDay_start => 'Iniciar o dia de mergulho';
+
+  @override
+  String get diveDay_end => 'Encerrar o dia de mergulho';
+
+  @override
+  String get diveDay_status_notRecording => 'Sem registro';
+
+  @override
+  String diveDay_inSince(String time) {
+    return 'Na água desde $time';
+  }
+
+  @override
+  String diveDay_surfaceInterval(String duration) {
+    return '$duration na superfície';
+  }
+
+  @override
+  String get diveDay_chooseDiver =>
+      'Escolha um mergulhador para marcar mergulhos.';
+
+  @override
+  String get diveDay_locationOff =>
+      'A localização está desativada, então os mergulhos são marcados só com a hora, sem posição.';
+
+  @override
+  String get diveDay_locationDenied =>
+      'O Submersion não pode usar sua localização, então os mergulhos são marcados só com a hora, sem posição. Permita nos ajustes do sistema.';
+
+  @override
+  String get diveDay_saveFailed => 'Não foi possível salvar. Tente de novo.';
+
+  @override
+  String diveDay_diveNumber(int number) {
+    return 'Mergulho $number';
+  }
+
+  @override
+  String get diveDay_dive_inWater => 'Na água';
+
+  @override
+  String get diveDay_dive_position => 'Posição salva';
+
+  @override
+  String get diveDay_dive_noPosition => 'Sem posição';
+
+  @override
+  String diveDay_dive_debriefProgress(int answered, int total) {
+    return 'Resumo $answered de $total';
+  }
+
+  @override
+  String get diveDay_dive_open => 'Abrir mergulho';
+
+  @override
+  String get diveDay_summary_dives => 'Mergulhos';
+
+  @override
+  String get diveDay_summary_withPosition => 'Com posição';
+
+  @override
+  String get diveDay_summary_awaitingDownload => 'Aguardando download';
+
+  @override
+  String get diveDay_downloadFromComputer => 'Baixar do computador de mergulho';
+
+  @override
+  String get diveDay_saveSpot => 'Salvar este lugar como ponto de mergulho';
+
+  @override
+  String get diveDay_noFix =>
+      'Ainda sem posição. Verifique se a localização está ativada e se o céu está visível.';
+
+  @override
+  String diveDay_debrief_progress(int current, int total) {
+    return '$current de $total';
+  }
+
+  @override
+  String get diveDay_debrief_visibility => 'Como estava a visibilidade?';
+
+  @override
+  String get diveDay_debrief_current => 'Qual era a força da corrente?';
+
+  @override
+  String get diveDay_debrief_swell => 'Como estava a ondulação?';
+
+  @override
+  String get diveDay_debrief_rating => 'Como foi o mergulho?';
+
+  @override
+  String get diveDay_debrief_note => 'Algo para lembrar?';
+
+  @override
+  String get diveDay_debrief_noteHint => 'Algumas palavras sobre o mergulho';
+
+  @override
+  String get diveDay_debrief_noteAdded =>
+      'Adicionado às notas que este mergulho já tem.';
+
+  @override
+  String get diveDay_debrief_back => 'Voltar';
+
+  @override
+  String get diveDay_debrief_skip => 'Pular';
+
+  @override
+  String get diveDay_debrief_close => 'Fechar o resumo';
+
+  @override
+  String get diveDay_debrief_done => 'Concluir';
+
+  @override
+  String diveDay_debrief_stars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count estrelas',
+      one: '$count estrela',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveDay_debrief_gone =>
+      'Este mergulho não está mais no seu registro.';
+
+  @override
+  String get diveDay_open => 'Abrir o dia de mergulho';
+
+  @override
+  String get diveDay_addSheet_subtitle =>
+      'Botões grandes para marcar mergulhos e anotar as condições no ponto de mergulho';
+
+  @override
+  String get voiceActions_lastDive_today => 'Hoje';
+
+  @override
+  String get voiceActions_lastDive_yesterday => 'Ontem';
+
+  @override
+  String voiceActions_lastDive_daysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dias atrás',
+      one: '$count dia atrás',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceActions_lastDive_onDate(String date) {
+    return 'Em $date';
+  }
+
+  @override
+  String voiceActions_lastDive_atSite(String when, String site) {
+    return '$when em $site';
+  }
+
+  @override
+  String voiceActions_lastDive_withDetail(String text, String detail) {
+    return '$text, $detail';
+  }
+
+  @override
+  String voiceActions_lastDive_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutos',
+      one: '$count minuto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceActions_lastDive_sentence(String text) {
+    return '$text.';
+  }
+
+  @override
+  String voiceActions_yearCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Você registrou $count mergulhos este ano.',
+      one: 'Você registrou $count mergulho este ano.',
+      zero: 'Você não registrou nenhum mergulho este ano.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get voiceActions_noDives =>
+      'Você ainda não registrou nenhum mergulho.';
+
+  @override
+  String get voiceActions_locked =>
+      'O Submersion está bloqueado. Abra o app para ver seus mergulhos.';
+
+  @override
+  String get voiceActions_demoMode =>
+      'O Submersion está mostrando o diário de exemplo. Abra o app para ver seus mergulhos.';
+
+  @override
+  String get voiceActions_unreadable =>
+      'O Submersion não consegue ler seu diário agora. Abra o app e tente novamente.';
+
+  @override
+  String get voiceActions_folderUnreachable =>
+      'A Siri não consegue ler um diário guardado em uma pasta que você escolheu. Abra o app para ver seus mergulhos.';
+
+  @override
+  String get voiceActions_upgradePending =>
+      'Abra o Submersion uma vez para concluir a atualização e pergunte de novo.';
 }

@@ -93,6 +93,12 @@ diver); the renderer reads them.
 3. **Pack as a bathymetry source** (#1511): `LakePackSource` in the resolver
    ahead of the direct swissBATHY3D access, so the 2D depth squares, map
    contours and today's 3D view use the pack data in its lakes.
+   The pack's coverage (manifest and outlines) is kept on the device and
+   refreshed in the background, so no request waits on the pack host and
+   the source declines without it. A point in a pack lake keys its cached
+   grids by its own coordinate, its water and the revision (archive and
+   reference level), so a shore site never shares a 0.02 degree cell with
+   inland sites and a corrected release is read again.
 4. **Terrain core** (#5327, pure Dart): decoder, mesh with skirts, cut-outs
    for the fine levels, baked texture, level-of-detail selection with budget
    control, tile budget, worker pool; the spike's tests as a start.
@@ -101,7 +107,25 @@ diver); the renderer reads them.
    auxiliary data, own dive sites, legend, attribution, web lock.
 6. **Entry points** (#5327): lake overlay on the dive sites map; the seascape
    and the 3D underwater world use the new renderer in pack lakes; settings
-   for offline lakes and the cache.
+   for offline lakes and the cache. Decided while building it:
+   - The overlay draws from zoom 10 in fixed map colours (a dark water blue
+     with a light halo, as map tracks have), since the tiles do not follow
+     the theme; a site marker in a lake keeps the tap.
+   - The pack's manifest and outlines are kept on disk after each fetch and
+     read from there when the network fails, so offline lakes open without a
+     connection.
+   - Automatic contours keep the lake map's spacing (25 m and 5 m, 100 ft and
+     20 ft); custom levels (at most eight) replace them. A custom ramp range
+     or bands colour every pixel by depth, since the baked texture holds the
+     stock ramp. Walls are tinted from their true slope, the exaggeration
+     taken out.
+   - The lake renderer draws true to scale unless the site has an
+     exaggeration override; a change rebuilds the terrain once the slider
+     rests.
+   - Chart mode, the hover depth read-out and the axes stay in the seascape;
+     so does a device that cannot draw the lake, which falls back for good.
+   - The full-screen lake map opened from a site starts at it and shows its
+     dive paths.
 7. **Polish** (#5327): imagery as a surface mode, jump to a dive site,
    screenshots.
 

@@ -4,6 +4,7 @@ import 'package:submersion/features/universal_import/data/models/import_enums.da
 import 'package:submersion/features/universal_import/data/models/import_options.dart';
 import 'package:submersion/features/universal_import/data/models/import_payload.dart';
 import 'package:submersion/features/universal_import/data/models/import_warning.dart';
+import 'package:submersion/features/universal_import/data/models/undecoded_dive_log.dart';
 import 'package:submersion/features/universal_import/data/parsers/import_parser.dart';
 import 'package:submersion/features/universal_import/data/services/shearwater_db_reader.dart';
 import 'package:submersion/features/universal_import/data/services/shearwater_dive_mapper.dart';
@@ -74,8 +75,9 @@ class ShearwaterCloudParser implements ImportParser {
     final warnings = <ImportWarning>[];
     final diveEntities = <Map<String, dynamic>>[];
     var ffiAvailable = true;
-    // Dives whose log data went undecoded because FFI was unavailable. Dives
-    // with no log data had no profile to lose, so they are not counted.
+    // Dives whose log data went undecoded because FFI was unavailable, each
+    // kept for a device that can decode it. Dives with no log data had no
+    // profile to lose, so they are not counted.
     var platformBlocked = 0;
 
     for (final rawDive in rawDives) {
@@ -93,8 +95,12 @@ class ShearwaterCloudParser implements ImportParser {
           ffiAvailable = false;
         }
       }
-      if (rawDive.decompressedLogData?.isNotEmpty ?? false) platformBlocked++;
-      diveEntities.add(ShearwaterDiveMapper.mapDiveMetadata(rawDive));
+      final diveMap = ShearwaterDiveMapper.mapUndecodedDive(
+        rawDive,
+        warnings: warnings,
+      );
+      if (diveMap.containsKey(UndecodedDiveLog.mapKey)) platformBlocked++;
+      diveEntities.add(diveMap);
     }
 
     // One warning for the whole file, counting every affected dive.

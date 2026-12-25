@@ -34,6 +34,19 @@ void main() {
     expect(probes, 1);
   });
 
+  test(
+    'an ffmpeg that cannot read camera video is not what it needs',
+    () async {
+      final c = container(
+        linux: true,
+        onProbe: () => linuxFfmpegLimited = true,
+      );
+      addTearDown(c.dispose);
+      expect(await c.read(linuxFfmpegCheckProvider.future), isFalse);
+      expect(linuxFfmpegFound, isTrue);
+    },
+  );
+
   test('it looks again each time a page opens, so a newly installed ffmpeg '
       'counts', () async {
     var probes = 0;

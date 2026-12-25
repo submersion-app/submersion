@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/services/storage/cache_location.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/media/data/repositories/manifest_subscription_repository.dart';
@@ -108,12 +109,15 @@ final Provider<GalleryDiskThumbnails> galleryDiskThumbnailsProvider =
 /// [whileLinked] writes it only while the row still points at the photo
 /// library asset [item] did: a Photos check runs after its copy was served,
 /// and the row may have been relinked since (issue #5332).
+///
+/// A view-only browser writes nothing down (issue #4165).
 Future<void> _writeOrphanVerdict(
   Ref ref,
   MediaItem item,
   VerifyResult verdict, {
   bool whileLinked = false,
 }) async {
+  if (!offersLogbookChanges) return;
   final desired = orphanFlagForVerdict(
     currentlyOrphaned: item.isOrphaned,
     verdict: verdict,

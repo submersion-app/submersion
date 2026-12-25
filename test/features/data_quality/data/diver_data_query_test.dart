@@ -303,6 +303,19 @@ void main() {
     expect(summary.isEmpty, isFalse);
   });
 
+  test('a sighting of a group is counted as one (issue #5692)', () async {
+    await seedDive('d1');
+    await signals['sightings']!('d1');
+    expect((await query.forDive('d1'))!.sightings, 1);
+    expect((await query.forDive('d1'))!.groups, 0);
+
+    await db.customStatement('UPDATE species SET is_group = 1');
+    final summary = (await query.forDive('d1'))!;
+    expect(summary.sightings, 0);
+    expect(summary.groups, 1);
+    expect(summary.isEmpty, isFalse);
+  });
+
   test('reports several signals at once', () async {
     await seedDive('d1');
     await signals['gear']!('d1');

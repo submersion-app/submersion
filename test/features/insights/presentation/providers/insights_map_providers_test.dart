@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
 import 'package:submersion/features/insights/domain/map/site_map_options.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_filter_provider.dart';
+import 'package:submersion/features/insights/presentation/map/insights_map_selection.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
 
 import '../../../../helpers/mock_providers.dart';
@@ -69,6 +70,6 @@ void main() {
   test('the choices start at dives, one color and nothing selected', () {
     expect(container.read(siteMapSizeByProvider), SiteMapSizeBy.dives);
     expect(container.read(siteMapColorByProvider), const SiteMapColorNone());
-    expect(container.read(selectedMapSiteIdProvider), isNull);
+    expect(container.read(selectedMapItemProvider), isNull);
   });
 }

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/dive_log/data/repositories/gas_sharing_inputs_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/safety_findings_repository.dart';
 import 'package:submersion/features/dive_log/domain/entities/safety_finding.dart';
 import 'package:submersion/features/dive_log/domain/services/safety_review_service.dart';
@@ -51,13 +52,17 @@ class _StoringRepo extends SafetyFindingsRepository {
 /// A review of [diveId] carrying only a missed-deco-stop finding, which the
 /// rapid-ascent fixture never produces: a sweep that really recomputes
 /// replaces it, one that serves it back leaves it.
-SafetyReview _staleReview(String diveId, {required int engineVersion}) {
+SafetyReview _staleReview(
+  String diveId, {
+  required int engineVersion,
+  String? inputsHash,
+}) {
   final at = DateTime.utc(2026, 8, 1);
   return SafetyReview(
     diveId: diveId,
     engineVersion: engineVersion,
     reviewedAt: at,
-    inputsHash: _defaultFingerprint(),
+    inputsHash: inputsHash ?? _defaultFingerprint(),
     findings: [
       SafetyFinding(
         id: 'stale-$diveId',
@@ -273,6 +278,45 @@ void main() {
     expect(result.swept, 0);
   });
 
+  // Issue #6050: a dive can take minutes to analyse, or never settle, and the
+  // restore barrier's Skip button and leaving the settings page both cancel
+  // through isCancelled.
+  for (final recompute in [false, true]) {
+    test('cancelling does not wait for the dive being analysed '
+        '(recompute: $recompute)', () async {
+      final started = Completer<void>();
+      final gate = Completer<void>();
+      final repo = _RecordingRepo();
+      final container = makeContainer(
+        repo,
+        onAnalyzeD1: () {
+          if (!started.isCompleted) started.complete();
+          return gate.future;
+        },
+      );
+      var cancelled = false;
+
+      final sweep = container
+          .read(safetyReviewSweepProvider)
+          .run(recompute: recompute, isCancelled: () => cancelled);
+      await started.future;
+      cancelled = true;
+
+      final result = await sweep.timeout(const Duration(seconds: 5));
+      expect(result.cancelled, isTrue);
+      expect(result.swept, 0, reason: 'd1 never finished');
+      expect(result.failed, 0);
+
+      // The dive left behind settles without anyone waiting for it. A review
+      // that was only being filled in is still saved; one of "Analyze all
+      // dives" is dropped with the sweep that asked for it.
+      await pumpEventQueue();
+      gate.complete();
+      await pumpEventQueue();
+      expect(repo.saved, recompute ? isEmpty : ['d1']);
+    });
+  }
+
   test('an empty logbook sweeps nothing and reports a zero total', () async {
     await db.delete(db.dives).go();
     final repo = _RecordingRepo();
@@ -367,9 +411,20 @@ void main() {
 
     test('without recompute a current review is served as stored', () async {
       final repo = _StoringRepo();
+      // d2 is another diver's dive with the same start, so the gas sharing
+      // rule reads it and its revision is part of d1's inputs (#5709).
+      final companions = await GasSharingInputsRepository(
+        db: db,
+      ).findCompanions('d1');
+      expect(companions.companions.map((c) => c.diveId), ['d2']);
       repo.stored['d1'] = _staleReview(
         'd1',
         engineVersion: SafetyReviewService.engineVersion,
+        inputsHash: safetyReviewInputsHash(
+          _defaultFingerprint(),
+          0,
+          companionRevision: companions.revision,
+        ),
       );
 
       await makeContainer(repo).read(safetyReviewSweepProvider).run();

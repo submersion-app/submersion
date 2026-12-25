@@ -1,12 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
+import 'package:submersion/features/lake_map/data/lake_outlines_reader.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
 
 final _manifestUrl = Uri.parse('https://example.org/v0/manifest.json');
@@ -146,6 +148,74 @@ void main() {
     expect(outlines.single.name, 'Zürichsee');
   });
 
+  test('fetches a release with the bytes to keep', () async {
+    final client = _client((req) async {
+      if (req.url == _outlinesUrl) return http.Response.bytes(_outlines, 200);
+      return http.Response.bytes(utf8.encode(_manifest()), 200);
+    });
+    final release = await client.fetchRelease();
+    expect(release!.manifest.waters.single.id, 'ch-zuerichsee');
+    expect(release.outlines.single.waterId, 'ch-zuerichsee');
+    expect(release.manifestSource, _manifest());
+    expect(release.outlinesSource, _outlines);
+  });
+
+  test('nothing published is no release', () async {
+    final client = _client((req) async => http.Response('', 404));
+    expect(await client.fetchRelease(), isNull);
+  });
+
+  test('a release reads a manifest replaced under it once more', () async {
+    // The pack re-uploads its release in place: the outlines were replaced
+    // after the first manifest was read, which still names the old ones.
+    var manifests = 0;
+    final client = _client((req) async {
+      if (req.url == _outlinesUrl) return http.Response.bytes(_outlines, 200);
+      manifests++;
+      return http.Response.bytes(
+        utf8.encode(
+          manifests == 1 ? _manifest(outlinesSha: 'f' * 64) : _manifest(),
+        ),
+        200,
+      );
+    });
+    final release = await client.fetchRelease();
+    expect(release!.outlines.single.waterId, 'ch-zuerichsee');
+    expect(release.manifestSource, _manifest());
+    expect(manifests, 2);
+  });
+
+  test('longer outlines than declared also read the manifest again', () async {
+    // The replaced outlines are longer than the old manifest declares.
+    var manifests = 0;
+    final client = _client((req) async {
+      if (req.url == _outlinesUrl) return http.Response.bytes(_outlines, 200);
+      manifests++;
+      return http.Response.bytes(
+        utf8.encode(
+          manifests == 1
+              ? _manifest(outlinesSize: _outlines.length - 1)
+              : _manifest(),
+        ),
+        200,
+      );
+    });
+    final release = await client.fetchRelease();
+    expect(release!.outlines.single.waterId, 'ch-zuerichsee');
+    expect(manifests, 2);
+  });
+
+  test('a release whose manifest is unchanged keeps the failure', () async {
+    var manifests = 0;
+    final client = _client((req) async {
+      if (req.url == _outlinesUrl) return http.Response('', 404);
+      manifests++;
+      return http.Response.bytes(utf8.encode(_manifest()), 200);
+    });
+    await expectLater(client.fetchRelease(), _fails(LakePackFailure.missing));
+    expect(manifests, 2);
+  });
+
   test('outlines that do not match the manifest are rejected', () async {
     final client = _client((req) async {
       if (req.url == _outlinesUrl) return http.Response.bytes(_outlines, 200);
@@ -156,6 +226,30 @@ void main() {
     });
     final m = await client.fetchManifest();
     expect(client.fetchOutlines(m!), _fails(LakePackFailure.checksumMismatch));
+  });
+
+  test('outlines that match but are no outlines file are malformed, whatever '
+      'their size', () async {
+    // The larger one is read on a background isolate.
+    for (final size in [2, kLakeOutlinesInlineMaxBytes + 1]) {
+      final file = utf8.encode('{}'.padRight(size));
+      final client = _client((req) async {
+        if (req.url == _outlinesUrl) return http.Response.bytes(file, 200);
+        return http.Response.bytes(
+          utf8.encode(
+            _manifest(
+              outlinesSize: file.length,
+              outlinesSha: sha256.convert(file).toString(),
+            ),
+          ),
+          200,
+        );
+      });
+      await expectLater(
+        client.fetchRelease(),
+        _fails(LakePackFailure.malformed),
+      );
+    }
   });
 
   test('a missing outlines file is missing, not a status error', () async {
@@ -221,7 +315,7 @@ void main() {
       final m = await client.fetchManifest();
       await expectLater(
         client.fetchOutlines(m!),
-        _fails(LakePackFailure.tooLarge),
+        _fails(LakePackFailure.checksumMismatch),
       );
       // Five chunks of 1 KiB pass the 4096 bytes declared.
       expect(chunks, lessThan(8));
@@ -236,18 +330,53 @@ void main() {
       final m = await client.fetchManifest();
       await expectLater(
         client.fetchOutlines(m!),
-        _fails(LakePackFailure.tooLarge),
+        _fails(LakePackFailure.checksumMismatch),
       );
+    });
+
+    test('a manifest of a pack with thousands of lakes is read', () async {
+      // The published manifest passed 1 MiB with 1,954 lakes. Each lake here
+      // takes about 330 bytes, less than there.
+      final one = jsonDecode(_manifest()) as Map<String, dynamic>;
+      final water = (one['waters'] as List).single as Map<String, dynamic>;
+      one['waters'] = [
+        for (var i = 0; i < 6000; i++) {...water, 'id': 'ch-lake-$i'},
+      ];
+      final bytes = utf8.encode(jsonEncode(one));
+      expect(bytes.length, greaterThan(1500000));
+      final client = _client((req) async => http.Response.bytes(bytes, 200));
+      expect((await client.fetchManifest())!.waters, hasLength(6000));
     });
 
     test('a manifest over the limit is rejected', () async {
       final client = _client(
-        (req) async => http.Response.bytes(
-          List<int>.filled(kLakePackManifestMaxBytes + 1, 0x20),
-          200,
-        ),
+        (req) async =>
+            http.Response.bytes(Uint8List(kLakePackManifestMaxBytes + 1), 200),
       );
       await expectLater(
+        client.fetchManifest(),
+        _fails(LakePackFailure.tooLarge),
+      );
+    });
+
+    test('a manifest that outgrows the limit while streaming is cut off', () {
+      // No Content-Length to refuse it up front: reading stops at the limit.
+      final chunk = Uint8List(1024 * 1024);
+      final client = LakePackClient(
+        client: MockClient.streaming(
+          (req, _) async => http.StreamedResponse(
+            Stream.fromIterable(
+              List.generate(
+                kLakePackManifestMaxBytes ~/ chunk.length + 1,
+                (_) => chunk,
+              ),
+            ),
+            200,
+          ),
+        ),
+        url: _manifestUrl,
+      );
+      return expectLater(
         client.fetchManifest(),
         _fails(LakePackFailure.tooLarge),
       );

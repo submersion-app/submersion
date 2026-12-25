@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/router/section_navigation.dart';
+import 'package:submersion/core/router/view_only_routes.dart';
 import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
 import 'package:submersion/features/demo_mode/presentation/demo_sealed_routes.dart';
 import 'package:submersion/features/demo_mode/presentation/pages/demo_unavailable_page.dart';
+import 'package:submersion/shared/widgets/view_only_page.dart';
 
 /// Opening settings pages from a page that may sit in the desktop settings
 /// pane.
@@ -78,6 +80,10 @@ class SettingsPaneNavigator extends StatefulWidget {
     if (page != null && DemoModeGate.instance.isActive) {
       final sealed = demoSealedFeatureFor(location);
       if (sealed != null) return DemoUnavailablePage(feature: sealed);
+    }
+    // A view-only browser's (issue #4165), for the same reason.
+    if (page != null && viewOnlyRedirect(location) != null) {
+      return const ViewOnlyPage();
     }
     return page;
   }

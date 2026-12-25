@@ -145,3 +145,74 @@ class TrackPill extends StatelessWidget {
 /// A [side]-square box around [centre], for a touch target.
 Rect touchTarget(Offset centre, {double side = 44}) =>
     Rect.fromCenter(center: centre, width: side, height: side);
+
+/// Puts a pill centred on [centre], moved in only as far as needed to stay
+/// inside [picture], at most as wide as the picture.
+class TrackPillLayout extends SingleChildLayoutDelegate {
+  const TrackPillLayout({required this.centre, required this.picture});
+
+  final Offset centre;
+  final Rect picture;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      BoxConstraints.loose(Size(picture.width, constraints.maxHeight));
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    final left = math.min(
+      math.max(centre.dx - childSize.width / 2, picture.left),
+      math.max(picture.left, picture.right - childSize.width),
+    );
+    return Offset(left, centre.dy - childSize.height / 2);
+  }
+
+  @override
+  bool shouldRelayout(TrackPillLayout oldDelegate) =>
+      centre != oldDelegate.centre || picture != oldDelegate.picture;
+}
+
+/// A named diver's label (issue #5887), drawn as a named animal's is: a
+/// person marker on the diver at [onScreen], the [name] in a pill above it
+/// (below, with no room above), joined by a thin line, all inside
+/// [picture] and above [floor]. Takes no taps.
+List<Widget> namedDiverLabelParts({
+  required Rect onScreen,
+  required Rect picture,
+  double? floor,
+  required String name,
+  required Key markerKey,
+}) {
+  final at = TrackLabelGeometry.of(onScreen, picture, floor: floor);
+  final pillEdge =
+      at.pillCentre.dy +
+      (at.pillBelow ? -1 : 1) * TrackLabelGeometry.pillHeight / 2;
+  return [
+    Positioned(
+      left: at.dot.dx - 0.75,
+      top: math.min(at.dot.dy, pillEdge),
+      height: (at.dot.dy - pillEdge).abs(),
+      child: const IgnorePointer(child: TrackLine()),
+    ),
+    Positioned.fromRect(
+      key: markerKey,
+      rect: Rect.fromCenter(
+        center: at.dot,
+        width: TrackDot.iconSize,
+        height: TrackDot.iconSize,
+      ),
+      child: const IgnorePointer(child: TrackDot(icon: Icons.person)),
+    ),
+    Positioned.fill(
+      child: CustomSingleChildLayout(
+        delegate: TrackPillLayout(centre: at.pillCentre, picture: picture),
+        child: IgnorePointer(
+          child: Semantics(
+            label: name,
+            child: TrackPill(name: name, kind: TrackLabelKind.accepted),
+          ),
+        ),
+      ),
+    ),
+  ];
+}

@@ -17,6 +17,7 @@ import 'package:submersion/features/universal_import/data/services/macdive_sampl
 import 'package:submersion/features/universal_import/data/services/macdive_unit_inference.dart';
 
 import '../../../../fixtures/macdive_sqlite/build_synthetic_db.dart';
+import '../../../../fixtures/sqlite_logbooks/macdive_zsamples.dart';
 
 void main() {
   late Uint8List bytes;
@@ -1064,7 +1065,7 @@ void main() {
         final payload = await MacDiveDiveMapper.toPayload(
           _samplesLogbook(
             computer: 'Oceanic Matrix Master',
-            samples: _zsamples([
+            samples: encodeZSamples([
               (0.0, 0.0, 3000.0, 99, 0.21, 27.5, 0),
               (10.0, 5.5, 2980.0, 60, 0.32, 26.0, 1),
             ]),
@@ -1104,7 +1105,7 @@ void main() {
         final payload = await MacDiveDiveMapper.toPayload(
           _samplesLogbook(
             computer: 'Manual',
-            samples: _zsamples([
+            samples: encodeZSamples([
               (0.0, 0.0, 200.0, 99, 0.21, 22.0, 0),
               (2.4, 1.0, 200.0, 99, 0.21, 22.0, 0),
               (7.6, 2.0, 200.0, 99, 0.21, 22.0, 0),
@@ -1124,7 +1125,7 @@ void main() {
         final payload = await MacDiveDiveMapper.toPayload(
           _samplesLogbook(
             computer: 'Manual',
-            samples: _zsamples([(0.0, 0.0, 0.0, 99, 0.0, 22.0, 0)]),
+            samples: encodeZSamples([(0.0, 0.0, 0.0, 99, 0.0, 22.0, 0)]),
           ),
         );
         final dive = payload.entitiesOf(ImportEntityType.dives).single;
@@ -1138,7 +1139,7 @@ void main() {
         final payload = await MacDiveDiveMapper.toPayload(
           _samplesLogbook(
             computer: 'Manual',
-            samples: _zsamples([
+            samples: encodeZSamples([
               (0.0, 0.0, 200.0, 99, 0.21, 24.0, 0),
               (600.0, 18.0, 150.0, 20, 0.6, 21.0, 0),
               (900.0, 3.0, 120.0, 40, 0.27, 23.0, 0),
@@ -1159,7 +1160,7 @@ void main() {
         final payload = await MacDiveDiveMapper.toPayload(
           _samplesLogbook(
             computer: 'Manual',
-            samples: _zsamples([
+            samples: encodeZSamples([
               (0.0, 0.0, 200.0, 99, 0.21, 24.0, 0),
               (900.0, 3.0, 120.0, 40, 0.27, 23.0, 0),
               (600.0, 18.0, 150.0, 20, 0.6, 21.0, 0),
@@ -1184,7 +1185,7 @@ void main() {
           _samplesLogbook(
             computer: 'Shearwater Teric',
             raw: _compressedFixture,
-            samples: _zsamples([
+            samples: encodeZSamples([
               (0.0, 0.0, 200.0, 99, 0.21, 24.0, 0),
               (60.0, 12.0, 190.0, 50, 0.46, 22.0, 0),
             ]),
@@ -1210,7 +1211,7 @@ void main() {
           _samplesLogbook(
             computer: 'Shearwater Teric',
             raw: _compressedFixture,
-            samples: _zsamples([(0.0, 0.0, 200.0, 99, 0.21, 24.0, 0)]),
+            samples: encodeZSamples([(0.0, 0.0, 200.0, 99, 0.21, 24.0, 0)]),
           ),
           fetchDescriptors: _fakeDescriptors,
           parseRaw: (v, p, m, d) async => _parsedDive(
@@ -1229,14 +1230,14 @@ void main() {
           _samplesLogbook(
             computer: 'Shearwater Teric',
             raw: _compressedFixture,
-            samples: _zsamples([
+            samples: encodeZSamples([
               (0.0, 0.0, 200.0, 99, 0.21, 24.0, 0),
               (60.0, 12.0, 190.0, 50, 0.46, 22.0, 0),
             ]),
           ),
           fetchDescriptors: () async => throw MissingPluginException('none'),
         );
-        expect(payload.warnings, isEmpty);
+        expect(payload.warnings.single.code, ImportWarningCode.macdiveLogKept);
         final dive = payload.entitiesOf(ImportEntityType.dives).single;
         expect(dive['profile'], hasLength(2));
       });
@@ -1244,7 +1245,10 @@ void main() {
       test('an empty sample array is not a failure', () async {
         // MacDive stores a header-only blob for a dive with no samples.
         final payload = await MacDiveDiveMapper.toPayload(
-          _samplesLogbook(computer: 'Manual', samples: _zsamples(const [])),
+          _samplesLogbook(
+            computer: 'Manual',
+            samples: encodeZSamples(const []),
+          ),
         );
         expect(payload.warnings, isEmpty);
         final dive = payload.entitiesOf(ImportEntityType.dives).single;
@@ -1319,7 +1323,7 @@ void main() {
           _samplesLogbook(
             computer: 'Shearwater Teric',
             raw: _compressedFixture,
-            samples: _zsamples(const []),
+            samples: encodeZSamples(const []),
           ),
           fetchDescriptors: _fakeDescriptors,
           parseRaw: (v, p, m, d) async => _parsedDive(
@@ -1344,7 +1348,7 @@ void main() {
             _samplesLogbook(
               computer: 'Shearwater Teric',
               raw: _compressedFixture,
-              samples: _zsamples(const []),
+              samples: encodeZSamples(const []),
             ),
             fetchDescriptors: () async => throw MissingPluginException('none'),
           );
@@ -1362,7 +1366,7 @@ void main() {
           final payload = await MacDiveDiveMapper.toPayload(
             _samplesLogbook(
               computer: 'Manual',
-              samples: _zsamples([(0.0, 0.0, 3000.0, 99, 0.21, 27.5, 0)]),
+              samples: encodeZSamples([(0.0, 0.0, 3000.0, 99, 0.21, 27.5, 0)]),
               unitsPreference: null,
             ),
           );
@@ -1383,7 +1387,7 @@ void main() {
         // did not have before ZSAMPLES were readable at all.
         final blobs = [
           for (var i = 0; i <= MacDiveUnitInference.sampleScanDiveLimit; i++)
-            _zsamples([
+            encodeZSamples([
               (
                 0.0,
                 3.0,
@@ -1713,49 +1717,6 @@ MacDiveRawLogbook _samplesOnlyLogbook(
     diveToCritterPks: const {},
     unitsPreference: unitsPreference,
   );
-}
-
-/// Encodes a `ZSAMPLES` blob the way MacDive does for a Shearwater Teric:
-/// version 4, options 0x9D (pressure, NDT, ppO2, temperature, TTS), records
-/// packed little-endian, padded to a TEA block, a trailing block carrying
-/// the byte length, and the whole body TEA-ECB encrypted under the app key.
-/// Each record is (time s, depth m, pressure, ndt min, ppO2, temp C, tts min).
-Uint8List _zsamples(
-  List<(double, double, double, int, double, double, int)> records,
-) {
-  const options =
-      MacDiveSamplesDecoder.optionPressure |
-      MacDiveSamplesDecoder.optionNdt |
-      MacDiveSamplesDecoder.optionPpO2 |
-      MacDiveSamplesDecoder.optionTemperature |
-      MacDiveSamplesDecoder.optionTts;
-  const stride = 28;
-  final packed = Uint8List(records.length * stride);
-  final data = ByteData.sublistView(packed);
-  for (var i = 0; i < records.length; i++) {
-    final (time, depth, pressure, ndt, ppO2, temp, tts) = records[i];
-    data
-      ..setFloat32(i * stride, time, Endian.little)
-      ..setFloat32(i * stride + 4, depth, Endian.little)
-      ..setFloat32(i * stride + 8, pressure, Endian.little)
-      ..setInt32(i * stride + 12, ndt, Endian.little)
-      ..setFloat32(i * stride + 16, ppO2, Endian.little)
-      ..setFloat32(i * stride + 20, temp, Endian.little)
-      ..setInt32(i * stride + 24, tts, Endian.little);
-  }
-  final blocks = (packed.length + 7) ~/ 8 + 1;
-  final plain = Uint8List(blocks * 8)..setRange(0, packed.length, packed);
-  ByteData.sublistView(
-    plain,
-  ).setUint32(plain.length - 4, packed.length, Endian.little);
-
-  const cipher = MacDiveSamplesDecoder.cipher;
-  final blob = Uint8List(8 + plain.length);
-  ByteData.sublistView(blob)
-    ..setUint32(0, 4, Endian.little)
-    ..setUint32(4, options, Endian.little);
-  blob.setRange(8, blob.length, cipher.encrypt(plain));
-  return blob;
 }
 
 /// A `ZSAMPLES` blob carrying only heart rate and next-stop depth, the two

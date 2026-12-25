@@ -141,7 +141,9 @@ Two rules keep this predictable:
 Video compression uses your platform's own encoder (AVFoundation on Apple
 devices, Media3 on Android, Media Foundation on Windows, `ffmpeg` on Linux). A
 device without a working encoder uploads originals instead and says so under the
-video setting; on Linux, installing `ffmpeg` enables it.
+video setting; on Linux, installing `ffmpeg` enables it. Fedora's own
+`ffmpeg-free` cannot encode H.264, so install the full `ffmpeg` from
+[RPM Fusion](https://rpmfusion.org/Configuration) there.
 
 ## Uploads
 

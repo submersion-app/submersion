@@ -2,9 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:http/http.dart' as http;
 
+import 'package:submersion/features/lake_map/data/lake_outlines_reader.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_outline.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 
@@ -18,11 +19,14 @@ const String kLakePackManifestUrl = String.fromEnvironment(
       'https://github.com/submersion-app/submersion-bathymetry-pack/releases/download/v0/manifest.json',
 );
 
-/// The most bytes the app reads for a manifest; the v0 manifest has 27 KB.
-const int kLakePackManifestMaxBytes = 1024 * 1024;
+/// The most bytes the app reads for a manifest. The v0 manifest had 27 KB with
+/// its first lakes and 1.35 MB with 1,954 of them (December 2026), about
+/// 700 bytes a lake: a manifest over the limit counts as an unusable pack, so
+/// the limit leaves room for tens of thousands.
+const int kLakePackManifestMaxBytes = 32 * 1024 * 1024;
 
 /// The most bytes the app reads for an outlines file, whatever the manifest
-/// declares; outlines-r3 has 1.1 MB. A wrong file at the URL (a lake's
+/// declares; outlines-r7 has 13.7 MB. A wrong file at the URL (a lake's
 /// PMTiles archive runs to hundreds of MB) is cut off there, or at the size
 /// the manifest declares, before it fills memory.
 const int kLakePackOutlinesMaxBytes = 32 * 1024 * 1024;
@@ -61,6 +65,29 @@ class LakePackException implements Exception {
       'LakePackException(${reason.name}${detail == null ? '' : ': $detail'})';
 }
 
+/// A release of the lake pack as fetched: the manifest, its outlines, and
+/// the bytes both were read from.
+class LakePackRelease {
+  const LakePackRelease({
+    required this.manifest,
+    required this.outlines,
+    required this.manifestSource,
+    required this.outlinesSource,
+  });
+
+  final LakePackManifest manifest;
+  final List<LakeOutline> outlines;
+
+  /// The manifest as published (UTF-8 text).
+  final String manifestSource;
+
+  /// The outlines file as published; empty when the release has none.
+  final List<int> outlinesSource;
+}
+
+/// An outlines file as published, and the outlines read from it.
+typedef _OutlinesFile = ({List<int> bytes, List<LakeOutline> outlines});
+
 /// Fetches the lake pack's manifest and the outlines file it links.
 class LakePackClient {
   LakePackClient({
@@ -83,10 +110,66 @@ class LakePackClient {
   Future<LakePackManifest?> fetchManifest() async {
     final bytes = await _get(_url, maxBytes: kLakePackManifestMaxBytes);
     if (bytes == null) return null;
+    return _parseManifest(_manifestText(bytes));
+  }
+
+  /// The outlines of [manifest], verified against its size and checksum;
+  /// empty when the release has none.
+  Future<List<LakeOutline>> fetchOutlines(LakePackManifest manifest) async =>
+      (await _outlinesOf(manifest)).outlines;
+
+  /// The published release: the manifest and its verified outlines, with the
+  /// bytes they were read from, so they can be kept on the device. Null when
+  /// nothing is published (HTTP 404).
+  ///
+  /// The pack updates its release in place, so outlines that are missing or
+  /// do not match may mean the manifest was replaced after it was read: it
+  /// is read once more, and when it changed, the outlines it now names are
+  /// fetched. An unchanged manifest means the file really is wrong, which
+  /// costs one request more, not a loop.
+  Future<LakePackRelease?> fetchRelease() async {
+    final bytes = await _get(_url, maxBytes: kLakePackManifestMaxBytes);
+    if (bytes == null) return null;
+    var source = _manifestText(bytes);
+    var manifest = _parseManifest(source);
+    _OutlinesFile file;
     try {
-      // Always UTF-8: release assets come without a charset, and
-      // `response.body` would then read lake names as Latin-1.
-      return LakePackManifest.parse(utf8.decode(bytes, allowMalformed: true));
+      file = await _outlinesOf(manifest);
+    } on LakePackException catch (e) {
+      if (e.reason != LakePackFailure.missing &&
+          e.reason != LakePackFailure.checksumMismatch) {
+        rethrow;
+      }
+      final again = await _get(_url, maxBytes: kLakePackManifestMaxBytes);
+      if (again == null) return null;
+      final againSource = _manifestText(again);
+      final replaced = _parseManifest(againSource);
+      if (replaced == manifest) rethrow;
+      source = againSource;
+      manifest = replaced;
+      file = await _outlinesOf(manifest);
+    }
+    return LakePackRelease(
+      manifest: manifest,
+      outlines: file.outlines,
+      manifestSource: source,
+      outlinesSource: file.bytes,
+    );
+  }
+
+  // Always UTF-8: release assets come without a charset, and
+  // `response.body` would then read lake names as Latin-1.
+  static String _manifestText(List<int> bytes) =>
+      utf8.decode(bytes, allowMalformed: true);
+
+  static LakePackManifest _parseManifest(String source) {
+    try {
+      return LakePackManifest.parse(
+        source,
+        // A pack built locally is tested over the pipeline's plain-http
+        // test server; release builds take https only.
+        allowLoopbackHttp: kDebugMode,
+      );
     } on LakePackManifestException catch (e) {
       throw LakePackException(
         e.reason == LakePackManifestFailure.unsupportedFormat
@@ -97,11 +180,13 @@ class LakePackClient {
     }
   }
 
-  /// The outlines of [manifest], verified against its size and checksum;
-  /// empty when the release has none.
-  Future<List<LakeOutline>> fetchOutlines(LakePackManifest manifest) async {
+  /// The verified outlines of [manifest] and the bytes they were read from;
+  /// both empty when it has none.
+  Future<_OutlinesFile> _outlinesOf(LakePackManifest manifest) async {
     final asset = manifest.outlines;
-    if (asset == null) return const [];
+    if (asset == null) {
+      return (bytes: const <int>[], outlines: const <LakeOutline>[]);
+    }
     if (asset.size > kLakePackOutlinesMaxBytes) {
       throw LakePackException(
         LakePackFailure.tooLarge,
@@ -109,28 +194,39 @@ class LakePackClient {
       );
     }
     // A body longer than declared cannot match the checksum: reading stops
-    // there.
-    final bytes = await _get(asset.url, maxBytes: asset.size);
+    // there, and it is a mismatch like any other (outlines replaced under
+    // the manifest), not a file too large to read.
+    final Uint8List? bytes;
+    try {
+      bytes = await _get(asset.url, maxBytes: asset.size);
+    } on LakePackException catch (e) {
+      if (e.reason != LakePackFailure.tooLarge) rethrow;
+      throw LakePackException(
+        LakePackFailure.checksumMismatch,
+        'outlines: longer than the ${asset.size} bytes declared',
+      );
+    }
     if (bytes == null) {
       throw const LakePackException(
         LakePackFailure.missing,
         'outlines: HTTP 404',
       );
     }
-    if (bytes.length != asset.size ||
-        sha256.convert(bytes).toString() != asset.sha256) {
-      throw LakePackException(
-        LakePackFailure.checksumMismatch,
-        'outlines: ${bytes.length} bytes',
-      );
-    }
+    final List<LakeOutline>? outlines;
     try {
-      return LakeOutline.parseCollection(utf8.decode(bytes));
+      outlines = await readLakeOutlines(bytes, asset);
     } on LakeOutlineException catch (e) {
       throw LakePackException(LakePackFailure.malformed, e.detail);
     } on FormatException catch (e) {
       throw LakePackException(LakePackFailure.malformed, e.message);
     }
+    if (outlines == null) {
+      throw LakePackException(
+        LakePackFailure.checksumMismatch,
+        'outlines: ${bytes.length} bytes',
+      );
+    }
+    return (bytes: bytes, outlines: outlines);
   }
 
   /// The body, or null on HTTP 404. A body over [maxBytes] is refused by its

@@ -14,6 +14,7 @@ enum CourseCardId {
   instructor,
   earnedCertifications,
   requirements,
+  trips,
   notes,
   documents,
 }
@@ -25,9 +26,10 @@ extension CourseCardIdNames on CourseCardId {
   String localizedDisplayName(AppLocalizations l) => switch (this) {
     CourseCardId.status => l.settings_conflict_ref_course,
     CourseCardId.details => l.courses_section_details,
-    CourseCardId.instructor => l.courses_section_instructor,
+    CourseCardId.instructor => l.courses_section_instructors,
     CourseCardId.earnedCertifications => l.courses_section_earnedCertifications,
     CourseCardId.requirements => l.courses_section_requirements,
+    CourseCardId.trips => l.nav_trips,
     CourseCardId.notes => l.courses_section_notes,
     CourseCardId.documents => l.documents_section_title,
   };

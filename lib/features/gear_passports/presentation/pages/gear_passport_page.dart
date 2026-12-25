@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/cylinder_passports/presentation/pages/passport_page.dart';
 import 'package:submersion/features/cylinder_passports/presentation/providers/cylinder_passport_providers.dart';
 import 'package:submersion/features/cylinder_passports/presentation/utils/print_passport_labels.dart';
@@ -116,6 +117,7 @@ class _GearPassportPageState extends ConsumerState<GearPassportPage>
   }
 
   Future<void> _mintIfNeeded() async {
+    if (!offersLogbookChanges) return;
     final id = widget.equipmentId;
     try {
       final existing = await ref.read(passportIdProvider(id).future);
@@ -214,27 +216,33 @@ class _GearPassportPageState extends ConsumerState<GearPassportPage>
         children: [
           GearPassportHeader(equipment: equipment),
           const SizedBox(height: 16),
-          if (!equipment.isWanted) ...[
+          // A rental (issue #5838) is not the diver's to service or keep
+          // track of: no clocks, no service history and no location.
+          if (!equipment.isWanted && !equipment.isRental) ...[
             _framed(
               _clocksCard,
               ServiceClocksCard(equipmentId: equipment.id, shown: session),
             ),
             const SizedBox(height: 16),
           ],
-          calculated(
-            GearRecentServiceCard(
-              equipmentId: equipment.id,
-              offerSeeAll: !inSitting,
+          if (!equipment.isRental) ...[
+            calculated(
+              GearRecentServiceCard(
+                equipmentId: equipment.id,
+                offerSeeAll: !inSitting,
+              ),
             ),
-          ),
-          const SizedBox(height: 16),
+            const SizedBox(height: 16),
+          ],
           calculated(ExposureCard(equipmentId: equipment.id)),
           const SizedBox(height: 16),
-          _framed(
-            _locationCard,
-            EquipmentLocationCard(equipment: equipment, shown: session),
-          ),
-          const SizedBox(height: 16),
+          if (!equipment.isRental) ...[
+            _framed(
+              _locationCard,
+              EquipmentLocationCard(equipment: equipment, shown: session),
+            ),
+            const SizedBox(height: 16),
+          ],
           _framed(
             passportTripCard,
             PassportTripCard(

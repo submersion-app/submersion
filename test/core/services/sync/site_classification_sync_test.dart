@@ -236,9 +236,11 @@ void main() {
     },
   );
 
-  test(
-    'a folded tag drops its link on a site the survivor already tags',
-    () async {
+  // Whichever tag the kept link was on: a device that meets both links after
+  // the fold settles them by id, and has to end on the same one.
+  for (final (local, peer) in [('link-a', 'link-b'), ('link-b', 'link-a')]) {
+    test('a site that carries both folded tags keeps the lower link id '
+        '(here $local, peer $peer)', () async {
       await db.customStatement(
         "INSERT INTO tags (id, name, created_at, updated_at, "
         "applies_to_dives, applies_to_sites) "
@@ -246,14 +248,14 @@ void main() {
       );
       await db.customStatement(
         "INSERT INTO site_tags (id, site_id, tag_id, created_at) "
-        "VALUES ('local', 's1', 'zzz', 1)",
+        "VALUES ('$local', 's1', 'zzz', 1)",
       );
       await serializer.applyInDeferredFkTransaction(() async {
         // The peer's link to its own tag lands first (FKs are deferred), so
         // when the tag folds, s1 is already tagged with the survivor.
         await db.customStatement(
           "INSERT INTO site_tags (id, site_id, tag_id, created_at) "
-          "VALUES ('peer', 's1', 'aaa', 2)",
+          "VALUES ('$peer', 's1', 'aaa', 2)",
         );
         await serializer.upsertRecord('tags', {
           'id': 'aaa',
@@ -269,9 +271,13 @@ void main() {
       });
 
       final links = await db.select(db.siteTags).get();
-      expect(links.map((r) => (r.id, r.tagId)), [('peer', 'aaa')]);
-    },
-  );
+      expect(links.map((r) => (r.id, r.tagId)), [('link-a', 'aaa')]);
+      final deletions = await db.select(db.deletionLog).get();
+      expect(deletions.map((d) => (d.entityType, d.recordId)), [
+        ('siteTags', 'link-b'),
+      ], reason: 'a new device would read the dropped id back');
+    });
+  }
 
   test('an incremental changeset carries only changed sites\' links', () async {
     const oldHlc = '2026-07-01T00:00:00.000Z-0000-peer';

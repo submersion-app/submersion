@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:path/path.dart' as path;
 
 import 'package:submersion/core/platform/host_platform.dart';
+import 'package:submersion/core/services/cloud_storage/store_write_seal.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
 import 'package:submersion/core/services/cloud_storage/icloud_native_service.dart';
@@ -230,6 +231,7 @@ class ICloudStorageProvider
     String? folderId,
   }) async {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.sync);
+    ensureStoreWritable();
 
     try {
       _log.info('uploadFile: START for $filename (${data.length} bytes)');
@@ -299,6 +301,7 @@ class ICloudStorageProvider
     String? folderId,
   }) async {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.sync);
+    ensureStoreWritable();
 
     try {
       final targetFolder = await _resolveUploadFolder(folderId);
@@ -449,6 +452,7 @@ class ICloudStorageProvider
   @override
   Future<void> deleteFile(String fileId) async {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.sync);
+    ensureStoreWritable();
 
     try {
       final file = File(fileId);
@@ -482,6 +486,7 @@ class ICloudStorageProvider
     String? parentFolderId,
   }) async {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.sync);
+    ensureStoreWritable();
 
     try {
       final container = await _getICloudContainer();

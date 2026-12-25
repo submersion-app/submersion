@@ -5,6 +5,8 @@ import 'package:submersion/core/constants/enums.dart'
     show EquipmentStatus, EquipmentType;
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/agent_access/data/records/record_repositories.dart';
+import 'package:submersion/features/agent_access/data/writes/families/cover_writes.dart';
+import 'package:submersion/features/agent_access/data/writes/families/equipment_first_stage_rule.dart';
 import 'package:submersion/features/agent_access/data/writes/families/equipment_item_rules.dart';
 import 'package:submersion/features/agent_access/data/writes/families/equipment_passport_rules.dart';
 import 'package:submersion/features/agent_access/data/writes/families/equipment_replace_rules.dart';
@@ -64,6 +66,7 @@ class EquipmentWrites extends WritableEntry {
     'attributes': attributeListCodec,
     replacesKey: const FieldCodec.reference('equipment'),
     passportKey: const FieldCodec.text(maxLength: 36, trim: true),
+    coverKey: coverCodec,
   };
 
   /// A new item names [newItemKeys] unless it replaces a part, which
@@ -111,7 +114,12 @@ class EquipmentWrites extends WritableEntry {
       '(is_custom true), the app\'s own system keys left out; a built-in '
       'number may carry value_unit, the unit the item reads it in (psi, '
       'pounds, cubicFeet, dual on a gauge range, ...), while value_num stays '
-      'metric';
+      'metric; a regulator with a first stage part keeps its connection, '
+      'ports, cold-water and sealed ratings on that part, so write them '
+      'there; $coverKey takes ${AgentCover.gear.rule}, in an update';
+
+  @override
+  Set<String> get viewerReferences => const {coverKey};
 
   /// The attributes as the plan compares them: the app's system keys left
   /// out, built-in ones by key, custom ones in the diver's order.
@@ -131,6 +139,8 @@ class EquipmentWrites extends WritableEntry {
   @override
   Future<PlanBlock?> refuse(WriteCheck check) async {
     if (check.kind == ChangeKind.delete) return null;
+    final cover = await coverProblem(_r, AgentCover.gear, check);
+    if (cover != null) return cover;
     final replacement = await replacementProblem(
       check,
       _r.equipment.getEquipmentById,
@@ -148,6 +158,9 @@ class EquipmentWrites extends WritableEntry {
     if (check.values['attributes'] case final String attributes) {
       final problem = attributeProblem(attributes, type);
       if (problem != null) return PlanBlock(BlockReason.invalidValue, problem);
+      if (await firstStageSpecProblem(check, _r, type) case final block?) {
+        return block;
+      }
     }
     final parentId = check.values.containsKey('parent_equipment_id')
         ? check.values['parent_equipment_id'] as String?
@@ -355,6 +368,7 @@ class EquipmentWrites extends WritableEntry {
         actingDiverId: ownerId!,
       );
     }
+    await writeCover(_r, AgentCover.gear, id, update.values);
   }
 
   /// A block for a tag the edit page would not offer: one not used for
@@ -508,10 +522,10 @@ class EquipmentWrites extends WritableEntry {
     );
   }
 
-  /// [values] without the passport id, which the tag dialog writes on its
-  /// own, outside the item save.
+  /// [values] without the passport id and the cover, which the app writes on
+  /// their own, outside the item save.
   static Map<String, Object?> _itemValues(Map<String, Object?> values) => {
     for (final MapEntry(:key, :value) in values.entries)
-      if (key != passportKey) key: value,
+      if (key != passportKey && key != coverKey) key: value,
   };
 }

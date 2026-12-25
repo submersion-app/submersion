@@ -4,6 +4,7 @@ import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/number_display.dart';
@@ -26,6 +27,9 @@ import 'package:submersion/features/maps/presentation/widgets/map_camera_animato
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
 import 'package:submersion/features/maps/presentation/widgets/trackpad_zoom_map.dart';
+import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_map_button.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_outline_layer.dart';
 import 'package:submersion/features/maps/presentation/widgets/world_copies.dart';
 import 'package:submersion/features/maps/presentation/widgets/my_location_layer.dart';
 import 'package:submersion/shared/providers/map_list_selection_provider.dart';
@@ -185,14 +189,17 @@ class _SiteMapPageState extends ConsumerState<SiteMapPage>
           : (selectedSite != null
                 ? _buildMapInfoCard(context, selectedSite)
                 : null),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => openNewSite(context),
-        icon: const Icon(Icons.add_location),
-        label: Text(context.l10n.diveSites_fab_label),
-      ),
+      floatingActionButton: !offersLogbookChanges
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: () => openNewSite(context),
+              icon: const Icon(Icons.add_location),
+              label: Text(context.l10n.diveSites_fab_label),
+            ),
       actions: [
         const BuiltInLayersButton(),
         const HeatMapToggleButton(),
+        const LakeMapButton(),
         IconButton(
           icon: const Icon(Icons.list),
           tooltip: context.l10n.diveSites_map_tooltip_listView,
@@ -297,6 +304,8 @@ class _SiteMapPageState extends ConsumerState<SiteMapPage>
             ),
             children: [
               const SubmersionMapLayers(overlays: MapOverlayScope.all),
+              // The lakes of the 3D lake map, below the site markers.
+              if (lakeMapOffered) const LakeOutlineLayer(),
               // Depth overlay for the selected site: same layer the
               // master-detail map and site detail render, so the app-bar
               // toggle actually shows something on this page too.

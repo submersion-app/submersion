@@ -39,9 +39,17 @@ class UnifiedImportResult {
 
   /// Dives already in the log that this import wrote into: a download
   /// consolidated onto them, replaced their source, or corrected their times.
-  /// Only the GPS track sweep reads these (issue #3704); "View Dives", tags,
-  /// rules and site matching keep to [importedDiveIds].
+  /// Only the GPS track sweep reads these (issue #3704); "View Dives", rules
+  /// and site matching keep to [importedDiveIds], and tags read
+  /// [mergedOrReplacedDiveIds].
   final List<String> updatedExistingDiveIds;
+
+  /// Dives already in the log that now hold this import's data: a download
+  /// was merged into them, or replaced their source. The import's tags go on
+  /// these as well as on [importedDiveIds] (issue #5731). Unlike
+  /// [updatedExistingDiveIds] it holds no dive whose times were only
+  /// corrected, since the import added nothing to those.
+  final List<String> mergedOrReplacedDiveIds;
 
   /// IDs of the sites the import created (universal imports only; other
   /// sources create none), for the logbook rules pass (#3513).
@@ -78,6 +86,7 @@ class UnifiedImportResult {
     required this.skippedCount,
     this.importedDiveIds = const [],
     this.updatedExistingDiveIds = const [],
+    this.mergedOrReplacedDiveIds = const [],
     this.importedSiteIds = const [],
     this.errorMessage,
     this.fileOutcomes = const [],

@@ -12,6 +12,9 @@ typedef DeviceGearHealResult = ({
   int computerItemsMinted,
   int transmittersLinked,
   int transmitterItemsMinted,
+
+  /// Devices whose own step threw, which are still without their item.
+  int devicesFailed,
 });
 
 /// The chain key every transmitter item minted from a serial uses, so the
@@ -82,7 +85,7 @@ Future<bool> _heldByOtherType(
 ///      canonical serial for transmitters), any status except `wanted`
 ///   4. a new item at the live chain id
 ///
-/// Safe to run on every open and after every sync: a linked device is never
+/// Safe to run on a full pass and after every sync: a linked device is never
 /// touched, so a second pass changes nothing.
 ///
 /// Every row it writes is left with a NULL hlc, unlike the v175 backfill, so
@@ -103,6 +106,7 @@ Future<DeviceGearHealResult> ensureDeviceGearLinks(
       computerItemsMinted: 0,
       transmittersLinked: 0,
       transmitterItemsMinted: 0,
+      devicesFailed: 0,
     );
   }
   final computers = await _healComputers(db);
@@ -112,6 +116,7 @@ Future<DeviceGearHealResult> ensureDeviceGearLinks(
     computerItemsMinted: computers.minted,
     transmittersLinked: transmitters.linked,
     transmitterItemsMinted: transmitters.minted,
+    devicesFailed: computers.failed + transmitters.failed,
   );
 }
 
@@ -131,7 +136,7 @@ const _mintColumns = {
   'updated_at',
 };
 
-Future<({int linked, int minted})> _healComputers(
+Future<({int linked, int minted, int failed})> _healComputers(
   DatabaseConnectionUser db,
 ) async {
   final cols = await tableColumnNames(db, 'dive_computers');
@@ -144,7 +149,7 @@ Future<({int linked, int minted})> _healComputers(
     'serial_number',
     'equipment_id',
   })) {
-    return (linked: 0, minted: 0);
+    return (linked: 0, minted: 0, failed: 0);
   }
   final unlinked = await db
       .customSelect(
@@ -158,6 +163,7 @@ Future<({int linked, int minted})> _healComputers(
       .get();
   var linked = 0;
   var minted = 0;
+  var failed = 0;
   for (final row in unlinked) {
     // One row's failure (a dangling diver, say) skips that row only: the
     // heal runs inside the v316 migration and beforeOpen, and must never
@@ -169,6 +175,7 @@ Future<({int linked, int minted})> _healComputers(
       linked += healed.linked;
       minted += healed.minted;
     } catch (e, st) {
+      failed++;
       developer.log(
         'Device gear heal skipped computer ${row.read<String>('id')}',
         error: e,
@@ -176,7 +183,7 @@ Future<({int linked, int minted})> _healComputers(
       );
     }
   }
-  return (linked: linked, minted: minted);
+  return (linked: linked, minted: minted, failed: failed);
 }
 
 Future<({int linked, int minted})> _healComputer(
@@ -315,7 +322,7 @@ Future<void> _linkComputerDives(
   }
 }
 
-Future<({int linked, int minted})> _healTransmitters(
+Future<({int linked, int minted, int failed})> _healTransmitters(
   DatabaseConnectionUser db,
 ) async {
   final cols = await tableColumnNames(db, 'transmitters');
@@ -326,7 +333,7 @@ Future<({int linked, int minted})> _healTransmitters(
     'label',
     'transmitter_equipment_id',
   })) {
-    return (linked: 0, minted: 0);
+    return (linked: 0, minted: 0, failed: 0);
   }
   final unlinked = await db
       .customSelect(
@@ -338,6 +345,7 @@ Future<({int linked, int minted})> _healTransmitters(
       .get();
   var linked = 0;
   var minted = 0;
+  var failed = 0;
   for (final row in unlinked) {
     // Per row, in its own transaction, as for computers.
     try {
@@ -345,6 +353,7 @@ Future<({int linked, int minted})> _healTransmitters(
       linked += healed.linked;
       minted += healed.minted;
     } catch (e, st) {
+      failed++;
       developer.log(
         'Device gear heal skipped transmitter row ${row.read<String>('id')}',
         error: e,
@@ -352,7 +361,7 @@ Future<({int linked, int minted})> _healTransmitters(
       );
     }
   }
-  return (linked: linked, minted: minted);
+  return (linked: linked, minted: minted, failed: failed);
 }
 
 Future<({int linked, int minted})> _healTransmitter(

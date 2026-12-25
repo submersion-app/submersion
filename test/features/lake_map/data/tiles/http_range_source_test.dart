@@ -21,6 +21,10 @@ class _Server {
   int failuresLeft = 0;
   bool expired = false;
   bool ignoreRange = false;
+
+  /// Cuts each body to this many bytes, with the Content-Range of the full
+  /// answer: a connection closed early.
+  int? truncateTo;
   int running = 0;
   int maxRunning = 0;
   Completer<void>? gate;
@@ -44,6 +48,15 @@ class _Server {
       if (ignoreRange) return http.Response.bytes(_file, 200);
       final m = RegExp(r'bytes=(\d+)-(\d+)').firstMatch(req.headers['Range']!)!;
       final start = int.parse(m[1]!), end = int.parse(m[2]!) + 1;
+      final cut = truncateTo;
+      if (cut != null) {
+        final last = end.clamp(0, _file.length) - 1;
+        return http.Response.bytes(
+          _file.sublist(start, start + cut),
+          206,
+          headers: {'content-range': 'bytes $start-$last/${_file.length}'},
+        );
+      }
       return http.Response.bytes(
         _file.sublist(start, end.clamp(0, _file.length)),
         206,
@@ -110,6 +123,54 @@ void main() {
     final s = _Server()..failuresLeft = 10;
     await expectLater(
       _source(s).read(0, 4),
+      throwsA(
+        isA<RangeReadException>().having(
+          (e) => e.transient,
+          'transient',
+          isTrue,
+        ),
+      ),
+    );
+  });
+
+  test('a refusal carries its status, so callers can tell it from a file '
+      'that is gone', () async {
+    final s = _Server();
+    final source = _source(s);
+    await source.read(0, 10);
+    s.expired = true;
+    await expectLater(
+      source.read(0, 10),
+      throwsA(
+        isA<RangeReadException>()
+            .having((e) => e.status, 'status', 403)
+            .having((e) => e.unreadable, 'unreadable', isFalse),
+      ),
+    );
+    s
+      ..expired = false
+      ..ignoreRange = true;
+    await expectLater(
+      _source(s).read(0, 10),
+      throwsA(
+        isA<RangeReadException>().having(
+          (e) => e.unreadable,
+          'unreadable',
+          isTrue,
+        ),
+      ),
+    );
+  });
+
+  test('a body cut short before the end of the file is a transient '
+      'failure, not a whole tile', () async {
+    final s = _Server()..truncateTo = 3;
+    await expectLater(
+      HttpRangeSource(
+        _asset,
+        client: MockClient(s.handle),
+        retries: 0,
+      ).read(100, 10),
       throwsA(
         isA<RangeReadException>().having(
           (e) => e.transient,
@@ -273,9 +334,84 @@ void main() {
       await source.close();
     });
 
+    /// Answers every read with [body] and the Content-Range [range].
+    HttpRangeSource answering(List<int> body, String range) => HttpRangeSource(
+      _signed,
+      retryPause: Duration.zero,
+      retries: 0,
+      client: MockClient(
+        (req) async =>
+            http.Response.bytes(body, 206, headers: {'content-range': range}),
+      ),
+    );
+
+    Matcher refused({required bool transient}) => throwsA(
+      isA<RangeReadException>().having(
+        (e) => e.transient,
+        'transient',
+        transient,
+      ),
+    );
+
+    test('an answer for a range past the one asked is refused', () async {
+      // The bytes would be cached under the tile that was asked for.
+      final source = answering(List.filled(10, 1), 'bytes 0-19/1000');
+      await expectLater(source.read(0, 10), refused(transient: false));
+      await source.close();
+    });
+
+    test('a range that stops short inside the file is cut, for now', () async {
+      final source = answering(List.filled(5, 1), 'bytes 0-4/1000');
+      await expectLater(source.read(0, 10), refused(transient: true));
+      await source.close();
+    });
+
+    test('a body that does not match its range is refused', () async {
+      final source = answering(List.filled(5, 1), 'bytes 0-9/1000');
+      await expectLater(source.read(0, 10), refused(transient: true));
+      await source.close();
+    });
+
+    test('a short range of a file of unknown size is refused', () async {
+      // With "/*" the end of the file cannot be told from a cut, and a
+      // short read must mean the end of the file: the archive reader takes
+      // it as an archive shorter than it says, for good.
+      final source = answering(List.filled(5, 1), 'bytes 0-4/*');
+      await expectLater(source.read(0, 10), refused(transient: true));
+      await source.close();
+    });
+
+    test('a short answer without a Content-Range is refused', () async {
+      final source = HttpRangeSource(
+        _signed,
+        retryPause: Duration.zero,
+        retries: 0,
+        client: MockClient(
+          (req) async => http.Response.bytes(List.filled(5, 1), 206),
+        ),
+      );
+      await expectLater(source.read(0, 10), refused(transient: true));
+      await source.close();
+    });
+
+    test('a short range at the end of the file is taken', () async {
+      final source = ranged(() => _file);
+      final at = _file.length - 5;
+      expect(await source.read(at, 10), _file.sublist(at));
+      await source.close();
+    });
+
     test('parses what a storage host sends', () {
-      expect(parseContentRange('bytes 10-19/1000'), (start: 10, total: 1000));
-      expect(parseContentRange('bytes 10-19/*'), (start: 10, total: null));
+      expect(parseContentRange('bytes 10-19/1000'), (
+        start: 10,
+        end: 19,
+        total: 1000,
+      ));
+      expect(parseContentRange('bytes 10-19/*'), (
+        start: 10,
+        end: 19,
+        total: null,
+      ));
       expect(parseContentRange('bytes */1000'), isNull);
       expect(parseContentRange(null), isNull);
       expect(parseContentRange('items 1-2/3'), isNull);

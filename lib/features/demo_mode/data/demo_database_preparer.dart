@@ -5,6 +5,7 @@ import 'package:path/path.dart' as p;
 import 'package:submersion/core/platform/zlib/platform_zlib.dart';
 import 'package:submersion/features/demo_mode/data/demo_date_columns.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
+import 'package:submersion/features/trips/domain/services/trip_course_days.dart';
 
 /// The `diver_settings` columns that follow the user into demo mode, so the
 /// sample logbook reads in units and formats they already know.
@@ -43,8 +44,8 @@ class DemoDatabasePreparer {
   static const _trackTables = ['gps_tracks', 'nav_tracks'];
 
   /// [onProgress] hears each step done, out of the total: one per date
-  /// column and per track table, one for the date attributes, then the
-  /// photos, units and notifications.
+  /// column and per track table, one for the date attributes and the days of
+  /// courses, then the photos, units and notifications.
   ///
   /// With [photosUrl] the photos become links under it instead of files in
   /// [photosDir]: a browser shows them from the site the sample logbook
@@ -59,8 +60,8 @@ class DemoDatabasePreparer {
     void Function(int done, int total)? onProgress,
   }) async {
     final columns = demoDateColumnsOf(db);
-    // The date columns, the track tables and the date attributes, then the
-    // photos, units and notifications.
+    // The date columns, the track tables, the date attributes with the days
+    // of courses, then the photos, units and notifications.
     final total = columns.length + _trackTables.length + 4;
     var done = 0;
     void step() => onProgress?.call(++done, total);
@@ -110,6 +111,7 @@ class DemoDatabasePreparer {
     }
     if (shift != Duration.zero) {
       await _shiftDateAttributes(db, shift.inMilliseconds);
+      await _shiftCourseDays(db, shift.inDays);
     }
     step();
   }
@@ -128,6 +130,30 @@ class DemoDatabasePreparer {
         for (final k in keys) Variable.withString(k),
       ],
     );
+  }
+
+  /// The days of a course on a trip are calendar dates kept as text (issue
+  /// #5913), so no date column holds them. The shift is whole weeks, so each
+  /// moves by [days] and stays on its trip.
+  Future<void> _shiftCourseDays(GeneratedDatabase db, int days) async {
+    final rows = await db
+        .customSelect(
+          'SELECT id, days FROM trip_courses WHERE days IS NOT NULL',
+        )
+        .get();
+    for (final row in rows) {
+      final moved = [
+        for (final d in decodeCourseDays(row.read<String>('days')))
+          DateTime(d.year, d.month, d.day + days),
+      ];
+      await db.customUpdate(
+        'UPDATE trip_courses SET days = ? WHERE id = ?',
+        variables: [
+          Variable(encodeCourseDays(moved)),
+          Variable.withString(row.read<String>('id')),
+        ],
+      );
+    }
   }
 
   /// How far to move every instant: zero for a logbook without dives.
