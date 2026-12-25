@@ -90,18 +90,18 @@ class LakeOfflineStore {
   /// Its SHA-256 is checked once per session (an archive can run to
   /// hundreds of MB): a copy damaged or cut short since its download is
   /// deleted, so the lake is read over the network and can be downloaded
-  /// again.
+  /// again. The checksum alone decides: a release that lists a wrong size
+  /// for the archive must not cost the diver a good copy.
   Future<File?> fileFor(LakeWater water) async {
     final file = _file(water);
     try {
-      if (await file.length() == water.asset.size) {
-        if (_verified.contains(file.path)) return file;
-        // Off the UI isolate: the offline section checks every lake at once,
-        // and an archive can be hundreds of megabytes.
-        if (await _sha256Of(file.path) == water.asset.sha256) {
-          _verified.add(file.path);
-          return file;
-        }
+      final length = await file.length();
+      if (_verified[file.path] == length) return file;
+      // Off the UI isolate: the offline section checks every lake at once,
+      // and an archive can be hundreds of megabytes.
+      if (await _sha256Of(file.path) == water.asset.sha256) {
+        _verified[file.path] = length;
+        return file;
       }
       _verified.remove(file.path);
       await file.delete();
@@ -111,8 +111,9 @@ class LakeOfflineStore {
     return null;
   }
 
-  /// Copies whose SHA-256 matched in this session.
-  final Set<String> _verified = {};
+  /// The length of each copy whose SHA-256 matched in this session, by path:
+  /// one of another length has changed since and is checked again.
+  final Map<String, int> _verified = {};
 
   /// [water] in the revision whose verified copy answers for it here: its own
   /// if that is there, else the older one of [copyOf], which still serves the
@@ -373,7 +374,7 @@ class LakeOfflineStore {
       // The entry first: an archive under its final name always has one.
       await _writeMetadata(water, manifest);
       await part.rename(target.path);
-      _verified.add(target.path);
+      _verified[target.path] = length;
     } on FileSystemException catch (e) {
       throw LakeDownloadException(LakeDownloadFailure.storage, '$e');
     }

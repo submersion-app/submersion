@@ -18,6 +18,7 @@ import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
@@ -37,6 +38,7 @@ void main() {
     required bool inLake,
     LakePackManifest? Function()? copy,
     Stream<NetworkKind>? network,
+    Override? coverage,
   }) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -55,6 +57,7 @@ void main() {
         ),
       ),
       lakePackManifestProvider.overrideWith((ref) async => lakeManifest()),
+      coverage ?? lakeCoverage(lakeManifest()),
       lakeTileRepositoryProvider.overrideWith(
         (ref) async =>
             LakeTileRepository(cache: LakeTileCache(Directory.systemTemp)),
@@ -124,6 +127,7 @@ void main() {
       LakePackManifest? Function()? copy,
       required Stream<NetworkKind> network,
       LakeViewStatus status = LakeViewStatus.failed,
+      Override? coverage,
     }) async {
       await tester.pumpWidget(
         page(
@@ -132,6 +136,7 @@ void main() {
             inLake: true,
             copy: copy,
             network: network,
+            coverage: coverage,
           ),
         ),
       );
@@ -154,6 +159,50 @@ void main() {
         network: Stream.value(NetworkKind.unmetered),
         status: LakeViewStatus.empty,
       );
+    });
+
+    LakeWater withArchive(String digit) {
+      final water = lakeWater();
+      return water.copyWith(asset: water.asset.copyWith(sha256: digit * 64));
+    }
+
+    testWidgets('tries an empty lake again once its archive is replaced', (
+      tester,
+    ) async {
+      var published = lakeWater();
+      final container = await fail(
+        tester,
+        network: Stream.value(NetworkKind.unmetered),
+        status: LakeViewStatus.empty,
+        coverage: lakeLocatorProvider.overrideWith(
+          () => _ChangingCoverage(() => published),
+        ),
+      );
+      // A release that leaves the archive as it is changes nothing.
+      published = lakeWater().copyWith(waterLevelM: 401);
+      container.invalidate(lakeLocatorProvider);
+      await settle(tester);
+      expect(find.byType(SiteLakeScene), findsNothing);
+      published = withArchive('c');
+      container.invalidate(lakeLocatorProvider);
+      await settle(tester);
+      expect(find.byType(SiteLakeScene), findsOneWidget);
+    });
+
+    testWidgets('tries the lake again once its empty old copy is removed', (
+      tester,
+    ) async {
+      LakePackManifest? copy = lakeCopy(withArchive('b'));
+      final container = await fail(
+        tester,
+        copy: () => copy,
+        network: Stream.value(NetworkKind.unmetered),
+        status: LakeViewStatus.empty,
+      );
+      copy = null;
+      container.invalidate(offlineLakeCopyProvider);
+      await settle(tester);
+      expect(find.byType(SiteLakeScene), findsOneWidget);
     });
 
     testWidgets('tries the lake again once the network is back', (
@@ -353,4 +402,15 @@ void main() {
       expect(position(), stopped);
     });
   });
+}
+
+/// Coverage of the water [published] names each time it is read.
+class _ChangingCoverage extends FixedLakeCoverage {
+  _ChangingCoverage(this.published) : super(null);
+
+  final LakeWater Function() published;
+
+  @override
+  Future<LakeLocator?> build() async =>
+      lakeLocator(lakeManifest(waters: [published()]));
 }
