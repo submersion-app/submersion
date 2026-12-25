@@ -56960,6 +56960,16 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String divePlanner_quickPlan_range(int min, int max, String unit) {
+    return '$min 至 $max $unit';
+  }
+
+  @override
+  String divePlanner_quickPlan_outOfRange(int min, int max, String unit) {
+    return '快捷计划可接受 $min 至 $max $unit';
+  }
+
+  @override
   String get divePlanner_quickPlan_timeLabel => '时间：';
 
   @override
@@ -56974,7 +56984,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewSemantics(Object depth, int minutes) {
-    return '计划预览：下降至 $depth，底部时间 $minutes 分钟（含下降），上升并做安全停留';
+    return '计划预览：下降至 $depth，底部时间 $minutes 分钟（含下降），上升和停留由计算得出';
   }
 
   @override
@@ -56991,7 +57001,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get divePlanner_quickPlan_previewAscent => '上升并做安全停留';
+  String get divePlanner_quickPlan_previewAscent => '上升和停留由计算得出';
 
   @override
   String get divePlanner_quickPlan_create => '创建';

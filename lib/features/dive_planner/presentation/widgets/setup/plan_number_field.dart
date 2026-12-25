@@ -30,6 +30,8 @@ class PlanNumberField extends StatefulWidget {
     this.max,
     this.allowEmpty = true,
     this.semanticsLabel,
+    this.rangeText,
+    this.outOfRangeText,
   });
 
   /// Current value in display units; null shows the hint only.
@@ -46,7 +48,8 @@ class PlanNumberField extends StatefulWidget {
   /// Bounds of the accepted band, in display units. Text outside the band
   /// marks the box and never reaches [onChanged]; moving focus away clamps it
   /// to the nearest end, since a diver who types 99 m/min wants the fastest
-  /// rate the planner allows, not a red box and no change.
+  /// rate the planner allows, not a red box and no change. A field with an
+  /// [outOfRangeText] refuses such text instead.
   final double? min;
   final double? max;
 
@@ -57,6 +60,17 @@ class PlanNumberField extends StatefulWidget {
   final bool allowEmpty;
 
   final String? semanticsLabel;
+
+  /// The accepted band in words ("5 to 150 m"), shown under the row.
+  final String? rangeText;
+
+  /// Set for a value the nearest end of the band is no substitute for, such
+  /// as the depth of the dive being planned (#6016). Text outside the band
+  /// then stays as typed with this message under it, and still reaches
+  /// [onChanged]: the owner holds what the box shows and must not act on it
+  /// while it is out of range. Text that is no number stays in the box too;
+  /// see [PlanNumberFieldState.isUnreadable].
+  final String? outOfRangeText;
 
   // Same box size as the planner altitude field. The unit sits outside
   // so every number box lines up; tweak [unitWidth] if a suffix clips.
@@ -83,6 +97,13 @@ class PlanNumberFieldState extends State<PlanNumberField> {
   /// not what (#1900).
   bool _unreadable = false;
 
+  /// Whether the box holds text that is no number, which [PlanNumberField]'s
+  /// owner never hears about. A refusing field keeps such text through
+  /// [commit], so a submit button has to check this before using the value.
+  bool get isUnreadable => _unreadable;
+
+  bool get _refusesOutOfRange => widget.outOfRangeText != null;
+
   String _seed(double value) => widget.isInteger
       ? formatDecimalForInput(value.roundToDouble())
       : formatRoundedForInput(value, widget.decimals);
@@ -93,6 +114,7 @@ class PlanNumberFieldState extends State<PlanNumberField> {
     _controller = TextEditingController(
       text: widget.value != null ? _seed(widget.value!) : '',
     );
+    if (_refusesOutOfRange) _outOfRange = _holdsOutOfRange(_controller.text);
     _focusNode = FocusNode()..addListener(_handleFocusChange);
   }
 
@@ -109,6 +131,9 @@ class PlanNumberFieldState extends State<PlanNumberField> {
         _unreadable = false;
       }
     }
+    // A clamping field settles its text on commit; a refusing one keeps it,
+    // so the mark has to follow a band or a value that moves under the text.
+    if (_refusesOutOfRange) _outOfRange = _holdsOutOfRange(_controller.text);
   }
 
   @override
@@ -136,6 +161,13 @@ class PlanNumberFieldState extends State<PlanNumberField> {
       (widget.min == null || value >= widget.min!) &&
       (widget.max == null || value <= widget.max!);
 
+  /// Whether [text], or the held value an empty box stands for, is outside
+  /// the band.
+  bool _holdsOutOfRange(String text) {
+    final held = text.trim().isEmpty ? widget.value : _parse(text);
+    return held != null && !_inRange(held);
+  }
+
   void _setOutOfRange(bool value) {
     if (_outOfRange != value) setState(() => _outOfRange = value);
   }
@@ -146,7 +178,7 @@ class PlanNumberFieldState extends State<PlanNumberField> {
 
   void _onChanged(String text) {
     if (text.trim().isEmpty) {
-      _setOutOfRange(false);
+      _setOutOfRange(_refusesOutOfRange && _holdsOutOfRange(text));
       _setUnreadable(false);
       widget.onChanged(null);
       return;
@@ -159,6 +191,7 @@ class PlanNumberFieldState extends State<PlanNumberField> {
     if (parsed == null) return;
     if (!_inRange(parsed)) {
       _setOutOfRange(true);
+      if (_refusesOutOfRange) widget.onChanged(parsed);
       return;
     }
     _setOutOfRange(false);
@@ -172,6 +205,8 @@ class PlanNumberFieldState extends State<PlanNumberField> {
   /// Commits the box: out-of-range text settles on the nearest legal value,
   /// and text that is not a number at all falls back to the value the plan
   /// still holds, so no box is left showing something the plan does not have.
+  /// A field with an [PlanNumberField.outOfRangeText] keeps both as typed,
+  /// marked, and only refills an emptied box.
   ///
   /// Leaving the field does this on its own. A submit button has to call it
   /// first, because on a touch screen tapping a button does not take focus
@@ -181,9 +216,10 @@ class PlanNumberFieldState extends State<PlanNumberField> {
     if (text.trim().isEmpty) {
       if (widget.allowEmpty || widget.value == null) return;
       _controller.text = _seed(widget.value!);
-      _setOutOfRange(false);
+      if (!_refusesOutOfRange) _setOutOfRange(false);
       return;
     }
+    if (_refusesOutOfRange) return;
 
     final parsed = _parse(text);
     if (parsed == null) {
@@ -259,27 +295,34 @@ class PlanNumberFieldState extends State<PlanNumberField> {
         ],
       ),
     );
-    // Always the same Column, with the message added only while the text is
-    // unreadable: swapping the root widget would remount the field and close
-    // its input connection mid-typing. The rows below shift only for as long
-    // as the diver has something to fix.
+    final message = _unreadable
+        ? invalidNumberText(
+            context,
+            _controller.text,
+            integer: widget.isInteger,
+            allowNegative: false,
+          )
+        : _outOfRange
+        ? widget.outOfRangeText
+        : null;
+    final note = message ?? widget.rangeText;
+    // Always the same Column, with the note as an optional last child:
+    // swapping the root widget would remount the field and close its input
+    // connection mid-typing. Without a band to show, the rows below shift
+    // only for as long as the diver has something to fix.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
         row,
-        if (_unreadable)
+        if (note != null)
           Text(
-            invalidNumberText(
-                  context,
-                  _controller.text,
-                  integer: widget.isInteger,
-                  allowNegative: false,
-                ) ??
-                '',
+            note,
             textAlign: TextAlign.end,
             style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.error,
+              color: message != null
+                  ? theme.colorScheme.error
+                  : theme.colorScheme.onSurfaceVariant,
             ),
           ),
       ],

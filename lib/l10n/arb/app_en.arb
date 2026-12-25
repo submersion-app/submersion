@@ -35630,13 +35630,15 @@
   "divePlanner_quickPlan_subtitle": "Create a simple rectangular dive profile",
   "divePlanner_quickPlan_depthLabel": "Depth:",
   "divePlanner_quickPlan_depthSemantics": "Depth: {depth}",
+  "divePlanner_quickPlan_range": "{min} to {max} {unit}",
+  "divePlanner_quickPlan_outOfRange": "Quick plan takes {min} to {max} {unit}",
   "divePlanner_quickPlan_timeLabel": "Time:",
   "divePlanner_quickPlan_bottomTimeSemantics": "{minutes, plural, =1{Bottom time: 1 minute} other{Bottom time: {minutes} minutes}}",
-  "divePlanner_quickPlan_previewSemantics": "Plan preview: Descent to {depth}, bottom time {minutes} minutes including the descent, ascent with safety stop",
+  "divePlanner_quickPlan_previewSemantics": "Plan preview: Descent to {depth}, bottom time {minutes} minutes including the descent, ascent and stops computed",
   "divePlanner_quickPlan_previewTitle": "Plan Preview:",
   "divePlanner_quickPlan_previewDescent": "Descent to {depth}",
   "divePlanner_quickPlan_previewBottomTime": "Bottom time: {minutes} min, descent included",
-  "divePlanner_quickPlan_previewAscent": "Ascent with safety stop",
+  "divePlanner_quickPlan_previewAscent": "Ascent and stops computed",
   "divePlanner_quickPlan_create": "Create",
   "divePlanner_semantics_sacRate": "RMV: {value} {volumeSymbol} per minute",
   "divePlanner_semantics_reservePressure": "Reserve pressure in {pressureSymbol}",
@@ -35964,6 +35966,34 @@
     "placeholders": {
       "depth": {
         "type": "Object"
+      }
+    }
+  },
+  "@divePlanner_quickPlan_range": {
+    "description": "Under a number box in the Quick Plan dialog: the values it takes, for a depth (5 to 150 m) or a bottom time (2 to 120 min)",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "@divePlanner_quickPlan_outOfRange": {
+    "description": "Error under a number box in the Quick Plan dialog when the typed depth or bottom time is outside the values it takes",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "String"
       }
     }
   },

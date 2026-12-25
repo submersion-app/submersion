@@ -94825,6 +94825,18 @@ abstract class AppLocalizations {
   /// **'Depth: {depth}'**
   String divePlanner_quickPlan_depthSemantics(Object depth);
 
+  /// Under a number box in the Quick Plan dialog: the values it takes, for a depth (5 to 150 m) or a bottom time (2 to 120 min)
+  ///
+  /// In en, this message translates to:
+  /// **'{min} to {max} {unit}'**
+  String divePlanner_quickPlan_range(int min, int max, String unit);
+
+  /// Error under a number box in the Quick Plan dialog when the typed depth or bottom time is outside the values it takes
+  ///
+  /// In en, this message translates to:
+  /// **'Quick plan takes {min} to {max} {unit}'**
+  String divePlanner_quickPlan_outOfRange(int min, int max, String unit);
+
   /// No description provided for @divePlanner_quickPlan_timeLabel.
   ///
   /// In en, this message translates to:
@@ -94840,7 +94852,7 @@ abstract class AppLocalizations {
   /// No description provided for @divePlanner_quickPlan_previewSemantics.
   ///
   /// In en, this message translates to:
-  /// **'Plan preview: Descent to {depth}, bottom time {minutes} minutes including the descent, ascent with safety stop'**
+  /// **'Plan preview: Descent to {depth}, bottom time {minutes} minutes including the descent, ascent and stops computed'**
   String divePlanner_quickPlan_previewSemantics(Object depth, int minutes);
 
   /// No description provided for @divePlanner_quickPlan_previewTitle.
@@ -94864,7 +94876,7 @@ abstract class AppLocalizations {
   /// No description provided for @divePlanner_quickPlan_previewAscent.
   ///
   /// In en, this message translates to:
-  /// **'Ascent with safety stop'**
+  /// **'Ascent and stops computed'**
   String get divePlanner_quickPlan_previewAscent;
 
   /// No description provided for @divePlanner_quickPlan_create.

@@ -14,6 +14,8 @@ Widget _harness({
   bool isInteger = true,
   int decimals = 0,
   bool allowEmpty = true,
+  String? rangeText,
+  String? outOfRangeText,
   Key? fieldKey,
 }) => testApp(
   locale: const Locale('en'),
@@ -30,6 +32,8 @@ Widget _harness({
         min: min,
         max: max,
         allowEmpty: allowEmpty,
+        rangeText: rangeText,
+        outOfRangeText: outOfRangeText,
         onChanged: onChanged,
       ),
       const TextField(key: Key('elsewhere')),
@@ -375,5 +379,96 @@ void main() {
     key.currentState!.commit();
     await tester.pumpAndSettle();
     expect(reported, 30);
+  });
+
+  group('a field that refuses out-of-range text', () {
+    Widget harness({
+      required double? value,
+      required ValueChanged<double?> onChanged,
+      double min = 5,
+      Key? fieldKey,
+    }) => _harness(
+      value: value,
+      min: min,
+      max: 30,
+      allowEmpty: false,
+      rangeText: 'the band',
+      outOfRangeText: 'outside the band',
+      fieldKey: fieldKey,
+      onChanged: onChanged,
+    );
+
+    testWidgets('shows its band, and the message in its place', (tester) async {
+      await tester.pumpWidget(harness(value: 9, onChanged: (_) {}));
+      await tester.pumpAndSettle();
+      expect(find.text('the band'), findsOneWidget);
+      expect(find.text('outside the band'), findsNothing);
+
+      await tester.enterText(find.byType(TextField).first, '99');
+      await tester.pumpAndSettle();
+      expect(find.text('the band'), findsNothing);
+      expect(find.text('outside the band'), findsOneWidget);
+      expect(_hasError(tester), isTrue);
+    });
+
+    testWidgets('reports the typed value and keeps it when focus leaves', (
+      tester,
+    ) async {
+      final reported = <double?>[];
+      await tester.pumpWidget(harness(value: 9, onChanged: reported.add));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField).first, '99');
+      await tester.tap(find.byKey(const Key('elsewhere')));
+      await tester.pumpAndSettle();
+
+      expect(reported, [99]);
+      expect(_field(tester).controller!.text, '99');
+      expect(_hasError(tester), isTrue);
+    });
+
+    testWidgets('marks the text it holds when the band moves', (tester) async {
+      await tester.pumpWidget(harness(value: 9, onChanged: (_) {}));
+      await tester.pumpAndSettle();
+      expect(_hasError(tester), isFalse);
+
+      await tester.pumpWidget(harness(value: 9, min: 10, onChanged: (_) {}));
+      await tester.pumpAndSettle();
+      expect(_hasError(tester), isTrue);
+
+      await tester.pumpWidget(harness(value: 9, onChanged: (_) {}));
+      await tester.pumpAndSettle();
+      expect(_hasError(tester), isFalse);
+    });
+
+    testWidgets('keeps unreadable text and says so', (tester) async {
+      final key = GlobalKey<PlanNumberFieldState>();
+      await tester.pumpWidget(
+        harness(value: 9, fieldKey: key, onChanged: (_) {}),
+      );
+      await tester.pumpAndSettle();
+      expect(key.currentState!.isUnreadable, isFalse);
+
+      await tester.enterText(find.byType(TextField).first, '9.5');
+      await tester.tap(find.byKey(const Key('elsewhere')));
+      await tester.pumpAndSettle();
+
+      expect(key.currentState!.isUnreadable, isTrue);
+      expect(_field(tester).controller!.text, '9.5');
+      expect(find.text('the band'), findsNothing);
+    });
+
+    testWidgets('an emptied box comes back to the value held', (tester) async {
+      await tester.pumpWidget(harness(value: 99, onChanged: (_) {}));
+      await tester.pumpAndSettle();
+      expect(_hasError(tester), isTrue);
+
+      await tester.enterText(find.byType(TextField).first, '');
+      await tester.tap(find.byKey(const Key('elsewhere')));
+      await tester.pumpAndSettle();
+
+      expect(_field(tester).controller!.text, '99');
+      expect(_hasError(tester), isTrue);
+    });
   });
 }
