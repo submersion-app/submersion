@@ -171,6 +171,16 @@ void main() {
     expect(find.text('16.0 L/min'), findsNothing);
   });
 
+  testWidgets('a negative pressure or depth gives no result', (tester) async {
+    await _pump(tester);
+    for (final label in ['End Pressure', 'Average Depth']) {
+      await _enter(tester, {..._example, label: '-5'});
+
+      expect(find.text('Enter 0 or more'), findsOneWidget);
+      expect(find.text('Still missing: $label'), findsOneWidget);
+    }
+  });
+
   testWidgets('a cylinder chip fills in the size', (tester) async {
     await _pump(tester);
     await tester.tap(find.widgetWithText(ChoiceChip, '15 L'));

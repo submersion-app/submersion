@@ -53,6 +53,9 @@ class _RmvNumberFieldState extends State<RmvNumberField> {
     super.dispose();
   }
 
+  /// A negative figure is never one: it would give a rate that is wrong.
+  bool _usable(double value) => widget.allowZero ? value >= 0 : value > 0;
+
   @override
   Widget build(BuildContext context) => NumberField(
     controller: _controller,
@@ -61,12 +64,13 @@ class _RmvNumberFieldState extends State<RmvNumberField> {
       suffixText: widget.unit,
       border: const OutlineInputBorder(),
     ),
-    check: widget.allowZero
+    check: (value) => _usable(value)
         ? null
-        : (value) =>
-              value > 0 ? null : context.l10n.unitConverter_error_positive,
+        : widget.allowZero
+        ? context.l10n.numberInput_notNegative
+        : context.l10n.unitConverter_error_positive,
     onChanged: (read) => widget.onChanged(switch (read) {
-      NumberValue(:final value) when widget.allowZero || value > 0 => value,
+      NumberValue(:final value) when _usable(value) => value,
       _ => null,
     }),
   );
