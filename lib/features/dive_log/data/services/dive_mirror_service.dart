@@ -209,9 +209,15 @@ class DiveMirrorService {
     final sourceOwner = source.diverId;
     // The source owner's roles, which become their roles as the target's
     // reciprocal buddy; an owner with none is a plain buddy (issue #1221).
-    var sourceRoleIds = source.diverRoleIds.isEmpty
+    // So is one whose own role is Solo: a recorded buddy wins over it on the
+    // source, and a Solo link would say the target had no buddy (#5978).
+    final ownerRoleIds = [
+      for (final id in source.diverRoleIds)
+        if (id != DiveRole.soloId) id,
+    ];
+    var sourceRoleIds = ownerRoleIds.isEmpty
         ? const [DiveRole.buddyId]
-        : source.diverRoleIds;
+        : ownerRoleIds;
 
     // The target's own roles: what its buddy held on the source.
     var targetRoleIds = const <String>[];
@@ -224,9 +230,12 @@ class DiveMirrorService {
     // A target who was an Other Diver was not on the owner's team (issue
     // #5361): on the sibling the owner and everyone else on the dive are
     // Other Divers too, and Other Diver, which describes someone else,
-    // never becomes the target's own role.
-    final targetWasOther = targetRoleIds.any(DiveRole.othersOnlyIds.contains);
-    if (targetWasOther) {
+    // never becomes the target's own role. A target who was Solo dived with
+    // nobody either (issue #5978), but keeps Solo as their own role.
+    final targetWasNoBuddy =
+        targetRoleIds.contains(DiveRole.soloId) ||
+        targetRoleIds.any(DiveRole.othersOnlyIds.contains);
+    if (targetWasNoBuddy) {
       sourceRoleIds = [...sourceRoleIds, DiveRole.otherDiverId];
       targetRoleIds = [
         for (final id in targetRoleIds)
@@ -276,7 +285,7 @@ class DiveMirrorService {
           buddy: buddy,
           roles: await _rolesFor([
             ...bwr.roleIds,
-            if (targetWasOther) DiveRole.otherDiverId,
+            if (targetWasNoBuddy) DiveRole.otherDiverId,
           ], targetDiverId),
         ),
       );
