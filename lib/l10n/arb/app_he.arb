@@ -22093,5 +22093,7 @@
   "voiceActions_demoMode": "Submersion מציגה את יומן הדוגמה. פתחו את האפליקציה כדי לראות את הצלילות שלכם.",
   "voiceActions_unreadable": "Submersion לא יכולה לקרוא את היומן שלכם כרגע. פתחו את האפליקציה ונסו שוב.",
   "voiceActions_folderUnreachable": "Siri לא יכולה לקרוא יומן שנשמר בתיקייה שבחרתם. פתחו את האפליקציה כדי לראות את הצלילות שלכם.",
-  "voiceActions_upgradePending": "פתחו את Submersion פעם אחת כדי להשלים את העדכון, ואז שאלו שוב."
+  "voiceActions_upgradePending": "פתחו את Submersion פעם אחת כדי להשלים את העדכון, ואז שאלו שוב.",
+  "plannerCanvas_setpointFlag": "SP {setpoint}",
+  "divePlanner_segmentList_setpointChange": "שינוי נקודת כיוון ל-{setpoint} bar"
 }

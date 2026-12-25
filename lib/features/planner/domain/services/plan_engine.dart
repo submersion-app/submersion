@@ -48,6 +48,7 @@ import 'package:submersion/features/planner/domain/services/overhead/overhead_ex
 import 'package:submersion/features/planner/domain/services/overhead/overhead_outcome_service.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_route.dart';
+import 'package:submersion/features/planner/domain/services/plan_setpoint_changes.dart';
 import 'package:submersion/features/planner/domain/services/scr_flow_check.dart';
 import 'package:submersion/core/deco/scr_calculator.dart';
 
@@ -704,6 +705,21 @@ double setpointAt(
       : config.setpointLowFor(plan);
 }
 
+/// The depth to read the setpoint of [leg] at for a table line that ends at
+/// [endDepth], the leg's end or where the line cuts it off.
+///
+/// The switch depth itself is on the low setpoint, so a line ending exactly
+/// there is read where the leg starts: an ascent to it is on the high one all
+/// the way, as the tissues load it, and the change is the next leg's (#6021
+/// review).
+double legEndSetpointDepth(
+  domain.DivePlan plan,
+  ResolvedLeg leg,
+  double endDepth, {
+  required PlanEngineConfig config,
+}) =>
+    endDepth == config.setpointSwitchDepthFor(plan) ? leg.startDepth : endDepth;
+
 /// Mode-aware breathing for [gas] at [depth]: the loop at the in-force
 /// setpoint for CCR (gas = diluent), CMF loop for SCR, open circuit
 /// otherwise. A per-segment [segment] override wins over the plan mode --
@@ -1305,6 +1321,19 @@ class PlanEngine {
     // with the table.
     final tts = totalRuntime - runtime;
 
+    // Where the loop changes setpoint (#6017): on the authored legs and on
+    // the computed ascent after them.
+    final setpointChanges = setpointChangesAlong([
+      ...legSetpointPieces(plan, legs, config),
+      ...ascentSetpointPieces(
+        ascentPlan,
+        stops,
+        fromDepth: lastDepth,
+        startSeconds: runtime,
+        endSeconds: totalRuntime,
+      ),
+    ], cutDepths: setpointCutDepths(plan, config));
+
     return PlanOutcome(
       runtimeSeconds: totalRuntime,
       maxDepth: maxDepth,
@@ -1330,6 +1359,7 @@ class PlanEngine {
       ceilingTrace: trace,
       decoZoneTrace: decoZone,
       ascentStartSeconds: planAscentStartSeconds(legs),
+      setpointChanges: setpointChanges,
     );
   }
 
@@ -3342,7 +3372,7 @@ class PlanEngine {
             ? _breathingFor(
                 plan,
                 leg.gasMix,
-                leg.endDepth,
+                legEndSetpointDepth(plan, leg, leg.endDepth, config: config),
                 segment: segment,
               ).inspiredAt(environment.pressureAtDepth(leg.endDepth)).pO2
             : null,

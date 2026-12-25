@@ -44570,5 +44570,9 @@
   "voiceActions_unreadable": "Submersion can't read your logbook right now. Open the app and try again.",
   "voiceActions_folderUnreachable": "Siri can't read a logbook kept in a folder you chose. Open the app to see your dives.",
   "@voiceActions_folderUnreachable": {"description": "Spoken by Siri on iPhone only"},
-  "voiceActions_upgradePending": "Open Submersion once to finish updating, then ask again."
+  "voiceActions_upgradePending": "Open Submersion once to finish updating, then ask again.",
+  "plannerCanvas_setpointFlag": "SP {setpoint}",
+  "@plannerCanvas_setpointFlag": {"description": "Label of a chart flag and table mark where a CCR loop changes setpoint", "placeholders": {"setpoint": {"type": "String"}}},
+  "divePlanner_segmentList_setpointChange": "Setpoint change to {setpoint} bar",
+  "@divePlanner_segmentList_setpointChange": {"placeholders": {"setpoint": {"type": "String"}}}
 }

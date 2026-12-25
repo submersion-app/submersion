@@ -22093,5 +22093,7 @@
   "voiceActions_demoMode": "Submersion sta mostrando il logbook di esempio. Apri l'app per vedere le tue immersioni.",
   "voiceActions_unreadable": "Submersion non riesce a leggere il tuo logbook in questo momento. Apri l'app e riprova.",
   "voiceActions_folderUnreachable": "Siri non può leggere un logbook conservato in una cartella scelta da te. Apri l'app per vedere le tue immersioni.",
-  "voiceActions_upgradePending": "Apri Submersion una volta per completare l'aggiornamento, poi chiedi di nuovo."
+  "voiceActions_upgradePending": "Apri Submersion una volta per completare l'aggiornamento, poi chiedi di nuovo.",
+  "plannerCanvas_setpointFlag": "SP {setpoint}",
+  "divePlanner_segmentList_setpointChange": "Cambio setpoint a {setpoint} bar"
 }

@@ -22093,5 +22093,7 @@
   "voiceActions_demoMode": "A Submersion a mintanaplót mutatja. Nyisd meg az alkalmazást a merüléseid megtekintéséhez.",
   "voiceActions_unreadable": "A Submersion most nem tudja olvasni a naplódat. Nyisd meg az alkalmazást, és próbáld újra.",
   "voiceActions_folderUnreachable": "A Siri nem tudja olvasni az általad választott mappában tárolt naplót. Nyisd meg az alkalmazást a merüléseid megtekintéséhez.",
-  "voiceActions_upgradePending": "Nyisd meg egyszer a Submersiont a frissítés befejezéséhez, majd kérdezz újra."
+  "voiceActions_upgradePending": "Nyisd meg egyszer a Submersiont a frissítés befejezéséhez, majd kérdezz újra.",
+  "plannerCanvas_setpointFlag": "SP {setpoint}",
+  "divePlanner_segmentList_setpointChange": "Setpoint-váltás erre: {setpoint} bar"
 }

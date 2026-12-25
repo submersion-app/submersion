@@ -22093,5 +22093,7 @@
   "voiceActions_demoMode": "Submersion toont het voorbeeldlogboek. Open de app om je duiken te bekijken.",
   "voiceActions_unreadable": "Submersion kan je logboek nu niet lezen. Open de app en probeer het opnieuw.",
   "voiceActions_folderUnreachable": "Siri kan geen logboek lezen dat in een door jou gekozen map staat. Open de app om je duiken te bekijken.",
-  "voiceActions_upgradePending": "Open Submersion één keer om het bijwerken af te ronden en vraag het dan opnieuw."
+  "voiceActions_upgradePending": "Open Submersion één keer om het bijwerken af te ronden en vraag het dan opnieuw.",
+  "plannerCanvas_setpointFlag": "SP {setpoint}",
+  "divePlanner_segmentList_setpointChange": "Setpointwissel naar {setpoint} bar"
 }
