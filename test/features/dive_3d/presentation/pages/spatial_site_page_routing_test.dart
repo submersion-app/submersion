@@ -185,6 +185,7 @@ void main() {
           ),
           lakeActivePathProvider.overrideWith((ref, request) async => null),
           lakePackManifestProvider.overrideWith((ref) async => lakeManifest()),
+          lakeCoverage(lakeManifest()),
           lakeTileRepositoryProvider.overrideWith(
             (ref) async =>
                 LakeTileRepository(cache: LakeTileCache(Directory.systemTemp)),
@@ -208,6 +209,7 @@ void main() {
 
     tester.widget<SiteLakeScene>(find.byType(SiteLakeScene)).onStatus!(
       LakeViewStatus.failed,
+      water,
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
