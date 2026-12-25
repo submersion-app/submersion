@@ -22072,5 +22072,7 @@
   "bodyWeight_healthMeasurement_bodyFat": "Lichaamsvet: {value}",
   "bodyWeight_healthMeasurement_height": "Lengte: {value}",
   "bodyWeight_healthMeasurement_leanMass": "Vetvrije massa: {value}",
-  "bodyWeight_healthMeasurement_source": "Bron: {source}"
+  "bodyWeight_healthMeasurement_source": "Bron: {source}",
+  "plannerCanvas_setpointFlag": "SP {setpoint}",
+  "divePlanner_segmentList_setpointChange": "Setpointwissel naar {setpoint} bar"
 }

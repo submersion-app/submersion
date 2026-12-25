@@ -22072,5 +22072,7 @@
   "bodyWeight_healthMeasurement_bodyFat": "Testzsír: {value}",
   "bodyWeight_healthMeasurement_height": "Magasság: {value}",
   "bodyWeight_healthMeasurement_leanMass": "Sovány testtömeg: {value}",
-  "bodyWeight_healthMeasurement_source": "Forrás: {source}"
+  "bodyWeight_healthMeasurement_source": "Forrás: {source}",
+  "plannerCanvas_setpointFlag": "SP {setpoint}",
+  "divePlanner_segmentList_setpointChange": "Setpoint-váltás erre: {setpoint} bar"
 }

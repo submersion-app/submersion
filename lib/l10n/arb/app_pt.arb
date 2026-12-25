@@ -22072,5 +22072,7 @@
   "bodyWeight_healthMeasurement_bodyFat": "Gordura corporal: {value}",
   "bodyWeight_healthMeasurement_height": "Altura: {value}",
   "bodyWeight_healthMeasurement_leanMass": "Massa magra: {value}",
-  "bodyWeight_healthMeasurement_source": "Fonte: {source}"
+  "bodyWeight_healthMeasurement_source": "Fonte: {source}",
+  "plannerCanvas_setpointFlag": "SP {setpoint}",
+  "divePlanner_segmentList_setpointChange": "Troca de setpoint para {setpoint} bar"
 }

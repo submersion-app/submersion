@@ -22072,5 +22072,7 @@
   "bodyWeight_healthMeasurement_bodyFat": "שומן גוף: {value}",
   "bodyWeight_healthMeasurement_height": "גובה: {value}",
   "bodyWeight_healthMeasurement_leanMass": "מסת גוף רזה: {value}",
-  "bodyWeight_healthMeasurement_source": "מקור: {source}"
+  "bodyWeight_healthMeasurement_source": "מקור: {source}",
+  "plannerCanvas_setpointFlag": "SP {setpoint}",
+  "divePlanner_segmentList_setpointChange": "שינוי נקודת כיוון ל-{setpoint} bar"
 }

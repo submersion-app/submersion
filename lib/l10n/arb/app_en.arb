@@ -44487,5 +44487,9 @@
   "@bodyWeight_healthMeasurement_leanMass": {"placeholders": {"value": {"type": "String"}}},
   "bodyWeight_healthMeasurement_leanMass": "Lean body mass: {value}",
   "@bodyWeight_healthMeasurement_source": {"placeholders": {"source": {"type": "String"}}},
-  "bodyWeight_healthMeasurement_source": "Source: {source}"
+  "bodyWeight_healthMeasurement_source": "Source: {source}",
+  "plannerCanvas_setpointFlag": "SP {setpoint}",
+  "@plannerCanvas_setpointFlag": {"description": "Label of a chart flag and table mark where a CCR loop changes setpoint", "placeholders": {"setpoint": {"type": "String"}}},
+  "divePlanner_segmentList_setpointChange": "Setpoint change to {setpoint} bar",
+  "@divePlanner_segmentList_setpointChange": {"placeholders": {"setpoint": {"type": "String"}}}
 }

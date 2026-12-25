@@ -75913,4 +75913,14 @@ class AppLocalizationsHe extends AppLocalizations {
   String bodyWeight_healthMeasurement_source(String source) {
     return 'מקור: $source';
   }
+
+  @override
+  String plannerCanvas_setpointFlag(String setpoint) {
+    return 'SP $setpoint';
+  }
+
+  @override
+  String divePlanner_segmentList_setpointChange(String setpoint) {
+    return 'שינוי נקודת כיוון ל-$setpoint bar';
+  }
 }

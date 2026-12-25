@@ -22197,5 +22197,7 @@
   "bodyWeight_healthMeasurement_bodyFat": "Körperfett: {value}",
   "bodyWeight_healthMeasurement_height": "Größe: {value}",
   "bodyWeight_healthMeasurement_leanMass": "Fettfreie Körpermasse: {value}",
-  "bodyWeight_healthMeasurement_source": "Quelle: {source}"
+  "bodyWeight_healthMeasurement_source": "Quelle: {source}",
+  "plannerCanvas_setpointFlag": "SP {setpoint}",
+  "divePlanner_segmentList_setpointChange": "Setpointwechsel zu {setpoint} bar"
 }

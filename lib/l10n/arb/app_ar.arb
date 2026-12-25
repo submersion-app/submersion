@@ -22072,5 +22072,7 @@
   "bodyWeight_healthMeasurement_bodyFat": "دهون الجسم: {value}",
   "bodyWeight_healthMeasurement_height": "الطول: {value}",
   "bodyWeight_healthMeasurement_leanMass": "كتلة الجسم الخالية من الدهون: {value}",
-  "bodyWeight_healthMeasurement_source": "المصدر: {source}"
+  "bodyWeight_healthMeasurement_source": "المصدر: {source}",
+  "plannerCanvas_setpointFlag": "SP {setpoint}",
+  "divePlanner_segmentList_setpointChange": "تغيير نقطة الضبط إلى {setpoint} bar"
 }

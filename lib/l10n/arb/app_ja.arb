@@ -22071,5 +22071,7 @@
   "bodyWeight_healthMeasurement_bodyFat": "体脂肪: {value}",
   "bodyWeight_healthMeasurement_height": "身長: {value}",
   "bodyWeight_healthMeasurement_leanMass": "除脂肪体重: {value}",
-  "bodyWeight_healthMeasurement_source": "ソース: {source}"
+  "bodyWeight_healthMeasurement_source": "ソース: {source}",
+  "plannerCanvas_setpointFlag": "SP {setpoint}",
+  "divePlanner_segmentList_setpointChange": "セットポイントを{setpoint} barに変更"
 }
