@@ -237,9 +237,10 @@ class DiveMirrorService {
         targetWasSolo || targetRoleIds.any(DiveRole.othersOnlyIds.contains);
     if (targetWasNoBuddy) {
       // The owner of a Solo target is Solo in turn, so the target's buddy
-      // rankings count the owner as the owner's count the target. Solo
-      // stands beside no other role, so an owner who holds one keeps it as
-      // an Other Diver.
+      // rankings count the owner as the owner's count the target. An own
+      // role of Buddy is no exception: a Buddy link would make the copy a
+      // buddy dive, against the target's own Solo. Solo stands beside no
+      // other role, so an owner who holds one keeps it as an Other Diver.
       final ownerHasRole = sourceRoleIds.any((id) => id != DiveRole.buddyId);
       sourceRoleIds = targetWasSolo && !ownerHasRole
           ? const [DiveRole.soloId]

@@ -351,7 +351,8 @@ void main() {
       );
     });
 
-    test('an owner whose own role is Buddy is linked as Solo', () async {
+    test('an owner whose own role is Buddy is linked as Solo, and each dive '
+        'follows its own diver\'s role', () async {
       final dive = await sourceDive(
         diverRoleIds: [DiveRole.buddyId],
         members: [
@@ -365,10 +366,26 @@ void main() {
         sourceDiveId: dive.id,
         targetDiverIds: [chris],
       );
-      final links = await buddies.getBuddiesForDive(
-        outcome.createdDiveIds.single,
-      );
+      final siblingId = outcome.createdDiveIds.single;
+      final links = await buddies.getBuddiesForDive(siblingId);
       expect(links.single.roleIds, [DiveRole.soloId]);
+
+      // Eric recorded Buddy with no buddy linked; Chris recorded Solo.
+      final sibling = (await dives.getDiveById(siblingId))!;
+      await dives.updateDive(sibling.copyWith(isPlanned: false));
+      final insights = InsightsRepository();
+      expect(await insights.getSoloVsBuddyCount(diverId: eric), (
+        solo: 0,
+        buddy: 0,
+        notRecorded: 1,
+      ));
+      expect(await insights.getSoloVsBuddyCount(diverId: chris), (
+        solo: 1,
+        buddy: 0,
+        notRecorded: 0,
+      ));
+      final chrisTop = await insights.getTopBuddies(diverId: chris);
+      expect([for (final b in chrisTop) b.name], ['Eric']);
     });
 
     test('a role of the owner\'s own makes them an Other Diver, and so are '

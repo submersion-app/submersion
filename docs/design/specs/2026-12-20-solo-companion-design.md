@@ -40,11 +40,19 @@ drift apart. `_focusBuddyKey` turns the columns into the answer; it asks
 not linked.
 
 `DiveMirrorService` gives a companion's profile its own copy of a dive and
-swaps the two people's roles. Both copies must give the same answer, so:
+swaps the two people's roles. With only the two of them on the dive, both
+copies are buddy dives when the companion was a buddy, and both are solo when
+the companion is Solo and the owner holds no role of their own, or Solo. They
+differ where the two divers' answers do: beside a Solo companion, an owner
+whose own role is Buddy or Instructor has a dive that is not recorded
+(decision 4), and one with a real buddy on it too has a buddy dive, while the
+companion's copy is Solo, as the companion recorded. So:
 
 - A target who was Solo on the source was not the owner's buddy. They keep
   Solo as their own role, and the owner is Solo on their copy, so each one's
-  buddy rankings count the other. Solo stands beside no other role, so an
+  buddy rankings count the other. An own role of Buddy changes nothing here:
+  a Buddy link would make the copy a buddy dive, against the companion's own
+  Solo. Solo stands beside no other role, so an
   owner with a role such as Instructor keeps it as an Other Diver instead,
   whom the rankings leave out. Everyone else on the dive is an Other Diver,
   as on the copy of an Other Diver (#5361).
