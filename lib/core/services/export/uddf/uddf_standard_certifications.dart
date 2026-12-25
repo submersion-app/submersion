@@ -1,0 +1,148 @@
+import 'package:xml/xml.dart';
+
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/services/export/uddf/uddf_import_parsers.dart';
+
+/// The diver's certifications in the standard UDDF place (issue #6150).
+///
+/// Other dive logs write them where the UDDF specification puts them, not in
+/// Submersion's private `<applicationdata><submersion><certifications>`:
+///
+/// ```xml
+/// <diver>
+///   <owner>
+///     <education>
+///       <certification>
+///         <level>Bronze</level>  <!-- or <specialty> -->
+///         <certificatenumber>192837</certificatenumber>
+///         <organization>VDST</organization>
+///         <instructor>
+///           <personal>
+///             <firstname>Jane</firstname>
+///             <lastname>Smith</lastname>
+///           </personal>
+///         </instructor>  <!-- or <link ref="..."/> to one -->
+///         <issuedate><datetime>2005-06-26</datetime></issuedate>
+///         <validdate><datetime>2007-02-28</datetime></validdate>
+///       </certification>
+///     </education>
+///   </owner>
+/// </diver>
+/// ```
+///
+/// Agency and level stay as the file's text: the entity importer matches them
+/// to a built-in or a custom agency (issue #690).
+abstract final class UddfStandardCertifications {
+  /// Every named card of the logbook owner, as the maps
+  /// [UddfImportParsers.parseCertification] produces.
+  static List<Map<String, dynamic>> parse(XmlElement uddfElement) => [
+    for (final diver in uddfElement.findElements('diver'))
+      for (final owner in diver.findElements('owner'))
+        for (final education in owner.findElements('education'))
+          for (final certElement in education.findElements('certification'))
+            ?_parseCard(certElement, diver),
+  ];
+
+  /// One card, or null when neither a level nor a specialty names it.
+  static Map<String, dynamic>? _parseCard(
+    XmlElement certElement,
+    XmlElement diver,
+  ) {
+    final level = _text(certElement, 'level');
+    final specialty = _text(certElement, 'specialty');
+    final title = level ?? specialty;
+    if (title == null) return null;
+
+    return {
+      'name': level != null && specialty != null
+          ? '$level ($specialty)'
+          : title,
+      'level': title,
+      // The importer reads a missing agency as PADI, which would credit the
+      // card to an agency the file never named.
+      'agency':
+          _text(certElement, 'organization') ?? CertificationAgency.other.name,
+      'cardNumber': _text(certElement, 'certificatenumber'),
+      'instructorName': _instructorName(certElement, diver),
+      'issueDate': _date(certElement, 'issuedate'),
+      'expiryDate': _date(certElement, 'validdate'),
+      'notes': '',
+    };
+  }
+
+  /// The instructor named in the card, or the person its `<link>` points to.
+  static String? _instructorName(XmlElement certElement, XmlElement diver) {
+    final instructor = certElement.getElement('instructor');
+    if (instructor != null) {
+      if (instructor.childElements.isEmpty) {
+        return _nonBlank(instructor.innerText);
+      }
+      final name = _personName(instructor);
+      if (name != null) return name;
+    }
+
+    final ref = certElement.getElement('link')?.getAttribute('ref');
+    if (ref == null || ref.isEmpty) return null;
+    return diver.descendantElements
+        .where((e) => e.getAttribute('id') == ref)
+        .map(_personName)
+        .nonNulls
+        .firstOrNull;
+  }
+
+  static String? _personName(XmlElement person) {
+    final personal = person.getElement('personal');
+    if (personal == null) return null;
+    return _nonBlank(
+      [
+        for (final part in const ['firstname', 'middlename', 'lastname'])
+          ?_text(personal, part),
+      ].join(' '),
+    );
+  }
+
+  static final _isoDate = RegExp(r'^(\d{4})-(\d{2})-(\d{2})');
+
+  /// The calendar day of a date element, or null when it holds none.
+  ///
+  /// UDDF 3 nests a `<datetime>`; UDDF 2, which Diving Log has written, spells
+  /// a date as `<year>`, `<month>` and `<day>`, inside a `<date>` or not. Any
+  /// time zone is ignored: converting it could move the card to another day.
+  static DateTime? _date(XmlElement certElement, String elementName) {
+    final element = certElement.getElement(elementName);
+    if (element == null) return null;
+
+    final parts = element.getElement('date') ?? element;
+    if (parts.getElement('year') != null) {
+      return _calendarDay(
+        _text(parts, 'year'),
+        _text(parts, 'month'),
+        _text(parts, 'day'),
+      );
+    }
+
+    final text = _text(element, 'datetime') ?? parts.innerText.trim();
+    final match = _isoDate.firstMatch(text);
+    if (match == null) return null;
+    return _calendarDay(match[1], match[2], match[3]);
+  }
+
+  /// Null for a day that does not exist, which [DateTime] would roll over
+  /// into another one.
+  static DateTime? _calendarDay(String? year, String? month, String? day) {
+    final y = int.tryParse(year ?? '');
+    final m = int.tryParse(month ?? '');
+    final d = int.tryParse(day ?? '');
+    if (y == null || m == null || d == null) return null;
+    final date = DateTime(y, m, d);
+    return date.month == m && date.day == d ? date : null;
+  }
+
+  static String? _text(XmlElement parent, String elementName) =>
+      UddfImportParsers.getElementText(parent, elementName);
+
+  static String? _nonBlank(String value) {
+    final trimmed = value.trim();
+    return trimmed.isEmpty ? null : trimmed;
+  }
+}

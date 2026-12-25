@@ -7,6 +7,7 @@ import 'package:submersion/core/services/export/uddf/uddf_sighting_time.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/export/models/uddf_import_result.dart';
 import 'package:submersion/core/services/export/uddf/uddf_certification_currency.dart';
+import 'package:submersion/core/services/export/uddf/uddf_standard_certifications.dart';
 import 'package:submersion/core/services/export/uddf/uddf_buddy_roles.dart';
 import 'package:submersion/core/services/export/uddf/uddf_cns_unit.dart';
 import 'package:submersion/core/services/export/uddf/uddf_avelo_samples.dart';
@@ -392,6 +393,10 @@ class UddfFullImportService {
     // than the Submersion-private <applicationdata><submersion><equipment>.
     _collectStandardEquipment(uddfElement, equipment);
 
+    // Standard UDDF location: <diver><owner><education><certification>
+    // (issue #6150). A Submersion <certifications> block replaces these.
+    certifications.addAll(UddfStandardCertifications.parse(uddfElement));
+
     final appDataElement = uddfElement
         .findElements('applicationdata')
         .firstOrNull;
@@ -427,6 +432,9 @@ class UddfFullImportService {
             .findElements('certifications')
             .firstOrNull;
         if (certsSection != null) {
+          // A backup's own block is the full record of its cards, so it
+          // replaces any standard-location copies.
+          certifications.clear();
           for (final certElement in certsSection.findElements('cert')) {
             final certData = UddfImportParsers.parseCertification(certElement);
             if (certData.isNotEmpty) {
