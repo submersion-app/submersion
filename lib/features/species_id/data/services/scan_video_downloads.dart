@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 
 import 'package:submersion/core/services/logger_service.dart';
@@ -40,7 +41,8 @@ const _extensionOfType = {
 /// while another video is analysed resumes on its own file, and older ones
 /// are removed, so a run of scans costs a few clips' space, never a
 /// library's. What an earlier run left (the app was killed before it could
-/// tidy) is cleared before the first download. How far a download has got
+/// tidy) is cleared at the next start ([clearLeftovers]), and in any case
+/// before the first download. How far a download has got
 /// is told through [progressOf] and [changes].
 ///
 /// The original of a video (issue #6158) is kept apart from its smaller
@@ -159,6 +161,18 @@ class ScanVideoDownloads {
     }
   }
 
+  /// Clears what an earlier run of the app left, which is otherwise done
+  /// before the first download: one may never come, and an original can be
+  /// several GB. Nothing downloaded since the app started goes.
+  Future<void> clearLeftovers() async {
+    try {
+      final root = await _rootPath();
+      await (_swept ??= _sweep(root));
+    } on Object catch (e) {
+      _log.debug('Could not clear old videos to scan: ${_reasonOf(e)}');
+    }
+  }
+
   /// Removes what no longer has a reason to stay, such as an original that
   /// has been scanned since a newer one arrived.
   Future<void> trim() => _evict();
@@ -242,9 +256,7 @@ class ScanVideoDownloads {
       if (e is TransferCancelled) {
         _log.debug('A download of a video to scan was cancelled');
       } else {
-        // Names neither the server nor the key: the error says only what
-        // went wrong.
-        _log.warning('Could not download a video to scan: $e');
+        _log.warning('Could not download a video to scan: ${_reasonOf(e)}');
         _failed.add(key);
       }
       try {
@@ -258,6 +270,17 @@ class ScanVideoDownloads {
       if (transfer.progress != null) _tell();
     }
   }
+
+  /// What went wrong in [e], without the address or the key it failed for:
+  /// a share's address carries what opens the album, and the text of an
+  /// error of the network or of HTTP names it.
+  static String _reasonOf(Object e) => switch (e) {
+    // Ours says what the server answered, and gives no address.
+    http.ClientException(uri: null, :final message) => message,
+    FileSystemException(:final osError?) => 'file error ${osError.message}',
+    SocketException(:final osError?) => 'no connection, ${osError.message}',
+    _ => '${e.runtimeType}',
+  };
 
   /// The extension for what the server sent as [type] (its parameters
   /// aside), else [named].

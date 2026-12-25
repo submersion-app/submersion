@@ -68,6 +68,9 @@ void main() {
   late ProviderContainer container;
   late MediaIdentificationService service;
 
+  /// What the player's cache may hold.
+  const maxBytes = 3;
+
   /// Holds the server's answers, when set.
   Future<void>? hold;
 
@@ -99,6 +102,7 @@ void main() {
     });
     cache = NetworkVideoCache(
       client: client,
+      maxBytes: maxBytes,
       directory: () async => Directory(p.join(dir.path, 'videos')),
       headersFor: (_) async => null,
     );
@@ -183,6 +187,23 @@ void main() {
       expect(await bytes(reader), [1, 2, 3]);
       expect(readsOriginal(reader!), isTrue);
       expect(asked, [_original]);
+    });
+
+    test('and is not held up by an original still downloading', () async {
+      final answer = Completer<void>();
+      hold = answer.future;
+      final playing = play(VideoVersion.original);
+      // Asked before the download began, and again while it runs.
+      final early = container.read(videoFileReaderProvider(item).future);
+      expect(await early.timeout(const Duration(seconds: 5)), isNull);
+      await waitUntil(() async => cache.isDownloading(_original));
+      final late = container.read(videoFileReaderProvider(item).future);
+      expect(await late.timeout(const Duration(seconds: 5)), isNull);
+
+      answer.complete();
+      await playing;
+      final reader = await container.read(videoFileReaderProvider(item).future);
+      expect(await bytes(reader), [1, 2, 3]);
     });
 
     test('and so does a Find species run', () async {
@@ -302,6 +323,24 @@ void main() {
       await waitUntil(() async => (await run())?.scanComplete ?? false);
       expect(asked, isEmpty);
       expect(record.contains((await run())?.runId), isTrue);
+    });
+
+    test('keeps the one the player downloaded until it is '
+        'scanned', () async {
+      final path = (await cache.fileFor(_original))!;
+      final gate = engine.videoGate = Completer<void>();
+      container.read(originalScanLaneProvider.notifier).ask(item, again: false);
+      await waitUntil(() async => engine.detectCalls.isNotEmpty);
+      // Another video played meanwhile, past what the cache may hold.
+      await cache.fileFor(Uri.parse('https://nas.example.com/other.mp4'));
+      expect(File(path).existsSync(), isTrue);
+
+      engine.videoGate = null;
+      gate.complete();
+      await waitUntil(() async => !service.isBusy('m1'));
+      await pumpEventQueue();
+      await cache.fileFor(Uri.parse('https://nas.example.com/next.mp4'));
+      expect(File(path).existsSync(), isFalse);
     });
 
     test('gives up a video deleted while it downloads', () async {

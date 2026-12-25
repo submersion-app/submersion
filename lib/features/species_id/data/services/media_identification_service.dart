@@ -751,6 +751,8 @@ class MediaIdentificationService {
       // Its original is on its way, or waiting to be scanned: nothing reads
       // the smaller copy meanwhile unless the diver picks it (issue #6158).
       if (video && !job.original && !job.asked && _originalDue(item.id)) {
+        // Not looked at, so a run does not count it.
+        job.outcome = RunItemOutcome.skipped;
         return false;
       }
       // A carried-on scan was started already, on opening or by hand: it

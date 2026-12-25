@@ -29,7 +29,9 @@ extension _Queue on MediaIdentificationService {
       // A video stopped for a newer request or a pack change goes to the
       // oldest end, to carry on once the rest is done.
       if (job.superseded) {
-        // The original is scanned in its place (issue #6158).
+        // The original is scanned in its place (issue #6158), so this has
+        // not checked the video.
+        job.outcome = RunItemOutcome.skipped;
         job.done.complete();
       } else if (job.carryOn && _carryOnStopped(job)) {
         // In the background: first in its lane, once the app is back.

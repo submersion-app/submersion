@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/species_id/data/repositories/identification_embedding_repository.dart';
 import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
@@ -23,6 +24,19 @@ import '../../../helpers/wait_until.dart';
 import 'fake_vision_engine.dart';
 import 'media_identification_service_fixtures.dart';
 
+/// A record that is slow to write: [onStarted] runs before it is done.
+class _SlowRecord extends OriginalScanRecord {
+  _SlowRecord(super.prefs);
+
+  void Function()? onStarted;
+
+  @override
+  Future<void> started(String runId, {required bool original}) async {
+    await super.started(runId, original: original);
+    onStarted?.call();
+  }
+}
+
 /// A scan reads one version of a server video from start to end, and
 /// nothing automatic swaps the original's results for the smaller copy's
 /// (issue #6158).
@@ -32,7 +46,8 @@ void main() {
   late Directory support;
   late MediaIdentificationRepository identifications;
   late FakeEngine engine;
-  late OriginalScanRecord record;
+  late _SlowRecord record;
+  late int logbook;
   late BackgroundHolds holds;
   late MediaIdentificationService service;
 
@@ -63,7 +78,8 @@ void main() {
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
-    record = OriginalScanRecord(await SharedPreferences.getInstance());
+    logbook = 0;
+    record = _SlowRecord(await SharedPreferences.getInstance());
     library = AppDatabase(
       NativeDatabase.memory(setup: registerAppSqlFunctions),
     );
@@ -99,7 +115,7 @@ void main() {
       onItemSettled: (item, _) async => settled.add(item.id),
       taggedSpecies: (_) async => const [],
       enabled: () => true,
-      databaseGeneration: () => 0,
+      databaseGeneration: () => logbook,
       now: () => DateTime.utc(2026, 12, 25),
       newId: () => 'id-${ids++}',
       newRunId: () => 'run-${runs++}',
@@ -188,6 +204,14 @@ void main() {
       expect((await stored()).runId, 'run-1');
       expect(record.contains('run-0'), isFalse);
       expect(record.contains('run-1'), isFalse);
+    });
+
+    test('stores nothing in a logbook opened while it was being '
+        'recorded', () async {
+      record.onStarted = () => logbook++;
+      await scanOriginal();
+      expect((await stored()).runId, isNull);
+      expect(record.contains('run-0'), isFalse);
     });
 
     test('counts as one of the original when the file played is', () async {
@@ -302,6 +326,25 @@ void main() {
       expect(record.contains('run-1'), isFalse);
     });
 
+    test('the original asked for again is still scanned once the diver has '
+        'left', () async {
+      await scanOriginal();
+      packVersion = '2027.1.1';
+      await service.packChanged();
+      final calls = engine.detectCalls.length;
+      final gate = engine.videoGate = Completer<void>();
+      unawaited(service.request(photo('v0', type: MediaType.video)));
+      await waitUntil(() async => engine.detectCalls.length > calls);
+      final original = scanOriginal();
+      expect(service.cancelPending('v1'), isTrue);
+      engine.videoGate = null;
+      gate.complete();
+      await original;
+      await waitUntil(() async => !service.isBusy('v1'));
+      expect((await identifications.runFor('v1'))?.packVersion, '2027.1.1');
+      expect(record.contains((await stored()).runId), isTrue);
+    });
+
     test('the smaller copy is scanned again on opening, as before', () async {
       await service.request(v1);
       packVersion = '2027.1.1';
@@ -309,6 +352,21 @@ void main() {
       await service.request(v1);
       expect((await stored()).runId, 'run-1');
     });
+  });
+
+  test('the smaller copy picked by name is read though the original only '
+      'needed new names', () async {
+    await scanOriginal();
+    reads.clear();
+    await service.request(
+      v1,
+      location: const GeoPoint(12.1, -68.3),
+      byHand: true,
+      resolveVideo: theSmaller,
+    );
+    expect(reads.toSet(), {'smaller'});
+    expect((await stored()).runId, 'run-1');
+    expect(record.contains('run-1'), isFalse);
   });
 
   group('a Find species run', () {
@@ -346,13 +404,27 @@ void main() {
     test('does not take the place of an original waiting its turn', () async {
       final held = holds.hold();
       final original = scanOriginal(onScreen: false);
-      expect(await run(), RunItemOutcome.done);
+      // Nothing looked at it yet, so the run does not count it.
+      expect(await run(), RunItemOutcome.skipped);
       expect(reads, isEmpty);
       held();
       await original;
       expect(reads.toSet(), {'original'});
       expect((await stored()).complete, isTrue);
     });
+  });
+
+  test('a run stopped for an original has not checked the video', () async {
+    late RunItemOutcome outcome;
+    await partWay(
+      () async => outcome = await service.requestFromRun(
+        v1,
+        resolveImage: (_) async => null,
+        resolveVideo: theSmaller,
+      ),
+      () => service.awaitOriginal('v1'),
+    );
+    expect(outcome, RunItemOutcome.skipped);
   });
 
   group('while the original is on its way', () {

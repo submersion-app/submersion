@@ -341,6 +341,10 @@ Future<void> showMarineLifeLabelsMenu(
         bytes: choices.first.bytes,
       );
       if (version != null) analyseVersion(version);
+    case _Pick.analyse when scans.playerDownloads:
+      // No file to read until a whole original is here: the smaller copy
+      // answers sooner.
+      analyseVersion(VideoVersion.smaller);
     case _Pick.analyse:
       // The file the player holds, or the server's smaller copy.
       scans.forgetOriginal();
@@ -355,7 +359,7 @@ Future<void> showMarineLifeLabelsMenu(
     case _Pick.analyseOther:
       analyseVersion(choices.second!.version);
     case _Pick.stopOriginal:
-      scans.forgetOriginal();
+      scans.stopOriginal(onScreen: showing?.call() ?? true);
   }
 }
 

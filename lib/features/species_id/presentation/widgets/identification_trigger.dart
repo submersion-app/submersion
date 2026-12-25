@@ -7,6 +7,7 @@ import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/presentation/providers/network_video_providers.dart';
 import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/video_version_providers.dart';
 import 'package:submersion/features/species_id/data/services/media_identification_service.dart';
@@ -214,6 +215,15 @@ class _IdentificationTriggerState extends ConsumerState<IdentificationTrigger>
         ) {
           if (next is! OriginalScanFailed || !_showing) return;
           showOriginalFailedNotice(context, widget.item, widget.location);
+        });
+      }
+      // A shared album's video is scanned from the file its player opens. A
+      // request made while the player still downloads an original finds none,
+      // so it is made again once there is one (issue #6158).
+      if (hasPlayableOriginal(widget.item)) {
+        ref.listen(openVideoVersionProvider(id), (_, open) {
+          if (open == null || !_showing || !_requested.contains(id)) return;
+          _ask(widget.item);
         });
       }
     }

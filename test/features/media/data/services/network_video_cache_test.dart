@@ -154,6 +154,27 @@ void main() {
     expect(File(third!).existsSync(), isTrue);
   });
 
+  test('a held video stays until everyone holding it lets go', () async {
+    final c = cache((_) async => video(10), maxBytes: 15);
+    final url = Uri.parse('https://h/1.mp4');
+    final path = await c.fileFor(url);
+    await File(path!).setLastModified(DateTime(2020));
+    final one = c.hold(url);
+    final other = c.hold(url);
+
+    await c.fileFor(Uri.parse('https://h/2.mp4'));
+    expect(File(path).existsSync(), isTrue);
+
+    one();
+    one();
+    await c.fileFor(Uri.parse('https://h/3.mp4'));
+    expect(File(path).existsSync(), isTrue);
+
+    other();
+    await c.fileFor(Uri.parse('https://h/4.mp4'));
+    expect(File(path).existsSync(), isFalse);
+  });
+
   test('downloads finishing together keep both new videos', () async {
     final gate = Completer<void>();
     final c = cache((_) async {

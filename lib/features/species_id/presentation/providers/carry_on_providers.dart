@@ -32,6 +32,7 @@ import 'package:submersion/features/species_id/data/services/video_identificatio
 import 'package:submersion/features/species_id/presentation/providers/dive_species_run_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/linux_ffmpeg_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/original_scan_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/scan_video_download_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 
 const _log = LoggerService('CarryOnScans');
@@ -258,11 +259,14 @@ Future<void> initCarryOnCutoffAtLaunch(ProviderContainer container) async {
 }
 
 /// Carries on, at app start and in each logbook opened after, the scans
-/// left unfinished (issue #5334). Never throws.
+/// left unfinished (issue #5334), once the videos an earlier run downloaded
+/// to scan are cleared: an original left behind can be several GB. Never
+/// throws.
 Future<void> resumeUnfinishedScansAtLaunch(ProviderContainer container) async {
   if (!marineLifeIdEnabled) return;
   // From here each logbook opened later is swept too.
   container.read(carryOnLogbookSweepProvider);
+  await container.read(scanVideoDownloadsProvider).clearLeftovers();
   try {
     final queued = await container.read(unfinishedScanResumerProvider)();
     if (queued > 0) _log.info('Carrying on $queued unfinished video scans');

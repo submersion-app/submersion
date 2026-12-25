@@ -114,14 +114,25 @@ class _ScanService implements OriginalScanTarget {
     required bool onScreen,
   }) async {
     final service = _service;
-    await service.requestOriginal(
-      item,
-      location: location,
-      again: again,
-      onScreen: onScreen,
-      resolveVideo: (item) => originalReaderOf(_ref, item),
-    );
-    await service.originalScanOver(item.id);
+    // The scan comes back to its file for every chunk, and may wait its turn
+    // first. One the player downloaded stays in the player's cache till then.
+    final release = hasPlayableOriginal(item)
+        ? _ref
+              .read(networkVideoCacheProvider)
+              .hold(networkVideoUrl(item, original: true)!)
+        : null;
+    try {
+      await service.requestOriginal(
+        item,
+        location: location,
+        again: again,
+        onScreen: onScreen,
+        resolveVideo: (item) => originalReaderOf(_ref, item),
+      );
+      await service.originalScanOver(item.id);
+    } finally {
+      release?.call();
+    }
   }
 }
 

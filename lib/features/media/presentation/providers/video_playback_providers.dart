@@ -141,6 +141,30 @@ final videoPlaybackProvider = FutureProvider.family<VideoPlayback, MediaItem>(
   retry: (_, _) => null,
 );
 
+/// The playback the player holds for [item], once it is known; null when the
+/// player is downloading the video's original first, which can take as long
+/// as several GB do (issue #6158). For a reader that must not wait for that:
+/// it asks again once the player has opened.
+Future<VideoPlayback?> playbackUnlessDownloading(Ref ref, MediaItem item) {
+  final playback = ref.read(videoPlaybackProvider(item).future);
+  if (!hasPlayableOriginal(item)) return playback;
+  final original = networkVideoUrl(item, original: true)!;
+  final cache = ref.read(networkVideoCacheProvider);
+  final downloading = Completer<VideoPlayback?>();
+  void look() {
+    if (!downloading.isCompleted && cache.isDownloading(original)) {
+      downloading.complete(null);
+    }
+  }
+
+  final changes = cache.changes.listen((_) => look());
+  look();
+  return Future.any([
+    playback,
+    downloading.future,
+  ]).whenComplete(() => unawaited(changes.cancel()));
+}
+
 /// The original of a shared album's video, downloaded to play from disk;
 /// null when it could not be fetched, and the conversion plays instead.
 Future<String?> _originalFile(Ref ref, MediaItem item) async {

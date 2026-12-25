@@ -527,7 +527,8 @@ final videoFileReaderProvider =
         final resolving = ref.keepAlive();
         try {
           final access = ref.read(videoFileAccessProvider);
-          final playback = await ref.read(videoPlaybackProvider(held).future);
+          // Never waits for an original: the whole queue would wait with it.
+          final playback = await playbackUnlessDownloading(ref, held);
           if (playback is! FilePlayback) return null;
           final path = playback.path;
           return readerOfVersion(

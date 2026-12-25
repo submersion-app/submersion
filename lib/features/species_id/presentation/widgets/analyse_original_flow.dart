@@ -8,6 +8,7 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/services/video_version_rules.dart';
 import 'package:submersion/features/media/domain/value_objects/video_version.dart';
+import 'package:submersion/features/media/presentation/providers/network_video_providers.dart';
 import 'package:submersion/features/media/presentation/providers/video_quality_settings_providers.dart';
 import 'package:submersion/features/media/presentation/providers/video_version_providers.dart';
 import 'package:submersion/features/species_id/data/services/media_identification_service.dart';
@@ -59,6 +60,10 @@ class VersionScans {
     );
   }
 
+  /// How long the menu waits for the sizes: enough to read known ones back,
+  /// too short to notice.
+  static const _sizesWait = Duration(milliseconds: 150);
+
   /// The sizes, asked for when the video came on screen. A server slow to
   /// answer still has both versions: only their sizes are not known.
   Future<VideoVersionSizes?> _sizes() async {
@@ -68,10 +73,7 @@ class VersionScans {
     try {
       return await _container
           .read(provider.future)
-          .timeout(
-            const Duration(seconds: 2),
-            onTimeout: () => const VideoVersionSizes(),
-          );
+          .timeout(_sizesWait, onTimeout: () => const VideoVersionSizes());
     } on Object {
       return null;
     } finally {
@@ -106,6 +108,26 @@ class VersionScans {
           fresh: again,
           resolveVideo: _container.read(smallerCopyReaderProvider),
         );
+  }
+
+  /// Whether the player is downloading the original of this video to play
+  /// it, and so holds no file to scan yet.
+  bool get playerDownloads =>
+      hasPlayableOriginal(item) &&
+      _container
+          .read(networkVideoCacheProvider)
+          .isDownloading(networkVideoUrl(item, original: true)!);
+
+  /// Ends the original on its way, and has the scan it stopped go on while
+  /// its video is still [onScreen]: as an opening asks, not the diver.
+  void stopOriginal({required bool onScreen}) {
+    forgetOriginal();
+    if (!onScreen) return;
+    unawaited(
+      _container
+          .read(mediaIdentificationServiceProvider)
+          .request(item, location: location),
+    );
   }
 
   /// Ends the original on its way, or dismisses its failure.

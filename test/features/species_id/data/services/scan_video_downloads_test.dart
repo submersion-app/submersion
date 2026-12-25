@@ -2,7 +2,10 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
+import 'package:submersion/core/models/log_entry.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/media/domain/value_objects/video_version.dart';
 import 'package:submersion/features/species_id/data/services/scan_video_downloads.dart';
 
@@ -97,6 +100,43 @@ void main() {
       expect(File(aPath!).existsSync(), isTrue);
     },
   );
+
+  test('what is logged of a failure never holds the address, which on a '
+      'share opens the album', () async {
+    final seen = <LogEntry>[];
+    final sub = LoggerService.logStream.listen(seen.add);
+    addTearDown(sub.cancel);
+    final address = Uri.parse(
+      'https://nas.example.com/entry.cgi?passphrase=code1&_sharing_id=code1',
+    );
+    for (final failure in [
+      http.ClientException('Connection refused', address),
+      HttpException('Connection closed', uri: address),
+      http.ClientException('No video: HTTP 403, text/html'),
+    ]) {
+      await downloads.fetchOriginal('a1', () async => throw failure);
+    }
+    await pumpEventQueue();
+    final lines = seen.map((e) => e.message).join('\n');
+    expect(lines, isNot(contains('code1')));
+    expect(lines, isNot(contains('nas.example.com')));
+    // Our own words carry no address, and say what went wrong.
+    expect(lines, contains('HTTP 403'));
+  });
+
+  test('what an earlier run left can be cleared without a download, and '
+      'never what this one has downloaded', () async {
+    final left = File(p.join(root.path, 'videos', 'original_old.mp4'));
+    await left.create(recursive: true);
+
+    await downloads.clearLeftovers();
+    expect(left.existsSync(), isFalse);
+    expect(opened, isEmpty);
+
+    final path = await downloads.fetchOriginal('a1', server('a1', [1, 2, 3]));
+    await downloads.clearLeftovers();
+    expect(File(path!).existsSync(), isTrue);
+  });
 
   test('downloads of two videos at once both stay accounted for', () async {
     final a = downloads.readerFor('a1', server('a1', [1, 2, 3]));

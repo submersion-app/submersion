@@ -22,9 +22,11 @@ import 'package:submersion/features/media/domain/entities/media_source_type.dart
 import 'package:submersion/features/media/domain/value_objects/video_version.dart';
 import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media/presentation/providers/network_video_providers.dart';
+import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
 import 'package:submersion/features/media/presentation/providers/video_quality_settings_providers.dart';
 import 'package:submersion/features/media/presentation/providers/video_version_providers.dart';
+import 'package:submersion/features/media/presentation/widgets/original_download_view.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 
 import '../../../../helpers/marine_life_id_off.dart';
@@ -221,10 +223,12 @@ void main() {
       smaller: 10,
       original: 4080218931,
     ),
+    bool filesAsInTheApp = false,
   }) async {
     await pumpVideoViewer(
       tester,
       prefs,
+      resolvedFile: filesAsInTheApp ? offDeviceFilePath : null,
       platform: players,
       mediaList: items ?? [item ?? _immich()],
       overrides: <Override>[
@@ -346,6 +350,17 @@ void main() {
       expect(players.source, _playback);
       expect(label('Auto'), findsOneWidget);
     });
+
+    testWidgets('leaves the space bar playing and pausing the video', (
+      tester,
+    ) async {
+      await pump(tester);
+      await pick(tester, 'original');
+      await act(tester, () => tester.sendKeyEvent(LogicalKeyboardKey.space));
+      expect(players.playingNow, {2});
+      // A player still playing asks for its position on a timer.
+      await act(tester, () => tester.pumpWidget(const SizedBox()));
+    });
   });
 
   group('an original that does not play', () {
@@ -358,6 +373,29 @@ void main() {
       expect(players.sources, [_playback, _uploaded, _playback]);
       expect(label('Auto'), findsOneWidget);
       expect(find.text(_failedNotice), findsOneWidget);
+    });
+
+    testWidgets('that never opens can be left for the smaller copy', (
+      tester,
+    ) async {
+      await pump(tester);
+      final gate = players.readyGate = Completer<void>();
+      await pick(tester, 'original');
+      expect(players.source, _uploaded);
+      await tester.runAsync(
+        () => Future<void>.delayed(OriginalDownloadView.offerAfter),
+      );
+      await tester.pump();
+      players.readyGate = null;
+      await act(tester, () => tester.tap(find.text('Play smaller copy')));
+      expect(players.source, _playback);
+      expect(label('Auto'), findsOneWidget);
+      expect(find.text(_failedNotice), findsNothing);
+
+      // The original answering after all is let go again.
+      await act(tester, () async => gate.complete());
+      expect(players.released, {1, 2});
+      expect(label('Auto'), findsOneWidget);
     });
 
     testWidgets('is not said when only the default asked for it', (
@@ -415,6 +453,35 @@ void main() {
       expect(find.text(_failedNotice), findsNothing);
       expect(cache.progressOf(_original), isNull);
     });
+
+    for (final (how, setting) in [
+      ('picked by hand', PlayOriginals.never),
+      ('played by default', PlayOriginals.always),
+    ]) {
+      testWidgets('$how leads back to the conversion on Auto', (tester) async {
+        await pump(
+          tester,
+          item: _synology,
+          setting: setting,
+          filesAsInTheApp: true,
+        );
+        await arrive(tester);
+        if (setting == PlayOriginals.never) {
+          await pick(tester, 'original');
+          await arrive(tester);
+        }
+        expect(players.source, contains(cachedName));
+        expect(label('Original'), findsOneWidget);
+
+        await pick(tester, 'auto');
+        if (setting == PlayOriginals.always) await arrive(tester);
+        expect(
+          players.source,
+          contains(NetworkVideoCache.fileNameOf(_conversion)),
+        );
+        expect(label('Auto'), findsOneWidget);
+      });
+    }
 
     testWidgets('that is here but will not open plays the conversion', (
       tester,

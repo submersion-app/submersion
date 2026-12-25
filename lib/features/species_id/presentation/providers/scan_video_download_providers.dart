@@ -18,8 +18,7 @@ import 'package:submersion/features/species_id/data/services/video_identificatio
 /// recently used), in the app's own regenerable cache folder: never the
 /// system's shared temporary one, which a hardened macOS build is denied
 /// (issue #509) and other users of a Linux machine share. Removed with the
-/// app's providers, and what a killed app left at the next run's first
-/// download.
+/// app's providers, and what a killed app left at the next start.
 final scanVideoDownloadsProvider = Provider<ScanVideoDownloads>((ref) {
   final downloads = ScanVideoDownloads(
     root: () async => (await cacheLocation()).scanVideos.path,

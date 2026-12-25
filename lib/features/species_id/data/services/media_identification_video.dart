@@ -29,6 +29,10 @@ extension _VideoScanning on MediaIdentificationService {
       // It starts over what the smaller copy found, and never what there
       // is nothing of.
       job.fresh = run != null && (job.fresh || !ofOriginal);
+    } else if (ofOriginal && job.pickedReader != null) {
+      // The smaller copy picked by name is read, whatever else the
+      // original's results would need.
+      job.fresh = true;
     }
     // A fresh request scans from the start whatever the video needs.
     final action = job.fresh
@@ -92,7 +96,9 @@ extension _VideoScanning on MediaIdentificationService {
       case VideoRefreshAction.rescan:
         // The app never puts the smaller copy's results in place of the
         // original's by itself (issue #6158).
-        if (ofOriginal && !job.fresh && !job.asked) return false;
+        if (ofOriginal && !job.original && !job.fresh && !job.asked) {
+          return false;
+        }
         final reader = await _readerFor(job);
         if (reader == null) return false;
         return _startOver(
@@ -159,9 +165,14 @@ extension _VideoScanning on MediaIdentificationService {
       runId: runId,
       namingBars: NamingBars.fromNaming(manifest.naming),
     );
-    if (_databaseGeneration() != generation) return false;
     final original = readsOriginal(reader);
     await _originalScans?.started(runId, original: original);
+    // Last before anything is stored: another logbook may have been opened
+    // during any wait above.
+    if (_databaseGeneration() != generation) {
+      await _originalScans?.replaced(runId);
+      return false;
+    }
     await _identifications.storeRun(
       start,
       insert: const [],

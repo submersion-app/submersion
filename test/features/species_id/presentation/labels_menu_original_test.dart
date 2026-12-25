@@ -1,13 +1,19 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/testing.dart';
 import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/media_store/network_status_service.dart';
+import 'package:submersion/features/media/data/services/network_video_cache.dart';
 import 'package:submersion/features/media/data/synology/synology_share_link.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/domain/value_objects/video_version.dart';
+import 'package:submersion/features/media/presentation/providers/network_video_providers.dart';
 import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/video_quality_settings_providers.dart';
 import 'package:submersion/features/media/presentation/providers/video_version_providers.dart';
@@ -29,10 +35,26 @@ final _link = SynologyShareLink.tryParseShareLink(
   Uri.parse('https://nas.example.com:5001/mo/sharing/code1'),
 )!;
 
+/// A cache in which the player is downloading an original, or not.
+class _PlayerCache extends NetworkVideoCache {
+  _PlayerCache()
+    : super(
+        client: MockClient((_) => throw UnimplementedError()),
+        directory: () async => Directory.systemTemp,
+        headersFor: (_) async => null,
+      );
+
+  bool downloading = false;
+
+  @override
+  bool isDownloading(Uri url) => downloading;
+}
+
 /// Choosing which version of a server video to analyse (issue #6158).
 void main() {
   late RecordingIdentificationService service;
   late RecordingScanLane lane;
+  late _PlayerCache playerCache;
 
   /// The item the viewer shows, or null when it is closed.
   late ValueNotifier<MediaItem?> shown;
@@ -48,6 +70,7 @@ void main() {
     addTearDown(resetMarineLifeIdEnabled);
     service = RecordingIdentificationService();
     lane = RecordingScanLane();
+    playerCache = _PlayerCache();
     shown = ValueNotifier(video);
     addTearDown(shown.dispose);
   });
@@ -60,6 +83,7 @@ void main() {
     bool originalByDefault = false,
     bool originalHere = false,
     VideoVersionSizes? versions = sizes,
+    Future<VideoVersionSizes?>? answer,
     NetworkKind network = NetworkKind.cellular,
     Locale locale = const Locale('en'),
   }) async {
@@ -74,7 +98,8 @@ void main() {
           originalHereProvider(video).overrideWith((ref) async => originalHere),
           videoVersionSizesProvider(
             video,
-          ).overrideWith((ref) async => versions),
+          ).overrideWith((ref) => answer ?? Future.value(versions)),
+          networkVideoCacheProvider.overrideWithValue(playerCache),
           scanAtOriginalProvider.overrideWith(
             (ref) => ScanAtOriginalNotifier.unstored(originalByDefault),
           ),
@@ -202,6 +227,28 @@ void main() {
     expect(lane.asked, isEmpty);
   });
 
+  testWidgets('Analyse reads the smaller copy while the player downloads '
+      'the original', (tester) async {
+    await show(tester);
+    playerCache.downloading = true;
+    await openMenu(tester);
+    await pick(tester, 'analyse');
+    expect(service.requested, ['v1']);
+    expect(service.byHand, [true]);
+    expect(service.resolvers.single, isNotNull);
+  });
+
+  testWidgets('opens at once while a slow server has not said the '
+      'sizes', (tester) async {
+    await show(tester, answer: Completer<VideoVersionSizes?>().future);
+    await tester.tap(find.text('labels'));
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pumpAndSettle(const Duration(milliseconds: 50));
+    expect(entry('analyse'), findsOneWidget);
+    expect(entry('analyse_other'), findsOneWidget);
+    expect(find.textContaining('GB'), findsNothing);
+  });
+
   group('with the original as default', () {
     testWidgets('Analyse downloads it at once on Wi-Fi', (tester) async {
       await show(
@@ -306,6 +353,9 @@ void main() {
       expect(enabled(tester, 'analyse'), isFalse);
       await pick(tester, 'stop_original');
       expect(lane.stopped, ['v1']);
+      // What the original stopped goes on, as it began: on opening.
+      expect(service.requested, ['v1']);
+      expect(service.byHand, [false]);
     });
 
     testWidgets('downloading: how far it has got', (tester) async {

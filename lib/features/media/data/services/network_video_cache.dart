@@ -70,6 +70,9 @@ class NetworkVideoCache {
   final _transfers = <String, CancellableTransfer>{};
   final _changes = StreamController<void>.broadcast();
 
+  /// How many readers hold each video, by its file's name ([hold]).
+  final _holds = <String, int>{};
+
   /// Fires when a video's download starts, reaches another whole percent, or
   /// ends.
   Stream<void> get changes => _changes.stream;
@@ -84,6 +87,24 @@ class NetworkVideoCache {
   /// Ends the download of the video at [url] at once, if one is under way:
   /// everyone waiting on it gets null, and its partial file goes.
   void cancel(Uri url) => _transfers[_keyOf(url)]?.cancel();
+
+  /// Keeps the video at [url] here until the answer is called, for a reader
+  /// that comes back to its file: the cleanup passes it over.
+  void Function() hold(Uri url) {
+    final name = fileNameOf(url);
+    _holds.update(name, (n) => n + 1, ifAbsent: () => 1);
+    var held = true;
+    return () {
+      if (!held) return;
+      held = false;
+      final left = _holds[name]! - 1;
+      if (left > 0) {
+        _holds[name] = left;
+      } else {
+        _holds.remove(name);
+      }
+    };
+  }
 
   /// Where [fileFor] keeps the video at [url], whether or not it is there:
   /// downloads nothing. A Find species run that downloads only to look
@@ -339,7 +360,7 @@ class NetworkVideoCache {
   Future<void> _evicting = Future<void>.value();
 
   /// Deletes the least recently used files until the directory fits
-  /// [maxBytes], never [keep] (the file about to play). One cleanup at a
+  /// [maxBytes], never [keep] (the file about to play) nor one held. One cleanup at a
   /// time: two downloads finishing together would otherwise each count
   /// from the same listing, and the second, finding files already gone,
   /// would delete far more than needed.
@@ -358,7 +379,7 @@ class NetworkVideoCache {
         ..sort((a, b) => stats[a]!.modified.compareTo(stats[b]!.modified));
       for (final f in oldestFirst) {
         if (total <= maxBytes) break;
-        if (f.path == keep) continue;
+        if (f.path == keep || _holds.containsKey(p.basename(f.path))) continue;
         // A file still open (a player on Windows) refuses; the next one
         // may not, so one refusal does not end the cleanup.
         try {

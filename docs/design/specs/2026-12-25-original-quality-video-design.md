@@ -120,6 +120,9 @@ to lead back to the conversion, which today it does not.
 loading state shows how far it has got and offers "Play smaller copy", which
 cancels the download (call). Leaving the viewer lets it finish, as now.
 
+An Immich original streams, so it has no progress to show. One that has not
+started after two seconds gets the same way out under the spinner.
+
 ## Scanning
 
 **Menu.** The labels menu has its Analyse item, which reads the default
@@ -163,7 +166,7 @@ the scan finishes. What is recorded is the version really read.
   as an ordinary Analyse.
 - A scan of an original left part way carries on only from the original, and
   only if that file is still here. A scan download does not outlive the app's
-  run, so after a restart the video reads as partly analysed until the diver
+  run (what a killed app left is cleared at the next start), so after a restart the video reads as partly analysed until the diver
   taps Analyse.
 - A Find species run leaves a video scanned from the original alone, finished
   or not, and does not count it as work to do.

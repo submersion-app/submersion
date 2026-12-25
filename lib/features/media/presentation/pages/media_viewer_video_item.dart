@@ -102,6 +102,10 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
   String? _error;
   final FocusNode _focusNode = FocusNode();
 
+  /// Whether the load under way streams an original, which may be slow to
+  /// start: the loading state then offers the smaller copy.
+  bool _streamingOriginal = false;
+
   /// Bumped whenever a load starts or the page leaves the screen, so a load
   /// that finishes after its page moved on knows to release its player.
   int _loadGeneration = 0;
@@ -151,6 +155,7 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
     _controller = null;
     _isInitialized = false;
     _isLoading = true;
+    _streamingOriginal = false;
     _error = null;
     _opener?.dispose();
     _opener = null;
@@ -209,19 +214,27 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
     if (value != null) {
       _resume = (at: value.position, play: value.isPlaying);
     }
-    ref.read(chosenVideoVersionProvider(widget.item.id).notifier).state =
-        version;
+    final mediaId = widget.item.id;
+    // No version is open from here on. Left at the original, it would have
+    // the smaller copy's file resolve to the original again.
+    ref.read(openVideoVersionProvider(mediaId).notifier).state = null;
+    ref.read(chosenVideoVersionProvider(mediaId).notifier).state = version;
     _release();
+    // Letting the player go gave up the keyboard; the next one takes it.
+    _focusTaken = false;
     setState(() {});
     _initializeVideo();
   }
 
-  /// Gives up on an original still downloading. The choice comes first: the
-  /// playback waiting on that download is then no longer wanted, and does
-  /// not take its end for a failure.
-  void _playSmallerInstead(Uri original) {
+  /// Gives up on an original still opening, or still downloading from
+  /// [original]. The choice comes first: the playback waiting on that
+  /// download is then no longer wanted, and does not take its end for a
+  /// failure.
+  void _playSmallerInstead(Uri? original) {
     _switchVersion(VideoVersion.smaller);
-    ref.read(networkVideoCacheProvider).cancel(original);
+    if (original != null) {
+      ref.read(networkVideoCacheProvider).cancel(original);
+    }
   }
 
   /// The original did not play and the smaller copy does instead. Said only
@@ -300,6 +313,12 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
       openingOriginalFile =
           playback is FilePlayback &&
           isOriginalCopy(widget.item, playback.path);
+      if (playback is StreamPlayback &&
+          playback.candidates.length > 1 &&
+          playback.candidates.first.tier == ServedTier.original &&
+          widget.item.sourceType == MediaSourceType.serviceConnector) {
+        setState(() => _streamingOriginal = true);
+      }
       // The opener releases every player that fails to start, so a throw
       // below leaves no native decoder or texture behind.
       final opener = VideoPlaybackOpener(
@@ -475,7 +494,7 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
           chosen != VideoVersion.smaller && hasPlayableOriginal(widget.item)
           ? networkVideoUrl(widget.item, original: true)
           : null;
-      if (original != null) {
+      if (original != null || _streamingOriginal) {
         return OriginalDownloadView(
           url: original,
           onPlaySmaller: () => _playSmallerInstead(original),
