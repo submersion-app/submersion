@@ -95,6 +95,8 @@ String changeLogStoredLabel(AppLocalizations l, String label) =>
       ChangeLogLabels.removeGearPhotos => l.changeLog_label_removeGearPhotos,
       ChangeLogLabels.visibilityReRate => l.changeLog_label_visibilityReRate,
       ChangeLogLabels.databaseRepair => l.changeLog_label_databaseRepair,
+      ChangeLogLabels.autoSiteLink => l.changeLog_label_autoSiteLink,
+      ChangeLogLabels.undoAutoSiteLink => l.changeLog_label_undoAutoSiteLink,
       _ => label,
     };
 

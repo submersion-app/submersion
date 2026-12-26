@@ -42340,6 +42340,53 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_siteMatch_relaxed => '宽松';
 
   @override
+  String settings_siteMatch_levelWithDistance(String level, String distance) {
+    return '$level ($distance)';
+  }
+
+  @override
+  String get settings_siteMatch_autoAssign_title => '自动分配潜点';
+
+  @override
+  String get settings_siteMatch_autoAssign_subtitle =>
+      '从潜水电脑下载后，将每次新潜水关联到匹配距离内最近的自有潜点';
+
+  @override
+  String get settings_siteMatch_usePhone_title => '使用手机位置';
+
+  @override
+  String get settings_siteMatch_usePhone_subtitle =>
+      '用于下载中最新的一次潜水：在过去 3 小时内结束且潜水电脑未记录位置';
+
+  @override
+  String get siteMatchReview_sourcePhone => '来自手机位置';
+
+  @override
+  String importSummary_autoSites_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已自动将 $count 次潜水关联到潜点',
+      one: '已自动将 1 次潜水关联到潜点',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importSummary_autoSites_entry(String site, String distance) {
+    return '$site ($distance)';
+  }
+
+  @override
+  String get importSummary_autoSites_undo => '撤销';
+
+  @override
+  String get importSummary_autoSites_undone => '已撤销自动潜点关联';
+
+  @override
+  String get importSummary_autoSites_undoFailed => '无法撤销潜点关联';
+
+  @override
   String get settings_dataSources_header => 'Apple HealthKit 集成';
 
   @override
@@ -67071,6 +67118,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get changeLog_label_visibilityReRate => '已按旅行标准重新评定能见度';
+
+  @override
+  String get changeLog_label_autoSiteLink => '已将下载的潜水关联到最近的潜点';
+
+  @override
+  String get changeLog_label_undoAutoSiteLink => '已撤销自动潜点关联';
 
   @override
   String get changeLog_label_updatePlannedDives => '已更新计划潜水';

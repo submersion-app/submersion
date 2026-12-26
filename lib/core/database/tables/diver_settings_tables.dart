@@ -557,6 +557,16 @@ class DiverSettings extends Table with DiverSettingsLeadingColumns {
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
 
+  /// v700: a dive computer download links its new dives to the nearest own
+  /// site (issue #5967).
+  BoolColumn get autoAssignSiteOnDownload =>
+      boolean().withDefault(const Constant(true))();
+
+  /// v700: the automatic site link may use the phone's position (issue
+  /// #5967).
+  BoolColumn get usePhoneLocationForSite =>
+      boolean().withDefault(const Constant(true))();
+
   /// Hybrid Logical Clock for cross-device conflict resolution
   /// (nullable: rows written before HLC rollout fall back to updatedAt).
   TextColumn get hlc => text().nullable()();

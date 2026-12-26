@@ -248,5 +248,21 @@ void main() {
       expect(ids, isNot(contains('dismissed')));
       expect(ids, isNot(contains('nothing')));
     });
+
+    // Issue #5967: a dive placed only by the phone during a download.
+    test('counts a dive the caller holds a point for as positioned', () async {
+      await insertSite('sited', lat: 1, lng: 2);
+      await insertDive('phone-only');
+      await insertDive('no-point');
+      await insertDive('phone-but-sited', siteId: 'sited');
+
+      final ids = (await repo.getDivesNeedingSiteMatch(
+        alsoPositioned: const ['phone-only', 'phone-but-sited'],
+      )).map((d) => d.id);
+
+      expect(ids, contains('phone-only'));
+      expect(ids, isNot(contains('no-point')));
+      expect(ids, isNot(contains('phone-but-sited')));
+    });
   });
 }

@@ -5,9 +5,13 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_sites/data/services/site_matching_service.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/dive_sites/domain/matching/match_thresholds.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/download_phone_points_provider.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_suggestion_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_of_diver.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 class SiteMatchReviewState {
   final bool isLoading;
@@ -71,26 +75,41 @@ class SiteMatchReviewState {
 }
 
 class SiteMatchReviewNotifier extends StateNotifier<SiteMatchReviewState> {
-  SiteMatchReviewNotifier(this._ref, this._diveIds, {bool autoInit = true})
-    : super(const SiteMatchReviewState()) {
+  SiteMatchReviewNotifier(
+    this._ref,
+    this._diveIds, {
+    String? diverId,
+    bool autoInit = true,
+  }) : _diverId = diverId,
+       super(const SiteMatchReviewState()) {
     if (autoInit) _init();
   }
 
   final Ref _ref;
   final List<String>? _diveIds;
+
+  /// The profile the dives belong to; null for the active one.
+  final String? _diverId;
   SiteMatchingService? _service;
 
   Future<void> _init() async {
     try {
-      final diverId = await _ref.read(validatedCurrentDiverIdProvider.future);
+      final diverId =
+          _diverId ?? await _ref.read(validatedCurrentDiverIdProvider.future);
       final diveRepo = _ref.read(diveRepositoryProvider);
 
       final dives = await diveRepo.getDivesNeedingSiteMatch(
         diverId: diverId,
         limitToIds: _diveIds,
+        // Dives this session's downloads placed by the phone (issue #5967).
+        alsoPositioned: _ref.read(downloadPhonePointsProvider).keys,
       );
 
-      _service = _ref.read(siteMatchingServiceFactoryProvider)(diverId);
+      final thresholds = await _thresholdsOfDiver();
+      _service = _ref.read(siteMatchingServiceFactoryProvider)(
+        diverId,
+        thresholds: thresholds,
+      );
 
       final proposals = await _service!.computeProposals(dives);
       if (!mounted) return;
@@ -126,6 +145,20 @@ class SiteMatchReviewNotifier extends StateNotifier<SiteMatchReviewState> {
         errorMessage: 'Matching failed: $e',
       );
     }
+  }
+
+  /// The thresholds of the profile the dives were written to, the default
+  /// ones when its settings cannot be read; null for the active profile.
+  Future<MatchThresholds?> _thresholdsOfDiver() async {
+    if (_diverId == null) return null;
+    final settings =
+        await settingsOfDiver(
+          _ref.read,
+          _diverId,
+          fallbackNote: 'matching its dives with the default sensitivity',
+        ) ??
+        const AppSettings();
+    return settings.siteMatchSensitivity.thresholds;
   }
 
   void focusDive(String diveId) =>
@@ -227,18 +260,27 @@ class SiteMatchReviewNotifier extends StateNotifier<SiteMatchReviewState> {
   }
 }
 
+/// The review of the given dives, or of the active profile's whole eligible
+/// backlog for null.
 final siteMatchReviewProvider = StateNotifierProvider.autoDispose
-    .family<SiteMatchReviewNotifier, SiteMatchReviewState, List<String>?>(
-      (ref, diveIds) => SiteMatchReviewNotifier(ref, diveIds),
+    .family<SiteMatchReviewNotifier, SiteMatchReviewState, ImportedDiveIds?>(
+      (ref, dives) =>
+          SiteMatchReviewNotifier(ref, dives?.ids, diverId: dives?.diverId),
     );
 
-/// Value-equality key for [eligibleImportedDivesProvider] so the autoDispose
-/// family caches by the id set's contents (deep `==`), not list identity.
+/// Value-equality key for [eligibleImportedDivesProvider] and
+/// [siteMatchReviewProvider] so the autoDispose families cache by the id
+/// set's contents (deep `==`), not list identity.
 class ImportedDiveIds extends Equatable {
-  const ImportedDiveIds(this.ids);
+  const ImportedDiveIds(this.ids, {this.diverId});
   final List<String> ids;
+
+  /// The profile the dives belong to, when an import wrote them to one the
+  /// app is not showing; null for the active one.
+  final String? diverId;
+
   @override
-  List<Object?> get props => [ids];
+  List<Object?> get props => [ids, diverId];
 }
 
 /// Of the given imported dive ids, which are eligible for site matching
@@ -251,9 +293,14 @@ class ImportedDiveIds extends Equatable {
 final eligibleImportedDivesProvider = FutureProvider.autoDispose
     .family<List<String>, ImportedDiveIds>((ref, arg) async {
       if (arg.ids.isEmpty) return const [];
-      final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
+      final diverId =
+          arg.diverId ?? await ref.read(validatedCurrentDiverIdProvider.future);
       final dives = await ref
           .read(diveRepositoryProvider)
-          .getDivesNeedingSiteMatch(diverId: diverId, limitToIds: arg.ids);
+          .getDivesNeedingSiteMatch(
+            diverId: diverId,
+            limitToIds: arg.ids,
+            alsoPositioned: ref.read(downloadPhonePointsProvider).keys,
+          );
       return dives.map((d) => d.id).toList();
     });
