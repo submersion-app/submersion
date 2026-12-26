@@ -187,6 +187,18 @@ void main() {
     expect(edited['c2']!.usedOnDives, 2);
   });
 
+  test('a cylinder made a hose in the edit gives its fill back', () {
+    final card = fillCard(capacity: 1);
+    const stored = DiveTank(id: 'a', fillCardId: 'c1', fillCardFills: 1);
+    // The editor keeps the card on a hose, so switching back restores it.
+    final edited = fillCardUsagesInEdit(
+      {'c1': used(card, 1)},
+      stored: const [stored],
+      working: [stored.copyWith(role: TankRole.surfaceSupply)],
+    );
+    expect(edited['c1']!.left, 1);
+  });
+
   test('a tank is listed the cards it can use, and the one it has', () {
     final spent = fillCard(id: 'spent', name: 'Spent', capacity: 1);
     final open = fillCard(id: 'open', name: 'Open');
@@ -253,6 +265,15 @@ void main() {
     test('a card with no price per fill adds fills and no money', () {
       final result = share([on('c1', 2)], [fillCard(capacity: null, price: 9)]);
       expect(result.fills, 2);
+      expect(result.byCurrency, isEmpty);
+    });
+
+    test('a hose adds nothing, whatever card it still names', () {
+      final result = share(
+        [on('c1', 1).copyWith(role: TankRole.surfaceSupply)],
+        [fillCard(price: 80)],
+      );
+      expect(result.fills, 0);
       expect(result.byCurrency, isEmpty);
     });
 

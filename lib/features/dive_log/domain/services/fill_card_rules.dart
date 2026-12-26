@@ -82,6 +82,10 @@ List<EquipmentItem> fillCardsForTank(
 /// [usages] as they will be once a dive's edit is saved: the fills its
 /// [stored] tanks took are replaced by those its [working] tanks take. Two
 /// cylinders of one edit then cannot both be offered a card's last fill.
+///
+/// A hose takes no fill (issue #5753): a cylinder made one in this edit
+/// still names its card, so that changing it back restores it, until the
+/// save clears it.
 Map<String, FillCardUsage> fillCardUsagesInEdit(
   Map<String, FillCardUsage> usages, {
   required Iterable<DiveTank> stored,
@@ -90,7 +94,7 @@ Map<String, FillCardUsage> fillCardUsagesInEdit(
   final change = <String, int>{};
   void count(Iterable<DiveTank> tanks, int sign) {
     for (final tank in tanks) {
-      if (tank.fillCardId case final card?) {
+      if (tank.fillCardId case final card? when tank.role.isCylinder) {
         change[card] = (change[card] ?? 0) + sign * (tank.fillCardFills ?? 1);
       }
     }
@@ -182,7 +186,8 @@ typedef DiveFillShare = ({int fills, Map<String, double> byCurrency});
 
 /// The [DiveFillShare] of a dive's [tanks], from the [usages] of the cards
 /// they name. A card with no price per fill adds its fills and no money; a
-/// card not in [usages] is no card.
+/// card not in [usages] is no card, and a hose takes no fill, whatever card
+/// it still names ([fillCardUsagesInEdit]).
 DiveFillShare diveFillShare(
   Iterable<DiveTank> tanks,
   Map<String, FillCardUsage> usages,
@@ -191,7 +196,7 @@ DiveFillShare diveFillShare(
   final byCurrency = <String, double>{};
   for (final tank in tanks) {
     final usage = usages[tank.fillCardId];
-    if (usage == null) continue;
+    if (usage == null || !tank.role.isCylinder) continue;
     final taken = tank.fillCardFills ?? 1;
     fills += taken;
     if (usage.pricePerFill case final price?) {

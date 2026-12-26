@@ -98,4 +98,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('gear c1'), findsOneWidget);
   });
+
+  testWidgets('a cylinder made a hose in the edit names no card', (
+    tester,
+  ) async {
+    await pump(tester, const [
+      DiveTank(
+        id: 'a',
+        role: TankRole.surfaceSupply,
+        fillCardId: 'c1',
+        fillCardFills: 1,
+      ),
+    ]);
+    expect(find.textContaining('Trimix card'), findsNothing);
+  });
 }

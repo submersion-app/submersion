@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart' show DiversCompanion;
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/database_service.dart';
@@ -8,6 +9,7 @@ import 'package:submersion/features/dive_log/data/services/diver_gas_switch_writ
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_gas_switch_sitting.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tank_rules.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tanks_card_editor.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tanks_fields.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/edit_sections/tank_row.dart';
@@ -131,6 +133,31 @@ void main() {
     await tester.tap(find.text('Use').first);
     await tester.pumpAndSettle();
     expect(suggestion, findsNothing);
+  });
+
+  testWidgets('a cylinder made a hose hands the last fill to another', (
+    tester,
+  ) async {
+    const a = DiveTank(
+      id: 'a',
+      gasMix: ean32,
+      fillCardId: 'c1',
+      fillCardFills: 1,
+    );
+    const b = DiveTank(id: 'b', gasMix: ean32, order: 1);
+    final controller = await pumpEditor(
+      tester,
+      diveWith(const [a, b]),
+      cards: {fillCard(capacity: 1): 1},
+    );
+    expect(suggestion, findsNothing);
+
+    setTanks(controller.session!, [
+      a.copyWith(role: TankRole.surfaceSupply),
+      b,
+    ]);
+    await tester.pumpAndSettle();
+    expect(find.text('Use Nitrox card? (1 of 1 left)'), findsOneWidget);
   });
 
   testWidgets('a declined offer stays away for the sitting', (tester) async {

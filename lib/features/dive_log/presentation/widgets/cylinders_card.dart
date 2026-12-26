@@ -672,7 +672,9 @@ class CylindersCard extends ConsumerWidget {
             tripCylinderTankLine(l10n, slotLabel),
             key: Key('tank-trip-cylinder-${tank.id}'),
           ),
-        if (tank.fillCardId != null) TankFillCardLine(tank: tank),
+        // One made a hose in the open edit names its card until the save.
+        if (tank.fillCardId != null && tank.role.isCylinder)
+          TankFillCardLine(tank: tank),
         if (nameDerivedRole) _roleFromTransmitterNameLine(context, tank),
         if (serial != null)
           Wrap(
