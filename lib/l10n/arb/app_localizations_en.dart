@@ -40185,6 +40185,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trips_list_inProgress => 'In progress';
 
   @override
+  String trips_list_currentSection(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Current Trips',
+      one: 'Current Trip',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trips_list_pastSection => 'Past Trips';
 
   @override
@@ -75736,6 +75747,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lakeMap_error_noPack => 'No lake data is available.';
+
+  @override
+  String get lakeMap_pack_loading => 'Loading lake data…';
+
+  @override
+  String get lakeMap_pack_loadFailed =>
+      'The lake data could not be loaded. Check the connection and try again.';
 
   @override
   String get lakeMap_error_unsupported =>

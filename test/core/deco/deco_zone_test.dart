@@ -3,8 +3,6 @@ import 'package:submersion/core/deco/deco_model.dart';
 import 'package:submersion/core/deco/deco_zone.dart';
 import 'package:submersion/core/deco/entities/breathing_config.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
-import 'package:submersion/core/deco/vpm_b.dart';
-import 'package:submersion/core/deco/vpm_b_algorithm.dart';
 
 const _trimix = OpenCircuit(fO2: 0.18, fHe: 0.45);
 
@@ -27,17 +25,6 @@ void main() {
     expect(
       decoZoneMetersFor([1.0, 5.0, 3.0], DiveEnvironment.standard),
       closeTo(41.36, 0.01),
-    );
-  });
-
-  test('the other gases are 102 mmHg, as in the VPM-B port', () {
-    const settings = VpmBSettings(
-      criticalRadiusN2Microns: 1,
-      criticalRadiusHeMicrons: 1,
-    );
-    expect(
-      decoZoneOtherGasesBar,
-      closeTo(settings.pressureOtherGasesMmHg / 760 * 1.01325, 1e-12),
     );
   });
 
@@ -79,56 +66,5 @@ void main() {
       low.decoZoneMeters(_dive(low)),
       closeTo(high.decoZoneMeters(_dive(high)), 1e-9),
     );
-  });
-
-  test('VpmB reads its own tensions', () {
-    final model = VpmB();
-    final state = _dive(model) as VpmBState;
-    var leading = 0.0;
-    for (var i = 0; i < state.heliumPressure.length; i++) {
-      final sum = state.heliumPressure[i] + state.nitrogenPressure[i];
-      if (sum > leading) leading = sum;
-    }
-    expect(
-      model.decoZoneMeters(state),
-      closeTo(leading + decoZoneOtherGasesBar * 10 - 10, 1e-9),
-    );
-  });
-
-  test('the ascent crosses the zone within 1 m of the VPM-B port', () {
-    final algorithm = VpmBAlgorithm(VpmBSettings.forConservatism(3))
-      ..initializeToSurface();
-    const mix = VpmGasMix(fN2: 0.37, fHe: 0.45);
-    algorithm
-      ..applyDepthChange(0, 60, 18, mix)
-      ..applyConstantDepth(60, 25, mix)
-      ..runAscent(
-        const [mix],
-        const [
-          VpmAscentChange(
-            startingDepth: 60,
-            mixNumber: 1,
-            rate: -9,
-            stepSize: 3,
-          ),
-        ],
-      );
-
-    final model = BuhlmannGf();
-    var state = _dive(model);
-    var depth = 60.0;
-    while (depth >= model.decoZoneMeters(state)) {
-      state = model.applySegment(
-        state,
-        DecoSegment(
-          startDepth: depth,
-          endDepth: depth - 0.15,
-          durationSeconds: 1,
-        ),
-        _trimix,
-      );
-      depth -= 0.15;
-    }
-    expect(depth, closeTo(algorithm.depthStartOfDecoZone, 1));
   });
 }

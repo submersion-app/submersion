@@ -39860,6 +39860,17 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trips_list_inProgress => 'בעיצומו';
 
   @override
+  String trips_list_currentSection(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'הטיולים הנוכחיים',
+      one: 'הטיול הנוכחי',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trips_list_pastSection => 'טיולים קודמים';
 
   @override
@@ -75319,6 +75330,13 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get lakeMap_error_noPack => 'אין נתוני אגם זמינים.';
+
+  @override
+  String get lakeMap_pack_loading => 'טוען נתוני אגמים…';
+
+  @override
+  String get lakeMap_pack_loadFailed =>
+      'לא ניתן לטעון את נתוני האגמים. בדקו את החיבור ונסו שוב.';
 
   @override
   String get lakeMap_error_unsupported =>

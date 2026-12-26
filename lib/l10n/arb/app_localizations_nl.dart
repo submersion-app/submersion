@@ -40582,6 +40582,17 @@ class AppLocalizationsNl extends AppLocalizations {
   String get trips_list_inProgress => 'Bezig';
 
   @override
+  String trips_list_currentSection(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Huidige reizen',
+      one: 'Huidige reis',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trips_list_pastSection => 'Afgelopen reizen';
 
   @override
@@ -76430,6 +76441,13 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get lakeMap_error_noPack => 'Geen meergegevens beschikbaar.';
+
+  @override
+  String get lakeMap_pack_loading => 'Merengegevens worden geladen…';
+
+  @override
+  String get lakeMap_pack_loadFailed =>
+      'De merengegevens konden niet worden geladen. Controleer de verbinding en probeer het opnieuw.';
 
   @override
   String get lakeMap_error_unsupported =>

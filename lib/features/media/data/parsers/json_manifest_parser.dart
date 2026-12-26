@@ -117,6 +117,4 @@ class JsonManifestParser {
 /// Top-level wrapper for `compute()` dispatch when the JSON body exceeds
 /// 64 KB. Parser is stateless so this is safe.
 // coverage:ignore-start
-ManifestParseResult parseJsonManifestIsolate(String body) =>
-    JsonManifestParser().parse(body);
 // coverage:ignore-end

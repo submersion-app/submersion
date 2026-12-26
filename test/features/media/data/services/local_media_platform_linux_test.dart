@@ -57,12 +57,6 @@ void main() {
     );
   });
 
-  test('releasePersistableUri is a no-op on non-Android hosts', () async {
-    if (Platform.isAndroid) return;
-    final p = LocalMediaPlatform();
-    await expectLater(p.releasePersistableUri('content://x/1'), completes);
-  });
-
   test('listPersistedUris returns empty list on non-Android hosts', () async {
     if (Platform.isAndroid) return;
     final p = LocalMediaPlatform();

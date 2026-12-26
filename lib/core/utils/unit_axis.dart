@@ -47,12 +47,6 @@ class UnitAxis {
   /// Format a DISPLAY-space value at this axis's precision.
   String format(double display) => display.toStringAsFixed(decimals);
 
-  /// Clamp a canonical value so it cannot fall outside the display range.
-  double clampCanonical(double canonical) {
-    final display = toDisplay(canonical).clamp(min, max);
-    return toCanonical(display);
-  }
-
   /// Round [value] down to the nearest multiple of [grid].
   static double _floorTo(double value, double grid) =>
       (value / grid).floor() * grid;
