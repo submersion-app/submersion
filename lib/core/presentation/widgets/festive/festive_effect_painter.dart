@@ -84,7 +84,8 @@ class FestiveEffectPainter extends CustomPainter {
 
   /// The direction of the text the drawings pass behind, which starts at the
   /// leading edge as in the home banner. The drawings are held back there so
-  /// it stays easy to read. Null for a screen with no such text.
+  /// it stays easy to read. Null for a screen with its content in the middle,
+  /// where they are held back instead.
   final TextDirection? textSide;
 
   @override
@@ -143,7 +144,9 @@ class FestiveEffectPainter extends CustomPainter {
         });
       case FestiveMotif.midAutumn:
         canvas.save();
-        canvas.translate(_place(0.72, size), size.height * 0.5);
+        // Above the content where that is in the middle.
+        final moonHeight = textSide == null ? 0.14 : 0.5;
+        canvas.translate(_place(0.72, size), size.height * moonHeight);
         FestiveGlyphs.fullMoon(
           canvas,
           r * 1.2,
@@ -189,15 +192,24 @@ class FestiveEffectPainter extends CustomPainter {
       size.width * (textSide == TextDirection.rtl ? 1 - share : share);
 
   double _alphaAt(double x, Size size) {
+    const heldBack = 0.35;
     final side = textSide;
-    if (side == null) return opacity;
+    if (side == null) {
+      // Clear of the lock screen's form and the splash's progress.
+      final fromMiddle = (x - size.width / 2).abs();
+      final t = ((fromMiddle - 240) / 60).clamp(0.0, 1.0);
+      return opacity * (heldBack + (1 - heldBack) * t);
+    }
     final share = side == TextDirection.rtl
         ? 1 - x / size.width
         : x / size.width;
-    // The greeting and the numbers beside or below it take up about this much
-    // of the banner, on a phone as on a desktop.
-    const textEnd = 0.68;
-    const heldBack = 0.35;
+    // How far the greeting and the numbers beside or below it reach. In a
+    // window between a phone and a full desktop they fill the banner.
+    final textEnd = switch (size.width) {
+      < 600 => 0.72,
+      < 1200 => 1.0,
+      _ => 0.8,
+    };
     final t = ((share - textEnd) / 0.08).clamp(0.0, 1.0);
     return opacity * (heldBack + (1 - heldBack) * t);
   }
@@ -281,7 +293,9 @@ class FestiveEffectPainter extends CustomPainter {
           Offset.zero,
           Offset(0, cord),
           Paint()
-            ..color = FestiveGlyphs.gold.withValues(alpha: opacity * 0.6)
+            ..color = FestiveGlyphs.gold.withValues(
+              alpha: _alphaAt(_place(spot.x, size), size) * 0.6,
+            )
             ..strokeWidth = 1,
         );
         canvas.translate(0, cord + s * 0.8);
@@ -331,7 +345,7 @@ class FestiveEffectPainter extends CustomPainter {
   void _waves(Canvas canvas, Size size, double r) {
     for (var x = 0.0; x < size.width + r; x += r * 2) {
       _at(canvas, x, size.height, 0, () {
-        FestiveGlyphs.waveScale(canvas, r, opacity * 0.6);
+        FestiveGlyphs.waveScale(canvas, r, _alphaAt(x, size) * 0.6);
       });
     }
   }

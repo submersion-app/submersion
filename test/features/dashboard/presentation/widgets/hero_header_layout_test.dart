@@ -127,6 +127,17 @@ void main() {
           () => pumpBanner(tester, width: width, textScale: 1.3),
         );
         expect(find.text('Today: Christmas'), findsOneWidget);
+        // A button of its own, not the whole banner.
+        expect(
+          tester.getSemantics(find.byType(FestiveNote)),
+          matchesSemantics(
+            label: 'Today: Christmas',
+            isButton: true,
+            isFocusable: true,
+            hasTapAction: true,
+            hasFocusAction: true,
+          ),
+        );
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox());
         await withClock(

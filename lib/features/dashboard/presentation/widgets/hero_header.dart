@@ -1,7 +1,7 @@
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
-import 'package:submersion/core/festive/festive_calendar.dart';
+import 'package:submersion/core/festive/festive_motif.dart';
 import 'package:submersion/core/presentation/widgets/ocean_background.dart';
 import 'package:submersion/core/theme/spacing.dart';
 
@@ -15,6 +15,7 @@ import 'package:submersion/features/insights/presentation/providers/career_total
 import 'package:submersion/features/insights/presentation/providers/insights_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/about_submersion.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/festive/festive_day.dart';
 import 'package:submersion/shared/widgets/festive/festive_note.dart';
 import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
 
@@ -28,8 +29,18 @@ import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.d
 ///
 /// Dive and time totals come from [careerTotalsProvider], so they include the
 /// diver's pre-app logbook and agree with the Insights overview (issue #808).
-class HeroHeader extends ConsumerWidget {
+class HeroHeader extends StatelessWidget {
   const HeroHeader({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      FestiveDay(builder: (context, motif) => _HeroBanner(motif: motif));
+}
+
+class _HeroBanner extends ConsumerWidget {
+  const _HeroBanner({required this.motif});
+
+  final FestiveMotif? motif;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -37,7 +48,7 @@ class HeroHeader extends ConsumerWidget {
     final careerAsync = ref.watch(careerTotalsProvider);
     final theme = Theme.of(context);
     final isDesktop = ResponsiveBreakpoints.isDesktop(context);
-    final motif = FestiveCalendar.today();
+    final motif = this.motif;
 
     return Semantics(
       label: context.l10n.dashboard_semantics_greetingBanner,

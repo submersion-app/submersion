@@ -74101,7 +74101,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get festive_newYear_about =>
-      'A világ nagy részén tűzijáték köszönti az új évet. Az év első merülése még előtted áll.';
+      'A világ nagy részén tűzijáték köszönti az új évet. Más naptárakban más napon kezdődik az év.';
 
   @override
   String get festive_christmas_name => 'Karácsony';

@@ -74090,7 +74090,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get festive_newYear_about =>
-      'In een groot deel van de wereld verwelkomt vuurwerk het nieuwe jaar. De eerste duik van het jaar ligt nog voor je.';
+      'In een groot deel van de wereld verwelkomt vuurwerk het nieuwe jaar. In andere kalenders begint het jaar op een andere dag.';
 
   @override
   String get festive_christmas_name => 'Kerstmis';

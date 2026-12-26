@@ -73025,7 +73025,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get festive_newYear_about =>
-      'זיקוקים מקבלים את השנה החדשה ברוב העולם. הצלילה הראשונה של השנה עוד לפניך.';
+      'זיקוקים מקבלים את השנה החדשה ברוב העולם. בלוחות שנה אחרים השנה מתחילה ביום אחר.';
 
   @override
   String get festive_christmas_name => 'חג המולד';

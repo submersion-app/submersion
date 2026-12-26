@@ -74679,7 +74679,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get festive_newYear_about =>
-      'Les feux d’artifice saluent la nouvelle année dans une grande partie du monde. La première plongée de l’année reste à venir.';
+      'Les feux d’artifice saluent la nouvelle année dans une grande partie du monde. Dans d’autres calendriers, l’année commence à une autre date.';
 
   @override
   String get festive_christmas_name => 'Noël';

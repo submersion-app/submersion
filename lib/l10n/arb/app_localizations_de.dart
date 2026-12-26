@@ -74380,7 +74380,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get festive_newYear_about =>
-      'In weiten Teilen der Welt begrüßt Feuerwerk das neue Jahr. Der erste Tauchgang des Jahres liegt noch vor dir.';
+      'In weiten Teilen der Welt begrüßt Feuerwerk das neue Jahr. In anderen Kalendern beginnt das Jahr an einem anderen Tag.';
 
   @override
   String get festive_christmas_name => 'Weihnachten';

@@ -69850,7 +69850,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get festive_newYear_name => '新年';
 
   @override
-  String get festive_newYear_about => '世界许多地方都用烟花迎接新的一年。今年的第一次潜水还在等着你。';
+  String get festive_newYear_about => '世界许多地方都用烟花迎接新的一年。在其他历法中，一年从另外的日子开始。';
 
   @override
   String get festive_christmas_name => '圣诞节';

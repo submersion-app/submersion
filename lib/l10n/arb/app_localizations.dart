@@ -115762,7 +115762,7 @@ abstract class AppLocalizations {
   /// No description provided for @festive_newYear_about.
   ///
   /// In en, this message translates to:
-  /// **'Fireworks welcome the new year in much of the world. The first dive of the year is still ahead.'**
+  /// **'Fireworks welcome the new year in much of the world. In other calendars the year begins on a different day.'**
   String get festive_newYear_about;
 
   /// No description provided for @festive_christmas_name.

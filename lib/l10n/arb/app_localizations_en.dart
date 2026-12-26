@@ -73417,7 +73417,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get festive_newYear_about =>
-      'Fireworks welcome the new year in much of the world. The first dive of the year is still ahead.';
+      'Fireworks welcome the new year in much of the world. In other calendars the year begins on a different day.';
 
   @override
   String get festive_christmas_name => 'Christmas';

@@ -5,6 +5,7 @@ import 'package:submersion/core/presentation/widgets/festive/festive_effect_pain
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/festive/festive_day.dart';
 
 String festiveName(AppLocalizations l10n, FestiveMotif motif) =>
     switch (motif) {
@@ -40,7 +41,7 @@ String festiveAbout(AppLocalizations l10n, FestiveMotif motif) =>
       FestiveMotif.marineDay => l10n.festive_marineDay_about,
     };
 
-/// "Today: Diwali", or "These days: ..." where the day depends on the moon.
+/// "Today: Easter", or "These days: ..." where the exact day differs.
 String festiveLine(AppLocalizations l10n, FestiveMotif motif) {
   final name = festiveName(l10n, motif);
   return motif.isApproximate
@@ -74,7 +75,9 @@ class FestiveNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Its own node: without one the whole banner would read as the button.
     return Semantics(
+      container: true,
       button: true,
       child: InkWell(
         onTap: () => showFestiveAbout(context, motif),
@@ -119,6 +122,35 @@ class FestiveAction extends StatelessWidget {
     icon: FestiveMark(motif: motif, size: 24),
   );
 }
+
+/// [FestiveAction] while a festival is on, and nothing on other days.
+class FestiveTodayAction extends StatelessWidget {
+  const FestiveTodayAction({super.key});
+
+  @override
+  Widget build(BuildContext context) => FestiveDay(
+    builder: (context, motif) =>
+        motif == null ? const SizedBox.shrink() : FestiveAction(motif: motif),
+  );
+}
+
+/// The value of [festiveMenuEntry].
+const String festiveMenuValue = 'festive';
+
+/// The same mark as an overflow menu entry, for a bar with no room for it.
+PopupMenuEntry<String> festiveMenuEntry(
+  BuildContext context,
+  FestiveMotif motif,
+) => PopupMenuItem(
+  value: festiveMenuValue,
+  child: Row(
+    children: [
+      FestiveMark(motif: motif, size: 24),
+      const SizedBox(width: Spacing.s12),
+      Flexible(child: Text(festiveLine(context.l10n, motif))),
+    ],
+  ),
+);
 
 /// The drawing on a small round of sea, so that it shows on any theme.
 class FestiveMark extends StatelessWidget {

@@ -75798,7 +75798,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get festive_newYear_about =>
-      'تستقبل الألعاب النارية العام الجديد في معظم أنحاء العالم. وما زالت أول غوصة في العام بانتظارك.';
+      'تستقبل الألعاب النارية العام الجديد في معظم أنحاء العالم. وفي تقاويم أخرى تبدأ السنة في يوم مختلف.';
 
   @override
   String get festive_christmas_name => 'عيد الميلاد';

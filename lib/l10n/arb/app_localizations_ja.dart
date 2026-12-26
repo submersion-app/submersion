@@ -71443,7 +71443,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get festive_newYear_about =>
-      '世界の多くの場所で、花火が新しい年を迎えます。今年最初のダイビングはこれからです。';
+      '世界の多くの場所で、花火が新しい年を迎えます。ほかの暦では、一年が別の日に始まります。';
 
   @override
   String get festive_christmas_name => 'クリスマス';

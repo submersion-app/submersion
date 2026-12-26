@@ -18,7 +18,9 @@ enum FestiveMotif {
   oceanDay,
   marineDay;
 
-  /// Whether the day itself depends on a moon sighting, so that the app can
-  /// only say "these days" and not "today".
-  bool get isApproximate => this == eidAlFitr || this == eidAlAdha;
+  /// Whether the day differs from country to country, by the sighting of the
+  /// moon or the local calendar, so that the app can only say "these days"
+  /// and not "today".
+  bool get isApproximate =>
+      this == eidAlFitr || this == eidAlAdha || this == diwali;
 }

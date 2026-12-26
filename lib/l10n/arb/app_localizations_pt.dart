@@ -74506,7 +74506,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get festive_newYear_about =>
-      'O fogo de artifício recebe o novo ano em grande parte do mundo. O primeiro mergulho do ano ainda está por vir.';
+      'O fogo de artifício recebe o novo ano em grande parte do mundo. Noutros calendários, o ano começa noutro dia.';
 
   @override
   String get festive_christmas_name => 'Natal';

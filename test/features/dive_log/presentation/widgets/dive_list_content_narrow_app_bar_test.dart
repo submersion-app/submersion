@@ -85,30 +85,44 @@ void main() {
     expect(find.text('Sort'), findsOneWidget);
   });
 
-  testWidgets('a festival mark leaves the narrow title whole', (tester) async {
+  testWidgets('a festival mark leaves the title whole, or moves to the menu', (
+    tester,
+  ) async {
     addTearDown(applyGlobalTestDefaults);
     FestiveCalendar.enabled = true;
     tester.view.devicePixelRatio = 1.0;
-    tester.view.physicalSize = const Size(360, 800);
     addTearDown(tester.view.reset);
 
-    for (final showAppBar in [true, false]) {
-      final content = await buildContent(showAppBar: showAppBar);
+    for (final width in [360.0, 412.0]) {
+      tester.view.physicalSize = Size(width, 800);
+      final content = await buildContent(showAppBar: true);
       await withClock(Clock.fixed(DateTime(2027, 12, 25)), () async {
         await tester.pumpWidget(content);
         await tester.pumpAndSettle();
-      });
 
-      expect(find.byType(FestiveAction), findsOneWidget);
-      final title = tester.renderObject<RenderParagraph>(
-        find.descendant(
-          of: find.text('Dives').first,
-          matching: find.byType(RichText),
-        ),
-      );
-      expect(title.didExceedMaxLines, isFalse);
-      expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox());
+        // The room the title gets, not whether it fits: the test font is far
+        // wider than the app's. A long title such as the German one needs
+        // about 120, and the section icon 32 more.
+        final title = tester.renderObject<RenderParagraph>(
+          find.descendant(
+            of: find.text('Dives').first,
+            matching: find.byType(RichText),
+          ),
+        );
+        final room = title.constraints.maxWidth;
+        expect(room, greaterThanOrEqualTo(width < 400 ? 120 : 152));
+        if (width < 400) {
+          expect(find.byType(FestiveAction), findsNothing);
+          await tester.tap(find.byIcon(Icons.more_vert));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Today: Christmas'));
+        } else {
+          await tester.tap(find.byType(FestiveAction));
+        }
+        await tester.pumpAndSettle();
+        expect(find.byType(AlertDialog), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+      });
     }
   });
 
