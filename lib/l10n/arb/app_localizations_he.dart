@@ -22943,7 +22943,30 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get media_viewer_playOriginal => 'הפעלת המקור';
+  String get media_quality_auto => 'אוטומטי';
+
+  @override
+  String get media_quality_autoHint => 'עותק קטן יותר מהשרת';
+
+  @override
+  String get media_quality_original => 'מקור';
+
+  @override
+  String get media_quality_tooltip => 'איכות הסרטון';
+
+  @override
+  String get media_quality_originalFailed => 'לא ניתן היה להפעיל את המקור';
+
+  @override
+  String get media_quality_downloading => 'מוריד את המקור';
+
+  @override
+  String media_quality_downloadingPercent(String percent) {
+    return 'מוריד את המקור, $percent';
+  }
+
+  @override
+  String get media_quality_playSmaller => 'הפעלת העותק הקטן יותר';
 
   @override
   String get media_viewer_playMotion => 'הפעלת התנועה';
@@ -46446,6 +46469,35 @@ class AppLocalizationsHe extends AppLocalizations {
       'גלריה, קבצים ואפשרויות ייבוא';
 
   @override
+  String get settings_playOriginals_title => 'הפעלת סרטוני מקור';
+
+  @override
+  String get settings_playOriginals_description =>
+      'לסרטונים מ-Immich ומאלבומים משותפים של Synology. סרטון מקור יכול להגיע לכמה GB.';
+
+  @override
+  String get settings_playOriginals_never => 'אף פעם';
+
+  @override
+  String get settings_playOriginals_onWifi => 'ב-Wi-Fi';
+
+  @override
+  String get settings_playOriginals_always => 'תמיד';
+
+  @override
+  String get settings_scanQuality_title => 'ניתוח סרטונים לפי';
+
+  @override
+  String get settings_scanQuality_description =>
+      'לסרטונים מ-Immich ומאלבומים משותפים של Synology, בהקשה על ניתוח. ניתוחים אוטומטיים משתמשים בעותק הקטן יותר.';
+
+  @override
+  String get settings_scanQuality_smaller => 'עותק קטן יותר';
+
+  @override
+  String get settings_scanQuality_original => 'מקור';
+
+  @override
   String get settings_photosMedia_networkSources_title => 'מקורות רשת';
 
   @override
@@ -61829,6 +61881,36 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get media_labels_downloadFailed =>
       'לא ניתן היה להוריד את הסרטון כדי לנתח אותו';
+
+  @override
+  String get media_labels_analyseOriginal => 'ניתוח המקור';
+
+  @override
+  String get media_labels_analyseSmaller => 'ניתוח העותק הקטן יותר';
+
+  @override
+  String get media_labels_stopOriginal => 'עצירת הורדת המקור';
+
+  @override
+  String get media_labels_statusOriginalWaiting => 'ממתין להורדת המקור';
+
+  @override
+  String get media_labels_originalFailed => 'לא ניתן היה להוריד את המקור';
+
+  @override
+  String get media_labels_originalUnreadable => 'לא ניתן היה לנתח את המקור';
+
+  @override
+  String get media_labels_originalConfirmTitle => 'להוריד את המקור?';
+
+  @override
+  String media_labels_originalConfirmBody(String size) {
+    return 'אין חיבור ל-Wi-Fi. גודל המקור הוא $size.';
+  }
+
+  @override
+  String get media_labels_originalConfirmBodyNoSize =>
+      'אין חיבור ל-Wi-Fi, וגודל המקור אינו ידוע.';
 
   @override
   String media_labels_statusFound(int count) {

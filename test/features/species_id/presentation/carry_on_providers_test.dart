@@ -29,11 +29,13 @@ import 'package:submersion/features/media/presentation/providers/video_color_tra
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/species_id/data/repositories/dive_place_repository.dart';
+import 'package:submersion/features/species_id/data/services/scan_video_downloads.dart';
 import 'package:submersion/features/species_id/data/services/unfinished_scan_sweep.dart';
 import 'package:submersion/features/species_id/presentation/providers/dive_species_run_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/carry_on_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/linux_ffmpeg_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/scan_video_download_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 
 import '../../../helpers/temp_dir.dart';
@@ -390,6 +392,27 @@ void main() {
       final container = await launch();
       expect(await container.read(unfinishedScanResumerProvider)(), 0);
       await resumeUnfinishedScansAtLaunch(container);
+    });
+
+    test('videos an earlier run downloaded to scan are cleared', () async {
+      final root = await Directory.systemTemp.createTemp('scan_leftovers_');
+      addTearDown(() => deleteTempDir(root));
+      final left = File(p.join(root.path, 'scans', 'original_v1.mp4'));
+      await left.create(recursive: true);
+      final downloads = ScanVideoDownloads(
+        root: () async => p.join(root.path, 'scans'),
+      );
+      addTearDown(downloads.dispose);
+      final prefs = await SharedPreferences.getInstance();
+      final container = make(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          installedSpeciesPackProvider.overrideWith((ref) async => null),
+          scanVideoDownloadsProvider.overrideWithValue(downloads),
+        ],
+      );
+      await resumeUnfinishedScansAtLaunch(container);
+      expect(left.existsSync(), isFalse);
     });
   });
 

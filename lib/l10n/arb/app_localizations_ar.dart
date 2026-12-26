@@ -23906,7 +23906,30 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get media_viewer_playOriginal => 'تشغيل الأصل';
+  String get media_quality_auto => 'تلقائي';
+
+  @override
+  String get media_quality_autoHint => 'نسخة أصغر من الخادم';
+
+  @override
+  String get media_quality_original => 'الأصل';
+
+  @override
+  String get media_quality_tooltip => 'جودة الفيديو';
+
+  @override
+  String get media_quality_originalFailed => 'تعذّر تشغيل الأصل';
+
+  @override
+  String get media_quality_downloading => 'جارٍ تنزيل الأصل';
+
+  @override
+  String media_quality_downloadingPercent(String percent) {
+    return 'جارٍ تنزيل الأصل، $percent';
+  }
+
+  @override
+  String get media_quality_playSmaller => 'تشغيل النسخة الأصغر';
 
   @override
   String get media_viewer_playMotion => 'تشغيل الحركة';
@@ -48369,6 +48392,35 @@ class AppLocalizationsAr extends AppLocalizations {
       'المعرض والملفات وخيارات الاستيراد';
 
   @override
+  String get settings_playOriginals_title => 'تشغيل النسخ الأصلية';
+
+  @override
+  String get settings_playOriginals_description =>
+      'لمقاطع الفيديو من Immich وألبومات Synology المشتركة. قد يبلغ حجم الأصل عدة غيغابايت.';
+
+  @override
+  String get settings_playOriginals_never => 'أبدًا';
+
+  @override
+  String get settings_playOriginals_onWifi => 'عبر Wi-Fi';
+
+  @override
+  String get settings_playOriginals_always => 'دائمًا';
+
+  @override
+  String get settings_scanQuality_title => 'جودة تحليل الفيديو';
+
+  @override
+  String get settings_scanQuality_description =>
+      'لمقاطع الفيديو من Immich وألبومات Synology المشتركة، عند النقر على \"تحليل\". يستخدم التحليل التلقائي النسخة الأصغر.';
+
+  @override
+  String get settings_scanQuality_smaller => 'النسخة الأصغر';
+
+  @override
+  String get settings_scanQuality_original => 'الأصل';
+
+  @override
   String get settings_photosMedia_networkSources_title => 'مصادر الشبكة';
 
   @override
@@ -64153,6 +64205,36 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get media_labels_downloadFailed => 'تعذّر تنزيل الفيديو لتحليله';
+
+  @override
+  String get media_labels_analyseOriginal => 'تحليل الأصل';
+
+  @override
+  String get media_labels_analyseSmaller => 'تحليل النسخة الأصغر';
+
+  @override
+  String get media_labels_stopOriginal => 'إيقاف تنزيل الأصل';
+
+  @override
+  String get media_labels_statusOriginalWaiting => 'في انتظار تنزيل الأصل';
+
+  @override
+  String get media_labels_originalFailed => 'تعذّر تنزيل الأصل';
+
+  @override
+  String get media_labels_originalUnreadable => 'تعذّر تحليل الأصل';
+
+  @override
+  String get media_labels_originalConfirmTitle => 'هل تريد تنزيل الأصل؟';
+
+  @override
+  String media_labels_originalConfirmBody(String size) {
+    return 'لست متصلاً بشبكة Wi-Fi. حجم الأصل $size.';
+  }
+
+  @override
+  String get media_labels_originalConfirmBodyNoSize =>
+      'لست متصلاً بشبكة Wi-Fi، وحجم الأصل غير معروف.';
 
   @override
   String media_labels_statusFound(int count) {

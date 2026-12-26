@@ -23430,7 +23430,31 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get media_viewer_playOriginal => 'Reproducir original';
+  String get media_quality_auto => 'Auto';
+
+  @override
+  String get media_quality_autoHint => 'Copia más pequeña del servidor';
+
+  @override
+  String get media_quality_original => 'Original';
+
+  @override
+  String get media_quality_tooltip => 'Calidad del vídeo';
+
+  @override
+  String get media_quality_originalFailed =>
+      'No se pudo reproducir el original';
+
+  @override
+  String get media_quality_downloading => 'Descargando el original';
+
+  @override
+  String media_quality_downloadingPercent(String percent) {
+    return 'Descargando el original, $percent';
+  }
+
+  @override
+  String get media_quality_playSmaller => 'Reproducir la copia más pequeña';
 
   @override
   String get media_viewer_playMotion => 'Reproducir movimiento';
@@ -47605,6 +47629,35 @@ class AppLocalizationsEs extends AppLocalizations {
       'Galería, archivos y opciones de importación';
 
   @override
+  String get settings_playOriginals_title => 'Reproducir originales';
+
+  @override
+  String get settings_playOriginals_description =>
+      'Para vídeos de Immich y de álbumes compartidos de Synology. Los originales pueden ocupar varios GB.';
+
+  @override
+  String get settings_playOriginals_never => 'Nunca';
+
+  @override
+  String get settings_playOriginals_onWifi => 'Con Wi-Fi';
+
+  @override
+  String get settings_playOriginals_always => 'Siempre';
+
+  @override
+  String get settings_scanQuality_title => 'Analizar vídeos en';
+
+  @override
+  String get settings_scanQuality_description =>
+      'Para vídeos de Immich y de álbumes compartidos de Synology, al tocar Analizar. Los análisis automáticos usan la copia más pequeña.';
+
+  @override
+  String get settings_scanQuality_smaller => 'Copia más pequeña';
+
+  @override
+  String get settings_scanQuality_original => 'Original';
+
+  @override
   String get settings_photosMedia_networkSources_title => 'Fuentes de red';
 
   @override
@@ -63179,6 +63232,38 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get media_labels_downloadFailed =>
       'No se pudo descargar el vídeo para analizarlo';
+
+  @override
+  String get media_labels_analyseOriginal => 'Analizar el original';
+
+  @override
+  String get media_labels_analyseSmaller => 'Analizar la copia más pequeña';
+
+  @override
+  String get media_labels_stopOriginal => 'Detener la descarga del original';
+
+  @override
+  String get media_labels_statusOriginalWaiting =>
+      'En espera de descargar el original';
+
+  @override
+  String get media_labels_originalFailed => 'No se pudo descargar el original';
+
+  @override
+  String get media_labels_originalUnreadable =>
+      'No se pudo analizar el original';
+
+  @override
+  String get media_labels_originalConfirmTitle => '¿Descargar el original?';
+
+  @override
+  String media_labels_originalConfirmBody(String size) {
+    return 'No estás conectado a una red Wi-Fi. El original ocupa $size.';
+  }
+
+  @override
+  String get media_labels_originalConfirmBodyNoSize =>
+      'No estás conectado a una red Wi-Fi y no se conoce el tamaño del original.';
 
   @override
   String media_labels_statusFound(int count) {

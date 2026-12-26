@@ -179,7 +179,8 @@ MediaItem video(String id) => MediaItem(
 /// Opens the viewer on one clip ('v1'), or on [mediaList] at 'v1', played by
 /// a fresh [FakeVideoPlatform], initialized and ready, and returns the
 /// platform ([platform] when given). [overrides] go on top of the harness's
-/// own.
+/// own. [resolvedFile] finds the file each clip plays from; left out, every
+/// clip has a stand-in.
 Future<FakeVideoPlatform> pumpVideoViewer(
   WidgetTester tester,
   SharedPreferences prefs, {
@@ -188,6 +189,7 @@ Future<FakeVideoPlatform> pumpVideoViewer(
   FakeVideoPlatform? platform,
   Duration? initialVideoPosition,
   String? focusSpeciesId,
+  Future<String?> Function(Ref ref, MediaItem item)? resolvedFile,
 }) async {
   final player = platform ?? FakeVideoPlatform();
   useVideoPlatform(player);
@@ -203,7 +205,7 @@ Future<FakeVideoPlatform> pumpVideoViewer(
           ),
           standInVideoFilesOpen,
           resolvedFilePathProvider.overrideWith(
-            (ref, MediaItem arg) async => tempVideoPath('v1'),
+            resolvedFile ?? (ref, MediaItem arg) async => tempVideoPath('v1'),
           ),
           ...overrides,
         ],

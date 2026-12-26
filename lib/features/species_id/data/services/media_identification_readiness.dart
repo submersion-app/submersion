@@ -11,6 +11,11 @@ extension Readiness on MediaIdentificationService {
   /// [read] is the items' runs and rows as the caller has read them already
   /// ([MediaIdentificationRepository.forMediaIdsWithRuns]), so they are not
   /// read twice; without it they are read here.
+  ///
+  /// A video scanned from the original, wholly or partly, is nothing to do
+  /// for a run, which leaves it alone (issue #6158), and so is a part scan
+  /// that may have read one ([_versionUnknown]). [originalsAsDone]
+  /// false judges it as any other, for saying how its scan stands.
   Future<Set<String>> upToDate(
     List<MediaItem> items, {
     required SpeciesPackManifest manifest,
@@ -20,6 +25,7 @@ extension Readiness on MediaIdentificationService {
       Map<String, List<MediaIdentification>>,
     )?
     read,
+    bool originalsAsDone = true,
   }) async {
     final ids = [for (final m in items) m.id];
     final (runs, stored) =
@@ -42,8 +48,14 @@ extension Readiness on MediaIdentificationService {
     for (final item in items) {
       final run = runs[item.id];
       if (run == null) continue;
-      final cell = _regionCell(manifest, locationOf(item));
       final madeHere = run.analysedBy == null || _madeBy(run, me);
+      if (originalsAsDone &&
+          (_readOriginal(run) ||
+              _versionUnknown(item, run, madeHere: madeHere))) {
+        current.add(item.id);
+        continue;
+      }
+      final cell = _regionCell(manifest, locationOf(item));
       // Embeddings only choose between naming again and looking again,
       // never whether there is something to do.
       bool nothingToDo({required bool crops}) =>
@@ -92,7 +104,9 @@ extension Readiness on MediaIdentificationService {
   /// ([needsVideoDiverScan]). Empty with no diver model installed, and
   /// while the diver model is off after failing ([_peopleIsOff]): a run
   /// would do nothing for divers until the models load again. Apart from
-  /// [upToDate], which says nothing of divers.
+  /// [upToDate], which says nothing of divers. A video scanned from the
+  /// original, or that may have been, is left out, since a run leaves it
+  /// alone (issue #6158).
   Future<Set<String>> diversNeeded(List<MediaItem> items) async {
     if (items.isEmpty) return const {};
     final pack = _pack ??= await _loadPack();
@@ -112,7 +126,7 @@ extension Readiness on MediaIdentificationService {
             for (final item in items)
               if (item.mediaType == MediaType.video) item.id,
           ]);
-    return {
+    final needing = {
       for (final item in items)
         if (switch (item.mediaType) {
           MediaType.photo => photoChecks[item.id] != id,
@@ -125,6 +139,27 @@ extension Readiness on MediaIdentificationService {
           _ => false,
         })
           item.id,
+    };
+    if (_originalScans == null) return needing;
+    final runs = await _identifications.runsFor([
+      for (final item in items)
+        if (item.isVideo && needing.contains(item.id)) item.id,
+    ]);
+    final me = runs.values.any((r) => r.analysedBy != null)
+        ? await _deviceId()
+        : null;
+    return {
+      for (final item in items)
+        if (needing.contains(item.id))
+          if (runs[item.id] case final run
+              when run == null ||
+                  !_readOriginal(run) &&
+                      !_versionUnknown(
+                        item,
+                        run,
+                        madeHere: run.analysedBy == null || _madeBy(run, me),
+                      ))
+            item.id,
     };
   }
 }
