@@ -13,6 +13,7 @@ import 'package:submersion/features/lake_map/application/lake_tile_providers.dar
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/pages/lake_map_page.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
@@ -39,6 +40,11 @@ class _Surface extends MockSettingsNotifier {
   }
 }
 
+/// What the page shares with the other lake views about the renderer.
+bool rendererUnsupported(WidgetTester tester) => ProviderScope.containerOf(
+  tester.element(find.byType(LakeMapPage)),
+).read(lakeRendererUnsupportedProvider);
+
 void main() {
   // No Flutter GPU, at once and in every run, bundled ones included.
   setUp(withoutFlutterGpu);
@@ -52,6 +58,7 @@ void main() {
     Future<LakePackManifest?> Function()? copy,
     bool ownSettings = false,
     bool ownManifest = false,
+    bool canDraw = false,
   }) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -62,6 +69,7 @@ void main() {
           (ref) async => pack ? manifest ?? lakeManifest() : null,
         ),
       lakeCoverage(null),
+      lakeRendererAvailableProvider.overrideWithValue(canDraw),
       lakeTileRepositoryProvider.overrideWith(
         (ref) =>
             repository?.call() ??
@@ -107,6 +115,9 @@ void main() {
       find.text('This device cannot draw the 3D lake map.'),
       findsOneWidget,
     );
+    // The site, dive and track views read this and keep their seascape
+    // instead of starting the lake renderer again (issue #6005).
+    expect(rendererUnsupported(tester), isTrue);
   });
 
   /// With the renderer still loading the page keeps its terrain view, and
@@ -358,8 +369,12 @@ void main() {
 
     /// The page with its terrain view; there is no Flutter GPU here, so the
     /// test reports what the view would on a device.
-    Future<void> show(WidgetTester tester, {LakePackManifest? manifest}) async {
-      final base = await overrides(manifest: manifest);
+    Future<void> show(
+      WidgetTester tester, {
+      LakePackManifest? manifest,
+      bool canDraw = false,
+    }) async {
+      final base = await overrides(manifest: manifest, canDraw: canDraw);
       final router = GoRouter(
         routes: [
           GoRoute(
@@ -517,6 +532,34 @@ void main() {
       view(tester).onStatus!(LakeViewStatus.ready);
       await tester.pump();
       expect(find.text('No lake data is available.'), findsNothing);
+    });
+
+    testWidgets('only a missing renderer counts as unsupported', (
+      tester,
+    ) async {
+      await show(tester);
+      for (final status in LakeViewStatus.values) {
+        if (status == LakeViewStatus.unsupported) continue;
+        view(tester).onStatus!(status);
+        await tester.pump();
+        expect(rendererUnsupported(tester), isFalse, reason: status.name);
+      }
+      view(tester).onStatus!(LakeViewStatus.unsupported);
+      await tester.pump();
+      expect(rendererUnsupported(tester), isTrue);
+    });
+
+    testWidgets('a renderer that failed on a device with Flutter GPU is not '
+        'remembered', (tester) async {
+      await show(tester, canDraw: true);
+      view(tester).onStatus!(LakeViewStatus.unsupported);
+      await tester.pump();
+      expect(
+        find.text('This device cannot draw the 3D lake map.'),
+        findsOneWidget,
+      );
+      // The load may work the next time, so the lakes stay on offer.
+      expect(rendererUnsupported(tester), isFalse);
     });
 
     testWidgets('an unreachable archive offers a retry with a new view', (
