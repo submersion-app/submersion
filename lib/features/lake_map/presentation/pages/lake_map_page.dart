@@ -258,8 +258,11 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
           flyRequests: _fly,
           onStatus: (s) {
             setState(() => _status = s);
-            if (s == LakeViewStatus.unsupported) {
-              // Remembered for the other lake views (issue #6005).
+            // Remembered for the other lake views (issue #6005), but only
+            // without Flutter GPU: any other failed start may work the next
+            // time, and the flag hides the lakes for the whole session.
+            if (s == LakeViewStatus.unsupported &&
+                !ref.read(lakeRendererAvailableProvider)) {
               ref.read(lakeRendererUnsupportedProvider.notifier).state = true;
             }
           },

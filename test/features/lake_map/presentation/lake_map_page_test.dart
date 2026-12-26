@@ -58,6 +58,7 @@ void main() {
     Future<LakePackManifest?> Function()? copy,
     bool ownSettings = false,
     bool ownManifest = false,
+    bool canDraw = false,
   }) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -68,6 +69,7 @@ void main() {
           (ref) async => pack ? manifest ?? lakeManifest() : null,
         ),
       lakeCoverage(null),
+      lakeRendererAvailableProvider.overrideWithValue(canDraw),
       lakeTileRepositoryProvider.overrideWith(
         (ref) =>
             repository?.call() ??
@@ -367,8 +369,12 @@ void main() {
 
     /// The page with its terrain view; there is no Flutter GPU here, so the
     /// test reports what the view would on a device.
-    Future<void> show(WidgetTester tester, {LakePackManifest? manifest}) async {
-      final base = await overrides(manifest: manifest);
+    Future<void> show(
+      WidgetTester tester, {
+      LakePackManifest? manifest,
+      bool canDraw = false,
+    }) async {
+      final base = await overrides(manifest: manifest, canDraw: canDraw);
       final router = GoRouter(
         routes: [
           GoRoute(
@@ -541,6 +547,19 @@ void main() {
       view(tester).onStatus!(LakeViewStatus.unsupported);
       await tester.pump();
       expect(rendererUnsupported(tester), isTrue);
+    });
+
+    testWidgets('a renderer that failed on a device with Flutter GPU is not '
+        'remembered', (tester) async {
+      await show(tester, canDraw: true);
+      view(tester).onStatus!(LakeViewStatus.unsupported);
+      await tester.pump();
+      expect(
+        find.text('This device cannot draw the 3D lake map.'),
+        findsOneWidget,
+      );
+      // The load may work the next time, so the lakes stay on offer.
+      expect(rendererUnsupported(tester), isFalse);
     });
 
     testWidgets('an unreachable archive offers a retry with a new view', (
