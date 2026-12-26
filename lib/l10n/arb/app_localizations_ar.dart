@@ -13844,6 +13844,53 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveSites_edit_gps_pickFromMap => 'اختيار من الخريطة';
 
   @override
+  String get diveSites_edit_gps_fromSsi => 'من SSI';
+
+  @override
+  String get diveSites_ssiFill_title => 'الملء من SSI';
+
+  @override
+  String get diveSites_ssiFill_field => 'رابط أو معرّف موقع الغوص';
+
+  @override
+  String get diveSites_ssiFill_hint =>
+      'الصق رابط صفحة الموقع على scubago.com، محدِّد مواقع الغوص التابع لـ SSI، أو الرقم الموجود في نهايته.';
+
+  @override
+  String get diveSites_ssiFill_submit => 'ملء';
+
+  @override
+  String get diveSites_ssiFill_reading => 'جارٍ قراءة الصفحة من SSI';
+
+  @override
+  String get diveSites_ssiFill_notALink =>
+      'هذا ليس رابطًا أو رقمًا لموقع غوص في SSI';
+
+  @override
+  String get diveSites_ssiFill_notFound =>
+      'لا يوجد لدى SSI موقع غوص بهذا الرقم';
+
+  @override
+  String get diveSites_ssiFill_failed => 'تعذرت قراءة الصفحة من SSI';
+
+  @override
+  String diveSites_ssiFill_filled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم ملء $count تفصيل',
+      many: 'تم ملء $count تفصيلًا',
+      few: 'تم ملء $count تفاصيل',
+      two: 'تم ملء تفصيلين',
+      one: 'تم ملء تفصيل واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_ssiFill_nothingToFill => 'لا يوجد جديد لملئه';
+
+  @override
   String get diveSites_edit_gps_lookupFromCoordinates => 'البحث من الإحداثيات';
 
   @override
