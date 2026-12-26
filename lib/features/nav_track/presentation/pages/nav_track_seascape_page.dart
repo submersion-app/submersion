@@ -13,6 +13,7 @@ import 'package:submersion/features/lake_map/presentation/providers/lake_site_pr
 import 'package:submersion/features/nav_track/application/nav_track_scene_providers.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_preview_provider.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_providers.dart';
+import 'package:submersion/features/site_scape/presentation/lake_position_pane.dart';
 import 'package:submersion/features/site_scape/presentation/site_terrain_pane.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -24,7 +25,9 @@ import 'package:submersion/l10n/l10n_extension.dart';
 ///   [NavTrackPlaybackContext], the same shared base the dive seascape and
 ///   the site-only view use, which gives the route the site's markers,
 ///   features and LOD it otherwise has no way to show.
-/// - no site, or one with no coordinates or bathymetry ->
+/// - no site, or one with no coordinates or bathymetry, but a start in a lake
+///   of the lake pack -> the lake renderer around that start (issue #6204).
+/// - otherwise no site, or one with no coordinates or bathymetry ->
 ///   [_NavTrackSeascapeStandalone], this page's original
 ///   implementation: just the viewport and a scrub bar over
 ///   `navTrackSceneProvider`'s anchor-point terrain, with no markers,
@@ -53,9 +56,17 @@ class NavTrackSeascapePage extends ConsumerWidget {
     // A correction held in a sitting is drawn on this route alone: the
     // site's view reads every route from storage (issue #4527).
     final previewing = ref.watch(navTrackPreviewProvider(trackId)) != null;
-    if (siteId == null || previewing) {
-      return _NavTrackSeascapeStandalone(trackId: trackId);
-    }
+    final standalone = _NavTrackSeascapeStandalone(trackId: trackId);
+    if (previewing) return standalone;
+    // No site that shows anything: the route's own start may still lie in a
+    // lake of the lake pack (issue #6204).
+    final atOwnStart = LakePositionPage(
+      position: navTrackPositionProvider(trackId),
+      playbackContext: NavTrackPlaybackContext(trackId),
+      title: context.l10n.navTrack_seascape_trackTitle,
+      fallback: standalone,
+    );
+    if (siteId == null) return atOwnStart;
     final pane = Scaffold(
       appBar: AppBar(title: Text(context.l10n.navTrack_seascape_trackTitle)),
       body: SiteTerrainPane(
@@ -106,7 +117,7 @@ class NavTrackSeascapePage extends ConsumerWidget {
       );
     }
     if (siteSceneAsync.valueOrNull is! SiteSeascapeReady) {
-      return _NavTrackSeascapeStandalone(trackId: trackId);
+      return atOwnStart;
     }
     return pane;
   }

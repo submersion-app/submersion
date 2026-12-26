@@ -5,9 +5,19 @@ import 'package:submersion/features/bathymetry/data/bathymetry_repository.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
 import 'package:submersion/features/dive_3d/application/spatial_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_data_retention.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/nav_track/domain/nav_track_path_adapter.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_preview_provider.dart';
+import 'package:submersion/features/nav_track/presentation/providers/nav_track_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+
+/// Where a route without a site to place it at starts (issue #6204): the
+/// start point set on its alignment page. Null for a route without one.
+final navTrackPositionProvider = FutureProvider.autoDispose
+    .family<GeoPoint?, String>(
+      (ref, trackId) async =>
+          (await ref.watch(navTrackByIdProvider(trackId).future))?.anchor,
+    );
 
 /// The standalone route seascape (spec
 /// 2026-09-10-underwater-nav-track-design.md, "Route seascape"): a route's
