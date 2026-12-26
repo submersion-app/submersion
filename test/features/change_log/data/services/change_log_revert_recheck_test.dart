@@ -323,6 +323,74 @@ void main() {
     expect(result.reverted, 0);
     expect(result.keptItems.single.block, ChangeLogBlock.alreadyRestored);
   });
+
+  group('a deleted record deleted once more', () {
+    const comeBack =
+        'INSERT INTO dives (id, diver_id, dive_date_time, created_at, '
+        "updated_at, notes) VALUES ('dive', 'me', 1000, 0, 0, 'Newer')";
+    const delete = "DELETE FROM dives WHERE id = 'dive'";
+
+    test('after the plan stays deleted', () async {
+      final plan = await planned(await entry([delete]));
+      // As a restore on another device and a deletion after it, pulled in
+      // two syncs.
+      await synced(comeBack);
+      await synced(delete);
+
+      final result = await service.execute(plan, includeChangedSince: false);
+
+      expect(await row('dives', 'dive'), isNull);
+      expect(result.reverted, 0);
+      expect(result.keptItems.single.changedSince, isTrue);
+      expect(await revertedBy(plan.operationId), isNull);
+    });
+
+    test('after the plan returns when the diver chose that', () async {
+      final plan = await planned(await entry([delete]));
+      await synced(comeBack);
+      await synced(delete);
+
+      final result = await service.execute(plan);
+
+      expect((await row('dives', 'dive'))?['notes'], 'Calm');
+      expect(result.reverted, 1);
+    });
+
+    test('before the plan returns', () async {
+      // Undone and redone: what happened by the time of the plan is what
+      // the plan was made from.
+      final operationId = await entry([delete]);
+      await synced(comeBack);
+      await synced(delete);
+      final plan = await planned(operationId);
+
+      final result = await service.execute(plan, includeChangedSince: false);
+
+      expect((await row('dives', 'dive'))?['notes'], 'Calm');
+      expect(result.reverted, 1);
+      expect(result.kept, 0);
+    });
+
+    test('keeps out what needs it', () async {
+      await db.customStatement(
+        "INSERT INTO dive_tanks (id, dive_id) VALUES ('tank', 'dive')",
+      );
+      await repository.settleAll();
+      final plan = await planned(
+        await entry(["DELETE FROM dive_tanks WHERE id = 'tank'", delete]),
+      );
+      expect(plan.items, hasLength(2));
+      await synced(comeBack);
+      await synced(delete);
+
+      final result = await service.execute(plan, includeChangedSince: false);
+
+      expect(await row('dives', 'dive'), isNull);
+      expect(await row('dive_tanks', 'tank'), isNull);
+      expect(result.reverted, 0);
+      expect(result.kept, 2);
+    });
+  });
 }
 
 /// Runs a save each time the log has settled, as one that lands between that

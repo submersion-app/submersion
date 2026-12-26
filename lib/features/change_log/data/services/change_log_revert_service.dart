@@ -154,6 +154,7 @@ class ChangeLogRevertService {
     // Noted before the events are read: whatever comes after it was not
     // planned, so the entry is not marked reverted over it.
     final newest = await _repository.newestEventId(operationId);
+    final logNewest = await _repository.logNewestEventId();
     final events = await _repository.getEvents(
       operationId,
       includeMachineRows: true,
@@ -169,6 +170,7 @@ class ChangeLogRevertService {
               events.length ||
           !await _repository.hasOpenEventsOutside(operationId, onlyRoots),
       newestEventId: newest,
+      logNewestEventId: logNewest,
     );
   }
 
@@ -364,9 +366,7 @@ class ChangeLogRevertService {
           if (!includeChangedSince) {
             final dependencies = await ChangeLogDependencyIndex.load(_db);
             decided = await _decide(
-              await _checksWith(
-                dependencies,
-              ).recheck(plan.items, plannedUpTo: plan.newestEventId),
+              await _checksWith(dependencies).recheck(plan),
               includeChangedSince: false,
             );
           }

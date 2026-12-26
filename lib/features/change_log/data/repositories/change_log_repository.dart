@@ -290,6 +290,17 @@ class ChangeLogRepository {
     return row.read<int?>('id');
   }
 
+  /// The id of the log's newest event, settled or not, or 0 with none. An id
+  /// is never used twice, so a later event has a higher one.
+  Future<int> logNewestEventId() async {
+    final row = await _db
+        .customSelect(
+          'SELECT COALESCE(MAX(id), 0) AS id FROM change_log_events',
+        )
+        .getSingle();
+    return row.read<int>('id');
+  }
+
   /// A record of `change_log_events` no live undo of its entry took back:
   /// an undo that was itself undone gives the record back to its entry.
   static const _notUndone =

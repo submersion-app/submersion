@@ -1,4 +1,5 @@
 import 'package:collection/collection.dart';
+import 'package:drift/drift.dart';
 
 import 'package:submersion/features/change_log/domain/entities/change_log_event.dart';
 import 'package:submersion/core/database/database.dart';
@@ -55,28 +56,28 @@ class ChangeLogRevertChecks {
     ]);
   }
 
-  /// The planned [items] as the data stands now, for a revert that keeps
+  /// The items of [plan] as the data stands now, for a revert that keeps
   /// what changed since: a sync or an edit can land after the plan was made.
   /// What already stands as the revert would leave it drops out, as it does
   /// from a new plan. What the plan held back stays held back.
   ///
-  /// [plannedUpTo] is the entry's newest event when it was planned
-  /// ([ChangeLogRevertPlan.newestEventId]): a save moments later joins the
-  /// same entry, and only this tells it from what the plan covers.
+  /// A save moments after the entry joins it, and only the plan's
+  /// [ChangeLogRevertPlan.newestEventId] tells it from what the plan covers.
   ///
   /// Runs in the transaction that writes, so nothing can land after it.
-  Future<List<ChangeLogRevertItem>> recheck(
-    List<ChangeLogRevertItem> items, {
-    required int? plannedUpTo,
-  }) async {
+  Future<List<ChangeLogRevertItem>> recheck(ChangeLogRevertPlan plan) async {
     await _settle();
+    final items = plan.items;
     final events = [
       for (final item in items)
         if (item.column == null) item.event,
     ];
-    final restores = _keepingHeld(
-      items.where((item) => item.restoresRecord),
-      await _planner.planRestores(events),
+    final restores = await _holdDeletedAgain(
+      _keepingHeld(
+        items.where((item) => item.restoresRecord),
+        await _planner.planRestores(events),
+      ),
+      plan.logNewestEventId,
     );
     final restoring = _returning(restores);
     final edits = [
@@ -88,7 +89,7 @@ class ChangeLogRevertChecks {
       await _planner.planRemovals(
         events,
         releasing: ChangeLogRecordPlanner.releasedLinks(edits),
-        plannedUpTo: plannedUpTo,
+        plannedUpTo: plan.newestEventId,
       ),
     );
     return assemble(restores: restores, edits: edits, removals: removals);
@@ -102,6 +103,43 @@ class ChangeLogRevertChecks {
   Future<void> _settle() async {
     final settler = ChangeLogSettler(_db);
     while (await settler.settle() > 0) {}
+  }
+
+  /// [restores], with a record that came back after the plan and was deleted
+  /// once more as changed since. It is gone, as when it was planned, but the
+  /// copy the entry holds is not the one deleted last. [plannedAt] is the
+  /// log's newest event at the plan, null when not noted.
+  Future<List<ChangeLogRevertItem>> _holdDeletedAgain(
+    List<ChangeLogRevertItem> restores,
+    int? plannedAt,
+  ) async {
+    if (plannedAt == null || restores.isEmpty) return restores;
+    final since = await _recordsChangedAfter(plannedAt);
+    return [
+      for (final item in restores)
+        if (!item.isBlocked && since.contains(_keyOf(item)))
+          item.copyWith(changedSince: true)
+        else
+          item,
+    ];
+  }
+
+  /// The records an event after [eventId] names.
+  Future<Set<String>> _recordsChangedAfter(int eventId) async {
+    final rows = await _db
+        .customSelect(
+          'SELECT DISTINCT table_name, record_id FROM change_log_events '
+          'WHERE id > ?',
+          variables: [Variable<int>(eventId)],
+        )
+        .get();
+    return {
+      for (final row in rows)
+        changeLogRecordKey(
+          row.read<String>('table_name'),
+          row.read<String>('record_id'),
+        ),
+    };
   }
 
   /// [item], an edit, as its value stands now, or null when that is already
