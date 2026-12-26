@@ -22,22 +22,23 @@ class PlanDecoSection extends ConsumerWidget {
     final planState = ref.watch(divePlanNotifierProvider);
     final notifier = ref.read(divePlanNotifierProvider.notifier);
     final units = ref.watch(unitFormatterProvider);
-    final settings = ref.watch(settingsProvider);
-    final ownBailoutGf = settings.plannerBailoutGfEnabled;
+    final gfLow = ref.watch(gfLowProvider);
+    final gfHigh = ref.watch(gfHighProvider);
+    final bailoutGf = ref.watch(plannerBailoutGfProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _GfField(
           label: context.l10n.divePlanner_label_gfLow,
           value: planState.gfLow,
-          hintValue: ref.watch(gfLowProvider),
+          hintValue: gfLow,
           onChanged: (value) =>
               notifier.updateGradientFactors(value, planState.gfHigh),
         ),
         _GfField(
           label: context.l10n.divePlanner_label_gfHigh,
           value: planState.gfHigh,
-          hintValue: ref.watch(gfHighProvider),
+          hintValue: gfHigh,
           onChanged: (value) =>
               notifier.updateGradientFactors(planState.gfLow, value),
         ),
@@ -48,9 +49,7 @@ class PlanDecoSection extends ConsumerWidget {
             key: const Key('planBailoutGfLow'),
             label: context.l10n.divePlanner_label_bailoutGfLow,
             value: planState.bailoutGfLow,
-            hintValue: ownBailoutGf
-                ? settings.plannerBailoutGfLow
-                : (planState.gfLow ?? settings.gfLow),
+            hintValue: bailoutGf?.low ?? planState.gfLow ?? gfLow,
             onChanged: (value) => notifier.updateBailoutGradientFactors(
               value,
               planState.bailoutGfHigh,
@@ -60,9 +59,7 @@ class PlanDecoSection extends ConsumerWidget {
             key: const Key('planBailoutGfHigh'),
             label: context.l10n.divePlanner_label_bailoutGfHigh,
             value: planState.bailoutGfHigh,
-            hintValue: ownBailoutGf
-                ? settings.plannerBailoutGfHigh
-                : (planState.gfHigh ?? settings.gfHigh),
+            hintValue: bailoutGf?.high ?? planState.gfHigh ?? gfHigh,
             onChanged: (value) => notifier.updateBailoutGradientFactors(
               planState.bailoutGfLow,
               value,

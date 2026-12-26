@@ -4596,6 +4596,18 @@ final plannerBuddyFactorProvider = Provider<double>((ref) {
   return ref.watch(settingsProvider.select((s) => s.plannerBuddyFactor));
 });
 
+/// The bailout's own gradient factors, or null while it uses the plan's
+/// (issue #5924).
+final plannerBailoutGfProvider = Provider<({int low, int high})?>((ref) {
+  return ref.watch(
+    settingsProvider.select(
+      (s) => s.plannerBailoutGfEnabled
+          ? (low: s.plannerBailoutGfLow, high: s.plannerBailoutGfHigh)
+          : null,
+    ),
+  );
+});
+
 final plannerHypercapniaEnabledProvider = Provider<bool>((ref) {
   return ref.watch(settingsProvider.select((s) => s.plannerHypercapniaEnabled));
 });

@@ -15,35 +15,35 @@ class BailoutGfTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final settings = ref.watch(settingsProvider);
+    final gf = ref.watch(plannerBailoutGfProvider);
 
     return ListTile(
       leading: const Icon(Icons.emergency_outlined),
       title: Text(l10n.settings_decompression_bailoutGf_title),
       subtitle: Text(
-        settings.plannerBailoutGfEnabled
-            ? l10n.settings_decompression_gfValue(
-                settings.plannerBailoutGfLow,
-                settings.plannerBailoutGfHigh,
-              )
-            : l10n.settings_decompression_bailoutGf_same,
+        gf == null
+            ? l10n.settings_decompression_bailoutGf_same
+            : l10n.settings_decompression_gfValue(gf.low, gf.high),
       ),
       trailing: const Icon(Icons.edit),
-      onTap: () => showDialog<void>(
-        context: context,
-        builder: (_) => BailoutGfDialog(
-          initialEnabled: settings.plannerBailoutGfEnabled,
-          initialLow: settings.plannerBailoutGfLow,
-          initialHigh: settings.plannerBailoutGfHigh,
-          onSave: (enabled, low, high) => ref
-              .read(settingsProvider.notifier)
-              .setPlannerBailoutGradientFactors(
-                enabled: enabled,
-                low: low,
-                high: high,
-              ),
-        ),
-      ),
+      onTap: () {
+        final settings = ref.read(settingsProvider);
+        showDialog<void>(
+          context: context,
+          builder: (_) => BailoutGfDialog(
+            initialEnabled: settings.plannerBailoutGfEnabled,
+            initialLow: settings.plannerBailoutGfLow,
+            initialHigh: settings.plannerBailoutGfHigh,
+            onSave: (enabled, low, high) => ref
+                .read(settingsProvider.notifier)
+                .setPlannerBailoutGradientFactors(
+                  enabled: enabled,
+                  low: low,
+                  high: high,
+                ),
+          ),
+        );
+      },
     );
   }
 }
