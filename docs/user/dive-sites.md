@@ -197,6 +197,7 @@ For lakes in the app's lake data (the Swiss lakes from swisstopo's swissBATHY3D,
 - On the dive sites map, the cube button of the map opens **Lakes in 3D**, the lakes grouped by country. Every country starts folded; tap one to show its lakes, and it stays open the next time. Pick a lake.
 - From zoom 10, each lake on the dive sites map is outlined. Tap the water to get a **<lake> in 3D** button. The info button in the lower corner of the map names the surveys the lakes in view come from.
 - On a site in such a lake, the site's 3D seascape is drawn from the same data, and **Open in the 3D lake map** expands it to full screen, starting at that site and showing its dive paths.
+- A dive without a site opens its **3D Seascape** in the lake map too, when its GPS entry point lies in such a lake.
 
 **On a device whose graphics cannot draw it** (an Intel Mac, for example):
 

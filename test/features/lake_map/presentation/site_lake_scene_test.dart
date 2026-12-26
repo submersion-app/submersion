@@ -19,6 +19,7 @@ import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dar
 import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_scene_subject.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_marker_layer.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
@@ -109,11 +110,10 @@ void main() {
             body: ValueListenableBuilder(
               valueListenable: drawn,
               builder: (_, water, _) => SiteLakeScene(
-                siteId: 'here',
+                subject: LakeSiteSubject('here', path: activePath),
                 water: water,
                 visible: visible,
                 scrub: position,
-                activePath: activePath,
                 onStatus: (status, _) => reported.add(status),
                 insideScrollingPage: insideScrollingPage,
               ),

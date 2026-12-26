@@ -1,0 +1,237 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/dive_3d/domain/spatial/reckoned_path.dart';
+import 'package:submersion/features/dive_3d/presentation/pages/spatial_site_page.dart';
+import 'package:submersion/features/dive_3d/presentation/scene_overlay.dart';
+import 'package:submersion/features/dive_3d/presentation/widgets/scene_player_bar.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
+import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
+import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
+import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
+import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_scene_subject.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/site_lake_scene.dart';
+import 'package:submersion/features/site_scape/presentation/lake_position_pane.dart';
+import 'package:submersion/features/site_scape/presentation/site_terrain_pane.dart';
+
+import '../../../helpers/mock_providers.dart';
+import '../../../helpers/test_app.dart';
+import '../../lake_map/presentation/lake_map_fixtures.dart';
+
+const _entry = GeoPoint(47.05, 9.05);
+const _located = DiveSite(
+  id: 'site-1',
+  name: 'Harbour',
+  location: GeoPoint(47.06, 9.06),
+);
+
+/// The 3D page of a dive without a site to place it at (issue #6203).
+void main() {
+  setUp(withRendererLoading);
+
+  Future<void> pumpDive(
+    WidgetTester tester, {
+    GeoPoint? entry = _entry,
+    DiveSite? site,
+    bool inLake = true,
+    bool offered = true,
+    bool unsupported = false,
+    bool hasPath = true,
+    Size? surface,
+  }) async {
+    if (surface != null) {
+      await tester.binding.setSurfaceSize(surface);
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+    }
+    final overrides = await getBaseOverrides(lakePack: lakeManifest());
+    final water = lakeWater();
+    await tester.pumpWidget(
+      testApp(
+        overrides: [
+          ...overrides,
+          diveProvider('d1').overrideWith(
+            (ref) async => Dive(
+              id: 'd1',
+              dateTime: DateTime.utc(2026, 7, 28),
+              entryLocation: entry,
+              site: site,
+            ),
+          ),
+          lakeMapOfferedProvider.overrideWithValue(offered),
+          lakeRendererUnsupportedProvider.overrideWith((ref) => unsupported),
+          lakeAtProvider.overrideWith(
+            (ref, point) async => inLake ? water : null,
+          ),
+          lakeSitesProvider.overrideWith((ref, id) async => const [_located]),
+          siteLakeProvider.overrideWith((ref, id) async => null),
+          lakePositionPathProvider.overrideWith(
+            (ref, request) async => hasPath
+                ? (
+                    path: const LakeOverlayPath(
+                      id: 'd1',
+                      active: true,
+                      points: [
+                        LakeOverlayPoint(longitude: 9.05, latitude: 47.05),
+                        LakeOverlayPoint(
+                          longitude: 9.06,
+                          latitude: 47.06,
+                          depthMeters: 30,
+                        ),
+                      ],
+                      timesSeconds: [0, 600],
+                    ),
+                    provenance: PathProvenance.deadReckoned,
+                    sourceLabel: null,
+                    hasLinkedRoute: false,
+                  )
+                : null,
+          ),
+          lakePackManifestProvider.overrideWith((ref) async => lakeManifest()),
+          lakeTileRepositoryProvider.overrideWith(
+            (ref) async =>
+                LakeTileRepository(cache: LakeTileCache(Directory.systemTemp)),
+          ),
+          lakeMeshPoolProvider.overrideWith((ref) async => null),
+          offlineLakeCopyProvider.overrideWith((ref, id) async => null),
+        ],
+        child: const SpatialSitePage(diveId: 'd1'),
+      ),
+    );
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+  }
+
+  Future<void> close(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  }
+
+  testWidgets('a dive without a site whose entry lies in a pack lake opens in '
+      'the lake renderer, with its timeline', (tester) async {
+    await pumpDive(tester);
+    final scene = tester.widget<SiteLakeScene>(find.byType(SiteLakeScene));
+    expect(scene.subject, isA<LakePositionSubject>());
+    expect((scene.subject as LakePositionSubject).position, _entry);
+    expect(scene.water.id, 'ch-test');
+    expect(find.byType(ScenePlayerBar), findsOneWidget);
+    expect(find.text('Estimated path (dead reckoning)'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await close(tester);
+  });
+
+  testWidgets('offers no features and no chart, which belong to a site', (
+    tester,
+  ) async {
+    await pumpDive(tester);
+    for (final label in ['Dive paths', 'Markers', 'Contours', 'Steep walls']) {
+      expect(find.widgetWithText(FilterChip, label), findsOneWidget);
+    }
+    expect(find.widgetWithText(FilterChip, 'Features'), findsNothing);
+    expect(find.byKey(const ValueKey('seascapeChartToggle')), findsNothing);
+    expect(find.byKey(const ValueKey('seascapeOpenLakeMap')), findsOneWidget);
+    await close(tester);
+  });
+
+  testWidgets('its switches reach the scene', (tester) async {
+    await pumpDive(tester);
+    Set<SceneOverlay> visible() =>
+        tester.widget<SiteLakeScene>(find.byType(SiteLakeScene)).visible;
+    await tester.tap(find.text('Steep walls'));
+    await tester.tap(find.text('Contours'));
+    await tester.pump();
+    expect(visible(), {
+      SceneOverlay.markers,
+      SceneOverlay.paths,
+      SceneOverlay.steepWalls,
+    });
+    await close(tester);
+  });
+
+  testWidgets('its appearance sheet opens without a site', (tester) async {
+    await pumpDive(tester);
+    await tester.tap(find.byKey(const ValueKey('seascapeAppearanceButton')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byKey(const ValueKey('seascapeWallAngleSlider')), findsOne);
+    expect(tester.takeException(), isNull);
+    await close(tester);
+  });
+
+  testWidgets('fits a phone', (tester) async {
+    await pumpDive(tester, surface: const Size(360, 640));
+    expect(find.byType(SiteLakeScene), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await close(tester);
+  });
+
+  testWidgets('a site without coordinates leaves it to the entry', (
+    tester,
+  ) async {
+    await pumpDive(
+      tester,
+      site: const DiveSite(id: 'bare', name: 'Bare'),
+    );
+    expect(find.byType(LakePositionPane), findsOneWidget);
+    await close(tester);
+  });
+
+  testWidgets('a dive without a usable path says so', (tester) async {
+    await pumpDive(tester, hasPath: false);
+    expect(find.byType(SiteLakeScene), findsOneWidget);
+    expect(find.byType(ScenePlayerBar), findsNothing);
+    await close(tester);
+  });
+
+  for (final (name, pump) in [
+    ('no entry position', (WidgetTester t) => pumpDive(t, entry: null)),
+    (
+      'an entry in no pack lake',
+      (WidgetTester t) => pumpDive(t, inLake: false),
+    ),
+    (
+      'a build without the lake map',
+      (WidgetTester t) => pumpDive(t, offered: false),
+    ),
+    (
+      'a device that cannot draw it',
+      (WidgetTester t) => pumpDive(t, unsupported: true),
+    ),
+  ]) {
+    testWidgets('keeps the standalone view with $name', (tester) async {
+      await pump(tester);
+      expect(find.byType(LakePositionPane), findsNothing);
+      expect(find.byType(SiteTerrainPane), findsNothing);
+      await close(tester);
+    });
+  }
+
+  for (final status in [
+    LakeViewStatus.unsupported,
+    LakeViewStatus.failed,
+    LakeViewStatus.empty,
+  ]) {
+    testWidgets('falls back once the lake view reports ${status.name}', (
+      tester,
+    ) async {
+      await pumpDive(tester);
+      tester.widget<SiteLakeScene>(find.byType(SiteLakeScene)).onStatus!(
+        status,
+        lakeWater(),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(find.byType(LakePositionPane), findsNothing);
+      await close(tester);
+    });
+  }
+}

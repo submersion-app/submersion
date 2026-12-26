@@ -8,7 +8,6 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/async_value_extensions.dart';
 import 'package:submersion/core/theme/spacing.dart';
-import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
 import 'package:submersion/features/dive_3d/presentation/scene_overlay.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_feature.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
@@ -18,8 +17,8 @@ import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.
 import 'package:submersion/features/lake_map/domain/services/lake_pack_coverage.dart';
 import 'package:submersion/features/lake_map/domain/terrain/lake_terrain_look.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_scene_subject.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
-import 'package:submersion/features/lake_map/presentation/providers/lake_site_retry.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_marker_layer.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
@@ -32,31 +31,30 @@ import 'package:submersion/features/site_scape/presentation/site_feature_glyph.d
 import 'package:submersion/features/site_scape/presentation/site_feature_info_sheet.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// A dive site in a pack lake, drawn by the lake renderer (issue #5327):
-/// the lake's terrain around the site, the site's dive paths, the diver's
-/// sites in the lake and the site's features, styled by the diver's
-/// seascape appearance and the overlays switched on in [visible].
+/// A dive site in a pack lake (issue #5327), or a bare position there (issue
+/// #6203), drawn by the lake renderer: the lake's terrain around it, the
+/// site's dive paths, the diver's sites in the lake and the site's features,
+/// styled by the diver's seascape appearance and the overlays switched on in
+/// [visible].
 ///
-/// With [activePath] set, one dive's or route's path is drawn on its own
+/// With a path in [subject], one dive's or route's is drawn on its own
 /// and a diver marker follows [scrub] along it. [onStatus] reports when the
 /// device cannot draw the scene, so the host can fall back to the seascape.
 class SiteLakeScene extends ConsumerStatefulWidget {
   const SiteLakeScene({
     super.key,
-    required this.siteId,
+    required this.subject,
     required this.water,
     required this.visible,
     required this.scrub,
-    this.activePath,
     this.onStatus,
     this.insideScrollingPage = false,
   });
 
-  final String siteId;
+  final LakeSceneSubject subject;
   final LakeWater water;
   final Set<SceneOverlay> visible;
   final ValueListenable<double> scrub;
-  final SiteActivePathOverlayRequest? activePath;
 
   /// Told each new status, and the water the view reporting it was given:
   /// an older offline copy, or one a release has just replaced.
@@ -123,11 +121,8 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final request = (
-      siteId: widget.siteId,
-      isolatePaths: widget.activePath != null,
-    );
-    final overlayAsync = ref.watch(lakeSiteOverlayProvider(request));
+    final subject = widget.subject;
+    final overlayAsync = ref.watch(subject.overlay);
     final repositoryAsync = ref.watch(lakeTileRepositoryProvider);
     final overlay = overlayAsync.value;
     final repository = repositoryAsync.value;
@@ -140,7 +135,7 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
         text: l10n.lakeMap_error_load,
         onRetry: () {
           if (overlayAsync.hasError) {
-            retryLakeSiteOverlay(ref, request, waterId: widget.water.id);
+            subject.retry(ref, waterId: widget.water.id);
           }
           // Down to its source: the repository waits on the cache and the
           // offline store, and an error there would come back unchanged.
@@ -170,7 +165,7 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
     );
     final override = ref.watch(
       settingsProvider.select(
-        (s) => s.seascapeVerticalExaggerationOverrides[widget.siteId],
+        (s) => s.seascapeVerticalExaggerationOverrides[subject.siteId],
       ),
     );
     final exaggeration = _settledExaggeration(lakeExaggerationOf(override));
@@ -180,10 +175,10 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
       walls: widget.visible.contains(SceneOverlay.steepWalls),
       feet: feet,
     );
-    final activeRequest = widget.activePath;
-    final active = activeRequest == null
+    final activePath = subject.activePath;
+    final active = activePath == null
         ? null
-        : ref.watch(lakeActivePathProvider(activeRequest)).value?.path;
+        : ref.watch(activePath).value?.path;
     final paths = [...overlay.paths, ?active];
     final manifest = ref.watch(lakePackManifestProvider).value;
     final water = widget.water;
@@ -331,7 +326,7 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
             label: site.name,
             longitude: location.longitude,
             latitude: location.latitude,
-            highlighted: site.id == widget.siteId,
+            highlighted: site.id == widget.subject.siteId,
           ),
     if (widget.visible.contains(SceneOverlay.features))
       for (final feature in overlay.features)

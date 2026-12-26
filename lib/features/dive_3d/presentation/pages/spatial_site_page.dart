@@ -26,6 +26,7 @@ import 'package:submersion/features/dive_3d/presentation/widgets/scene_player_ba
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_playback_context.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_providers.dart';
+import 'package:submersion/features/site_scape/presentation/lake_position_pane.dart';
 import 'package:submersion/features/site_scape/presentation/path_provenance_chip.dart';
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
@@ -51,7 +52,9 @@ import 'package:submersion/l10n/l10n_extension.dart';
 ///   levels, markers and features (#3219).
 ///   A site in a lake of the lake pack (issue #5327) goes there directly:
 ///   the pane draws it with the lake renderer, whatever the seascape has.
-/// - no site, or one with no coordinates or bathymetry ->
+/// - no site, or one with no coordinates, but a GPS entry in a lake of the
+///   lake pack -> the lake renderer around that entry (issue #6203).
+/// - otherwise no site, or one with no coordinates or bathymetry ->
 ///   [_DiveSeascapeStandalone], this page's original
 ///   self-contained implementation (own terrain fetch centered on the
 ///   dive's own entry fix, no markers/features/LOD -- there is no site
@@ -75,9 +78,20 @@ class SpatialSitePage extends ConsumerWidget {
         body: const Center(child: CircularProgressIndicator()),
       );
     }
-    final siteId = diveAsync.valueOrNull?.site?.id;
-    if (siteId == null) {
-      return _DiveSeascapeStandalone(diveId: diveId);
+    final dive = diveAsync.valueOrNull;
+    final siteId = dive?.site?.id;
+    if (siteId == null || dive?.site?.location == null) {
+      final position = dive?.entryLocation;
+      // No site to place the dive at: its own GPS entry may still lie in a
+      // lake of the lake pack (issue #6203).
+      if (siteId == null || position != null) {
+        return LakePositionPage(
+          position: position,
+          playbackContext: DivePlaybackContext(diveId),
+          title: context.l10n.dive3d_spatial_title,
+          fallback: _DiveSeascapeStandalone(diveId: diveId),
+        );
+      }
     }
     final pane = Scaffold(
       appBar: AppBar(title: Text(context.l10n.dive3d_spatial_title)),

@@ -557,6 +557,10 @@ typedef SiteActivePathOverlayRequest = ({
   bool isolatePaths,
 });
 
+/// One dive's or route's path, whatever it is drawn over: [pathId] is a dive
+/// or a route, as [source] says.
+typedef ActivePathRef = ({String pathId, PathOverlaySource source});
+
 /// The one dive's or route's own path and where it starts, plus whether the
 /// dive has a linked route to switch to: the part of the played-back path
 /// that does not depend on how a renderer projects it. Shared by
@@ -569,7 +573,7 @@ typedef SiteActivePathOverlayRequest = ({
 final siteActivePathSourceProvider = FutureProvider.autoDispose
     .family<
       ({ReckonedPath path, GeoPoint? anchorPoint, bool hasLinkedRoute})?,
-      SiteActivePathOverlayRequest
+      ActivePathRef
     >((ref, request) async {
       ReckonedPath? path;
       GeoPoint? anchorPoint;
@@ -648,7 +652,10 @@ final siteActivePathOverlayProvider = FutureProvider.autoDispose
       if (center == null) return null;
 
       final source = await ref.watch(
-        siteActivePathSourceProvider(request).future,
+        siteActivePathSourceProvider((
+          pathId: request.pathId,
+          source: request.source,
+        )).future,
       );
       if (source == null) return null;
 

@@ -34,10 +34,15 @@ class SiteTerrainOverlayChips extends ConsumerWidget {
     super.key,
     this.playbackContext,
     this.hasLinkedRoute = false,
+    this.hasFeatures = true,
   });
 
   final SeascapePlaybackContext? playbackContext;
   final bool hasLinkedRoute;
+
+  /// Whether the terrain can have features: they belong to a site, so a
+  /// dive without one has none to switch (issue #6203).
+  final bool hasFeatures;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -60,7 +65,8 @@ class SiteTerrainOverlayChips extends ConsumerWidget {
           chip(SceneOverlay.markers, l10n.dive3d_overlay_markers),
           chip(SceneOverlay.contours, l10n.dive3d_seascape_overlay_contours),
           chip(SceneOverlay.steepWalls, l10n.dive3d_seascape_overlay_walls),
-          chip(SceneOverlay.features, l10n.siteFeature_sectionTitle),
+          if (hasFeatures)
+            chip(SceneOverlay.features, l10n.siteFeature_sectionTitle),
           if (playbackContext is DivePlaybackContext && hasLinkedRoute)
             FilterChip(
               key: const ValueKey('spatial-site-show-route-toggle'),

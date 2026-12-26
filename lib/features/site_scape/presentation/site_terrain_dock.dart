@@ -26,7 +26,9 @@ class SiteTerrainDock extends StatelessWidget {
   final bool ownActions;
   final bool chartMode;
   final VoidCallback onAppearance;
-  final VoidCallback onToggleChart;
+
+  /// Null where there is no chart to switch to, which leaves the switch out.
+  final VoidCallback? onToggleChart;
   final ValueChanged<Size> onSize;
   final VoidCallback? onOpenLakeMap;
 
@@ -50,17 +52,18 @@ class SiteTerrainDock extends StatelessWidget {
                   tooltip: l10n.dive3d_seascape_appearance,
                   onPressed: onAppearance,
                 ),
-                IconButton(
-                  key: const ValueKey('seascapeChartToggle'),
-                  icon: Icon(
-                    chartMode ? Icons.view_in_ar : Icons.map_outlined,
-                    size: 20,
+                if (onToggleChart != null)
+                  IconButton(
+                    key: const ValueKey('seascapeChartToggle'),
+                    icon: Icon(
+                      chartMode ? Icons.view_in_ar : Icons.map_outlined,
+                      size: 20,
+                    ),
+                    tooltip: chartMode
+                        ? l10n.dive3d_seascape_orbitView
+                        : l10n.dive3d_seascape_chartView,
+                    onPressed: onToggleChart,
                   ),
-                  tooltip: chartMode
-                      ? l10n.dive3d_seascape_orbitView
-                      : l10n.dive3d_seascape_chartView,
-                  onPressed: onToggleChart,
-                ),
                 if (openLakeMap != null)
                   IconButton(
                     key: const ValueKey('seascapeOpenLakeMap'),

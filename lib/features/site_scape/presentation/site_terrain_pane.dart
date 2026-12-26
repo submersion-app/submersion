@@ -17,6 +17,7 @@ import 'package:submersion/features/dive_3d/presentation/scene_player.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_feature_providers.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_scene_subject.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_pack_pending_message.dart';
 import 'package:submersion/features/site_scape/presentation/site_lake_pane_body.dart';
@@ -224,10 +225,9 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
         lake = null;
       }
       if (lake != null && !_chartMode) {
-        final activePathRequest = _activePathRequest;
         return _docked(
           SiteLakePaneBody(
-            siteId: widget.siteId,
+            subject: LakeSiteSubject(widget.siteId, path: _activePathRequest),
             water: lake,
             visible: ref.watch(
               settingsProvider.select(
@@ -236,7 +236,6 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
             ),
             scrub: _scrub,
             dock: _dock,
-            activePathRequest: activePathRequest,
             playbackContext: widget.playbackContext,
             insideScrollingPage: widget.insideScrollingPage,
             player: _player,

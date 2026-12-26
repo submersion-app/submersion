@@ -26,15 +26,22 @@ final siteLakeProvider = FutureProvider.autoDispose.family<LakeWater?, String>((
   final site = await ref.watch(siteProvider(siteId).future);
   final location = site?.location;
   if (location == null) return null;
-  try {
-    // From the coverage known on the device, never a wait on the pack host:
-    // a lake the coverage gains later rebuilds this.
-    return await ref.watch(lakeAtProvider(location).future);
-  } on Object catch (e) {
-    _log.warning('Lake of site unknown, keeping the seascape', error: e);
-    return null;
-  }
+  return ref.watch(positionLakeProvider(location).future);
 });
+
+/// The lake pack water at a position (issue #6203): the site's own, or the
+/// GPS entry of a dive without a site. Null as for [siteLakeProvider].
+final positionLakeProvider = FutureProvider.autoDispose
+    .family<LakeWater?, GeoPoint>((ref, position) async {
+      try {
+        // From the coverage known on the device, never a wait on the pack
+        // host: a lake the coverage gains later rebuilds this.
+        return await ref.watch(lakeAtProvider(position).future);
+      } on Object catch (e) {
+        _log.warning('Lake unknown, keeping the seascape', error: e);
+        return null;
+      }
+    });
 
 /// What the lake renderer shows around one dive site: the site's recent
 /// dive paths, the diver's sites in the lake and the site's features.
@@ -49,7 +56,8 @@ class LakeSiteOverlay {
 
   final LakeWater water;
 
-  /// The site's own position, where the camera starts.
+  /// The site's own position, or the bare one the scene was opened at, where
+  /// the camera starts.
   final GeoPoint center;
   final List<LakeOverlayPath> paths;
   final List<DiveSite> sites;
@@ -113,24 +121,34 @@ final lakeActivePathProvider = FutureProvider.autoDispose
       final site = await ref.watch(siteProvider(request.siteId).future);
       final center = site?.location;
       if (center == null) return null;
-      final source = await ref.watch(
-        siteActivePathSourceProvider(request).future,
-      );
-      if (source == null) return null;
-      return (
-        path: lakePathOf(
-          id: request.pathId,
-          path: source.path,
-          // A path without its own start is placed at the site, as in the
-          // seascape.
-          start: source.anchorPoint ?? center,
-          active: true,
-        ),
-        provenance: source.path.provenance,
-        sourceLabel: source.path.sourceLabel,
-        hasLinkedRoute: source.hasLinkedRoute,
-      );
+      return lakeActivePathFrom(ref, (
+        pathId: request.pathId,
+        source: request.source,
+      ), center);
     });
+
+/// The path [request] names for the lake renderer; null without a usable
+/// one. A path without its own start is placed at [fallbackStart], as in the
+/// seascape.
+Future<LakeActivePath?> lakeActivePathFrom(
+  Ref ref,
+  ActivePathRef request,
+  GeoPoint fallbackStart,
+) async {
+  final source = await ref.watch(siteActivePathSourceProvider(request).future);
+  if (source == null) return null;
+  return (
+    path: lakePathOf(
+      id: request.pathId,
+      path: source.path,
+      start: source.anchorPoint ?? fallbackStart,
+      active: true,
+    ),
+    provenance: source.path.provenance,
+    sourceLabel: source.path.sourceLabel,
+    hasLinkedRoute: source.hasLinkedRoute,
+  );
+}
 
 /// [path] (metres east and north of its start, depth) as WGS84 points
 /// starting at [start], with its timeline and its markers.
