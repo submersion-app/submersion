@@ -7174,107 +7174,13 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get decoCalculator_addToPlanner => 'הוסף למתכנן';
-
-  @override
-  String decoCalculator_bottomTimeSemantics(Object time) {
-    return 'זמן תחתית: $time דקות';
-  }
-
-  @override
-  String get decoCalculator_createPlanTooltip =>
-      'צור תכנית צלילה מהפרמטרים הנוכחיים';
-
-  @override
-  String decoCalculator_createdPlanSnackbar(
-    Object depth,
-    Object depthSymbol,
-    Object time,
-    Object gasMixName,
-  ) {
-    return 'נוצרה תכנית: $depth$depthSymbol למשך $time דקות על $gasMixName';
-  }
-
-  @override
-  String get decoCalculator_customMixTrimix => 'תערובת מותאמת (טרימיקס)';
-
-  @override
-  String decoCalculator_depthSemantics(Object depth, Object depthSymbol) {
-    return 'עומק: $depth $depthSymbol';
-  }
-
-  @override
   String get decoCalculator_diveParameters => 'פרמטרי צלילה';
-
-  @override
-  String get decoCalculator_endCaution => 'זהירות';
-
-  @override
-  String get decoCalculator_endDanger => 'סכנה';
-
-  @override
-  String get decoCalculator_endSafe => 'בטוח';
-
-  @override
-  String get decoCalculator_field_bottomTime => 'זמן תחתית';
-
-  @override
-  String get decoCalculator_field_depth => 'עומק';
-
-  @override
-  String get decoCalculator_field_gasMix => 'תערובת גז';
-
-  @override
-  String get decoCalculator_gasSafety => 'בטיחות גז';
-
-  @override
-  String get decoCalculator_hideCustomMix => 'הסתר תערובת מותאמת';
-
-  @override
-  String get decoCalculator_hideCustomMixSemantics =>
-      'הסתר בורר תערובת גז מותאמת';
-
-  @override
-  String get decoCalculator_modExceeded => 'MOD חרג';
-
-  @override
-  String get decoCalculator_modSafe => 'MOD בטוח';
-
-  @override
-  String get decoCalculator_ppO2Caution => 'ppO2 זהירות';
-
-  @override
-  String get decoCalculator_ppO2Danger => 'ppO2 סכנה';
-
-  @override
-  String get decoCalculator_ppO2Hypoxic => 'ppO2 היפוקסי';
-
-  @override
-  String get decoCalculator_ppO2Safe => 'ppO2 בטוח';
-
-  @override
-  String get decoCalculator_resetToDefaults => 'אפס לברירת מחדל';
-
-  @override
-  String get decoCalculator_showCustomMixSemantics =>
-      'הצג בורר תערובת גז מותאמת';
-
-  @override
-  String decoCalculator_timeValueMin(Object time) {
-    return '$time דקות';
-  }
-
-  @override
-  String get decoCalculator_title => 'מחשבון דקומפרסיה';
 
   @override
   String get decoCalculator_waterType => 'סוג מים';
 
   @override
   String get decoCalculator_waterType_custom => 'מותאם אישית';
-
-  @override
-  String get decoCalculator_waterType_standard => 'רגיל';
 
   @override
   String diveCenters_accessibility_markerLabel(Object name) {
@@ -8384,14 +8290,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveLog_deco_tissueSlow => 'איטית';
-
-  @override
-  String get diveLog_deco_title => 'מצב דקו';
-
-  @override
-  String diveLog_deco_totalDecoTime(Object time) {
-    return 'סה\"כ: $time';
-  }
 
   @override
   String get diveLog_deco_withheld_ccr =>
@@ -25141,13 +25039,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get planning_appBar_title => 'תכנון';
 
   @override
-  String get planning_card_decoCalculator_subtitle =>
-      'תכנן צלילות עם עצירות דקומפרסיה';
-
-  @override
-  String get planning_card_decoCalculator_title => 'מחשבון דקו';
-
-  @override
   String get planning_card_divePlanner_subtitle =>
       'צור תוכניות צלילה רב-שלביות';
 
@@ -27259,9 +27150,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get navShortcut_offlineMaps => 'מפות לא מקוונות';
-
-  @override
-  String get navShortcut_short_deco => 'דקו';
 
   @override
   String get navShortcut_short_gasCalculators => 'מחשבוני גז';
@@ -72172,14 +72060,6 @@ class AppLocalizationsHe extends AppLocalizations {
       'הזינו מה כבר נמצא בבלון ואת תערובת היעד. השלב האחרון בכל ערבול הוא ניתוח התערובת המוגמרת.';
 
   @override
-  String get info_decoCalculator_summary =>
-      'צלילה ברמה אחת שמורצת דרך מודל Buhlmann ZHL-16C, ומציגה את גבולות הגז, העצירות ועומס הרקמות.';
-
-  @override
-  String get info_decoCalculator_howToUse =>
-      'קבעו את העומק, הזמן, הגז ותנאי המים. גבולות הגז, העצירות ותרשים הרקמות מתעדכנים עם כל שינוי. הזמן נספר מעזיבת פני המים, כך שהירידה בקצב הירידה של המתכנן היא חלק ממנו.';
-
-  @override
   String get info_surfaceIntervalTool_summary =>
       'האם צלילה שנייה נכנסת לגבולות ללא עצירות אחרי מרווח שטח, לפי עומס הרקמות שנותר מהצלילה הראשונה.';
 
@@ -76274,4 +76154,66 @@ class AppLocalizationsHe extends AppLocalizations {
   String divePlanner_segmentList_setpointChange(String setpoint) {
     return 'שינוי נקודת כיוון ל-$setpoint bar';
   }
+
+  @override
+  String get ccrAscentStages_title => 'החלפות נקודת כיוון בעלייה';
+
+  @override
+  String get ccrAscentStages_setpoint => 'נקודת כיוון';
+
+  @override
+  String get ccrAscentStages_depth => 'עומק';
+
+  @override
+  String get ccrAscentStages_add => 'הוספת החלפה';
+
+  @override
+  String get ccrAscentStages_remove => 'הסרת החלפה';
+
+  @override
+  String get ccrAscentStages_duplicateDepth =>
+      'לא בשימוש: למעבר אחר יש אותו עומק';
+
+  @override
+  String ccrAscentStages_item(String setpoint, String depth) {
+    return '$setpoint bar מ-$depth';
+  }
+
+  @override
+  String get ccrAscentStages_none =>
+      'אין: העלייה שומרת על נקודות הכיוון שלמעלה';
+
+  @override
+  String get ccrAscentStages_offNote =>
+      'אין החלפות נקודת כיוון בעלייה של תוכנית זו';
+
+  @override
+  String get ccrAscentStages_info =>
+      'העלה את נקודת הכיוון בשלבים בעלייה: מכל עומק ומעלה, המעגל פועל בנקודת כיוון זו עד שההחלפה הבאה נכנסת לתוקף. תוכנית משתמשת בהן אלא אם הגדירה משלה.';
+
+  @override
+  String plannerCanvas_issue_setpointStageAboveReach(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return 'נקודת כיוון $setpoint bar אינה ניתנת להשגה ב-$depth: הלולאה נותנת שם לכל היותר $bound bar';
+  }
+
+  @override
+  String plannerCanvas_issue_setpointStageBelowDiluent(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return 'נקודת כיוון $setpoint bar נמוכה מ-$bound bar שהמדלל לבדו נותן ב-$depth';
+  }
+
+  @override
+  String get settings_conflict_field_ccrAscentSetpointStages =>
+      'החלפות נקודת כיוון בעלייה';
+
+  @override
+  String get settings_conflict_field_ascentSetpointStages =>
+      'החלפות נקודת כיוון בעלייה';
 }

@@ -7475,108 +7475,13 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get decoCalculator_addToPlanner => 'إضافة إلى المخطط';
-
-  @override
-  String decoCalculator_bottomTimeSemantics(Object time) {
-    return 'وقت القاع: $time دقيقة';
-  }
-
-  @override
-  String get decoCalculator_createPlanTooltip =>
-      'إنشاء خطة غوص من المعاملات الحالية';
-
-  @override
-  String decoCalculator_createdPlanSnackbar(
-    Object depth,
-    Object depthSymbol,
-    Object time,
-    Object gasMixName,
-  ) {
-    return 'تم إنشاء خطة: $depth$depthSymbol لـ $time دقيقة على $gasMixName';
-  }
-
-  @override
-  String get decoCalculator_customMixTrimix => 'خليط مخصص (Trimix)';
-
-  @override
-  String decoCalculator_depthSemantics(Object depth, Object depthSymbol) {
-    return 'العمق: $depth $depthSymbol';
-  }
-
-  @override
   String get decoCalculator_diveParameters => 'معاملات الغوص';
-
-  @override
-  String get decoCalculator_endCaution => 'تحذير';
-
-  @override
-  String get decoCalculator_endDanger => 'خطر';
-
-  @override
-  String get decoCalculator_endSafe => 'آمن';
-
-  @override
-  String get decoCalculator_field_bottomTime => 'وقت القاع';
-
-  @override
-  String get decoCalculator_field_depth => 'العمق';
-
-  @override
-  String get decoCalculator_field_gasMix => 'خليط الغاز';
-
-  @override
-  String get decoCalculator_gasSafety => 'سلامة الغاز';
-
-  @override
-  String get decoCalculator_hideCustomMix => 'إخفاء الخليط المخصص';
-
-  @override
-  String get decoCalculator_hideCustomMixSemantics =>
-      'إخفاء محدد خليط الغاز المخصص';
-
-  @override
-  String get decoCalculator_modExceeded => 'تجاوز MOD';
-
-  @override
-  String get decoCalculator_modSafe => 'MOD آمن';
-
-  @override
-  String get decoCalculator_ppO2Caution => 'تحذير ppO2';
-
-  @override
-  String get decoCalculator_ppO2Danger => 'خطر ppO2';
-
-  @override
-  String get decoCalculator_ppO2Hypoxic => 'ppO2 نقص أكسجين';
-
-  @override
-  String get decoCalculator_ppO2Safe => 'ppO2 آمن';
-
-  @override
-  String get decoCalculator_resetToDefaults =>
-      'إعادة تعيين إلى الإعدادات الافتراضية';
-
-  @override
-  String get decoCalculator_showCustomMixSemantics =>
-      'إظهار محدد خليط الغاز المخصص';
-
-  @override
-  String decoCalculator_timeValueMin(Object time) {
-    return '$time دقيقة';
-  }
-
-  @override
-  String get decoCalculator_title => 'حاسبة تخفيف الضغط';
 
   @override
   String get decoCalculator_waterType => 'نوع الماء';
 
   @override
   String get decoCalculator_waterType_custom => 'مخصص';
-
-  @override
-  String get decoCalculator_waterType_standard => 'قياسي';
 
   @override
   String diveCenters_accessibility_markerLabel(Object name) {
@@ -8722,14 +8627,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveLog_deco_tissueSlow => 'بطيئة';
-
-  @override
-  String get diveLog_deco_title => 'حالة الديكو';
-
-  @override
-  String diveLog_deco_totalDecoTime(Object time) {
-    return 'الإجمالي: $time';
-  }
 
   @override
   String get diveLog_deco_withheld_ccr =>
@@ -26156,13 +26053,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get planning_appBar_title => 'التخطيط';
 
   @override
-  String get planning_card_decoCalculator_subtitle =>
-      'خطط للغوصات مع محطات تخفيف الضغط';
-
-  @override
-  String get planning_card_decoCalculator_title => 'حاسبة تخفيف الضغط';
-
-  @override
   String get planning_card_divePlanner_subtitle =>
       'إنشاء خطط غوص متعددة المستويات';
 
@@ -28328,9 +28218,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get navShortcut_offlineMaps => 'الخرائط غير المتصلة';
-
-  @override
-  String get navShortcut_short_deco => 'إزالة الضغط';
 
   @override
   String get navShortcut_short_gasCalculators => 'حاسبات الغاز';
@@ -74902,14 +74789,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'أدخل ما في الأسطوانة حاليًا والخليط المستهدف. الخطوة الأخيرة في كل مزج هي تحليل الخليط النهائي.';
 
   @override
-  String get info_decoCalculator_summary =>
-      'غطسة بمستوى واحد تمر عبر نموذج Buhlmann ZHL-16C، تعرض حدود الغاز والتوقفات وتحميل الأنسجة.';
-
-  @override
-  String get info_decoCalculator_howToUse =>
-      'اضبط العمق والوقت والغاز وظروف الماء. تتحدث حدود الغاز والتوقفات ومخطط الأنسجة مع تغير كل قيمة. يُحسب الوقت من مغادرة السطح، لذا فإن النزول بسرعة النزول في المخطِّط جزء منه.';
-
-  @override
   String get info_surfaceIntervalTool_summary =>
       'ما إذا كانت غطسة ثانية تبقى ضمن حدود عدم التوقف بعد فاصل سطحي، بناءً على تحميل الأنسجة المنقول من الغطسة الأولى.';
 
@@ -79168,4 +79047,65 @@ class AppLocalizationsAr extends AppLocalizations {
   String divePlanner_segmentList_setpointChange(String setpoint) {
     return 'تغيير نقطة الضبط إلى $setpoint bar';
   }
+
+  @override
+  String get ccrAscentStages_title => 'تبديلات نقطة الضبط أثناء الصعود';
+
+  @override
+  String get ccrAscentStages_setpoint => 'نقطة الضبط';
+
+  @override
+  String get ccrAscentStages_depth => 'العمق';
+
+  @override
+  String get ccrAscentStages_add => 'إضافة تبديل';
+
+  @override
+  String get ccrAscentStages_remove => 'إزالة التبديل';
+
+  @override
+  String get ccrAscentStages_duplicateDepth =>
+      'غير مستخدم: تبديل آخر له العمق نفسه';
+
+  @override
+  String ccrAscentStages_item(String setpoint, String depth) {
+    return '$setpoint bar من $depth';
+  }
+
+  @override
+  String get ccrAscentStages_none => 'لا شيء: يحتفظ الصعود بنقاط الضبط أعلاه';
+
+  @override
+  String get ccrAscentStages_offNote =>
+      'لا تبديلات لنقطة الضبط في صعود هذه الخطة';
+
+  @override
+  String get ccrAscentStages_info =>
+      'ارفع نقطة الضبط على مراحل أثناء الصعود: من كل عمق فما فوق، تعمل الدائرة على نقطة الضبط تلك حتى يتولى التبديل التالي. تستخدم الخطة هذه القيم ما لم تحدد قيمها الخاصة.';
+
+  @override
+  String plannerCanvas_issue_setpointStageAboveReach(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return 'نقطة الضبط $setpoint bar غير قابلة للبلوغ عند $depth: تعطي الدائرة هناك $bound bar على الأكثر';
+  }
+
+  @override
+  String plannerCanvas_issue_setpointStageBelowDiluent(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return 'نقطة الضبط $setpoint bar أقل من $bound bar التي يعطيها المخفف وحده عند $depth';
+  }
+
+  @override
+  String get settings_conflict_field_ccrAscentSetpointStages =>
+      'تبديلات نقطة الضبط أثناء الصعود';
+
+  @override
+  String get settings_conflict_field_ascentSetpointStages =>
+      'تبديلات نقطة الضبط أثناء الصعود';
 }

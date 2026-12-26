@@ -21,6 +21,7 @@ ProviderContainer _container({
   bool gaugesFail = false,
   int species = 0,
   ({String id, String? title})? deepest,
+  List<int> days = const [],
 }) {
   final container = ProviderContainer(
     overrides: [
@@ -62,6 +63,11 @@ ProviderContainer _container({
       homeSpeciesCountProvider.overrideWith((ref) async => species),
       homeNewSpeciesThisYearProvider.overrideWith((ref) async => 0),
       homeDeepestThisYearProvider.overrideWith((ref) async => deepest),
+      homeRecentDaysProvider.overrideWith((ref) async => days),
+      homeRecentRuntimesProvider.overrideWith(
+        (ref) async => const [2400, 3000],
+      ),
+      homeRecentDepthsProvider.overrideWith((ref) async => const [18, 30]),
     ],
   );
   addTearDown(container.dispose);
@@ -125,6 +131,15 @@ void main() {
     expect(await place('Deep Dive #3'), 'Deep Dive #3');
     expect(await place('   '), 'Salt Pier');
     expect(await place(null), 'Salt Pier');
+  });
+
+  test('the tiles get their recent runtimes, depths and days', () async {
+    final n = await _container(
+      days: const [1, 0, 2],
+    ).read(homeKeyNumbersProvider.future);
+    expect(n.runtimeSeries, [2400, 3000]);
+    expect(n.depthSeries, [18, 30]);
+    expect(n.recentDays, [1, 0, 2]);
   });
 
   test('one SAC value gives an average and no comparison', () async {

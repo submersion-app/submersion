@@ -7,6 +7,7 @@ import 'package:submersion/features/import_wizard/presentation/pages/universal_i
 import 'package:submersion/features/insights/presentation/pages/insights_gas_page.dart';
 import 'package:submersion/features/planner/presentation/pages/plan_canvas_page.dart';
 import 'package:submersion/features/transfer/presentation/pages/transfer_computers_page.dart';
+import 'package:submersion/shared/widgets/nav/nav_id_aliases.dart';
 import 'package:submersion/shared/widgets/nav/nav_shortcuts.dart';
 
 void main() {
@@ -15,6 +16,25 @@ void main() {
       kNavShortcutPages.keys.toSet(),
       kNavShortcuts.map((s) => s.id).toSet(),
     );
+  });
+
+  // A retired shortcut is followed for one step only. A replacement that is
+  // not a live shortcut with a page would drop the diver's nav slot and send
+  // their bookmark to the dashboard.
+  test('every retired shortcut is replaced by one that has a page', () {
+    expect(kRetiredNavShortcutIds, isNotEmpty);
+    for (final MapEntry(key: retired, value: replacement)
+        in kRetiredNavShortcutIds.entries) {
+      expect(navShortcutById(retired), isNull, reason: retired);
+      expect(kNavShortcutPages, isNot(contains(retired)), reason: retired);
+      expect(navShortcutById(replacement), isNotNull, reason: retired);
+      expect(kNavShortcutPages, contains(replacement), reason: retired);
+      expect(
+        kRetiredNavShortcutIds,
+        isNot(contains(replacement)),
+        reason: '$retired is replaced by a shortcut that is retired too',
+      );
+    }
   });
 
   test('no two shortcuts open the same page', () {

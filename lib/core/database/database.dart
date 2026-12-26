@@ -2339,6 +2339,12 @@ class AppDatabase extends _$AppDatabase {
     // A synced column, and the floor moves to it. Numbered 650: main holds
     // 640, and open #5975 claims 630.
     650,
+    // v670: diver_settings.ccr_ascent_setpoint_stages and
+    // dive_plans.ascent_setpoint_stages, CCR ascent setpoint stages (issue
+    // #5923). Nullable columns an older peer omits, so the floor does not
+    // move. Renumbered from 464 as main passed it; numbered 670: main holds
+    // 650, and open pull requests claim up to 660.
+    670,
     // v690: local active-energy candidates and HealthKit export receipts.
     // These tables are local-only, so the compatibility floor remains 650.
     // #6043 uses v640, #6045 v680, and #6048 takes this free slot.
