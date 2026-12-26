@@ -69,6 +69,9 @@ class BailoutGfDialog extends StatefulWidget {
 }
 
 class _BailoutGfDialogState extends State<BailoutGfDialog> {
+  // Keeps the explanation in lines of a readable length on a wide window.
+  static const double _maxWidth = 420;
+
   late bool _enabled = widget.initialEnabled;
   late int _low = widget.initialLow.clamp(GfSliderRow.min, GfSliderRow.max);
   late int _high = widget.initialHigh.clamp(_low, GfSliderRow.max);
@@ -91,54 +94,59 @@ class _BailoutGfDialogState extends State<BailoutGfDialog> {
 
     return AlertDialog(
       title: Text(l10n.settings_decompression_bailoutGf_title),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.settings_decompression_bailoutGf_info,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: _maxWidth),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.settings_decompression_bailoutGf_info,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
-            ),
-            const SizedBox(height: Spacing.s8),
-            RadioGroup<bool>(
-              groupValue: _enabled,
-              onChanged: (value) =>
-                  setState(() => _enabled = value ?? _enabled),
-              child: Column(
-                children: [
-                  RadioListTile<bool>(
-                    contentPadding: EdgeInsets.zero,
-                    value: false,
-                    title: Text(l10n.settings_decompression_bailoutGf_same),
-                  ),
-                  RadioListTile<bool>(
-                    contentPadding: EdgeInsets.zero,
-                    value: true,
-                    title: Text(l10n.settings_decompression_bailoutGf_own),
-                    subtitle: _enabled
-                        ? Text(l10n.settings_decompression_gfValue(_low, _high))
-                        : null,
-                  ),
-                ],
-              ),
-            ),
-            if (_enabled) ...[
               const SizedBox(height: Spacing.s8),
-              GfSliderRow(
-                label: l10n.settings_decompression_dialog_gfLow,
-                value: _low,
-                onChanged: _setLow,
+              RadioGroup<bool>(
+                groupValue: _enabled,
+                onChanged: (value) =>
+                    setState(() => _enabled = value ?? _enabled),
+                child: Column(
+                  children: [
+                    RadioListTile<bool>(
+                      contentPadding: EdgeInsets.zero,
+                      value: false,
+                      title: Text(l10n.settings_decompression_bailoutGf_same),
+                    ),
+                    RadioListTile<bool>(
+                      contentPadding: EdgeInsets.zero,
+                      value: true,
+                      title: Text(l10n.settings_decompression_bailoutGf_own),
+                      subtitle: _enabled
+                          ? Text(
+                              l10n.settings_decompression_gfValue(_low, _high),
+                            )
+                          : null,
+                    ),
+                  ],
+                ),
               ),
-              GfSliderRow(
-                label: l10n.settings_decompression_dialog_gfHigh,
-                value: _high,
-                onChanged: _setHigh,
-              ),
+              if (_enabled) ...[
+                const SizedBox(height: Spacing.s8),
+                GfSliderRow(
+                  label: l10n.settings_decompression_dialog_gfLow,
+                  value: _low,
+                  onChanged: _setLow,
+                ),
+                GfSliderRow(
+                  label: l10n.settings_decompression_dialog_gfHigh,
+                  value: _high,
+                  onChanged: _setHigh,
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
       actions: [

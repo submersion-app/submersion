@@ -16,7 +16,7 @@ class GfSliderRow extends StatelessWidget {
   static const int max = 100;
 
   // Room for the longest label and for a three digit value.
-  static const double _labelWidth = 60;
+  static const double _labelWidth = 76;
   static const double _valueWidth = 36;
 
   final String label;
