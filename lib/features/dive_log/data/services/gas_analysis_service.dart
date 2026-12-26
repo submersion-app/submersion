@@ -45,9 +45,6 @@ class GasAnalysisService {
   static const double safetyStopMinDepth = 3.0;
   static const double safetyStopMaxDepth = 6.0;
 
-  /// Minimum duration for safety stop in seconds
-  static const int safetyStopMinDuration = 120;
-
   /// Calculate SAC segments using gas-switch segmentation.
   ///
   /// Segments are divided at each gas/tank switch event, with the time before

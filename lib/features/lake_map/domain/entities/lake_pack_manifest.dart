@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:equatable/equatable.dart';
 
+import 'package:submersion/core/utils/off_isolate.dart';
+
 /// Why a lake pack manifest could not be used.
 enum LakePackManifestFailure {
   /// Not the shape this build expects.
@@ -106,6 +108,7 @@ class LakeSource extends Equatable {
     required this.attribution,
     required this.license,
     required this.url,
+    this.licenseUrl,
   });
 
   final String id;
@@ -114,22 +117,28 @@ class LakeSource extends Equatable {
   final String license;
   final Uri url;
 
+  /// The link to the licence text, when the pack names one (`licenseUrl`).
+  /// Older packs carry the link inside [license] instead.
+  final Uri? licenseUrl;
+
   LakeSource copyWith({
     String? id,
     String? name,
     String? attribution,
     String? license,
     Uri? url,
+    Uri? licenseUrl,
   }) => LakeSource(
     id: id ?? this.id,
     name: name ?? this.name,
     attribution: attribution ?? this.attribution,
     license: license ?? this.license,
     url: url ?? this.url,
+    licenseUrl: licenseUrl ?? this.licenseUrl,
   );
 
   @override
-  List<Object?> get props => [id, name, attribution, license, url];
+  List<Object?> get props => [id, name, attribution, license, url, licenseUrl];
 }
 
 /// One water body of the pack: a PMTiles archive of Terrarium-encoded
@@ -146,6 +155,7 @@ class LakeWater extends Equatable {
     required this.minZoom,
     required this.maxZoom,
     required this.asset,
+    this.otherCountries = const [],
     this.shoreSourceId,
     this.sourceDatetime,
   });
@@ -156,6 +166,15 @@ class LakeWater extends Equatable {
 
   /// ISO 3166-1 alpha-2, upper case.
   final String country;
+
+  /// The further countries a border lake lies in, in the release's order,
+  /// without [country] and without repeats. Empty for most lakes, and for
+  /// all of them in a release that does not list them.
+  final List<String> otherCountries;
+
+  /// Every country the lake lies in, [country] first.
+  List<String> get countries => [country, ...otherCountries];
+
   final String sourceId;
   final String? shoreSourceId;
   final LakeBbox bbox;
@@ -171,6 +190,7 @@ class LakeWater extends Equatable {
     String? id,
     String? name,
     String? country,
+    List<String>? otherCountries,
     String? sourceId,
     String? shoreSourceId,
     LakeBbox? bbox,
@@ -183,6 +203,7 @@ class LakeWater extends Equatable {
     id: id ?? this.id,
     name: name ?? this.name,
     country: country ?? this.country,
+    otherCountries: otherCountries ?? this.otherCountries,
     sourceId: sourceId ?? this.sourceId,
     shoreSourceId: shoreSourceId ?? this.shoreSourceId,
     bbox: bbox ?? this.bbox,
@@ -198,6 +219,7 @@ class LakeWater extends Equatable {
     id,
     name,
     country,
+    otherCountries,
     sourceId,
     shoreSourceId,
     bbox,
@@ -243,12 +265,18 @@ class LakePackManifest extends Equatable {
     return null;
   }
 
-  LakeWater? waterById(String id) {
+  /// Built on first use and kept: a manifest lists thousands of waters, and
+  /// the lake locator asks once per outline (issue #6033). With a duplicate
+  /// id (which [parse] rejects) the first water wins, as a scan would.
+  late final Map<String, LakeWater> _watersById = () {
+    final byId = <String, LakeWater>{};
     for (final w in waters) {
-      if (w.id == id) return w;
+      byId.putIfAbsent(w.id, () => w);
     }
-    return null;
-  }
+    return byId;
+  }();
+
+  LakeWater? waterById(String id) => _watersById[id];
 
   LakePackManifest copyWith({
     int? schemaVersion,
@@ -275,6 +303,21 @@ class LakePackManifest extends Equatable {
     waters,
     outlines,
   ];
+
+  /// [parse] on a background isolate once [source] is large enough to stall
+  /// the UI (a release manifest is over a megabyte; issue #6032), inline
+  /// below that and on the web. A [LakePackManifestException] reaches the
+  /// caller as [parse] throws it.
+  static Future<LakePackManifest> parseOffIsolate(
+    String source, {
+    bool allowLoopbackHttp = false,
+    OffIsolateRunner runner = isolateRun,
+  }) => runOffIsolate(
+    () => parse(source, allowLoopbackHttp: allowLoopbackHttp),
+    bytes: source.length,
+    isExpected: (e) => e is LakePackManifestException,
+    runner: runner,
+  );
 
   /// Throws [LakePackManifestException] when [source] is not a manifest
   /// this build can use.
@@ -332,6 +375,7 @@ class LakePackManifest extends Equatable {
 }
 
 final _idPattern = RegExp(r'^[a-z]{2}-[a-z0-9-]+$');
+final _countryPattern = RegExp(r'^[A-Z]{2}$');
 final _shaPattern = RegExp(r'^[0-9a-f]{64}$');
 
 /// Source ids end up in grid ids
@@ -411,7 +455,19 @@ LakeSource _source(Map<String, Object?> json) {
     attribution: _string(json, 'attribution'),
     license: _string(json, 'license'),
     url: _httpsUrl(json, 'url'),
+    licenseUrl: _optionalHttpsUrl(json, 'licenseUrl'),
   );
+}
+
+/// A link that only adds to what the pack says: when it is missing or no
+/// https link, it is left out and the pack stays usable.
+Uri? _optionalHttpsUrl(Map<String, Object?> json, String key) {
+  final value = json[key];
+  if (value is! String) return null;
+  final uri = Uri.tryParse(value);
+  return uri != null && uri.isScheme('https') && uri.host.isNotEmpty
+      ? uri
+      : null;
 }
 
 LakeBbox _bbox(Map<String, Object?> json) {
@@ -428,6 +484,21 @@ LakeBbox _bbox(Map<String, Object?> json) {
   return LakeBbox(west: w, south: s, east: e, north: n);
 }
 
+String _countryCode(Object? value) {
+  if (value is String && _countryPattern.hasMatch(value)) return value;
+  _malformed('country $value');
+}
+
+/// The optional `countries` of a water besides [country]. Whether the list
+/// repeats [country] or not reads the same.
+List<String> _otherCountries(Map<String, Object?> json, String country) {
+  if (json['countries'] == null) return const [];
+  final codes = {
+    for (final code in _list(json, 'countries')) _countryCode(code),
+  };
+  return List.unmodifiable(codes.where((code) => code != country));
+}
+
 LakeWater _water(
   Map<String, Object?> json,
   Set<String> sourceIds,
@@ -435,10 +506,7 @@ LakeWater _water(
 ) {
   final id = _string(json, 'id');
   if (!_idPattern.hasMatch(id)) _malformed('water id $id');
-  final country = _string(json, 'country');
-  if (!RegExp(r'^[A-Z]{2}$').hasMatch(country)) {
-    _malformed('country $country');
-  }
+  final country = _countryCode(json['country']);
   final sourceId = _string(json, 'sourceId');
   if (!sourceIds.contains(sourceId)) _malformed('unknown source $sourceId');
   final shore = json['shoreSourceId'];
@@ -455,6 +523,7 @@ LakeWater _water(
     id: id,
     name: _string(json, 'name'),
     country: country,
+    otherCountries: _otherCountries(json, country),
     sourceId: sourceId,
     shoreSourceId: shore as String?,
     bbox: _bbox(json),

@@ -8,6 +8,7 @@ import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/core/utils/local_day_changes.dart';
 import 'package:submersion/features/courses/data/repositories/course_repository.dart';
 import 'package:submersion/features/courses/domain/constants/course_field.dart';
+import 'package:submersion/features/courses/domain/course_order.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
@@ -101,7 +102,11 @@ List<Course> applyCourseSorting(
       case CourseSortField.name:
         comparison = compareTextForSort(a.name, b.name);
       case CourseSortField.startDate:
-        comparison = a.startDate.compareTo(b.startDate);
+        return compareCoursesByDate(
+          a,
+          b,
+          newestFirst: sort.direction == SortDirection.descending,
+        );
       case CourseSortField.agency:
         comparison = cat
             .agency(a.agency)
@@ -116,7 +121,7 @@ List<Course> applyCourseSorting(
         } else if (a.completionDate != null && b.completionDate != null) {
           comparison = a.completionDate!.compareTo(b.completionDate!);
         } else {
-          comparison = a.startDate.compareTo(b.startDate);
+          comparison = _compareNullableDates(a.startDate, b.startDate);
         }
     }
 
@@ -129,6 +134,13 @@ List<Course> applyCourseSorting(
   });
 
   return sorted;
+}
+
+int _compareNullableDates(DateTime? a, DateTime? b) {
+  if (a == null && b == null) return 0;
+  if (a == null) return -1;
+  if (b == null) return 1;
+  return a.compareTo(b);
 }
 
 /// Single course by ID provider
@@ -374,12 +386,6 @@ final courseListNotifierProvider =
       final repository = ref.watch(courseRepositoryProvider);
       return CourseListNotifier(repository, ref);
     });
-
-/// Count of in-progress courses (for badges)
-final inProgressCourseCountProvider = FutureProvider<int>((ref) async {
-  final courses = await ref.watch(inProgressCoursesProvider.future);
-  return courses.length;
-});
 
 // ============================================================================
 // Course List View Mode

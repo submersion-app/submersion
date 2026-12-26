@@ -252,12 +252,6 @@ class ImportResult {
 
   /// Whether the import was successful
   bool get isSuccess => errorMessage == null;
-
-  /// Whether there are unresolved conflicts
-  bool get hasUnresolvedConflicts => conflicts.any((c) => c.resolution == null);
-
-  /// Total dives processed
-  int get totalProcessed => imported + skipped + updated;
 }
 
 /// Supplies the default tank preset to fill downloaded cylinders with for the

@@ -101,15 +101,8 @@ class DeviceModel extends Equatable {
   /// Whether this device supports BLE
   bool get supportsBle => connectionTypes.contains(DeviceConnectionType.ble);
 
-  /// Whether this device supports Bluetooth Classic
-  bool get supportsBluetoothClassic =>
-      connectionTypes.contains(DeviceConnectionType.bluetoothClassic);
-
   /// Whether this device supports USB
   bool get supportsUsb => connectionTypes.contains(DeviceConnectionType.usb);
-
-  /// Whether this device supports any Bluetooth connection
-  bool get supportsBluetooth => supportsBle || supportsBluetoothClassic;
 
   @override
   List<Object?> get props => [

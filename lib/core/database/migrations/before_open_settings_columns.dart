@@ -138,7 +138,7 @@ extension BeforeOpenSettingsColumns on AppDatabase {
 
     // v480 backstop: diver_settings.checklist_recheck_minutes (issue #6075).
     await _assertChecklistRecheckMinutesColumn();
-    // v630 backstop: diver_settings.auto_assign_site_on_download and
+    // v670 backstop: diver_settings.auto_assign_site_on_download and
     // use_phone_location_for_site (issue #5967).
     await _assertAutoSiteAssignmentColumns();
   }

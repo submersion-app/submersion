@@ -229,6 +229,4 @@ class AtomManifestParser {
 /// Top-level wrapper for `compute()` dispatch when the XML body exceeds
 /// 64 KB.
 // coverage:ignore-start
-ManifestParseResult parseAtomManifestIsolate(String body) =>
-    AtomManifestParser().parse(body);
 // coverage:ignore-end

@@ -9414,6 +9414,17 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String diveLog_edit_saveAsSetDialog_leftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items die niet van jou zijn, worden weggelaten.',
+      one: '1 item dat niet van jou is, wordt weggelaten.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveLog_edit_saveAsSetDialog_setName => 'Setnaam';
 
   @override
@@ -15771,7 +15782,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get enum_equipmentStatus_spare => 'Reserve';
 
   @override
-  String get enum_equipmentStatus_rental => 'Gehuurd';
+  String get enum_equipmentStatus_rental => 'Niet van mij';
 
   @override
   String get enum_equipmentStatus_wanted => 'Gewenst';
@@ -17074,6 +17085,11 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String gearPassport_scan_notOwned(String name) {
+    return '$name heeft de status Niet van mij';
+  }
+
+  @override
   String gearPassport_scan_retired(String name) {
     return '$name heeft de status Uit gebruik';
   }
@@ -17786,6 +17802,28 @@ class AppLocalizationsNl extends AppLocalizations {
   String get equipment_detail_markPurchased => 'Markeren als gekocht';
 
   @override
+  String get equipment_detail_ownItNow => 'Het is nu van mij';
+
+  @override
+  String equipment_notOwned_from(String name) {
+    return 'Van $name';
+  }
+
+  @override
+  String get equipment_notOwned_addTitle =>
+      'Uitrusting toevoegen die niet van jou is';
+
+  @override
+  String get equipment_notOwned_addToDive => 'Toevoegen aan duik';
+
+  @override
+  String get equipment_notOwned_addFailed =>
+      'De uitrusting kon niet worden toegevoegd. Probeer het opnieuw.';
+
+  @override
+  String get equipment_notOwned_typeValidation => 'Kies een type';
+
+  @override
   String get equipment_detail_serialNumberLabel => 'Serienummer';
 
   @override
@@ -18405,7 +18443,14 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get equipment_edit_statusRentalHelper =>
-      'Uitrusting waarmee je duikt maar die niet van jou is. Geen serviceintervallen, locatie of aankoopgegevens.';
+      'Geen serviceintervallen, locatie of aankoopgegevens.';
+
+  @override
+  String get equipment_edit_keepWithMyGear => 'Bij mijn uitrusting houden';
+
+  @override
+  String get equipment_edit_keepWithMyGear_caption =>
+      'In je uitrustingslijst, sets en reizen. Als dit uit staat, wordt het alleen aangeboden wanneer je een duik logt.';
 
   @override
   String get equipment_edit_tagsLabel => 'Tags';
@@ -21525,6 +21570,110 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get marineLife_speciesPage_manageCatalogTooltip => 'Catalogus beheren';
+
+  @override
+  String get marineLife_coverFolder_title => 'Omslagen uit een map';
+
+  @override
+  String marineLife_coverFolder_ready(int count) {
+    return 'Klaar om in te stellen ($count)';
+  }
+
+  @override
+  String marineLife_coverFolder_covered(int count) {
+    return 'Hebben al een foto ($count)';
+  }
+
+  @override
+  String marineLife_coverFolder_unmatched(int count) {
+    return 'Geen soort gevonden ($count)';
+  }
+
+  @override
+  String marineLife_coverFolder_set(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count omslagen instellen',
+      one: '$count omslag instellen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marineLife_coverFolder_setting(int done, int total) {
+    return '$done van $total ingesteld';
+  }
+
+  @override
+  String marineLife_coverFolder_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count omslagen ingesteld',
+      one: '$count omslag ingesteld',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marineLife_coverFolder_failed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bestanden konden niet worden gebruikt',
+      one: '$count bestand kon niet worden gebruikt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get marineLife_coverFolder_missing =>
+      'Het bestand kon niet worden geopend';
+
+  @override
+  String get marineLife_coverFolder_refused =>
+      'De omslag kon niet worden ingesteld';
+
+  @override
+  String get marineLife_coverFolder_changed =>
+      'De omslag van de soort is gewijzigd sinds deze lijst is gemaakt. Kies de map opnieuw om deze te bekijken.';
+
+  @override
+  String get marineLife_coverFolder_noPhotos => 'Geen foto\'s in deze map';
+
+  @override
+  String get marineLife_coverFolder_unreadable =>
+      'Deze map kon niet worden gelezen';
+
+  @override
+  String marineLife_coverFolder_partial(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Alleen de eerste $countString foto\'s en video\'s zijn gelezen. Kies voor de rest een kleinere map.';
+  }
+
+  @override
+  String get marineLife_coverFolder_noMatch =>
+      'Geen bestandsnaam bevat de wetenschappelijke naam van een soort';
+
+  @override
+  String get marineLife_coverFolder_rule =>
+      'Zet de wetenschappelijke naam in de bestandsnaam, bijvoorbeeld Octopus vulgaris.jpg';
+
+  @override
+  String get marineLife_coverFolder_choose => 'Een map kiezen';
+
+  @override
+  String get marineLife_coverFolder_another => 'Een andere map kiezen';
+
+  @override
+  String get marineLife_coverFolder_current => 'Huidige foto';
+
+  @override
+  String get marineLife_coverFolder_replacement => 'Nieuwe foto';
 
   @override
   String get marineLife_speciesPage_sortTooltip => 'Sorteren';
@@ -40537,6 +40686,17 @@ class AppLocalizationsNl extends AppLocalizations {
   String get trips_list_inProgress => 'Bezig';
 
   @override
+  String trips_list_currentSection(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Huidige reizen',
+      one: 'Huidige reis',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trips_list_pastSection => 'Afgelopen reizen';
 
   @override
@@ -47664,6 +47824,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get attrLabel_ownership_end_date => 'Bezit beëindigd op';
+
+  @override
+  String get attrLabel_borrowed_from => 'Van';
 
   @override
   String get attrLabel_rechargeable => 'Oplaadbaar';
@@ -58482,6 +58645,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get media_cache_cardTitle => 'Cachebeheer';
 
   @override
+  String get media_cache_cardDescription =>
+      'Afbeeldingen geladen vanaf URL\'s, manifestfeeds en Synology-shares. Oude items worden na verloop van tijd vanzelf verwijderd, daarom is hier geen grootte in te stellen.';
+
+  @override
   String get media_cache_clearAction => 'Cache wissen';
 
   @override
@@ -60418,6 +60585,16 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String divePlanner_quickPlan_range(int min, int max, String unit) {
+    return '$min tot $max $unit';
+  }
+
+  @override
+  String divePlanner_quickPlan_outOfRange(int min, int max, String unit) {
+    return 'Snel plan accepteert $min tot $max $unit';
+  }
+
+  @override
   String get divePlanner_quickPlan_timeLabel => 'Tijd:';
 
   @override
@@ -60433,7 +60610,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewSemantics(Object depth, int minutes) {
-    return 'Planvoorbeeld: afdaling naar $depth, bodemtijd $minutes minuten inclusief afdaling, opstijging met veiligheidsstop';
+    return 'Planvoorbeeld: afdaling naar $depth, bodemtijd $minutes minuten inclusief afdaling, opstijging en stops berekend';
   }
 
   @override
@@ -60451,7 +60628,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get divePlanner_quickPlan_previewAscent =>
-      'Opstijging met veiligheidsstop';
+      'Opstijging en stops berekend';
 
   @override
   String get divePlanner_quickPlan_create => 'Maken';
@@ -63586,14 +63763,14 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_mediaCache_memory_subtitle =>
-      'Gedecodeerde afbeeldingen die in het geheugen blijven voor de galerijen en de weergave op volledig scherm. Geldt direct, alleen op dit apparaat.';
+      'Gedecodeerde afbeeldingen die in het geheugen blijven voor de galerijen en de weergave op volledig scherm. Geldt direct, alleen op dit apparaat. Wordt geleegd wanneer de app sluit.';
 
   @override
   String get settings_mediaCache_disk_title => 'Schijfcache voor miniaturen';
 
   @override
   String get settings_mediaCache_disk_subtitle =>
-      'Miniaturen die op dit apparaat worden bewaard. Originelen en gecomprimeerde kopieën tellen niet mee.';
+      'Miniaturen die op dit apparaat worden bewaard. Originelen, gecomprimeerde kopieën en afbeeldingen uit netwerkbronnen zoals Synology tellen niet mee; netwerkafbeeldingen hebben een eigen cache onder Netwerkbronnen.';
 
   @override
   String get settings_mediaCache_disk_empty => 'Cache legen';
@@ -63604,6 +63781,28 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settings_mediaCache_disk_emptyFailed =>
       'De miniaturencache kon niet worden geleegd';
+
+  @override
+  String get settings_mediaCache_disk_partlyEmptied =>
+      'Sommige miniaturen zijn nog in gebruik en konden niet worden verwijderd. Probeer het later opnieuw.';
+
+  @override
+  String settings_mediaCache_inUse(String size) {
+    return 'In gebruik: $size';
+  }
+
+  @override
+  String settings_mediaCache_disk_emptiedFreed(String size) {
+    return 'Miniaturencache geleegd, $size vrijgemaakt';
+  }
+
+  @override
+  String get settings_mediaCache_storageUsage_title =>
+      'Volledig opslaggebruik tonen';
+
+  @override
+  String get settings_mediaCache_storageUsage_subtitle =>
+      'Originelen, gecomprimeerde kopieën, netwerkafbeeldingen en al het andere op dit apparaat';
 
   @override
   String get media_status_transferFailed => 'Uploaden mislukt';
@@ -68401,6 +68600,48 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get rules_picker_appendDescription => 'Toevoegen aan beschrijving';
+
+  @override
+  String get rules_pickerGroup_lists => 'Lijsten';
+
+  @override
+  String get rules_pickerGroup_diveStats => 'Duik en statistieken';
+
+  @override
+  String get rules_pickerGroup_organization => 'Organisatie';
+
+  @override
+  String get rules_pickerGroup_waterConditions => 'Water en omstandigheden';
+
+  @override
+  String get rules_pickerGroup_weather => 'Weer';
+
+  @override
+  String get rules_pickerGroup_decoComputer => 'Deco en duikcomputer';
+
+  @override
+  String get rules_pickerGroup_rebreather => 'Duikmodus en rebreather';
+
+  @override
+  String get rules_pickerGroup_equipment => 'Uitrusting';
+
+  @override
+  String get rules_pickerGroup_notes => 'Notities';
+
+  @override
+  String get rules_pickerGroup_location => 'Locatie';
+
+  @override
+  String get rules_pickerGroup_site => 'Duikstek';
+
+  @override
+  String get rules_pickerGroup_accessSafety => 'Toegang en veiligheid';
+
+  @override
+  String get rules_pickerGroup_description => 'Beschrijving';
+
+  @override
+  String get rules_picker_noMatch => 'Geen actie gevonden';
 
   @override
   String get rules_actionEditor_value => 'Waarde';
@@ -76337,6 +76578,17 @@ class AppLocalizationsNl extends AppLocalizations {
   String get lakeMap_lakes_title => 'Meren in 3D';
 
   @override
+  String lakeMap_lakes_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count meren',
+      one: '1 meer',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lakeMap_action_home => 'Terug naar het startbeeld';
 
   @override
@@ -76373,6 +76625,13 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get lakeMap_error_noPack => 'Geen meergegevens beschikbaar.';
+
+  @override
+  String get lakeMap_pack_loading => 'Merengegevens worden geladen…';
+
+  @override
+  String get lakeMap_pack_loadFailed =>
+      'De merengegevens konden niet worden geladen. Controleer de verbinding en probeer het opnieuw.';
 
   @override
   String get lakeMap_error_unsupported =>
@@ -76459,6 +76718,23 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get lakeMap_action_sites => 'Naar een duikstek gaan';
+
+  @override
+  String get lakeMap_sources_title => 'Gegevensbronnen';
+
+  @override
+  String get lakeMap_sources_show => 'Toont de gegevensbronnen';
+
+  @override
+  String lakeMap_sources_licence(String licence) {
+    return 'Licentie: $licence';
+  }
+
+  @override
+  String get lakeMap_sources_dataset => 'Dataset';
+
+  @override
+  String get lakeMap_sources_linkFailed => 'De link kon niet worden geopend.';
 
   @override
   String get buddies_list_groupBy_none => 'Geen';
@@ -76829,6 +77105,54 @@ class AppLocalizationsNl extends AppLocalizations {
   String get training_flags_beachPurple_where => 'VS';
 
   @override
+  String get settings_synology_title => 'Synology Photos';
+
+  @override
+  String get settings_synology_subtitle =>
+      'Koppel gedeelde albums van je Synology-NAS aan duiken';
+
+  @override
+  String get settings_synology_description =>
+      'Submersion koppelt de foto\'s en video\'s van gedeelde Synology Photos-albums die tijdens je duiken zijn gemaakt. De foto\'s blijven op je NAS. Een foto die in meerdere albums staat, verschijnt maar één keer.';
+
+  @override
+  String get settings_synology_howToTitle => 'Zo deel je een album';
+
+  @override
+  String get settings_synology_howToSteps =>
+      'Open in Synology Photos het album, kies Delen, zet de deellink aan en kopieer hem. Een wachtwoord is optioneel. Een album met een tagfilter, zoals \"Duiken\", neemt nieuwe foto\'s vanzelf op.';
+
+  @override
+  String get settings_synology_albumsTitle => 'Gedeelde albums';
+
+  @override
+  String get settings_synology_emptyTitle => 'Nog geen gedeeld album';
+
+  @override
+  String get settings_synology_emptySubtitle =>
+      'Voeg een album toe met zijn deellink.';
+
+  @override
+  String get settings_synology_addAlbum => 'Album toevoegen';
+
+  @override
+  String get media_synologyAdd_title => 'Gedeeld album toevoegen';
+
+  @override
+  String get media_synologyAdd_linkLabel => 'Deellink';
+
+  @override
+  String get media_synologyAdd_idle =>
+      'Plak de deellink van het album en lees hem in.';
+
+  @override
+  String get media_synologyAdd_read => 'Inlezen';
+
+  @override
+  String get media_synologyAdd_notAShare =>
+      'Dit is geen deellink van Synology Photos. Kopieer de link van het album via Delen in Synology Photos.';
+
+  @override
   String get diveDay_title => 'Duikdag';
 
   @override
@@ -77048,4 +77372,14 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get voiceActions_upgradePending =>
       'Open Submersion één keer om het bijwerken af te ronden en vraag het dan opnieuw.';
+
+  @override
+  String plannerCanvas_setpointFlag(String setpoint) {
+    return 'SP $setpoint';
+  }
+
+  @override
+  String divePlanner_segmentList_setpointChange(String setpoint) {
+    return 'Setpointwissel naar $setpoint bar';
+  }
 }

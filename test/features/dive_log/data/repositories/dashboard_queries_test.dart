@@ -16,38 +16,6 @@ void main() {
   });
   tearDown(() async => tearDownTestDatabase());
 
-  group('countDivesSince', () {
-    test('counts dives strictly after the boundary', () async {
-      await repository.createDive(
-        domain.Dive(id: 'before', dateTime: DateTime(2026, 5, 31, 23)),
-      );
-      await repository.createDive(
-        domain.Dive(id: 'boundary', dateTime: DateTime(2026, 6, 1)),
-      );
-      await repository.createDive(
-        domain.Dive(id: 'after', dateTime: DateTime(2026, 6, 15)),
-      );
-
-      // Strict >, matching the old Dart filter's isAfter().
-      expect(await repository.countDivesSince(DateTime(2026, 6, 1)), 1);
-      expect(await repository.countDivesSince(DateTime(2026, 5, 1)), 3);
-      expect(await repository.countDivesSince(DateTime(2026, 7, 1)), 0);
-    });
-
-    test('scopes by diver id', () async {
-      await repository.createDive(
-        domain.Dive(id: 'd1', dateTime: DateTime(2026, 6, 2)),
-      );
-      expect(
-        await repository.countDivesSince(
-          DateTime(2026, 6, 1),
-          diverId: 'nobody',
-        ),
-        0,
-      );
-    });
-  });
-
   group('getPersonalRecordIds', () {
     test('selects deepest, coldest, and warmest winners', () async {
       await repository.createDive(

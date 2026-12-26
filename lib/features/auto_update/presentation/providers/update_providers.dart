@@ -232,9 +232,3 @@ class UpdateStatusNotifier extends StateNotifier<UpdateStatus> {
     }
   }
 }
-
-/// Convenience provider: true when an update is available or ready.
-final hasUpdateProvider = Provider<bool>((ref) {
-  final status = ref.watch(updateStatusProvider);
-  return status is UpdateAvailable || status is ReadyToInstall;
-});

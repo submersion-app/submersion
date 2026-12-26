@@ -192,6 +192,57 @@ void main() {
     );
   });
 
+  group('gear not owned (#3326)', () {
+    setUp(() async {
+      // Only the second is kept with the diver's own gear.
+      await db.customStatement(
+        'INSERT INTO equipment (id, name, type, created_at, updated_at, '
+        "diver_id, status, is_active) VALUES ('rent', 'rent', 'bcd', 0, 0, "
+        "'me', 'rental', 0), ('rent2', 'rent2', 'fins', 0, 0, 'me', "
+        "'rental', 1)",
+      );
+    });
+
+    test('joins the default view by its switch, never Retired', () async {
+      expect(await selected(const EquipmentFilterState()), {
+        ...defaultView,
+        'rent2',
+      });
+      expect(
+        await selected(
+          const EquipmentFilterState(status: EquipmentStatus.retired),
+        ),
+        {'old', 'shelved'},
+      );
+    });
+
+    test('is what its own view selects', () async {
+      expect(
+        await selected(
+          const EquipmentFilterState(status: EquipmentStatus.rental),
+        ),
+        {'rent', 'rent2'},
+      );
+    });
+
+    test('can join a custom default view', () async {
+      expect(
+        await selected(
+          const EquipmentFilterState(),
+          defaults: {EquipmentStatus.loaned, EquipmentStatus.rental},
+        ),
+        {'loan', 'rent2'},
+      );
+      expect(
+        await selected(
+          const EquipmentFilterState(),
+          defaults: {EquipmentStatus.active, EquipmentStatus.retired},
+        ),
+        isNot(contains('rent')),
+      );
+    });
+  });
+
   test('the category narrows, and each condition narrows further', () async {
     expect(
       await selected(const EquipmentFilterState(type: EquipmentType.wetsuit)),

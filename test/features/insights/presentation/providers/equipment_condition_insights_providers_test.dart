@@ -294,6 +294,33 @@ void main() {
     expect(german.first.name, isNot('Free flow'));
   });
 
+  test('issue tags on gear not owned are not ranked (#3326)', () async {
+    final rental = await EquipmentRepository().createEquipment(
+      const EquipmentItem(
+        id: '',
+        name: 'Rental reg',
+        type: EquipmentType.regulator,
+        status: EquipmentStatus.rental,
+        isActive: false,
+      ),
+    );
+    final observations = EquipmentObservationRepository(db: db);
+    for (final (id, tag) in [
+      (rental.id, ObservationTag.freeFlow),
+      (reg.id, ObservationTag.hardBreathing),
+    ]) {
+      await observations.create(
+        equipmentId: id,
+        observedAt: DateTime(2026, 1, 1),
+        status: ObservationStatus.issue,
+        issueTags: [tag],
+      );
+    }
+
+    final ranking = await container.read(issueTagRankingProvider(en).future);
+    expect(ranking.map((r) => '${r.id}:${r.count}'), ['hardBreathing:1']);
+  });
+
   group('with the statistics filter on', () {
     // The page's filter bar scopes every other card; the exposure and
     // reported-issue rankings follow it, so the page never mixes totals

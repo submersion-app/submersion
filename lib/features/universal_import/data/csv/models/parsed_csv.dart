@@ -22,10 +22,6 @@ class ParsedCsv extends Equatable {
   /// follow the header with no gaps.
   int sourceRowNumber(int index) => sourceRowNumbers?[index] ?? index + 2;
 
-  /// Returns the first [count] rows for preview/sampling purposes.
-  List<List<String>> sampleRows([int count = 5]) =>
-      rows.length <= count ? rows : rows.sublist(0, count);
-
   /// Returns sample values for a specific column index.
   List<String> sampleValues(int columnIndex, [int count = 10]) {
     final samples = <String>[];

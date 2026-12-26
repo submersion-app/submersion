@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/window_fullscreen.dart';
 
 import 'package:submersion/features/marine_life/domain/entities/seen_species.dart';
+import 'package:submersion/features/marine_life/presentation/helpers/species_cover_folder_picker.dart';
 import 'package:submersion/features/marine_life/presentation/providers/seen_species_providers.dart';
 import 'package:submersion/features/marine_life/presentation/pages/species_detail_page.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/life_list_summary_pane.dart';
@@ -86,6 +90,15 @@ class _SpeciesPageState extends ConsumerState<SpeciesPage> {
     },
   );
 
+  static const _coversPath = '/species/covers-from-folder';
+
+  /// Asks for the folder first, so cancelling leaves the diver here.
+  Future<void> _coversFromFolder() async {
+    final folder = await pickSpeciesCoverFolder(context, ref);
+    if (folder == null || !mounted) return;
+    unawaited(context.push(_coversPath, extra: folder));
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -110,7 +123,8 @@ class _SpeciesPageState extends ConsumerState<SpeciesPage> {
           // than an icon alone (issue #5905).
           PopupMenuButton<String>(
             key: const ValueKey('species_more_menu'),
-            onSelected: (path) => context.push(path),
+            onSelected: (path) =>
+                path == _coversPath ? _coversFromFolder() : context.push(path),
             itemBuilder: (context) => logbookMenuEntries(
               [
                 for (final (key, path, icon, label) in [
@@ -132,6 +146,15 @@ class _SpeciesPageState extends ConsumerState<SpeciesPage> {
                     Icons.library_books_outlined,
                     l10n.marineLife_speciesPage_manageCatalogTooltip,
                   ),
+                  // A folder is a desktop idea: phones offer no such dialog
+                  // (issue #5694).
+                  if (hasDesktopWindow())
+                    (
+                      'species_covers_from_folder',
+                      _coversPath,
+                      Icons.photo_library_outlined,
+                      l10n.marineLife_coverFolder_title,
+                    ),
                 ])
                   PopupMenuItem(
                     key: ValueKey(key),
@@ -143,7 +166,11 @@ class _SpeciesPageState extends ConsumerState<SpeciesPage> {
                     ),
                   ),
               ],
-              changing: const {'/species/practice', '/species/manage'},
+              changing: const {
+                '/species/practice',
+                '/species/manage',
+                _coversPath,
+              },
             ),
           ),
         ],
