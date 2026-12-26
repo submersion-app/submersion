@@ -12,7 +12,14 @@ void main() {
       // Universal attrs are always present.
       expect(
         defs.map((d) => d.key),
-        containsAll(['buoyancy_kg', 'dry_weight_kg', 'tank_identifier']),
+        containsAll([
+          // A fill card (issue #6093) never goes in the water.
+          if (type != EquipmentType.fillCard) ...[
+            'buoyancy_kg',
+            'dry_weight_kg',
+          ],
+          'tank_identifier',
+        ]),
         reason: '${type.name} missing universal attributes',
       );
       // No duplicate keys within a type.

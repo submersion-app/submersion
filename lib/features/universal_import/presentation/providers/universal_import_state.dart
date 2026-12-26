@@ -56,6 +56,7 @@ class UniversalImportState {
     this.garminProgress,
     this.garminNothingNew = false,
     this.garminPendingMarker,
+    this.garminDivePaths = const {},
     this.pendingSourceOverride,
     this.pendingFormatOverride,
     this.detectedCsvPreset,
@@ -136,6 +137,9 @@ class UniversalImportState {
   /// Saved on the Garmin's computer once the import of its dives completes,
   /// so the next download starts after them.
   final GarminPendingMarker? garminPendingMarker;
+
+  /// The dive files the last Garmin download offered, marker or not.
+  final Set<String> garminDivePaths;
 
   /// Raw file bytes for the classic single-file flow (kept for re-parsing if
   /// field mapping changes). Null for batches: batch parsing re-reads bytes
@@ -244,6 +248,7 @@ class UniversalImportState {
     bool? garminNothingNew,
     GarminPendingMarker? garminPendingMarker,
     bool clearGarminPendingMarker = false,
+    Set<String>? garminDivePaths,
     Uint8List? additionalFileBytes,
     bool clearAdditionalFileBytes = false,
     String? additionalFileName,
@@ -302,6 +307,7 @@ class UniversalImportState {
       garminPendingMarker: clearGarminPendingMarker
           ? null
           : (garminPendingMarker ?? this.garminPendingMarker),
+      garminDivePaths: garminDivePaths ?? this.garminDivePaths,
       additionalFileBytes: clearAdditionalFileBytes
           ? null
           : (additionalFileBytes ?? this.additionalFileBytes),
@@ -342,6 +348,12 @@ class UniversalImportState {
       wasLoadedExternally: wasLoadedExternally ?? this.wasLoadedExternally,
     );
   }
+
+  /// Whether the dives were read from a connected Garmin watch, not from
+  /// files the diver picked, before or after such a download.
+  bool get isGarminDownload =>
+      files.isNotEmpty &&
+      files.every((file) => garminDivePaths.contains(file.path));
 
   /// Get the selection set for a given entity type.
   Set<int> selectionFor(ImportEntityType type) {

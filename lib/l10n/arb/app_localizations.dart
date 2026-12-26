@@ -11340,166 +11340,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 dive waiting for your dive computer} other{{count} dives waiting for your dive computer}}'**
   String dashboard_waitingForDownload_title(int count);
 
-  /// No description provided for @decoCalculator_addToPlanner.
-  ///
-  /// In en, this message translates to:
-  /// **'Add to Planner'**
-  String get decoCalculator_addToPlanner;
-
-  /// No description provided for @decoCalculator_bottomTimeSemantics.
-  ///
-  /// In en, this message translates to:
-  /// **'Bottom time: {time} minutes'**
-  String decoCalculator_bottomTimeSemantics(Object time);
-
-  /// No description provided for @decoCalculator_createPlanTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Create a dive plan from current parameters'**
-  String get decoCalculator_createPlanTooltip;
-
-  /// No description provided for @decoCalculator_createdPlanSnackbar.
-  ///
-  /// In en, this message translates to:
-  /// **'Created plan: {depth}{depthSymbol} for {time}min on {gasMixName}'**
-  String decoCalculator_createdPlanSnackbar(
-    Object depth,
-    Object depthSymbol,
-    Object time,
-    Object gasMixName,
-  );
-
-  /// No description provided for @decoCalculator_customMixTrimix.
-  ///
-  /// In en, this message translates to:
-  /// **'Custom Mix (Trimix)'**
-  String get decoCalculator_customMixTrimix;
-
-  /// No description provided for @decoCalculator_depthSemantics.
-  ///
-  /// In en, this message translates to:
-  /// **'Depth: {depth} {depthSymbol}'**
-  String decoCalculator_depthSemantics(Object depth, Object depthSymbol);
-
   /// No description provided for @decoCalculator_diveParameters.
   ///
   /// In en, this message translates to:
   /// **'Dive Parameters'**
   String get decoCalculator_diveParameters;
-
-  /// No description provided for @decoCalculator_endCaution.
-  ///
-  /// In en, this message translates to:
-  /// **'Caution'**
-  String get decoCalculator_endCaution;
-
-  /// No description provided for @decoCalculator_endDanger.
-  ///
-  /// In en, this message translates to:
-  /// **'Danger'**
-  String get decoCalculator_endDanger;
-
-  /// No description provided for @decoCalculator_endSafe.
-  ///
-  /// In en, this message translates to:
-  /// **'Safe'**
-  String get decoCalculator_endSafe;
-
-  /// No description provided for @decoCalculator_field_bottomTime.
-  ///
-  /// In en, this message translates to:
-  /// **'Bottom Time'**
-  String get decoCalculator_field_bottomTime;
-
-  /// No description provided for @decoCalculator_field_depth.
-  ///
-  /// In en, this message translates to:
-  /// **'Depth'**
-  String get decoCalculator_field_depth;
-
-  /// No description provided for @decoCalculator_field_gasMix.
-  ///
-  /// In en, this message translates to:
-  /// **'Gas Mix'**
-  String get decoCalculator_field_gasMix;
-
-  /// No description provided for @decoCalculator_gasSafety.
-  ///
-  /// In en, this message translates to:
-  /// **'Gas Safety'**
-  String get decoCalculator_gasSafety;
-
-  /// No description provided for @decoCalculator_hideCustomMix.
-  ///
-  /// In en, this message translates to:
-  /// **'Hide Custom Mix'**
-  String get decoCalculator_hideCustomMix;
-
-  /// No description provided for @decoCalculator_hideCustomMixSemantics.
-  ///
-  /// In en, this message translates to:
-  /// **'Hide custom gas mix selector'**
-  String get decoCalculator_hideCustomMixSemantics;
-
-  /// No description provided for @decoCalculator_modExceeded.
-  ///
-  /// In en, this message translates to:
-  /// **'MOD Exceeded'**
-  String get decoCalculator_modExceeded;
-
-  /// No description provided for @decoCalculator_modSafe.
-  ///
-  /// In en, this message translates to:
-  /// **'MOD Safe'**
-  String get decoCalculator_modSafe;
-
-  /// No description provided for @decoCalculator_ppO2Caution.
-  ///
-  /// In en, this message translates to:
-  /// **'ppO2 Caution'**
-  String get decoCalculator_ppO2Caution;
-
-  /// No description provided for @decoCalculator_ppO2Danger.
-  ///
-  /// In en, this message translates to:
-  /// **'ppO2 Danger'**
-  String get decoCalculator_ppO2Danger;
-
-  /// No description provided for @decoCalculator_ppO2Hypoxic.
-  ///
-  /// In en, this message translates to:
-  /// **'ppO2 Hypoxic'**
-  String get decoCalculator_ppO2Hypoxic;
-
-  /// No description provided for @decoCalculator_ppO2Safe.
-  ///
-  /// In en, this message translates to:
-  /// **'ppO2 Safe'**
-  String get decoCalculator_ppO2Safe;
-
-  /// No description provided for @decoCalculator_resetToDefaults.
-  ///
-  /// In en, this message translates to:
-  /// **'Reset to defaults'**
-  String get decoCalculator_resetToDefaults;
-
-  /// No description provided for @decoCalculator_showCustomMixSemantics.
-  ///
-  /// In en, this message translates to:
-  /// **'Show custom gas mix selector'**
-  String get decoCalculator_showCustomMixSemantics;
-
-  /// No description provided for @decoCalculator_timeValueMin.
-  ///
-  /// In en, this message translates to:
-  /// **'{time} min'**
-  String decoCalculator_timeValueMin(Object time);
-
-  /// No description provided for @decoCalculator_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Deco Calculator'**
-  String get decoCalculator_title;
 
   /// No description provided for @decoCalculator_waterType.
   ///
@@ -11512,12 +11357,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Custom'**
   String get decoCalculator_waterType_custom;
-
-  /// No description provided for @decoCalculator_waterType_standard.
-  ///
-  /// In en, this message translates to:
-  /// **'Standard'**
-  String get decoCalculator_waterType_standard;
 
   /// No description provided for @diveCenters_accessibility_markerLabel.
   ///
@@ -13292,18 +13131,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Slow'**
   String get diveLog_deco_tissueSlow;
-
-  /// No description provided for @diveLog_deco_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Deco Status'**
-  String get diveLog_deco_title;
-
-  /// No description provided for @diveLog_deco_totalDecoTime.
-  ///
-  /// In en, this message translates to:
-  /// **'Total: {time}'**
-  String diveLog_deco_totalDecoTime(Object time);
 
   /// No description provided for @diveLog_deco_withheld_ccr.
   ///
@@ -19471,6 +19298,36 @@ abstract class AppLocalizations {
   /// **'Suggested from the trip\'s full cylinders'**
   String get diveLog_tank_tripCylinderSuggested;
 
+  /// No description provided for @diveLog_tank_fillCardNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get diveLog_tank_fillCardNone;
+
+  /// Offers a prepaid fill card for a cylinder (issue #6093). fills is equipment_fillCard_left or equipment_fillCard_used.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {card}? ({fills})'**
+  String diveLog_tank_fillCardSuggest(String card, String fills);
+
+  /// No description provided for @diveLog_tank_fillCardLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill card: {card}'**
+  String diveLog_tank_fillCardLine(String card);
+
+  /// No description provided for @diveLog_detail_label_fillsFromCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Fills from cards'**
+  String get diveLog_detail_label_fillsFromCards;
+
+  /// No description provided for @diveLog_fillCard_fillCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} fill} other{{count} fills}}'**
+  String diveLog_fillCard_fillCount(int count);
+
   /// No description provided for @diveLog_tissue_title.
   ///
   /// In en, this message translates to:
@@ -25046,6 +24903,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Battery'**
   String get enum_equipmentType_battery;
+
+  /// No description provided for @enum_equipmentType_fillCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill card'**
+  String get enum_equipmentType_fillCard;
+
+  /// What is left on a prepaid card of cylinder fills (issue #6093)
+  ///
+  /// In en, this message translates to:
+  /// **'{left} of {capacity} left'**
+  String equipment_fillCard_left(int left, int capacity);
+
+  /// No description provided for @equipment_fillCard_used.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} used'**
+  String equipment_fillCard_used(int count);
+
+  /// No description provided for @equipment_fillCard_usedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Used up'**
+  String get equipment_fillCard_usedUp;
+
+  /// No description provided for @equipment_fillCard_usedUpOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Used up, {count} over'**
+  String equipment_fillCard_usedUpOver(int count);
+
+  /// No description provided for @equipment_fillCard_expired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired {date}'**
+  String equipment_fillCard_expired(String date);
+
+  /// No description provided for @equipment_fillCard_addFill.
+  ///
+  /// In en, this message translates to:
+  /// **'One more fill'**
+  String get equipment_fillCard_addFill;
+
+  /// No description provided for @equipment_fillCard_removeFill.
+  ///
+  /// In en, this message translates to:
+  /// **'One fewer fill'**
+  String get equipment_fillCard_removeFill;
+
+  /// Title of the section on a prepaid fill card's page (issue #6093)
+  ///
+  /// In en, this message translates to:
+  /// **'Fills'**
+  String get equipment_fillCard_sectionTitle;
+
+  /// No description provided for @equipment_fillCard_fillsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Fills left'**
+  String get equipment_fillCard_fillsLeft;
+
+  /// No description provided for @equipment_fillCard_usedOnDives.
+  ///
+  /// In en, this message translates to:
+  /// **'Used on dives'**
+  String get equipment_fillCard_usedOnDives;
+
+  /// No description provided for @equipment_fillCard_pricePerFill.
+  ///
+  /// In en, this message translates to:
+  /// **'Price per fill'**
+  String get equipment_fillCard_pricePerFill;
+
+  /// No description provided for @equipment_fillCard_divesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dives on this card'**
+  String get equipment_fillCard_divesTitle;
+
+  /// No description provided for @equipment_fillCard_otherProfiles.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} fill on other profiles\' dives} other{{count} fills on other profiles\' dives}}'**
+  String equipment_fillCard_otherProfiles(int count);
 
   /// No description provided for @enum_equipmentType_computer.
   ///
@@ -36552,11 +36493,53 @@ abstract class AppLocalizations {
   /// **'{current} / {total}'**
   String media_photoViewer_pageIndicator(Object current, Object total);
 
-  /// Video viewer button: a shared album video plays as a smaller conversion; this plays the original file instead
+  /// Video quality menu and button in the media viewer (issue #6158): play the smaller copy the server made of the video
   ///
   /// In en, this message translates to:
-  /// **'Play original'**
-  String get media_viewer_playOriginal;
+  /// **'Auto'**
+  String get media_quality_auto;
+
+  /// Second line of the Auto choice in the video quality menu (media_quality_auto): what it plays
+  ///
+  /// In en, this message translates to:
+  /// **'Smaller copy from the server'**
+  String get media_quality_autoHint;
+
+  /// Video quality menu and button in the media viewer (issue #6158): play the file as it was uploaded to the server
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get media_quality_original;
+
+  /// Tooltip of the button in the media viewer that opens the video quality menu (Auto or Original)
+  ///
+  /// In en, this message translates to:
+  /// **'Video quality'**
+  String get media_quality_tooltip;
+
+  /// Brief notice after the diver picked Original for a video (media_quality_original) and it could not be played; the smaller copy plays instead
+  ///
+  /// In en, this message translates to:
+  /// **'The original could not be played'**
+  String get media_quality_originalFailed;
+
+  /// Shown in the media viewer while the original of a shared album video downloads before it plays, when its size is not known, and as the status line of the marine life labels menu while an original downloads to be scanned
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading original'**
+  String get media_quality_downloading;
+
+  /// Shown in the media viewer while the original of a shared album video downloads before it plays, and as the status line of the marine life labels menu while an original downloads to be scanned; percent is how far it has got, already formatted
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading original, {percent}'**
+  String media_quality_downloadingPercent(String percent);
+
+  /// Button under the progress of an original video download in the media viewer: stop it and play the smaller copy
+  ///
+  /// In en, this message translates to:
+  /// **'Play smaller copy'**
+  String get media_quality_playSmaller;
 
   /// Photo viewer button: plays the short video a motion photo carries
   ///
@@ -40116,18 +40099,6 @@ abstract class AppLocalizations {
   /// **'Planning'**
   String get planning_appBar_title;
 
-  /// No description provided for @planning_card_decoCalculator_subtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Plan dives with decompression stops'**
-  String get planning_card_decoCalculator_subtitle;
-
-  /// No description provided for @planning_card_decoCalculator_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Deco Calculator'**
-  String get planning_card_decoCalculator_title;
-
   /// No description provided for @planning_card_divePlanner_subtitle.
   ///
   /// In en, this message translates to:
@@ -42582,6 +42553,12 @@ abstract class AppLocalizations {
   /// **'The cylinder this one is paired with'**
   String get equipmentDetailSection_twinSet_description;
 
+  /// No description provided for @equipmentDetailSection_fills_description.
+  ///
+  /// In en, this message translates to:
+  /// **'What is left on a fill card'**
+  String get equipmentDetailSection_fills_description;
+
   /// No description provided for @equipmentDetailSection_serviceClocks_description.
   ///
   /// In en, this message translates to:
@@ -43575,12 +43552,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Offline maps'**
   String get navShortcut_offlineMaps;
-
-  /// Short nav bar label for the Deco Calculator shortcut; must fit one bottom-bar slot.
-  ///
-  /// In en, this message translates to:
-  /// **'Deco'**
-  String get navShortcut_short_deco;
 
   /// Short nav bar label for the Gas Calculators shortcut; must fit one bottom-bar slot.
   ///
@@ -49148,6 +49119,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Extra regulators'**
   String get settings_conflict_field_extraRegulatorIds;
+
+  /// No description provided for @settings_conflict_field_fillCardFills.
+  ///
+  /// In en, this message translates to:
+  /// **'Fills from card'**
+  String get settings_conflict_field_fillCardFills;
 
   /// No description provided for @settings_conflict_field_shoreSwimM.
   ///
@@ -69971,6 +69948,72 @@ abstract class AppLocalizations {
   /// **'Relaxed'**
   String get settings_siteMatch_relaxed;
 
+  /// Auto site matching level with the distance the automatic site link reaches, e.g. "Strict (100 m)" (issue #5967)
+  ///
+  /// In en, this message translates to:
+  /// **'{level} ({distance})'**
+  String settings_siteMatch_levelWithDistance(String level, String distance);
+
+  /// No description provided for @settings_siteMatch_autoAssign_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign dive site automatically'**
+  String get settings_siteMatch_autoAssign_title;
+
+  /// No description provided for @settings_siteMatch_autoAssign_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'After a dive computer download, link each new dive to your nearest own site within the matching distance'**
+  String get settings_siteMatch_autoAssign_subtitle;
+
+  /// No description provided for @settings_siteMatch_usePhone_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Use phone location'**
+  String get settings_siteMatch_usePhone_title;
+
+  /// No description provided for @settings_siteMatch_usePhone_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'For the newest dive of a download, when it ended in the last 3 hours and the dive computer recorded no position'**
+  String get settings_siteMatch_usePhone_subtitle;
+
+  /// No description provided for @siteMatchReview_sourcePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'from phone location'**
+  String get siteMatchReview_sourcePhone;
+
+  /// Import summary: how many downloaded dives were linked to an own site automatically (issue #5967)
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dive linked to a site automatically} other{{count} dives linked to sites automatically}}'**
+  String importSummary_autoSites_title(int count);
+
+  /// Import summary: a site a download linked dives to, with its distance from the dive position (issue #5967)
+  ///
+  /// In en, this message translates to:
+  /// **'{site} ({distance})'**
+  String importSummary_autoSites_entry(String site, String distance);
+
+  /// No description provided for @importSummary_autoSites_undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get importSummary_autoSites_undo;
+
+  /// No description provided for @importSummary_autoSites_undone.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic site links undone'**
+  String get importSummary_autoSites_undone;
+
+  /// No description provided for @importSummary_autoSites_undoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not undo the site links'**
+  String get importSummary_autoSites_undoFailed;
+
   /// No description provided for @settings_dataSources_header.
   ///
   /// In en, this message translates to:
@@ -73642,6 +73685,60 @@ abstract class AppLocalizations {
   /// **'Gallery, files and import options'**
   String get settings_photosMedia_photoSources_subtitle;
 
+  /// Settings, Photos & videos (issue #6158): when a video from a photo server opens at its original rather than the server's smaller copy; the choices are settings_playOriginals_never, _onWifi and _always
+  ///
+  /// In en, this message translates to:
+  /// **'Play originals'**
+  String get settings_playOriginals_title;
+
+  /// Subtitle of the settings_playOriginals_title setting
+  ///
+  /// In en, this message translates to:
+  /// **'For videos from Immich and Synology shared albums. Originals can be several GB.'**
+  String get settings_playOriginals_description;
+
+  /// Choice of the settings_playOriginals_title setting: always start with the smaller copy
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get settings_playOriginals_never;
+
+  /// Choice of the settings_playOriginals_title setting: start with the original while the device is on Wi-Fi or a cable
+  ///
+  /// In en, this message translates to:
+  /// **'On Wi-Fi'**
+  String get settings_playOriginals_onWifi;
+
+  /// Choice of the settings_playOriginals_title setting: start with the original on any network
+  ///
+  /// In en, this message translates to:
+  /// **'Always'**
+  String get settings_playOriginals_always;
+
+  /// Settings, Marine life identification (issue #6158): which copy of a server video Analyse reads; followed by settings_scanQuality_smaller or settings_scanQuality_original
+  ///
+  /// In en, this message translates to:
+  /// **'Scan videos at'**
+  String get settings_scanQuality_title;
+
+  /// Subtitle of the settings_scanQuality_title setting; Analyse is the labels menu action media_labels_analyse
+  ///
+  /// In en, this message translates to:
+  /// **'For videos from Immich and Synology shared albums, when you tap Analyse. Automatic scans use the smaller copy.'**
+  String get settings_scanQuality_description;
+
+  /// Choice of the settings_scanQuality_title setting: the smaller copy the server made of the video
+  ///
+  /// In en, this message translates to:
+  /// **'Smaller copy'**
+  String get settings_scanQuality_smaller;
+
+  /// Choice of the settings_scanQuality_title setting: the video as it was uploaded to the server
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get settings_scanQuality_original;
+
   /// No description provided for @settings_photosMedia_networkSources_title.
   ///
   /// In en, this message translates to:
@@ -74670,6 +74767,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rechargeable'**
   String get attrLabel_rechargeable;
+
+  /// No description provided for @attrLabel_fill_capacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Fills'**
+  String get attrLabel_fill_capacity;
+
+  /// No description provided for @attrLabel_fill_gas_kind.
+  ///
+  /// In en, this message translates to:
+  /// **'Gas'**
+  String get attrLabel_fill_gas_kind;
+
+  /// No description provided for @attrLabel_other_fills_used.
+  ///
+  /// In en, this message translates to:
+  /// **'Other fills used'**
+  String get attrLabel_other_fills_used;
+
+  /// No description provided for @attrLabel_expires_on.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires'**
+  String get attrLabel_expires_on;
 
   /// No description provided for @attrLabel_battery_type.
   ///
@@ -75888,6 +76009,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Lithium (non-rechargeable)'**
   String get attrChoice_battery_type_lithium_primary;
+
+  /// No description provided for @attrChoice_fill_gas_kind_air.
+  ///
+  /// In en, this message translates to:
+  /// **'Air'**
+  String get attrChoice_fill_gas_kind_air;
+
+  /// No description provided for @attrChoice_fill_gas_kind_nitrox.
+  ///
+  /// In en, this message translates to:
+  /// **'Nitrox'**
+  String get attrChoice_fill_gas_kind_nitrox;
+
+  /// No description provided for @attrChoice_fill_gas_kind_trimix.
+  ///
+  /// In en, this message translates to:
+  /// **'Trimix'**
+  String get attrChoice_fill_gas_kind_trimix;
+
+  /// No description provided for @attrChoice_fill_gas_kind_any.
+  ///
+  /// In en, this message translates to:
+  /// **'Any gas'**
+  String get attrChoice_fill_gas_kind_any;
 
   /// No description provided for @attrChoice_motor_type_brushless.
   ///
@@ -98227,6 +98372,60 @@ abstract class AppLocalizations {
   /// **'The video could not be downloaded to analyse it'**
   String get media_labels_downloadFailed;
 
+  /// Marine life labels menu in the media viewer (issue #6158), and the dialog before a download on mobile data: scan the video as it was uploaded to the server, for finds in more detail
+  ///
+  /// In en, this message translates to:
+  /// **'Analyse original'**
+  String get media_labels_analyseOriginal;
+
+  /// Marine life labels menu in the media viewer (issue #6158), and the dialog and notice about an original: scan the smaller copy the server made of the video
+  ///
+  /// In en, this message translates to:
+  /// **'Analyse smaller copy'**
+  String get media_labels_analyseSmaller;
+
+  /// Marine life labels menu in the media viewer: end the download of the original that was asked for with media_labels_analyseOriginal
+  ///
+  /// In en, this message translates to:
+  /// **'Stop downloading original'**
+  String get media_labels_stopOriginal;
+
+  /// Status line of the marine life labels menu: the original of this video downloads once those asked for before it are done
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to download original'**
+  String get media_labels_statusOriginalWaiting;
+
+  /// Notice, and status line of the marine life labels menu: the original of a video could not be downloaded, so nothing was scanned
+  ///
+  /// In en, this message translates to:
+  /// **'The original could not be downloaded'**
+  String get media_labels_originalFailed;
+
+  /// Notice, and status line of the marine life labels menu: the original of a video was downloaded, but this device cannot decode it, so nothing was scanned
+  ///
+  /// In en, this message translates to:
+  /// **'The original could not be analysed'**
+  String get media_labels_originalUnreadable;
+
+  /// Title of the dialog before the original of a video is downloaded to scan it when the device is not on Wi-Fi
+  ///
+  /// In en, this message translates to:
+  /// **'Download the original?'**
+  String get media_labels_originalConfirmTitle;
+
+  /// Body of the media_labels_originalConfirmTitle dialog; size is how big the download is, already formatted
+  ///
+  /// In en, this message translates to:
+  /// **'You are not on Wi-Fi. The original is {size}.'**
+  String media_labels_originalConfirmBody(String size);
+
+  /// Body of the media_labels_originalConfirmTitle dialog when the server did not say how big the original is
+  ///
+  /// In en, this message translates to:
+  /// **'You are not on Wi-Fi, and the size of the original is not known.'**
+  String get media_labels_originalConfirmBodyNoSize;
+
   /// No description provided for @media_labels_statusFound.
   ///
   /// In en, this message translates to:
@@ -111070,6 +111269,18 @@ abstract class AppLocalizations {
   /// **'Re-rated visibility on a trip\'s scale'**
   String get changeLog_label_visibilityReRate;
 
+  /// No description provided for @changeLog_label_autoSiteLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked downloaded dives to the nearest site'**
+  String get changeLog_label_autoSiteLink;
+
+  /// No description provided for @changeLog_label_undoAutoSiteLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Undid the automatic site links'**
+  String get changeLog_label_undoAutoSiteLink;
+
   /// Change log entry title for the planner's Create / Update planned dives, which writes a plan's dives into the log as planned entries.
   ///
   /// In en, this message translates to:
@@ -114503,18 +114714,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter what is already in the cylinder and the target mix. The last step of every blend is analyzing the finished mix.'**
   String get info_calculators_blender_howToUse;
-
-  /// No description provided for @info_decoCalculator_summary.
-  ///
-  /// In en, this message translates to:
-  /// **'A single-level dive run through the Buhlmann ZHL-16C model, showing its gas limits, stops and tissue loading.'**
-  String get info_decoCalculator_summary;
-
-  /// No description provided for @info_decoCalculator_howToUse.
-  ///
-  /// In en, this message translates to:
-  /// **'Set the depth, the time, the gas and the water conditions. The gas limits, the stops and the tissue chart update as each value changes. The time counts from leaving the surface, so the descent at the planner\'s descent rate is part of it.'**
-  String get info_decoCalculator_howToUse;
 
   /// No description provided for @info_surfaceIntervalTool_summary.
   ///

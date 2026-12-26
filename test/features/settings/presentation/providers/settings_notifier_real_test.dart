@@ -308,16 +308,17 @@ void main() {
       container.read(settingsProvider.notifier);
       await waitForInit();
 
-      expect(
-        container.read(settingsProvider).siteMatchSensitivity,
-        SiteMatchSensitivity.balanced,
-      );
-      await container
-          .read(settingsProvider.notifier)
-          .setSiteMatchSensitivity(SiteMatchSensitivity.strict);
+      // Strict for a new diver since issue #5967.
       expect(
         container.read(settingsProvider).siteMatchSensitivity,
         SiteMatchSensitivity.strict,
+      );
+      await container
+          .read(settingsProvider.notifier)
+          .setSiteMatchSensitivity(SiteMatchSensitivity.relaxed);
+      expect(
+        container.read(settingsProvider).siteMatchSensitivity,
+        SiteMatchSensitivity.relaxed,
       );
     });
 

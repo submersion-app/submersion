@@ -279,6 +279,10 @@ final Map<String, ConflictField> diveLogFields = {
     (l) => l.settings_conflict_field_fieldValue,
     FieldKind.shortText,
   ),
+  'fillCardFills': ConflictField(
+    (l) => l.settings_conflict_field_fillCardFills,
+    FieldKind.number,
+  ),
   'fileName': ConflictField(
     (l) => l.settings_conflict_field_fileName,
     FieldKind.shortText,

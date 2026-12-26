@@ -412,6 +412,31 @@ void main() {
       });
     });
 
+    test('a prepaid card is a fill card, whatever it fills (#6093)', () {
+      for (final name in [
+        'Fill card',
+        'Nitrox fill card',
+        'Tank fill card',
+        'Air card',
+        'Gas card (Dive Shack)',
+        'Punch card 10x',
+        'Fillcard',
+      ]) {
+        expect(
+          MacDiveValueMapper.equipmentType(name),
+          EquipmentType.fillCard,
+          reason: name,
+        );
+      }
+      for (final name in ['SD card', 'Memory card', 'Certification card']) {
+        expect(
+          MacDiveValueMapper.equipmentType(name),
+          isNot(EquipmentType.fillCard),
+          reason: name,
+        );
+      }
+    });
+
     test('a bag named for what it holds is a bag (#2952)', () {
       // The item words inside these names (reg, fin, wetsuit) would
       // otherwise claim the bag that carries them.

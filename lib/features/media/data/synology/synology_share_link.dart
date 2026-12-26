@@ -31,6 +31,9 @@ class SynologyShareLink {
   final String pathPrefix;
 
   static const _entryPath = '/mo/sharing/webapi/entry.cgi';
+
+  /// The SQL LIKE pattern of the URLs [streamUri] builds.
+  static const streamUrlLike = '%$_entryPath?api=SYNO.Foto.Streaming&%';
   static final _codePattern = RegExp(r'^[A-Za-z0-9_-]+$');
   static final _sharePath = RegExp(r'^(/photo)?/mo/sharing/([^/]+)/?$');
   static final _apiPath = RegExp(r'^(/photo)?/mo/sharing/webapi/entry\.cgi$');

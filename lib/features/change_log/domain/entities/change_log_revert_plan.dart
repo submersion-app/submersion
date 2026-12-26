@@ -107,6 +107,7 @@ class ChangeLogRevertPlan extends Equatable {
     required this.items,
     this.wholeOperation = false,
     this.newestEventId,
+    this.logNewestEventId,
   });
 
   final String operationId;
@@ -121,6 +122,11 @@ class ChangeLogRevertPlan extends Equatable {
   /// holds a newer event when the revert finishes is not marked reverted,
   /// since what was filed meanwhile is still there to undo.
   final int? newestEventId;
+
+  /// The newest event of the whole log when this was planned, or null when
+  /// not noted: what tells a change this was planned from, such as an undo
+  /// of the entry and its redo, from one that landed since.
+  final int? logNewestEventId;
 
   bool get hasChangedSince =>
       items.any((item) => item.changedSince && !item.isBlocked);
@@ -139,6 +145,7 @@ class ChangeLogRevertPlan extends Equatable {
     items: items ?? this.items,
     wholeOperation: wholeOperation ?? this.wholeOperation,
     newestEventId: newestEventId,
+    logNewestEventId: logNewestEventId,
   );
 
   @override
@@ -147,6 +154,7 @@ class ChangeLogRevertPlan extends Equatable {
     items,
     wholeOperation,
     newestEventId,
+    logNewestEventId,
   ];
 }
 

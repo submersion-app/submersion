@@ -14,7 +14,7 @@ typedef NotOwnedGear = ({EquipmentItem item, int dives, DateTime? lastDive});
 /// #3326), newest use first, since a rental is most often put on the next
 /// dive of the same trip; what was never dived follows by name. What the
 /// active diver does keep is in [activeEquipmentProvider], with the rest of
-/// the kit.
+/// the kit. A fill card (issue #6093) is never on offer: no dive wears one.
 ///
 /// By diver, null for the active one: a dive opened from another profile is
 /// offered its own diver's gear, which is where a new item added there goes.
@@ -35,7 +35,7 @@ final notOwnedGearProvider = FutureProvider.family<List<NotOwnedGear>, String?>(
     }
     final items = [
       for (final item in gear)
-        if (item.isRental && !item.isActive) item,
+        if (item.isRental && !item.isActive && !item.isFillCard) item,
     ];
     if (items.isEmpty) return const [];
 

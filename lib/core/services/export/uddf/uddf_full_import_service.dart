@@ -7,6 +7,7 @@ import 'package:submersion/core/services/export/uddf/uddf_sighting_time.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/export/models/uddf_import_result.dart';
 import 'package:submersion/core/services/export/uddf/uddf_certification_currency.dart';
+import 'package:submersion/core/services/export/uddf/uddf_standard_certifications.dart';
 import 'package:submersion/core/services/export/uddf/uddf_buddy_roles.dart';
 import 'package:submersion/core/services/export/uddf/uddf_cns_unit.dart';
 import 'package:submersion/core/services/export/uddf/uddf_avelo_samples.dart';
@@ -30,6 +31,7 @@ import 'package:submersion/core/services/export/uddf/uddf_removed_cylinders.dart
 import 'package:submersion/core/services/export/uddf/uddf_sighting_amount.dart';
 import 'package:submersion/core/services/export/uddf/uddf_sighting_species.dart';
 import 'package:submersion/core/services/export/uddf/uddf_source_attribution.dart';
+import 'package:submersion/core/services/export/uddf/uddf_reporting_tanks.dart';
 import 'package:submersion/core/services/export/uddf/uddf_tank_ref_router.dart';
 import 'package:submersion/core/utils/dive_rating_scale.dart';
 import 'package:submersion/core/utils/off_isolate.dart';
@@ -164,6 +166,12 @@ class UddfFullImportService {
       for (final buddyElement in diverElement.findElements('buddy')) {
         final buddyData = UddfImportParsers.parseFullBuddy(buddyElement);
         if (buddyData.isNotEmpty && buddyData['name'] != null) {
+          // Every card another app lists for the buddy (issue #6150).
+          UddfStandardCertifications.addBuddyCards(
+            buddyData,
+            buddyElement,
+            diver: diverElement,
+          );
           final buddyId = buddyElement.getAttribute('id');
           if (buddyId != null) {
             buddyMap[buddyId] = buddyData;
@@ -410,6 +418,10 @@ class UddfFullImportService {
     // than the Submersion-private <applicationdata><submersion><equipment>.
     _collectStandardEquipment(uddfElement, equipment);
 
+    // Standard UDDF location: <diver><owner><education><certification>
+    // (issue #6150). A Submersion <certifications> block replaces these.
+    certifications.addAll(UddfStandardCertifications.ofOwner(uddfElement));
+
     final appDataElement = uddfElement
         .findElements('applicationdata')
         .firstOrNull;
@@ -445,6 +457,9 @@ class UddfFullImportService {
             .findElements('certifications')
             .firstOrNull;
         if (certsSection != null) {
+          // A backup's own block is the full record of its cards, so it
+          // replaces any standard-location copies.
+          certifications.clear();
           for (final certElement in certsSection.findElements('cert')) {
             final certData = UddfImportParsers.parseCertification(certElement);
             if (certData.isNotEmpty) {
@@ -2449,7 +2464,7 @@ class UddfFullImportService {
     }
 
     // Parse tank data
-    final tanks = <Map<String, dynamic>>[];
+    final tankEntries = <UddfTankEntry>[];
     for (final tankDataElement in diveElement.findElements('tankdata')) {
       final tankInfo = <String, dynamic>{};
 
@@ -2611,7 +2626,7 @@ class UddfFullImportService {
       final hasValidPressure =
           startPressure != null &&
           endPressure != null &&
-          startPressure > 10 && // Minimum reasonable start pressure (10 bar)
+          startPressure > kUddfMinTankPressureBar &&
           startPressure >= endPressure; // Start should be >= end
 
       // Only add tank if it has meaningful and valid data:
@@ -2633,13 +2648,32 @@ class UddfFullImportService {
           !hasUddfId &&
           startPressure != null &&
           endPressure != null &&
-          startPressure <= 10 &&
-          endPressure <= 10;
+          startPressure <= kUddfMinTankPressureBar &&
+          endPressure <= kUddfMinTankPressureBar;
 
-      if (hasMeaningfulData && !hasBadPressureData) {
-        tanks.add(tankInfo);
-      }
+      tankEntries.add((
+        tank: tankInfo,
+        usable: hasMeaningfulData && !hasBadPressureData,
+      ));
     }
+
+    // The slot refs the samples carry (Shearwater Cloud's T1 to T4), each
+    // with its first plausible reading: a placeholder whose transmitter
+    // reported is a cylinder after all (issue #6188), and every ref is tied
+    // to its cylinder by pressure below (issue #5500).
+    final samplesElement = diveElement.findElements('samples').firstOrNull;
+    final tankIds = {for (final e in tankEntries) e.tank['uddfTankId']};
+    final waypointElements =
+        samplesElement?.findElements('waypoint') ?? const <XmlElement>[];
+    final firstReadingByRef = uddfFirstPlausibleReadings(
+      waypointElements,
+      skip: tankIds.contains,
+    );
+    final tanks = uddfReportingTanks(
+      tankEntries,
+      firstReadingByRef: firstReadingByRef,
+      waypoints: waypointElements,
+    );
 
     // If no tanks with meaningful data found, create a default tank from first gas mix
     if (tanks.isEmpty) {
@@ -2673,7 +2707,6 @@ class UddfFullImportService {
     }
 
     // Parse samples (dive profile)
-    final samplesElement = diveElement.findElements('samples').firstOrNull;
     if (samplesElement != null) {
       final profile = <Map<String, dynamic>>[];
       // Gas switches emitted from waypoint-level <switchmix ref="..."/>.
@@ -2711,12 +2744,7 @@ class UddfFullImportService {
 
       // Every slot ref is tied by pressure before any falls back to order: a
       // transmitter's first sample can be its "no reading" value (#5500).
-      refRouter.routeAll(
-        uddfFirstPlausibleReadings(
-          samplesElement.findElements('waypoint'),
-          skip: tankRefToIndex.containsKey,
-        ),
-      );
+      refRouter.routeAll(firstReadingByRef);
 
       for (final (index, waypoint)
           in samplesElement.findElements('waypoint').indexed) {

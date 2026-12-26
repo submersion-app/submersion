@@ -112,6 +112,11 @@ void main() {
       '/transfer',
       '/transfer?selected=export',
       '/planning/dive-planner/p1',
+      // The removed Deco Calculator's addresses, which redirect to the
+      // planner (#6135).
+      '/planning/deco-calculator',
+      '/planning?tool=deco-calculator',
+      '/shortcut/deco-calculator',
       '/insights/connections?mode=around&focus=x',
       '/settings',
       '/settings/language',

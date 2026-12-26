@@ -1440,6 +1440,25 @@ class UddfEntityImporter {
 
       await repository.createBuddy(buddy);
 
+      // Cards another app lists for the buddy, each a full one (issue #6150).
+      final cards = [
+        if (buddyData['certifications'] case final List<dynamic> listed)
+          for (final card in listed.whereType<Map<String, dynamic>>())
+            if (card['name'] case final String cardName
+                when cardName.isNotEmpty)
+              await _certificationFrom(
+                card,
+                id: '',
+                name: cardName,
+                buddyId: newId,
+                now: now,
+                certResolver: certResolver,
+              ),
+      ];
+      for (final card in cards) {
+        await certRepository.createCertification(card);
+      }
+
       // issue #553: buddy certs live in the certifications table now (setting
       // them on the Buddy entity would be ignored). Create a buddy-owned cert
       // row from the parsed certification, if any.
@@ -1453,7 +1472,14 @@ class UddfEntityImporter {
           : await certResolver.agencyId(agencyText);
       final agencyId = givenAgencyId ?? CertificationAgency.other.name;
       final levelId = await certResolver.levelId(agencyId, levelText);
-      if (levelId != null || givenAgencyId != null) {
+      // Two files merged on the buddy's name can both hold this card; the
+      // listed one says more.
+      final alreadyListed = cards.any(
+        (card) =>
+            card.agency == agencyId &&
+            (levelId == null || card.level == levelId),
+      );
+      if (!alreadyListed && (levelId != null || givenAgencyId != null)) {
         await certRepository.createCertification(
           Certification(
             id: '',
@@ -1568,36 +1594,13 @@ class UddfEntityImporter {
       if (name == null || name.isEmpty) continue;
 
       final newId = _uuid.v4();
-      final agency = await certResolver.agencyId(
-        _certificationText(certData['agency']),
-      );
-      final level = await certResolver.levelId(
-        agency,
-        _certificationText(certData['level']),
-      );
-
-      final certification = Certification(
+      final certification = await _certificationFrom(
+        certData,
         id: newId,
-        diverId: diverId,
         name: name,
-        agency: agency,
-        level: level,
-        cardNumber: certData['cardNumber'] as String?,
-        issueDate: certData['issueDate'] as DateTime?,
-        expiryDate: certData['expiryDate'] as DateTime?,
-        instructorName: certData['instructorName'] as String?,
-        instructorNumber: certData['instructorNumber'] as String?,
-        photoFront: await importedImage(
-          certData['photoFront'],
-          ImageEncodeSpec.certificationCard,
-        ),
-        photoBack: await importedImage(
-          certData['photoBack'],
-          ImageEncodeSpec.certificationCard,
-        ),
-        notes: certData['notes'] as String? ?? '',
-        createdAt: now,
-        updatedAt: now,
+        diverId: diverId,
+        now: now,
+        certResolver: certResolver,
       );
 
       await repository.createCertification(certification);
@@ -1608,6 +1611,48 @@ class UddfEntityImporter {
     }
 
     return count;
+  }
+
+  /// The certification a parsed card describes, held by a diver or a buddy.
+  Future<Certification> _certificationFrom(
+    Map<String, dynamic> certData, {
+    required String id,
+    required String name,
+    required DateTime now,
+    required CertificationImportResolver certResolver,
+    String? diverId,
+    String? buddyId,
+  }) async {
+    final agency = await certResolver.agencyId(
+      _certificationText(certData['agency']),
+    );
+    return Certification(
+      id: id,
+      diverId: diverId,
+      buddyId: buddyId,
+      name: name,
+      agency: agency,
+      level: await certResolver.levelId(
+        agency,
+        _certificationText(certData['level']),
+      ),
+      cardNumber: certData['cardNumber'] as String?,
+      issueDate: certData['issueDate'] as DateTime?,
+      expiryDate: certData['expiryDate'] as DateTime?,
+      instructorName: certData['instructorName'] as String?,
+      instructorNumber: certData['instructorNumber'] as String?,
+      photoFront: await importedImage(
+        certData['photoFront'],
+        ImageEncodeSpec.certificationCard,
+      ),
+      photoBack: await importedImage(
+        certData['photoBack'],
+        ImageEncodeSpec.certificationCard,
+      ),
+      notes: certData['notes'] as String? ?? '',
+      createdAt: now,
+      updatedAt: now,
+    );
   }
 
   // -- Tag import --

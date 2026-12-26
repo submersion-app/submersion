@@ -16,6 +16,7 @@ import 'package:submersion/features/dive_sites/data/repositories/site_repository
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_map_content.dart';
+import 'package:submersion/features/dive_sites/presentation/widgets/sites_map_attribution.dart';
 import 'package:submersion/features/maps/domain/entities/heat_map_point.dart';
 import 'package:submersion/features/maps/presentation/providers/heat_map_providers.dart';
 import 'package:submersion/features/maps/presentation/widgets/my_location_button.dart';
@@ -143,6 +144,7 @@ void main() {
     expect(find.byType(FlutterMap), findsOneWidget);
     expect(find.byIcon(kFitAllIcon), findsOneWidget);
     expect(find.byType(MyLocationButton), findsOneWidget);
+    expect(find.byType(SitesMapAttribution), findsOneWidget);
 
     // Tapping empty map (a corner, away from the centered marker) clears the
     // selection via the map's onTap. No animation, so this is teardown-safe.

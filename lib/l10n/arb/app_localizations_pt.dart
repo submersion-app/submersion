@@ -7338,107 +7338,13 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get decoCalculator_addToPlanner => 'Adicionar ao Planejador';
-
-  @override
-  String decoCalculator_bottomTimeSemantics(Object time) {
-    return 'Tempo de fundo: $time minutos';
-  }
-
-  @override
-  String get decoCalculator_createPlanTooltip =>
-      'Criar um plano de mergulho a partir dos parâmetros atuais';
-
-  @override
-  String decoCalculator_createdPlanSnackbar(
-    Object depth,
-    Object depthSymbol,
-    Object time,
-    Object gasMixName,
-  ) {
-    return 'Plano criado: $depth$depthSymbol por ${time}min em $gasMixName';
-  }
-
-  @override
-  String get decoCalculator_customMixTrimix => 'Mistura Personalizada (Trimix)';
-
-  @override
-  String decoCalculator_depthSemantics(Object depth, Object depthSymbol) {
-    return 'Profundidade: $depth $depthSymbol';
-  }
-
-  @override
   String get decoCalculator_diveParameters => 'Parâmetros do Mergulho';
-
-  @override
-  String get decoCalculator_endCaution => 'Cuidado';
-
-  @override
-  String get decoCalculator_endDanger => 'Perigo';
-
-  @override
-  String get decoCalculator_endSafe => 'Seguro';
-
-  @override
-  String get decoCalculator_field_bottomTime => 'Tempo de Fundo';
-
-  @override
-  String get decoCalculator_field_depth => 'Profundidade';
-
-  @override
-  String get decoCalculator_field_gasMix => 'Mistura de Gás';
-
-  @override
-  String get decoCalculator_gasSafety => 'Segurança do Gás';
-
-  @override
-  String get decoCalculator_hideCustomMix => 'Ocultar Mistura Personalizada';
-
-  @override
-  String get decoCalculator_hideCustomMixSemantics =>
-      'Ocultar seletor de mistura de gás personalizada';
-
-  @override
-  String get decoCalculator_modExceeded => 'MOD Excedida';
-
-  @override
-  String get decoCalculator_modSafe => 'MOD Segura';
-
-  @override
-  String get decoCalculator_ppO2Caution => 'ppO2 Cuidado';
-
-  @override
-  String get decoCalculator_ppO2Danger => 'ppO2 Perigo';
-
-  @override
-  String get decoCalculator_ppO2Hypoxic => 'ppO2 Hipóxico';
-
-  @override
-  String get decoCalculator_ppO2Safe => 'ppO2 Seguro';
-
-  @override
-  String get decoCalculator_resetToDefaults => 'Restaurar padrões';
-
-  @override
-  String get decoCalculator_showCustomMixSemantics =>
-      'Mostrar seletor de mistura de gás personalizada';
-
-  @override
-  String decoCalculator_timeValueMin(Object time) {
-    return '$time min';
-  }
-
-  @override
-  String get decoCalculator_title => 'Calculadora de Descompressão';
 
   @override
   String get decoCalculator_waterType => 'Tipo de água';
 
   @override
   String get decoCalculator_waterType_custom => 'Personalizado';
-
-  @override
-  String get decoCalculator_waterType_standard => 'Padrão';
 
   @override
   String diveCenters_accessibility_markerLabel(Object name) {
@@ -8567,14 +8473,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get diveLog_deco_tissueSlow => 'Lento';
-
-  @override
-  String get diveLog_deco_title => 'Status Deco';
-
-  @override
-  String diveLog_deco_totalDecoTime(Object time) {
-    return 'Total: $time';
-  }
 
   @override
   String get diveLog_deco_withheld_ccr =>
@@ -12438,6 +12336,33 @@ class AppLocalizationsPt extends AppLocalizations {
       'Sugerido entre os cilindros cheios da viagem';
 
   @override
+  String get diveLog_tank_fillCardNone => 'Nenhum';
+
+  @override
+  String diveLog_tank_fillCardSuggest(String card, String fills) {
+    return 'Usar $card? ($fills)';
+  }
+
+  @override
+  String diveLog_tank_fillCardLine(String card) {
+    return 'Cartão de cargas: $card';
+  }
+
+  @override
+  String get diveLog_detail_label_fillsFromCards => 'Cargas de cartões';
+
+  @override
+  String diveLog_fillCard_fillCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cargas',
+      one: '$count carga',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveLog_tissue_title => 'Carga Tissular';
 
   @override
@@ -15957,6 +15882,64 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get enum_equipmentType_battery => 'Bateria';
+
+  @override
+  String get enum_equipmentType_fillCard => 'Cartão de cargas';
+
+  @override
+  String equipment_fillCard_left(int left, int capacity) {
+    return 'Restam $left de $capacity';
+  }
+
+  @override
+  String equipment_fillCard_used(int count) {
+    return '$count usadas';
+  }
+
+  @override
+  String get equipment_fillCard_usedUp => 'Esgotado';
+
+  @override
+  String equipment_fillCard_usedUpOver(int count) {
+    return 'Esgotado, $count a mais';
+  }
+
+  @override
+  String equipment_fillCard_expired(String date) {
+    return 'Expirado em $date';
+  }
+
+  @override
+  String get equipment_fillCard_addFill => 'Mais uma carga';
+
+  @override
+  String get equipment_fillCard_removeFill => 'Menos uma carga';
+
+  @override
+  String get equipment_fillCard_sectionTitle => 'Cargas';
+
+  @override
+  String get equipment_fillCard_fillsLeft => 'Cargas restantes';
+
+  @override
+  String get equipment_fillCard_usedOnDives => 'Usadas em mergulhos';
+
+  @override
+  String get equipment_fillCard_pricePerFill => 'Preço por carga';
+
+  @override
+  String get equipment_fillCard_divesTitle => 'Mergulhos com este cartão';
+
+  @override
+  String equipment_fillCard_otherProfiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cargas em mergulhos de outros perfis',
+      one: '$count carga em mergulhos de outros perfis',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get enum_equipmentType_computer => 'Computador de Mergulho';
@@ -23458,7 +23441,31 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get media_viewer_playOriginal => 'Reproduzir original';
+  String get media_quality_auto => 'Automático';
+
+  @override
+  String get media_quality_autoHint => 'Cópia menor do servidor';
+
+  @override
+  String get media_quality_original => 'Original';
+
+  @override
+  String get media_quality_tooltip => 'Qualidade do vídeo';
+
+  @override
+  String get media_quality_originalFailed =>
+      'Não foi possível reproduzir o original';
+
+  @override
+  String get media_quality_downloading => 'Baixando o original';
+
+  @override
+  String media_quality_downloadingPercent(String percent) {
+    return 'Baixando o original, $percent';
+  }
+
+  @override
+  String get media_quality_playSmaller => 'Reproduzir a cópia menor';
 
   @override
   String get media_viewer_playMotion => 'Reproduzir movimento';
@@ -25689,13 +25696,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get planning_appBar_title => 'Planejamento';
 
   @override
-  String get planning_card_decoCalculator_subtitle =>
-      'Planeje mergulhos com paradas de descompressão';
-
-  @override
-  String get planning_card_decoCalculator_title => 'Calculadora Deco';
-
-  @override
   String get planning_card_divePlanner_subtitle =>
       'Crie planos de mergulho multinível';
 
@@ -27258,6 +27258,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'O cilindro ao qual este está emparelhado';
 
   @override
+  String get equipmentDetailSection_fills_description =>
+      'O que resta em um cartão de cargas';
+
+  @override
   String get equipmentDetailSection_serviceClocks_description =>
       'Quando a próxima manutenção vence';
 
@@ -27849,9 +27853,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get navShortcut_offlineMaps => 'Mapas offline';
-
-  @override
-  String get navShortcut_short_deco => 'Deco';
 
   @override
   String get navShortcut_short_gasCalculators => 'Calc. gás';
@@ -31284,6 +31285,9 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settings_conflict_field_extraRegulatorIds =>
       'Reguladores adicionais';
+
+  @override
+  String get settings_conflict_field_fillCardFills => 'Cargas do cartão';
 
   @override
   String get settings_conflict_field_shoreSwimM => 'Natação até a margem';
@@ -45063,6 +45067,57 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settings_siteMatch_relaxed => 'Flexível';
 
   @override
+  String settings_siteMatch_levelWithDistance(String level, String distance) {
+    return '$level ($distance)';
+  }
+
+  @override
+  String get settings_siteMatch_autoAssign_title =>
+      'Atribuir o local automaticamente';
+
+  @override
+  String get settings_siteMatch_autoAssign_subtitle =>
+      'Após um download do computador de mergulho, associar cada novo mergulho ao seu local mais próximo dentro da distância de correspondência';
+
+  @override
+  String get settings_siteMatch_usePhone_title =>
+      'Usar a localização do telefone';
+
+  @override
+  String get settings_siteMatch_usePhone_subtitle =>
+      'Para o mergulho mais recente de um download, se terminou nas últimas 3 horas e o computador não registou nenhuma posição';
+
+  @override
+  String get siteMatchReview_sourcePhone => 'pela localização do telefone';
+
+  @override
+  String importSummary_autoSites_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mergulhos associados a locais automaticamente',
+      one: '$count mergulho associado a um local automaticamente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importSummary_autoSites_entry(String site, String distance) {
+    return '$site ($distance)';
+  }
+
+  @override
+  String get importSummary_autoSites_undo => 'Desfazer';
+
+  @override
+  String get importSummary_autoSites_undone =>
+      'Associações automáticas a locais desfeitas';
+
+  @override
+  String get importSummary_autoSites_undoFailed =>
+      'Não foi possível desfazer as associações a locais';
+
+  @override
   String get settings_dataSources_header => 'Integração com o Apple HealthKit';
 
   @override
@@ -47528,6 +47583,35 @@ class AppLocalizationsPt extends AppLocalizations {
       'Galeria, arquivos e opções de importação';
 
   @override
+  String get settings_playOriginals_title => 'Reproduzir originais';
+
+  @override
+  String get settings_playOriginals_description =>
+      'Para vídeos do Immich e de álbuns compartilhados do Synology. Os originais podem ter vários GB.';
+
+  @override
+  String get settings_playOriginals_never => 'Nunca';
+
+  @override
+  String get settings_playOriginals_onWifi => 'No Wi-Fi';
+
+  @override
+  String get settings_playOriginals_always => 'Sempre';
+
+  @override
+  String get settings_scanQuality_title => 'Analisar vídeos em';
+
+  @override
+  String get settings_scanQuality_description =>
+      'Para vídeos do Immich e de álbuns compartilhados do Synology, quando você toca em Analisar. As análises automáticas usam a cópia menor.';
+
+  @override
+  String get settings_scanQuality_smaller => 'Cópia menor';
+
+  @override
+  String get settings_scanQuality_original => 'Original';
+
+  @override
   String get settings_photosMedia_networkSources_title => 'Fontes de rede';
 
   @override
@@ -48121,6 +48205,18 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get attrLabel_rechargeable => 'Recarregável';
+
+  @override
+  String get attrLabel_fill_capacity => 'Cargas';
+
+  @override
+  String get attrLabel_fill_gas_kind => 'Gás';
+
+  @override
+  String get attrLabel_other_fills_used => 'Outras cargas usadas';
+
+  @override
+  String get attrLabel_expires_on => 'Expira em';
 
   @override
   String get attrLabel_battery_type => 'Bateria';
@@ -48741,6 +48837,18 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get attrChoice_battery_type_lithium_primary =>
       'Lítio (não recarregável)';
+
+  @override
+  String get attrChoice_fill_gas_kind_air => 'Ar';
+
+  @override
+  String get attrChoice_fill_gas_kind_nitrox => 'Nitrox';
+
+  @override
+  String get attrChoice_fill_gas_kind_trimix => 'Trimix';
+
+  @override
+  String get attrChoice_fill_gas_kind_any => 'Qualquer gás';
 
   @override
   String get attrChoice_motor_type_brushless => 'Sem escovas';
@@ -63063,6 +63171,39 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível baixar o vídeo para analisá-lo';
 
   @override
+  String get media_labels_analyseOriginal => 'Analisar o original';
+
+  @override
+  String get media_labels_analyseSmaller => 'Analisar a cópia menor';
+
+  @override
+  String get media_labels_stopOriginal => 'Parar de baixar o original';
+
+  @override
+  String get media_labels_statusOriginalWaiting =>
+      'Aguardando para baixar o original';
+
+  @override
+  String get media_labels_originalFailed =>
+      'Não foi possível baixar o original';
+
+  @override
+  String get media_labels_originalUnreadable =>
+      'Não foi possível analisar o original';
+
+  @override
+  String get media_labels_originalConfirmTitle => 'Baixar o original?';
+
+  @override
+  String media_labels_originalConfirmBody(String size) {
+    return 'Você não está no Wi-Fi. O original tem $size.';
+  }
+
+  @override
+  String get media_labels_originalConfirmBodyNoSize =>
+      'Você não está no Wi-Fi e o tamanho do original não é conhecido.';
+
+  @override
   String media_labels_statusFound(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -71446,6 +71587,14 @@ class AppLocalizationsPt extends AppLocalizations {
       'Visibilidade reavaliada na escala da viagem';
 
   @override
+  String get changeLog_label_autoSiteLink =>
+      'Mergulhos descarregados associados ao local mais próximo';
+
+  @override
+  String get changeLog_label_undoAutoSiteLink =>
+      'Associações automáticas a locais desfeitas';
+
+  @override
   String get changeLog_label_updatePlannedDives =>
       'Mergulhos planeados atualizados';
 
@@ -73635,14 +73784,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get info_calculators_blender_howToUse =>
       'Introduza o que já está no cilindro e a mistura-alvo. O último passo de cada mistura é analisar a mistura final.';
-
-  @override
-  String get info_decoCalculator_summary =>
-      'Um mergulho de um só nível calculado com o modelo Buhlmann ZHL-16C, com limites do gás, paragens e carga tecidular.';
-
-  @override
-  String get info_decoCalculator_howToUse =>
-      'Defina a profundidade, o tempo, o gás e as condições da água. Os limites do gás, as paragens e o gráfico de tecidos atualizam a cada alteração. O tempo conta a partir da saída da superfície, por isso a descida à velocidade de descida do planeador faz parte dele.';
 
   @override
   String get info_surfaceIntervalTool_summary =>

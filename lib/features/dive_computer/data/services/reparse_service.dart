@@ -2233,11 +2233,11 @@ class ReparseService {
   }
 
   /// A stored cylinder carrying something neither a download nor the
-  /// transmitter registry writes: a regulator, a trip cylinder or a passport,
-  /// or a name or gear link on a row with no transmitter serial, since the
-  /// registry names and links a cylinder only through its serial. A preset's
-  /// size and label are left out: an earlier download filled them from the
-  /// diver's default tank.
+  /// transmitter registry writes: a regulator, a trip cylinder, a fill card
+  /// or a passport, or a name or gear link on a row with no transmitter
+  /// serial, since the registry names and links a cylinder only through its
+  /// serial. A preset's size and label are left out: an earlier download
+  /// filled them from the diver's default tank.
   static bool _carriesDiverOnlyData(DiveTank row) {
     final extraRegulators = row.extraRegulatorIds?.trim();
     return row.regulatorEquipmentId != null ||
@@ -2245,6 +2245,7 @@ class ReparseService {
             extraRegulators.isNotEmpty &&
             extraRegulators != '[]') ||
         row.tripCylinderId != null ||
+        row.fillCardId != null ||
         row.passportId != null ||
         (row.transmitterSerial == null &&
             (row.tankName != null || row.equipmentId != null));

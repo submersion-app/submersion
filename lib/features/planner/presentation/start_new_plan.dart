@@ -19,8 +19,7 @@ typedef ProviderReader = T Function<T>(ProviderListenable<T> provider);
 /// plan": the Planning hub's Dive Planner row, its nav shortcut and the
 /// dashboard's Dive Planner button. A saved plan is reopened from the saved
 /// plans list instead. Flows that load a plan themselves before opening the
-/// planner (the deco calculator, the dive lab, replanning a dive) must not
-/// call this.
+/// planner (the dive lab, replanning a dive) must not call this.
 ///
 /// Returns whether a new plan was started.
 bool startNewPlanUnlessUnsaved(ProviderReader read) {

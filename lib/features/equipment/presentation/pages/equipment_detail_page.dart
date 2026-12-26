@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/features/divers/presentation/providers/new_record_diver.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
+import 'package:submersion/features/equipment/presentation/widgets/fill_card_fills_card.dart';
 import 'package:submersion/features/equipment/presentation/widgets/first_stage_move_sheet.dart';
 import 'package:submersion/features/equipment/presentation/widgets/first_stage_specs_section.dart';
 import 'package:submersion/features/equipment/presentation/widgets/first_stages_builder.dart';

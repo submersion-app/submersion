@@ -140,6 +140,7 @@ Future<List<EquipmentItem>?> _pickGearToLend(
         selectedEquipmentIds: withBuddy,
         // A rental is not the diver's to lend (issue #5838).
         hideRental: true,
+        offerFillCards: true,
         title: sheetContext.l10n.buddies_action_lendGear,
         onEquipmentConfirmed: (picked) =>
             Navigator.of(sheetContext).pop(picked),

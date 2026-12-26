@@ -7048,104 +7048,13 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get decoCalculator_addToPlanner => 'プランナーに追加';
-
-  @override
-  String decoCalculator_bottomTimeSemantics(Object time) {
-    return 'ボトムタイム：$time分';
-  }
-
-  @override
-  String get decoCalculator_createPlanTooltip => '現在のパラメーターからダイブプランを作成';
-
-  @override
-  String decoCalculator_createdPlanSnackbar(
-    Object depth,
-    Object depthSymbol,
-    Object time,
-    Object gasMixName,
-  ) {
-    return 'プランを作成しました：$gasMixNameで$depth$depthSymbol、${time}min';
-  }
-
-  @override
-  String get decoCalculator_customMixTrimix => 'カスタムミックス（トライミックス）';
-
-  @override
-  String decoCalculator_depthSemantics(Object depth, Object depthSymbol) {
-    return '水深：$depth $depthSymbol';
-  }
-
-  @override
   String get decoCalculator_diveParameters => 'ダイブのパラメーター';
-
-  @override
-  String get decoCalculator_endCaution => '注意';
-
-  @override
-  String get decoCalculator_endDanger => '危険';
-
-  @override
-  String get decoCalculator_endSafe => '安全';
-
-  @override
-  String get decoCalculator_field_bottomTime => 'ボトムタイム';
-
-  @override
-  String get decoCalculator_field_depth => '水深';
-
-  @override
-  String get decoCalculator_field_gasMix => '混合ガス';
-
-  @override
-  String get decoCalculator_gasSafety => 'ガスの安全性';
-
-  @override
-  String get decoCalculator_hideCustomMix => 'カスタムミックスを隠す';
-
-  @override
-  String get decoCalculator_hideCustomMixSemantics => 'カスタム混合ガスの選択を隠す';
-
-  @override
-  String get decoCalculator_modExceeded => 'MOD超過';
-
-  @override
-  String get decoCalculator_modSafe => 'MOD範囲内';
-
-  @override
-  String get decoCalculator_ppO2Caution => 'ppO2注意';
-
-  @override
-  String get decoCalculator_ppO2Danger => 'ppO2危険';
-
-  @override
-  String get decoCalculator_ppO2Hypoxic => 'ppO2低酸素';
-
-  @override
-  String get decoCalculator_ppO2Safe => 'ppO2安全';
-
-  @override
-  String get decoCalculator_resetToDefaults => 'デフォルトに戻す';
-
-  @override
-  String get decoCalculator_showCustomMixSemantics => 'カスタム混合ガスの選択を表示';
-
-  @override
-  String decoCalculator_timeValueMin(Object time) {
-    return '$time分';
-  }
-
-  @override
-  String get decoCalculator_title => '減圧計算機';
 
   @override
   String get decoCalculator_waterType => '水の種類';
 
   @override
   String get decoCalculator_waterType_custom => 'カスタム';
-
-  @override
-  String get decoCalculator_waterType_standard => '標準';
 
   @override
   String diveCenters_accessibility_markerLabel(Object name) {
@@ -8235,14 +8144,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveLog_deco_tissueSlow => '遅い';
-
-  @override
-  String get diveLog_deco_title => '減圧ステータス';
-
-  @override
-  String diveLog_deco_totalDecoTime(Object time) {
-    return '合計：$time';
-  }
 
   @override
   String get diveLog_deco_withheld_ccr =>
@@ -11968,6 +11869,33 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_tank_tripCylinderSuggested => 'トリップの充填済みタンクからのおすすめ';
 
   @override
+  String get diveLog_tank_fillCardNone => 'なし';
+
+  @override
+  String diveLog_tank_fillCardSuggest(String card, String fills) {
+    return '$cardを使いますか？（$fills）';
+  }
+
+  @override
+  String diveLog_tank_fillCardLine(String card) {
+    return '充填カード: $card';
+  }
+
+  @override
+  String get diveLog_detail_label_fillsFromCards => 'カードからの充填';
+
+  @override
+  String diveLog_fillCard_fillCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '充填$count回',
+      one: '充填$count回',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveLog_tissue_title => '組織負荷';
 
   @override
@@ -15368,6 +15296,64 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get enum_equipmentType_battery => 'バッテリー';
+
+  @override
+  String get enum_equipmentType_fillCard => '充填カード';
+
+  @override
+  String equipment_fillCard_left(int left, int capacity) {
+    return '残り$left/$capacity回';
+  }
+
+  @override
+  String equipment_fillCard_used(int count) {
+    return '$count回使用';
+  }
+
+  @override
+  String get equipment_fillCard_usedUp => '使い切り';
+
+  @override
+  String equipment_fillCard_usedUpOver(int count) {
+    return '使い切り、$count回超過';
+  }
+
+  @override
+  String equipment_fillCard_expired(String date) {
+    return '$dateに期限切れ';
+  }
+
+  @override
+  String get equipment_fillCard_addFill => '充填を1回増やす';
+
+  @override
+  String get equipment_fillCard_removeFill => '充填を1回減らす';
+
+  @override
+  String get equipment_fillCard_sectionTitle => '充填';
+
+  @override
+  String get equipment_fillCard_fillsLeft => '残りの充填';
+
+  @override
+  String get equipment_fillCard_usedOnDives => 'ダイブで使用';
+
+  @override
+  String get equipment_fillCard_pricePerFill => '1回あたりの料金';
+
+  @override
+  String get equipment_fillCard_divesTitle => 'このカードのダイブ';
+
+  @override
+  String equipment_fillCard_otherProfiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '他のプロフィールのダイブで充填$count回',
+      one: '他のプロフィールのダイブで充填$count回',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get enum_equipmentType_computer => 'ダイブコンピューター';
@@ -22575,7 +22561,30 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get media_viewer_playOriginal => 'オリジナルを再生';
+  String get media_quality_auto => '自動';
+
+  @override
+  String get media_quality_autoHint => 'サーバーの軽量コピー';
+
+  @override
+  String get media_quality_original => 'オリジナル';
+
+  @override
+  String get media_quality_tooltip => '動画の画質';
+
+  @override
+  String get media_quality_originalFailed => 'オリジナルを再生できませんでした';
+
+  @override
+  String get media_quality_downloading => 'オリジナルをダウンロード中';
+
+  @override
+  String media_quality_downloadingPercent(String percent) {
+    return 'オリジナルをダウンロード中（$percent）';
+  }
+
+  @override
+  String get media_quality_playSmaller => '軽量コピーを再生';
 
   @override
   String get media_viewer_playMotion => 'モーションを再生';
@@ -24699,12 +24708,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get planning_appBar_title => 'プランニング';
 
   @override
-  String get planning_card_decoCalculator_subtitle => '減圧停止を含むダイブをプラン';
-
-  @override
-  String get planning_card_decoCalculator_title => '減圧計算';
-
-  @override
   String get planning_card_divePlanner_subtitle => 'マルチレベルのダイブプランを作成';
 
   @override
@@ -26194,6 +26197,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipmentDetailSection_twinSet_description => 'このシリンダーとペアのシリンダー';
 
   @override
+  String get equipmentDetailSection_fills_description => '充填カードの残り';
+
+  @override
   String get equipmentDetailSection_serviceClocks_description => '次回のメンテナンス時期';
 
   @override
@@ -26747,9 +26753,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get navShortcut_offlineMaps => 'オフラインマップ';
-
-  @override
-  String get navShortcut_short_deco => '減圧';
 
   @override
   String get navShortcut_short_gasCalculators => 'ガス計算';
@@ -29920,6 +29923,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_conflict_field_extraRegulatorIds => '追加のレギュレーター';
+
+  @override
+  String get settings_conflict_field_fillCardFills => 'カードからの充填回数';
 
   @override
   String get settings_conflict_field_shoreSwimM => 'ビーチからの水面移動';
@@ -43083,6 +43089,53 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_siteMatch_relaxed => '緩やか';
 
   @override
+  String settings_siteMatch_levelWithDistance(String level, String distance) {
+    return '$level ($distance)';
+  }
+
+  @override
+  String get settings_siteMatch_autoAssign_title => 'ダイブサイトを自動で割り当てる';
+
+  @override
+  String get settings_siteMatch_autoAssign_subtitle =>
+      'ダイブコンピューターからのダウンロード後、新しいダイブを照合距離内で最も近い自分のサイトに関連付けます';
+
+  @override
+  String get settings_siteMatch_usePhone_title => 'スマートフォンの位置情報を使用';
+
+  @override
+  String get settings_siteMatch_usePhone_subtitle =>
+      'ダウンロード内の最新のダイブで、直近3時間以内に終了し、ダイブコンピューターが位置を記録していない場合に使用します';
+
+  @override
+  String get siteMatchReview_sourcePhone => 'スマートフォンの位置情報から';
+
+  @override
+  String importSummary_autoSites_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のダイブをサイトに自動で関連付けました',
+      one: '1件のダイブをサイトに自動で関連付けました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importSummary_autoSites_entry(String site, String distance) {
+    return '$site ($distance)';
+  }
+
+  @override
+  String get importSummary_autoSites_undo => '元に戻す';
+
+  @override
+  String get importSummary_autoSites_undone => 'サイトの自動関連付けを元に戻しました';
+
+  @override
+  String get importSummary_autoSites_undoFailed => 'サイトの関連付けを元に戻せませんでした';
+
+  @override
   String get settings_dataSources_header => 'Apple HealthKitとの連携';
 
   @override
@@ -45440,6 +45493,35 @@ class AppLocalizationsJa extends AppLocalizations {
       'ギャラリー、ファイル、インポートのオプション';
 
   @override
+  String get settings_playOriginals_title => 'オリジナルを再生';
+
+  @override
+  String get settings_playOriginals_description =>
+      'ImmichとSynology共有アルバムの動画が対象です。オリジナルは数GBになることがあります。';
+
+  @override
+  String get settings_playOriginals_never => 'しない';
+
+  @override
+  String get settings_playOriginals_onWifi => 'Wi-Fi接続時';
+
+  @override
+  String get settings_playOriginals_always => '常に';
+
+  @override
+  String get settings_scanQuality_title => '動画の解析に使う画質';
+
+  @override
+  String get settings_scanQuality_description =>
+      'ImmichとSynology共有アルバムの動画で「解析」をタップしたときの設定です。自動解析では軽量コピーを使います。';
+
+  @override
+  String get settings_scanQuality_smaller => '軽量コピー';
+
+  @override
+  String get settings_scanQuality_original => 'オリジナル';
+
+  @override
   String get settings_photosMedia_networkSources_title => 'ネットワークソース';
 
   @override
@@ -46007,6 +46089,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get attrLabel_rechargeable => '充電式';
+
+  @override
+  String get attrLabel_fill_capacity => '充填回数';
+
+  @override
+  String get attrLabel_fill_gas_kind => 'ガス';
+
+  @override
+  String get attrLabel_other_fills_used => 'その他の使用済み充填';
+
+  @override
+  String get attrLabel_expires_on => '有効期限';
 
   @override
   String get attrLabel_battery_type => 'バッテリー';
@@ -46622,6 +46716,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get attrChoice_battery_type_lithium_primary => 'リチウム（充電不可）';
+
+  @override
+  String get attrChoice_fill_gas_kind_air => '空気';
+
+  @override
+  String get attrChoice_fill_gas_kind_nitrox => 'ナイトロックス';
+
+  @override
+  String get attrChoice_fill_gas_kind_trimix => 'トライミックス';
+
+  @override
+  String get attrChoice_fill_gas_kind_any => 'すべてのガス';
 
   @override
   String get attrChoice_motor_type_brushless => 'ブラシレス';
@@ -60426,6 +60532,36 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_labels_downloadFailed => '解析のために動画をダウンロードできませんでした';
 
   @override
+  String get media_labels_analyseOriginal => 'オリジナルを解析';
+
+  @override
+  String get media_labels_analyseSmaller => '軽量コピーを解析';
+
+  @override
+  String get media_labels_stopOriginal => 'オリジナルのダウンロードを中止';
+
+  @override
+  String get media_labels_statusOriginalWaiting => 'オリジナルのダウンロード待ち';
+
+  @override
+  String get media_labels_originalFailed => 'オリジナルをダウンロードできませんでした';
+
+  @override
+  String get media_labels_originalUnreadable => 'オリジナルを解析できませんでした';
+
+  @override
+  String get media_labels_originalConfirmTitle => 'オリジナルをダウンロードしますか？';
+
+  @override
+  String media_labels_originalConfirmBody(String size) {
+    return 'Wi-Fiに接続していません。オリジナルのサイズは$sizeです。';
+  }
+
+  @override
+  String get media_labels_originalConfirmBodyNoSize =>
+      'Wi-Fiに接続していません。オリジナルのサイズは不明です。';
+
+  @override
   String media_labels_statusFound(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -68489,6 +68625,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get changeLog_label_visibilityReRate => 'トリップのスケールで透明度を再評価';
 
   @override
+  String get changeLog_label_autoSiteLink => 'ダウンロードしたダイブを最寄りのサイトに関連付け';
+
+  @override
+  String get changeLog_label_undoAutoSiteLink => 'サイトの自動関連付けを元に戻しました';
+
+  @override
   String get changeLog_label_updatePlannedDives => '予定ダイブを更新';
 
   @override
@@ -70596,14 +70738,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get info_calculators_blender_howToUse =>
       'タンクにすでに入っているガスと目標の混合ガスを入力します。すべてのブレンドの最後の手順は、できあがった混合ガスの分析です。';
-
-  @override
-  String get info_decoCalculator_summary =>
-      '一定水深のダイブをビュールマンZHL-16Cモデルで計算し、ガスの制限、停止、組織負荷を示します。';
-
-  @override
-  String get info_decoCalculator_howToUse =>
-      '水深、時間、ガス、水の条件を設定します。各値を変更すると、ガスの制限、停止、組織のグラフが更新されます。時間は水面を離れた時点から数えるため、プランナーの潜降速度での潜降も含まれます。';
 
   @override
   String get info_surfaceIntervalTool_summary =>

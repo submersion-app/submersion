@@ -30,5 +30,8 @@ class RecordingNotificationService implements NotificationService {
   Future<Set<String>> pendingDraftReminderIds() async => const {};
 
   @override
+  Future<Set<String>> pendingFillCardReminders() async => const {};
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => Future.value();
 }

@@ -19,6 +19,10 @@ void main() {
       ));
     });
 
+    test('reads a fill card, so an Other item is offered the type', () {
+      expect(typeFromName('Nitrox fill card')?.type, EquipmentType.fillCard);
+    });
+
     test('reads a drysuit with no thickness', () {
       expect(typeFromName('Fourth Element Drysuit'), (
         type: EquipmentType.drysuit,

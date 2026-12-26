@@ -296,6 +296,7 @@ final exempt = <String, String>{
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:restoreProfileSeries',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:restoreSourceProfiles',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:restoreTankAttribution',
+    'lib/features/dive_log/data/repositories/fill_card_links.dart:restoreFillCardLinks',
     'lib/features/dive_log/data/repositories/source_clock_repository.dart:restore',
     'lib/features/dive_log/data/repositories/source_clock_repository.dart:shift',
     'lib/features/dive_log/data/repositories/tank_computer_links.dart:clearTankComputerLinks',
@@ -467,6 +468,8 @@ final exempt = <String, String>{
   ])
     method:
         'a dive profile\'s samples, edited in the profile editor; samples are not agent fields',
+  'lib/features/dive_log/data/repositories/dive_repository_impl.dart:setSiteIfUnchanged':
+      'the automatic site link of a download; agents set a dive\'s site through dives',
   // Settings and view state.
   for (final method in const [
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:setSiteSuggestionDismissed',

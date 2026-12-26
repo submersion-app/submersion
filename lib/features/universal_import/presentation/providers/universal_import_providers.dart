@@ -767,6 +767,7 @@ class UniversalImportNotifier extends StateNotifier<UniversalImportState> {
       currentStep: ImportWizardStep.fileSelection,
       garminNothingNew: false,
       clearGarminPendingMarker: true,
+      garminDivePaths: const {},
     );
 
     try {
@@ -807,7 +808,10 @@ class UniversalImportNotifier extends StateNotifier<UniversalImportState> {
           // inside the wizard, and the mark would make its next opening
           // skip the reset, showing these dives again without reading the
           // watch.
-          state = state.copyWith(garminPendingMarker: pendingMarker);
+          state = state.copyWith(
+            garminPendingMarker: pendingMarker,
+            garminDivePaths: divePaths.toSet(),
+          );
           // Reading the files takes a moment too, and a reset in that
           // moment must not be undone by their arrival.
           if (divePaths.length == 1) {

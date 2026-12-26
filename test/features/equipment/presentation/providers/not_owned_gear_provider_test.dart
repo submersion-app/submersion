@@ -34,10 +34,11 @@ void main() {
     String? name,
     EquipmentStatus status = EquipmentStatus.rental,
     bool? isActive,
+    EquipmentType type = EquipmentType.bcd,
   }) => EquipmentItem(
     id: id,
     name: name ?? id,
-    type: EquipmentType.bcd,
+    type: type,
     status: status,
     isActive: isActive ?? status == EquipmentStatus.active,
   );
@@ -52,6 +53,8 @@ void main() {
     item('kept', isActive: true),
     item('wish', status: EquipmentStatus.wanted),
     item('old', status: EquipmentStatus.retired),
+    // Never worn on a dive (issue #6093).
+    item('card', type: EquipmentType.fillCard),
   ];
 
   Future<void> usedOn(

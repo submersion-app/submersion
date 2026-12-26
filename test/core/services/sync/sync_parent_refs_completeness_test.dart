@@ -339,6 +339,12 @@ void main() {
     );
   });
 
+  test('a tank whose fill card is gone loses its count too', () {
+    expect(SyncService.alsoClearedWithParent['diveTanks'], {
+      'fillCardId': ['fillCardFills'],
+    });
+  });
+
   test('alsoClearedWithParent only names declared set-null references', () {
     // A key that matches no nullable parentRefs entry would never be read,
     // silently leaving its fields set after the parent is tombstoned.

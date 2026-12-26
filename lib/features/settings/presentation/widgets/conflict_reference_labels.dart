@@ -49,6 +49,8 @@ String conflictReferenceLabel(
       return l10n.settings_conflict_ref_transmitter;
     case 'bagEquipmentId':
       return l10n.settings_conflict_ref_packedIn;
+    case 'fillCardId':
+      return l10n.enum_equipmentType_fillCard;
     case 'sellerBuddyId':
     case 'sellerDiveCenterId':
       return l10n.settings_conflict_ref_soldBy;

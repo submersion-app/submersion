@@ -12,24 +12,32 @@ bool isOwnedByDiver(EquipmentItem item, String? diverId) =>
     canDeleteEquipment(item, diverId);
 
 /// The inventory: gear the diver holds today. Shared gear belongs on its
-/// owner's inventory.
+/// owner's inventory. A fill card (issue #6093) is held too, though its
+/// price is left out of the totals.
 bool isOwnedNow(EquipmentItem item, String? diverId) =>
-    isOwnedByDiver(item, diverId) && isServiceable(item);
+    isOwnedByDiver(item, diverId) && _isHeld(item);
+
+bool _isHeld(EquipmentItem item) =>
+    item.isMaintained && item.status != EquipmentStatus.lost;
 
 /// The service report's "All gear". The caller has already narrowed the list
 /// to what the diver can see, so shared gear stays: the diver dives it. A
-/// rental (issue #5838) is dived too, but is not the diver's to service.
-bool isServiceable(EquipmentItem item) =>
-    item.isMaintained && item.status != EquipmentStatus.lost;
+/// rental (issue #5838) is dived too, but is not the diver's to service, and
+/// a fill card needs none.
+bool isServiceable(EquipmentItem item) => _isHeld(item) && !item.isFillCard;
 
 /// Cost of ownership: sold and retired gear still cost that money, and gear
-/// that is not the diver's (wanted, rented, or only used) never did.
+/// that is not the diver's (wanted, rented, or only used) never did. A fill
+/// card is gas: its price counts in dive spending instead.
 bool isEverOwned(EquipmentItem item, String? diverId) =>
-    isOwnedByDiver(item, diverId) && item.isOwnGear;
+    isOwnedByDiver(item, diverId) && item.isOwnGear && !item.isFillCard;
 
-/// Idle gear: a spare is meant to sit on the shelf.
+/// Idle gear: a spare is meant to sit on the shelf, and a fill card is never
+/// dived.
 bool isIdleCandidate(EquipmentItem item, String? diverId) =>
-    isOwnedNow(item, diverId) && item.status != EquipmentStatus.spare;
+    isOwnedNow(item, diverId) &&
+    item.status != EquipmentStatus.spare &&
+    !item.isFillCard;
 
 /// [items] as the reports nest them. Gear hangs together two ways: an item can
 /// be installed in another (`parentEquipmentId`), or be a part in an assembly's

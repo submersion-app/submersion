@@ -39,6 +39,10 @@ final Map<String, ConflictField> diverSettingsFields = {
     (l) => l.settings_conflict_field_ascentRateWarning,
     FieldKind.ascentRate,
   ),
+  'autoAssignSiteOnDownload': ConflictField(
+    (l) => l.settings_siteMatch_autoAssign_title,
+    FieldKind.boolean,
+  ),
   'autoColorCorrection': ConflictField(
     (l) => l.settings_conflict_field_autoColorCorrection,
     FieldKind.boolean,
@@ -952,6 +956,10 @@ final Map<String, ConflictField> diverSettingsFields = {
   ),
   'useDiveComputerCnsData': ConflictField(
     (l) => l.settings_conflict_field_useDiveComputerCnsData,
+    FieldKind.boolean,
+  ),
+  'usePhoneLocationForSite': ConflictField(
+    (l) => l.settings_siteMatch_usePhone_title,
     FieldKind.boolean,
   ),
   'visibilityScaleBrackishExcellentM': ConflictField(

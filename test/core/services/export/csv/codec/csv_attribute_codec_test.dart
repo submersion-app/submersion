@@ -109,6 +109,20 @@ void main() {
     );
   });
 
+  test('a fill card expiry keeps its calendar day in every timezone', () {
+    final units = CsvExportUnits.fromSettings(_imperial);
+    final ms = DateTime.utc(2027, 6, 30).millisecondsSinceEpoch.toDouble();
+    final pair = formatAttributePair(_num('expires_on', ms), units);
+    expect(pair, 'expires_on=06/30/2027');
+    expect(
+      parseAttributePair(
+        pair,
+        dateFormat: DateFormatPreference.mmddyyyy,
+      )!.valueNum,
+      ms,
+    );
+  });
+
   test('a My units date reads with the file date format as local midnight', () {
     final units = CsvExportUnits.fromSettings(_imperial);
     final ms = DateTime(2025, 3, 15).millisecondsSinceEpoch.toDouble();

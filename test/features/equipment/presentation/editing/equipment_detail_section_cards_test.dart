@@ -49,6 +49,45 @@ void main() {
     expect(shown, contains(EquipmentDetailSectionId.serviceClocks));
   });
 
+  test('a fill card shows its fills and none of the worn-gear cards', () {
+    final shown = _applying(_item(EquipmentType.fillCard));
+    expect(shown, contains(EquipmentDetailSectionId.fills));
+    expect(shown, contains(EquipmentDetailSectionId.details));
+    expect(shown, contains(EquipmentDetailSectionId.notes));
+    expect(shown, contains(EquipmentDetailSectionId.photos));
+    expect(shown, contains(EquipmentDetailSectionId.observations));
+    for (final id in [
+      EquipmentDetailSectionId.passport,
+      EquipmentDetailSectionId.serviceClocks,
+      EquipmentDetailSectionId.serviceHistory,
+      EquipmentDetailSectionId.exposure,
+      EquipmentDetailSectionId.condition,
+      EquipmentDetailSectionId.divePhotos,
+      EquipmentDetailSectionId.components,
+    ]) {
+      expect(shown, isNot(contains(id)), reason: id.name);
+      expect(
+        _applying(_item(EquipmentType.regulator)),
+        contains(id),
+        reason: id.name,
+      );
+    }
+    for (final type in EquipmentType.values) {
+      if (type == EquipmentType.fillCard) continue;
+      expect(
+        _applying(_item(type)),
+        isNot(contains(EquipmentDetailSectionId.fills)),
+        reason: type.name,
+      );
+    }
+  });
+
+  test('a new fill card has no fills yet', () {
+    final shown = _applying(_item(EquipmentType.fillCard), creating: true);
+    expect(shown, isNot(contains(EquipmentDetailSectionId.fills)));
+    expect(shown, isNot(contains(EquipmentDetailSectionId.serviceClocks)));
+  });
+
   group('rental gear (issue #5838)', () {
     EquipmentItem rental(EquipmentType type) =>
         _item(type).copyWith(status: EquipmentStatus.rental);

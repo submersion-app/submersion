@@ -101,7 +101,11 @@ class VisionEngineException implements Exception {
   /// The device is too hot to keep scanning a video.
   static const String tooHot = 'too_hot';
 
-  /// [notLoaded], `decode_failed`, `inference_failed`, or another native
+  /// The photo or video cannot be decoded here: a format this device does
+  /// not know, or a damaged file.
+  static const String decodeFailed = 'decode_failed';
+
+  /// [notLoaded], [decodeFailed], `inference_failed`, or another native
   /// code.
   final String code;
   final String? message;

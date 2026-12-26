@@ -149,11 +149,12 @@ class EquipmentSummaryWidget extends ConsumerWidget {
     // Equipment can be priced in different currencies, so totals are kept
     // per currency rather than added into one figure under a single symbol.
     // A rental (issue #5838) is in the kit and counted, but was never
-    // bought: a price stored before it became one adds nothing.
+    // bought: a price stored before it became one adds nothing. A fill card's
+    // (issue #6093) counts in dive spending.
     final totalsByCurrency = sumByCurrency<dynamic>(
       [
         for (final e in kit)
-          if (e.isOwnGear) e,
+          if (e.isOwnGear && !e.isFillCard) e,
       ],
       amountOf: (item) => item.purchasePrice as double?,
       currencyOf: (item) => item.purchaseCurrency as String,
