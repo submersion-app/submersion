@@ -78004,4 +78004,66 @@ class AppLocalizationsFr extends AppLocalizations {
   String divePlanner_segmentList_setpointChange(String setpoint) {
     return 'Changement de setpoint vers $setpoint bar';
   }
+
+  @override
+  String get ccrAscentStages_title => 'Bascules de setpoint à la remontée';
+
+  @override
+  String get ccrAscentStages_setpoint => 'Setpoint';
+
+  @override
+  String get ccrAscentStages_depth => 'Profondeur';
+
+  @override
+  String get ccrAscentStages_add => 'Ajouter une bascule';
+
+  @override
+  String get ccrAscentStages_remove => 'Supprimer la bascule';
+
+  @override
+  String get ccrAscentStages_duplicateDepth =>
+      'Non utilisée : une autre bascule a la même profondeur';
+
+  @override
+  String ccrAscentStages_item(String setpoint, String depth) {
+    return '$setpoint bar dès $depth';
+  }
+
+  @override
+  String get ccrAscentStages_none =>
+      'Aucune : la remontée garde les setpoints ci-dessus';
+
+  @override
+  String get ccrAscentStages_offNote =>
+      'Aucune bascule de setpoint à la remontée de ce plan';
+
+  @override
+  String get ccrAscentStages_info =>
+      'Augmentez le setpoint par paliers à la remontée : à partir de chaque profondeur, la boucle tient ce setpoint jusqu\'à ce que la bascule suivante prenne le relais. Un plan les utilise sauf s\'il fixe les siennes.';
+
+  @override
+  String plannerCanvas_issue_setpointStageAboveReach(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return 'Le setpoint de $setpoint bar est hors d\'atteinte à $depth : la boucle y donne au plus $bound bar';
+  }
+
+  @override
+  String plannerCanvas_issue_setpointStageBelowDiluent(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return 'Le setpoint de $setpoint bar est sous les $bound bar que donne le diluant seul à $depth';
+  }
+
+  @override
+  String get settings_conflict_field_ccrAscentSetpointStages =>
+      'Bascules de setpoint à la remontée';
+
+  @override
+  String get settings_conflict_field_ascentSetpointStages =>
+      'Bascules de setpoint à la remontée';
 }

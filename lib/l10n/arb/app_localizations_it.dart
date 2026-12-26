@@ -77858,4 +77858,66 @@ class AppLocalizationsIt extends AppLocalizations {
   String divePlanner_segmentList_setpointChange(String setpoint) {
     return 'Cambio setpoint a $setpoint bar';
   }
+
+  @override
+  String get ccrAscentStages_title => 'Cambi di setpoint in risalita';
+
+  @override
+  String get ccrAscentStages_setpoint => 'Setpoint';
+
+  @override
+  String get ccrAscentStages_depth => 'Profondità';
+
+  @override
+  String get ccrAscentStages_add => 'Aggiungi cambio';
+
+  @override
+  String get ccrAscentStages_remove => 'Rimuovi cambio';
+
+  @override
+  String get ccrAscentStages_duplicateDepth =>
+      'Non usato: un altro cambio ha la stessa profondità';
+
+  @override
+  String ccrAscentStages_item(String setpoint, String depth) {
+    return '$setpoint bar da $depth';
+  }
+
+  @override
+  String get ccrAscentStages_none =>
+      'Nessuno: la risalita mantiene i setpoint sopra';
+
+  @override
+  String get ccrAscentStages_offNote =>
+      'Nessun cambio di setpoint nella risalita di questo piano';
+
+  @override
+  String get ccrAscentStages_info =>
+      'Alza il setpoint a gradini in risalita: da ogni profondità in su, il circuito usa quel setpoint finché subentra il cambio successivo. Un piano li usa a meno che non ne imposti di propri.';
+
+  @override
+  String plannerCanvas_issue_setpointStageAboveReach(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return 'Il setpoint di $setpoint bar non è raggiungibile a $depth: il circuito dà al massimo $bound bar lì';
+  }
+
+  @override
+  String plannerCanvas_issue_setpointStageBelowDiluent(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return 'Il setpoint di $setpoint bar è sotto i $bound bar che il diluente da solo dà a $depth';
+  }
+
+  @override
+  String get settings_conflict_field_ccrAscentSetpointStages =>
+      'Cambi di setpoint in risalita';
+
+  @override
+  String get settings_conflict_field_ascentSetpointStages =>
+      'Cambi di setpoint in risalita';
 }

@@ -22158,5 +22158,19 @@
   "voiceActions_folderUnreachable": "選択したフォルダに保存されたログブックはSiriでは読み取れません。アプリを開いてダイブを確認してください。",
   "voiceActions_upgradePending": "Submersionを一度開いて更新を完了してから、もう一度聞いてください。",
   "plannerCanvas_setpointFlag": "SP {setpoint}",
-  "divePlanner_segmentList_setpointChange": "セットポイントを{setpoint} barに変更"
+  "divePlanner_segmentList_setpointChange": "セットポイントを{setpoint} barに変更",
+  "ccrAscentStages_title": "浮上時のセットポイント切り替え",
+  "ccrAscentStages_setpoint": "セットポイント",
+  "ccrAscentStages_depth": "水深",
+  "ccrAscentStages_add": "切り替えを追加",
+  "ccrAscentStages_remove": "切り替えを削除",
+  "ccrAscentStages_duplicateDepth": "未使用: 別の切り替えが同じ深度です",
+  "ccrAscentStages_item": "{depth}から{setpoint} bar",
+  "ccrAscentStages_none": "なし: 浮上中は上記のセットポイントを維持",
+  "ccrAscentStages_offNote": "このプランの浮上にセットポイント切り替えはありません",
+  "ccrAscentStages_info": "浮上中にセットポイントを段階的に上げます: 各水深から上では、次の切り替えまでループがそのセットポイントで動作します。プランは独自に設定しない限りこれを使用します。",
+  "plannerCanvas_issue_setpointStageAboveReach": "セットポイント{setpoint} barは{depth}では到達できません: ループはそこで最大{bound} barです",
+  "plannerCanvas_issue_setpointStageBelowDiluent": "セットポイント{setpoint} barは{depth}で希釈ガスだけが与える{bound} barを下回っています",
+  "settings_conflict_field_ccrAscentSetpointStages": "浮上時のセットポイント切り替え",
+  "settings_conflict_field_ascentSetpointStages": "浮上時のセットポイント切り替え"
 }

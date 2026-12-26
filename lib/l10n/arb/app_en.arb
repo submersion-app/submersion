@@ -44742,5 +44742,22 @@
   "plannerCanvas_setpointFlag": "SP {setpoint}",
   "@plannerCanvas_setpointFlag": {"description": "Label of a chart flag and table mark where a CCR loop changes setpoint", "placeholders": {"setpoint": {"type": "String"}}},
   "divePlanner_segmentList_setpointChange": "Setpoint change to {setpoint} bar",
-  "@divePlanner_segmentList_setpointChange": {"placeholders": {"setpoint": {"type": "String"}}}
+  "@divePlanner_segmentList_setpointChange": {"placeholders": {"setpoint": {"type": "String"}}},
+  "ccrAscentStages_title": "Ascent setpoint switches",
+  "ccrAscentStages_setpoint": "Setpoint",
+  "ccrAscentStages_depth": "Depth",
+  "ccrAscentStages_add": "Add switch",
+  "ccrAscentStages_remove": "Remove switch",
+  "ccrAscentStages_duplicateDepth": "Not used: another switch has the same depth",
+  "ccrAscentStages_item": "{setpoint} bar from {depth}",
+  "@ccrAscentStages_item": {"description": "One ascent setpoint switch: a setpoint and the depth it applies from", "placeholders": {"setpoint": {"type": "String"}, "depth": {"type": "String"}}},
+  "ccrAscentStages_none": "None: the ascent keeps the setpoints above",
+  "ccrAscentStages_offNote": "No setpoint switches on this plan's ascent",
+  "ccrAscentStages_info": "Raise the setpoint in steps on the ascent: from each depth up, the loop runs that setpoint until the next switch takes over. A plan uses these unless it sets its own.",
+  "plannerCanvas_issue_setpointStageAboveReach": "Setpoint {setpoint} bar is out of reach at {depth}: the loop gives at most {bound} bar there",
+  "@plannerCanvas_issue_setpointStageAboveReach": {"placeholders": {"setpoint": {"type": "String"}, "depth": {"type": "String"}, "bound": {"type": "String"}}},
+  "plannerCanvas_issue_setpointStageBelowDiluent": "Setpoint {setpoint} bar is below the {bound} bar the diluent alone gives at {depth}",
+  "@plannerCanvas_issue_setpointStageBelowDiluent": {"placeholders": {"setpoint": {"type": "String"}, "depth": {"type": "String"}, "bound": {"type": "String"}}},
+  "settings_conflict_field_ccrAscentSetpointStages": "Ascent setpoint switches",
+  "settings_conflict_field_ascentSetpointStages": "Ascent setpoint switches"
 }

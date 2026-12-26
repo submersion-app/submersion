@@ -22159,5 +22159,19 @@
   "voiceActions_folderUnreachable": "Siri no puede leer un diario guardado en una carpeta que elegiste. Abre la app para ver tus inmersiones.",
   "voiceActions_upgradePending": "Abre Submersion una vez para terminar la actualización y vuelve a preguntar.",
   "plannerCanvas_setpointFlag": "SP {setpoint}",
-  "divePlanner_segmentList_setpointChange": "Cambio de setpoint a {setpoint} bar"
+  "divePlanner_segmentList_setpointChange": "Cambio de setpoint a {setpoint} bar",
+  "ccrAscentStages_title": "Cambios de setpoint en el ascenso",
+  "ccrAscentStages_setpoint": "Setpoint",
+  "ccrAscentStages_depth": "Profundidad",
+  "ccrAscentStages_add": "Añadir cambio",
+  "ccrAscentStages_remove": "Quitar cambio",
+  "ccrAscentStages_duplicateDepth": "Sin usar: otro cambio tiene la misma profundidad",
+  "ccrAscentStages_item": "{setpoint} bar desde {depth}",
+  "ccrAscentStages_none": "Ninguno: el ascenso mantiene los setpoints de arriba",
+  "ccrAscentStages_offNote": "Sin cambios de setpoint en el ascenso de este plan",
+  "ccrAscentStages_info": "Sube el setpoint por pasos en el ascenso: desde cada profundidad hacia arriba, el circuito usa ese setpoint hasta que el siguiente cambio toma el relevo. Un plan los usa salvo que fije los suyos.",
+  "plannerCanvas_issue_setpointStageAboveReach": "El setpoint de {setpoint} bar es inalcanzable a {depth}: el circuito da como máximo {bound} bar allí",
+  "plannerCanvas_issue_setpointStageBelowDiluent": "El setpoint de {setpoint} bar está por debajo de los {bound} bar que da el diluyente solo a {depth}",
+  "settings_conflict_field_ccrAscentSetpointStages": "Cambios de setpoint en el ascenso",
+  "settings_conflict_field_ascentSetpointStages": "Cambios de setpoint en el ascenso"
 }

@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/gas_mix_display.dart';
+import 'package:submersion/core/utils/switch_depth_format.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/utils/hours_minutes.dart';
@@ -155,6 +156,21 @@ String planIssueText(
         units.formatDepth(issue.atDepth ?? 0, decimals: 0),
         issue.value?.toStringAsFixed(2) ?? '--',
       );
+    case PlanIssueType.setpointStageUnreachable:
+      final setpoint = issue.value ?? 0;
+      final bound = issue.threshold ?? 0;
+      final depth = formatSwitchDepth(units, issue.atDepth ?? 0);
+      return setpoint > bound
+          ? l10n.plannerCanvas_issue_setpointStageAboveReach(
+              setpoint.toStringAsFixed(2),
+              depth,
+              bound.toStringAsFixed(2),
+            )
+          : l10n.plannerCanvas_issue_setpointStageBelowDiluent(
+              setpoint.toStringAsFixed(2),
+              depth,
+              bound.toStringAsFixed(2),
+            );
     case PlanIssueType.shortSurfaceInterval:
       return l10n.plannerSeries_issue_shortInterval(
         formatHoursMinutes(Duration(minutes: (issue.value ?? 0).round())),

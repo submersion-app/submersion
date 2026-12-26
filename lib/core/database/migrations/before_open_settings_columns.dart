@@ -101,6 +101,10 @@ extension BeforeOpenSettingsColumns on AppDatabase {
     // dive_plans.setpoint_switch_off (issue #3793).
     await _assertCcrSetpointSwitchColumns();
 
+    // v670 backstop: diver_settings.ccr_ascent_setpoint_stages and
+    // dive_plans.ascent_setpoint_stages (issue #5923).
+    await _assertCcrAscentSetpointStageColumns();
+
     // v396 backstop: the Dives, Buddies and Trips country flag switches
     // (issue #5001). Columns only; the copy belongs to the rung.
     await _assertCountryFlagSwitchColumns();

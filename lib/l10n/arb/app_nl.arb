@@ -22159,5 +22159,19 @@
   "voiceActions_folderUnreachable": "Siri kan geen logboek lezen dat in een door jou gekozen map staat. Open de app om je duiken te bekijken.",
   "voiceActions_upgradePending": "Open Submersion één keer om het bijwerken af te ronden en vraag het dan opnieuw.",
   "plannerCanvas_setpointFlag": "SP {setpoint}",
-  "divePlanner_segmentList_setpointChange": "Setpointwissel naar {setpoint} bar"
+  "divePlanner_segmentList_setpointChange": "Setpointwissel naar {setpoint} bar",
+  "ccrAscentStages_title": "Setpoint-wissels bij de opstijging",
+  "ccrAscentStages_setpoint": "Setpoint",
+  "ccrAscentStages_depth": "Diepte",
+  "ccrAscentStages_add": "Wissel toevoegen",
+  "ccrAscentStages_remove": "Wissel verwijderen",
+  "ccrAscentStages_duplicateDepth": "Niet gebruikt: een andere wissel heeft dezelfde diepte",
+  "ccrAscentStages_item": "{setpoint} bar vanaf {depth}",
+  "ccrAscentStages_none": "Geen: de opstijging houdt de setpoints hierboven",
+  "ccrAscentStages_offNote": "Geen setpoint-wissels bij de opstijging van dit plan",
+  "ccrAscentStages_info": "Verhoog het setpoint in stappen bij de opstijging: vanaf elke diepte omhoog houdt de loop dat setpoint tot de volgende wissel het overneemt. Een plan gebruikt deze tenzij het eigen wissels instelt.",
+  "plannerCanvas_issue_setpointStageAboveReach": "Setpoint {setpoint} bar is onbereikbaar op {depth}: de loop geeft daar hooguit {bound} bar",
+  "plannerCanvas_issue_setpointStageBelowDiluent": "Setpoint {setpoint} bar ligt onder de {bound} bar die het diluent op {depth} alleen geeft",
+  "settings_conflict_field_ccrAscentSetpointStages": "Setpoint-wissels bij de opstijging",
+  "settings_conflict_field_ascentSetpointStages": "Setpoint-wissels bij de opstijging"
 }

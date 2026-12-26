@@ -2,35 +2,38 @@ import 'dart:math' as math;
 
 import 'package:submersion/core/deco/ascent/ccr_loop_ascent_gas.dart';
 import 'package:submersion/core/deco/deco_model.dart';
+import 'package:submersion/core/deco/entities/setpoint_stage.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/domain/services/diluent_switch_time.dart';
 
-/// [stretch] of the leg [segment] describes, cut where it crosses
-/// [switchDepth], the plan's resolved setpoint switch depth
+/// [stretch] of the leg [segment] describes, cut wherever the loop changes
+/// setpoint: at [switchDepth], the plan's resolved setpoint switch depth
 /// (`PlanEngineConfig.setpointSwitchDepthFor`; infinity when the switch is
-/// off, so nothing is cut): the loop changes setpoint there, so breathing the
-/// whole stretch on one setpoint would load the tissues and the O2 clocks with
-/// the wrong one for part of it (#4009).
+/// off, so nothing is cut there), and at each of [ascentStages], the stages
+/// in force on this leg (empty off the final ascent, #5923). Breathing the
+/// whole stretch on one setpoint would load the tissues and the O2 clocks
+/// with the wrong one for part of it (#4009).
 ///
 /// Only what is breathed is cut. A ramp stays one leg to the rest of the
 /// engine: nearly every CCR descent crosses the switch, and none of them gains
 /// a line in the table for it.
 ///
-/// The cut lands on the whole second nearest the crossing, because a
-/// [DecoSegment] counts whole seconds, and the depth there is the switch
+/// Each cut lands on the whole second nearest the crossing, because a
+/// [DecoSegment] counts whole seconds, and the depth there is the change
 /// itself, so each piece's mean depth is on its own side of it. A crossing
-/// that rounds to either end of the stretch leaves no time to cut off.
+/// that rounds onto a cut already made leaves no time to cut off.
 ///
-/// A leg off the loop or on a fixed per-segment setpoint has no switch to
-/// cross, so it comes back as it went in, as does a stretch that only reaches
-/// the switch without passing it.
+/// A leg off the loop or on a fixed per-segment setpoint has no setpoint to
+/// change, so it comes back as it went in, as does a stretch that only
+/// reaches a change without passing it.
 List<DecoSegment> splitAtSetpointSwitch(
   domain.DivePlan plan,
   PlanSegment segment,
   DecoSegment stretch, {
   required double switchDepth,
+  List<SetpointStage> ascentStages = const [],
 }) {
   if (modeFor(plan, segment) != domain.PlanMode.ccr ||
       segment.setpointBar != null) {
@@ -38,27 +41,48 @@ List<DecoSegment> splitAtSetpointSwitch(
   }
   final start = stretch.startDepth;
   final end = stretch.endDepth;
-  if (!CcrLoopAscentGas.crossesSwitch(
-    switchDepth,
-    deeperDepth: math.max(start, end),
-    shallowerDepth: math.min(start, end),
-  )) {
-    return [stretch];
-  }
+  final deeper = math.max(start, end);
+  final shallower = math.min(start, end);
+  bool crossed(double depth) => CcrLoopAscentGas.crossesSwitch(
+    depth,
+    deeperDepth: deeper,
+    shallowerDepth: shallower,
+  );
+  final stages = SetpointStage.normalize(ascentStages);
+  final firstStage = stages.isEmpty ? null : stages.first.depthMeters;
+  final cuts = <double>{
+    if ((firstStage == null || switchDepth > firstStage) &&
+        crossed(switchDepth))
+      switchDepth,
+    for (final stage in stages)
+      if (crossed(stage.depthMeters)) stage.depthMeters,
+  }.toList()..sort((a, b) => ((a - start).abs()).compareTo((b - start).abs()));
+  if (cuts.isEmpty) return [stretch];
+
   final seconds = stretch.durationSeconds;
-  final firstSeconds = (seconds * (switchDepth - start) / (end - start))
-      .round();
-  if (firstSeconds <= 0 || firstSeconds >= seconds) return [stretch];
-  return [
+  final pieces = <DecoSegment>[];
+  var pieceStart = start;
+  var pieceStartSecond = 0;
+  for (final cut in cuts) {
+    final atSecond = (seconds * (cut - start) / (end - start)).round();
+    if (atSecond <= pieceStartSecond || atSecond >= seconds) continue;
+    pieces.add(
+      DecoSegment(
+        startDepth: pieceStart,
+        endDepth: cut,
+        durationSeconds: atSecond - pieceStartSecond,
+      ),
+    );
+    pieceStart = cut;
+    pieceStartSecond = atSecond;
+  }
+  if (pieces.isEmpty) return [stretch];
+  pieces.add(
     DecoSegment(
-      startDepth: start,
-      endDepth: switchDepth,
-      durationSeconds: firstSeconds,
-    ),
-    DecoSegment(
-      startDepth: switchDepth,
+      startDepth: pieceStart,
       endDepth: end,
-      durationSeconds: seconds - firstSeconds,
+      durationSeconds: seconds - pieceStartSecond,
     ),
-  ];
+  );
+  return pieces;
 }

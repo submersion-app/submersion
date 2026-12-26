@@ -79168,4 +79168,65 @@ class AppLocalizationsAr extends AppLocalizations {
   String divePlanner_segmentList_setpointChange(String setpoint) {
     return 'تغيير نقطة الضبط إلى $setpoint bar';
   }
+
+  @override
+  String get ccrAscentStages_title => 'تبديلات نقطة الضبط أثناء الصعود';
+
+  @override
+  String get ccrAscentStages_setpoint => 'نقطة الضبط';
+
+  @override
+  String get ccrAscentStages_depth => 'العمق';
+
+  @override
+  String get ccrAscentStages_add => 'إضافة تبديل';
+
+  @override
+  String get ccrAscentStages_remove => 'إزالة التبديل';
+
+  @override
+  String get ccrAscentStages_duplicateDepth =>
+      'غير مستخدم: تبديل آخر له العمق نفسه';
+
+  @override
+  String ccrAscentStages_item(String setpoint, String depth) {
+    return '$setpoint bar من $depth';
+  }
+
+  @override
+  String get ccrAscentStages_none => 'لا شيء: يحتفظ الصعود بنقاط الضبط أعلاه';
+
+  @override
+  String get ccrAscentStages_offNote =>
+      'لا تبديلات لنقطة الضبط في صعود هذه الخطة';
+
+  @override
+  String get ccrAscentStages_info =>
+      'ارفع نقطة الضبط على مراحل أثناء الصعود: من كل عمق فما فوق، تعمل الدائرة على نقطة الضبط تلك حتى يتولى التبديل التالي. تستخدم الخطة هذه القيم ما لم تحدد قيمها الخاصة.';
+
+  @override
+  String plannerCanvas_issue_setpointStageAboveReach(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return 'نقطة الضبط $setpoint bar غير قابلة للبلوغ عند $depth: تعطي الدائرة هناك $bound bar على الأكثر';
+  }
+
+  @override
+  String plannerCanvas_issue_setpointStageBelowDiluent(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return 'نقطة الضبط $setpoint bar أقل من $bound bar التي يعطيها المخفف وحده عند $depth';
+  }
+
+  @override
+  String get settings_conflict_field_ccrAscentSetpointStages =>
+      'تبديلات نقطة الضبط أثناء الصعود';
+
+  @override
+  String get settings_conflict_field_ascentSetpointStages =>
+      'تبديلات نقطة الضبط أثناء الصعود';
 }

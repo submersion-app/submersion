@@ -399,7 +399,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 650;
+  static const int currentSchemaVersion = 670;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2335,6 +2335,12 @@ class AppDatabase extends _$AppDatabase {
     // A synced column, and the floor moves to it. Numbered 650: main holds
     // 640, and open #5975 claims 630.
     650,
+    // v670: diver_settings.ccr_ascent_setpoint_stages and
+    // dive_plans.ascent_setpoint_stages, CCR ascent setpoint stages (issue
+    // #5923). Nullable columns an older peer omits, so the floor does not
+    // move. Renumbered from 464 as main passed it; numbered 670: main holds
+    // 650, and open pull requests claim up to 660.
+    670,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading
