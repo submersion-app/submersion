@@ -8,8 +8,9 @@
 `offerSsiFill` argument Task 6 names. Each locale file gained 11 strings, not
 the 12 Task 4 says. `PRIVACY.md` gained a section and no table row: that table
 lists features that send a site's coordinates. The review after the PR added
-a link with no scheme, numbers with leading zeros, a limit on the place
-lookup, on the page's size and on a name's length; the spec has them.
+a link with no scheme or with words around it, numbers with leading zeros
+or in another script's digits, a limit on the place lookup, on the page's
+size and on a name's length, and a page read in one pass; the spec has them.
 
 **Goal:** A diver pastes an SSI dive site link or number on a site's Location card and the site's empty name, position, Website and place names are filled in.
 

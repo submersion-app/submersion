@@ -292,6 +292,48 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('looks up the altitude even when the card closed meanwhile', (
+    tester,
+  ) async {
+    elevation = _Elevation(1800);
+    final shown = ValueNotifier(true);
+    addTearDown(shown.dispose);
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final harness = await pumpSiteEditor(
+      tester,
+      const DiveSite(id: 's1', name: ''),
+      (session) => ValueListenableBuilder(
+        valueListenable: shown,
+        builder: (context, isShown, _) => isShown
+            ? SiteLocationCardEditor(
+                session: session,
+                pickLocation: (_, _) async => null,
+              )
+            : const SizedBox.shrink(),
+      ),
+      overrides: [
+        ssiSiteFetchServiceProvider.overrideWithValue(ssi),
+        locationServiceProvider.overrideWithValue(places),
+        elevationServiceProvider.overrideWithValue(elevation),
+      ],
+    );
+    await ask(tester);
+
+    // Under the sheet, the page lays itself out again without the card.
+    shown.value = false;
+    await tester.pump();
+    expect(find.byType(SiteLocationCardEditor), findsNothing);
+    await found(tester);
+    await tester.pump(const Duration(seconds: 2));
+
+    expect(harness.session.valueOf(siteLocationField), _at);
+    expect(elevation.asked, [_at]);
+    expect(harness.session.valueOf(siteAltitudeField), 1800);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('waits while the device is finding its position', (tester) async {
     final device = _NoFixYet();
     await pump(tester, location: device);

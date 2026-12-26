@@ -21,6 +21,13 @@ void main() {
       // The same site, however many zeros lead its number.
       '0107845',
       'https://www.scubago.com/en/explore/divesite/laje-dois-irmos-000107845',
+      // As copied with the words around it, or where a sentence ends.
+      'Laje Dois Irmãos https://www.scubago.com/en/explore/divesite/laje-dois-irmos-107845',
+      'See (https://www.scubago.com/en/explore/divesite/laje-dois-irmos-107845).',
+      '<https://www.scubago.com/en/explore/divesite/laje-dois-irmos-107845>',
+      '"https://www.scubago.com/en/explore/divesite/laje-dois-irmos-107845"',
+      'www.scubago.com/en/explore/divesite/laje-107845, then the wall',
+      'Dive 3 of the trip:\nhttps://www.scubago.com/en/explore/divesite/laje-107845\nBring a torch',
     ]) {
       test('reads the site from "${text.trim()}"', () {
         expect(ssiSiteIdOf(text), '107845');
@@ -47,11 +54,35 @@ void main() {
       'evil.example/www.scubago.com/en/explore/divesite/x-107845',
       'www.scubago.com/en/explore/destination/brazil-9749765',
       'mailto:www.scubago.com/en/explore/divesite/x-107845',
+      // A number among words names no site: only a link does there.
+      'site 107845',
+      'see https://evil.example/x and www.scubago.com.example/explore/divesite/x-107845',
     ]) {
       test('refuses "$text"', () {
         expect(ssiSiteIdOf(text), isNull);
       });
     }
+
+    test('reads the first link of several', () {
+      expect(
+        ssiSiteIdOf(
+          'https://www.scubago.com/en/explore/divesite/a-1 or '
+          'https://www.scubago.com/en/explore/divesite/b-2',
+        ),
+        '1',
+      );
+    });
+
+    test('reads a number typed in the digits of another script', () {
+      // Full-width, as a Japanese or Chinese input method types them, then
+      // Arabic-Indic and its eastern form.
+      for (final zero in [0xFF10, 0x0660, 0x06F0]) {
+        final typed = String.fromCharCodes([
+          for (final unit in '0107845'.codeUnits) unit - 0x30 + zero,
+        ]);
+        expect(ssiSiteIdOf(' $typed '), '107845', reason: typed);
+      }
+    });
 
     test('reads a number without the zeros that lead it', () {
       expect(ssiSiteIdOf('007'), '7');

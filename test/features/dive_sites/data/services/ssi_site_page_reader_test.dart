@@ -132,6 +132,44 @@ void main() {
       const html = "<SCRIPT defer TYPE='application/ld+json'>$_real</SCRIPT>";
       expect(readSsiSitePage(html, id: _id)?.name, 'Laje Dois Irmãos');
     });
+
+    test('after scripts of other kinds, and with more in its own tag', () {
+      const html =
+          '<script>if (a < b) run();</script>'
+          '<script src="x.js" type="module"></script >'
+          '<script type="application/ld+json" data-n="1">$_real</script>';
+      expect(readSsiSitePage(html, id: _id)?.name, 'Laje Dois Irmãos');
+    });
+
+    test('not in the text of another script', () {
+      // To a browser this is one script, and what it holds is its text.
+      final html =
+          '<script>/*<script type="application/ld+json">'
+          '${jsonEncode(_place({'name': 'Not the site'}))}</script>'
+          '${_script(_real)}';
+      expect(readSsiSitePage(html, id: _id)?.name, 'Laje Dois Irmãos');
+    });
+  });
+
+  // The size of a real page. Read by scanning on from every tag again,
+  // each of these took from ten seconds to most of a minute.
+  group('gives up at once on a page of script tags', () {
+    for (final (name, tag) in [
+      ('that never close', '<script type=application/ld+json>'),
+      ('that never end', '<script '),
+      (
+        'whose closing tags never end',
+        '<script type=application/ld+json></script ',
+      ),
+    ]) {
+      test(name, () {
+        final html = tag * (400 * 1024 ~/ tag.length);
+        final watch = Stopwatch()..start();
+
+        expect(readSsiSitePage(html, id: _id), isNull);
+        expect(watch.elapsed, lessThan(const Duration(seconds: 2)));
+      });
+    }
   });
 
   group('the position', () {

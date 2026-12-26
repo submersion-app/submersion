@@ -32,12 +32,14 @@ typedef AskedPlace = ({double latitude, double longitude, String language});
 
 /// A place lookup that answers [place], or throws when there is none, and
 /// keeps what it was asked. It holds each answer until [gate] completes
-/// when one is set.
+/// when one is set, and throws [failure] in place of an answer when given
+/// one.
 class FakePlaceLookup implements LocationService {
-  FakePlaceLookup([this.place, this.gate]);
+  FakePlaceLookup([this.place, this.gate, this.failure]);
 
   final PlaceLookup? place;
   final Completer<void>? gate;
+  final Object? failure;
   final asked = <AskedPlace>[];
 
   @override
@@ -52,6 +54,7 @@ class FakePlaceLookup implements LocationService {
       language: languageCode,
     ));
     await gate?.future;
+    if (failure case final failure?) throw failure;
     return place ?? (throw Exception('The place lookup broke'));
   }
 

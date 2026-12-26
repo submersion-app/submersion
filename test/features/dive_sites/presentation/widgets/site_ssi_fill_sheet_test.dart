@@ -151,6 +151,19 @@ void main() {
     expect(ssi.asked, isEmpty);
   });
 
+  testWidgets('Enter on an empty box leaves it ready to paste into', (
+    tester,
+  ) async {
+    await open(tester);
+    await tester.showKeyboard(field);
+    await tester.testTextInput.receiveAction(TextInputAction.go);
+    await tester.pumpAndSettle();
+
+    expect(box(tester).focusNode!.hasFocus, isTrue);
+    expect(find.text(l.diveSites_ssiFill_notALink), findsNothing);
+    expect(ssi.asked, isEmpty);
+  });
+
   testWidgets('asks SSI for the site a link names, and waits', (tester) async {
     await open(tester);
     await ask(tester, _link);
@@ -302,6 +315,23 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('a place lookup that fails in a way no one planned for does '
+      'not hold the site either', (tester) async {
+    places = FakePlaceLookup(null, null, StateError('The lookup broke'));
+    await open(tester);
+    await ask(tester, _link);
+    ssi.asked.single.answer.complete(SsiSiteFound(_site));
+    // Stepped: a sheet left reading never settles.
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+
+    expect(tester.takeException(), isNull);
+    expect(closed, 1);
+    expect(picked?.site, _site);
+    expect(picked?.place, isNull);
+  });
+
   testWidgets('a place lookup that takes too long does not hold the site', (
     tester,
   ) async {
@@ -343,6 +373,35 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('a site read while another page covers the sheet still '
+      'reaches the diver', (tester) async {
+    await open(tester, lookUpPlace: false);
+    await ask(tester, _link);
+    unawaited(
+      showDialog<void>(
+        context: tester.element(find.byType(SiteSsiFillSheet)),
+        builder: (_) => const AlertDialog(content: Text('Something else')),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Something else'), findsOneWidget);
+
+    ssi.asked.single.answer.complete(SsiSiteFound(_site));
+    // Stepped: a sheet left reading never settles.
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+
+    // The page over it is not the one closed, and the sheet is not left
+    // reading under it for good.
+    expect(find.text('Something else'), findsOneWidget);
+    expect(find.byType(SiteSsiFillSheet), findsNothing);
+    expect(closed, 1);
+    expect(picked?.site, _site);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('a read that throws is a read that failed', (tester) async {
     await open(tester);

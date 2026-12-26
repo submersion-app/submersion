@@ -83,7 +83,7 @@ class _SiteSsiFillSheetState extends ConsumerState<SiteSsiFillSheet> {
   /// What the box said when it was last looked at.
   String _lastText = '';
 
-  /// The route this sheet is, to tell whether it is still the one on top.
+  /// The route this sheet is, to tell where it stands among the others.
   ModalRoute<Object?>? _route;
 
   @override
@@ -92,10 +92,23 @@ class _SiteSsiFillSheetState extends ConsumerState<SiteSsiFillSheet> {
     _route = ModalRoute.of(context);
   }
 
-  /// Whether the sheet is still the route on top. One that was swiped away
-  /// stays mounted while it leaves, and is then no longer the route a pop
-  /// would close: the page under it is.
-  bool get _isOnTop => _route?.isCurrent ?? true;
+  /// Closes the sheet with [pick], whatever stands over it.
+  ///
+  /// A pop closes the route on top, and that is not always this one. A
+  /// sheet that was swiped away stays mounted while it leaves, and a pop
+  /// would then close the page under it: the diver closed the sheet, so
+  /// nothing is handed over. A sheet another page has covered meanwhile (a
+  /// dialog the app opened, a shared file) is still wanted: it is taken out
+  /// from under that page with its site, since left there it would go on
+  /// saying that it is reading.
+  void _handOver(SiteSsiFillPick pick) {
+    final route = _route;
+    if (route == null || route.isCurrent) {
+      Navigator.of(context).pop(pick);
+    } else if (route.isActive) {
+      route.navigator?.removeRoute(route, pick);
+    }
+  }
 
   @override
   void initState() {
@@ -125,7 +138,12 @@ class _SiteSsiFillSheetState extends ConsumerState<SiteSsiFillSheet> {
   }
 
   void _submit() {
-    if (_reading || _text.text.trim().isEmpty) return;
+    if (_reading) return;
+    if (_text.text.trim().isEmpty) {
+      // Enter gave the focus up, and the box is still to be filled.
+      _refocus();
+      return;
+    }
     final id = ssiSiteIdOf(_text.text);
     if (id == null) {
       setState(() => _trouble = _Trouble.notALink);
@@ -168,8 +186,8 @@ class _SiteSsiFillSheetState extends ConsumerState<SiteSsiFillSheet> {
         _stop(_Trouble.failed);
       case SsiSiteFound(:final site):
         final place = await _placeOf(site);
-        if (!mounted || !_isOnTop || read != _reads) return;
-        Navigator.of(context).pop((site: site, place: place));
+        if (!mounted || read != _reads) return;
+        _handOver((site: site, place: place));
     }
   }
 
@@ -208,8 +226,9 @@ class _SiteSsiFillSheetState extends ConsumerState<SiteSsiFillSheet> {
   }
 
   /// The place names at [site]'s position, as every other way of placing a
-  /// site looks them up. None found, a lookup that fails, or one that takes
-  /// longer than [_placeLookupLimit], is no reason to hold the site back.
+  /// site looks them up. None found, a lookup that fails in any way, or one
+  /// that takes longer than [_placeLookupLimit], is no reason to hold the
+  /// site back.
   Future<PlaceLookup?> _placeOf(SsiDiveSite site) async {
     final point = site.location;
     if (!widget.lookUpPlace || point == null) return null;
@@ -222,7 +241,8 @@ class _SiteSsiFillSheetState extends ConsumerState<SiteSsiFillSheet> {
             languageCode: ref.read(placeNameLanguageProvider),
           )
           .timeout(_placeLookupLimit);
-    } on Exception {
+    } catch (_) {
+      // Whatever went wrong, the site is read and must not be lost with it.
       return null;
     }
   }

@@ -114,7 +114,11 @@ one of those is busy, as they are for each other. It is not built on the web.
   scheme or with none, whose host is `scubago.com` or `www.scubago.com` and
   whose path holds `/explore/divesite/` followed by a segment that ends in
   digits (with or without a language segment before `explore`). Surrounding
-  spaces are dropped, and so are zeros that lead the number. Anything else is "That isn't an SSI dive site link or number",
+  spaces are dropped, and so are zeros that lead the number. A link may come
+  with the words it was copied with, in brackets or quotes, or with a full
+  stop after it: the first word that is such a link is read. A number counts
+  only alone (a number among words is not the site's), in ASCII, full-width
+  or Arabic-Indic digits. Anything else is "That isn't an SSI dive site link or number",
   said under the box without asking SSI.
 - Three outcomes stay in the sheet, each in its own words: that one; "SSI
   has no dive site with that number" (the redirect to the 404 page); and
@@ -123,7 +127,9 @@ one of those is busy, as they are for each other. It is not built on the web.
   page with no readable place, which includes a page about another site).
 - A place that was read closes the sheet and fills the site, unless the
   diver has dismissed the sheet meanwhile: a read that ends while it leaves
-  fills nothing and closes nothing else.
+  fills nothing and closes nothing else. A sheet that another page has
+  covered meanwhile (a dialog the app opened) is closed from under it, and
+  still fills the site.
 
 ## The read
 
@@ -132,7 +138,11 @@ one of those is busy, as they are for each other. It is not built on the web.
   never used as an address, so a link can only ever lead to SSI's locator.
 - One GET per press of Fill, with the app's own user agent, through
   `createPlatformHttpClient`. Nothing is cached and nothing runs in the
-  background. The 10 seconds are for the whole read, redirects included.
+  background. The 10 seconds are for the whole read, redirects included,
+  and a request that runs out of them is ended, not left running.
+- The blocks are found in one pass over the page, each script taken from
+  its opening tag to its closing one, so a page of tags that never close
+  cannot hold the app.
 - The reader takes the first `application/ld+json` block that holds a
   `Place` (alone, in a list, or in an `@graph`) and reads `name`, `geo` and
   `url`. A latitude outside -90 to 90, a longitude outside -180 to 180, or

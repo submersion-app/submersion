@@ -119,11 +119,25 @@ class SsiSiteFetchService {
     }
   }
 
+  /// [url]'s answer, or a [TimeoutException] once [within] has passed. The
+  /// request ends with the wait: one that is only no longer waited for
+  /// would go on reading its answer, and each Try again would add another.
   Future<http.Response> _get(Uri url, {required Duration within}) {
-    final request = http.Request('GET', url)
-      ..followRedirects = false
-      ..headers['User-Agent'] = LocationService.userAgent;
-    return _client.send(request).then(_bounded).timeout(within);
+    final ended = Completer<void>();
+    final request =
+        http.AbortableRequest('GET', url, abortTrigger: ended.future)
+          ..followRedirects = false
+          ..headers['User-Agent'] = LocationService.userAgent;
+    return _client
+        .send(request)
+        .then(_bounded)
+        .timeout(
+          within,
+          onTimeout: () {
+            ended.complete();
+            throw TimeoutException('No answer in time', within);
+          },
+        );
   }
 
   /// [streamed] read whole, unless it is larger than a site page can be.

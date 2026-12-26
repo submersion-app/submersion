@@ -138,10 +138,20 @@ class _SiteLocationCardEditorState
     super.dispose();
   }
 
-  Future<double?> _elevation(GeoPoint point) => fetchSiteElevation(
-    ProviderScope.containerOf(context, listen: false),
-    point,
-  );
+  /// Where the elevation is asked. Kept from the start: a move's altitude is
+  /// looked up a second after the move, and the move may be one a sheet
+  /// handed back after this card had closed (From SSI), when the card has no
+  /// context left to find it by.
+  late final ProviderContainer _container;
+
+  @override
+  void initState() {
+    super.initState();
+    _container = ProviderScope.containerOf(context, listen: false);
+  }
+
+  Future<double?> _elevation(GeoPoint point) =>
+      fetchSiteElevation(_container, point);
 
   /// The diver moved the site: an empty altitude follows a second later.
   void _moved(GeoPoint point) =>

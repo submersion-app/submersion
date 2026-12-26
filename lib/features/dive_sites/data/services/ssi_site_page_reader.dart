@@ -12,11 +12,39 @@ import 'package:submersion/features/dive_sites/domain/services/ssi_site_referenc
 /// name, the position and the page's own address are taken; the description
 /// and the photo are SSI's and stay there.
 
-final _block = RegExp(
-  r'''<script\b[^>]*\btype\s*=\s*(?:["']application/ld\+json["']|application/ld\+json(?=[\s>]))[^>]*>(.*?)</script\s*>''',
+final _scriptOpen = RegExp(r'<script\b', caseSensitive: false);
+final _scriptClose = RegExp(r'</script\s*>', caseSensitive: false);
+
+/// A script tag's own text saying that it holds JSON-LD, quoted or not.
+final _jsonLdType = RegExp(
+  r'''\btype\s*=\s*(?:["']application/ld\+json["']|application/ld\+json(?=\s|$))''',
   caseSensitive: false,
-  dotAll: true,
 );
+
+/// What each JSON-LD script of [html] holds, in the page's order.
+///
+/// One pass from the top: each script is taken from its opening tag to its
+/// closing one, as a browser takes it, so the text of a script is never
+/// read as tags. The page is another party's, and may be 4 MB: looking on
+/// to the end of it again from every tag (as one pattern over the whole
+/// page does when tags never close) would hold the app for minutes. A
+/// script with no end is where the page stops being read, since no later
+/// one can have an end either.
+Iterable<String> _blocksOf(String html) sync* {
+  var from = 0;
+  while (true) {
+    final open = _scriptOpen.allMatches(html, from).firstOrNull;
+    if (open == null) return;
+    final tagEnd = html.indexOf('>', open.end);
+    if (tagEnd < 0) return;
+    final close = _scriptClose.allMatches(html, tagEnd + 1).firstOrNull;
+    if (close == null) return;
+    if (_jsonLdType.hasMatch(html.substring(open.end, tagEnd))) {
+      yield html.substring(tagEnd + 1, close.start);
+    }
+    from = close.end;
+  }
+}
 
 final _entity = RegExp(r'&(#[xX][0-9a-fA-F]{1,6}|#[0-9]{1,7}|[a-zA-Z]+);');
 final _whitespace = RegExp(r'\s+');
@@ -41,10 +69,10 @@ SsiDiveSite? readSsiSitePage(String html, {required String id}) {
   // A place that names no address is the page's own only when no place
   // names the site: a dive center or a nearby place may be listed first.
   SsiDiveSite? unaddressed;
-  for (final match in _block.allMatches(html)) {
+  for (final block in _blocksOf(html)) {
     final Object? json;
     try {
-      json = jsonDecode(match.group(1)!.trim());
+      json = jsonDecode(block.trim());
     } on FormatException {
       continue;
     }

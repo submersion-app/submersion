@@ -41,6 +41,17 @@ class _Odd implements Exception {
   String toString() => 'Could not ask $_asked';
 }
 
+/// A client that answers nothing, and keeps what it was asked.
+class _SilentClient extends http.BaseClient {
+  final sent = <http.BaseRequest>[];
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) {
+    sent.add(request);
+    return Completer<http.StreamedResponse>().future;
+  }
+}
+
 /// A client that says when it was closed.
 class _ClosableClient extends http.BaseClient {
   _ClosableClient(this._answer, this._onClose);
@@ -297,6 +308,25 @@ void main() {
         async.elapse(const Duration(seconds: 2));
         expect(result, isA<SsiSiteFetchFailed>());
       });
+    });
+  });
+
+  test('ends a request it has stopped waiting for', () {
+    fakeAsync((async) {
+      final client = _SilentClient();
+      SsiSiteFetch? result;
+      var ended = false;
+      SsiSiteFetchService(client: client).fetch(_id).then((r) => result = r);
+      async.flushMicrotasks();
+      final request = client.sent.single as http.Abortable;
+      request.abortTrigger!.then((_) => ended = true);
+
+      async.elapse(const Duration(seconds: 9));
+      expect(ended, isFalse);
+      async.elapse(const Duration(seconds: 2));
+
+      expect(result, isA<SsiSiteFetchFailed>());
+      expect(ended, isTrue);
     });
   });
 
