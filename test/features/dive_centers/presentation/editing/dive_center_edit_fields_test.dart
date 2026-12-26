@@ -54,6 +54,26 @@ void main() {
     expect(fillHoursProblem(600, 480), FillHoursProblem.closesBeforeOpens);
   });
 
+  group('WhatsApp (#5660)', () {
+    test('is kept as typed, trimmed', () {
+      final session = EditSession(centre())
+        ..set(diveCenterWhatsappField, ' 0812 3456 ');
+      expect(session.working.whatsapp, '0812 3456');
+    });
+
+    test('blank is stored as none', () {
+      final session = EditSession(centre().copyWith(whatsapp: '+62 812'))
+        ..set(diveCenterWhatsappField, '  ');
+      expect(session.working.whatsapp, isNull);
+    });
+
+    test('editing another field keeps it', () {
+      final session = EditSession(centre().copyWith(whatsapp: '+62 812'))
+        ..set(diveCenterPhoneField, '1');
+      expect(session.working.whatsapp, '+62 812');
+    });
+  });
+
   group('opening hours (#4667)', () {
     final hours = OpeningHours(alwaysOpen: true, note: 'Ring the bell');
 

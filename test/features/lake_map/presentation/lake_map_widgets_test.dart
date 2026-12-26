@@ -9,6 +9,7 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/presentation/pages/lake_list_page.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_list_folds_provider.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_button.dart';
@@ -216,34 +217,129 @@ void main() {
   });
 
   group('LakeListPage', () {
-    testWidgets('lists the lakes by name', (tester) async {
+    /// Preferences with Switzerland's lakes open.
+    Future<SharedPreferences> openSwitzerland() {
+      SharedPreferences.setMockInitialValues({
+        LakeListOpenCountriesNotifier.storageKey: ['CH'],
+      });
+      return SharedPreferences.getInstance();
+    }
+
+    Future<SharedPreferences> pumpList(
+      WidgetTester tester, {
+      Map<String, Object> stored = const {},
+      List<LakeWater>? waters,
+    }) async {
+      SharedPreferences.setMockInitialValues(stored);
+      final prefs = await SharedPreferences.getInstance();
       await tester.pumpWidget(
         testApp(
           locale: english,
           overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
             lakeScreenManifestProvider.overrideWith(
-              (ref) async => lakeManifest(),
+              (ref) async => lakeManifest(
+                waters:
+                    waters ??
+                    [
+                      lakeWater(shoreSourceId: 'shore'),
+                      lakeWater(
+                        id: 'at-zeller',
+                        name: 'Zeller See',
+                        country: 'AT',
+                      ),
+                      lakeWater(id: 'ch-alpha', name: 'Alphasee'),
+                    ],
+              ),
             ),
           ],
           child: const LakeListPage(),
         ),
       );
       await tester.pumpAndSettle();
-      final names = tester
+      return prefs;
+    }
+
+    List<String?> shownLakes(WidgetTester tester) => tester
+        .widgetList<ListTile>(find.byType(ListTile))
+        .map((t) => (t.title! as Text).data)
+        .toList();
+
+    testWidgets('groups the lakes by country, every country folded', (
+      tester,
+    ) async {
+      await pumpList(tester);
+      expect(
+        tester.getTopLeft(find.text('Austria')).dy,
+        lessThan(tester.getTopLeft(find.text('Switzerland')).dy),
+      );
+      expect(find.text('2 lakes'), findsOneWidget);
+      expect(find.text('1 lake'), findsOneWidget);
+      expect(shownLakes(tester), isEmpty);
+    });
+
+    testWidgets('an opened country shows its lakes by name and stays open', (
+      tester,
+    ) async {
+      final prefs = await pumpList(tester);
+      await tester.tap(find.text('Switzerland'));
+      await tester.pumpAndSettle();
+      expect(shownLakes(tester), ['Alphasee', 'Testsee']);
+      expect(prefs.getStringList(LakeListOpenCountriesNotifier.storageKey), [
+        'CH',
+      ]);
+
+      await tester.tap(find.text('Switzerland'));
+      await tester.pumpAndSettle();
+      expect(shownLakes(tester), isEmpty);
+    });
+
+    testWidgets('a country opened before shows open', (tester) async {
+      await pumpList(
+        tester,
+        stored: {
+          LakeListOpenCountriesNotifier.storageKey: ['AT'],
+        },
+      );
+      expect(shownLakes(tester), ['Zeller See']);
+    });
+
+    testWidgets('a border lake shows under each of its open countries', (
+      tester,
+    ) async {
+      await pumpList(
+        tester,
+        stored: {
+          LakeListOpenCountriesNotifier.storageKey: ['AT', 'CH'],
+        },
+        waters: [
+          lakeWater(
+            id: 'ch-bodensee',
+            name: 'Bodensee',
+            otherCountries: ['AT'],
+          ),
+        ],
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.text('1 lake'), findsNWidgets(2));
+      expect(shownLakes(tester), ['Bodensee', 'Bodensee']);
+      final keys = tester
           .widgetList<ListTile>(find.byType(ListTile))
-          .map((t) => (t.title! as Text).data)
-          .toList();
-      expect(names, ['Alphasee', 'Testsee']);
+          .map((tile) => tile.key)
+          .toSet();
+      expect(keys, hasLength(2), reason: 'each row has a key of its own');
     });
 
     testWidgets('stays where it is while a new release is read', (
       tester,
     ) async {
       final published = StateProvider<int>((ref) => 0);
+      final prefs = await openSwitzerland();
       await tester.pumpWidget(
         testApp(
           locale: english,
           overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
             lakeScreenManifestProvider.overrideWith((ref) {
               if (ref.watch(published) > 0) {
                 return Completer<LakePackManifest?>().future;
@@ -334,10 +430,12 @@ void main() {
     testWidgets('a retry shows that it is trying', (tester) async {
       var calls = 0;
       final second = Completer<LakePackManifest?>();
+      final prefs = await openSwitzerland();
       await tester.pumpWidget(
         testApp(
           locale: english,
           overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
             lakeScreenManifestProvider.overrideWith((ref) {
               if (calls++ == 0) throw Exception('offline');
               return second.future;
@@ -360,10 +458,12 @@ void main() {
       // What the background check does: it publishes the release again, and
       // the manifest is read anew from it.
       final coverage = NotifierProvider<_Release, int>(_Release.new);
+      final prefs = await openSwitzerland();
       await tester.pumpWidget(
         testApp(
           locale: english,
           overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
             lakeScreenManifestProvider.overrideWith((ref) async {
               ref.watch(coverage);
               await Future<void>.delayed(const Duration(milliseconds: 20));

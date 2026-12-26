@@ -57,6 +57,20 @@ void main() {
     verify(storage.write(handle.bookmarkRef!, blob)).called(1);
   });
 
+  test('a plain-path platform never looks for a bookmark', () async {
+    final factory = LocalFileHandleFactory(
+      platform: platform,
+      bookmarkStorage: storage,
+      usesSecurityScopedBookmarks: false,
+      keepsPathBesideBookmark: false,
+    );
+
+    await factory.ensureBookmark('ref', 'a.jpg');
+
+    verifyNever(storage.read(any));
+    verifyNever(platform.createBookmark(any));
+  });
+
   test('macOS keeps the path beside the bookmark', () async {
     when(platform.createBookmark(any)).thenAnswer((_) async => Uint8List(0));
     when(storage.write(any, any)).thenAnswer((_) async {});

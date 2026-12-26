@@ -7,6 +7,11 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/agent_access/data/agent_access_token_store.dart';
 import 'package:submersion/features/agent_access/data/server/agent_access_server.dart';
 import 'package:submersion/features/agent_access/presentation/providers/agent_access_providers.dart';
+import 'package:submersion/features/marine_life/data/repositories/species_cover_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_species_repository.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media_store/presentation/providers/media_store_enqueue_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/debug_log_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/debug_mode_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -16,6 +21,7 @@ import '../../../../helpers/test_log_file_service.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_database.dart';
 import '../../../../support/fake_keychain_storage.dart';
+import '../../../media/data/repositories/species_photo_fixtures.dart';
 
 /// Debug mode as a plain flag: the real notifier also reconfigures the
 /// file logger, which is process-wide state a test must not touch.
@@ -72,6 +78,7 @@ void main() {
     TargetPlatform? platform,
     bool debugMode = true,
     FlutterSecureStorage? storage,
+    List<Override> overrides = const [],
   }) async {
     debugDefaultTargetPlatformOverride = platform;
     final base = await getBaseOverrides();
@@ -98,10 +105,37 @@ void main() {
             buildNumber: '7',
           ),
         ),
+        ...overrides,
       ],
     );
     addTearDown(c.dispose);
     return c;
+  }
+
+  /// Starts the server as the settings page does and connects a client.
+  Future<McpClient> connect(ProviderContainer c) async {
+    startController(c);
+    await c.read(agentAccessSettingsProvider.notifier).setPort(0);
+    await c.read(agentAccessSettingsProvider.notifier).setEnabled(true);
+    await pumpUntil(() => AgentAccessServer.instance.status.listening);
+    c.invalidate(agentAccessTokenProvider);
+    final token = await c.read(agentAccessTokenProvider.future);
+
+    final client = McpClient(
+      const Implementation(name: 'provider-test', version: '1.0.0'),
+    );
+    addTearDown(client.close);
+    await client.connect(
+      StreamableHttpClientTransport(
+        Uri.parse(AgentAccessServer.instance.status.url),
+        opts: StreamableHttpClientTransportOptions(
+          requestInit: {
+            'headers': {'Authorization': 'Bearer $token'},
+          },
+        ),
+      ),
+    );
+    return client;
   }
 
   group('agentAccessSettingsProvider', () {
@@ -268,29 +302,67 @@ void main() {
 
     test('a client reaches the read tools through the controller', () async {
       final c = await container(platform: TargetPlatform.macOS);
-      startController(c);
-      await c.read(agentAccessSettingsProvider.notifier).setPort(0);
-      await c.read(agentAccessSettingsProvider.notifier).setEnabled(true);
-      await pumpUntil(() => AgentAccessServer.instance.status.listening);
-      c.invalidate(agentAccessTokenProvider);
-      final token = await c.read(agentAccessTokenProvider.future);
-
-      final client = McpClient(
-        const Implementation(name: 'provider-test', version: '1.0.0'),
-      );
-      addTearDown(client.close);
-      await client.connect(
-        StreamableHttpClientTransport(
-          Uri.parse(AgentAccessServer.instance.status.url),
-          opts: StreamableHttpClientTransportOptions(
-            requestInit: {
-              'headers': {'Authorization': 'Bearer $token'},
-            },
-          ),
-        ),
-      );
+      final client = await connect(c);
       final tools = await client.listTools();
       expect(tools.tools.map((t) => t.name), contains('sql_query'));
+    });
+
+    // A photo kept with no place is copied to the cloud only while it is a
+    // cover (issue #5694), so choosing it has to reach the app's own queue.
+    test('a cover chosen by a client is queued for upload', () async {
+      final queued = <String>[];
+      final c = await container(
+        platform: TargetPlatform.macOS,
+        overrides: [mediaStoreEnqueueProvider.overrideWithValue(queued.add)],
+      );
+      await c
+          .read(agentAccessSettingsProvider.notifier)
+          .setConfirmWrites(false);
+      await insertTestDiver('d1');
+      await insertTestSpecies(id: 's1', name: 'Manta');
+      final at = DateTime.utc(2024, 3, 14, 9, 40);
+      final media = (await MediaRepository().createMedia(
+        MediaItem(
+          id: '',
+          filePath: 'manta.jpg',
+          originalFilename: 'manta.jpg',
+          mediaType: MediaType.photo,
+          retainInLibrary: true,
+          takenAt: at,
+          createdAt: at,
+          updatedAt: at,
+        ),
+      )).id;
+      await MediaSpeciesRepository().addTag(mediaId: media, speciesId: 's1');
+      final client = await connect(c);
+      Future<Map<String, dynamic>> call(
+        String tool,
+        Map<String, dynamic> arguments,
+      ) async {
+        final out = await client.callTool(
+          CallToolRequest(name: tool, arguments: arguments),
+        );
+        expect(out.isError, isFalse, reason: '$tool: ${out.toJson()}');
+        return out.structuredContent!;
+      }
+
+      final plan = await call('preview_changes', {
+        'label': 'Choose a cover',
+        'operations': [
+          {
+            'op': 'create',
+            'entity': 'species_covers',
+            'diver_id': 'd1',
+            'fields': {'species_id': 's1', 'media_id': media},
+          },
+        ],
+      });
+      expect(queued, isEmpty);
+      await call('apply_changes', {'plan_id': plan['plan_id']});
+
+      final covers = await SpeciesCoverRepository().coversFor('d1');
+      expect(covers['s1']!.mediaId, media);
+      expect(queued, [media]);
     });
 
     test('mirrors the server status stream', () async {

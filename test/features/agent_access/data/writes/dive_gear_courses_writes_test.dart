@@ -51,7 +51,7 @@ void main() {
           diverId: owner,
           name: 'Course $id',
           agency: 'padi',
-          startDate: kSeedTime,
+          startDate: const Value(kSeedTime),
           createdAt: kSeedTime,
           updatedAt: kSeedTime,
         ),

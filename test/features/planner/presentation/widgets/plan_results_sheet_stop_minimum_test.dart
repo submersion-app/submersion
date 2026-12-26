@@ -12,8 +12,10 @@ import '../../../../helpers/planner_results.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
 
-PlanOutcome _outcomeWithStop() {
-  return const PlanOutcome(
+/// A 6 m stop of [stopSeconds] ending at 18:00, after [travelSeconds] of
+/// ascent folded into its line.
+PlanOutcome _outcomeWithStop({int stopSeconds = 180, int travelSeconds = 0}) {
+  return PlanOutcome(
     runtimeSeconds: 1200,
     maxDepth: 21,
     ndlAtBottom: -1,
@@ -21,35 +23,61 @@ PlanOutcome _outcomeWithStop() {
     stops: [
       PlanStop(
         depthMeters: 6,
-        durationSeconds: 180,
+        durationSeconds: stopSeconds,
         gasFO2: 0.21,
         gasFHe: 0,
-        arrivalRuntimeSeconds: 900,
+        arrivalRuntimeSeconds: 1080 - stopSeconds,
       ),
     ],
     schedule: [
+      // The bottom up to the stop, so the stop line's minutes count from
+      // where it starts, as in a real table.
       PlanScheduleRow(
-        kind: PlanScheduleRowKind.stop,
-        depthMeters: 6,
-        durationSeconds: 180,
-        runtimeSeconds: 1080,
+        kind: PlanScheduleRowKind.level,
+        depthMeters: 21,
+        durationSeconds: 1080 - stopSeconds - travelSeconds,
+        runtimeSeconds: 1080 - stopSeconds - travelSeconds,
         gasFO2: 0.21,
         gasFHe: 0,
       ),
+      PlanScheduleRow(
+        kind: PlanScheduleRowKind.stop,
+        depthMeters: 6,
+        durationSeconds: stopSeconds,
+        runtimeSeconds: 1080,
+        gasFO2: 0.21,
+        gasFHe: 0,
+        foldedTravel: [
+          if (travelSeconds > 0)
+            PlanFoldedTravel(
+              fromDepthMeters: 9,
+              toDepthMeters: 6,
+              seconds: travelSeconds,
+              tankId: null,
+            ),
+        ],
+      ),
     ],
-    segmentOutcomes: [],
-    tankUsages: [],
+    segmentOutcomes: const [],
+    tankUsages: const [],
     cnsEnd: 5,
     otuTotal: 5,
-    issues: [],
-    endTissue: BuhlmannState(compartments: [], gfLowCeilingAnchor: 0),
-    surfacedTissue: BuhlmannState(compartments: [], gfLowCeilingAnchor: 0),
-    tissueTimeline: [],
-    ceilingTrace: [],
+    issues: const [],
+    endTissue: const BuhlmannState(compartments: [], gfLowCeilingAnchor: 0),
+    surfacedTissue: const BuhlmannState(
+      compartments: [],
+      gfLowCeilingAnchor: 0,
+    ),
+    tissueTimeline: const [],
+    ceilingTrace: const [],
   );
 }
 
-Future<DivePlanNotifier> _pumpSheet(WidgetTester tester) async {
+Future<DivePlanNotifier> _pumpSheet(
+  WidgetTester tester, {
+  int stopSeconds = 180,
+  int travelSeconds = 0,
+}) async {
   final notifier = DivePlanNotifier();
   await tester.pumpWidget(
     testApp(
@@ -57,7 +85,12 @@ Future<DivePlanNotifier> _pumpSheet(WidgetTester tester) async {
       overrides: [
         ...plannerResultsInline(),
         settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
-        activePlanOutcomeProvider.overrideWithValue(_outcomeWithStop()),
+        activePlanOutcomeProvider.overrideWithValue(
+          _outcomeWithStop(
+            stopSeconds: stopSeconds,
+            travelSeconds: travelSeconds,
+          ),
+        ),
         divePlanNotifierProvider.overrideWith((ref) => notifier),
       ],
       child: PlanResultsSheet(controller: ScrollController()),
@@ -91,6 +124,44 @@ void main() {
       expect(find.byIcon(Icons.push_pin), findsOneWidget);
     },
   );
+
+  testWidgets('a stop of seconds opens on one minute', (tester) async {
+    // A stop held only until the dive clock's next minute can last seconds
+    // (#5929). The table prints it as one minute; the dialog must not open
+    // on 0, which applied would clear the minimum.
+    await _pumpSheet(tester, stopSeconds: 5);
+    await tester.tap(find.text('6m'));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      '1',
+    );
+  });
+
+  for (final (held, opensOn) in [(180, '3'), (150, '2')]) {
+    testWidgets('a stop held $held s opens on its own whole minutes, without '
+        'the travel its line folds in', (tester) async {
+      // The minimum applies to the hold alone: a seed above it would lengthen
+      // the stop when applied unedited.
+      final notifier = await _pumpSheet(
+        tester,
+        stopSeconds: held,
+        travelSeconds: 240 - held,
+      );
+      expect(find.text('4′'), findsWidgets);
+      await tester.tap(find.text('6m'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        opensOn,
+      );
+
+      await tester.tap(find.text('Apply'));
+      await tester.pumpAndSettle();
+      expect(notifier.state.stopMinimums[6], lessThanOrEqualTo(held));
+    });
+  }
 
   testWidgets(
     'applying 0 minutes clears the minimum instead of persisting a no-op 0',

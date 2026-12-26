@@ -1517,6 +1517,7 @@ class UddfEntityImporter {
         longitude: centerData['longitude'] as double?,
         country: centerData['country'] as String?,
         phone: centerData['phone'] as String?,
+        whatsapp: centerData['whatsapp'] as String?,
         email: centerData['email'] as String?,
         website: centerData['website'] as String?,
         affiliations: affiliations,
@@ -2678,7 +2679,11 @@ class UddfEntityImporter {
         diverId: diverId,
         name: name,
         agency: agency,
-        startDate: courseData['startDate'] as DateTime? ?? now,
+        // A date wins over the marker, as for trips: a batch that folds an
+        // export from before the course was dated with a later one has both.
+        startDate:
+            courseData['startDate'] as DateTime? ??
+            (courseData[courseDatesNotSetKey] == true ? null : now),
         completionDate: courseData['completionDate'] as DateTime?,
         instructorId: instructorId,
         instructorName: courseData['instructorName'] as String?,

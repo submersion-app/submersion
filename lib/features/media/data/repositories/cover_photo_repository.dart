@@ -385,6 +385,18 @@ class CoverPhotoRepository {
     }
   }
 
+  /// The [owner] records whose chosen cover is [mediaId].
+  Future<List<String>> ownersShowing(CoverOwner owner, String mediaId) async {
+    final rows = await _db
+        .customSelect(
+          'SELECT id FROM ${owner.table} WHERE cover_media_id = ?',
+          variables: [Variable(mediaId)],
+          readsFrom: {_tableOf(owner)},
+        )
+        .get();
+    return [for (final row in rows) row.read<String>('id')];
+  }
+
   Future<String?> _coverIdOf(CoverOwner owner, String ownerId) async {
     final row = await _db
         .customSelect(
