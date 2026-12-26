@@ -67,7 +67,7 @@ extension TableBackstopsFromV217 on AppDatabase {
     // v312 backstop: dive_tanks.extra_regulator_ids (idempotent; #3375).
     await _assertTankExtraRegulatorIds();
 
-    // v660 backstop: dive_tanks.fill_card_id and fill_card_fills
+    // v690 backstop: dive_tanks.fill_card_id and fill_card_fills
     // (idempotent; #6093).
     await _assertFillCardLinkSchema();
 

@@ -1,6 +1,6 @@
 part of '../app_database_migrations.dart';
 
-/// The fill card a dive tank was filled from (issue #6093, v660).
+/// The fill card a dive tank was filled from (issue #6093, v690).
 /// Idempotent, so it serves as the rung and the beforeOpen backstop.
 extension FillCardMigrations on AppDatabase {
   /// dive_tanks.fill_card_id, its fill_card_fills and the index a card's

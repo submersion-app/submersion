@@ -387,7 +387,7 @@ class DiveTanks extends Table {
     onDelete: KeyAction.setNull,
   )();
 
-  /// v660: the prepaid fill card this tank was filled from (issue #6093), an
+  /// v690: the prepaid fill card this tank was filled from (issue #6093), an
   /// equipment row of type fillCard. User-authored through the tank editor;
   /// downloads and re-parses never write it. Set null when the card goes.
   TextColumn get fillCardId => text().nullable().references(
@@ -396,7 +396,7 @@ class DiveTanks extends Table {
     onDelete: KeyAction.setNull,
   )();
 
-  /// v660: how many fills the tank took from [fillCardId], one or more; null
+  /// v690: how many fills the tank took from [fillCardId], one or more; null
   /// exactly when there is no card.
   IntColumn get fillCardFills => integer().nullable()();
 

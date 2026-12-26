@@ -13574,6 +13574,51 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveSites_edit_gps_pickFromMap => 'Kies op de kaart';
 
   @override
+  String get diveSites_edit_gps_fromSsi => 'Van SSI';
+
+  @override
+  String get diveSites_ssiFill_title => 'Invullen vanuit SSI';
+
+  @override
+  String get diveSites_ssiFill_field => 'Link of duikstek-ID';
+
+  @override
+  String get diveSites_ssiFill_hint =>
+      'Plak een link naar de pagina van de duikstek op scubago.com, de duikstekzoeker van SSI, of het nummer aan het einde ervan.';
+
+  @override
+  String get diveSites_ssiFill_submit => 'Invullen';
+
+  @override
+  String get diveSites_ssiFill_reading => 'Pagina van SSI wordt gelezen';
+
+  @override
+  String get diveSites_ssiFill_notALink =>
+      'Dat is geen link naar of nummer van een SSI-duikstek';
+
+  @override
+  String get diveSites_ssiFill_notFound =>
+      'SSI heeft geen duikstek met dat nummer';
+
+  @override
+  String get diveSites_ssiFill_failed =>
+      'De pagina van SSI kon niet worden gelezen';
+
+  @override
+  String diveSites_ssiFill_filled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gegevens ingevuld',
+      one: '1 gegeven ingevuld',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_ssiFill_nothingToFill => 'Niets nieuws om in te vullen';
+
+  @override
   String get diveSites_edit_gps_lookupFromCoordinates =>
       'Opzoeken op coördinaten';
 
@@ -77458,4 +77503,66 @@ class AppLocalizationsNl extends AppLocalizations {
   String divePlanner_segmentList_setpointChange(String setpoint) {
     return 'Setpointwissel naar $setpoint bar';
   }
+
+  @override
+  String get ccrAscentStages_title => 'Setpoint-wissels bij de opstijging';
+
+  @override
+  String get ccrAscentStages_setpoint => 'Setpoint';
+
+  @override
+  String get ccrAscentStages_depth => 'Diepte';
+
+  @override
+  String get ccrAscentStages_add => 'Wissel toevoegen';
+
+  @override
+  String get ccrAscentStages_remove => 'Wissel verwijderen';
+
+  @override
+  String get ccrAscentStages_duplicateDepth =>
+      'Niet gebruikt: een andere wissel heeft dezelfde diepte';
+
+  @override
+  String ccrAscentStages_item(String setpoint, String depth) {
+    return '$setpoint bar vanaf $depth';
+  }
+
+  @override
+  String get ccrAscentStages_none =>
+      'Geen: de opstijging houdt de setpoints hierboven';
+
+  @override
+  String get ccrAscentStages_offNote =>
+      'Geen setpoint-wissels bij de opstijging van dit plan';
+
+  @override
+  String get ccrAscentStages_info =>
+      'Verhoog het setpoint in stappen bij de opstijging: vanaf elke diepte omhoog houdt de loop dat setpoint tot de volgende wissel het overneemt. Een plan gebruikt deze tenzij het eigen wissels instelt.';
+
+  @override
+  String plannerCanvas_issue_setpointStageAboveReach(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return 'Setpoint $setpoint bar is onbereikbaar op $depth: de loop geeft daar hooguit $bound bar';
+  }
+
+  @override
+  String plannerCanvas_issue_setpointStageBelowDiluent(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return 'Setpoint $setpoint bar ligt onder de $bound bar die het diluent op $depth alleen geeft';
+  }
+
+  @override
+  String get settings_conflict_field_ccrAscentSetpointStages =>
+      'Setpoint-wissels bij de opstijging';
+
+  @override
+  String get settings_conflict_field_ascentSetpointStages =>
+      'Setpoint-wissels bij de opstijging';
 }

@@ -12984,6 +12984,48 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveSites_edit_gps_pickFromMap => '选择从地图';
 
   @override
+  String get diveSites_edit_gps_fromSsi => '从 SSI 获取';
+
+  @override
+  String get diveSites_ssiFill_title => '从 SSI 填写';
+
+  @override
+  String get diveSites_ssiFill_field => '链接或潜水点 ID';
+
+  @override
+  String get diveSites_ssiFill_hint =>
+      '请粘贴该潜水点在 scubago.com（SSI 的潜水点查询网站）上的页面链接，或链接末尾的编号。';
+
+  @override
+  String get diveSites_ssiFill_submit => '填写';
+
+  @override
+  String get diveSites_ssiFill_reading => '正在从 SSI 读取页面';
+
+  @override
+  String get diveSites_ssiFill_notALink => '这不是 SSI 潜水点的链接或编号';
+
+  @override
+  String get diveSites_ssiFill_notFound => 'SSI 没有该编号的潜水点';
+
+  @override
+  String get diveSites_ssiFill_failed => '无法从 SSI 读取页面';
+
+  @override
+  String diveSites_ssiFill_filled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已填写 $count 项信息',
+      one: '已填写 1 项信息',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_ssiFill_nothingToFill => '没有新的信息可填写';
+
+  @override
   String get diveSites_edit_gps_lookupFromCoordinates => '根据坐标查找';
 
   @override
@@ -73006,4 +73048,61 @@ class AppLocalizationsZh extends AppLocalizations {
   String divePlanner_segmentList_setpointChange(String setpoint) {
     return '设定点切换至 $setpoint bar';
   }
+
+  @override
+  String get ccrAscentStages_title => '上升时的设定点切换';
+
+  @override
+  String get ccrAscentStages_setpoint => '设定点';
+
+  @override
+  String get ccrAscentStages_depth => '深度';
+
+  @override
+  String get ccrAscentStages_add => '添加切换';
+
+  @override
+  String get ccrAscentStages_remove => '移除切换';
+
+  @override
+  String get ccrAscentStages_duplicateDepth => '未使用：另一个切换使用相同深度';
+
+  @override
+  String ccrAscentStages_item(String setpoint, String depth) {
+    return '从 $depth 起 $setpoint bar';
+  }
+
+  @override
+  String get ccrAscentStages_none => '无：上升时保持上方的设定点';
+
+  @override
+  String get ccrAscentStages_offNote => '此计划的上升中没有设定点切换';
+
+  @override
+  String get ccrAscentStages_info =>
+      '在上升时分阶段提高设定点：从每个深度往上，回路保持该设定点，直到下一个切换接替。计划会使用这些设置，除非它设定了自己的切换。';
+
+  @override
+  String plannerCanvas_issue_setpointStageAboveReach(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return '设定点 $setpoint bar 在 $depth 无法达到：回路在该处最多提供 $bound bar';
+  }
+
+  @override
+  String plannerCanvas_issue_setpointStageBelowDiluent(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return '设定点 $setpoint bar 低于稀释气在 $depth 单独提供的 $bound bar';
+  }
+
+  @override
+  String get settings_conflict_field_ccrAscentSetpointStages => '上升时的设定点切换';
+
+  @override
+  String get settings_conflict_field_ascentSetpointStages => '上升时的设定点切换';
 }

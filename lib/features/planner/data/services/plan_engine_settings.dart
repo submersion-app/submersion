@@ -26,6 +26,7 @@ PlanEngineConfig planEngineConfigFromSettings(AppSettings settings) {
     ccrSetpointLow: settings.ccrSetpointLow,
     ccrSetpointHigh: settings.ccrSetpointHigh,
     ccrSetpointSwitchDepth: settings.ccrSetpointSwitchDepth,
+    ccrAscentSetpointStages: settings.ccrAscentSetpointStages,
     cnsWarningThreshold: settings.cnsWarningThreshold,
     o2Narcotic: settings.o2Narcotic,
     endLimitMeters: settings.endLimit,

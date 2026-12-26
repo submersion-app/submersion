@@ -21,7 +21,7 @@ const _chunkSize = 240;
 /// deleted first regulator hands its place to the next extra (issue #3375).
 ///
 /// Call it inside the deleting transaction, before the items go. The schema
-/// sets the id links null on delete (v202, v210, v660), but that write
+/// sets the id links null on delete (v202, v210, v690), but that write
 /// reaches no peer and leaves a card's fill count behind, and the extras are
 /// a JSON list with no foreign key at all.
 /// `dive_tanks` has no `updated_at`; staging a tank stamps its `hlc`, and a

@@ -201,12 +201,20 @@ extension RungsFromV454 on AppDatabase {
     if (from < 650) await _assertDiveCenterWhatsappColumn();
     if (from < 650) await reportProgress();
 
-    // v660 (issue #6093): dive_tanks.fill_card_id and fill_card_fills, the
+    // v670 (issue #5923): diver_settings.ccr_ascent_setpoint_stages and
+    // dive_plans.ascent_setpoint_stages, the setpoints a CCR ascent rises
+    // to, as JSON. Nullable, no backfill, re-asserted in beforeOpen. The
+    // floor does not move. Renumbered from 464 as main passed it: a database
+    // past a rung never runs it.
+    if (from < 670) await _assertCcrAscentSetpointStageColumns();
+    if (from < 670) await reportProgress();
+
+    // v690 (issue #6093): dive_tanks.fill_card_id and fill_card_fills, the
     // prepaid fill card a tank was filled from and how many fills it took.
     // Nullable, no backfill, re-asserted in beforeOpen. The floor moves to
-    // 660: an older reader would drop the link and later publish it as
-    // null. Numbered 660: main holds 650.
-    if (from < 660) await _assertFillCardLinkSchema();
-    if (from < 660) await reportProgress();
+    // 690: an older reader would drop the link and later publish it as
+    // null. Numbered 690: main holds 670, and open #6045 claims 680.
+    if (from < 690) await _assertFillCardLinkSchema();
+    if (from < 690) await reportProgress();
   }
 }

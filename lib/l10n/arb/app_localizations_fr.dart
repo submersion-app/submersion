@@ -13688,6 +13688,51 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveSites_edit_gps_pickFromMap => 'Choisir sur la carte';
 
   @override
+  String get diveSites_edit_gps_fromSsi => 'Depuis SSI';
+
+  @override
+  String get diveSites_ssiFill_title => 'Compléter depuis SSI';
+
+  @override
+  String get diveSites_ssiFill_field =>
+      'Lien ou identifiant du site de plongée';
+
+  @override
+  String get diveSites_ssiFill_hint =>
+      'Collez un lien vers la page du site sur scubago.com, le localisateur de sites de plongée de SSI, ou le numéro qui le termine.';
+
+  @override
+  String get diveSites_ssiFill_submit => 'Compléter';
+
+  @override
+  String get diveSites_ssiFill_reading => 'Lecture de la page de SSI';
+
+  @override
+  String get diveSites_ssiFill_notALink =>
+      'Ce n\'est ni un lien ni un numéro de site de plongée SSI';
+
+  @override
+  String get diveSites_ssiFill_notFound =>
+      'SSI n\'a aucun site de plongée portant ce numéro';
+
+  @override
+  String get diveSites_ssiFill_failed => 'Impossible de lire la page de SSI';
+
+  @override
+  String diveSites_ssiFill_filled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count informations complétées',
+      one: '$count information complétée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_ssiFill_nothingToFill => 'Rien de nouveau à compléter';
+
+  @override
   String get diveSites_edit_gps_lookupFromCoordinates =>
       'Rechercher depuis les coordonnées';
 
@@ -78075,4 +78120,66 @@ class AppLocalizationsFr extends AppLocalizations {
   String divePlanner_segmentList_setpointChange(String setpoint) {
     return 'Changement de setpoint vers $setpoint bar';
   }
+
+  @override
+  String get ccrAscentStages_title => 'Bascules de setpoint à la remontée';
+
+  @override
+  String get ccrAscentStages_setpoint => 'Setpoint';
+
+  @override
+  String get ccrAscentStages_depth => 'Profondeur';
+
+  @override
+  String get ccrAscentStages_add => 'Ajouter une bascule';
+
+  @override
+  String get ccrAscentStages_remove => 'Supprimer la bascule';
+
+  @override
+  String get ccrAscentStages_duplicateDepth =>
+      'Non utilisée : une autre bascule a la même profondeur';
+
+  @override
+  String ccrAscentStages_item(String setpoint, String depth) {
+    return '$setpoint bar dès $depth';
+  }
+
+  @override
+  String get ccrAscentStages_none =>
+      'Aucune : la remontée garde les setpoints ci-dessus';
+
+  @override
+  String get ccrAscentStages_offNote =>
+      'Aucune bascule de setpoint à la remontée de ce plan';
+
+  @override
+  String get ccrAscentStages_info =>
+      'Augmentez le setpoint par paliers à la remontée : à partir de chaque profondeur, la boucle tient ce setpoint jusqu\'à ce que la bascule suivante prenne le relais. Un plan les utilise sauf s\'il fixe les siennes.';
+
+  @override
+  String plannerCanvas_issue_setpointStageAboveReach(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return 'Le setpoint de $setpoint bar est hors d\'atteinte à $depth : la boucle y donne au plus $bound bar';
+  }
+
+  @override
+  String plannerCanvas_issue_setpointStageBelowDiluent(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return 'Le setpoint de $setpoint bar est sous les $bound bar que donne le diluant seul à $depth';
+  }
+
+  @override
+  String get settings_conflict_field_ccrAscentSetpointStages =>
+      'Bascules de setpoint à la remontée';
+
+  @override
+  String get settings_conflict_field_ascentSetpointStages =>
+      'Bascules de setpoint à la remontée';
 }

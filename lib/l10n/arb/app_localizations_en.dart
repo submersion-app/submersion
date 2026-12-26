@@ -13455,6 +13455,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveSites_edit_gps_pickFromMap => 'Pick from Map';
 
   @override
+  String get diveSites_edit_gps_fromSsi => 'From SSI';
+
+  @override
+  String get diveSites_ssiFill_title => 'Fill from SSI';
+
+  @override
+  String get diveSites_ssiFill_field => 'Link or dive site ID';
+
+  @override
+  String get diveSites_ssiFill_hint =>
+      'Paste a link to the site\'s page on scubago.com, SSI\'s dive site locator, or the number at the end of it.';
+
+  @override
+  String get diveSites_ssiFill_submit => 'Fill';
+
+  @override
+  String get diveSites_ssiFill_reading => 'Reading the page from SSI';
+
+  @override
+  String get diveSites_ssiFill_notALink =>
+      'That isn\'t an SSI dive site link or number';
+
+  @override
+  String get diveSites_ssiFill_notFound =>
+      'SSI has no dive site with that number';
+
+  @override
+  String get diveSites_ssiFill_failed => 'Couldn\'t read the page from SSI';
+
+  @override
+  String diveSites_ssiFill_filled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count details filled in',
+      one: '1 detail filled in',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_ssiFill_nothingToFill => 'Nothing new to fill in';
+
+  @override
   String get diveSites_edit_gps_lookupFromCoordinates =>
       'Look up from coordinates';
 
@@ -76759,4 +76803,66 @@ class AppLocalizationsEn extends AppLocalizations {
   String divePlanner_segmentList_setpointChange(String setpoint) {
     return 'Setpoint change to $setpoint bar';
   }
+
+  @override
+  String get ccrAscentStages_title => 'Ascent setpoint switches';
+
+  @override
+  String get ccrAscentStages_setpoint => 'Setpoint';
+
+  @override
+  String get ccrAscentStages_depth => 'Depth';
+
+  @override
+  String get ccrAscentStages_add => 'Add switch';
+
+  @override
+  String get ccrAscentStages_remove => 'Remove switch';
+
+  @override
+  String get ccrAscentStages_duplicateDepth =>
+      'Not used: another switch has the same depth';
+
+  @override
+  String ccrAscentStages_item(String setpoint, String depth) {
+    return '$setpoint bar from $depth';
+  }
+
+  @override
+  String get ccrAscentStages_none =>
+      'None: the ascent keeps the setpoints above';
+
+  @override
+  String get ccrAscentStages_offNote =>
+      'No setpoint switches on this plan\'s ascent';
+
+  @override
+  String get ccrAscentStages_info =>
+      'Raise the setpoint in steps on the ascent: from each depth up, the loop runs that setpoint until the next switch takes over. A plan uses these unless it sets its own.';
+
+  @override
+  String plannerCanvas_issue_setpointStageAboveReach(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return 'Setpoint $setpoint bar is out of reach at $depth: the loop gives at most $bound bar there';
+  }
+
+  @override
+  String plannerCanvas_issue_setpointStageBelowDiluent(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return 'Setpoint $setpoint bar is below the $bound bar the diluent alone gives at $depth';
+  }
+
+  @override
+  String get settings_conflict_field_ccrAscentSetpointStages =>
+      'Ascent setpoint switches';
+
+  @override
+  String get settings_conflict_field_ascentSetpointStages =>
+      'Ascent setpoint switches';
 }

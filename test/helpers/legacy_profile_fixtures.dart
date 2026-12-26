@@ -98,7 +98,7 @@ void createLegacyProfileTables(sqlite3.Database rawDb) {
   ''');
 }
 
-/// Creates a stub of the equipment table that a tank's fill_card_id (v660)
+/// Creates a stub of the equipment table that a tank's fill_card_id (v690)
 /// references, when [rawDb] is a connection [AppDatabase] has opened: foreign
 /// keys are on there, and SQLite refuses a tank while the table is missing.
 /// Does nothing before an open, whose rungs would take the stub for a real

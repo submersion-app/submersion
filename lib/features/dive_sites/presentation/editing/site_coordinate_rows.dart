@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/utils/coordinates/coordinate_format.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_plain_fields.dart';
+import 'package:submersion/features/dive_sites/presentation/editing/site_ssi_fill.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/forms/coordinate_field_group.dart';
 import 'package:submersion/shared/widgets/forms/coordinate_validation_messages.dart';
@@ -108,6 +109,8 @@ class _SiteCoordinateRowsState extends State<SiteCoordinateRows> {
   @override
   void dispose() {
     widget.session.removeListener(_follow);
+    // Text not read as a position goes with the rows.
+    rememberSiteHalfTypedCoordinates(widget.session, false);
     _latitude.dispose();
     _longitude.dispose();
     super.dispose();
@@ -126,6 +129,9 @@ class _SiteCoordinateRowsState extends State<SiteCoordinateRows> {
         latitudeLabel: l10n.diveSites_edit_gps_latitude_label,
         longitudeLabel: l10n.diveSites_edit_gps_longitude_label,
         messages: CoordinateValidationMessages.of(context),
+        // The sitting holds no value for half a position; a fill asks.
+        onHalfTyped: (halfTyped) =>
+            rememberSiteHalfTypedCoordinates(widget.session, halfTyped),
       ),
     );
   }

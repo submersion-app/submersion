@@ -52,7 +52,7 @@ New files:
 | `lib/features/equipment/presentation/widgets/fill_card_fills_card.dart` | The Fills section of a card's page |
 | `lib/features/dive_log/presentation/widgets/tank_fill_card_picker.dart` | Picker, Fills number and suggestion line for a tank |
 | `lib/features/equipment/domain/services/fill_card_reminder_plan.dart` | When a card reminds |
-| `lib/core/database/migrations/helpers/fill_card_migrations.dart` | The v660 column helper |
+| `lib/core/database/migrations/helpers/fill_card_migrations.dart` | The v690 column helper |
 
 ---
 
@@ -238,12 +238,12 @@ DiveFillShare diveFillShare(Iterable<DiveTank> tanks, Map<String, EquipmentItem>
 
 ---
 
-### Task 4: Schema v660
+### Task 4: Schema v690
 
 **Files:**
 - Modify: `lib/core/database/tables/dive_tables.dart` (after `tripCylinderId`), `lib/core/database/database.dart` (`currentSchemaVersion = 660`, `minimumCompatibleSchemaVersion = 660` with a "Raised 590 -> 660" paragraph in the existing voice, `migrationVersions`, the `part` list), `lib/core/database/migrations/ladder/rungs_v454_onward.dart`, `lib/core/database/migrations/before_open_child_columns.dart`, `lib/core/database/open_check/expected_structure.dart`, `lib/core/database/performance_indexes.dart`
 - Create: `lib/core/database/migrations/helpers/fill_card_migrations.dart`
-- Test: `test/core/database/migration_v660_fill_card_link_test.dart` (model: `migration_v590_affiliation_numbers_test.dart`)
+- Test: `test/core/database/migration_v690_fill_card_link_test.dart` (model: `migration_v590_affiliation_numbers_test.dart`)
 
 **Interfaces:**
 - Produces: `DiveTanks.fillCardId` (`text().nullable().references(Equipment, #id, onDelete: KeyAction.setNull)`), `DiveTanks.fillCardFills` (`integer().nullable()`), index `idx_dive_tanks_fill_card` on `dive_tanks(fill_card_id)`, `_assertFillCardLinkColumns()`.
@@ -253,8 +253,8 @@ DiveFillShare diveFillShare(Iterable<DiveTank> tanks, Map<String, EquipmentItem>
 - [ ] **Step 3: Implement.** Helper:
 
 ```dart
-/// dive_tanks.fill_card_id and fill_card_fills (v660, issue #6093). Columns
-/// and an index, no backfill. Called from the v660 rung and the beforeOpen
+/// dive_tanks.fill_card_id and fill_card_fills (v690, issue #6093). Columns
+/// and an index, no backfill. Called from the v690 rung and the beforeOpen
 /// backstop.
 Future<void> _assertFillCardLinkColumns() async {
   await _addColumnIfMissing('dive_tanks', 'fill_card_id',
@@ -269,7 +269,7 @@ Follow how `_assertTripCylindersSchema` creates its index if it uses another for
 
 - [ ] **Step 4: Run codegen in the background (unfiltered); wait for its exit.**
 - [ ] **Step 5: Run the migration test and `test/core/database/open_check/expected_structure_test.dart`; expect PASS.** Run `dart run tool/generate_sql_column_notes.dart` (the column doc comments feed it).
-- [ ] **Step 6: Commit** `feat(dive-log): dive tank fill card link columns (v660)`.
+- [ ] **Step 6: Commit** `feat(dive-log): dive tank fill card link columns (v690)`.
 
 ---
 

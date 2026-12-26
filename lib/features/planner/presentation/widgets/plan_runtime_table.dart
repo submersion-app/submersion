@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/gas_mix_display.dart';
@@ -310,7 +312,11 @@ class PlanRuntimeTable extends ConsumerWidget {
         context: context,
         builder: (dialogContext) => _StopMinimumDialog(
           stopDepth: stopDepth,
-          currentMinutes: (line.row.durationSeconds / 60).round(),
+          // The stop's own whole minutes, without the travel its line folds
+          // in: the minimum applies to the hold, so a larger number would
+          // lengthen the stop when applied unedited. At least 1, as a stop
+          // can last seconds (#5929) and 0 clears the minimum.
+          currentMinutes: math.max(1, line.row.durationSeconds ~/ 60),
           currentMinimumSeconds: stopMinimums[stopDepth],
           depthLabel: units.formatDepth(stopDepth.toDouble(), decimals: 0),
         ),

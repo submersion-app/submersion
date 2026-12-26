@@ -82,7 +82,7 @@ class DiveTank extends Equatable {
   /// it when the dive moves.
   final String? tripCylinderId;
 
-  /// The prepaid fill card this cylinder was filled from (v660, issue
+  /// The prepaid fill card this cylinder was filled from (v690, issue
   /// #6093), a gear item. User-authored like [tripCylinderId]: downloads
   /// never touch it.
   final String? fillCardId;

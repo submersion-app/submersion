@@ -21506,6 +21506,72 @@ abstract class AppLocalizations {
   /// **'Pick from Map'**
   String get diveSites_edit_gps_pickFromMap;
 
+  /// Text button on a dive site's Location card, beside Use My Location and Pick from Map, that opens the sheet filling the site from its page on SSI's dive site locator. SSI is the training agency's name and is not translated
+  ///
+  /// In en, this message translates to:
+  /// **'From SSI'**
+  String get diveSites_edit_gps_fromSsi;
+
+  /// Title of the sheet that fills a dive site from its page on SSI's dive site locator
+  ///
+  /// In en, this message translates to:
+  /// **'Fill from SSI'**
+  String get diveSites_ssiFill_title;
+
+  /// Label of the sheet's one text field, which takes a link to an SSI dive site page or the site's number
+  ///
+  /// In en, this message translates to:
+  /// **'Link or dive site ID'**
+  String get diveSites_ssiFill_field;
+
+  /// Help under the field of the Fill from SSI sheet. scubago.com is the website's address and is not translated
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a link to the site\'s page on scubago.com, SSI\'s dive site locator, or the number at the end of it.'**
+  String get diveSites_ssiFill_hint;
+
+  /// Button of the Fill from SSI sheet that reads the page and fills the dive site's empty details
+  ///
+  /// In en, this message translates to:
+  /// **'Fill'**
+  String get diveSites_ssiFill_submit;
+
+  /// Progress line of the Fill from SSI sheet while the dive site's page is being read
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the page from SSI'**
+  String get diveSites_ssiFill_reading;
+
+  /// Message in the Fill from SSI sheet when the text entered is neither a number nor a link to an SSI dive site page
+  ///
+  /// In en, this message translates to:
+  /// **'That isn\'t an SSI dive site link or number'**
+  String get diveSites_ssiFill_notALink;
+
+  /// Message in the Fill from SSI sheet when SSI's locator has no dive site with the number entered
+  ///
+  /// In en, this message translates to:
+  /// **'SSI has no dive site with that number'**
+  String get diveSites_ssiFill_notFound;
+
+  /// Message in the Fill from SSI sheet when the page could not be reached or read; shown with a Try again button
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read the page from SSI'**
+  String get diveSites_ssiFill_failed;
+
+  /// Message after a dive site read from SSI filled details of the site being edited
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 detail filled in} other{{count} details filled in}}'**
+  String diveSites_ssiFill_filled(int count);
+
+  /// Message after a dive site read from SSI had nothing to add to the site being edited
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing new to fill in'**
+  String get diveSites_ssiFill_nothingToFill;
+
   /// No description provided for @diveSites_edit_gps_lookupFromCoordinates.
   ///
   /// In en, this message translates to:
@@ -120771,6 +120837,98 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Setpoint change to {setpoint} bar'**
   String divePlanner_segmentList_setpointChange(String setpoint);
+
+  /// No description provided for @ccrAscentStages_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Ascent setpoint switches'**
+  String get ccrAscentStages_title;
+
+  /// No description provided for @ccrAscentStages_setpoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Setpoint'**
+  String get ccrAscentStages_setpoint;
+
+  /// No description provided for @ccrAscentStages_depth.
+  ///
+  /// In en, this message translates to:
+  /// **'Depth'**
+  String get ccrAscentStages_depth;
+
+  /// No description provided for @ccrAscentStages_add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add switch'**
+  String get ccrAscentStages_add;
+
+  /// No description provided for @ccrAscentStages_remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove switch'**
+  String get ccrAscentStages_remove;
+
+  /// No description provided for @ccrAscentStages_duplicateDepth.
+  ///
+  /// In en, this message translates to:
+  /// **'Not used: another switch has the same depth'**
+  String get ccrAscentStages_duplicateDepth;
+
+  /// One ascent setpoint switch: a setpoint and the depth it applies from
+  ///
+  /// In en, this message translates to:
+  /// **'{setpoint} bar from {depth}'**
+  String ccrAscentStages_item(String setpoint, String depth);
+
+  /// No description provided for @ccrAscentStages_none.
+  ///
+  /// In en, this message translates to:
+  /// **'None: the ascent keeps the setpoints above'**
+  String get ccrAscentStages_none;
+
+  /// No description provided for @ccrAscentStages_offNote.
+  ///
+  /// In en, this message translates to:
+  /// **'No setpoint switches on this plan\'s ascent'**
+  String get ccrAscentStages_offNote;
+
+  /// No description provided for @ccrAscentStages_info.
+  ///
+  /// In en, this message translates to:
+  /// **'Raise the setpoint in steps on the ascent: from each depth up, the loop runs that setpoint until the next switch takes over. A plan uses these unless it sets its own.'**
+  String get ccrAscentStages_info;
+
+  /// No description provided for @plannerCanvas_issue_setpointStageAboveReach.
+  ///
+  /// In en, this message translates to:
+  /// **'Setpoint {setpoint} bar is out of reach at {depth}: the loop gives at most {bound} bar there'**
+  String plannerCanvas_issue_setpointStageAboveReach(
+    String setpoint,
+    String depth,
+    String bound,
+  );
+
+  /// No description provided for @plannerCanvas_issue_setpointStageBelowDiluent.
+  ///
+  /// In en, this message translates to:
+  /// **'Setpoint {setpoint} bar is below the {bound} bar the diluent alone gives at {depth}'**
+  String plannerCanvas_issue_setpointStageBelowDiluent(
+    String setpoint,
+    String depth,
+    String bound,
+  );
+
+  /// No description provided for @settings_conflict_field_ccrAscentSetpointStages.
+  ///
+  /// In en, this message translates to:
+  /// **'Ascent setpoint switches'**
+  String get settings_conflict_field_ccrAscentSetpointStages;
+
+  /// No description provided for @settings_conflict_field_ascentSetpointStages.
+  ///
+  /// In en, this message translates to:
+  /// **'Ascent setpoint switches'**
+  String get settings_conflict_field_ascentSetpointStages;
 }
 
 class _AppLocalizationsDelegate

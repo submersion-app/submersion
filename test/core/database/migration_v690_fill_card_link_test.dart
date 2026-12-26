@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v660: dive_tanks.fill_card_id and fill_card_fills (issue #6093).
+/// Schema v690: dive_tanks.fill_card_id and fill_card_fills (issue #6093).
 void main() {
   /// A v620 database: `dive_tanks` without the two columns, and one tank.
   NativeDatabase setupDb({int userVersion = 620}) {
@@ -47,16 +47,16 @@ void main() {
               .getSingleOrNull())
           ?.read<String>('sql');
 
-  test('v660 is in the ladder and raised the floor', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(660));
-    expect(AppDatabase.migrationVersions, contains(660));
+  test('v690 is in the ladder and raised the floor', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(690));
+    expect(AppDatabase.migrationVersions, contains(690));
     expect(
-      AppDatabase.migrationStepCount(659),
-      AppDatabase.migrationStepCount(660) + 1,
+      AppDatabase.migrationStepCount(689),
+      AppDatabase.migrationStepCount(690) + 1,
     );
     expect(
       AppDatabase.minimumCompatibleSchemaVersion,
-      greaterThanOrEqualTo(660),
+      greaterThanOrEqualTo(690),
     );
   });
 
@@ -78,8 +78,8 @@ void main() {
     expect(await indexSql(db), contains('dive_tanks(fill_card_id)'));
   });
 
-  test('a database stamped v660 without the columns heals on open', () async {
-    final db = AppDatabase(setupDb(userVersion: 660));
+  test('a database stamped v690 without the columns heals on open', () async {
+    final db = AppDatabase(setupDb(userVersion: 690));
     addTearDown(db.close);
 
     expect((await linkColumns(db)).keys, {'fill_card_id', 'fill_card_fills'});
