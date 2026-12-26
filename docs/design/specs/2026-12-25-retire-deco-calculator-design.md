@@ -28,8 +28,8 @@ single-level start.
 - No live readout in the Quick plan dialog. NDL and stops appear after Create,
   as today. This is the one thing divers lose, by choice; it can be added later
   if it is missed.
-- No change to Quick plan's range (5 to 40 m, up to 120 minutes). A deeper
-  square dive is built from segments.
+- No change to Quick plan's range. It was 5 to 40 m, up to 120 minutes, when
+  this was written; #6154 widened it to 5 to 150 m while this was in review.
 - No in-app notice that the tool was removed. The release notes say so.
 
 ## Anti-goals
