@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/reckoned_path.dart';
 import 'package:submersion/features/dive_3d/presentation/pages/spatial_site_page.dart';
@@ -20,6 +21,7 @@ import 'package:submersion/features/lake_map/presentation/providers/lake_scene_s
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/site_lake_scene.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/site_scape/presentation/lake_position_pane.dart';
 import 'package:submersion/features/site_scape/presentation/site_terrain_pane.dart';
 
@@ -142,7 +144,9 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('its switches reach the scene', (tester) async {
+  testWidgets('its switches reach the scene and every other terrain view', (
+    tester,
+  ) async {
     await pumpDive(tester);
     Set<SceneOverlay> visible() =>
         tester.widget<SiteLakeScene>(find.byType(SiteLakeScene)).visible;
@@ -153,7 +157,15 @@ void main() {
       SceneOverlay.markers,
       SceneOverlay.paths,
       SceneOverlay.steepWalls,
+      SceneOverlay.features,
     });
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(SiteLakeScene)),
+    );
+    expect(
+      container.read(settingsProvider).seascapeAppearance.visibleOverlays,
+      visible(),
+    );
     await close(tester);
   });
 

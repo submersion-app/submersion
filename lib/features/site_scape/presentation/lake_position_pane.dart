@@ -6,7 +6,6 @@ import 'package:submersion/core/providers/async_value_extensions.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_playback_context.dart';
-import 'package:submersion/features/dive_3d/presentation/scene_overlay.dart';
 import 'package:submersion/features/dive_3d/presentation/scene_player.dart';
 import 'package:submersion/features/dive_3d/presentation/widgets/terrain_appearance_sheet.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
@@ -14,6 +13,7 @@ import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_scene_subject.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/site_scape/presentation/site_lake_pane_body.dart';
 import 'package:submersion/features/site_scape/presentation/site_terrain_dock.dart';
 import 'package:submersion/features/site_scape/presentation/site_terrain_overlay_chips.dart';
@@ -100,11 +100,6 @@ class _LakePositionPaneState extends ConsumerState<LakePositionPane>
     duration: const Duration(seconds: 45),
     position: _scrub,
   );
-  Set<SceneOverlay> _visible = const {
-    SceneOverlay.markers,
-    SceneOverlay.paths,
-    SceneOverlay.contours,
-  };
 
   @override
   void dispose() {
@@ -135,22 +130,20 @@ class _LakePositionPaneState extends ConsumerState<LakePositionPane>
             },
           ),
           water: widget.water,
-          visible: _visible,
+          visible: ref.watch(
+            settingsProvider.select(
+              (s) => s.seascapeAppearance.visibleOverlays,
+            ),
+          ),
           scrub: _scrub,
           dock: _dock,
           playbackContext: playbackContext,
           player: _player,
           onNoPath: _player.stop,
           chips: (hasLinkedRoute) => SiteTerrainOverlayChips(
-            visible: _visible,
             playbackContext: playbackContext,
             hasLinkedRoute: hasLinkedRoute,
             hasFeatures: false,
-            onChanged: (overlay, on) => setState(() {
-              _visible = on
-                  ? {..._visible, overlay}
-                  : _visible.difference({overlay});
-            }),
           ),
         ),
         Positioned(
