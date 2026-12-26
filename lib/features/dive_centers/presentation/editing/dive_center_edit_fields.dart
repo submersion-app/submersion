@@ -36,6 +36,7 @@ DiveCenter _with(
   Object? longitude = _keep,
   Object? country = _keep,
   Object? phone = _keep,
+  Object? whatsapp = _keep,
   Object? email = _keep,
   Object? website = _keep,
   List<String>? affiliations,
@@ -61,6 +62,7 @@ DiveCenter _with(
   longitude: _or<double>(longitude, c.longitude),
   country: _or<String>(country, c.country),
   phone: _or<String>(phone, c.phone),
+  whatsapp: _or<String>(whatsapp, c.whatsapp),
   email: _or<String>(email, c.email),
   website: _or<String>(website, c.website),
   affiliations: affiliations ?? c.affiliations,
@@ -231,6 +233,15 @@ final diveCenterPhoneField = _text(
   _contact,
   (c) => c.phone,
   (c, v) => _with(c, phone: v),
+);
+
+/// The center's WhatsApp number (issue #5660), kept as typed: one that
+/// opens no chat is still the diver's note of it.
+final diveCenterWhatsappField = _text(
+  'whatsapp',
+  _contact,
+  (c) => c.whatsapp,
+  (c, v) => _with(c, whatsapp: v),
 );
 
 final diveCenterEmailField = _text(

@@ -7813,6 +7813,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveCenters_label_website => 'Website';
 
   @override
+  String get diveCenters_label_whatsapp => 'WhatsApp';
+
+  @override
+  String get diveCenters_whatsapp_hint => 'Mit Ländervorwahl, zum Beispiel +62';
+
+  @override
+  String get diveCenters_whatsapp_sameAsPhone => 'Wie Telefon';
+
+  @override
+  String get diveCenters_whatsapp_needsCountryCode =>
+      'WhatsApp braucht die vollständige Nummer mit Ländervorwahl, zum Beispiel +62 812 3456 7890';
+
+  @override
   String get diveCenters_label_permanentlyClosed => 'Dauerhaft geschlossen';
 
   @override
@@ -53481,6 +53494,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get enum_diveCenterField_phone => 'Telefon';
 
   @override
+  String get enum_diveCenterField_whatsapp => 'WhatsApp';
+
+  @override
   String get enum_diveCenterField_email => 'E-Mail';
 
   @override
@@ -53524,6 +53540,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get enum_diveCenterField_phone_short => 'Telefon';
+
+  @override
+  String get enum_diveCenterField_whatsapp_short => 'WhatsApp';
 
   @override
   String get enum_diveCenterField_email_short => 'E-Mail';
@@ -76934,6 +76953,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get lakeMap_lakes_title => 'Seen in 3D';
 
   @override
+  String lakeMap_lakes_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Seen',
+      one: '1 See',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lakeMap_action_home => 'Zurück zur Startansicht';
 
   @override
@@ -77454,6 +77484,54 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'USA';
+
+  @override
+  String get settings_synology_title => 'Synology Photos';
+
+  @override
+  String get settings_synology_subtitle =>
+      'Geteilte Alben von deinem Synology-NAS mit Tauchgängen verknüpfen';
+
+  @override
+  String get settings_synology_description =>
+      'Submersion verknüpft die Fotos und Videos geteilter Synology-Photos-Alben, die während deiner Tauchgänge entstanden sind. Die Fotos bleiben auf deinem NAS. Ein Foto, das in mehreren deiner Alben liegt, erscheint nur einmal.';
+
+  @override
+  String get settings_synology_howToTitle => 'So teilst du ein Album';
+
+  @override
+  String get settings_synology_howToSteps =>
+      'Öffne in Synology Photos das Album, wähle Teilen, aktiviere den Freigabelink und kopiere ihn. Ein Passwort ist optional. Ein Album mit Tag-Filter, etwa \"Tauchen\", nimmt neue Fotos von selbst auf.';
+
+  @override
+  String get settings_synology_albumsTitle => 'Geteilte Alben';
+
+  @override
+  String get settings_synology_emptyTitle => 'Noch kein geteiltes Album';
+
+  @override
+  String get settings_synology_emptySubtitle =>
+      'Füge ein Album mit seinem Freigabelink hinzu.';
+
+  @override
+  String get settings_synology_addAlbum => 'Album hinzufügen';
+
+  @override
+  String get media_synologyAdd_title => 'Geteiltes Album hinzufügen';
+
+  @override
+  String get media_synologyAdd_linkLabel => 'Freigabelink';
+
+  @override
+  String get media_synologyAdd_idle =>
+      'Füge den Freigabelink des Albums ein und lies ihn ein.';
+
+  @override
+  String get media_synologyAdd_read => 'Einlesen';
+
+  @override
+  String get media_synologyAdd_notAShare =>
+      'Das ist kein Synology-Photos-Freigabelink. Kopiere den Link des Albums unter Teilen in Synology Photos.';
 
   @override
   String get diveDay_title => 'Tauchtag';

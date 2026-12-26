@@ -67,6 +67,29 @@ void main() {
     expect(after.logo, [4, 5, 6]);
   });
 
+  // Issue #5660.
+  test('save writes, keeps and clears the WhatsApp number', () async {
+    await seed('c1');
+    final e = CenterTableEditorEntity(repo: repo);
+    expect(e.columnFor(DiveCenterField.whatsapp), isNotNull);
+    Future<DiveCenter> save(DiveCenterField field, Object? value) async {
+      await e.save(
+        {
+          'c1': [draft('c1', field, null, value)],
+        },
+        {'c1': await row('c1')},
+      );
+      return (await repo.getDiveCenterById('c1'))!;
+    }
+
+    expect(
+      (await save(DiveCenterField.whatsapp, '+62 812')).whatsapp,
+      '+62 812',
+    );
+    expect((await save(DiveCenterField.phone, '456')).whatsapp, '+62 812');
+    expect((await save(DiveCenterField.whatsapp, null)).whatsapp, isNull);
+  });
+
   // Issue #5661.
   test('editing a cell keeps the affiliation numbers', () async {
     await seed('c1');

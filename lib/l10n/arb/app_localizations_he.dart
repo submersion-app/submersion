@@ -7645,6 +7645,20 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveCenters_label_website => 'אתר אינטרנט';
 
   @override
+  String get diveCenters_label_whatsapp => 'WhatsApp';
+
+  @override
+  String get diveCenters_whatsapp_hint =>
+      'יש לכלול את קידומת המדינה, למשל ‎+62';
+
+  @override
+  String get diveCenters_whatsapp_sameAsPhone => 'זהה לטלפון';
+
+  @override
+  String get diveCenters_whatsapp_needsCountryCode =>
+      'WhatsApp צריך את המספר המלא עם קידומת המדינה, למשל ‎+62 812 3456 7890';
+
+  @override
   String get diveCenters_label_permanentlyClosed => 'סגור לצמיתות';
 
   @override
@@ -52357,6 +52371,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get enum_diveCenterField_phone => 'טלפון';
 
   @override
+  String get enum_diveCenterField_whatsapp => 'WhatsApp';
+
+  @override
   String get enum_diveCenterField_email => 'דוא\"ל';
 
   @override
@@ -52400,6 +52417,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get enum_diveCenterField_phone_short => 'טלפון';
+
+  @override
+  String get enum_diveCenterField_whatsapp_short => 'WhatsApp';
 
   @override
   String get enum_diveCenterField_email_short => 'דוא\"ל';
@@ -75528,6 +75548,17 @@ class AppLocalizationsHe extends AppLocalizations {
   String get lakeMap_lakes_title => 'אגמים בתלת־ממד';
 
   @override
+  String lakeMap_lakes_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count אגמים',
+      one: 'אגם אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lakeMap_action_home => 'חזרה לתצוגת הפתיחה';
 
   @override
@@ -76035,6 +76066,54 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'ארה״ב';
+
+  @override
+  String get settings_synology_title => 'Synology Photos';
+
+  @override
+  String get settings_synology_subtitle =>
+      'קישור אלבומים משותפים מה-NAS של Synology שלך לצלילות';
+
+  @override
+  String get settings_synology_description =>
+      'Submersion מקשר את התמונות והסרטונים מאלבומי Synology Photos משותפים שצולמו במהלך הצלילות שלך. התמונות נשארות ב-NAS שלך. תמונה שמופיעה בכמה אלבומים מוצגת פעם אחת בלבד.';
+
+  @override
+  String get settings_synology_howToTitle => 'איך לשתף אלבום';
+
+  @override
+  String get settings_synology_howToSteps =>
+      'ב-Synology Photos פתח את האלבום, בחר שיתוף, הפעל את קישור השיתוף והעתק אותו. סיסמה היא אופציונלית. אלבום עם מסנן תגיות, כמו \"צלילה\", מוסיף תמונות חדשות בעצמו.';
+
+  @override
+  String get settings_synology_albumsTitle => 'אלבומים משותפים';
+
+  @override
+  String get settings_synology_emptyTitle => 'עדיין אין אלבום משותף';
+
+  @override
+  String get settings_synology_emptySubtitle =>
+      'הוסף אלבום באמצעות קישור השיתוף שלו.';
+
+  @override
+  String get settings_synology_addAlbum => 'הוספת אלבום';
+
+  @override
+  String get media_synologyAdd_title => 'הוספת אלבום משותף';
+
+  @override
+  String get media_synologyAdd_linkLabel => 'קישור שיתוף';
+
+  @override
+  String get media_synologyAdd_idle =>
+      'הדבק את קישור השיתוף של האלבום וקרא אותו.';
+
+  @override
+  String get media_synologyAdd_read => 'קריאה';
+
+  @override
+  String get media_synologyAdd_notAShare =>
+      'זה אינו קישור שיתוף של Synology Photos. העתק את קישור האלבום מתוך שיתוף ב-Synology Photos.';
 
   @override
   String get diveDay_title => 'יום צלילה';

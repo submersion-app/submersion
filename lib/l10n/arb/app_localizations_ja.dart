@@ -7508,6 +7508,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveCenters_label_website => 'ウェブサイト';
 
   @override
+  String get diveCenters_label_whatsapp => 'WhatsApp';
+
+  @override
+  String get diveCenters_whatsapp_hint => '国番号を含めて入力してください（例: +62）';
+
+  @override
+  String get diveCenters_whatsapp_sameAsPhone => '電話番号と同じ';
+
+  @override
+  String get diveCenters_whatsapp_needsCountryCode =>
+      'WhatsAppには国番号を含む完全な番号が必要です（例: +62 812 3456 7890）';
+
+  @override
   String get diveCenters_label_permanentlyClosed => '閉業';
 
   @override
@@ -51293,6 +51306,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enum_diveCenterField_phone => '電話番号';
 
   @override
+  String get enum_diveCenterField_whatsapp => 'WhatsApp';
+
+  @override
   String get enum_diveCenterField_email => 'メールアドレス';
 
   @override
@@ -51336,6 +51352,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get enum_diveCenterField_phone_short => '電話';
+
+  @override
+  String get enum_diveCenterField_whatsapp_short => 'WhatsApp';
 
   @override
   String get enum_diveCenterField_email_short => 'メール';
@@ -73844,6 +73863,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get lakeMap_lakes_title => '3Dで見る湖';
 
   @override
+  String lakeMap_lakes_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countか所の湖',
+      one: '1か所の湖',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lakeMap_action_home => '開始ビューに戻る';
 
   @override
@@ -74336,6 +74366,51 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'アメリカ';
+
+  @override
+  String get settings_synology_title => 'Synology Photos';
+
+  @override
+  String get settings_synology_subtitle => 'Synology NAS の共有アルバムをダイビングにリンクします';
+
+  @override
+  String get settings_synology_description =>
+      'Submersion は、ダイビング中に撮影された Synology Photos 共有アルバムの写真と動画をリンクします。写真は NAS に残ります。複数のアルバムにある写真は 1 回だけ表示されます。';
+
+  @override
+  String get settings_synology_howToTitle => 'アルバムの共有方法';
+
+  @override
+  String get settings_synology_howToSteps =>
+      'Synology Photos でアルバムを開き、[共有] を選んで共有リンクをオンにし、コピーします。パスワードは任意です。「ダイビング」などのタグフィルター付きアルバムは、新しい写真を自動で取り込みます。';
+
+  @override
+  String get settings_synology_albumsTitle => '共有アルバム';
+
+  @override
+  String get settings_synology_emptyTitle => '共有アルバムはまだありません';
+
+  @override
+  String get settings_synology_emptySubtitle => '共有リンクでアルバムを追加してください。';
+
+  @override
+  String get settings_synology_addAlbum => 'アルバムを追加';
+
+  @override
+  String get media_synologyAdd_title => '共有アルバムを追加';
+
+  @override
+  String get media_synologyAdd_linkLabel => '共有リンク';
+
+  @override
+  String get media_synologyAdd_idle => 'アルバムの共有リンクを貼り付けて読み込んでください。';
+
+  @override
+  String get media_synologyAdd_read => '読み込む';
+
+  @override
+  String get media_synologyAdd_notAShare =>
+      'これは Synology Photos の共有リンクではありません。Synology Photos の[共有]からアルバムのリンクをコピーしてください。';
 
   @override
   String get diveDay_title => 'ダイブデイ';

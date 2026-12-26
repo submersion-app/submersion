@@ -1,0 +1,79 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_country_groups.dart';
+
+import '../presentation/lake_map_fixtures.dart';
+
+void main() {
+  String nameOf(String code) => switch (code) {
+    'CH' => 'Schweiz',
+    'AT' => 'Österreich',
+    'DE' => 'Deutschland',
+    _ => code,
+  };
+
+  test('groups the waters by country, countries and lakes by name', () {
+    final groups = groupLakesByCountry([
+      lakeWater(id: 'ch-zuger', name: 'Zugersee'),
+      lakeWater(id: 'at-worther', name: 'Wörthersee', country: 'AT'),
+      lakeWater(id: 'ch-ageri', name: 'Ägerisee'),
+      lakeWater(id: 'de-bodensee', name: 'Bodensee', country: 'DE'),
+      lakeWater(id: 'at-attersee', name: 'Attersee', country: 'AT'),
+    ], nameOf);
+
+    expect([for (final g in groups) g.code], ['DE', 'AT', 'CH']);
+    expect(
+      [for (final g in groups) g.name],
+      ['Deutschland', 'Österreich', 'Schweiz'],
+    );
+    expect(
+      [for (final w in groups[1].waters) w.name],
+      ['Attersee', 'Wörthersee'],
+    );
+    // The accent folds like the rest of the app's lists: Ä sorts with A.
+    expect(
+      [for (final w in groups[2].waters) w.name],
+      ['Ägerisee', 'Zugersee'],
+    );
+  });
+
+  test('a country new to the app groups under its code', () {
+    final groups = groupLakesByCountry([
+      lakeWater(id: 'xk-lake', name: 'Lake', country: 'XK'),
+      lakeWater(id: 'ch-test'),
+    ], nameOf);
+    expect([for (final g in groups) g.name], ['Schweiz', 'XK']);
+  });
+
+  test('two countries with one name keep apart, ordered by code', () {
+    final groups = groupLakesByCountry([
+      lakeWater(id: 'zz-a', name: 'A', country: 'ZZ'),
+      lakeWater(id: 'yy-b', name: 'B', country: 'YY'),
+    ], (_) => 'Same');
+    expect([for (final g in groups) g.code], ['YY', 'ZZ']);
+  });
+
+  test('a border lake is in the group of each of its countries', () {
+    final groups = groupLakesByCountry([
+      lakeWater(
+        id: 'ch-bodensee',
+        name: 'Bodensee',
+        otherCountries: ['DE', 'AT'],
+      ),
+      lakeWater(id: 'de-ammersee', name: 'Ammersee', country: 'DE'),
+    ], nameOf);
+    expect(
+      {
+        for (final g in groups) g.code: [for (final w in g.waters) w.name],
+      },
+      {
+        'DE': ['Ammersee', 'Bodensee'],
+        'AT': ['Bodensee'],
+        'CH': ['Bodensee'],
+      },
+    );
+  });
+
+  test('no waters, no groups', () {
+    expect(groupLakesByCountry(const [], nameOf), isEmpty);
+  });
+}

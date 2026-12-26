@@ -667,7 +667,14 @@ class AppDatabase extends _$AppDatabase {
   /// held until they update. Their own payloads still arrive here and decode
   /// cleanly: they always carry a date.
   ///
-  /// Raised 640 -> 660 by fill cards (#6093): v660 adds the synced columns
+  /// Raised 640 -> 650 by a dive center's WhatsApp number (#5660): v650 adds
+  /// the synced column dive_centers.whatsapp, where null is none. A peer
+  /// below 650 would drop it and later erase it on every device, as with
+  /// the affiliation numbers above, so it is held until it updates. Its own
+  /// payloads still arrive here and decode cleanly: a missing key keeps this
+  /// device's number.
+  ///
+  /// Raised 650 -> 660 by fill cards (#6093): v660 adds the synced columns
   /// dive_tanks.fill_card_id and fill_card_fills, where null is no card. A
   /// peer below 660 drops them. Once that peer upgrades, both are null
   /// there, and its next edit of the tank publishes explicit nulls, which
@@ -2334,9 +2341,13 @@ class AppDatabase extends _$AppDatabase {
     // it. Renumbered from 541 as main passed it: a database past a rung
     // never runs it. Numbered 640: main holds 620, and open #5975 claims 630.
     640,
+    // v650: dive_centers.whatsapp, a center's WhatsApp number (issue #5660).
+    // A synced column, and the floor moves to it. Numbered 650: main holds
+    // 640, and open #5975 claims 630.
+    650,
     // v660: dive_tanks.fill_card_id and fill_card_fills, the fill card a tank
     // was filled from (issue #6093). Synced columns, and the floor moves to
-    // it. Numbered 660: main holds 640, and open PRs claim 650.
+    // it. Numbered 660: main holds 650.
     660,
   ];
 
