@@ -315,6 +315,31 @@ void main() {
       expect(tanksOf(dive).single['endPressure'], closeTo(70, 1e-6));
     });
 
+    for (final (name, header) in [
+      ('a begin below the end', (5000000, 7000000)),
+      ('an end above the begin', (5000000, 20000000)),
+      ('a begin no cylinder starts at', (800000, 7000000)),
+    ]) {
+      test('$name gives way to the readings', () async {
+        final tank = tanksOf(
+          await importCleaned(cloudDive(headers: [header], samples: drain)),
+        ).single;
+
+        expect(tank['startPressure'], closeTo(200, 1e-6));
+        expect(tank['endPressure'], closeTo(70, 1e-6));
+        expect(tank[kUddfSourceSlotKey], 1);
+      });
+    }
+
+    test('a start read from the samples is not one the file reports', () async {
+      final parsed = await importOne(
+        cloudDive(headers: [(0, 0)], samples: drain),
+      );
+
+      expect(tanksOf(parsed).single['startPressure'], isNull);
+      expect(tanksOf(parsed).single['endPressure'], isNull);
+    });
+
     test('the cylinder kept is the one the slot names', () async {
       final dive = await importCleaned(
         cloudDive(

@@ -1,6 +1,7 @@
 import 'package:xml/xml.dart';
 
 import 'package:submersion/core/profile/tank_pressure_glitches.dart';
+import 'package:submersion/core/services/export/uddf/uddf_tank_ref_router.dart';
 
 /// One `<tankdata>` as parsed, and whether its own header describes a
 /// cylinder that was used.
@@ -25,9 +26,11 @@ final _slotRef = RegExp(r'^T([1-9])$');
 /// [firstReadingByRef] is [uddfFirstPlausibleReadings] of [waypoints]. When
 /// it holds more reporting refs than there are usable id-less cylinders to
 /// take them, each ref left over keeps the dropped entry of its own slot. The
-/// kept cylinder begins at the ref's first reading where its header says
-/// zero, which is what ties the ref to it, and carries no end pressure where
-/// the header says zero, for the import clean-up to read from the samples.
+/// kept cylinder carries the ref's first reading under [kUddfFirstReadingKey],
+/// which ties the ref to it, and only the pressures its header can be trusted
+/// for. The import clean-up reads the others from the samples: writing them
+/// here would pass them off as pressures the file reports, which a resync
+/// takes over ones the diver typed.
 List<Map<String, dynamic>> uddfReportingTanks(
   List<UddfTankEntry> entries, {
   required Map<String, double?> firstReadingByRef,
@@ -68,24 +71,29 @@ List<Map<String, dynamic>> uddfReportingTanks(
       if (entry.usable)
         entry.tank
       else if (kept[i] case final first?)
-        _withoutZeroPressures(entry.tank, first),
+        _withTrustedPressures(entry.tank, first),
   ];
 }
 
-/// [tank] beginning at [firstReading] where its header begins at zero, and
-/// without an end pressure where its header ends at zero.
-Map<String, dynamic> _withoutZeroPressures(
+/// [tank] with [firstReading] for the ref router, and without the header
+/// pressures that describe no dive: a begin no breathed cylinder starts at, a
+/// zero end, and both where the begin is below the end.
+Map<String, dynamic> _withTrustedPressures(
   Map<String, dynamic> tank,
   double firstReading,
 ) {
-  double? reported(String key) => switch (tank[key]) {
-    final num bar when bar > 0 => bar.toDouble(),
+  double? above(String key, double minimum) => switch (tank[key]) {
+    final num bar when bar > minimum => bar.toDouble(),
     _ => null,
   };
+  final start = above('startPressure', kUddfMinTankPressureBar);
+  final end = above('endPressure', 0);
+  final crossed = start != null && end != null && start < end;
   return {
     ...tank,
-    'startPressure': reported('startPressure') ?? firstReading,
-    'endPressure': reported('endPressure'),
+    'startPressure': crossed ? null : start,
+    'endPressure': crossed ? null : end,
+    kUddfFirstReadingKey: firstReading,
   };
 }
 

@@ -8,6 +8,11 @@ import 'package:submersion/core/profile/tank_pressure_glitches.dart';
 /// nothing stores it at import time.
 const kUddfSourceSlotKey = 'sourceSlot';
 
+/// The parsed-tank key holding the first plausible reading, in bar, of the
+/// ref a cylinder without a usable begin pressure was kept for (issue #6188),
+/// which ties the ref to it in place of that begin. Parsed data only.
+const kUddfFirstReadingKey = 'firstReading';
+
 /// Pressure agreement, in bar, for tying a ref to a cylinder. Both sides are
 /// the same Pascal integer divided the same way, so any real difference is
 /// far larger than this.
@@ -127,8 +132,11 @@ class UddfTankRefRouter {
     return null;
   }
 
-  double? _startOf(int index) =>
-      (_tanks[index]['startPressure'] as num?)?.toDouble();
+  double? _startOf(int index) {
+    final tank = _tanks[index];
+    return ((tank[kUddfFirstReadingKey] ?? tank['startPressure']) as num?)
+        ?.toDouble();
+  }
 }
 
 /// Each `<tankpressure ref>` of [waypoints], in first-seen order, with its
