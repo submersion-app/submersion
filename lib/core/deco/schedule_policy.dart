@@ -164,11 +164,7 @@ class SchedulePolicy {
   /// duration) is unaffected; a depth that the schedule never stops at is
   /// never turned into a new stop.
   ///
-  /// Only honored by the Buhlmann engine ([BuhlmannAlgorithm]). VPM-B
-  /// ([VpmBAlgorithm]) does not yet honor this field: applying a minimum
-  /// there would need `_runTime` and the tissue-loading walk to stay in sync
-  /// with the injected extra time, which VPM-B's stop-time computation does
-  /// not currently support.
+  /// Only honored by the Buhlmann engine ([BuhlmannAlgorithm]).
   final Map<int, int> minStopSecondsByDepth;
 
   /// The rate in meters per minute for a leg of [phase] starting at

@@ -78,7 +78,7 @@ extension RungsFromV454 on AppDatabase {
     // v465 (issue #6053): the device-local open_check table, what launch
     // remembers about the last full check. Never synced; re-asserted in
     // beforeOpen. The floor does not move. Numbered 465: open #6014, #6043,
-    // #6045 and #6048 claim 463 and #6018 464.
+    // #6045 and #6048 were still queued when main took this rung.
     if (from < 465) await _assertOpenCheckSchema();
     if (from < 465) await reportProgress();
 
@@ -187,11 +187,18 @@ extension RungsFromV454 on AppDatabase {
     if (from < 620) await _assertChartPresetSchema();
     if (from < 620) await reportProgress();
 
+    // v640 (issue #5677): a course may be planned before its start date is
+    // known. Existing dates are kept; the nullable column is re-asserted in
+    // beforeOpen. The floor moves to 640: an older reader still requires the
+    // date. Renumbered from 541 as main passed it.
+    if (from < 640) await _assertUndatedCoursesSchema();
+    if (from < 640) await reportProgress();
+
     // v660 (issue #6093): dive_tanks.fill_card_id and fill_card_fills, the
     // prepaid fill card a tank was filled from and how many fills it took.
     // Nullable, no backfill, re-asserted in beforeOpen. The floor moves to
     // 660: an older reader would drop the link and later publish it as
-    // null. Numbered 660: main holds 620, and open PRs claim up to 650.
+    // null. Numbered 660: main holds 640, and open PRs claim 650.
     if (from < 660) await _assertFillCardLinkSchema();
     if (from < 660) await reportProgress();
   }

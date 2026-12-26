@@ -67,12 +67,6 @@ class MacDiveValueMapper {
     return raw.clamp(0.0, 5.0).round();
   }
 
-  /// Normalizes a MacDive dive-type string to a trimmed canonical form.
-  /// MacDive uses arbitrary dive-type labels; Submersion doesn't constrain
-  /// to an enum. Callers who need to create DiveTypes entities pass the
-  /// result as a tag name.
-  static String normalizeDiveType(String raw) => raw.trim();
-
   /// "Shear" or "shears" as a whole word, for [equipmentType].
   static final _shearWord = RegExp(r'\bshears?\b');
 

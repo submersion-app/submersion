@@ -686,12 +686,6 @@ class NotificationService with _FillCardReminders {
     await _plugin.cancelAll();
     _log.info('Cancelled all notifications');
   }
-
-  /// Get list of pending notifications
-  Future<List<PendingNotificationRequest>> getPendingNotifications() async {
-    if (!_isMobilePlatform) return [];
-    return _plugin.pendingNotificationRequests();
-  }
 }
 
 /// The dive mark notification's look (issue #637): quiet, kept until the

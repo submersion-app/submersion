@@ -21471,6 +21471,108 @@ class AppLocalizationsEn extends AppLocalizations {
   String get marineLife_speciesPage_manageCatalogTooltip => 'Manage catalog';
 
   @override
+  String get marineLife_coverFolder_title => 'Covers from a folder';
+
+  @override
+  String marineLife_coverFolder_ready(int count) {
+    return 'Ready to set ($count)';
+  }
+
+  @override
+  String marineLife_coverFolder_covered(int count) {
+    return 'Already have a picture ($count)';
+  }
+
+  @override
+  String marineLife_coverFolder_unmatched(int count) {
+    return 'Matched no species ($count)';
+  }
+
+  @override
+  String marineLife_coverFolder_set(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Set $count covers',
+      one: 'Set $count cover',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marineLife_coverFolder_setting(int done, int total) {
+    return 'Setting $done of $total';
+  }
+
+  @override
+  String marineLife_coverFolder_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count covers set',
+      one: '$count cover set',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marineLife_coverFolder_failed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files could not be used',
+      one: '$count file could not be used',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get marineLife_coverFolder_missing => 'The file could not be opened';
+
+  @override
+  String get marineLife_coverFolder_refused => 'The cover could not be set';
+
+  @override
+  String get marineLife_coverFolder_changed =>
+      'The species\' cover changed since this list was made. Choose the folder again to review it.';
+
+  @override
+  String get marineLife_coverFolder_noPhotos => 'No photos in this folder';
+
+  @override
+  String get marineLife_coverFolder_unreadable =>
+      'This folder could not be read';
+
+  @override
+  String marineLife_coverFolder_partial(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Only the first $countString photos and videos were read. Choose a smaller folder for the rest.';
+  }
+
+  @override
+  String get marineLife_coverFolder_noMatch =>
+      'No file name holds a species\' scientific name';
+
+  @override
+  String get marineLife_coverFolder_rule =>
+      'Put the scientific name in the file name, for example Octopus vulgaris.jpg';
+
+  @override
+  String get marineLife_coverFolder_choose => 'Choose a folder';
+
+  @override
+  String get marineLife_coverFolder_another => 'Choose another folder';
+
+  @override
+  String get marineLife_coverFolder_current => 'Current picture';
+
+  @override
+  String get marineLife_coverFolder_replacement => 'New picture';
+
+  @override
   String get marineLife_speciesPage_sortTooltip => 'Sort';
 
   @override
@@ -40277,6 +40379,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trips_list_inProgress => 'In progress';
 
   @override
+  String trips_list_currentSection(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Current Trips',
+      one: 'Current Trip',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trips_list_pastSection => 'Past Trips';
 
   @override
@@ -58104,6 +58217,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get media_cache_cardTitle => 'Cache management';
 
   @override
+  String get media_cache_cardDescription =>
+      'Images loaded from URLs, manifest feeds and Synology shares. Old entries are removed on their own after a while, so there is no size to set here.';
+
+  @override
   String get media_cache_clearAction => 'Clear cache';
 
   @override
@@ -60002,6 +60119,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String divePlanner_quickPlan_range(int min, int max, String unit) {
+    return '$min to $max $unit';
+  }
+
+  @override
+  String divePlanner_quickPlan_outOfRange(int min, int max, String unit) {
+    return 'Quick plan takes $min to $max $unit';
+  }
+
+  @override
   String get divePlanner_quickPlan_timeLabel => 'Time:';
 
   @override
@@ -60017,7 +60144,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewSemantics(Object depth, int minutes) {
-    return 'Plan preview: Descent to $depth, bottom time $minutes minutes including the descent, ascent with safety stop';
+    return 'Plan preview: Descent to $depth, bottom time $minutes minutes including the descent, ascent and stops computed';
   }
 
   @override
@@ -60034,7 +60161,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get divePlanner_quickPlan_previewAscent => 'Ascent with safety stop';
+  String get divePlanner_quickPlan_previewAscent => 'Ascent and stops computed';
 
   @override
   String get divePlanner_quickPlan_create => 'Create';
@@ -63123,14 +63250,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_mediaCache_memory_subtitle =>
-      'Decoded images kept in memory for the galleries and the full-screen viewer. Applies immediately, on this device only.';
+      'Decoded images kept in memory for the galleries and the full-screen viewer. Applies immediately, on this device only. Emptied when the app closes.';
 
   @override
   String get settings_mediaCache_disk_title => 'Thumbnail disk cache';
 
   @override
   String get settings_mediaCache_disk_subtitle =>
-      'Thumbnails kept on this device. Originals and compressed copies are not counted.';
+      'Thumbnails kept on this device. Originals, compressed copies and images from network sources such as Synology are not counted; network images have their own cache under Network sources.';
 
   @override
   String get settings_mediaCache_disk_empty => 'Empty cache';
@@ -63141,6 +63268,28 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_mediaCache_disk_emptyFailed =>
       'Could not empty the thumbnail cache';
+
+  @override
+  String get settings_mediaCache_disk_partlyEmptied =>
+      'Some thumbnails are still in use and could not be removed. Try again later.';
+
+  @override
+  String settings_mediaCache_inUse(String size) {
+    return 'In use: $size';
+  }
+
+  @override
+  String settings_mediaCache_disk_emptiedFreed(String size) {
+    return 'Thumbnail cache emptied, $size freed';
+  }
+
+  @override
+  String get settings_mediaCache_storageUsage_title =>
+      'Show full storage usage';
+
+  @override
+  String get settings_mediaCache_storageUsage_subtitle =>
+      'Originals, compressed copies, network images and everything else on this device';
 
   @override
   String get media_status_transferFailed => 'Upload failed';
@@ -67896,6 +68045,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rules_picker_appendDescription => 'Append to description';
+
+  @override
+  String get rules_pickerGroup_lists => 'Lists';
+
+  @override
+  String get rules_pickerGroup_diveStats => 'Dive and statistics';
+
+  @override
+  String get rules_pickerGroup_organization => 'Organization';
+
+  @override
+  String get rules_pickerGroup_waterConditions => 'Water and conditions';
+
+  @override
+  String get rules_pickerGroup_weather => 'Weather';
+
+  @override
+  String get rules_pickerGroup_decoComputer => 'Deco and dive computer';
+
+  @override
+  String get rules_pickerGroup_rebreather => 'Dive mode and rebreather';
+
+  @override
+  String get rules_pickerGroup_equipment => 'Equipment';
+
+  @override
+  String get rules_pickerGroup_notes => 'Notes';
+
+  @override
+  String get rules_pickerGroup_location => 'Location';
+
+  @override
+  String get rules_pickerGroup_site => 'Dive site';
+
+  @override
+  String get rules_pickerGroup_accessSafety => 'Access and safety';
+
+  @override
+  String get rules_pickerGroup_description => 'Description';
+
+  @override
+  String get rules_picker_noMatch => 'No action matches';
 
   @override
   String get rules_actionEditor_value => 'Value';
@@ -75786,6 +75977,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lakeMap_error_noPack => 'No lake data is available.';
 
   @override
+  String get lakeMap_pack_loading => 'Loading lake data…';
+
+  @override
+  String get lakeMap_pack_loadFailed =>
+      'The lake data could not be loaded. Check the connection and try again.';
+
+  @override
   String get lakeMap_error_unsupported =>
       'This device cannot draw the 3D lake map.';
 
@@ -75870,6 +76068,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lakeMap_action_sites => 'Go to a dive site';
+
+  @override
+  String get lakeMap_sources_title => 'Data sources';
+
+  @override
+  String get lakeMap_sources_show => 'Shows the data sources';
+
+  @override
+  String lakeMap_sources_licence(String licence) {
+    return 'Licence: $licence';
+  }
+
+  @override
+  String get lakeMap_sources_dataset => 'Dataset';
+
+  @override
+  String get lakeMap_sources_linkFailed => 'The link could not be opened.';
 
   @override
   String get buddies_list_groupBy_none => 'None';

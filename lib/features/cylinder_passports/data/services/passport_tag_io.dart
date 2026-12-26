@@ -1,5 +1,4 @@
 import 'package:submersion/features/cylinder_passports/data/services/nfc_tag_service.dart';
-import 'package:submersion/features/cylinder_passports/domain/entities/cylinder_passport_payload.dart';
 import 'package:submersion/features/cylinder_passports/domain/services/passport_ndef.dart';
 
 /// How a passport write ended.
@@ -73,15 +72,6 @@ Future<PassportTagWrite> writeTagTo(
     return TagWriteFailed(e);
   }
 }
-
-/// [writeTagTo] for a cylinder passport.
-Future<PassportTagWrite> writePassportTo(
-  NdefTagHandle? tag,
-  CylinderPassportPayload payload,
-) => writeTagTo(
-  tag,
-  (max) => planPassportMessage(payload, maxMessageBytes: max),
-);
 
 /// How a passport read ended.
 sealed class PassportTagRead {

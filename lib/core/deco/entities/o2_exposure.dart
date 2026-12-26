@@ -202,64 +202,6 @@ class CnsTable {
   }
 }
 
-/// OTU (Oxygen Tolerance Units) calculator.
-///
-/// OTU formula: t * ((ppO2 - 0.5) / 0.5)^0.833
-/// where t is time in minutes and ppO2 is partial pressure in bar.
-class OtuCalculator {
-  /// Calculate OTU for a time segment at constant ppO2
-  ///
-  /// Returns 0 if ppO2 is at or below 0.5 bar (no pulmonary toxicity).
-  static double otuForSegment(double ppO2, int durationSeconds) {
-    if (ppO2 <= 0.5) return 0.0;
-
-    final minutes = durationSeconds / 60.0;
-    final factor = (ppO2 - 0.5) / 0.5;
-    // Using the standard OTU formula with exponent ~0.833 (5/6)
-    return minutes * _power(factor, 5.0 / 6.0);
-  }
-
-  /// Helper for power calculation
-  static double _power(double base, double exponent) {
-    if (base <= 0) return 0;
-    return base.isFinite ? _exp(exponent * _ln(base)) : 0;
-  }
-
-  static double _exp(double x) {
-    // Use dart:math exp
-    return x.isFinite
-        ? (2.718281828459045 * x).abs() < 700
-              ? _expImpl(x)
-              : 0
-        : 0;
-  }
-
-  static double _expImpl(double x) {
-    // Simple implementation using dart's built-in
-    double result = 1.0;
-    double term = 1.0;
-    for (int i = 1; i <= 20; i++) {
-      term *= x / i;
-      result += term;
-    }
-    return result;
-  }
-
-  static double _ln(double x) {
-    if (x <= 0) return double.negativeInfinity;
-    // Natural log approximation
-    double result = 0;
-    final double y = (x - 1) / (x + 1);
-    final double y2 = y * y;
-    double term = y;
-    for (int i = 1; i <= 50; i += 2) {
-      result += term / i;
-      term *= y2;
-    }
-    return 2 * result;
-  }
-}
-
 /// ESOT (Equivalent Surface Oxygen Time) calculator, after DMAC 35 Rev. 1.
 ///
 /// ESOT = t * pO2^2.285, with t in minutes and pO2 in bar. Unlike OTU there

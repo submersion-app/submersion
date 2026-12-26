@@ -6,6 +6,7 @@ import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_message.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_pack_pending_message.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The lakes of the lake pack, each opening its 3D lake map.
@@ -23,7 +24,12 @@ class LakeListPage extends ConsumerWidget {
       body: manifest.hasValue
           ? _lakes(context, manifest.value)
           : manifest.isLoading
-          ? const Center(child: CircularProgressIndicator())
+          // The list waits for the lake pack on a first start (issue #6036).
+          ? const LakePackPendingMessage(
+              // A failed load shows as this page's own error, with its retry.
+              offerRetry: false,
+              child: Center(child: CircularProgressIndicator()),
+            )
           : LakeMapMessage(
               text: l10n.lakeMap_error_load,
               onRetry: () => ref.invalidate(lakeScreenManifestProvider),

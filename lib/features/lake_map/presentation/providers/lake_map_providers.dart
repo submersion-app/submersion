@@ -108,6 +108,17 @@ List<LakeSource> lakeSourcesOf(LakePackManifest manifest, LakeWater water) {
   ];
 }
 
+/// What a view of [water] draws: the published water, unless the offline
+/// [copy], which is read instead of the published archive, is another
+/// revision of it. That one is drawn with its own box, zoom range and water
+/// level. A copy of the published archive is not: a release can correct the
+/// level of an archive it leaves unchanged, and the entry kept beside the
+/// copy still has the old one (issue #6127).
+LakeWater lakeToDraw(LakeWater water, LakePackManifest? copy) {
+  final kept = copy?.waters.single;
+  return kept == null || kept.asset.sha256 == water.asset.sha256 ? water : kept;
+}
+
 /// The credit for what a view of [water] draws: the sources of the
 /// [published] release, or of the offline [copy] drawn instead when that is
 /// another revision, whose survey and licence may differ. A copy of the

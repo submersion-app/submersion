@@ -1385,45 +1385,4 @@ class BuhlmannAlgorithm {
     }
     return active;
   }
-
-  /// Get ceiling curve for a dive profile.
-  ///
-  /// Returns list of ceiling depths corresponding to each profile point.
-  List<double> getCeilingCurve({
-    required List<double> depths,
-    required List<int> timestamps,
-    double fN2 = airN2Fraction,
-    double fHe = 0.0,
-  }) {
-    reset();
-    final statuses = processProfile(
-      depths: depths,
-      timestamps: timestamps,
-      fN2: fN2,
-      fHe: fHe,
-    );
-
-    return statuses.map((s) => s.ceilingMeters).toList();
-  }
-
-  /// Get NDL curve for a dive profile.
-  ///
-  /// Returns list of NDL values in seconds for each profile point.
-  /// Values of -1 indicate deco obligation.
-  List<int> getNdlCurve({
-    required List<double> depths,
-    required List<int> timestamps,
-    double fN2 = airN2Fraction,
-    double fHe = 0.0,
-  }) {
-    reset();
-    final statuses = processProfile(
-      depths: depths,
-      timestamps: timestamps,
-      fN2: fN2,
-      fHe: fHe,
-    );
-
-    return statuses.map((s) => s.ndlSeconds).toList();
-  }
 }

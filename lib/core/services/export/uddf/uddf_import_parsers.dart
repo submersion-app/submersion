@@ -45,6 +45,9 @@ double normalizeUddfTankVolumeToLiters(
 /// takes them from its dives, its name or the import day.
 const tripDatesNotSetKey = 'datesNotSet';
 
+/// Set on a parsed course that Submersion exported without a start date.
+const courseDatesNotSetKey = 'datesNotSet';
+
 /// Static parser methods for UDDF entity elements.
 ///
 /// Used by [UddfFullImportService] to parse individual entity types
@@ -921,6 +924,10 @@ class UddfImportParsers {
 
     course['name'] = getElementText(courseElement, 'name') ?? '';
     course['agency'] = getElementText(courseElement, 'agency');
+
+    if (getElementText(courseElement, 'datesnotset') == 'true') {
+      course[courseDatesNotSetKey] = true;
+    }
 
     final startDate = getElementText(courseElement, 'startdate');
     if (startDate != null) {

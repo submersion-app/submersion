@@ -21710,6 +21710,107 @@ class AppLocalizationsHu extends AppLocalizations {
       'Katalógus kezelése';
 
   @override
+  String get marineLife_coverFolder_title => 'Borítók mappából';
+
+  @override
+  String marineLife_coverFolder_ready(int count) {
+    return 'Beállításra kész ($count)';
+  }
+
+  @override
+  String marineLife_coverFolder_covered(int count) {
+    return 'Már van képe ($count)';
+  }
+
+  @override
+  String marineLife_coverFolder_unmatched(int count) {
+    return 'Egyik fajhoz sem illik ($count)';
+  }
+
+  @override
+  String marineLife_coverFolder_set(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count borító beállítása',
+      one: '$count borító beállítása',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marineLife_coverFolder_setting(int done, int total) {
+    return 'Beállítás: $done / $total';
+  }
+
+  @override
+  String marineLife_coverFolder_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count borító beállítva',
+      one: '$count borító beállítva',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marineLife_coverFolder_failed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fájl nem használható',
+      one: '$count fájl nem használható',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get marineLife_coverFolder_missing => 'A fájl nem nyitható meg';
+
+  @override
+  String get marineLife_coverFolder_refused => 'A borító nem állítható be';
+
+  @override
+  String get marineLife_coverFolder_changed =>
+      'A faj borítója megváltozott a lista készítése óta. Az ellenőrzéshez válaszd ki újra a mappát.';
+
+  @override
+  String get marineLife_coverFolder_noPhotos => 'Nincs fotó ebben a mappában';
+
+  @override
+  String get marineLife_coverFolder_unreadable => 'Ez a mappa nem olvasható';
+
+  @override
+  String marineLife_coverFolder_partial(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Csak az első $countString fotó és videó lett beolvasva. A többihez válassz kisebb mappát.';
+  }
+
+  @override
+  String get marineLife_coverFolder_noMatch =>
+      'Egyik fájlnév sem tartalmazza egy faj tudományos nevét';
+
+  @override
+  String get marineLife_coverFolder_rule =>
+      'Írd a tudományos nevet a fájlnévbe, például Octopus vulgaris.jpg';
+
+  @override
+  String get marineLife_coverFolder_choose => 'Mappa kiválasztása';
+
+  @override
+  String get marineLife_coverFolder_another => 'Másik mappa kiválasztása';
+
+  @override
+  String get marineLife_coverFolder_current => 'Jelenlegi kép';
+
+  @override
+  String get marineLife_coverFolder_replacement => 'Új kép';
+
+  @override
   String get marineLife_speciesPage_sortTooltip => 'Rendezés';
 
   @override
@@ -40716,6 +40817,17 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trips_list_inProgress => 'Folyamatban';
 
   @override
+  String trips_list_currentSection(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Jelenlegi utak',
+      one: 'Jelenlegi út',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trips_list_pastSection => 'Korábbi utak';
 
   @override
@@ -58635,6 +58747,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get media_cache_cardTitle => 'Gyorsítótár kezelése';
 
   @override
+  String get media_cache_cardDescription =>
+      'URL-ekről, manifest hírcsatornákból és Synology-megosztásokból betöltött képek. A régi bejegyzések egy idő után maguktól törlődnek, ezért itt nincs beállítható méret.';
+
+  @override
   String get media_cache_clearAction => 'Gyorsítótár törlése';
 
   @override
@@ -60561,6 +60677,16 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String divePlanner_quickPlan_range(int min, int max, String unit) {
+    return '$min és $max $unit között';
+  }
+
+  @override
+  String divePlanner_quickPlan_outOfRange(int min, int max, String unit) {
+    return 'A gyors tervezés $min és $max $unit közötti értéket fogad el';
+  }
+
+  @override
   String get divePlanner_quickPlan_timeLabel => 'Idő:';
 
   @override
@@ -60576,7 +60702,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewSemantics(Object depth, int minutes) {
-    return 'Terv előnézete: leereszkedés $depth mélységig, $minutes perc fenéken töltött idő a leereszkedéssel együtt, felemelkedés biztonsági megállóval';
+    return 'Terv előnézete: leereszkedés $depth mélységig, $minutes perc fenéken töltött idő a leereszkedéssel együtt, számított felemelkedés és megállók';
   }
 
   @override
@@ -60594,7 +60720,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get divePlanner_quickPlan_previewAscent =>
-      'Felemelkedés biztonsági megállóval';
+      'Számított felemelkedés és megállók';
 
   @override
   String get divePlanner_quickPlan_create => 'Létrehozás';
@@ -63730,7 +63856,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_mediaCache_memory_subtitle =>
-      'A galériákhoz és a teljes képernyős megjelenítőhöz memóriában tartott, dekódolt képek. Azonnal érvénybe lép, csak ezen az eszközön.';
+      'A galériákhoz és a teljes képernyős megjelenítőhöz memóriában tartott, dekódolt képek. Azonnal érvénybe lép, csak ezen az eszközön. Az alkalmazás bezárásakor kiürül.';
 
   @override
   String get settings_mediaCache_disk_title =>
@@ -63738,7 +63864,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_mediaCache_disk_subtitle =>
-      'Az ezen az eszközön tárolt bélyegképek. Az eredeti fájlok és a tömörített másolatok nem számítanak bele.';
+      'Az ezen az eszközön tárolt bélyegképek. Az eredeti fájlok, a tömörített másolatok és a hálózati forrásokból (például Synology) származó képek nem számítanak bele; a hálózati képeknek saját gyorsítótáruk van a Hálózati források alatt.';
 
   @override
   String get settings_mediaCache_disk_empty => 'Gyorsítótár ürítése';
@@ -63750,6 +63876,28 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settings_mediaCache_disk_emptyFailed =>
       'Nem sikerült kiüríteni a bélyegképek gyorsítótárát';
+
+  @override
+  String get settings_mediaCache_disk_partlyEmptied =>
+      'Néhány bélyegkép még használatban van, ezért nem sikerült eltávolítani. Próbáld újra később.';
+
+  @override
+  String settings_mediaCache_inUse(String size) {
+    return 'Foglalt: $size';
+  }
+
+  @override
+  String settings_mediaCache_disk_emptiedFreed(String size) {
+    return 'A bélyegképek gyorsítótára kiürítve, $size felszabadult';
+  }
+
+  @override
+  String get settings_mediaCache_storageUsage_title =>
+      'Teljes tárhelyhasználat megjelenítése';
+
+  @override
+  String get settings_mediaCache_storageUsage_subtitle =>
+      'Eredeti fájlok, tömörített másolatok, hálózati képek és minden más ezen az eszközön';
 
   @override
   String get media_status_transferFailed => 'A feltöltés sikertelen';
@@ -68555,6 +68703,48 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get rules_picker_appendDescription => 'Hozzáfűzés a leíráshoz';
+
+  @override
+  String get rules_pickerGroup_lists => 'Listák';
+
+  @override
+  String get rules_pickerGroup_diveStats => 'Merülés és statisztika';
+
+  @override
+  String get rules_pickerGroup_organization => 'Szervezés';
+
+  @override
+  String get rules_pickerGroup_waterConditions => 'Víz és körülmények';
+
+  @override
+  String get rules_pickerGroup_weather => 'Időjárás';
+
+  @override
+  String get rules_pickerGroup_decoComputer => 'Dekó és búvárkomputer';
+
+  @override
+  String get rules_pickerGroup_rebreather => 'Merülési mód és rebreather';
+
+  @override
+  String get rules_pickerGroup_equipment => 'Felszerelés';
+
+  @override
+  String get rules_pickerGroup_notes => 'Jegyzetek';
+
+  @override
+  String get rules_pickerGroup_location => 'Helyszín';
+
+  @override
+  String get rules_pickerGroup_site => 'Merülőhely';
+
+  @override
+  String get rules_pickerGroup_accessSafety => 'Megközelítés és biztonság';
+
+  @override
+  String get rules_pickerGroup_description => 'Leírás';
+
+  @override
+  String get rules_picker_noMatch => 'Nincs egyező művelet';
 
   @override
   String get rules_actionEditor_value => 'Érték';
@@ -76442,6 +76632,13 @@ class AppLocalizationsHu extends AppLocalizations {
   String get lakeMap_error_noPack => 'Nincs elérhető tóadat.';
 
   @override
+  String get lakeMap_pack_loading => 'Tóadatok betöltése…';
+
+  @override
+  String get lakeMap_pack_loadFailed =>
+      'A tóadatok nem tölthetők be. Ellenőrizd a kapcsolatot, és próbáld újra.';
+
+  @override
   String get lakeMap_error_unsupported =>
       'Ez az eszköz nem tudja megjeleníteni a 3D tótérképet.';
 
@@ -76526,6 +76723,23 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get lakeMap_action_sites => 'Ugrás egy merülőhelyre';
+
+  @override
+  String get lakeMap_sources_title => 'Adatforrások';
+
+  @override
+  String get lakeMap_sources_show => 'Megjeleníti az adatforrásokat';
+
+  @override
+  String lakeMap_sources_licence(String licence) {
+    return 'Licenc: $licence';
+  }
+
+  @override
+  String get lakeMap_sources_dataset => 'Adatkészlet';
+
+  @override
+  String get lakeMap_sources_linkFailed => 'A hivatkozás nem nyitható meg.';
 
   @override
   String get buddies_list_groupBy_none => 'Nincs';

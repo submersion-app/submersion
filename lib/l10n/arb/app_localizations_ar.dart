@@ -22153,6 +22153,119 @@ class AppLocalizationsAr extends AppLocalizations {
   String get marineLife_speciesPage_manageCatalogTooltip => 'إدارة الفهرس';
 
   @override
+  String get marineLife_coverFolder_title => 'أغلفة من مجلد';
+
+  @override
+  String marineLife_coverFolder_ready(int count) {
+    return 'جاهزة للتعيين ($count)';
+  }
+
+  @override
+  String marineLife_coverFolder_covered(int count) {
+    return 'لديها صورة بالفعل ($count)';
+  }
+
+  @override
+  String marineLife_coverFolder_unmatched(int count) {
+    return 'لم تطابق أي نوع ($count)';
+  }
+
+  @override
+  String marineLife_coverFolder_set(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تعيين $count غلاف',
+      many: 'تعيين $count غلافًا',
+      few: 'تعيين $count أغلفة',
+      two: 'تعيين غلافين',
+      one: 'تعيين غلاف واحد',
+      zero: 'تعيين $count غلاف',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marineLife_coverFolder_setting(int done, int total) {
+    return 'جارٍ تعيين $done من $total';
+  }
+
+  @override
+  String marineLife_coverFolder_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم تعيين $count غلاف',
+      many: 'تم تعيين $count غلافًا',
+      few: 'تم تعيين $count أغلفة',
+      two: 'تم تعيين غلافين',
+      one: 'تم تعيين غلاف واحد',
+      zero: 'لم يُعيَّن أي غلاف',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marineLife_coverFolder_failed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تعذر استخدام $count ملف',
+      many: 'تعذر استخدام $count ملفًا',
+      few: 'تعذر استخدام $count ملفات',
+      two: 'تعذر استخدام ملفين',
+      one: 'تعذر استخدام ملف واحد',
+      zero: 'لا ملفات متعذرة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get marineLife_coverFolder_missing => 'تعذر فتح الملف';
+
+  @override
+  String get marineLife_coverFolder_refused => 'تعذر تعيين الغلاف';
+
+  @override
+  String get marineLife_coverFolder_changed =>
+      'تغيّر غلاف هذا النوع منذ إنشاء هذه القائمة. اختر المجلد مرة أخرى لمراجعته.';
+
+  @override
+  String get marineLife_coverFolder_noPhotos => 'لا توجد صور في هذا المجلد';
+
+  @override
+  String get marineLife_coverFolder_unreadable => 'تعذرت قراءة هذا المجلد';
+
+  @override
+  String marineLife_coverFolder_partial(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'تمت قراءة أول $countString من الصور ومقاطع الفيديو فقط. اختر مجلدًا أصغر للباقي.';
+  }
+
+  @override
+  String get marineLife_coverFolder_noMatch =>
+      'لا يحتوي أي اسم ملف على الاسم العلمي لنوع';
+
+  @override
+  String get marineLife_coverFolder_rule =>
+      'ضع الاسم العلمي في اسم الملف، مثل Octopus vulgaris.jpg';
+
+  @override
+  String get marineLife_coverFolder_choose => 'اختيار مجلد';
+
+  @override
+  String get marineLife_coverFolder_another => 'اختيار مجلد آخر';
+
+  @override
+  String get marineLife_coverFolder_current => 'الصورة الحالية';
+
+  @override
+  String get marineLife_coverFolder_replacement => 'الصورة الجديدة';
+
+  @override
   String get marineLife_speciesPage_sortTooltip => 'ترتيب';
 
   @override
@@ -41542,6 +41655,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trips_list_inProgress => 'جارية';
 
   @override
+  String trips_list_currentSection(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'الرحلات الحالية',
+      many: 'الرحلات الحالية',
+      few: 'الرحلات الحالية',
+      two: 'الرحلتان الحاليتان',
+      one: 'الرحلة الحالية',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trips_list_pastSection => 'الرحلات السابقة';
 
   @override
@@ -59866,6 +59993,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get media_cache_cardTitle => 'إدارة التخزين المؤقت';
 
   @override
+  String get media_cache_cardDescription =>
+      'صور محمّلة من عناوين URL وخلاصات البيان ومشاركات Synology. تُحذف الإدخالات القديمة تلقائيًا بعد مدة، لذا لا يوجد حجم لضبطه هنا.';
+
+  @override
   String get media_cache_clearAction => 'مسح التخزين المؤقت';
 
   @override
@@ -61898,6 +62029,16 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String divePlanner_quickPlan_range(int min, int max, String unit) {
+    return 'من $min إلى $max $unit';
+  }
+
+  @override
+  String divePlanner_quickPlan_outOfRange(int min, int max, String unit) {
+    return 'تقبل الخطة السريعة من $min إلى $max $unit';
+  }
+
+  @override
   String get divePlanner_quickPlan_timeLabel => 'الوقت:';
 
   @override
@@ -61917,7 +62058,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewSemantics(Object depth, int minutes) {
-    return 'معاينة الخطة: نزول إلى $depth، وقت القاع $minutes دقيقة شاملًا النزول، صعود مع توقف أمان';
+    return 'معاينة الخطة: نزول إلى $depth، وقت القاع $minutes دقيقة شاملًا النزول، الصعود والتوقفات محسوبة';
   }
 
   @override
@@ -61934,7 +62075,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get divePlanner_quickPlan_previewAscent => 'صعود مع توقف أمان';
+  String get divePlanner_quickPlan_previewAscent => 'الصعود والتوقفات محسوبة';
 
   @override
   String get divePlanner_quickPlan_create => 'إنشاء';
@@ -65145,7 +65286,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_mediaCache_memory_subtitle =>
-      'الصور المفكوكة المحفوظة في الذاكرة للمعارض والعارض بملء الشاشة. يسري فورا وعلى هذا الجهاز فقط.';
+      'الصور المفكوكة المحفوظة في الذاكرة للمعارض والعارض بملء الشاشة. يسري فورا وعلى هذا الجهاز فقط. يُفرَّغ عند إغلاق التطبيق.';
 
   @override
   String get settings_mediaCache_disk_title =>
@@ -65153,7 +65294,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_mediaCache_disk_subtitle =>
-      'الصور المصغرة المحفوظة على هذا الجهاز. لا تحتسب الملفات الأصلية والنسخ المضغوطة.';
+      'الصور المصغرة المحفوظة على هذا الجهاز. لا تحتسب الملفات الأصلية والنسخ المضغوطة والصور من مصادر الشبكة مثل Synology؛ لصور الشبكة تخزين مؤقت خاص بها ضمن مصادر الشبكة.';
 
   @override
   String get settings_mediaCache_disk_empty => 'إفراغ التخزين المؤقت';
@@ -65165,6 +65306,28 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settings_mediaCache_disk_emptyFailed =>
       'تعذر إفراغ التخزين المؤقت للصور المصغرة';
+
+  @override
+  String get settings_mediaCache_disk_partlyEmptied =>
+      'بعض الصور المصغرة لا تزال قيد الاستخدام وتعذّر حذفها. حاول مرة أخرى لاحقًا.';
+
+  @override
+  String settings_mediaCache_inUse(String size) {
+    return 'المستخدم: $size';
+  }
+
+  @override
+  String settings_mediaCache_disk_emptiedFreed(String size) {
+    return 'تم إفراغ التخزين المؤقت للصور المصغرة وتحرير $size';
+  }
+
+  @override
+  String get settings_mediaCache_storageUsage_title =>
+      'عرض استخدام التخزين بالكامل';
+
+  @override
+  String get settings_mediaCache_storageUsage_subtitle =>
+      'الملفات الأصلية والنسخ المضغوطة وصور الشبكة وكل ما سواها على هذا الجهاز';
 
   @override
   String get media_status_transferFailed => 'فشل الرفع';
@@ -70025,6 +70188,48 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get rules_picker_appendDescription => 'إلحاق بالوصف';
+
+  @override
+  String get rules_pickerGroup_lists => 'القوائم';
+
+  @override
+  String get rules_pickerGroup_diveStats => 'الغوصة والإحصاءات';
+
+  @override
+  String get rules_pickerGroup_organization => 'التنظيم';
+
+  @override
+  String get rules_pickerGroup_waterConditions => 'المياه والظروف';
+
+  @override
+  String get rules_pickerGroup_weather => 'الطقس';
+
+  @override
+  String get rules_pickerGroup_decoComputer => 'تخفيف الضغط وحاسوب الغوص';
+
+  @override
+  String get rules_pickerGroup_rebreather => 'وضع الغوص وجهاز إعادة التنفس';
+
+  @override
+  String get rules_pickerGroup_equipment => 'المعدات';
+
+  @override
+  String get rules_pickerGroup_notes => 'الملاحظات';
+
+  @override
+  String get rules_pickerGroup_location => 'الموقع';
+
+  @override
+  String get rules_pickerGroup_site => 'موقع الغوص';
+
+  @override
+  String get rules_pickerGroup_accessSafety => 'الوصول والسلامة';
+
+  @override
+  String get rules_pickerGroup_description => 'الوصف';
+
+  @override
+  String get rules_picker_noMatch => 'لا يوجد إجراء مطابق';
 
   @override
   String get rules_actionEditor_value => 'القيمة';
@@ -78227,6 +78432,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lakeMap_error_noPack => 'لا تتوفر بيانات للبحيرة.';
 
   @override
+  String get lakeMap_pack_loading => 'جارٍ تحميل بيانات البحيرات…';
+
+  @override
+  String get lakeMap_pack_loadFailed =>
+      'تعذّر تحميل بيانات البحيرات. تحقق من الاتصال وحاول مرة أخرى.';
+
+  @override
   String get lakeMap_error_unsupported =>
       'لا يمكن لهذا الجهاز عرض خريطة البحيرة ثلاثية الأبعاد.';
 
@@ -78311,6 +78523,23 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get lakeMap_action_sites => 'الانتقال إلى موقع غوص';
+
+  @override
+  String get lakeMap_sources_title => 'مصادر البيانات';
+
+  @override
+  String get lakeMap_sources_show => 'يعرض مصادر البيانات';
+
+  @override
+  String lakeMap_sources_licence(String licence) {
+    return 'الترخيص: $licence';
+  }
+
+  @override
+  String get lakeMap_sources_dataset => 'مجموعة البيانات';
+
+  @override
+  String get lakeMap_sources_linkFailed => 'تعذّر فتح الرابط.';
 
   @override
   String get buddies_list_groupBy_none => 'بلا';

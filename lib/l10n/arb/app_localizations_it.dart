@@ -21791,6 +21791,110 @@ class AppLocalizationsIt extends AppLocalizations {
   String get marineLife_speciesPage_manageCatalogTooltip => 'Gestisci catalogo';
 
   @override
+  String get marineLife_coverFolder_title => 'Copertine da una cartella';
+
+  @override
+  String marineLife_coverFolder_ready(int count) {
+    return 'Pronte da impostare ($count)';
+  }
+
+  @override
+  String marineLife_coverFolder_covered(int count) {
+    return 'Hanno già un\'immagine ($count)';
+  }
+
+  @override
+  String marineLife_coverFolder_unmatched(int count) {
+    return 'Nessuna specie corrispondente ($count)';
+  }
+
+  @override
+  String marineLife_coverFolder_set(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Imposta $count copertine',
+      one: 'Imposta $count copertina',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marineLife_coverFolder_setting(int done, int total) {
+    return 'Impostazione di $done su $total';
+  }
+
+  @override
+  String marineLife_coverFolder_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count copertine impostate',
+      one: '$count copertina impostata',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marineLife_coverFolder_failed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Impossibile usare $count file',
+      one: 'Impossibile usare $count file',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get marineLife_coverFolder_missing => 'Impossibile aprire il file';
+
+  @override
+  String get marineLife_coverFolder_refused =>
+      'Impossibile impostare la copertina';
+
+  @override
+  String get marineLife_coverFolder_changed =>
+      'La copertina della specie è cambiata dopo la creazione di questo elenco. Scegli di nuovo la cartella per controllarla.';
+
+  @override
+  String get marineLife_coverFolder_noPhotos =>
+      'Nessuna foto in questa cartella';
+
+  @override
+  String get marineLife_coverFolder_unreadable =>
+      'Impossibile leggere questa cartella';
+
+  @override
+  String marineLife_coverFolder_partial(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Sono stati letti solo i primi $countString file tra foto e video. Scegli una cartella più piccola per il resto.';
+  }
+
+  @override
+  String get marineLife_coverFolder_noMatch =>
+      'Nessun nome di file contiene il nome scientifico di una specie';
+
+  @override
+  String get marineLife_coverFolder_rule =>
+      'Inserisci il nome scientifico nel nome del file, per esempio Octopus vulgaris.jpg';
+
+  @override
+  String get marineLife_coverFolder_choose => 'Scegli una cartella';
+
+  @override
+  String get marineLife_coverFolder_another => 'Scegli un\'altra cartella';
+
+  @override
+  String get marineLife_coverFolder_current => 'Immagine attuale';
+
+  @override
+  String get marineLife_coverFolder_replacement => 'Nuova immagine';
+
+  @override
   String get marineLife_speciesPage_sortTooltip => 'Ordina';
 
   @override
@@ -40960,6 +41064,17 @@ class AppLocalizationsIt extends AppLocalizations {
   String get trips_list_inProgress => 'In corso';
 
   @override
+  String trips_list_currentSection(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Viaggi in corso',
+      one: 'Viaggio in corso',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trips_list_pastSection => 'Viaggi passati';
 
   @override
@@ -58980,6 +59095,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get media_cache_cardTitle => 'Gestione della cache';
 
   @override
+  String get media_cache_cardDescription =>
+      'Immagini caricate da URL, feed manifest e condivisioni Synology. Le voci vecchie vengono rimosse da sole dopo un po’, quindi qui non c’è una dimensione da impostare.';
+
+  @override
   String get media_cache_clearAction => 'Svuota la cache';
 
   @override
@@ -60914,6 +61033,16 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String divePlanner_quickPlan_range(int min, int max, String unit) {
+    return 'Da $min a $max $unit';
+  }
+
+  @override
+  String divePlanner_quickPlan_outOfRange(int min, int max, String unit) {
+    return 'Il piano rapido accetta da $min a $max $unit';
+  }
+
+  @override
   String get divePlanner_quickPlan_timeLabel => 'Tempo:';
 
   @override
@@ -60929,7 +61058,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewSemantics(Object depth, int minutes) {
-    return 'Anteprima del piano: discesa a $depth, tempo di fondo $minutes minuti discesa inclusa, risalita con sosta di sicurezza';
+    return 'Anteprima del piano: discesa a $depth, tempo di fondo $minutes minuti discesa inclusa, risalita e soste calcolate';
   }
 
   @override
@@ -60947,7 +61076,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get divePlanner_quickPlan_previewAscent =>
-      'Risalita con sosta di sicurezza';
+      'Risalita e soste calcolate';
 
   @override
   String get divePlanner_quickPlan_create => 'Crea';
@@ -64099,14 +64228,14 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settings_mediaCache_memory_subtitle =>
-      'Immagini decodificate tenute in memoria per le gallerie e il visualizzatore a schermo intero. Si applica subito, solo su questo dispositivo.';
+      'Immagini decodificate tenute in memoria per le gallerie e il visualizzatore a schermo intero. Si applica subito, solo su questo dispositivo. Viene svuotata alla chiusura dell’app.';
 
   @override
   String get settings_mediaCache_disk_title => 'Cache su disco delle miniature';
 
   @override
   String get settings_mediaCache_disk_subtitle =>
-      'Miniature conservate su questo dispositivo. Gli originali e le copie compresse non vengono conteggiati.';
+      'Miniature conservate su questo dispositivo. Gli originali, le copie compresse e le immagini da sorgenti di rete come Synology non vengono conteggiati; le immagini di rete hanno una propria cache in Sorgenti di rete.';
 
   @override
   String get settings_mediaCache_disk_empty => 'Svuota cache';
@@ -64118,6 +64247,28 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get settings_mediaCache_disk_emptyFailed =>
       'Impossibile svuotare la cache delle miniature';
+
+  @override
+  String get settings_mediaCache_disk_partlyEmptied =>
+      'Alcune miniature sono ancora in uso e non è stato possibile rimuoverle. Riprova più tardi.';
+
+  @override
+  String settings_mediaCache_inUse(String size) {
+    return 'In uso: $size';
+  }
+
+  @override
+  String settings_mediaCache_disk_emptiedFreed(String size) {
+    return 'Cache delle miniature svuotata, $size liberati';
+  }
+
+  @override
+  String get settings_mediaCache_storageUsage_title =>
+      'Mostra tutto l’utilizzo dello spazio';
+
+  @override
+  String get settings_mediaCache_storageUsage_subtitle =>
+      'Originali, copie compresse, immagini di rete e tutto il resto su questo dispositivo';
 
   @override
   String get media_status_transferFailed => 'Caricamento non riuscito';
@@ -68948,6 +69099,49 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get rules_picker_appendDescription => 'Aggiungi alla descrizione';
+
+  @override
+  String get rules_pickerGroup_lists => 'Elenchi';
+
+  @override
+  String get rules_pickerGroup_diveStats => 'Immersione e statistiche';
+
+  @override
+  String get rules_pickerGroup_organization => 'Organizzazione';
+
+  @override
+  String get rules_pickerGroup_waterConditions => 'Acqua e condizioni';
+
+  @override
+  String get rules_pickerGroup_weather => 'Meteo';
+
+  @override
+  String get rules_pickerGroup_decoComputer => 'Deco e computer subacqueo';
+
+  @override
+  String get rules_pickerGroup_rebreather =>
+      'Modalità di immersione e rebreather';
+
+  @override
+  String get rules_pickerGroup_equipment => 'Attrezzatura';
+
+  @override
+  String get rules_pickerGroup_notes => 'Note';
+
+  @override
+  String get rules_pickerGroup_location => 'Luogo';
+
+  @override
+  String get rules_pickerGroup_site => 'Sito di immersione';
+
+  @override
+  String get rules_pickerGroup_accessSafety => 'Accesso e sicurezza';
+
+  @override
+  String get rules_pickerGroup_description => 'Descrizione';
+
+  @override
+  String get rules_picker_noMatch => 'Nessuna azione corrisponde';
 
   @override
   String get rules_actionEditor_value => 'Valore';
@@ -76945,6 +77139,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get lakeMap_error_noPack => 'Nessun dato del lago disponibile.';
 
   @override
+  String get lakeMap_pack_loading => 'Caricamento dei dati dei laghi…';
+
+  @override
+  String get lakeMap_pack_loadFailed =>
+      'Impossibile caricare i dati dei laghi. Controlla la connessione e riprova.';
+
+  @override
   String get lakeMap_error_unsupported =>
       'Questo dispositivo non può mostrare la mappa 3D del lago.';
 
@@ -77031,6 +77232,23 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get lakeMap_action_sites => 'Vai a un sito di immersione';
+
+  @override
+  String get lakeMap_sources_title => 'Fonti dei dati';
+
+  @override
+  String get lakeMap_sources_show => 'Mostra le fonti dei dati';
+
+  @override
+  String lakeMap_sources_licence(String licence) {
+    return 'Licenza: $licence';
+  }
+
+  @override
+  String get lakeMap_sources_dataset => 'Set di dati';
+
+  @override
+  String get lakeMap_sources_linkFailed => 'Impossibile aprire il link.';
 
   @override
   String get buddies_list_groupBy_none => 'Nessuno';

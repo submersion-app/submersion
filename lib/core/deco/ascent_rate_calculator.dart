@@ -315,32 +315,6 @@ class AscentRateCalculator {
     return violations;
   }
 
-  /// Get the maximum ascent rate from a list of rate points.
-  double getMaxAscentRate(List<AscentRatePoint> ratePoints) {
-    if (ratePoints.isEmpty) return 0.0;
-
-    double maxRate = 0.0;
-    for (final point in ratePoints) {
-      if (point.rateMetersPerMin > maxRate) {
-        maxRate = point.rateMetersPerMin;
-      }
-    }
-    return maxRate;
-  }
-
-  /// Get the maximum descent rate from a list of rate points.
-  double getMaxDescentRate(List<AscentRatePoint> ratePoints) {
-    if (ratePoints.isEmpty) return 0.0;
-
-    double maxRate = 0.0;
-    for (final point in ratePoints) {
-      if (point.rateMetersPerMin < maxRate) {
-        maxRate = point.rateMetersPerMin;
-      }
-    }
-    return maxRate.abs(); // Return as positive value
-  }
-
   /// Get statistics about ascent rates in a dive.
   AscentRateStats getStats(List<AscentRatePoint> ratePoints) {
     if (ratePoints.isEmpty) {

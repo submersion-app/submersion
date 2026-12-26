@@ -267,6 +267,10 @@ final covered = <String, String>{
       'dive_weights',
   'lib/features/dive_log/data/repositories/dive_child_row_repository.dart:deleteWeight':
       'dive_weights',
+  'lib/features/marine_life/data/repositories/species_cover_repository.dart:setCover':
+      'species_covers',
+  'lib/features/marine_life/data/repositories/species_cover_repository.dart:clearCover':
+      'species_covers',
   'lib/features/marine_life/data/repositories/species_repository.dart:addSighting':
       'sightings',
   'lib/features/marine_life/data/repositories/species_repository.dart:updateSighting':
