@@ -194,6 +194,13 @@ extension RungsFromV454 on AppDatabase {
     if (from < 640) await _assertUndatedCoursesSchema();
     if (from < 640) await reportProgress();
 
+    // v650 (issue #5660): dive_centers.whatsapp, a center's WhatsApp number.
+    // Nullable, no backfill, re-asserted in beforeOpen. The floor moves to
+    // 650: an older reader would drop the number and later publish it as
+    // null. Numbered 650: main is at 640, and open #5975 claims 630.
+    if (from < 650) await _assertDiveCenterWhatsappColumn();
+    if (from < 650) await reportProgress();
+
     // v670 (issue #5967): diver_settings.auto_assign_site_on_download and
     // use_phone_location_for_site, whether a dive computer download links
     // each new dive to the nearest own site and may use the phone's

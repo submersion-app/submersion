@@ -7794,6 +7794,20 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveCenters_label_website => 'Weboldal';
 
   @override
+  String get diveCenters_label_whatsapp => 'WhatsApp';
+
+  @override
+  String get diveCenters_whatsapp_hint =>
+      'Országhívószámmal együtt, például +62';
+
+  @override
+  String get diveCenters_whatsapp_sameAsPhone => 'Mint a telefonszám';
+
+  @override
+  String get diveCenters_whatsapp_needsCountryCode =>
+      'A WhatsApphoz a teljes szám kell országhívószámmal, például +62 812 3456 7890';
+
+  @override
   String get diveCenters_label_permanentlyClosed => 'Véglegesen bezárt';
 
   @override
@@ -53225,6 +53239,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get enum_diveCenterField_phone => 'Telefon';
 
   @override
+  String get enum_diveCenterField_whatsapp => 'WhatsApp';
+
+  @override
   String get enum_diveCenterField_email => 'E-mail';
 
   @override
@@ -53268,6 +53285,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get enum_diveCenterField_phone_short => 'Tel.';
+
+  @override
+  String get enum_diveCenterField_whatsapp_short => 'WhatsApp';
 
   @override
   String get enum_diveCenterField_email_short => 'E-mail';

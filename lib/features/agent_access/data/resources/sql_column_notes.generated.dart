@@ -127,6 +127,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'stamp_svg': 'the center\'s stamp, a one-colour SVG document written by the stamp vectorizer, at most 64 KB',
     'state_province': 'State, province, or region',
     'street': 'Street address',
+    'whatsapp': 'the center\'s WhatsApp number or link, as typed',
   },
   'dive_computer_connections': {
     'address': 'Device-local: this device\'s BLE identifier or USB port',

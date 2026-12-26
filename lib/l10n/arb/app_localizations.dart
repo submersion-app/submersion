@@ -12098,6 +12098,30 @@ abstract class AppLocalizations {
   /// **'Website'**
   String get diveCenters_label_website;
 
+  /// No description provided for @diveCenters_label_whatsapp.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp'**
+  String get diveCenters_label_whatsapp;
+
+  /// No description provided for @diveCenters_whatsapp_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Include the country code, such as +62'**
+  String get diveCenters_whatsapp_hint;
+
+  /// No description provided for @diveCenters_whatsapp_sameAsPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as phone'**
+  String get diveCenters_whatsapp_sameAsPhone;
+
+  /// No description provided for @diveCenters_whatsapp_needsCountryCode.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp needs the full number with its country code, such as +62 812 3456 7890'**
+  String get diveCenters_whatsapp_needsCountryCode;
+
   /// No description provided for @diveCenters_label_permanentlyClosed.
   ///
   /// In en, this message translates to:
@@ -83189,6 +83213,12 @@ abstract class AppLocalizations {
   /// **'Phone'**
   String get enum_diveCenterField_phone;
 
+  /// No description provided for @enum_diveCenterField_whatsapp.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp'**
+  String get enum_diveCenterField_whatsapp;
+
   /// No description provided for @enum_diveCenterField_email.
   ///
   /// In en, this message translates to:
@@ -83278,6 +83308,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Phone'**
   String get enum_diveCenterField_phone_short;
+
+  /// No description provided for @enum_diveCenterField_whatsapp_short.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp'**
+  String get enum_diveCenterField_whatsapp_short;
 
   /// No description provided for @enum_diveCenterField_email_short.
   ///

@@ -49,6 +49,13 @@ void main() {
     });
   });
 
+  // Issue #5660.
+  test('a WhatsApp number copies and compares', () {
+    final center = buildCenter().copyWith(whatsapp: '+62 812');
+    expect(center.copyWith(name: 'x').whatsapp, '+62 812');
+    expect(center, isNot(buildCenter()));
+  });
+
   test('fill hours copy, clear and compare', () {
     final now = DateTime(2026);
     final center = DiveCenter(

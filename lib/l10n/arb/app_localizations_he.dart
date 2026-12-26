@@ -7645,6 +7645,20 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveCenters_label_website => 'אתר אינטרנט';
 
   @override
+  String get diveCenters_label_whatsapp => 'WhatsApp';
+
+  @override
+  String get diveCenters_whatsapp_hint =>
+      'יש לכלול את קידומת המדינה, למשל ‎+62';
+
+  @override
+  String get diveCenters_whatsapp_sameAsPhone => 'זהה לטלפון';
+
+  @override
+  String get diveCenters_whatsapp_needsCountryCode =>
+      'WhatsApp צריך את המספר המלא עם קידומת המדינה, למשל ‎+62 812 3456 7890';
+
+  @override
   String get diveCenters_label_permanentlyClosed => 'סגור לצמיתות';
 
   @override
@@ -52289,6 +52303,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get enum_diveCenterField_phone => 'טלפון';
 
   @override
+  String get enum_diveCenterField_whatsapp => 'WhatsApp';
+
+  @override
   String get enum_diveCenterField_email => 'דוא\"ל';
 
   @override
@@ -52332,6 +52349,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get enum_diveCenterField_phone_short => 'טלפון';
+
+  @override
+  String get enum_diveCenterField_whatsapp_short => 'WhatsApp';
 
   @override
   String get enum_diveCenterField_email_short => 'דוא\"ל';

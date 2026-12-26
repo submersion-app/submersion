@@ -37,6 +37,7 @@ class CenterTableEditorEntity
     textColumn(DiveCenterField.postalCode, (r) => r.center.postalCode),
     textColumn(DiveCenterField.country, (r) => r.center.country),
     textColumn(DiveCenterField.phone, (r) => r.center.phone),
+    textColumn(DiveCenterField.whatsapp, (r) => r.center.whatsapp),
     textColumn(DiveCenterField.email, (r) => r.center.email),
     textColumn(DiveCenterField.website, (r) => r.center.website),
     degreesColumn(
@@ -114,6 +115,7 @@ class CenterTableEditorEntity
       longitude: pick<double?>(DiveCenterField.longitude, c.longitude),
       country: pick<String?>(DiveCenterField.country, c.country),
       phone: pick<String?>(DiveCenterField.phone, c.phone),
+      whatsapp: pick<String?>(DiveCenterField.whatsapp, c.whatsapp),
       email: pick<String?>(DiveCenterField.email, c.email),
       website: pick<String?>(DiveCenterField.website, c.website),
       affiliations: c.affiliations,

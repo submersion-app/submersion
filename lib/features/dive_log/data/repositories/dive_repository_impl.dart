@@ -5570,6 +5570,7 @@ class DiveRepository {
         longitude: center.longitude,
         country: center.country,
         phone: center.phone,
+        whatsapp: center.whatsapp,
         email: center.email,
         website: center.website,
         affiliations:
@@ -6023,6 +6024,7 @@ class DiveRepository {
           longitude: centerRow.longitude,
           country: centerRow.country,
           phone: centerRow.phone,
+          whatsapp: centerRow.whatsapp,
           email: centerRow.email,
           website: centerRow.website,
           affiliations:

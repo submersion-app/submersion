@@ -666,7 +666,14 @@ class AppDatabase extends _$AppDatabase {
   /// so storing a planned course without a date fails there. Those peers are
   /// held until they update. Their own payloads still arrive here and decode
   /// cleanly: they always carry a date.
-  static const int minimumCompatibleSchemaVersion = 640;
+  ///
+  /// Raised 640 -> 650 by a dive center's WhatsApp number (#5660): v650 adds
+  /// the synced column dive_centers.whatsapp, where null is none. A peer
+  /// below 650 would drop it and later erase it on every device, as with
+  /// the affiliation numbers above, so it is held until it updates. Its own
+  /// payloads still arrive here and decode cleanly: a missing key keeps this
+  /// device's number.
+  static const int minimumCompatibleSchemaVersion = 650;
 
   /// Every schema version that has a migration block in onUpgrade.
   /// Used to calculate progress step counts. When adding a new migration,
@@ -2324,11 +2331,15 @@ class AppDatabase extends _$AppDatabase {
     // it. Renumbered from 541 as main passed it: a database past a rung
     // never runs it. Numbered 640: main holds 620, and open #5975 claims 630.
     640,
+    // v650: dive_centers.whatsapp, a center's WhatsApp number (issue #5660).
+    // A synced column, and the floor moves to it. Numbered 650: main holds
+    // 640, and open #5975 claims 630.
+    650,
     // v670: diver_settings.auto_assign_site_on_download and
     // use_phone_location_for_site, the switches for linking a downloaded
     // dive to the nearest own site (issue #5967). Defaulted on, no
     // backfill; the floor does not move. Renumbered from 461, 496, 551 and
-    // then 630 as main passed them; numbered 670: main holds 640, and open
+    // then 630 as main passed them; numbered 670: main holds 650, and open
     // work claims up to 660.
     670,
   ];
