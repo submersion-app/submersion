@@ -7,8 +7,8 @@ same names, coordinates, depths, hazards and access notes, and changes made by
 one member reach everyone on their next sync.
 
 The library lives in a folder of cloud storage the group controls, an
-S3-compatible bucket or a WebDAV server. There is no Submersion server and no
-Submersion account. You can belong to more than one library, each in its own
+S3-compatible bucket or a WebDAV server. Nothing goes through a Submersion
+server, and there is no Submersion account. You can belong to more than one library, each in its own
 folder.
 
 Open **Settings > Data > Shared site libraries** to see your libraries and

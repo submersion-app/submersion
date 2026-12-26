@@ -70430,7 +70430,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_setUpDevice_account_note =>
-      'Deine Tauchgänge werden nur in dem Konto gespeichert, das du wählst. Submersion hat keinen eigenen Server.';
+      'Deine Tauchgänge werden nur in dem Konto gespeichert, das du wählst, und nie an einen Submersion-Server gesendet.';
 
   @override
   String get settings_setUpDevice_account_backupFile =>
@@ -77750,4 +77750,248 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settings_conflict_field_ascentSetpointStages =>
       'Setpoint-Wechsel beim Aufstieg';
+
+  @override
+  String get problemReport_title => 'Problem melden';
+
+  @override
+  String get problemReport_kindBug => 'Fehler';
+
+  @override
+  String get problemReport_kindChange => 'Änderungswunsch';
+
+  @override
+  String get problemReport_fieldTitle => 'Titel des Berichts';
+
+  @override
+  String get problemReport_hintTitle =>
+      'Beispiel: Das Tiefenprofil ist nach einem Import leer';
+
+  @override
+  String get problemReport_fieldWhatHappened => 'Was ist passiert';
+
+  @override
+  String get problemReport_fieldWhatWanted => 'Was wünschst du dir';
+
+  @override
+  String get problemReport_hintDescription =>
+      'Schreib in deiner Sprache. Dein Text wird so veröffentlicht, wie du ihn schreibst.';
+
+  @override
+  String get problemReport_stepsTitle => 'Schritte zum Nachstellen';
+
+  @override
+  String problemReport_stepLabel(int number) {
+    return 'Schritt $number';
+  }
+
+  @override
+  String get problemReport_stepAdd => 'Schritt hinzufügen';
+
+  @override
+  String problemReport_stepRemove(int number) {
+    return 'Schritt $number entfernen';
+  }
+
+  @override
+  String get problemReport_fieldExpected => 'Was hast du erwartet';
+
+  @override
+  String get problemReport_fieldGithub => 'GitHub-Benutzername (optional)';
+
+  @override
+  String get problemReport_helpGithub =>
+      'Steht im Bericht, damit GitHub dich über Antworten informiert.';
+
+  @override
+  String get problemReport_errorRequired => 'Fülle dieses Feld aus';
+
+  @override
+  String problemReport_errorTooLong(int limit) {
+    return 'Zu lang. Erlaubt sind $limit Zeichen.';
+  }
+
+  @override
+  String get problemReport_errorUsername =>
+      'GitHub-Benutzernamen bestehen nur aus Buchstaben, Ziffern und Bindestrichen';
+
+  @override
+  String get problemReport_errorUsernameUnknown =>
+      'Auf GitHub gibt es niemanden mit diesem Namen. Geh zurück, um ihn zu korrigieren oder leer zu lassen.';
+
+  @override
+  String get problemReport_draftSaved => 'Entwurf auf diesem Gerät gespeichert';
+
+  @override
+  String get problemReport_draftExists => 'Entwurf gespeichert';
+
+  @override
+  String get problemReport_useGithub => 'Stattdessen GitHub öffnen';
+
+  @override
+  String get problemReport_discard => 'Entwurf verwerfen';
+
+  @override
+  String get problemReport_discardTitle => 'Diesen Entwurf verwerfen?';
+
+  @override
+  String get problemReport_discardBody =>
+      'Was du geschrieben hast, wird gelöscht.';
+
+  @override
+  String get problemReport_preview => 'Vorschau';
+
+  @override
+  String get problemReport_publicTitle => 'Öffentlich auf GitHub';
+
+  @override
+  String get problemReport_publicNote =>
+      'Alle können das lesen. Daraus wird ein neuer Eintrag oder ein Kommentar, wenn du einen vorhandenen auswählst.';
+
+  @override
+  String get problemReport_privateTitle => 'Nicht öffentlich';
+
+  @override
+  String get problemReport_privateNote =>
+      'Eine zufällige ID dieser Installation und deine IP-Adresse in unkenntlicher Form, um Missbrauch zu begrenzen. Die IP-Adresse wird innerhalb von 24 Stunden gelöscht.';
+
+  @override
+  String get problemReport_privacyPolicy => 'Datenschutzerklärung';
+
+  @override
+  String get problemReport_ageNote =>
+      'Wenn du unter 16 bist, brauchst du dafür vielleicht das Einverständnis deiner Eltern. Das Alter hängt von deinem Land ab.';
+
+  @override
+  String get problemReport_consent =>
+      'Ich bin mit der Veröffentlichung dieses Berichts einverstanden';
+
+  @override
+  String get problemReport_consentNeeded =>
+      'Setze hier das Häkchen, bevor du sendest';
+
+  @override
+  String get problemReport_send => 'Bericht senden';
+
+  @override
+  String get problemReport_sending => 'Bericht wird gesendet';
+
+  @override
+  String get problemReport_similarTitle => 'Schon gemeldet?';
+
+  @override
+  String get problemReport_similarNote =>
+      'Noch ist nichts veröffentlicht. Ist eines davon dein Problem, wird dein Bericht dort als Kommentar hinzugefügt.';
+
+  @override
+  String get problemReport_similarOpen => 'Öffnen';
+
+  @override
+  String get problemReport_similarMine => 'Das ist mein Problem';
+
+  @override
+  String get problemReport_sendAsNew => 'Als neuen Bericht senden';
+
+  @override
+  String get problemReport_failInvalid =>
+      'Der Bericht wurde nicht angenommen. Geh zurück und prüfe deinen Text.';
+
+  @override
+  String get problemReport_failRateLimited =>
+      'Zu viele Berichte für heute. Dein Entwurf bleibt erhalten, du kannst ihn morgen senden.';
+
+  @override
+  String get problemReport_failBlocked =>
+      'Berichte von dieser Installation werden nicht mehr angenommen.';
+
+  @override
+  String get problemReport_failTextMismatch =>
+      'Diese App-Version kann keine Berichte mehr senden. Aktualisiere die App und versuche es erneut. Dein Entwurf bleibt erhalten.';
+
+  @override
+  String get problemReport_failTargetClosed =>
+      'Dieser Eintrag wurde inzwischen geschlossen. Wähle einen anderen oder sende einen neuen Bericht.';
+
+  @override
+  String get problemReport_failGithub =>
+      'GitHub ist gerade nicht erreichbar. Vielleicht wurde der Bericht gesendet, vielleicht auch nicht. Versuche es in ein paar Minuten erneut. Dein Entwurf bleibt erhalten.';
+
+  @override
+  String get problemReport_failNotSaved =>
+      'Der Bericht wurde nicht gesendet, weil er auf diesem Gerät nicht gespeichert werden konnte. Gib etwas Speicherplatz frei und versuche es erneut.';
+
+  @override
+  String get problemReport_failOffline =>
+      'Es kam keine Antwort. Vielleicht wurde der Bericht gesendet, vielleicht auch nicht. Prüfe deine Verbindung und versuche es erneut. Dein Entwurf bleibt erhalten.';
+
+  @override
+  String get problemReport_failUnexpected =>
+      'Beim Senden ist etwas schiefgegangen. Vielleicht wurde der Bericht gesendet, vielleicht auch nicht. Versuche es in ein paar Minuten erneut. Dein Entwurf bleibt erhalten.';
+
+  @override
+  String get problemReport_sentTitle => 'Bericht gesendet';
+
+  @override
+  String problemReport_sentNew(int number) {
+    return 'Er ist auf GitHub öffentlich als Nr. $number. Du findest ihn unter Meine Berichte wieder.';
+  }
+
+  @override
+  String problemReport_sentComment(int number) {
+    return 'Er wurde auf GitHub zu Nr. $number hinzugefügt. Du findest ihn unter Meine Berichte wieder.';
+  }
+
+  @override
+  String get problemReport_openOnGithub => 'Auf GitHub öffnen';
+
+  @override
+  String get problemReport_linkCopied => 'Link kopiert';
+
+  @override
+  String get problemReport_done => 'Fertig';
+
+  @override
+  String get problemReport_myReports => 'Meine Berichte';
+
+  @override
+  String get problemReport_myReportsEmpty =>
+      'Du hast von diesem Gerät noch keinen Bericht gesendet.';
+
+  @override
+  String get problemReport_stateOpen => 'Offen';
+
+  @override
+  String get problemReport_stateClosed => 'Geschlossen';
+
+  @override
+  String get problemReport_statusStale =>
+      'Der aktuelle Stand konnte nicht geladen werden. Du siehst den letzten bekannten.';
+
+  @override
+  String get problemReport_removeTitle => 'Diesen Bericht entfernen?';
+
+  @override
+  String problemReport_removeBody(String email) {
+    return 'Er verschwindet aus deiner Liste und du siehst seinen Stand hier nicht mehr. Der öffentliche Text bleibt auf GitHub; um ihn entfernen zu lassen, schreib an $email. Zum Schutz vor Missbrauch bleibt die Verbindung zwischen dem Eintrag und dieser Installation noch bis zu 30 Tage gespeichert.';
+  }
+
+  @override
+  String get problemReport_removeFailed =>
+      'Der Bericht konnte nicht entfernt werden. Versuche es erneut, wenn du online bist.';
+
+  @override
+  String get problemReport_deletionNotSaved =>
+      'Das Löschen ist fehlgeschlagen, weil die Änderung auf diesem Gerät nicht gespeichert werden konnte. Gib etwas Speicherplatz frei und versuche es erneut.';
+
+  @override
+  String get problemReport_earlierTitle => 'Frühere Fassung schon öffentlich';
+
+  @override
+  String problemReport_earlierNote(int number) {
+    return 'Dein erster Versand ist doch angekommen und auf GitHub öffentlich als Nr. $number. Deine Änderungen seitdem wurden nicht gesendet und bleiben als neuer Entwurf erhalten.';
+  }
+
+  @override
+  String get problemReport_discardUnconfirmed =>
+      'Auf deinen letzten Versand kam keine Antwort, der Bericht ist also vielleicht schon öffentlich. Wenn du ihn verwirfst, kannst du ihn hier nicht mehr verfolgen oder entfernen.';
 }

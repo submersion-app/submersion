@@ -51,7 +51,9 @@ What the policy said before the rewrite:
 > Submersion does not operate any remote servers, and your data is not
 > transmitted to any server owned or operated by Submersion.
 
-That sentence is true and worth keeping. The problem is the surrounding
+That sentence was true then. Since #5979 the project runs one service of its
+own, the relay for problem reports (A.6), so the policy now says that no part of
+the dive log goes to a Submersion server. The problem was the surrounding
 claims, which read as "nothing leaves the device except a Google Drive
 backup". What actually leaves the device:
 
@@ -65,6 +67,7 @@ backup". What actually leaves the device:
 | `lr.adobe.io`, `ims-na1.adobelogin.com` | Adobe account OAuth, then photo library queries | User connects Lightroom |
 | `www.googleapis.com`, `oauth2.googleapis.com` | Google account OAuth for Drive scope | User connects Google Drive |
 | iNaturalist, GBIF, NOAA, EMODnet, GMRT and similar | Coordinates, for nearby species and bathymetry | User opens those features |
+| `report.submersion.app` (Submersion's own relay, which publishes on GitHub) | The text of a problem report, app version, platform, a random installation ID, optionally a GitHub username | User previews a report, agrees to publish it and sends it |
 | `api.github.com` | Nothing user-specific; update check | Automatic |
 | `raw.githubusercontent.com` | Nothing user-specific; which server place lookups go to | User makes one of the Nominatim lookups above |
 
@@ -251,8 +254,8 @@ How readiness was decided (275):
 >
 > The application is local-first. Dive data lives in a SQLite database on the
 > user's own device, which can optionally be encrypted at rest and unlocked
-> with a passphrase or biometrics. There is no Submersion server, no account,
-> no subscription and no advertising. Optional synchronisation between a
+> with a passphrase or biometrics. The dive log never goes to a Submersion
+> server, and there is no account, no subscription and no advertising. Optional synchronisation between a
 > user's own devices runs through storage the user already owns (Google Drive,
 > Dropbox, iCloud or S3-compatible storage) and can optionally be end-to-end
 > encrypted.
@@ -269,9 +272,9 @@ How readiness was decided (275):
 > schedules, and dive professionals who need an exportable, non-proprietary
 > dive record.
 >
-> The application is aimed at adults. It is not directed at children, contains
-> no user-generated content shared between users, and has no social or
-> messaging features.
+> The application is aimed at adults. It is not directed at children, and it
+> has no social or messaging features. A user can choose to publish a problem
+> report as a public issue on the project's GitHub page.
 
 ### "Why will your app be useful to users?"
 
@@ -442,8 +445,8 @@ it, or read it off a recent CI run.
 Google's definitions, which decide every answer below:
 
 - **Collected** means transmitted off the device. It does not mean "sent to
-  the developer". Submersion has no server, but data that leaves the device
-  for a third party is still collected under this definition.
+  the developer", so data that leaves the device for a third party counts. The
+  one service the developer runs is the relay for problem reports (A.6).
 - **Shared** means transferred to a third party. Google explicitly excludes
   transfers made "based on a specific user-initiated action, where the user is
   adequately informed". Every off-device transfer in Submersion is
@@ -505,7 +508,7 @@ Do **not** tick "Data is end-to-end encrypted" on any row. See 3.4.
 | **Location: Precise** | Yes | Dive site coordinates sent to Nominatim for reverse geocoding; coordinates sent to iNaturalist, GBIF and bathymetry services for nearby species and seafloor data; `GpsTracks.points` holds a gzipped JSON array of `[timestamp, lat, lon, accuracy]` fixes and rides the encrypted sync payload (`database.dart:528`) |
 | **Personal info: Name** | Yes | Diver profile name and buddy names are rows in the encrypted sync payload |
 | **Personal info: Email address** | Yes | Returned by Google, Dropbox, Garmin and Adobe OAuth when the user connects that account, and used to label the connection |
-| **Personal info: User IDs** | Yes | OAuth subject identifiers for connected accounts |
+| **Personal info: User IDs** | Yes | OAuth subject identifiers for connected accounts, and a GitHub username if the user adds one to a problem report |
 | **Personal info: Address** | No | Not collected |
 | **Personal info: Phone number** | **Yes** | Traced: the `Buddies` table has a `phone` column (`database.dart:2339`) and the `buddies` entity is in the sync payload. Dive buddy phone numbers therefore leave the device when sync is enabled. Note these are third parties' numbers, not the user's |
 | **Personal info: Other info** | Yes | Certification records (agency, level, number, dates), dive notes and free-text fields in the encrypted sync payload. Buddy email addresses are also stored (`Buddies.email`) and synced |
@@ -517,11 +520,12 @@ Do **not** tick "Data is end-to-end encrypted" on any row. See 3.4.
 | **Files and docs** | Yes | `ImportedFiles.bytes` retains every imported dive log file verbatim (`database.dart:3365`) and is in the sync payload, as is `RawDiveData.rawData`, the raw bytes libdivecomputer returned from the dive computer. Encrypted database envelopes are written to the user's chosen cloud storage |
 | **Calendar** | No | Not accessed |
 | **Contacts** | Yes | Buddy records are contact information by Play's definition (names, email addresses, phone numbers) and they ride the sync payload however they were entered. They can also come from the device address book on either platform: `READ_CONTACTS` is declared on Android as of #2192 (see 5.8) |
-| **App activity** | No | No analytics. Verified: no Firebase, Sentry, Crashlytics, Amplitude, Mixpanel or any analytics SDK in `pubspec.yaml` |
+| **App activity: Other user-generated content** | Yes | The text of a problem report the user writes, previews and sends (A.6). It is published on GitHub at the user's request |
+| **App activity: everything else** | No | No analytics. Verified: no Firebase, Sentry, Crashlytics, Amplitude, Mixpanel or any analytics SDK in `pubspec.yaml` |
 | **Web browsing** | No | Not collected |
 | **App info and performance: Crash logs** | No | No crash reporting SDK |
-| **App info and performance: Diagnostics** | No | No diagnostics reporting |
-| **Device or other IDs** | No | No advertising ID, no device identifiers transmitted |
+| **App info and performance: Diagnostics** | Yes | A problem report names the app version, the platform and its version (A.6). Google defines this type as information about the app's performance, which a version number barely is; declared to be safe. There is no automatic diagnostics reporting |
+| **Device or other IDs** | Yes | A random installation ID goes with a problem report, to limit and block abuse (A.6). Also tick the purpose **Fraud prevention, security and compliance**. No advertising ID and no hardware identifier |
 
 #### 3.2.1 Which images leave the device, and which do not
 
@@ -600,7 +604,7 @@ party's data to be uploaded on their behalf. Add it to the revision in 1.1.
 |---|---|---|
 | Is all user data encrypted in transit? | **Yes** | Every network destination is HTTPS. Verified across `lib/`: no plain `http://` endpoints other than XML namespace URIs, which are identifiers rather than requests |
 | Is data end-to-end encrypted? | **No** | Available but off by default on all three paths. See 3.4 |
-| Do you provide a way for users to request data deletion? | **Yes** | Data can be deleted in-app at any time, uninstalling removes the local database, and cloud sync files are in storage the user controls directly |
+| Do you provide a way for users to request data deletion? | **Yes** | Data can be deleted in-app at any time, uninstalling removes the local database, and cloud sync files are in storage the user controls directly. **Remove** under My reports deletes a problem report's key at once, and privacy@submersion.app takes requests about its public text |
 | Have you committed to the Play Families Policy? | **No** | Target audience is adults; see 4.4 |
 | Has your app been independently validated against a global security standard? | **No** | Do not claim this without a completed MASA audit |
 
@@ -704,7 +708,7 @@ STATISTICS AND RECORDS
 Ten pages of analysis: totals, progression, conditions, gas and more. Personal records for deepest, longest, coldest and warmest. Breakdowns by year, country, site and dive type. SAC trends, depth distribution and ascent-rate analysis.
 
 YOUR DATA, ENCRYPTED
-No server. No account. No lock-in.
+No account. No lock-in. Your logbook never goes to a Submersion server.
 - Optional encryption at rest, opened with your fingerprint, face or a passphrase
 - Optional end-to-end encrypted sync between your own devices through your own Google Drive, Dropbox or S3 storage
 - Encrypted backups, one taken automatically before every database upgrade
@@ -764,13 +768,14 @@ band is arguably accurate; it is not worth the added review surface, and
 Answer "No" to appealing to children.
 
 **Content rating questionnaire (IARC):** category "Utility, Productivity,
-Communication or Other". Expect every substantive question to be No:
+Communication or Other". Expect every substantive question except the one about user-generated content
+to be No:
 
 | Question area | Answer |
 |---|---|
 | Violence, sexual content, profanity, controlled substances | No |
 | Gambling or simulated gambling | No |
-| User-generated content shared with other users | No. There are no social features and no server to share through |
+| User-generated content shared with other users | **Yes** if the question asks whether users can share content with others; **VERIFY** against its exact wording. A problem report is published on GitHub at the user's request, and before sending the app can show titles of similar public issues. There are no other social features. This answer may change the expected rating below |
 | User communication features | No |
 | Shares user location with other users | No. Location is used in-app and, if sync is enabled, in the user's own encrypted storage. It is never shared with other users |
 | Digital purchases | No |
@@ -789,7 +794,7 @@ Expected outcome: Everyone / PEGI 3 or equivalent.
 | Health apps declaration | Not applicable. No Health Connect permissions are declared on Android |
 | News app | No |
 | COVID-19 contact tracing | No |
-| Data deletion URL | Not required. No accounts exist, so there is nothing to delete server-side |
+| Data deletion URL | Not required, as no accounts exist. A sent problem report can be removed in the app, and `PRIVACY.md` gives the address for having the public text taken down |
 
 ---
 
@@ -1085,6 +1090,15 @@ Checked because each one looked like it might be, and was not:
 | Analytics and crash reporting | None. No SDK in `pubspec.yaml` |
 | Dive gallery photo bytes | Not in the sync payload. Uploaded only through the opt-in media store (3.2.1) |
 
+### A.6 Submersion's own service, one problem report at a time
+
+| Destination | Sends | Notes |
+|---|---|---|
+| `report.submersion.app` | The report's text, app version, platform and its version, a random installation ID, a random key for the report, optionally a GitHub username | The relay (`submersion-app/report-relay`, on Cloudflare) publishes the text on GitHub and stores none of it. Sent only after a preview and explicit consent |
+
+The relay sees the IP address and keeps a keyed hash of it for less than 24
+hours. Opening **My reports** asks it whether earlier reports are still open.
+
 ## Open items
 
 Collected from the **VERIFY** markers above:
@@ -1093,6 +1107,8 @@ Collected from the **VERIFY** markers above:
 - [x] ~~Correct the encryption claims~~ Done: sync, database and media
       encryption are each optional or absent, and the Data safety form must
       not claim end-to-end encryption (1.1, 3.4)
+- [ ] Update the Data safety form for problem reports before the release that
+      offers them (3.2, A.6), and recheck the rating questionnaire (4)
 - [ ] Confirm the privacy policy is served at a public HTTPS URL (1.1)
 - [ ] Confirm 12 testers stayed opted in for 14 continuous days (1.2)
 - [x] ~~Write the tester recruitment answer~~ Drafted (2)

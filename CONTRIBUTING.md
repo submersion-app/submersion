@@ -11,7 +11,8 @@ By participating in this project, you agree to abide by our
 
 - **Report a bug** — [open an issue](https://github.com/submersion-app/submersion/issues/new/choose)
   with clear steps to reproduce, expected vs. actual behavior, and your platform
-  and app version.
+  and app version. Without a GitHub account, use **Report a problem** in the
+  app, under Settings, About, in versions that offer it.
 - **Suggest a feature** — check the [roadmap](docs/contributing/roadmap.md)
   first, then [start a discussion](https://github.com/submersion-app/submersion/discussions).
 - **Improve documentation**: the user guide is the Markdown in `docs/user/`,

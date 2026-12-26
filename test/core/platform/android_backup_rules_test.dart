@@ -15,12 +15,15 @@ void main() {
     'species_id/pack/',
     'Submersion/media_kept/',
     'Submersion/lake_offline/',
+    // Not large, but it holds this phone's installation ID and its report
+    // tokens, which a second phone must not share (issue #5979).
+    'problem_report/',
   ];
   RegExp exclude(String path) => RegExp(
     '<exclude\\s+domain="file"\\s+path="${RegExp.escape(path)}"\\s*/>',
   );
 
-  test('Android 11 and earlier leave out only the large downloads', () {
+  test('Android 11 and earlier leave out only the listed folders', () {
     final rules = File(p.join(res, 'backup_rules.xml')).readAsStringSync();
     for (final path in leftOut) {
       expect(exclude(path).allMatches(rules), hasLength(1), reason: path);

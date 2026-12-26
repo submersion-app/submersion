@@ -9,9 +9,12 @@
   they are copies of the media store's files and can be downloaded again.
   Lakes downloaded for offline use (Submersion/lake_offline/) are left out
   too: one archive can be hundreds of MB, and it is downloaded again.
+  Problem reports (problem_report/) are small, but hold an ID that belongs to
+  this phone alone, so a new phone starts its own.
 -->
 <full-backup-content>
     <exclude domain="file" path="species_id/pack/" />
+    <exclude domain="file" path="problem_report/" />
     <exclude domain="file" path="Submersion/media_kept/" />
     <exclude domain="file" path="Submersion/lake_offline/" />
 </full-backup-content>

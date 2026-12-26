@@ -67644,7 +67644,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_setUpDevice_account_note =>
-      'ダイブは選択したアカウントにのみ保存されます。Submersionは独自のサーバーを持っていません。';
+      'ダイブは選択したアカウントにのみ保存されます。Submersionのサーバーに送信されることはありません。';
 
   @override
   String get settings_setUpDevice_account_backupFile => '代わりにバックアップファイルを使う';
@@ -74616,4 +74616,238 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_conflict_field_ascentSetpointStages => '浮上時のセットポイント切り替え';
+
+  @override
+  String get problemReport_title => '問題を報告する';
+
+  @override
+  String get problemReport_kindBug => '不具合';
+
+  @override
+  String get problemReport_kindChange => '変更の要望';
+
+  @override
+  String get problemReport_fieldTitle => 'タイトル';
+
+  @override
+  String get problemReport_hintTitle => '例：インポート後に深度グラフが空になる';
+
+  @override
+  String get problemReport_fieldWhatHappened => '何が起きましたか';
+
+  @override
+  String get problemReport_fieldWhatWanted => 'どのような変更を希望しますか';
+
+  @override
+  String get problemReport_hintDescription =>
+      'ご自身の言語で書いてください。書いた文章がそのまま公開されます。';
+
+  @override
+  String get problemReport_stepsTitle => '再現手順';
+
+  @override
+  String problemReport_stepLabel(int number) {
+    return '手順 $number';
+  }
+
+  @override
+  String get problemReport_stepAdd => '手順を追加';
+
+  @override
+  String problemReport_stepRemove(int number) {
+    return '手順 $number を削除';
+  }
+
+  @override
+  String get problemReport_fieldExpected => '期待していた動作';
+
+  @override
+  String get problemReport_fieldGithub => 'GitHub ユーザー名（任意）';
+
+  @override
+  String get problemReport_helpGithub => '報告に表示され、返信があると GitHub から通知が届きます。';
+
+  @override
+  String get problemReport_errorRequired => 'この項目を入力してください';
+
+  @override
+  String problemReport_errorTooLong(int limit) {
+    return '長すぎます。上限は $limit 文字です。';
+  }
+
+  @override
+  String get problemReport_errorUsername => 'GitHub ユーザー名に使えるのは英数字とハイフンだけです';
+
+  @override
+  String get problemReport_errorUsernameUnknown =>
+      'この名前の GitHub ユーザーは存在しません。戻って修正するか、空欄にしてください。';
+
+  @override
+  String get problemReport_draftSaved => '下書きをこのデバイスに保存しました';
+
+  @override
+  String get problemReport_draftExists => '下書きあり';
+
+  @override
+  String get problemReport_useGithub => '代わりに GitHub を開く';
+
+  @override
+  String get problemReport_discard => '下書きを破棄';
+
+  @override
+  String get problemReport_discardTitle => 'この下書きを破棄しますか？';
+
+  @override
+  String get problemReport_discardBody => '書いた内容は削除されます。';
+
+  @override
+  String get problemReport_preview => 'プレビュー';
+
+  @override
+  String get problemReport_publicTitle => 'GitHub で公開される内容';
+
+  @override
+  String get problemReport_publicNote =>
+      '誰でも読むことができます。新しい Issue になるか、既存のものを選ぶとコメントになります。';
+
+  @override
+  String get problemReport_privateTitle => '公開されない内容';
+
+  @override
+  String get problemReport_privateNote =>
+      '不正利用を防ぐための、このインストールのランダムな ID と、判読できない形にした IP アドレス。IP アドレスは 24 時間以内に削除されます。';
+
+  @override
+  String get problemReport_privacyPolicy => 'プライバシーポリシー';
+
+  @override
+  String get problemReport_ageNote =>
+      '16 歳未満の場合、送信に保護者の同意が必要なことがあります。年齢は国によって異なります。';
+
+  @override
+  String get problemReport_consent => 'この報告の公開に同意します';
+
+  @override
+  String get problemReport_consentNeeded => '送信する前にチェックを入れてください';
+
+  @override
+  String get problemReport_send => '報告を送信';
+
+  @override
+  String get problemReport_sending => '報告を送信中';
+
+  @override
+  String get problemReport_similarTitle => 'すでに報告されていますか？';
+
+  @override
+  String get problemReport_similarNote =>
+      'まだ何も公開されていません。同じ問題がある場合、報告はそこにコメントとして追加されます。';
+
+  @override
+  String get problemReport_similarOpen => '開く';
+
+  @override
+  String get problemReport_similarMine => 'これが私の問題です';
+
+  @override
+  String get problemReport_sendAsNew => '新しい報告として送信';
+
+  @override
+  String get problemReport_failInvalid => '報告は受け付けられませんでした。戻って文章を確認してください。';
+
+  @override
+  String get problemReport_failRateLimited =>
+      '本日の報告数の上限に達しました。下書きは残るので、明日送信できます。';
+
+  @override
+  String get problemReport_failBlocked => 'このインストールからの報告は受け付けられなくなりました。';
+
+  @override
+  String get problemReport_failTextMismatch =>
+      'このバージョンのアプリからは報告を送信できなくなりました。アプリを更新してもう一度お試しください。下書きは残ります。';
+
+  @override
+  String get problemReport_failTargetClosed =>
+      'その Issue はすでにクローズされました。別のものを選ぶか、新しい報告として送信してください。';
+
+  @override
+  String get problemReport_failGithub =>
+      '現在 GitHub に接続できないため、報告が送信されたかどうかわかりません。数分後にもう一度お試しください。下書きは残ります。';
+
+  @override
+  String get problemReport_failNotSaved =>
+      'このデバイスに保存できなかったため、報告は送信されませんでした。ストレージの空き容量を増やしてから、もう一度お試しください。';
+
+  @override
+  String get problemReport_failOffline =>
+      '応答がなかったため、報告が送信されたかどうかわかりません。接続を確認して、もう一度お試しください。下書きは残ります。';
+
+  @override
+  String get problemReport_failUnexpected =>
+      '送信中に問題が発生したため、報告が送信されたかどうかわかりません。数分後にもう一度お試しください。下書きは残ります。';
+
+  @override
+  String get problemReport_sentTitle => '報告を送信しました';
+
+  @override
+  String problemReport_sentNew(int number) {
+    return 'GitHub で Issue #$number として公開されました。「自分の報告」からいつでも確認できます。';
+  }
+
+  @override
+  String problemReport_sentComment(int number) {
+    return 'GitHub の Issue #$number に追加されました。「自分の報告」からいつでも確認できます。';
+  }
+
+  @override
+  String get problemReport_openOnGithub => 'GitHub で開く';
+
+  @override
+  String get problemReport_linkCopied => 'リンクをコピーしました';
+
+  @override
+  String get problemReport_done => '完了';
+
+  @override
+  String get problemReport_myReports => '自分の報告';
+
+  @override
+  String get problemReport_myReportsEmpty => 'このデバイスからはまだ報告を送信していません。';
+
+  @override
+  String get problemReport_stateOpen => 'オープン';
+
+  @override
+  String get problemReport_stateClosed => 'クローズ';
+
+  @override
+  String get problemReport_statusStale => '現在の状態を読み込めませんでした。最後に確認した状態を表示しています。';
+
+  @override
+  String get problemReport_removeTitle => 'この報告を削除しますか？';
+
+  @override
+  String problemReport_removeBody(String email) {
+    return '一覧から消え、ここで状態を確認できなくなります。公開された文章は GitHub に残ります。削除を希望する場合は $email までご連絡ください。不正利用を防ぐため、Issue とこのインストールの関連付けは最長 30 日間保持されます。';
+  }
+
+  @override
+  String get problemReport_removeFailed =>
+      '報告を削除できませんでした。オンラインのときにもう一度お試しください。';
+
+  @override
+  String get problemReport_deletionNotSaved =>
+      'このデバイスに変更を保存できなかったため、削除できませんでした。ストレージの空き容量を増やしてから、もう一度お試しください。';
+
+  @override
+  String get problemReport_earlierTitle => '以前の版はすでに公開されています';
+
+  @override
+  String problemReport_earlierNote(int number) {
+    return '最初の送信は届いており、GitHub で Issue #$number として公開されています。その後の変更は送信されていません。新しい下書きとして残っています。';
+  }
+
+  @override
+  String get problemReport_discardUnconfirmed =>
+      '前回の送信に応答がなかったため、この報告はすでに公開されている可能性があります。破棄すると、ここで状況を確認したり削除したりできなくなります。';
 }
