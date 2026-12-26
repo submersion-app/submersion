@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -209,11 +210,18 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('the button stays hidden without the LAKE_MAP flag', (
-    tester,
-  ) async {
-    await tester.pumpWidget(testApp(child: const LakeMapButton()));
-    expect(find.byKey(const ValueKey('lakeMapButton')), findsNothing);
+  testWidgets('a native build offers the lake map by default', (tester) async {
+    final router = GoRouter(
+      routes: [
+        GoRoute(path: '/', builder: (_, _) => const LakeMapButton()),
+        GoRoute(path: '/sites/lakes', builder: (_, _) => const Text('lakes')),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(testAppRouter(router: router));
+    await tester.tap(find.byKey(const ValueKey('lakeMapButton')));
+    await tester.pumpAndSettle();
+    expect(find.text('lakes'), findsOneWidget);
   });
 
   group('LakeListPage', () {

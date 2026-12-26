@@ -235,6 +235,7 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             overrides: [
+              noLake,
               settingsProvider.overrideWith(
                 (ref) => TestSettingsNotifier(const AppSettings()),
               ),

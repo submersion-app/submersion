@@ -186,7 +186,7 @@ A downloaded region saves the basemap (Nautical saves its labels too), NOAA char
 
 ## 3D lake map
 
-For lakes in the app's lake data (the Swiss lakes from swisstopo's swissBATHY3D, and a few more), the **3D lake map** lets you fly freely over the lake bed and its shore. While it is new, it is only in builds that switch it on; the web version does not have it.
+For lakes in the app's lake data (the Swiss lakes from swisstopo's swissBATHY3D, and a few more), the **3D lake map** lets you fly freely over the lake bed and its shore. The web version does not have it, and a device whose graphics cannot draw it keeps the 3D seascape.
 
 **Opening it:**
 
