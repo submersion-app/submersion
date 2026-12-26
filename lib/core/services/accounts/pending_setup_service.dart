@@ -229,7 +229,9 @@ class PendingSetupService {
             kind: SetupItemKind.subscriptionPassword,
             key: 'subscription_password_${s.id}',
             label: s.label,
-            route: '/settings/media-sources/network-sources',
+            // Only a shared album asks for a password; it is listed on the
+            // Synology Photos page (issue #5984).
+            route: '/settings/media-sources/synology',
             subscriptionId: s.id,
           ),
     ];

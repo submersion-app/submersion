@@ -72603,6 +72603,51 @@ class AppLocalizationsZh extends AppLocalizations {
   String get training_flags_beachPurple_where => '美国';
 
   @override
+  String get settings_synology_title => 'Synology Photos';
+
+  @override
+  String get settings_synology_subtitle => '将 Synology NAS 上的共享相册关联到潜水';
+
+  @override
+  String get settings_synology_description =>
+      'Submersion 会关联在潜水期间拍摄的 Synology Photos 共享相册中的照片和视频。照片保留在你的 NAS 上。同时出现在多个相册中的照片只显示一次。';
+
+  @override
+  String get settings_synology_howToTitle => '如何共享相册';
+
+  @override
+  String get settings_synology_howToSteps =>
+      '在 Synology Photos 中打开相册，选择“共享”，开启共享链接并复制。密码为可选项。带标签筛选的相册（例如“潜水”）会自动收录新照片。';
+
+  @override
+  String get settings_synology_albumsTitle => '共享相册';
+
+  @override
+  String get settings_synology_emptyTitle => '尚无共享相册';
+
+  @override
+  String get settings_synology_emptySubtitle => '使用共享链接添加相册。';
+
+  @override
+  String get settings_synology_addAlbum => '添加相册';
+
+  @override
+  String get media_synologyAdd_title => '添加共享相册';
+
+  @override
+  String get media_synologyAdd_linkLabel => '共享链接';
+
+  @override
+  String get media_synologyAdd_idle => '粘贴相册的共享链接并读取。';
+
+  @override
+  String get media_synologyAdd_read => '读取';
+
+  @override
+  String get media_synologyAdd_notAShare =>
+      '这不是 Synology Photos 共享链接。请在 Synology Photos 的“共享”中复制相册链接。';
+
+  @override
   String get diveDay_title => '潜水日';
 
   @override

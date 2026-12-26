@@ -75921,6 +75921,54 @@ class AppLocalizationsHe extends AppLocalizations {
   String get training_flags_beachPurple_where => 'ארה״ב';
 
   @override
+  String get settings_synology_title => 'Synology Photos';
+
+  @override
+  String get settings_synology_subtitle =>
+      'קישור אלבומים משותפים מה-NAS של Synology שלך לצלילות';
+
+  @override
+  String get settings_synology_description =>
+      'Submersion מקשר את התמונות והסרטונים מאלבומי Synology Photos משותפים שצולמו במהלך הצלילות שלך. התמונות נשארות ב-NAS שלך. תמונה שמופיעה בכמה אלבומים מוצגת פעם אחת בלבד.';
+
+  @override
+  String get settings_synology_howToTitle => 'איך לשתף אלבום';
+
+  @override
+  String get settings_synology_howToSteps =>
+      'ב-Synology Photos פתח את האלבום, בחר שיתוף, הפעל את קישור השיתוף והעתק אותו. סיסמה היא אופציונלית. אלבום עם מסנן תגיות, כמו \"צלילה\", מוסיף תמונות חדשות בעצמו.';
+
+  @override
+  String get settings_synology_albumsTitle => 'אלבומים משותפים';
+
+  @override
+  String get settings_synology_emptyTitle => 'עדיין אין אלבום משותף';
+
+  @override
+  String get settings_synology_emptySubtitle =>
+      'הוסף אלבום באמצעות קישור השיתוף שלו.';
+
+  @override
+  String get settings_synology_addAlbum => 'הוספת אלבום';
+
+  @override
+  String get media_synologyAdd_title => 'הוספת אלבום משותף';
+
+  @override
+  String get media_synologyAdd_linkLabel => 'קישור שיתוף';
+
+  @override
+  String get media_synologyAdd_idle =>
+      'הדבק את קישור השיתוף של האלבום וקרא אותו.';
+
+  @override
+  String get media_synologyAdd_read => 'קריאה';
+
+  @override
+  String get media_synologyAdd_notAShare =>
+      'זה אינו קישור שיתוף של Synology Photos. העתק את קישור האלבום מתוך שיתוף ב-Synology Photos.';
+
+  @override
   String get diveDay_title => 'יום צלילה';
 
   @override

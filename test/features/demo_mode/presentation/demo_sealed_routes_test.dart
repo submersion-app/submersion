@@ -68,6 +68,11 @@ void main() {
       demoSealedFeatureFor('/dive-computers/abc/download'),
       DemoSealedFeature.diveComputerDownload,
     );
+    // Adds shared albums, whose photos are linked to the open logbook.
+    expect(
+      demoSealedFeatureFor('/settings/media-sources/synology'),
+      DemoSealedFeature.mediaImport,
+    );
   });
 
   test('a nav shortcut takes the seal of the page it opens (#4187)', () {

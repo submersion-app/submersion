@@ -100,6 +100,35 @@ void main() {
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
     });
 
+    testWidgets('no other link is read while an import runs', (tester) async {
+      const importing = ManifestTabCommitting(
+        ManifestTabShowingPreview(
+          url: 'https://example.com/m.json',
+          result: ManifestParseResult(
+            format: ManifestFormat.json,
+            entries: [ManifestEntry(entryKey: 'a', url: 'https://e.com/a.jpg')],
+          ),
+        ),
+      );
+      await tester.pumpWidget(wrap(seed: importing));
+      final fetchBtn = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'Fetch'),
+      );
+      expect(fetchBtn.onPressed, isNull);
+
+      await tester.enterText(
+        find.byType(TextField),
+        'https://example.com/next.json',
+      );
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(ManifestModePanel)),
+      );
+      expect(container.read(manifestTabProvider), same(importing));
+    });
+
     testWidgets('error state shows red message', (tester) async {
       await tester.pumpWidget(
         wrap(
