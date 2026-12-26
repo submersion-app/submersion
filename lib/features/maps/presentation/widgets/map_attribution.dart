@@ -18,7 +18,7 @@ import 'package:submersion/features/maps/presentation/providers/map_tile_provide
 /// [credits] are those of data the map draws beyond its tiles, shown as their
 /// sources word them.
 ///
-/// Set [clearOfFab] on a map that fills its page. The page's floating button
+/// Set [clearOfFab] on a map that fills its page or pane. The floating button
 /// covers the corner the credits otherwise sit in, so they open from the other
 /// corner when there is one, high enough that it hides no line of a popup as
 /// wide as a phone. A map inside a scrolling page or a list leaves it off: the
@@ -36,7 +36,7 @@ class MapAttribution extends ConsumerWidget {
   final bool clearOfFab;
 
   /// Lifts the last line of the popup over the floating button's top, and
-  /// leaves the credits button under the info card of a selected marker.
+  /// leaves the credits button under the card a map page raises over it.
   static const double _fabLift = Spacing.s24 + Spacing.s4;
 
   @override
