@@ -111,6 +111,7 @@ void main() {
         lakePackManifestProvider.overrideWith(
           (ref) async => lakeManifest(waters: [water]),
         ),
+        lakeCoverage(lakeManifest(waters: [water])),
         lakeOfflineStoreProvider.overrideWith((ref) async => store),
         lakeTileCacheProvider.overrideWith((ref) async => cache),
         lakeTileRepositoryProvider.overrideWith(
@@ -330,6 +331,33 @@ void main() {
     await notifier.remove(water);
     expect(await copy(), isNull);
   });
+
+  test(
+    'a corrected level outlasts the release that replaces the archive',
+    () async {
+      final water = _water();
+      await container.read(lakeDownloadsProvider.notifier).download(water);
+      Future<LakeWater?> copyUnder(LakeWater published) async {
+        final c = ProviderContainer(
+          overrides: [
+            lakeCoverage(lakeManifest(waters: [published])),
+            lakeOfflineStoreProvider.overrideWith((ref) async => store),
+          ],
+        );
+        addTearDown(c.dispose);
+        final copy = await c.read(offlineLakeCopyProvider(water.id).future);
+        return copy?.waters.single;
+      }
+
+      final corrected = water.copyWith(waterLevelM: 401);
+      expect(await copyUnder(corrected), corrected);
+      final replaced = water.copyWith(
+        waterLevelM: 402,
+        asset: water.asset.copyWith(sha256: 'c' * 64),
+      );
+      expect(await copyUnder(replaced), corrected);
+    },
+  );
 
   test('clearing the cache empties it', () async {
     final water = _water();

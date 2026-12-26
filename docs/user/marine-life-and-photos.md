@@ -99,6 +99,18 @@ Any [groups](#groups-when-you-cannot-name-the-species) you have logged are liste
 
 **Practice**, the **Species map** and **Manage catalog** are in the menu at the top of the page.
 
+#### Covers from a folder
+
+On a computer, the menu's **Covers from a folder** sets many covers at once from a folder of pictures, such as fish ID shots. Put each species' scientific name in its file name, for example `Octopus vulgaris.jpg`. Capitals, accents, numbers, other words and what separates them do not matter, so `IMG_2041_octopus-vulgaris 2.jpg` matches too.
+
+After you choose the folder, a page lists what was found in it and its subfolders (up to 5,000 photos and videos), and nothing changes until you press **Set covers**:
+
+- **Ready to set**: species with no picture yet, already ticked.
+- **Already have a picture**: the picture you have beside the new one, not ticked. Tick the ones to replace.
+- **Matched no species**: files whose names hold no scientific name in your catalog.
+
+When several files name one species, tap the one you want. If a species gets another cover while the list is open, such as from a sync, that cover is kept and the page says so. The files stay where they are and Submersion links to them, so keep the folder in place. With [Media Sync](media-sync.md) on, covers are copied to your cloud storage and show on your phone too.
+
 ### A species' page
 
 A species' page opens on a large picture of the animal. For a crop of a photo, the page shows the original photo zoomed to the animal, so it stays sharp; when the original is not on this device it shows the stored crop. Below it, a strip holds every crop of the species, one per photo, newest first. Tap one to open the photo, or the video at the moment the animal appears. Long-press (or right-click) a crop to **Use as cover**, or to **Remove cover**. Covers are yours alone and sync to your other devices.
@@ -259,7 +271,7 @@ You can add photos by pasting one or more HTTP/HTTPS URLs directly into the pick
 Per-host **credentials** can be saved under **Network sources**: enter a hostname and authentication details once, and the app attaches those credentials to every request to that host.
 
 > [!TIP]
-> **Settings > Data > Photos & videos > Photo library & sources > Network sources** lists all saved hosts, active manifest subscriptions, a cache-size indicator with a clear-cache action, and a **Scan all network media** button that re-verifies every URL-sourced photo in your library.
+> **Settings > Data > Photos & videos > Photo library & sources > Network sources** lists all saved hosts, active manifest subscriptions, a cache-size indicator with a clear-cache action, and a **Scan all network media** button that re-verifies every URL-sourced photo in your library. Images from URLs, manifest feeds and Synology shares have this cache of their own: it has no size to set, since old entries are removed on their own after a while, and the thumbnail cache under **Photos & videos > Advanced > Cache** does not include them.
 
 ---
 

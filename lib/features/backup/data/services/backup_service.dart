@@ -1875,17 +1875,6 @@ class BackupService {
     return dir;
   }
 
-  /// Get the active backups directory (custom or default), creating it if needed.
-  Future<String> getBackupsDirectory() =>
-      BackupService.resolveBackupsDirectory(_preferences);
-
-  /// Get the local backups directory, creating it if needed.
-  ///
-  /// Direct-path version bypassing the custom-location check; preserved for
-  /// existing callers that want the default location specifically.
-  Future<String> getLocalBackupsDirectory() =>
-      BackupService.resolveDefaultBackupsDirectory();
-
   // ===========================================================================
   // Private Helpers
   // ===========================================================================

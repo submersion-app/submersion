@@ -9009,6 +9009,17 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String diveLog_edit_saveAsSetDialog_leftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '自分の所有でない$count点は含まれません。',
+      one: '自分の所有でない1点は含まれません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveLog_edit_saveAsSetDialog_setName => 'セット名';
 
   @override
@@ -15175,7 +15186,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enum_equipmentStatus_spare => '予備';
 
   @override
-  String get enum_equipmentStatus_rental => 'レンタル';
+  String get enum_equipmentStatus_rental => '所有していない';
 
   @override
   String get enum_equipmentStatus_wanted => '欲しいもの';
@@ -16445,6 +16456,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String gearPassport_scan_notOwned(String name) {
+    return '$nameは「所有していない」に設定されています';
+  }
+
+  @override
   String gearPassport_scan_retired(String name) {
     return '$nameは「引退」に設定されています';
   }
@@ -17152,6 +17168,26 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipment_detail_markPurchased => '購入済みにする';
 
   @override
+  String get equipment_detail_ownItNow => '自分のものになった';
+
+  @override
+  String equipment_notOwned_from(String name) {
+    return '借用元: $name';
+  }
+
+  @override
+  String get equipment_notOwned_addTitle => '自分のものではない器材を追加';
+
+  @override
+  String get equipment_notOwned_addToDive => 'ダイビングに追加';
+
+  @override
+  String get equipment_notOwned_addFailed => '器材を追加できませんでした。もう一度お試しください。';
+
+  @override
+  String get equipment_notOwned_typeValidation => '種類を選択してください';
+
+  @override
   String get equipment_detail_serialNumberLabel => 'シリアル番号';
 
   @override
@@ -17753,8 +17789,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipment_edit_statusLabel => 'ステータス';
 
   @override
-  String get equipment_edit_statusRentalHelper =>
-      '潜るのに使うが自分のものではない器材。メンテナンス周期、場所、購入情報はありません。';
+  String get equipment_edit_statusRentalHelper => 'メンテナンス周期、場所、購入情報はありません。';
+
+  @override
+  String get equipment_edit_keepWithMyGear => '自分の器材と一緒に管理';
+
+  @override
+  String get equipment_edit_keepWithMyGear_caption =>
+      '器材リスト、セット、トリップに表示されます。オフにすると、ダイブを記録するときにだけ選べます。';
 
   @override
   String get equipment_edit_tagsLabel => 'タグ';
@@ -20751,6 +20793,103 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get marineLife_speciesPage_manageCatalogTooltip => 'カタログを管理';
+
+  @override
+  String get marineLife_coverFolder_title => 'フォルダーから表紙を設定';
+
+  @override
+  String marineLife_coverFolder_ready(int count) {
+    return '設定できます ($count)';
+  }
+
+  @override
+  String marineLife_coverFolder_covered(int count) {
+    return 'すでに写真があります ($count)';
+  }
+
+  @override
+  String marineLife_coverFolder_unmatched(int count) {
+    return '一致する種がありません ($count)';
+  }
+
+  @override
+  String marineLife_coverFolder_set(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件の表紙を設定',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marineLife_coverFolder_setting(int done, int total) {
+    return '$total 件中 $done 件を設定済み';
+  }
+
+  @override
+  String marineLife_coverFolder_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件の表紙を設定しました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marineLife_coverFolder_failed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件のファイルを使用できませんでした',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get marineLife_coverFolder_missing => 'ファイルを開けませんでした';
+
+  @override
+  String get marineLife_coverFolder_refused => '表紙を設定できませんでした';
+
+  @override
+  String get marineLife_coverFolder_changed =>
+      'このリストの作成後に、この種の表紙が変更されました。確認するにはフォルダーをもう一度選択してください。';
+
+  @override
+  String get marineLife_coverFolder_noPhotos => 'このフォルダーに写真はありません';
+
+  @override
+  String get marineLife_coverFolder_unreadable => 'このフォルダーを読み取れませんでした';
+
+  @override
+  String marineLife_coverFolder_partial(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '最初の $countString 件の写真と動画だけを読み取りました。残りは小さいフォルダーを選択してください。';
+  }
+
+  @override
+  String get marineLife_coverFolder_noMatch => '学名を含むファイル名がありません';
+
+  @override
+  String get marineLife_coverFolder_rule =>
+      'ファイル名に学名を入れてください。例: Octopus vulgaris.jpg';
+
+  @override
+  String get marineLife_coverFolder_choose => 'フォルダーを選択';
+
+  @override
+  String get marineLife_coverFolder_another => '別のフォルダーを選択';
+
+  @override
+  String get marineLife_coverFolder_current => '現在の写真';
+
+  @override
+  String get marineLife_coverFolder_replacement => '新しい写真';
 
   @override
   String get marineLife_speciesPage_sortTooltip => '並べ替え';
@@ -38826,6 +38965,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trips_list_inProgress => '進行中';
 
   @override
+  String trips_list_currentSection(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '現在のトリップ',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trips_list_pastSection => '過去のトリップ';
 
   @override
@@ -45689,6 +45838,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get attrLabel_ownership_end_date => '所有終了日';
+
+  @override
+  String get attrLabel_borrowed_from => '借用元';
 
   @override
   String get attrLabel_rechargeable => '充電式';
@@ -56272,6 +56424,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_cache_cardTitle => 'キャッシュ管理';
 
   @override
+  String get media_cache_cardDescription =>
+      'URL、マニフェストフィード、Synology の共有から読み込んだ画像です。古い項目は一定期間後に自動的に削除されるため、ここで設定するサイズはありません。';
+
+  @override
   String get media_cache_clearAction => 'キャッシュを消去';
 
   @override
@@ -58118,6 +58274,16 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String divePlanner_quickPlan_range(int min, int max, String unit) {
+    return '$minから$max $unit';
+  }
+
+  @override
+  String divePlanner_quickPlan_outOfRange(int min, int max, String unit) {
+    return 'クイックプランで指定できるのは$minから$max $unitです';
+  }
+
+  @override
   String get divePlanner_quickPlan_timeLabel => '時間：';
 
   @override
@@ -58133,7 +58299,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewSemantics(Object depth, int minutes) {
-    return 'プランのプレビュー：$depthまで潜降、潜降を含むボトムタイム$minutes分、安全停止を含む浮上';
+    return 'プランのプレビュー：$depthまで潜降、潜降を含むボトムタイム$minutes分、浮上と停止は自動計算';
   }
 
   @override
@@ -58150,7 +58316,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get divePlanner_quickPlan_previewAscent => '安全停止を含む浮上';
+  String get divePlanner_quickPlan_previewAscent => '浮上と停止は自動計算';
 
   @override
   String get divePlanner_quickPlan_create => '作成';
@@ -61141,14 +61307,14 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_mediaCache_memory_subtitle =>
-      'ギャラリーと全画面ビューアー用にメモリに保持するデコード済み画像です。すぐに反映され、このデバイスにのみ適用されます。';
+      'ギャラリーと全画面ビューアー用にメモリに保持するデコード済み画像です。すぐに反映され、このデバイスにのみ適用されます。アプリを閉じると空になります。';
 
   @override
   String get settings_mediaCache_disk_title => 'サムネイルのディスクキャッシュ';
 
   @override
   String get settings_mediaCache_disk_subtitle =>
-      'このデバイスに保存するサムネイルです。オリジナルと圧縮コピーは含まれません。';
+      'このデバイスに保存するサムネイルです。オリジナル、圧縮コピー、Synology などのネットワークソースの画像は含まれません。ネットワーク画像には「ネットワークソース」に専用のキャッシュがあります。';
 
   @override
   String get settings_mediaCache_disk_empty => 'キャッシュを空にする';
@@ -61158,6 +61324,27 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_mediaCache_disk_emptyFailed => 'サムネイルのキャッシュを空にできませんでした';
+
+  @override
+  String get settings_mediaCache_disk_partlyEmptied =>
+      '一部のサムネイルは使用中のため削除できませんでした。後でもう一度お試しください。';
+
+  @override
+  String settings_mediaCache_inUse(String size) {
+    return '使用中: $size';
+  }
+
+  @override
+  String settings_mediaCache_disk_emptiedFreed(String size) {
+    return 'サムネイルのキャッシュを空にしました（$size 解放）';
+  }
+
+  @override
+  String get settings_mediaCache_storageUsage_title => 'ストレージ使用量をすべて表示';
+
+  @override
+  String get settings_mediaCache_storageUsage_subtitle =>
+      'オリジナル、圧縮コピー、ネットワーク画像など、このデバイス上のすべて';
 
   @override
   String get media_status_transferFailed => 'アップロードに失敗しました';
@@ -65804,6 +65991,48 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get rules_picker_appendDescription => '説明に追記';
+
+  @override
+  String get rules_pickerGroup_lists => 'リスト';
+
+  @override
+  String get rules_pickerGroup_diveStats => 'ダイブと統計';
+
+  @override
+  String get rules_pickerGroup_organization => '手配';
+
+  @override
+  String get rules_pickerGroup_waterConditions => '水と海況';
+
+  @override
+  String get rules_pickerGroup_weather => '天気';
+
+  @override
+  String get rules_pickerGroup_decoComputer => '減圧とダイブコンピューター';
+
+  @override
+  String get rules_pickerGroup_rebreather => 'ダイブモードとリブリーザー';
+
+  @override
+  String get rules_pickerGroup_equipment => '器材';
+
+  @override
+  String get rules_pickerGroup_notes => 'メモ';
+
+  @override
+  String get rules_pickerGroup_location => '場所';
+
+  @override
+  String get rules_pickerGroup_site => 'ダイブサイト';
+
+  @override
+  String get rules_pickerGroup_accessSafety => 'アクセスと安全';
+
+  @override
+  String get rules_pickerGroup_description => '説明';
+
+  @override
+  String get rules_picker_noMatch => '一致するアクションはありません';
 
   @override
   String get rules_actionEditor_value => '値';
@@ -73419,6 +73648,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get lakeMap_error_noPack => '利用できる湖のデータがありません。';
 
   @override
+  String get lakeMap_pack_loading => '湖のデータを読み込んでいます…';
+
+  @override
+  String get lakeMap_pack_loadFailed => '湖のデータを読み込めませんでした。接続を確認してもう一度お試しください。';
+
+  @override
   String get lakeMap_error_unsupported => 'このデバイスでは3D湖マップを表示できません。';
 
   @override
@@ -73501,6 +73736,23 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get lakeMap_action_sites => 'ダイビングサイトへ移動';
+
+  @override
+  String get lakeMap_sources_title => 'データソース';
+
+  @override
+  String get lakeMap_sources_show => 'データソースを表示します';
+
+  @override
+  String lakeMap_sources_licence(String licence) {
+    return 'ライセンス: $licence';
+  }
+
+  @override
+  String get lakeMap_sources_dataset => 'データセット';
+
+  @override
+  String get lakeMap_sources_linkFailed => 'リンクを開けませんでした。';
 
   @override
   String get buddies_list_groupBy_none => 'なし';

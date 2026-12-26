@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:equatable/equatable.dart';
 
+import 'package:submersion/core/utils/off_isolate.dart';
+
 /// Why a lake pack manifest could not be used.
 enum LakePackManifestFailure {
   /// Not the shape this build expects.
@@ -106,6 +108,7 @@ class LakeSource extends Equatable {
     required this.attribution,
     required this.license,
     required this.url,
+    this.licenseUrl,
   });
 
   final String id;
@@ -114,22 +117,28 @@ class LakeSource extends Equatable {
   final String license;
   final Uri url;
 
+  /// The link to the licence text, when the pack names one (`licenseUrl`).
+  /// Older packs carry the link inside [license] instead.
+  final Uri? licenseUrl;
+
   LakeSource copyWith({
     String? id,
     String? name,
     String? attribution,
     String? license,
     Uri? url,
+    Uri? licenseUrl,
   }) => LakeSource(
     id: id ?? this.id,
     name: name ?? this.name,
     attribution: attribution ?? this.attribution,
     license: license ?? this.license,
     url: url ?? this.url,
+    licenseUrl: licenseUrl ?? this.licenseUrl,
   );
 
   @override
-  List<Object?> get props => [id, name, attribution, license, url];
+  List<Object?> get props => [id, name, attribution, license, url, licenseUrl];
 }
 
 /// One water body of the pack: a PMTiles archive of Terrarium-encoded
@@ -243,12 +252,18 @@ class LakePackManifest extends Equatable {
     return null;
   }
 
-  LakeWater? waterById(String id) {
+  /// Built on first use and kept: a manifest lists thousands of waters, and
+  /// the lake locator asks once per outline (issue #6033). With a duplicate
+  /// id (which [parse] rejects) the first water wins, as a scan would.
+  late final Map<String, LakeWater> _watersById = () {
+    final byId = <String, LakeWater>{};
     for (final w in waters) {
-      if (w.id == id) return w;
+      byId.putIfAbsent(w.id, () => w);
     }
-    return null;
-  }
+    return byId;
+  }();
+
+  LakeWater? waterById(String id) => _watersById[id];
 
   LakePackManifest copyWith({
     int? schemaVersion,
@@ -275,6 +290,21 @@ class LakePackManifest extends Equatable {
     waters,
     outlines,
   ];
+
+  /// [parse] on a background isolate once [source] is large enough to stall
+  /// the UI (a release manifest is over a megabyte; issue #6032), inline
+  /// below that and on the web. A [LakePackManifestException] reaches the
+  /// caller as [parse] throws it.
+  static Future<LakePackManifest> parseOffIsolate(
+    String source, {
+    bool allowLoopbackHttp = false,
+    OffIsolateRunner runner = isolateRun,
+  }) => runOffIsolate(
+    () => parse(source, allowLoopbackHttp: allowLoopbackHttp),
+    bytes: source.length,
+    isExpected: (e) => e is LakePackManifestException,
+    runner: runner,
+  );
 
   /// Throws [LakePackManifestException] when [source] is not a manifest
   /// this build can use.
@@ -411,7 +441,19 @@ LakeSource _source(Map<String, Object?> json) {
     attribution: _string(json, 'attribution'),
     license: _string(json, 'license'),
     url: _httpsUrl(json, 'url'),
+    licenseUrl: _optionalHttpsUrl(json, 'licenseUrl'),
   );
+}
+
+/// A link that only adds to what the pack says: when it is missing or no
+/// https link, it is left out and the pack stays usable.
+Uri? _optionalHttpsUrl(Map<String, Object?> json, String key) {
+  final value = json[key];
+  if (value is! String) return null;
+  final uri = Uri.tryParse(value);
+  return uri != null && uri.isScheme('https') && uri.host.isNotEmpty
+      ? uri
+      : null;
 }
 
 LakeBbox _bbox(Map<String, Object?> json) {

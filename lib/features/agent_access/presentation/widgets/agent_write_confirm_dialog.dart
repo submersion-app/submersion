@@ -262,7 +262,7 @@ class _PlanItemRow extends StatelessWidget {
     // any record's id.
     final speciesId = switch (item.entity) {
       'species' => item.id,
-      'sightings' => item.context['species_id'] as String?,
+      'sightings' || 'species_covers' => item.context['species_id'] as String?,
       _ => null,
     };
     final title = item.title;

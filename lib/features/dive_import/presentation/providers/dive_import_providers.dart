@@ -6,7 +6,6 @@ import 'package:submersion/features/equipment/data/services/dive_computer_gear_l
 import 'package:submersion/features/equipment/data/services/equipment_set_for_computer_linker.dart';
 import 'package:submersion/features/equipment/data/services/dive_equipment_defaulter.dart';
 import 'package:submersion/features/pre_dive/data/services/checklist_dive_linker.dart';
-import 'package:submersion/features/dive_import/data/services/fit_parser_service.dart';
 import 'package:submersion/features/dive_import/data/services/healthkit_service.dart';
 import 'package:submersion/features/dive_import/domain/entities/imported_dive.dart';
 import 'package:submersion/features/dive_import/domain/services/dive_matcher.dart';
@@ -39,11 +38,6 @@ final healthImportServiceProvider = Provider<HealthImportService?>((ref) {
   return ref.watch(healthKitServiceProvider);
 });
 
-/// Provider for the dive matcher service.
-final diveMatcherProvider = Provider<DiveMatcher>((ref) {
-  return const DiveMatcher();
-});
-
 /// Provider for the imported dive converter.
 final importedDiveConverterProvider = Provider<ImportedDiveConverter>((ref) {
   return const ImportedDiveConverter();
@@ -52,13 +46,6 @@ final importedDiveConverterProvider = Provider<ImportedDiveConverter>((ref) {
 // ============================================================================
 // Availability Providers
 // ============================================================================
-
-/// Whether health import is available on this platform.
-final healthImportAvailableProvider = FutureProvider<bool>((ref) async {
-  final service = ref.watch(healthImportServiceProvider);
-  if (service == null) return false;
-  return service.isAvailable();
-});
 
 /// What the platform will tell us about HealthKit read access.
 ///
@@ -227,19 +214,6 @@ class DiveImportNotifier extends StateNotifier<DiveImportState> {
   /// Clear the import state.
   void reset() {
     state = const DiveImportState();
-  }
-
-  /// Update import counts after processing.
-  void updateCounts({
-    required int imported,
-    required int merged,
-    required int skipped,
-  }) {
-    state = state.copyWith(
-      importedCount: imported,
-      mergedCount: merged,
-      skippedCount: skipped,
-    );
   }
 
   /// Check selected dives for duplicates against existing dive log.
@@ -433,30 +407,9 @@ class DiveImportNotifier extends StateNotifier<DiveImportState> {
   }
 }
 
-/// Provider for the HealthKit import state notifier.
-final healthKitImportProvider =
-    StateNotifierProvider<DiveImportNotifier, DiveImportState>((ref) {
-      final service = ref.watch(healthImportServiceProvider);
-      return DiveImportNotifier(service);
-    });
-
 // ============================================================================
 // FIT File Import Providers
 // ============================================================================
-
-/// Provider for the FIT parser service.
-final fitParserServiceProvider = Provider<FitParserService>((ref) {
-  return const FitParserService();
-});
-
-/// Provider for FIT file import state (separate from HealthKit import).
-///
-/// Uses null service since FIT import parses files directly via [loadDives]
-/// rather than fetching from a platform health API.
-final fitImportProvider =
-    StateNotifierProvider<DiveImportNotifier, DiveImportState>((ref) {
-      return DiveImportNotifier(null);
-    });
 
 // ============================================================================
 // Date Range Provider
@@ -494,21 +447,7 @@ class DateRangeNotifier extends StateNotifier<DateRangeState> {
     state = DateRangeState(startDate: start, endDate: end);
   }
 
-  void setStartDate(DateTime start) {
-    state = state.copyWith(startDate: start);
-  }
-
-  void setEndDate(DateTime end) {
-    state = state.copyWith(endDate: end);
-  }
-
   void resetToDefault() {
     state = DateRangeState.defaultRange();
   }
 }
-
-/// Provider for the import date range filter.
-final importDateRangeProvider =
-    StateNotifierProvider<DateRangeNotifier, DateRangeState>((ref) {
-      return DateRangeNotifier();
-    });

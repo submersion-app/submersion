@@ -131,7 +131,9 @@ class PdfCourseExportService {
                     pw.SizedBox(height: 10),
                     _buildInfoRow(
                       l10n.pdf_startDate,
-                      localDates.date(course.startDate),
+                      course.startDate == null
+                          ? l10n.common_placeholder_notSet
+                          : localDates.date(course.startDate!),
                     ),
                     if (course.completionDate != null)
                       _buildInfoRow(
@@ -142,6 +144,8 @@ class PdfCourseExportService {
                       l10n.pdf_status,
                       course.isCompleted
                           ? l10n.pdf_statusCompleted
+                          : course.isUndated
+                          ? l10n.trips_list_undatedSection
                           : course.isUpcoming
                           ? l10n.courses_status_upcoming
                           : l10n.pdf_statusInProgress,

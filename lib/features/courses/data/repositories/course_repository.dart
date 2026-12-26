@@ -36,6 +36,12 @@ class CourseRepository {
   CourseInstructorStore get _instructors =>
       CourseInstructorStore(_db, _syncRepository);
 
+  /// Not dated yet: neither a start nor a completion. The lists put these
+  /// first, and sort a completed course with no start by its completion, as
+  /// compareCoursesByDate does (issue #5677).
+  static Expression<bool> _undated($CoursesTable t) =>
+      t.startDate.isNull() & t.completionDate.isNull();
+
   /// [courses] with their instructors, read in one query: the stored
   /// entries, or a course's single legacy instructor when it has none.
   Future<List<domain.Course>> _withInstructors(
@@ -64,7 +70,8 @@ class CourseRepository {
     try {
       final query = _db.select(_db.courses)
         ..orderBy([
-          (t) => OrderingTerm.desc(t.startDate),
+          (t) => OrderingTerm.desc(_undated(t)),
+          (t) => OrderingTerm.desc(coalesce([t.startDate, t.completionDate])),
           (t) => OrderingTerm.asc(t.name),
         ]);
       if (ids != null) query.where((t) => t.id.isIn(ids));
@@ -120,17 +127,15 @@ class CourseRepository {
     }
   }
 
-  /// Get courses for a specific diver
-  Future<List<domain.Course>> getCoursesForDiver(String diverId) async {
-    return getAllCourses(diverId: diverId);
-  }
-
   /// Get in-progress courses (completionDate is null)
   Future<List<domain.Course>> getInProgressCourses({String? diverId}) async {
     try {
       final query = _db.select(_db.courses)
         ..where((t) => t.completionDate.isNull())
-        ..orderBy([(t) => OrderingTerm.desc(t.startDate)]);
+        ..orderBy([
+          (t) => OrderingTerm.desc(_undated(t)),
+          (t) => OrderingTerm.desc(coalesce([t.startDate, t.completionDate])),
+        ]);
 
       if (diverId != null) {
         query.where((t) => t.diverId.equals(diverId));
@@ -179,7 +184,10 @@ class CourseRepository {
     try {
       final query = _db.select(_db.courses)
         ..where((t) => t.agency.equals(agencyId))
-        ..orderBy([(t) => OrderingTerm.desc(t.startDate)]);
+        ..orderBy([
+          (t) => OrderingTerm.desc(_undated(t)),
+          (t) => OrderingTerm.desc(coalesce([t.startDate, t.completionDate])),
+        ]);
 
       if (diverId != null) {
         query.where((t) => t.diverId.equals(diverId));
@@ -197,8 +205,8 @@ class CourseRepository {
     }
   }
 
-  /// A dive's courses, the representative (`dives.course_id`) first, then by
-  /// start date, name and id (issue #2515).
+  /// A dive's courses, the representative (`dives.course_id`) first, then the
+  /// earliest first, as [DiveCourseLinks] orders them (issue #2515).
   // stats-scope-exempt: course credit is deliberate, not descriptive
   Future<List<domain.Course>> getCoursesForDive(String diveId) async {
     try {
@@ -218,7 +226,7 @@ class CourseRepository {
             )
         ) u
         ORDER BY (u.id IS (SELECT course_id FROM dives WHERE id = ?1)) DESC,
-          u.start_date, u.name, u.id
+          ${DiveCourseLinks.earliestFirstSql('u')}
       ''',
             // The second arm is a representative-only link from an older app
             // version that the seed has not reached yet.
@@ -315,7 +323,8 @@ class CourseRepository {
       WHERE (search_fold(name) LIKE ?
          OR search_fold(location) LIKE ?)
       $diverFilter
-      ORDER BY start_date DESC, name ASC
+      ORDER BY (start_date IS NULL AND completion_date IS NULL) DESC,
+        COALESCE(start_date, completion_date) DESC, name ASC
     ''', variables: variables).get();
 
     return _withInstructors(results.map(_mapQueryRowToCourse).toList());
@@ -339,7 +348,7 @@ class CourseRepository {
                 diverId: Value(course.diverId),
                 name: Value(course.name),
                 agency: Value(course.agency),
-                startDate: Value(course.startDate.millisecondsSinceEpoch),
+                startDate: Value(course.startDate?.millisecondsSinceEpoch),
                 completionDate: Value(
                   course.completionDate?.millisecondsSinceEpoch,
                 ),
@@ -405,7 +414,7 @@ class CourseRepository {
               CoursesCompanion(
                 name: Value(course.name),
                 agency: Value(course.agency),
-                startDate: Value(course.startDate.millisecondsSinceEpoch),
+                startDate: Value(course.startDate?.millisecondsSinceEpoch),
                 completionDate: Value(
                   course.completionDate?.millisecondsSinceEpoch,
                 ),
@@ -443,8 +452,8 @@ class CourseRepository {
               before?.instructorName != null ||
               before?.instructorNumber != null,
         );
-        // A dive's representative is its earliest course by start date, then
-        // name, so editing either can move it (#2515). Only a dive whose value
+        // A dive's representative is its earliest course by date, then name,
+        // so editing either can move it (#2515). Only a dive whose value
         // actually changes is stamped for sync.
         final links = await (_db.select(
           _db.diveCourses,
@@ -706,7 +715,7 @@ class CourseRepository {
       diverId: row.diverId,
       name: row.name,
       agency: row.agency,
-      startDate: DateTime.fromMillisecondsSinceEpoch(row.startDate),
+      startDate: _parseDateTime(row.startDate),
       completionDate: _parseDateTime(row.completionDate),
       instructorId: row.instructorId,
       instructorName: row.instructorName,
@@ -727,9 +736,7 @@ class CourseRepository {
       diverId: row.data['diver_id'] as String,
       name: row.data['name'] as String,
       agency: row.data['agency'] as String,
-      startDate: DateTime.fromMillisecondsSinceEpoch(
-        row.data['start_date'] as int,
-      ),
+      startDate: _parseDateTime(row.data['start_date'] as int?),
       completionDate: _parseDateTime(row.data['completion_date'] as int?),
       instructorId: row.data['instructor_id'] as String?,
       instructorName: row.data['instructor_name'] as String?,

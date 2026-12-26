@@ -209,112 +209,6 @@ void main() {
       });
     });
 
-    group('copyWithSourceFileName', () {
-      test('sets sourceFileName on copy', () {
-        const original = UddfImportResult(
-          dives: [
-            {'id': '1'},
-          ],
-          sites: [
-            {'id': 's1'},
-          ],
-        );
-
-        final copy = original.copyWithSourceFileName('export.uddf');
-
-        expect(copy.sourceFileName, 'export.uddf');
-      });
-
-      test('preserves all other fields', () {
-        const original = UddfImportResult(
-          dives: [
-            {'id': '1'},
-          ],
-          sites: [
-            {'id': 's1'},
-          ],
-          equipment: [
-            {'id': 'e1'},
-          ],
-          buddies: [
-            {'id': 'b1'},
-          ],
-          certifications: [
-            {'id': 'cert1'},
-          ],
-          diveCenters: [
-            {'id': 'dc1'},
-          ],
-          species: [
-            {'id': 'sp1'},
-          ],
-          sightings: [
-            {'id': 'sight1'},
-          ],
-          serviceRecords: [
-            {'id': 'sr1'},
-          ],
-          settings: {'key': 'value'},
-          owner: {'name': 'Test'},
-          trips: [
-            {'id': 't1'},
-          ],
-          tags: [
-            {'id': 'tag1'},
-          ],
-          customDiveTypes: [
-            {'id': 'dt1'},
-          ],
-          diveComputers: [
-            {'id': 'comp1'},
-          ],
-          equipmentSets: [
-            {'id': 'es1'},
-          ],
-          courses: [
-            {'id': 'c1'},
-          ],
-        );
-
-        final copy = original.copyWithSourceFileName('my_file.uddf');
-
-        expect(copy.sourceFileName, 'my_file.uddf');
-        expect(copy.dives, hasLength(1));
-        expect(copy.sites, hasLength(1));
-        expect(copy.equipment, hasLength(1));
-        expect(copy.buddies, hasLength(1));
-        expect(copy.certifications, hasLength(1));
-        expect(copy.diveCenters, hasLength(1));
-        expect(copy.species, hasLength(1));
-        expect(copy.sightings, hasLength(1));
-        expect(copy.serviceRecords, hasLength(1));
-        expect(copy.settings, hasLength(1));
-        expect(copy.owner, isNotNull);
-        expect(copy.trips, hasLength(1));
-        expect(copy.tags, hasLength(1));
-        expect(copy.customDiveTypes, hasLength(1));
-        expect(copy.diveComputers, hasLength(1));
-        expect(copy.equipmentSets, hasLength(1));
-        expect(copy.courses, hasLength(1));
-      });
-
-      test('can set sourceFileName to null', () {
-        const original = UddfImportResult(sourceFileName: 'old.uddf');
-
-        final copy = original.copyWithSourceFileName(null);
-
-        expect(copy.sourceFileName, isNull);
-      });
-
-      test('can replace existing sourceFileName', () {
-        const original = UddfImportResult(sourceFileName: 'old.uddf');
-
-        final copy = original.copyWithSourceFileName('new.uddf');
-
-        expect(copy.sourceFileName, 'new.uddf');
-      });
-    });
-
     group('customDiveRoles', () {
       const roleRow = {'id': 'uuid-1', 'name': 'Hekkensluiter', 'sortOrder': 9};
 
@@ -325,29 +219,9 @@ void main() {
         expect(result.totalItems, 1);
         expect(result.summary, contains('1 custom dive roles'));
       });
-
-      test('survives copyWithSourceFileName', () {
-        const result = UddfImportResult(customDiveRoles: [roleRow]);
-        final copy = result.copyWithSourceFileName('backup.uddf');
-        expect(copy.customDiveRoles, hasLength(1));
-        expect(copy.customDiveRoles.single['id'], 'uuid-1');
-      });
     });
 
     group('divesMissingSite', () {
-      test('survives copyWithSourceFileName', () {
-        // The count is what `UddfImportParser` turns into the summary's
-        // sitesUnresolved notice. A copy that dropped it would make the
-        // notice vanish for any caller that names the source file after
-        // parsing, which is the whole batch path.
-        const result = UddfImportResult(divesMissingSite: 3);
-
-        expect(
-          result.copyWithSourceFileName('backup.uddf').divesMissingSite,
-          3,
-        );
-      });
-
       test('defaults to none', () {
         expect(const UddfImportResult().divesMissingSite, 0);
       });

@@ -149,38 +149,6 @@ class ScrCalculator {
     );
   }
 
-  /// Calculate time constant for FO₂ stabilization
-  ///
-  /// tau = loopVolume / (injectionRate - vo2)
-  ///
-  /// Steady state is reached after approximately 3 time constants.
-  ///
-  /// Returns: Time constant in minutes
-  static double? calculateTimeConstant({
-    required double loopVolumeLiters,
-    required double injectionRateLpm,
-    double vo2 = defaultVo2,
-  }) {
-    if (injectionRateLpm <= vo2) return null;
-    return loopVolumeLiters / (injectionRateLpm - vo2);
-  }
-
-  /// Calculate time to reach steady-state FO₂
-  ///
-  /// Returns: Time in minutes to reach ~95% of steady-state (3 tau)
-  static double? calculateTimeToSteadyState({
-    required double loopVolumeLiters,
-    required double injectionRateLpm,
-    double vo2 = defaultVo2,
-  }) {
-    final tau = calculateTimeConstant(
-      loopVolumeLiters: loopVolumeLiters,
-      injectionRateLpm: injectionRateLpm,
-      vo2: vo2,
-    );
-    return tau != null ? tau * 3 : null;
-  }
-
   /// Calculate Maximum Operating Depth (MOD) for SCR
   ///
   /// For SCR, MOD should be calculated using the maximum loop FO₂
@@ -200,83 +168,5 @@ class ScrCalculator {
     if (maxFo2 == null || maxFo2 <= 0) return null;
 
     return maxOperatingDepthMeters(maxFo2, maxPpO2: ppO2Max);
-  }
-
-  /// Calculate minimum safe depth for SCR
-  ///
-  /// This is the depth where the minimum loop FO₂ (at hard work)
-  /// would result in hypoxic conditions (ppO₂ < 0.16 bar).
-  static double? calculateMinSafeDepth({
-    required double injectionRateLpm,
-    required double supplyO2Percent,
-    double ppO2Min = 0.16,
-    double maxVo2 = hardWorkVo2,
-  }) {
-    final minFo2 = calculateMinLoopFo2(
-      injectionRateLpm: injectionRateLpm,
-      supplyO2Percent: supplyO2Percent,
-      maxVo2: maxVo2,
-    );
-
-    if (minFo2 == null || minFo2 <= 0) return null;
-
-    // Depth where ppO₂ = ppO2Min
-    // ppO2Min = (depth/10 + 1) × minFo2
-    // depth = (ppO2Min / minFo2 - 1) × 10
-    final depth = ((ppO2Min / minFo2) - 1) * 10;
-
-    // Return 0 if depth is negative (safe at surface)
-    return depth < 0 ? 0 : depth;
-  }
-
-  /// Get recommended orifice flow rate for Drager Dolphin/Atlantis
-  ///
-  /// Common orifice configurations:
-  /// - 40% orifice: ~8 L/min
-  /// - 50% orifice: ~10 L/min
-  /// - 60% orifice: ~12 L/min
-  static double? getOrificeFlowRate(String orificeSize) {
-    switch (orificeSize.toLowerCase()) {
-      case '40':
-      case '40%':
-        return 8.0;
-      case '50':
-      case '50%':
-        return 10.0;
-      case '60':
-      case '60%':
-        return 12.0;
-      default:
-        return null;
-    }
-  }
-
-  /// Calculate loop FO₂ for PASCR (Passive Addition SCR)
-  ///
-  /// PASCR injects fresh gas on every Nth breath.
-  ///
-  /// Formula: FO₂ ≈ Fmix × ratio + Fin × (1 - ratio)
-  ///
-  /// Where:
-  /// - Fmix = supply gas O₂ fraction
-  /// - ratio = addition ratio (e.g., 0.33 for 1:3)
-  /// - Fin = inspired FO₂ (iterative, starts at supply)
-  ///
-  /// This simplified version assumes steady state.
-  static double? calculatePascrSteadyStateFo2({
-    required double supplyO2Percent,
-    required double additionRatio,
-    double vo2 = defaultVo2,
-    double rmv = 15.0, // Respiratory Minute Volume in L/min
-  }) {
-    // For PASCR, the effective injection rate is RMV × additionRatio
-    final effectiveInjectionRate = rmv * additionRatio;
-
-    // Use CMF calculation with effective injection rate
-    return calculateCmfSteadyStateFo2(
-      injectionRateLpm: effectiveInjectionRate,
-      supplyO2Percent: supplyO2Percent,
-      vo2: vo2,
-    );
   }
 }

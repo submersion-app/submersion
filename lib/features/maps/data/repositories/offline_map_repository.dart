@@ -81,20 +81,6 @@ class OfflineMapRepository {
     );
   }
 
-  /// Update a cached region (e.g., after re-download or size change).
-  Future<void> updateRegion(domain.CachedRegion region) async {
-    await (_db.update(
-      _db.cachedRegions,
-    )..where((t) => t.id.equals(region.id))).write(
-      CachedRegionsCompanion(
-        name: Value(region.name),
-        tileCount: Value(region.tileCount),
-        sizeBytes: Value(region.sizeBytes),
-        lastAccessedAt: Value(region.lastAccessedAt.millisecondsSinceEpoch),
-      ),
-    );
-  }
-
   /// Update last accessed timestamp.
   Future<void> touchRegion(String id) async {
     await (_db.update(_db.cachedRegions)..where((t) => t.id.equals(id))).write(
@@ -107,12 +93,6 @@ class OfflineMapRepository {
   /// Delete a cached region record.
   Future<void> deleteRegion(String id) async {
     await (_db.delete(_db.cachedRegions)..where((t) => t.id.equals(id))).go();
-  }
-
-  /// Get total size of all cached regions.
-  Future<int> getTotalSize() async {
-    final regions = await getAllRegions();
-    return regions.fold<int>(0, (sum, r) => sum + r.sizeBytes);
   }
 
   domain.CachedRegion _rowToEntity(CachedRegion row) {

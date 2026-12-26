@@ -338,6 +338,18 @@ whether the photo may stand for the record, and `writeCover` runs last, so the
 photo is judged against the record as the change leaves it. A create cannot
 name one, and a cover alone never runs the record's own save.
 
+A species is shared by every profile, so its cover is a record of its own:
+`species_covers`, one per diver and species, its id derived from the two.
+`media_id` takes a photo already tagged with the species, on no dive or on one
+of the diver's own, by `SpeciesCoverRepository.mayStandFor`, which shares its
+scope SQL with the read behind the Species pages. A create over an existing row
+is refused and names the row to update, at the apply as well as the preview. A
+delete is refused too: the app never deletes a cover, since a later choice
+reuses the id and would race the deletion on other devices, so setting
+`media_id` to null clears it. Choosing a photo drops the crop,
+`identification_id`, which only the app sets. After the apply, a photo kept
+with no place is queued for upload, as the app does.
+
 A reference is judged by what the record's owner sees. On a record another
 profile shares with the active one, a field in `viewerReferences` (a cover, or
 a site's `dive_type_ids`) also takes what the active profile sees, as the
@@ -626,8 +638,9 @@ per file under `data/writes/families/`:
   their sections and items.
 - Training: certifications, currency rules, settings and events, courses and
   requirements.
-- Catalogs: tags, dive types, roles, site types, species, agencies and
-  levels, presets, cylinder configs, checklist and pre-dive templates.
+- Catalogs: tags, dive types, roles, site types, species and their covers,
+  agencies and levels, presets, cylinder configs, checklist and pre-dive
+  templates.
 - Planning and views: pre-dive runs and their items, dive plans and series,
   rules, saved queries, connection maps, documents, smart albums, GPS tracks
   and routes, incidents and emergency chambers.

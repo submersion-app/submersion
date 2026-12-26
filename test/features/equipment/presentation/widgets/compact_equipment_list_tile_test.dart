@@ -4,16 +4,32 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_finding.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/presentation/providers/condition_badge_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_component_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/widgets/compact_equipment_list_tile.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_avatar.dart';
+import 'package:submersion/features/firmware/domain/firmware_catalogue.dart';
+import 'package:submersion/features/firmware/domain/firmware_status.dart';
+import 'package:submersion/features/firmware/presentation/providers/firmware_status_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/entity_list_item.dart';
 
 import '../../../../helpers/mock_providers.dart';
+
+const _firmwareUpdate = FirmwareUpdateAvailable(
+  FirmwareModel(
+    id: 'm',
+    manufacturer: 'Maker',
+    model: 'Model',
+    equipmentTypes: {EquipmentType.computer},
+    releases: [FirmwareRelease(version: '2')],
+  ),
+  [FirmwareRelease(version: '2')],
+);
 
 /// The compact equipment card lays out like the compact dive and site cards
 /// (issue #5542): the compact frame, no avatar, a one-line semibold name with
@@ -39,6 +55,8 @@ void main() {
     bool isSelected = false,
     List<Diver>? divers,
     String? activeDiverId,
+    ConditionBadge? finding,
+    bool firmwareUpdate = false,
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(400, 600);
@@ -51,6 +69,14 @@ void main() {
             (ref) async => ComponentsIndex.empty,
           ),
           activeEquipmentProvider.overrideWith((ref) async => [item]),
+          if (firmwareUpdate)
+            firmwareStatusProvider(
+              item.id,
+            ).overrideWith((ref) => _firmwareUpdate),
+          if (finding != null)
+            conditionBadgeProvider.overrideWith(
+              (ref) async => {item.id: finding},
+            ),
           settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
           if (divers != null)
             allDiversProvider.overrideWith((ref) async => divers),
@@ -115,6 +141,27 @@ void main() {
     final badge = tester.getRect(find.text('Retired'));
     expect(badge.left, greaterThan(detail.right));
     expect(badge.center.dy, inInclusiveRange(detail.top, detail.bottom));
+  });
+
+  testWidgets('gear not owned says so, over any finding left on it', (
+    tester,
+  ) async {
+    // Global search shows its gear on this card (#3326). A finding from
+    // when the item was thought owned, or a firmware release, must not take
+    // the badge, whichever way its switch is set.
+    for (final isActive in [false, true]) {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await pump(
+        tester,
+        retired.copyWith(status: EquipmentStatus.rental, isActive: isActive),
+        finding: (
+          severity: ConditionSeverity.significant,
+          rule: ConditionRuleId.values.first,
+        ),
+        firmwareUpdate: true,
+      );
+      expect(find.text('Not owned'), findsOneWidget, reason: '$isActive');
+    }
   });
 
   testWidgets('reads as one node with every line in it', (tester) async {
