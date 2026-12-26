@@ -38380,6 +38380,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trips_list_inProgress => '进行中';
 
   @override
+  String trips_list_currentSection(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '当前旅行',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trips_list_pastSection => '过往旅行';
 
   @override
@@ -72032,6 +72042,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get lakeMap_error_noPack => '没有可用的湖泊数据。';
+
+  @override
+  String get lakeMap_pack_loading => '正在加载湖泊数据…';
+
+  @override
+  String get lakeMap_pack_loadFailed => '无法加载湖泊数据。请检查网络连接后重试。';
 
   @override
   String get lakeMap_error_unsupported => '此设备无法显示3D湖泊地图。';

@@ -63801,6 +63801,12 @@ abstract class AppLocalizations {
   /// **'In progress'**
   String get trips_list_inProgress;
 
+  /// Trip list section header over trips that have started and not yet ended; count is how many such trips (a larger trip with its side trips counts once)
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Current Trip} other{Current Trips}}'**
+  String trips_list_currentSection(int count);
+
   /// No description provided for @trips_list_pastSection.
   ///
   /// In en, this message translates to:
@@ -119241,6 +119247,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No lake data is available.'**
   String get lakeMap_error_noPack;
+
+  /// Lake map and site 3D view: the lake pack (the list of lakes and their outlines) is still being downloaded, shown with a progress bar instead of "no data"
+  ///
+  /// In en, this message translates to:
+  /// **'Loading lake data…'**
+  String get lakeMap_pack_loading;
+
+  /// Lake map and site 3D view: the lake pack (the list of lakes and their outlines) could not be downloaded; shown with a Try again button
+  ///
+  /// In en, this message translates to:
+  /// **'The lake data could not be loaded. Check the connection and try again.'**
+  String get lakeMap_pack_loadFailed;
 
   /// 3D lake map: the device lacks the graphics support the 3D map needs
   ///

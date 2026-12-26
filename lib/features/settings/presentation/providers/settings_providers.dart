@@ -1387,9 +1387,6 @@ class AppSettings implements UnitFormatterSettings {
   double get gfLowDecimal => gfLow / 100.0;
   double get gfHighDecimal => gfHigh / 100.0;
 
-  /// Gradient factor string representation (e.g., "30/70")
-  String get gfDisplay => '$gfLow/$gfHigh';
-
   AppSettings copyWith({
     DepthUnit? depthUnit,
     TemperatureUnit? temperatureUnit,
@@ -4274,10 +4271,6 @@ final temperatureUnitProvider = Provider<TemperatureUnit>((ref) {
   return ref.watch(settingsProvider.select((s) => s.temperatureUnit));
 });
 
-final pressureUnitProvider = Provider<PressureUnit>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.pressureUnit));
-});
-
 /// The equation of state every gas calculation in the app runs on.
 ///
 /// Services that convert pressure to volume take this in their constructor, so
@@ -4307,10 +4300,6 @@ final preferredCurrencyCodesProvider = Provider<List<String>>((ref) {
     settingsProvider.select((s) => s.preferredCurrencyCodes.join(',')),
   );
   return key.isEmpty ? const [] : List.unmodifiable(key.split(','));
-});
-
-final altitudeUnitProvider = Provider<AltitudeUnit>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.altitudeUnit));
 });
 
 final coordinateFormatProvider = Provider<CoordinateFormat>((ref) {
@@ -4431,14 +4420,6 @@ final ascentRateCriticalProvider = Provider<double>((ref) {
   return ref.watch(settingsProvider.select((s) => s.ascentRateCritical));
 });
 
-final showCeilingOnProfileProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.showCeilingOnProfile));
-});
-
-final showDecoStopsOnProfileProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.showDecoStopsOnProfile));
-});
-
 final safetyReviewEnabledProvider = Provider<bool>((ref) {
   return ref.watch(settingsProvider.select((s) => s.safetyReviewEnabled));
 });
@@ -4455,14 +4436,6 @@ final safetyReviewDisabledRulesProvider = Provider<Set<String>>((ref) {
 
 final conditionEngineEnabledProvider = Provider<bool>((ref) {
   return ref.watch(settingsProvider.select((s) => s.conditionEngineEnabled));
-});
-
-final showAscentRateColorsProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.showAscentRateColors));
-});
-
-final showNdlOnProfileProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.showNdlOnProfile));
 });
 
 final lastStopDepthProvider = Provider<double>((ref) {
@@ -4621,10 +4594,6 @@ final decoStopIncrementProvider = Provider<double>((ref) {
 });
 
 /// Appearance settings convenience providers
-final showDepthColoredDiveCardsProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.showDepthColoredDiveCards));
-});
-
 final cardColorAttributeProvider = Provider<CardColorAttribute>((ref) {
   return ref.watch(settingsProvider.select((s) => s.cardColorAttribute));
 });
@@ -4723,94 +4692,6 @@ final firstWeekdayProvider = Provider<int?>((ref) {
   return resolveFirstWeekday(
     ref.watch(settingsProvider.select((s) => s.firstDayOfWeek)),
     ref.watch(deviceRegionProvider),
-  );
-});
-
-/// Notification settings convenience providers
-final notificationsEnabledProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.notificationsEnabled));
-});
-
-final serviceReminderDaysProvider = Provider<List<int>>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.serviceReminderDays));
-});
-
-final reminderTimeProvider = Provider<TimeOfDay>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.reminderTime));
-});
-
-/// Dive profile chart defaults convenience providers
-final defaultRightAxisMetricProvider = Provider<ProfileRightAxisMetric>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.defaultRightAxisMetric));
-});
-
-final defaultShowTemperatureProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.defaultShowTemperature));
-});
-
-final defaultShowPressureProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.defaultShowPressure));
-});
-
-final defaultShowHeartRateProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.defaultShowHeartRate));
-});
-
-final defaultShowSacProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.defaultShowSac));
-});
-
-final defaultShowEventsProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.defaultShowEvents));
-});
-
-final defaultShowPpO2Provider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.defaultShowPpO2));
-});
-
-final defaultShowPpN2Provider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.defaultShowPpN2));
-});
-
-final defaultShowPpHeProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.defaultShowPpHe));
-});
-
-final defaultShowGasDensityProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.defaultShowGasDensity));
-});
-
-final defaultShowGfProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.defaultShowGf));
-});
-
-final defaultShowSurfaceGfProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.defaultShowSurfaceGf));
-});
-
-final defaultShowMeanDepthProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.defaultShowMeanDepth));
-});
-
-final defaultShowTtsProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.defaultShowTts));
-});
-
-final defaultShowGtrProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.defaultShowGtr));
-});
-
-final defaultShowCnsProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.defaultShowCns));
-});
-
-final defaultShowOtuProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.defaultShowOtu));
-});
-
-final defaultShowGasSwitchMarkersProvider = Provider<bool>((ref) {
-  return ref.watch(
-    settingsProvider.select((s) => s.defaultShowGasSwitchMarkers),
   );
 });
 

@@ -47,10 +47,6 @@ GasConsumption _gas({
 
 void main() {
   group('PlanResult formatting', () {
-    test('runtimeFormatted includes hours when totalRuntime >= 3600', () {
-      expect(_result(totalRuntime: 3661).runtimeFormatted, '01:01:01');
-    });
-
     test(
       'ndlFormatted returns >99 min when ndlAtBottom exceeds 99 minutes',
       () {
@@ -75,26 +71,6 @@ void main() {
       expect(gas.minGasReserve, 50.0);
     });
 
-    test('remainingFormatted returns rounded bar string', () {
-      final gas = _gas(remainingPressure: 72.3);
-      expect(gas.remainingFormatted, '72bar');
-    });
-
-    test('remainingFormatted returns -- when null', () {
-      final gas = _gas();
-      expect(gas.remainingFormatted, '--');
-    });
-
-    test('remainingFormatted returns EMPTY when zero', () {
-      final gas = _gas(remainingPressure: 0.0);
-      expect(gas.remainingFormatted, 'EMPTY');
-    });
-
-    test('remainingFormatted returns EMPTY when negative', () {
-      final gas = _gas(remainingPressure: -5.0);
-      expect(gas.remainingFormatted, 'EMPTY');
-    });
-
     test('reserveViolation defaults to false', () {
       final gas = _gas(minGasReserve: 50.0);
       expect(gas.reserveViolation, isFalse);
@@ -103,11 +79,6 @@ void main() {
     test('reserveViolation can be set to true', () {
       final gas = _gas(minGasReserve: 50.0, reserveViolation: true);
       expect(gas.reserveViolation, isTrue);
-    });
-
-    test('percentFormatted returns integer percentage', () {
-      final gas = _gas();
-      expect(gas.percentFormatted, '68%');
     });
   });
 

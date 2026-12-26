@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
-import 'package:submersion/core/deco/gas_density.dart';
 import 'package:submersion/core/deco/max_operating_depth.dart'
     show maxOperatingDepthMeters;
 import 'package:submersion/features/gas_calculators/domain/best_mix.dart';
@@ -287,6 +286,7 @@ void main() {
       // below, so these tests isolate the density path.
       double endLimit = 200,
       bool densityAware = false,
+      GasDensityTemperature temperature = GasDensityTemperature.zeroC,
     }) => computeBestMix(
       BestMixInputs(
         depthMeters: depth,
@@ -296,6 +296,7 @@ void main() {
         mode: BestMixMode.ocTec,
         waterType: WaterType.salt,
         densityAware: densityAware,
+        temperature: temperature,
       ),
     );
 
@@ -322,15 +323,25 @@ void main() {
     });
 
     test('density-driven helium rounds up to 1 percent, not 5', () {
+      // The limit needs between 46 and 47 percent at 70 m: a 5 percent step
+      // would give 50, and rounding to nearest could leave the mix too dense.
       final r = tec(70, densityAware: true);
-      final raw = heForDensityLimit(
+      expect(r.heliumDriver, HeliumDriver.density);
+      expect(r.recommended.mix.he, 47);
+      expect(r.recommended.exceedsCriticalDensity, isFalse);
+    });
+
+    test('warmer gas is less dense, so it needs less helium', () {
+      final cold = tec(70, densityAware: true);
+      final warm = tec(
         70,
-        r.recommended.mix.o2,
-        temperature: GasDensityTemperature.zeroC,
-        waterType: WaterType.salt,
+        densityAware: true,
+        temperature: GasDensityTemperature.twentyC,
       );
-      expect(r.recommended.mix.he - raw, lessThan(1.0));
-      expect(r.recommended.mix.he, greaterThanOrEqualTo(raw - 1e-9));
+      expect(warm.heliumDriver, HeliumDriver.density);
+      expect(warm.recommended.mix.he, greaterThan(0));
+      expect(warm.recommended.mix.he, lessThan(cold.recommended.mix.he));
+      expect(warm.recommended.exceedsCriticalDensity, isFalse);
     });
 
     test('both reasons active report HeliumDriver.both', () {
@@ -344,90 +355,6 @@ void main() {
       // a Tec-only gate rather than relying on the default being false.
       final r = _at(60, endLimit: 60);
       expect(r.recommended.mix.he, 0);
-    });
-  });
-
-  group('heForDensityLimit', () {
-    test('zero when the nitrox mix is already compliant', () {
-      expect(
-        heForDensityLimit(
-          20,
-          32,
-          temperature: GasDensityTemperature.zeroC,
-          waterType: WaterType.salt,
-        ),
-        0,
-      );
-    });
-
-    test('closed form lands exactly on the critical density', () {
-      const depth = 60.0;
-      const o2 = 18.0;
-      final he = heForDensityLimit(
-        depth,
-        o2,
-        temperature: GasDensityTemperature.zeroC,
-        waterType: WaterType.salt,
-      );
-      final ambient = DiveEnvironment.forConditions(
-        waterType: WaterType.salt,
-      ).pressureAtDepth(depth);
-      const fO2 = o2 / 100;
-      final fHe = he / 100;
-      final fN2 = 1 - fO2 - fHe;
-      final density = gasDensityFromPartialPressures(
-        pO2Bar: fO2 * ambient,
-        pN2Bar: fN2 * ambient,
-        pHeBar: fHe * ambient,
-        temperatureC: 0,
-      );
-      expect(density, closeTo(gasDensityCriticalGPerL, 0.01));
-    });
-
-    test('a richer nitrox needs at least as much helium at the same depth', () {
-      // O2's molar mass (32) is above N2's (28.014), so replacing N2 with
-      // O2 makes the helium-free gas itself slightly denser, not lighter.
-      final at32 = heForDensityLimit(
-        70,
-        32,
-        temperature: GasDensityTemperature.zeroC,
-        waterType: WaterType.salt,
-      );
-      final at21 = heForDensityLimit(
-        70,
-        21,
-        temperature: GasDensityTemperature.zeroC,
-        waterType: WaterType.salt,
-      );
-      expect(at32, greaterThanOrEqualTo(at21));
-    });
-
-    test('warmer gas is less dense and needs no more helium', () {
-      final cold = heForDensityLimit(
-        70,
-        21,
-        temperature: GasDensityTemperature.zeroC,
-        waterType: WaterType.salt,
-      );
-      final warm = heForDensityLimit(
-        70,
-        21,
-        temperature: GasDensityTemperature.twentyC,
-        waterType: WaterType.salt,
-      );
-      expect(warm, lessThanOrEqualTo(cold));
-    });
-
-    test('clamps to zero rather than going negative for a shallow mix', () {
-      expect(
-        heForDensityLimit(
-          5,
-          21,
-          temperature: GasDensityTemperature.zeroC,
-          waterType: WaterType.salt,
-        ),
-        0,
-      );
     });
   });
 

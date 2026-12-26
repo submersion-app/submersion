@@ -114,6 +114,63 @@ void main() {
     await file.writeAsBytes(bytes.sublist(0, bytes.length ~/ 2));
   }
 
+  test('the kept entry follows a level corrected for its archive', () async {
+    await open().download(older, manifest: _manifestFor(older));
+    final corrected = older.copyWith(waterLevelM: 401);
+    await open().refreshEntry(corrected, manifest: _manifestFor(corrected));
+    expect(await open().copyOf(older.id), corrected);
+    // Another archive's level says nothing about this copy.
+    await open().refreshEntry(newer, manifest: _manifestFor(newer));
+    expect(await open().copyOf(older.id), corrected);
+    expect(await fileOf(newer, '.json').exists(), isFalse);
+  });
+
+  test('a wrong published size does not cost the diver a good copy', () async {
+    await open().download(older, manifest: _manifestFor(older));
+    final wrongSize = older.copyWith(
+      asset: older.asset.copyWith(size: older.asset.size + 1),
+    );
+    final store = open();
+    await store.refreshEntry(wrongSize, manifest: _manifestFor(wrongSize));
+    expect(await fileOf(older).exists(), isTrue);
+    expect(await store.copyOf(older.id), wrongSize);
+    // The view reads the published water: from the copy, not the network.
+    var remote = 0;
+    final repo = repositoryOn(store, onRemote: () => remote++);
+    final tile = await repo.tile(wrongSize, 1, 1, 0);
+    expect(String.fromCharCodes(tile!), 'tile 1/1/0');
+    expect(remote, 0);
+    await repo.close();
+  });
+
+  test('a copy cut short after it was checked is still dropped', () async {
+    final store = open();
+    await store.download(older, manifest: _manifestFor(older));
+    expect(await store.fileFor(older), isNotNull);
+    await cutShort(fileOf(older));
+    expect(await store.fileFor(older), isNull);
+    expect(await fileOf(older).exists(), isFalse);
+  });
+
+  test('a lake removed while its entry is corrected stays removed', () async {
+    final corrected = older.copyWith(waterLevelM: 401);
+    // The removal starts at a different step of the correction each time.
+    for (var steps = 0; steps < 40; steps++) {
+      final store = open();
+      await store.download(older, manifest: _manifestFor(older));
+      final correcting = store.refreshEntry(
+        corrected,
+        manifest: _manifestFor(corrected),
+      );
+      for (var i = 0; i < steps; i++) {
+        await Future<void>.delayed(Duration.zero);
+      }
+      await store.remove(older);
+      await correcting;
+      expect(await root.list().toList(), isEmpty, reason: 'after $steps steps');
+    }
+  });
+
   test('a copy cut short is dropped, and the lake read over the network '
       'again', () async {
     await open().download(older, manifest: _manifestFor(older));

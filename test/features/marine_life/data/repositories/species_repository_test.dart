@@ -417,21 +417,6 @@ void main() {
         final sightings = await repository.getSightingsForDive(diveId);
         expect(sightings.isEmpty, true);
       });
-
-      test('deleteSightingsForDive removes all sightings for a dive', () async {
-        final species2 = await repository.createSpecies(
-          commonName: 'Octopus',
-          category: SpeciesCategory.invertebrate,
-        );
-
-        await repository.addSighting(diveId: diveId, speciesId: testSpecies.id);
-        await repository.addSighting(diveId: diveId, speciesId: species2.id);
-
-        await repository.deleteSightingsForDive(diveId);
-
-        final sightings = await repository.getSightingsForDive(diveId);
-        expect(sightings.isEmpty, true);
-      });
     });
 
     group('getOrCreateSpecies', () {

@@ -85,9 +85,6 @@ class RestoreJournal {
 
   String get asidePath => '$dbPath.pre-restore';
 
-  /// The aside copy and its sidecars, in the order a cleanup deletes them.
-  List<String> get asideFiles => _withSidecars(asidePath);
-
   bool get hasMarker => File(markerPath).existsSync();
 
   /// The aside copy while a restore is unsettled (the marker is present, or

@@ -44,12 +44,6 @@ final deviceDescriptorsProvider = FutureProvider<List<pigeon.DeviceDescriptor>>(
   },
 );
 
-/// Provider for the libdivecomputer version string.
-final libdcVersionProvider = FutureProvider<String>((ref) async {
-  final service = ref.watch(diveComputerServiceProvider);
-  return service.getVersion();
-});
-
 /// Provider for USB-capable device models derived from descriptors.
 ///
 /// Sorted by manufacturer, then model, then model code. libdivecomputer's
@@ -499,31 +493,6 @@ class DiscoveryNotifier extends StateNotifier<DiscoveryState> {
   /// about to be downloaded from.
   void clearSelectedDevice() {
     state = state.copyWith(clearDevice: true);
-  }
-
-  /// Set a custom name for the device.
-  void setCustomName(String name) {
-    state = state.copyWith(customDeviceName: name);
-  }
-
-  /// Advance to the download step.
-  ///
-  /// In the libdivecomputer flow, connection is handled internally
-  /// during download. This just advances the wizard step.
-  Future<bool> connectToDevice() async {
-    if (state.selectedDevice == null) return false;
-    state = state.copyWith(currentStep: DiscoveryStep.download);
-    return true;
-  }
-
-  /// Move to the summary step.
-  void goToSummary() {
-    state = state.copyWith(currentStep: DiscoveryStep.summary);
-  }
-
-  /// Go to a specific step.
-  void goToStep(DiscoveryStep step) {
-    state = state.copyWith(currentStep: step);
   }
 
   /// Go back one step.

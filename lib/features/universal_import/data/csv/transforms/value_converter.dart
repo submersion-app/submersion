@@ -51,40 +51,6 @@ class ValueConverter {
   }
 
   // ---------------------------------------------------------------------------
-  /// Parse a duration string according to [format].
-  ///
-  /// - [DurationFormat.minutes]: treats [raw] as a decimal number of minutes.
-  /// - [DurationFormat.hms]: expects colon-separated M:SS or H:MM:SS.
-  ///
-  /// Returns null when [raw] is null, empty, or unparseable.
-  Duration? parseDuration(String? raw, DurationFormat format) {
-    if (raw == null || raw.trim().isEmpty) return null;
-    final s = raw.trim();
-
-    switch (format) {
-      case DurationFormat.minutes:
-        final minutes = double.tryParse(s);
-        if (minutes == null) return null;
-        return Duration(seconds: (minutes * 60).round());
-
-      case DurationFormat.hms:
-        final parts = s.split(':');
-        if (parts.length == 2) {
-          final a = int.tryParse(parts[0]);
-          final b = int.tryParse(parts[1]);
-          if (a == null || b == null) return null;
-          // Two-part format is always M:SS (minutes:seconds).
-          return Duration(minutes: a, seconds: b);
-        } else if (parts.length == 3) {
-          final h = int.tryParse(parts[0]);
-          final m = int.tryParse(parts[1]);
-          final sec = int.tryParse(parts[2]);
-          if (h == null || m == null || sec == null) return null;
-          return Duration(hours: h, minutes: m, seconds: sec);
-        }
-        return null;
-    }
-  }
 
   // ---------------------------------------------------------------------------
   /// Parse a duration however a dive log or spreadsheet wrote it (#1809).
@@ -639,61 +605,6 @@ class ValueTransformService {
   }
 
   // ======================== Auto-Inference ========================
-
-  /// Infer whether depth values are likely in feet (imperial) based on
-  /// sample values and column name hints.
-  ///
-  /// Heuristic: values > 100 with "ft" or "feet" in header suggest imperial.
-  static bool isLikelyFeet(List<String> sampleValues, String columnName) {
-    final lower = columnName.toLowerCase();
-    if (lower.contains('ft') || lower.contains('feet')) return true;
-    if (lower.contains('meter') || lower.contains('m)')) return false;
-
-    // Check if values look like feet (> 100 for recreational dives)
-    final values = sampleValues
-        .map((v) => double.tryParse(v.replaceAll(RegExp(r'[^\d.-]'), '')))
-        .whereType<double>()
-        .toList();
-    if (values.isEmpty) return false;
-
-    // If most values are > 100, likely feet
-    final overHundred = values.where((v) => v > 100).length;
-    return overHundred > values.length / 2;
-  }
-
-  /// Infer whether temperature values are likely Fahrenheit.
-  static bool isLikelyFahrenheit(List<String> sampleValues, String columnName) {
-    final lower = columnName.toLowerCase();
-    if (lower.contains('f)') || lower.contains('fahrenheit')) return true;
-    if (lower.contains('c)') || lower.contains('celsius')) return false;
-
-    final values = sampleValues
-        .map((v) => double.tryParse(v.replaceAll(RegExp(r'[^\d.-]'), '')))
-        .whereType<double>()
-        .toList();
-    if (values.isEmpty) return false;
-
-    // Water temps > 50 are likely Fahrenheit
-    final overFifty = values.where((v) => v > 50).length;
-    return overFifty > values.length / 2;
-  }
-
-  /// Infer whether pressure values are likely PSI.
-  static bool isLikelyPsi(List<String> sampleValues, String columnName) {
-    final lower = columnName.toLowerCase();
-    if (lower.contains('psi')) return true;
-    if (lower.contains('bar')) return false;
-
-    final values = sampleValues
-        .map((v) => double.tryParse(v.replaceAll(RegExp(r'[^\d.-]'), '')))
-        .whereType<double>()
-        .toList();
-    if (values.isEmpty) return false;
-
-    // Pressures > 500 are likely PSI (common range 2000-3500 psi vs 200-300 bar)
-    final overFiveHundred = values.where((v) => v > 500).length;
-    return overFiveHundred > values.length / 2;
-  }
 
   // ======================== Helpers ========================
 

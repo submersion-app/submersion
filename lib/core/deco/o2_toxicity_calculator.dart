@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:submersion/core/deco/constants/buhlmann_coefficients.dart';
 import 'package:submersion/core/deco/entities/cns_calculation_method.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/core/deco/entities/o2_exposure.dart';
@@ -59,30 +58,6 @@ class O2ToxicityCalculator {
   /// Returns MOD in meters.
   static double calculateMod(double o2Fraction, {double maxPpO2 = 1.4}) =>
       maxOperatingDepthMeters(o2Fraction, maxPpO2: maxPpO2);
-
-  /// Calculate the Equivalent Narcotic Depth (END) for a gas.
-  ///
-  /// [depthMeters] is the actual depth in meters.
-  /// [n2Fraction] is the nitrogen fraction (0.0-1.0).
-  /// [heFraction] is the helium fraction (0.0-1.0), default 0.0.
-  /// [o2Narcotic] when true, treats O2 as narcotic (all non-He gas is
-  /// narcotic). When false (default), only N2 is considered narcotic.
-  /// Returns END in meters.
-  static double calculateEnd(
-    double depthMeters,
-    double n2Fraction, {
-    double heFraction = 0.0,
-    bool o2Narcotic = false,
-  }) {
-    final ambientPressure = 1.0 + (depthMeters / 10.0);
-    if (o2Narcotic) {
-      final narcoticFraction = 1.0 - heFraction;
-      return ((ambientPressure * narcoticFraction) - 1.0) * 10.0;
-    } else {
-      final n2Pressure = ambientPressure * n2Fraction;
-      return (n2Pressure / airN2Fraction - 1.0) * 10.0;
-    }
-  }
 
   /// Get CNS% accumulation rate per minute at given ppO2.
   ///
@@ -164,80 +139,6 @@ class O2ToxicityCalculator {
     }
 
     final peak = peakPpO2(calculatePpO2Curve(depths, o2Fraction), depths);
-
-    return O2Exposure(
-      cnsStart: startCns,
-      cnsEnd: startCns + totalCns,
-      otu: totalOtu,
-      maxPpO2: peak.ppO2,
-      maxPpO2Depth: peak.depth,
-      timeAboveWarning: timeAboveWarning,
-      timeAboveCritical: timeAboveCritical,
-      warningThreshold: ppO2WarningThreshold,
-      criticalThreshold: ppO2CriticalThreshold,
-    );
-  }
-
-  /// Calculate oxygen exposure with multiple gases (gas switches).
-  ///
-  /// [depths] is a list of depths in meters.
-  /// [timestamps] is a list of timestamps in seconds.
-  /// [gasSwitches] maps timestamp to new O2 fraction.
-  /// [initialO2Fraction] is the starting gas O2 fraction.
-  /// [startCns] is the starting CNS% (from previous dives).
-  O2Exposure calculateMultiGasExposure({
-    required List<double> depths,
-    required List<int> timestamps,
-    required Map<int, double> gasSwitches,
-    required double initialO2Fraction,
-    double startCns = 0.0,
-  }) {
-    if (depths.length != timestamps.length || depths.isEmpty) {
-      return O2Exposure(cnsStart: startCns, cnsEnd: startCns);
-    }
-
-    double totalCns = 0.0;
-    double totalOtu = 0.0;
-    int timeAboveWarning = 0;
-    int timeAboveCritical = 0;
-    double currentO2Fraction =
-        gasSwitches[timestamps.first] ?? initialO2Fraction;
-    final sampledPpO2s = <double>[];
-    final sampledDepths = <double>[];
-
-    void sampleCurrentGas(double depth) {
-      sampledPpO2s.add(_ppO2At(depth, currentO2Fraction));
-      sampledDepths.add(depth);
-    }
-
-    sampleCurrentGas(depths.first);
-
-    for (int i = 1; i < depths.length; i++) {
-      sampleCurrentGas(depths[i]);
-
-      final avgDepth = (depths[i - 1] + depths[i]) / 2.0;
-      final duration = timestamps[i] - timestamps[i - 1];
-
-      final ppO2 = _ppO2At(avgDepth, currentO2Fraction);
-
-      totalCns += calculateCnsForSegment(ppO2, duration);
-      totalOtu += _calculateOtu(ppO2, duration);
-
-      if (ppO2 > ppO2CriticalThreshold) {
-        timeAboveCritical += duration;
-        timeAboveWarning += duration;
-      } else if (ppO2 > ppO2WarningThreshold) {
-        timeAboveWarning += duration;
-      }
-
-      // A switch at this sample takes effect from here on
-      if (gasSwitches.containsKey(timestamps[i])) {
-        currentO2Fraction = gasSwitches[timestamps[i]]!;
-        sampleCurrentGas(depths[i]);
-      }
-    }
-
-    final peak = peakPpO2(sampledPpO2s, sampledDepths);
 
     return O2Exposure(
       cnsStart: startCns,
@@ -342,38 +243,6 @@ class O2ToxicityCalculator {
 
     // Calculate ppO2 at each depth using the loop FO2
     return depths.map((depth) => _ppO2At(depth, loopFo2)).toList();
-  }
-
-  /// Calculate CNS recovery after surface interval.
-  ///
-  /// [currentCns] is the current CNS%.
-  /// [surfaceIntervalMinutes] is time at surface in minutes.
-  /// Returns remaining CNS%.
-  double calculateCnsRecovery(double currentCns, int surfaceIntervalMinutes) {
-    return CnsTable.cnsAfterSurfaceInterval(currentCns, surfaceIntervalMinutes);
-  }
-
-  /// Check if ppO2 is safe for the given depth and gas.
-  ///
-  /// Returns true if ppO2 is at or below the warning threshold.
-  bool isPpO2Safe(double depthMeters, double o2Fraction) {
-    final ppO2 = _ppO2At(depthMeters, o2Fraction);
-    return ppO2 <= ppO2WarningThreshold;
-  }
-
-  /// Get ppO2 status for display.
-  PpO2Status getPpO2Status(double ppO2) {
-    if (ppO2 <= 0.5) return PpO2Status.low;
-    if (ppO2 <= ppO2WarningThreshold) return PpO2Status.safe;
-    if (ppO2 <= ppO2CriticalThreshold) return PpO2Status.warning;
-    return PpO2Status.critical;
-  }
-
-  /// Get CNS status for display.
-  CnsStatus getCnsStatus(double cns) {
-    if (cns < cnsWarningThreshold) return CnsStatus.safe;
-    if (cns < 100) return CnsStatus.warning;
-    return CnsStatus.critical;
   }
 }
 

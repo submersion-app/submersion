@@ -41,10 +41,11 @@ class LakeFlyRequests extends ChangeNotifier {
 }
 
 /// Where the view stands: still starting (until the first terrain shows),
-/// drawing, stuck because its first tiles keep failing (the archive out of
-/// reach; the view keeps retrying and moves on to [ready] if they arrive),
-/// or unable to draw at all.
-enum LakeViewStatus { starting, ready, failed, unsupported }
+/// drawing, without any terrain to draw where the camera looks, stuck because
+/// its first tiles keep failing (the archive out of reach; the view keeps
+/// retrying), or unable to draw at all. From [empty] and [failed] it moves on
+/// to [ready] if terrain turns up.
+enum LakeViewStatus { starting, ready, empty, failed, unsupported }
 
 /// Free flight over one lake of the lake pack (issue #5327).
 ///
@@ -77,6 +78,7 @@ class LakeTerrainView extends StatefulWidget {
     required this.markerBuilder,
     this.onFeatureTap,
     this.onStatus,
+    this.tilesLoading,
     this.homeRequests,
     this.flyRequests,
     this.paths = const [],
@@ -105,6 +107,10 @@ class LakeTerrainView extends StatefulWidget {
   /// See [LakeMarkerLayer.onFeatureTap].
   final ValueChanged<LakeMarker>? onFeatureTap;
   final ValueChanged<LakeViewStatus>? onStatus;
+
+  /// Set to whether tiles are on their way, every frame it changes; a host
+  /// shows it with a LakeTileActivity.
+  final ValueNotifier<bool>? tilesLoading;
 
   /// Each notification puts the camera back on its start pose.
   final Listenable? homeRequests;
@@ -400,6 +406,10 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
     t.applyReady();
     // The update may have changed which tiles are drawn.
     camera.constrain();
+    final tilesLoading = widget.tilesLoading;
+    if (tilesLoading != null && tilesLoading.value != t.busy) {
+      tilesLoading.value = t.busy;
+    }
     final cameraComponent = _cameraComponent;
     if (cameraComponent != null) {
       _paths?.update(cameraComponent.toCamera(), _viewport);
@@ -408,6 +418,8 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
       switch (t.firstView) {
         case FirstViewState.drawn:
           _setStatus(LakeViewStatus.ready);
+        case FirstViewState.empty:
+          _setStatus(LakeViewStatus.empty);
         case FirstViewState.stalled:
           _setStatus(LakeViewStatus.failed);
         case FirstViewState.loading:
