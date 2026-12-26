@@ -542,6 +542,7 @@ String _statusText(
     ),
   },
   LabelsStatusLine.originalFailed => l10n.media_labels_originalFailed,
+  LabelsStatusLine.originalUnreadable => l10n.media_labels_originalUnreadable,
   LabelsStatusLine.found => l10n.media_labels_statusFound(model.found),
   LabelsStatusLine.partlyFound => l10n.media_labels_statusPartlyFound(
     model.found,

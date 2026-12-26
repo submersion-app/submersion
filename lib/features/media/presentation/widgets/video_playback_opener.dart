@@ -106,9 +106,10 @@ class VideoPlaybackOpener {
   /// Where the watched player last was, and whether it was playing, from
   /// its last value without an error. An error replaces a controller's
   /// whole value (`VideoPlayerValue.erroneous`: position zero, paused), so
-  /// the failed player itself no longer knows.
-  Duration _lastPosition = Duration.zero;
-  bool _lastPlaying = false;
+  /// the failed player itself no longer knows. Null when none has been
+  /// watched.
+  ({Duration at, bool play})? get lastSeen => _lastSeen;
+  ({Duration at, bool play})? _lastSeen;
 
   /// Completed by [dispose]: an address that arrives afterwards is let go at
   /// once, and a player still opening is waited for no longer.
@@ -178,19 +179,23 @@ class VideoPlaybackOpener {
   /// fails, it is reopened as [reopenAfterError] says and [onReplaced] gets
   /// the new player, which is followed in turn, or null when none could be
   /// opened. The failed player is released once [onReplaced] returns; after
-  /// [dispose] it is the caller's, and a player reopened too late is
-  /// released here. A file is not followed: it has no link to go stale.
+  /// [dispose], [onReplaced]'s own included, it is the caller's, and a
+  /// player reopened too late is released here.
+  ///
+  /// A file has no link to go stale, so it is followed only when
+  /// [followFile]: its failure then gives [onReplaced] null, for a caller
+  /// with something else to play.
   void watch(
     VideoPlayerController controller, {
     required void Function(VideoPlayerController? next) onReplaced,
+    bool followFile = false,
   }) {
-    if (_disposed || playback is! StreamPlayback) return;
+    if (_disposed || !(followFile || playback is StreamPlayback)) return;
     _unwatch();
     void onValue() {
       final value = controller.value;
       if (!value.hasError) {
-        _lastPosition = value.position;
-        _lastPlaying = value.isPlaying;
+        _lastSeen = (at: value.position, play: value.isPlaying);
         return;
       }
       _unwatch();
@@ -217,8 +222,9 @@ class VideoPlaybackOpener {
     final current = _candidate;
     if (current == null) return null;
     final value = failed.value;
-    final position = value.hasError ? _lastPosition : value.position;
-    final wasPlaying = value.hasError ? _lastPlaying : value.isPlaying;
+    final (at: position, play: wasPlaying) = value.hasError
+        ? _lastSeen ?? (at: Duration.zero, play: false)
+        : (at: value.position, play: value.isPlaying);
     final resumedAt = _resumedAt;
     StreamCandidate? candidate = resumedAt != null && position <= resumedAt
         ? _after(current)
@@ -289,6 +295,7 @@ class VideoPlaybackOpener {
       return;
     }
     onReplaced(next);
+    if (_disposed) return;
     _release(failed);
     if (next != null) watch(next, onReplaced: onReplaced);
   }

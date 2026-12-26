@@ -62957,6 +62957,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get media_labels_originalFailed => 'No se pudo descargar el original';
 
   @override
+  String get media_labels_originalUnreadable =>
+      'No se pudo analizar el original';
+
+  @override
   String get media_labels_originalConfirmTitle => '¿Descargar el original?';
 
   @override

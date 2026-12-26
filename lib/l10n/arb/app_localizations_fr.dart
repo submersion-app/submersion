@@ -63032,6 +63032,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de télécharger l\'original';
 
   @override
+  String get media_labels_originalUnreadable =>
+      'Impossible d\'analyser l\'original';
+
+  @override
   String get media_labels_originalConfirmTitle => 'Télécharger l\'original ?';
 
   @override

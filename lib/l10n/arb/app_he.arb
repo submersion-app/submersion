@@ -18201,6 +18201,7 @@
   "media_labels_stopOriginal": "עצירת הורדת המקור",
   "media_labels_statusOriginalWaiting": "ממתין להורדת המקור",
   "media_labels_originalFailed": "לא ניתן היה להוריד את המקור",
+  "media_labels_originalUnreadable": "לא ניתן היה לנתח את המקור",
   "media_labels_originalConfirmTitle": "להוריד את המקור?",
   "media_labels_originalConfirmBody": "אין חיבור ל-Wi-Fi. גודל המקור הוא {size}.",
   "media_labels_originalConfirmBodyNoSize": "אין חיבור ל-Wi-Fi, וגודל המקור אינו ידוע.",

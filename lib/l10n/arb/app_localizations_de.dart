@@ -62765,6 +62765,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das Original konnte nicht geladen werden';
 
   @override
+  String get media_labels_originalUnreadable =>
+      'Das Original konnte nicht analysiert werden';
+
+  @override
   String get media_labels_originalConfirmTitle => 'Original laden?';
 
   @override

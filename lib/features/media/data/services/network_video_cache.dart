@@ -118,10 +118,16 @@ class NetworkVideoCache {
       File(p.join((await _directory()).path, fileNameOf(url)));
 
   /// The file holding the video at [url] when it is here; null otherwise,
-  /// and nothing is downloaded.
+  /// one that could not be looked for included, and nothing is downloaded.
   Future<String?> pathIfHere(Uri url) async {
-    final file = await cachedFileOf(url);
-    return await file.exists() && await file.length() > 0 ? file.path : null;
+    try {
+      final file = await cachedFileOf(url);
+      return await file.exists() && await file.length() > 0 ? file.path : null;
+    } on Object catch (e) {
+      // Cleaned up between the two checks, or the cache is out of reach.
+      _log.debug('Could not look for a cached video', error: e);
+      return null;
+    }
   }
 
   /// The name the video at [url] is kept under, so a path can be told for
@@ -263,6 +269,7 @@ class NetworkVideoCache {
         return null;
       }
       await dir.create(recursive: true);
+      await _clearLeftovers(dir);
       final sink = source.openWrite();
       try {
         await _body(response).pipe(sink);
@@ -312,6 +319,7 @@ class NetworkVideoCache {
     final transfer = _transfers[key] = CancellableTransfer(onProgress: _tell);
     _tell();
     try {
+      await transfer.race(_clearLeftovers(dir));
       final headers =
           await transfer.race(_headersFor(url)) ?? const <String, String>{};
       final response = await transfer.race(
@@ -329,7 +337,9 @@ class NetworkVideoCache {
           response.statusCode >= 300 ||
           type.contains('json') ||
           type.contains('html')) {
-        await _body(response).drain<void>();
+        // Not read to its end: that could take as long as the server likes,
+        // with nobody able to cancel it.
+        letGoUnread(response);
         _log.warning(
           'Video download refused for ${url.host}: '
           'HTTP ${response.statusCode}, $type',
@@ -367,6 +377,33 @@ class NetworkVideoCache {
   }
 
   void _tell() => _changes.add(null);
+
+  /// How long after its last write a partial file is taken for one an
+  /// earlier run left behind.
+  static const _leftoverAge = Duration(days: 1);
+
+  /// Deletes the partial files of downloads cut off by the app closing,
+  /// which can be several GB each. One a download here is writing stays, and
+  /// so does one written to lately: another copy of the app may have it.
+  /// Never throws.
+  Future<void> _clearLeftovers(Directory dir) async {
+    try {
+      final before = DateTime.now().subtract(_leftoverAge);
+      for (final e in await dir.list().toList()) {
+        if (e is! File || !e.path.endsWith('.part')) continue;
+        if (_downloads.containsKey(p.basename(e.path).split('.').first)) {
+          continue;
+        }
+        try {
+          if ((await e.stat()).modified.isBefore(before)) await e.delete();
+        } on FileSystemException catch (e) {
+          _log.debug('Video cache kept a partial file: ${e.message}');
+        }
+      }
+    } on Object catch (e) {
+      _log.warning('Clearing partial videos failed: $e');
+    }
+  }
 
   /// The cleanup running now; the next one waits for it.
   Future<void> _evicting = Future<void>.value();

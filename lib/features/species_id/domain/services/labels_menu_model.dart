@@ -67,6 +67,9 @@ enum LabelsStatusLine {
 
   /// The original could not be downloaded, so nothing was scanned.
   originalFailed,
+
+  /// The original is here, but this device cannot decode it.
+  originalUnreadable,
   found,
 
   /// Looked at only in part (issue #4958): what was found so far, and that
@@ -138,7 +141,10 @@ LabelsMenuModel labelsMenuModel({
     );
   }
   final line = switch (state) {
-    _ when original is OriginalScanFailed => LabelsStatusLine.originalFailed,
+    _ when original is OriginalScanFailed =>
+      original.unreadable
+          ? LabelsStatusLine.originalUnreadable
+          : LabelsStatusLine.originalFailed,
     MediaAnalysisState.noModel => LabelsStatusLine.noModel,
     MediaAnalysisState.notAnalysed => LabelsStatusLine.notAnalysed,
     // Looked at only in part: what was found so far, and that it is not

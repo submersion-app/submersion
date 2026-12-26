@@ -16,7 +16,7 @@ import 'media_identification_service_fixtures.dart';
 /// What the lane told the scan service, in order.
 class _Target implements OriginalScanTarget {
   final events = <String>[];
-  final scans = <String, Completer<void>>{};
+  final scans = <String, Completer<bool>>{};
 
   /// Whether every scan throws.
   var fails = false;
@@ -34,7 +34,7 @@ class _Target implements OriginalScanTarget {
   void originalAbandoned(String mediaId) => events.add('abandon $mediaId');
 
   @override
-  Future<void> scan(
+  Future<bool> scan(
     MediaItem item, {
     GeoPoint? location,
     required bool again,
@@ -45,7 +45,7 @@ class _Target implements OriginalScanTarget {
       '${onScreen ? ' on screen' : ''}',
     );
     if (fails) throw StateError('no scan');
-    return (scans[item.id] = Completer<void>()).future;
+    return (scans[item.id] = Completer<bool>()).future;
   }
 }
 
@@ -192,7 +192,7 @@ void main() {
     expect(servers.keys, ['v1', 'v2']);
     expect(files(), hasLength(2));
 
-    target.scans['v1']!.complete();
+    target.scans['v1']!.complete(true);
     await waitUntil(() async => servers.containsKey('v3'));
     // Scanned, and a newer one is here.
     await waitUntil(() async => files().where((f) => f.contains('v1')).isEmpty);
@@ -223,7 +223,7 @@ void main() {
     await downloading('v1');
     await arrives('v1');
     // Cut short: over for the lane, then taken up from the viewer.
-    target.scans['v1']!.complete();
+    target.scans['v1']!.complete(true);
     await pumpEventQueue();
     target.scannedElsewhere.add('v1');
 
@@ -232,7 +232,7 @@ void main() {
     expect(files(), hasLength(2));
 
     target.scannedElsewhere.clear();
-    target.scans['v2']!.complete();
+    target.scans['v2']!.complete(true);
     await waitUntil(() async => files().where((f) => f.contains('v1')).isEmpty);
     expect(downloads.originalPathOf('v2'), isNotNull);
   });
@@ -253,7 +253,7 @@ void main() {
     await arrives('v1');
     expect(target.events, ['await v1', 'scan v1']);
     expect(answered, 0);
-    target.scans['v1']!.complete();
+    target.scans['v1']!.complete(true);
     await waitUntil(() async => answered == 2);
   });
 
@@ -297,6 +297,47 @@ void main() {
       servers['v1']!.addError(const SocketException('gone'));
       await waitUntil(() async => lane.state['v1'] is OriginalScanFailed);
       lane.stop('v1');
+      expect(lane.state, isEmpty);
+    });
+  });
+
+  group('one this device cannot read', () {
+    Future<void> unreadable() async {
+      await downloading('v1');
+      await arrives('v1');
+      target.scans['v1']!.complete(false);
+      await pumpEventQueue();
+    }
+
+    test('is said, as no failed download', () async {
+      await unreadable();
+      expect(
+        lane.state['v1'],
+        isA<OriginalScanFailed>().having(
+          (s) => s.unreadable,
+          'unreadable',
+          true,
+        ),
+      );
+      lane.stop('v1');
+      expect(lane.state, isEmpty);
+    });
+
+    test('is not said of a video asked for again meanwhile', () async {
+      await downloading('v1');
+      await arrives('v1');
+      unawaited(lane.ask(video('v1'), again: true));
+      target.scans['v1']!.complete(false);
+      await pumpEventQueue();
+      expect(lane.state['v1'], isNot(isA<OriginalScanFailed>()));
+    });
+
+    test('nor in another logbook', () async {
+      await downloading('v1');
+      await arrives('v1');
+      generation++;
+      target.scans['v1']!.complete(false);
+      await pumpEventQueue();
       expect(lane.state, isEmpty);
     });
   });

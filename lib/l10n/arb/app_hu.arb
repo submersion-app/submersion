@@ -18201,6 +18201,7 @@
   "media_labels_stopOriginal": "Eredeti letöltésének leállítása",
   "media_labels_statusOriginalWaiting": "Várakozás az eredeti letöltésére",
   "media_labels_originalFailed": "Az eredetit nem sikerült letölteni",
+  "media_labels_originalUnreadable": "Az eredetit nem sikerült elemezni",
   "media_labels_originalConfirmTitle": "Letöltöd az eredetit?",
   "media_labels_originalConfirmBody": "Nem Wi-Fi-hálózatot használsz. Az eredeti mérete {size}.",
   "media_labels_originalConfirmBodyNoSize": "Nem Wi-Fi-hálózatot használsz, és az eredeti mérete nem ismert.",

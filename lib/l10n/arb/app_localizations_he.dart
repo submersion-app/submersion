@@ -61605,6 +61605,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get media_labels_originalFailed => 'לא ניתן היה להוריד את המקור';
 
   @override
+  String get media_labels_originalUnreadable => 'לא ניתן היה לנתח את המקור';
+
+  @override
   String get media_labels_originalConfirmTitle => 'להוריד את המקור?';
 
   @override

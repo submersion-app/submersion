@@ -37533,6 +37533,8 @@
   "@media_labels_statusOriginalWaiting": {"description": "Status line of the marine life labels menu: the original of this video downloads once those asked for before it are done"},
   "media_labels_originalFailed": "The original could not be downloaded",
   "@media_labels_originalFailed": {"description": "Notice, and status line of the marine life labels menu: the original of a video could not be downloaded, so nothing was scanned"},
+  "media_labels_originalUnreadable": "The original could not be analysed",
+  "@media_labels_originalUnreadable": {"description": "Notice, and status line of the marine life labels menu: the original of a video was downloaded, but this device cannot decode it, so nothing was scanned"},
   "media_labels_originalConfirmTitle": "Download the original?",
   "@media_labels_originalConfirmTitle": {"description": "Title of the dialog before the original of a video is downloaded to scan it when the device is not on Wi-Fi"},
   "media_labels_originalConfirmBody": "You are not on Wi-Fi. The original is {size}.",

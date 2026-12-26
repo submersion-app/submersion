@@ -222,6 +222,10 @@ offers "Analyse smaller copy". The app never swaps versions by itself here.
 Earlier results stay as they were: the original is downloaded before a scan
 clears anything, where today a scan that starts over clears first.
 
+**When this device cannot decode the original**, nothing is scanned either, and
+the notice says that the original could not be analysed. One sample of it is
+read before anything is cleared, so earlier results stay here too.
+
 ## Settings
 
 Both are kept on the device, not synced, like the cellular setting (call).
@@ -231,8 +235,9 @@ Both are kept on the device, not synced, like the cellular setting (call).
   videos.
 
 Each shows only where this device can use an Immich account or the logbook has a
-Synology shared album, subscribed to or not, so other divers do not meet a
-setting that does nothing for them (call).
+Synology shared album, subscribed to or not, or videos left from one whose
+subscription was deleted, so other divers do not meet a setting that does
+nothing for them (call).
 
 ## Constraints
 

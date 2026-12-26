@@ -98041,6 +98041,12 @@ abstract class AppLocalizations {
   /// **'The original could not be downloaded'**
   String get media_labels_originalFailed;
 
+  /// Notice, and status line of the marine life labels menu: the original of a video was downloaded, but this device cannot decode it, so nothing was scanned
+  ///
+  /// In en, this message translates to:
+  /// **'The original could not be analysed'**
+  String get media_labels_originalUnreadable;
+
   /// Title of the dialog before the original of a video is downloaded to scan it when the device is not on Wi-Fi
   ///
   /// In en, this message translates to:

@@ -188,6 +188,10 @@ class MediaIdentificationService {
   /// nobody asked for starts on them ([OriginalScans.awaitOriginal]).
   final _awaitingOriginal = <String>{};
 
+  /// Videos whose original this device could not decode when it was last to
+  /// be scanned ([OriginalScans.originalUnreadable]).
+  final _unreadableOriginals = <String>{};
+
   /// What the diver is using now that background scans wait for (issue
   /// #5334); this service's live naming takes one while it lasts.
   final BackgroundHolds? _holds;
@@ -356,6 +360,14 @@ class MediaIdentificationService {
   }) {
     if (_disposed) return Future<void>.value();
     final running = _running;
+    // The smaller copy picked by name never joins a scan of the original: it
+    // starts over once that one has given way (issue #6158).
+    if (resolveVideo != null &&
+        running != null &&
+        running.item.id == item.id &&
+        running.readingOriginal) {
+      fresh = true;
+    }
     // A fresh request never joins the one running: it starts over after it.
     // Nor does any join one that is making way for the original.
     if (!fresh &&

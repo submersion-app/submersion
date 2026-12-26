@@ -18201,6 +18201,7 @@
   "media_labels_stopOriginal": "停止下载原始视频",
   "media_labels_statusOriginalWaiting": "等待下载原始视频",
   "media_labels_originalFailed": "无法下载原始视频",
+  "media_labels_originalUnreadable": "无法分析原始视频",
   "media_labels_originalConfirmTitle": "要下载原始视频吗？",
   "media_labels_originalConfirmBody": "当前未连接 Wi-Fi。原始视频大小为 {size}。",
   "media_labels_originalConfirmBodyNoSize": "当前未连接 Wi-Fi，且原始视频的大小未知。",

@@ -285,6 +285,24 @@ void main() {
     expect(await here(), isTrue);
   });
 
+  test('an original that cannot be looked for is not here', () async {
+    final unreachable = ProviderContainer(
+      retry: (_, _) => null,
+      overrides: [
+        scanVideoDownloadsProvider.overrideWithValue(downloads),
+        networkVideoCacheProvider.overrideWithValue(
+          NetworkVideoCache(
+            client: MockClient((_) async => http.Response('', 500)),
+            directory: () async => throw const FileSystemException('no cache'),
+            headersFor: (_) async => null,
+          ),
+        ),
+      ],
+    );
+    addTearDown(unreachable.dispose);
+    expect(await unreachable.read(originalHereProvider(item).future), isFalse);
+  });
+
   group('the smaller copy picked by name', () {
     test('is read while the player holds the original', () async {
       await play(VideoVersion.original);

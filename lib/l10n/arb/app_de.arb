@@ -18384,6 +18384,7 @@
   "media_labels_stopOriginal": "Laden des Originals abbrechen",
   "media_labels_statusOriginalWaiting": "Original wartet auf das Laden",
   "media_labels_originalFailed": "Das Original konnte nicht geladen werden",
+  "media_labels_originalUnreadable": "Das Original konnte nicht analysiert werden",
   "media_labels_originalConfirmTitle": "Original laden?",
   "media_labels_originalConfirmBody": "Du bist nicht im WLAN. Das Original ist {size} groß.",
   "media_labels_originalConfirmBodyNoSize": "Du bist nicht im WLAN, und die Größe des Originals ist nicht bekannt.",

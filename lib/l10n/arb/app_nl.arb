@@ -18201,6 +18201,7 @@
   "media_labels_stopOriginal": "Downloaden van origineel stoppen",
   "media_labels_statusOriginalWaiting": "Wacht op downloaden van origineel",
   "media_labels_originalFailed": "Het origineel kon niet worden gedownload",
+  "media_labels_originalUnreadable": "Het origineel kon niet worden geanalyseerd",
   "media_labels_originalConfirmTitle": "Origineel downloaden?",
   "media_labels_originalConfirmBody": "Je bent niet verbonden met wifi. Het origineel is {size}.",
   "media_labels_originalConfirmBodyNoSize": "Je bent niet verbonden met wifi en de grootte van het origineel is niet bekend.",

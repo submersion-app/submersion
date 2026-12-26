@@ -5,6 +5,10 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/media_store/network_status_service.dart';
 import 'package:submersion/features/media/data/parsers/manifest_format.dart';
 import 'package:submersion/features/media/data/repositories/manifest_subscription_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/data/synology/synology_share_link.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/domain/value_objects/video_version.dart';
 import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media/presentation/providers/video_quality_settings_providers.dart';
@@ -129,6 +133,46 @@ void main() {
       expect(await shown(c), isFalse);
       await add(share, subscribed: false);
       await waitUntil(() => shown(c));
+    });
+
+    MediaItem albumVideo(String url) => MediaItem(
+      id: '',
+      mediaType: MediaType.video,
+      sourceType: MediaSourceType.manifestEntry,
+      url: url,
+      takenAt: DateTime.utc(2026),
+      createdAt: DateTime.utc(2026),
+      updatedAt: DateTime.utc(2026),
+    );
+    final stream = SynologyShareLink.tryParseShareLink(
+      Uri.parse(share),
+    )!.streamUri(id: 7, cacheKey: '7_1').toString();
+
+    test('with an album\'s videos, which stay when its subscription is '
+        'deleted', () async {
+      final album = await add(share);
+      await MediaRepository().createMedia(albumVideo(stream));
+      final c = container();
+      c.listen(serverVideosHereProvider, (_, _) {});
+      expect(await shown(c), isTrue);
+      await ManifestSubscriptionRepository().deleteById(album.id);
+      await pumpEventQueue();
+      expect(await shown(c), isTrue);
+    });
+
+    test('as soon as such a video arrives', () async {
+      final c = container();
+      c.listen(serverVideosHereProvider, (_, _) {});
+      expect(await shown(c), isFalse);
+      await MediaRepository().createMedia(albumVideo(stream));
+      await waitUntil(() => shown(c));
+    });
+
+    test('not with videos that have one version', () async {
+      await MediaRepository().createMedia(
+        albumVideo('https://example.com/a.mp4'),
+      );
+      expect(await shown(container()), isFalse);
     });
 
     test('not with other subscriptions only, nor with nothing', () async {

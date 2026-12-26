@@ -18386,6 +18386,7 @@
   "media_labels_stopOriginal": "オリジナルのダウンロードを中止",
   "media_labels_statusOriginalWaiting": "オリジナルのダウンロード待ち",
   "media_labels_originalFailed": "オリジナルをダウンロードできませんでした",
+  "media_labels_originalUnreadable": "オリジナルを解析できませんでした",
   "media_labels_originalConfirmTitle": "オリジナルをダウンロードしますか？",
   "media_labels_originalConfirmBody": "Wi-Fiに接続していません。オリジナルのサイズは{size}です。",
   "media_labels_originalConfirmBodyNoSize": "Wi-Fiに接続していません。オリジナルのサイズは不明です。",

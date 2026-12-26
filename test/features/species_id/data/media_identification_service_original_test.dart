@@ -303,6 +303,100 @@ void main() {
     });
   });
 
+  group('an original this device cannot decode', () {
+    setUp(
+      () =>
+          engine.videoFailureAt = (_) =>
+              const VisionEngineException(VisionEngineException.decodeFailed),
+    );
+
+    test('leaves the video as the smaller copy left it', () async {
+      engine.videoFailureAt = null;
+      await service.request(v1);
+      final before = await stored();
+      expect(before.rows, isNotEmpty);
+      engine.videoFailureAt = (_) =>
+          const VisionEngineException(VisionEngineException.decodeFailed);
+      for (final again in [false, true]) {
+        await scanOriginal(again: again);
+        final after = await stored();
+        expect(after.runId, before.runId);
+        expect(after.rows, before.rows);
+        expect(after.complete, isTrue);
+        expect(service.originalUnreadable('v1'), isTrue);
+      }
+    });
+
+    test('stores nothing of a video never scanned, whose smaller copy is '
+        'scanned when it is next opened', () async {
+      await scanOriginal();
+      expect((await stored()).runId, isNull);
+      expect(service.isBusy('v1'), isFalse);
+      engine.videoFailureAt = null;
+      reads.clear();
+      await service.request(v1);
+      expect(reads.toSet(), {'smaller'});
+      expect((await stored()).complete, isTrue);
+    });
+
+    test('is tried again when asked for again', () async {
+      await scanOriginal();
+      engine.videoFailureAt = null;
+      await scanOriginal();
+      expect(service.originalUnreadable('v1'), isFalse);
+      expect((await stored()).complete, isTrue);
+    });
+  });
+
+  test('an original asked for as the app goes to the background is scanned '
+      'when the diver comes back', () async {
+    engine.videoFailureAt = (_) =>
+        const VisionEngineException(VisionEngineException.notForeground);
+    await scanOriginal();
+    expect(service.originalUnreadable('v1'), isFalse);
+    expect((await stored()).runId, 'run-0');
+    engine.videoFailureAt = null;
+    storedIsOriginal = true;
+    await service.request(v1);
+    expect((await stored()).runId, 'run-0');
+    expect((await stored()).complete, isTrue);
+  });
+
+  group('the smaller copy picked by name while the video is scanned', () {
+    Future<void> pickSmallerDuring(Future<void> Function() scan) async {
+      late Future<void> picked;
+      await partWay(scan, () {
+        // Not waited for here: the scan is still held.
+        picked = service.request(v1, byHand: true, resolveVideo: theSmaller);
+      });
+      await picked;
+    }
+
+    test('from the original the player holds is read in its place', () async {
+      playerHoldsOriginal = true;
+      await pickSmallerDuring(() => service.request(v1));
+      expect((await stored()).runId, 'run-1');
+      expect((await stored()).complete, isTrue);
+      expect(reads.last, 'smaller');
+      expect(record.contains('run-1'), isFalse);
+      // The scan of the original gives way rather than run to its end.
+      expect(reads.where((r) => r == 'original').length, lessThan(3));
+    });
+
+    test('from an original downloaded for it too', () async {
+      await pickSmallerDuring(scanOriginal);
+      expect((await stored()).runId, 'run-1');
+      expect(reads.last, 'smaller');
+    });
+
+    test('from the smaller copy already joins that scan', () async {
+      await pickSmallerDuring(() => service.request(v1));
+      expect((await stored()).runId, 'run-0');
+      expect((await stored()).complete, isTrue);
+      expect(settled, ['v1']);
+    });
+  });
+
   group('a part scan is left alone', () {
     test('of the original, when an opening would read the smaller '
         'copy', () async {

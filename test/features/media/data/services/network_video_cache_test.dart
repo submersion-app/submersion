@@ -8,6 +8,8 @@ import 'package:path/path.dart' as p;
 import 'package:submersion/features/media/data/services/motion_photo.dart';
 import 'package:submersion/features/media/data/services/network_video_cache.dart';
 
+import '../../../../helpers/wait_until.dart';
+
 void main() {
   late Directory dir;
   late List<http.BaseRequest> requests;
@@ -161,6 +163,67 @@ void main() {
     );
     await pumpEventQueue();
     expect(cancelled, isTrue);
+  });
+
+  test('a refused video does not wait for the rest of the '
+      'refusal', () async {
+    var cancelled = false;
+    // An error page the server never ends.
+    final body = StreamController<List<int>>(onCancel: () => cancelled = true)
+      ..add([1, 2, 3]);
+    addTearDown(() => unawaited(body.close()));
+    final c = NetworkVideoCache(
+      client: MockClient.streaming(
+        (_, _) async => http.StreamedResponse(
+          body.stream,
+          200,
+          headers: {'content-type': 'text/html'},
+        ),
+      ),
+      directory: () async => Directory(p.join(dir.path, 'videos')),
+      headersFor: (_) async => null,
+    );
+    expect(await c.fileFor(url).timeout(const Duration(seconds: 5)), isNull);
+    expect(c.isDownloading(url), isFalse);
+    await pumpEventQueue();
+    expect(cancelled, isTrue);
+  });
+
+  test('a video that cannot be looked for is not here', () async {
+    final c = NetworkVideoCache(
+      client: MockClient((_) async => video(10)),
+      directory: () async => throw const FileSystemException('no cache'),
+      headersFor: (_) async => null,
+    );
+    expect(await c.pathIfHere(url), isNull);
+  });
+
+  test('partial files an earlier run left are cleared, and one written to '
+      'lately stays', () async {
+    final videos = await Directory(
+      p.join(dir.path, 'videos'),
+    ).create(recursive: true);
+    Future<File> left(String name, Duration ago) async {
+      final file = File(p.join(videos.path, name));
+      await file.writeAsBytes([1, 2, 3]);
+      await file.setLastModified(DateTime.now().subtract(ago));
+      return file;
+    }
+
+    final old = await left('aaa.mp4.part', const Duration(days: 2));
+    final oldPhoto = await left(
+      'motion-bbb.mp4.photo.part',
+      const Duration(days: 2),
+    );
+    // Another copy of the app may be writing this one.
+    final recent = await left('ccc.mp4.part', const Duration(hours: 2));
+
+    // Before the download, which may need the room: this one fails.
+    final c = cache((_) async => throw http.ClientException('down'));
+    expect(await c.fileFor(url), isNull);
+    expect(old.existsSync(), isFalse);
+    expect(oldPhoto.existsSync(), isFalse);
+    expect(recent.existsSync(), isTrue);
   });
 
   test('a failed transfer leaves nothing behind', () async {
@@ -342,6 +405,28 @@ void main() {
       bodies.last.add([5, 6]);
       unawaited(bodies.last.close());
       expect(await second, isNotNull);
+    });
+
+    test('keeps its partial file, however long the server has sent '
+        'nothing', () async {
+      final c = streaming(length: 2);
+      final slow = c.fileFor(url);
+      await started(1);
+      bodies.single.add([5]);
+      await waitUntil(() async => parts().isNotEmpty);
+      await File(parts().single).setLastModified(DateTime(2020));
+
+      final other = Uri.parse('https://nas.example.com:5001/v.mp4?id=2');
+      final second = c.fileFor(other);
+      await started(2);
+      expect(parts(), isNotEmpty);
+      bodies.last.add([7, 8]);
+      unawaited(bodies.last.close());
+      expect(await second, isNotNull);
+
+      bodies.first.add([6]);
+      unawaited(bodies.first.close());
+      expect(await File((await slow)!).readAsBytes(), [5, 6]);
     });
 
     test('nothing under way is nothing to cancel', () async {

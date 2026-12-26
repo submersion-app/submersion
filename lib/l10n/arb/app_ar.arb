@@ -18201,6 +18201,7 @@
   "media_labels_stopOriginal": "إيقاف تنزيل الأصل",
   "media_labels_statusOriginalWaiting": "في انتظار تنزيل الأصل",
   "media_labels_originalFailed": "تعذّر تنزيل الأصل",
+  "media_labels_originalUnreadable": "تعذّر تحليل الأصل",
   "media_labels_originalConfirmTitle": "هل تريد تنزيل الأصل؟",
   "media_labels_originalConfirmBody": "لست متصلاً بشبكة Wi-Fi. حجم الأصل {size}.",
   "media_labels_originalConfirmBodyNoSize": "لست متصلاً بشبكة Wi-Fi، وحجم الأصل غير معروف.",

@@ -18201,6 +18201,7 @@
   "media_labels_stopOriginal": "Interrompi il download dell'originale",
   "media_labels_statusOriginalWaiting": "In attesa di scaricare l'originale",
   "media_labels_originalFailed": "Impossibile scaricare l'originale",
+  "media_labels_originalUnreadable": "Impossibile analizzare l'originale",
   "media_labels_originalConfirmTitle": "Scaricare l'originale?",
   "media_labels_originalConfirmBody": "Non sei connesso a una rete Wi-Fi. L'originale è di {size}.",
   "media_labels_originalConfirmBodyNoSize": "Non sei connesso a una rete Wi-Fi e la dimensione dell'originale non è nota.",

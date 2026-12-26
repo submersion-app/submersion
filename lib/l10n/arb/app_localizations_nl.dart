@@ -62522,6 +62522,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Het origineel kon niet worden gedownload';
 
   @override
+  String get media_labels_originalUnreadable =>
+      'Het origineel kon niet worden geanalyseerd';
+
+  @override
   String get media_labels_originalConfirmTitle => 'Origineel downloaden?';
 
   @override

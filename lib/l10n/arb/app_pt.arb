@@ -18201,6 +18201,7 @@
   "media_labels_stopOriginal": "Parar de baixar o original",
   "media_labels_statusOriginalWaiting": "Aguardando para baixar o original",
   "media_labels_originalFailed": "Não foi possível baixar o original",
+  "media_labels_originalUnreadable": "Não foi possível analisar o original",
   "media_labels_originalConfirmTitle": "Baixar o original?",
   "media_labels_originalConfirmBody": "Você não está no Wi-Fi. O original tem {size}.",
   "media_labels_originalConfirmBodyNoSize": "Você não está no Wi-Fi e o tamanho do original não é conhecido.",

@@ -212,7 +212,11 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
     if (!mounted || !widget.isCurrent) return;
     final value = _controller?.value;
     if (value != null) {
-      _resume = (at: value.position, play: value.isPlaying);
+      // A player that failed, and is being opened again, says it is at the
+      // start; its opener knows where it was.
+      _resume = value.hasError
+          ? _opener?.lastSeen
+          : (at: value.position, play: value.isPlaying);
     }
     final mediaId = widget.item.id;
     // No version is open from here on. Left at the original, it would have
@@ -253,6 +257,14 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
         content: Text(context.l10n.media_quality_originalFailed),
       ),
     );
+  }
+
+  /// A downloaded original failed while it played: the smaller copy plays
+  /// on from where it was, as a stream's does.
+  void _onOriginalFileFailed(VideoPlayerController? _) {
+    _log.warning('Video ${widget.item.id} original failed while it played');
+    _originalFailed();
+    _switchVersion(VideoVersion.smaller);
   }
 
   /// Notes which version the player has open, for the button and for what
@@ -361,7 +373,11 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
       _resume = null;
       // After the page follows the player, so its controls' clock starts.
       if (resume?.play ?? false) unawaited(controller.play());
-      opener.watch(controller, onReplaced: _onReplaced);
+      opener.watch(
+        controller,
+        onReplaced: openingOriginalFile ? _onOriginalFileFailed : _onReplaced,
+        followFile: openingOriginalFile,
+      );
     } catch (e, stackTrace) {
       // Left while it loaded, which ends the load too.
       if (stale()) return;

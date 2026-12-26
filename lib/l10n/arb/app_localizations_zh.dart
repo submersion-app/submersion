@@ -58950,6 +58950,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_labels_originalFailed => '无法下载原始视频';
 
   @override
+  String get media_labels_originalUnreadable => '无法分析原始视频';
+
+  @override
   String get media_labels_originalConfirmTitle => '要下载原始视频吗？';
 
   @override

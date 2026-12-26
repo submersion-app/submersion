@@ -144,6 +144,9 @@ extension _VideoScanning on MediaIdentificationService {
     required int generation,
   }) async {
     final manifest = pack.pack.manifest;
+    if (readsOriginal(reader) && !await _decodes(job, pack, reader)) {
+      return false;
+    }
     // Dismissals come back only for a video that is looked at again.
     var rows = stored;
     if (job.fresh) {

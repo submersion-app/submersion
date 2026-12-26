@@ -42,6 +42,7 @@ extension OriginalScans on MediaIdentificationService {
     required VideoResolver resolveVideo,
   }) {
     _awaitingOriginal.remove(item.id);
+    _unreadableOriginals.remove(item.id);
     if (_disposed || _settling.contains(item.id)) return Future<void>.value();
     final running = _running;
     if (!again &&
@@ -86,6 +87,11 @@ extension OriginalScans on MediaIdentificationService {
         (_waiting[mediaId]?.original ?? false) ||
         (_carryOnWaiting[mediaId]?.original ?? false);
   }
+
+  /// Whether the last scan asked for of the original of [mediaId] found that
+  /// this device cannot decode it, and left the video as it was.
+  bool originalUnreadable(String mediaId) =>
+      _unreadableOriginals.contains(mediaId);
 
   /// Completes once no scan of [mediaId] runs or waits, in the viewer, the
   /// background or a run: nothing reads its original any more.
@@ -150,6 +156,7 @@ extension OriginalScans on MediaIdentificationService {
     if (reader == null || !readsOriginal(reader)) return null;
     job
       ..original = true
+      ..readingOriginal = true
       ..pickedReader = resolve;
     return reader;
   }
@@ -160,6 +167,38 @@ extension OriginalScans on MediaIdentificationService {
     final resolve = job.pickedReader ?? job.resolveVideo ?? _resolveVideo;
     final reader = await resolve(job.item);
     if (reader == null) job.outcome = RunItemOutcome.unreadable;
+    job.readingOriginal = reader != null && readsOriginal(reader);
     return reader;
+  }
+
+  /// Whether this device can decode the original that [reader] reads, asked
+  /// before a scan that starts over clears what the smaller copy gave: the
+  /// server converts what a player may not know, and hands out the original
+  /// as it was uploaded. If not, [job] has failed. Any other trouble is the
+  /// scan's own to meet, which can carry on after it.
+  Future<bool> _decodes(
+    _Job job,
+    LoadedPack pack,
+    VideoFileReader reader,
+  ) async {
+    try {
+      await _ensureLoaded(pack);
+      final read = await reader(
+        (path) => _engine.detectVideo(
+          path: path,
+          startMs: 0,
+          endMs: videoSampleIntervalMs,
+          sampleIntervalMs: videoSampleIntervalMs,
+        ),
+      );
+      if (read != null) return true;
+      job.outcome = RunItemOutcome.unreadable;
+    } on VisionEngineException catch (e) {
+      if (e.code != VisionEngineException.decodeFailed) return true;
+      _log.debug('An original does not decode here', error: e);
+      job.outcome = RunItemOutcome.failed;
+    }
+    _unreadableOriginals.add(job.item.id);
+    return false;
   }
 }

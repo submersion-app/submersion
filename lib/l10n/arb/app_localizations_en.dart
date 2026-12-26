@@ -61956,6 +61956,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The original could not be downloaded';
 
   @override
+  String get media_labels_originalUnreadable =>
+      'The original could not be analysed';
+
+  @override
   String get media_labels_originalConfirmTitle => 'Download the original?';
 
   @override

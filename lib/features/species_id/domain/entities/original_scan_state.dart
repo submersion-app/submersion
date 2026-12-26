@@ -17,7 +17,11 @@ class OriginalScanDownloading extends OriginalScanState {
   final double? progress;
 }
 
-/// It could not be downloaded, and nothing was scanned.
+/// It could not be downloaded, or, when [unreadable], it is here and this
+/// device cannot decode it. Nothing was scanned, and what was found before
+/// is still there.
 class OriginalScanFailed extends OriginalScanState {
-  const OriginalScanFailed();
+  const OriginalScanFailed({this.unreadable = false});
+
+  final bool unreadable;
 }

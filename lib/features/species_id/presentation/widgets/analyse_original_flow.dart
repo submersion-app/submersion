@@ -193,12 +193,14 @@ Future<VideoVersion?> confirmOriginalScan(
 );
 
 /// Says that the original of [item], on screen now, could not be
-/// downloaded, and offers its smaller copy instead.
+/// downloaded, or, when [unreadable], decoded, and offers its smaller copy
+/// instead.
 void showOriginalFailedNotice(
   BuildContext context,
   MediaItem item,
-  GeoPoint? location,
-) {
+  GeoPoint? location, {
+  required bool unreadable,
+}) {
   final messenger = ScaffoldMessenger.maybeOf(context);
   if (messenger == null) return;
   final l10n = context.l10n;
@@ -208,7 +210,11 @@ void showOriginalFailedNotice(
       key: const ValueKey('labels_original_failed'),
       // Brief, action or not: it must never sit over the next page.
       persist: false,
-      content: Text(l10n.media_labels_originalFailed),
+      content: Text(
+        unreadable
+            ? l10n.media_labels_originalUnreadable
+            : l10n.media_labels_originalFailed,
+      ),
       action: SnackBarAction(
         label: l10n.media_labels_analyseSmaller,
         onPressed: () => unawaited(

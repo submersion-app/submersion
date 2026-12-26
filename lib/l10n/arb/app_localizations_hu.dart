@@ -62560,6 +62560,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Az eredetit nem sikerült letölteni';
 
   @override
+  String get media_labels_originalUnreadable =>
+      'Az eredetit nem sikerült elemezni';
+
+  @override
   String get media_labels_originalConfirmTitle => 'Letöltöd az eredetit?';
 
   @override

@@ -15,12 +15,12 @@ class _NoTarget implements OriginalScanTarget {
   bool scansOriginal(String mediaId) => false;
 
   @override
-  Future<void> scan(
+  Future<bool> scan(
     MediaItem item, {
     GeoPoint? location,
     required bool again,
     required bool onScreen,
-  }) async {}
+  }) async => true;
 }
 
 /// A lane that records what it is asked for and downloads nothing; a test

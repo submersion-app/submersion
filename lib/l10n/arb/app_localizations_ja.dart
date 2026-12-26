@@ -60266,6 +60266,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_labels_originalFailed => 'オリジナルをダウンロードできませんでした';
 
   @override
+  String get media_labels_originalUnreadable => 'オリジナルを解析できませんでした';
+
+  @override
   String get media_labels_originalConfirmTitle => 'オリジナルをダウンロードしますか？';
 
   @override

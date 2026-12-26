@@ -63904,6 +63904,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get media_labels_originalFailed => 'تعذّر تنزيل الأصل';
 
   @override
+  String get media_labels_originalUnreadable => 'تعذّر تحليل الأصل';
+
+  @override
   String get media_labels_originalConfirmTitle => 'هل تريد تنزيل الأصل؟';
 
   @override

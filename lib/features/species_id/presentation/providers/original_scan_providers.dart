@@ -106,7 +106,7 @@ class _ScanService implements OriginalScanTarget {
   bool scansOriginal(String mediaId) => _service.scansOriginal(mediaId);
 
   @override
-  Future<void> scan(
+  Future<bool> scan(
     MediaItem item, {
     GeoPoint? location,
     required bool again,
@@ -129,6 +129,7 @@ class _ScanService implements OriginalScanTarget {
         resolveVideo: (item) => originalReaderOf(_ref, item),
       );
       await service.originalScanOver(item.id);
+      return !service.originalUnreadable(item.id);
     } finally {
       release?.call();
     }

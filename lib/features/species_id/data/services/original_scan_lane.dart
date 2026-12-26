@@ -23,8 +23,9 @@ abstract interface class OriginalScanTarget {
   bool scansOriginal(String mediaId);
 
   /// Scans the original of [item], now on this device. Completes once
-  /// nothing reads it any more, on screen or in the background.
-  Future<void> scan(
+  /// nothing reads it any more, on screen or in the background; false when
+  /// this device could not decode it.
+  Future<bool> scan(
     MediaItem item, {
     GeoPoint? location,
     required bool again,
@@ -49,8 +50,8 @@ class _Ask {
 /// several GB holds up no other photo, video or run. It goes on when the
 /// diver leaves the video, for as long as the app is open.
 ///
-/// The state holds each video on its way, or whose download failed, by
-/// media id.
+/// The state holds each video on its way, or whose original could not be
+/// downloaded or read, by media id.
 class OriginalScanLane extends StateNotifier<Map<String, OriginalScanState>> {
   OriginalScanLane({
     required OriginalScanTarget target,
@@ -231,8 +232,9 @@ class OriginalScanLane extends StateNotifier<Map<String, OriginalScanState>> {
 
   Future<void> _scan(_Ask ask) async {
     final id = ask.item.id;
+    var readable = true;
     try {
-      await _target.scan(
+      readable = await _target.scan(
         ask.item,
         location: ask.location,
         again: ask.again,
@@ -244,6 +246,12 @@ class OriginalScanLane extends StateNotifier<Map<String, OriginalScanState>> {
       ask.done.complete();
       _scanning.remove(id);
       if (mounted) {
+        // Unless it was asked for again meanwhile, or in another logbook.
+        if (!readable &&
+            !_asks.containsKey(id) &&
+            ask.logbook == _databaseGeneration()) {
+          _show(id, const OriginalScanFailed(unreadable: true));
+        }
         await _downloads.trim();
         unawaited(_pump());
       }

@@ -469,6 +469,24 @@ void main() {
       expect(service.fresh, [true]);
     });
 
+    testWidgets('to decode is said as that, there and in the menu', (
+      tester,
+    ) async {
+      await show(tester);
+      lane.show('v1', const OriginalScanFailed(unreadable: true));
+      await tester.pumpAndSettle();
+      final said = find.text('The original could not be analysed');
+      expect(said, findsOneWidget);
+      expect(find.text('Analyse smaller copy'), findsOneWidget);
+      await openMenu(tester);
+      expect(
+        find.descendant(of: find.byType(SnackBar), matching: said),
+        findsOneWidget,
+      );
+      expect(said, findsNWidgets(2));
+      expect(enabled(tester, 'analyse_other'), isTrue);
+    });
+
     testWidgets('is not said over another page, and still in the menu when '
         'the diver is back', (tester) async {
       lane.show('v1', const OriginalScanDownloading(0.4));

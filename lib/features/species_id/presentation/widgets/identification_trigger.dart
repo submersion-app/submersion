@@ -208,15 +208,20 @@ class _IdentificationTriggerState extends ConsumerState<IdentificationTrigger>
         if (previous?.value == next.value || !next.hasValue) return;
         unawaited(ref.read(mediaIdentificationServiceProvider).reconcile(id));
       });
-      // An original that could not be downloaded is said here, where its
-      // video is on screen; the labels menu says it later (issue #6158).
+      // An original that could not be downloaded or read is said here, where
+      // its video is on screen; the labels menu says it later (issue #6158).
       if (mayHaveVersions(widget.item)) {
         ref.listen(originalScanLaneProvider.select((lane) => lane[id]), (
           previous,
           next,
         ) {
           if (next is! OriginalScanFailed || !_showing) return;
-          showOriginalFailedNotice(context, widget.item, widget.location);
+          showOriginalFailedNotice(
+            context,
+            widget.item,
+            widget.location,
+            unreadable: next.unreadable,
+          );
         });
         downloading = ref.watch(
           originalScanLaneProvider.select(

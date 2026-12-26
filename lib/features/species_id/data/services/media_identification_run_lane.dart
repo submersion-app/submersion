@@ -198,6 +198,10 @@ class _Job {
   /// It scans a server video's original, which was downloaded for it.
   var original = false;
 
+  /// The file its scan reads now is an original, asked for ([original]) or
+  /// the one the player holds.
+  var readingOriginal = false;
+
   /// A scan of the original takes its place: it stops for good.
   var superseded = false;
 

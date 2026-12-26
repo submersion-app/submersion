@@ -395,6 +395,58 @@ void main() {
       expect(platform.disposed, contains(platform.idOf(first)));
     });
 
+    test('tells where the player was, which a failed one no longer '
+        'does', () async {
+      final original = _Candidate('original', ServedTier.original);
+      final opener = openerFor([original]);
+      final first = await opener.open();
+      expect(opener.lastSeen, isNull);
+      opener.watch(first, onReplaced: (_) {});
+      await first.seekTo(const Duration(seconds: 12));
+      await first.play();
+      // The reopened player never starts: the diver still sees the failed one.
+      platform.silent.add('https://store.test/original/2');
+      platform.failAfterStart(first);
+      await pumpEventQueue();
+      expect(first.value.position, Duration.zero);
+      expect(opener.lastSeen, (at: const Duration(seconds: 12), play: true));
+      opener.dispose();
+    });
+
+    group('of a file', () {
+      late VideoPlaybackOpener opener;
+      late VideoPlayerController player;
+      late List<VideoPlayerController?> told;
+      setUp(() async {
+        told = [];
+        opener = VideoPlaybackOpener(
+          const FilePlayback('/videos/original.mp4'),
+          release: release,
+          file: file,
+        );
+        player = await opener.open();
+        await player.seekTo(const Duration(seconds: 12));
+      });
+
+      test('says that it failed when asked to, and lets it go', () async {
+        opener.watch(player, onReplaced: told.add, followFile: true);
+        platform.failAfterStart(player);
+        await pumpEventQueue();
+        expect(told, [null]);
+        expect(opener.lastSeen!.at, const Duration(seconds: 12));
+        await Future.wait(releasing);
+        expect(platform.disposed, {platform.idOf(player)});
+      });
+
+      test('leaves it alone otherwise', () async {
+        opener.watch(player, onReplaced: told.add);
+        platform.failAfterStart(player);
+        await pumpEventQueue();
+        expect(told, isEmpty);
+        expect(platform.disposed, isEmpty);
+      });
+    });
+
     test('dispose during a reopen releases the late player', () async {
       final original = _Candidate('original', ServedTier.original);
       final opener = openerFor([original]);

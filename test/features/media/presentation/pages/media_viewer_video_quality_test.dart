@@ -432,6 +432,43 @@ void main() {
     });
   });
 
+  /// Plays the video on screen up to [at], and brings the controls back.
+  Future<void> playTo(WidgetTester tester, Duration at) async {
+    final player = players.last;
+    players.positions[player] = at;
+    await act(tester, () => tester.tapAt(const Offset(400, 300)));
+    // The player reports its place every so often while it plays.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 600)),
+    );
+    await tester.pump();
+    expect(players.playingNow, {player});
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: const Offset(10, 300));
+    await mouse.moveTo(const Offset(20, 310));
+    await tester.pump();
+    await mouse.removePointer();
+  }
+
+  testWidgets('switching while a failed stream is opened again goes on where '
+      'it was', (tester) async {
+    await pump(tester, setting: PlayOriginals.always);
+    await playTo(tester, const Duration(seconds: 42));
+    // The server does not answer again.
+    final gate = players.readyGate = Completer<void>();
+    await act(tester, () async => players.failLast());
+    expect(players.sources, [_uploaded, _uploaded]);
+
+    players.readyGate = null;
+    await pick(tester, 'auto');
+    expect(players.source, _playback);
+    expect(players.positions[3], const Duration(seconds: 42));
+    expect(players.playingNow, contains(3));
+    gate.complete();
+    // A player still playing asks for its position on a timer.
+    await act(tester, () => tester.pumpWidget(const SizedBox()));
+  });
+
   group('an original that does not play', () {
     testWidgets('is said when it was picked, and the smaller copy plays', (
       tester,
@@ -618,6 +655,25 @@ void main() {
         expect(label('Auto'), findsOneWidget);
       });
     }
+
+    testWidgets('that fails part way leads to the conversion, where it '
+        'was', (tester) async {
+      await pump(tester, item: _synology);
+      await pick(tester, 'original');
+      await arrive(tester);
+      expect(players.source, contains(cachedName));
+      await playTo(tester, const Duration(seconds: 42));
+
+      await act(tester, () async => players.failLast());
+      expect(players.last, 3);
+      expect(players.source, isNot(contains(cachedName)));
+      expect(players.positions[3], const Duration(seconds: 42));
+      expect(players.playingNow, contains(3));
+      expect(players.released, {1, 2});
+      expect(find.text(_failedNotice), findsOneWidget);
+      // A player still playing asks for its position on a timer.
+      await act(tester, () => tester.pumpWidget(const SizedBox()));
+    });
 
     testWidgets('that is here but will not open plays the conversion', (
       tester,
