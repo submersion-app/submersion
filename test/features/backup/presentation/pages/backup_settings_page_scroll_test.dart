@@ -23,9 +23,11 @@ import 'package:submersion/features/backup/presentation/pages/backup_settings_pa
 import 'package:submersion/features/backup/presentation/providers/backup_copy_providers.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_providers.dart';
 import 'package:submersion/features/backup/presentation/providers/quarantined_database_providers.dart';
+import 'package:submersion/features/settings/domain/data_health/feature_health.dart';
 import 'package:submersion/features/settings/presentation/providers/account_group_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/data_row_status_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/sign_in_again_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -103,6 +105,7 @@ void main() {
     required BackupCopyTarget target,
     List<QuarantinedDatabase> setAside = const [],
     String? lastCloudAccount,
+    bool copyNeedsSignIn = false,
   }) async {
     tester.view.physicalSize = const Size(400, 800);
     tester.view.devicePixelRatio = 1.0;
@@ -113,6 +116,11 @@ void main() {
     if (lastCloudAccount != null) {
       await backupPrefs.setLastBackupTime(DateTime.now());
       await backupPrefs.setLastBackupDestination(LastBackupDestination.cloud);
+    }
+    if (copyNeedsSignIn) {
+      await backupPrefs.setCloudBackupEnabled(true);
+      await backupPrefs.setLastCloudCopyMissing(true);
+      await backupPrefs.setLastCloudCopyNeedsSignIn(true);
     }
     var reads = 0;
     await tester.pumpWidget(
@@ -132,6 +140,9 @@ void main() {
           lastBackupCloudAccountLabelProvider.overrideWith(
             (ref) => _later(lastCloudAccount),
           ),
+          signInAgainGroupProvider(
+            DataFeature.backup,
+          ).overrideWith((ref) => _later(_groups.single)),
           quarantinedDatabasesProvider.overrideWith((ref) {
             reads++;
             return _later(setAside);
@@ -206,6 +217,18 @@ void main() {
 
     expect(await worstJumpScrollingUp(tester), lessThan(1));
     expect(find.text('Back up automatically'), findsOneWidget);
+  });
+
+  testWidgets('the Sign in again button does not push the rows below it down '
+      'when it scrolls back in', (tester) async {
+    await pumpAtBottom(
+      tester,
+      target: CopyFollowsSync(_groups.single),
+      copyNeedsSignIn: true,
+    );
+
+    expect(await worstJumpScrollingUp(tester), lessThan(1));
+    expect(find.text('Sign in again'), findsOneWidget);
   });
 
   testWidgets('set-aside databases stay on screen while they are read '

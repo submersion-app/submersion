@@ -72,6 +72,9 @@ class _RecordingBackupService extends BackupService {
   /// When true, restore throws [BackupCopyInOtherAccountException].
   bool copyInOtherAccount = false;
 
+  /// The safety backup a restore records before the swap, when set.
+  BackupRecord? safetyBackup;
+
   /// When set, restore awaits this before returning, so a test can observe the
   /// in-flight (mid-restore) state.
   Completer<void>? restoreGate;
@@ -81,8 +84,11 @@ class _RecordingBackupService extends BackupService {
   /// post-swap reopen runs the migration ladder.
   (int, int)? migrationProgressToEmit;
 
+  final BackupPreferences _backupPrefs;
+
   _RecordingBackupService(BackupPreferences prefs)
-    : super(dbAdapter: _NoopAdapter(), preferences: prefs);
+    : _backupPrefs = prefs,
+      super(dbAdapter: _NoopAdapter(), preferences: prefs);
 
   void _gate(String? secret) {
     if (requireSecret && secret == null) {
@@ -116,6 +122,10 @@ class _RecordingBackupService extends BackupService {
     calls.add('restoreFromBackup');
     lastMode = mode;
     lastSecret = encryptionSecret;
+    if (safetyBackup case final safety?) {
+      await _backupPrefs.addRecord(safety);
+      await _backupPrefs.setLastBackupTime(safety.timestamp);
+    }
     _gate(encryptionSecret);
     final progress = migrationProgressToEmit;
     if (progress != null) onMigrationProgress?.call(progress.$1, progress.$2);
@@ -870,5 +880,36 @@ void main() {
     expect(container.read(backupEncryptionKeyStoreProvider), isNotNull);
     expect(container.read(backupEncryptionServiceProvider), isNotNull);
     expect(container.read(backupServiceProvider), isNotNull);
+  });
+
+  test('a failed restore shows the safety backup it made to a page that '
+      'holds the history', () async {
+    final container = makeContainer();
+    container.listen(backupHistoryProvider, (_, _) {});
+    expect(await container.read(backupHistoryProvider.future), isEmpty);
+    expect(container.read(backupSettingsProvider).lastBackupTime, isNull);
+
+    final at = DateTime(2026, 1, 2);
+    BackupRecord record(String id) => BackupRecord(
+      id: id,
+      filename: '$id.db',
+      timestamp: at,
+      sizeBytes: 1,
+      location: BackupLocation.local,
+    );
+    service
+      ..safetyBackup = record('safety')
+      ..sourceMissing = true;
+    await container
+        .read(backupOperationProvider.notifier)
+        .restoreFromBackup(record('chosen'));
+
+    expect(
+      container.read(backupOperationProvider).status,
+      BackupOperationStatus.error,
+    );
+    final history = await container.read(backupHistoryProvider.future);
+    expect([for (final r in history) r.id], ['safety']);
+    expect(container.read(backupSettingsProvider).lastBackupTime, at);
   });
 }

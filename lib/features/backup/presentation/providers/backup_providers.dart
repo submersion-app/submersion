@@ -624,7 +624,6 @@ class BackupOperationNotifier extends StateNotifier<BackupOperationState> {
         status: BackupOperationStatus.restoreComplete,
         restoredFrom: restoredFrom,
       );
-      _ref.invalidate(backupHistoryProvider);
     } on BackupEncryptedException {
       // The page prompts for the passphrase and retries with the secret.
       state = const BackupOperationState(status: BackupOperationStatus.idle);
@@ -655,9 +654,12 @@ class BackupOperationNotifier extends StateNotifier<BackupOperationState> {
         message: _l10n.backup_operation_restoreFailed('$e'),
       );
     } finally {
-      // A restore can set a database aside even when it then fails, and the
-      // open Backups page holds the list it read before (issue #6194).
+      // Even a restore that then fails can set a database aside, and makes a
+      // safety backup first, which prunes older ones. The open Backups page
+      // holds the lists it read before (issue #6194).
       _ref.invalidate(quarantinedDatabasesProvider);
+      _ref.read(backupSettingsProvider.notifier).refresh();
+      _ref.invalidate(backupHistoryProvider);
     }
   }
 
