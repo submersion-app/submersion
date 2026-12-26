@@ -20613,6 +20613,102 @@ class AppLocalizationsZh extends AppLocalizations {
   String get marineLife_speciesPage_manageCatalogTooltip => '管理目录';
 
   @override
+  String get marineLife_coverFolder_title => '从文件夹设置封面';
+
+  @override
+  String marineLife_coverFolder_ready(int count) {
+    return '可以设置（$count）';
+  }
+
+  @override
+  String marineLife_coverFolder_covered(int count) {
+    return '已有图片（$count）';
+  }
+
+  @override
+  String marineLife_coverFolder_unmatched(int count) {
+    return '未匹配到物种（$count）';
+  }
+
+  @override
+  String marineLife_coverFolder_set(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '设置 $count 个封面',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marineLife_coverFolder_setting(int done, int total) {
+    return '已设置 $done 个，共 $total 个';
+  }
+
+  @override
+  String marineLife_coverFolder_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已设置 $count 个封面',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marineLife_coverFolder_failed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个文件无法使用',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get marineLife_coverFolder_missing => '无法打开该文件';
+
+  @override
+  String get marineLife_coverFolder_refused => '无法设置封面';
+
+  @override
+  String get marineLife_coverFolder_changed => '此列表生成后，该物种的封面已更改。请重新选择文件夹以查看。';
+
+  @override
+  String get marineLife_coverFolder_noPhotos => '此文件夹中没有照片';
+
+  @override
+  String get marineLife_coverFolder_unreadable => '无法读取此文件夹';
+
+  @override
+  String marineLife_coverFolder_partial(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '仅读取了前 $countString 个照片和视频。其余文件请选择较小的文件夹。';
+  }
+
+  @override
+  String get marineLife_coverFolder_noMatch => '没有文件名包含物种的学名';
+
+  @override
+  String get marineLife_coverFolder_rule =>
+      '请在文件名中写入学名，例如 Octopus vulgaris.jpg';
+
+  @override
+  String get marineLife_coverFolder_choose => '选择文件夹';
+
+  @override
+  String get marineLife_coverFolder_another => '选择其他文件夹';
+
+  @override
+  String get marineLife_coverFolder_current => '当前图片';
+
+  @override
+  String get marineLife_coverFolder_replacement => '新图片';
+
+  @override
   String get marineLife_speciesPage_sortTooltip => '排序';
 
   @override

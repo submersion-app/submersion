@@ -34147,6 +34147,126 @@ abstract class AppLocalizations {
   /// **'Manage catalog'**
   String get marineLife_speciesPage_manageCatalogTooltip;
 
+  /// Species page menu entry, and the title of the page it opens: sets species covers from a folder of pictures named after species
+  ///
+  /// In en, this message translates to:
+  /// **'Covers from a folder'**
+  String get marineLife_coverFolder_title;
+
+  /// Section heading: species with no picture yet that a file in the folder matches
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to set ({count})'**
+  String marineLife_coverFolder_ready(int count);
+
+  /// Section heading: matched species that already have a picture
+  ///
+  /// In en, this message translates to:
+  /// **'Already have a picture ({count})'**
+  String marineLife_coverFolder_covered(int count);
+
+  /// Section heading: files whose names hold no scientific name
+  ///
+  /// In en, this message translates to:
+  /// **'Matched no species ({count})'**
+  String marineLife_coverFolder_unmatched(int count);
+
+  /// Button that makes the ticked pictures covers
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Set {count} cover} other{Set {count} covers}}'**
+  String marineLife_coverFolder_set(int count);
+
+  /// Progress while covers are set
+  ///
+  /// In en, this message translates to:
+  /// **'Setting {done} of {total}'**
+  String marineLife_coverFolder_setting(int done, int total);
+
+  /// Result after setting covers
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} cover set} other{{count} covers set}}'**
+  String marineLife_coverFolder_done(int count);
+
+  /// Heading over the files that failed
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} file could not be used} other{{count} files could not be used}}'**
+  String marineLife_coverFolder_failed(int count);
+
+  /// Why a file failed: it is gone or may not be read
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be opened'**
+  String get marineLife_coverFolder_missing;
+
+  /// Why a file failed, for any other reason
+  ///
+  /// In en, this message translates to:
+  /// **'The cover could not be set'**
+  String get marineLife_coverFolder_refused;
+
+  /// Why a file was not used: the species got another cover while the list was open, which is kept
+  ///
+  /// In en, this message translates to:
+  /// **'The species\' cover changed since this list was made. Choose the folder again to review it.'**
+  String get marineLife_coverFolder_changed;
+
+  /// The chosen folder holds no photos
+  ///
+  /// In en, this message translates to:
+  /// **'No photos in this folder'**
+  String get marineLife_coverFolder_noPhotos;
+
+  /// The chosen folder is gone or may not be read
+  ///
+  /// In en, this message translates to:
+  /// **'This folder could not be read'**
+  String get marineLife_coverFolder_unreadable;
+
+  /// The chosen folder holds more files than are read at once, so some were left out
+  ///
+  /// In en, this message translates to:
+  /// **'Only the first {count} photos and videos were read. Choose a smaller folder for the rest.'**
+  String marineLife_coverFolder_partial(int count);
+
+  /// The folder has photos, but none matched a species
+  ///
+  /// In en, this message translates to:
+  /// **'No file name holds a species\' scientific name'**
+  String get marineLife_coverFolder_noMatch;
+
+  /// How to name a file so it matches. Keep the example file name as it is
+  ///
+  /// In en, this message translates to:
+  /// **'Put the scientific name in the file name, for example Octopus vulgaris.jpg'**
+  String get marineLife_coverFolder_rule;
+
+  /// Button that opens the folder dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a folder'**
+  String get marineLife_coverFolder_choose;
+
+  /// Button that opens the folder dialog again
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another folder'**
+  String get marineLife_coverFolder_another;
+
+  /// Screen reader label of the picture a species has now
+  ///
+  /// In en, this message translates to:
+  /// **'Current picture'**
+  String get marineLife_coverFolder_current;
+
+  /// Screen reader label of the picture that would become the cover
+  ///
+  /// In en, this message translates to:
+  /// **'New picture'**
+  String get marineLife_coverFolder_replacement;
+
   /// No description provided for @marineLife_speciesPage_sortTooltip.
   ///
   /// In en, this message translates to:
