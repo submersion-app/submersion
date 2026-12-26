@@ -117,10 +117,25 @@ void main() {
       // Links with spaces in the number, as typed or as a browser copies it.
       ('https://api.whatsapp.com/send?phone=+62 812 3456 7890', chat),
       ('https://api.whatsapp.com/send?phone=62 812-3456-7890&text=Hi', chat),
+      ('https://api.whatsapp.com/send?phone=62812345678 90', chat),
       (
-        'https://api.whatsapp.com/send?phone=6281234567890 24 hours',
+        'https://api.whatsapp.com/send?phone=6281234567890 (office)',
         'https://api.whatsapp.com/send?phone=6281234567890',
       ),
+      // Digits of another script, as a browser copies them.
+      (
+        '$site/${Uri.encodeComponent(digitsFrom(0x660, '+62 812 3456 7890'))}',
+        chat,
+      ),
+      (
+        'https://api.whatsapp.com/send?phone='
+            '${Uri.encodeComponent(digitsFrom(0x660, '6281234567890'))}&text=Hi',
+        'https://api.whatsapp.com/send?phone=6281234567890&text=Hi',
+      ),
+      // Hours in a note are no second number.
+      ('+62 812 3456 7890 WA 08.00-17.00', chat),
+      ('+62 812 3456 7890 Mon-Sat 08:00 - 17:00', chat),
+      ('wa.me/6281234567890 or call 0361 555 0188', chat),
       ('https://wa.me/+62%20812%203456%207890', chat),
       ('wa.me/62812%203456%207890?text=Hi', '$chat?text=Hi'),
       ('https://wa.me/%2B6281234567890', chat),
@@ -166,6 +181,21 @@ void main() {
       ('a North American number cut short', '+1 305 555'),
       ('a link with no country code', 'wa.me/0812 3456 7890'),
       ('a link with two numbers', 'wa.me/+65 6123 4567 / 4568'),
+      (
+        'digits after a complete number in a send link',
+        'https://api.whatsapp.com/send?phone=6281234567890 24 hours',
+      ),
+      (
+        'a second number after a word',
+        '+62 812 3456 7890 or +62 813 3456 7890',
+      ),
+      ('a local number after a word', '+62 812 3456 7890 or 0813 3456 7890'),
+      ('a dotted number after a word', '+33 6 12 34 56 78 ou 06.12.34.56.79'),
+      (
+        'a labelled second number',
+        '+62 361 555 0188 phone, +62 812 3456 7890 WA',
+      ),
+      ('fewer digits than the country has', '+65 6123 45'),
       ('hours after a number in pairs', '+33 6 12 34 56 78 24 heures'),
       ('hours after a Swedish number', '+46 70 123 45 67 24 h'),
       ('a digit after a number in pairs', '+47 22 12 34 56 2 etasje'),

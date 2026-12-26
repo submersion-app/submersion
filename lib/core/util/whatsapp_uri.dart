@@ -13,25 +13,33 @@ import 'package:submersion/core/util/phone_plan.dart';
 /// number or a note open nothing either, rather than being run on to the
 /// first number.
 Uri? whatsAppUri(String text) {
-  final plain = asciiDigits(
-    text,
-  ).replaceAll(_fullWidthPlus, '+').replaceAll(_invisible, '');
+  final plain = _plain(text);
   return _whatsAppLink(plain) ?? _chatWith(plain);
 }
+
+/// [text] with the digits and plus of any script as ASCII ones, and without
+/// characters that show nothing.
+String _plain(String text) => asciiDigits(
+  text,
+).replaceAll(_fullWidthPlus, '+').replaceAll(_invisible, '');
 
 /// The first link to WhatsApp's own site in [text], always over https.
 Uri? _whatsAppLink(String text) {
   final link = _link.firstMatch(text);
   if (link == null) return null;
   final host = link[1]!.toLowerCase();
-  final path = link[2]!.replaceFirst(_closingMarks, '');
+  final path = link[2]!
+      .replaceFirst(_closingMarks, '')
+      .replaceFirstMapped(
+        _otherScriptPhone,
+        (m) => '${m[1]}${Uri.encodeComponent(_decoded(m[2]!))}',
+      );
   final opened = Uri.tryParse('https://$host$path');
   // The link ends at the first space, but a number in it may go on.
   final after = text.substring(link.end);
   if (host != 'wa.me') {
     final phone = _phoneParameter.firstMatch(path)?[1];
     if (phone == null || !after.startsWith(_moreDigits)) return opened;
-    if (_chatWith(_international(_decoded(phone))) != null) return opened;
     return _chatWith(
       _international(_decoded('$phone$after'.split(RegExp('[&#]')).first)),
     );
@@ -52,26 +60,28 @@ Uri? _whatsAppLink(String text) {
 }
 
 /// A link's [text] with its percent escapes read: a browser copies the
-/// spaces in a link as `%20`. An escape that means nothing stays a mark.
-String _decoded(String text) => text
-    .replaceAllMapped(
-      _escapes,
-      (m) => utf8.decode([
-        for (final hex in m[0]!.substring(1).split('%'))
-          int.parse(hex, radix: 16),
-      ], allowMalformed: true),
-    )
-    .replaceAll(_invisible, '');
+/// spaces and the digits of other scripts in a link that way. An escape that
+/// means nothing stays a mark.
+String _decoded(String text) => _plain(
+  text.replaceAllMapped(
+    _escapes,
+    (m) => utf8.decode([
+      for (final hex in m[0]!.substring(1).split('%'))
+        int.parse(hex, radix: 16),
+    ], allowMalformed: true),
+  ),
+);
 
 /// A link's [number] with its plus: it always starts with a country code.
 String _international(String number) =>
     number.startsWith(RegExp(r'\+|00')) ? number : '+$number';
 
-/// The chat with the number [text] gives. One longer than its country's
-/// numbers has a note's digits in it, unless [anyLength], for a link that
-/// WhatsApp or the business made.
+/// The chat with the number [text] gives. One shorter than its country's
+/// numbers is not whole, and a longer one has a note's digits in it, unless
+/// [anyLength], for a link that WhatsApp or the business made.
 Uri? _chatWith(String text, {bool anyLength = false}) {
   final note = text.indexOf(_note);
+  if (note >= 0 && _numberInNote.hasMatch(text.substring(note))) return null;
   final written = note < 0 ? text : text.substring(0, note);
   final prefix = _internationalPrefix.firstMatch(written);
   if (prefix == null) return null;
@@ -88,7 +98,8 @@ Uri? _chatWith(String text, {bool anyLength = false}) {
     // Short of a whole number without it, so the group is not the note's.
     if (last != null && length - last.length >= plan.lengths.$1) return null;
   }
-  if (!anyLength && length > plan.lengths.$2) return null;
+  final (fewest, most) = plan.lengths;
+  if (!anyLength && (length < fewest || length > most)) return null;
   return _complete.hasMatch(digits) ? Uri.https('wa.me', digits) : null;
 }
 
@@ -135,6 +146,12 @@ final RegExp _link = RegExp(
 /// The number a send link (`?phone=62812...`) ends with.
 final RegExp _phoneParameter = RegExp(r'[?&]phone=([^&#]*)$');
 
+/// A send link's number with escapes beyond ASCII in it.
+final RegExp _otherScriptPhone = RegExp(
+  r'([?&]phone=)([^&#]*%[89a-f][^&#]*)',
+  caseSensitive: false,
+);
+
 final RegExp _moreDigits = RegExp(r'\s+[-(.]?\d');
 
 final RegExp _escapes = RegExp('(?:%[0-9a-f]{2})+', caseSensitive: false);
@@ -151,6 +168,13 @@ final RegExp _note = RegExp(
   r'(?<=\d\P{L}*)\p{L}.*',
   unicode: true,
   dotAll: true,
+);
+
+/// Another number in a note ("or 0813 3456 7890"): seven digits or more,
+/// unless they start with a time (`08.00-17.00`).
+final RegExp _numberInNote = RegExp(
+  r'(?<![\d.])(?!\d{1,2}\.\d{2}(?!\.?\d))\d(?:[\s\p{Pd}./()]*\d){6,}',
+  unicode: true,
 );
 
 /// A note that says what the number is for, and has no digits of its own.

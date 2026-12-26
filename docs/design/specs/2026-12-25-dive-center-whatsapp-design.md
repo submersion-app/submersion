@@ -66,10 +66,10 @@ and how long the country's numbers are:
 | `+62 812-3456-7890` or `0062 812 3456 7890` | `https://wa.me/6281234567890` |
 | `+62 0812 3456 7890` or `+62 (0)812 3456 7890` | The same chat, without the zero dialled only inside the country (06 in Hungary). It stays where numbers keep it, such as Italy, "(0)" or not. |
 | The number in Arabic, Persian or full-width digits | The same chat |
-| A `wa.me` or `whatsapp.com` link, with or without text around it | That link, over https. A number in it may have spaces, as typed or as `%20`. |
+| A `wa.me` or `whatsapp.com` link, with or without text around it | That link, over https. A number in it may have spaces or digits of another script, as typed or percent-encoded. |
 | A number with no country code (`0812 3456 7890`), or dialled from Australia or Asia (`0011 62 ...`, `001 65 ...`) | Nothing. A message asks for the country code. |
 | A number and a note in words (`+62 812 3456 7890 (WA)`) | The chat with that number. |
-| Two numbers, a note with digits (`... / 4568`, `... (24h)`), or more digits than the country's numbers have | Nothing, with the same message. Running the digits together would open a stranger's chat. |
+| Two numbers (`... or 0813 3456 7890`), a note with digits (`... / 4568`, `... (24h)`), or fewer or more digits than the country's numbers have | Nothing, with the same message. Running the digits together would open a stranger's chat. |
 
 Where a country's numbers vary in length (Austria, Germany, Italy), a note's
 digits after a number written in pairs cannot be told from the number.
