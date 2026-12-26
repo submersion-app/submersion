@@ -126,6 +126,35 @@ void main() {
     );
   });
 
+  test('a folded cylinder keeps one fill of the card either row names '
+      '(#6093)', () async {
+    await seedDive('t', 'suunto', [21, 50]);
+    await seedDive('s', 'garmin', [21, 50, 100]);
+    Future<void> fill(String tankId, String card, int fills) =>
+        (db.update(db.diveTanks)..where((t) => t.id.equals(tankId))).write(
+          DiveTanksCompanion(
+            fillCardId: Value(card),
+            fillCardFills: Value(fills),
+          ),
+        );
+    // Both recordings name the card the air was filled from.
+    await fill('t-t0', 'air', 1);
+    await fill('s-t0', 'air', 1);
+    // Only the secondary's EAN50 and oxygen do.
+    await fill('s-t1', 'nitrox', 1);
+    await fill('s-t2', 'any', 1);
+
+    await consolidation.apply(targetDiveId: 't', secondaryDiveIds: ['s']);
+
+    expect(
+      {
+        for (final t in await tanksOf('t'))
+          t.gasMix.o2: (t.fillCardId, t.fillCardFills),
+      },
+      {21: ('air', 1), 50: ('nitrox', 1), 100: ('any', 1)},
+    );
+  });
+
   // A cylinder's hand-set marks follow its values (issue #5057).
   test('a folded cylinder gains a secondary\'s mark only where the values '
       'agree', () async {

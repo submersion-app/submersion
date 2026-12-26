@@ -260,7 +260,10 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _CalculatedRows(item: working, counted: !_session.isNew),
+            _CalculatedRows(
+              item: working,
+              counted: !_session.isNew && !working.isFillCard,
+            ),
             const SizedBox(height: 8),
             DropdownButtonFormField<EquipmentStatus>(
               key: const ValueKey('gear-edit-status'),

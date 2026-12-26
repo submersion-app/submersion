@@ -12266,6 +12266,33 @@ class AppLocalizationsNl extends AppLocalizations {
       'Voorgesteld uit de volle flessen van de reis';
 
   @override
+  String get diveLog_tank_fillCardNone => 'Geen';
+
+  @override
+  String diveLog_tank_fillCardSuggest(String card, String fills) {
+    return '$card gebruiken? ($fills)';
+  }
+
+  @override
+  String diveLog_tank_fillCardLine(String card) {
+    return 'Vulkaart: $card';
+  }
+
+  @override
+  String get diveLog_detail_label_fillsFromCards => 'Vullingen van kaarten';
+
+  @override
+  String diveLog_fillCard_fillCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count vullingen',
+      one: '$count vulling',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveLog_tissue_title => 'Weefselbelasting';
 
   @override
@@ -15766,6 +15793,64 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get enum_equipmentType_battery => 'Batterij';
+
+  @override
+  String get enum_equipmentType_fillCard => 'Vulkaart';
+
+  @override
+  String equipment_fillCard_left(int left, int capacity) {
+    return 'Nog $left van $capacity';
+  }
+
+  @override
+  String equipment_fillCard_used(int count) {
+    return '$count gebruikt';
+  }
+
+  @override
+  String get equipment_fillCard_usedUp => 'Opgebruikt';
+
+  @override
+  String equipment_fillCard_usedUpOver(int count) {
+    return 'Opgebruikt, $count te veel';
+  }
+
+  @override
+  String equipment_fillCard_expired(String date) {
+    return 'Verlopen op $date';
+  }
+
+  @override
+  String get equipment_fillCard_addFill => 'Eén vulling meer';
+
+  @override
+  String get equipment_fillCard_removeFill => 'Eén vulling minder';
+
+  @override
+  String get equipment_fillCard_sectionTitle => 'Vullingen';
+
+  @override
+  String get equipment_fillCard_fillsLeft => 'Resterende vullingen';
+
+  @override
+  String get equipment_fillCard_usedOnDives => 'Gebruikt bij duiken';
+
+  @override
+  String get equipment_fillCard_pricePerFill => 'Prijs per vulling';
+
+  @override
+  String get equipment_fillCard_divesTitle => 'Duiken op deze kaart';
+
+  @override
+  String equipment_fillCard_otherProfiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count vullingen bij duiken van andere profielen',
+      one: '$count vulling bij duiken van andere profielen',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get enum_equipmentType_computer => 'Duikcomputer';
@@ -26992,6 +27077,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'De fles waarmee deze gekoppeld is';
 
   @override
+  String get equipmentDetailSection_fills_description =>
+      'Wat er nog op een vulkaart staat';
+
+  @override
   String get equipmentDetailSection_serviceClocks_description =>
       'Wanneer de volgende onderhoudsbeurt nodig is';
 
@@ -31001,6 +31090,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_conflict_field_extraRegulatorIds => 'Extra ademautomaten';
+
+  @override
+  String get settings_conflict_field_fillCardFills => 'Vullingen van de kaart';
 
   @override
   String get settings_conflict_field_shoreSwimM => 'Zwemmen naar de kant';
@@ -47727,6 +47819,18 @@ class AppLocalizationsNl extends AppLocalizations {
   String get attrLabel_rechargeable => 'Oplaadbaar';
 
   @override
+  String get attrLabel_fill_capacity => 'Vullingen';
+
+  @override
+  String get attrLabel_fill_gas_kind => 'Gas';
+
+  @override
+  String get attrLabel_other_fills_used => 'Andere gebruikte vullingen';
+
+  @override
+  String get attrLabel_expires_on => 'Geldig tot';
+
+  @override
   String get attrLabel_battery_type => 'Accu';
 
   @override
@@ -48342,6 +48446,18 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get attrChoice_battery_type_lithium_primary =>
       'Lithium (niet oplaadbaar)';
+
+  @override
+  String get attrChoice_fill_gas_kind_air => 'Lucht';
+
+  @override
+  String get attrChoice_fill_gas_kind_nitrox => 'Nitrox';
+
+  @override
+  String get attrChoice_fill_gas_kind_trimix => 'Trimix';
+
+  @override
+  String get attrChoice_fill_gas_kind_any => 'Elk gas';
 
   @override
   String get attrChoice_motor_type_brushless => 'Borstelloos';

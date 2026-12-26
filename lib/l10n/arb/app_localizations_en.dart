@@ -12151,6 +12151,33 @@ class AppLocalizationsEn extends AppLocalizations {
       'Suggested from the trip\'s full cylinders';
 
   @override
+  String get diveLog_tank_fillCardNone => 'None';
+
+  @override
+  String diveLog_tank_fillCardSuggest(String card, String fills) {
+    return 'Use $card? ($fills)';
+  }
+
+  @override
+  String diveLog_tank_fillCardLine(String card) {
+    return 'Fill card: $card';
+  }
+
+  @override
+  String get diveLog_detail_label_fillsFromCards => 'Fills from cards';
+
+  @override
+  String diveLog_fillCard_fillCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fills',
+      one: '$count fill',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveLog_tissue_title => 'Tissue Loading';
 
   @override
@@ -15629,6 +15656,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enum_equipmentType_battery => 'Battery';
+
+  @override
+  String get enum_equipmentType_fillCard => 'Fill card';
+
+  @override
+  String equipment_fillCard_left(int left, int capacity) {
+    return '$left of $capacity left';
+  }
+
+  @override
+  String equipment_fillCard_used(int count) {
+    return '$count used';
+  }
+
+  @override
+  String get equipment_fillCard_usedUp => 'Used up';
+
+  @override
+  String equipment_fillCard_usedUpOver(int count) {
+    return 'Used up, $count over';
+  }
+
+  @override
+  String equipment_fillCard_expired(String date) {
+    return 'Expired $date';
+  }
+
+  @override
+  String get equipment_fillCard_addFill => 'One more fill';
+
+  @override
+  String get equipment_fillCard_removeFill => 'One fewer fill';
+
+  @override
+  String get equipment_fillCard_sectionTitle => 'Fills';
+
+  @override
+  String get equipment_fillCard_fillsLeft => 'Fills left';
+
+  @override
+  String get equipment_fillCard_usedOnDives => 'Used on dives';
+
+  @override
+  String get equipment_fillCard_pricePerFill => 'Price per fill';
+
+  @override
+  String get equipment_fillCard_divesTitle => 'Dives on this card';
+
+  @override
+  String equipment_fillCard_otherProfiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fills on other profiles\' dives',
+      one: '$count fill on other profiles\' dives',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get enum_equipmentType_computer => 'Dive Computer';
@@ -26763,6 +26848,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The cylinder this one is paired with';
 
   @override
+  String get equipmentDetailSection_fills_description =>
+      'What is left on a fill card';
+
+  @override
   String get equipmentDetailSection_serviceClocks_description =>
       'When the next service is due';
 
@@ -30689,6 +30778,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_conflict_field_extraRegulatorIds => 'Extra regulators';
+
+  @override
+  String get settings_conflict_field_fillCardFills => 'Fills from card';
 
   @override
   String get settings_conflict_field_shoreSwimM => 'Shore swim';
@@ -47255,6 +47347,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attrLabel_rechargeable => 'Rechargeable';
 
   @override
+  String get attrLabel_fill_capacity => 'Fills';
+
+  @override
+  String get attrLabel_fill_gas_kind => 'Gas';
+
+  @override
+  String get attrLabel_other_fills_used => 'Other fills used';
+
+  @override
+  String get attrLabel_expires_on => 'Expires';
+
+  @override
   String get attrLabel_battery_type => 'Battery';
 
   @override
@@ -47870,6 +47974,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get attrChoice_battery_type_lithium_primary =>
       'Lithium (non-rechargeable)';
+
+  @override
+  String get attrChoice_fill_gas_kind_air => 'Air';
+
+  @override
+  String get attrChoice_fill_gas_kind_nitrox => 'Nitrox';
+
+  @override
+  String get attrChoice_fill_gas_kind_trimix => 'Trimix';
+
+  @override
+  String get attrChoice_fill_gas_kind_any => 'Any gas';
 
   @override
   String get attrChoice_motor_type_brushless => 'Brushless';

@@ -12370,6 +12370,33 @@ class AppLocalizationsFr extends AppLocalizations {
       'Suggéré parmi les blocs pleins du voyage';
 
   @override
+  String get diveLog_tank_fillCardNone => 'Aucune';
+
+  @override
+  String diveLog_tank_fillCardSuggest(String card, String fills) {
+    return 'Utiliser $card ? ($fills)';
+  }
+
+  @override
+  String diveLog_tank_fillCardLine(String card) {
+    return 'Carte de gonflage : $card';
+  }
+
+  @override
+  String get diveLog_detail_label_fillsFromCards => 'Gonflages sur cartes';
+
+  @override
+  String diveLog_fillCard_fillCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gonflages',
+      one: '$count gonflage',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveLog_tissue_title => 'Charge tissulaire';
 
   @override
@@ -15888,6 +15915,64 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get enum_equipmentType_battery => 'Batterie';
+
+  @override
+  String get enum_equipmentType_fillCard => 'Carte de gonflage';
+
+  @override
+  String equipment_fillCard_left(int left, int capacity) {
+    return '$left sur $capacity restants';
+  }
+
+  @override
+  String equipment_fillCard_used(int count) {
+    return '$count utilisés';
+  }
+
+  @override
+  String get equipment_fillCard_usedUp => 'Épuisée';
+
+  @override
+  String equipment_fillCard_usedUpOver(int count) {
+    return 'Épuisée, $count en trop';
+  }
+
+  @override
+  String equipment_fillCard_expired(String date) {
+    return 'Expirée le $date';
+  }
+
+  @override
+  String get equipment_fillCard_addFill => 'Un gonflage de plus';
+
+  @override
+  String get equipment_fillCard_removeFill => 'Un gonflage de moins';
+
+  @override
+  String get equipment_fillCard_sectionTitle => 'Gonflages';
+
+  @override
+  String get equipment_fillCard_fillsLeft => 'Gonflages restants';
+
+  @override
+  String get equipment_fillCard_usedOnDives => 'Utilisés en plongée';
+
+  @override
+  String get equipment_fillCard_pricePerFill => 'Prix par gonflage';
+
+  @override
+  String get equipment_fillCard_divesTitle => 'Plongées sur cette carte';
+
+  @override
+  String equipment_fillCard_otherProfiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gonflages sur des plongées d\'autres profils',
+      one: '$count gonflage sur des plongées d\'autres profils',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get enum_equipmentType_computer => 'Ordinateur de plongée';
@@ -27211,6 +27296,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le bloc auquel celui-ci est couplé';
 
   @override
+  String get equipmentDetailSection_fills_description =>
+      'Ce qu\'il reste sur une carte de gonflage';
+
+  @override
   String get equipmentDetailSection_serviceClocks_description =>
       'Quand la prochaine révision est due';
 
@@ -31258,6 +31347,9 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settings_conflict_field_extraRegulatorIds =>
       'Détendeurs supplémentaires';
+
+  @override
+  String get settings_conflict_field_fillCardFills => 'Gonflages de la carte';
 
   @override
   String get settings_conflict_field_shoreSwimM => 'Nage jusqu\'au rivage';
@@ -48157,6 +48249,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get attrLabel_rechargeable => 'Rechargeable';
 
   @override
+  String get attrLabel_fill_capacity => 'Gonflages';
+
+  @override
+  String get attrLabel_fill_gas_kind => 'Gaz';
+
+  @override
+  String get attrLabel_other_fills_used => 'Autres gonflages utilisés';
+
+  @override
+  String get attrLabel_expires_on => 'Expire le';
+
+  @override
   String get attrLabel_battery_type => 'Batterie';
 
   @override
@@ -48774,6 +48878,18 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get attrChoice_battery_type_lithium_primary =>
       'Lithium (non rechargeable)';
+
+  @override
+  String get attrChoice_fill_gas_kind_air => 'Air';
+
+  @override
+  String get attrChoice_fill_gas_kind_nitrox => 'Nitrox';
+
+  @override
+  String get attrChoice_fill_gas_kind_trimix => 'Trimix';
+
+  @override
+  String get attrChoice_fill_gas_kind_any => 'Tout gaz';
 
   @override
   String get attrChoice_motor_type_brushless => 'Sans balais';

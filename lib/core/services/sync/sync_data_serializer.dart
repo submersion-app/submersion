@@ -11336,6 +11336,16 @@ class SyncDataSerializer {
         await (_db.update(_db.diveTanks)
               ..where((t) => t.equipmentId.equals(recordId)))
             .write(const DiveTanksCompanion(equipmentId: Value(null)));
+        // A fill card's link would be set null by the delete, its fill count
+        // would not (issue #6093).
+        await (_db.update(
+          _db.diveTanks,
+        )..where((t) => t.fillCardId.equals(recordId))).write(
+          const DiveTanksCompanion(
+            fillCardId: Value(null),
+            fillCardFills: Value(null),
+          ),
+        );
         await (_db.delete(
           _db.equipment,
         )..where((t) => t.id.equals(recordId))).go();

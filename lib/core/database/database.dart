@@ -400,7 +400,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 680;
+  static const int currentSchemaVersion = 700;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -674,7 +674,17 @@ class AppDatabase extends _$AppDatabase {
   /// the affiliation numbers above, so it is held until it updates. Its own
   /// payloads still arrive here and decode cleanly: a missing key keeps this
   /// device's number.
-  static const int minimumCompatibleSchemaVersion = 650;
+  ///
+  /// Raised 650 -> 690 by fill cards (#6093): v690 adds the synced columns
+  /// dive_tanks.fill_card_id and fill_card_fills, where null is no card. A
+  /// peer below 690 drops them. Once that peer upgrades, both are null
+  /// there, and its next edit of the tank publishes explicit nulls, which
+  /// the merge applies as real values (only an omitted key is refilled from
+  /// the local row), taking the fills off the card on every device. Peers
+  /// below 690 are held until they update. Their own payloads still arrive
+  /// here and decode cleanly: a missing key keeps this device's link, or is
+  /// none for a tank new here.
+  static const int minimumCompatibleSchemaVersion = 690;
 
   /// Every schema version that has a migration block in onUpgrade.
   /// Used to calculate progress step counts. When adding a new migration,
@@ -2342,12 +2352,15 @@ class AppDatabase extends _$AppDatabase {
     // move. Renumbered from 464 as main passed it; numbered 670: main holds
     // 650, and #6166 took the intervening 660 slot.
     670,
-    // v680 (issue #5786): Apple Health body-measurement provenance rows.
-    // Additive and local to a diver; the compatibility floor is already 650
-    // because v650 changed the synced dive-center schema. #6166 holds v660,
-    // v670 is the CCR ascent setpoint migration from #5923, and v690 remains
-    // reserved for #6048.
-    680,
+    // v690: dive_tanks.fill_card_id and fill_card_fills, the fill card a tank
+    // was filled from (issue #6093). Synced columns, and the floor moves to
+    // it. Numbered 690: this migration is now part of main.
+    690,
+    // v700 (issue #5786): Apple Health body-measurement provenance rows.
+    // Additive and local to a diver; the compatibility floor is already 690
+    // because v690 changed the synced dive-tank schema. #6048 is reserved
+    // for v710.
+    700,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

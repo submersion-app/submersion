@@ -3,12 +3,15 @@ import 'package:uuid/uuid.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 
-/// Curated attributes that place one physical item, so a clone starts
-/// without them: two O2 cells must not claim one slot, and a clone counts
-/// its parent's dives from its own creation, not the original's install.
+/// Curated attributes that belong to one physical item, so a clone starts
+/// without them: two O2 cells must not claim one slot, a clone counts its
+/// parent's dives from its own creation, not the original's install, and a
+/// new fill card has its own fills and expiry (issue #6093).
 const _perItemAttrKeys = {
   EquipmentAttrKeys.cellSlot,
   EquipmentAttrKeys.installedDate,
+  EquipmentAttrKeys.otherFillsUsed,
+  EquipmentAttrKeys.expiresOn,
 };
 
 /// The item a clone starts from (issue #3184): [source] with no id,

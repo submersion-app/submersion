@@ -12066,6 +12066,33 @@ class AppLocalizationsHe extends AppLocalizations {
       'הוצע מתוך הבלונים המלאים של הטיול';
 
   @override
+  String get diveLog_tank_fillCardNone => 'ללא';
+
+  @override
+  String diveLog_tank_fillCardSuggest(String card, String fills) {
+    return 'להשתמש ב-$card? ($fills)';
+  }
+
+  @override
+  String diveLog_tank_fillCardLine(String card) {
+    return 'כרטיסיית מילויים: $card';
+  }
+
+  @override
+  String get diveLog_detail_label_fillsFromCards => 'מילויים מכרטיסיות';
+
+  @override
+  String diveLog_fillCard_fillCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count מילויים',
+      one: '$count מילוי',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveLog_tissue_title => 'עומס רקמות';
 
   @override
@@ -15521,6 +15548,64 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get enum_equipmentType_battery => 'סוללה';
+
+  @override
+  String get enum_equipmentType_fillCard => 'כרטיסיית מילויים';
+
+  @override
+  String equipment_fillCard_left(int left, int capacity) {
+    return 'נותרו $left מתוך $capacity';
+  }
+
+  @override
+  String equipment_fillCard_used(int count) {
+    return '$count נוצלו';
+  }
+
+  @override
+  String get equipment_fillCard_usedUp => 'נוצלה';
+
+  @override
+  String equipment_fillCard_usedUpOver(int count) {
+    return 'נוצלה, חריגה של $count';
+  }
+
+  @override
+  String equipment_fillCard_expired(String date) {
+    return 'פגה ב-$date';
+  }
+
+  @override
+  String get equipment_fillCard_addFill => 'מילוי נוסף';
+
+  @override
+  String get equipment_fillCard_removeFill => 'מילוי אחד פחות';
+
+  @override
+  String get equipment_fillCard_sectionTitle => 'מילויים';
+
+  @override
+  String get equipment_fillCard_fillsLeft => 'מילויים שנותרו';
+
+  @override
+  String get equipment_fillCard_usedOnDives => 'נוצלו בצלילות';
+
+  @override
+  String get equipment_fillCard_pricePerFill => 'מחיר למילוי';
+
+  @override
+  String get equipment_fillCard_divesTitle => 'צלילות בכרטיסייה זו';
+
+  @override
+  String equipment_fillCard_otherProfiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count מילויים בצלילות של פרופילים אחרים',
+      one: '$count מילוי בצלילות של פרופילים אחרים',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get enum_equipmentType_computer => 'מחשב צלילה';
@@ -26571,6 +26656,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get equipmentDetailSection_twinSet_description => 'המכל שמוצמד לזה';
 
   @override
+  String get equipmentDetailSection_fills_description =>
+      'מה נשאר בכרטיסיית המילויים';
+
+  @override
   String get equipmentDetailSection_serviceClocks_description =>
       'מתי הטיפול הבא';
 
@@ -30437,6 +30526,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_conflict_field_extraRegulatorIds => 'וסתים נוספים';
+
+  @override
+  String get settings_conflict_field_fillCardFills => 'מילויים מהכרטיסייה';
 
   @override
   String get settings_conflict_field_shoreSwimM => 'שחייה לחוף';
@@ -46884,6 +46976,18 @@ class AppLocalizationsHe extends AppLocalizations {
   String get attrLabel_rechargeable => 'נטענת';
 
   @override
+  String get attrLabel_fill_capacity => 'מספר מילויים';
+
+  @override
+  String get attrLabel_fill_gas_kind => 'גז';
+
+  @override
+  String get attrLabel_other_fills_used => 'מילויים אחרים שנוצלו';
+
+  @override
+  String get attrLabel_expires_on => 'בתוקף עד';
+
+  @override
   String get attrLabel_battery_type => 'סוללה';
 
   @override
@@ -47497,6 +47601,18 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get attrChoice_battery_type_lithium_primary => 'ליתיום (לא נטענת)';
+
+  @override
+  String get attrChoice_fill_gas_kind_air => 'אוויר';
+
+  @override
+  String get attrChoice_fill_gas_kind_nitrox => 'ניטרוקס';
+
+  @override
+  String get attrChoice_fill_gas_kind_trimix => 'טרימיקס';
+
+  @override
+  String get attrChoice_fill_gas_kind_any => 'כל גז';
 
   @override
   String get attrChoice_motor_type_brushless => 'ללא מברשות';

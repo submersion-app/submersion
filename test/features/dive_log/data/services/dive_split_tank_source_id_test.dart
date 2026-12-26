@@ -97,4 +97,48 @@ void main() {
     };
     expect(kept, {'t1': 'src-x1', 't2': null});
   });
+
+  test('a fill stays with one of the two dives (#6093)', () async {
+    await db
+        .into(db.equipment)
+        .insert(
+          EquipmentCompanion.insert(
+            id: 'card',
+            name: 'card',
+            type: 'fillCard',
+            createdAt: 1,
+            updatedAt: 1,
+          ),
+        );
+    // A cylinder nothing else on the dive needs, so it moves out whole.
+    await db
+        .into(db.diveTanks)
+        .insert(
+          DiveTanksCompanion.insert(id: 't3', diveId: 'd1').copyWith(
+            computerId: const Value('x'),
+            sourceId: const Value('src-x2'),
+            tankOrder: const Value(2),
+          ),
+        );
+    for (final (id, fills) in [('t2', 1), ('t3', 2)]) {
+      await (db.update(db.diveTanks)..where((t) => t.id.equals(id))).write(
+        DiveTanksCompanion(
+          fillCardId: const Value('card'),
+          fillCardFills: Value(fills),
+        ),
+      );
+    }
+
+    await DiveSplitService(
+      DiveRepository(),
+    ).split(diveId: 'd1', sourceId: 'src-x2');
+
+    Future<Map<int, int?>> fillsOn({required bool original}) async => {
+      for (final t in await db.select(db.diveTanks).get())
+        if ((t.diveId == 'd1') == original) t.tankOrder: t.fillCardFills,
+    };
+    // Left behind and copied: the original keeps the fill.
+    expect(await fillsOn(original: true), {0: null, 1: 1});
+    expect(await fillsOn(original: false), {0: null, 1: null, 2: 2});
+  });
 }
