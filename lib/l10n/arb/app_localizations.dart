@@ -14685,6 +14685,12 @@ abstract class AppLocalizations {
   /// **'Error creating set: {error}'**
   String diveLog_edit_saveAsSetDialog_error(Object error);
 
+  /// No description provided for @diveLog_edit_saveAsSetDialog_leftOut.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item you don\'t own is left out.} other{{count} items you don\'t own are left out.}}'**
+  String diveLog_edit_saveAsSetDialog_leftOut(int count);
+
   /// No description provided for @diveLog_edit_saveAsSetDialog_setName.
   ///
   /// In en, this message translates to:
@@ -24891,10 +24897,10 @@ abstract class AppLocalizations {
   /// **'Spare'**
   String get enum_equipmentStatus_spare;
 
-  /// No description provided for @enum_equipmentStatus_rental.
+  /// Status of gear the diver used but does not own: rented, borrowed or tried. Also the title of its section in the dive gear picker.
   ///
   /// In en, this message translates to:
-  /// **'Rental'**
+  /// **'Not owned'**
   String get enum_equipmentStatus_rental;
 
   /// No description provided for @enum_equipmentStatus_wanted.
@@ -27171,6 +27177,12 @@ abstract class AppLocalizations {
   /// **'{name} is marked Wanted'**
   String gearPassport_scan_wishlist(String name);
 
+  /// Said when a scanned item has the Not owned status, so it is not in the diver's kit.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is marked Not owned'**
+  String gearPassport_scan_notOwned(String name);
+
   /// Said when a scanned item is retired (or switched inactive, which the app shows as Retired), so it is not added to a dive or trip.
   ///
   /// In en, this message translates to:
@@ -28335,6 +28347,42 @@ abstract class AppLocalizations {
   /// **'Mark as purchased'**
   String get equipment_detail_markPurchased;
 
+  /// Button on an item marked Not owned: the diver now owns it, so it joins their gear as Active.
+  ///
+  /// In en, this message translates to:
+  /// **'I own it now'**
+  String get equipment_detail_ownItNow;
+
+  /// Line under gear the diver does not own, naming where it was rented, borrowed or tried from.
+  ///
+  /// In en, this message translates to:
+  /// **'From {name}'**
+  String equipment_notOwned_from(String name);
+
+  /// Row at the top of a dive's gear picker, and the title of the sheet it opens: record gear the diver rented, borrowed or tried on this dive.
+  ///
+  /// In en, this message translates to:
+  /// **'Add gear you don\'t own'**
+  String get equipment_notOwned_addTitle;
+
+  /// Button of the sheet for gear the diver does not own: saves it and puts it on the dive.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to dive'**
+  String get equipment_notOwned_addToDive;
+
+  /// Shown in the sheet when saving gear the diver does not own failed. The sheet keeps what was typed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not add the gear. Try again.'**
+  String get equipment_notOwned_addFailed;
+
+  /// Error under the type field of the sheet for gear the diver does not own, when no type was picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose a type'**
+  String get equipment_notOwned_typeValidation;
+
   /// No description provided for @equipment_detail_serialNumberLabel.
   ///
   /// In en, this message translates to:
@@ -29226,11 +29274,23 @@ abstract class AppLocalizations {
   /// **'Status'**
   String get equipment_edit_statusLabel;
 
-  /// Gear editor: helper text under the Status field while Rental is selected
+  /// Gear editor: helper text under the Status field while Not owned is selected
   ///
   /// In en, this message translates to:
-  /// **'Gear you dive but don\'t own. It has no service clocks, location or purchase details.'**
+  /// **'It has no service clocks, location or purchase details.'**
   String get equipment_edit_statusRentalHelper;
+
+  /// Gear editor: switch on an item the diver does not own. On, the item is listed with their own gear.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep with my gear'**
+  String get equipment_edit_keepWithMyGear;
+
+  /// Gear editor: caption of the Keep with my gear switch
+  ///
+  /// In en, this message translates to:
+  /// **'In your gear list, sets and trips. When off, it is only offered when you log a dive.'**
+  String get equipment_edit_keepWithMyGear_caption;
 
   /// No description provided for @equipment_edit_tagsLabel.
   ///
@@ -34086,6 +34146,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Manage catalog'**
   String get marineLife_speciesPage_manageCatalogTooltip;
+
+  /// Species page menu entry, and the title of the page it opens: sets species covers from a folder of pictures named after species
+  ///
+  /// In en, this message translates to:
+  /// **'Covers from a folder'**
+  String get marineLife_coverFolder_title;
+
+  /// Section heading: species with no picture yet that a file in the folder matches
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to set ({count})'**
+  String marineLife_coverFolder_ready(int count);
+
+  /// Section heading: matched species that already have a picture
+  ///
+  /// In en, this message translates to:
+  /// **'Already have a picture ({count})'**
+  String marineLife_coverFolder_covered(int count);
+
+  /// Section heading: files whose names hold no scientific name
+  ///
+  /// In en, this message translates to:
+  /// **'Matched no species ({count})'**
+  String marineLife_coverFolder_unmatched(int count);
+
+  /// Button that makes the ticked pictures covers
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Set {count} cover} other{Set {count} covers}}'**
+  String marineLife_coverFolder_set(int count);
+
+  /// Progress while covers are set
+  ///
+  /// In en, this message translates to:
+  /// **'Setting {done} of {total}'**
+  String marineLife_coverFolder_setting(int done, int total);
+
+  /// Result after setting covers
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} cover set} other{{count} covers set}}'**
+  String marineLife_coverFolder_done(int count);
+
+  /// Heading over the files that failed
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} file could not be used} other{{count} files could not be used}}'**
+  String marineLife_coverFolder_failed(int count);
+
+  /// Why a file failed: it is gone or may not be read
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be opened'**
+  String get marineLife_coverFolder_missing;
+
+  /// Why a file failed, for any other reason
+  ///
+  /// In en, this message translates to:
+  /// **'The cover could not be set'**
+  String get marineLife_coverFolder_refused;
+
+  /// Why a file was not used: the species got another cover while the list was open, which is kept
+  ///
+  /// In en, this message translates to:
+  /// **'The species\' cover changed since this list was made. Choose the folder again to review it.'**
+  String get marineLife_coverFolder_changed;
+
+  /// The chosen folder holds no photos
+  ///
+  /// In en, this message translates to:
+  /// **'No photos in this folder'**
+  String get marineLife_coverFolder_noPhotos;
+
+  /// The chosen folder is gone or may not be read
+  ///
+  /// In en, this message translates to:
+  /// **'This folder could not be read'**
+  String get marineLife_coverFolder_unreadable;
+
+  /// The chosen folder holds more files than are read at once, so some were left out
+  ///
+  /// In en, this message translates to:
+  /// **'Only the first {count} photos and videos were read. Choose a smaller folder for the rest.'**
+  String marineLife_coverFolder_partial(int count);
+
+  /// The folder has photos, but none matched a species
+  ///
+  /// In en, this message translates to:
+  /// **'No file name holds a species\' scientific name'**
+  String get marineLife_coverFolder_noMatch;
+
+  /// How to name a file so it matches. Keep the example file name as it is
+  ///
+  /// In en, this message translates to:
+  /// **'Put the scientific name in the file name, for example Octopus vulgaris.jpg'**
+  String get marineLife_coverFolder_rule;
+
+  /// Button that opens the folder dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a folder'**
+  String get marineLife_coverFolder_choose;
+
+  /// Button that opens the folder dialog again
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another folder'**
+  String get marineLife_coverFolder_another;
+
+  /// Screen reader label of the picture a species has now
+  ///
+  /// In en, this message translates to:
+  /// **'Current picture'**
+  String get marineLife_coverFolder_current;
+
+  /// Screen reader label of the picture that would become the cover
+  ///
+  /// In en, this message translates to:
+  /// **'New picture'**
+  String get marineLife_coverFolder_replacement;
 
   /// No description provided for @marineLife_speciesPage_sortTooltip.
   ///
@@ -63741,6 +63921,12 @@ abstract class AppLocalizations {
   /// **'In progress'**
   String get trips_list_inProgress;
 
+  /// Trip list section header over trips that have started and not yet ended; count is how many such trips (a larger trip with its side trips counts once)
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Current Trip} other{Current Trips}}'**
+  String trips_list_currentSection(int count);
+
   /// No description provided for @trips_list_pastSection.
   ///
   /// In en, this message translates to:
@@ -74382,6 +74568,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ownership ended'**
   String get attrLabel_ownership_end_date;
+
+  /// Label of the field and row saying where gear the diver does not own came from: the dive center, friend or test event it was rented, borrowed or tried from.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get attrLabel_borrowed_from;
 
   /// No description provided for @attrLabel_rechargeable.
   ///
@@ -92231,6 +92423,12 @@ abstract class AppLocalizations {
   /// **'Cache management'**
   String get media_cache_cardTitle;
 
+  /// No description provided for @media_cache_cardDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Images loaded from URLs, manifest feeds and Synology shares. Old entries are removed on their own after a while, so there is no size to set here.'**
+  String get media_cache_cardDescription;
+
   /// Network Sources: clear the network image cache action
   ///
   /// In en, this message translates to:
@@ -94825,6 +95023,18 @@ abstract class AppLocalizations {
   /// **'Depth: {depth}'**
   String divePlanner_quickPlan_depthSemantics(Object depth);
 
+  /// Under a number box in the Quick Plan dialog: the values it takes, for a depth (5 to 150 m) or a bottom time (2 to 120 min)
+  ///
+  /// In en, this message translates to:
+  /// **'{min} to {max} {unit}'**
+  String divePlanner_quickPlan_range(int min, int max, String unit);
+
+  /// Error under a number box in the Quick Plan dialog when the typed depth or bottom time is outside the values it takes
+  ///
+  /// In en, this message translates to:
+  /// **'Quick plan takes {min} to {max} {unit}'**
+  String divePlanner_quickPlan_outOfRange(int min, int max, String unit);
+
   /// No description provided for @divePlanner_quickPlan_timeLabel.
   ///
   /// In en, this message translates to:
@@ -94840,7 +95050,7 @@ abstract class AppLocalizations {
   /// No description provided for @divePlanner_quickPlan_previewSemantics.
   ///
   /// In en, this message translates to:
-  /// **'Plan preview: Descent to {depth}, bottom time {minutes} minutes including the descent, ascent with safety stop'**
+  /// **'Plan preview: Descent to {depth}, bottom time {minutes} minutes including the descent, ascent and stops computed'**
   String divePlanner_quickPlan_previewSemantics(Object depth, int minutes);
 
   /// No description provided for @divePlanner_quickPlan_previewTitle.
@@ -94864,7 +95074,7 @@ abstract class AppLocalizations {
   /// No description provided for @divePlanner_quickPlan_previewAscent.
   ///
   /// In en, this message translates to:
-  /// **'Ascent with safety stop'**
+  /// **'Ascent and stops computed'**
   String get divePlanner_quickPlan_previewAscent;
 
   /// No description provided for @divePlanner_quickPlan_create.
@@ -99489,7 +99699,7 @@ abstract class AppLocalizations {
   /// No description provided for @settings_mediaCache_memory_subtitle.
   ///
   /// In en, this message translates to:
-  /// **'Decoded images kept in memory for the galleries and the full-screen viewer. Applies immediately, on this device only.'**
+  /// **'Decoded images kept in memory for the galleries and the full-screen viewer. Applies immediately, on this device only. Emptied when the app closes.'**
   String get settings_mediaCache_memory_subtitle;
 
   /// No description provided for @settings_mediaCache_disk_title.
@@ -99501,7 +99711,7 @@ abstract class AppLocalizations {
   /// No description provided for @settings_mediaCache_disk_subtitle.
   ///
   /// In en, this message translates to:
-  /// **'Thumbnails kept on this device. Originals and compressed copies are not counted.'**
+  /// **'Thumbnails kept on this device. Originals, compressed copies and images from network sources such as Synology are not counted; network images have their own cache under Network sources.'**
   String get settings_mediaCache_disk_subtitle;
 
   /// No description provided for @settings_mediaCache_disk_empty.
@@ -99521,6 +99731,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not empty the thumbnail cache'**
   String get settings_mediaCache_disk_emptyFailed;
+
+  /// No description provided for @settings_mediaCache_disk_partlyEmptied.
+  ///
+  /// In en, this message translates to:
+  /// **'Some thumbnails are still in use and could not be removed. Try again later.'**
+  String get settings_mediaCache_disk_partlyEmptied;
+
+  /// No description provided for @settings_mediaCache_inUse.
+  ///
+  /// In en, this message translates to:
+  /// **'In use: {size}'**
+  String settings_mediaCache_inUse(String size);
+
+  /// No description provided for @settings_mediaCache_disk_emptiedFreed.
+  ///
+  /// In en, this message translates to:
+  /// **'Thumbnail cache emptied, {size} freed'**
+  String settings_mediaCache_disk_emptiedFreed(String size);
+
+  /// No description provided for @settings_mediaCache_storageUsage_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Show full storage usage'**
+  String get settings_mediaCache_storageUsage_title;
+
+  /// No description provided for @settings_mediaCache_storageUsage_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Originals, compressed copies, network images and everything else on this device'**
+  String get settings_mediaCache_storageUsage_subtitle;
 
   /// No description provided for @media_status_transferFailed.
   ///
@@ -107440,6 +107680,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Append to description'**
   String get rules_picker_appendDescription;
+
+  /// Action picker heading of the group of actions about: Lists
+  ///
+  /// In en, this message translates to:
+  /// **'Lists'**
+  String get rules_pickerGroup_lists;
+
+  /// Action picker heading of the group of actions about: Dive and statistics
+  ///
+  /// In en, this message translates to:
+  /// **'Dive and statistics'**
+  String get rules_pickerGroup_diveStats;
+
+  /// Action picker heading of the group of actions about: Organization
+  ///
+  /// In en, this message translates to:
+  /// **'Organization'**
+  String get rules_pickerGroup_organization;
+
+  /// Action picker heading of the group of actions about: Water and conditions
+  ///
+  /// In en, this message translates to:
+  /// **'Water and conditions'**
+  String get rules_pickerGroup_waterConditions;
+
+  /// Action picker heading of the group of actions about: Weather
+  ///
+  /// In en, this message translates to:
+  /// **'Weather'**
+  String get rules_pickerGroup_weather;
+
+  /// Action picker heading of the group of actions about: Deco and dive computer
+  ///
+  /// In en, this message translates to:
+  /// **'Deco and dive computer'**
+  String get rules_pickerGroup_decoComputer;
+
+  /// Action picker heading of the group of actions about: Dive mode and rebreather
+  ///
+  /// In en, this message translates to:
+  /// **'Dive mode and rebreather'**
+  String get rules_pickerGroup_rebreather;
+
+  /// Action picker heading of the group of actions about: Equipment
+  ///
+  /// In en, this message translates to:
+  /// **'Equipment'**
+  String get rules_pickerGroup_equipment;
+
+  /// Action picker heading of the group of actions about: Notes
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get rules_pickerGroup_notes;
+
+  /// Action picker heading of the group of actions about: Location
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get rules_pickerGroup_location;
+
+  /// Action picker heading of the group of actions about: Dive site
+  ///
+  /// In en, this message translates to:
+  /// **'Dive site'**
+  String get rules_pickerGroup_site;
+
+  /// Action picker heading of the group of actions about: Access and safety
+  ///
+  /// In en, this message translates to:
+  /// **'Access and safety'**
+  String get rules_pickerGroup_accessSafety;
+
+  /// Action picker heading of the group of actions about: Description
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get rules_pickerGroup_description;
+
+  /// Shown in the action picker when the search matches no action
+  ///
+  /// In en, this message translates to:
+  /// **'No action matches'**
+  String get rules_picker_noMatch;
 
   /// Label of a set-field action's value input
   ///
@@ -118996,6 +119320,12 @@ abstract class AppLocalizations {
   /// **'Lakes in 3D'**
   String get lakeMap_lakes_title;
 
+  /// Lake list of the 3D lake map: number of lakes in a country group, shown at the end of its header
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 lake} other{{count} lakes}}'**
+  String lakeMap_lakes_count(int count);
+
   /// 3D lake map: tooltip of the button returning the camera to its start pose
   ///
   /// In en, this message translates to:
@@ -119055,6 +119385,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No lake data is available.'**
   String get lakeMap_error_noPack;
+
+  /// Lake map and site 3D view: the lake pack (the list of lakes and their outlines) is still being downloaded, shown with a progress bar instead of "no data"
+  ///
+  /// In en, this message translates to:
+  /// **'Loading lake data…'**
+  String get lakeMap_pack_loading;
+
+  /// Lake map and site 3D view: the lake pack (the list of lakes and their outlines) could not be downloaded; shown with a Try again button
+  ///
+  /// In en, this message translates to:
+  /// **'The lake data could not be loaded. Check the connection and try again.'**
+  String get lakeMap_pack_loadFailed;
 
   /// 3D lake map: the device lacks the graphics support the 3D map needs
   ///
@@ -119187,6 +119529,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Go to a dive site'**
   String get lakeMap_action_sites;
+
+  /// 3D lake map: title of the sheet listing the sources of the depth data on screen
+  ///
+  /// In en, this message translates to:
+  /// **'Data sources'**
+  String get lakeMap_sources_title;
+
+  /// 3D lake map: accessibility hint of the tappable depth data credit, which opens the data sources sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Shows the data sources'**
+  String get lakeMap_sources_show;
+
+  /// 3D lake map data sources sheet: a source's licence as the lake pack names it
+  ///
+  /// In en, this message translates to:
+  /// **'Licence: {licence}'**
+  String lakeMap_sources_licence(String licence);
+
+  /// 3D lake map data sources sheet: row that opens the dataset's web page
+  ///
+  /// In en, this message translates to:
+  /// **'Dataset'**
+  String get lakeMap_sources_dataset;
+
+  /// 3D lake map data sources sheet: no app could open a licence or dataset link
+  ///
+  /// In en, this message translates to:
+  /// **'The link could not be opened.'**
+  String get lakeMap_sources_linkFailed;
 
   /// Buddies list grouping option: no grouping
   ///
@@ -119775,6 +120147,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'US'**
   String get training_flags_beachPurple_where;
+
+  /// Media Sources row and page title for shared Synology Photos albums; Synology Photos is a product name
+  ///
+  /// In en, this message translates to:
+  /// **'Synology Photos'**
+  String get settings_synology_title;
+
+  /// Media Sources row subtitle for shared Synology Photos albums
+  ///
+  /// In en, this message translates to:
+  /// **'Link shared albums from your Synology NAS to dives'**
+  String get settings_synology_subtitle;
+
+  /// Explanation at the top of the Synology Photos page
+  ///
+  /// In en, this message translates to:
+  /// **'Submersion links the photos and videos of shared Synology Photos albums that were taken during your dives. The photos stay on your NAS. A photo that several of your albums share appears only once.'**
+  String get settings_synology_description;
+
+  /// Synology Photos page: heading of the short guide on sharing an album
+  ///
+  /// In en, this message translates to:
+  /// **'How to share an album'**
+  String get settings_synology_howToTitle;
+
+  /// Synology Photos page: the guide on sharing an album as a link; Share and Share link are the names Synology Photos uses
+  ///
+  /// In en, this message translates to:
+  /// **'In Synology Photos, open the album, choose Share, turn on the share link and copy it. A password is optional. An album with a tag filter, such as \"Diving\", picks up new photos by itself.'**
+  String get settings_synology_howToSteps;
+
+  /// Synology Photos page: heading of the list of subscribed shared albums
+  ///
+  /// In en, this message translates to:
+  /// **'Shared albums'**
+  String get settings_synology_albumsTitle;
+
+  /// Synology Photos page: list title when no shared album is subscribed
+  ///
+  /// In en, this message translates to:
+  /// **'No shared album yet'**
+  String get settings_synology_emptyTitle;
+
+  /// Synology Photos page: list subtitle when no shared album is subscribed
+  ///
+  /// In en, this message translates to:
+  /// **'Add an album with its share link.'**
+  String get settings_synology_emptySubtitle;
+
+  /// Synology Photos page: button that opens the page to add a shared album
+  ///
+  /// In en, this message translates to:
+  /// **'Add album'**
+  String get settings_synology_addAlbum;
+
+  /// Title of the page that adds a shared Synology Photos album
+  ///
+  /// In en, this message translates to:
+  /// **'Add shared album'**
+  String get media_synologyAdd_title;
+
+  /// Add shared album page: label of the field for the album's share link
+  ///
+  /// In en, this message translates to:
+  /// **'Share link'**
+  String get media_synologyAdd_linkLabel;
+
+  /// Add shared album page: hint shown before a link was read
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the album\'s share link and read it.'**
+  String get media_synologyAdd_idle;
+
+  /// Add shared album page: button that reads the pasted share link
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get media_synologyAdd_read;
+
+  /// Add shared album page: shown when the pasted link is not a Synology Photos share link; Share is the name Synology Photos uses
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a Synology Photos share link. Copy the album\'s link from Share in Synology Photos.'**
+  String get media_synologyAdd_notAShare;
 
   /// Title of the Dive day page: one big-button screen for marking dives at the site
   ///

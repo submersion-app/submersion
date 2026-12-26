@@ -63,13 +63,6 @@ class WebDavFormController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Server, login and pin from [source]; the folder stays [keepFolder] so
-  /// media never lands in the sync folder.
-  void copyServerFrom(WebDavConfig source, {required String keepFolder}) {
-    load(source.copyWith(folder: keepFolder));
-    _userEdited = true;
-  }
-
   WebDavConfig build() => WebDavConfig(
     serverUrl: serverUrl.text,
     username: username.text,

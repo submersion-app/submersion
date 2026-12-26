@@ -51,6 +51,41 @@ void main() {
       });
     });
 
+    test('an undated course is a plan, not an upcoming course', () {
+      final course = Course(
+        id: 'c1',
+        diverId: 'd1',
+        name: 'Rescue',
+        agency: CertificationAgency.padi.name,
+        createdAt: midnight,
+        updatedAt: midnight,
+      );
+      expect(course.isUndated, isTrue);
+      expect(course.isInProgress, isTrue);
+      expect(course.daysUntilStartFrom(midnight), isNull);
+      expect(course.isUpcomingOn(midnight), isFalse);
+      expect(course.durationDays, isNull);
+      expect(
+        course.copyWith(startDate: DateTime(2026, 6, 1)).startDate,
+        DateTime(2026, 6, 1),
+      );
+      expect(course.copyWith(startDate: null).startDate, isNull);
+    });
+
+    test('a completed course without dates is not undated', () {
+      final course = Course(
+        id: 'c1',
+        diverId: 'd1',
+        name: 'Rescue',
+        agency: CertificationAgency.padi.name,
+        completionDate: DateTime(2026, 6, 1),
+        createdAt: midnight,
+        updatedAt: midnight,
+      );
+      expect(course.isUndated, isFalse);
+      expect(course.durationDays, isNull);
+    });
+
     test('counts over a clock change', () {
       withClock(Clock.fixed(DateTime(2026, 3, 28, 12)), () {
         expect(
@@ -115,6 +150,10 @@ void main() {
       );
       expect(c.durationDays, 3);
     });
+  });
+
+  test('Course.empty starts without a date', () {
+    expect(Course.empty('d1').startDate, isNull);
   });
 
   group('Course cost (#5912)', () {

@@ -5633,6 +5633,14 @@
   "diveLog_edit_saveAsSetDialog_description": "Description (optional)",
   "diveLog_edit_saveAsSetDialog_descriptionHint": "e.g., Light gear for warm water",
   "diveLog_edit_saveAsSetDialog_error": "Error creating set: {error}",
+  "diveLog_edit_saveAsSetDialog_leftOut": "{count, plural, =1{1 item you don't own is left out.} other{{count} items you don't own are left out.}}",
+  "@diveLog_edit_saveAsSetDialog_leftOut": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "diveLog_edit_saveAsSetDialog_setName": "Set Name",
   "diveLog_edit_saveAsSetDialog_setNameHint": "e.g., Tropical Diving",
   "diveLog_edit_saveAsSetDialog_success": "Equipment set \"{name}\" created",
@@ -9753,8 +9761,11 @@
   "enum_equipmentStatus_retired": "Retired",
   "enum_equipmentStatus_sold": "Sold",
   "enum_equipmentStatus_spare": "Spare",
-  "enum_equipmentStatus_rental": "Rental",
+  "enum_equipmentStatus_rental": "Not owned",
   "enum_equipmentStatus_wanted": "Wanted",
+  "@enum_equipmentStatus_rental": {
+    "description": "Status of gear the diver used but does not own: rented, borrowed or tried. Also the title of its section in the dive gear picker."
+  },
   "enum_equipmentType_backplate": "Backplate",
   "enum_equipmentType_bcd": "BCD",
   "enum_equipmentType_boots": "Boots",
@@ -10393,6 +10404,15 @@
   "gearPassport_scan_notYours": "Not in your gear",
   "gearPassport_scan_view": "View",
   "gearPassport_scan_wishlist": "{name} is marked Wanted",
+  "gearPassport_scan_notOwned": "{name} is marked Not owned",
+  "@gearPassport_scan_notOwned": {
+    "description": "Said when a scanned item has the Not owned status, so it is not in the diver's kit.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "@gearPassport_scan_retired": {
     "description": "Said when a scanned item is retired (or switched inactive, which the app shows as Retired), so it is not added to a dive or trip.",
     "placeholders": {
@@ -10803,6 +10823,35 @@
   "equipment_detail_purchasePriceLabel": "Purchase Price",
   "equipment_detail_retiredChip": "Retired",
   "equipment_detail_markPurchased": "Mark as purchased",
+  "equipment_detail_ownItNow": "I own it now",
+  "equipment_notOwned_from": "From {name}",
+  "equipment_notOwned_addTitle": "Add gear you don't own",
+  "equipment_notOwned_addToDive": "Add to dive",
+  "equipment_notOwned_addFailed": "Could not add the gear. Try again.",
+  "equipment_notOwned_typeValidation": "Please choose a type",
+  "@equipment_notOwned_typeValidation": {
+    "description": "Error under the type field of the sheet for gear the diver does not own, when no type was picked."
+  },
+  "@equipment_notOwned_addFailed": {
+    "description": "Shown in the sheet when saving gear the diver does not own failed. The sheet keeps what was typed."
+  },
+  "@equipment_notOwned_addToDive": {
+    "description": "Button of the sheet for gear the diver does not own: saves it and puts it on the dive."
+  },
+  "@equipment_notOwned_addTitle": {
+    "description": "Row at the top of a dive's gear picker, and the title of the sheet it opens: record gear the diver rented, borrowed or tried on this dive."
+  },
+  "@equipment_notOwned_from": {
+    "description": "Line under gear the diver does not own, naming where it was rented, borrowed or tried from.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@equipment_detail_ownItNow": {
+    "description": "Button on an item marked Not owned: the diver now owns it, so it joins their gear as Active."
+  },
   "equipment_detail_serialNumberLabel": "Serial Number",
   "equipment_serviceClocks_title": "Service clocks",
   "equipment_serviceClocks_addClock": "Add clock",
@@ -11267,8 +11316,12 @@
   "equipment_edit_snackbar_showAction": "Show",
   "equipment_edit_snackbar_updated": "Equipment updated",
   "equipment_edit_statusLabel": "Status",
-  "equipment_edit_statusRentalHelper": "Gear you dive but don't own. It has no service clocks, location or purchase details.",
-  "@equipment_edit_statusRentalHelper": {"description": "Gear editor: helper text under the Status field while Rental is selected"},
+  "equipment_edit_statusRentalHelper": "It has no service clocks, location or purchase details.",
+  "@equipment_edit_statusRentalHelper": {"description": "Gear editor: helper text under the Status field while Not owned is selected"},
+  "equipment_edit_keepWithMyGear": "Keep with my gear",
+  "@equipment_edit_keepWithMyGear": {"description": "Gear editor: switch on an item the diver does not own. On, the item is listed with their own gear."},
+  "equipment_edit_keepWithMyGear_caption": "In your gear list, sets and trips. When off, it is only offered when you log a dive.",
+  "@equipment_edit_keepWithMyGear_caption": {"description": "Gear editor: caption of the Keep with my gear switch"},
   "equipment_edit_tagsLabel": "Tags",
   "equipment_edit_parentLabel": "Installed in",
   "equipment_edit_parentNone": "Not installed in anything",
@@ -13080,6 +13133,46 @@
   "marineLife_speciesPage_title": "Species",
   "marineLife_speciesPage_searchHint": "Search species you have seen",
   "marineLife_speciesPage_manageCatalogTooltip": "Manage catalog",
+  "marineLife_coverFolder_title": "Covers from a folder",
+  "@marineLife_coverFolder_title": {"description": "Species page menu entry, and the title of the page it opens: sets species covers from a folder of pictures named after species"},
+  "marineLife_coverFolder_ready": "Ready to set ({count})",
+  "@marineLife_coverFolder_ready": {"description": "Section heading: species with no picture yet that a file in the folder matches", "placeholders": {"count": {"type": "int"}}},
+  "marineLife_coverFolder_covered": "Already have a picture ({count})",
+  "@marineLife_coverFolder_covered": {"description": "Section heading: matched species that already have a picture", "placeholders": {"count": {"type": "int"}}},
+  "marineLife_coverFolder_unmatched": "Matched no species ({count})",
+  "@marineLife_coverFolder_unmatched": {"description": "Section heading: files whose names hold no scientific name", "placeholders": {"count": {"type": "int"}}},
+  "marineLife_coverFolder_set": "{count, plural, one{Set {count} cover} other{Set {count} covers}}",
+  "@marineLife_coverFolder_set": {"description": "Button that makes the ticked pictures covers", "placeholders": {"count": {"type": "int"}}},
+  "marineLife_coverFolder_setting": "Setting {done} of {total}",
+  "@marineLife_coverFolder_setting": {"description": "Progress while covers are set", "placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
+  "marineLife_coverFolder_done": "{count, plural, one{{count} cover set} other{{count} covers set}}",
+  "@marineLife_coverFolder_done": {"description": "Result after setting covers", "placeholders": {"count": {"type": "int"}}},
+  "marineLife_coverFolder_failed": "{count, plural, one{{count} file could not be used} other{{count} files could not be used}}",
+  "@marineLife_coverFolder_failed": {"description": "Heading over the files that failed", "placeholders": {"count": {"type": "int"}}},
+  "marineLife_coverFolder_missing": "The file could not be opened",
+  "@marineLife_coverFolder_missing": {"description": "Why a file failed: it is gone or may not be read"},
+  "marineLife_coverFolder_refused": "The cover could not be set",
+  "@marineLife_coverFolder_refused": {"description": "Why a file failed, for any other reason"},
+  "marineLife_coverFolder_changed": "The species' cover changed since this list was made. Choose the folder again to review it.",
+  "@marineLife_coverFolder_changed": {"description": "Why a file was not used: the species got another cover while the list was open, which is kept"},
+  "marineLife_coverFolder_noPhotos": "No photos in this folder",
+  "@marineLife_coverFolder_noPhotos": {"description": "The chosen folder holds no photos"},
+  "marineLife_coverFolder_unreadable": "This folder could not be read",
+  "@marineLife_coverFolder_unreadable": {"description": "The chosen folder is gone or may not be read"},
+  "marineLife_coverFolder_partial": "Only the first {count} photos and videos were read. Choose a smaller folder for the rest.",
+  "@marineLife_coverFolder_partial": {"description": "The chosen folder holds more files than are read at once, so some were left out", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
+  "marineLife_coverFolder_noMatch": "No file name holds a species' scientific name",
+  "@marineLife_coverFolder_noMatch": {"description": "The folder has photos, but none matched a species"},
+  "marineLife_coverFolder_rule": "Put the scientific name in the file name, for example Octopus vulgaris.jpg",
+  "@marineLife_coverFolder_rule": {"description": "How to name a file so it matches. Keep the example file name as it is"},
+  "marineLife_coverFolder_choose": "Choose a folder",
+  "@marineLife_coverFolder_choose": {"description": "Button that opens the folder dialog"},
+  "marineLife_coverFolder_another": "Choose another folder",
+  "@marineLife_coverFolder_another": {"description": "Button that opens the folder dialog again"},
+  "marineLife_coverFolder_current": "Current picture",
+  "@marineLife_coverFolder_current": {"description": "Screen reader label of the picture a species has now"},
+  "marineLife_coverFolder_replacement": "New picture",
+  "@marineLife_coverFolder_replacement": {"description": "Screen reader label of the picture that would become the cover"},
   "marineLife_speciesPage_sortTooltip": "Sort",
   "marineLife_speciesPage_sort_mostDives": "Most dives",
   "marineLife_abundance_label": "How many",
@@ -23584,6 +23677,8 @@
   "trips_list_fab_addTrip": "Add Trip",
   "trips_list_filters_clearAll": "Clear all",
   "trips_list_inProgress": "In progress",
+  "trips_list_currentSection": "{count, plural, =1{Current Trip} other{Current Trips}}",
+  "@trips_list_currentSection": {"description": "Trip list section header over trips that have started and not yet ended; count is how many such trips (a larger trip with its side trips counts once)", "placeholders": {"count": {"type": "int"}}},
   "trips_list_pastSection": "Past Trips",
   "trips_list_undatedSection": "Not Dated Yet",
   "trips_list_datesNotSet": "Dates not set",
@@ -29112,6 +29207,10 @@
   "attrLabel_cell_slot": "Cell slot",
   "attrLabel_installed_date": "Installed",
   "attrLabel_ownership_end_date": "Ownership ended",
+  "attrLabel_borrowed_from": "From",
+  "@attrLabel_borrowed_from": {
+    "description": "Label of the field and row saying where gear the diver does not own came from: the dive center, friend or test event it was rented, borrowed or tried from."
+  },
   "attrLabel_rechargeable": "Rechargeable",
   "attrLabel_battery_type": "Battery",
   "attrLabel_battery_capacity_wh": "Battery capacity (Wh)",
@@ -34165,6 +34264,7 @@
   "common_relativeTime_overdue": "overdue",
   "media_cache_calculating": "Calculating cache size…",
   "media_cache_cardTitle": "Cache management",
+  "media_cache_cardDescription": "Images loaded from URLs, manifest feeds and Synology shares. Old entries are removed on their own after a while, so there is no size to set here.",
   "media_cache_clearAction": "Clear cache",
   "media_cache_clearBody": "Removes downloaded thumbnails and full-size network images. Linked media rows are kept; images will re-download on next view.",
   "media_cache_clearConfirm": "Clear",
@@ -35630,13 +35730,15 @@
   "divePlanner_quickPlan_subtitle": "Create a simple rectangular dive profile",
   "divePlanner_quickPlan_depthLabel": "Depth:",
   "divePlanner_quickPlan_depthSemantics": "Depth: {depth}",
+  "divePlanner_quickPlan_range": "{min} to {max} {unit}",
+  "divePlanner_quickPlan_outOfRange": "Quick plan takes {min} to {max} {unit}",
   "divePlanner_quickPlan_timeLabel": "Time:",
   "divePlanner_quickPlan_bottomTimeSemantics": "{minutes, plural, =1{Bottom time: 1 minute} other{Bottom time: {minutes} minutes}}",
-  "divePlanner_quickPlan_previewSemantics": "Plan preview: Descent to {depth}, bottom time {minutes} minutes including the descent, ascent with safety stop",
+  "divePlanner_quickPlan_previewSemantics": "Plan preview: Descent to {depth}, bottom time {minutes} minutes including the descent, ascent and stops computed",
   "divePlanner_quickPlan_previewTitle": "Plan Preview:",
   "divePlanner_quickPlan_previewDescent": "Descent to {depth}",
   "divePlanner_quickPlan_previewBottomTime": "Bottom time: {minutes} min, descent included",
-  "divePlanner_quickPlan_previewAscent": "Ascent with safety stop",
+  "divePlanner_quickPlan_previewAscent": "Ascent and stops computed",
   "divePlanner_quickPlan_create": "Create",
   "divePlanner_semantics_sacRate": "RMV: {value} {volumeSymbol} per minute",
   "divePlanner_semantics_reservePressure": "Reserve pressure in {pressureSymbol}",
@@ -35964,6 +36066,34 @@
     "placeholders": {
       "depth": {
         "type": "Object"
+      }
+    }
+  },
+  "@divePlanner_quickPlan_range": {
+    "description": "Under a number box in the Quick Plan dialog: the values it takes, for a depth (5 to 150 m) or a bottom time (2 to 120 min)",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "@divePlanner_quickPlan_outOfRange": {
+    "description": "Error under a number box in the Quick Plan dialog when the typed depth or bottom time is outside the values it takes",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "String"
       }
     }
   },
@@ -37993,12 +38123,19 @@
   "settings_media_autoColorCorrectionSubtitle": "Warms up blue underwater photos and videos on screen, using the depth each was taken at. Your files are never changed.",
   "settings_photosMedia_cacheHeader": "Cache",
   "settings_mediaCache_memory_title": "In-memory image cache",
-  "settings_mediaCache_memory_subtitle": "Decoded images kept in memory for the galleries and the full-screen viewer. Applies immediately, on this device only.",
+  "settings_mediaCache_memory_subtitle": "Decoded images kept in memory for the galleries and the full-screen viewer. Applies immediately, on this device only. Emptied when the app closes.",
   "settings_mediaCache_disk_title": "Thumbnail disk cache",
-  "settings_mediaCache_disk_subtitle": "Thumbnails kept on this device. Originals and compressed copies are not counted.",
+  "settings_mediaCache_disk_subtitle": "Thumbnails kept on this device. Originals, compressed copies and images from network sources such as Synology are not counted; network images have their own cache under Network sources.",
   "settings_mediaCache_disk_empty": "Empty cache",
   "settings_mediaCache_disk_emptied": "Thumbnail cache emptied",
   "settings_mediaCache_disk_emptyFailed": "Could not empty the thumbnail cache",
+  "settings_mediaCache_disk_partlyEmptied": "Some thumbnails are still in use and could not be removed. Try again later.",
+  "settings_mediaCache_inUse": "In use: {size}",
+  "@settings_mediaCache_inUse": {"placeholders": {"size": {"type": "String"}}},
+  "settings_mediaCache_disk_emptiedFreed": "Thumbnail cache emptied, {size} freed",
+  "@settings_mediaCache_disk_emptiedFreed": {"placeholders": {"size": {"type": "String"}}},
+  "settings_mediaCache_storageUsage_title": "Show full storage usage",
+  "settings_mediaCache_storageUsage_subtitle": "Originals, compressed copies, network images and everything else on this device",
   "media_status_transferFailed": "Upload failed",
   "media_status_transferring": "Uploading",
   "media_status_queued": "Waiting to upload",
@@ -41033,6 +41170,34 @@
   "@rules_picker_appendNotes": {"description": "Action picker entry that appends to dive notes"},
   "rules_picker_appendDescription": "Append to description",
   "@rules_picker_appendDescription": {"description": "Action picker entry that appends to a site description"},
+  "rules_pickerGroup_lists": "Lists",
+  "@rules_pickerGroup_lists": {"description": "Action picker heading of the group of actions about: Lists"},
+  "rules_pickerGroup_diveStats": "Dive and statistics",
+  "@rules_pickerGroup_diveStats": {"description": "Action picker heading of the group of actions about: Dive and statistics"},
+  "rules_pickerGroup_organization": "Organization",
+  "@rules_pickerGroup_organization": {"description": "Action picker heading of the group of actions about: Organization"},
+  "rules_pickerGroup_waterConditions": "Water and conditions",
+  "@rules_pickerGroup_waterConditions": {"description": "Action picker heading of the group of actions about: Water and conditions"},
+  "rules_pickerGroup_weather": "Weather",
+  "@rules_pickerGroup_weather": {"description": "Action picker heading of the group of actions about: Weather"},
+  "rules_pickerGroup_decoComputer": "Deco and dive computer",
+  "@rules_pickerGroup_decoComputer": {"description": "Action picker heading of the group of actions about: Deco and dive computer"},
+  "rules_pickerGroup_rebreather": "Dive mode and rebreather",
+  "@rules_pickerGroup_rebreather": {"description": "Action picker heading of the group of actions about: Dive mode and rebreather"},
+  "rules_pickerGroup_equipment": "Equipment",
+  "@rules_pickerGroup_equipment": {"description": "Action picker heading of the group of actions about: Equipment"},
+  "rules_pickerGroup_notes": "Notes",
+  "@rules_pickerGroup_notes": {"description": "Action picker heading of the group of actions about: Notes"},
+  "rules_pickerGroup_location": "Location",
+  "@rules_pickerGroup_location": {"description": "Action picker heading of the group of actions about: Location"},
+  "rules_pickerGroup_site": "Dive site",
+  "@rules_pickerGroup_site": {"description": "Action picker heading of the group of actions about: Dive site"},
+  "rules_pickerGroup_accessSafety": "Access and safety",
+  "@rules_pickerGroup_accessSafety": {"description": "Action picker heading of the group of actions about: Access and safety"},
+  "rules_pickerGroup_description": "Description",
+  "@rules_pickerGroup_description": {"description": "Action picker heading of the group of actions about: Description"},
+  "rules_picker_noMatch": "No action matches",
+  "@rules_picker_noMatch": {"description": "Shown in the action picker when the search matches no action"},
   "rules_actionEditor_value": "Value",
   "@rules_actionEditor_value": {"description": "Label of a set-field action's value input"},
   "rules_actionEditor_text": "Text to append",
@@ -44116,6 +44281,8 @@
   "@lakeMap_action_open": {"description": "Dive sites map: tooltip of the button opening the list of lakes in the 3D lake map"},
   "lakeMap_lakes_title": "Lakes in 3D",
   "@lakeMap_lakes_title": {"description": "Title of the list of lake pack lakes that open in the 3D lake map"},
+  "lakeMap_lakes_count": "{count, plural, =1{1 lake} other{{count} lakes}}",
+  "@lakeMap_lakes_count": {"description": "Lake list of the 3D lake map: number of lakes in a country group, shown at the end of its header", "placeholders": {"count": {"type": "int"}}},
   "lakeMap_action_home": "Back to the start view",
   "@lakeMap_action_home": {"description": "3D lake map: tooltip of the button returning the camera to its start pose"},
   "lakeMap_controls_title": "Controls",
@@ -44136,6 +44303,10 @@
   "@lakeMap_error_load": {"description": "3D lake map: the lake or the lake list could not be loaded"},
   "lakeMap_error_noPack": "No lake data is available.",
   "@lakeMap_error_noPack": {"description": "3D lake map: no lake data is published or the lake is not in it"},
+  "lakeMap_pack_loading": "Loading lake data…",
+  "@lakeMap_pack_loading": {"description": "Lake map and site 3D view: the lake pack (the list of lakes and their outlines) is still being downloaded, shown with a progress bar instead of \"no data\""},
+  "lakeMap_pack_loadFailed": "The lake data could not be loaded. Check the connection and try again.",
+  "@lakeMap_pack_loadFailed": {"description": "Lake map and site 3D view: the lake pack (the list of lakes and their outlines) could not be downloaded; shown with a Try again button"},
   "lakeMap_error_unsupported": "This device cannot draw the 3D lake map.",
   "@lakeMap_error_unsupported": {"description": "3D lake map: the device lacks the graphics support the 3D map needs"},
   "lakeMap_offline_section": "3D lake map",
@@ -44180,6 +44351,16 @@
   "@lakeMap_overlay_open": {"description": "Dive sites map: button shown after tapping a lake marked on the map, opening that lake in the 3D lake map", "placeholders": {"lake": {"type": "String"}}},
   "lakeMap_action_sites": "Go to a dive site",
   "@lakeMap_action_sites": {"description": "3D lake map: app bar button and sheet title; lists the diver's dive sites in the lake, picking one flies the camera there"},
+  "lakeMap_sources_title": "Data sources",
+  "@lakeMap_sources_title": {"description": "3D lake map: title of the sheet listing the sources of the depth data on screen"},
+  "lakeMap_sources_show": "Shows the data sources",
+  "@lakeMap_sources_show": {"description": "3D lake map: accessibility hint of the tappable depth data credit, which opens the data sources sheet"},
+  "lakeMap_sources_licence": "Licence: {licence}",
+  "@lakeMap_sources_licence": {"description": "3D lake map data sources sheet: a source's licence as the lake pack names it", "placeholders": {"licence": {"type": "String"}}},
+  "lakeMap_sources_dataset": "Dataset",
+  "@lakeMap_sources_dataset": {"description": "3D lake map data sources sheet: row that opens the dataset's web page"},
+  "lakeMap_sources_linkFailed": "The link could not be opened.",
+  "@lakeMap_sources_linkFailed": {"description": "3D lake map data sources sheet: no app could open a licence or dataset link"},
   "buddies_list_groupBy_none": "None",
   "@buddies_list_groupBy_none": {"description": "Buddies list grouping option: no grouping"},
   "buddies_list_groupBy_group": "Buddy group",
@@ -44376,6 +44557,34 @@
   "@training_flags_beachPurple_means": {"description": "What the beachPurple entry means, from its named source"},
   "training_flags_beachPurple_where": "US",
   "@training_flags_beachPurple_where": {"description": "Where the beachPurple entry's meaning applies"},
+  "settings_synology_title": "Synology Photos",
+  "@settings_synology_title": {"description": "Media Sources row and page title for shared Synology Photos albums; Synology Photos is a product name"},
+  "settings_synology_subtitle": "Link shared albums from your Synology NAS to dives",
+  "@settings_synology_subtitle": {"description": "Media Sources row subtitle for shared Synology Photos albums"},
+  "settings_synology_description": "Submersion links the photos and videos of shared Synology Photos albums that were taken during your dives. The photos stay on your NAS. A photo that several of your albums share appears only once.",
+  "@settings_synology_description": {"description": "Explanation at the top of the Synology Photos page"},
+  "settings_synology_howToTitle": "How to share an album",
+  "@settings_synology_howToTitle": {"description": "Synology Photos page: heading of the short guide on sharing an album"},
+  "settings_synology_howToSteps": "In Synology Photos, open the album, choose Share, turn on the share link and copy it. A password is optional. An album with a tag filter, such as \"Diving\", picks up new photos by itself.",
+  "@settings_synology_howToSteps": {"description": "Synology Photos page: the guide on sharing an album as a link; Share and Share link are the names Synology Photos uses"},
+  "settings_synology_albumsTitle": "Shared albums",
+  "@settings_synology_albumsTitle": {"description": "Synology Photos page: heading of the list of subscribed shared albums"},
+  "settings_synology_emptyTitle": "No shared album yet",
+  "@settings_synology_emptyTitle": {"description": "Synology Photos page: list title when no shared album is subscribed"},
+  "settings_synology_emptySubtitle": "Add an album with its share link.",
+  "@settings_synology_emptySubtitle": {"description": "Synology Photos page: list subtitle when no shared album is subscribed"},
+  "settings_synology_addAlbum": "Add album",
+  "@settings_synology_addAlbum": {"description": "Synology Photos page: button that opens the page to add a shared album"},
+  "media_synologyAdd_title": "Add shared album",
+  "@media_synologyAdd_title": {"description": "Title of the page that adds a shared Synology Photos album"},
+  "media_synologyAdd_linkLabel": "Share link",
+  "@media_synologyAdd_linkLabel": {"description": "Add shared album page: label of the field for the album's share link"},
+  "media_synologyAdd_idle": "Paste the album's share link and read it.",
+  "@media_synologyAdd_idle": {"description": "Add shared album page: hint shown before a link was read"},
+  "media_synologyAdd_read": "Read",
+  "@media_synologyAdd_read": {"description": "Add shared album page: button that reads the pasted share link"},
+  "media_synologyAdd_notAShare": "This is not a Synology Photos share link. Copy the album's link from Share in Synology Photos.",
+  "@media_synologyAdd_notAShare": {"description": "Add shared album page: shown when the pasted link is not a Synology Photos share link; Share is the name Synology Photos uses"},
   "diveDay_title": "Dive day",
   "@diveDay_title": {"description": "Title of the Dive day page: one big-button screen for marking dives at the site"},
   "diveDay_start": "Start dive day",

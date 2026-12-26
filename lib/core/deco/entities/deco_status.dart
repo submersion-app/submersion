@@ -304,25 +304,6 @@ class DecoStatus extends Equatable {
     return decoStops.first.depthMeters;
   }
 
-  /// Create initial surface-saturated status
-  factory DecoStatus.surfaceSaturated({
-    required List<TissueCompartment> compartments,
-    double gfLow = 0.3,
-    double gfHigh = 0.7,
-  }) {
-    return DecoStatus(
-      compartments: compartments,
-      ndlSeconds: 999 * 60, // Effectively unlimited at surface
-      ceilingMeters: 0,
-      ttsSeconds: 0,
-      gfLow: gfLow,
-      gfHigh: gfHigh,
-      decoStops: const [],
-      currentDepthMeters: 0,
-      ambientPressureBar: 1.0,
-    );
-  }
-
   DecoStatus copyWith({
     List<TissueCompartment>? compartments,
     int? ndlSeconds,

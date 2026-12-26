@@ -17,6 +17,7 @@ import 'package:submersion/features/settings/domain/data_health/media_health.dar
 import 'package:submersion/features/settings/presentation/providers/media_badge_settings_provider.dart';
 import 'package:submersion/features/settings/presentation/widgets/data_health/health_marked_title.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/storage_usage_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/media_cache_settings_card.dart';
 import 'package:submersion/features/settings/presentation/widgets/settings_pane_navigator.dart';
 import 'package:submersion/features/settings/presentation/widgets/settings_section_helpers.dart';
@@ -143,6 +144,23 @@ class _PhotosAdvancedSectionState extends ConsumerState<PhotosAdvancedSection> {
         const Padding(
           padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: MediaCacheSettingsCard(),
+        ),
+        // The pools the card does not govern (originals, compressed copies,
+        // network images) are on Storage usage (issue #6008).
+        ListTile(
+          key: const Key('media-storage-usage'),
+          leading: const Icon(Icons.pie_chart_outline),
+          title: Text(l10n.settings_mediaCache_storageUsage_title),
+          subtitle: Text(l10n.settings_mediaCache_storageUsage_subtitle),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () {
+            // Storage usage keeps its figures for the session. Measure them
+            // all afresh on the way: the rows this link is for (originals,
+            // compressed copies, network images) are not the card's own
+            // (#6008).
+            ref.invalidate(storageCategorySizeProvider);
+            context.pushSettingsPage('/settings/storage-usage');
+          },
         ),
         Builder(
           builder: (tileContext) => ListTile(

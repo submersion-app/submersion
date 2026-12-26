@@ -76,7 +76,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'instructor_number': 'Instructor cert number',
     'location': 'Dive center/shop',
     'name': 'e.g., "Advanced Open Water Diver"',
-    'start_date': 'Unix timestamp',
+    'start_date': 'Null until the diver knows when the course will happen',
   },
   'custom_certification_agencies': {
     'color_argb': 'Primary e-card colour (ARGB)',

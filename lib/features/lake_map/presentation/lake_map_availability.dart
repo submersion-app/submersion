@@ -1,8 +1,10 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/media_store/network_status_service.dart';
+import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 
 /// The 3D lake map is built behind a compile-time flag while it is new
 /// (issue #5327): `flutter run --dart-define=LAKE_MAP=true`.
@@ -23,8 +25,7 @@ final lakeMapOfferedProvider = Provider<bool>((ref) => lakeMapOffered);
 /// own, for the rest of the session.
 final lakeRendererUnsupportedProvider = StateProvider<bool>((ref) => false);
 
-/// The device's network, now and as it changes, for
-/// [lakeTerrainUnavailableProvider].
+/// The device's network, now and as it changes, for [LakeTerrainMissNotifier].
 final lakeNetworkProvider = StreamProvider.autoDispose<NetworkKind>((
   ref,
 ) async* {
@@ -33,29 +34,74 @@ final lakeNetworkProvider = StreamProvider.autoDispose<NetworkKind>((
   yield* network.changes;
 }, retry: (_, _) => null);
 
-/// Set when a lake view could load no terrain of the water with this id
-/// (its tiles out of reach): a view with terrain of its own, the site's
-/// seascape, shows that instead.
+/// A lake view that found no terrain: the checksum of the [archive] it read,
+/// and whether that archive answered without data ([blank]) or its tiles
+/// were out of reach.
+typedef LakeTerrainMiss = ({String archive, bool blank});
+
+/// The last miss a view of the water with this id reported. Kept only while
+/// a view watches it, so the lake is tried again the next time one opens.
+final lakeTerrainMissNotifierProvider = NotifierProvider.autoDispose
+    .family<LakeTerrainMissNotifier, LakeTerrainMiss?, String>(
+      LakeTerrainMissNotifier.new,
+    );
+
+class LakeTerrainMissNotifier extends Notifier<LakeTerrainMiss?> {
+  LakeTerrainMissNotifier(this.waterId);
+
+  final String waterId;
+
+  @override
+  LakeTerrainMiss? build() {
+    // Only a change counts: the first report says what was already so when
+    // the lake failed.
+    ref.listen(lakeNetworkProvider, (previous, next) {
+      final before = previous?.value;
+      final now = next.value;
+      if (before == null || now == null || now == before) return;
+      if (now != NetworkKind.offline) _retry();
+    });
+    String? revision(AsyncValue<LakePackManifest?>? copy) =>
+        copy?.value?.waters.single.asset.sha256;
+    ref.listen(offlineLakeCopyProvider(waterId), (previous, next) {
+      final now = revision(next);
+      if (now != null && now != revision(previous)) _retry();
+    });
+    return null;
+  }
+
+  /// Records that a view which [drawn] was given found no terrain in it.
+  void report(LakeWater drawn, {required bool blank}) =>
+      state = (archive: drawn.asset.sha256, blank: blank);
+
+  /// The tiles may be in reach now. An archive that did answer, without any
+  /// data, would only answer the same again.
+  void _retry() {
+    if (state?.blank == false) state = null;
+  }
+}
+
+/// Whether the archive a view of the water with this id would read is known
+/// to give no terrain (its tiles out of reach, or with nothing to draw): a
+/// view with terrain of its own, the site's seascape, shows that instead.
 ///
-/// Cleared, so an open view tries the lake again, when the network changes
-/// to one that can be used or a copy of the lake is downloaded. Kept only
-/// while a view watches it, so the lake is also tried again the next time
-/// one opens.
-final lakeTerrainUnavailableProvider = StateProvider.autoDispose
+/// An open view tries the lake again when it would read another archive (a
+/// release replaced it, or an older copy read in its place was removed), and
+/// one whose tiles were out of reach also when the network changes to one
+/// that can be used or a copy of the lake is downloaded.
+final lakeTerrainUnavailableProvider = Provider.autoDispose
     .family<bool, String>((ref, waterId) {
-      // Only a change counts: the first report says what was already so when
-      // the lake failed.
-      ref.listen(lakeNetworkProvider, (previous, next) {
-        final before = previous?.value;
-        final now = next.value;
-        if (before == null || now == null || now == before) return;
-        if (now != NetworkKind.offline) ref.invalidateSelf();
-      });
-      String? revision(AsyncValue<LakePackManifest?>? copy) =>
-          copy?.value?.waters.single.asset.sha256;
-      ref.listen(offlineLakeCopyProvider(waterId), (previous, next) {
-        final now = revision(next);
-        if (now != null && now != revision(previous)) ref.invalidateSelf();
-      });
-      return false;
+      final miss = ref.watch(lakeTerrainMissNotifierProvider(waterId));
+      if (miss == null) return false;
+      // Compared with what would be read now, not cleared on a change: a
+      // view can still report on the archive it had when the next one is
+      // already known.
+      final copy = ref.watch(offlineLakeCopyProvider(waterId));
+      final published = ref
+          .watch(lakeLocatorProvider)
+          .value
+          ?.manifest
+          .waterById(waterId);
+      if (!copy.hasSettled || published == null) return true;
+      return lakeToDraw(published, copy.value).asset.sha256 == miss.archive;
     });

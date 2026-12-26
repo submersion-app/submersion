@@ -17,6 +17,7 @@ import 'package:submersion/features/dive_3d/domain/spatial/reckoned_path.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_feature.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_feature_providers.dart';
+import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/site_scape/presentation/site_terrain_pane.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -143,10 +144,12 @@ Widget page(
   SeascapePlaybackContext? playbackContext,
   List<Widget> leadingActions = const [],
   Locale locale = const Locale('en'),
+  LakePackCheck lakePack = LakePackCheck.idle,
 }) => ProviderScope(
   overrides: [
     settingsProvider.overrideWith((ref) => TestSettingsNotifier(settings)),
     siteSeascapeProvider.overrideWith((ref, id) async => state),
+    lakePackPendingProvider.overrideWithValue(lakePack),
     siteFeaturesProvider('site-1').overrideWith((ref) async => features),
     ...extraOverrides,
   ],

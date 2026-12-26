@@ -1721,7 +1721,7 @@ class DiverSettingsRepository {
   static String _formatReminderDays(List<int> days) => '[${days.join(', ')}]';
 
   /// The diver's ascent setpoint stages as stored: null for none, so a
-  /// diver who never set any keeps the column a pre-v630 peer leaves.
+  /// diver who never set any keeps the column a pre-v670 peer leaves.
   static String? _ascentStagesColumn(List<SetpointStage> stages) =>
       stages.isEmpty ? null : SetpointStage.listToJson(stages);
 

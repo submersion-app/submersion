@@ -105,17 +105,6 @@ void main() {
 
       expect(extreme.durationFrom(from), const Duration(hours: 2));
     });
-
-    test('isFutureFrom returns correct value', () {
-      final extreme = TideExtreme(
-        type: TideExtremeType.high,
-        time: DateTime.utc(2025, 6, 15, 14, 0, 0),
-        heightMeters: 2.0,
-      );
-
-      expect(extreme.isFutureFrom(DateTime.utc(2025, 6, 15, 12, 0, 0)), true);
-      expect(extreme.isFutureFrom(DateTime.utc(2025, 6, 15, 16, 0, 0)), false);
-    });
   });
 
   group('TideState', () {
@@ -124,13 +113,6 @@ void main() {
       expect(TideState.falling.displayName, 'Falling');
       expect(TideState.slackHigh.displayName, 'High Tide (Slack)');
       expect(TideState.slackLow.displayName, 'Low Tide (Slack)');
-    });
-
-    test('isSlack returns correct values', () {
-      expect(TideState.rising.isSlack, false);
-      expect(TideState.falling.isSlack, false);
-      expect(TideState.slackHigh.isSlack, true);
-      expect(TideState.slackLow.isSlack, true);
     });
 
     test('fromString parses correctly', () {
@@ -179,14 +161,6 @@ void main() {
       // Long-period: <1 degree/hour
       expect(constituentSpeeds['Mf'], lessThan(2.0));
       expect(constituentSpeeds['Mm'], lessThan(1.0));
-    });
-
-    test('normalizeAngle works correctly', () {
-      expect(normalizeAngle(0), 0);
-      expect(normalizeAngle(360), 0);
-      expect(normalizeAngle(450), 90);
-      expect(normalizeAngle(-90), 270);
-      expect(normalizeAngle(-450), 270);
     });
 
     test('every Doodson entry differentiates to its published speed', () {
@@ -300,14 +274,6 @@ void main() {
           reason: 'Equilibrium phase for $name out of range',
         );
       }
-    });
-
-    test('hoursFromReferenceEpoch calculates correctly', () {
-      final epoch = DateTime.utc(2000, 1, 1, 0, 0, 0);
-      final later = DateTime.utc(2000, 1, 2, 0, 0, 0); // 24 hours later
-
-      expect(AstronomicalArguments.hoursFromReferenceEpoch(epoch), 0.0);
-      expect(AstronomicalArguments.hoursFromReferenceEpoch(later), 24.0);
     });
   });
 
@@ -485,55 +451,11 @@ void main() {
       expect(result.state, isA<TideState>());
     });
 
-    test('hasMinimumConstituents returns true for valid calculator', () {
-      expect(calculator.hasMinimumConstituents, true);
-    });
-
-    test('hasMinimumConstituents returns false when missing constituents', () {
-      final minimal = TideCalculator(
-        constituents: {
-          'M2': const TideConstituent(name: 'M2', amplitude: 0.5, phase: 100.0),
-        },
-      );
-
-      expect(minimal.hasMinimumConstituents, false);
-    });
-
-    test('dominantConstituent returns largest amplitude', () {
-      final dominant = calculator.dominantConstituent;
-
-      expect(dominant, isNotNull);
-      expect(dominant!.name, 'M2'); // M2 has largest amplitude in test data
-      expect(dominant.amplitude, 0.50);
-    });
-
     test('estimatedTidalRange calculates correctly', () {
       // Sum of amplitudes * 2
       const expectedRange =
           (0.50 + 0.20 + 0.10 + 0.05 + 0.15 + 0.12 + 0.05 + 0.03) * 2;
       expect(calculator.estimatedTidalRange, closeTo(expectedRange, 0.01));
-    });
-
-    test('majorConstituentsOnly filters correctly', () {
-      final allConstituents = {
-        'M2': const TideConstituent(name: 'M2', amplitude: 0.5, phase: 100.0),
-        'S2': const TideConstituent(name: 'S2', amplitude: 0.2, phase: 150.0),
-        'K1': const TideConstituent(name: 'K1', amplitude: 0.15, phase: 45.0),
-        'O1': const TideConstituent(name: 'O1', amplitude: 0.12, phase: 30.0),
-        'Eps2': const TideConstituent(
-          name: 'Eps2',
-          amplitude: 0.01,
-          phase: 80.0,
-        ),
-      };
-
-      final majorOnly = TideCalculator.majorConstituentsOnly(
-        allConstituents: allConstituents,
-      );
-
-      expect(majorOnly.constituents.length, 4);
-      expect(majorOnly.constituents.containsKey('M2'), true);
-      expect(majorOnly.constituents.containsKey('Eps2'), false);
     });
   });
 

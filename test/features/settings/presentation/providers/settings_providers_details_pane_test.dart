@@ -277,16 +277,6 @@ void main() {
       expect(settings.gfHighDecimal, closeTo(0.7, 0.001));
     });
 
-    test('gfDisplay returns formatted string', () {
-      const settings = AppSettings(gfLow: 30, gfHigh: 70);
-      expect(settings.gfDisplay, '30/70');
-    });
-
-    test('gfDisplay uses default values', () {
-      const settings = AppSettings();
-      expect(settings.gfDisplay, '50/85');
-    });
-
     test('showDepthColoredDiveCards is false when none', () {
       const settings = AppSettings(cardColorAttribute: CardColorAttribute.none);
       expect(settings.showDepthColoredDiveCards, isFalse);

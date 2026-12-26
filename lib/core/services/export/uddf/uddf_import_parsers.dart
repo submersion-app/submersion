@@ -5,6 +5,7 @@ import 'package:submersion/core/services/export/uddf/uddf_gas_mix_writers.dart';
 import 'package:submersion/core/services/export/uddf/uddf_partial_pressure.dart';
 import 'package:submersion/core/services/export/uddf/uddf_service_clock_writers.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 
 /// Normalizes a raw UDDF `<tankvolume>` value to liters (#158).
 ///
@@ -43,6 +44,9 @@ double normalizeUddfTankVolumeToLiters(
 /// #5287): it stays undated on import, where a foreign trip with no dates
 /// takes them from its dives, its name or the import day.
 const tripDatesNotSetKey = 'datesNotSet';
+
+/// Set on a parsed course that Submersion exported without a start date.
+const courseDatesNotSetKey = 'datesNotSet';
 
 /// Static parser methods for UDDF entity elements.
 ///
@@ -921,6 +925,10 @@ class UddfImportParsers {
     course['name'] = getElementText(courseElement, 'name') ?? '';
     course['agency'] = getElementText(courseElement, 'agency');
 
+    if (getElementText(courseElement, 'datesnotset') == 'true') {
+      course[courseDatesNotSetKey] = true;
+    }
+
     final startDate = getElementText(courseElement, 'startdate');
     if (startDate != null) {
       course['startDate'] = DateTime.tryParse(startDate);
@@ -1224,6 +1232,13 @@ class UddfImportParsers {
     // The item's tag identity (issue #2651); adopted by the entity
     // importer only into an empty slot.
     item['passportId'] = getElementText(itemElement, 'passportid');
+    // Who gear the diver does not own came from (issue #3326).
+    final borrowedFrom = getElementText(itemElement, 'borrowedfrom');
+    if (borrowedFrom != null && borrowedFrom.isNotEmpty) {
+      item['attributes'] = [
+        {'key': EquipmentAttrKeys.borrowedFrom, 'valueText': borrowedFrom},
+      ];
+    }
     // The item's service clocks (issue #2651), restored after the item.
     // Absent in a file from before them, so the item keeps its defaults.
     if (UddfServiceClockWriters.parseSchedules(itemElement)

@@ -160,6 +160,9 @@ class SynologyAlbumSource {
         title: title,
         entries: mapped.entries,
         warnings: mapped.warnings,
+        // The album's own count comes from another call than the list, so
+        // the two agree only on an album that was emptied.
+        confirmedEmpty: items.isEmpty && albumInfo?['item_count'] == 0,
       ),
     );
   }
@@ -412,6 +415,15 @@ SynologyMappedEntries synologyEntriesFrom(
   ];
   return (entries: entries, warnings: warnings, unplayable: unplayable);
 }
+
+/// The file an entry key [synologyEntriesFrom] built names: its capture time
+/// and size, without the id appended where two items share both. Null for
+/// any other key. A rename changes neither, so the same item with the same
+/// file key shows the same file.
+String? synologyFileKeyOf(String? entryKey) =>
+    entryKey == null ? null : _fileKey.firstMatch(entryKey)?.group(1);
+
+final _fileKey = RegExp(r'^(t-?\d+-s\d+)(?:-i\d+)?$');
 
 /// Where an item's row points:
 /// - a photo: its original, or the xl rendition when the share allows no

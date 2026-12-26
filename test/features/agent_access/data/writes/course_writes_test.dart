@@ -88,6 +88,27 @@ void main() {
     },
   );
 
+  test('a course is planned with no start date, dated later and cleared '
+      'again (#5677)', () async {
+    final id = await make('courses', {'name': 'Trimix'});
+    expect((await h.one('courses', id))!['start_date'], isNull);
+
+    await h.run([
+      updateOp('courses', id, {'start_date': '2027-03-03'}),
+    ]);
+    expect((await h.one('courses', id))!['start_date'], '2027-03-03');
+
+    await h.run([
+      updateOp('courses', id, {'notes': 'Bring twinset'}),
+    ]);
+    expect((await h.one('courses', id))!['start_date'], '2027-03-03');
+
+    await h.run([
+      updateOp('courses', id, {'start_date': null}),
+    ]);
+    expect((await h.one('courses', id))!['start_date'], isNull);
+  });
+
   test('completion before start is refused', () async {
     final id = await course();
     final plan = await h.preview([

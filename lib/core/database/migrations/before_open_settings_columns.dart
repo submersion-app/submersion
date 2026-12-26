@@ -101,7 +101,7 @@ extension BeforeOpenSettingsColumns on AppDatabase {
     // dive_plans.setpoint_switch_off (issue #3793).
     await _assertCcrSetpointSwitchColumns();
 
-    // v630 backstop: diver_settings.ccr_ascent_setpoint_stages and
+    // v670 backstop: diver_settings.ccr_ascent_setpoint_stages and
     // dive_plans.ascent_setpoint_stages (issue #5923).
     await _assertCcrAscentSetpointStageColumns();
 

@@ -136,6 +136,25 @@ void main() {
     expect(await c.read(firmwareStatusesProvider.future), isEmpty);
   });
 
+  test(
+    'gear the diver does not own is left out, kept or not (#3326)',
+    () async {
+      final rental = item(
+        'club',
+        EquipmentType.computer,
+        firmware: '92',
+        status: EquipmentStatus.rental,
+      );
+      final c = container([
+        rental,
+        rental.copyWith(id: 'shop', isActive: false),
+        item('mine', EquipmentType.computer, firmware: '92'),
+      ]);
+      final statuses = await c.read(firmwareStatusesProvider.future);
+      expect(statuses.keys, ['mine']);
+    },
+  );
+
   test('a gear twin with no maker of its own matches through its '
       'registration', () async {
     final c = container(

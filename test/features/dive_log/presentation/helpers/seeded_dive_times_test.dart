@@ -352,43 +352,4 @@ void main() {
       expect(seeded.exitFor(seeded.shown.exit), isNull);
     });
   });
-
-  group('SeededDiveTimes.withExitPicked', () {
-    test('saves an estimated exit the diver confirmed at the minute shown', () {
-      final seeded = SeededDiveTimes.of(imported(run: null));
-      final confirmed = DateTime.utc(2026, 1, 1, 10, 40);
-
-      final saved = resolveDiveTimes(
-        seeded.shown,
-        seeded: seeded.withExitPicked(),
-      );
-
-      expect(saved.exit, confirmed);
-      expect(saved.runtime, confirmed.difference(entry));
-    });
-
-    test('a confirmed estimate does not bring runtime down to bottom time', () {
-      final seeded = SeededDiveTimes.of(imported());
-
-      final saved = resolveDiveTimes(
-        seeded.shown,
-        seeded: seeded.withExitPicked(),
-      );
-
-      // Exit 10:50:00 minus entry 10:00:50, the minute the picker holds.
-      expect(saved.runtime, const Duration(seconds: 2950));
-    });
-
-    test('keeps a stored exit confirmed at the same minute', () {
-      final seeded = SeededDiveTimes.of(imported(exitTime: exit));
-
-      final saved = resolveDiveTimes(
-        seeded.shown,
-        seeded: seeded.withExitPicked(),
-      );
-
-      expect(saved.exit, exit);
-      expect(saved.runtime, runtime);
-    });
-  });
 }

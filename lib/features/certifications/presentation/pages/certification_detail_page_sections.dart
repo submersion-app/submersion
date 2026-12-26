@@ -78,6 +78,8 @@ extension _CertificationDetailSections on _CertificationDetailContent {
         final colorScheme = Theme.of(context).colorScheme;
         final courseStatus = course.isCompleted
             ? context.l10n.certifications_detail_courseCompleted
+            : course.isUndated
+            ? context.l10n.trips_list_undatedSection
             : course.isUpcomingOn(ref.watch(courseTodayProvider))
             ? context.l10n.courses_status_upcoming
             : context.l10n.certifications_detail_courseInProgress;

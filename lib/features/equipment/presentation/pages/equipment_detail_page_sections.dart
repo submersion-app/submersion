@@ -100,8 +100,14 @@ extension _EquipmentDetailSections on _EquipmentDetailContent {
     final diveCountAsync = ref.watch(equipmentDiveCountProvider(equipmentId));
     final tripCountAsync = ref.watch(equipmentTripCountProvider(equipmentId));
     // The item this one is installed in. A parent id naming nothing (a
-    // parent row that never arrived) resolves to null and shows no row.
-    final parentId = equipment.parentEquipmentId;
+    // parent row that never arrived) resolves to null and shows no row. Gear
+    // not owned (#3326) keeps what it holds about being bought and owned,
+    // shown again once it is the diver's, and about being fitted while it is
+    // not kept with their own gear.
+    final notOwned = equipment.isRental;
+    final parentId = notOwned && equipment.isOutsideKit
+        ? null
+        : equipment.parentEquipmentId;
     final host = parentId == null
         ? null
         : ref.watch(equipmentItemProvider(parentId)).value;
@@ -136,6 +142,13 @@ extension _EquipmentDetailSections on _EquipmentDetailContent {
                 // is_active alone agrees with the Retired on row below.
                 equipment.effectiveStatus.localizedName(context.l10n),
               ),
+              if (notOwned)
+                if (equipment.borrowedFrom case final from?)
+                  _buildDetailRow(
+                    context,
+                    context.l10n.attrLabel_borrowed_from,
+                    from,
+                  ),
               // When a retired, sold or lost item left (issue #5588).
               if (equipment.hasEndedOwnership)
                 if (ownershipEndLabel(context.l10n, equipment.effectiveStatus)
@@ -212,7 +225,7 @@ extension _EquipmentDetailSections on _EquipmentDetailContent {
                   context.l10n.equipment_detail_modelLabel,
                   equipment.model!,
                 ),
-              if (equipment.serialNumber != null)
+              if (!notOwned && equipment.serialNumber != null)
                 _buildDetailRow(
                   context,
                   context.l10n.equipment_detail_serialNumberLabel,
@@ -263,9 +276,9 @@ extension _EquipmentDetailSections on _EquipmentDetailContent {
                     ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder)))
                 if (attr.hasValue)
                   _buildDetailRow(context, attr.key, attr.valueText ?? ''),
-              // A rental (issue #5838) was never bought: purchase values
-              // stored before it became one are kept and not shown.
-              if (!equipment.isRental) ...[
+              // Gear the diver does not own (issues #3326, #5838) was never
+              // bought: purchase values stored before are kept, not shown.
+              if (!notOwned) ...[
                 if (equipment.purchaseDate != null)
                   _buildDetailRow(
                     context,

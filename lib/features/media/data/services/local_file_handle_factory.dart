@@ -67,4 +67,16 @@ class LocalFileHandleFactory {
       bookmarkRef: bookmarkRef,
     );
   }
+
+  /// Stores a bookmark to the file at [path] under [bookmarkRef] when this
+  /// device holds none there. The row keeps its reference, so nothing syncs
+  /// and another device's own bookmark stays as it is.
+  Future<void> ensureBookmark(String bookmarkRef, String path) async {
+    if (!_usesBookmarks) return;
+    if (await _bookmarkStorage.read(bookmarkRef) != null) return;
+    await _bookmarkStorage.write(
+      bookmarkRef,
+      await _platform.createBookmark(path),
+    );
+  }
 }

@@ -129,7 +129,7 @@ class DivePlans extends Table {
       boolean().withDefault(const Constant(false))();
 
   /// The setpoints the loop rises to on the ascent, each from its own depth
-  /// up (v630, issue #5923): a JSON list of `{"depthM", "setpointBar"}`.
+  /// up (v670, issue #5923): a JSON list of `{"depthM", "setpointBar"}`.
   /// Null follows the diver's Settings; an empty list turns them off.
   TextColumn get ascentSetpointStages => text().nullable()();
 

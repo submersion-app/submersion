@@ -2678,7 +2678,11 @@ class UddfEntityImporter {
         diverId: diverId,
         name: name,
         agency: agency,
-        startDate: courseData['startDate'] as DateTime? ?? now,
+        // A date wins over the marker, as for trips: a batch that folds an
+        // export from before the course was dated with a later one has both.
+        startDate:
+            courseData['startDate'] as DateTime? ??
+            (courseData[courseDatesNotSetKey] == true ? null : now),
         completionDate: courseData['completionDate'] as DateTime?,
         instructorId: instructorId,
         instructorName: courseData['instructorName'] as String?,

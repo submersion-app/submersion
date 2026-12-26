@@ -179,16 +179,6 @@ class GasConsumption extends Equatable {
     this.reserveViolation = false,
   });
 
-  /// Formatted remaining pressure.
-  String get remainingFormatted {
-    if (remainingPressure == null) return '--';
-    if (remainingPressure! <= 0) return 'EMPTY';
-    return '${remainingPressure!.round()}bar';
-  }
-
-  /// Formatted percentage used.
-  String get percentFormatted => '${percentUsed.toStringAsFixed(0)}%';
-
   @override
   List<Object?> get props => [
     tankId,
@@ -400,18 +390,6 @@ class PlanResult extends Equatable {
     );
   }
 
-  /// Total runtime formatted as MM:SS or HH:MM:SS.
-  String get runtimeFormatted {
-    final hours = totalRuntime ~/ 3600;
-    final minutes = (totalRuntime % 3600) ~/ 60;
-    final seconds = totalRuntime % 60;
-
-    if (hours > 0) {
-      return '${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
-    }
-    return '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
-  }
-
   /// TTS at bottom formatted as MM:SS.
   String get ttsFormatted {
     if (ttsAtBottom <= 0) return '--';
@@ -428,28 +406,9 @@ class PlanResult extends Equatable {
     return '$minutes min';
   }
 
-  /// Whether the plan has any critical warnings.
-  bool get hasCriticalWarnings =>
-      warnings.any((w) => w.severity == PlanWarningSeverity.critical);
-
-  /// Whether the plan has any alert-level warnings.
-  bool get hasAlertWarnings =>
-      warnings.any((w) => w.severity == PlanWarningSeverity.alert);
-
-  /// Count of warnings by severity.
-  int warningCount(PlanWarningSeverity severity) =>
-      warnings.where((w) => w.severity == severity).length;
-
   /// Total deco time in seconds.
   int get totalDecoTime =>
       decoSchedule.fold(0, (sum, stop) => sum + stop.durationSeconds);
-
-  /// Total deco time formatted.
-  String get totalDecoTimeFormatted {
-    if (totalDecoTime == 0) return 'None';
-    final minutes = totalDecoTime ~/ 60;
-    return '$minutes min';
-  }
 
   @override
   List<Object?> get props => [

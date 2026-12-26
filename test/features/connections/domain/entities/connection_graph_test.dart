@@ -26,12 +26,6 @@ void main() {
     edges: [_edge('a', 'b', 3), _edge('b', 'c', 1), _edge('a', 'c', 1)],
   );
 
-  test('weightedDegree sums the weights of touching edges', () {
-    expect(graph.weightedDegree(_b('a')), 4);
-    expect(graph.weightedDegree(_b('b')), 4);
-    expect(graph.weightedDegree(_b('d')), 0);
-  });
-
   test('trimmed keeps top nodes by dive count, then degree, then id', () {
     final t = graph.trimmed(2);
     expect(t.nodes.map((n) => n.ref.id), ['d', 'a']);

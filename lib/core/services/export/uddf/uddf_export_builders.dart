@@ -1015,6 +1015,12 @@ class UddfExportBuilders {
                           if (_passportIdOf(item) case final passportId?) {
                             builder.element('passportid', nest: passportId);
                           }
+                          // Who gear the diver does not own came from
+                          // (issue #3326). It can name a person, so a file
+                          // made to share leaves it out.
+                          if (item.borrowedFrom case final from?) {
+                            builder.element('borrowedfrom', nest: from);
+                          }
                           // The item's service clocks (issue #2651).
                           UddfServiceClockWriters.writeSchedules(
                             builder,
@@ -1669,10 +1675,15 @@ class UddfExportBuilders {
                           'agency',
                           nest: catalog.agencyExportText(course.agency),
                         );
-                        builder.element(
-                          'startdate',
-                          nest: course.startDate.toIso8601String(),
-                        );
+                        if (course.startDate == null) {
+                          builder.element('datesnotset', nest: 'true');
+                        }
+                        if (course.startDate != null) {
+                          builder.element(
+                            'startdate',
+                            nest: course.startDate!.toIso8601String(),
+                          );
+                        }
                         if (course.completionDate != null) {
                           builder.element(
                             'completiondate',
