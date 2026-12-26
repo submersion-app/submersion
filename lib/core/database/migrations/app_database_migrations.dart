@@ -151,6 +151,7 @@ part 'helpers/tank_preset_rated_capacity_migrations.dart';
 part 'helpers/firmware_record_migrations.dart';
 part 'helpers/course_requirement_migrations.dart';
 part 'helpers/course_cost_migrations.dart';
+part 'helpers/course_undated_migrations.dart';
 part 'helpers/course_instructor_migrations.dart';
 part 'helpers/trip_cost_dive_migrations.dart';
 part 'helpers/species_group_migrations.dart';

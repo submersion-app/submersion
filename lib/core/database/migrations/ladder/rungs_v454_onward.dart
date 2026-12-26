@@ -78,7 +78,7 @@ extension RungsFromV454 on AppDatabase {
     // v465 (issue #6053): the device-local open_check table, what launch
     // remembers about the last full check. Never synced; re-asserted in
     // beforeOpen. The floor does not move. Numbered 465: open #6014, #6043,
-    // #6045 and #6048 claim 463 and #6018 464.
+    // #6045 and #6048 were still queued when main took this rung.
     if (from < 465) await _assertOpenCheckSchema();
     if (from < 465) await reportProgress();
 
@@ -187,11 +187,17 @@ extension RungsFromV454 on AppDatabase {
     if (from < 620) await _assertChartPresetSchema();
     if (from < 620) await reportProgress();
 
+    // v640 (issue #5677): a course may be planned before its start date is
+    // known. Existing dates are kept; the nullable column is re-asserted in
+    // beforeOpen. The floor moves to 640: an older reader still requires the
+    // date. Renumbered from 541 as main passed it.
+    if (from < 640) await _assertUndatedCoursesSchema();
+    if (from < 640) await reportProgress();
+
     // v641 (issue #5786): diver_health_measurements, the provenance retained
     // for body measurements imported from Apple Health. The table is additive
-    // and local to a diver, so the compatibility floor remains 590. v640 is
-    // reserved for #6043 and v642 for #6048; merge order must stay #6043,
-    // #6045, #6048 or the later migrations need renumbering again.
+    // and local to a diver; the compatibility floor is already 640 because
+    // v640 changed the course schema. v642 remains reserved for #6048.
     if (from < 641) await _assertDiverHealthMeasurementsTable();
     if (from < 641) await reportProgress();
   }

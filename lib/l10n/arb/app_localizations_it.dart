@@ -21706,6 +21706,110 @@ class AppLocalizationsIt extends AppLocalizations {
   String get marineLife_speciesPage_manageCatalogTooltip => 'Gestisci catalogo';
 
   @override
+  String get marineLife_coverFolder_title => 'Copertine da una cartella';
+
+  @override
+  String marineLife_coverFolder_ready(int count) {
+    return 'Pronte da impostare ($count)';
+  }
+
+  @override
+  String marineLife_coverFolder_covered(int count) {
+    return 'Hanno già un\'immagine ($count)';
+  }
+
+  @override
+  String marineLife_coverFolder_unmatched(int count) {
+    return 'Nessuna specie corrispondente ($count)';
+  }
+
+  @override
+  String marineLife_coverFolder_set(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Imposta $count copertine',
+      one: 'Imposta $count copertina',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marineLife_coverFolder_setting(int done, int total) {
+    return 'Impostazione di $done su $total';
+  }
+
+  @override
+  String marineLife_coverFolder_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count copertine impostate',
+      one: '$count copertina impostata',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marineLife_coverFolder_failed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Impossibile usare $count file',
+      one: 'Impossibile usare $count file',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get marineLife_coverFolder_missing => 'Impossibile aprire il file';
+
+  @override
+  String get marineLife_coverFolder_refused =>
+      'Impossibile impostare la copertina';
+
+  @override
+  String get marineLife_coverFolder_changed =>
+      'La copertina della specie è cambiata dopo la creazione di questo elenco. Scegli di nuovo la cartella per controllarla.';
+
+  @override
+  String get marineLife_coverFolder_noPhotos =>
+      'Nessuna foto in questa cartella';
+
+  @override
+  String get marineLife_coverFolder_unreadable =>
+      'Impossibile leggere questa cartella';
+
+  @override
+  String marineLife_coverFolder_partial(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Sono stati letti solo i primi $countString file tra foto e video. Scegli una cartella più piccola per il resto.';
+  }
+
+  @override
+  String get marineLife_coverFolder_noMatch =>
+      'Nessun nome di file contiene il nome scientifico di una specie';
+
+  @override
+  String get marineLife_coverFolder_rule =>
+      'Inserisci il nome scientifico nel nome del file, per esempio Octopus vulgaris.jpg';
+
+  @override
+  String get marineLife_coverFolder_choose => 'Scegli una cartella';
+
+  @override
+  String get marineLife_coverFolder_another => 'Scegli un\'altra cartella';
+
+  @override
+  String get marineLife_coverFolder_current => 'Immagine attuale';
+
+  @override
+  String get marineLife_coverFolder_replacement => 'Nuova immagine';
+
+  @override
   String get marineLife_speciesPage_sortTooltip => 'Ordina';
 
   @override
@@ -60813,6 +60917,16 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String divePlanner_quickPlan_range(int min, int max, String unit) {
+    return 'Da $min a $max $unit';
+  }
+
+  @override
+  String divePlanner_quickPlan_outOfRange(int min, int max, String unit) {
+    return 'Il piano rapido accetta da $min a $max $unit';
+  }
+
+  @override
   String get divePlanner_quickPlan_timeLabel => 'Tempo:';
 
   @override
@@ -60828,7 +60942,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewSemantics(Object depth, int minutes) {
-    return 'Anteprima del piano: discesa a $depth, tempo di fondo $minutes minuti discesa inclusa, risalita con sosta di sicurezza';
+    return 'Anteprima del piano: discesa a $depth, tempo di fondo $minutes minuti discesa inclusa, risalita e soste calcolate';
   }
 
   @override
@@ -60846,7 +60960,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get divePlanner_quickPlan_previewAscent =>
-      'Risalita con sosta di sicurezza';
+      'Risalita e soste calcolate';
 
   @override
   String get divePlanner_quickPlan_create => 'Crea';

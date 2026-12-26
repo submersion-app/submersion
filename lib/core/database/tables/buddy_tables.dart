@@ -277,7 +277,9 @@ class Courses extends Table {
       text().references(Divers, #id, onDelete: KeyAction.cascade)();
   TextColumn get name => text()(); // e.g., "Advanced Open Water Diver"
   TextColumn get agency => text()(); // CertificationAgency enum
-  IntColumn get startDate => integer()(); // Unix timestamp
+  /// Null until the diver knows when the course will happen (v640). A Unix
+  /// timestamp.
+  IntColumn get startDate => integer().nullable()();
   IntColumn get completionDate => integer().nullable()(); // null = in progress
   // Instructor can be a buddy reference OR just text fields
   TextColumn get instructorId =>

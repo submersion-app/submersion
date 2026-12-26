@@ -661,7 +661,13 @@ class AppDatabase extends _$AppDatabase {
   /// numbers on every device. Peers below 590 are held until they update.
   /// Their own payloads still arrive here and decode cleanly: a missing key
   /// keeps this device's numbers, or is none for a center new here.
-  static const int minimumCompatibleSchemaVersion = 590;
+  ///
+  /// Raised 590 -> 640 by courses without dates (#5677): v640 makes the
+  /// synced course start date nullable. A peer below 640 still requires it,
+  /// so storing a planned course without a date fails there. Those peers are
+  /// held until they update. Their own payloads still arrive here and decode
+  /// cleanly: they always carry a date.
+  static const int minimumCompatibleSchemaVersion = 640;
 
   /// Every schema version that has a migration block in onUpgrade.
   /// Used to calculate progress step counts. When adding a new migration,
@@ -2243,8 +2249,7 @@ class AppDatabase extends _$AppDatabase {
     462,
     // v465: the device-local open_check table, what launch remembers about
     // the last full check (issue #6053). Never synced, so the floor does not
-    // move. Numbered 465: open #6014, #6043, #6045 and #6048 claim 463 and
-    // #6018 464.
+    // move. Numbered 465: main reached it before the queued changes below.
     465,
     // v468: media_diver_dismissals.video_position_ms, a dismissed diver's
     // moment in a video (issue #5887). A nullable column; the floor does
@@ -2315,10 +2320,14 @@ class AppDatabase extends _$AppDatabase {
     // (#5959, #5913, #6087, #6118); numbered 620: main holds 610, and no
     // open work claims a number above it.
     620,
+    // v640: courses may be planned before their start date is known
+    // (issue #5677). The start date becomes nullable, and the floor moves to
+    // it. Renumbered from 541 as main passed it: a database past a rung
+    // never runs it. Numbered 640: this migration is now part of main.
+    640,
     // v641: Apple Health body-measurement provenance rows (issue #5786).
-    // Additive and local to a diver, so the compatibility floor remains 590.
-    // v640 is reserved for #6043 and v642 for #6048; these PRs must merge in
-    // that order or the later migrations need renumbering again.
+    // Additive and local to a diver; the compatibility floor is already 640
+    // because v640 changed the course schema. v642 remains reserved for #6048.
     641,
   ];
 

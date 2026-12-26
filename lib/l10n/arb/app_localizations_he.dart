@@ -21232,6 +21232,112 @@ class AppLocalizationsHe extends AppLocalizations {
   String get marineLife_speciesPage_manageCatalogTooltip => 'ניהול הקטלוג';
 
   @override
+  String get marineLife_coverFolder_title => 'תמונות שער מתיקייה';
+
+  @override
+  String marineLife_coverFolder_ready(int count) {
+    return 'מוכנות להגדרה ($count)';
+  }
+
+  @override
+  String marineLife_coverFolder_covered(int count) {
+    return 'כבר יש להן תמונה ($count)';
+  }
+
+  @override
+  String marineLife_coverFolder_unmatched(int count) {
+    return 'לא תואמות לאף מין ($count)';
+  }
+
+  @override
+  String marineLife_coverFolder_set(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'הגדרת $count תמונות שער',
+      two: 'הגדרת $count תמונות שער',
+      one: 'הגדרת תמונת שער אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marineLife_coverFolder_setting(int done, int total) {
+    return 'מגדיר $done מתוך $total';
+  }
+
+  @override
+  String marineLife_coverFolder_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'הוגדרו $count תמונות שער',
+      two: 'הוגדרו $count תמונות שער',
+      one: 'הוגדרה תמונת שער אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marineLife_coverFolder_failed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'לא ניתן היה להשתמש ב-$count קבצים',
+      two: 'לא ניתן היה להשתמש ב-$count קבצים',
+      one: 'לא ניתן היה להשתמש בקובץ אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get marineLife_coverFolder_missing => 'לא ניתן היה לפתוח את הקובץ';
+
+  @override
+  String get marineLife_coverFolder_refused =>
+      'לא ניתן היה להגדיר את תמונת השער';
+
+  @override
+  String get marineLife_coverFolder_changed =>
+      'תמונת השער של המין השתנתה מאז שהרשימה נוצרה. יש לבחור שוב את התיקייה כדי לבדוק אותה.';
+
+  @override
+  String get marineLife_coverFolder_noPhotos => 'אין תמונות בתיקייה זו';
+
+  @override
+  String get marineLife_coverFolder_unreadable =>
+      'לא ניתן היה לקרוא את התיקייה';
+
+  @override
+  String marineLife_coverFolder_partial(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'נקראו רק $countString התמונות והסרטונים הראשונים. יש לבחור תיקייה קטנה יותר עבור השאר.';
+  }
+
+  @override
+  String get marineLife_coverFolder_noMatch =>
+      'אף שם קובץ אינו מכיל שם מדעי של מין';
+
+  @override
+  String get marineLife_coverFolder_rule =>
+      'יש לכלול את השם המדעי בשם הקובץ, למשל Octopus vulgaris.jpg';
+
+  @override
+  String get marineLife_coverFolder_choose => 'בחירת תיקייה';
+
+  @override
+  String get marineLife_coverFolder_another => 'בחירת תיקייה אחרת';
+
+  @override
+  String get marineLife_coverFolder_current => 'התמונה הנוכחית';
+
+  @override
+  String get marineLife_coverFolder_replacement => 'התמונה החדשה';
+
+  @override
   String get marineLife_speciesPage_sortTooltip => 'מיון';
 
   @override
@@ -59549,6 +59655,16 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String divePlanner_quickPlan_range(int min, int max, String unit) {
+    return 'בין $min ל-$max $unit';
+  }
+
+  @override
+  String divePlanner_quickPlan_outOfRange(int min, int max, String unit) {
+    return 'התכנון המהיר מקבל בין $min ל-$max $unit';
+  }
+
+  @override
   String get divePlanner_quickPlan_timeLabel => 'זמן:';
 
   @override
@@ -59566,7 +59682,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewSemantics(Object depth, int minutes) {
-    return 'תצוגה מקדימה של התכנית: ירידה ל-$depth, זמן תחתית $minutes דקות כולל הירידה, עלייה עם עצירת בטיחות';
+    return 'תצוגה מקדימה של התכנית: ירידה ל-$depth, זמן תחתית $minutes דקות כולל הירידה, העלייה והעצירות מחושבות';
   }
 
   @override
@@ -59583,7 +59699,7 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get divePlanner_quickPlan_previewAscent => 'עלייה עם עצירת בטיחות';
+  String get divePlanner_quickPlan_previewAscent => 'העלייה והעצירות מחושבות';
 
   @override
   String get divePlanner_quickPlan_create => 'יצירה';

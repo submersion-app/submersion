@@ -1675,10 +1675,15 @@ class UddfExportBuilders {
                           'agency',
                           nest: catalog.agencyExportText(course.agency),
                         );
-                        builder.element(
-                          'startdate',
-                          nest: course.startDate.toIso8601String(),
-                        );
+                        if (course.startDate == null) {
+                          builder.element('datesnotset', nest: 'true');
+                        }
+                        if (course.startDate != null) {
+                          builder.element(
+                            'startdate',
+                            nest: course.startDate!.toIso8601String(),
+                          );
+                        }
                         if (course.completionDate != null) {
                           builder.element(
                             'completiondate',
