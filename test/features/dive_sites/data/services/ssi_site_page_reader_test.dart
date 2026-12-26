@@ -287,6 +287,56 @@ void main() {
       expect(readSsiSitePage(html, id: _id), isNull);
     });
 
+    // A page that says it is another site's is not this site's, whatever
+    // else it lists: a marina with no address would be saved under the
+    // site that was asked for.
+    for (final (order, places) in [
+      ('before', (Object other, Object marina) => [other, marina]),
+      ('after', (Object other, Object marina) => [marina, other]),
+    ]) {
+      test('when it names another site $order a place with no address', () {
+        const marina = {
+          '@type': 'Place',
+          'name': 'Porto de Santo Antonio',
+          'geo': {'latitude': -3.83, 'longitude': -32.4},
+        };
+        final other = _place({
+          'name': 'Pedras Secas',
+          '@id': null,
+          'url':
+              'https://www.scubago.com/en/explore/divesite/pedras-secas-64407',
+        });
+
+        expect(
+          readSsiSitePage(_pageOf(places(other, marina)), id: _id),
+          isNull,
+        );
+        expect(
+          readSsiSitePage(_pageOf({'@graph': places(other, marina)}), id: _id),
+          isNull,
+        );
+      });
+    }
+
+    test('but not for the destination a place with no address lies in', () {
+      const destination = {
+        '@type': 'Place',
+        'name': 'Fernando de Noronha',
+        'url':
+            'https://www.scubago.com/en/explore/destination/fernando-de-noronha-9749789',
+      };
+      final site = readSsiSitePage(
+        _pageOf([
+          destination,
+          _place({'url': null, '@id': null}),
+        ]),
+        id: _id,
+      );
+
+      expect(site?.name, 'Laje Dois Irmãos');
+      expect(site?.pageUrl, ssiSitePageUrl(_id));
+    });
+
     test('when the place is a destination', () {
       const destination =
           'https://www.scubago.com/en/explore/destination/fernando-de-noronha-9749789';

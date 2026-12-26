@@ -69,6 +69,10 @@ SsiDiveSite? readSsiSitePage(String html, {required String id}) {
   // A place that names no address is the page's own only when no place
   // names the site: a dive center or a nearby place may be listed first.
   SsiDiveSite? unaddressed;
+  // And never on a page that says it is another site's: what such a page
+  // lists beside that site (a marina, a dive center) is not the site that
+  // was asked for, and would be saved under its number.
+  var isAnotherSites = false;
   for (final block in _blocksOf(html)) {
     final Object? json;
     try {
@@ -77,13 +81,17 @@ SsiDiveSite? readSsiSitePage(String html, {required String id}) {
       continue;
     }
     for (final candidate in _candidatesOf(json)) {
+      if (_isAnotherSite(candidate, id)) {
+        isAnotherSites = true;
+        continue;
+      }
       final read = _siteOf(candidate, id);
       if (read == null) continue;
       if (read.addressed) return read.site;
       unaddressed ??= read.site;
     }
   }
-  return unaddressed;
+  return isAnotherSites ? null : unaddressed;
 }
 
 /// How deep lists and graphs are followed: a list of graphs of lists is
@@ -116,7 +124,7 @@ Iterable<Map<String, Object?>> _candidatesOf(
 ) {
   if (!_isPlace(place['@type'])) return null;
   final url = _ssiAddress(place['url']);
-  final about = url ?? _ssiAddress(place['@id']);
+  final about = _aboutOf(place);
   // A page that answers for another site, or for a destination, is not the
   // site that was asked for.
   if (about != null && ssiSiteIdOf(about.toString()) != id) return null;
@@ -136,6 +144,21 @@ Iterable<Map<String, Object?>> _candidatesOf(
     ),
     addressed: about != null,
   );
+}
+
+/// The address on the locator that [place] says it is: its `url`, or else
+/// its `@id`.
+Uri? _aboutOf(Map<String, Object?> place) =>
+    _ssiAddress(place['url']) ?? _ssiAddress(place['@id']);
+
+/// Whether [place] is, by its address on the locator, a dive site other
+/// than [id]. A destination is not one: a site lies in its destination.
+bool _isAnotherSite(Map<String, Object?> place, String id) {
+  if (!_isPlace(place['@type'])) return false;
+  final about = _aboutOf(place);
+  if (about == null) return false;
+  final named = ssiSiteIdOf(about.toString());
+  return named != null && named != id;
 }
 
 bool _isPlace(Object? type) => switch (type) {

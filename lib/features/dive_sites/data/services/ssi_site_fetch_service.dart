@@ -122,6 +122,8 @@ class SsiSiteFetchService {
   /// [url]'s answer, or a [TimeoutException] once [within] has passed. The
   /// request ends with the wait: one that is only no longer waited for
   /// would go on reading its answer, and each Try again would add another.
+  /// The client is told to end it, and the answer is let go of here as
+  /// well, whether or not the client does.
   Future<http.Response> _get(Uri url, {required Duration within}) {
     final ended = Completer<void>();
     final request =
@@ -130,7 +132,7 @@ class SsiSiteFetchService {
           ..headers['User-Agent'] = LocationService.userAgent;
     return _client
         .send(request)
-        .then(_bounded)
+        .then((streamed) => _bounded(streamed, until: ended.future))
         .timeout(
           within,
           onTimeout: () {
@@ -141,22 +143,53 @@ class SsiSiteFetchService {
   }
 
   /// [streamed] read whole, unless it is larger than a site page can be.
-  static Future<http.Response> _bounded(http.StreamedResponse streamed) async {
-    if ((streamed.contentLength ?? 0) > _maxPageBytes) {
-      // Let go of the answer: unread, it would hold its connection open.
-      await streamed.stream.listen(null).cancel();
-      throw const _TooLarge();
-    }
+  /// The reading stops when [until] completes, and an answer that comes
+  /// after that is not read at all.
+  ///
+  /// The answer is always listened to, and let go of by cancelling: unread,
+  /// it would hold its connection open.
+  static Future<http.Response> _bounded(
+    http.StreamedResponse streamed, {
+    required Future<void> until,
+  }) {
+    final read = Completer<http.Response>();
     final bytes = BytesBuilder(copy: false);
-    await for (final chunk in streamed.stream) {
-      bytes.add(chunk);
-      if (bytes.length > _maxPageBytes) throw const _TooLarge();
+    late final StreamSubscription<List<int>> body;
+    void fail(Object error, [StackTrace? stackTrace]) {
+      if (!read.isCompleted) read.completeError(error, stackTrace);
     }
-    return http.Response.bytes(
-      bytes.takeBytes(),
-      streamed.statusCode,
-      headers: streamed.headers,
+
+    void refuse() {
+      unawaited(body.cancel());
+      fail(const _TooLarge());
+    }
+
+    body = streamed.stream.listen(
+      (chunk) {
+        bytes.add(chunk);
+        if (bytes.length > _maxPageBytes) refuse();
+      },
+      onError: fail,
+      onDone: () {
+        if (read.isCompleted) return;
+        try {
+          read.complete(
+            http.Response.bytes(
+              bytes.takeBytes(),
+              streamed.statusCode,
+              headers: streamed.headers,
+            ),
+          );
+        } catch (error, stackTrace) {
+          fail(error, stackTrace);
+        }
+      },
+      cancelOnError: true,
     );
+    if ((streamed.contentLength ?? 0) > _maxPageBytes) refuse();
+    // No one waits for the answer any more: it stays unfinished.
+    unawaited(until.then((_) => body.cancel()));
+    return read.future;
   }
 
   /// Where [response] sends the request, which must still be the locator.

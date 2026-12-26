@@ -41,14 +41,19 @@ class _Odd implements Exception {
   String toString() => 'Could not ask $_asked';
 }
 
-/// A client that answers nothing, and keeps what it was asked.
+/// A client that keeps what it was asked and gives [answer] to it, or
+/// nothing at all. It does not end a request it is told to end: what the
+/// service lets go of, it lets go of itself.
 class _SilentClient extends http.BaseClient {
+  _SilentClient([this.answer]);
+
+  final Future<http.StreamedResponse>? answer;
   final sent = <http.BaseRequest>[];
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) {
     sent.add(request);
-    return Completer<http.StreamedResponse>().future;
+    return answer ?? Completer<http.StreamedResponse>().future;
   }
 }
 
@@ -327,6 +332,61 @@ void main() {
 
       expect(result, isA<SsiSiteFetchFailed>());
       expect(ended, isTrue);
+    });
+  });
+
+  test('stops reading a page that stops arriving', () {
+    fakeAsync((async) {
+      var cancelled = false;
+      final page = StreamController<List<int>>(
+        onCancel: () => cancelled = true,
+      );
+      final client = _SilentClient(
+        Future.value(http.StreamedResponse(page.stream, 200)),
+      );
+      SsiSiteFetch? result;
+      var ended = false;
+      SsiSiteFetchService(client: client).fetch(_id).then((r) => result = r);
+      async.flushMicrotasks();
+      final request = client.sent.single as http.Abortable;
+      request.abortTrigger!.then((_) => ended = true);
+      page.add(utf8.encode('<html><head>'));
+
+      async.elapse(const Duration(seconds: 9));
+      expect(result, isNull);
+      expect(cancelled, isFalse);
+      async.elapse(const Duration(seconds: 2));
+
+      expect(result, isA<SsiSiteFetchFailed>());
+      expect(ended, isTrue);
+      expect(cancelled, isTrue);
+      // One request: nothing was asked again behind the diver's back.
+      expect(client.sent, hasLength(1));
+    });
+  });
+
+  test('does not read an answer that comes after it stopped waiting', () {
+    fakeAsync((async) {
+      var listened = false;
+      var cancelled = false;
+      final page = StreamController<List<int>>(
+        onListen: () => listened = true,
+        onCancel: () => cancelled = true,
+      );
+      final late = Completer<http.StreamedResponse>();
+      SsiSiteFetch? result;
+      SsiSiteFetchService(
+        client: _SilentClient(late.future),
+      ).fetch(_id).then((r) => result = r);
+
+      async.elapse(const Duration(seconds: 11));
+      expect(result, isA<SsiSiteFetchFailed>());
+      late.complete(http.StreamedResponse(page.stream, 200));
+      async.flushMicrotasks();
+
+      // Taken and let go of at once, so its connection is not held open.
+      expect(listened, isTrue);
+      expect(cancelled, isTrue);
     });
   });
 

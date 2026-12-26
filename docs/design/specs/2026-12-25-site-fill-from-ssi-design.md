@@ -139,10 +139,15 @@ one of those is busy, as they are for each other. It is not built on the web.
 - One GET per press of Fill, with the app's own user agent, through
   `createPlatformHttpClient`. Nothing is cached and nothing runs in the
   background. The 10 seconds are for the whole read, redirects included,
-  and a request that runs out of them is ended, not left running.
+  and a request that runs out of them is ended, not left running: the
+  client is told to end it, and the service stops reading its answer whether
+  or not the client does.
 - The blocks are found in one pass over the page, each script taken from
   its opening tag to its closing one, so a page of tags that never close
   cannot hold the app.
+- A place with no address on the locator stands for the site only when no
+  place on the page names the site, and never when one names another dive
+  site: what such a page lists beside that site is not the site asked for.
 - The reader takes the first `application/ld+json` block that holds a
   `Place` (alone, in a list, or in an `@graph`) and reads `name`, `geo` and
   `url`. A latitude outside -90 to 90, a longitude outside -180 to 180, or
