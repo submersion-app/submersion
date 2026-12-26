@@ -75,6 +75,11 @@ double _rowPpO2At(PlanOutcome outcome, double depth) => outcome.schedule
     )
     .ppO2;
 
+/// When the computed ascent arrives at its [depth] m stop.
+int _arrivalAt(PlanOutcome outcome, double depth) => outcome.stops
+    .firstWhere((stop) => (stop.depthMeters - depth).abs() < 1e-6)
+    .arrivalRuntimeSeconds;
+
 void main() {
   group('PlanEngineConfig.ascentSetpointStagesFor', () {
     const settings = [SetpointStage(depthMeters: 9, setpointBar: 1.6)];
@@ -442,6 +447,23 @@ void main() {
   });
 
   group('unreachable stages', () {
+    PlanSegment up(
+      String id,
+      double from,
+      double to,
+      int order, {
+      double? sp,
+    }) => PlanSegment.travel(
+      id: id,
+      fromDepth: from,
+      targetDepth: to,
+      tankId: 'dil',
+      gasMix: _diluent,
+      order: order,
+      ratePerMinute: 9,
+      setpointBar: sp,
+    );
+
     test('warn of a setpoint the loop cannot reach at its depth', () {
       final outcome = const PlanEngine().compute(
         _plan(stages: const [SetpointStage(depthMeters: 3, setpointBar: 1.5)]),
@@ -453,6 +475,7 @@ void main() {
       expect(issue.atDepth, 3);
       expect(issue.value, 1.5);
       expect(issue.threshold, lessThan(1.5));
+      expect(issue.atRuntime, _arrivalAt(outcome, 3));
     });
 
     test('warn of a setpoint below the diluent there', () {
@@ -488,6 +511,84 @@ void main() {
       expect(issue.atDepth, 3);
       expect(issue.value, 1.5);
       expect(issue.threshold, closeTo(1.24, 0.01));
+      expect(issue.atRuntime, _arrivalAt(outcome, 3));
+    });
+
+    test('note, not warn of, a stage held deeper on authored stops', () {
+      // 1.3 bar from 12 m is held at 12, 9 and 6 m; only the 3 m stop gives
+      // less. Typed in or computed, it is the same dive and the same note.
+      const from12 = [SetpointStage(depthMeters: 12, setpointBar: 1.3)];
+      PlanSegment stop(double depth, int order) => PlanSegment.hold(
+        id: 'stop$order',
+        depth: depth,
+        durationMinutes: 10,
+        tankId: 'dil',
+        gasMix: _diluent,
+        order: order,
+      );
+      PlanIssue noteOf(PlanOutcome outcome) => outcome.issues.singleWhere(
+        (i) => i.type == PlanIssueType.setpointStageUnreachable,
+      );
+      final authored = const PlanEngine().compute(
+        _plan(
+          stages: from12,
+          extraSegments: [
+            up('to12', 50, 12, 2),
+            stop(12, 3),
+            up('to9', 12, 9, 4),
+            stop(9, 5),
+            up('to6', 9, 6, 6),
+            stop(6, 7),
+            up('to3', 6, 3, 8),
+            stop(3, 9),
+          ],
+        ),
+      );
+      final note = noteOf(authored);
+      expect(note.severity, PlanIssueSeverity.info);
+      expect(note.atDepth, 3);
+      expect(note.threshold, closeTo(1.24, 0.01));
+      // The 3 m stop is the last authored line of ten.
+      expect(note.atRuntime, authored.schedule[9].startRuntimeSeconds);
+
+      final computed = noteOf(
+        const PlanEngine().compute(_plan(stages: from12)),
+      );
+      expect(computed.severity, note.severity);
+      expect(computed.atDepth, note.atDepth);
+      expect(computed.threshold, note.threshold);
+    });
+
+    test('warn when a richer diluent breaks a stage held deeper', () {
+      // 1.3 bar from 40 m is above the 18% alone there, but not above the
+      // 40% breathed from 30 m (0.40 x about 4 bar).
+      const rich = GasMix(o2: 40);
+      final base = _plan(
+        stages: const [SetpointStage(depthMeters: 40, setpointBar: 1.3)],
+        extraSegments: [
+          up('to30', 50, 30, 2),
+          PlanSegment.travel(
+            id: 'up-rich',
+            fromDepth: 30,
+            targetDepth: 9,
+            tankId: 'rich',
+            gasMix: rich,
+            order: 3,
+            ratePerMinute: 9,
+          ),
+        ],
+      );
+      final outcome = const PlanEngine().compute(
+        base.copyWith(
+          tanks: [...base.tanks, _tank('rich', rich, TankRole.diluent)],
+        ),
+      );
+      final issue = outcome.issues.singleWhere(
+        (i) => i.type == PlanIssueType.setpointStageUnreachable,
+      );
+      expect(issue.severity, PlanIssueSeverity.warning);
+      expect(issue.atDepth, 30);
+      expect(issue.threshold, closeTo(1.61, 0.03));
     });
 
     test('check a stage deeper than the dive where the ascent starts', () {
@@ -502,6 +603,8 @@ void main() {
       expect(issue.atDepth, 50);
       expect(issue.value, 0.5);
       expect(issue.threshold, closeTo(1.08, 0.02));
+      // As the diver leaves the bottom.
+      expect(issue.atRuntime, outcome.schedule[1].runtimeSeconds);
     });
 
     test('check an authored leg with the diluent it breathes', () {
@@ -544,24 +647,14 @@ void main() {
       expect(issue.atDepth, 45);
       expect(issue.value, 1.3);
       expect(issue.threshold, closeTo(1.66, 0.03));
+      // 45 m is 5 of the leg's 20 m, a quarter of its time.
+      final leg = outcome.schedule[2];
+      expect(
+        issue.atRuntime,
+        closeTo(leg.startRuntimeSeconds + leg.durationSeconds / 4, 1),
+      );
     });
 
-    PlanSegment up(
-      String id,
-      double from,
-      double to,
-      int order, {
-      double? sp,
-    }) => PlanSegment.travel(
-      id: id,
-      fromDepth: from,
-      targetDepth: to,
-      tankId: 'dil',
-      gasMix: _diluent,
-      order: order,
-      ratePerMinute: 9,
-      setpointBar: sp,
-    );
     PlanSegment stop6(int order, {double? sp}) => PlanSegment.hold(
       id: 'stop6',
       depth: 6,
@@ -666,6 +759,24 @@ void main() {
       expect(issue.atDepth, 6);
       expect(issue.value, closeTo(1.5, 1e-9));
       expect(issue.threshold, 1.45);
+      expect(issue.atRuntime, _arrivalAt(outcome, 6));
+    });
+
+    test('a stage a hair off the stop is timed from the stop\'s start', () {
+      // Settings keep a depth to the millimeter, so a switch set at a stop
+      // in feet can sit just above it and still applies there.
+      final outcome = const PlanEngine(config: PlanEngineConfig(ppO2Deco: 1.45))
+          .compute(
+            _plan(
+              stages: const [
+                SetpointStage(depthMeters: 5.9996, setpointBar: 1.5),
+              ],
+            ),
+          );
+      final issue = outcome.issues.singleWhere(
+        (i) => i.type == PlanIssueType.ppO2Critical,
+      );
+      expect(issue.atRuntime, _arrivalAt(outcome, 6));
     });
 
     test('a staged setpoint within the deco limit raises nothing', () {

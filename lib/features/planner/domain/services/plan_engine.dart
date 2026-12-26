@@ -2836,6 +2836,7 @@ class PlanEngine {
               leg.segment.setpointBar == null,
           ppO2Deco: config.ppO2Deco,
           lastStopDepth: config.lastStopDepth,
+          schedule: onsets.schedule,
         ),
       );
     }

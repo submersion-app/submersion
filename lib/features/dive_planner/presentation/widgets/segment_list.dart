@@ -136,22 +136,18 @@ class SegmentList extends ConsumerWidget {
         else
           leg,
     ];
-    // How long each authored segment is flown: a rate-split leg whose
-    // travel outlasts its time is stretched to the travel (#5183).
-    final flownSeconds = <String, int>{};
-    for (final piece in expandRateSplitSegments(
+    final flownPieces = expandRateSplitSegments(
       List<PlanSegment>.from(resolvedPlan.segments)
         ..sort((a, b) => a.order.compareTo(b.order)),
       resolvedPlan,
       descentRate: config.descentRate,
       ascentRate: config.ascentRate,
-    )) {
-      final id = piece.id.endsWith(rateSplitHoldIdSuffix)
-          ? piece.id.substring(
-              0,
-              piece.id.length - rateSplitHoldIdSuffix.length,
-            )
-          : piece.id;
+    );
+    // How long each authored segment is flown: a rate-split leg whose
+    // travel outlasts its time is stretched to the travel (#5183).
+    final flownSeconds = <String, int>{};
+    for (final piece in flownPieces) {
+      final id = rateSplitSegmentId(piece.id);
       flownSeconds[id] = (flownSeconds[id] ?? 0) + piece.durationSeconds;
     }
     final adjustedLegs = const SegmentChain().resolve(
@@ -184,15 +180,26 @@ class SegmentList extends ConsumerWidget {
     // where it crosses the switch depth, or sets its own. One leg can hold
     // two, as a descent leaving an override for the low setpoint and then
     // crossing the switch (#6021 review). A change on a diluent switch stop,
-    // which has no row here, is named on the segment the stop leads into.
+    // which has no row here, is named on the segment the stop leads into. The
+    // walk is over the legs the engine flies, so a rate-split segment that
+    // arrives at an ascent stage and holds there names it (#5923).
+    final flownLegs = const SegmentChain().resolve(
+      withDiluentSwitchTime(
+        flownPieces,
+        resolvedPlan,
+        gasSwitchStopSeconds: config.gasSwitchStopSeconds,
+      ),
+    );
     final setpointChanges = <String, List<double>>{};
     for (final change in setpointChangesAlong(
-      legSetpointPieces(resolvedPlan, adjustedLegs, config),
+      legSetpointPieces(resolvedPlan, flownLegs, config),
       cutDepths: setpointChangeDepthsFor(resolvedPlan, config),
     )) {
       final leg = change.leg;
       if (leg == null) continue;
-      final id = diluentSwitchSegmentId(adjustedLegs[leg].segment.id);
+      final id = rateSplitSegmentId(
+        diluentSwitchSegmentId(flownLegs[leg].segment.id),
+      );
       setpointChanges[id] = [...?setpointChanges[id], change.setpointBar];
     }
     // Each segment's stretch of run time, for the shared hover (#5540).

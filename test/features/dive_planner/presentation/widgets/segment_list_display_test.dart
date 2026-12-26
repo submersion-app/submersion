@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/map_style.dart';
+import 'package:submersion/core/deco/entities/setpoint_stage.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
@@ -525,6 +526,46 @@ void main() {
 
       expect(subtitleAt(tester, 2), contains('Setpoint change to 1.1 bar'));
     });
+
+    testWidgets(
+      'a rate-split segment that holds at an ascent switch names it',
+      (tester) async {
+        // #5923: the change comes as the diver arrives, on the hold half the
+        // engine splits off, which has no row of its own here.
+        await tester.pumpWidget(harness());
+        final container = containerOf(tester);
+        final notifier = container.read(divePlanNotifierProvider.notifier)
+          ..updateMode(PlanMode.ccr)
+          ..updateSetpoints(low: 0.7, high: 1.3, switchDepth: 10)
+          ..updateAscentSetpointStages(const [
+            SetpointStage(depthMeters: 6, setpointBar: 1.5),
+          ]);
+        final tank = container
+            .read(divePlanNotifierProvider)
+            .tanks
+            .firstWhere((t) => t.role == TankRole.diluent);
+        addSegment(container, id: 'down', depth: 30, minutes: 2, tank: tank);
+        addSegment(container, id: 'bottom', depth: 30, minutes: 20, tank: tank);
+        notifier.addSegment(
+          PlanSegment(
+            id: 'stop6',
+            targetDepth: 6,
+            durationSeconds: 20 * 60,
+            tankId: tank.id,
+            gasMix: tank.gasMix,
+            splitAtConfiguredRate: true,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // The way up crosses the 10 m switch to the low setpoint first.
+        expect(
+          subtitleAt(tester, 2),
+          contains('Setpoint change to 0.7 bar • Setpoint change to 1.5 bar'),
+        );
+        expect(subtitleAt(tester, 1), isNot(contains('Setpoint change')));
+      },
+    );
 
     testWidgets('open circuit names no setpoint', (tester) async {
       await tester.pumpWidget(harness());
