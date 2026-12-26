@@ -23102,7 +23102,30 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get media_viewer_playOriginal => 'Play original';
+  String get media_quality_auto => 'Auto';
+
+  @override
+  String get media_quality_autoHint => 'Smaller copy from the server';
+
+  @override
+  String get media_quality_original => 'Original';
+
+  @override
+  String get media_quality_tooltip => 'Video quality';
+
+  @override
+  String get media_quality_originalFailed => 'The original could not be played';
+
+  @override
+  String get media_quality_downloading => 'Downloading original';
+
+  @override
+  String media_quality_downloadingPercent(String percent) {
+    return 'Downloading original, $percent';
+  }
+
+  @override
+  String get media_quality_playSmaller => 'Play smaller copy';
 
   @override
   String get media_viewer_playMotion => 'Play motion';
@@ -46814,6 +46837,35 @@ class AppLocalizationsEn extends AppLocalizations {
       'Gallery, files and import options';
 
   @override
+  String get settings_playOriginals_title => 'Play originals';
+
+  @override
+  String get settings_playOriginals_description =>
+      'For videos from Immich and Synology shared albums. Originals can be several GB.';
+
+  @override
+  String get settings_playOriginals_never => 'Never';
+
+  @override
+  String get settings_playOriginals_onWifi => 'On Wi-Fi';
+
+  @override
+  String get settings_playOriginals_always => 'Always';
+
+  @override
+  String get settings_scanQuality_title => 'Scan videos at';
+
+  @override
+  String get settings_scanQuality_description =>
+      'For videos from Immich and Synology shared albums, when you tap Analyse. Automatic scans use the smaller copy.';
+
+  @override
+  String get settings_scanQuality_smaller => 'Smaller copy';
+
+  @override
+  String get settings_scanQuality_original => 'Original';
+
+  @override
   String get settings_photosMedia_networkSources_title => 'Network sources';
 
   @override
@@ -62176,6 +62228,39 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get media_labels_downloadFailed =>
       'The video could not be downloaded to analyse it';
+
+  @override
+  String get media_labels_analyseOriginal => 'Analyse original';
+
+  @override
+  String get media_labels_analyseSmaller => 'Analyse smaller copy';
+
+  @override
+  String get media_labels_stopOriginal => 'Stop downloading original';
+
+  @override
+  String get media_labels_statusOriginalWaiting =>
+      'Waiting to download original';
+
+  @override
+  String get media_labels_originalFailed =>
+      'The original could not be downloaded';
+
+  @override
+  String get media_labels_originalUnreadable =>
+      'The original could not be analysed';
+
+  @override
+  String get media_labels_originalConfirmTitle => 'Download the original?';
+
+  @override
+  String media_labels_originalConfirmBody(String size) {
+    return 'You are not on Wi-Fi. The original is $size.';
+  }
+
+  @override
+  String get media_labels_originalConfirmBodyNoSize =>
+      'You are not on Wi-Fi, and the size of the original is not known.';
 
   @override
   String media_labels_statusFound(int count) {

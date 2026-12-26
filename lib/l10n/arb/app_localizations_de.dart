@@ -23408,7 +23408,31 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get media_viewer_playOriginal => 'Original abspielen';
+  String get media_quality_auto => 'Auto';
+
+  @override
+  String get media_quality_autoHint => 'Kleinere Kopie vom Server';
+
+  @override
+  String get media_quality_original => 'Original';
+
+  @override
+  String get media_quality_tooltip => 'Videoqualität';
+
+  @override
+  String get media_quality_originalFailed =>
+      'Das Original konnte nicht abgespielt werden';
+
+  @override
+  String get media_quality_downloading => 'Original wird geladen';
+
+  @override
+  String media_quality_downloadingPercent(String percent) {
+    return 'Original wird geladen, $percent';
+  }
+
+  @override
+  String get media_quality_playSmaller => 'Kleinere Kopie abspielen';
 
   @override
   String get media_viewer_playMotion => 'Bewegung abspielen';
@@ -47475,6 +47499,35 @@ class AppLocalizationsDe extends AppLocalizations {
       'Galerie, Dateien und Importoptionen';
 
   @override
+  String get settings_playOriginals_title => 'Originale abspielen';
+
+  @override
+  String get settings_playOriginals_description =>
+      'Für Videos aus Immich und geteilten Synology-Alben. Originale können mehrere GB groß sein.';
+
+  @override
+  String get settings_playOriginals_never => 'Nie';
+
+  @override
+  String get settings_playOriginals_onWifi => 'Im WLAN';
+
+  @override
+  String get settings_playOriginals_always => 'Immer';
+
+  @override
+  String get settings_scanQuality_title => 'Videos analysieren als';
+
+  @override
+  String get settings_scanQuality_description =>
+      'Für Videos aus Immich und geteilten Synology-Alben, wenn du auf „Analysieren“ tippst. Automatische Analysen nutzen die kleinere Kopie.';
+
+  @override
+  String get settings_scanQuality_smaller => 'Kleinere Kopie';
+
+  @override
+  String get settings_scanQuality_original => 'Original';
+
+  @override
   String get settings_photosMedia_networkSources_title => 'Netzwerkquellen';
 
   @override
@@ -62986,6 +63039,39 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get media_labels_downloadFailed =>
       'Das Video konnte nicht zum Analysieren geladen werden';
+
+  @override
+  String get media_labels_analyseOriginal => 'Original analysieren';
+
+  @override
+  String get media_labels_analyseSmaller => 'Kleinere Kopie analysieren';
+
+  @override
+  String get media_labels_stopOriginal => 'Laden des Originals abbrechen';
+
+  @override
+  String get media_labels_statusOriginalWaiting =>
+      'Original wartet auf das Laden';
+
+  @override
+  String get media_labels_originalFailed =>
+      'Das Original konnte nicht geladen werden';
+
+  @override
+  String get media_labels_originalUnreadable =>
+      'Das Original konnte nicht analysiert werden';
+
+  @override
+  String get media_labels_originalConfirmTitle => 'Original laden?';
+
+  @override
+  String media_labels_originalConfirmBody(String size) {
+    return 'Du bist nicht im WLAN. Das Original ist $size groß.';
+  }
+
+  @override
+  String get media_labels_originalConfirmBodyNoSize =>
+      'Du bist nicht im WLAN, und die Größe des Originals ist nicht bekannt.';
 
   @override
   String media_labels_statusFound(int count) {
