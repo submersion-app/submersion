@@ -164,12 +164,15 @@ former Deco Calculator: for one depth on one gas, the planner then shows the
 no-stop time or the stops the dive needs. **Plan as DPV mission** instead builds
 the profile from a scooter route.
 
-Open **Results** to see **Tissue Loading** at the end of the deepest part
-of the plan. The outlined bar marks the compartment leading GF99 at the
-displayed depth. SurfGF uses the same 16 compartments at surface pressure.
+In **Results**, look below **Gas Consumption** for **Tissue Loading**.
+It starts at the end of the deepest part of the plan. The outlined bar marks
+the compartment leading GF99 at the displayed depth. SurfGF uses the same
+16 compartments at surface pressure.
 Move the chart cursor to inspect the nearest sample, including during ascent
 and stops. Check the time and depth above the bars, as samples can be up to
-30 seconds apart. Clear the cursor to return to bottom time.
+30 seconds apart. On a phone, drag the slider below the bars to inspect a
+sample while the chart is offscreen. The slider keeps your selection when
+you lift your finger. Tap the reset arrow to return to bottom time.
 
 ### Cave and overhead dives
 

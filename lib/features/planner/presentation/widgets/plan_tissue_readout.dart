@@ -11,24 +11,44 @@ import 'package:submersion/features/planner/presentation/widgets/plan_kit.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Only this section follows the cursor. Scrubbing never reruns the solver.
-class PlanTissueReadout extends ConsumerWidget {
-  const PlanTissueReadout({super.key, required this.profile});
+class PlanTissueReadout extends ConsumerStatefulWidget {
+  const PlanTissueReadout({
+    super.key,
+    required this.profile,
+    required this.showSlider,
+  });
 
   final PlanTissueProfile profile;
 
+  final bool showSlider;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final cursor = ref.watch(scrubTimeProvider);
+  ConsumerState<PlanTissueReadout> createState() => _PlanTissueReadoutState();
+}
+
+class _PlanTissueReadoutState extends ConsumerState<PlanTissueReadout> {
+  // On phones the chart scrolls away before the tissue bars are visible.
+  // Keep this selection local so it cannot pin the main chart cursor.
+  double? _selectedTime;
+
+  @override
+  Widget build(BuildContext context) {
+    final profile = widget.profile;
+    final cursor = ref.watch(scrubTimeProvider) ?? _selectedTime;
     final sample = profile.at(cursor);
     final units = ref.watch(unitFormatterProvider);
     final l10n = context.l10n;
-    final seconds = sample.seconds;
-    final time =
-        '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
-    final position = l10n.diveLog_edit_gasSwitches_pickReadout(
-      time,
-      units.formatDepth(sample.depth),
-    );
+    String describe(PlanTissueSample point) {
+      final seconds = point.seconds;
+      final time =
+          '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
+      return l10n.diveLog_edit_gasSwitches_pickReadout(
+        time,
+        units.formatDepth(point.depth),
+      );
+    }
+
+    final position = describe(sample);
     // The logged-dive bar chart and GF getters only need tensions and
     // pressures. Keep this adapter local: no schedule is calculated here.
     final status = DecoStatus(
@@ -80,6 +100,27 @@ class PlanTissueReadout extends ConsumerWidget {
           leadingIndex: leading - 1,
           highlightedIndex: leading - 1,
         ),
+        if (widget.showSlider)
+          Row(
+            children: [
+              Expanded(
+                child: Slider(
+                  value: sample.seconds.toDouble(),
+                  max: profile.samples.last.seconds.toDouble(),
+                  semanticFormatterCallback: (time) =>
+                      describe(profile.at(time)),
+                  onChanged: (time) => setState(() => _selectedTime = time),
+                ),
+              ),
+              IconButton(
+                tooltip: l10n.diveLog_detail_stat_bottomTime,
+                onPressed: _selectedTime == null
+                    ? null
+                    : () => setState(() => _selectedTime = null),
+                icon: const Icon(Icons.restore),
+              ),
+            ],
+          ),
       ],
     );
   }

@@ -102,10 +102,6 @@ class PlanResultsSheet extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _grip(theme),
-          if (outcome.tissueProfile case final profile?) ...[
-            PlanTissueReadout(profile: profile),
-            const SizedBox(height: Spacing.s16),
-          ],
           PlanSectionHeader(
             context.l10n.divePlanner_label_decoSchedule,
             info: (context) => planDecoScheduleInfo(
@@ -133,6 +129,14 @@ class PlanResultsSheet extends ConsumerWidget {
               label: tankLabel(usage.tankId),
               units: units,
             ),
+          if (outcome.tissueProfile case final profile?) ...[
+            const SizedBox(height: Spacing.s16),
+            PlanTissueReadout(
+              key: ObjectKey(profile),
+              profile: profile,
+              showSlider: shrinkWrap,
+            ),
+          ],
           if (ref.watch(
             divePlanNotifierProvider.select((s) => s.mission != null),
           )) ...[
