@@ -125,7 +125,7 @@ void main() {
             diverId: 'ana',
             name: 'Rescue',
             agency: 'padi',
-            startDate: 0,
+            startDate: const Value(0),
             createdAt: 0,
             updatedAt: 0,
           ),

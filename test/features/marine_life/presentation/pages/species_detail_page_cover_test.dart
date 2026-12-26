@@ -45,7 +45,7 @@ class _Covers extends SpeciesCoverRepository {
 }
 
 /// Records the pictures it was asked to adopt, and the uploads queued.
-class _Adopter implements SpeciesCoverAdopter {
+class _Adopter extends Fake implements SpeciesCoverAdopter {
   final adopted = <String>[];
   final tiles = <Object>[];
   final queued = <String>[];

@@ -1,11 +1,14 @@
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/courses/data/repositories/course_requirement_repository.dart';
 import 'package:submersion/features/courses/domain/entities/course_requirement.dart';
 import 'package:submersion/features/courses/presentation/providers/course_requirement_providers.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 import '../../../helpers/test_database.dart';
 
@@ -161,5 +164,29 @@ void main() {
     final after = await container.read(provider.future);
     expect(after.requirements.single.derivedAmount, 120);
     expect(after.isComplete, isTrue);
+  });
+
+  test('activeCoursesProgressProvider lists courses not dated yet last '
+      '(#5677)', () async {
+    SharedPreferences.setMockInitialValues({currentDiverIdKey: 'diver-1'});
+    final prefs = await SharedPreferences.getInstance();
+    await _seed();
+    await DatabaseService.instance.database.customStatement(
+      "INSERT INTO courses (id, diver_id, name, agency, "
+      "created_at, updated_at) "
+      "VALUES ('planned', 'diver-1', 'Rescue', 'padi', 1000, 1000)",
+    );
+    final container = ProviderContainer(
+      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+    );
+    addTearDown(container.dispose);
+    final subscription = container.listen(
+      activeCoursesProgressProvider,
+      (_, _) {},
+    );
+    addTearDown(subscription.close);
+
+    final active = await container.read(activeCoursesProgressProvider.future);
+    expect(active.map((c) => c.course.id), ['course-1', 'planned']);
   });
 }
