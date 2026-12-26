@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 
 /// A [PlanScheduleRow] with the whole-minute numbers a table prints.
@@ -85,11 +87,12 @@ List<ScheduleLine> scheduleLines(List<PlanScheduleRow> rows) {
 /// A stop held only to the dive clock's next minute can last seconds
 /// (#5929), so the leg to it can round up to the very minute the stop ends
 /// at. Left alone, the stop and every stop after it would print a minute
-/// late. The leg gives way instead, and the bottom before it when the leg is
-/// under a minute. Where one minute a line is still too many, as on a short
-/// leg up from a level the diver planned, the leg shares the minute of the
-/// line before it. Two stops that end in one minute cannot share it: the
-/// second prints a minute late, which only ever holds the diver longer.
+/// late. The leg gives way instead, and the bottom before it when the leg
+/// needs its minutes. Where one minute a line is still too many, as on a short
+/// leg up from a level the diver planned, a leg of under a minute shares the
+/// minute of the line before it. Two stops that end in one minute cannot share
+/// it, nor can a longer leg print less than it takes: the stop prints a minute
+/// late, which only ever holds the diver longer.
 void _makeRoomForStop(
   List<PlanScheduleRow> rows,
   List<int> printed,
@@ -109,9 +112,11 @@ void _makeRoomForStop(
 /// The lines to lower, by index, for the stop at [stopIndex] to print
 /// [minute], or null when they cannot make that much room.
 ///
-/// No line goes below the minute its own end falls in, and no stop below the
-/// minute its end is nearest to: printed any lower, a level the diver planned
-/// to hold would be left early. With [legsShare], an ascent leg may print the
+/// No line goes below the minute its own end falls in, and no timed stop below
+/// the minute its end is nearest to: printed any lower, a level the diver
+/// planned to hold would be left early. A descent or an ascent keeps the whole
+/// minutes it takes: printed in fewer, it would read as a faster leg than the
+/// one planned. With [legsShare], an ascent of under a minute may print the
 /// same minute as the line before it.
 Map<int, int>? _loweredTo(
   int minute,
@@ -124,17 +129,26 @@ Map<int, int>? _loweredTo(
   var latest = minute;
   for (var i = stopIndex; i >= 0 && printed[i] > latest; i--) {
     final row = rows[i];
-    final lowest = row.kind == PlanScheduleRowKind.stop
+    final timed = row.durationSeconds > 0;
+    final lowest = timed && row.kind == PlanScheduleRowKind.stop
         ? ScheduleLine.minutesOf(row.runtimeSeconds)
         : row.runtimeSeconds ~/ 60;
     if (latest < lowest) return null;
     lowered[i] = latest;
+    if (!timed) continue;
     final shares = legsShare && row.kind == PlanScheduleRowKind.ascent;
-    if (row.durationSeconds > 0 && !shares) latest--;
+    latest -= math.max(shares ? 0 : 1, _travelMinutes(row));
   }
   // A timed first line still prints at least one minute.
   return latest < 0 ? null : lowered;
 }
+
+/// The whole minutes [row] travels for, or none for a line that holds a depth.
+int _travelMinutes(PlanScheduleRow row) => switch (row.kind) {
+  PlanScheduleRowKind.descent ||
+  PlanScheduleRowKind.ascent => row.durationSeconds ~/ 60,
+  PlanScheduleRowKind.level || PlanScheduleRowKind.stop => 0,
+};
 
 /// The runtime a line ending at [runtimeSeconds] prints after a line printed
 /// at [previousMinutes]: to the nearest minute, and at least one minute on

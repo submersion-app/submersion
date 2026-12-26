@@ -4,6 +4,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/map_style.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_planner/domain/entities/plan_result.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/dive_planner/presentation/widgets/segment_editor.dart';
@@ -29,11 +30,11 @@ class _TestSettingsNotifier extends StateNotifier<AppSettings>
 }
 
 void main() {
-  Widget harness() => testApp(
+  Widget harness({DivePlanState? plan}) => testApp(
     overrides: [
       settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
     ],
-    child: const SingleChildScrollView(child: SegmentList()),
+    child: SingleChildScrollView(child: SegmentList(plan: plan)),
   );
 
   ProviderContainer containerOf(WidgetTester tester) =>
@@ -434,7 +435,9 @@ void main() {
     await tester.pumpWidget(harness());
     final container = containerOf(tester);
     final tank = container.read(divePlanNotifierProvider).tanks.first;
-    final notifier = container.read(divePlanNotifierProvider.notifier);
+    // At 50/80 the stop after them leaves the short leg a minute of its own.
+    final notifier = container.read(divePlanNotifierProvider.notifier)
+      ..updateGradientFactors(50, 80);
     // The last two legs end at the same second, 20:20.
     for (final (id, depth, seconds) in [
       ('down', 30.0, 100),
@@ -457,6 +460,41 @@ void main() {
     final lines = scheduleLines(container.read(planOutcomeProvider).schedule);
     for (final (i, minutes) in [2, 20, 21, 21].indexed) {
       expect(lines[i].runtimeMinutes, minutes, reason: 'table line $i');
+      expect(
+        subtitleAt(tester, i),
+        contains('RT $minutes′'),
+        reason: 'segment $i',
+      );
+    }
+  });
+
+  testWidgets('RT of a plan other than the edited one advances leg by leg', (
+    tester,
+  ) async {
+    // The runtime table belongs to the edited plan, so this one has no lines
+    // to read: each leg moves the runtime on by at least a minute.
+    final other = DivePlanNotifier();
+    addTearDown(other.dispose);
+    final tank = other.state.tanks.first;
+    for (final (id, depth, seconds) in [
+      ('bottom', 30.0, 1200),
+      ('up', 27.0, 20),
+      ('level', 27.0, 130),
+    ]) {
+      other.addSegment(
+        PlanSegment(
+          id: id,
+          targetDepth: depth,
+          durationSeconds: seconds,
+          tankId: tank.id,
+          gasMix: tank.gasMix,
+        ),
+      );
+    }
+    await tester.pumpWidget(harness(plan: other.state));
+    await tester.pumpAndSettle();
+
+    for (final (i, minutes) in [20, 21, 23].indexed) {
       expect(
         subtitleAt(tester, i),
         contains('RT $minutes′'),
