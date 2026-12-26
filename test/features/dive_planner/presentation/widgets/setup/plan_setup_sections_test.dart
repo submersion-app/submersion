@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/core/constants/map_style.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -13,6 +14,7 @@ import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
+import '../../../../../helpers/mock_providers.dart';
 import '../../../../../helpers/test_app.dart';
 
 class _TestSettingsNotifier extends StateNotifier<AppSettings>
@@ -719,5 +721,38 @@ void main() {
       expect(tester.takeException(), isNull, reason: 'overflow at $size');
     }
     tester.view.reset();
+  });
+
+  testWidgets('the RMV calculator hands its rate to the plan', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: await getBaseOverrides(
+          settingsNotifier: MockSettingsNotifier(
+            const AppSettings(gasModel: GasModel.ideal),
+          ),
+        ),
+        child: const SingleChildScrollView(child: PlanGasSection()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Calculate RMV'));
+    await tester.pumpAndSettle();
+    for (final (label, text) in [
+      ('Cylinder Size', '12'),
+      ('Start Pressure', '200'),
+      ('End Pressure', '50'),
+      ('Dive Time', '45'),
+      ('Average Depth', '15'),
+    ]) {
+      await tester.enterText(find.widgetWithText(TextField, label), text);
+    }
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Use in plan'));
+    await tester.pumpAndSettle();
+
+    expect(_planFieldText(tester, 'Bottom RMV'), '16');
   });
 }

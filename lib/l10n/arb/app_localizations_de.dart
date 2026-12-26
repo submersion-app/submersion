@@ -21231,6 +21231,83 @@ class AppLocalizationsDe extends AppLocalizations {
       'Isobares Gegendiffusionsrisiko zwischen zwei Gasen';
 
   @override
+  String get gasCalculators_tab_rmv => 'AMV';
+
+  @override
+  String get gasCalculators_desc_rmv =>
+      'Dein Atemminutenvolumen aus einem Tauchgang oder eigenen Werten';
+
+  @override
+  String get gasCalculators_rmv_chooseDive => 'Tauchgang auswählen';
+
+  @override
+  String get gasCalculators_rmv_clearDive => 'Tauchgang entfernen';
+
+  @override
+  String get gasCalculators_rmv_diveHint =>
+      'Übernimm die Werte aus einem geloggten Tauchgang oder gib sie selbst ein.';
+
+  @override
+  String get gasCalculators_rmv_timeNote =>
+      'Zeit und Tiefe aus dem Logbuch lassen die Zeit an der Oberfläche weg.';
+
+  @override
+  String get gasCalculators_rmv_notCounted =>
+      'Nicht mitgezählt: Größe oder Drücke fehlen, oder der Druck ist nicht gesunken.';
+
+  @override
+  String get gasCalculators_rmv_rebreather =>
+      'Das ist ein Rebreather-Tauchgang. Du atmest aus dem Kreislauf, daher zeigen die Flaschendrücke dein AMV nicht.';
+
+  @override
+  String get gasCalculators_rmv_hydrotank =>
+      'Bei diesem Tauchgang war ein Avelo Hydrotank dabei. Sein Druck zeigt den Gasverbrauch nicht, daher gibt es kein AMV.';
+
+  @override
+  String get gasCalculators_rmv_incomplete =>
+      'Gib Flaschengröße, beide Drücke, Tauchzeit und durchschnittliche Tiefe ein, um dein AMV zu sehen.';
+
+  @override
+  String gasCalculators_rmv_missing(String fields) {
+    return 'Es fehlt noch: $fields';
+  }
+
+  @override
+  String get gasCalculators_rmv_pressureNotFalling =>
+      'Der Enddruck muss niedriger sein als der Anfangsdruck.';
+
+  @override
+  String gasCalculators_rmv_sac(String rate) {
+    return 'Druckverbrauch: $rate';
+  }
+
+  @override
+  String get gasCalculators_rmv_gasUsed => 'Verbrauchtes Gas';
+
+  @override
+  String get gasCalculators_rmv_formula =>
+      'AMV = verbrauchtes Gas ÷ (Tauchzeit × Umgebungsdruck)';
+
+  @override
+  String get gasCalculators_rmv_useInPlan => 'In den Plan übernehmen';
+
+  @override
+  String gasCalculators_rmv_useInConsumption(String rmv) {
+    return 'Gasverbrauch mit $rmv planen';
+  }
+
+  @override
+  String get gasCalculators_rmv_aboveConsumptionRange =>
+      'Dieses AMV liegt über dem Bereich des Verbrauchsrechners.';
+
+  @override
+  String get gasCalculators_rmv_open => 'AMV berechnen';
+
+  @override
+  String get gasCalculators_rmv_openFromDive =>
+      'AMV aus einem Tauchgang berechnen';
+
+  @override
   String get gasCalculators_tab_density => 'Gasdichte';
 
   @override
@@ -49990,10 +50067,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get unitConverter_cylinder_custom => 'Eigene';
 
   @override
-  String get unitConverter_rates_rmvHeading => 'AMV (Volumen pro Minute)';
+  String get unitConverter_rates_rmvHeading =>
+      'AMV (Volumen pro Minute an der Oberfläche)';
 
   @override
-  String get unitConverter_rates_sacHeading => 'Druckverbrauch (pro Minute)';
+  String get unitConverter_rates_sacHeading =>
+      'Druckverbrauch (pro Minute an der Oberfläche)';
 
   @override
   String get unitConverter_rates_measuredOn => 'Gemessen an';
@@ -73596,6 +73675,18 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get info_calculators_bestMix_howToUse =>
       'Zieltiefe und Modus festlegen. Bei CCR wählen, ob das Gemisch Diluent oder Bailoutgas ist.';
+
+  @override
+  String get info_calculators_rmv_summary =>
+      'Dein AMV: das Gas, das du pro Minute atmest, auf Oberflächendruck umgerechnet, damit sich Tauchgänge in verschiedenen Tiefen vergleichen lassen.';
+
+  @override
+  String get info_calculators_rmv_howToUse =>
+      'Wähle einen geloggten Tauchgang oder gib Flasche, Drücke, Tauchzeit und durchschnittliche Tiefe ein. Ein ruhiger, typischer Tauchgang ergibt den besten Planungswert.';
+
+  @override
+  String get info_unitConverter_rates_summary =>
+      'Rechnet einen bereits bekannten Verbrauchswert in andere Einheiten um. Alle vier Werte gelten an der Oberfläche: Einen in der Tiefe abgelesenen Druckabfall zuerst durch den Umgebungsdruck teilen.';
 
   @override
   String get info_calculators_consumption_summary =>

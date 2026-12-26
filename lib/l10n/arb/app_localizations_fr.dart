@@ -21304,6 +21304,83 @@ class AppLocalizationsFr extends AppLocalizations {
       'Risque de contre-diffusion isobare entre deux gaz';
 
   @override
+  String get gasCalculators_tab_rmv => 'RMV';
+
+  @override
+  String get gasCalculators_desc_rmv =>
+      'Votre rythme respiratoire, depuis une plongée ou vos valeurs';
+
+  @override
+  String get gasCalculators_rmv_chooseDive => 'Choisir une plongée';
+
+  @override
+  String get gasCalculators_rmv_clearDive => 'Retirer la plongée';
+
+  @override
+  String get gasCalculators_rmv_diveHint =>
+      'Reprenez les valeurs d\'une plongée enregistrée ou saisissez-les vous-même.';
+
+  @override
+  String get gasCalculators_rmv_timeNote =>
+      'Le temps et la profondeur du carnet excluent le temps passé en surface.';
+
+  @override
+  String get gasCalculators_rmv_notCounted =>
+      'Non compté : taille ou pressions manquantes, ou pression qui n\'a pas baissé.';
+
+  @override
+  String get gasCalculators_rmv_rebreather =>
+      'C\'est une plongée en recycleur. Vous respirez dans la boucle, donc les pressions des blocs n\'indiquent pas votre RMV.';
+
+  @override
+  String get gasCalculators_rmv_hydrotank =>
+      'Cette plongée a utilisé un Avelo Hydrotank. Sa pression n\'indique pas le gaz utilisé, il n\'y a donc pas de RMV.';
+
+  @override
+  String get gasCalculators_rmv_incomplete =>
+      'Saisissez la taille du bloc, les deux pressions, le temps de plongée et la profondeur moyenne pour voir votre RMV.';
+
+  @override
+  String gasCalculators_rmv_missing(String fields) {
+    return 'Il manque encore : $fields';
+  }
+
+  @override
+  String get gasCalculators_rmv_pressureNotFalling =>
+      'La pression finale doit être inférieure à la pression initiale.';
+
+  @override
+  String gasCalculators_rmv_sac(String rate) {
+    return 'SAC : $rate';
+  }
+
+  @override
+  String get gasCalculators_rmv_gasUsed => 'Gaz utilisé';
+
+  @override
+  String get gasCalculators_rmv_formula =>
+      'RMV = gaz utilisé ÷ (temps de plongée × pression ambiante)';
+
+  @override
+  String get gasCalculators_rmv_useInPlan => 'Utiliser dans le plan';
+
+  @override
+  String gasCalculators_rmv_useInConsumption(String rmv) {
+    return 'Planifier la consommation avec $rmv';
+  }
+
+  @override
+  String get gasCalculators_rmv_aboveConsumptionRange =>
+      'Ce RMV dépasse la plage du calculateur de consommation.';
+
+  @override
+  String get gasCalculators_rmv_open => 'Calculer le RMV';
+
+  @override
+  String get gasCalculators_rmv_openFromDive =>
+      'Calculer le RMV d\'une plongée';
+
+  @override
   String get gasCalculators_tab_density => 'Densité du gaz';
 
   @override
@@ -50218,10 +50295,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get unitConverter_cylinder_custom => 'Personnalisé';
 
   @override
-  String get unitConverter_rates_rmvHeading => 'RMV (volume par minute)';
+  String get unitConverter_rates_rmvHeading =>
+      'RMV (volume par minute en surface)';
 
   @override
-  String get unitConverter_rates_sacHeading => 'SAC (pression par minute)';
+  String get unitConverter_rates_sacHeading =>
+      'SAC (pression par minute en surface)';
 
   @override
   String get unitConverter_rates_measuredOn => 'Mesuré sur';
@@ -73895,6 +73974,18 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get info_calculators_bestMix_howToUse =>
       'Réglez la profondeur cible et le mode. En CCR, choisissez si le mélange est un diluant ou un gaz de bailout.';
+
+  @override
+  String get info_calculators_rmv_summary =>
+      'Votre RMV : le gaz que vous respirez par minute, ramené à la pression de surface pour comparer des plongées à différentes profondeurs.';
+
+  @override
+  String get info_calculators_rmv_howToUse =>
+      'Choisissez une plongée enregistrée ou saisissez le bloc, ses pressions, le temps et la profondeur moyenne. Une plongée calme et typique donne la meilleure valeur de planification.';
+
+  @override
+  String get info_unitConverter_rates_summary =>
+      'Convertit entre unités une consommation déjà connue. Les quatre valeurs sont en surface : une baisse de pression lue en profondeur doit d\'abord être divisée par la pression ambiante.';
 
   @override
   String get info_calculators_consumption_summary =>

@@ -27,6 +27,7 @@ const String kTrimixMixerSettingsRoute = '/settings/trimix-mixer';
 const List<String> kGasCalculatorIds = [
   'mod',
   'best-mix',
+  'rmv',
   'consumption',
   'rock-bottom',
   'mnd',
@@ -76,6 +77,13 @@ List<PlanningTool> gasCalculatorToolsOf(BuildContext context) {
       color: colorScheme.tertiary,
       title: context.l10n.gasCalculators_tab_bestMix,
       subtitle: context.l10n.gasCalculators_desc_bestMix,
+    ),
+    tool(
+      id: 'rmv',
+      icon: Icons.air,
+      color: colorScheme.primary,
+      title: context.l10n.gasCalculators_tab_rmv,
+      subtitle: context.l10n.gasCalculators_desc_rmv,
     ),
     tool(
       id: 'consumption',

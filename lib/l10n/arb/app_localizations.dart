@@ -33439,6 +33439,126 @@ abstract class AppLocalizations {
   /// **'Isobaric counterdiffusion risk between two gases'**
   String get gasCalculators_desc_icd;
 
+  /// No description provided for @gasCalculators_tab_rmv.
+  ///
+  /// In en, this message translates to:
+  /// **'RMV'**
+  String get gasCalculators_tab_rmv;
+
+  /// No description provided for @gasCalculators_desc_rmv.
+  ///
+  /// In en, this message translates to:
+  /// **'Your breathing rate, from a logged dive or your own figures'**
+  String get gasCalculators_desc_rmv;
+
+  /// No description provided for @gasCalculators_rmv_chooseDive.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a dive'**
+  String get gasCalculators_rmv_chooseDive;
+
+  /// No description provided for @gasCalculators_rmv_clearDive.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the dive'**
+  String get gasCalculators_rmv_clearDive;
+
+  /// No description provided for @gasCalculators_rmv_diveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in the figures from a logged dive, or enter them yourself.'**
+  String get gasCalculators_rmv_diveHint;
+
+  /// No description provided for @gasCalculators_rmv_timeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Time and depth from the logbook leave out time at the surface.'**
+  String get gasCalculators_rmv_timeNote;
+
+  /// No description provided for @gasCalculators_rmv_notCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not counted: size or pressures are missing, or the pressure did not fall.'**
+  String get gasCalculators_rmv_notCounted;
+
+  /// No description provided for @gasCalculators_rmv_rebreather.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a rebreather dive. You breathe from the loop, so the cylinder pressures do not show your RMV.'**
+  String get gasCalculators_rmv_rebreather;
+
+  /// No description provided for @gasCalculators_rmv_hydrotank.
+  ///
+  /// In en, this message translates to:
+  /// **'This dive used an Avelo Hydrotank. Its pressure does not show the gas used, so there is no RMV.'**
+  String get gasCalculators_rmv_hydrotank;
+
+  /// No description provided for @gasCalculators_rmv_incomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the cylinder size, both pressures, the dive time and the average depth to see your RMV.'**
+  String get gasCalculators_rmv_incomplete;
+
+  /// No description provided for @gasCalculators_rmv_missing.
+  ///
+  /// In en, this message translates to:
+  /// **'Still missing: {fields}'**
+  String gasCalculators_rmv_missing(String fields);
+
+  /// No description provided for @gasCalculators_rmv_pressureNotFalling.
+  ///
+  /// In en, this message translates to:
+  /// **'The end pressure must be lower than the start pressure.'**
+  String get gasCalculators_rmv_pressureNotFalling;
+
+  /// No description provided for @gasCalculators_rmv_sac.
+  ///
+  /// In en, this message translates to:
+  /// **'SAC: {rate}'**
+  String gasCalculators_rmv_sac(String rate);
+
+  /// No description provided for @gasCalculators_rmv_gasUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Gas used'**
+  String get gasCalculators_rmv_gasUsed;
+
+  /// No description provided for @gasCalculators_rmv_formula.
+  ///
+  /// In en, this message translates to:
+  /// **'RMV = gas used ÷ (dive time × ambient pressure)'**
+  String get gasCalculators_rmv_formula;
+
+  /// No description provided for @gasCalculators_rmv_useInPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Use in plan'**
+  String get gasCalculators_rmv_useInPlan;
+
+  /// No description provided for @gasCalculators_rmv_useInConsumption.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan gas use with {rmv}'**
+  String gasCalculators_rmv_useInConsumption(String rmv);
+
+  /// No description provided for @gasCalculators_rmv_aboveConsumptionRange.
+  ///
+  /// In en, this message translates to:
+  /// **'This RMV is above the range of the Consumption calculator.'**
+  String get gasCalculators_rmv_aboveConsumptionRange;
+
+  /// No description provided for @gasCalculators_rmv_open.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculate RMV'**
+  String get gasCalculators_rmv_open;
+
+  /// No description provided for @gasCalculators_rmv_openFromDive.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculate RMV from a dive'**
+  String get gasCalculators_rmv_openFromDive;
+
   /// No description provided for @gasCalculators_tab_density.
   ///
   /// In en, this message translates to:
@@ -78048,13 +78168,13 @@ abstract class AppLocalizations {
   /// No description provided for @unitConverter_rates_rmvHeading.
   ///
   /// In en, this message translates to:
-  /// **'RMV (volume per minute)'**
+  /// **'RMV (volume per minute at the surface)'**
   String get unitConverter_rates_rmvHeading;
 
   /// No description provided for @unitConverter_rates_sacHeading.
   ///
   /// In en, this message translates to:
-  /// **'SAC (pressure per minute)'**
+  /// **'SAC (pressure per minute at the surface)'**
   String get unitConverter_rates_sacHeading;
 
   /// No description provided for @unitConverter_rates_measuredOn.
@@ -114618,6 +114738,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Set the target depth and the mode. On CCR, choose whether the mix is a diluent or a bailout gas.'**
   String get info_calculators_bestMix_howToUse;
+
+  /// No description provided for @info_calculators_rmv_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Your RMV: the gas you breathe per minute, converted to surface pressure so that dives at different depths compare.'**
+  String get info_calculators_rmv_summary;
+
+  /// No description provided for @info_calculators_rmv_howToUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a logged dive or enter the cylinder, its pressures, the dive time and the average depth. A calm, typical dive gives the best planning figure.'**
+  String get info_calculators_rmv_howToUse;
+
+  /// No description provided for @info_unitConverter_rates_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Converts a rate you already know between units. All four are surface rates: a pressure drop read at depth must first be divided by the ambient pressure.'**
+  String get info_unitConverter_rates_summary;
 
   /// No description provided for @info_calculators_consumption_summary.
   ///

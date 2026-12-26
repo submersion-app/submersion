@@ -20209,6 +20209,75 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gasCalculators_desc_icd => '两种气体之间的等压逆向扩散风险';
 
   @override
+  String get gasCalculators_tab_rmv => 'RMV';
+
+  @override
+  String get gasCalculators_desc_rmv => '根据已记录的潜水或自行输入的数据计算呼吸量';
+
+  @override
+  String get gasCalculators_rmv_chooseDive => '选择潜水';
+
+  @override
+  String get gasCalculators_rmv_clearDive => '清除潜水';
+
+  @override
+  String get gasCalculators_rmv_diveHint => '从已记录的潜水填入数据，或自行输入。';
+
+  @override
+  String get gasCalculators_rmv_timeNote => '日志中的时间和深度不包括水面时间。';
+
+  @override
+  String get gasCalculators_rmv_notCounted => '未计入：缺少容积或压力，或压力没有下降。';
+
+  @override
+  String get gasCalculators_rmv_rebreather =>
+      '这是循环呼吸器潜水。您从回路中呼吸，因此气瓶压力无法反映您的 RMV。';
+
+  @override
+  String get gasCalculators_rmv_hydrotank =>
+      '此次潜水使用了 Avelo Hydrotank。其压力无法反映耗气量，因此没有 RMV。';
+
+  @override
+  String get gasCalculators_rmv_incomplete =>
+      '输入气瓶容积、开始和结束压力、潜水时间和平均深度，即可查看您的 RMV。';
+
+  @override
+  String gasCalculators_rmv_missing(String fields) {
+    return '仍缺少：$fields';
+  }
+
+  @override
+  String get gasCalculators_rmv_pressureNotFalling => '结束压力必须低于开始压力。';
+
+  @override
+  String gasCalculators_rmv_sac(String rate) {
+    return 'SAC：$rate';
+  }
+
+  @override
+  String get gasCalculators_rmv_gasUsed => '耗气量';
+
+  @override
+  String get gasCalculators_rmv_formula => 'RMV = 耗气量 ÷（潜水时间 × 环境压力）';
+
+  @override
+  String get gasCalculators_rmv_useInPlan => '用于计划';
+
+  @override
+  String gasCalculators_rmv_useInConsumption(String rmv) {
+    return '以 $rmv 计划耗气量';
+  }
+
+  @override
+  String get gasCalculators_rmv_aboveConsumptionRange => '此 RMV 超出消耗计算器的范围。';
+
+  @override
+  String get gasCalculators_rmv_open => '计算 RMV';
+
+  @override
+  String get gasCalculators_rmv_openFromDive => '根据潜水计算 RMV';
+
+  @override
   String get gasCalculators_tab_density => '气体密度';
 
   @override
@@ -47091,10 +47160,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get unitConverter_cylinder_custom => '自定义';
 
   @override
-  String get unitConverter_rates_rmvHeading => 'RMV（每分钟体积）';
+  String get unitConverter_rates_rmvHeading => 'RMV（水面每分钟体积）';
 
   @override
-  String get unitConverter_rates_sacHeading => 'SAC（每分钟压力）';
+  String get unitConverter_rates_sacHeading => 'SAC（水面每分钟压力）';
 
   @override
   String get unitConverter_rates_measuredOn => '测量所用气瓶';
@@ -69152,6 +69221,18 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get info_calculators_bestMix_howToUse =>
       '设置目标深度和模式。CCR 模式下选择该混合气用作稀释气还是应急气。';
+
+  @override
+  String get info_calculators_rmv_summary =>
+      '您的 RMV：每分钟呼吸的气体量，换算为水面压力，便于比较不同深度的潜水。';
+
+  @override
+  String get info_calculators_rmv_howToUse =>
+      '选择已记录的潜水，或输入气瓶、压力、潜水时间和平均深度。平稳、典型的潜水能得出最适合计划的数值。';
+
+  @override
+  String get info_unitConverter_rates_summary =>
+      '在单位之间换算您已知的耗气率。四个数值均为水面值：在深度读取的压力下降须先除以环境压力。';
 
   @override
   String get info_calculators_consumption_summary => '计划潜水在给定深度、时间和呼吸速率下的耗气量。';

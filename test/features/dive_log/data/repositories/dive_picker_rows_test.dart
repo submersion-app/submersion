@@ -32,6 +32,7 @@ void main() {
     DateTime? entry,
     domain_site.DiveSite? site,
     bool planned = false,
+    bool draft = false,
   }) => repository.createDive(
     domain.Dive(
       id: id,
@@ -42,6 +43,7 @@ void main() {
       entryTime: entry,
       site: site,
       isPlanned: planned,
+      isDraft: draft,
     ),
   );
 
@@ -123,6 +125,15 @@ void main() {
       await log('plan', planned: true);
 
       expect(await ids(), ['plan']);
+    });
+
+    test('loggedOnly leaves plans and drafts out', () async {
+      await log('plan', planned: true, when: DateTime.utc(2026, 5, 1));
+      await log('draft', draft: true, when: DateTime.utc(2026, 4, 1));
+      await log('dive');
+
+      final rows = await repository.getDivePickerRows(loggedOnly: true);
+      expect(rows.map((r) => r.id), ['dive']);
     });
   });
 

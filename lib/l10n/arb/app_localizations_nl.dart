@@ -21141,6 +21141,82 @@ class AppLocalizationsNl extends AppLocalizations {
       'Risico op isobare tegendiffusie tussen twee gassen';
 
   @override
+  String get gasCalculators_tab_rmv => 'RMV';
+
+  @override
+  String get gasCalculators_desc_rmv =>
+      'Je ademverbruik, uit een gelogde duik of je eigen waarden';
+
+  @override
+  String get gasCalculators_rmv_chooseDive => 'Kies een duik';
+
+  @override
+  String get gasCalculators_rmv_clearDive => 'Duik verwijderen';
+
+  @override
+  String get gasCalculators_rmv_diveHint =>
+      'Neem de waarden over uit een gelogde duik of vul ze zelf in.';
+
+  @override
+  String get gasCalculators_rmv_timeNote =>
+      'Tijd en diepte uit het logboek laten de tijd aan de oppervlakte weg.';
+
+  @override
+  String get gasCalculators_rmv_notCounted =>
+      'Niet meegeteld: grootte of drukken ontbreken, of de druk is niet gedaald.';
+
+  @override
+  String get gasCalculators_rmv_rebreather =>
+      'Dit is een rebreatherduik. Je ademt uit de loop, dus de flesdrukken tonen je RMV niet.';
+
+  @override
+  String get gasCalculators_rmv_hydrotank =>
+      'Bij deze duik is een Avelo Hydrotank gebruikt. De druk ervan toont het gebruikte gas niet, dus er is geen RMV.';
+
+  @override
+  String get gasCalculators_rmv_incomplete =>
+      'Vul de flesgrootte, beide drukken, de duiktijd en de gemiddelde diepte in om je RMV te zien.';
+
+  @override
+  String gasCalculators_rmv_missing(String fields) {
+    return 'Ontbreekt nog: $fields';
+  }
+
+  @override
+  String get gasCalculators_rmv_pressureNotFalling =>
+      'De einddruk moet lager zijn dan de begindruk.';
+
+  @override
+  String gasCalculators_rmv_sac(String rate) {
+    return 'SAC: $rate';
+  }
+
+  @override
+  String get gasCalculators_rmv_gasUsed => 'Gebruikt gas';
+
+  @override
+  String get gasCalculators_rmv_formula =>
+      'RMV = gebruikt gas ÷ (duiktijd × omgevingsdruk)';
+
+  @override
+  String get gasCalculators_rmv_useInPlan => 'Gebruik in plan';
+
+  @override
+  String gasCalculators_rmv_useInConsumption(String rmv) {
+    return 'Plan gasverbruik met $rmv';
+  }
+
+  @override
+  String get gasCalculators_rmv_aboveConsumptionRange =>
+      'Dit RMV ligt boven het bereik van de verbruikscalculator.';
+
+  @override
+  String get gasCalculators_rmv_open => 'RMV berekenen';
+
+  @override
+  String get gasCalculators_rmv_openFromDive => 'RMV uit een duik berekenen';
+
+  @override
   String get gasCalculators_tab_density => 'Gasdichtheid';
 
   @override
@@ -49778,10 +49854,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get unitConverter_cylinder_custom => 'Aangepast';
 
   @override
-  String get unitConverter_rates_rmvHeading => 'RMV (volume per minuut)';
+  String get unitConverter_rates_rmvHeading =>
+      'RMV (volume per minuut aan de oppervlakte)';
 
   @override
-  String get unitConverter_rates_sacHeading => 'SAC (druk per minuut)';
+  String get unitConverter_rates_sacHeading =>
+      'SAC (druk per minuut aan de oppervlakte)';
 
   @override
   String get unitConverter_rates_measuredOn => 'Gemeten op';
@@ -73309,6 +73387,18 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get info_calculators_bestMix_howToUse =>
       'Stel de doeldiepte en de modus in. Kies bij CCR of het mengsel diluent of bailoutgas is.';
+
+  @override
+  String get info_calculators_rmv_summary =>
+      'Je RMV: het gas dat je per minuut ademt, omgerekend naar oppervlaktedruk, zodat duiken op verschillende dieptes te vergelijken zijn.';
+
+  @override
+  String get info_calculators_rmv_howToUse =>
+      'Kies een gelogde duik of vul de fles, de drukken, de duiktijd en de gemiddelde diepte in. Een rustige, typische duik geeft de beste planningswaarde.';
+
+  @override
+  String get info_unitConverter_rates_summary =>
+      'Rekent een verbruik dat je al kent om naar andere eenheden. Alle vier gelden aan de oppervlakte: deel een op diepte afgelezen drukdaling eerst door de omgevingsdruk.';
 
   @override
   String get info_calculators_consumption_summary =>

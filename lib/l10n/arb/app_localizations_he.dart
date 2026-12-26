@@ -20813,6 +20813,82 @@ class AppLocalizationsHe extends AppLocalizations {
       'סיכון דיפוזיה הפכית איזובארית בין שני גזים';
 
   @override
+  String get gasCalculators_tab_rmv => 'RMV';
+
+  @override
+  String get gasCalculators_desc_rmv =>
+      'קצב הנשימה שלך, מצלילה רשומה או מנתונים שלך';
+
+  @override
+  String get gasCalculators_rmv_chooseDive => 'בחירת צלילה';
+
+  @override
+  String get gasCalculators_rmv_clearDive => 'הסרת הצלילה';
+
+  @override
+  String get gasCalculators_rmv_diveHint =>
+      'מלאו את הנתונים מצלילה רשומה או הזינו אותם בעצמכם.';
+
+  @override
+  String get gasCalculators_rmv_timeNote =>
+      'הזמן והעומק מהיומן אינם כוללים זמן על פני המים.';
+
+  @override
+  String get gasCalculators_rmv_notCounted =>
+      'לא נספר: חסרים גודל או לחצים, או שהלחץ לא ירד.';
+
+  @override
+  String get gasCalculators_rmv_rebreather =>
+      'זו צלילת ריברידר. הנשימה היא מהמעגל, ולכן לחצי הבלונים אינם מראים את ה-RMV.';
+
+  @override
+  String get gasCalculators_rmv_hydrotank =>
+      'בצלילה זו נעשה שימוש ב-Avelo Hydrotank. הלחץ שלו אינו מראה את הגז שנוצל, ולכן אין RMV.';
+
+  @override
+  String get gasCalculators_rmv_incomplete =>
+      'הזינו את גודל הבלון, שני הלחצים, זמן הצלילה והעומק הממוצע כדי לראות את ה-RMV.';
+
+  @override
+  String gasCalculators_rmv_missing(String fields) {
+    return 'עדיין חסר: $fields';
+  }
+
+  @override
+  String get gasCalculators_rmv_pressureNotFalling =>
+      'לחץ הסיום חייב להיות נמוך מלחץ ההתחלה.';
+
+  @override
+  String gasCalculators_rmv_sac(String rate) {
+    return 'SAC: $rate';
+  }
+
+  @override
+  String get gasCalculators_rmv_gasUsed => 'גז שנוצל';
+
+  @override
+  String get gasCalculators_rmv_formula =>
+      'RMV = גז שנוצל ÷ (זמן צלילה × לחץ סביבתי)';
+
+  @override
+  String get gasCalculators_rmv_useInPlan => 'שימוש בתוכנית';
+
+  @override
+  String gasCalculators_rmv_useInConsumption(String rmv) {
+    return 'תכנון צריכה עם $rmv';
+  }
+
+  @override
+  String get gasCalculators_rmv_aboveConsumptionRange =>
+      'ערך RMV זה גבוה מהטווח של מחשבון הצריכה.';
+
+  @override
+  String get gasCalculators_rmv_open => 'חישוב RMV';
+
+  @override
+  String get gasCalculators_rmv_openFromDive => 'חישוב RMV מצלילה';
+
+  @override
   String get gasCalculators_tab_density => 'צפיפות גז';
 
   @override
@@ -48912,10 +48988,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get unitConverter_cylinder_custom => 'מותאם אישית';
 
   @override
-  String get unitConverter_rates_rmvHeading => 'RMV (נפח לדקה)';
+  String get unitConverter_rates_rmvHeading => 'RMV (נפח לדקה על פני המים)';
 
   @override
-  String get unitConverter_rates_sacHeading => 'SAC (לחץ לדקה)';
+  String get unitConverter_rates_sacHeading => 'SAC (לחץ לדקה על פני המים)';
 
   @override
   String get unitConverter_rates_measuredOn => 'נמדד על';
@@ -72247,6 +72323,18 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get info_calculators_bestMix_howToUse =>
       'קבעו את עומק היעד ואת המצב. ב-CCR בחרו אם התערובת היא גז מדלל או גז חילוץ.';
+
+  @override
+  String get info_calculators_rmv_summary =>
+      'ה-RMV שלך: הגז שנושמים בדקה, מומר ללחץ פני המים, כדי שאפשר יהיה להשוות צלילות בעומקים שונים.';
+
+  @override
+  String get info_calculators_rmv_howToUse =>
+      'בחרו צלילה רשומה או הזינו את הבלון, הלחצים, זמן הצלילה והעומק הממוצע. צלילה רגועה ואופיינית נותנת את הערך הטוב ביותר לתכנון.';
+
+  @override
+  String get info_unitConverter_rates_summary =>
+      'ממיר בין יחידות קצב צריכה שכבר ידוע לכם. כל ארבעת הערכים הם על פני המים: ירידת לחץ שנקראה בעומק יש לחלק תחילה בלחץ הסביבתי.';
 
   @override
   String get info_calculators_consumption_summary =>

@@ -5,6 +5,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/query/compiler/sql_templates.dart';
 import 'package:submersion/core/text/fuzzy_match.dart' show foldForSearch;
 import 'package:submersion/core/util/wall_clock_utc.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_times_sql.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_picker_row.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_summary.dart';
 
@@ -14,6 +15,8 @@ import 'package:submersion/features/dive_log/domain/entities/dive_summary.dart';
 /// part of the dive number, the dive name or the site name, deliberately not
 /// the wider logbook search: the picker names a dive the diver already has in
 /// mind, by what its rows show. [cursor] is the last row of the previous page.
+/// [loggedOnly] leaves plans and drafts out, for a caller that wants what was
+/// measured under water: a draft still holds its plan's figures.
 // stats-scope-exempt: a picker over the logbook, not a statistic. An excluded
 // dive is still a dive media can be moved to.
 Future<List<DivePickerRow>> divePickerRows(
@@ -22,6 +25,7 @@ Future<List<DivePickerRow>> divePickerRows(
   String query = '',
   DiveSummaryCursor? cursor,
   int limit = kDivePickerPageSize,
+  bool loggedOnly = false,
 }) async {
   // SQLite reads a negative LIMIT as no limit, which is the unbounded read
   // this query exists to avoid.
@@ -34,6 +38,7 @@ Future<List<DivePickerRow>> divePickerRows(
     where.add('d.diver_id = ?');
     args.add(Variable(diverId));
   }
+  if (loggedOnly) where.add('NOT ${diveUnfilledSql('d')}');
 
   final term = query.trim();
   if (term.isNotEmpty) {

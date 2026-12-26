@@ -1,4 +1,6 @@
 import 'package:submersion/core/constants/app_enums.dart';
+import 'package:submersion/core/constants/gas_model.dart';
+import 'package:submersion/core/utils/gas_compressibility.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_tank.dart';
 
 /// Gas consumption arithmetic over every cylinder a diver breathed from
@@ -61,6 +63,49 @@ double? consumptionVolume(DiveTank tank, List<DiveTank> tanks) {
     if (volume != null && volume > 0) return volume;
   }
   return null;
+}
+
+/// The gas breathed from one cylinder, in liters at 1 bar under [model]. Null
+/// when it adds nothing to an RMV: no size ([volume], in liters), a pressure
+/// missing, or a pressure that did not fall. The RMV calculator counts a
+/// cylinder by this rule too (issue #6160).
+double? breathedLiters({
+  required double? volume,
+  required double? start,
+  required double? end,
+  required GasMix gasMix,
+  required GasModel model,
+}) {
+  if (volume == null || volume <= 0) return null;
+  if (start == null || end == null || start <= end) return null;
+  final liters = gasVolumeBetween(
+    tankSizeLiters: volume,
+    startBar: start,
+    endBar: end,
+    o2Percent: gasMix.o2,
+    hePercent: gasMix.he,
+    model: model,
+  );
+  return liters > 0 ? liters : null;
+}
+
+/// The gas breathed from every cylinder of [breathing] together (see
+/// [breathedLiters]), each sized by [consumptionVolume]: what a dive's RMV
+/// divides by time and pressure. Null when no cylinder adds any.
+double? breathedGasLiters(List<DiveTank> breathing, GasModel model) {
+  var total = 0.0;
+  for (final tank in breathing) {
+    total +=
+        breathedLiters(
+          volume: consumptionVolume(tank, breathing),
+          start: tank.startPressure,
+          end: tank.endPressure,
+          gasMix: tank.gasMix,
+          model: model,
+        ) ??
+        0;
+  }
+  return total > 0 ? total : null;
 }
 
 /// The surface supply hose among [tanks] that a dive starts on (issue

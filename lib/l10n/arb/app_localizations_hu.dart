@@ -21189,6 +21189,82 @@ class AppLocalizationsHu extends AppLocalizations {
       'Izobár ellendiffúziós kockázat két gáz között';
 
   @override
+  String get gasCalculators_tab_rmv => 'RMV';
+
+  @override
+  String get gasCalculators_desc_rmv =>
+      'A légzési üteme egy naplózott merülésből vagy saját adatokból';
+
+  @override
+  String get gasCalculators_rmv_chooseDive => 'Merülés kiválasztása';
+
+  @override
+  String get gasCalculators_rmv_clearDive => 'Merülés eltávolítása';
+
+  @override
+  String get gasCalculators_rmv_diveHint =>
+      'Töltse ki az adatokat egy naplózott merülésből, vagy adja meg őket saját maga.';
+
+  @override
+  String get gasCalculators_rmv_timeNote =>
+      'A naplóból vett idő és mélység nem tartalmazza a felszínen töltött időt.';
+
+  @override
+  String get gasCalculators_rmv_notCounted =>
+      'Nem számít bele: hiányzik a méret vagy egy nyomás, vagy a nyomás nem csökkent.';
+
+  @override
+  String get gasCalculators_rmv_rebreather =>
+      'Ez rebreatheres merülés. A körből lélegzik, ezért a palacknyomások nem mutatják az RMV-t.';
+
+  @override
+  String get gasCalculators_rmv_hydrotank =>
+      'Ezen a merülésen Avelo Hydrotank volt. A nyomása nem mutatja a felhasznált gázt, ezért nincs RMV.';
+
+  @override
+  String get gasCalculators_rmv_incomplete =>
+      'Adja meg a palack méretét, mindkét nyomást, a merülési időt és az átlagos mélységet az RMV megjelenítéséhez.';
+
+  @override
+  String gasCalculators_rmv_missing(String fields) {
+    return 'Még hiányzik: $fields';
+  }
+
+  @override
+  String get gasCalculators_rmv_pressureNotFalling =>
+      'A végnyomásnak kisebbnek kell lennie a kezdőnyomásnál.';
+
+  @override
+  String gasCalculators_rmv_sac(String rate) {
+    return 'SAC: $rate';
+  }
+
+  @override
+  String get gasCalculators_rmv_gasUsed => 'Felhasznált gáz';
+
+  @override
+  String get gasCalculators_rmv_formula =>
+      'RMV = felhasznált gáz ÷ (merülési idő × környezeti nyomás)';
+
+  @override
+  String get gasCalculators_rmv_useInPlan => 'Használat a tervben';
+
+  @override
+  String gasCalculators_rmv_useInConsumption(String rmv) {
+    return 'Fogyasztás tervezése ezzel: $rmv';
+  }
+
+  @override
+  String get gasCalculators_rmv_aboveConsumptionRange =>
+      'Ez az RMV meghaladja a fogyasztáskalkulátor tartományát.';
+
+  @override
+  String get gasCalculators_rmv_open => 'RMV számítása';
+
+  @override
+  String get gasCalculators_rmv_openFromDive => 'RMV számítása merülésből';
+
+  @override
   String get gasCalculators_tab_density => 'Gázsűrűség';
 
   @override
@@ -49808,10 +49884,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get unitConverter_cylinder_custom => 'Egyéni';
 
   @override
-  String get unitConverter_rates_rmvHeading => 'RMV (térfogat percenként)';
+  String get unitConverter_rates_rmvHeading =>
+      'RMV (térfogat percenként a felszínen)';
 
   @override
-  String get unitConverter_rates_sacHeading => 'SAC (nyomás percenként)';
+  String get unitConverter_rates_sacHeading =>
+      'SAC (nyomás percenként a felszínen)';
 
   @override
   String get unitConverter_rates_measuredOn => 'Mérve ezen';
@@ -73319,6 +73397,18 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get info_calculators_bestMix_howToUse =>
       'Adja meg a célmélységet és a módot. CCR-nél válassza ki, hogy a keverék hígítógáz vagy bailout-gáz.';
+
+  @override
+  String get info_calculators_rmv_summary =>
+      'Az RMV: a percenként belélegzett gáz felszíni nyomásra átszámítva, hogy a különböző mélységű merülések összehasonlíthatók legyenek.';
+
+  @override
+  String get info_calculators_rmv_howToUse =>
+      'Válasszon egy naplózott merülést, vagy adja meg a palackot, a nyomásokat, az időt és az átlagos mélységet. Egy nyugodt, jellemző merülés adja a legjobb tervezési értéket.';
+
+  @override
+  String get info_unitConverter_rates_summary =>
+      'Egy már ismert fogyasztást vált át mértékegységek között. Mind a négy felszíni érték: a mélységben leolvasott nyomásesést előbb el kell osztani a környezeti nyomással.';
 
   @override
   String get info_calculators_consumption_summary =>
