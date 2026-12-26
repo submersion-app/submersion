@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart' show LicenseRegistry;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
@@ -18,6 +19,7 @@ import 'package:submersion/core/text/fuzzy_match.dart';
 import 'package:submersion/features/dive_sites/data/catalogue/local_site_catalogue.dart';
 import 'package:submersion/features/dive_sites/data/catalogue/site_catalogue_importer.dart';
 import 'package:submersion/features/dive_sites/data/catalogue/site_catalogue_parser.dart';
+import 'package:submersion/features/dive_sites/data/catalogue/site_catalogue_attribution.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_bounds.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
@@ -32,7 +34,7 @@ class _FileBundle extends AssetBundle {
 }
 
 /// The sources that ship on their own terms, outside the ODbL database.
-const _ownTermsSources = {'njdep', 'hi_dar', 'tpwd', 'nc_dmf'};
+const _ownTermsSources = {'njdep', 'hi_dar', 'tpwd', 'nc_dmf', 'opencaves'};
 
 // Floors under the shipped catalogue's size. Each catalogue release
 // reaches the app by an intake PR; these catch a release that lost a
@@ -82,6 +84,7 @@ void main() {
       'fknms',
       'nms_ie',
       'wikidata',
+      'opencaves',
       ..._ownTermsSources,
     });
     for (final source in sources.values.cast<Map<String, dynamic>>()) {
@@ -89,6 +92,23 @@ void main() {
       expect(source['licence'], isNotEmpty);
       expect(source['credit'], isNotEmpty);
     }
+  });
+
+  test('the license registry credits OpenCaves under CC BY-SA 4.0', () async {
+    LicenseRegistry.reset();
+    addTearDown(LicenseRegistry.reset);
+
+    SiteCatalogueAttribution.registerLicense();
+    final entries = await LicenseRegistry.licenses.toList();
+    final entry = entries.singleWhere(
+      (e) => e.packages.contains(SiteCatalogueAttribution.packageName),
+    );
+    final text = entry.paragraphs.map((p) => p.text).join(' ');
+
+    expect(text, contains('OpenCaves cave information'));
+    expect(text, contains('Creative Commons Attribution-ShareAlike 4.0'));
+    expect(text, contains('https://opencaves.org/terms'));
+    expect(text, contains('https://creativecommons.org/licenses/by-sa/4.0/'));
   });
 
   test('the shipped file carries the Texas credit line and the federal '
@@ -176,7 +196,7 @@ void main() {
       // marks the first "Not verified".
       expect(
         site['trust'],
-        const {'curated', 'research'}.contains(site['source']) ||
+        const {'curated', 'research', 'opencaves'}.contains(site['source']) ||
                 site['position_from'] == 'map'
             ? 'researched'
             : 'verified',
@@ -393,7 +413,10 @@ void main() {
 
     expect(parsed.format, 2);
     expect(parsed.sites, hasLength(sites.length));
-    expect(parsed.sources.map((s) => s.key), containsAll(['osm', 'curated']));
+    expect(
+      parsed.sources.map((s) => s.key),
+      containsAll(['osm', 'curated', 'opencaves']),
+    );
     expect(
       parsed.sites.where((s) => s.kind == CatalogueKind.register),
       hasLength(sites.where((s) => s['kind'] == 'register').length),
@@ -403,7 +426,7 @@ void main() {
   test('the version sidecar is the hash of the file', () {
     final hash = sha256.convert(catalogueFile.readAsBytesSync()).toString();
 
-    expect(versionFile.readAsStringSync(), hash);
+    expect(versionFile.readAsStringSync().trim(), hash);
   });
 
   test('the shipped file imports whole and answers a real query', () async {

@@ -1,0 +1,103 @@
+name: Site catalogue source watch
+
+# OpenCaves is a reviewed input to the external site-catalogue repository.
+# Fingerprint its public catalogue page weekly and keep one issue open when
+# the page changes. The issue is deliberately a review
+# signal: the external catalogue's evidence and approval rules must be applied
+# before a release can reach the app.
+on:
+  schedule:
+    - cron: "0 8 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: site-catalogue-source-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    # A fork must not open review issues or email its owner about this job.
+    if: github.repository == 'submersion-app/submersion'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      WATCH_LABEL: opencaves-source-watch
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ensure the watch label exists
+        run: gh label create "$WATCH_LABEL" --color 1D76DB --description "A monitored site-catalogue source changed" --force
+
+      - name: Load the latest watch issue state
+        env:
+          ISSUE_JSON: ${{ runner.temp }}/site-catalogue-source-watch-issue.json
+          PREVIOUS_BODY: ${{ runner.temp }}/site-catalogue-source-watch-previous.md
+        run: |
+          gh issue list --state all --label "$WATCH_LABEL" --limit 100 \
+            --json number,state,body > "$ISSUE_JSON"
+          python3 - "$ISSUE_JSON" "$PREVIOUS_BODY" "$GITHUB_OUTPUT" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          sys.path.insert(0, "scripts/datasets/site_catalogue")
+          from site_catalogue_source_watch import watch_issue
+
+          issue = watch_issue(json.loads(Path(sys.argv[1]).read_text()))
+          output = Path(sys.argv[3])
+          if issue is None:
+              Path(sys.argv[2]).write_text("")
+              output.write_text("number=\nstate=\n")
+          else:
+              Path(sys.argv[2]).write_text(issue.get("body") or "")
+              output.write_text(
+                  f"number={issue['number']}\nstate={issue['state']}\n"
+              )
+          PY
+        id: issue
+
+      - name: Check OpenCaves
+        env:
+          PREVIOUS_BODY: ${{ runner.temp }}/site-catalogue-source-watch-previous.md
+          REPORT: ${{ runner.temp }}/site-catalogue-source-watch-report.md
+          OUTPUT: ${{ runner.temp }}/site-catalogue-source-watch-output.json
+        run: |
+          python3 scripts/datasets/site_catalogue/site_catalogue_source_watch.py \
+            --previous-body "$PREVIOUS_BODY" \
+            --report "$REPORT" \
+            --output "$OUTPUT"
+          python3 - "$OUTPUT" "$GITHUB_OUTPUT" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          result = json.loads(Path(sys.argv[1]).read_text())
+          with Path(sys.argv[2]).open("a") as output:
+              output.write(f"changed={str(result['changed']).lower()}\n")
+          PY
+        id: watch
+
+      - name: Create or update the review issue
+        if: steps.watch.outputs.changed == 'true'
+        env:
+          ISSUE_NUMBER: ${{ steps.issue.outputs.number }}
+          ISSUE_STATE: ${{ steps.issue.outputs.state }}
+          REPORT: ${{ runner.temp }}/site-catalogue-source-watch-report.md
+        run: |
+          if [ "$ISSUE_STATE" = "OPEN" ] && [ -n "$ISSUE_NUMBER" ]; then
+            gh issue edit "$ISSUE_NUMBER" --body-file "$REPORT"
+            gh issue comment "$ISSUE_NUMBER" --body "The monitored source fingerprint changed again; the issue body contains the current state."
+          else
+            gh issue create \
+              --title "Review OpenCaves catalogue changes" \
+              --label "$WATCH_LABEL" \
+              --body-file "$REPORT"
+          fi
+
+      - name: Explain unchanged sources
+        if: steps.watch.outputs.changed == 'false'
+        run: echo "OpenCaves has no detected catalogue-page changes."
