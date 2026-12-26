@@ -1054,6 +1054,7 @@
       "kind": "number"
     }
   },
+  "fillCard": {},
   "other": {
     "buoyancy_kg": {
       "kind": "number"

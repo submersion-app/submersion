@@ -339,26 +339,27 @@ class EquipmentAttributeFormSection extends StatelessWidget {
       case AttributeKind.date:
         final date = current?.valueNum == null
             ? null
-            : DateTime.fromMillisecondsSinceEpoch(current!.valueNum!.toInt());
+            : def.dateOfNumber(current!.valueNum!);
         return InkWell(
           key: fieldKey,
           onTap: () async {
-            // Catalog date attributes (last visual inspection / hydro test)
-            // record past events, so cap at today. Clamp initialDate too: a
-            // stored future date would otherwise trip showDatePicker's
-            // initialDate <= lastDate assertion.
+            // Most catalog dates (last visual inspection / hydro test) record
+            // past events, so cap at today; an expiry is ahead. Clamp
+            // initialDate too: a stored date past the cap would otherwise
+            // trip showDatePicker's initialDate <= lastDate assertion.
             final now = DateTime.now();
+            final last = def.allowsFutureDate ? DateTime(now.year + 30) : now;
             final picked = await showAppDatePicker(
               context: context,
-              initialDate: (date == null || date.isAfter(now)) ? now : date,
+              initialDate: date == null
+                  ? now
+                  : (date.isAfter(last) ? last : date),
               firstDate: DateTime(1970),
-              lastDate: now,
+              lastDate: last,
             );
             if (picked != null) {
               onChanged(
-                _base(
-                  def.key,
-                ).copyWith(valueNum: picked.millisecondsSinceEpoch.toDouble()),
+                _base(def.key).copyWith(valueNum: def.numberOfDate(picked)),
               );
             }
           },

@@ -63,8 +63,10 @@ class DenseEquipmentListTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // The rollup (issue #1487): a due part lights its assembly, except one
-    // the diver does not own (#3326), whose status holds the slot.
-    final rollup = item.isRental
+    // the diver does not own (#3326), whose status holds the slot. A fill
+    // card (#6093) is no gear to look after.
+    final maintained = !item.isRental && !item.isFillCard;
+    final rollup = !maintained
         ? null
         : ref
               .watch(
@@ -80,7 +82,7 @@ class DenseEquipmentListTile extends ConsumerWidget {
     // A condition finding competes with the clock for the one badge slot
     // (condition phase 4b); info findings never reach the map. One left on
     // gear the diver does not own (#3326) is not theirs to act on.
-    final finding = item.isRental
+    final finding = !maintained
         ? null
         : ref.watch(conditionBadgeProvider).value?[item.id];
     final source = pickBadgeSource(
@@ -176,7 +178,7 @@ class DenseEquipmentListTile extends ConsumerWidget {
                     context,
                     worstClock,
                     firmwareUpdate:
-                        !item.isRental && hasFirmwareUpdate(ref, item.id),
+                        maintained && hasFirmwareUpdate(ref, item.id),
                   ),
           ),
           RecordListChevron(

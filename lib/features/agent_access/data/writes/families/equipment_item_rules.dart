@@ -123,6 +123,12 @@ String? attributeProblem(Object parsed, EquipmentType type) {
     if (def.kind == AttributeKind.choice && !def.choiceKeys.contains(text)) {
       return 'attributes: $key takes one of ${def.choiceKeys.join(', ')}.';
     }
+    // A local midnight would be read as another day (issue #6093).
+    if (def.isCalendarDay &&
+        (item['value_num'] as num? ?? 0) % Duration.millisecondsPerDay != 0) {
+      return 'attributes: $key takes value_num as the day\'s midnight in UTC, '
+          'in epoch milliseconds.';
+    }
     if (unit != null && parseAttributeUnit(def, unit) == null) {
       final choices = attributeUnitChoices(def);
       return choices.isEmpty

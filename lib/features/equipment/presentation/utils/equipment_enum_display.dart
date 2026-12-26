@@ -64,6 +64,7 @@ extension EquipmentTypeDisplay on EquipmentType {
     EquipmentType.bag => l10n.enum_equipmentType_bag,
     EquipmentType.o2Cell => l10n.enum_equipmentType_o2Cell,
     EquipmentType.battery => l10n.enum_equipmentType_battery,
+    EquipmentType.fillCard => l10n.enum_equipmentType_fillCard,
     EquipmentType.other => l10n.enum_equipmentType_other,
   };
 }

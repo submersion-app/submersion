@@ -312,6 +312,10 @@ class DiveSplitService {
                     sourceId: Value(newSourceId),
                     // The new dive has this one computer only.
                     sharedComputerIds: const Value(null),
+                    // One fill, so it stays with a cylinder that stays
+                    // (issue #6093).
+                    fillCardId: hasRemainingRefs ? const Value(null) : null,
+                    fillCardFills: hasRemainingRefs ? const Value(null) : null,
                   ),
             );
         await _sync.markRecordPending(
@@ -349,6 +353,9 @@ class DiveSplitService {
                     computerId: Value(source.computerId),
                     sourceId: Value(newSourceId),
                     sharedComputerIds: const Value(null),
+                    // The original keeps the cylinder, and its fill.
+                    fillCardId: const Value(null),
+                    fillCardFills: const Value(null),
                   ),
             );
         await _sync.markRecordPending(

@@ -67,6 +67,10 @@ extension TableBackstopsFromV217 on AppDatabase {
     // v312 backstop: dive_tanks.extra_regulator_ids (idempotent; #3375).
     await _assertTankExtraRegulatorIds();
 
+    // v690 backstop: dive_tanks.fill_card_id and fill_card_fills
+    // (idempotent; #6093).
+    await _assertFillCardLinkSchema();
+
     // v297 backstop: trip_checklist_sections, trip_checklist_items.section_id
     // and the category backfill+drop (idempotent; issue #3360).
     await _assertAndBackfillTripChecklistSections();
@@ -168,7 +172,7 @@ extension TableBackstopsFromV217 on AppDatabase {
     // v354 backstop: the dive_health_records table (issue #637; idempotent).
     await _assertDiveHealthRecordsTable();
 
-    // v690 backstop: active-energy candidates and HealthKit export receipts.
+    // v710 backstop: active-energy candidates and HealthKit export receipts.
     await _assertDiveEnergyTables();
 
     // v345 backstop: twin set pairings and their two columns (issue #4242;

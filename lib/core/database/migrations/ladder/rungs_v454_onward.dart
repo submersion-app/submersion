@@ -209,10 +209,18 @@ extension RungsFromV454 on AppDatabase {
     if (from < 670) await _assertCcrAscentSetpointStageColumns();
     if (from < 670) await reportProgress();
 
-    // v690: local active-energy candidates and HealthKit export receipts.
-    // These tables are local-only and re-asserted in beforeOpen; the floor
-    // remains 650. #6043 uses v640 and #6045 v680, so this PR takes v690.
-    if (from < 690) await _assertDiveEnergyTables();
+    // v690 (issue #6093): dive_tanks.fill_card_id and fill_card_fills, the
+    // prepaid fill card a tank was filled from and how many fills it took.
+    // Nullable, no backfill, re-asserted in beforeOpen. The floor moves to
+    // 690: an older reader would drop the link and later publish it as
+    // null. Numbered 690: main holds 670, and open #6045 claims 680.
+    if (from < 690) await _assertFillCardLinkSchema();
     if (from < 690) await reportProgress();
+
+    // v710: local active-energy candidates and HealthKit export receipts.
+    // These tables are local-only and re-asserted in beforeOpen; the floor
+    // remains 690. #6043 uses v640 and #6045 v700, so this PR takes v710.
+    if (from < 710) await _assertDiveEnergyTables();
+    if (from < 710) await reportProgress();
   }
 }

@@ -12538,6 +12538,36 @@ class AppLocalizationsAr extends AppLocalizations {
       'مقترحة من الأسطوانات الممتلئة في الرحلة';
 
   @override
+  String get diveLog_tank_fillCardNone => 'بدون';
+
+  @override
+  String diveLog_tank_fillCardSuggest(String card, String fills) {
+    return 'استخدام $card؟ ($fills)';
+  }
+
+  @override
+  String diveLog_tank_fillCardLine(String card) {
+    return 'بطاقة التعبئة: $card';
+  }
+
+  @override
+  String get diveLog_detail_label_fillsFromCards => 'تعبئات من البطاقات';
+
+  @override
+  String diveLog_fillCard_fillCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تعبئة',
+      many: '$count تعبئة',
+      few: '$count تعبئات',
+      two: 'تعبئتان',
+      one: '$count تعبئة',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveLog_tissue_title => 'تحميل الأنسجة';
 
   @override
@@ -16141,6 +16171,67 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get enum_equipmentType_battery => 'بطارية';
+
+  @override
+  String get enum_equipmentType_fillCard => 'بطاقة تعبئة';
+
+  @override
+  String equipment_fillCard_left(int left, int capacity) {
+    return 'متبقٍ $left من $capacity';
+  }
+
+  @override
+  String equipment_fillCard_used(int count) {
+    return 'مستخدم: $count';
+  }
+
+  @override
+  String get equipment_fillCard_usedUp => 'مستنفدة';
+
+  @override
+  String equipment_fillCard_usedUpOver(int count) {
+    return 'مستنفدة، بزيادة $count';
+  }
+
+  @override
+  String equipment_fillCard_expired(String date) {
+    return 'انتهت في $date';
+  }
+
+  @override
+  String get equipment_fillCard_addFill => 'تعبئة إضافية';
+
+  @override
+  String get equipment_fillCard_removeFill => 'تعبئة أقل';
+
+  @override
+  String get equipment_fillCard_sectionTitle => 'التعبئات';
+
+  @override
+  String get equipment_fillCard_fillsLeft => 'التعبئات المتبقية';
+
+  @override
+  String get equipment_fillCard_usedOnDives => 'المستخدم في الغوصات';
+
+  @override
+  String get equipment_fillCard_pricePerFill => 'السعر لكل تعبئة';
+
+  @override
+  String get equipment_fillCard_divesTitle => 'الغوصات على هذه البطاقة';
+
+  @override
+  String equipment_fillCard_otherProfiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تعبئة في غوصات ملفات أخرى',
+      many: '$count تعبئة في غوصات ملفات أخرى',
+      few: '$count تعبئات في غوصات ملفات أخرى',
+      two: 'تعبئتان في غوصات ملفات أخرى',
+      one: '$count تعبئة في غوصات ملفات أخرى',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get enum_equipmentType_computer => 'حاسوب غوص';
@@ -27630,6 +27721,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'الأسطوانة المقترنة بهذه';
 
   @override
+  String get equipmentDetailSection_fills_description =>
+      'ما تبقى على بطاقة التعبئة';
+
+  @override
   String get equipmentDetailSection_serviceClocks_description =>
       'موعد الصيانة التالية';
 
@@ -31590,6 +31685,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_conflict_field_extraRegulatorIds => 'منظمات تنفس إضافية';
+
+  @override
+  String get settings_conflict_field_fillCardFills => 'التعبئات من البطاقة';
 
   @override
   String get settings_conflict_field_shoreSwimM => 'السباحة إلى الشاطئ';
@@ -48805,6 +48903,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get attrLabel_rechargeable => 'قابلة لإعادة الشحن';
 
   @override
+  String get attrLabel_fill_capacity => 'عدد التعبئات';
+
+  @override
+  String get attrLabel_fill_gas_kind => 'الغاز';
+
+  @override
+  String get attrLabel_other_fills_used => 'تعبئات أخرى مستخدمة';
+
+  @override
+  String get attrLabel_expires_on => 'تنتهي في';
+
+  @override
   String get attrLabel_battery_type => 'البطارية';
 
   @override
@@ -49419,6 +49529,18 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get attrChoice_battery_type_lithium_primary =>
       'ليثيوم (غير قابلة لإعادة الشحن)';
+
+  @override
+  String get attrChoice_fill_gas_kind_air => 'هواء';
+
+  @override
+  String get attrChoice_fill_gas_kind_nitrox => 'نيتروكس';
+
+  @override
+  String get attrChoice_fill_gas_kind_trimix => 'ترايمكس';
+
+  @override
+  String get attrChoice_fill_gas_kind_any => 'أي غاز';
 
   @override
   String get attrChoice_motor_type_brushless => 'بدون فرشات';
