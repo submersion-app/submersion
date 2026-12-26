@@ -18,6 +18,7 @@ void main() {
     ValueChanged<LatLng>? onLocated,
     Widget? layersButton,
     VoidCallback? onFitAll,
+    Widget? moreButton,
   }) async {
     await tester.pumpWidget(
       testApp(
@@ -43,6 +44,7 @@ void main() {
                 onLocated: onLocated,
                 layersButton: layersButton,
                 onFitAll: onFitAll,
+                moreButton: moreButton,
               ),
             ),
           ],
@@ -89,6 +91,25 @@ void main() {
       findsOneWidget,
     );
     expect(find.byIcon(Icons.zoom_out_map), findsNothing);
+  });
+
+  testWidgets('a button of the map\'s own sits above the compass', (
+    tester,
+  ) async {
+    const own = ValueKey('own_button');
+    await pumpControls(
+      tester,
+      controller: MapController(),
+      onLocated: (_) {},
+      moreButton: const Icon(Icons.view_in_ar, key: own),
+    );
+
+    final locate = tester.getRect(find.byType(MyLocationButton));
+    final more = tester.getRect(find.byKey(own));
+    final compass = tester.getRect(find.byType(MapCompassButton));
+    expect(more.top, greaterThan(locate.bottom));
+    // The compass is hidden while north-up: a slot below it would float.
+    expect(compass.top, greaterThan(more.bottom));
   });
 
   testWidgets('no fit-all callback, no fit-all button', (tester) async {

@@ -4,17 +4,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
 /// The marine life model pack (about 800 MB), the offline copies of photos
-/// and videos (issue #5443) and the lakes kept for offline use (issue #1511)
-/// must stay out of Android's Auto Backup, whose 25 MB limit they would
-/// exceed, skipping the diver's whole backup. All can be downloaded again;
-/// everything else is backed up as before (piece 3 of marine life
-/// identification, section 2).
+/// and videos (issue #5443), the lakes kept for offline use (issue #1511) and
+/// the lake pack's list and outlines (15 MB, issue #6183) must stay out of
+/// Android's Auto Backup, whose 25 MB limit they would exceed, skipping the
+/// diver's whole backup. All can be downloaded again; everything else is
+/// backed up as before (piece 3 of marine life identification, section 2).
 void main() {
   final res = p.join('android', 'app', 'src', 'main', 'res', 'xml');
   const leftOut = [
     'species_id/pack/',
     'Submersion/media_kept/',
     'Submersion/lake_offline/',
+    'Submersion/lake_pack/',
   ];
   RegExp exclude(String path) => RegExp(
     '<exclude\\s+domain="file"\\s+path="${RegExp.escape(path)}"\\s*/>',

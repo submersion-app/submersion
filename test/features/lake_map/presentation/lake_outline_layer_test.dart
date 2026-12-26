@@ -3,7 +3,10 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_outline.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_outline_layer.dart';
 
 import '../../../helpers/test_app.dart';
@@ -124,6 +127,107 @@ void main() {
     expect(layers()[0], same(before[0]));
     expect(layers()[1], same(before[1]));
     expect(west().dx, lessThan(edge.dx), reason: 'they follow the camera');
+  });
+
+  group('only the lakes around the view become map layers', () {
+    /// A pack of lakes, each a tenth of a degree wide, by the longitude of
+    /// its west edge.
+    LakeLocator pack(Map<String, double> lakes) => LakeLocator(
+      manifest: lakeManifest(
+        waters: [for (final id in lakes.keys) lakeWater(id: id, name: id)],
+      ),
+      outlines: [
+        for (final MapEntry(key: id, value: west) in lakes.entries)
+          LakeOutline(
+            waterId: id,
+            name: id,
+            polygons: [
+              LakePolygon(
+                outer: [
+                  GeoPoint(47.0, west),
+                  GeoPoint(47.0, west + 0.1),
+                  GeoPoint(47.1, west + 0.1),
+                  GeoPoint(47.1, west),
+                  GeoPoint(47.0, west),
+                ],
+              ),
+            ],
+          ),
+      ],
+    );
+
+    PolygonLayer<String> lakes(WidgetTester tester) => tester
+        .widgetList<PolygonLayer<String>>(find.byType(PolygonLayer<String>))
+        .last;
+    List<String?> ids(WidgetTester tester) => [
+      for (final p in lakes(tester).polygons) p.hitValue,
+    ];
+
+    testWidgets('a lake far away is left out until the map goes there', (
+      tester,
+    ) async {
+      final controller = MapController();
+      addTearDown(controller.dispose);
+      await pumpMap(
+        tester,
+        11,
+        coverage: FixedLakeCoverage(pack({'here': 9.0, 'far': 14.0})),
+        controller: controller,
+      );
+      expect(ids(tester), ['here']);
+
+      controller.move(const LatLng(47.05, 14.05), 11);
+      await tester.pumpAndSettle();
+      expect(ids(tester), ['far']);
+      await tester.tapAt(tester.getCenter(find.byType(FlutterMap)));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+      expect(find.text('far in 3D'), findsOneWidget);
+    });
+
+    testWidgets('with none around, nothing is drawn and a tap offers none', (
+      tester,
+    ) async {
+      final controller = MapController();
+      addTearDown(controller.dispose);
+      await pumpMap(
+        tester,
+        11,
+        coverage: FixedLakeCoverage(pack({'here': 9.0})),
+        controller: controller,
+      );
+      final middle = tester.getCenter(find.byType(FlutterMap));
+      await tester.tapAt(middle);
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+      expect(find.text('here in 3D'), findsOneWidget);
+
+      // The Red Sea: the lake tapped last must not stick to the pointer.
+      controller.move(const LatLng(27, 34), 11);
+      await tester.pumpAndSettle();
+      expect(ids(tester), isEmpty);
+      await tester.tapAt(middle);
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('lakeOutlineOpen')), findsNothing);
+    });
+
+    testWidgets('a zoom level further in drops the lakes now out of reach', (
+      tester,
+    ) async {
+      final controller = MapController();
+      addTearDown(controller.dispose);
+      await pumpMap(
+        tester,
+        10,
+        coverage: FixedLakeCoverage(pack({'here': 9.0, 'near': 9.4})),
+        controller: controller,
+      );
+      expect(ids(tester), ['here', 'near']);
+      controller.move(const LatLng(47.05, 9.05), 14);
+      await tester.pumpAndSettle();
+      expect(ids(tester), ['here']);
+    });
   });
 
   testWidgets('the button stays clear of the controls laid over the top '

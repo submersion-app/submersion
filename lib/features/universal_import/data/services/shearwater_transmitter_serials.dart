@@ -6,6 +6,45 @@ import 'package:submersion/features/dive_log/domain/services/transmitter_serial.
 /// libdivecomputer's `DC_USAGE_HYDROTANK`, a fork extension.
 const int _hydrotankUsage = 4;
 
+/// The key a listed tank carries when the export records pressures for it but
+/// not a transmitter that is on (issue #6188): one the diver typed, or one
+/// the computer logged all the same.
+const transmitterOffKey = 'transmitterOff';
+
+bool _isOff(Map<String, dynamic> tank) => tank[transmitterOffKey] == true;
+
+/// Whether one of [listed] marked [transmitterOffKey] can be a tank the raw
+/// log read. The log's tanks stand for the switched-on ones first, so it can
+/// only when the log holds more tanks than are switched on.
+bool _logHoldsSwitchedOff(
+  List<Map<String, dynamic>> listed,
+  List<pigeon.TankInfo> parsedTanks,
+) => parsedTanks.length > listed.where((tank) => !_isOff(tank)).length;
+
+/// [listed], the export's tanks in slot order, with the transmitter serials
+/// of [parsedTanks] (see [withTransmitterSerials]).
+///
+/// When the log can hold a switched-off tank ([_logHoldsSwitchedOff]) the
+/// whole list pairs, in its slot order. Otherwise the switched-off tanks pair
+/// with nothing and go last: ahead of a logged tank they would take its
+/// serial, or, in a log without serials, the readings that are placed by
+/// position.
+List<Map<String, dynamic>> pairedWithLoggedTanks(
+  List<Map<String, dynamic>> listed,
+  List<pigeon.TankInfo> parsedTanks,
+) {
+  if (_logHoldsSwitchedOff(listed, parsedTanks)) {
+    return withTransmitterSerials(listed, parsedTanks);
+  }
+  return [
+    ...withTransmitterSerials([
+      for (final tank in listed)
+        if (!_isOff(tank)) tank,
+    ], parsedTanks),
+    ...listed.where(_isOff),
+  ];
+}
+
 /// [metaTanks] with the transmitter serial of the parsed tank each one pairs
 /// with (issue #4388): Shearwater Cloud's metadata names a dive's tanks but
 /// carries no serial, while libdivecomputer reads the serial off the raw log.
@@ -207,9 +246,13 @@ Map<int, int> _unpairedByStartPressure(
   Map<int, int> pairedPositions,
 ) {
   final claimed = pairedPositions.values.toSet();
+  final holdsOff = _logHoldsSwitchedOff(metaTanks, parsedTanks);
   final open = [
     for (var i = 0; i < metaTanks.length; i++)
-      if (!claimed.contains(i) && metaTanks[i]['transmitterSerial'] == null) i,
+      if (!claimed.contains(i) &&
+          metaTanks[i]['transmitterSerial'] == null &&
+          (holdsOff || !_isOff(metaTanks[i])))
+        i,
   ];
   double? listedStart(int i) =>
       (metaTanks[i]['startPressure'] as num?)?.toDouble();
