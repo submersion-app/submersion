@@ -96,15 +96,26 @@ class FestiveNote extends StatelessWidget {
 }
 
 /// The festival's mark for an app bar; opens the same explanation.
+///
+/// Narrower than a usual action: on a phone a fourth full-width icon would
+/// squeeze the title out (issue #3076).
 class FestiveAction extends StatelessWidget {
   const FestiveAction({super.key, required this.motif});
 
   final FestiveMotif motif;
 
+  static const Size _hitArea = Size(36, 48);
+
   @override
   Widget build(BuildContext context) => IconButton(
     tooltip: festiveLine(context.l10n, motif),
     onPressed: () => showFestiveAbout(context, motif),
+    padding: EdgeInsets.zero,
+    style: IconButton.styleFrom(
+      fixedSize: _hitArea,
+      minimumSize: _hitArea,
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    ),
     icon: FestiveMark(motif: motif, size: 24),
   );
 }

@@ -1,6 +1,9 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/list_view_mode.dart';
+import 'package:submersion/core/festive/festive_calendar.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_summary.dart';
@@ -8,6 +11,9 @@ import 'package:submersion/features/dive_log/presentation/providers/dive_provide
 import 'package:submersion/features/dive_log/presentation/widgets/dive_list_content.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
+import 'package:submersion/shared/widgets/festive/festive_note.dart';
+
+import '../../../../helpers/global_test_defaults.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
 
@@ -77,6 +83,33 @@ void main() {
     await tester.tap(find.byIcon(Icons.more_vert));
     await tester.pumpAndSettle();
     expect(find.text('Sort'), findsOneWidget);
+  });
+
+  testWidgets('a festival mark leaves the narrow title whole', (tester) async {
+    addTearDown(applyGlobalTestDefaults);
+    FestiveCalendar.enabled = true;
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(360, 800);
+    addTearDown(tester.view.reset);
+
+    for (final showAppBar in [true, false]) {
+      final content = await buildContent(showAppBar: showAppBar);
+      await withClock(Clock.fixed(DateTime(2027, 12, 25)), () async {
+        await tester.pumpWidget(content);
+        await tester.pumpAndSettle();
+      });
+
+      expect(find.byType(FestiveAction), findsOneWidget);
+      final title = tester.renderObject<RenderParagraph>(
+        find.descendant(
+          of: find.text('Dives').first,
+          matching: find.byType(RichText),
+        ),
+      );
+      expect(title.didExceedMaxLines, isFalse);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets('the folded Sort menu entry opens the sort sheet', (
