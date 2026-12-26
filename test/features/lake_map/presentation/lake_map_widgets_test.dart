@@ -2,12 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/pages/lake_list_page.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_list_folds_provider.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
@@ -209,11 +211,62 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('the button stays hidden without the LAKE_MAP flag', (
-    tester,
-  ) async {
-    await tester.pumpWidget(testApp(child: const LakeMapButton()));
-    expect(find.byKey(const ValueKey('lakeMapButton')), findsNothing);
+  /// Pumps the button on a device that can draw the lake map, or cannot;
+  /// null asks the device itself.
+  Future<void> pumpButton(
+    WidgetTester tester, {
+    bool? canDraw = true,
+    bool offered = true,
+    bool foundUnsupported = false,
+  }) async {
+    final router = GoRouter(
+      routes: [
+        GoRoute(path: '/', builder: (_, _) => const LakeMapButton()),
+        GoRoute(path: '/sites/lakes', builder: (_, _) => const Text('lakes')),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      testAppRouter(
+        router: router,
+        locale: const Locale('en'),
+        overrides: [
+          if (canDraw != null)
+            lakeRendererAvailableProvider.overrideWithValue(canDraw),
+          if (!offered) lakeMapOfferedProvider.overrideWithValue(false),
+          if (foundUnsupported)
+            lakeRendererUnsupportedProvider.overrideWith((ref) => true),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  final button = find.byKey(const ValueKey('lakeMapButton'));
+
+  testWidgets('a native build offers the lake map by default', (tester) async {
+    await pumpButton(tester);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(find.text('lakes'), findsOneWidget);
+  });
+
+  testWidgets('no button where the lake map cannot be shown', (tester) async {
+    await pumpButton(tester, canDraw: false);
+    expect(button, findsNothing, reason: 'no Flutter GPU');
+    await tester.pumpWidget(const SizedBox());
+    await pumpButton(tester, offered: false);
+    expect(button, findsNothing, reason: 'left out of the build');
+    await tester.pumpWidget(const SizedBox());
+    await pumpButton(tester, foundUnsupported: true);
+    expect(button, findsNothing, reason: 'a lake view failed to start');
+  });
+
+  testWidgets('a device without Flutter GPU, as the test engine is, says so '
+      'without an error', (tester) async {
+    await pumpButton(tester, canDraw: null);
+    expect(button, findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   group('LakeListPage', () {

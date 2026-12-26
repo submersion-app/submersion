@@ -102,7 +102,7 @@ diver); the renderer reads them.
 4. **Terrain core** (#5327, pure Dart): decoder, mesh with skirts, cut-outs
    for the fine levels, baked texture, level-of-detail selection with budget
    control, tile budget, worker pool; the spike's tests as a start.
-5. **Renderer and 3D lake map** (#5327, behind a feature flag): flutter_scene
+5. **Renderer and 3D lake map** (#5327, behind a feature flag; on by default in native builds since #6183): flutter_scene
    with its material hook, Flutter GPU, the gestures, the full-screen page,
    auxiliary data, own dive sites, legend, attribution, web lock.
 6. **Entry points** (#5327): lake overlay on the dive sites map; the seascape

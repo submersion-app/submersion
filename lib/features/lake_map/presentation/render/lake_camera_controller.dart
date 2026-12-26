@@ -33,6 +33,10 @@ class LakeCameraController extends FlyCameraController {
   /// Closest the camera comes to the terrain below it, metres.
   static const double _groundClearance = 3;
 
+  /// Told of every input and flight that may move the camera, before the
+  /// next [update] does: a view that stopped drawing starts again.
+  VoidCallback? onInput;
+
   /// Set while the middle mouse button is held: a drag then grabs the map
   /// and moves the camera horizontally instead of turning the view.
   bool grabPan = false;
@@ -98,6 +102,7 @@ class LakeCameraController extends FlyCameraController {
     _flyingHome = false;
     _flightPose = from;
     _flight = LakeFlight(from: from, to: to);
+    onInput?.call();
   }
 
   /// Moves the camera along the flight by [dt] seconds; call once per frame
@@ -128,6 +133,7 @@ class LakeCameraController extends FlyCameraController {
 
   @override
   void handleDragUpdate(Offset delta) {
+    onInput?.call();
     stopFlight();
     if (!grabPan) {
       super.handleDragUpdate(_oriented(delta));
@@ -356,6 +362,7 @@ class LakeCameraController extends FlyCameraController {
 
   @override
   void handleScaleUpdate(double scaleFactor, Offset focalDelta) {
+    onInput?.call();
     stopFlight();
     if (rotating) return;
     if (scaleFactor > 0 && scaleFactor != 1.0) {
@@ -379,6 +386,7 @@ class LakeCameraController extends FlyCameraController {
   /// its view turns with it, so the spot stays under the fingers.
   void rotateMap(double screenAngle) {
     if (screenAngle == 0 || !screenAngle.isFinite) return;
+    onInput?.call();
     stopFlight();
     // Content follows the fingers: a clockwise turn on screen turns the
     // view to the left.
@@ -553,6 +561,7 @@ class LakeCameraController extends FlyCameraController {
       return true;
     }
     final handled = super.handleKeyEvent(event);
+    if (handled) onInput?.call();
     if (event is KeyUpEvent) {
       _flying.remove(key);
     } else if (handled) {
@@ -564,6 +573,7 @@ class LakeCameraController extends FlyCameraController {
   @override
   void handleScroll(double scrollDelta) {
     if (!scrollZooms && !zoomModifierHeld()) return;
+    onInput?.call();
     stopFlight();
     _zoomBy(-scrollDelta / 100 * _grabDistance() * 0.3);
   }

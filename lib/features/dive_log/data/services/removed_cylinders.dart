@@ -6,6 +6,11 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 
+/// The key a parsed tank carries when imports before issue #6188 left its
+/// cylinder out. A dive that lacks it lost it to the import, not to the
+/// diver, so a resync adds it rather than recording it as removed.
+const droppedByOlderImportsKey = 'droppedByOlderImports';
+
 /// A cylinder the diver removed from a dive (issue #5520): what told it
 /// apart from the dive's other cylinders, kept so a resync or re-parse that
 /// still reads it from the file or computer does not add it back.
