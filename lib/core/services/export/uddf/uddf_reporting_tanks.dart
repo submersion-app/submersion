@@ -29,9 +29,9 @@ final _slotRef = RegExp(r'^T([1-9])$');
 /// take them, each ref left over keeps the dropped entry of its own slot. The
 /// kept cylinder carries that ref under [kUddfKeptForRefKey], which ties the
 /// two, [droppedByOlderImportsKey], and only the pressures its header can be
-/// trusted for. The import clean-up reads the others from the samples: writing them
-/// here would pass them off as pressures the file reports, which a resync
-/// takes over ones the diver typed.
+/// trusted for. The import clean-up reads the others from the samples:
+/// writing them here would pass them off as pressures the file reports, which
+/// a resync takes over ones the diver typed.
 List<Map<String, dynamic>> uddfReportingTanks(
   List<UddfTankEntry> entries, {
   required Map<String, double?> firstReadingByRef,
@@ -77,8 +77,9 @@ List<Map<String, dynamic>> uddfReportingTanks(
   ];
 }
 
-/// [tank], kept for [ref], without the header pressures that describe no dive: a begin no breathed cylinder starts at, a
-/// zero end, and both where the begin is below the end.
+/// [tank], kept for [ref], without the header pressures that describe no
+/// dive: a begin no breathed cylinder starts at, a zero end, and both where
+/// the begin is below the end.
 Map<String, dynamic> _keptFor(String ref, Map<String, dynamic> tank) {
   double? above(String key, double minimum) => switch (tank[key]) {
     final num bar when bar > minimum => bar.toDouble(),

@@ -101,6 +101,44 @@ void main() {
       );
     });
 
+    for (final (name, times) in [
+      ('at depth', [1200]),
+      ('after surfacing', [1260, 1320]),
+    ]) {
+      test('a no-reading value the series ends on $name is passed over', () {
+        final source = dive(start: null, end: null);
+        final cutShort = {
+          ...source,
+          'profile': [
+            for (final point in source['profile'] as List<Map<String, dynamic>>)
+              if (times.contains(point['timestamp']))
+                {
+                  ...point,
+                  'allTankPressures': [
+                    {'tankIndex': 0, 'pressure': 564.5},
+                  ],
+                }
+              else if ((point['timestamp'] as int) < times.first)
+                point,
+          ],
+        };
+
+        for (final trim in [true, false]) {
+          final cleaned = importedDiveTankPressures(
+            cutShort,
+            trimAtSurfacing: trim,
+          );
+
+          expect(startOf(cleaned), 200.0, reason: 'trimAtSurfacing: $trim');
+          expect(
+            endOf(cleaned),
+            times.first == 1200 ? 150.0 : 100.0,
+            reason: 'trimAtSurfacing: $trim',
+          );
+        }
+      });
+    }
+
     test('readings no cylinder holds fill nothing', () {
       for (final bar in [0.0, 564.5]) {
         final source = {

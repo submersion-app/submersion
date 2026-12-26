@@ -391,6 +391,24 @@ void main() {
       });
     }
 
+    test('two equal fills keep their own curves when the kept slot reports '
+        'first', () async {
+      final dive = await importCleaned(
+        cloudDive(
+          headers: [(20000000, 7000000), (0, 0)],
+          samples: [
+            {'T2': 20000000},
+            {'T1': 20000000, 'T2': 19000000},
+            {'T1': 7000000, 'T2': 8000000},
+          ],
+        ),
+      );
+
+      expect(tanksOf(dive).map((t) => t[kUddfSourceSlotKey]), [1, 2]);
+      expect(tanksOf(dive)[0]['endPressure'], closeTo(70, 1e-6));
+      expect(tanksOf(dive)[1]['endPressure'], closeTo(80, 1e-6));
+    });
+
     test('a kept cylinder is marked as one older imports dropped', () async {
       final parsed = await importOne(
         cloudDive(

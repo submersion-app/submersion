@@ -8,9 +8,12 @@ import 'package:submersion/features/universal_import/data/services/tank_pressure
 ///
 /// With [trimAtSurfacing] the end is the reading at the moment the diver
 /// surfaced (issue #1092), otherwise the last one. Signal dropouts are passed
-/// over at both ends, and a value no breathed cylinder holds fills nothing. A
-/// pressure the source did report is never changed. The map is rebuilt where
-/// anything changes, never mutated.
+/// over at both ends. So is a reading above any fill, a transmitter's
+/// no-reading value: the glitch scan keeps one the series ends on, as nothing
+/// follows to show it false. An end that is still near zero is left out, since
+/// it may be a lost signal or a cylinder that bled down. A pressure the source
+/// did report is never changed. The map is rebuilt where anything changes,
+/// never mutated.
 Map<String, dynamic> fillMissingTankPressures(
   Map<String, dynamic> dive, {
   required bool trimAtSurfacing,
@@ -40,8 +43,11 @@ Map<String, dynamic> fillMissingTankPressures(
   for (var i = 0; i < tanks.length; i++) {
     final tank = tanks[i];
     if (tank is! Map<String, dynamic>) return dive;
-    final readings = readingsByTank[i];
-    if (readings == null || !lacksPressure(tank)) {
+    final readings = [
+      for (final reading in readingsByTank[i] ?? const <PressureReading>[])
+        if (reading.bar < kPressureGlitchAboveAnyFillBar) reading,
+    ];
+    if (readings.isEmpty || !lacksPressure(tank)) {
       filled.add(tank);
       continue;
     }
@@ -60,11 +66,6 @@ Map<String, dynamic> fillMissingTankPressures(
   return changed ? {...dive, 'tanks': filled} : dive;
 }
 
-/// [bar] when a breathed cylinder can hold it, else null: near zero is a
-/// transmitter with no signal, and above any fill is its no-reading value.
+/// [bar] unless it is near zero, where nobody breathes from a cylinder.
 double? _breathable(double? bar) =>
-    bar != null &&
-        bar >= kPressureGlitchNearZeroBar &&
-        bar < kPressureGlitchAboveAnyFillBar
-    ? bar
-    : null;
+    bar != null && bar >= kPressureGlitchNearZeroBar ? bar : null;
