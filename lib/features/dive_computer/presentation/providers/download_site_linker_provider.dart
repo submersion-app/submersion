@@ -10,6 +10,7 @@ import 'package:submersion/features/dive_sites/data/services/download_site_assig
 import 'package:submersion/features/dive_sites/presentation/providers/download_phone_points_provider.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/gps_log/presentation/providers/gps_log_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_of_diver.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 /// Whether this device has a position receiver worth asking during a
@@ -22,6 +23,11 @@ final phoneLocationAvailableProvider = Provider<bool>(
 /// Set once the diver declined the location permission a download asked for,
 /// on this device (a permission belongs to the device, not to a profile).
 const kDownloadLocationDeclinedKey = 'download_location_declined';
+
+/// Set once the diver declined Google's dialog that asks for its Location
+/// Accuracy, on this device: the phone's own receiver is read from then on.
+const kDownloadLocationAccuracyDeclinedKey =
+    'download_location_accuracy_declined';
 
 /// A [DownloadSiteLinker] for one dive computer download wizard, over the
 /// app's providers (issue #5967).
@@ -36,14 +42,14 @@ DownloadSiteLinker downloadSiteLinkerFor(Ref ref) {
   // used. The points belong to the app, so they outlive the wizard.
   final phonePoints = ref.read(downloadPhonePointsProvider.notifier);
   final linker = DownloadSiteLinker(
-    settings: () {
-      final settings = ref.read(settingsProvider);
-      return (
-        enabled: settings.autoAssignSiteOnDownload,
-        usePhone: settings.usePhoneLocationForSite,
-        radiusMeters:
-            settings.siteMatchSensitivity.thresholds.innerRadiusMeters,
+    settings: () => _linkSettings(ref.read(settingsProvider)),
+    settingsFor: (diverId) async {
+      final settings = await settingsOfDiver(
+        ref,
+        diverId,
+        fallbackNote: 'leaving its dives for the site review',
       );
+      return settings == null ? null : _linkSettings(settings);
     },
     settingsLoaded: () => ref.read(settingsProvider.notifier).settingsLoaded,
     assignerFor: (radiusMeters, fix) => DownloadSiteAssigner.fromRepositories(
@@ -62,6 +68,10 @@ DownloadSiteLinker downloadSiteLinkerFor(Ref ref) {
           mayAsk: !(prefs.getBool(kDownloadLocationDeclinedKey) ?? false),
           onDeclined: () => prefs.setBool(kDownloadLocationDeclinedKey, true),
           isRecording: () => ref.read(gpsTrackRecorderProvider).isRecording,
+          receiverOnly:
+              prefs.getBool(kDownloadLocationAccuracyDeclinedKey) ?? false,
+          onAccuracyDeclined: () =>
+              prefs.setBool(kDownloadLocationAccuracyDeclinedKey, true),
         ),
       );
     },
@@ -80,3 +90,9 @@ DownloadSiteLinker downloadSiteLinkerFor(Ref ref) {
   }
   return linker;
 }
+
+DownloadSiteLinkSettings _linkSettings(AppSettings settings) => (
+  enabled: settings.autoAssignSiteOnDownload,
+  usePhone: settings.usePhoneLocationForSite,
+  radiusMeters: settings.siteMatchSensitivity.thresholds.innerRadiusMeters,
+);

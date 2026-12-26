@@ -341,6 +341,7 @@ A dive computer download goes one step further on its own: each new dive without
 - **Own sites only.** A site from the built-in database is never linked on its own. When none of your sites lies close enough, the dive goes to the review screen, where the built-in sites around the dive's position (the phone's included) are suggested; confirming one adds it to your sites.
 - **Nothing is overwritten.** A dive that already has a site, from a planned dive or a logbook rule, is left as it is.
 - **Downloads only.** File and cloud imports keep the review screen.
+- **Several profiles.** Dives that go to another profile follow that profile's own settings: whether to link, whether to use the phone's location, and the matching distance. While the dives download, the phone's location is looked up only when the active profile has both switches on.
 
 The phone's location is never saved on the dive. Turn the automatic link off with **Assign dive site automatically**, or keep it for dive computer GPS only by turning off **Use phone location** (shown on Android and iOS), both in **Settings > Data > Advanced > Import options**.
 

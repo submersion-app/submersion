@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fake_async/fake_async.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
@@ -17,7 +18,7 @@ class _FakeGeolocator extends GeolocatorPlatform
     this.requestResult = LocationPermission.whileInUse,
   });
 
-  final bool serviceEnabled;
+  bool serviceEnabled;
   LocationPermission permission;
   final LocationPermission requestResult;
   int requests = 0;
@@ -29,9 +30,28 @@ class _FakeGeolocator extends GeolocatorPlatform
   /// The running stream, when set; otherwise one fix, then done.
   Stream<Position>? positions;
 
+  /// The settings of each stream asked for, and of each one-time request.
+  final streamSettings = <LocationSettings?>[];
+  final currentSettings = <LocationSettings?>[];
+
+  /// Google's Location Accuracy is off and the diver declines the dialog
+  /// that asks for it: Play Services then gives no position, though the
+  /// receiver does.
+  bool declinesAccuracyDialog = false;
+  int accuracyDialogs = 0;
+
   /// What a one-time request gives, when set; otherwise it fails.
   Position? current;
   int currentRequests = 0;
+
+  /// Whether a request with [settings] meets the dialog, and so fails.
+  bool _meetsDialog(LocationSettings? settings) {
+    final receiverOnly =
+        settings is AndroidSettings && settings.forceLocationManager;
+    if (!declinesAccuracyDialog || receiverOnly) return false;
+    accuracyDialogs++;
+    return true;
+  }
 
   @override
   Future<bool> isLocationServiceEnabled() async => serviceEnabled;
@@ -49,14 +69,24 @@ class _FakeGeolocator extends GeolocatorPlatform
   }
 
   @override
-  Stream<Position> getPositionStream({LocationSettings? locationSettings}) =>
-      positions ?? Stream.value(_position(12));
+  Stream<Position> getPositionStream({LocationSettings? locationSettings}) {
+    streamSettings.add(locationSettings);
+    final running = positions;
+    if (running != null) return running;
+    return _meetsDialog(locationSettings)
+        ? Stream.error(const LocationServiceDisabledException())
+        : Stream.value(_position(12));
+  }
 
   @override
   Future<Position> getCurrentPosition({
     LocationSettings? locationSettings,
   }) async {
     currentRequests++;
+    currentSettings.add(locationSettings);
+    if (_meetsDialog(locationSettings)) {
+      throw const LocationServiceDisabledException();
+    }
     final position = current;
     if (position == null) throw TimeoutException('no fix');
     return position;
@@ -476,6 +506,125 @@ void main() {
 
       expect((await stream!.toList()).map((f) => f.accuracyMeters), [12]);
       expect(fake.currentRequests, 0);
+    });
+
+    // The plugin keeps a stream it was asked for until a listener cancels
+    // it: one nobody listens to would reach the next surface track with the
+    // download's settings, which stop once the phone is locked.
+    test('asks the plugin for no stream before one is listened to', () async {
+      final fake = _FakeGeolocator(permission: LocationPermission.whileInUse);
+      GeolocatorPlatform.instance = fake;
+
+      final stream = await geolocatorPhoneFixes();
+      expect(fake.streamSettings, isEmpty);
+
+      await stream!.first;
+      expect(fake.streamSettings, hasLength(1));
+    });
+
+    test('leaves no stream behind when the wizard closes at the permission '
+        'prompt', () async {
+      final fake = _FakeGeolocator()..answer = Completer<LocationPermission>();
+      GeolocatorPlatform.instance = fake;
+      final capture = DownloadPhoneFixCapture(
+        openStream: () => geolocatorPhoneFixes(mayAsk: true),
+      );
+
+      final starting = capture.start();
+      await Future<void>.delayed(Duration.zero);
+      await capture.stop();
+      fake.answer!.complete(LocationPermission.whileInUse);
+      await starting;
+
+      expect(fake.streamSettings, isEmpty);
+    });
+
+    group("with Google's Location Accuracy off", () {
+      late _FakeGeolocator fake;
+      late int declined;
+
+      setUp(() {
+        fake = _FakeGeolocator(permission: LocationPermission.whileInUse)
+          ..declinesAccuracyDialog = true;
+        GeolocatorPlatform.instance = fake;
+        declined = 0;
+      });
+      tearDown(() => debugDefaultTargetPlatformOverride = null);
+
+      test('reads the receiver once the dialog was declined', () async {
+        final stream = await geolocatorPhoneFixes(
+          onAccuracyDeclined: () => declined++,
+        );
+
+        expect((await stream!.toList()).map((f) => f.accuracyMeters), [12]);
+        expect(fake.accuracyDialogs, 1);
+        expect(declined, 1);
+      });
+
+      test('shows no dialog after that', () async {
+        final stream = await geolocatorPhoneFixes(
+          receiverOnly: true,
+          onAccuracyDeclined: () => declined++,
+        );
+
+        expect((await stream!.toList()).map((f) => f.accuracyMeters), [12]);
+        expect(fake.accuracyDialogs, 0);
+        expect(declined, 0);
+      });
+
+      test('reads the receiver beside a recording too', () async {
+        final recorder = StreamController<Position>.broadcast();
+        fake
+          ..positions = recorder.stream
+          ..current = _position(9);
+
+        final stream = await geolocatorPhoneFixes(
+          isRecording: () => true,
+          onAccuracyDeclined: () => declined++,
+        );
+        expect((await stream!.first).accuracyMeters, 9);
+        expect(fake.accuracyDialogs, 1);
+        expect(declined, 1);
+
+        final next = await geolocatorPhoneFixes(
+          isRecording: () => true,
+          receiverOnly: true,
+        );
+        expect((await next!.first).accuracyMeters, 9);
+        expect(fake.accuracyDialogs, 1);
+        await recorder.close();
+      });
+
+      test('does not take location turned off for a declined dialog', () async {
+        final stream = await geolocatorPhoneFixes(
+          onAccuracyDeclined: () => declined++,
+        );
+        fake.serviceEnabled = false;
+
+        await expectLater(
+          stream!.toList(),
+          throwsA(isA<LocationServiceDisabledException>()),
+        );
+        expect(declined, 0);
+        expect(fake.streamSettings, hasLength(1));
+      });
+
+      test(
+        'fails with the first error where there is no such dialog',
+        () async {
+          debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+          final stream = await geolocatorPhoneFixes(
+            receiverOnly: true,
+            onAccuracyDeclined: () => declined++,
+          );
+
+          await expectLater(
+            stream!.toList(),
+            throwsA(isA<LocationServiceDisabledException>()),
+          );
+          expect(declined, 0);
+        },
+      );
     });
 
     test('never asks when it may not', () async {

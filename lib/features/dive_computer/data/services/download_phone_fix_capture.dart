@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:clock/clock.dart';
+import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 
 import 'package:submersion/core/services/logger_service.dart';
@@ -170,14 +171,25 @@ PhoneFix phoneFixFromPosition(Position position) => PhoneFix(
 /// again. Nor is a request that got no answer: Android drops one made while
 /// another prompt is up.
 ///
-/// The app has one position stream, and the first caller's settings hold
-/// for everyone. While a surface track [isRecording] that stream reports
-/// only once the phone moves, and never repeats its last position, so the
-/// phone's position is asked for once beside it.
+/// The stream asks the plugin for nothing before it is listened to. The app
+/// has one position stream, kept from the first request until a listener
+/// cancels it, and the first caller's settings hold for everyone: one that
+/// nobody listened to would reach the next surface track with settings that
+/// stop once the phone is locked. While a track [isRecording] that stream
+/// reports only once the phone moves, and never repeats its last position,
+/// so the phone's position is asked for once beside it.
+///
+/// On Android with Google's Location Accuracy off, Play Services show a
+/// dialog that asks for it each time, and give no position when it is
+/// declined. The receiver does, so it is read from then on, and
+/// [onAccuracyDeclined] is called. With [receiverOnly] it is read from the
+/// start, with no dialog.
 Future<Stream<PhoneFix>?> geolocatorPhoneFixes({
   bool mayAsk = false,
   void Function()? onDeclined,
   bool Function()? isRecording,
+  bool receiverOnly = false,
+  void Function()? onAccuracyDeclined,
 }) async {
   if (!await Geolocator.isLocationServiceEnabled()) return null;
   var permission = await Geolocator.checkPermission();
@@ -186,32 +198,110 @@ Future<Stream<PhoneFix>?> geolocatorPhoneFixes({
     if (!_isGranted(permission)) onDeclined?.call();
   }
   if (!_isGranted(permission)) return null;
-  final live = Geolocator.getPositionStream(
-    locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
-  ).map(phoneFixFromPosition);
-  return isRecording?.call() ?? false ? _withCurrentPosition(live) : live;
+  return _PhoneFixSource(
+    isRecording: isRecording ?? () => false,
+    receiverOnly: receiverOnly,
+    onAccuracyDeclined: onAccuracyDeclined,
+  ).fixes;
 }
 
 bool _isGranted(LocationPermission permission) =>
     permission == LocationPermission.whileInUse ||
     permission == LocationPermission.always;
 
-/// [live], and beside it the position the phone gives when asked once.
-/// Failing to give one leaves [live] running.
-Stream<PhoneFix> _withCurrentPosition(Stream<PhoneFix> live) {
-  final controller = StreamController<PhoneFix>();
-  StreamSubscription<PhoneFix>? subscription;
-  var cancelled = false;
+/// The plugin's positions behind [geolocatorPhoneFixes], for one listener.
+class _PhoneFixSource {
+  _PhoneFixSource({
+    required this.isRecording,
+    required bool receiverOnly,
+    required this.onAccuracyDeclined,
+  }) : _receiverOnly = receiverOnly {
+    _controller
+      ..onListen = _start
+      ..onCancel = _cancel;
+  }
 
-  Future<void> askOnce() async {
-    try {
-      final position = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
+  final bool Function() isRecording;
+  final void Function()? onAccuracyDeclined;
+
+  final _controller = StreamController<PhoneFix>();
+  StreamSubscription<Position>? _positions;
+  bool _receiverOnly;
+  bool _cancelled = false;
+
+  Stream<PhoneFix> get fixes => _controller.stream;
+
+  void _start() {
+    final recording = isRecording();
+    _listen(closeWhenDone: !recording);
+    if (recording) unawaited(_askOnce());
+  }
+
+  Future<void> _cancel() async {
+    _cancelled = true;
+    await _positions?.cancel();
+  }
+
+  void _listen({required bool closeWhenDone}) {
+    _positions = Geolocator.getPositionStream(locationSettings: _settings())
+        .listen(
+          _add,
+          onError: (Object error, StackTrace stackTrace) =>
+              _failed(error, stackTrace, closeWhenDone: closeWhenDone),
+          onDone: closeWhenDone ? _controller.close : null,
+        );
+  }
+
+  LocationSettings _settings({Duration? timeLimit}) =>
+      _receiverOnly && _isAndroid
+      ? AndroidSettings(
           accuracy: LocationAccuracy.high,
-          timeLimit: _currentPositionTimeout,
-        ),
-      );
-      if (!cancelled) controller.add(phoneFixFromPosition(position));
+          timeLimit: timeLimit,
+          forceLocationManager: true,
+        )
+      : LocationSettings(accuracy: LocationAccuracy.high, timeLimit: timeLimit);
+
+  void _add(Position position) {
+    if (!_cancelled) _controller.add(phoneFixFromPosition(position));
+  }
+
+  Future<void> _failed(
+    Object error,
+    StackTrace stackTrace, {
+    required bool closeWhenDone,
+  }) async {
+    if (error is! LocationServiceDisabledException) {
+      _controller.addError(error, stackTrace);
+      return;
+    }
+    // Cancelled first: until then the plugin gives this stream again.
+    await _positions?.cancel();
+    final reopen = await _declinedAccuracy();
+    if (_cancelled) return;
+    if (reopen) {
+      _listen(closeWhenDone: closeWhenDone);
+    } else {
+      _controller.addError(error, stackTrace);
+      if (closeWhenDone) unawaited(_controller.close());
+    }
+  }
+
+  /// Whether a [LocationServiceDisabledException] means only that Play
+  /// Services give no position: location itself is on. From then on the
+  /// receiver is read.
+  Future<bool> _declinedAccuracy() async {
+    if (_receiverOnly || !_isAndroid) return false;
+    if (!await Geolocator.isLocationServiceEnabled()) return false;
+    _receiverOnly = true;
+    onAccuracyDeclined?.call();
+    return true;
+  }
+
+  /// Adds the position the phone gives when asked once. Failing to give one
+  /// leaves the stream running.
+  Future<void> _askOnce() async {
+    try {
+      _add(await _currentPosition());
     } catch (e, stackTrace) {
       _log.warning(
         'No position beside the running recording',
@@ -221,14 +311,17 @@ Stream<PhoneFix> _withCurrentPosition(Stream<PhoneFix> live) {
     }
   }
 
-  controller
-    ..onListen = () {
-      subscription = live.listen(controller.add, onError: controller.addError);
-      unawaited(askOnce());
+  Future<Position> _currentPosition() async {
+    Future<Position> ask() => Geolocator.getCurrentPosition(
+      locationSettings: _settings(timeLimit: _currentPositionTimeout),
+    );
+    try {
+      return await ask();
+    } on LocationServiceDisabledException {
+      if (!await _declinedAccuracy()) rethrow;
+      return ask();
     }
-    ..onCancel = () {
-      cancelled = true;
-      return subscription?.cancel();
-    };
-  return controller.stream;
+  }
+
+  static bool get _isAndroid => defaultTargetPlatform == TargetPlatform.android;
 }

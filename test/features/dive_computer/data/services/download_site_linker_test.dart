@@ -27,6 +27,10 @@ void main() {
   late StreamController<PhoneFix> positions;
   late int capturesMade;
   late DownloadSiteLinkSettings settings;
+
+  /// What a profile chose itself; any other has [settings]. Null: cannot be
+  /// read.
+  late Map<String?, DownloadSiteLinkSettings?> settingsOf;
   late List<PhoneFix?> fixesGiven;
   late List<(String, Set<String>)> operationsUndone;
   late bool operationReverts;
@@ -44,6 +48,7 @@ void main() {
     positions = StreamController<PhoneFix>.broadcast();
     capturesMade = 0;
     settings = (enabled: true, usePhone: true, radiusMeters: 100);
+    settingsOf = {};
     fixesGiven = [];
     operationsUndone = [];
     operationReverts = true;
@@ -63,6 +68,8 @@ void main() {
 
   DownloadSiteLinker linker({bool phoneAvailable = true}) => DownloadSiteLinker(
     settings: () => settings,
+    settingsFor: (diverId) async =>
+        settingsOf.containsKey(diverId) ? settingsOf[diverId] : settings,
     settingsLoaded: () => settingsLoaded.future,
     assignerFor: (radius, fix) {
       fixesGiven.add(fix);
@@ -313,6 +320,99 @@ void main() {
     expect(dives['a']!.site?.id, 'reef');
   });
 
+  // A download can write dives to the active profile and to others at once.
+  group("goes by each profile's own settings", () {
+    UnifiedImportResult toBoth({String? newest}) => resultOf(
+      ['mine'],
+      newest: newest,
+      outcomes: const [
+        DiverImportOutcome(
+          diverId: 'other',
+          name: 'Other',
+          isNew: false,
+          isActive: false,
+          diveIds: ['theirs'],
+        ),
+      ],
+    );
+
+    setUp(() {
+      dives['mine'] = recentDive('mine', exit: origin);
+      dives['theirs'] = recentDive('theirs', exit: origin);
+    });
+
+    test('leaves out a profile that turned the link off', () async {
+      settingsOf['other'] = (enabled: false, usePhone: true, radiusMeters: 100);
+
+      final result = await linker().link(toBoth(), activeDiverId: 'me');
+
+      expect(result.linked.map((e) => e.diveId), ['mine']);
+      expect(dives['theirs']!.site, isNull);
+    });
+
+    test('links for a profile that has it on while the active one has it '
+        'off', () async {
+      settings = (enabled: false, usePhone: true, radiusMeters: 100);
+      settingsOf['other'] = (enabled: true, usePhone: true, radiusMeters: 100);
+
+      final result = await linker().link(toBoth(), activeDiverId: 'me');
+
+      expect(result.linked.map((e) => e.diveId), ['theirs']);
+      expect(dives['mine']!.site, isNull);
+      expect(changeLogLabels, hasLength(1));
+    });
+
+    test('measures with its sensitivity', () async {
+      // The reef lies 30 m away.
+      settingsOf['other'] = (enabled: true, usePhone: true, radiusMeters: 20);
+
+      final result = await linker().link(toBoth(), activeDiverId: 'me');
+
+      expect(result.linked.map((e) => e.diveId), ['mine']);
+    });
+
+    test('keeps the phone from a profile that turned it off', () async {
+      dives['theirs'] = recentDive('theirs');
+      settingsOf['other'] = (enabled: true, usePhone: false, radiusMeters: 100);
+      final l = linker();
+      await l.start();
+      positions.add(
+        PhoneFix(point: north(5), accuracyMeters: 12, takenAtWallClock: now),
+      );
+      await Future<void>.delayed(Duration.zero);
+
+      final result = await l.link(
+        toBoth(newest: 'theirs'),
+        activeDiverId: 'me',
+      );
+
+      expect(result.linked.map((e) => e.diveId), ['mine']);
+      expect(result.phonePoints, isEmpty);
+    });
+
+    test('leaves one whose settings cannot be read for the review', () async {
+      settingsOf['other'] = null;
+
+      final result = await linker().link(toBoth(), activeDiverId: 'me');
+
+      expect(result.linked.map((e) => e.diveId), ['mine']);
+    });
+
+    test('undoes what it linked for both in one go', () async {
+      settingsOf['other'] = (enabled: true, usePhone: true, radiusMeters: 50);
+      final l = linker();
+      final result = await l.link(toBoth(), activeDiverId: 'me');
+      expect(result.linked.map((e) => e.diveId), ['mine', 'theirs']);
+      expect(changeLogLabels, hasLength(1));
+
+      await l.undo(result.linked);
+
+      expect(operationsUndone.single.$2, {'mine', 'theirs'});
+      expect(dives['mine']!.site, isNull);
+      expect(dives['theirs']!.site, isNull);
+    });
+  });
+
   test('gives the phone to no dive when the newest was not new', () async {
     dives['d1'] = recentDive('d1');
     final l = linker();
@@ -460,6 +560,7 @@ void main() {
   test('never throws when the sites cannot be reached', () async {
     final failing = DownloadSiteLinker(
       settings: () => settings,
+      settingsFor: (_) async => settings,
       settingsLoaded: () async {},
       assignerFor: (_, _) => throw StateError('disposed'),
       recordPhonePoints: recorded.add,

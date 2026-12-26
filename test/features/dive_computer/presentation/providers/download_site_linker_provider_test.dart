@@ -12,9 +12,15 @@ import 'package:submersion/features/dive_computer/presentation/providers/downloa
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
+import 'package:submersion/features/dive_sites/data/services/download_site_assigner.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/dive_sites/domain/matching/site_match_sensitivity.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/download_phone_points_provider.dart';
+import 'package:submersion/features/divers/data/repositories/diver_repository.dart';
+import 'package:submersion/features/divers/domain/entities/diver.dart';
+import 'package:submersion/features/import_wizard/domain/models/diver_import_outcome.dart';
 import 'package:submersion/features/import_wizard/domain/models/unified_import_result.dart';
+import 'package:submersion/features/settings/data/repositories/diver_settings_repository.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 import '../../../../helpers/deferred_settings_notifier.dart';
@@ -36,6 +42,11 @@ class _CountingGeolocator extends GeolocatorPlatform
   /// The running stream, when set; otherwise [position] once, then done.
   Stream<Position>? positions;
 
+  /// Google's Location Accuracy is off and the diver declines its dialog,
+  /// which only a request to the receiver itself does without.
+  bool declinesAccuracyDialog = false;
+  int accuracyDialogs = 0;
+
   @override
   Future<bool> isLocationServiceEnabled() async {
     serviceChecks++;
@@ -53,8 +64,16 @@ class _CountingGeolocator extends GeolocatorPlatform
   }
 
   @override
-  Stream<Position> getPositionStream({LocationSettings? locationSettings}) =>
-      positions ?? Stream.value(position!);
+  Stream<Position> getPositionStream({LocationSettings? locationSettings}) {
+    final receiverOnly =
+        locationSettings is AndroidSettings &&
+        locationSettings.forceLocationManager;
+    if (declinesAccuracyDialog && !receiverOnly) {
+      accuracyDialogs++;
+      return Stream.error(const LocationServiceDisabledException());
+    }
+    return positions ?? Stream.value(position!);
+  }
 }
 
 Position _positionAt(double latitude, {required double accuracy}) => Position(
@@ -183,6 +202,110 @@ void main() {
           .getBool(kDownloadLocationDeclinedKey),
       isTrue,
     );
+  });
+
+  test("shows Google's accuracy dialog only until it is declined", () async {
+    settings.finishLoad(const AppSettings());
+    geolocator
+      ..position = _positionAt(46.5, accuracy: 8)
+      ..declinesAccuracyDialog = true;
+
+    await downloadOnce();
+    await downloadOnce();
+
+    expect(geolocator.accuracyDialogs, 1);
+    expect(
+      container
+          .read(sharedPreferencesProvider)
+          .getBool(kDownloadLocationAccuracyDeclinedKey),
+      isTrue,
+    );
+  });
+
+  group('dives sent to another profile', () {
+    // About 250 m from the dive: in reach of Relaxed, not of Strict.
+    const reef = DiveSite(
+      id: 'reef',
+      name: 'Reef',
+      location: GeoPoint(46.50225, 7.5),
+      isShared: true,
+    );
+    const toBo = UnifiedImportResult(
+      importedCounts: {},
+      consolidatedCount: 0,
+      skippedCount: 0,
+      importedDiveIds: [],
+      diverOutcomes: [
+        DiverImportOutcome(
+          diverId: 'bo',
+          name: 'Bo',
+          isNew: false,
+          isActive: false,
+          diveIds: ['d1'],
+        ),
+      ],
+    );
+
+    Future<AutoSiteAssignment> linkFor({
+      required AppSettings active,
+      required AppSettings bo,
+    }) async {
+      await DiverRepository().createDiver(
+        Diver(
+          id: 'bo',
+          name: 'Bo',
+          createdAt: DateTime.utc(2026),
+          updatedAt: DateTime.utc(2026),
+        ),
+      );
+      await DiverSettingsRepository().createSettingsForDiver(
+        'bo',
+        settings: bo,
+      );
+      await SiteRepository().createSite(reef);
+      await DiveRepository().createDive(
+        Dive(
+          id: 'd1',
+          diverId: 'bo',
+          dateTime: DateTime.utc(2026, 7, 1, 13),
+          exitLocation: const GeoPoint(46.5, 7.5),
+        ),
+      );
+      settings.finishLoad(active);
+      return container.read(_linkerProvider).link(toBo);
+    }
+
+    test('are linked with its settings, not the active ones', () async {
+      final result = await linkFor(
+        active: const AppSettings(autoAssignSiteOnDownload: false),
+        bo: const AppSettings(
+          siteMatchSensitivity: SiteMatchSensitivity.relaxed,
+        ),
+      );
+      expect(result.linked.single.siteId, 'reef');
+    });
+
+    test('are left alone when it turned the link off', () async {
+      final result = await linkFor(
+        active: const AppSettings(
+          siteMatchSensitivity: SiteMatchSensitivity.relaxed,
+        ),
+        bo: const AppSettings(autoAssignSiteOnDownload: false),
+      );
+      expect(result.linked, isEmpty);
+    });
+
+    test('are matched within its distance', () async {
+      final result = await linkFor(
+        active: const AppSettings(
+          siteMatchSensitivity: SiteMatchSensitivity.relaxed,
+        ),
+        bo: const AppSettings(
+          siteMatchSensitivity: SiteMatchSensitivity.strict,
+        ),
+      );
+      expect(result.linked, isEmpty);
+    });
   });
 
   test('takes no better position once the download has ended', () async {

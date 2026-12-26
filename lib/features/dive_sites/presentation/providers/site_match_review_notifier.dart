@@ -5,10 +5,13 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_sites/data/services/site_matching_service.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/dive_sites/domain/matching/match_thresholds.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/download_phone_points_provider.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_suggestion_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_of_diver.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 class SiteMatchReviewState {
   final bool isLoading;
@@ -102,7 +105,11 @@ class SiteMatchReviewNotifier extends StateNotifier<SiteMatchReviewState> {
         alsoPositioned: _ref.read(downloadPhonePointsProvider).keys,
       );
 
-      _service = _ref.read(siteMatchingServiceFactoryProvider)(diverId);
+      final thresholds = await _thresholdsOfDiver();
+      _service = _ref.read(siteMatchingServiceFactoryProvider)(
+        diverId,
+        thresholds: thresholds,
+      );
 
       final proposals = await _service!.computeProposals(dives);
       if (!mounted) return;
@@ -138,6 +145,20 @@ class SiteMatchReviewNotifier extends StateNotifier<SiteMatchReviewState> {
         errorMessage: 'Matching failed: $e',
       );
     }
+  }
+
+  /// The thresholds of the profile the dives were written to, the default
+  /// ones when its settings cannot be read; null for the active profile.
+  Future<MatchThresholds?> _thresholdsOfDiver() async {
+    if (_diverId == null) return null;
+    final settings =
+        await settingsOfDiver(
+          _ref,
+          _diverId,
+          fallbackNote: 'matching its dives with the default sensitivity',
+        ) ??
+        const AppSettings();
+    return settings.siteMatchSensitivity.thresholds;
   }
 
   void focusDive(String diveId) =>

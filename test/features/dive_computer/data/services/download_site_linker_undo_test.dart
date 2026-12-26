@@ -47,6 +47,8 @@ void main() {
 
   DownloadSiteLinker linker({ChangeLogRunner? changeLog}) => DownloadSiteLinker(
     settings: () => (enabled: true, usePhone: false, radiusMeters: 100),
+    settingsFor: (_) async =>
+        (enabled: true, usePhone: false, radiusMeters: 100.0),
     settingsLoaded: () async {},
     assignerFor: (radius, fix) => DownloadSiteAssigner.fromRepositories(
       diveRepository: dives,

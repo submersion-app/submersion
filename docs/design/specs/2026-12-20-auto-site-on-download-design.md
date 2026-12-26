@@ -38,9 +38,9 @@ as a second position source for divers whose computer has no GPS.
 
 ## Flow
 
-1. When the download starts and both switches are on, on Android and iOS only,
-   the phone starts a position stream. The switches are read once the diver's
-   saved settings have loaded. It keeps the most accurate fix, stops once a
+1. When the download starts and the active profile has both switches on, on
+   Android and iOS only, the phone starts a position stream. The switches are
+   read once the diver's saved settings have loaded. It keeps the most accurate fix, stops once a
    fix is within 10 m, when the wizard closes, or after 10 minutes. Once the
    download ends, the phone may leave the site: a fix at least as accurate as
    the matching distance ends the capture at once, and with none so far the
@@ -54,6 +54,8 @@ as a second position source for divers whose computer has no GPS.
 2. After the import has written the dives, stamped surface tracks and run the
    logbook rules, each new dive without a site gets a position by the rules
    above and is linked to the nearest own site within the matching distance.
+   Each profile that got dives goes by its own settings: both switches and
+   the distance. One whose settings cannot be read is left for the review.
    The writes run in their own change-log scope, so the change history names
    them. Each write checks, in its own transaction, that the dive still has
    no site: one that a sync or an edit gave it meanwhile stays.
@@ -61,8 +63,8 @@ as a second position source for divers whose computer has no GPS.
    that position for this session only, so the summary's **Match sites**
    review can suggest catalogue sites around it. Dives that went to another
    profile get the offer in that profile's row under **By profile**; the
-   review then matches that profile's sites, and a site added there becomes
-   one of its own.
+   review then matches that profile's sites with its sensitivity, and a site
+   added there becomes one of its own.
 4. The summary shows how many dives were linked, to which sites and how far,
    with **Undo**. Undo reverts the link's change-log operation, which also
    takes back what the site brought along (water type, entry and exit
@@ -127,11 +129,19 @@ Each records the question, the choice, the rejected alternative and why.
    Rejected: an extra explanation dialog before the first download, one
    more step in a flow that runs at the water's edge; asking from the
    settings switch, which is on by default and so would never be touched.
+   Android has a second prompt: with Google's Location Accuracy off, Play
+   Services show a dialog that asks for it each time a position is requested,
+   and give none when it is declined. That too is recorded on the device. The
+   phone's own receiver is then read without Play Services, at once and at
+   every later download, which needs no dialog.
 6. **Which dives take part.** New dives only (imported as new, kept
    standalone after a refused merge, or a filled planned dive without a
    site). Dives merged into an existing dive are left alone: that dive was
    already in the log and its site is the diver's business. A download sent
-   to another profile matches against that profile's sites.
+   to another profile matches against that profile's sites, by that profile's
+   settings. Only the phone's position capture follows the active profile:
+   it starts with the download, before it is settled where the dives go.
+   A profile that has the phone switched off still gets no link from it.
 7. **When it runs.** After the logbook rules, so a rule that sets a site wins
    and the assignment fills only what is still empty. Rejected: before the
    rules, where a rule would overwrite the automatic link anyway.

@@ -98,6 +98,8 @@ void main() {
   DownloadSiteLinker linker({Future<void> Function()? failUnlink}) =>
       DownloadSiteLinker(
         settings: () => (enabled: true, usePhone: true, radiusMeters: 100),
+        settingsFor: (_) async =>
+            (enabled: true, usePhone: true, radiusMeters: 100.0),
         settingsLoaded: () async {},
         assignerFor: (radius, fix) => DownloadSiteAssigner(
           loadDive: (id) async => dives[id],

@@ -12,8 +12,8 @@ import 'package:submersion/features/import_wizard/domain/models/unified_import_r
 
 const _log = LoggerService('DownloadSiteLinker');
 
-/// The download's switches, read when the download starts and again when the
-/// dives are written.
+/// One profile's choices for a download: the active one's when the download
+/// starts, and those of each profile that got dives once they are written.
 typedef DownloadSiteLinkSettings = ({
   bool enabled,
   bool usePhone,
@@ -59,6 +59,8 @@ Future<void> _defaultUndoOperation(
 class DownloadSiteLinker {
   DownloadSiteLinker({
     required DownloadSiteLinkSettings Function() settings,
+    required Future<DownloadSiteLinkSettings?> Function(String? diverId)
+    settingsFor,
     required Future<void> Function() settingsLoaded,
     required DownloadSiteAssigner Function(double radiusMeters, PhoneFix? fix)
     assignerFor,
@@ -69,6 +71,7 @@ class DownloadSiteLinker {
     Future<void> Function(String operationId, Set<String> diveIds)?
     undoOperation,
   }) : _settings = settings,
+       _settingsFor = settingsFor,
        _settingsLoaded = settingsLoaded,
        _assignerFor = assignerFor,
        _recordPhonePoints = recordPhonePoints,
@@ -76,7 +79,14 @@ class DownloadSiteLinker {
        _changeLog = changeLog ?? _defaultChangeLog,
        _undoOperation = undoOperation ?? _defaultUndoOperation;
 
+  /// The active profile's choices, which decide whether the phone is asked:
+  /// where the dives go is not known yet while they download.
   final DownloadSiteLinkSettings Function() _settings;
+
+  /// The choices of the profile dives were written to, or null when they
+  /// cannot be read (issue #2050). Null as the profile is the active one.
+  final Future<DownloadSiteLinkSettings?> Function(String? diverId)
+  _settingsFor;
 
   /// Completes once [_settings] gives the diver's own choices. Until then it
   /// gives the defaults, with both switches on, or the previous profile's.
@@ -106,8 +116,8 @@ class DownloadSiteLinker {
   /// wizard went away.
   bool _ended = false;
 
-  /// Starts the phone's position capture for a download, when both switches
-  /// are on and the device has a receiver. A download tried again starts it
+  /// Starts the phone's position capture for a download, when the active
+  /// profile has both switches on and the device has a receiver. A download tried again starts it
   /// afresh: the diver may have moved since the last one, so a position from
   /// then no longer counts. Never throws.
   ///
@@ -152,8 +162,10 @@ class DownloadSiteLinker {
   }
 
   /// Links the dives [result] wrote as new, each profile against its own
-  /// sites; [activeDiverId] owns [UnifiedImportResult.importedDiveIds].
-  /// Ends the phone capture. Never throws.
+  /// sites and by its own settings; [activeDiverId] owns
+  /// [UnifiedImportResult.importedDiveIds]. A profile whose settings cannot
+  /// be read is left for the site review. Ends the phone capture. Never
+  /// throws.
   Future<AutoSiteAssignment> link(
     UnifiedImportResult result, {
     String? activeDiverId,
@@ -163,27 +175,39 @@ class DownloadSiteLinker {
       final capture = _capture;
       await capture?.stop();
       await _settingsLoaded();
-      final settings = _settings();
-      if (!settings.enabled) return AutoSiteAssignment.empty;
-      final profiles = _profilesOf(result, activeDiverId);
-      if (profiles.isEmpty) return AutoSiteAssignment.empty;
-      final assigner = _assignerFor(
-        settings.radiusMeters,
-        settings.usePhone ? capture?.bestFix : null,
-      );
-      _assigner = assigner;
+      final shares = [
+        for (final profile in _profilesOf(result, activeDiverId))
+          if (await _settingsFor(profile.diverId) case final settings?
+              when settings.enabled)
+            (
+              profile: profile,
+              assigner: _assignerFor(
+                settings.radiusMeters,
+                settings.usePhone ? capture?.bestFix : null,
+              ),
+            ),
+      ];
+      if (shares.isEmpty) return AutoSiteAssignment.empty;
+      // Undo asks only which site a dive has now, which any of them tells.
+      _assigner = shares.first.assigner;
       // One operation of its own, so Undo can revert everything a link
       // wrote: the site and what it brought along (water type, entry and
       // exit, dive types).
       final operationId = const Uuid().v4();
       _operationId = operationId;
-      final assignment = await _changeLog(
+      final assignments = await _changeLog(
         ChangeLogLabels.autoSiteLink,
         operationId,
-        () => assigner.assign(
-          profiles,
-          newestDiveId: result.newestDownloadedDiveId,
-        ),
+        () async => [
+          for (final share in shares)
+            await share.assigner.assign([
+              share.profile,
+            ], newestDiveId: result.newestDownloadedDiveId),
+        ],
+      );
+      final assignment = AutoSiteAssignment(
+        linked: [for (final part in assignments) ...part.linked],
+        phonePoints: {for (final part in assignments) ...part.phonePoints},
       );
       if (assignment.phonePoints.isNotEmpty) {
         _recordPhonePoints(assignment.phonePoints);
