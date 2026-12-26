@@ -49,6 +49,7 @@ import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/core/constants/gas_consumption_display.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/deco/entities/cns_calculation_method.dart';
+import 'package:submersion/core/deco/entities/setpoint_stage.dart';
 import 'package:submersion/core/presentation/startup_brightness.dart';
 import 'package:submersion/core/presentation/startup_theme.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -548,6 +549,11 @@ class AppSettings implements UnitFormatterSettings {
   /// setpoint, unless the plan sets its own or turns the switch off (issue
   /// #3793).
   final double ccrSetpointSwitchDepth;
+
+  /// The setpoints a CCR plan's loop rises to on the ascent, each from its
+  /// own depth up, deepest first, unless the plan sets its own (issue
+  /// #5923). Empty = none.
+  final List<SetpointStage> ccrAscentSetpointStages;
 
   /// ppO2 a CCR diluent may reach on a flush, which sets its MOD.
   @override
@@ -1172,6 +1178,7 @@ class AppSettings implements UnitFormatterSettings {
     this.ccrSetpointLow = 0.7,
     this.ccrSetpointHigh = 1.3,
     this.ccrSetpointSwitchDepth = 10.0,
+    this.ccrAscentSetpointStages = const [],
     this.ccrDiluentModPpO2 = 1.6,
     this.cnsWarningThreshold = 80,
     this.ascentRateWarning = 9.0,
@@ -1447,6 +1454,7 @@ class AppSettings implements UnitFormatterSettings {
     double? ccrSetpointLow,
     double? ccrSetpointHigh,
     double? ccrSetpointSwitchDepth,
+    List<SetpointStage>? ccrAscentSetpointStages,
     double? ccrDiluentModPpO2,
     int? cnsWarningThreshold,
     double? ascentRateWarning,
@@ -1716,6 +1724,8 @@ class AppSettings implements UnitFormatterSettings {
       ccrSetpointHigh: ccrSetpointHigh ?? this.ccrSetpointHigh,
       ccrSetpointSwitchDepth:
           ccrSetpointSwitchDepth ?? this.ccrSetpointSwitchDepth,
+      ccrAscentSetpointStages:
+          ccrAscentSetpointStages ?? this.ccrAscentSetpointStages,
       ccrDiluentModPpO2: ccrDiluentModPpO2 ?? this.ccrDiluentModPpO2,
       cnsWarningThreshold: cnsWarningThreshold ?? this.cnsWarningThreshold,
       ascentRateWarning: ascentRateWarning ?? this.ascentRateWarning,
@@ -3274,6 +3284,27 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     );
   }
 
+  /// The diver's default ascent setpoint stages (issue #5923), each
+  /// setpoint on the [ccrPpO2Min]..[ccrPpO2Max] 0.1 bar grid and each depth
+  /// on the switch depth's millimeter grid, deepest first.
+  Future<void> setCcrAscentSetpointStages(List<SetpointStage> stages) async {
+    final onGrid = ccrAscentStagesOnGrid(stages);
+    await _update((s) => s.copyWith(ccrAscentSetpointStages: onGrid));
+  }
+
+  /// [stages] on the grids the Settings store: each setpoint on the
+  /// [ccrPpO2Min]..[ccrPpO2Max] 0.1 bar grid, each depth on the switch
+  /// depth's millimeter grid, deepest first, one per depth.
+  static List<SetpointStage> ccrAscentStagesOnGrid(
+    List<SetpointStage> stages,
+  ) => SetpointStage.normalize([
+    for (final stage in stages)
+      SetpointStage(
+        depthMeters: ccrSwitchDepthOnGrid(stage.depthMeters),
+        setpointBar: ccrPpO2OnGrid(stage.setpointBar),
+      ),
+  ]);
+
   Future<void> setCnsWarningThreshold(int value) async {
     final clamped = value.clamp(50, 100);
     await _update((s) => s.copyWith(cnsWarningThreshold: clamped));
@@ -4398,6 +4429,10 @@ final ccrSetpointHighProvider = Provider<double>((ref) {
 
 final ccrSetpointSwitchDepthProvider = Provider<double>((ref) {
   return ref.watch(settingsProvider.select((s) => s.ccrSetpointSwitchDepth));
+});
+
+final ccrAscentSetpointStagesProvider = Provider<List<SetpointStage>>((ref) {
+  return ref.watch(settingsProvider.select((s) => s.ccrAscentSetpointStages));
 });
 
 final ccrDiluentModPpO2Provider = Provider<double>((ref) {

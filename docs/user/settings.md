@@ -85,7 +85,7 @@ yourself (each 15 to 100):
 | **Custom** | Your values | Set your own values |
 
 A lower gradient factor is more conservative. New profiles start on **Medium**
-(50/85). The [planner](planning.md), deco calculator, profile analysis and safety
+(50/85). The [planner](planning.md), profile analysis and safety
 review all use these values.
 
 ### Oxygen Toxicity

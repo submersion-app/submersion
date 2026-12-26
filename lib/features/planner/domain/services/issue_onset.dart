@@ -64,31 +64,49 @@ double amountAccruedBy(Iterable<RuntimeIncrement> increments, int runtime) {
 
 /// The runtime within a leg from [startDepth] to [endDepth] at which
 /// [exceeds] first holds. [exceeds] must depend on depth alone and change
-/// only once across the leg, as every depth limit does (deeper is worse for
-/// ppO2, END and gas density; shallower is worse for a hypoxic gas), so the
-/// crossing is found by bisection. Falls back to the leg's start when the
-/// limit is already broken there or, defensively, never broken at all.
+/// only once across each stretch of the leg, as every depth limit does
+/// (deeper is worse for ppO2, END and gas density; shallower is worse for a
+/// hypoxic gas), so the crossing is found by bisection.
+///
+/// [breaks] are depths where [exceeds] may jump, such as the CCR ascent
+/// setpoint stages a leg passes (#5923): there a limit can be broken in the
+/// middle of the leg and kept again before its end. The leg is searched
+/// stretch by stretch between them, in the order it is travelled. Falls back
+/// to the leg's start when the limit is already broken there or,
+/// defensively, never broken at all.
 int legOnsetRuntime({
   required int startRuntime,
   required int durationSeconds,
   required double startDepth,
   required double endDepth,
   required bool Function(double depth) exceeds,
+  Iterable<double> breaks = const [],
 }) {
+  if (durationSeconds <= 0 || exceeds(startDepth)) return startRuntime;
   double depthAt(double fraction) =>
       startDepth + (endDepth - startDepth) * fraction;
-  if (durationSeconds <= 0 || exceeds(startDepth) || !exceeds(endDepth)) {
-    return startRuntime;
-  }
-  var lo = 0.0;
-  var hi = 1.0;
-  for (var i = 0; i < 24; i++) {
-    final mid = (lo + hi) / 2;
-    if (exceeds(depthAt(mid))) {
-      hi = mid;
-    } else {
-      lo = mid;
+  // Each break inside the leg as a fraction of it, in travel order.
+  final fractions = <double>{
+    for (final depth in breaks)
+      if (endDepth != startDepth)
+        (depth - startDepth) / (endDepth - startDepth),
+  }.where((f) => f > 0 && f < 1).toList()..sort();
+  final bounds = [0.0, ...fractions, 1.0];
+  for (var i = 1; i < bounds.length; i++) {
+    var lo = bounds[i - 1];
+    var hi = bounds[i];
+    // Within the limit at lo: the leg's start, or the end of a stretch that
+    // was passed over for being within it.
+    if (!exceeds(depthAt(hi))) continue;
+    for (var step = 0; step < 24; step++) {
+      final mid = (lo + hi) / 2;
+      if (exceeds(depthAt(mid))) {
+        hi = mid;
+      } else {
+        lo = mid;
+      }
     }
+    return startRuntime + (hi * durationSeconds).round();
   }
-  return startRuntime + (hi * durationSeconds).round();
+  return startRuntime;
 }

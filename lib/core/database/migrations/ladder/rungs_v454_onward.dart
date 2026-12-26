@@ -201,11 +201,20 @@ extension RungsFromV454 on AppDatabase {
     if (from < 650) await _assertDiveCenterWhatsappColumn();
     if (from < 650) await reportProgress();
 
+    // v670 (issue #5923): diver_settings.ccr_ascent_setpoint_stages and
+    // dive_plans.ascent_setpoint_stages, the setpoints a CCR ascent rises
+    // to, as JSON. Nullable, no backfill, re-asserted in beforeOpen. The
+    // floor does not move. Renumbered from 464 as main passed it: a database
+    // past a rung never runs it.
+    if (from < 670) await _assertCcrAscentSetpointStageColumns();
+    if (from < 670) await reportProgress();
+
     // v680 (issue #5786): diver_health_measurements, the provenance retained
     // for body measurements imported from Apple Health. The table is additive
     // and local to a diver; the compatibility floor is already 650 because
-    // v650 changed the synced dive-center schema. #6166 holds v660, 670 is
-    // intentionally skipped, and v690 remains reserved for #6048.
+    // v650 changed the synced dive-center schema. #6166 holds v660, v670 is
+    // the CCR ascent setpoint migration from #5923, and v690 remains reserved
+    // for #6048.
     if (from < 680) await _assertDiverHealthMeasurementsTable();
     if (from < 680) await reportProgress();
   }

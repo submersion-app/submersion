@@ -7337,108 +7337,13 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get decoCalculator_addToPlanner => 'Agregar al Planificador';
-
-  @override
-  String decoCalculator_bottomTimeSemantics(Object time) {
-    return 'Tiempo de fondo: $time minutos';
-  }
-
-  @override
-  String get decoCalculator_createPlanTooltip =>
-      'Crear un plan de inmersión con los parámetros actuales';
-
-  @override
-  String decoCalculator_createdPlanSnackbar(
-    Object depth,
-    Object depthSymbol,
-    Object time,
-    Object gasMixName,
-  ) {
-    return 'Plan creado: $depth$depthSymbol por ${time}min en $gasMixName';
-  }
-
-  @override
-  String get decoCalculator_customMixTrimix => 'Mezcla Personalizada (Trimix)';
-
-  @override
-  String decoCalculator_depthSemantics(Object depth, Object depthSymbol) {
-    return 'Profundidad: $depth $depthSymbol';
-  }
-
-  @override
   String get decoCalculator_diveParameters => 'Parámetros de Inmersión';
-
-  @override
-  String get decoCalculator_endCaution => 'Precaución';
-
-  @override
-  String get decoCalculator_endDanger => 'Peligro';
-
-  @override
-  String get decoCalculator_endSafe => 'Seguro';
-
-  @override
-  String get decoCalculator_field_bottomTime => 'Tiempo de Fondo';
-
-  @override
-  String get decoCalculator_field_depth => 'Profundidad';
-
-  @override
-  String get decoCalculator_field_gasMix => 'Mezcla de Gas';
-
-  @override
-  String get decoCalculator_gasSafety => 'Seguridad del Gas';
-
-  @override
-  String get decoCalculator_hideCustomMix => 'Ocultar Mezcla Personalizada';
-
-  @override
-  String get decoCalculator_hideCustomMixSemantics =>
-      'Ocultar selector de mezcla de gas personalizada';
-
-  @override
-  String get decoCalculator_modExceeded => 'MOD Excedida';
-
-  @override
-  String get decoCalculator_modSafe => 'MOD Segura';
-
-  @override
-  String get decoCalculator_ppO2Caution => 'ppO2 Precaución';
-
-  @override
-  String get decoCalculator_ppO2Danger => 'ppO2 Peligro';
-
-  @override
-  String get decoCalculator_ppO2Hypoxic => 'ppO2 Hipóxica';
-
-  @override
-  String get decoCalculator_ppO2Safe => 'ppO2 Segura';
-
-  @override
-  String get decoCalculator_resetToDefaults =>
-      'Restablecer valores predeterminados';
-
-  @override
-  String get decoCalculator_showCustomMixSemantics =>
-      'Mostrar selector de mezcla de gas personalizada';
-
-  @override
-  String decoCalculator_timeValueMin(Object time) {
-    return '$time min';
-  }
-
-  @override
-  String get decoCalculator_title => 'Calculadora de Descompresión';
 
   @override
   String get decoCalculator_waterType => 'Tipo de agua';
 
   @override
   String get decoCalculator_waterType_custom => 'Personalizado';
-
-  @override
-  String get decoCalculator_waterType_standard => 'Estándar';
 
   @override
   String diveCenters_accessibility_markerLabel(Object name) {
@@ -8563,14 +8468,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get diveLog_deco_tissueSlow => 'Lento';
-
-  @override
-  String get diveLog_deco_title => 'Estado deco';
-
-  @override
-  String diveLog_deco_totalDecoTime(Object time) {
-    return 'Total: $time';
-  }
 
   @override
   String get diveLog_deco_withheld_ccr =>
@@ -25676,13 +25573,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get planning_appBar_title => 'Planificación';
 
   @override
-  String get planning_card_decoCalculator_subtitle =>
-      'Planifica inmersiones con paradas de descompresión';
-
-  @override
-  String get planning_card_decoCalculator_title => 'Calculadora de deco';
-
-  @override
   String get planning_card_divePlanner_subtitle =>
       'Crea planes de inmersión multinivel';
 
@@ -27846,9 +27736,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get navShortcut_offlineMaps => 'Mapas sin conexión';
-
-  @override
-  String get navShortcut_short_deco => 'Deco';
 
   @override
   String get navShortcut_short_gasCalculators => 'Calc. gas';
@@ -73705,14 +73592,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Introduce lo que ya hay en la botella y la mezcla objetivo. La última etapa de toda mezcla es analizar la mezcla terminada.';
 
   @override
-  String get info_decoCalculator_summary =>
-      'Una inmersión a un solo nivel pasada por el modelo Buhlmann ZHL-16C, con sus límites de gas, paradas y carga tisular.';
-
-  @override
-  String get info_decoCalculator_howToUse =>
-      'Fija la profundidad, el tiempo, el gas y las condiciones del agua. Los límites del gas, las paradas y el gráfico de tejidos se actualizan con cada cambio. El tiempo cuenta desde que se deja la superficie, así que el descenso a la velocidad de descenso del planificador forma parte de él.';
-
-  @override
   String get info_surfaceIntervalTool_summary =>
       'Si una segunda inmersión cabe en los límites sin paradas tras un intervalo en superficie, según la carga tisular arrastrada de la primera.';
 
@@ -77914,4 +77793,66 @@ class AppLocalizationsEs extends AppLocalizations {
   String divePlanner_segmentList_setpointChange(String setpoint) {
     return 'Cambio de setpoint a $setpoint bar';
   }
+
+  @override
+  String get ccrAscentStages_title => 'Cambios de setpoint en el ascenso';
+
+  @override
+  String get ccrAscentStages_setpoint => 'Setpoint';
+
+  @override
+  String get ccrAscentStages_depth => 'Profundidad';
+
+  @override
+  String get ccrAscentStages_add => 'Añadir cambio';
+
+  @override
+  String get ccrAscentStages_remove => 'Quitar cambio';
+
+  @override
+  String get ccrAscentStages_duplicateDepth =>
+      'Sin usar: otro cambio tiene la misma profundidad';
+
+  @override
+  String ccrAscentStages_item(String setpoint, String depth) {
+    return '$setpoint bar desde $depth';
+  }
+
+  @override
+  String get ccrAscentStages_none =>
+      'Ninguno: el ascenso mantiene los setpoints de arriba';
+
+  @override
+  String get ccrAscentStages_offNote =>
+      'Sin cambios de setpoint en el ascenso de este plan';
+
+  @override
+  String get ccrAscentStages_info =>
+      'Sube el setpoint por pasos en el ascenso: desde cada profundidad hacia arriba, el circuito usa ese setpoint hasta que el siguiente cambio toma el relevo. Un plan los usa salvo que fije los suyos.';
+
+  @override
+  String plannerCanvas_issue_setpointStageAboveReach(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return 'El setpoint de $setpoint bar es inalcanzable a $depth: el circuito da como máximo $bound bar allí';
+  }
+
+  @override
+  String plannerCanvas_issue_setpointStageBelowDiluent(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return 'El setpoint de $setpoint bar está por debajo de los $bound bar que da el diluyente solo a $depth';
+  }
+
+  @override
+  String get settings_conflict_field_ccrAscentSetpointStages =>
+      'Cambios de setpoint en el ascenso';
+
+  @override
+  String get settings_conflict_field_ascentSetpointStages =>
+      'Cambios de setpoint en el ascenso';
 }

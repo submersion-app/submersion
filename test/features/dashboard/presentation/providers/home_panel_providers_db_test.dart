@@ -133,6 +133,92 @@ void main() {
     expect(series.first.date.isBefore(series.last.date), isTrue);
   });
 
+  test('recent runtimes and depths have a value per dive, oldest first, '
+      'at most twelve', () async {
+    expect(await container.read(homeRecentRuntimesProvider.future), [
+      3000,
+      3000,
+      3000,
+      3000,
+      3000,
+    ]);
+    expect(await container.read(homeRecentDepthsProvider.future), [
+      22,
+      21,
+      20,
+      19,
+      18,
+    ]);
+    expect(homeRecentDiveCount, 12);
+  });
+
+  group('the last dive strip marks', () {
+    // Plans leave no mark, so only the dives each test logs do.
+    setUp(() => db.customStatement('UPDATE dives SET is_planned = 1'));
+
+    int day(int back, [int hour = 10, int minute = 0]) => DateTime.utc(
+      now.year,
+      now.month,
+      now.day - back,
+      hour,
+      minute,
+    ).millisecondsSinceEpoch;
+
+    Future<void> dive(
+      String id, {
+      required int start,
+      int? entry,
+      bool excluded = false,
+      bool planned = false,
+    }) => db
+        .into(db.dives)
+        .insert(
+          DivesCompanion(
+            id: Value(id),
+            diveDateTime: Value(start),
+            entryTime: Value(entry),
+            excludedFromStats: Value(excluded),
+            isPlanned: Value(planned),
+            createdAt: const Value(0),
+            updatedAt: const Value(0),
+          ),
+        );
+
+    /// How many days ago each marked day was, oldest first.
+    Future<List<int>> marked() async {
+      final n = await container.read(homeKeyNumbersProvider.future);
+      return [
+        for (final (i, count) in n.recentDays.indexed)
+          if (count > 0) homeRecentDayCount - 1 - i,
+      ];
+    }
+
+    test('every logged dive, with or without statistics', () async {
+      // The number on the tile counts them all, so a pool session keeps its
+      // mark once a newer dive is logged.
+      await dive('pool1', start: day(6), excluded: true);
+      await dive('pool2', start: day(4), excluded: true);
+      await dive('logged', start: day(2));
+      await dive('plan', start: day(1), planned: true);
+      expect(await marked(), [6, 4, 2]);
+    });
+
+    test('one day for a dive whose start and entry fall on two', () async {
+      await dive('shifted', start: day(2, 0, 30), entry: day(3, 19, 30));
+      expect(await marked(), [3]);
+    });
+
+    test(
+      'the first and the last of its thirty days, and none before',
+      () async {
+        await dive('before', start: day(30, 23, 59));
+        await dive('first', start: day(29, 0));
+        await dive('today', start: day(0, 23, 59));
+        expect(await marked(), [29, 0]);
+      },
+    );
+  });
+
   test('gas mix and dive types read the log', () async {
     final gas = await container.read(homeGasMixProvider.future);
     expect(gas.map((s) => s.label), contains('Nitrox'));

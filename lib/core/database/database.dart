@@ -2336,10 +2336,17 @@ class AppDatabase extends _$AppDatabase {
     // A synced column, and the floor moves to it. Numbered 650: main holds
     // 640, and open #5975 claims 630.
     650,
+    // v670: diver_settings.ccr_ascent_setpoint_stages and
+    // dive_plans.ascent_setpoint_stages, CCR ascent setpoint stages (issue
+    // #5923). Nullable columns an older peer omits, so the floor does not
+    // move. Renumbered from 464 as main passed it; numbered 670: main holds
+    // 650, and #6166 took the intervening 660 slot.
+    670,
     // v680 (issue #5786): Apple Health body-measurement provenance rows.
     // Additive and local to a diver; the compatibility floor is already 650
     // because v650 changed the synced dive-center schema. #6166 holds v660,
-    // 670 is intentionally skipped, and v690 remains reserved for #6048.
+    // v670 is the CCR ascent setpoint migration from #5923, and v690 remains
+    // reserved for #6048.
     680,
   ];
 

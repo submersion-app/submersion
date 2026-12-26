@@ -46,8 +46,8 @@ class _SimplePlanDialogState extends ConsumerState<SimplePlanDialog> {
   static const _maxDepthMeters = 150.0;
   static const _maxBottomTime = 120;
 
-  /// The shortest bottom time at [depth], the same rule the deco calculator
-  /// applies: the descent at the plan's rate plus a minute at depth.
+  /// The shortest bottom time at [depth]: the descent at the plan's rate
+  /// plus a minute at depth.
   int _minBottomTimeAt(double depth) => PlanSegment.minimumBottomMinutes(
     depth: depth,
     descentRate: ref.read(resolvedPlanEngineConfigProvider).descentRate,
