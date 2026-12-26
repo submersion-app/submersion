@@ -60841,6 +60841,16 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String divePlanner_quickPlan_range(int min, int max, String unit) {
+    return 'De $min a $max $unit';
+  }
+
+  @override
+  String divePlanner_quickPlan_outOfRange(int min, int max, String unit) {
+    return 'El plan rápido admite de $min a $max $unit';
+  }
+
+  @override
   String get divePlanner_quickPlan_timeLabel => 'Tiempo:';
 
   @override
@@ -60856,7 +60866,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewSemantics(Object depth, int minutes) {
-    return 'Vista previa del plan: descenso a $depth, tiempo de fondo $minutes minutos con el descenso incluido, ascenso con parada de seguridad';
+    return 'Vista previa del plan: descenso a $depth, tiempo de fondo $minutes minutos con el descenso incluido, ascenso y paradas calculados';
   }
 
   @override
@@ -60874,7 +60884,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get divePlanner_quickPlan_previewAscent =>
-      'Ascenso con parada de seguridad';
+      'Ascenso y paradas calculados';
 
   @override
   String get divePlanner_quickPlan_create => 'Crear';

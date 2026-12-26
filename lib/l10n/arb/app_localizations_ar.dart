@@ -61794,6 +61794,16 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String divePlanner_quickPlan_range(int min, int max, String unit) {
+    return 'من $min إلى $max $unit';
+  }
+
+  @override
+  String divePlanner_quickPlan_outOfRange(int min, int max, String unit) {
+    return 'تقبل الخطة السريعة من $min إلى $max $unit';
+  }
+
+  @override
   String get divePlanner_quickPlan_timeLabel => 'الوقت:';
 
   @override
@@ -61813,7 +61823,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewSemantics(Object depth, int minutes) {
-    return 'معاينة الخطة: نزول إلى $depth، وقت القاع $minutes دقيقة شاملًا النزول، صعود مع توقف أمان';
+    return 'معاينة الخطة: نزول إلى $depth، وقت القاع $minutes دقيقة شاملًا النزول، الصعود والتوقفات محسوبة';
   }
 
   @override
@@ -61830,7 +61840,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get divePlanner_quickPlan_previewAscent => 'صعود مع توقف أمان';
+  String get divePlanner_quickPlan_previewAscent => 'الصعود والتوقفات محسوبة';
 
   @override
   String get divePlanner_quickPlan_create => 'إنشاء';
