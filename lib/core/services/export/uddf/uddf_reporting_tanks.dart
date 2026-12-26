@@ -2,6 +2,7 @@ import 'package:xml/xml.dart';
 
 import 'package:submersion/core/profile/tank_pressure_glitches.dart';
 import 'package:submersion/core/services/export/uddf/uddf_tank_ref_router.dart';
+import 'package:submersion/features/dive_log/data/services/removed_cylinders.dart';
 
 /// One `<tankdata>` as parsed, and whether its own header describes a
 /// cylinder that was used.
@@ -26,9 +27,9 @@ final _slotRef = RegExp(r'^T([1-9])$');
 /// [firstReadingByRef] is [uddfFirstPlausibleReadings] of [waypoints]. When
 /// it holds more reporting refs than there are usable id-less cylinders to
 /// take them, each ref left over keeps the dropped entry of its own slot. The
-/// kept cylinder carries the ref's first reading under [kUddfFirstReadingKey],
-/// which ties the ref to it, and only the pressures its header can be trusted
-/// for. The import clean-up reads the others from the samples: writing them
+/// kept cylinder carries that ref under [kUddfKeptForRefKey], which ties the
+/// two, [droppedByOlderImportsKey], and only the pressures its header can be
+/// trusted for. The import clean-up reads the others from the samples: writing them
 /// here would pass them off as pressures the file reports, which a resync
 /// takes over ones the diver typed.
 List<Map<String, dynamic>> uddfReportingTanks(
@@ -47,22 +48,23 @@ List<Map<String, dynamic>> uddfReportingTanks(
       .length;
   final candidates = {
     for (final MapEntry(key: ref, value: first) in firstReadingByRef.entries)
-      ref: ?first,
+      if (first != null) ref,
   };
   // Checked before the samples are read again: true of nearly every dive.
   if (candidates.length <= takers) return usable();
 
   final reporting = _refsAboveMinimum(waypoints);
-  candidates.removeWhere((ref, _) => !reporting.contains(ref));
+  candidates.retainAll(reporting);
   var missing = candidates.length - takers;
-  final kept = <int, double>{};
-  for (final MapEntry(key: ref, value: first) in candidates.entries) {
+  final kept = <int, String>{};
+  for (final ref in candidates) {
     if (missing <= 0) break;
-    final slot = _slotRef.firstMatch(ref.trim().toUpperCase())?.group(1);
+    final name = uddfRefName(ref);
+    final slot = _slotRef.firstMatch(name)?.group(1);
     if (slot == null) continue;
     final position = int.parse(slot) - 1;
     if (position >= entries.length || entries[position].usable) continue;
-    kept[position] = first;
+    kept[position] = name;
     missing--;
   }
 
@@ -70,18 +72,14 @@ List<Map<String, dynamic>> uddfReportingTanks(
     for (final (i, entry) in entries.indexed)
       if (entry.usable)
         entry.tank
-      else if (kept[i] case final first?)
-        _withTrustedPressures(entry.tank, first),
+      else if (kept[i] case final ref?)
+        _keptFor(ref, entry.tank),
   ];
 }
 
-/// [tank] with [firstReading] for the ref router, and without the header
-/// pressures that describe no dive: a begin no breathed cylinder starts at, a
+/// [tank], kept for [ref], without the header pressures that describe no dive: a begin no breathed cylinder starts at, a
 /// zero end, and both where the begin is below the end.
-Map<String, dynamic> _withTrustedPressures(
-  Map<String, dynamic> tank,
-  double firstReading,
-) {
+Map<String, dynamic> _keptFor(String ref, Map<String, dynamic> tank) {
   double? above(String key, double minimum) => switch (tank[key]) {
     final num bar when bar > minimum => bar.toDouble(),
     _ => null,
@@ -93,7 +91,8 @@ Map<String, dynamic> _withTrustedPressures(
     ...tank,
     'startPressure': crossed ? null : start,
     'endPressure': crossed ? null : end,
-    kUddfFirstReadingKey: firstReading,
+    kUddfKeptForRefKey: ref,
+    droppedByOlderImportsKey: true,
   };
 }
 

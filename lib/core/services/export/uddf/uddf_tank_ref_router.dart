@@ -8,10 +8,14 @@ import 'package:submersion/core/profile/tank_pressure_glitches.dart';
 /// nothing stores it at import time.
 const kUddfSourceSlotKey = 'sourceSlot';
 
-/// The parsed-tank key holding the first plausible reading, in bar, of the
-/// ref a cylinder without a usable begin pressure was kept for (issue #6188),
-/// which ties the ref to it in place of that begin. Parsed data only.
-const kUddfFirstReadingKey = 'firstReading';
+/// The parsed-tank key holding the ref a cylinder without usable header
+/// pressures was kept for (issue #6188), as [uddfRefName] spells it. That ref
+/// is the cylinder's by name, so no pressure has to tie them. Parsed data
+/// only.
+const kUddfKeptForRefKey = 'keptForRef';
+
+/// [ref] however a file spells it: a slot label reads the same in any case.
+String uddfRefName(String ref) => ref.trim().toUpperCase();
 
 /// Pressure agreement, in bar, for tying a ref to a cylinder. Both sides are
 /// the same Pascal integer divided the same way, so any real difference is
@@ -34,7 +38,8 @@ final _slotRef = RegExp(r'^T([1-9][0-9]?)$');
 /// pressure-tied `T<n>` ref records a slot: a label is never given by order.
 ///
 /// Given every ref of the dive up front ([routeAll]), each is tied by its
-/// first plausible reading before any falls back to order. A transmitter's
+/// first plausible reading before any falls back to order, after the refs a
+/// cylinder was kept for ([kUddfKeptForRefKey]) took theirs. A transmitter's
 /// first sample can be its "no reading" value (564.5 bar on Shearwater), and
 /// a ref routed by order at that sample took the cylinder of a ref not yet
 /// seen, crossing a sidemount pair's series (issue #5500).
@@ -43,10 +48,15 @@ class UddfTankRefRouter {
     : _candidates = [
         for (var i = 0; i < _tanks.length; i++)
           if (_tanks[i]['uddfTankId'] == null) i,
-      ];
+      ],
+      _keptFor = {
+        for (var i = 0; i < _tanks.length; i++)
+          if (_tanks[i][kUddfKeptForRefKey] case final String name) name: i,
+      };
 
   final List<Map<String, dynamic>> _tanks;
   final List<int> _candidates;
+  final Map<String, int> _keptFor;
   final _indexByRef = <String, int>{};
   final _claimed = <int>{};
   final _slotByIndex = <int, int>{};
@@ -54,12 +64,11 @@ class UddfTankRefRouter {
   /// The cylinder index for [ref], whose first sample reads
   /// [firstPressureBar]; null when every id-less cylinder is already taken.
   int? indexFor(String ref, double firstPressureBar) {
-    // One ref however it is spelled: the slot is read the same way.
-    final name = ref.trim().toUpperCase();
+    final name = uddfRefName(ref);
     final known = _indexByRef[name];
     if (known != null) return known;
 
-    final paired = _pairedByPressure(firstPressureBar);
+    final paired = _keptFor[name] ?? _pairedByPressure(firstPressureBar);
     final index = paired ?? _nextUnclaimed();
     if (index == null) return null;
 
@@ -72,10 +81,17 @@ class UddfTankRefRouter {
   /// [uddfFirstPlausibleReadings]): those whose reading ties them to a
   /// cylinder first, then the rest by order. [indexFor] then returns these.
   void routeAll(Map<String, double?> firstReadingByRef) {
+    for (final ref in firstReadingByRef.keys) {
+      final name = uddfRefName(ref);
+      final kept = _keptFor[name];
+      if (kept != null && !_indexByRef.containsKey(name)) {
+        _claim(name, kept, paired: true);
+      }
+    }
     final unpaired = <String>[];
     for (final MapEntry(key: ref, value: reading)
         in firstReadingByRef.entries) {
-      final name = ref.trim().toUpperCase();
+      final name = uddfRefName(ref);
       if (_indexByRef.containsKey(name) || unpaired.contains(name)) continue;
       final paired = reading == null ? null : _pairedByPressure(reading);
       if (paired == null) {
@@ -109,7 +125,8 @@ class UddfTankRefRouter {
 
   /// The one id-less cylinder whose begin pressure matches, if it is still
   /// free. Uniqueness is judged over every id-less cylinder, so a twin that
-  /// an earlier ref claimed by order still makes the match ambiguous. A
+  /// an earlier ref claimed by order still makes the match ambiguous; one
+  /// kept for a ref of its own is no twin, since its ref is known. A
   /// reading of 0 bar is no evidence: it is what an unused slot's cylinder
   /// begins at and what a transmitter reads before it links.
   int? _pairedByPressure(double pressureBar) {
@@ -117,7 +134,8 @@ class UddfTankRefRouter {
     final matches = [
       for (final i in _candidates)
         if (_startOf(i) case final start?
-            when (start - pressureBar).abs() < _pressureToleranceBar)
+            when !_keptFor.containsValue(i) &&
+                (start - pressureBar).abs() < _pressureToleranceBar)
           i,
     ];
     if (matches.length != 1) return null;
@@ -132,11 +150,8 @@ class UddfTankRefRouter {
     return null;
   }
 
-  double? _startOf(int index) {
-    final tank = _tanks[index];
-    return ((tank[kUddfFirstReadingKey] ?? tank['startPressure']) as num?)
-        ?.toDouble();
-  }
+  double? _startOf(int index) =>
+      (_tanks[index]['startPressure'] as num?)?.toDouble();
 }
 
 /// Each `<tankpressure ref>` of [waypoints], in first-seen order, with its

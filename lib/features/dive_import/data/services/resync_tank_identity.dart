@@ -53,6 +53,25 @@ List<List<double?>> storedStartCandidates({
   ];
 }
 
+/// For each of the file's tanks, the start pressure the clean-up read from
+/// its readings where the file gives none (issue #6188), else null.
+///
+/// An import stores it, so it recognises the cylinder it came from after the
+/// diver reorders them. It never contradicts one: a stored start that differs
+/// may be the diver's.
+List<double?> startsReadFromReadings({
+  required Map<String, dynamic> rawDiveData,
+  required List<Map<String, dynamic>> tanksData,
+}) {
+  final rawTanks = (rawDiveData['tanks'] as List?) ?? tanksData;
+  return [
+    for (var i = 0; i < tanksData.length; i++)
+      i < rawTanks.length && _bar((rawTanks[i] as Map)['startPressure']) == null
+          ? _bar(tanksData[i]['startPressure'])
+          : null,
+  ];
+}
+
 /// Each file tank's start pressure as the import stored it while it took
 /// every tank for back gas: resync deglitches with the file's Hydrotank
 /// role, which spares a pump-in at the start, while before the Hydrotank
@@ -195,23 +214,6 @@ Map<int, DiveTank> pairUnorderedTanks({
   List<GasMix?> gases = const [],
 }) {
   GasMix? gasOf(int i) => i < gases.length ? gases[i] : null;
-  String? storedSerial(DiveTank row) =>
-      normalizeTransmitterSerial(row.transmitterSerial);
-  bool sameSerial(DiveTank row, int i) {
-    final stored = storedSerial(row);
-    return stored != null && serials[i] != null && stored == serials[i];
-  }
-
-  bool serialsConflict(DiveTank row, int i) {
-    final stored = storedSerial(row);
-    return stored != null && serials[i] != null && stored != serials[i];
-  }
-
-  bool pressureAgrees(DiveTank row, int i) {
-    final bar = row.startPressure;
-    return bar != null &&
-        starts[i].any((p) => p != null && sameCylinderStartPressure(bar, p));
-  }
 
   // A serial both sides name is the surest sign there is: those pair first,
   // and neither side is weighed again below.
@@ -219,7 +221,7 @@ Map<int, DiveTank> pairUnorderedTanks({
   for (final i in fileIndexes) {
     final named = [
       for (final row in rows)
-        if (sameSerial(row, i)) row,
+        if (_sameSerial(row, serials[i])) row,
     ];
     if (named case [
       final row,
@@ -255,6 +257,45 @@ Map<int, DiveTank> pairUnorderedTanks({
     };
   }
 
+  return {
+    ...bySerial,
+    ..._pairByStart(
+      fileIndexes: restIndexes,
+      rows: restRows,
+      serials: serials,
+      starts: starts,
+      gases: gases,
+    ),
+  };
+}
+
+bool _sameSerial(DiveTank row, String? serial) =>
+    serial != null &&
+    normalizeTransmitterSerial(row.transmitterSerial) == serial;
+
+/// Each of the file tanks [fileIndexes] with the one of [rows] whose start
+/// pressure agrees with its [starts] and whose serial does not contradict it,
+/// where no other tank points at that row too. Of several such rows, the one
+/// whose gas agrees with the tank's.
+Map<int, DiveTank> _pairByStart({
+  required List<int> fileIndexes,
+  required List<DiveTank> rows,
+  required List<String?> serials,
+  required List<List<double?>> starts,
+  required List<GasMix?> gases,
+}) {
+  GasMix? gasOf(int i) => i < gases.length ? gases[i] : null;
+  bool serialsConflict(DiveTank row, int i) {
+    final stored = normalizeTransmitterSerial(row.transmitterSerial);
+    return stored != null && serials[i] != null && stored != serials[i];
+  }
+
+  bool pressureAgrees(DiveTank row, int i) {
+    final bar = row.startPressure;
+    return bar != null &&
+        starts[i].any((p) => p != null && sameCylinderStartPressure(bar, p));
+  }
+
   List<DiveTank> narrowedByGas(List<DiveTank> rows, int i) =>
       rows.length < 2 || gasOf(i) == null
       ? rows
@@ -263,14 +304,13 @@ Map<int, DiveTank> pairUnorderedTanks({
             if (!gasContradictsStoredCylinder(row, gasOf(i))) row,
         ];
   final candidates = {
-    for (final i in restIndexes)
+    for (final i in fileIndexes)
       i: narrowedByGas([
-        for (final row in restRows)
+        for (final row in rows)
           if (!serialsConflict(row, i) && pressureAgrees(row, i)) row,
       ], i),
   };
   return {
-    ...bySerial,
     for (final MapEntry(key: i, value: rowsFor) in candidates.entries)
       if (rowsFor case [final row]
           when candidates.values
@@ -369,6 +409,10 @@ Future<ResyncTankPairing> pairResyncTanks(
     rawDiveData: rawDiveData,
     tanksData: tanksData,
   );
+  final readStarts = startsReadFromReadings(
+    rawDiveData: rawDiveData,
+    tanksData: tanksData,
+  );
   final gases = gasesTellCylindersApart(fileTankGases(tanksData), [
     ...existing,
     ...removed,
@@ -381,6 +425,7 @@ Future<ResyncTankPairing> pairResyncTanks(
     tanksData: tanksData,
     serials: serials,
     starts: starts,
+    readStarts: readStarts,
     gases: gases,
   );
   final removedPass = _pairWith(
@@ -392,6 +437,7 @@ Future<ResyncTankPairing> pairResyncTanks(
     tanksData: tanksData,
     serials: serials,
     starts: starts,
+    readStarts: readStarts,
     gases: gases,
   );
   final fileLeft = [
@@ -431,9 +477,10 @@ Future<ResyncTankPairing> pairResyncTanks(
   );
 }
 
-/// Pairs the file cylinders at [fileIndexes] with [rows]: an explicit
-/// `order` claims the row with that `tank_order` first, unless the row's
-/// serial or start pressure says it is another cylinder, and whatever is
+/// Pairs the file cylinders at [fileIndexes] with [rows]: a start pressure
+/// read from the readings ([readStarts]) claims the one row that holds it
+/// first, then an explicit `order` the row with that `tank_order`, unless the
+/// row's serial or start pressure says it is another cylinder, and whatever is
 /// left is paired by [pairUnorderedTanks]. Returns the row each file index
 /// it places takes, and whether a row is left that no file cylinder took.
 ({Map<int, DiveTank> placed, bool leftUnplaced}) _pairWith(
@@ -442,16 +489,39 @@ Future<ResyncTankPairing> pairResyncTanks(
   required List<Map<String, dynamic>> tanksData,
   required List<String?> serials,
   required List<List<double?>> starts,
+  required List<double?> readStarts,
   required List<GasMix?> gases,
 }) {
   GasMix? gasOf(int i) => i < gases.length ? gases[i] : null;
-  final byOrder = <int, DiveTank>{};
+  // A serial both sides name outranks a start pressure, so those tanks and
+  // rows are left to the pairing below.
+  final byReadings = _pairByStart(
+    fileIndexes: [
+      for (final i in fileIndexes)
+        if (!rows.any((row) => _sameSerial(row, serials[i]))) i,
+    ],
+    rows: [
+      for (final row in rows)
+        if (!fileIndexes.any((i) => _sameSerial(row, serials[i]))) row,
+    ],
+    serials: serials,
+    starts: [
+      for (final (i, reported) in starts.indexed)
+        readStarts[i] == null ? reported : [readStarts[i]],
+    ],
+    gases: gases,
+  );
+  final claimed = <int, DiveTank>{
+    for (final MapEntry(key: i, value: row) in byReadings.entries)
+      if (readStarts[i] != null) i: row,
+  };
   for (final i in fileIndexes) {
+    if (claimed.containsKey(i)) continue;
     final order = tanksData[i]['order'];
     if (order is! int) continue;
     for (final row in rows) {
       if (row.tankOrder != order ||
-          byOrder.values.any((taken) => taken.id == row.id)) {
+          claimed.values.any((taken) => taken.id == row.id)) {
         continue;
       }
       // Subsurface and MacDive number tanks by file position, and the
@@ -465,19 +535,19 @@ Future<ResyncTankPairing> pairResyncTanks(
       )) {
         break;
       }
-      byOrder[i] = row;
+      claimed[i] = row;
       break;
     }
   }
 
   final unclaimed = [
     for (final row in rows)
-      if (!byOrder.values.any((taken) => taken.id == row.id)) row,
+      if (!claimed.values.any((taken) => taken.id == row.id)) row,
   ];
   final byIdentity = pairUnorderedTanks(
     fileIndexes: [
       for (final i in fileIndexes)
-        if (!byOrder.containsKey(i)) i,
+        if (!claimed.containsKey(i)) i,
     ],
     rows: unclaimed,
     serials: serials,
@@ -485,7 +555,7 @@ Future<ResyncTankPairing> pairResyncTanks(
     gases: gases,
   );
   return (
-    placed: {...byOrder, ...byIdentity},
+    placed: {...claimed, ...byIdentity},
     leftUnplaced: unclaimed.length > byIdentity.length,
   );
 }

@@ -7,8 +7,43 @@ import 'package:submersion/features/dive_log/domain/services/transmitter_serial.
 const int _hydrotankUsage = 4;
 
 /// The key a listed tank carries when the export records pressures for it but
-/// not a transmitter that is on, as one the diver typed (issue #6188).
+/// not a transmitter that is on (issue #6188): one the diver typed, or one
+/// the computer logged all the same.
 const transmitterOffKey = 'transmitterOff';
+
+bool _isOff(Map<String, dynamic> tank) => tank[transmitterOffKey] == true;
+
+/// Whether one of [listed] marked [transmitterOffKey] can be a tank the raw
+/// log read. The log's tanks stand for the switched-on ones first, so it can
+/// only when the log holds more tanks than are switched on.
+bool _logHoldsSwitchedOff(
+  List<Map<String, dynamic>> listed,
+  List<pigeon.TankInfo> parsedTanks,
+) => parsedTanks.length > listed.where((tank) => !_isOff(tank)).length;
+
+/// [listed], the export's tanks in slot order, with the transmitter serials
+/// of [parsedTanks] (see [withTransmitterSerials]).
+///
+/// When the log can hold a switched-off tank ([_logHoldsSwitchedOff]) the
+/// whole list pairs, in its slot order. Otherwise the switched-off tanks pair
+/// with nothing and go last: ahead of a logged tank they would take its
+/// serial, or, in a log without serials, the readings that are placed by
+/// position.
+List<Map<String, dynamic>> pairedWithLoggedTanks(
+  List<Map<String, dynamic>> listed,
+  List<pigeon.TankInfo> parsedTanks,
+) {
+  if (_logHoldsSwitchedOff(listed, parsedTanks)) {
+    return withTransmitterSerials(listed, parsedTanks);
+  }
+  return [
+    ...withTransmitterSerials([
+      for (final tank in listed)
+        if (!_isOff(tank)) tank,
+    ], parsedTanks),
+    ...listed.where(_isOff),
+  ];
+}
 
 /// [metaTanks] with the transmitter serial of the parsed tank each one pairs
 /// with (issue #4388): Shearwater Cloud's metadata names a dive's tanks but
@@ -17,8 +52,7 @@ const transmitterOffKey = 'transmitterOff';
 /// Both lists run in slot order, and libdivecomputer leaves out a slot that
 /// never read a pressure. So when every metadata tank with a pressure lines
 /// up with the parsed tank at the same position, they pair in order, which
-/// settles two cylinders filled to the same pressure. Failing that, the tanks
-/// whose transmitter is on are lined up on their own. Otherwise a tank pairs
+/// settles two cylinders filled to the same pressure. Otherwise a tank pairs
 /// with the one parsed tank whose start pressure is within tolerance, and
 /// only when no other tank claims it. Anything less certain leaves the
 /// serial unset: a wrong serial would give the tank another cylinder's
@@ -51,24 +85,19 @@ List<Map<String, dynamic>> withTransmitterSerials(
     for (var i = 0; i < metaTanks.length; i++)
       if (startOf(metaTanks[i]) != null) i,
   ];
-  bool inSlotOrder(List<int> positions) =>
-      positions.length == candidates.length &&
+  final inSlotOrder =
+      withPressure.length == candidates.length &&
       [
-        for (var k = 0; k < positions.length; k++)
+        for (var k = 0; k < withPressure.length; k++)
           close(
-            startOf(metaTanks[positions[k]])!,
+            startOf(metaTanks[withPressure[k]])!,
             candidates[k].startPressureBar!,
           ),
       ].every((ok) => ok);
-  final switchedOn = [
-    for (final i in withPressure)
-      if (metaTanks[i][transmitterOffKey] != true) i,
-  ];
-  final lined = [withPressure, switchedOn].where(inSlotOrder).firstOrNull;
 
-  if (lined != null) {
-    for (var k = 0; k < lined.length; k++) {
-      pairing[lined[k]] = k;
+  if (inSlotOrder) {
+    for (var k = 0; k < withPressure.length; k++) {
+      pairing[withPressure[k]] = k;
     }
   } else {
     final claims = List<int>.filled(candidates.length, 0);
@@ -217,9 +246,13 @@ Map<int, int> _unpairedByStartPressure(
   Map<int, int> pairedPositions,
 ) {
   final claimed = pairedPositions.values.toSet();
+  final holdsOff = _logHoldsSwitchedOff(metaTanks, parsedTanks);
   final open = [
     for (var i = 0; i < metaTanks.length; i++)
-      if (!claimed.contains(i) && metaTanks[i]['transmitterSerial'] == null) i,
+      if (!claimed.contains(i) &&
+          metaTanks[i]['transmitterSerial'] == null &&
+          (holdsOff || !_isOff(metaTanks[i])))
+        i,
   ];
   double? listedStart(int i) =>
       (metaTanks[i]['startPressure'] as num?)?.toDouble();

@@ -922,7 +922,8 @@ class DiveReimportService {
   /// cylinder the file names, or one a removed cylinder left unnamed may
   /// be, adds nothing. On a dive not yet checked against [sourceId], every
   /// file tank nothing pairs with is taken for one the diver removed and
-  /// recorded, unless the dive has no cylinder at all; the dive counts as
+  /// recorded, unless the dive has no cylinder at all or older imports
+  /// dropped that one ([droppedByOlderImportsKey]); the dive counts as
   /// checked only once no file tank is left that an unplaced cylinder may
   /// be.
   ///
@@ -1091,9 +1092,13 @@ class DiveReimportService {
         // A cylinder the diver removed is left that may be this one.
         idsByIndex.add(null);
         undecided = true;
-      } else if (!accounted && pairing.hasStored) {
+      } else if (!accounted &&
+          pairing.hasStored &&
+          t[droppedByOlderImportsKey] != true) {
         // Nothing records what the diver removed before the record arrived,
         // so the gap is the only sign: take it for a removal, and keep it.
+        // A cylinder older imports dropped was never there to remove, so it
+        // is added below (issue #6188).
         idsByIndex.add(null);
         newlyRemoved.add(
           RemovedCylinder(

@@ -1,6 +1,7 @@
 import 'package:libdivecomputer_plugin/libdivecomputer_plugin.dart' as pigeon;
 
 import 'package:submersion/features/dive_computer/data/services/parsed_tank_resolver.dart';
+import 'package:submersion/features/dive_log/data/services/removed_cylinders.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 
 /// [listed], the cylinders a Shearwater Cloud export lists for a dive, with
@@ -13,7 +14,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 ///
 /// A cylinder is added only when it cannot be one of [listed]: every listed
 /// tank must be paired with a tank of the raw log by transmitter serial
-/// (`withTransmitterSerials`), which holds when there is none. While one is
+/// (`pairedWithLoggedTanks`), which holds when there is none. While one is
 /// unpaired it may be the same cylinder, so nothing is added.
 ///
 /// The result runs in the raw log's order, which is the computer's slot
@@ -52,6 +53,7 @@ List<Map<String, dynamic>> withUnlistedTanks(
           'role': ?added.role,
           'roleSource': ?added.roleSource?.name,
           'transmitterSerial': ?added.transmitterSerial,
+          droppedByOlderImportsKey: true,
         },
   ];
 }

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:submersion/core/services/export/uddf/uddf_full_import_service.dart';
 import 'package:submersion/core/services/export/uddf/uddf_tank_ref_router.dart';
+import 'package:submersion/features/dive_log/data/services/removed_cylinders.dart';
 import 'package:submersion/features/universal_import/data/services/imported_tank_pressure_clean_up.dart';
 
 /// Tank-data cases the wider suite in uddf_full_import_service_test.dart does
@@ -357,6 +358,54 @@ void main() {
       expect(tanks[0]['endPressure'], closeTo(70, 1e-6));
       expect(tanks[1]['startPressure'], closeTo(180, 1e-6));
       expect(tanks[1]['endPressure'], closeTo(80, 1e-6));
+    });
+
+    for (final (name, t2Header) in [
+      ('beside a usable header', (20000000, 8000000)),
+      ('with both headers zero', (0, 0)),
+    ]) {
+      test('two equal fills keep their own curves when the second slot '
+          'reports first, $name', () async {
+        final dive = await importCleaned(
+          cloudDive(
+            headers: [(0, 0), t2Header],
+            samples: [
+              {'T2': 20000000},
+              {'T1': 20000000, 'T2': 19000000},
+              {'T1': 7000000, 'T2': 8000000},
+            ],
+          ),
+        );
+
+        expect(tanksOf(dive).map((t) => t[kUddfSourceSlotKey]), [1, 2]);
+        expect(tanksOf(dive)[0]['endPressure'], closeTo(70, 1e-6));
+        expect(tanksOf(dive)[1]['endPressure'], closeTo(80, 1e-6));
+        final last = (dive['profile'] as List<Map<String, dynamic>>).last;
+        expect(
+          {
+            for (final r in last['allTankPressures'] as List)
+              (r as Map)['tankIndex']: r['pressure'],
+          },
+          {0: 70.0, 1: 80.0},
+        );
+      });
+    }
+
+    test('a kept cylinder is marked as one older imports dropped', () async {
+      final parsed = await importOne(
+        cloudDive(
+          headers: [(0, 0), (18000000, 8000000)],
+          samples: [
+            {'T1': 20000000, 'T2': 18000000},
+            {'T1': 7000000, 'T2': 8000000},
+          ],
+        ),
+      );
+
+      expect(tanksOf(parsed).map((t) => t[droppedByOlderImportsKey]), [
+        true,
+        null,
+      ]);
     });
 
     test('a slot that never read a cylinder adds none', () async {

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:libdivecomputer_plugin/libdivecomputer_plugin.dart' as pigeon;
+import 'package:submersion/features/dive_log/data/services/removed_cylinders.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/universal_import/data/services/imported_tank_pressure_clean_up.dart';
 import 'package:submersion/features/universal_import/data/services/shearwater_db_reader.dart';
@@ -126,6 +127,62 @@ void main() {
     });
   });
 
+  /// Each cylinder's last reading, by its name in the export.
+  Map<Object?, double> lastReadings(Map<String, dynamic> dive) => {
+    for (final r
+        in (dive['profile'] as List<Map<String, dynamic>>)
+                .last['allTankPressures']
+            as List<Map<String, dynamic>>)
+      tanksOf(dive)[r['tankIndex'] as int]['name']: r['pressure'] as double,
+  };
+
+  group('a slot marked as off that the computer logged', () {
+    for (final (name, serials) in [
+      ('with serials', [111, 222]),
+      ('without serials', [null, null]),
+    ]) {
+      test('keeps its own serial and curve beside an equal fill, $name', () {
+        final dive = imported(
+          [
+            row(0, isOn: false, start: '2900', end: '1015'),
+            row(1, isOn: true, start: '2900', end: '1160'),
+          ],
+          parsed([
+            (start: 200, end: 70, serial: serials[0]),
+            (start: 200, end: 80, serial: serials[1]),
+          ]),
+        );
+
+        expect(
+          {for (final t in tanksOf(dive)) t['name']: t['transmitterSerial']},
+          {'T1': serials[0]?.toString(), 'T2': serials[1]?.toString()},
+        );
+        expect(lastReadings(dive), {'T1': 70.0, 'T2': 80.0});
+      });
+    }
+  });
+
+  test('cylinders older imports left out are marked, listed ones are not', () {
+    final dive = imported(
+      [
+        row(0, isOn: false, start: '2900', end: '2000'),
+        row(1, isOn: true, start: '2611', end: '1160'),
+        row(2, isOn: true, start: '2176', end: '1160'),
+      ],
+      parsed([
+        (start: 180, end: 80, serial: 222),
+        (start: 150, end: 80, serial: 333),
+      ]),
+    );
+    final rawOnly = imported(null, parsed([(start: 200, end: 70, serial: 1)]));
+
+    expect(
+      {for (final t in tanksOf(dive)) t['name']: t[droppedByOlderImportsKey]},
+      {'T1': true, 'T2': null, 'T3': null},
+    );
+    expect(tanksOf(rawOnly).single[droppedByOlderImportsKey], isTrue);
+  });
+
   group('cylinders only the raw log knows', () {
     for (final (name, rows) in [
       ('has no tank data', null),
@@ -220,6 +277,40 @@ void main() {
         );
       });
     }
+
+    test('takes no serial or curve from a cylinder that is on but listed '
+        'without pressures', () {
+      final dive = imported([
+        row(0, isOn: false, start: '2900', end: '2000'),
+        row(1, isOn: true),
+      ], parsed([(start: 200, end: 70, serial: 222)]));
+
+      final typed = tanksOf(dive).singleWhere((t) => t['name'] == 'T1');
+      final logged = tanksOf(dive).singleWhere((t) => t['name'] == 'T2');
+      expect(typed['transmitterSerial'], isNull);
+      expect(typed['endPressure'], closeTo(137.9, 0.1));
+      expect(logged['startPressure'], closeTo(200, 0.1));
+      expect(logged['endPressure'], closeTo(70, 0.1));
+      expect(lastReadings(dive), {'T2': 70.0});
+    });
+
+    test('takes no curve that nothing places on a listed cylinder', () {
+      // T1 never read, so T4's readings move; T3's then have no place.
+      final dive = imported(
+        [
+          row(0, isOn: true),
+          row(1, isOn: false, start: '2900', end: '2000'),
+          row(2, isOn: true),
+          row(3, isOn: true, start: '2176', end: '1160'),
+        ],
+        parsed([
+          (start: 200, end: 70, serial: 333),
+          (start: 150, end: 80, serial: 444),
+        ]),
+      );
+
+      expect(lastReadings(dive), {'T4': 80.0});
+    });
   });
 
   test('a listed cylinder without pressures takes them from its readings', () {

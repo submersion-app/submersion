@@ -5,6 +5,7 @@ import 'package:libdivecomputer_plugin/libdivecomputer_plugin.dart' as pigeon;
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/surface_pressure_limits.dart';
+import 'package:submersion/features/dive_log/data/services/removed_cylinders.dart';
 import 'package:submersion/features/dive_log/domain/entities/computer_tissue_snapshot.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
@@ -255,9 +256,8 @@ class ShearwaterDiveMapper {
   ///
   /// A tank is included when its transmitter is on, or when it records a
   /// pressure whatever the transmitter says (issue #6188). The rest are the
-  /// computer's unused slots. A tank whose transmitter is not on carries
-  /// [transmitterOffKey] and comes after those that are, so it never shifts
-  /// the positions the raw log's tanks line up with.
+  /// computer's unused slots. The list is in slot order, and a tank whose
+  /// transmitter is not on carries [transmitterOffKey].
   /// Pressures are converted from PSI to bar (rounded to int).
   static List<Map<String, dynamic>> mapTanks(ShearwaterRawDive rawDive) {
     final tankData =
@@ -265,7 +265,6 @@ class ShearwaterDiveMapper {
     if (tankData.isEmpty) return const [];
 
     final results = <Map<String, dynamic>>[];
-    final switchedOff = <Map<String, dynamic>>[];
 
     for (final raw in tankData) {
       final tank = raw as Map<String, dynamic>;
@@ -281,16 +280,16 @@ class ShearwaterDiveMapper {
       final o2 = _toDouble(gasProfile?['O2Percent']) ?? 21.0;
       final he = _toDouble(gasProfile?['HePercent']) ?? 0.0;
 
-      (isOn ? results : switchedOff).add({
+      results.add({
         'gasMix': GasMix(o2: o2, he: he),
         'startPressure': start,
         'endPressure': end,
         'name': transmitter?['Name'] as String? ?? '',
-        if (!isOn) transmitterOffKey: true,
+        if (!isOn) ...{transmitterOffKey: true, droppedByOlderImportsKey: true},
       });
     }
 
-    return [...results, ...switchedOff];
+    return results;
   }
 
   /// The identity a dive's site is filed under, or null when the dive says
@@ -604,7 +603,7 @@ class ShearwaterDiveMapper {
     // profile the export stores on every row (#5933).
     if (metaTanks != null && metaTanks.isNotEmpty) {
       merged['tanks'] = withSupplyGases(
-        withTransmitterSerials(metaTanks, parsed.tanks),
+        pairedWithLoggedTanks(metaTanks, parsed.tanks),
         parsed: parsed,
         onTheLoop: _onTheLoop(merged['diveMode'] as DiveMode?),
       );
