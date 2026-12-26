@@ -312,10 +312,12 @@ class ChangeLogRecordPlanner {
 
   /// Removals for the inserts among [events]. A record that has already gone
   /// has nothing left to remove. [releasing] are the links the same revert
-  /// takes back (see [settleRemovals]).
+  /// takes back (see [settleRemovals]). An event of the entry itself after
+  /// [plannedUpTo] is a change since, as any other entry's is.
   Future<List<ChangeLogRevertItem>> planRemovals(
     List<ChangeLogEvent> events, {
     Map<String, Object?> releasing = const {},
+    int? plannedUpTo,
   }) async {
     final created = <ChangeLogEvent>[];
     final changed = <String>{};
@@ -325,7 +327,7 @@ class ChangeLogRecordPlanner {
         continue;
       }
       created.add(event);
-      if (await _changedSince(event)) changed.add(_keyOf(event));
+      if (await _changedSince(event, plannedUpTo)) changed.add(_keyOf(event));
     }
     // A dive skipped because it was edited keeps what belongs to it, so its
     // children count as changed along with it.
@@ -421,17 +423,18 @@ class ChangeLogRecordPlanner {
   }
 
   /// Whether anything happened to the record, or to a row that belongs to
-  /// it, after [event]'s entry.
-  Future<bool> _changedSince(ChangeLogEvent event) async {
+  /// it, after [event]'s entry, or in it after [plannedUpTo].
+  Future<bool> _changedSince(ChangeLogEvent event, int? plannedUpTo) async {
     final later = await _db
         .customSelect(
           'SELECT 1 FROM change_log_events WHERE id > ? '
-          'AND (operation_id IS NULL OR operation_id != ?) '
+          'AND (operation_id IS NULL OR operation_id != ? OR id > ?) '
           'AND ((table_name = ? AND record_id = ?) '
           'OR (root_table = ? AND root_id = ?)) LIMIT 1',
           variables: [
             Variable<int>(event.id),
             Variable<String>(event.operationId),
+            Variable<int>(plannedUpTo),
             Variable<String>(event.table),
             Variable<String>(event.recordId),
             Variable<String>(event.table),
