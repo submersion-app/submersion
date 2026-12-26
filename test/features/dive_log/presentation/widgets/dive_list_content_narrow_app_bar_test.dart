@@ -35,7 +35,10 @@ class _MockPaginatedNotifier
 }
 
 void main() {
-  Future<Widget> buildContent({required bool showAppBar}) async {
+  Future<Widget> buildContent({
+    required bool showAppBar,
+    bool pushed = false,
+  }) async {
     final summaries = [
       DiveSummary.fromDive(
         Dive(id: 'd1', dateTime: DateTime(2026, 3, 15), diveNumber: 1),
@@ -53,7 +56,18 @@ void main() {
           (ref) => _MockPaginatedNotifier(summaries),
         ),
       ],
-      child: DiveListContent(showAppBar: showAppBar),
+      child: pushed
+          ? Builder(
+              builder: (context) => TextButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => DiveListContent(showAppBar: showAppBar),
+                  ),
+                ),
+                child: const Text('Open'),
+              ),
+            )
+          : DiveListContent(showAppBar: showAppBar),
     );
   }
 
@@ -121,6 +135,31 @@ void main() {
         }
         await tester.pumpAndSettle();
         expect(find.byType(AlertDialog), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
+  });
+
+  testWidgets('a back button folds the festival mark on a wider phone', (
+    tester,
+  ) async {
+    addTearDown(applyGlobalTestDefaults);
+    FestiveCalendar.enabled = true;
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    for (final (width, folds) in [(412.0, true), (470.0, false)]) {
+      tester.view.physicalSize = Size(width, 800);
+      final content = await buildContent(showAppBar: true, pushed: true);
+      await withClock(Clock.fixed(DateTime(2027, 12, 25)), () async {
+        await tester.pumpWidget(content);
+        await tester.tap(find.text('Open'));
+        await tester.pumpAndSettle();
+        expect(find.byType(BackButton), findsOneWidget);
+        expect(
+          find.byType(FestiveAction),
+          folds ? findsNothing : findsOneWidget,
+        );
         await tester.pumpWidget(const SizedBox());
       });
     }

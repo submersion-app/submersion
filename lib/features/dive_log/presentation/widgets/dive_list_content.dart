@@ -151,7 +151,8 @@ const double _kPrefetchViewports = 3;
 const double _kFoldSortWidth = 480;
 
 /// Below this the app bar has no room for a festival's mark beside a long
-/// title, so the mark goes into the overflow menu.
+/// title, so the mark goes into the overflow menu. A back button takes its
+/// width on top.
 const double _kFoldFestiveMarkWidth = 400;
 
 final _log = LoggerService.forClass(DiveListContent);
@@ -1609,7 +1610,12 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
                       filter,
                       foldSort: constraints.maxWidth < _kFoldSortWidth,
                       foldFestiveMark:
-                          constraints.maxWidth < _kFoldFestiveMarkWidth,
+                          constraints.maxWidth <
+                          _kFoldFestiveMarkWidth +
+                              (ModalRoute.of(context)?.impliesAppBarDismissal ??
+                                      false
+                                  ? kToolbarHeight
+                                  : 0),
                     ),
               body: body,
               floatingActionButton: selection.isActive
