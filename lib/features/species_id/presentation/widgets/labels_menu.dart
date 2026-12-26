@@ -14,17 +14,14 @@ import 'package:submersion/features/media/domain/value_objects/video_version.dar
 import 'package:submersion/features/media/presentation/providers/video_version_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/media_viewer_toolbar.dart';
 import 'package:submersion/features/media/presentation/widgets/toolbar_progress_ring.dart';
-import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
-import 'package:submersion/features/species_id/data/services/media_identification_service.dart';
 import 'package:submersion/features/species_id/domain/entities/label_mode.dart';
-import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
 import 'package:submersion/features/species_id/domain/entities/original_scan_state.dart';
-import 'package:submersion/features/species_id/domain/services/naming_levels.dart';
 import 'package:submersion/features/species_id/domain/services/labels_menu_model.dart';
 import 'package:submersion/features/species_id/presentation/providers/label_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/original_scan_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/analyse_original_flow.dart';
+import 'package:submersion/features/species_id/presentation/widgets/analysis_notices.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/species_id/presentation/providers/scan_video_download_providers.dart';
@@ -78,7 +75,7 @@ marineLifeLabelsAction(
       .watch(mediaIdentificationProgressProvider(item.id))
       .value;
   // A photo service's video is downloaded for its scan first.
-  final downloading = _downloadsForScan(item)
+  final downloading = downloadsForScan(item)
       ? ref.watch(scanVideoDownloadProgressProvider(item.id)).value
       : null;
   // The original asked for, on its way before its scan begins (issue
@@ -199,7 +196,7 @@ Future<void> showMarineLifeLabelsMenu(
     busy: busy,
     original: scans.original,
     progress: ref.read(mediaIdentificationProgressProvider(item.id)).value,
-    downloading: _downloadsForScan(item)
+    downloading: downloadsForScan(item)
         ? ref.read(scanVideoDownloadProgressProvider(item.id)).value
         : null,
   );
@@ -213,21 +210,12 @@ Future<void> showMarineLifeLabelsMenu(
       marineLifeIdEnabled &&
       (item.mediaType == MediaType.photo ||
           visionVideoRuns(defaultTargetPlatform));
-  final downloads = _downloadsForScan(item)
-      ? ref.read(scanVideoDownloadsProvider)
-      : null;
   final navigator = Navigator.of(anchor);
-  final tell = _AnalysedTeller(
-    messenger: ScaffoldMessenger.maybeOf(anchor),
-    l10n: l10n,
-    repository: ref.read(mediaIdentificationRepositoryProvider),
-    level: ref.read(levelInForceProvider),
-    mode: mode,
-    modes: modes,
+  final notices = AnalysisNotices.of(
+    anchor,
+    item,
+    location,
     showing: showing ?? () => anchor.mounted,
-    downloadFailed: downloads == null
-        ? null
-        : (item) => downloads.failedLast(item.id),
   );
   final again = model.action == AnalyseAction.analyseAgain;
   CheckedPopupMenuItem<_Pick> modeItem(
@@ -304,23 +292,14 @@ Future<void> showMarineLifeLabelsMenu(
     ],
   );
   if (picked == null) return;
-  // Asks for [scan], and says what it found once it is over.
-  void analyse(Future<void> Function() scan, {bool original = false}) {
-    // Read as the request starts: an analysis stores long after.
-    final before = tell.runOf(item);
-    unawaited(
-      scan().then(
-        (_) async => tell(item, before: await before, original: original),
-      ),
-    );
-  }
-
-  void analyseVersion(VideoVersion version) => analyse(
-    () => switch (version) {
-      VideoVersion.original => scans.scanOriginal(again: again),
-      VideoVersion.smaller => scans.scanSmaller(again: again),
-    },
-    original: version == VideoVersion.original,
+  void analyseVersion(VideoVersion version) => unawaited(
+    notices.follow(
+      () => switch (version) {
+        VideoVersion.original => scans.scanOriginal(again: again),
+        VideoVersion.smaller => scans.scanSmaller(again: again),
+      },
+      original: version == VideoVersion.original,
+    ),
   );
   switch (picked) {
     case _Pick.names:
@@ -348,12 +327,14 @@ Future<void> showMarineLifeLabelsMenu(
     case _Pick.analyse:
       // The file the player holds, or the server's smaller copy.
       scans.forgetOriginal();
-      analyse(
-        () => service.request(
-          item,
-          location: location,
-          byHand: true,
-          fresh: again,
+      unawaited(
+        notices.follow(
+          () => service.request(
+            item,
+            location: location,
+            byHand: true,
+            fresh: again,
+          ),
         ),
       );
     case _Pick.analyseOther:
@@ -413,111 +394,6 @@ class _ActionRow extends StatelessWidget {
   }
 }
 
-/// Says what an Analyse the diver asked for found, once it has finished,
-/// when that would draw no name (issue #4872). Holds what it needs from
-/// the menu's moment, as the toolbar may be gone by then.
-class _AnalysedTeller {
-  const _AnalysedTeller({
-    required this.messenger,
-    required this.l10n,
-    required this.repository,
-    required this.level,
-    required this.mode,
-    required this.modes,
-    required this.showing,
-    this.downloadFailed,
-  });
-
-  final ScaffoldMessengerState? messenger;
-  final AppLocalizations l10n;
-  final MediaIdentificationRepository repository;
-  final LevelInForce? level;
-  final LabelMode mode;
-  final LabelModeNotifier modes;
-  final bool Function() showing;
-
-  /// Whether the download a scan of an item reads from failed (a video on
-  /// a photo service); null for an item scanned from a file here.
-  final bool Function(MediaItem item)? downloadFailed;
-
-  /// What is stored for [item] now, or null (none, or not read).
-  Future<MediaIdentificationRun?> runOf(MediaItem item) async {
-    try {
-      return await repository.runFor(item.id);
-    } on Object {
-      return null;
-    }
-  }
-
-  /// Never throws: a notice that cannot be worked out is left unsaid.
-  /// Said only when the Analyse changed what is stored since [before]:
-  /// one that failed or was skipped leaves an earlier analysis, which is
-  /// not this tap's to report. [original] is whether it read the original
-  /// of a video, whose failed download is told apart (issue #6158).
-  Future<void> call(
-    MediaItem item, {
-    required MediaIdentificationRun? before,
-    bool original = false,
-  }) async {
-    final messenger = this.messenger;
-    if (messenger == null || !showing()) return;
-    try {
-      final run = await repository.runFor(item.id);
-      // Nothing scanned because the video could not be downloaded: the
-      // diver is told, or the Analyse would seem to do nothing. A scan from
-      // the start stores its run before it reads the video, so a stored
-      // run that scanned nothing is as good as none.
-      if (!original &&
-          (run == null || run == before || run.scanned.stretches.isEmpty) &&
-          (downloadFailed?.call(item) ?? false)) {
-        // Brief as the notice below is: never over the next page.
-        if (!showing()) return;
-        messenger.showSnackBar(
-          SnackBar(
-            key: const ValueKey('labels_download_failed'),
-            persist: false,
-            content: Text(l10n.media_labels_downloadFailed),
-          ),
-        );
-        return;
-      }
-      // Never analysed (dropped, or unreadable), or a video left part way:
-      // nothing to say of it.
-      if (run == null ||
-          run == before ||
-          (item.mediaType == MediaType.video && !run.scanComplete)) {
-        return;
-      }
-      final found = await identificationsAtLevel(repository, item.id, level);
-      final notice = analysedNotice(found);
-      if (notice == null || !showing()) return;
-      messenger.showSnackBar(
-        SnackBar(
-          key: const ValueKey('labels_analysed_notice'),
-          // Brief, action or not: it must never sit over the next page.
-          persist: false,
-          content: Text(switch (notice) {
-            AnalysedNotice.nothingFound => l10n.media_labels_statusFound(0),
-            AnalysedNotice.noneNamed => l10n.media_labels_foundNoneNamed(
-              foundCount(found),
-            ),
-          }),
-          // All life draws the unnamed ones already.
-          action:
-              notice == AnalysedNotice.noneNamed && mode != LabelMode.allLife
-              ? SnackBarAction(
-                  label: l10n.media_labels_showAllLife,
-                  onPressed: () => unawaited(modes.setMode(LabelMode.allLife)),
-                )
-              : null,
-        ),
-      );
-    } on Object {
-      // Left unsaid.
-    }
-  }
-}
-
 String _statusText(
   BuildContext context,
   AppLocalizations l10n,
@@ -548,12 +424,3 @@ String _statusText(
     model.found,
   ),
 };
-
-/// Whether a scan of [item] reads a video downloaded for it: one on a
-/// photo service (a connector photo is read from the image the viewer
-/// shows, and such a video reaches the labels only where it can be
-/// downloaded), or a shared album's whose smaller copy was picked by name.
-bool _downloadsForScan(MediaItem item) =>
-    item.isVideo &&
-    (item.sourceType == MediaSourceType.serviceConnector ||
-        mayHaveVersions(item));

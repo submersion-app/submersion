@@ -20,9 +20,11 @@ import 'package:submersion/features/media/data/services/network_video_cache.dart
 import 'package:submersion/features/media/data/synology/synology_share_link.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/domain/entities/photo_record.dart';
 import 'package:submersion/features/media/domain/value_objects/video_version.dart';
 import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media/presentation/providers/network_video_providers.dart';
+import 'package:submersion/features/media/presentation/providers/photo_editing_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
 import 'package:submersion/features/media/presentation/providers/video_quality_settings_providers.dart';
@@ -266,6 +268,14 @@ void main() {
         videoVersionSizesProvider.overrideWith(
           (ref, item) => sizesLater ?? Future.value(sizes),
         ),
+        // The video as stored, for its lock.
+        photoRecordProvider.overrideWith(
+          (ref, id) async => PhotoRecord(
+            item: _immich(id),
+            species: const [],
+            people: const [],
+          ),
+        ),
         playOriginalsProvider.overrideWith(
           (ref) => PlayOriginalsNotifier.unstored(setting),
         ),
@@ -467,6 +477,60 @@ void main() {
     gate.complete();
     // A player still playing asks for its position on a timer.
     await act(tester, () => tester.pumpWidget(const SizedBox()));
+  });
+
+  group('a playing video switched does not play on', () {
+    /// Switches a playing video, does [meanwhile] while the other version
+    /// opens, and lets it open.
+    Future<void> switchDuring(
+      WidgetTester tester,
+      Future<void> Function() meanwhile,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(1600, 900)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pump(tester);
+      await act(
+        tester,
+        () => tester.tap(find.byKey(const ValueKey('viewer_unlock'))),
+      );
+      await playTo(tester, const Duration(seconds: 42));
+      final gate = players.readyGate = Completer<void>();
+      await pick(tester, 'original');
+      expect(players.source, _uploaded);
+      await act(tester, meanwhile);
+      await act(tester, () async => gate.complete());
+      expect(players.positions[2], const Duration(seconds: 42));
+      expect(players.released, {1});
+    }
+
+    testWidgets('under the boxes of people tag mode', (tester) async {
+      await switchDuring(
+        tester,
+        () => tester.tap(find.byKey(const ValueKey('viewer_people'))),
+      );
+      expect(find.text('Tap a person to tag them'), findsOneWidget);
+      expect(players.playingNow, isEmpty);
+    });
+
+    testWidgets('while another app is in front', (tester) async {
+      void become(List<AppLifecycleState> states) =>
+          states.forEach(tester.binding.handleAppLifecycleStateChanged);
+      const away = [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+      ];
+      const back = [
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ];
+      addTearDown(() => become(back));
+      await switchDuring(tester, () async => become(away));
+      expect(players.playingNow, isEmpty);
+    });
   });
 
   group('an original that does not play', () {

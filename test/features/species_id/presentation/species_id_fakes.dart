@@ -73,6 +73,12 @@ class RecordingIdentificationService extends MediaIdentificationService {
     if (requestsWait) _waiting.add(item.id);
   }
 
+  /// Videos whose original this device cannot decode (issue #6158).
+  final unreadable = <String>{};
+
+  @override
+  bool originalUnreadable(String mediaId) => unreadable.contains(mediaId);
+
   @override
   bool cancelPending(String mediaId) {
     cancelled.add(mediaId);

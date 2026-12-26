@@ -34,6 +34,9 @@ class _StoredRepository extends MediaIdentificationRepository {
   List<MediaIdentification> rows;
   var _reads = 0;
 
+  /// The next Analyse starts: [before] is read once more.
+  void startOver() => _reads = 0;
+
   /// Runs as the finished Analyse is read: the diver leaving meanwhile.
   void Function()? onFinishedRead;
 
@@ -341,6 +344,66 @@ void main() {
         ],
       );
       expect(failed(), findsNothing);
+    });
+
+    // Issue #6158: a scan reads the file the player holds, which may be an
+    // original it can show and the scan cannot decode.
+    group('of an original the scan cannot decode', () {
+      Finder unreadable() => find.text('The original could not be analysed');
+
+      Future<void> analyseUndecodable(WidgetTester tester) {
+        service.unreadable.add('v1');
+        return analyse(
+          tester,
+          item: immichVideo,
+          extra: [
+            scanVideoDownloadsProvider.overrideWithValue(_Downloads()),
+            originalScanLaneProvider.overrideWith((ref) => RecordingScanLane()),
+            originalHereProvider(
+              immichVideo,
+            ).overrideWith((ref) async => false),
+          ],
+        );
+      }
+
+      testWidgets('says so, and offers the smaller copy', (tester) async {
+        stored.run = null;
+        await analyseUndecodable(tester);
+        expect(unreadable(), findsOneWidget);
+        await tester.tap(find.text('Analyse smaller copy'));
+        await tester.pumpAndSettle();
+        expect(service.requested, ['v1', 'v1']);
+        expect(service.resolvers.last, isNotNull);
+      });
+
+      testWidgets('says so of a video analysed before too', (tester) async {
+        stored.before = stored.run;
+        await analyseUndecodable(tester);
+        expect(unreadable(), findsOneWidget);
+      });
+
+      testWidgets('says nothing once the diver has left', (tester) async {
+        stored
+          ..run = null
+          ..onFinishedRead = () => showing = false;
+        await analyseUndecodable(tester);
+        expect(unreadable(), findsNothing);
+      });
+
+      testWidgets('and the smaller copy taken instead says how it '
+          'ended', (tester) async {
+        stored.run = null;
+        await analyseUndecodable(tester);
+        service.unreadable.clear();
+        stored.run = _run('v1', scannedMs: 30000, lengthMs: 30000);
+        // As the smaller copy's scan starts there is none.
+        stored
+          ..before = null
+          ..startOver();
+        await tester.tap(find.text('Analyse smaller copy'));
+        await tester.pumpAndSettle();
+        expect(find.text('1 found, none named'), findsOneWidget);
+      });
     });
 
     testWidgets('one that downloaded and stored nothing new says nothing', (

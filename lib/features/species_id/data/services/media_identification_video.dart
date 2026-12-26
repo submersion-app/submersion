@@ -144,7 +144,15 @@ extension _VideoScanning on MediaIdentificationService {
     required int generation,
   }) async {
     final manifest = pack.pack.manifest;
-    if (readsOriginal(reader) && !await _decodes(job, pack, reader)) {
+    // What is stored goes only for a scan that can begin (issue #6158).
+    final begins = readsOriginal(reader)
+        ? await _decodes(job, pack, reader, inPlaceOf: run)
+        : run == null || await _opens(job, reader);
+    if (!begins) return false;
+    // A download may have been waited for: nothing of another logbook opened
+    // meanwhile is cleared.
+    if (_databaseGeneration() != generation) {
+      job.outcome = RunItemOutcome.skipped;
       return false;
     }
     // Dismissals come back only for a video that is looked at again.

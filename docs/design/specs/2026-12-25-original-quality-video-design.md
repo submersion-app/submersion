@@ -98,7 +98,9 @@ the other controls and in people tag mode, as that button does.
 - "Auto" is the smaller copy.
 - A choice lasts for this viewing of this video, as today (call).
 - Switching keeps the position, the play state and the sound (call). Today's
-  button starts the video over.
+  button starts the video over. A video that was playing stays paused at its
+  place when people tag mode was opened, or the app went to the background,
+  while the other version loaded.
 
 **Default.** "Play originals": Never (default), On Wi-Fi, Always.
 
@@ -220,11 +222,18 @@ scan left part way does today.
 is scanned and the notice says that the original could not be downloaded. It
 offers "Analyse smaller copy". The app never swaps versions by itself here.
 Earlier results stay as they were: the original is downloaded before a scan
-clears anything, where today a scan that starts over clears first.
+clears anything. A smaller copy scanned again is too, where before this a scan
+that started over cleared first. How a scan taken up from the notice ended is
+said as for one from the menu.
 
 **When this device cannot decode the original**, nothing is scanned either, and
 the notice says that the original could not be analysed. One sample of it is
-read before anything is cleared, so earlier results stay here too.
+read before anything is cleared, so earlier results stay here too. The same is
+said when plain Analyse read an original the player holds.
+
+**When the scan is refused before it began**, earlier results stay as well. An
+original whose turn came while the app was in the background is scanned once the
+app is back. On a device too warm to scan, the diver asks again.
 
 ## Settings
 

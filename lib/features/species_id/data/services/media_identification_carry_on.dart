@@ -108,6 +108,27 @@ extension CarryOnLane on MediaIdentificationService {
     return true;
   }
 
+  /// The app was in the background as [job]'s scan of an original was to
+  /// start over, so what is stored was kept (issue #6158): it waits at the
+  /// head of the carry-on lane for the app to come back, on screen or not.
+  /// Returns whether it does: not when the diver asked for the video again
+  /// meanwhile.
+  bool _carryOnRefused(_Job job) {
+    if (job.outcome != RunItemOutcome.notForeground ||
+        !job.fresh ||
+        !job.readingOriginal ||
+        job.fromRun ||
+        _waiting.containsKey(job.item.id)) {
+      return false;
+    }
+    job
+      ..original = true
+      ..pickedReader ??= _resolveVideo;
+    if (!_carryOnAgain(job)) return false;
+    _carryOnAway = !_isForeground();
+    return true;
+  }
+
   /// Something else asks for [mediaId] while it waits in the carry-on lane
   /// (the viewer, or a run): its request takes the place. Returns the job
   /// that was waiting, or null.

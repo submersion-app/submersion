@@ -17,6 +17,9 @@ import 'package:submersion/features/media/presentation/providers/network_video_p
 import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/video_quality_settings_providers.dart';
 import 'package:submersion/features/media/presentation/providers/video_version_providers.dart';
+import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
+import 'package:submersion/features/species_id/data/services/scan_video_downloads.dart';
+import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
 import 'package:submersion/features/species_id/domain/entities/original_scan_state.dart';
 import 'package:submersion/features/species_id/presentation/providers/label_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/original_scan_providers.dart';
@@ -34,6 +37,27 @@ import 'species_id_fakes.dart';
 final _link = SynologyShareLink.tryParseShareLink(
   Uri.parse('https://nas.example.com:5001/mo/sharing/code1'),
 )!;
+
+/// A download holder in which every download of a smaller copy failed.
+class _FailedDownloads extends ScanVideoDownloads {
+  _FailedDownloads() : super(root: () async => 'unused');
+
+  @override
+  bool failedLast(String key) => true;
+}
+
+/// A store with nothing in it, which answers once [gate] is complete.
+class _EmptyRepository extends MediaIdentificationRepository {
+  _EmptyRepository(this.gate);
+
+  final Future<void> gate;
+
+  @override
+  Future<MediaIdentificationRun?> runFor(String mediaId) async {
+    await gate;
+    return null;
+  }
+}
 
 /// A cache in which the player is downloading an original, or not.
 class _PlayerCache extends NetworkVideoCache {
@@ -91,6 +115,7 @@ void main() {
     Future<VideoVersionSizes?>? answer,
     NetworkKind network = NetworkKind.cellular,
     Locale locale = const Locale('en'),
+    List<Object> extra = const [],
   }) async {
     final overrides = await getBaseOverrides();
     await tester.pumpWidget(
@@ -128,6 +153,7 @@ void main() {
             'v1',
           ).overrideWith((ref) => Stream.value(null)),
           mediaTagChipsProvider.overrideWith((ref, id) async => const []),
+          ...extra,
         ],
         child: ValueListenableBuilder(
           valueListenable: shown,
@@ -467,6 +493,44 @@ void main() {
       expect(service.requested, ['v1']);
       // Analysed already: asked for without that, it would do nothing.
       expect(service.fresh, [true]);
+    });
+
+    group('whose smaller copy fails to download as well', () {
+      /// Asks for it; it has failed once what this answers is complete.
+      Future<Completer<void>> askForSmaller(WidgetTester tester) async {
+        final stored = Completer<void>();
+        lane.show('v1', const OriginalScanDownloading(0.4));
+        await show(
+          tester,
+          extra: [
+            scanVideoDownloadsProvider.overrideWithValue(_FailedDownloads()),
+            mediaIdentificationRepositoryProvider.overrideWithValue(
+              _EmptyRepository(stored.future),
+            ),
+          ],
+        );
+        lane.show('v1', const OriginalScanFailed());
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Analyse smaller copy'));
+        return stored;
+      }
+
+      final failed = find.byKey(const ValueKey('labels_download_failed'));
+
+      testWidgets('says that too', (tester) async {
+        (await askForSmaller(tester)).complete();
+        await tester.pumpAndSettle();
+        expect(failed, findsOneWidget);
+      });
+
+      testWidgets('but not over another page', (tester) async {
+        final stored = await askForSmaller(tester);
+        shown.value = null;
+        await tester.pumpAndSettle();
+        stored.complete();
+        await tester.pumpAndSettle();
+        expect(failed, findsNothing);
+      });
     });
 
     testWidgets('to decode is said as that, there and in the menu', (

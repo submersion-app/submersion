@@ -298,6 +298,15 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
     }
   }
 
+  /// Whether a player that opens in place of one that played may play on:
+  /// what stops a video had no player to stop while this one loaded. In
+  /// people tag mode it stays on its frame (issue #1745), and in the
+  /// background it stays silent. "Pick white" needs a player to begin, so
+  /// it never waits through a load.
+  bool get _mayPlayByItself =>
+      !widget.people.active &&
+      WidgetsBinding.instance.lifecycleState != AppLifecycleState.paused;
+
   Future<void> _initializeVideo() async {
     final generation = ++_loadGeneration;
     // Gone, or swiped away and released while this load was in flight.
@@ -372,7 +381,9 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
       final resume = _resume;
       _resume = null;
       // After the page follows the player, so its controls' clock starts.
-      if (resume?.play ?? false) unawaited(controller.play());
+      if ((resume?.play ?? false) && _mayPlayByItself) {
+        unawaited(controller.play());
+      }
       opener.watch(
         controller,
         onReplaced: openingOriginalFile ? _onOriginalFileFailed : _onReplaced,

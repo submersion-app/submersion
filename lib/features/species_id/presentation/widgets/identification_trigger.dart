@@ -15,7 +15,7 @@ import 'package:submersion/features/species_id/data/services/original_scan_lane.
 import 'package:submersion/features/species_id/domain/entities/original_scan_state.dart';
 import 'package:submersion/features/species_id/presentation/providers/original_scan_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
-import 'package:submersion/features/species_id/presentation/widgets/analyse_original_flow.dart';
+import 'package:submersion/features/species_id/presentation/widgets/analysis_notices.dart';
 import 'package:submersion/shared/widgets/keeps_screen_on.dart';
 
 /// Asks for the photo or video on screen to be analysed for marine life
@@ -211,17 +211,18 @@ class _IdentificationTriggerState extends ConsumerState<IdentificationTrigger>
       // An original that could not be downloaded or read is said here, where
       // its video is on screen; the labels menu says it later (issue #6158).
       if (mayHaveVersions(widget.item)) {
+        final item = widget.item;
         ref.listen(originalScanLaneProvider.select((lane) => lane[id]), (
           previous,
           next,
         ) {
           if (next is! OriginalScanFailed || !_showing) return;
-          showOriginalFailedNotice(
+          AnalysisNotices.of(
             context,
-            widget.item,
+            item,
             widget.location,
-            unreadable: next.unreadable,
-          );
+            showing: () => mounted && _showing && widget.item.id == item.id,
+          ).originalFailed(unreadable: next.unreadable);
         });
         downloading = ref.watch(
           originalScanLaneProvider.select(

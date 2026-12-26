@@ -42,7 +42,7 @@ extension OriginalScans on MediaIdentificationService {
     required VideoResolver resolveVideo,
   }) {
     _awaitingOriginal.remove(item.id);
-    _unreadableOriginals.remove(item.id);
+    _askedAgain(item.id);
     if (_disposed || _settling.contains(item.id)) return Future<void>.value();
     final running = _running;
     if (!again &&
@@ -88,15 +88,20 @@ extension OriginalScans on MediaIdentificationService {
         (_carryOnWaiting[mediaId]?.original ?? false);
   }
 
-  /// Whether the last scan asked for of the original of [mediaId] found that
-  /// this device cannot decode it, and left the video as it was.
-  bool originalUnreadable(String mediaId) =>
-      _unreadableOriginals.contains(mediaId);
+  /// The diver asked for a scan of [mediaId]: what an earlier one found of
+  /// its original no longer counts.
+  void _askedAgain(String mediaId) => _unreadableOriginals.remove(mediaId);
 
-  /// Completes once no scan of [mediaId] runs or waits, in the viewer, the
-  /// background or a run: nothing reads its original any more.
+  /// Completes once no scan of [mediaId] runs, or waits in the viewer or the
+  /// background: nothing reads its original any more. A run still to come to
+  /// the video is not waited for, as it leaves one scanned from its original
+  /// alone.
   Future<void> originalScanOver(String mediaId) async {
-    while (!_disposed && isBusy(mediaId)) {
+    bool due() =>
+        _running?.item.id == mediaId ||
+        _waiting.containsKey(mediaId) ||
+        _carryOnWaiting.containsKey(mediaId);
+    while (!_disposed && due()) {
       try {
         await _activity.stream.first;
       } on StateError {
@@ -171,16 +176,30 @@ extension OriginalScans on MediaIdentificationService {
     return reader;
   }
 
+  /// Whether the file [reader] reads can be opened, asked before a scan that
+  /// starts over clears anything: one on a server is downloaded for this. If
+  /// not, [job] is unreadable.
+  Future<bool> _opens(_Job job, VideoFileReader reader) async {
+    if (await reader((path) async => true) ?? false) return true;
+    job.outcome = RunItemOutcome.unreadable;
+    return false;
+  }
+
   /// Whether this device can decode the original that [reader] reads, asked
   /// before a scan that starts over clears what the smaller copy gave: the
   /// server converts what a player may not know, and hands out the original
-  /// as it was uploaded. If not, [job] has failed. Any other trouble is the
-  /// scan's own to meet, which can carry on after it.
+  /// as it was uploaded. If not, [job] has failed.
+  ///
+  /// Refused for any other reason (the app is in the background, the device
+  /// too warm), the scan would be too: the results it is to take the place
+  /// of, those of [inPlaceOf], stay. With none, the trouble is the scan's own
+  /// to meet, which can carry on after it.
   Future<bool> _decodes(
     _Job job,
     LoadedPack pack,
-    VideoFileReader reader,
-  ) async {
+    VideoFileReader reader, {
+    required MediaIdentificationRun? inPlaceOf,
+  }) async {
     try {
       await _ensureLoaded(pack);
       final read = await reader(
@@ -194,7 +213,14 @@ extension OriginalScans on MediaIdentificationService {
       if (read != null) return true;
       job.outcome = RunItemOutcome.unreadable;
     } on VisionEngineException catch (e) {
-      if (e.code != VisionEngineException.decodeFailed) return true;
+      if (e.code != VisionEngineException.decodeFailed) {
+        // Models the system freed are loaded again by the scan.
+        if (inPlaceOf == null || e.code == VisionEngineException.notLoaded) {
+          return true;
+        }
+        job.outcome = runOutcomeOf(e);
+        return false;
+      }
       _log.debug('An original does not decode here', error: e);
       job.outcome = RunItemOutcome.failed;
     }

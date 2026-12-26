@@ -35,6 +35,8 @@ extension _Queue on MediaIdentificationService {
         job.done.complete();
       } else if (job.carryOn && _carryOnStopped(job)) {
         // In the background: first in its lane, once the app is back.
+      } else if (!job.carryOn && _carryOnRefused(job)) {
+        // The viewer's, refused there before it began: the same.
       } else if (putBack && !_disposed && job.carryOn) {
         // Stopped for the viewer or a pack change: first in its lane.
         _carryOnWaiting = {job.item.id: job, ..._carryOnWaiting};

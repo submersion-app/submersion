@@ -189,7 +189,7 @@ class MediaIdentificationService {
   final _awaitingOriginal = <String>{};
 
   /// Videos whose original this device could not decode when it was last to
-  /// be scanned ([OriginalScans.originalUnreadable]).
+  /// be scanned ([originalUnreadable]).
   final _unreadableOriginals = <String>{};
 
   /// What the diver is using now that background scans wait for (issue
@@ -359,6 +359,7 @@ class MediaIdentificationService {
     VideoResolver? resolveVideo,
   }) {
     if (_disposed) return Future<void>.value();
+    if (byHand || fresh) _askedAgain(item.id);
     final running = _running;
     // The smaller copy picked by name never joins a scan of the original: it
     // starts over once that one has given way (issue #6158).
@@ -509,6 +510,11 @@ class MediaIdentificationService {
       _waiting.containsKey(mediaId) ||
       _carryOnWaiting.containsKey(mediaId) ||
       _runWaiting.containsKey(mediaId);
+
+  /// Whether the last scan asked for of the original of [mediaId] found that
+  /// this device cannot decode it, and left the video as it was.
+  bool originalUnreadable(String mediaId) =>
+      _unreadableOriginals.contains(mediaId);
 
   /// How far the scan of the video [mediaId] has got, 0 to 1, while it is
   /// being scanned; null otherwise.
