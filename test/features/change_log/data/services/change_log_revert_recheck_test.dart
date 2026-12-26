@@ -9,6 +9,7 @@ import 'package:submersion/core/services/sync/sync_clock.dart';
 import 'package:submersion/core/services/sync/sync_coordinator.dart';
 import 'package:submersion/features/change_log/data/repositories/change_log_repository.dart';
 import 'package:submersion/features/change_log/data/services/change_log_revert_service.dart';
+import 'package:submersion/features/change_log/domain/entities/change_log_event.dart';
 import 'package:submersion/features/change_log/domain/entities/change_log_revert_plan.dart';
 
 import '../../../../core/database/change_log/change_log_support.dart';
@@ -217,6 +218,78 @@ void main() {
       expect(await row('dive_tanks', 'tank'), isNotNull);
       expect(result.kept, 1);
     });
+
+    test('given a cylinder just after the log settled stays', () async {
+      service = ChangeLogRevertService(
+        repository: _SavesAfterSettle(
+          () => synced(
+            "INSERT INTO dive_tanks (id, dive_id) VALUES ('tank', 'new')",
+          ),
+        ),
+        afterDiveWrites: (_) {},
+      );
+
+      final result = await service.execute(plan, includeChangedSince: false);
+
+      expect(await row('dives', 'new'), isNotNull);
+      expect(await row('dive_tanks', 'tank'), isNotNull);
+      expect(result.reverted, 0);
+      expect(result.kept, 1);
+    });
+
+    test('edited by a save that joined its entry stays', () async {
+      // No scope and moments later, as a diver saving the dive again: the
+      // settler files it under the entry that created the dive.
+      await db.customStatement(
+        "UPDATE dives SET notes = 'Mine' WHERE id = 'new'",
+      );
+
+      final result = await service.execute(plan, includeChangedSince: false);
+
+      final joined = await repository.getEvents(plan.operationId);
+      expect(joined.map((e) => e.action), contains(ChangeLogAction.update));
+      expect((await row('dives', 'new'))?['notes'], 'Mine');
+      expect(result.reverted, 0);
+      expect(result.keptItems.single.changedSince, isTrue);
+      expect(await revertedBy(plan.operationId), isNull);
+    });
+
+    test(
+      'given a cylinder by such a save just after the settle stays',
+      () async {
+        service = ChangeLogRevertService(
+          repository: _SavesAfterSettle(
+            () => db.customStatement(
+              "INSERT INTO dive_tanks (id, dive_id) VALUES ('tank', 'new')",
+            ),
+          ),
+          afterDiveWrites: (_) {},
+        );
+
+        final result = await service.execute(plan, includeChangedSince: false);
+
+        expect(await row('dives', 'new'), isNotNull);
+        expect(await row('dive_tanks', 'tank'), isNotNull);
+        expect(result.kept, 1);
+      },
+    );
+  });
+
+  test('a record its own entry edited after creating it goes', () async {
+    final plan = await planned(
+      await entry([
+        'INSERT INTO dives (id, diver_id, dive_date_time, created_at, '
+            "updated_at) VALUES ('new', 'me', 2000, 0, 0)",
+        "INSERT INTO dive_tanks (id, dive_id) VALUES ('tank', 'new')",
+        "UPDATE dives SET notes = 'Planned' WHERE id = 'new'",
+      ]),
+    );
+
+    final result = await service.execute(plan, includeChangedSince: false);
+
+    expect(result.kept, 0);
+    expect(await row('dives', 'new'), isNull);
+    expect(await revertedBy(plan.operationId), result.operationId);
   });
 
   test('a record edited and then deleted returns as it was before', () async {
@@ -250,4 +323,20 @@ void main() {
     expect(result.reverted, 0);
     expect(result.keptItems.single.block, ChangeLogBlock.alreadyRestored);
   });
+}
+
+/// Runs a save each time the log has settled, as one that lands between that
+/// and the revert's own transaction.
+class _SavesAfterSettle extends ChangeLogRepository {
+  _SavesAfterSettle(this._save);
+
+  final Future<void> Function() _save;
+
+  @override
+  Future<void> settleAll({
+    Duration budget = const Duration(milliseconds: 100),
+  }) async {
+    await super.settleAll(budget: budget);
+    await _save();
+  }
 }

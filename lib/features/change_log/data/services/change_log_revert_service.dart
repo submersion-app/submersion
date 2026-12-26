@@ -349,9 +349,8 @@ class ChangeLogRevertService {
       includeChangedSince: includeChangedSince,
     );
     if (decided.applying.isEmpty) return _nothingReverted(decided.kept);
-    // Whose record a new row belongs to is filled in when it settles, and a
-    // removal goes by that. Not in the transaction: a settle already running
-    // would wait for it while it waited for the settle.
+    // The recheck settles what is new in the transaction that writes. A long
+    // backlog is taken here first, in passes that let other work in between.
     if (!includeChangedSince) await _repository.settleAll();
 
     var removedDocuments = const <Document>[];
@@ -365,7 +364,9 @@ class ChangeLogRevertService {
           if (!includeChangedSince) {
             final dependencies = await ChangeLogDependencyIndex.load(_db);
             decided = await _decide(
-              await _checksWith(dependencies).recheck(plan.items),
+              await _checksWith(
+                dependencies,
+              ).recheck(plan.items, plannedUpTo: plan.newestEventId),
               includeChangedSince: false,
             );
           }

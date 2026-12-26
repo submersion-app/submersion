@@ -5,6 +5,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/change_log/data/repositories/change_log_repository.dart';
 import 'package:submersion/features/change_log/data/services/change_log_dependencies.dart';
 import 'package:submersion/features/change_log/data/services/change_log_record_planner.dart';
+import 'package:submersion/features/change_log/data/services/change_log_settler.dart';
 import 'package:submersion/features/change_log/data/services/change_log_shared_documents.dart';
 import 'package:submersion/features/change_log/domain/entities/change_log_revert_plan.dart';
 
@@ -58,9 +59,17 @@ class ChangeLogRevertChecks {
   /// what changed since: a sync or an edit can land after the plan was made.
   /// What already stands as the revert would leave it drops out, as it does
   /// from a new plan. What the plan held back stays held back.
+  ///
+  /// [plannedUpTo] is the entry's newest event when it was planned
+  /// ([ChangeLogRevertPlan.newestEventId]): a save moments later joins the
+  /// same entry, and only this tells it from what the plan covers.
+  ///
+  /// Runs in the transaction that writes, so nothing can land after it.
   Future<List<ChangeLogRevertItem>> recheck(
-    List<ChangeLogRevertItem> items,
-  ) async {
+    List<ChangeLogRevertItem> items, {
+    required int? plannedUpTo,
+  }) async {
+    await _settle();
     final events = [
       for (final item in items)
         if (item.column == null) item.event,
@@ -79,9 +88,20 @@ class ChangeLogRevertChecks {
       await _planner.planRemovals(
         events,
         releasing: ChangeLogRecordPlanner.releasedLinks(edits),
+        plannedUpTo: plannedUpTo,
       ),
     );
     return assemble(restores: restores, edits: edits, removals: removals);
+  }
+
+  /// Files what was saved up to now under the record it belongs to, which is
+  /// how a removal knows of a new row of its record. By the settler itself:
+  /// [ChangeLogRepository.settleAll] joins a settle already running, which
+  /// waits for the transaction this runs in. A failure is not caught, since
+  /// a removal could then take a row it does not know of.
+  Future<void> _settle() async {
+    final settler = ChangeLogSettler(_db);
+    while (await settler.settle() > 0) {}
   }
 
   /// [item], an edit, as its value stands now, or null when that is already
