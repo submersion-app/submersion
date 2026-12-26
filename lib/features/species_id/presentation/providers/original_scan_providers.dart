@@ -147,13 +147,13 @@ final originalScanLaneProvider =
         target: _ScanService(ref),
         downloads: ref.watch(scanVideoDownloadsProvider),
         isHere: (item) async {
+          if (await originalHereOf(ref, item) != null) return true;
+          if (!hasPlayableOriginal(item)) return false;
           // The player may be downloading this very file: it is waited for
           // rather than fetched twice.
-          if (hasPlayableOriginal(item)) {
-            await ref
-                .read(networkVideoCacheProvider)
-                .finished(networkVideoUrl(item, original: true)!);
-          }
+          await ref
+              .read(networkVideoCacheProvider)
+              .finished(networkVideoUrl(item, original: true)!);
           return await originalHereOf(ref, item) != null;
         },
         open: (item) async {

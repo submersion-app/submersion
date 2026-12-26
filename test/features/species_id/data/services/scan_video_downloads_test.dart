@@ -227,6 +227,27 @@ void main() {
     expect(downloads.failedLast('a1'), isFalse);
   });
 
+  test('an empty answer is no video, and is asked for again', () async {
+    Future<ScanVideoSource> empty() async =>
+        (bytes: const Stream<List<int>>.empty(), length: 0, type: 'video/mp4');
+    expect(await downloads.fetchOriginal('a1', empty), isNull);
+    expect(downloads.originalPathOf('a1'), isNull);
+    expect(
+      await downloads.readerFor('a1', empty)((path) async => path),
+      isNull,
+    );
+    expect(downloads.failedLast('a1'), isTrue);
+    expect(
+      Directory(p.join(root.path, 'videos')).listSync().whereType<File>().where(
+        (f) => p.basename(f.path).startsWith(RegExp('a1|original')),
+      ),
+      isEmpty,
+    );
+
+    final path = await downloads.fetchOriginal('a1', server('a1', [1, 2, 3]));
+    expect(await File(path!).readAsBytes(), [1, 2, 3]);
+  });
+
   test('a server that refuses reads as no file', () async {
     final reader = downloads.readerFor(
       'a1',

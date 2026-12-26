@@ -447,6 +447,28 @@ void main() {
       expect(record.contains(run?.runId), isTrue);
     });
 
+    test('does not wait for the player\'s when an earlier scan left '
+        'one', () async {
+      await downloads.fetchOriginal(
+        'm1',
+        () async =>
+            (bytes: Stream.value([1, 2, 3]), length: 3, type: 'video/mp4'),
+      );
+      final answer = Completer<void>();
+      hold = answer.future;
+      final playing = cache.fileFor(_original);
+      await waitUntil(() async => asked.isNotEmpty);
+
+      await container
+          .read(originalScanLaneProvider.notifier)
+          .ask(item, again: false)
+          .timeout(const Duration(seconds: 10));
+      expect((await run())?.scanComplete, isTrue);
+      expect(cache.isDownloading(_original), isTrue);
+      answer.complete();
+      await playing;
+    });
+
     test('fetches its own when the player gives up the one it waits '
         'for', () async {
       hold = Completer<void>().future;

@@ -250,6 +250,11 @@ class ScanVideoDownloads {
       } finally {
         await sink.close();
       }
+      // A server can answer that all is well and send nothing. Kept, the
+      // empty file would stand for the video from then on.
+      if (await part.length() == 0) {
+        throw http.ClientException('No video: the answer was empty');
+      }
       final path = p.join(
         root,
         '$name${_extensionFor(source.type, extension)}',
