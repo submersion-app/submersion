@@ -28,7 +28,7 @@ import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
 import '../../../lake_map/presentation/lake_map_fixtures.dart';
 import '../../../site_scape/presentation/site_terrain_pane_test_support.dart'
-    show readyState;
+    show noLake, readyState;
 
 const _site = DiveSite(id: 'site-1', name: 'Salt Pier');
 
@@ -66,6 +66,7 @@ void main() {
               source: PathOverlaySource.dive,
               isolatePaths: true,
             )).overrideWith((ref) async => null),
+            noLake,
             // No measured route: the dive stays in the site's seascape.
             spatialReckonedPathProvider('d1').overrideWith((ref) async => null),
           ],
@@ -136,6 +137,7 @@ void main() {
               durationSeconds: 600,
             ),
           ),
+          noLake,
           // The standalone scene must not even be asked for.
           spatialGeometryProvider(
             'd1',
@@ -159,7 +161,7 @@ void main() {
       'seascape has no terrain either, falls back to the standalone view', (
     tester,
   ) async {
-    final overrides = await getBaseOverrides();
+    final overrides = await getBaseOverrides(lakePack: lakeManifest());
     final water = lakeWater();
     await tester.pumpWidget(
       testApp(
@@ -185,7 +187,6 @@ void main() {
           ),
           lakeActivePathProvider.overrideWith((ref, request) async => null),
           lakePackManifestProvider.overrideWith((ref) async => lakeManifest()),
-          lakeCoverage(lakeManifest()),
           lakeTileRepositoryProvider.overrideWith(
             (ref) async =>
                 LakeTileRepository(cache: LakeTileCache(Directory.systemTemp)),
@@ -265,6 +266,7 @@ void main() {
               siteId: 'site-1',
               isolatePaths: true,
             )).overrideWith((ref) async => const SiteSeascapeNoCoordinates()),
+            noLake,
           ],
           child: const SpatialSitePage(diveId: 'd1'),
         ),

@@ -817,8 +817,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   catalogueId: state.pathParameters['catalogueId']!,
                 ),
               ),
-              // The 3D lake map (issue #5327), built behind the LAKE_MAP
-              // flag and never in a browser. Before ':siteId', which would
+              // The 3D lake map (issue #5327), never in a browser or a
+              // build with LAKE_MAP=false. Before ':siteId', which would
               // otherwise read "lakes" as a site id.
               GoRoute(
                 path: 'lakes',

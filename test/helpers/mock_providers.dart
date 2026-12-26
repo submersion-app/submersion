@@ -46,6 +46,7 @@ import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.d
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tissue_color_schemes.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/media/data/services/subscription_poller_scheduler.dart';
 import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
@@ -77,6 +78,8 @@ import 'package:submersion/core/services/nearby/nearby_link_manager.dart';
 import 'package:submersion/features/settings/presentation/providers/nearby_providers.dart';
 import 'package:submersion/core/constants/profile_zoom_mode.dart';
 
+import '../features/lake_map/presentation/lake_map_fixtures.dart'
+    show lakeCoverage;
 import '../support/fake_nearby_link_manager.dart';
 
 typedef Override = riverpod.Override;
@@ -1134,6 +1137,7 @@ Future<List<Override>> getBaseOverrides({
   int accountsNeedingSignIn = 0,
   int sharedLibraryCount = 0,
   DateTime? sharedLibraryLastSync,
+  LakePackManifest? lakePack,
 }) async {
   SharedPreferences.setMockInitialValues({});
   final prefs = await SharedPreferences.getInstance();
@@ -1142,6 +1146,10 @@ Future<List<Override>> getBaseOverrides({
     // No sample logbook is reachable unless a test says so: the real manifest
     // fetch would reach the network (demo mode, issue #3708).
     demoAvailabilityProvider.overrideWith((ref) async => demoPackage),
+    // No lake is known unless a test passes its pack. Every native build
+    // offers the lake map (issue #6183), and the real coverage reads files a
+    // page would wait for, then fetches the published release.
+    lakeCoverage(lakePack),
     sharedPreferencesProvider.overrideWithValue(prefs),
     settingsProvider.overrideWith(
       (ref) =>

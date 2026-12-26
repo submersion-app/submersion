@@ -14,6 +14,7 @@ import 'package:submersion/features/site_scape/presentation/site_terrain_pane.da
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../helpers/mock_providers.dart' show Override;
+import 'site_terrain_pane_test_support.dart' show noLake;
 
 class _TestSettingsNotifier extends StateNotifier<AppSettings>
     implements SettingsNotifier {
@@ -79,6 +80,7 @@ Widget _app(
       ),
       // The lake pack is known (or not used): nothing is loading.
       lakePackPendingProvider.overrideWithValue(lakePack),
+      noLake,
       ...overrides,
     ],
     child: MaterialApp(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/bathymetry/application/bathymetry_providers.dart';
+import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/maps/data/services/tile_cache_service.dart';
 import 'package:submersion/features/maps/presentation/pages/offline_maps_page.dart';
 import 'package:submersion/features/maps/presentation/providers/offline_map_providers.dart';
@@ -42,6 +43,8 @@ void main() {
             );
           }),
           bathymetryRepositoryProvider.overrideWithValue(null),
+          lakeTileCacheProvider.overrideWith((ref) async => null),
+          lakeOfflineStoreProvider.overrideWith((ref) async => null),
           swissBathyTileCacheRepositoryProvider.overrideWithValue(null),
           knownDiveSiteLocationsProvider.overrideWith((ref) async => const []),
         ],

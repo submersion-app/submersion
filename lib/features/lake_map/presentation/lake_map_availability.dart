@@ -6,9 +6,10 @@ import 'package:submersion/features/lake_map/application/lake_tile_providers.dar
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 
-/// The 3D lake map is built behind a compile-time flag while it is new
-/// (issue #5327): `flutter run --dart-define=LAKE_MAP=true`.
-const lakeMapFlag = bool.fromEnvironment('LAKE_MAP');
+/// The 3D lake map (issue #5327) is in every native build (issue #6183).
+/// While it is new, a build can still leave it out:
+/// `flutter run --dart-define=LAKE_MAP=false`.
+const lakeMapFlag = bool.fromEnvironment('LAKE_MAP', defaultValue: true);
 
 /// Whether this build offers the 3D lake map at all. Never on the web: the
 /// lake pack's release assets send no CORS headers. A native device without
@@ -17,7 +18,7 @@ const lakeMapFlag = bool.fromEnvironment('LAKE_MAP');
 bool get lakeMapOffered => lakeMapFlag && !kIsWeb;
 
 /// [lakeMapOffered] for widgets that decide on it at runtime, so a test can
-/// switch the lake map on without the compile-time flag.
+/// switch the lake map on or off without the compile-time flag.
 final lakeMapOfferedProvider = Provider<bool>((ref) => lakeMapOffered);
 
 /// Set once a lake view found that this device cannot draw it (no Flutter

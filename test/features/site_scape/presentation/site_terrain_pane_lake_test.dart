@@ -79,7 +79,11 @@ void main() {
   testWidgets('a site in a pack lake opens in the lake renderer, and a '
       'device without Flutter GPU falls back to the seascape', (tester) async {
     await tester.pumpWidget(
-      page(readyState(), extraOverrides: await lakeOverrides(inLake: true)),
+      page(
+        readyState(),
+        ownLake: true,
+        extraOverrides: await lakeOverrides(inLake: true),
+      ),
     );
     await tester.pump();
     await tester.pump();
@@ -105,6 +109,7 @@ void main() {
     await tester.pumpWidget(
       page(
         readyState(),
+        ownLake: true,
         extraOverrides: [
           ...await lakeOverrides(inLake: true),
           lakeTerrainUnavailableProvider.overrideWith((ref, id) => true),
@@ -138,6 +143,7 @@ void main() {
       await tester.pumpWidget(
         page(
           readyState(),
+          ownLake: true,
           extraOverrides: await lakeOverrides(
             inLake: true,
             copy: copy,
@@ -230,6 +236,7 @@ void main() {
         await tester.pumpWidget(
           page(
             readyState(),
+            ownLake: true,
             extraOverrides: await lakeOverrides(
               inLake: true,
               coverage: lakeLocatorProvider.overrideWith(
@@ -325,7 +332,11 @@ void main() {
 
   testWidgets('a site in no pack lake keeps the seascape', (tester) async {
     await tester.pumpWidget(
-      page(readyState(), extraOverrides: await lakeOverrides(inLake: false)),
+      page(
+        readyState(),
+        ownLake: true,
+        extraOverrides: await lakeOverrides(inLake: false),
+      ),
     );
     await tester.pump();
     await tester.pump();
@@ -339,7 +350,11 @@ void main() {
     // known not to draw.
     withRendererLoading();
     await tester.pumpWidget(
-      page(readyState(), extraOverrides: await lakeOverrides(inLake: true)),
+      page(
+        readyState(),
+        ownLake: true,
+        extraOverrides: await lakeOverrides(inLake: true),
+      ),
     );
     await tester.pump();
     await tester.pump();
@@ -384,6 +399,7 @@ void main() {
           readyState(),
           playbackContext: DivePlaybackContext(diveId),
           leadingActions: leadingActions,
+          ownLake: true,
           extraOverrides: [
             ...await lakeOverrides(inLake: true),
             lakeActivePathProvider.overrideWith((ref, request) async {
