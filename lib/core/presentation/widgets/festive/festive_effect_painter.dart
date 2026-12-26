@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/festive/festive_motif.dart';
 import 'package:submersion/core/presentation/widgets/festive/festive_glyphs.dart';
+import 'package:submersion/core/presentation/widgets/festive/festive_swim.dart';
 
 /// Draws [motif] as one still mark centred on the origin, for an icon.
 void paintFestiveMark(Canvas canvas, FestiveMotif motif, double r) {
@@ -165,8 +166,8 @@ class FestiveEffectPainter extends CustomPainter {
           FestiveGlyphs.nineCandles(canvas, s, a, flicker);
         });
       case FestiveMotif.oceanDay:
-        _swim(canvas, size, r * 0.7, (i, s, a) {
-          i % 5 == 0
+        _swim(canvas, size, r * 0.7, isSlow: _isTurtle, (i, s, a) {
+          _isTurtle(i)
               ? FestiveGlyphs.turtle(
                   canvas,
                   s * 1.7,
@@ -182,6 +183,10 @@ class FestiveEffectPainter extends CustomPainter {
         });
     }
   }
+
+  static bool _isTurtle(int i) => i % 5 == 0;
+
+  static bool _isJellyfish(int i) => i == 2 || i == 6;
 
   static Color _fishColor(int i) =>
       const [Color(0xFFFFCC80), Color(0xFFFFF176), Color(0xFFFFFFFF)][i % 3];
@@ -329,17 +334,57 @@ class FestiveEffectPainter extends CustomPainter {
     Canvas canvas,
     Size size,
     double r,
-    void Function(int i, double r, double a) draw,
-  ) {
+    void Function(int i, double r, double a) draw, {
+    bool Function(int i)? isSlow,
+  }) {
+    // Room for the largest to be out of sight at either end.
+    final margin = r * 3;
     for (var i = 0; i < _count(size); i++) {
       final spot = _spots[i];
-      final span = size.width + r * 6;
-      final x = (spot.x * span + animationValue * 0.35 * span) % span - r * 3;
-      final y =
-          size.height * (0.2 + 0.6 * ((spot.phase * 5) % 1.0)) +
-          math.sin((animationValue * 2 + spot.phase) * 2 * math.pi) * 3;
-      _at(canvas, x, y, 0, () => draw(i, r * spot.scale, _alphaAt(x, size)));
+      if (_isJellyfish(i)) {
+        _hover(canvas, size, r * 1.2, spot, i == 2);
+        continue;
+      }
+      final pose = swimPose(
+        index: i,
+        time: animationValue,
+        start: spot.x,
+        seed: spot.phase,
+        slow: isSlow?.call(i) ?? false,
+      );
+      final x = pose.across * (size.width + margin * 2) - margin;
+      _at(canvas, x, pose.down * size.height, pose.tilt, () {
+        // Never quite edge on, which would leave nothing to draw.
+        final facing = pose.facing.abs() < 0.1 ? 0.1 : pose.facing;
+        canvas.scale(facing, 1);
+        draw(i, r * spot.scale, _alphaAt(x, size));
+      });
     }
+  }
+
+  void _hover(Canvas canvas, Size size, double r, _Spot spot, bool pink) {
+    // The pink one, the only one on a phone, hangs beside the logo, clear of
+    // the text; the other in the open water between.
+    final place = switch (pink) {
+      true => size.width < 600 ? 0.79 : 0.86,
+      false => 0.46,
+    };
+    final pose = jellyfishPose(
+      time: animationValue,
+      start: textSide == TextDirection.rtl ? 1 - place : place,
+      seed: spot.phase,
+    );
+    final x = pose.across * size.width;
+    _at(canvas, x, pose.down * size.height, pose.tilt, () {
+      FestiveGlyphs.jellyfish(
+        canvas,
+        r * (0.6 + 0.4 * spot.scale),
+        _alphaAt(x, size),
+        pink ? const Color(0xFFFF9EC4) : const Color(0xFFC7B2FF),
+        pose.squeeze,
+        pose.sway,
+      );
+    });
   }
 
   void _waves(Canvas canvas, Size size, double r) {

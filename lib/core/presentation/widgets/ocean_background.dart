@@ -8,6 +8,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:submersion/core/festive/festive_motif.dart';
 import 'package:submersion/core/presentation/widgets/festive/festive_effect_painter.dart';
 import 'package:submersion/core/presentation/widgets/frame_budget_watch.dart';
+import 'package:submersion/core/presentation/widgets/ocean_clock.dart';
 
 /// Specification for a single animated bubble.
 class BubbleSpec {
@@ -93,6 +94,10 @@ class _OceanBackgroundState extends State<OceanBackground>
   /// Animation position in cycles, read by the painter.
   final _animationValue = ValueNotifier<double>(0);
 
+  /// The same position for drawings in the child, null once nothing may move,
+  /// so that none of them stays on screen half way.
+  final _childTime = ValueNotifier<double?>(null);
+
   /// Drives repaints at [_frameInterval]. A vsync ticker would request a frame
   /// on every display refresh (60 to 120 times a second) for bubbles that take
   /// seconds to rise, keeping an idle app busy (#3044).
@@ -159,6 +164,7 @@ class _OceanBackgroundState extends State<OceanBackground>
       _frameTimer?.cancel();
       _frameTimer = null;
       _stopwatch.stop();
+      if (_disableAnimations || _frameBudget.tripped) _childTime.value = null;
     }
   }
 
@@ -182,6 +188,7 @@ class _OceanBackgroundState extends State<OceanBackground>
   void _onFrame() {
     _animationValue.value =
         _stopwatch.elapsedMicroseconds / (_cyclePeriod * 1000000);
+    _childTime.value = _animationValue.value;
   }
 
   @override
@@ -191,6 +198,7 @@ class _OceanBackgroundState extends State<OceanBackground>
     _frameTimer?.cancel();
     _stopwatch.stop();
     _animationValue.dispose();
+    _childTime.dispose();
     super.dispose();
   }
 
@@ -257,7 +265,7 @@ class _OceanBackgroundState extends State<OceanBackground>
                 ),
               ),
             ),
-            widget.child,
+            OceanClock(time: _childTime, child: widget.child),
           ],
         ),
       ),

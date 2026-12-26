@@ -23,4 +23,10 @@ enum FestiveMotif {
   /// and not "today".
   bool get isApproximate =>
       this == eidAlFitr || this == eidAlAdha || this == diwali;
+
+  /// The days of the sea, when a shark comes for the logo.
+  bool get isSea => this == oceanDay || this == marineDay;
+
+  /// The days it snows, also on the logo.
+  bool get isSnowy => this == christmas || this == orthodoxChristmas;
 }

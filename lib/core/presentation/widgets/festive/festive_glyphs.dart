@@ -333,6 +333,63 @@ abstract final class FestiveGlyphs {
     }
   }
 
+  /// A jellyfish hanging upright. [squeeze] runs from 0, its bell spread, to 1,
+  /// its bell drawn together; [sway] from -1 to 1 bends its tentacles.
+  static void jellyfish(
+    Canvas canvas,
+    double r,
+    double a,
+    Color c,
+    double squeeze,
+    double sway,
+  ) {
+    final wide = r * (0.85 - 0.22 * squeeze);
+    final top = -r * (0.75 + 0.15 * squeeze);
+    final thin = _line(c, a * 0.9, math.max(0.9, r * 0.06));
+    for (var i = 0; i < 5; i++) {
+      final from = (i - 2) / 2.4;
+      final length = r * (0.95 + 0.25 * (i.isEven ? 1 : 0) + 0.2 * squeeze);
+      final bend = r * 0.2 * sway * (i.isEven ? 1 : -1);
+      canvas.drawPath(
+        Path()
+          ..moveTo(from * wide, 0)
+          ..cubicTo(
+            from * wide + bend,
+            length * 0.35,
+            from * wide * 0.8 - bend,
+            length * 0.7,
+            from * wide * 0.8 + r * 0.12 * sway,
+            length,
+          ),
+        thin,
+      );
+    }
+    final bell = Path()
+      ..moveTo(-wide, 0)
+      ..cubicTo(-wide, top * 1.25, wide, top * 1.25, wide, 0);
+    const scallops = 4;
+    for (var i = 0; i < scallops; i++) {
+      final step = wide * 2 / scallops;
+      bell.quadraticBezierTo(
+        wide - step * (i + 0.5),
+        r * 0.2,
+        wide - step * (i + 1),
+        0,
+      );
+    }
+    bell.close();
+    canvas.drawPath(bell, _fill(c, a * 0.9));
+    // Light through the bell.
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(-wide * 0.25, top * 0.5),
+        width: wide * 0.7,
+        height: r * 0.32,
+      ),
+      _fill(const Color(0xFFFFFFFF), a * 0.45),
+    );
+  }
+
   /// One scale of the Japanese wave pattern: nested half circles standing on
   /// the origin.
   static void waveScale(Canvas canvas, double r, double a) {

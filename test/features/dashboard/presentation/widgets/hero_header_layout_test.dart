@@ -2,9 +2,12 @@ import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/festive/festive_calendar.dart';
+import 'package:submersion/core/presentation/widgets/festive/logo_shark.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/hero_header.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/hero_logo_shark.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/hero_search_button.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/hero_snowy_logo.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
@@ -113,6 +116,37 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+
+    testWidgets('what happens to the logo leaves it a button', (tester) async {
+      addTearDown(applyGlobalTestDefaults);
+      FestiveCalendar.enabled = true;
+      for (final (day, comes) in [
+        (DateTime(2027, 6, 8), true),
+        (DateTime(2027, 7, 19), true),
+        (DateTime(2027, 12, 25), false),
+        (DateTime(2027, 1, 7), false),
+      ]) {
+        await withClock(Clock.fixed(day), () => pumpBanner(tester, width: 390));
+        expect(
+          find.byType(HeroEdibleLogo),
+          comes ? findsOneWidget : findsNothing,
+        );
+        expect(
+          find.byType(HeroSnowyLogo),
+          comes ? findsNothing : findsOneWidget,
+        );
+        final sharks = find.byWidgetPredicate(
+          (w) => w is CustomPaint && w.painter is LogoSharkPainter,
+        );
+        // One behind the content and one in front of it.
+        expect(sharks, comes ? findsNWidgets(2) : findsNothing);
+        await tester.tap(find.byTooltip('About Submersion'));
+        await tester.pump(const Duration(seconds: 1));
+        expect(tester.takeException(), isNull);
+        expect(find.byType(Dialog), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
 
     // Below a 960 point row the greeting shares the row with the stats, a
     // third to two thirds, so the stats are not squeezed to a sliver.
