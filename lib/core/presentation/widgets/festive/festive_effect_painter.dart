@@ -95,7 +95,7 @@ class FestiveEffectPainter extends CustomPainter {
     final r = (size.height * 0.24).clamp(12.0, 40.0);
     switch (motif) {
       case FestiveMotif.newYear:
-        _burst(canvas, size, r * 1.3);
+        _burst(canvas, size, r * 2);
       case FestiveMotif.christmas:
         _drift(canvas, size, r * 0.75, down: true, (i, s, a) {
           FestiveGlyphs.snowflake(canvas, s, a);
@@ -254,31 +254,60 @@ class FestiveEffectPainter extends CustomPainter {
     }
   }
 
+  /// Rockets that climb from the bottom edge, slow down and go off.
   void _burst(Canvas canvas, Size size, double r) {
     const colors = [
       FestiveGlyphs.gold,
-      Color(0xFFFF8A80),
-      Color(0xFFFFFFFF),
-      Color(0xFFB39DDB),
+      Color(0xFFFF5252),
+      Color(0xFF69F0AE),
+      Color(0xFF40C4FF),
+      Color(0xFFEA80FC),
     ];
     for (var i = 0; i < _count(size); i++) {
       final spot = _spots[i];
-      final open = (animationValue * spot.speed * 3 + spot.phase) % 1.0;
-      _at(
-        canvas,
-        _place(spot.x, size),
-        size.height * (0.25 + 0.45 * ((spot.phase * 7) % 1.0)),
-        0,
-        () => FestiveGlyphs.firework(
-          canvas,
-          r * spot.scale,
-          _alphaAt(_place(spot.x, size), size),
-          colors[i % colors.length],
-          open,
-        ),
-      );
+      final cycle = animationValue * (0.8 + spot.speed) * 1.6 + spot.phase * 3;
+      final part = cycle % 1.0;
+      // Never twice in the same place or colour.
+      final round = cycle.floor();
+      final odd = ((round + i) * 0.618) % 1.0;
+      final color = colors[(round + i) % colors.length];
+      final x = _place(spot.x, size) + (odd - 0.5) * size.width * 0.07;
+      final top = size.height * (0.28 + 0.25 * odd);
+      // Brighter than the drawings that stay, as each is gone in a moment.
+      final a = math.min(1.0, _alphaAt(x, size) * 2);
+      if (part < _climbs) {
+        double y(double t) =>
+            size.height + r - (size.height + r - top) * t * (2 - t);
+        final t = part / _climbs;
+        for (var k = 1; k <= 8; k++) {
+          final before = t - k * 0.035;
+          if (before < 0) break;
+          canvas.drawCircle(
+            Offset(x + math.sin(k * 2.1 + part * 90) * k * 0.22, y(before)),
+            r * 0.075 * (1 - k / 10),
+            Paint()
+              ..color = FestiveGlyphs.gold.withValues(alpha: a * (1 - k / 9)),
+          );
+        }
+        _at(canvas, x, y(t), -math.pi / 2, () {
+          FestiveGlyphs.rocket(canvas, r * 0.34, a, color, part * 60);
+        });
+      } else {
+        _at(canvas, x, top, 0, () {
+          FestiveGlyphs.explosion(
+            canvas,
+            r * (0.7 + 0.3 * spot.scale),
+            a,
+            color,
+            colors[(round + i + 2) % colors.length],
+            (part - _climbs) / (1 - _climbs),
+          );
+        });
+      }
     }
   }
+
+  static const _climbs = 0.38;
 
   void _hang(
     Canvas canvas,

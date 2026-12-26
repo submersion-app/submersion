@@ -2,9 +2,11 @@ import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/festive/festive_calendar.dart';
+import 'package:submersion/core/presentation/widgets/festive/logo_rocket.dart';
 import 'package:submersion/core/presentation/widgets/festive/logo_shark.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/hero_header.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/hero_logo_rocket.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/hero_logo_shark.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/hero_search_button.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/hero_snowy_logo.dart';
@@ -120,26 +122,32 @@ void main() {
     testWidgets('what happens to the logo leaves it a button', (tester) async {
       addTearDown(applyGlobalTestDefaults);
       FestiveCalendar.enabled = true;
-      for (final (day, comes) in [
-        (DateTime(2027, 6, 8), true),
-        (DateTime(2027, 7, 19), true),
-        (DateTime(2027, 12, 25), false),
-        (DateTime(2027, 1, 7), false),
+      for (final (day, logo) in [
+        (DateTime(2027, 6, 8), HeroEdibleLogo),
+        (DateTime(2027, 7, 19), HeroEdibleLogo),
+        (DateTime(2027, 12, 25), HeroSnowyLogo),
+        (DateTime(2027, 1, 7), HeroSnowyLogo),
+        (DateTime(2028), HeroBlastLogo),
+        (DateTime(2027, 8, 20), null),
       ]) {
         await withClock(Clock.fixed(day), () => pumpBanner(tester, width: 390));
+        for (final type in [HeroEdibleLogo, HeroSnowyLogo, HeroBlastLogo]) {
+          expect(
+            find.byType(type),
+            type == logo ? findsOneWidget : findsNothing,
+          );
+        }
+        Finder painted<T>() =>
+            find.byWidgetPredicate((w) => w is CustomPaint && w.painter is T);
+        // One shark behind the content and one in front of it.
         expect(
-          find.byType(HeroEdibleLogo),
-          comes ? findsOneWidget : findsNothing,
+          painted<LogoSharkPainter>(),
+          logo == HeroEdibleLogo ? findsNWidgets(2) : findsNothing,
         );
         expect(
-          find.byType(HeroSnowyLogo),
-          comes ? findsNothing : findsOneWidget,
+          painted<LogoRocketPainter>(),
+          logo == HeroBlastLogo ? findsOneWidget : findsNothing,
         );
-        final sharks = find.byWidgetPredicate(
-          (w) => w is CustomPaint && w.painter is LogoSharkPainter,
-        );
-        // One behind the content and one in front of it.
-        expect(sharks, comes ? findsNWidgets(2) : findsNothing);
         await tester.tap(find.byTooltip('About Submersion'));
         await tester.pump(const Duration(seconds: 1));
         expect(tester.takeException(), isNull);

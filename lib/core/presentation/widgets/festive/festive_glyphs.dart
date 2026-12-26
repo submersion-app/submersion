@@ -49,6 +49,108 @@ abstract final class FestiveGlyphs {
     }
   }
 
+  /// A rocket flying to the right, [flicker] driving the flame behind it.
+  static void rocket(
+    Canvas canvas,
+    double r,
+    double a,
+    Color c,
+    double flicker,
+  ) {
+    final fire = r * (0.9 + 0.25 * math.sin(flicker * 5));
+    for (final (length, wide, color) in [
+      (fire, 0.3, flame),
+      (fire * 0.6, 0.17, const Color(0xFFFFF9C4)),
+    ]) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(-r * 0.6, -r * wide)
+          ..quadraticBezierTo(
+            -r * 0.6 - length * 0.5,
+            -r * wide,
+            -r * 0.6 - length,
+            0,
+          )
+          ..quadraticBezierTo(
+            -r * 0.6 - length * 0.5,
+            r * wide,
+            -r * 0.6,
+            r * wide,
+          )
+          ..close(),
+        _fill(color, a),
+      );
+    }
+    // The stick it is planted by.
+    canvas.drawLine(
+      Offset(-r * 0.5, r * 0.34),
+      Offset(-r * 1.7, r * 0.34),
+      _line(const Color(0xFFBCAAA4), a, math.max(0.8, r * 0.1)),
+    );
+    final body = Rect.fromLTRB(-r * 0.6, -r * 0.3, r * 0.5, r * 0.3);
+    canvas.drawRect(body, _fill(c, a));
+    for (final x in const [-0.35, 0.1]) {
+      canvas.drawRect(
+        Rect.fromLTWH(r * x, body.top, r * 0.17, body.height),
+        _fill(Colors.white, a),
+      );
+    }
+    canvas.drawPath(
+      Path()
+        ..moveTo(r * 0.5, -r * 0.42)
+        ..lineTo(r * 1.1, 0)
+        ..lineTo(r * 0.5, r * 0.42)
+        ..close(),
+      _fill(gold, a),
+    );
+  }
+
+  /// A rocket going off: a flash, then streaks shooting out in two colours
+  /// that slow down, sink and die away as [open] runs from 0 to 1.
+  static void explosion(
+    Canvas canvas,
+    double r,
+    double a,
+    Color c,
+    Color inner,
+    double open,
+  ) {
+    if (open < 0.25) {
+      glow(canvas, Offset.zero, r * 1.5, Colors.white, a * (1 - open * 4));
+    }
+    glow(canvas, Offset.zero, r * 1.3, c, a * 0.45 * (1 - open));
+    final out = Curves.easeOutCubic.transform(open);
+    final tail = Curves.easeOutCubic.transform(math.max(0, open - 0.22));
+    final fade = a * (1 - open * open * open);
+    void ring(int rays, double reach, Color color, double turn) {
+      final line = _line(color, fade, math.max(1.2, r * 0.07));
+      for (var i = 0; i < rays; i++) {
+        final way = Offset.fromDirection(
+          turn + i * 2 * math.pi / rays,
+          reach * (i.isEven ? 1 : 0.82),
+        );
+        final tip = way * out + Offset(0, r * 0.35 * open * open);
+        canvas.drawLine(
+          way * tail + Offset(0, r * 0.25 * open * open),
+          tip,
+          line,
+        );
+        // The tips crackle before they go out.
+        final spark = open < 0.5 || (i + (open * 24).floor()).isEven;
+        if (spark) {
+          canvas.drawCircle(
+            tip,
+            math.max(1, r * 0.05),
+            _fill(Color.lerp(color, Colors.white, 0.5)!, fade),
+          );
+        }
+      }
+    }
+
+    ring(16, r, c, 0);
+    ring(10, r * 0.6, inner, 0.3);
+  }
+
   /// One burst of fireworks, opening as [open] runs from 0 to 1.
   static void firework(
     Canvas canvas,
