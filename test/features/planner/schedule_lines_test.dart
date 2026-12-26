@@ -187,21 +187,89 @@ void main() {
         _row(PlanScheduleRowKind.level, 30, 20 * 60, 20 * 60),
         _row(PlanScheduleRowKind.ascent, 27, 20 * 60 + 20, 20),
         _row(kind, 27, 20 * 60 + 20, 0),
-        _row(PlanScheduleRowKind.ascent, 9, 22 * 60 + 20, 120),
+        _row(PlanScheduleRowKind.ascent, 9, 23 * 60, 160),
       ]);
       expect(lines.map((l) => l.runtimeMinutes), [
         20,
         21,
         21,
-        22,
+        23,
       ], reason: '$kind');
       expect(lines.map((l) => l.durationMinutes), [
         20,
         1,
         0,
-        1,
+        2,
       ], reason: '$kind');
     }
+  });
+
+  group('a leg after one of seconds', () {
+    test('keeps its own minutes, and the short leg shares the one before', () {
+      // 20 s up from 20:00 would print 21, and leave 2:00 to 22:20 only one.
+      for (final kind in [
+        PlanScheduleRowKind.ascent,
+        PlanScheduleRowKind.descent,
+      ]) {
+        final lines = scheduleLines([
+          _row(PlanScheduleRowKind.level, 30, 20 * 60, 20 * 60),
+          _row(kind, 27, 20 * 60 + 20, 20),
+          _row(PlanScheduleRowKind.level, 27, 20 * 60 + 20, 0),
+          _row(kind, 9, 22 * 60 + 20, 120),
+        ]);
+        expect(lines.map((l) => l.runtimeMinutes), [
+          20,
+          20,
+          20,
+          22,
+        ], reason: '$kind');
+        expect(lines.map((l) => l.durationMinutes), [
+          20,
+          0,
+          0,
+          2,
+        ], reason: '$kind');
+      }
+    });
+
+    test(
+      'takes the minute from the bottom where that ends late in its own',
+      () {
+        // The bottom ends at 20:40, so it can print 20 and the short leg 21.
+        final lines = scheduleLines([
+          _row(PlanScheduleRowKind.level, 30, 20 * 60 + 40, 20 * 60 + 40),
+          _row(PlanScheduleRowKind.ascent, 27, 21 * 60, 20),
+          _row(PlanScheduleRowKind.ascent, 9, 23 * 60, 120),
+        ]);
+        expect(lines.map((l) => l.runtimeMinutes), [20, 21, 23]);
+        expect(lines.map((l) => l.durationMinutes), [20, 1, 2]);
+      },
+    );
+
+    test('prints a minute late when no line before it can give way', () {
+      // Two stops end in minute 19, so the second already prints 20. The leg
+      // ends at 21:05, and 21 would leave its 2:00 one minute.
+      final lines = scheduleLines([
+        _row(PlanScheduleRowKind.stop, 12, 18 * 60 + 40, 18 * 60 + 40),
+        _row(PlanScheduleRowKind.stop, 9, 19 * 60 + 5, 25),
+        _row(PlanScheduleRowKind.ascent, 3, 21 * 60 + 5, 120),
+        _row(PlanScheduleRowKind.stop, 3, 25 * 60, 235),
+      ]);
+      expect(lines.map((l) => l.runtimeMinutes), [19, 20, 22, 25]);
+      expect(lines.map((l) => l.durationMinutes), [19, 1, 2, 3]);
+    });
+
+    test('never leaves the first line of the dive without a minute', () {
+      // The first descent has no line before it to share a minute with, so
+      // the long leg prints a minute late instead.
+      final lines = scheduleLines([
+        _row(PlanScheduleRowKind.descent, 15, 50, 50),
+        _row(PlanScheduleRowKind.level, 15, 60, 10),
+        _row(PlanScheduleRowKind.descent, 45, 3 * 60, 120),
+      ]);
+      expect(lines.map((l) => l.runtimeMinutes), [1, 2, 4]);
+      expect(lines.map((l) => l.durationMinutes), [1, 1, 2]);
+    });
   });
 
   test('lines that end together give way to a short stop together', () {
