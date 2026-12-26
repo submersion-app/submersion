@@ -351,6 +351,100 @@ void main() {
       });
     });
 
+    group('energy export', () {
+      test('requests write access for workouts and active energy', () async {
+        when(mockHealth.configure()).thenAnswer((_) async {});
+        when(
+          mockHealth.requestAuthorization(
+            any,
+            permissions: anyNamed('permissions'),
+          ),
+        ).thenAnswer((_) async => true);
+
+        expect(await service.requestEnergyWritePermissions(), isTrue);
+
+        final requested = verify(
+          mockHealth.requestAuthorization(
+            captureAny,
+            permissions: captureAnyNamed('permissions'),
+          ),
+        ).captured;
+        expect(requested.first as List<HealthDataType>, [
+          HealthDataType.WORKOUT,
+          HealthDataType.ACTIVE_ENERGY_BURNED,
+        ]);
+        expect(requested[1] as List<HealthDataAccess>, [
+          HealthDataAccess.WRITE,
+          HealthDataAccess.WRITE,
+        ]);
+      });
+
+      test('writes a positive, ordered underwater workout', () async {
+        when(
+          mockHealth.writeWorkoutDataUUID(
+            activityType: anyNamed('activityType'),
+            start: anyNamed('start'),
+            end: anyNamed('end'),
+            totalEnergyBurned: anyNamed('totalEnergyBurned'),
+            totalEnergyBurnedUnit: anyNamed('totalEnergyBurnedUnit'),
+            title: anyNamed('title'),
+            recordingMethod: anyNamed('recordingMethod'),
+          ),
+        ).thenAnswer((_) async => 'owned-workout');
+
+        final start = DateTime.utc(2026, 1, 1, 9);
+        final end = start.add(const Duration(hours: 1));
+        expect(
+          await service.writeDiveEnergyWorkout(
+            start: start,
+            end: end,
+            activeKilocalories: 275.6,
+          ),
+          'owned-workout',
+        );
+        verify(
+          mockHealth.writeWorkoutDataUUID(
+            activityType: HealthWorkoutActivityType.UNDERWATER_DIVING,
+            start: start,
+            end: end,
+            totalEnergyBurned: 276,
+            totalEnergyBurnedUnit: HealthDataUnit.KILOCALORIE,
+            title: 'Submersion dive',
+            recordingMethod: RecordingMethod.manual,
+          ),
+        ).called(1);
+      });
+
+      test('refuses invalid writes and only deletes a returned UUID', () async {
+        expect(
+          await service.writeDiveEnergyWorkout(
+            start: DateTime(2026, 1, 1, 10),
+            end: DateTime(2026, 1, 1, 9),
+            activeKilocalories: 100,
+          ),
+          isNull,
+        );
+        expect(await service.deleteOwnedDiveEnergyWorkout(''), isFalse);
+
+        when(
+          mockHealth.deleteByUUID(
+            uuid: anyNamed('uuid'),
+            type: anyNamed('type'),
+          ),
+        ).thenAnswer((_) async => true);
+        expect(
+          await service.deleteOwnedDiveEnergyWorkout('owned-workout'),
+          isTrue,
+        );
+        verify(
+          mockHealth.deleteByUUID(
+            uuid: 'owned-workout',
+            type: HealthDataType.WORKOUT,
+          ),
+        ).called(1);
+      });
+    });
+
     group('fetchDives', () {
       /// Stub every per-type query the service issues.
       void stubReads({
@@ -783,6 +877,65 @@ void main() {
         expect(dive.avgDepth, closeTo(11.5, 0.001));
       });
 
+      test(
+        'preserves workout active energy as imported kilocalories',
+        () async {
+          stubStatus(true);
+          stubReads(
+            workouts: [
+              _workoutPoint(
+                uuid: 'dive-energy-uuid',
+                startTime: DateTime(2024, 1, 15, 9, 0),
+                endTime: DateTime(2024, 1, 15, 10, 0),
+                activityType: HealthWorkoutActivityType.UNDERWATER_DIVING,
+                totalEnergyBurned: 275,
+              ),
+            ],
+          );
+
+          final result = await service.fetchDives(
+            startDate: DateTime(2024, 1, 1),
+            endDate: DateTime(2024, 1, 31),
+          );
+
+          expect(result.single.activeEnergyKcal, 275);
+        },
+      );
+
+      test('converts joules and accepts large calories', () async {
+        stubStatus(true);
+        stubReads(
+          workouts: [
+            _workoutPoint(
+              uuid: 'dive-energy-joules',
+              startTime: DateTime(2024, 1, 15, 9),
+              endTime: DateTime(2024, 1, 15, 10),
+              activityType: HealthWorkoutActivityType.UNDERWATER_DIVING,
+              totalEnergyBurned: 4184,
+              totalEnergyBurnedUnit: HealthDataUnit.JOULE,
+            ),
+            _workoutPoint(
+              uuid: 'dive-energy-large-calorie',
+              startTime: DateTime(2024, 1, 16, 9),
+              endTime: DateTime(2024, 1, 16, 10),
+              activityType: HealthWorkoutActivityType.UNDERWATER_DIVING,
+              totalEnergyBurned: 275,
+              totalEnergyBurnedUnit: HealthDataUnit.LARGE_CALORIE,
+            ),
+          ],
+        );
+
+        final result = await service.fetchDives(
+          startDate: DateTime(2024, 1, 1),
+          endDate: DateTime(2024, 1, 31),
+        );
+
+        expect(
+          result.map((dive) => dive.activeEnergyKcal),
+          containsAll(<double?>[1, 275]),
+        );
+      });
+
       test('merges temperature and heart rate onto depth samples', () async {
         final start = DateTime(2024, 1, 15, 9, 0);
         stubStatus(true);
@@ -999,14 +1152,16 @@ HealthDataPoint _workoutPoint({
   required DateTime startTime,
   required DateTime endTime,
   required HealthWorkoutActivityType activityType,
+  int totalEnergyBurned = 0,
+  HealthDataUnit totalEnergyBurnedUnit = HealthDataUnit.KILOCALORIE,
   String sourceId = 'com.apple.health',
 }) {
   return HealthDataPoint(
     uuid: uuid,
     value: WorkoutHealthValue(
       workoutActivityType: activityType,
-      totalEnergyBurned: 0,
-      totalEnergyBurnedUnit: HealthDataUnit.KILOCALORIE,
+      totalEnergyBurned: totalEnergyBurned,
+      totalEnergyBurnedUnit: totalEnergyBurnedUnit,
       totalDistance: 0,
       totalDistanceUnit: HealthDataUnit.METER,
     ),

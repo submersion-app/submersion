@@ -43,6 +43,9 @@ final exempt = <String, String>{
       'map downloads kept on this device',
   'lib/features/dive_import/data/repositories/health_export_record_store.dart:*':
       'which dives this device saved to Apple Health, device bookkeeping',
+  'lib/features/dive_energy/data/repositories/dive_energy_repository.dart:*':
+      'energy candidates and HealthKit export receipts are app-derived or '
+      'device bookkeeping, not diver-editable logbook records',
   'lib/features/reef/data/repositories/reef_cache_dao.dart:*': 'a cache',
   'lib/features/weather/data/repositories/forecast_cache_dao.dart:*': 'a cache',
   'lib/features/tides/data/repositories/noaa_station_cache_repository.dart:*':

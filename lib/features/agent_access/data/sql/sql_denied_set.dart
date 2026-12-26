@@ -45,6 +45,8 @@ const Set<String> kSqlDeniedTables = {
 /// Tables outside the change log that hold what statistics are made of.
 const Set<String> kSqlReadableExcludedTables = {
   'dive_deco_status',
+  'dive_energy_exports',
+  'dive_energy_records',
   'media_identification_runs',
   'media_identifications',
   'dive_derived_metrics',

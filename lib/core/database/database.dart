@@ -15,6 +15,7 @@ import 'package:submersion/core/database/tables/dive_derived_metrics_tables.dart
 import 'package:submersion/core/database/tables/dive_plan_mission_tables.dart';
 import 'package:submersion/core/database/tables/dive_profile_tables.dart';
 import 'package:submersion/core/database/tables/dive_health_tables.dart';
+import 'package:submersion/core/database/tables/dive_energy_tables.dart';
 import 'package:submersion/core/database/tables/dive_tables.dart';
 import 'package:submersion/core/database/tables/diver_settings_tables.dart';
 import 'package:submersion/core/database/tables/diver_tables.dart';
@@ -63,6 +64,7 @@ export 'package:submersion/core/database/tables/certification_currency_tables.da
 export 'package:submersion/core/database/tables/chart_preset_tables.dart';
 export 'package:submersion/core/database/tables/cylinder_tables.dart';
 export 'package:submersion/core/database/tables/dive_health_tables.dart';
+export 'package:submersion/core/database/tables/dive_energy_tables.dart';
 export 'package:submersion/core/database/tables/dive_lab_tables.dart';
 export 'package:submersion/core/database/tables/dive_plan_tables.dart';
 export 'package:submersion/core/database/tables/dive_deco_status_tables.dart';
@@ -217,6 +219,9 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     TideRecords,
     // Apple Health readings per dive (v354, issue #637)
     DiveHealthRecords,
+    // Active energy candidates and HealthKit export receipts.
+    DiveEnergyRecords,
+    DiveEnergyExports,
     // Site-species junction
     SiteSpecies,
     SiteFeatures,
@@ -399,7 +404,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 700;
+  static const int currentSchemaVersion = 710;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2338,8 +2343,7 @@ class AppDatabase extends _$AppDatabase {
     620,
     // v640: courses may be planned before their start date is known
     // (issue #5677). The start date becomes nullable, and the floor moves to
-    // it. Renumbered from 541 as main passed it: a database past a rung
-    // never runs it. Numbered 640: main holds 620, and open #5975 claims 630.
+    // it. The captured main commit owns this rung and floor.
     640,
     // v650: dive_centers.whatsapp, a center's WhatsApp number (issue #5660).
     // A synced column, and the floor moves to it. Numbered 650: main holds
@@ -2362,6 +2366,10 @@ class AppDatabase extends _$AppDatabase {
     // and then 670 as main passed them; numbered 700: main holds 690, and
     // open #6048 claims it too.
     700,
+    // v710: local active-energy candidates and HealthKit export receipts.
+    // These tables are local-only, so the compatibility floor remains 690.
+    // #6043 uses v640, #6045 v720, and #6048 takes this free slot.
+    710,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

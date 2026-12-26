@@ -36,6 +36,10 @@ const demoCoverageExclusions = <String, String>{
   'media_fetch_diagnostics': 'device diagnostics',
   'media_repair_log': 'device repair history',
   'open_check': 'what launch remembers about the last full check',
+  'dive_energy_records':
+      'local energy candidates are derived or imported device bookkeeping',
+  'dive_energy_exports':
+      'HealthKit export receipts are device bookkeeping, not logbook data',
   'chart_presets':
       'a diver\'s own chart setups; the demo ships Default alone, as a '
       'new logbook does',

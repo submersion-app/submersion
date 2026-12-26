@@ -226,5 +226,10 @@ extension RungsFromV454 on AppDatabase {
     // runs it.
     if (from < 700) await _assertAutoSiteAssignmentColumns();
     if (from < 700) await reportProgress();
+    // v710: local active-energy candidates and HealthKit export receipts.
+    // These tables are local-only and re-asserted in beforeOpen; the floor
+    // remains 690. #6043 uses v640 and #6045 v720, so this PR takes v710.
+    if (from < 710) await _assertDiveEnergyTables();
+    if (from < 710) await reportProgress();
   }
 }
