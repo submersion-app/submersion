@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/deco/ascent/ccr_loop_ascent_gas.dart';
 import 'package:submersion/core/deco/buhlmann_algorithm.dart';
+import 'package:submersion/core/deco/constants/buhlmann_coefficients.dart';
 import 'package:submersion/core/deco/entities/breathing_config.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/core/deco/entities/setpoint_stage.dart';
@@ -130,6 +131,23 @@ void main() {
       final loop = _loop(ascentStages: _staged);
       expect(loop.inspiredPpO2At(15.0), 1.4);
       expect(loop.inspiredPpO2At(6.0), 1.5);
+    });
+
+    test('a stage below the diluent loads the tissues with the diluent', () {
+      // 0.7 bar at 40 m, where 18% alone gives about 0.89 bar.
+      final loop = _loop(
+        ascentStages: const [SetpointStage(depthMeters: 40, setpointBar: 0.7)],
+      );
+      final ambient = DiveEnvironment.standard.pressureAtDepth(40);
+      expect(
+        loop.inspiredPpO2At(40.0),
+        closeTo((ambient - waterVaporPressure) * 0.18, 1e-12),
+      );
+      final gas = loop.gasForDepth(40.0);
+      expect(gas.fN2, closeTo(0.37, 1e-12));
+      expect(gas.fHe, closeTo(0.45, 1e-12));
+      // Shallow enough for the loop to hold it.
+      expect(loop.inspiredPpO2At(21.0), 0.7);
     });
   });
 

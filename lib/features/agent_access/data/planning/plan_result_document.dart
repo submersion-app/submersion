@@ -100,6 +100,7 @@ Map<String, Object?> _row(ScheduleLine line, Map<String, int> place) {
     'setpoint_change': row.setpointChange,
     'air_break_s': row.airBreakSeconds,
     'ppo2_bar': _round(row.ppO2, 2),
+    'ppo2_peak_bar': _round(row.peakPpO2, 2),
     'end_m': _round(row.endMeters, 1),
     // Travel from the stop before, which has no row of its own: the row's
     // whole minutes cover it, its duration_s does not.

@@ -47,7 +47,11 @@ high one is lifted to the low (`setpointHighFor`), and a per-segment
   (#2368), in the editor. A stage the loop cannot hold at its own depth gets
   a warning (`PlanIssueType.setpointStageUnreachable`): above the most the
   loop reaches there (pure O2 less water vapour, where the engine caps the
-  setpoint) or below what the diluent alone gives. Each stage is checked at
+  setpoint) or below what the diluent alone gives, less water vapour as well.
+  A stage below the diluent is breathed as the diluent alone
+  (`ClosedCircuit.atLeastDiluent`), in the tissues, the exposure and the ppO2
+  limits as in the warning. The low, high and per-segment setpoints are still
+  read as set, as before the stages. Each stage is checked at
   the deepest point of the final ascent it is in force on, so a stage deeper
   than the dive is checked where the ascent starts, and one a shallower
   stage overrides for the whole ascent is skipped. A stage held there but
@@ -68,13 +72,17 @@ high one is lifted to the low (`setpointHighFor`), and a per-segment
   computed ascent gets a line per setpoint, since one line can name only one
   change. The travel to a stop is split only where each part lasts a minute: a
   line prints at least one, and a shorter stretch would take it from the stop,
-  so the travel line names the change instead. The leg to the surface has no
+  so the travel line names the change instead. Neither leg gets more lines than
+  it has printed minutes for, which short legs before it can use up: a split
+  never ends the travel on a later printed minute. The leg to the surface has no
   stop after it to give a minute back, so its shortest stretches share a line
   until the table ends on the minute it would with the leg on one line; the
   printed runtime and TTS never grow with the number of stages. Without stages
   the ascent stays one line. The chart has no setpoint line yet (#3716).
   The bailout table and the agent plan result (`setpoint_change`) mark the same
   lines (`PlanScheduleRow.setpointChange`), from the same list of changes.
+  A line reads its ppO2 at one depth, so the agent plan result also gives the
+  highest on it (`PlanScheduleRow.peakPpO2`, `ppo2_peak_bar`).
 - **Log.** A planned CCR dive written to the log keeps the shallowest stage's
   setpoint as its deco setpoint (`Dive.setpointDeco`); none without stages.
 - **Bailout.** The bailout ascent is open circuit and ignores the stages. Its

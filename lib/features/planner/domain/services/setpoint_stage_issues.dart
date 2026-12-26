@@ -208,7 +208,8 @@ PlanIssue? _reachIssue(
 }) {
   final ambient = loop.environment.pressureAtDepth(depth);
   final reachable = ambient - waterVaporPressure;
-  final diluentFloor = ambient * diluentFO2;
+  // As the loop breathes such a stage (ClosedCircuit.atLeastDiluent).
+  final diluentFloor = reachable * diluentFO2;
   final setpoint = stage.setpointBar;
   final atDepth = '${depth.toStringAsFixed(1)} m';
   final String message;

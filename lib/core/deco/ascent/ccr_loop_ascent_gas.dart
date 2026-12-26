@@ -51,11 +51,14 @@ class CcrLoopAscentGas extends LoopAscentGas {
   @override
   double get supplyFHe => diluentFHe;
 
+  /// A stage below what the diluent alone gives is breathed as the diluent,
+  /// which is what the plan warns of there.
   @override
   BreathingConfig breathingAt(double depthMeters) => ClosedCircuit(
     setpoint: setpointAt(depthMeters),
     diluentFO2: diluentFO2,
     diluentFHe: diluentFHe,
+    atLeastDiluent: SetpointStage.inForceAt(ascentStages, depthMeters) != null,
   );
 
   @override

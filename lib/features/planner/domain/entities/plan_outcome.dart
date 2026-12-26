@@ -563,6 +563,14 @@ class PlanScheduleRow extends Equatable {
   /// which on a loop is a different (usually lower) number.
   final double ppO2;
 
+  /// The highest inspired ppO2 anywhere on this line, its [foldedTravel]
+  /// included, bar. [ppO2] is read at one depth, and a loop whose setpoint an
+  /// ascent stage raises on the way up peaks above it (#5923).
+  ///
+  /// Filled on the plan engine's schedule. A bailout table's rows leave it at
+  /// their [ppO2].
+  final double peakPpO2;
+
   /// Equivalent Narcotic Depth at this line's depth, metres, from [gasFO2]/
   /// [gasFHe] via [GasMix.end] -- the same calculation and convention the
   /// endExceeded plan issue already uses.
@@ -591,9 +599,10 @@ class PlanScheduleRow extends Equatable {
     this.airBreakSeconds = 0,
     this.airBreakTankId,
     this.ppO2 = 0.0,
+    double? peakPpO2,
     this.endMeters = 0.0,
     this.foldedTravel = const [],
-  });
+  }) : peakPpO2 = peakPpO2 ?? ppO2;
 
   /// Elapsed dive time when this line BEGINS, in seconds.
   int get startRuntimeSeconds => runtimeSeconds - durationSeconds;
@@ -612,6 +621,7 @@ class PlanScheduleRow extends Equatable {
     airBreakSeconds,
     airBreakTankId,
     ppO2,
+    peakPpO2,
     endMeters,
     foldedTravel,
   ];

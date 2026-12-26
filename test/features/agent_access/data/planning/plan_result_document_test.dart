@@ -18,23 +18,26 @@ void main() {
     'role': 'deco',
   };
 
-  List<Map<String, Object?>> compute(Map<String, Object?> args) {
+  List<Map<String, Object?>> compute(
+    Map<String, Object?> args, {
+    PlanEngineConfig? settings,
+  }) {
     final built = storedSeriesFor(
-      parsePlanRequest(args, settings: config),
+      parsePlanRequest(args, settings: settings ?? config),
       follow: null,
       now: DateTime.utc(2026, 11, 14),
     );
     final computed = computeSeriesFromStored(
       built.stored,
       follow: null,
-      config: config,
+      config: settings ?? config,
     );
     return [
       for (final (i, result) in computed.results.indexed)
         planResultDocument(
           result,
           plan: built.stored.dives[i].plan,
-          config: config,
+          config: settings ?? config,
           inputs: built.inputs[i],
         ),
     ];
@@ -120,6 +123,40 @@ void main() {
                 as List)
             .cast<Map>();
     expect(ccr.where((row) => row['setpoint_change'] == true), isNotEmpty);
+  });
+
+  test('a schedule row gives the highest ppO2 on it (#5923)', () {
+    final rows =
+        (compute(
+                  {
+                    'dives': [
+                      {
+                        'mode': 'ccr',
+                        'tanks': [
+                          {
+                            'volume_l': 3,
+                            'o2_fraction': 1.0,
+                            'role': 'oxygenSupply',
+                          },
+                          {'volume_l': 3, 'role': 'diluent'},
+                        ],
+                        'bottom': {'depth_m': 40, 'time_s': 1800},
+                      },
+                    ],
+                  },
+                  settings: config.copyWith(
+                    ccrAscentSetpointStages: const [
+                      SetpointStage(depthMeters: 7.5, setpointBar: 1.6),
+                    ],
+                  ),
+                ).single['schedule']!
+                as List)
+            .cast<Map>();
+    final stop = rows.firstWhere(
+      (row) => row['kind'] == 'stop' && row['depth_m'] == 6,
+    );
+    expect(stop['ppo2_bar'], lessThan(1.58));
+    expect(stop['ppo2_peak_bar'], 1.6);
   });
 
   test('a deco dive has no NDL at the bottom, and says it is in deco', () {

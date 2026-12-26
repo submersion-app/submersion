@@ -205,6 +205,7 @@ PlanScheduleRow _marked(PlanScheduleRow row) => PlanScheduleRow(
   airBreakSeconds: row.airBreakSeconds,
   airBreakTankId: row.airBreakTankId,
   ppO2: row.ppO2,
+  peakPpO2: row.peakPpO2,
   endMeters: row.endMeters,
   foldedTravel: row.foldedTravel,
 );

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/deco/entities/breathing_config.dart';
 import 'package:submersion/core/deco/entities/setpoint_stage.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
@@ -130,6 +131,48 @@ void main() {
     });
   });
 
+  group('breathingFor', () {
+    const config = PlanEngineConfig();
+    const rich = GasMix(o2: 40, he: 20);
+    final plan = _plan(
+      stages: const [SetpointStage(depthMeters: 40, setpointBar: 0.7)],
+    );
+
+    test('a stage gives no less than the diluent alone', () {
+      final loop = breathingFor(
+        plan,
+        rich,
+        30,
+        config: config,
+        onFinalAscent: true,
+      ).inspiredAt(4);
+      final diluent = const OpenCircuit(fO2: 0.4, fHe: 0.2).inspiredAt(4);
+      expect(loop.pO2, closeTo(diluent.pO2, 1e-12));
+      expect(loop.pN2, closeTo(diluent.pN2, 1e-12));
+      expect(loop.pHe, closeTo(diluent.pHe, 1e-12));
+    });
+
+    test('a setpoint that is no stage is read as set', () {
+      final low = plan.copyWith(setpointLow: 0.7, setpointHigh: 0.7);
+      expect(
+        breathingFor(low, rich, 30, config: config).inspiredAt(4).pO2,
+        0.7,
+      );
+      final segment = plan.segments.last.copyWith(setpointBar: 0.8);
+      expect(
+        breathingFor(
+          plan,
+          rich,
+          30,
+          config: config,
+          segment: segment,
+          onFinalAscent: true,
+        ).inspiredAt(4).pO2,
+        0.8,
+      );
+    });
+  });
+
   group('PlanEngine', () {
     test('no stages computes exactly as before', () {
       final none = const PlanEngine().compute(_plan());
@@ -243,6 +286,103 @@ void main() {
       expect(travel.last.durationSeconds, greaterThanOrEqualTo(60));
       expect(travel.last.setpointChange, isTrue);
       expect(travel.last.ppO2, closeTo(1.4, 1e-9));
+    });
+
+    test('a split takes no minute from the first stop when the printed clock '
+        'runs ahead', () {
+      // Four legs of 3 s print a minute each, so the printed runtime is ahead
+      // of the dive when the ascent starts: a second line for the travel
+      // would push it a minute further, out of the first stop.
+      PlanSegment bob(String id, double from, double to, int order) =>
+          PlanSegment.travel(
+            id: id,
+            fromDepth: from,
+            targetDepth: to,
+            tankId: 'dil',
+            gasMix: _diluent,
+            order: order,
+            ratePerMinute: 18,
+          );
+      final outcome = const PlanEngine().compute(
+        _plan(
+          stages: const [SetpointStage(depthMeters: 36, setpointBar: 1.4)],
+          extraSegments: [
+            bob('up1', 50, 49, 2),
+            bob('down1', 49, 50, 3),
+            bob('up2', 50, 49, 4),
+            bob('down2', 49, 50, 5),
+          ],
+        ),
+      );
+      final lines = scheduleLines(outcome.schedule);
+      final stop = lines.indexWhere(
+        (line) => line.row.kind == PlanScheduleRowKind.stop,
+      );
+      final arrival = outcome.stops.first.arrivalRuntimeSeconds;
+      final bottomEnd = lines[5].row.runtimeSeconds;
+      expect(
+        lines[stop - 1].runtimeMinutes,
+        printedRuntimeMinutes(
+          previousMinutes: lines[5].runtimeMinutes,
+          runtimeSeconds: arrival,
+          durationSeconds: arrival - bottomEnd,
+        ),
+      );
+      // The change the travel line no longer names on a line of its own.
+      expect(lines[stop - 1].row.setpointChange, isTrue);
+    });
+
+    test('a line carries the highest ppO2 on it as well as its own', () {
+      // 21 m is 3 m short of the 18 m stop, so the travel stays one line,
+      // read at 50 m on 1.2 bar.
+      final travel = const PlanEngine()
+          .compute(_plan(stages: _stages))
+          .schedule
+          .firstWhere((row) => row.kind == PlanScheduleRowKind.ascent);
+      expect(travel.depthMeters, 18);
+      expect(travel.ppO2, closeTo(1.2, 1e-9));
+      expect(travel.peakPpO2, closeTo(1.4, 1e-9));
+    });
+
+    test('a stop\'s highest ppO2 covers the travel folded into it', () {
+      // 1.6 bar from 7.5 m, which the loop no longer holds at 6 m.
+      final stop = const PlanEngine()
+          .compute(
+            _plan(
+              stages: const [SetpointStage(depthMeters: 7.5, setpointBar: 1.6)],
+            ),
+          )
+          .schedule
+          .firstWhere(
+            (row) =>
+                row.kind == PlanScheduleRowKind.stop && row.depthMeters == 6,
+          );
+      expect(stop.ppO2, lessThan(1.58));
+      expect(stop.peakPpO2, closeTo(1.6, 1e-9));
+    });
+
+    test('an authored ascent line carries the highest ppO2 on it', () {
+      final outcome = const PlanEngine().compute(
+        _plan(
+          stages: const [
+            SetpointStage(depthMeters: 40, setpointBar: 1.4),
+            SetpointStage(depthMeters: 25, setpointBar: 1.0),
+          ],
+          extraSegments: [
+            PlanSegment.travel(
+              id: 'up',
+              fromDepth: 50,
+              targetDepth: 18,
+              tankId: 'dil',
+              gasMix: _diluent,
+              order: 2,
+              ratePerMinute: 9,
+            ),
+          ],
+        ),
+      );
+      expect(outcome.schedule[2].ppO2, closeTo(1.0, 1e-9));
+      expect(outcome.schedule[2].peakPpO2, closeTo(1.4, 1e-9));
     });
 
     test('each stage the ascent passes is a recorded setpoint change', () {
@@ -488,6 +628,11 @@ void main() {
       expect(issue.value, 0.7);
       // The diluent's own 18% at 40 m: 0.18 x 5 bar.
       expect(issue.threshold, greaterThan(0.7));
+      // The ascent leaving 40 m breathes what the warning says it does.
+      final row = outcome.schedule.firstWhere(
+        (row) => row.kind == PlanScheduleRowKind.ascent && row.depthMeters < 40,
+      );
+      expect(row.ppO2, closeTo(issue.threshold!, 1e-9));
     });
 
     test('stay quiet for stages held down to the last stop', () {
@@ -653,6 +798,13 @@ void main() {
         issue.atRuntime,
         closeTo(leg.startRuntimeSeconds + leg.durationSeconds / 4, 1),
       );
+      // Which is over the deco limit, although the setpoint is not.
+      final critical = outcome.issues.singleWhere(
+        (i) => i.type == PlanIssueType.ppO2Critical,
+      );
+      expect(critical.segmentId, 'up-rich');
+      expect(critical.atDepth, 45);
+      expect(critical.value, closeTo(issue.threshold!, 1e-9));
     });
 
     PlanSegment stop6(int order, {double? sp}) => PlanSegment.hold(

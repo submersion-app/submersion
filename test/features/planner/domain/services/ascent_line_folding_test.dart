@@ -22,16 +22,31 @@ void main() {
     });
   });
 
-  group('foldSurfacingSpans', () {
+  group('foldTravelSpans', () {
     List<AscentLeg> fold(
       List<(double, double, int)> spans, {
       required int start,
       required int printed,
-    }) => foldSurfacingSpans(
+      int minSeconds = 1,
+    }) => foldTravelSpans(
       _spans(spans),
+      minSeconds: minSeconds,
       startSeconds: start,
       previousMinutes: printed,
     );
+
+    test('two lines of a leg that has one minute left to print are one', () {
+      // Four minutes from 20:00, after a line already printed at 23.
+      const spans = [(50.0, 36.0, 120), (36.0, 18.0, 120)];
+      expect(
+        fold(spans, start: 1200, printed: 23, minSeconds: 60),
+        _spans([(50, 18, 240)]),
+      );
+      expect(
+        fold(spans, start: 1200, printed: 20, minSeconds: 60),
+        hasLength(2),
+      );
+    });
 
     test('joins spans until the table ends on the leg\'s own minute', () {
       // From 12:00 to 14:00: two lines fit, four would print 16.

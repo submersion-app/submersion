@@ -25,22 +25,25 @@ List<AscentLeg> foldShortSpans(
   return lines;
 }
 
-/// [spans] of the leg to the surface, deepest first, joined until the table
-/// ends on the minute it would with the leg on one line.
+/// [spans] of one leg, deepest first, joined until the table ends on the
+/// minute it would with the leg on one line, none of them shorter than
+/// [minSeconds] beside a neighbour.
 ///
-/// A line prints at least a minute, and no stop follows this leg to give one
-/// back, so a line per short span would print a longer dive than the diver
-/// makes. The two neighbours that take the least time together share a line
-/// first, the shallower pair of two alike.
+/// A line prints at least a minute and moves the printed runtime on by one,
+/// so a line per span can print a leg longer than the diver makes it. On the
+/// way to a stop that minute comes out of the stop, and on the way to the
+/// surface nothing gives it back. The two neighbours that take the least time
+/// together share a line first, the shallower pair of two alike.
 ///
 /// The leg starts at [startSeconds] of run time, after a line printed at
-/// [previousMinutes].
-List<AscentLeg> foldSurfacingSpans(
+/// [previousMinutes], which short legs before it can have put ahead.
+List<AscentLeg> foldTravelSpans(
   List<AscentLeg> spans, {
+  int minSeconds = 1,
   required int startSeconds,
   required int previousMinutes,
 }) {
-  var lines = foldShortSpans(spans, minSeconds: 1);
+  var lines = foldShortSpans(spans, minSeconds: minSeconds);
   int lastMinute(List<AscentLeg> lines) {
     var minutes = previousMinutes;
     var seconds = startSeconds;

@@ -726,14 +726,31 @@ double setpointAt(
 }) {
   final override = segment?.setpointBar;
   if (override != null) return override;
-  final staged = onFinalAscent
-      ? SetpointStage.inForceAt(config.ascentSetpointStagesFor(plan), depth)
-      : null;
+  final staged = stagedSetpointAt(
+    plan,
+    depth,
+    config: config,
+    segment: segment,
+    onFinalAscent: onFinalAscent,
+  );
   if (staged != null) return staged;
   return depth > config.setpointSwitchDepthFor(plan)
       ? config.setpointHighFor(plan)
       : config.setpointLowFor(plan);
 }
+
+/// The setpoint of [plan]'s ascent stage in force at [depth] (#5923), or null
+/// where none is: off the final ascent, deeper than every stage, or on a
+/// [segment] with a setpoint of its own.
+double? stagedSetpointAt(
+  domain.DivePlan plan,
+  double depth, {
+  required PlanEngineConfig config,
+  PlanSegment? segment,
+  bool onFinalAscent = false,
+}) => onFinalAscent && segment?.setpointBar == null
+    ? SetpointStage.inForceAt(config.ascentSetpointStagesFor(plan), depth)
+    : null;
 
 /// The depth to read the setpoint of [leg] at for a table line that ends at
 /// [endDepth], the leg's end or where the line cuts it off.
@@ -804,6 +821,16 @@ BreathingConfig breathingFor(
       ),
       diluentFO2: gas.o2 / 100.0,
       diluentFHe: gas.he / 100.0,
+      // As the computed ascent breathes a stage (CcrLoopAscentGas).
+      atLeastDiluent:
+          stagedSetpointAt(
+            plan,
+            depth,
+            config: config,
+            segment: segment,
+            onFinalAscent: onFinalAscent,
+          ) !=
+          null,
     );
   }
   if (mode == domain.PlanMode.scr) {
@@ -3411,6 +3438,15 @@ class PlanEngine {
       return ascentPlan.inspiredPpO2At(atDepth);
     }
 
+    // The highest ppO2 on the computed ascent from [from] up to [to]: where
+    // it starts, or where the gas or the setpoint changes on the way.
+    double travelPeakPpO2(double from, double to) => [
+      for (final depth in [from, ...ascentPlan.switchDepthsBetween(from, to)])
+        loopPpO2At(depth) ??
+            environment.pressureAtDepth(depth) *
+                ascentPlan.gasForDepth(depth).fO2,
+    ].reduce(math.max);
+
     void add({
       required PlanScheduleRowKind kind,
       required double depth,
@@ -3439,6 +3475,8 @@ class PlanEngine {
       // line for. The bailout table (BailoutSolver._scheduleRowsFor) follows
       // the same convention so the two tables read alike.
       double? physicsDepth,
+      // The highest ppO2 elsewhere on the line, when that can pass ppO2.
+      double? peakPpO2,
       List<PlanFoldedTravel> foldedTravel = const [],
     }) {
       final lastFO2 = previousFO2;
@@ -3449,6 +3487,7 @@ class PlanEngine {
           (fO2 - lastFO2).abs() > gasFractionEpsilon ||
           (fHe - lastFHe).abs() > gasFractionEpsilon;
       final pDepth = physicsDepth ?? depth;
+      final ppO2 = ppO2Override ?? environment.pressureAtDepth(pDepth) * fO2;
       rows.add(
         PlanScheduleRow(
           kind: kind,
@@ -3461,7 +3500,8 @@ class PlanEngine {
           gasSwitch: switched,
           airBreakSeconds: airBreakSeconds,
           airBreakTankId: airBreakTankId,
-          ppO2: ppO2Override ?? environment.pressureAtDepth(pDepth) * fO2,
+          ppO2: ppO2,
+          peakPpO2: math.max(ppO2, peakPpO2 ?? ppO2),
           // GasMix.end() goes negative once a helium-rich mix is shallower
           // than the depth at which it is as narcotic as air at the surface;
           // a negative depth is meaningless on a slate (a diver saw -6 m
@@ -3506,6 +3546,9 @@ class PlanEngine {
                 onFinalAscent: leg.onFinalAscent,
               ).inspiredAt(environment.pressureAtDepth(leg.endDepth)).pO2
             : null,
+        peakPpO2: segmentIsLoop
+            ? _loopPeak(plan, leg, environment).ppO2
+            : environment.pressureAtDepth(leg.deeperEnd) * leg.gasMix.o2 / 100,
       );
     }
 
@@ -3535,10 +3578,11 @@ class PlanEngine {
         // the tissue walk does (#5923). Without stages it changes once at
         // most, and the table names that on the one line (#6017).
         //
-        // Every line prints at least a minute, so on the way to a stop a
-        // shorter stretch would take that minute from the stop, and on the
-        // way to the surface it would add one to the dive. It shares its
-        // neighbour's line instead, which is marked with the change.
+        // Every line prints at least a minute, so a line too many would take
+        // that minute from the stop it leads to, or add one to the dive on
+        // the way to the surface. A stretch the leg has no minute for shares
+        // its neighbour's line instead, which is marked with the change. On
+        // the way to a stop so does every stretch of under a minute.
         var legArrival = arrival - duration;
         final spans =
             ascentPlan is CcrLoopAscentGas && ascentPlan.ascentStages.isNotEmpty
@@ -3549,14 +3593,12 @@ class PlanEngine {
                 seconds: duration,
               )
             : [(fromDepth: from, toDepth: to, seconds: duration)];
-        final lines = to > 0
-            ? foldShortSpans(spans, minSeconds: 60)
-            : foldSurfacingSpans(
-                spans,
-                startSeconds: legArrival,
-                previousMinutes:
-                    scheduleLines(rows).lastOrNull?.runtimeMinutes ?? 0,
-              );
+        final lines = foldTravelSpans(
+          spans,
+          minSeconds: to > 0 ? 60 : 1,
+          startSeconds: legArrival,
+          previousMinutes: scheduleLines(rows).lastOrNull?.runtimeMinutes ?? 0,
+        );
         for (final span in lines) {
           legArrival += span.seconds;
           add(
@@ -3569,6 +3611,7 @@ class PlanEngine {
             tankId: travelTankId(span.fromDepth),
             physicsDepth: span.fromDepth,
             ppO2Override: loopPpO2At(span.fromDepth),
+            peakPpO2: travelPeakPpO2(span.fromDepth, span.toDepth),
           );
         }
         return;
@@ -3650,6 +3693,9 @@ class PlanEngine {
         airBreakSeconds: stop.airBreakSeconds,
         airBreakTankId: stop.airBreakTankId,
         ppO2Override: loopPpO2At(stop.depthMeters),
+        peakPpO2: i > 0 && travel > 0
+            ? travelPeakPpO2(depth, stop.depthMeters)
+            : null,
         foldedTravel: i > 0 && travel > 0
             ? foldTravel(depth, stop.depthMeters, travel)
             : const [],
