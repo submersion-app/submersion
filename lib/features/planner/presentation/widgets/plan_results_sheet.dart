@@ -29,6 +29,7 @@ import 'package:submersion/features/planner/presentation/widgets/plan_issue_text
 import 'package:submersion/features/planner/presentation/widgets/plan_result_status.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_runtime_table.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_status_chips.dart';
+import 'package:submersion/features/planner/presentation/widgets/plan_tissue_readout.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_warnings_section.dart';
 import 'package:submersion/features/planner/presentation/widgets/range_table_section.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -128,6 +129,14 @@ class PlanResultsSheet extends ConsumerWidget {
               label: tankLabel(usage.tankId),
               units: units,
             ),
+          if (outcome.tissueProfile case final profile?) ...[
+            const SizedBox(height: Spacing.s16),
+            PlanTissueReadout(
+              key: ObjectKey(profile),
+              profile: profile,
+              showSlider: shrinkWrap,
+            ),
+          ],
           if (ref.watch(
             divePlanNotifierProvider.select((s) => s.mission != null),
           )) ...[
