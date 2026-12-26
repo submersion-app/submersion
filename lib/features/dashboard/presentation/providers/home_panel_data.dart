@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 
 import 'package:submersion/core/constants/gas_consumption_display.dart';
@@ -227,10 +229,19 @@ const int homeRecentDiveCount = 12;
 const int homeRecentDayCount = 30;
 
 /// Dives on each of the [homeRecentDayCount] days ending with [now]'s,
-/// oldest first, from [counts] by local midnight.
-List<int> homeRecentDays(Map<DateTime, int> counts, DateTime now) => [
+/// oldest first, from [counts] by local midnight. The day of the last dive,
+/// [daysSinceLastDive] ago, always counts one: [counts] leaves out a dive
+/// excluded from the statistics, which the tile still names.
+List<int> homeRecentDays(
+  Map<DateTime, int> counts,
+  DateTime now, {
+  int? daysSinceLastDive,
+}) => [
   for (var back = homeRecentDayCount - 1; back >= 0; back--)
-    counts[DateTime(now.year, now.month, now.day - back)] ?? 0,
+    math.max(
+      counts[DateTime(now.year, now.month, now.day - back)] ?? 0,
+      back == daysSinceLastDive ? 1 : 0,
+    ),
 ];
 
 double? averageOf(List<double> values) =>

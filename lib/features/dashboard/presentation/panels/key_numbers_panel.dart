@@ -431,10 +431,12 @@ class _Tile extends StatelessWidget {
   final VoidCallback? onTap;
   final Widget? child;
 
-  /// A full-row tile: a larger value, with the graphic beside its text.
+  /// A full-row tile: a larger value, and a graphic as wide as the row lets
+  /// it be.
   final bool headline;
 
-  /// Where a headline's graphic starts, shown under it with "now".
+  /// Where a headline's graphic starts, shown under it with "now"; the
+  /// graphic then stands beside the whole text.
   final String? graphicStart;
 
   const _Tile({
@@ -495,18 +497,22 @@ class _Tile extends StatelessWidget {
       style: valueStyle?.copyWith(color: homeAccent(theme, accentKey)),
     );
     final graphic = this.graphic;
-    final beside = headline && graphic != null;
+    // Only a graphic with labels under it stands beside the whole text. Any
+    // other shares just the number's line, so the line under it, which may
+    // hold a site and a date, keeps the tile's full width.
+    final beside = graphic != null && graphicStart != null;
     final text = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (graphic == null || headline)
+        if (graphic == null || beside)
           number
         else
           _NumberWithGraphic(
             number: number,
             graphic: graphic,
             height: homeTextLineHeight(context, valueStyle),
+            maxWidth: headline ? double.infinity : 160,
           ),
         if (comparison != null)
           _FitOrDrop(
@@ -527,7 +533,7 @@ class _Tile extends StatelessWidget {
       title: title,
       semanticsValue: semantics,
       onTap: onTap,
-      // A headline's graphic takes the height of its box; the rest let
+      // A graphic beside the text takes the height of its box; the rest let
       // taller text be clipped.
       fit: beside ? HomePanelFit.fill : HomePanelFit.clip,
       child:
@@ -622,7 +628,7 @@ class _TextBesideGraphic extends MultiChildLayoutDelegate {
 }
 
 /// A tile's number with its graphic at the far end of the same line, at most
-/// [_maxWidth] wide. The number takes the width it needs; the graphic is not
+/// [maxWidth] wide. The number takes the width it needs; the graphic is not
 /// shown when less than [_minWidth] is left beside it.
 class _NumberWithGraphic extends StatelessWidget {
   final Widget number;
@@ -630,15 +636,16 @@ class _NumberWithGraphic extends StatelessWidget {
 
   /// The number's own line height, which the graphic keeps to.
   final double height;
+  final double maxWidth;
 
   const _NumberWithGraphic({
     required this.number,
     required this.graphic,
     required this.height,
+    required this.maxWidth,
   });
 
   static const double _minWidth = 36;
-  static const double _maxWidth = 160;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -657,7 +664,7 @@ class _NumberWithGraphic extends StatelessWidget {
                 alignment: AlignmentDirectional.centerEnd,
                 heightFactor: 1,
                 child: SizedBox(
-                  width: math.min(room, _maxWidth),
+                  width: math.min(room, maxWidth),
                   height: height,
                   child: graphic,
                 ),

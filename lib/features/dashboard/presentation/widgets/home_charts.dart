@@ -311,6 +311,10 @@ class _BarsPainter extends CustomPainter {
 
   static const double _stub = Spacing.s2;
 
+  /// The least a bar draws among stubs, so one dive in a month never stands
+  /// lower than none beside a month of twenty.
+  static const double _leastAmongStubs = Spacing.s4;
+
   @override
   void paint(Canvas canvas, Size size) {
     if (values.isEmpty || size.isEmpty) return;
@@ -322,14 +326,18 @@ class _BarsPainter extends CustomPainter {
       final value = hi <= 0 ? 0.0 : values[i] / hi * size.height;
       final none = value <= 0;
       if (none && empty == null) continue;
-      final h = none ? _stub : value;
+      final h = none
+          ? _stub
+          : empty == null
+          ? value
+          : math.max(value, _leastAmongStubs);
       final paint = Paint()
         ..color = none
             ? empty!
             : perBar != null && i < perBar.length
             ? perBar[i]
             : color;
-      const round = Radius.circular(2);
+      const round = Radius.circular(Radii.r2);
       canvas.drawRRect(
         RRect.fromRectAndCorners(
           Rect.fromLTWH(

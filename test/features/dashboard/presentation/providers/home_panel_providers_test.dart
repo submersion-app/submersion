@@ -150,6 +150,17 @@ void main() {
     expect(n.recentDays.reduce((a, b) => a + b), 3);
   });
 
+  test(
+    'the last dive\'s own day is marked even when no count has it',
+    () async {
+      final n = await _container(
+        recent: [Dive(id: 'd', dateTime: DateTime(2026, 11, 16))],
+      ).read(homeKeyNumbersProvider.future);
+      // The fake says the last dive was four days ago.
+      expect(n.recentDays[homeRecentDayCount - 1 - 4], 1);
+    },
+  );
+
   test('one SAC value gives an average and no comparison', () async {
     final n = await _container(
       sac: const [15],

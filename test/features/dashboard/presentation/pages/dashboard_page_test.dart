@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/presentation/widgets/ocean_background.dart';
+import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/features/dashboard/presentation/home_panels.dart';
@@ -552,6 +553,48 @@ void main() {
     final keys = tester.getRect(find.byType(KeyNumbersPanel));
     expect(slot.top, greaterThanOrEqualTo(demo.bottom));
     expect(slot.bottom, lessThanOrEqualTo(keys.top));
+  });
+
+  testWidgets('pull to refresh rereads the headline tiles\' bars', (
+    tester,
+  ) async {
+    var runtimes = 0;
+    var depths = 0;
+    await pumpHome(
+      tester,
+      height: 900,
+      extra: [
+        homeRecentRuntimesProvider.overrideWith((ref) async {
+          runtimes++;
+          return const <double>[];
+        }),
+        homeRecentDepthsProvider.overrideWith((ref) async {
+          depths++;
+          return const <double>[];
+        }),
+      ],
+    );
+    // The harness fakes the numbers, so stand in for them as the reader.
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(KeyNumbersPanel)),
+    );
+    for (final source in [
+      homeRecentRuntimesProvider,
+      homeRecentDepthsProvider,
+    ]) {
+      final reader = container.listen(source, (_, _) {});
+      addTearDown(reader.close);
+    }
+    await tester.pump();
+    expect((runtimes, depths), (1, 1));
+    final indicator = tester.state<RefreshIndicatorState>(
+      find.byType(RefreshIndicator),
+    );
+    unawaited(indicator.show());
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect((runtimes, depths), (2, 2));
   });
 
   testWidgets('pull to refresh refetches', (tester) async {

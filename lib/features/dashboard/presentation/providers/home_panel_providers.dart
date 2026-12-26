@@ -444,6 +444,7 @@ final homeKeyNumbersProvider = FutureProvider<HomeKeyNumbers>((ref) async {
   final prevSac = averageOf(prev10);
   final trip = gauges?.nextTrip;
   final latest = recent.firstOrNull;
+  final sinceLast = latest == null ? null : days;
 
   return HomeKeyNumbers(
     careerDives: career.combinedDives,
@@ -453,8 +454,10 @@ final homeKeyNumbersProvider = FutureProvider<HomeKeyNumbers>((ref) async {
     monthlySeries: [for (final m in months) m.count.toDouble()],
     runtimeSeries: runtimes,
     depthSeries: depths,
-    recentDays: activity == null ? const [] : homeRecentDays(activity, now),
-    daysSinceLastDive: latest == null ? null : days,
+    recentDays: activity == null
+        ? const []
+        : homeRecentDays(activity, now, daysSinceLastDive: sinceLast),
+    daysSinceLastDive: sinceLast,
     lastDiveId: latest?.id,
     // A named dive goes by its name, as its card does (issue #5470).
     lastDiveTitle: latest?.effectiveName ?? latest?.site?.name,

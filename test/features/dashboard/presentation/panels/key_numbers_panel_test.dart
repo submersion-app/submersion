@@ -6,6 +6,7 @@ import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dashboard/presentation/home_layout.dart';
+import 'package:submersion/features/dashboard/presentation/home_panels.dart';
 import 'package:submersion/features/dashboard/presentation/panels/key_numbers_panel.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_data.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_providers.dart';
@@ -724,6 +725,38 @@ void main() {
         reason: title,
       );
     }
+  });
+
+  testWidgets('a headline keeps its whole width for its site and date', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      width: 390,
+      settings: AppSettings(
+        hiddenHomeKeyNumbers: {
+          for (final t in HomeKeyNumber.values)
+            if (t != HomeKeyNumber.lastDive) t.name,
+        },
+      ),
+      numbers: HomeKeyNumbers(
+        careerDives: 30,
+        careerTimeSeconds: 30 * 3600,
+        daysSinceLastDive: 12,
+        lastDiveId: 'd30',
+        lastDiveTitle: 'Bull Shark Point',
+        recentDays: _full.recentDays,
+      ),
+    );
+    final tile = tester.getRect(_tile('Last dive'));
+    final graphic = tester.getRect(_graphicIn('Last dive'));
+    // Beside the number and out to the tile's edge, over the line of text.
+    expect(graphic.right, tile.right - 10);
+    expect(graphic.width, greaterThan(160));
+    expect(
+      tester.getRect(find.text('Bull Shark Point')).top,
+      greaterThanOrEqualTo(graphic.bottom),
+    );
   });
 
   testWidgets('a wide tile keeps its graphic small', (tester) async {

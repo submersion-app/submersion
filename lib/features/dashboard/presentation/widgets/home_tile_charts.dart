@@ -13,6 +13,10 @@ import 'package:submersion/features/dashboard/presentation/widgets/home_panel.da
 Color homeEmptyMarkColor(ColorScheme scheme) =>
     scheme.outlineVariant.withValues(alpha: 0.5);
 
+/// The corners of a mark one to three pixels wide: the smallest radius on the
+/// scale would round it into a dot.
+const Radius _markCorner = Radius.circular(1);
+
 /// One mark per day, oldest first, today at the right in every language: a
 /// tall accent mark where the diver dived, a short faint one otherwise, so
 /// the days read by height as well as by colour.
@@ -62,7 +66,7 @@ class _DayStripPainter extends CustomPainter {
             slot - gap,
             height,
           ),
-          const Radius.circular(1),
+          _markCorner,
         ),
         Paint()..color = dived ? filled : empty,
       );
@@ -148,7 +152,7 @@ class _TrackPainter extends CustomPainter {
       canvas.drawRRect(
         RRect.fromRectAndRadius(
           Rect.fromLTWH(left, (size.height - height) / 2, _markerWidth, height),
-          const Radius.circular(1),
+          _markCorner,
         ),
         Paint()..color = color,
       );

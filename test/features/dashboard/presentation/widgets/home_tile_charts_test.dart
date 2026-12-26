@@ -61,6 +61,16 @@ void main() {
       expect(marked[0].color, isNot(marked[1].color));
     });
 
+    testWidgets('a slot with one dive stands above an empty one', (
+      tester,
+    ) async {
+      final bars = await _boxes(
+        tester,
+        const HomeBars([0, 1, 200], markEmpty: true),
+      );
+      expect(bars[1].rect.height, greaterThan(bars[0].rect.height));
+    });
+
     testWidgets('hanging bars grow down from the top', (tester) async {
       final bars = await _boxes(
         tester,
