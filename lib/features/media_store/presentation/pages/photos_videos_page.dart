@@ -6,6 +6,7 @@ import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/marine_life/presentation/utils/species_category_icon.dart';
+import 'package:submersion/features/media/presentation/widgets/play_originals_tile.dart';
 import 'package:submersion/features/media_store/presentation/providers/photos_copies_provider.dart';
 import 'package:submersion/features/media_store/presentation/widgets/offline_copies_row.dart';
 import 'package:submersion/features/media_store/presentation/widgets/photos_advanced_section.dart';
@@ -80,6 +81,7 @@ class PhotosVideosPage extends ConsumerWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.pushSettingsPage('/settings/media-sources'),
           ),
+          const PlayOriginalsTile(key: ValueKey('photos-play-originals')),
           // Only where species identification runs (issue #4668), under its
           // own header: it is not a source of photos (issue #4773).
           if (marineLifeIdEnabled) ...[

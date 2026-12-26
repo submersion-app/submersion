@@ -23102,7 +23102,30 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get media_viewer_playOriginal => 'Play original';
+  String get media_quality_auto => 'Auto';
+
+  @override
+  String get media_quality_autoHint => 'Smaller copy from the server';
+
+  @override
+  String get media_quality_original => 'Original';
+
+  @override
+  String get media_quality_tooltip => 'Video quality';
+
+  @override
+  String get media_quality_originalFailed => 'The original could not be played';
+
+  @override
+  String get media_quality_downloading => 'Downloading original';
+
+  @override
+  String media_quality_downloadingPercent(String percent) {
+    return 'Downloading original, $percent';
+  }
+
+  @override
+  String get media_quality_playSmaller => 'Play smaller copy';
 
   @override
   String get media_viewer_playMotion => 'Play motion';
@@ -44361,6 +44384,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_siteMatch_relaxed => 'Relaxed';
 
   @override
+  String settings_siteMatch_levelWithDistance(String level, String distance) {
+    return '$level ($distance)';
+  }
+
+  @override
+  String get settings_siteMatch_autoAssign_title =>
+      'Assign dive site automatically';
+
+  @override
+  String get settings_siteMatch_autoAssign_subtitle =>
+      'After a dive computer download, link each new dive to your nearest own site within the matching distance';
+
+  @override
+  String get settings_siteMatch_usePhone_title => 'Use phone location';
+
+  @override
+  String get settings_siteMatch_usePhone_subtitle =>
+      'For the newest dive of a download, when it ended in the last 3 hours and the dive computer recorded no position';
+
+  @override
+  String get siteMatchReview_sourcePhone => 'from phone location';
+
+  @override
+  String importSummary_autoSites_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dives linked to sites automatically',
+      one: '1 dive linked to a site automatically',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importSummary_autoSites_entry(String site, String distance) {
+    return '$site ($distance)';
+  }
+
+  @override
+  String get importSummary_autoSites_undo => 'Undo';
+
+  @override
+  String get importSummary_autoSites_undone => 'Automatic site links undone';
+
+  @override
+  String get importSummary_autoSites_undoFailed =>
+      'Could not undo the site links';
+
+  @override
   String get settings_dataSources_header => 'Apple HealthKit Integration';
 
   @override
@@ -46780,6 +46852,35 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_photosMedia_photoSources_subtitle =>
       'Gallery, files and import options';
+
+  @override
+  String get settings_playOriginals_title => 'Play originals';
+
+  @override
+  String get settings_playOriginals_description =>
+      'For videos from Immich and Synology shared albums. Originals can be several GB.';
+
+  @override
+  String get settings_playOriginals_never => 'Never';
+
+  @override
+  String get settings_playOriginals_onWifi => 'On Wi-Fi';
+
+  @override
+  String get settings_playOriginals_always => 'Always';
+
+  @override
+  String get settings_scanQuality_title => 'Scan videos at';
+
+  @override
+  String get settings_scanQuality_description =>
+      'For videos from Immich and Synology shared albums, when you tap Analyse. Automatic scans use the smaller copy.';
+
+  @override
+  String get settings_scanQuality_smaller => 'Smaller copy';
+
+  @override
+  String get settings_scanQuality_original => 'Original';
 
   @override
   String get settings_photosMedia_networkSources_title => 'Network sources';
@@ -62146,6 +62247,39 @@ class AppLocalizationsEn extends AppLocalizations {
       'The video could not be downloaded to analyse it';
 
   @override
+  String get media_labels_analyseOriginal => 'Analyse original';
+
+  @override
+  String get media_labels_analyseSmaller => 'Analyse smaller copy';
+
+  @override
+  String get media_labels_stopOriginal => 'Stop downloading original';
+
+  @override
+  String get media_labels_statusOriginalWaiting =>
+      'Waiting to download original';
+
+  @override
+  String get media_labels_originalFailed =>
+      'The original could not be downloaded';
+
+  @override
+  String get media_labels_originalUnreadable =>
+      'The original could not be analysed';
+
+  @override
+  String get media_labels_originalConfirmTitle => 'Download the original?';
+
+  @override
+  String media_labels_originalConfirmBody(String size) {
+    return 'You are not on Wi-Fi. The original is $size.';
+  }
+
+  @override
+  String get media_labels_originalConfirmBodyNoSize =>
+      'You are not on Wi-Fi, and the size of the original is not known.';
+
+  @override
   String media_labels_statusFound(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -70406,6 +70540,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get changeLog_label_visibilityReRate =>
       'Re-rated visibility on a trip\'s scale';
+
+  @override
+  String get changeLog_label_autoSiteLink =>
+      'Linked downloaded dives to the nearest site';
+
+  @override
+  String get changeLog_label_undoAutoSiteLink =>
+      'Undid the automatic site links';
 
   @override
   String get changeLog_label_updatePlannedDives => 'Updated planned dives';

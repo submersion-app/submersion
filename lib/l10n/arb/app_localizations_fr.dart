@@ -23486,7 +23486,30 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get media_viewer_playOriginal => 'Lire l\'original';
+  String get media_quality_auto => 'Auto';
+
+  @override
+  String get media_quality_autoHint => 'Copie plus légère du serveur';
+
+  @override
+  String get media_quality_original => 'Original';
+
+  @override
+  String get media_quality_tooltip => 'Qualité vidéo';
+
+  @override
+  String get media_quality_originalFailed => 'Impossible de lire l\'original';
+
+  @override
+  String get media_quality_downloading => 'Téléchargement de l\'original';
+
+  @override
+  String media_quality_downloadingPercent(String percent) {
+    return 'Téléchargement de l\'original, $percent';
+  }
+
+  @override
+  String get media_quality_playSmaller => 'Lire la copie plus légère';
 
   @override
   String get media_viewer_playMotion => 'Lire le mouvement';
@@ -45198,6 +45221,57 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settings_siteMatch_relaxed => 'Souple';
 
   @override
+  String settings_siteMatch_levelWithDistance(String level, String distance) {
+    return '$level ($distance)';
+  }
+
+  @override
+  String get settings_siteMatch_autoAssign_title =>
+      'Attribuer le site automatiquement';
+
+  @override
+  String get settings_siteMatch_autoAssign_subtitle =>
+      'Après un téléchargement depuis l\'ordinateur de plongée, relier chaque nouvelle plongée à votre site le plus proche dans la distance de correspondance';
+
+  @override
+  String get settings_siteMatch_usePhone_title =>
+      'Utiliser la position du téléphone';
+
+  @override
+  String get settings_siteMatch_usePhone_subtitle =>
+      'Pour la plongée la plus récente d\'un téléchargement, si elle s\'est terminée dans les 3 dernières heures et que l\'ordinateur n\'a enregistré aucune position';
+
+  @override
+  String get siteMatchReview_sourcePhone => 'd\'après la position du téléphone';
+
+  @override
+  String importSummary_autoSites_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plongées reliées automatiquement à des sites',
+      one: '$count plongée reliée automatiquement à un site',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importSummary_autoSites_entry(String site, String distance) {
+    return '$site ($distance)';
+  }
+
+  @override
+  String get importSummary_autoSites_undo => 'Annuler';
+
+  @override
+  String get importSummary_autoSites_undone =>
+      'Liaisons automatiques aux sites annulées';
+
+  @override
+  String get importSummary_autoSites_undoFailed =>
+      'Impossible d\'annuler les liaisons aux sites';
+
+  @override
   String get settings_dataSources_header => 'Intégration d\'Apple HealthKit';
 
   @override
@@ -47663,6 +47737,35 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settings_photosMedia_photoSources_subtitle =>
       'Galerie, fichiers et options d\'import';
+
+  @override
+  String get settings_playOriginals_title => 'Lire les originaux';
+
+  @override
+  String get settings_playOriginals_description =>
+      'Pour les vidéos d\'Immich et des albums partagés Synology. Les originaux peuvent faire plusieurs Go.';
+
+  @override
+  String get settings_playOriginals_never => 'Jamais';
+
+  @override
+  String get settings_playOriginals_onWifi => 'En Wi-Fi';
+
+  @override
+  String get settings_playOriginals_always => 'Toujours';
+
+  @override
+  String get settings_scanQuality_title => 'Analyser les vidéos en';
+
+  @override
+  String get settings_scanQuality_description =>
+      'Pour les vidéos d\'Immich et des albums partagés Synology, lorsque vous touchez Analyser. Les analyses automatiques utilisent la copie plus légère.';
+
+  @override
+  String get settings_scanQuality_smaller => 'Copie plus légère';
+
+  @override
+  String get settings_scanQuality_original => 'Original';
 
   @override
   String get settings_photosMedia_networkSources_title => 'Sources réseau';
@@ -63225,6 +63328,40 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de télécharger la vidéo pour l\'analyser';
 
   @override
+  String get media_labels_analyseOriginal => 'Analyser l\'original';
+
+  @override
+  String get media_labels_analyseSmaller => 'Analyser la copie plus légère';
+
+  @override
+  String get media_labels_stopOriginal =>
+      'Arrêter le téléchargement de l\'original';
+
+  @override
+  String get media_labels_statusOriginalWaiting =>
+      'En attente du téléchargement de l\'original';
+
+  @override
+  String get media_labels_originalFailed =>
+      'Impossible de télécharger l\'original';
+
+  @override
+  String get media_labels_originalUnreadable =>
+      'Impossible d\'analyser l\'original';
+
+  @override
+  String get media_labels_originalConfirmTitle => 'Télécharger l\'original ?';
+
+  @override
+  String media_labels_originalConfirmBody(String size) {
+    return 'Vous n\'êtes pas en Wi-Fi. L\'original fait $size.';
+  }
+
+  @override
+  String get media_labels_originalConfirmBodyNoSize =>
+      'Vous n\'êtes pas en Wi-Fi et la taille de l\'original est inconnue.';
+
+  @override
   String media_labels_statusFound(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -71634,6 +71771,14 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get changeLog_label_visibilityReRate =>
       'Visibilité réévaluée sur l\'échelle du voyage';
+
+  @override
+  String get changeLog_label_autoSiteLink =>
+      'Plongées téléchargées reliées au site le plus proche';
+
+  @override
+  String get changeLog_label_undoAutoSiteLink =>
+      'Liaisons automatiques aux sites annulées';
 
   @override
   String get changeLog_label_updatePlannedDives =>

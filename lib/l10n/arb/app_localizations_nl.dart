@@ -23301,7 +23301,31 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get media_viewer_playOriginal => 'Origineel afspelen';
+  String get media_quality_auto => 'Automatisch';
+
+  @override
+  String get media_quality_autoHint => 'Kleinere kopie van de server';
+
+  @override
+  String get media_quality_original => 'Origineel';
+
+  @override
+  String get media_quality_tooltip => 'Videokwaliteit';
+
+  @override
+  String get media_quality_originalFailed =>
+      'Het origineel kon niet worden afgespeeld';
+
+  @override
+  String get media_quality_downloading => 'Origineel downloaden';
+
+  @override
+  String media_quality_downloadingPercent(String percent) {
+    return 'Origineel downloaden, $percent';
+  }
+
+  @override
+  String get media_quality_playSmaller => 'Kleinere kopie afspelen';
 
   @override
   String get media_viewer_playMotion => 'Beweging afspelen';
@@ -44790,6 +44814,57 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settings_siteMatch_relaxed => 'Soepel';
 
   @override
+  String settings_siteMatch_levelWithDistance(String level, String distance) {
+    return '$level ($distance)';
+  }
+
+  @override
+  String get settings_siteMatch_autoAssign_title =>
+      'Duiklocatie automatisch toewijzen';
+
+  @override
+  String get settings_siteMatch_autoAssign_subtitle =>
+      'Koppel na een download van de duikcomputer elke nieuwe duik aan je dichtstbijzijnde eigen locatie binnen de koppelafstand';
+
+  @override
+  String get settings_siteMatch_usePhone_title =>
+      'Locatie van de telefoon gebruiken';
+
+  @override
+  String get settings_siteMatch_usePhone_subtitle =>
+      'Voor de nieuwste duik van een download, als die in de afgelopen 3 uur eindigde en de duikcomputer geen positie heeft vastgelegd';
+
+  @override
+  String get siteMatchReview_sourcePhone => 'op basis van telefoonlocatie';
+
+  @override
+  String importSummary_autoSites_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duiken automatisch aan locaties gekoppeld',
+      one: '1 duik automatisch aan een locatie gekoppeld',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importSummary_autoSites_entry(String site, String distance) {
+    return '$site ($distance)';
+  }
+
+  @override
+  String get importSummary_autoSites_undo => 'Ongedaan maken';
+
+  @override
+  String get importSummary_autoSites_undone =>
+      'Automatische locatiekoppelingen ongedaan gemaakt';
+
+  @override
+  String get importSummary_autoSites_undoFailed =>
+      'De locatiekoppelingen konden niet ongedaan worden gemaakt';
+
+  @override
   String get settings_dataSources_header => 'Apple HealthKit-integratie';
 
   @override
@@ -47237,6 +47312,35 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settings_photosMedia_photoSources_subtitle =>
       'Galerij, bestanden en importopties';
+
+  @override
+  String get settings_playOriginals_title => 'Originelen afspelen';
+
+  @override
+  String get settings_playOriginals_description =>
+      'Voor video\'s uit Immich en gedeelde Synology-albums. Originelen kunnen meerdere GB groot zijn.';
+
+  @override
+  String get settings_playOriginals_never => 'Nooit';
+
+  @override
+  String get settings_playOriginals_onWifi => 'Op wifi';
+
+  @override
+  String get settings_playOriginals_always => 'Altijd';
+
+  @override
+  String get settings_scanQuality_title => 'Video\'s analyseren als';
+
+  @override
+  String get settings_scanQuality_description =>
+      'Voor video\'s uit Immich en gedeelde Synology-albums, wanneer je op Analyseren tikt. Automatische analyses gebruiken de kleinere kopie.';
+
+  @override
+  String get settings_scanQuality_smaller => 'Kleinere kopie';
+
+  @override
+  String get settings_scanQuality_original => 'Origineel';
 
   @override
   String get settings_photosMedia_networkSources_title => 'Netwerkbronnen';
@@ -62714,6 +62818,39 @@ class AppLocalizationsNl extends AppLocalizations {
       'De video kon niet worden gedownload om te analyseren';
 
   @override
+  String get media_labels_analyseOriginal => 'Origineel analyseren';
+
+  @override
+  String get media_labels_analyseSmaller => 'Kleinere kopie analyseren';
+
+  @override
+  String get media_labels_stopOriginal => 'Downloaden van origineel stoppen';
+
+  @override
+  String get media_labels_statusOriginalWaiting =>
+      'Wacht op downloaden van origineel';
+
+  @override
+  String get media_labels_originalFailed =>
+      'Het origineel kon niet worden gedownload';
+
+  @override
+  String get media_labels_originalUnreadable =>
+      'Het origineel kon niet worden geanalyseerd';
+
+  @override
+  String get media_labels_originalConfirmTitle => 'Origineel downloaden?';
+
+  @override
+  String media_labels_originalConfirmBody(String size) {
+    return 'Je bent niet verbonden met wifi. Het origineel is $size.';
+  }
+
+  @override
+  String get media_labels_originalConfirmBodyNoSize =>
+      'Je bent niet verbonden met wifi en de grootte van het origineel is niet bekend.';
+
+  @override
   String media_labels_statusFound(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -71062,6 +71199,14 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get changeLog_label_visibilityReRate =>
       'Zicht opnieuw beoordeeld op de schaal van de reis';
+
+  @override
+  String get changeLog_label_autoSiteLink =>
+      'Gedownloade duiken aan de dichtstbijzijnde locatie gekoppeld';
+
+  @override
+  String get changeLog_label_undoAutoSiteLink =>
+      'Automatische locatiekoppelingen ongedaan gemaakt';
 
   @override
   String get changeLog_label_updatePlannedDives => 'Geplande duiken bijgewerkt';

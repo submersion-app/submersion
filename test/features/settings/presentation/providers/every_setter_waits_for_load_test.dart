@@ -212,6 +212,8 @@ Future<void> _changeEverySetting(SettingsNotifier n) {
     n.setMapSeamarks(!d.mapSeamarks),
     n.setMapNoaaCharts(!d.mapNoaaCharts),
     n.setSiteMatchSensitivity(SiteMatchSensitivity.values.last),
+    n.setAutoAssignSiteOnDownload(!d.autoAssignSiteOnDownload),
+    n.setUsePhoneLocationForSite(!d.usePhoneLocationForSite),
     n.setDownloadsFollowComputerOwner(!d.downloadsFollowComputerOwner),
     n.setOmitUnusedOcGases(!d.omitUnusedOcGases),
     n.setTrimTankPressureAtSurfacing(!d.trimTankPressureAtSurfacing),

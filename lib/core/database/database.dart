@@ -399,7 +399,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 690;
+  static const int currentSchemaVersion = 700;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2355,6 +2355,13 @@ class AppDatabase extends _$AppDatabase {
     // was filled from (issue #6093). Synced columns, and the floor moves to
     // it. Numbered 690: main holds 670, and open #6045 claims 680.
     690,
+    // v700: diver_settings.auto_assign_site_on_download and
+    // use_phone_location_for_site, the switches for linking a downloaded
+    // dive to the nearest own site (issue #5967). Defaulted on, no
+    // backfill; the floor does not move. Renumbered from 461, 496, 551, 630
+    // and then 670 as main passed them; numbered 700: main holds 690, and
+    // open #6048 claims it too.
+    700,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

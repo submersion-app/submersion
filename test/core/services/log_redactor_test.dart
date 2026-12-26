@@ -210,6 +210,17 @@ void main() {
       expect(out, isNot(contains('AKIAIOSFODNN7EXAMPLE')));
     });
 
+    test('redacts what opens a Synology shared album', () {
+      final out = redactSecrets(
+        'SocketException, uri=https://nas.example.com/mo/sharing/webapi/entry.cgi'
+        '?item_id=7&passphrase=pass1word&_sharing_id=share2code&id=7',
+      );
+      expect(out, isNot(contains('pass1word')));
+      expect(out, isNot(contains('share2code')));
+      expect(out, contains('nas.example.com'));
+      expect(out, contains('item_id=7'));
+    });
+
     test('redacts credentials embedded in a URL', () {
       final out = redactSecrets(
         'WebDAV PROPFIND https://diver:hunter2@dav.example.com/remote.php',

@@ -23906,7 +23906,30 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get media_viewer_playOriginal => 'تشغيل الأصل';
+  String get media_quality_auto => 'تلقائي';
+
+  @override
+  String get media_quality_autoHint => 'نسخة أصغر من الخادم';
+
+  @override
+  String get media_quality_original => 'الأصل';
+
+  @override
+  String get media_quality_tooltip => 'جودة الفيديو';
+
+  @override
+  String get media_quality_originalFailed => 'تعذّر تشغيل الأصل';
+
+  @override
+  String get media_quality_downloading => 'جارٍ تنزيل الأصل';
+
+  @override
+  String media_quality_downloadingPercent(String percent) {
+    return 'جارٍ تنزيل الأصل، $percent';
+  }
+
+  @override
+  String get media_quality_playSmaller => 'تشغيل النسخة الأصغر';
 
   @override
   String get media_viewer_playMotion => 'تشغيل الحركة';
@@ -45812,6 +45835,58 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_siteMatch_relaxed => 'متساهل';
 
   @override
+  String settings_siteMatch_levelWithDistance(String level, String distance) {
+    return '$level ($distance)';
+  }
+
+  @override
+  String get settings_siteMatch_autoAssign_title => 'تعيين موقع الغوص تلقائيًا';
+
+  @override
+  String get settings_siteMatch_autoAssign_subtitle =>
+      'بعد التنزيل من كمبيوتر الغوص، يُربط كل غوص جديد بأقرب موقع خاص بك ضمن مسافة المطابقة';
+
+  @override
+  String get settings_siteMatch_usePhone_title => 'استخدام موقع الهاتف';
+
+  @override
+  String get settings_siteMatch_usePhone_subtitle =>
+      'لأحدث غطسة في التنزيل، إذا انتهت خلال آخر 3 ساعات ولم يسجّل كمبيوتر الغوص أي موقع';
+
+  @override
+  String get siteMatchReview_sourcePhone => 'من موقع الهاتف';
+
+  @override
+  String importSummary_autoSites_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم ربط $count غطسة بمواقع تلقائيًا',
+      many: 'تم ربط $count غطسة بمواقع تلقائيًا',
+      few: 'تم ربط $count غطسات بمواقع تلقائيًا',
+      two: 'تم ربط غطستين بموقعين تلقائيًا',
+      one: 'تم ربط غطسة واحدة بموقع تلقائيًا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importSummary_autoSites_entry(String site, String distance) {
+    return '$site ($distance)';
+  }
+
+  @override
+  String get importSummary_autoSites_undo => 'تراجع';
+
+  @override
+  String get importSummary_autoSites_undone =>
+      'تم التراجع عن الربط التلقائي بالمواقع';
+
+  @override
+  String get importSummary_autoSites_undoFailed =>
+      'تعذّر التراجع عن ربط المواقع';
+
+  @override
   String get settings_dataSources_header => 'تكامل Apple HealthKit';
 
   @override
@@ -48332,6 +48407,35 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settings_photosMedia_photoSources_subtitle =>
       'المعرض والملفات وخيارات الاستيراد';
+
+  @override
+  String get settings_playOriginals_title => 'تشغيل النسخ الأصلية';
+
+  @override
+  String get settings_playOriginals_description =>
+      'لمقاطع الفيديو من Immich وألبومات Synology المشتركة. قد يبلغ حجم الأصل عدة غيغابايت.';
+
+  @override
+  String get settings_playOriginals_never => 'أبدًا';
+
+  @override
+  String get settings_playOriginals_onWifi => 'عبر Wi-Fi';
+
+  @override
+  String get settings_playOriginals_always => 'دائمًا';
+
+  @override
+  String get settings_scanQuality_title => 'جودة تحليل الفيديو';
+
+  @override
+  String get settings_scanQuality_description =>
+      'لمقاطع الفيديو من Immich وألبومات Synology المشتركة، عند النقر على \"تحليل\". يستخدم التحليل التلقائي النسخة الأصغر.';
+
+  @override
+  String get settings_scanQuality_smaller => 'النسخة الأصغر';
+
+  @override
+  String get settings_scanQuality_original => 'الأصل';
 
   @override
   String get settings_photosMedia_networkSources_title => 'مصادر الشبكة';
@@ -64120,6 +64224,36 @@ class AppLocalizationsAr extends AppLocalizations {
   String get media_labels_downloadFailed => 'تعذّر تنزيل الفيديو لتحليله';
 
   @override
+  String get media_labels_analyseOriginal => 'تحليل الأصل';
+
+  @override
+  String get media_labels_analyseSmaller => 'تحليل النسخة الأصغر';
+
+  @override
+  String get media_labels_stopOriginal => 'إيقاف تنزيل الأصل';
+
+  @override
+  String get media_labels_statusOriginalWaiting => 'في انتظار تنزيل الأصل';
+
+  @override
+  String get media_labels_originalFailed => 'تعذّر تنزيل الأصل';
+
+  @override
+  String get media_labels_originalUnreadable => 'تعذّر تحليل الأصل';
+
+  @override
+  String get media_labels_originalConfirmTitle => 'هل تريد تنزيل الأصل؟';
+
+  @override
+  String media_labels_originalConfirmBody(String size) {
+    return 'لست متصلاً بشبكة Wi-Fi. حجم الأصل $size.';
+  }
+
+  @override
+  String get media_labels_originalConfirmBodyNoSize =>
+      'لست متصلاً بشبكة Wi-Fi، وحجم الأصل غير معروف.';
+
+  @override
   String media_labels_statusFound(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -72718,6 +72852,14 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get changeLog_label_visibilityReRate =>
       'أُعيد تقييم الرؤية وفق مقياس الرحلة';
+
+  @override
+  String get changeLog_label_autoSiteLink =>
+      'تم ربط الغطسات المنزّلة بأقرب موقع';
+
+  @override
+  String get changeLog_label_undoAutoSiteLink =>
+      'تم التراجع عن الربط التلقائي بالمواقع';
 
   @override
   String get changeLog_label_updatePlannedDives => 'تم تحديث الغطسات المخططة';

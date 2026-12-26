@@ -89,6 +89,11 @@ abstract final class ChangeLogLabels {
 
   /// Settings > Data tools > Repair database (issue #6053).
   static const databaseRepair = 'database_repair';
+
+  /// A download's new dives linked to the nearest own site, and the summary
+  /// undoing it (issue #5967).
+  static const autoSiteLink = 'auto_site_link';
+  static const undoAutoSiteLink = 'undo_auto_site_link';
 }
 
 /// Tells the change log triggers what is happening (issue #3922).

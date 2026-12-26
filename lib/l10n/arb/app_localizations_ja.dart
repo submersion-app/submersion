@@ -22561,7 +22561,30 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get media_viewer_playOriginal => 'オリジナルを再生';
+  String get media_quality_auto => '自動';
+
+  @override
+  String get media_quality_autoHint => 'サーバーの軽量コピー';
+
+  @override
+  String get media_quality_original => 'オリジナル';
+
+  @override
+  String get media_quality_tooltip => '動画の画質';
+
+  @override
+  String get media_quality_originalFailed => 'オリジナルを再生できませんでした';
+
+  @override
+  String get media_quality_downloading => 'オリジナルをダウンロード中';
+
+  @override
+  String media_quality_downloadingPercent(String percent) {
+    return 'オリジナルをダウンロード中（$percent）';
+  }
+
+  @override
+  String get media_quality_playSmaller => '軽量コピーを再生';
 
   @override
   String get media_viewer_playMotion => 'モーションを再生';
@@ -43082,6 +43105,53 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_siteMatch_relaxed => '緩やか';
 
   @override
+  String settings_siteMatch_levelWithDistance(String level, String distance) {
+    return '$level ($distance)';
+  }
+
+  @override
+  String get settings_siteMatch_autoAssign_title => 'ダイブサイトを自動で割り当てる';
+
+  @override
+  String get settings_siteMatch_autoAssign_subtitle =>
+      'ダイブコンピューターからのダウンロード後、新しいダイブを照合距離内で最も近い自分のサイトに関連付けます';
+
+  @override
+  String get settings_siteMatch_usePhone_title => 'スマートフォンの位置情報を使用';
+
+  @override
+  String get settings_siteMatch_usePhone_subtitle =>
+      'ダウンロード内の最新のダイブで、直近3時間以内に終了し、ダイブコンピューターが位置を記録していない場合に使用します';
+
+  @override
+  String get siteMatchReview_sourcePhone => 'スマートフォンの位置情報から';
+
+  @override
+  String importSummary_autoSites_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のダイブをサイトに自動で関連付けました',
+      one: '1件のダイブをサイトに自動で関連付けました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importSummary_autoSites_entry(String site, String distance) {
+    return '$site ($distance)';
+  }
+
+  @override
+  String get importSummary_autoSites_undo => '元に戻す';
+
+  @override
+  String get importSummary_autoSites_undone => 'サイトの自動関連付けを元に戻しました';
+
+  @override
+  String get importSummary_autoSites_undoFailed => 'サイトの関連付けを元に戻せませんでした';
+
+  @override
   String get settings_dataSources_header => 'Apple HealthKitとの連携';
 
   @override
@@ -45437,6 +45507,35 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get settings_photosMedia_photoSources_subtitle =>
       'ギャラリー、ファイル、インポートのオプション';
+
+  @override
+  String get settings_playOriginals_title => 'オリジナルを再生';
+
+  @override
+  String get settings_playOriginals_description =>
+      'ImmichとSynology共有アルバムの動画が対象です。オリジナルは数GBになることがあります。';
+
+  @override
+  String get settings_playOriginals_never => 'しない';
+
+  @override
+  String get settings_playOriginals_onWifi => 'Wi-Fi接続時';
+
+  @override
+  String get settings_playOriginals_always => '常に';
+
+  @override
+  String get settings_scanQuality_title => '動画の解析に使う画質';
+
+  @override
+  String get settings_scanQuality_description =>
+      'ImmichとSynology共有アルバムの動画で「解析」をタップしたときの設定です。自動解析では軽量コピーを使います。';
+
+  @override
+  String get settings_scanQuality_smaller => '軽量コピー';
+
+  @override
+  String get settings_scanQuality_original => 'オリジナル';
 
   @override
   String get settings_photosMedia_networkSources_title => 'ネットワークソース';
@@ -60449,6 +60548,36 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_labels_downloadFailed => '解析のために動画をダウンロードできませんでした';
 
   @override
+  String get media_labels_analyseOriginal => 'オリジナルを解析';
+
+  @override
+  String get media_labels_analyseSmaller => '軽量コピーを解析';
+
+  @override
+  String get media_labels_stopOriginal => 'オリジナルのダウンロードを中止';
+
+  @override
+  String get media_labels_statusOriginalWaiting => 'オリジナルのダウンロード待ち';
+
+  @override
+  String get media_labels_originalFailed => 'オリジナルをダウンロードできませんでした';
+
+  @override
+  String get media_labels_originalUnreadable => 'オリジナルを解析できませんでした';
+
+  @override
+  String get media_labels_originalConfirmTitle => 'オリジナルをダウンロードしますか？';
+
+  @override
+  String media_labels_originalConfirmBody(String size) {
+    return 'Wi-Fiに接続していません。オリジナルのサイズは$sizeです。';
+  }
+
+  @override
+  String get media_labels_originalConfirmBodyNoSize =>
+      'Wi-Fiに接続していません。オリジナルのサイズは不明です。';
+
+  @override
   String media_labels_statusFound(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -68510,6 +68639,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get changeLog_label_visibilityReRate => 'トリップのスケールで透明度を再評価';
+
+  @override
+  String get changeLog_label_autoSiteLink => 'ダウンロードしたダイブを最寄りのサイトに関連付け';
+
+  @override
+  String get changeLog_label_undoAutoSiteLink => 'サイトの自動関連付けを元に戻しました';
 
   @override
   String get changeLog_label_updatePlannedDives => '予定ダイブを更新';

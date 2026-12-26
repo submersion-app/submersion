@@ -216,5 +216,15 @@ extension RungsFromV454 on AppDatabase {
     // null. Numbered 690: main holds 670, and open #6045 claims 680.
     if (from < 690) await _assertFillCardLinkSchema();
     if (from < 690) await reportProgress();
+
+    // v700 (issue #5967): diver_settings.auto_assign_site_on_download and
+    // use_phone_location_for_site, whether a dive computer download links
+    // each new dive to the nearest own site and may use the phone's
+    // position for it. Both defaulted on, no backfill; re-asserted in
+    // beforeOpen. The floor does not move. Renumbered from 461, 496, 551,
+    // 630 and then 670 as main passed them: a database past a rung never
+    // runs it.
+    if (from < 700) await _assertAutoSiteAssignmentColumns();
+    if (from < 700) await reportProgress();
   }
 }

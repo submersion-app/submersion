@@ -22245,7 +22245,30 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get media_viewer_playOriginal => '播放原始视频';
+  String get media_quality_auto => '自动';
+
+  @override
+  String get media_quality_autoHint => '服务器上的较小副本';
+
+  @override
+  String get media_quality_original => '原始视频';
+
+  @override
+  String get media_quality_tooltip => '视频画质';
+
+  @override
+  String get media_quality_originalFailed => '无法播放原始视频';
+
+  @override
+  String get media_quality_downloading => '正在下载原始视频';
+
+  @override
+  String media_quality_downloadingPercent(String percent) {
+    return '正在下载原始视频，$percent';
+  }
+
+  @override
+  String get media_quality_playSmaller => '播放较小副本';
 
   @override
   String get media_viewer_playMotion => '播放动态';
@@ -42355,6 +42378,53 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_siteMatch_relaxed => '宽松';
 
   @override
+  String settings_siteMatch_levelWithDistance(String level, String distance) {
+    return '$level ($distance)';
+  }
+
+  @override
+  String get settings_siteMatch_autoAssign_title => '自动分配潜点';
+
+  @override
+  String get settings_siteMatch_autoAssign_subtitle =>
+      '从潜水电脑下载后，将每次新潜水关联到匹配距离内最近的自有潜点';
+
+  @override
+  String get settings_siteMatch_usePhone_title => '使用手机位置';
+
+  @override
+  String get settings_siteMatch_usePhone_subtitle =>
+      '用于下载中最新的一次潜水：在过去 3 小时内结束且潜水电脑未记录位置';
+
+  @override
+  String get siteMatchReview_sourcePhone => '来自手机位置';
+
+  @override
+  String importSummary_autoSites_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已自动将 $count 次潜水关联到潜点',
+      one: '已自动将 1 次潜水关联到潜点',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importSummary_autoSites_entry(String site, String distance) {
+    return '$site ($distance)';
+  }
+
+  @override
+  String get importSummary_autoSites_undo => '撤销';
+
+  @override
+  String get importSummary_autoSites_undone => '已撤销自动潜点关联';
+
+  @override
+  String get importSummary_autoSites_undoFailed => '无法撤销潜点关联';
+
+  @override
   String get settings_dataSources_header => 'Apple HealthKit 集成';
 
   @override
@@ -44648,6 +44718,35 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_photosMedia_photoSources_subtitle => '图库、文件与导入选项';
+
+  @override
+  String get settings_playOriginals_title => '播放原始视频';
+
+  @override
+  String get settings_playOriginals_description =>
+      '适用于 Immich 和 Synology 共享相册中的视频。原始视频可能有数 GB。';
+
+  @override
+  String get settings_playOriginals_never => '从不';
+
+  @override
+  String get settings_playOriginals_onWifi => '使用 Wi-Fi 时';
+
+  @override
+  String get settings_playOriginals_always => '始终';
+
+  @override
+  String get settings_scanQuality_title => '视频分析画质';
+
+  @override
+  String get settings_scanQuality_description =>
+      '适用于 Immich 和 Synology 共享相册中的视频，在你点按“分析”时生效。自动分析使用较小副本。';
+
+  @override
+  String get settings_scanQuality_smaller => '较小副本';
+
+  @override
+  String get settings_scanQuality_original => '原始视频';
 
   @override
   String get settings_photosMedia_networkSources_title => '网络来源';
@@ -59129,6 +59228,36 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_labels_downloadFailed => '无法下载视频进行分析';
 
   @override
+  String get media_labels_analyseOriginal => '分析原始视频';
+
+  @override
+  String get media_labels_analyseSmaller => '分析较小副本';
+
+  @override
+  String get media_labels_stopOriginal => '停止下载原始视频';
+
+  @override
+  String get media_labels_statusOriginalWaiting => '等待下载原始视频';
+
+  @override
+  String get media_labels_originalFailed => '无法下载原始视频';
+
+  @override
+  String get media_labels_originalUnreadable => '无法分析原始视频';
+
+  @override
+  String get media_labels_originalConfirmTitle => '要下载原始视频吗？';
+
+  @override
+  String media_labels_originalConfirmBody(String size) {
+    return '当前未连接 Wi-Fi。原始视频大小为 $size。';
+  }
+
+  @override
+  String get media_labels_originalConfirmBodyNoSize =>
+      '当前未连接 Wi-Fi，且原始视频的大小未知。';
+
+  @override
   String media_labels_statusFound(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -67086,6 +67215,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get changeLog_label_visibilityReRate => '已按旅行标准重新评定能见度';
+
+  @override
+  String get changeLog_label_autoSiteLink => '已将下载的潜水关联到最近的潜点';
+
+  @override
+  String get changeLog_label_undoAutoSiteLink => '已撤销自动潜点关联';
 
   @override
   String get changeLog_label_updatePlannedDives => '已更新计划潜水';

@@ -28,8 +28,15 @@ extension _Queue on MediaIdentificationService {
       _videoProgress = null;
       // A video stopped for a newer request or a pack change goes to the
       // oldest end, to carry on once the rest is done.
-      if (job.carryOn && _carryOnStopped(job)) {
+      if (job.superseded) {
+        // The original is scanned in its place (issue #6158), so this has
+        // not checked the video.
+        job.outcome = RunItemOutcome.skipped;
+        job.done.complete();
+      } else if (job.carryOn && _carryOnStopped(job)) {
         // In the background: first in its lane, once the app is back.
+      } else if (!job.carryOn && _carryOnRefused(job)) {
+        // The viewer's, refused there before it began: the same.
       } else if (putBack && !_disposed && job.carryOn) {
         // Stopped for the viewer or a pack change: first in its lane.
         _carryOnWaiting = {job.item.id: job, ..._carryOnWaiting};
@@ -44,9 +51,11 @@ extension _Queue on MediaIdentificationService {
         // leave and stopped: it carries on, as the newest request, so the
         // caller who came back is answered by a scan (issue #4872).
         _waiting[job.item.id] = job;
-      } else if (job.cancelled && job.wasCarriedOn && _carryOnAgain(job)) {
-        // A run that took over a carried-on scan was cancelled: the scan
-        // carries on in the background again.
+      } else if ((job.cancelled || job.leftAlone) &&
+          job.wasCarriedOn &&
+          _carryOnAgain(job)) {
+        // A run that took over a carried-on scan was cancelled, or left
+        // the video alone: the scan carries on in the background again.
       } else if (job.cancelled && job.stopSeen && _carryOnLeft(job)) {
         // The diver left the video part-way: the scan carries on in the
         // background (issue #5334).

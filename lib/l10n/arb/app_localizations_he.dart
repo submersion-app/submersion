@@ -22943,7 +22943,30 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get media_viewer_playOriginal => 'הפעלת המקור';
+  String get media_quality_auto => 'אוטומטי';
+
+  @override
+  String get media_quality_autoHint => 'עותק קטן יותר מהשרת';
+
+  @override
+  String get media_quality_original => 'מקור';
+
+  @override
+  String get media_quality_tooltip => 'איכות הסרטון';
+
+  @override
+  String get media_quality_originalFailed => 'לא ניתן היה להפעיל את המקור';
+
+  @override
+  String get media_quality_downloading => 'מוריד את המקור';
+
+  @override
+  String media_quality_downloadingPercent(String percent) {
+    return 'מוריד את המקור, $percent';
+  }
+
+  @override
+  String get media_quality_playSmaller => 'הפעלת העותק הקטן יותר';
 
   @override
   String get media_viewer_playMotion => 'הפעלת התנועה';
@@ -44019,6 +44042,54 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_siteMatch_relaxed => 'גמיש';
 
   @override
+  String settings_siteMatch_levelWithDistance(String level, String distance) {
+    return '$level ($distance)';
+  }
+
+  @override
+  String get settings_siteMatch_autoAssign_title => 'שיוך אתר צלילה אוטומטי';
+
+  @override
+  String get settings_siteMatch_autoAssign_subtitle =>
+      'לאחר הורדה ממחשב הצלילה, כל צלילה חדשה תשויך לאתר הקרוב ביותר שלך בטווח ההתאמה';
+
+  @override
+  String get settings_siteMatch_usePhone_title => 'שימוש במיקום הטלפון';
+
+  @override
+  String get settings_siteMatch_usePhone_subtitle =>
+      'לצלילה האחרונה בהורדה, אם הסתיימה ב-3 השעות האחרונות ומחשב הצלילה לא תיעד מיקום';
+
+  @override
+  String get siteMatchReview_sourcePhone => 'לפי מיקום הטלפון';
+
+  @override
+  String importSummary_autoSites_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count צלילות שויכו לאתרים אוטומטית',
+      one: 'צלילה אחת שויכה לאתר אוטומטית',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importSummary_autoSites_entry(String site, String distance) {
+    return '$site ($distance)';
+  }
+
+  @override
+  String get importSummary_autoSites_undo => 'ביטול';
+
+  @override
+  String get importSummary_autoSites_undone => 'השיוך האוטומטי לאתרים בוטל';
+
+  @override
+  String get importSummary_autoSites_undoFailed =>
+      'לא ניתן היה לבטל את השיוך לאתרים';
+
+  @override
   String get settings_dataSources_header => 'שילוב Apple HealthKit';
 
   @override
@@ -46413,6 +46484,35 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get settings_photosMedia_photoSources_subtitle =>
       'גלריה, קבצים ואפשרויות ייבוא';
+
+  @override
+  String get settings_playOriginals_title => 'הפעלת סרטוני מקור';
+
+  @override
+  String get settings_playOriginals_description =>
+      'לסרטונים מ-Immich ומאלבומים משותפים של Synology. סרטון מקור יכול להגיע לכמה GB.';
+
+  @override
+  String get settings_playOriginals_never => 'אף פעם';
+
+  @override
+  String get settings_playOriginals_onWifi => 'ב-Wi-Fi';
+
+  @override
+  String get settings_playOriginals_always => 'תמיד';
+
+  @override
+  String get settings_scanQuality_title => 'ניתוח סרטונים לפי';
+
+  @override
+  String get settings_scanQuality_description =>
+      'לסרטונים מ-Immich ומאלבומים משותפים של Synology, בהקשה על ניתוח. ניתוחים אוטומטיים משתמשים בעותק הקטן יותר.';
+
+  @override
+  String get settings_scanQuality_smaller => 'עותק קטן יותר';
+
+  @override
+  String get settings_scanQuality_original => 'מקור';
 
   @override
   String get settings_photosMedia_networkSources_title => 'מקורות רשת';
@@ -61800,6 +61900,36 @@ class AppLocalizationsHe extends AppLocalizations {
       'לא ניתן היה להוריד את הסרטון כדי לנתח אותו';
 
   @override
+  String get media_labels_analyseOriginal => 'ניתוח המקור';
+
+  @override
+  String get media_labels_analyseSmaller => 'ניתוח העותק הקטן יותר';
+
+  @override
+  String get media_labels_stopOriginal => 'עצירת הורדת המקור';
+
+  @override
+  String get media_labels_statusOriginalWaiting => 'ממתין להורדת המקור';
+
+  @override
+  String get media_labels_originalFailed => 'לא ניתן היה להוריד את המקור';
+
+  @override
+  String get media_labels_originalUnreadable => 'לא ניתן היה לנתח את המקור';
+
+  @override
+  String get media_labels_originalConfirmTitle => 'להוריד את המקור?';
+
+  @override
+  String media_labels_originalConfirmBody(String size) {
+    return 'אין חיבור ל-Wi-Fi. גודל המקור הוא $size.';
+  }
+
+  @override
+  String get media_labels_originalConfirmBodyNoSize =>
+      'אין חיבור ל-Wi-Fi, וגודל המקור אינו ידוע.';
+
+  @override
   String media_labels_statusFound(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -70026,6 +70156,13 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get changeLog_label_visibilityReRate =>
       'הראות דורגה מחדש לפי סולם הטיול';
+
+  @override
+  String get changeLog_label_autoSiteLink =>
+      'צלילות שהורדו שויכו לאתר הקרוב ביותר';
+
+  @override
+  String get changeLog_label_undoAutoSiteLink => 'השיוך האוטומטי לאתרים בוטל';
 
   @override
   String get changeLog_label_updatePlannedDives => 'צלילות מתוכננות עודכנו';
