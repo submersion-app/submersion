@@ -139,6 +139,7 @@ class DiveSpendingRepository {
       int covered = 0,
       List<String> lineDiveIds = const [],
       DateTime? date,
+      bool isFillCard = false,
     }) => SpendingSource(
       amount: (r.data['amount'] as num).toDouble(),
       currency: r.data['currency'] as String?,
@@ -148,6 +149,7 @@ class DiveSpendingRepository {
       diveId: diveId,
       divesCovered: covered,
       lineDiveIds: lineDiveIds,
+      isFillCard: isFillCard,
     );
     return (
       sources: [
@@ -158,7 +160,8 @@ class DiveSpendingRepository {
             lineDiveIds: divesOfLine[r.data['id']] ?? const [],
           ),
         for (final r in fills) source(r),
-        for (final r in cards) source(r, date: _localDay(r.data['day'] as int)),
+        for (final r in cards)
+          source(r, date: _localDay(r.data['day'] as int), isFillCard: true),
         for (final r in dives) source(r, diveId: r.data['id'] as String),
       ],
       loggedDivesByTrip: {

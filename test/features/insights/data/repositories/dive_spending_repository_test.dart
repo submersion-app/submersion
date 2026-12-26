@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/insights/data/repositories/dive_spending_repository.dart';
+import 'package:submersion/features/insights/domain/dive_spending.dart';
 
 import '../../../../helpers/test_database.dart';
 
@@ -197,6 +198,25 @@ void main() {
 
       final data = await DiveSpendingRepository().load('d1');
       expect(data.sources.map((s) => s.amount), unorderedEquals([10, 20]));
+    });
+
+    test('its price is in the total and not in the per-dive figure', () async {
+      await item('card');
+      await db.customStatement(
+        'INSERT INTO dives (id, diver_id, dive_date_time, cost, '
+        'cost_currency, created_at, updated_at) '
+        "VALUES ('own', 'd1', 0, 50, 'EUR', 0, 0)",
+      );
+
+      final data = await DiveSpendingRepository().load('d1');
+      final eur = buildDiveSpending(
+        sources: data.sources,
+        loggedDivesByTrip: data.loggedDivesByTrip,
+        parentOfTrip: data.parentOfTrip,
+        defaultCurrency: 'EUR',
+      ).byCurrency.single;
+      expect(eur.total, 125);
+      expect(eur.perDive, 50);
     });
 
     test('ticks the report when a price changes', () async {

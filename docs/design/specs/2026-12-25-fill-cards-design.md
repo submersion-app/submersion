@@ -296,7 +296,9 @@ trip cylinder suggestion, which is applied and marked.
 - Dive spending gains a source per fill card with a price that the diver
   bought (any status but wanted): the card's price, dated by its purchase
   date or else its creation, filed under its seller dive centre, with no
-  trip or dive. It adds to totals and not to the per-dive divisor.
+  trip or dive. It adds to the totals, by year and by centre included, and
+  is left out of the per-dive figure: being filled from a card does not put
+  a dive in that figure's count, so the price would inflate the average.
 - A card is left out of Cost of ownership, the inventory value (on screen
   and in the inventory PDF's total), the equipment summary's value and the
   idle gear report.
