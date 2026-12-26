@@ -217,11 +217,21 @@ extension RungsFromV454 on AppDatabase {
     if (from < 690) await _assertFillCardLinkSchema();
     if (from < 690) await reportProgress();
 
-    // v700 (issue #5786): diver_health_measurements, the provenance retained
+    // v700 (issue #5967): diver_settings.auto_assign_site_on_download and
+    // use_phone_location_for_site, whether a dive computer download links
+    // each new dive to the nearest own site and may use the phone's
+    // position for it. Both defaulted on, no backfill; re-asserted in
+    // beforeOpen. The floor does not move. Renumbered from 461, 496, 551,
+    // 630 and then 670 as main passed them: a database past a rung never
+    // runs it.
+    if (from < 700) await _assertAutoSiteAssignmentColumns();
+    if (from < 700) await reportProgress();
+
+    // v720 (issue #5786): diver_health_measurements, the provenance retained
     // for body measurements imported from Apple Health. The table is additive
     // and local to a diver; the compatibility floor is already 690 because
     // v690 changed the synced dive-tank schema. #6048 is reserved for v710.
-    if (from < 700) await _assertDiverHealthMeasurementsTable();
-    if (from < 700) await reportProgress();
+    if (from < 720) await _assertDiverHealthMeasurementsTable();
+    if (from < 720) await reportProgress();
   }
 }

@@ -400,7 +400,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 700;
+  static const int currentSchemaVersion = 720;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2356,11 +2356,18 @@ class AppDatabase extends _$AppDatabase {
     // was filled from (issue #6093). Synced columns, and the floor moves to
     // it. Numbered 690: this migration is now part of main.
     690,
-    // v700 (issue #5786): Apple Health body-measurement provenance rows.
+    // v700: diver_settings.auto_assign_site_on_download and
+    // use_phone_location_for_site, the switches for linking a downloaded
+    // dive to the nearest own site (issue #5967). Defaulted on, no
+    // backfill; the floor does not move. Renumbered from 461, 496, 551, 630
+    // and then 670 as main passed them; numbered 700: main holds 690, and
+    // #6048 is reserved for v710.
+    700,
+    // v720 (issue #5786): Apple Health body-measurement provenance rows.
     // Additive and local to a diver; the compatibility floor is already 690
     // because v690 changed the synced dive-tank schema. #6048 is reserved
     // for v710.
-    700,
+    720,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

@@ -740,8 +740,17 @@ class AppSettings implements UnitFormatterSettings {
   /// (issue #5356).
   final bool mapNoaaCharts;
 
-  /// How aggressively downloaded dives are auto-matched to sites.
+  /// How aggressively downloaded dives are auto-matched to sites. Its inner
+  /// radius is also how far [autoAssignSiteOnDownload] reaches.
   final SiteMatchSensitivity siteMatchSensitivity;
+
+  /// Whether a dive computer download links each new dive without a site to
+  /// the nearest own site within the matching distance (issue #5967).
+  final bool autoAssignSiteOnDownload;
+
+  /// Whether that link may use the phone's position for a dive that ended
+  /// in the last hours and has no dive computer GPS (issue #5967).
+  final bool usePhoneLocationForSite;
 
   /// Whether an import reads cylinder end pressure at the moment of surfacing
   /// rather than at the end of the recording (issue #1092).
@@ -1235,7 +1244,11 @@ class AppSettings implements UnitFormatterSettings {
     this.mapStyle = MapStyle.openStreetMap,
     this.mapSeamarks = false,
     this.mapNoaaCharts = false,
-    this.siteMatchSensitivity = SiteMatchSensitivity.balanced,
+    // Strict since issue #5967: its inner radius is how far the automatic
+    // site link reaches. A stored value is kept as it is.
+    this.siteMatchSensitivity = SiteMatchSensitivity.strict,
+    this.autoAssignSiteOnDownload = true,
+    this.usePhoneLocationForSite = true,
     this.trimTankPressureAtSurfacing = true,
     this.cardColorGradientPreset = 'ocean',
     this.cardColorGradientStart,
@@ -1511,6 +1524,8 @@ class AppSettings implements UnitFormatterSettings {
     bool? mapSeamarks,
     bool? mapNoaaCharts,
     SiteMatchSensitivity? siteMatchSensitivity,
+    bool? autoAssignSiteOnDownload,
+    bool? usePhoneLocationForSite,
     bool? trimTankPressureAtSurfacing,
     String? cardColorGradientPreset,
     int? cardColorGradientStart,
@@ -1796,6 +1811,10 @@ class AppSettings implements UnitFormatterSettings {
       mapSeamarks: mapSeamarks ?? this.mapSeamarks,
       mapNoaaCharts: mapNoaaCharts ?? this.mapNoaaCharts,
       siteMatchSensitivity: siteMatchSensitivity ?? this.siteMatchSensitivity,
+      autoAssignSiteOnDownload:
+          autoAssignSiteOnDownload ?? this.autoAssignSiteOnDownload,
+      usePhoneLocationForSite:
+          usePhoneLocationForSite ?? this.usePhoneLocationForSite,
       trimTankPressureAtSurfacing:
           trimTankPressureAtSurfacing ?? this.trimTankPressureAtSurfacing,
       cardColorGradientPreset:
@@ -3793,6 +3812,12 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
 
   Future<void> setSiteMatchSensitivity(SiteMatchSensitivity value) =>
       _update((s) => s.copyWith(siteMatchSensitivity: value));
+
+  Future<void> setAutoAssignSiteOnDownload(bool value) =>
+      _update((s) => s.copyWith(autoAssignSiteOnDownload: value));
+
+  Future<void> setUsePhoneLocationForSite(bool value) =>
+      _update((s) => s.copyWith(usePhoneLocationForSite: value));
 
   Future<void> setDownloadsFollowComputerOwner(bool value) =>
       _update((s) => s.copyWith(downloadsFollowComputerOwner: value));

@@ -44969,6 +44969,57 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settings_siteMatch_relaxed => 'Locker';
 
   @override
+  String settings_siteMatch_levelWithDistance(String level, String distance) {
+    return '$level ($distance)';
+  }
+
+  @override
+  String get settings_siteMatch_autoAssign_title =>
+      'Tauchplatz automatisch zuordnen';
+
+  @override
+  String get settings_siteMatch_autoAssign_subtitle =>
+      'Nach dem Download vom Tauchcomputer jeden neuen Tauchgang dem nächstgelegenen eigenen Tauchplatz innerhalb der Zuordnungsdistanz zuordnen';
+
+  @override
+  String get settings_siteMatch_usePhone_title =>
+      'Standort des Smartphones verwenden';
+
+  @override
+  String get settings_siteMatch_usePhone_subtitle =>
+      'Für den neuesten Tauchgang eines Downloads, wenn er in den letzten 3 Stunden endete und der Tauchcomputer keine Position aufgezeichnet hat';
+
+  @override
+  String get siteMatchReview_sourcePhone => 'vom Smartphone-Standort';
+
+  @override
+  String importSummary_autoSites_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchgänge automatisch Tauchplätzen zugeordnet',
+      one: '1 Tauchgang automatisch einem Tauchplatz zugeordnet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importSummary_autoSites_entry(String site, String distance) {
+    return '$site ($distance)';
+  }
+
+  @override
+  String get importSummary_autoSites_undo => 'Rückgängig';
+
+  @override
+  String get importSummary_autoSites_undone =>
+      'Automatische Zuordnung rückgängig gemacht';
+
+  @override
+  String get importSummary_autoSites_undoFailed =>
+      'Die Zuordnung konnte nicht rückgängig gemacht werden';
+
+  @override
   String get settings_dataSources_header => 'Apple HealthKit-Integration';
 
   @override
@@ -71324,6 +71375,14 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get changeLog_label_visibilityReRate =>
       'Sichtweite auf der Skala der Reise neu bewertet';
+
+  @override
+  String get changeLog_label_autoSiteLink =>
+      'Heruntergeladene Tauchgänge dem nächsten Tauchplatz zugeordnet';
+
+  @override
+  String get changeLog_label_undoAutoSiteLink =>
+      'Automatische Tauchplatzzuordnung rückgängig gemacht';
 
   @override
   String get changeLog_label_updatePlannedDives =>
