@@ -161,7 +161,7 @@ void main() {
       'seascape has no terrain either, falls back to the standalone view', (
     tester,
   ) async {
-    final overrides = await getBaseOverrides();
+    final overrides = await getBaseOverrides(lakePack: lakeManifest());
     final water = lakeWater();
     await tester.pumpWidget(
       testApp(
@@ -187,7 +187,6 @@ void main() {
           ),
           lakeActivePathProvider.overrideWith((ref, request) async => null),
           lakePackManifestProvider.overrideWith((ref) async => lakeManifest()),
-          lakeCoverage(lakeManifest()),
           lakeTileRepositoryProvider.overrideWith(
             (ref) async =>
                 LakeTileRepository(cache: LakeTileCache(Directory.systemTemp)),

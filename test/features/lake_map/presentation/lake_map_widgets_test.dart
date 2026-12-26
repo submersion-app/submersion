@@ -218,7 +218,9 @@ void main() {
       ],
     );
     addTearDown(router.dispose);
-    await tester.pumpWidget(testAppRouter(router: router));
+    await tester.pumpWidget(
+      testAppRouter(router: router, locale: const Locale('en')),
+    );
     await tester.tap(find.byKey(const ValueKey('lakeMapButton')));
     await tester.pumpAndSettle();
     expect(find.text('lakes'), findsOneWidget);

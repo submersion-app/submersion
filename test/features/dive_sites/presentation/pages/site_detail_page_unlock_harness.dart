@@ -20,8 +20,6 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/record_editing/record_sitting_exit_blocker.dart';
 
 import '../../../../helpers/mock_providers.dart';
-import '../../../site_scape/presentation/site_terrain_pane_test_support.dart'
-    show noLake;
 
 /// One save the page asked for.
 typedef SiteSaveCall = ({
@@ -209,7 +207,6 @@ Future<SiteUnlockHarness> pumpSitePage(
         siteProvider(site.id).overrideWith((_) async => harness.stored),
         siteLogbookDiveCountProvider(site.id).overrideWith((_) async => 0),
         siteEditSaveServiceProvider.overrideWithValue(harness.save),
-        noLake,
         ...extra,
       ].cast<Override>(),
       child: router != null
