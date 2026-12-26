@@ -557,12 +557,12 @@ class DiverSettings extends Table with DiverSettingsLeadingColumns {
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
 
-  /// v670: a dive computer download links its new dives to the nearest own
+  /// v700: a dive computer download links its new dives to the nearest own
   /// site (issue #5967).
   BoolColumn get autoAssignSiteOnDownload =>
       boolean().withDefault(const Constant(true))();
 
-  /// v670: the automatic site link may use the phone's position (issue
+  /// v700: the automatic site link may use the phone's position (issue
   /// #5967).
   BoolColumn get usePhoneLocationForSite =>
       boolean().withDefault(const Constant(true))();

@@ -296,6 +296,7 @@ final exempt = <String, String>{
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:restoreProfileSeries',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:restoreSourceProfiles',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:restoreTankAttribution',
+    'lib/features/dive_log/data/repositories/fill_card_links.dart:restoreFillCardLinks',
     'lib/features/dive_log/data/repositories/source_clock_repository.dart:restore',
     'lib/features/dive_log/data/repositories/source_clock_repository.dart:shift',
     'lib/features/dive_log/data/repositories/tank_computer_links.dart:clearTankComputerLinks',

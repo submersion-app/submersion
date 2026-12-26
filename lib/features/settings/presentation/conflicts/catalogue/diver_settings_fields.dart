@@ -89,6 +89,11 @@ final Map<String, ConflictField> diverSettingsFields = {
     (l) => l.settings_conflict_field_ccrSetpointSwitchDepth,
     FieldKind.depth,
   ),
+  // A JSON list of depth and setpoint pairs (issue #5923).
+  'ccrAscentSetpointStages': ConflictField(
+    (l) => l.settings_conflict_field_ccrAscentSetpointStages,
+    FieldKind.opaque,
+  ),
   'certificationListViewMode': ConflictField(
     (l) => l.settings_appearance_listView_certifications,
     FieldKind.enumValue,

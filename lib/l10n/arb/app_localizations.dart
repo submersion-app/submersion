@@ -11340,166 +11340,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 dive waiting for your dive computer} other{{count} dives waiting for your dive computer}}'**
   String dashboard_waitingForDownload_title(int count);
 
-  /// No description provided for @decoCalculator_addToPlanner.
-  ///
-  /// In en, this message translates to:
-  /// **'Add to Planner'**
-  String get decoCalculator_addToPlanner;
-
-  /// No description provided for @decoCalculator_bottomTimeSemantics.
-  ///
-  /// In en, this message translates to:
-  /// **'Bottom time: {time} minutes'**
-  String decoCalculator_bottomTimeSemantics(Object time);
-
-  /// No description provided for @decoCalculator_createPlanTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Create a dive plan from current parameters'**
-  String get decoCalculator_createPlanTooltip;
-
-  /// No description provided for @decoCalculator_createdPlanSnackbar.
-  ///
-  /// In en, this message translates to:
-  /// **'Created plan: {depth}{depthSymbol} for {time}min on {gasMixName}'**
-  String decoCalculator_createdPlanSnackbar(
-    Object depth,
-    Object depthSymbol,
-    Object time,
-    Object gasMixName,
-  );
-
-  /// No description provided for @decoCalculator_customMixTrimix.
-  ///
-  /// In en, this message translates to:
-  /// **'Custom Mix (Trimix)'**
-  String get decoCalculator_customMixTrimix;
-
-  /// No description provided for @decoCalculator_depthSemantics.
-  ///
-  /// In en, this message translates to:
-  /// **'Depth: {depth} {depthSymbol}'**
-  String decoCalculator_depthSemantics(Object depth, Object depthSymbol);
-
   /// No description provided for @decoCalculator_diveParameters.
   ///
   /// In en, this message translates to:
   /// **'Dive Parameters'**
   String get decoCalculator_diveParameters;
-
-  /// No description provided for @decoCalculator_endCaution.
-  ///
-  /// In en, this message translates to:
-  /// **'Caution'**
-  String get decoCalculator_endCaution;
-
-  /// No description provided for @decoCalculator_endDanger.
-  ///
-  /// In en, this message translates to:
-  /// **'Danger'**
-  String get decoCalculator_endDanger;
-
-  /// No description provided for @decoCalculator_endSafe.
-  ///
-  /// In en, this message translates to:
-  /// **'Safe'**
-  String get decoCalculator_endSafe;
-
-  /// No description provided for @decoCalculator_field_bottomTime.
-  ///
-  /// In en, this message translates to:
-  /// **'Bottom Time'**
-  String get decoCalculator_field_bottomTime;
-
-  /// No description provided for @decoCalculator_field_depth.
-  ///
-  /// In en, this message translates to:
-  /// **'Depth'**
-  String get decoCalculator_field_depth;
-
-  /// No description provided for @decoCalculator_field_gasMix.
-  ///
-  /// In en, this message translates to:
-  /// **'Gas Mix'**
-  String get decoCalculator_field_gasMix;
-
-  /// No description provided for @decoCalculator_gasSafety.
-  ///
-  /// In en, this message translates to:
-  /// **'Gas Safety'**
-  String get decoCalculator_gasSafety;
-
-  /// No description provided for @decoCalculator_hideCustomMix.
-  ///
-  /// In en, this message translates to:
-  /// **'Hide Custom Mix'**
-  String get decoCalculator_hideCustomMix;
-
-  /// No description provided for @decoCalculator_hideCustomMixSemantics.
-  ///
-  /// In en, this message translates to:
-  /// **'Hide custom gas mix selector'**
-  String get decoCalculator_hideCustomMixSemantics;
-
-  /// No description provided for @decoCalculator_modExceeded.
-  ///
-  /// In en, this message translates to:
-  /// **'MOD Exceeded'**
-  String get decoCalculator_modExceeded;
-
-  /// No description provided for @decoCalculator_modSafe.
-  ///
-  /// In en, this message translates to:
-  /// **'MOD Safe'**
-  String get decoCalculator_modSafe;
-
-  /// No description provided for @decoCalculator_ppO2Caution.
-  ///
-  /// In en, this message translates to:
-  /// **'ppO2 Caution'**
-  String get decoCalculator_ppO2Caution;
-
-  /// No description provided for @decoCalculator_ppO2Danger.
-  ///
-  /// In en, this message translates to:
-  /// **'ppO2 Danger'**
-  String get decoCalculator_ppO2Danger;
-
-  /// No description provided for @decoCalculator_ppO2Hypoxic.
-  ///
-  /// In en, this message translates to:
-  /// **'ppO2 Hypoxic'**
-  String get decoCalculator_ppO2Hypoxic;
-
-  /// No description provided for @decoCalculator_ppO2Safe.
-  ///
-  /// In en, this message translates to:
-  /// **'ppO2 Safe'**
-  String get decoCalculator_ppO2Safe;
-
-  /// No description provided for @decoCalculator_resetToDefaults.
-  ///
-  /// In en, this message translates to:
-  /// **'Reset to defaults'**
-  String get decoCalculator_resetToDefaults;
-
-  /// No description provided for @decoCalculator_showCustomMixSemantics.
-  ///
-  /// In en, this message translates to:
-  /// **'Show custom gas mix selector'**
-  String get decoCalculator_showCustomMixSemantics;
-
-  /// No description provided for @decoCalculator_timeValueMin.
-  ///
-  /// In en, this message translates to:
-  /// **'{time} min'**
-  String decoCalculator_timeValueMin(Object time);
-
-  /// No description provided for @decoCalculator_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Deco Calculator'**
-  String get decoCalculator_title;
 
   /// No description provided for @decoCalculator_waterType.
   ///
@@ -11512,12 +11357,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Custom'**
   String get decoCalculator_waterType_custom;
-
-  /// No description provided for @decoCalculator_waterType_standard.
-  ///
-  /// In en, this message translates to:
-  /// **'Standard'**
-  String get decoCalculator_waterType_standard;
 
   /// No description provided for @diveCenters_accessibility_markerLabel.
   ///
@@ -13292,18 +13131,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Slow'**
   String get diveLog_deco_tissueSlow;
-
-  /// No description provided for @diveLog_deco_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Deco Status'**
-  String get diveLog_deco_title;
-
-  /// No description provided for @diveLog_deco_totalDecoTime.
-  ///
-  /// In en, this message translates to:
-  /// **'Total: {time}'**
-  String diveLog_deco_totalDecoTime(Object time);
 
   /// No description provided for @diveLog_deco_withheld_ccr.
   ///
@@ -19471,6 +19298,36 @@ abstract class AppLocalizations {
   /// **'Suggested from the trip\'s full cylinders'**
   String get diveLog_tank_tripCylinderSuggested;
 
+  /// No description provided for @diveLog_tank_fillCardNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get diveLog_tank_fillCardNone;
+
+  /// Offers a prepaid fill card for a cylinder (issue #6093). fills is equipment_fillCard_left or equipment_fillCard_used.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {card}? ({fills})'**
+  String diveLog_tank_fillCardSuggest(String card, String fills);
+
+  /// No description provided for @diveLog_tank_fillCardLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill card: {card}'**
+  String diveLog_tank_fillCardLine(String card);
+
+  /// No description provided for @diveLog_detail_label_fillsFromCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Fills from cards'**
+  String get diveLog_detail_label_fillsFromCards;
+
+  /// No description provided for @diveLog_fillCard_fillCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} fill} other{{count} fills}}'**
+  String diveLog_fillCard_fillCount(int count);
+
   /// No description provided for @diveLog_tissue_title.
   ///
   /// In en, this message translates to:
@@ -21475,6 +21332,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pick from Map'**
   String get diveSites_edit_gps_pickFromMap;
+
+  /// Text button on a dive site's Location card, beside Use My Location and Pick from Map, that opens the sheet filling the site from its page on SSI's dive site locator. SSI is the training agency's name and is not translated
+  ///
+  /// In en, this message translates to:
+  /// **'From SSI'**
+  String get diveSites_edit_gps_fromSsi;
+
+  /// Title of the sheet that fills a dive site from its page on SSI's dive site locator
+  ///
+  /// In en, this message translates to:
+  /// **'Fill from SSI'**
+  String get diveSites_ssiFill_title;
+
+  /// Label of the sheet's one text field, which takes a link to an SSI dive site page or the site's number
+  ///
+  /// In en, this message translates to:
+  /// **'Link or dive site ID'**
+  String get diveSites_ssiFill_field;
+
+  /// Help under the field of the Fill from SSI sheet. scubago.com is the website's address and is not translated
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a link to the site\'s page on scubago.com, SSI\'s dive site locator, or the number at the end of it.'**
+  String get diveSites_ssiFill_hint;
+
+  /// Button of the Fill from SSI sheet that reads the page and fills the dive site's empty details
+  ///
+  /// In en, this message translates to:
+  /// **'Fill'**
+  String get diveSites_ssiFill_submit;
+
+  /// Progress line of the Fill from SSI sheet while the dive site's page is being read
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the page from SSI'**
+  String get diveSites_ssiFill_reading;
+
+  /// Message in the Fill from SSI sheet when the text entered is neither a number nor a link to an SSI dive site page
+  ///
+  /// In en, this message translates to:
+  /// **'That isn\'t an SSI dive site link or number'**
+  String get diveSites_ssiFill_notALink;
+
+  /// Message in the Fill from SSI sheet when SSI's locator has no dive site with the number entered
+  ///
+  /// In en, this message translates to:
+  /// **'SSI has no dive site with that number'**
+  String get diveSites_ssiFill_notFound;
+
+  /// Message in the Fill from SSI sheet when the page could not be reached or read; shown with a Try again button
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read the page from SSI'**
+  String get diveSites_ssiFill_failed;
+
+  /// Message after a dive site read from SSI filled details of the site being edited
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 detail filled in} other{{count} details filled in}}'**
+  String diveSites_ssiFill_filled(int count);
+
+  /// Message after a dive site read from SSI had nothing to add to the site being edited
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing new to fill in'**
+  String get diveSites_ssiFill_nothingToFill;
 
   /// No description provided for @diveSites_edit_gps_lookupFromCoordinates.
   ///
@@ -24980,6 +24903,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Battery'**
   String get enum_equipmentType_battery;
+
+  /// No description provided for @enum_equipmentType_fillCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill card'**
+  String get enum_equipmentType_fillCard;
+
+  /// What is left on a prepaid card of cylinder fills (issue #6093)
+  ///
+  /// In en, this message translates to:
+  /// **'{left} of {capacity} left'**
+  String equipment_fillCard_left(int left, int capacity);
+
+  /// No description provided for @equipment_fillCard_used.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} used'**
+  String equipment_fillCard_used(int count);
+
+  /// No description provided for @equipment_fillCard_usedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Used up'**
+  String get equipment_fillCard_usedUp;
+
+  /// No description provided for @equipment_fillCard_usedUpOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Used up, {count} over'**
+  String equipment_fillCard_usedUpOver(int count);
+
+  /// No description provided for @equipment_fillCard_expired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired {date}'**
+  String equipment_fillCard_expired(String date);
+
+  /// No description provided for @equipment_fillCard_addFill.
+  ///
+  /// In en, this message translates to:
+  /// **'One more fill'**
+  String get equipment_fillCard_addFill;
+
+  /// No description provided for @equipment_fillCard_removeFill.
+  ///
+  /// In en, this message translates to:
+  /// **'One fewer fill'**
+  String get equipment_fillCard_removeFill;
+
+  /// Title of the section on a prepaid fill card's page (issue #6093)
+  ///
+  /// In en, this message translates to:
+  /// **'Fills'**
+  String get equipment_fillCard_sectionTitle;
+
+  /// No description provided for @equipment_fillCard_fillsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Fills left'**
+  String get equipment_fillCard_fillsLeft;
+
+  /// No description provided for @equipment_fillCard_usedOnDives.
+  ///
+  /// In en, this message translates to:
+  /// **'Used on dives'**
+  String get equipment_fillCard_usedOnDives;
+
+  /// No description provided for @equipment_fillCard_pricePerFill.
+  ///
+  /// In en, this message translates to:
+  /// **'Price per fill'**
+  String get equipment_fillCard_pricePerFill;
+
+  /// No description provided for @equipment_fillCard_divesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dives on this card'**
+  String get equipment_fillCard_divesTitle;
+
+  /// No description provided for @equipment_fillCard_otherProfiles.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} fill on other profiles\' dives} other{{count} fills on other profiles\' dives}}'**
+  String equipment_fillCard_otherProfiles(int count);
 
   /// No description provided for @enum_equipmentType_computer.
   ///
@@ -40050,18 +40057,6 @@ abstract class AppLocalizations {
   /// **'Planning'**
   String get planning_appBar_title;
 
-  /// No description provided for @planning_card_decoCalculator_subtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Plan dives with decompression stops'**
-  String get planning_card_decoCalculator_subtitle;
-
-  /// No description provided for @planning_card_decoCalculator_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Deco Calculator'**
-  String get planning_card_decoCalculator_title;
-
   /// No description provided for @planning_card_divePlanner_subtitle.
   ///
   /// In en, this message translates to:
@@ -42516,6 +42511,12 @@ abstract class AppLocalizations {
   /// **'The cylinder this one is paired with'**
   String get equipmentDetailSection_twinSet_description;
 
+  /// No description provided for @equipmentDetailSection_fills_description.
+  ///
+  /// In en, this message translates to:
+  /// **'What is left on a fill card'**
+  String get equipmentDetailSection_fills_description;
+
   /// No description provided for @equipmentDetailSection_serviceClocks_description.
   ///
   /// In en, this message translates to:
@@ -43509,12 +43510,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Offline maps'**
   String get navShortcut_offlineMaps;
-
-  /// Short nav bar label for the Deco Calculator shortcut; must fit one bottom-bar slot.
-  ///
-  /// In en, this message translates to:
-  /// **'Deco'**
-  String get navShortcut_short_deco;
 
   /// Short nav bar label for the Gas Calculators shortcut; must fit one bottom-bar slot.
   ///
@@ -49082,6 +49077,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Extra regulators'**
   String get settings_conflict_field_extraRegulatorIds;
+
+  /// No description provided for @settings_conflict_field_fillCardFills.
+  ///
+  /// In en, this message translates to:
+  /// **'Fills from card'**
+  String get settings_conflict_field_fillCardFills;
 
   /// No description provided for @settings_conflict_field_shoreSwimM.
   ///
@@ -74671,6 +74672,30 @@ abstract class AppLocalizations {
   /// **'Rechargeable'**
   String get attrLabel_rechargeable;
 
+  /// No description provided for @attrLabel_fill_capacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Fills'**
+  String get attrLabel_fill_capacity;
+
+  /// No description provided for @attrLabel_fill_gas_kind.
+  ///
+  /// In en, this message translates to:
+  /// **'Gas'**
+  String get attrLabel_fill_gas_kind;
+
+  /// No description provided for @attrLabel_other_fills_used.
+  ///
+  /// In en, this message translates to:
+  /// **'Other fills used'**
+  String get attrLabel_other_fills_used;
+
+  /// No description provided for @attrLabel_expires_on.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires'**
+  String get attrLabel_expires_on;
+
   /// No description provided for @attrLabel_battery_type.
   ///
   /// In en, this message translates to:
@@ -75888,6 +75913,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Lithium (non-rechargeable)'**
   String get attrChoice_battery_type_lithium_primary;
+
+  /// No description provided for @attrChoice_fill_gas_kind_air.
+  ///
+  /// In en, this message translates to:
+  /// **'Air'**
+  String get attrChoice_fill_gas_kind_air;
+
+  /// No description provided for @attrChoice_fill_gas_kind_nitrox.
+  ///
+  /// In en, this message translates to:
+  /// **'Nitrox'**
+  String get attrChoice_fill_gas_kind_nitrox;
+
+  /// No description provided for @attrChoice_fill_gas_kind_trimix.
+  ///
+  /// In en, this message translates to:
+  /// **'Trimix'**
+  String get attrChoice_fill_gas_kind_trimix;
+
+  /// No description provided for @attrChoice_fill_gas_kind_any.
+  ///
+  /// In en, this message translates to:
+  /// **'Any gas'**
+  String get attrChoice_fill_gas_kind_any;
 
   /// No description provided for @attrChoice_motor_type_brushless.
   ///
@@ -114516,18 +114565,6 @@ abstract class AppLocalizations {
   /// **'Enter what is already in the cylinder and the target mix. The last step of every blend is analyzing the finished mix.'**
   String get info_calculators_blender_howToUse;
 
-  /// No description provided for @info_decoCalculator_summary.
-  ///
-  /// In en, this message translates to:
-  /// **'A single-level dive run through the Buhlmann ZHL-16C model, showing its gas limits, stops and tissue loading.'**
-  String get info_decoCalculator_summary;
-
-  /// No description provided for @info_decoCalculator_howToUse.
-  ///
-  /// In en, this message translates to:
-  /// **'Set the depth, the time, the gas and the water conditions. The gas limits, the stops and the tissue chart update as each value changes. The time counts from leaving the surface, so the descent at the planner\'s descent rate is part of it.'**
-  String get info_decoCalculator_howToUse;
-
   /// No description provided for @info_surfaceIntervalTool_summary.
   ///
   /// In en, this message translates to:
@@ -120675,6 +120712,98 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Setpoint change to {setpoint} bar'**
   String divePlanner_segmentList_setpointChange(String setpoint);
+
+  /// No description provided for @ccrAscentStages_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Ascent setpoint switches'**
+  String get ccrAscentStages_title;
+
+  /// No description provided for @ccrAscentStages_setpoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Setpoint'**
+  String get ccrAscentStages_setpoint;
+
+  /// No description provided for @ccrAscentStages_depth.
+  ///
+  /// In en, this message translates to:
+  /// **'Depth'**
+  String get ccrAscentStages_depth;
+
+  /// No description provided for @ccrAscentStages_add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add switch'**
+  String get ccrAscentStages_add;
+
+  /// No description provided for @ccrAscentStages_remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove switch'**
+  String get ccrAscentStages_remove;
+
+  /// No description provided for @ccrAscentStages_duplicateDepth.
+  ///
+  /// In en, this message translates to:
+  /// **'Not used: another switch has the same depth'**
+  String get ccrAscentStages_duplicateDepth;
+
+  /// One ascent setpoint switch: a setpoint and the depth it applies from
+  ///
+  /// In en, this message translates to:
+  /// **'{setpoint} bar from {depth}'**
+  String ccrAscentStages_item(String setpoint, String depth);
+
+  /// No description provided for @ccrAscentStages_none.
+  ///
+  /// In en, this message translates to:
+  /// **'None: the ascent keeps the setpoints above'**
+  String get ccrAscentStages_none;
+
+  /// No description provided for @ccrAscentStages_offNote.
+  ///
+  /// In en, this message translates to:
+  /// **'No setpoint switches on this plan\'s ascent'**
+  String get ccrAscentStages_offNote;
+
+  /// No description provided for @ccrAscentStages_info.
+  ///
+  /// In en, this message translates to:
+  /// **'Raise the setpoint in steps on the ascent: from each depth up, the loop runs that setpoint until the next switch takes over. A plan uses these unless it sets its own.'**
+  String get ccrAscentStages_info;
+
+  /// No description provided for @plannerCanvas_issue_setpointStageAboveReach.
+  ///
+  /// In en, this message translates to:
+  /// **'Setpoint {setpoint} bar is out of reach at {depth}: the loop gives at most {bound} bar there'**
+  String plannerCanvas_issue_setpointStageAboveReach(
+    String setpoint,
+    String depth,
+    String bound,
+  );
+
+  /// No description provided for @plannerCanvas_issue_setpointStageBelowDiluent.
+  ///
+  /// In en, this message translates to:
+  /// **'Setpoint {setpoint} bar is below the {bound} bar the diluent alone gives at {depth}'**
+  String plannerCanvas_issue_setpointStageBelowDiluent(
+    String setpoint,
+    String depth,
+    String bound,
+  );
+
+  /// No description provided for @settings_conflict_field_ccrAscentSetpointStages.
+  ///
+  /// In en, this message translates to:
+  /// **'Ascent setpoint switches'**
+  String get settings_conflict_field_ccrAscentSetpointStages;
+
+  /// No description provided for @settings_conflict_field_ascentSetpointStages.
+  ///
+  /// In en, this message translates to:
+  /// **'Ascent setpoint switches'**
+  String get settings_conflict_field_ascentSetpointStages;
 }
 
 class _AppLocalizationsDelegate

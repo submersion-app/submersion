@@ -26,7 +26,7 @@ typedef SetpointPiece = ({
 /// Every change of setpoint along [pieces], in dive order.
 ///
 /// The setpoint can change only between pieces or where a piece crosses one
-/// of [cutDepths] (the switch depth). The loop's first setpoint is where the
+/// of [cutDepths] (the switch depth and the ascent setpoint stages). The loop's first setpoint is where the
 /// dive starts, not a change. A stretch off the loop has none and does not
 /// end the one in force, so coming back to the loop on another setpoint is a
 /// change.
@@ -91,8 +91,13 @@ List<SetpointPiece> legSetpointPieces(
       startDepth: leg.startDepth,
       endDepth: leg.endDepth,
       setpointAt: modeFor(plan, leg.segment) == domain.PlanMode.ccr
-          ? (depth) =>
-                setpointAt(plan, depth, config: config, segment: leg.segment)
+          ? (depth) => setpointAt(
+              plan,
+              depth,
+              config: config,
+              segment: leg.segment,
+              onFinalAscent: leg.onFinalAscent,
+            )
           : (_) => null,
       leg: i,
     ),
@@ -140,18 +145,13 @@ List<SetpointPiece> ascentSetpointPieces(
   return pieces;
 }
 
-/// The depths where [plan]'s setpoint can change on its own: the switch
-/// depth, unless the plan turns the switch off.
-List<double> setpointCutDepths(domain.DivePlan plan, PlanEngineConfig config) {
-  final switchDepth = config.setpointSwitchDepthFor(plan);
-  return switchDepth.isFinite ? [switchDepth] : const [];
-}
-
 /// The setpoint each line of [rows] changes to, by line index, the last one
 /// when several changes of [changes] fall on one line. [rows] open with a
 /// line per authored leg, so a change on a leg goes to that leg's line; one
 /// on the computed ascent goes to the line whose stretch of run time it
-/// falls in.
+/// falls in. A travel line that ends at the change's own depth is split
+/// there, so the change is the next line's, whatever whole second the split
+/// was rounded to (#5923).
 ///
 /// A computed ascent line reads its ppO2 at its deeper end, before a change
 /// on the way up, so the table names the new setpoint on such a line rather
@@ -168,7 +168,9 @@ Map<int, double> setpointChangesByRow(
       if (leg < rows.length) byRow[leg] = change.setpointBar;
       continue;
     }
-    while (row < rows.length && change.seconds >= rows[row].runtimeSeconds) {
+    while (row < rows.length &&
+        (change.seconds >= rows[row].runtimeSeconds ||
+            _endsAtChange(rows[row], change))) {
       row++;
     }
     if (row == rows.length) break;
@@ -176,6 +178,41 @@ Map<int, double> setpointChangesByRow(
   }
   return byRow;
 }
+
+/// [rows] with [PlanScheduleRow.setpointChange] set on each line one of
+/// [changes] falls on, as [setpointChangesByRow] places them.
+List<PlanScheduleRow> withSetpointChanges(
+  List<PlanScheduleRow> rows,
+  List<PlanSetpointChange> changes,
+) {
+  final marked = setpointChangesByRow(rows, changes);
+  return [
+    for (final (i, row) in rows.indexed)
+      marked.containsKey(i) ? _marked(row) : row,
+  ];
+}
+
+PlanScheduleRow _marked(PlanScheduleRow row) => PlanScheduleRow(
+  kind: row.kind,
+  depthMeters: row.depthMeters,
+  durationSeconds: row.durationSeconds,
+  runtimeSeconds: row.runtimeSeconds,
+  gasFO2: row.gasFO2,
+  gasFHe: row.gasFHe,
+  tankId: row.tankId,
+  gasSwitch: row.gasSwitch,
+  setpointChange: true,
+  airBreakSeconds: row.airBreakSeconds,
+  airBreakTankId: row.airBreakTankId,
+  ppO2: row.ppO2,
+  peakPpO2: row.peakPpO2,
+  endMeters: row.endMeters,
+  foldedTravel: row.foldedTravel,
+);
+
+bool _endsAtChange(PlanScheduleRow row, PlanSetpointChange change) =>
+    row.kind == PlanScheduleRowKind.ascent &&
+    (row.depthMeters - change.depthMeters).abs() < 1e-6;
 
 /// Whether a line whose ppO2 reads [ppO2Bar] already shows the setpoint
 /// [setpointBar] it changes to, to the table's two decimals.

@@ -7048,104 +7048,13 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get decoCalculator_addToPlanner => 'プランナーに追加';
-
-  @override
-  String decoCalculator_bottomTimeSemantics(Object time) {
-    return 'ボトムタイム：$time分';
-  }
-
-  @override
-  String get decoCalculator_createPlanTooltip => '現在のパラメーターからダイブプランを作成';
-
-  @override
-  String decoCalculator_createdPlanSnackbar(
-    Object depth,
-    Object depthSymbol,
-    Object time,
-    Object gasMixName,
-  ) {
-    return 'プランを作成しました：$gasMixNameで$depth$depthSymbol、${time}min';
-  }
-
-  @override
-  String get decoCalculator_customMixTrimix => 'カスタムミックス（トライミックス）';
-
-  @override
-  String decoCalculator_depthSemantics(Object depth, Object depthSymbol) {
-    return '水深：$depth $depthSymbol';
-  }
-
-  @override
   String get decoCalculator_diveParameters => 'ダイブのパラメーター';
-
-  @override
-  String get decoCalculator_endCaution => '注意';
-
-  @override
-  String get decoCalculator_endDanger => '危険';
-
-  @override
-  String get decoCalculator_endSafe => '安全';
-
-  @override
-  String get decoCalculator_field_bottomTime => 'ボトムタイム';
-
-  @override
-  String get decoCalculator_field_depth => '水深';
-
-  @override
-  String get decoCalculator_field_gasMix => '混合ガス';
-
-  @override
-  String get decoCalculator_gasSafety => 'ガスの安全性';
-
-  @override
-  String get decoCalculator_hideCustomMix => 'カスタムミックスを隠す';
-
-  @override
-  String get decoCalculator_hideCustomMixSemantics => 'カスタム混合ガスの選択を隠す';
-
-  @override
-  String get decoCalculator_modExceeded => 'MOD超過';
-
-  @override
-  String get decoCalculator_modSafe => 'MOD範囲内';
-
-  @override
-  String get decoCalculator_ppO2Caution => 'ppO2注意';
-
-  @override
-  String get decoCalculator_ppO2Danger => 'ppO2危険';
-
-  @override
-  String get decoCalculator_ppO2Hypoxic => 'ppO2低酸素';
-
-  @override
-  String get decoCalculator_ppO2Safe => 'ppO2安全';
-
-  @override
-  String get decoCalculator_resetToDefaults => 'デフォルトに戻す';
-
-  @override
-  String get decoCalculator_showCustomMixSemantics => 'カスタム混合ガスの選択を表示';
-
-  @override
-  String decoCalculator_timeValueMin(Object time) {
-    return '$time分';
-  }
-
-  @override
-  String get decoCalculator_title => '減圧計算機';
 
   @override
   String get decoCalculator_waterType => '水の種類';
 
   @override
   String get decoCalculator_waterType_custom => 'カスタム';
-
-  @override
-  String get decoCalculator_waterType_standard => '標準';
 
   @override
   String diveCenters_accessibility_markerLabel(Object name) {
@@ -8235,14 +8144,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveLog_deco_tissueSlow => '遅い';
-
-  @override
-  String get diveLog_deco_title => '減圧ステータス';
-
-  @override
-  String diveLog_deco_totalDecoTime(Object time) {
-    return '合計：$time';
-  }
 
   @override
   String get diveLog_deco_withheld_ccr =>
@@ -11968,6 +11869,33 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_tank_tripCylinderSuggested => 'トリップの充填済みタンクからのおすすめ';
 
   @override
+  String get diveLog_tank_fillCardNone => 'なし';
+
+  @override
+  String diveLog_tank_fillCardSuggest(String card, String fills) {
+    return '$cardを使いますか？（$fills）';
+  }
+
+  @override
+  String diveLog_tank_fillCardLine(String card) {
+    return '充填カード: $card';
+  }
+
+  @override
+  String get diveLog_detail_label_fillsFromCards => 'カードからの充填';
+
+  @override
+  String diveLog_fillCard_fillCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '充填$count回',
+      one: '充填$count回',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveLog_tissue_title => '組織負荷';
 
   @override
@@ -13121,6 +13049,48 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveSites_edit_gps_pickFromMap => '地図から選択';
+
+  @override
+  String get diveSites_edit_gps_fromSsi => 'SSIから';
+
+  @override
+  String get diveSites_ssiFill_title => 'SSIから入力';
+
+  @override
+  String get diveSites_ssiFill_field => 'リンクまたはダイブサイトID';
+
+  @override
+  String get diveSites_ssiFill_hint =>
+      'SSIのダイブサイト検索サイト scubago.com にあるサイトのページへのリンク、またはその末尾の番号を貼り付けてください。';
+
+  @override
+  String get diveSites_ssiFill_submit => '入力';
+
+  @override
+  String get diveSites_ssiFill_reading => 'SSIからページを読み込んでいます';
+
+  @override
+  String get diveSites_ssiFill_notALink => 'SSIのダイブサイトのリンクまたは番号ではありません';
+
+  @override
+  String get diveSites_ssiFill_notFound => 'その番号のダイブサイトはSSIにありません';
+
+  @override
+  String get diveSites_ssiFill_failed => 'SSIからページを読み込めませんでした';
+
+  @override
+  String diveSites_ssiFill_filled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件の情報を入力しました',
+      one: '1件の情報を入力しました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_ssiFill_nothingToFill => '新しく入力する情報はありません';
 
   @override
   String get diveSites_edit_gps_lookupFromCoordinates => '座標から検索';
@@ -15326,6 +15296,64 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get enum_equipmentType_battery => 'バッテリー';
+
+  @override
+  String get enum_equipmentType_fillCard => '充填カード';
+
+  @override
+  String equipment_fillCard_left(int left, int capacity) {
+    return '残り$left/$capacity回';
+  }
+
+  @override
+  String equipment_fillCard_used(int count) {
+    return '$count回使用';
+  }
+
+  @override
+  String get equipment_fillCard_usedUp => '使い切り';
+
+  @override
+  String equipment_fillCard_usedUpOver(int count) {
+    return '使い切り、$count回超過';
+  }
+
+  @override
+  String equipment_fillCard_expired(String date) {
+    return '$dateに期限切れ';
+  }
+
+  @override
+  String get equipment_fillCard_addFill => '充填を1回増やす';
+
+  @override
+  String get equipment_fillCard_removeFill => '充填を1回減らす';
+
+  @override
+  String get equipment_fillCard_sectionTitle => '充填';
+
+  @override
+  String get equipment_fillCard_fillsLeft => '残りの充填';
+
+  @override
+  String get equipment_fillCard_usedOnDives => 'ダイブで使用';
+
+  @override
+  String get equipment_fillCard_pricePerFill => '1回あたりの料金';
+
+  @override
+  String get equipment_fillCard_divesTitle => 'このカードのダイブ';
+
+  @override
+  String equipment_fillCard_otherProfiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '他のプロフィールのダイブで充填$count回',
+      one: '他のプロフィールのダイブで充填$count回',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get enum_equipmentType_computer => 'ダイブコンピューター';
@@ -24657,12 +24685,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get planning_appBar_title => 'プランニング';
 
   @override
-  String get planning_card_decoCalculator_subtitle => '減圧停止を含むダイブをプラン';
-
-  @override
-  String get planning_card_decoCalculator_title => '減圧計算';
-
-  @override
   String get planning_card_divePlanner_subtitle => 'マルチレベルのダイブプランを作成';
 
   @override
@@ -26152,6 +26174,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipmentDetailSection_twinSet_description => 'このシリンダーとペアのシリンダー';
 
   @override
+  String get equipmentDetailSection_fills_description => '充填カードの残り';
+
+  @override
   String get equipmentDetailSection_serviceClocks_description => '次回のメンテナンス時期';
 
   @override
@@ -26705,9 +26730,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get navShortcut_offlineMaps => 'オフラインマップ';
-
-  @override
-  String get navShortcut_short_deco => '減圧';
 
   @override
   String get navShortcut_short_gasCalculators => 'ガス計算';
@@ -29878,6 +29900,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_conflict_field_extraRegulatorIds => '追加のレギュレーター';
+
+  @override
+  String get settings_conflict_field_fillCardFills => 'カードからの充填回数';
 
   @override
   String get settings_conflict_field_shoreSwimM => 'ビーチからの水面移動';
@@ -46014,6 +46039,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get attrLabel_rechargeable => '充電式';
 
   @override
+  String get attrLabel_fill_capacity => '充填回数';
+
+  @override
+  String get attrLabel_fill_gas_kind => 'ガス';
+
+  @override
+  String get attrLabel_other_fills_used => 'その他の使用済み充填';
+
+  @override
+  String get attrLabel_expires_on => '有効期限';
+
+  @override
   String get attrLabel_battery_type => 'バッテリー';
 
   @override
@@ -46627,6 +46664,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get attrChoice_battery_type_lithium_primary => 'リチウム（充電不可）';
+
+  @override
+  String get attrChoice_fill_gas_kind_air => '空気';
+
+  @override
+  String get attrChoice_fill_gas_kind_nitrox => 'ナイトロックス';
+
+  @override
+  String get attrChoice_fill_gas_kind_trimix => 'トライミックス';
+
+  @override
+  String get attrChoice_fill_gas_kind_any => 'すべてのガス';
 
   @override
   String get attrChoice_motor_type_brushless => 'ブラシレス';
@@ -70609,14 +70658,6 @@ class AppLocalizationsJa extends AppLocalizations {
       'タンクにすでに入っているガスと目標の混合ガスを入力します。すべてのブレンドの最後の手順は、できあがった混合ガスの分析です。';
 
   @override
-  String get info_decoCalculator_summary =>
-      '一定水深のダイブをビュールマンZHL-16Cモデルで計算し、ガスの制限、停止、組織負荷を示します。';
-
-  @override
-  String get info_decoCalculator_howToUse =>
-      '水深、時間、ガス、水の条件を設定します。各値を変更すると、ガスの制限、停止、組織のグラフが更新されます。時間は水面を離れた時点から数えるため、プランナーの潜降速度での潜降も含まれます。';
-
-  @override
   String get info_surfaceIntervalTool_summary =>
       '1本目のダイブから持ち越した組織負荷に基づき、水面休息後の2本目のダイブが無減圧限界内に収まるかどうかを示します。';
 
@@ -74570,4 +74611,62 @@ class AppLocalizationsJa extends AppLocalizations {
   String divePlanner_segmentList_setpointChange(String setpoint) {
     return 'セットポイントを$setpoint barに変更';
   }
+
+  @override
+  String get ccrAscentStages_title => '浮上時のセットポイント切り替え';
+
+  @override
+  String get ccrAscentStages_setpoint => 'セットポイント';
+
+  @override
+  String get ccrAscentStages_depth => '水深';
+
+  @override
+  String get ccrAscentStages_add => '切り替えを追加';
+
+  @override
+  String get ccrAscentStages_remove => '切り替えを削除';
+
+  @override
+  String get ccrAscentStages_duplicateDepth => '未使用: 別の切り替えが同じ深度です';
+
+  @override
+  String ccrAscentStages_item(String setpoint, String depth) {
+    return '$depthから$setpoint bar';
+  }
+
+  @override
+  String get ccrAscentStages_none => 'なし: 浮上中は上記のセットポイントを維持';
+
+  @override
+  String get ccrAscentStages_offNote => 'このプランの浮上にセットポイント切り替えはありません';
+
+  @override
+  String get ccrAscentStages_info =>
+      '浮上中にセットポイントを段階的に上げます: 各水深から上では、次の切り替えまでループがそのセットポイントで動作します。プランは独自に設定しない限りこれを使用します。';
+
+  @override
+  String plannerCanvas_issue_setpointStageAboveReach(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return 'セットポイント$setpoint barは$depthでは到達できません: ループはそこで最大$bound barです';
+  }
+
+  @override
+  String plannerCanvas_issue_setpointStageBelowDiluent(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return 'セットポイント$setpoint barは$depthで希釈ガスだけが与える$bound barを下回っています';
+  }
+
+  @override
+  String get settings_conflict_field_ccrAscentSetpointStages =>
+      '浮上時のセットポイント切り替え';
+
+  @override
+  String get settings_conflict_field_ascentSetpointStages => '浮上時のセットポイント切り替え';
 }

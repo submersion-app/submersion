@@ -7225,107 +7225,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get decoCalculator_addToPlanner => 'Add to Planner';
-
-  @override
-  String decoCalculator_bottomTimeSemantics(Object time) {
-    return 'Bottom time: $time minutes';
-  }
-
-  @override
-  String get decoCalculator_createPlanTooltip =>
-      'Create a dive plan from current parameters';
-
-  @override
-  String decoCalculator_createdPlanSnackbar(
-    Object depth,
-    Object depthSymbol,
-    Object time,
-    Object gasMixName,
-  ) {
-    return 'Created plan: $depth$depthSymbol for ${time}min on $gasMixName';
-  }
-
-  @override
-  String get decoCalculator_customMixTrimix => 'Custom Mix (Trimix)';
-
-  @override
-  String decoCalculator_depthSemantics(Object depth, Object depthSymbol) {
-    return 'Depth: $depth $depthSymbol';
-  }
-
-  @override
   String get decoCalculator_diveParameters => 'Dive Parameters';
-
-  @override
-  String get decoCalculator_endCaution => 'Caution';
-
-  @override
-  String get decoCalculator_endDanger => 'Danger';
-
-  @override
-  String get decoCalculator_endSafe => 'Safe';
-
-  @override
-  String get decoCalculator_field_bottomTime => 'Bottom Time';
-
-  @override
-  String get decoCalculator_field_depth => 'Depth';
-
-  @override
-  String get decoCalculator_field_gasMix => 'Gas Mix';
-
-  @override
-  String get decoCalculator_gasSafety => 'Gas Safety';
-
-  @override
-  String get decoCalculator_hideCustomMix => 'Hide Custom Mix';
-
-  @override
-  String get decoCalculator_hideCustomMixSemantics =>
-      'Hide custom gas mix selector';
-
-  @override
-  String get decoCalculator_modExceeded => 'MOD Exceeded';
-
-  @override
-  String get decoCalculator_modSafe => 'MOD Safe';
-
-  @override
-  String get decoCalculator_ppO2Caution => 'ppO2 Caution';
-
-  @override
-  String get decoCalculator_ppO2Danger => 'ppO2 Danger';
-
-  @override
-  String get decoCalculator_ppO2Hypoxic => 'ppO2 Hypoxic';
-
-  @override
-  String get decoCalculator_ppO2Safe => 'ppO2 Safe';
-
-  @override
-  String get decoCalculator_resetToDefaults => 'Reset to defaults';
-
-  @override
-  String get decoCalculator_showCustomMixSemantics =>
-      'Show custom gas mix selector';
-
-  @override
-  String decoCalculator_timeValueMin(Object time) {
-    return '$time min';
-  }
-
-  @override
-  String get decoCalculator_title => 'Deco Calculator';
 
   @override
   String get decoCalculator_waterType => 'Water type';
 
   @override
   String get decoCalculator_waterType_custom => 'Custom';
-
-  @override
-  String get decoCalculator_waterType_standard => 'Standard';
 
   @override
   String diveCenters_accessibility_markerLabel(Object name) {
@@ -8440,14 +8346,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveLog_deco_tissueSlow => 'Slow';
-
-  @override
-  String get diveLog_deco_title => 'Deco Status';
-
-  @override
-  String diveLog_deco_totalDecoTime(Object time) {
-    return 'Total: $time';
-  }
 
   @override
   String get diveLog_deco_withheld_ccr =>
@@ -12253,6 +12151,33 @@ class AppLocalizationsEn extends AppLocalizations {
       'Suggested from the trip\'s full cylinders';
 
   @override
+  String get diveLog_tank_fillCardNone => 'None';
+
+  @override
+  String diveLog_tank_fillCardSuggest(String card, String fills) {
+    return 'Use $card? ($fills)';
+  }
+
+  @override
+  String diveLog_tank_fillCardLine(String card) {
+    return 'Fill card: $card';
+  }
+
+  @override
+  String get diveLog_detail_label_fillsFromCards => 'Fills from cards';
+
+  @override
+  String diveLog_fillCard_fillCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fills',
+      one: '$count fill',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveLog_tissue_title => 'Tissue Loading';
 
   @override
@@ -13426,6 +13351,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveSites_edit_gps_pickFromMap => 'Pick from Map';
+
+  @override
+  String get diveSites_edit_gps_fromSsi => 'From SSI';
+
+  @override
+  String get diveSites_ssiFill_title => 'Fill from SSI';
+
+  @override
+  String get diveSites_ssiFill_field => 'Link or dive site ID';
+
+  @override
+  String get diveSites_ssiFill_hint =>
+      'Paste a link to the site\'s page on scubago.com, SSI\'s dive site locator, or the number at the end of it.';
+
+  @override
+  String get diveSites_ssiFill_submit => 'Fill';
+
+  @override
+  String get diveSites_ssiFill_reading => 'Reading the page from SSI';
+
+  @override
+  String get diveSites_ssiFill_notALink =>
+      'That isn\'t an SSI dive site link or number';
+
+  @override
+  String get diveSites_ssiFill_notFound =>
+      'SSI has no dive site with that number';
+
+  @override
+  String get diveSites_ssiFill_failed => 'Couldn\'t read the page from SSI';
+
+  @override
+  String diveSites_ssiFill_filled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count details filled in',
+      one: '1 detail filled in',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_ssiFill_nothingToFill => 'Nothing new to fill in';
 
   @override
   String get diveSites_edit_gps_lookupFromCoordinates =>
@@ -15687,6 +15656,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enum_equipmentType_battery => 'Battery';
+
+  @override
+  String get enum_equipmentType_fillCard => 'Fill card';
+
+  @override
+  String equipment_fillCard_left(int left, int capacity) {
+    return '$left of $capacity left';
+  }
+
+  @override
+  String equipment_fillCard_used(int count) {
+    return '$count used';
+  }
+
+  @override
+  String get equipment_fillCard_usedUp => 'Used up';
+
+  @override
+  String equipment_fillCard_usedUpOver(int count) {
+    return 'Used up, $count over';
+  }
+
+  @override
+  String equipment_fillCard_expired(String date) {
+    return 'Expired $date';
+  }
+
+  @override
+  String get equipment_fillCard_addFill => 'One more fill';
+
+  @override
+  String get equipment_fillCard_removeFill => 'One fewer fill';
+
+  @override
+  String get equipment_fillCard_sectionTitle => 'Fills';
+
+  @override
+  String get equipment_fillCard_fillsLeft => 'Fills left';
+
+  @override
+  String get equipment_fillCard_usedOnDives => 'Used on dives';
+
+  @override
+  String get equipment_fillCard_pricePerFill => 'Price per fill';
+
+  @override
+  String get equipment_fillCard_divesTitle => 'Dives on this card';
+
+  @override
+  String equipment_fillCard_otherProfiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fills on other profiles\' dives',
+      one: '$count fill on other profiles\' dives',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get enum_equipmentType_computer => 'Dive Computer';
@@ -25276,13 +25303,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planning_appBar_title => 'Planning';
 
   @override
-  String get planning_card_decoCalculator_subtitle =>
-      'Plan dives with decompression stops';
-
-  @override
-  String get planning_card_decoCalculator_title => 'Deco Calculator';
-
-  @override
   String get planning_card_divePlanner_subtitle =>
       'Create multi-level dive plans';
 
@@ -26828,6 +26848,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The cylinder this one is paired with';
 
   @override
+  String get equipmentDetailSection_fills_description =>
+      'What is left on a fill card';
+
+  @override
   String get equipmentDetailSection_serviceClocks_description =>
       'When the next service is due';
 
@@ -27413,9 +27437,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navShortcut_offlineMaps => 'Offline maps';
-
-  @override
-  String get navShortcut_short_deco => 'Deco';
 
   @override
   String get navShortcut_short_gasCalculators => 'Gas calcs';
@@ -30757,6 +30778,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_conflict_field_extraRegulatorIds => 'Extra regulators';
+
+  @override
+  String get settings_conflict_field_fillCardFills => 'Fills from card';
 
   @override
   String get settings_conflict_field_shoreSwimM => 'Shore swim';
@@ -47372,6 +47396,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attrLabel_rechargeable => 'Rechargeable';
 
   @override
+  String get attrLabel_fill_capacity => 'Fills';
+
+  @override
+  String get attrLabel_fill_gas_kind => 'Gas';
+
+  @override
+  String get attrLabel_other_fills_used => 'Other fills used';
+
+  @override
+  String get attrLabel_expires_on => 'Expires';
+
+  @override
   String get attrLabel_battery_type => 'Battery';
 
   @override
@@ -47987,6 +48023,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get attrChoice_battery_type_lithium_primary =>
       'Lithium (non-rechargeable)';
+
+  @override
+  String get attrChoice_fill_gas_kind_air => 'Air';
+
+  @override
+  String get attrChoice_fill_gas_kind_nitrox => 'Nitrox';
+
+  @override
+  String get attrChoice_fill_gas_kind_trimix => 'Trimix';
+
+  @override
+  String get attrChoice_fill_gas_kind_any => 'Any gas';
 
   @override
   String get attrChoice_motor_type_brushless => 'Brushless';
@@ -72572,14 +72620,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter what is already in the cylinder and the target mix. The last step of every blend is analyzing the finished mix.';
 
   @override
-  String get info_decoCalculator_summary =>
-      'A single-level dive run through the Buhlmann ZHL-16C model, showing its gas limits, stops and tissue loading.';
-
-  @override
-  String get info_decoCalculator_howToUse =>
-      'Set the depth, the time, the gas and the water conditions. The gas limits, the stops and the tissue chart update as each value changes. The time counts from leaving the surface, so the descent at the planner\'s descent rate is part of it.';
-
-  @override
   String get info_surfaceIntervalTool_summary =>
       'Whether a second dive fits within no-stop limits after a surface interval, from the tissue loading carried over from the first dive.';
 
@@ -76700,4 +76740,66 @@ class AppLocalizationsEn extends AppLocalizations {
   String divePlanner_segmentList_setpointChange(String setpoint) {
     return 'Setpoint change to $setpoint bar';
   }
+
+  @override
+  String get ccrAscentStages_title => 'Ascent setpoint switches';
+
+  @override
+  String get ccrAscentStages_setpoint => 'Setpoint';
+
+  @override
+  String get ccrAscentStages_depth => 'Depth';
+
+  @override
+  String get ccrAscentStages_add => 'Add switch';
+
+  @override
+  String get ccrAscentStages_remove => 'Remove switch';
+
+  @override
+  String get ccrAscentStages_duplicateDepth =>
+      'Not used: another switch has the same depth';
+
+  @override
+  String ccrAscentStages_item(String setpoint, String depth) {
+    return '$setpoint bar from $depth';
+  }
+
+  @override
+  String get ccrAscentStages_none =>
+      'None: the ascent keeps the setpoints above';
+
+  @override
+  String get ccrAscentStages_offNote =>
+      'No setpoint switches on this plan\'s ascent';
+
+  @override
+  String get ccrAscentStages_info =>
+      'Raise the setpoint in steps on the ascent: from each depth up, the loop runs that setpoint until the next switch takes over. A plan uses these unless it sets its own.';
+
+  @override
+  String plannerCanvas_issue_setpointStageAboveReach(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return 'Setpoint $setpoint bar is out of reach at $depth: the loop gives at most $bound bar there';
+  }
+
+  @override
+  String plannerCanvas_issue_setpointStageBelowDiluent(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return 'Setpoint $setpoint bar is below the $bound bar the diluent alone gives at $depth';
+  }
+
+  @override
+  String get settings_conflict_field_ccrAscentSetpointStages =>
+      'Ascent setpoint switches';
+
+  @override
+  String get settings_conflict_field_ascentSetpointStages =>
+      'Ascent setpoint switches';
 }

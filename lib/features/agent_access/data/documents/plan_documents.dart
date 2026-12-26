@@ -94,6 +94,13 @@ Map<String, Object?> divePlanDocument(
   'setpoint_high_bar': p.setpointHigh,
   'setpoint_switch_depth_m': p.setpointSwitchDepth,
   'setpoint_switch_off': p.setpointSwitchOff,
+  // Null follows the diver's Settings; an empty list turns them off (#5923).
+  'ascent_setpoint_stages': p.ascentSetpointStages == null
+      ? null
+      : [
+          for (final stage in p.ascentSetpointStages!)
+            {'depth_m': stage.depthMeters, 'setpoint_bar': stage.setpointBar},
+        ],
   // Null follows the diver's Settings default (issue #4660).
   'scr_injection_rate_l_min': p.scrInjectionRate,
   'scr_vo2_l_min': p.scrVo2,

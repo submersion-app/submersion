@@ -4,6 +4,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/domain/visibility/effective_visibility_scale.dart';
 import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/features/dive_log/presentation/info/dive_details_info.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_fill_card_lines.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/text/blank_text.dart';
@@ -137,6 +138,14 @@ class DiveDetailsSection extends ConsumerWidget {
                 ),
               if (tripCost != null && !tripCost.setsDiveCost)
                 _buildTripCostRow(context, tripCost, defaultCurrency),
+              // Its share of the prepaid cards its cylinders were filled
+              // from (issue #6093), beside the cost: gas is only part of it.
+              if (watchFillsFromCards(ref, context.l10n, dive)
+                  case final fills?)
+                DiveDetailRow(
+                  label: context.l10n.diveLog_detail_label_fillsFromCards,
+                  value: fills,
+                ),
               // From the dive as the page holds it, which during a sitting
               // is ahead of what is stored.
               if (dive.courseIds.isNotEmpty)

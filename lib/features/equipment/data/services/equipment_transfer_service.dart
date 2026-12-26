@@ -109,8 +109,8 @@ class EquipmentTransferService {
   /// The units of [diverId]'s gear another profile needs, each with its
   /// heir: the profile holding the unit's earliest share, else the owner of
   /// the most recent other-profile dive that uses any item of the unit
-  /// through its gear list or a tank's cylinder or regulator. A unit with
-  /// neither is not kept. Read-only, so safe inside a transaction.
+  /// through its gear list or a tank's cylinder, regulator or fill card. A
+  /// unit with neither is not kept. Read-only, so safe inside a transaction.
   Future<List<KeptUnit>> keptUnitsForDiver(String diverId) async {
     final graph = await loadGraph();
     final owned = [
@@ -154,11 +154,13 @@ class EquipmentTransferService {
           'SELECT dive_id FROM dive_equipment WHERE equipment_id IN ($marks) '
           'UNION SELECT dive_id FROM dive_tanks '
           'WHERE equipment_id IN ($marks) '
+          'OR fill_card_id IN ($marks) '
           'OR ${tankNamesAnyRegulatorSql('dive_tanks', marks)}) '
           'ORDER BY COALESCE(d.entry_time, d.dive_date_time) DESC, d.id ASC '
           'LIMIT 1',
           variables: [
             Variable.withString(deleted),
+            ...ids,
             ...ids,
             ...ids,
             ...ids,

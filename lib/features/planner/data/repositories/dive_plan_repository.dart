@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart' as db;
+import 'package:submersion/core/deco/entities/setpoint_stage.dart';
 import 'package:submersion/core/deco/schedule_policy.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -982,6 +983,11 @@ class DivePlanRepository {
       setpointHigh: Value(plan.setpointHigh),
       setpointSwitchDepth: Value(plan.setpointSwitchDepth),
       setpointSwitchOff: Value(plan.setpointSwitchOff),
+      ascentSetpointStages: Value(
+        plan.ascentSetpointStages == null
+            ? null
+            : SetpointStage.listToJson(plan.ascentSetpointStages!),
+      ),
       scrInjectionRate: Value(plan.scrInjectionRate),
       scrVo2: Value(plan.scrVo2),
       pscrVo2: Value(plan.pscrVo2),
@@ -1191,6 +1197,9 @@ class DivePlanRepository {
       setpointHigh: row.setpointHigh,
       setpointSwitchDepth: row.setpointSwitchDepth,
       setpointSwitchOff: row.setpointSwitchOff,
+      ascentSetpointStages: SetpointStage.listFromJson(
+        row.ascentSetpointStages,
+      ),
       scrInjectionRate: row.scrInjectionRate,
       scrVo2: row.scrVo2,
       pscrVo2: row.pscrVo2,

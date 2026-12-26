@@ -26,6 +26,7 @@ class EquipmentTypeField extends StatefulWidget {
     this.errorText,
     this.noneLabel,
     this.onSuggest,
+    this.hidden = const {},
   });
 
   final String label;
@@ -42,6 +43,9 @@ class EquipmentTypeField extends StatefulWidget {
   /// search text, so the suggestion can start from it.
   final ValueChanged<String>? onSuggest;
 
+  /// Types the picker leaves out, which make no sense where this is shown.
+  final Set<EquipmentType> hidden;
+
   @override
   State<EquipmentTypeField> createState() => _EquipmentTypeFieldState();
 }
@@ -55,6 +59,7 @@ class _EquipmentTypeFieldState extends State<EquipmentTypeField> {
       selected: widget.value,
       noneLabel: widget.noneLabel,
       onSuggest: widget.onSuggest,
+      hidden: widget.hidden,
     );
     if (!mounted || choice == null || choice.type == widget.value) return;
     // Read after the pick, not before: the field may have been disabled

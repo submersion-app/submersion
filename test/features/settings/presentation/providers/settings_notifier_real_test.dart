@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/built_ins/built_in_catalog.dart';
 import 'package:submersion/core/constants/first_day_of_week.dart';
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/deco/entities/setpoint_stage.dart';
 import 'package:submersion/core/deco/entities/cns_calculation_method.dart';
 import 'package:submersion/core/presentation/startup_brightness.dart';
 import 'package:submersion/core/presentation/startup_theme.dart';
@@ -870,6 +871,27 @@ void main() {
       expect(s.ccrSetpointHigh, 1.4);
       expect(s.ccrSetpointSwitchDepth, 18.0);
       expect(container.read(ccrSetpointSwitchDepthProvider), 18.0);
+    });
+
+    test('ascent setpoint stages are stored on the grid (#5923)', () async {
+      container.read(settingsProvider.notifier);
+      await waitForInit();
+
+      final notifier = container.read(settingsProvider.notifier);
+      expect(container.read(ccrAscentSetpointStagesProvider), isEmpty);
+      await notifier.setCcrAscentSetpointStages(const [
+        SetpointStage(depthMeters: 6.0004, setpointBar: 1.54),
+        SetpointStage(depthMeters: 21, setpointBar: 1.9),
+        SetpointStage(depthMeters: 6, setpointBar: 1.6),
+      ]);
+      // Deepest first, held to 0.5-1.6 bar on a 0.1 grid, one per depth.
+      expect(container.read(ccrAscentSetpointStagesProvider), const [
+        SetpointStage(depthMeters: 21, setpointBar: 1.6),
+        SetpointStage(depthMeters: 6, setpointBar: 1.6),
+      ]);
+
+      await notifier.setCcrAscentSetpointStages(const []);
+      expect(container.read(settingsProvider).ccrAscentSetpointStages, isEmpty);
     });
 
     test('the switch depth ranges and grid helper (#3793)', () {

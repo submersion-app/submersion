@@ -7332,109 +7332,13 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get decoCalculator_addToPlanner => 'Zum Planer hinzufügen';
-
-  @override
-  String decoCalculator_bottomTimeSemantics(Object time) {
-    return 'Grundzeit: $time Minuten';
-  }
-
-  @override
-  String get decoCalculator_createPlanTooltip =>
-      'Tauchplan aus aktuellen Parametern erstellen';
-
-  @override
-  String decoCalculator_createdPlanSnackbar(
-    Object depth,
-    Object depthSymbol,
-    Object time,
-    Object gasMixName,
-  ) {
-    return 'Plan erstellt: $depth$depthSymbol für ${time}min mit $gasMixName';
-  }
-
-  @override
-  String get decoCalculator_customMixTrimix =>
-      'Benutzerdefiniertes Gemisch (Trimix)';
-
-  @override
-  String decoCalculator_depthSemantics(Object depth, Object depthSymbol) {
-    return 'Tiefe: $depth $depthSymbol';
-  }
-
-  @override
   String get decoCalculator_diveParameters => 'Tauchparameter';
-
-  @override
-  String get decoCalculator_endCaution => 'Vorsicht';
-
-  @override
-  String get decoCalculator_endDanger => 'Gefahr';
-
-  @override
-  String get decoCalculator_endSafe => 'Sicher';
-
-  @override
-  String get decoCalculator_field_bottomTime => 'Grundzeit';
-
-  @override
-  String get decoCalculator_field_depth => 'Tiefe';
-
-  @override
-  String get decoCalculator_field_gasMix => 'Gasgemisch';
-
-  @override
-  String get decoCalculator_gasSafety => 'Gassicherheit';
-
-  @override
-  String get decoCalculator_hideCustomMix =>
-      'Benutzerdefiniertes Gemisch ausblenden';
-
-  @override
-  String get decoCalculator_hideCustomMixSemantics =>
-      'Benutzerdefinierte Gasgemischauswahl ausblenden';
-
-  @override
-  String get decoCalculator_modExceeded => 'MOD überschritten';
-
-  @override
-  String get decoCalculator_modSafe => 'MOD sicher';
-
-  @override
-  String get decoCalculator_ppO2Caution => 'ppO2 Vorsicht';
-
-  @override
-  String get decoCalculator_ppO2Danger => 'ppO2 Gefahr';
-
-  @override
-  String get decoCalculator_ppO2Hypoxic => 'ppO2 Hypoxisch';
-
-  @override
-  String get decoCalculator_ppO2Safe => 'ppO2 sicher';
-
-  @override
-  String get decoCalculator_resetToDefaults => 'Auf Standardwerte zurücksetzen';
-
-  @override
-  String get decoCalculator_showCustomMixSemantics =>
-      'Benutzerdefinierte Gasgemischauswahl anzeigen';
-
-  @override
-  String decoCalculator_timeValueMin(Object time) {
-    return '$time min';
-  }
-
-  @override
-  String get decoCalculator_title => 'Deko-Rechner';
 
   @override
   String get decoCalculator_waterType => 'Wassertyp';
 
   @override
   String get decoCalculator_waterType_custom => 'Benutzerdefiniert';
-
-  @override
-  String get decoCalculator_waterType_standard => 'Standard';
 
   @override
   String diveCenters_accessibility_markerLabel(Object name) {
@@ -8561,14 +8465,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diveLog_deco_tissueSlow => 'Langsam';
-
-  @override
-  String get diveLog_deco_title => 'Dekostatus';
-
-  @override
-  String diveLog_deco_totalDecoTime(Object time) {
-    return 'Gesamt: $time';
-  }
 
   @override
   String get diveLog_deco_withheld_ccr =>
@@ -12425,6 +12321,33 @@ class AppLocalizationsDe extends AppLocalizations {
       'Vorschlag aus den vollen Flaschen der Reise';
 
   @override
+  String get diveLog_tank_fillCardNone => 'Keine';
+
+  @override
+  String diveLog_tank_fillCardSuggest(String card, String fills) {
+    return '$card verwenden? ($fills)';
+  }
+
+  @override
+  String diveLog_tank_fillCardLine(String card) {
+    return 'Füllkarte: $card';
+  }
+
+  @override
+  String get diveLog_detail_label_fillsFromCards => 'Füllungen von Karten';
+
+  @override
+  String diveLog_fillCard_fillCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Füllungen',
+      one: '$count Füllung',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveLog_tissue_title => 'Gewebesättigung';
 
   @override
@@ -13611,6 +13534,51 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diveSites_edit_gps_pickFromMap => 'Auf Karte auswählen';
+
+  @override
+  String get diveSites_edit_gps_fromSsi => 'Von SSI';
+
+  @override
+  String get diveSites_ssiFill_title => 'Von SSI ausfüllen';
+
+  @override
+  String get diveSites_ssiFill_field => 'Link oder Tauchplatz-ID';
+
+  @override
+  String get diveSites_ssiFill_hint =>
+      'Füge einen Link zur Seite des Tauchplatzes auf scubago.com, dem Tauchplatzfinder von SSI, oder die Nummer an dessen Ende ein.';
+
+  @override
+  String get diveSites_ssiFill_submit => 'Ausfüllen';
+
+  @override
+  String get diveSites_ssiFill_reading => 'Seite wird von SSI gelesen';
+
+  @override
+  String get diveSites_ssiFill_notALink =>
+      'Das ist weder ein Link noch eine Nummer eines SSI-Tauchplatzes';
+
+  @override
+  String get diveSites_ssiFill_notFound =>
+      'SSI hat keinen Tauchplatz mit dieser Nummer';
+
+  @override
+  String get diveSites_ssiFill_failed =>
+      'Die Seite von SSI konnte nicht gelesen werden';
+
+  @override
+  String diveSites_ssiFill_filled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Angaben ausgefüllt',
+      one: '1 Angabe ausgefüllt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_ssiFill_nothingToFill => 'Nichts Neues zum Ausfüllen';
 
   @override
   String get diveSites_edit_gps_lookupFromCoordinates =>
@@ -15908,6 +15876,64 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get enum_equipmentType_battery => 'Batterie';
+
+  @override
+  String get enum_equipmentType_fillCard => 'Füllkarte';
+
+  @override
+  String equipment_fillCard_left(int left, int capacity) {
+    return 'Noch $left von $capacity';
+  }
+
+  @override
+  String equipment_fillCard_used(int count) {
+    return '$count verbraucht';
+  }
+
+  @override
+  String get equipment_fillCard_usedUp => 'Aufgebraucht';
+
+  @override
+  String equipment_fillCard_usedUpOver(int count) {
+    return 'Aufgebraucht, $count zu viel';
+  }
+
+  @override
+  String equipment_fillCard_expired(String date) {
+    return 'Abgelaufen am $date';
+  }
+
+  @override
+  String get equipment_fillCard_addFill => 'Eine Füllung mehr';
+
+  @override
+  String get equipment_fillCard_removeFill => 'Eine Füllung weniger';
+
+  @override
+  String get equipment_fillCard_sectionTitle => 'Füllungen';
+
+  @override
+  String get equipment_fillCard_fillsLeft => 'Verbleibende Füllungen';
+
+  @override
+  String get equipment_fillCard_usedOnDives => 'Bei Tauchgängen verbraucht';
+
+  @override
+  String get equipment_fillCard_pricePerFill => 'Preis pro Füllung';
+
+  @override
+  String get equipment_fillCard_divesTitle => 'Tauchgänge mit dieser Karte';
+
+  @override
+  String equipment_fillCard_otherProfiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Füllungen bei Tauchgängen anderer Profile',
+      one: '$count Füllung bei Tauchgängen anderer Profile',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get enum_equipmentType_computer => 'Tauchcomputer';
@@ -25614,13 +25640,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get planning_appBar_title => 'Planung';
 
   @override
-  String get planning_card_decoCalculator_subtitle =>
-      'Tauchgänge mit Dekostopps planen';
-
-  @override
-  String get planning_card_decoCalculator_title => 'Deko-Rechner';
-
-  @override
   String get planning_card_divePlanner_subtitle =>
       'Mehrstufige Tauchpläne erstellen';
 
@@ -27180,6 +27199,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Flasche, mit der diese gekoppelt ist';
 
   @override
+  String get equipmentDetailSection_fills_description =>
+      'Was auf einer Füllkarte noch übrig ist';
+
+  @override
   String get equipmentDetailSection_serviceClocks_description =>
       'Wann der nächste Service fällig ist';
 
@@ -27772,9 +27795,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get navShortcut_offlineMaps => 'Offline-Karten';
-
-  @override
-  String get navShortcut_short_deco => 'Deko';
 
   @override
   String get navShortcut_short_gasCalculators => 'Gasrechner';
@@ -31197,6 +31217,9 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settings_conflict_field_extraRegulatorIds =>
       'Zusätzliche Atemregler';
+
+  @override
+  String get settings_conflict_field_fillCardFills => 'Füllungen von der Karte';
 
   @override
   String get settings_conflict_field_shoreSwimM => 'Schwimmstrecke zum Ufer';
@@ -48048,6 +48071,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get attrLabel_rechargeable => 'Wiederaufladbar';
 
   @override
+  String get attrLabel_fill_capacity => 'Füllungen';
+
+  @override
+  String get attrLabel_fill_gas_kind => 'Gas';
+
+  @override
+  String get attrLabel_other_fills_used => 'Andere verbrauchte Füllungen';
+
+  @override
+  String get attrLabel_expires_on => 'Gültig bis';
+
+  @override
   String get attrLabel_battery_type => 'Akku';
 
   @override
@@ -48666,6 +48701,18 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get attrChoice_battery_type_lithium_primary =>
       'Lithium (nicht wiederaufladbar)';
+
+  @override
+  String get attrChoice_fill_gas_kind_air => 'Luft';
+
+  @override
+  String get attrChoice_fill_gas_kind_nitrox => 'Nitrox';
+
+  @override
+  String get attrChoice_fill_gas_kind_trimix => 'Trimix';
+
+  @override
+  String get attrChoice_fill_gas_kind_any => 'Jedes Gas';
 
   @override
   String get attrChoice_motor_type_brushless => 'Bürstenlos';
@@ -73529,14 +73576,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Eingeben, was bereits in der Flasche ist, und das Zielgemisch. Der letzte Schritt jeder Mischung ist die Analyse des fertigen Gemischs.';
 
   @override
-  String get info_decoCalculator_summary =>
-      'Ein Tauchgang auf einer Tiefe, durch das Buhlmann-Modell ZHL-16C gerechnet, mit Gasgrenzen, Stopps und Gewebebeladung.';
-
-  @override
-  String get info_decoCalculator_howToUse =>
-      'Tiefe, Zeit, Gas und Wasserbedingungen festlegen. Gasgrenzen, Stopps und Gewebediagramm aktualisieren sich bei jeder Änderung. Die Zeit zählt ab dem Verlassen der Oberfläche, der Abstieg mit der Abstiegsrate des Planers gehört also dazu.';
-
-  @override
   String get info_surfaceIntervalTool_summary =>
       'Ob ein zweiter Tauchgang nach einer Oberflächenpause in die Nullzeit passt, anhand der aus dem ersten Tauchgang mitgebrachten Gewebebeladung.';
 
@@ -77708,4 +77747,66 @@ class AppLocalizationsDe extends AppLocalizations {
   String divePlanner_segmentList_setpointChange(String setpoint) {
     return 'Setpointwechsel zu $setpoint bar';
   }
+
+  @override
+  String get ccrAscentStages_title => 'Setpoint-Wechsel beim Aufstieg';
+
+  @override
+  String get ccrAscentStages_setpoint => 'Setpoint';
+
+  @override
+  String get ccrAscentStages_depth => 'Tiefe';
+
+  @override
+  String get ccrAscentStages_add => 'Wechsel hinzufügen';
+
+  @override
+  String get ccrAscentStages_remove => 'Wechsel entfernen';
+
+  @override
+  String get ccrAscentStages_duplicateDepth =>
+      'Nicht verwendet: ein anderer Wechsel hat dieselbe Tiefe';
+
+  @override
+  String ccrAscentStages_item(String setpoint, String depth) {
+    return '$setpoint bar ab $depth';
+  }
+
+  @override
+  String get ccrAscentStages_none =>
+      'Keine: der Aufstieg behält die Setpoints oben';
+
+  @override
+  String get ccrAscentStages_offNote =>
+      'Keine Setpoint-Wechsel beim Aufstieg dieses Plans';
+
+  @override
+  String get ccrAscentStages_info =>
+      'Den Setpoint beim Aufstieg stufenweise anheben: ab jeder Tiefe läuft der Kreislauf mit diesem Setpoint, bis der nächste Wechsel übernimmt. Ein Plan verwendet diese Werte, sofern er keine eigenen festlegt.';
+
+  @override
+  String plannerCanvas_issue_setpointStageAboveReach(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return 'Setpoint $setpoint bar ist bei $depth nicht erreichbar: der Kreislauf liefert dort höchstens $bound bar';
+  }
+
+  @override
+  String plannerCanvas_issue_setpointStageBelowDiluent(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return 'Setpoint $setpoint bar liegt unter den $bound bar, die das Diluent bei $depth allein liefert';
+  }
+
+  @override
+  String get settings_conflict_field_ccrAscentSetpointStages =>
+      'Setpoint-Wechsel beim Aufstieg';
+
+  @override
+  String get settings_conflict_field_ascentSetpointStages =>
+      'Setpoint-Wechsel beim Aufstieg';
 }
