@@ -233,6 +233,15 @@ Map<String, Object?> effectiveSettings(DivePlan plan, PlanEngineConfig config) {
   // them once merged, and the air breaks that add schedule rows.
   final resolved = config.resolvedFor(plan);
   final breaks = config.airBreaksFor(plan);
+  final bailoutGf = resolved.bailoutGf;
+  final bailoutHighSource = bailoutSource(
+    plan.bailoutGfHigh,
+    config.bailoutGfHigh,
+    plan.gfHigh,
+  );
+  // A low held to the high is the high's value, so it has the high's source.
+  final bailoutLowHeld =
+      (resolved.bailoutGfLow ?? resolved.gfLow) > bailoutGf.high;
   return {
     'gf_low': own(plan.gfLow, config.gfLow),
     'gf_high': own(plan.gfHigh, config.gfHigh),
@@ -305,21 +314,12 @@ Map<String, Object?> effectiveSettings(DivePlan plan, PlanEngineConfig config) {
     // the plan's own GF in turn (issue #5924).
     if (plan.mode != PlanMode.oc) ...{
       'bailout_gf_low': {
-        'value': resolved.bailoutGf.low,
-        'source': bailoutSource(
-          plan.bailoutGfLow,
-          config.bailoutGfLow,
-          plan.gfLow,
-        ),
+        'value': bailoutGf.low,
+        'source': bailoutLowHeld
+            ? bailoutHighSource
+            : bailoutSource(plan.bailoutGfLow, config.bailoutGfLow, plan.gfLow),
       },
-      'bailout_gf_high': {
-        'value': resolved.bailoutGf.high,
-        'source': bailoutSource(
-          plan.bailoutGfHigh,
-          config.bailoutGfHigh,
-          plan.gfHigh,
-        ),
-      },
+      'bailout_gf_high': {'value': bailoutGf.high, 'source': bailoutHighSource},
     },
     // A loop's own: the setpoints it breathes, and a pSCR's bypass ratio.
     if (plan.mode == PlanMode.ccr) ...{

@@ -306,6 +306,17 @@ void main() {
         {'value': 95, 'source': 'plan'},
       ],
     );
+    // A low held to the high is the high's value, whoever set the low.
+    expect(
+      bailoutGf(
+        loop.copyWith(bailoutGfHigh: 80),
+        config.copyWith(bailoutGfLow: 100, bailoutGfHigh: 100),
+      ),
+      [
+        {'value': 80, 'source': 'plan'},
+        {'value': 80, 'source': 'plan'},
+      ],
+    );
 
     final own = built.stored.dives.single.plan.copyWith(
       setpointSwitchDepth: 6.0,
