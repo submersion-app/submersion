@@ -1004,10 +1004,11 @@ class MediaRepository {
 
   /// Moves detached manifest rows under [subscriptionId], each with the
   /// entry key the subscription's manifest gives it. Only the ownership
-  /// columns change; the dive link and everything the user added stay.
+  /// columns change; the dive link and everything the user added stay. Null
+  /// gives a row back that no subscription held.
   Future<void> adoptManifestEntries(
     Map<String, String> entryKeyByMediaId,
-    String subscriptionId,
+    String? subscriptionId,
   ) async {
     if (entryKeyByMediaId.isEmpty) return;
     final now = DateTime.now().millisecondsSinceEpoch;

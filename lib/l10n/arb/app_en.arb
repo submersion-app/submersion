@@ -13137,6 +13137,46 @@
   "marineLife_speciesPage_title": "Species",
   "marineLife_speciesPage_searchHint": "Search species you have seen",
   "marineLife_speciesPage_manageCatalogTooltip": "Manage catalog",
+  "marineLife_coverFolder_title": "Covers from a folder",
+  "@marineLife_coverFolder_title": {"description": "Species page menu entry, and the title of the page it opens: sets species covers from a folder of pictures named after species"},
+  "marineLife_coverFolder_ready": "Ready to set ({count})",
+  "@marineLife_coverFolder_ready": {"description": "Section heading: species with no picture yet that a file in the folder matches", "placeholders": {"count": {"type": "int"}}},
+  "marineLife_coverFolder_covered": "Already have a picture ({count})",
+  "@marineLife_coverFolder_covered": {"description": "Section heading: matched species that already have a picture", "placeholders": {"count": {"type": "int"}}},
+  "marineLife_coverFolder_unmatched": "Matched no species ({count})",
+  "@marineLife_coverFolder_unmatched": {"description": "Section heading: files whose names hold no scientific name", "placeholders": {"count": {"type": "int"}}},
+  "marineLife_coverFolder_set": "{count, plural, one{Set {count} cover} other{Set {count} covers}}",
+  "@marineLife_coverFolder_set": {"description": "Button that makes the ticked pictures covers", "placeholders": {"count": {"type": "int"}}},
+  "marineLife_coverFolder_setting": "Setting {done} of {total}",
+  "@marineLife_coverFolder_setting": {"description": "Progress while covers are set", "placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
+  "marineLife_coverFolder_done": "{count, plural, one{{count} cover set} other{{count} covers set}}",
+  "@marineLife_coverFolder_done": {"description": "Result after setting covers", "placeholders": {"count": {"type": "int"}}},
+  "marineLife_coverFolder_failed": "{count, plural, one{{count} file could not be used} other{{count} files could not be used}}",
+  "@marineLife_coverFolder_failed": {"description": "Heading over the files that failed", "placeholders": {"count": {"type": "int"}}},
+  "marineLife_coverFolder_missing": "The file could not be opened",
+  "@marineLife_coverFolder_missing": {"description": "Why a file failed: it is gone or may not be read"},
+  "marineLife_coverFolder_refused": "The cover could not be set",
+  "@marineLife_coverFolder_refused": {"description": "Why a file failed, for any other reason"},
+  "marineLife_coverFolder_changed": "The species' cover changed since this list was made. Choose the folder again to review it.",
+  "@marineLife_coverFolder_changed": {"description": "Why a file was not used: the species got another cover while the list was open, which is kept"},
+  "marineLife_coverFolder_noPhotos": "No photos in this folder",
+  "@marineLife_coverFolder_noPhotos": {"description": "The chosen folder holds no photos"},
+  "marineLife_coverFolder_unreadable": "This folder could not be read",
+  "@marineLife_coverFolder_unreadable": {"description": "The chosen folder is gone or may not be read"},
+  "marineLife_coverFolder_partial": "Only the first {count} photos and videos were read. Choose a smaller folder for the rest.",
+  "@marineLife_coverFolder_partial": {"description": "The chosen folder holds more files than are read at once, so some were left out", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
+  "marineLife_coverFolder_noMatch": "No file name holds a species' scientific name",
+  "@marineLife_coverFolder_noMatch": {"description": "The folder has photos, but none matched a species"},
+  "marineLife_coverFolder_rule": "Put the scientific name in the file name, for example Octopus vulgaris.jpg",
+  "@marineLife_coverFolder_rule": {"description": "How to name a file so it matches. Keep the example file name as it is"},
+  "marineLife_coverFolder_choose": "Choose a folder",
+  "@marineLife_coverFolder_choose": {"description": "Button that opens the folder dialog"},
+  "marineLife_coverFolder_another": "Choose another folder",
+  "@marineLife_coverFolder_another": {"description": "Button that opens the folder dialog again"},
+  "marineLife_coverFolder_current": "Current picture",
+  "@marineLife_coverFolder_current": {"description": "Screen reader label of the picture a species has now"},
+  "marineLife_coverFolder_replacement": "New picture",
+  "@marineLife_coverFolder_replacement": {"description": "Screen reader label of the picture that would become the cover"},
   "marineLife_speciesPage_sortTooltip": "Sort",
   "marineLife_speciesPage_sort_mostDives": "Most dives",
   "marineLife_abundance_label": "How many",
@@ -35696,13 +35736,15 @@
   "divePlanner_quickPlan_subtitle": "Create a simple rectangular dive profile",
   "divePlanner_quickPlan_depthLabel": "Depth:",
   "divePlanner_quickPlan_depthSemantics": "Depth: {depth}",
+  "divePlanner_quickPlan_range": "{min} to {max} {unit}",
+  "divePlanner_quickPlan_outOfRange": "Quick plan takes {min} to {max} {unit}",
   "divePlanner_quickPlan_timeLabel": "Time:",
   "divePlanner_quickPlan_bottomTimeSemantics": "{minutes, plural, =1{Bottom time: 1 minute} other{Bottom time: {minutes} minutes}}",
-  "divePlanner_quickPlan_previewSemantics": "Plan preview: Descent to {depth}, bottom time {minutes} minutes including the descent, ascent with safety stop",
+  "divePlanner_quickPlan_previewSemantics": "Plan preview: Descent to {depth}, bottom time {minutes} minutes including the descent, ascent and stops computed",
   "divePlanner_quickPlan_previewTitle": "Plan Preview:",
   "divePlanner_quickPlan_previewDescent": "Descent to {depth}",
   "divePlanner_quickPlan_previewBottomTime": "Bottom time: {minutes} min, descent included",
-  "divePlanner_quickPlan_previewAscent": "Ascent with safety stop",
+  "divePlanner_quickPlan_previewAscent": "Ascent and stops computed",
   "divePlanner_quickPlan_create": "Create",
   "divePlanner_semantics_sacRate": "RMV: {value} {volumeSymbol} per minute",
   "divePlanner_semantics_reservePressure": "Reserve pressure in {pressureSymbol}",
@@ -36030,6 +36072,34 @@
     "placeholders": {
       "depth": {
         "type": "Object"
+      }
+    }
+  },
+  "@divePlanner_quickPlan_range": {
+    "description": "Under a number box in the Quick Plan dialog: the values it takes, for a depth (5 to 150 m) or a bottom time (2 to 120 min)",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "@divePlanner_quickPlan_outOfRange": {
+    "description": "Error under a number box in the Quick Plan dialog when the typed depth or bottom time is outside the values it takes",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "String"
       }
     }
   },
@@ -44217,6 +44287,8 @@
   "@lakeMap_action_open": {"description": "Dive sites map: tooltip of the button opening the list of lakes in the 3D lake map"},
   "lakeMap_lakes_title": "Lakes in 3D",
   "@lakeMap_lakes_title": {"description": "Title of the list of lake pack lakes that open in the 3D lake map"},
+  "lakeMap_lakes_count": "{count, plural, =1{1 lake} other{{count} lakes}}",
+  "@lakeMap_lakes_count": {"description": "Lake list of the 3D lake map: number of lakes in a country group, shown at the end of its header", "placeholders": {"count": {"type": "int"}}},
   "lakeMap_action_home": "Back to the start view",
   "@lakeMap_action_home": {"description": "3D lake map: tooltip of the button returning the camera to its start pose"},
   "lakeMap_controls_title": "Controls",
@@ -44491,6 +44563,34 @@
   "@training_flags_beachPurple_means": {"description": "What the beachPurple entry means, from its named source"},
   "training_flags_beachPurple_where": "US",
   "@training_flags_beachPurple_where": {"description": "Where the beachPurple entry's meaning applies"},
+  "settings_synology_title": "Synology Photos",
+  "@settings_synology_title": {"description": "Media Sources row and page title for shared Synology Photos albums; Synology Photos is a product name"},
+  "settings_synology_subtitle": "Link shared albums from your Synology NAS to dives",
+  "@settings_synology_subtitle": {"description": "Media Sources row subtitle for shared Synology Photos albums"},
+  "settings_synology_description": "Submersion links the photos and videos of shared Synology Photos albums that were taken during your dives. The photos stay on your NAS. A photo that several of your albums share appears only once.",
+  "@settings_synology_description": {"description": "Explanation at the top of the Synology Photos page"},
+  "settings_synology_howToTitle": "How to share an album",
+  "@settings_synology_howToTitle": {"description": "Synology Photos page: heading of the short guide on sharing an album"},
+  "settings_synology_howToSteps": "In Synology Photos, open the album, choose Share, turn on the share link and copy it. A password is optional. An album with a tag filter, such as \"Diving\", picks up new photos by itself.",
+  "@settings_synology_howToSteps": {"description": "Synology Photos page: the guide on sharing an album as a link; Share and Share link are the names Synology Photos uses"},
+  "settings_synology_albumsTitle": "Shared albums",
+  "@settings_synology_albumsTitle": {"description": "Synology Photos page: heading of the list of subscribed shared albums"},
+  "settings_synology_emptyTitle": "No shared album yet",
+  "@settings_synology_emptyTitle": {"description": "Synology Photos page: list title when no shared album is subscribed"},
+  "settings_synology_emptySubtitle": "Add an album with its share link.",
+  "@settings_synology_emptySubtitle": {"description": "Synology Photos page: list subtitle when no shared album is subscribed"},
+  "settings_synology_addAlbum": "Add album",
+  "@settings_synology_addAlbum": {"description": "Synology Photos page: button that opens the page to add a shared album"},
+  "media_synologyAdd_title": "Add shared album",
+  "@media_synologyAdd_title": {"description": "Title of the page that adds a shared Synology Photos album"},
+  "media_synologyAdd_linkLabel": "Share link",
+  "@media_synologyAdd_linkLabel": {"description": "Add shared album page: label of the field for the album's share link"},
+  "media_synologyAdd_idle": "Paste the album's share link and read it.",
+  "@media_synologyAdd_idle": {"description": "Add shared album page: hint shown before a link was read"},
+  "media_synologyAdd_read": "Read",
+  "@media_synologyAdd_read": {"description": "Add shared album page: button that reads the pasted share link"},
+  "media_synologyAdd_notAShare": "This is not a Synology Photos share link. Copy the album's link from Share in Synology Photos.",
+  "@media_synologyAdd_notAShare": {"description": "Add shared album page: shown when the pasted link is not a Synology Photos share link; Share is the name Synology Photos uses"},
   "diveDay_title": "Dive day",
   "@diveDay_title": {"description": "Title of the Dive day page: one big-button screen for marking dives at the site"},
   "diveDay_start": "Start dive day",

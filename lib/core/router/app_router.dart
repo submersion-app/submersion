@@ -193,6 +193,7 @@ import 'package:submersion/features/settings/presentation/pages/prior_experience
 import 'package:submersion/features/settings/presentation/pages/debug_log_viewer_page.dart';
 import 'package:submersion/features/media/presentation/pages/media_sources_page.dart';
 import 'package:submersion/features/media/presentation/pages/network_sources_page.dart';
+import 'package:submersion/features/media/presentation/pages/synology_albums_page.dart';
 import 'package:submersion/features/settings/presentation/pages/section_appearance_page.dart';
 import 'package:submersion/features/settings/presentation/pages/set_up_device_page.dart';
 import 'package:submersion/features/transfer/presentation/pages/transfer_page.dart';
@@ -216,6 +217,7 @@ import 'package:submersion/features/transmitters/presentation/pages/transmitters
 import 'package:submersion/features/marine_life/presentation/pages/species_manage_page.dart';
 import 'package:submersion/features/marine_life/presentation/pages/species_page.dart';
 import 'package:submersion/features/tags/presentation/pages/tag_manage_page.dart';
+import 'package:submersion/features/marine_life/presentation/pages/species_cover_folder_page.dart';
 import 'package:submersion/features/marine_life/presentation/pages/species_detail_page.dart';
 import 'package:submersion/features/marine_life/presentation/pages/species_edit_routes.dart';
 import 'package:submersion/features/marine_life/presentation/pages/species_map_page.dart';
@@ -286,6 +288,8 @@ import 'package:submersion/core/router/view_only_routes.dart';
 import 'package:submersion/core/router/web_unavailable_routes.dart';
 import 'package:submersion/shared/widgets/view_only_page.dart';
 import 'package:submersion/core/router/dive_day_location.dart';
+import 'package:submersion/core/services/window_fullscreen.dart'
+    show hasDesktopWindow;
 import 'package:submersion/features/dive_day/presentation/dive_day_availability.dart';
 import 'package:submersion/features/dive_day/presentation/pages/dive_day_page.dart';
 import 'package:submersion/shared/widgets/web_unavailable_page.dart';
@@ -2178,6 +2182,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     name: 'networkSources',
                     builder: (context, state) => const NetworkSourcesPage(),
                   ),
+                  GoRoute(
+                    path: 'synology',
+                    name: 'synologyAlbums',
+                    builder: (context, state) => const SynologyAlbumsPage(),
+                  ),
                 ],
               ),
               GoRoute(
@@ -2541,6 +2550,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 path: 'practice',
                 name: 'speciesPractice',
                 builder: (context, state) => const SpeciesPracticePage(),
+              ),
+              // Covers from a folder of pictures (issue #5694), the folder in
+              // `extra`. Only a computer has folders to choose from. Before
+              // `:speciesId`, which would take it for an id.
+              GoRoute(
+                path: 'covers-from-folder',
+                name: 'speciesCoversFromFolder',
+                redirect: (context, state) =>
+                    hasDesktopWindow() ? null : '/species',
+                builder: (context, state) =>
+                    SpeciesCoverFolderPage(folder: state.extra as String?),
               ),
               // Species to review (issue #4727): one dive with `?dive=`,
               // else the whole log. Before `:speciesId`, which would take
