@@ -46,6 +46,7 @@ void main() {
     RuleSubject subject,
     List<String> ids, {
     List<dynamic> extra = const [],
+    String? diverId,
   }) async {
     final pushed = await tester.runAsync(
       () => pumpRulesApp(
@@ -61,6 +62,7 @@ void main() {
                   ref,
                   subject: subject,
                   ids: ids,
+                  diverId: diverId,
                 ),
                 child: const Text('saved'),
               ),
@@ -97,6 +99,21 @@ void main() {
     await tester.tap(find.text('Details'));
     await tester.pumpAndSettle();
     expect(pushed.single, startsWith('/rules/history/'));
+  });
+
+  testWidgets('an item of another profile gets none of this one\'s rules', (
+    tester,
+  ) async {
+    await tester.runAsync(
+      () => rule(RuleSubject.dives, {
+        RuleTrigger.afterManualCreate,
+      }, kAddDeepType),
+    );
+    await pumpAndRun(tester, RuleSubject.dives, ['d35'], diverId: 'other');
+    expect(
+      await tester.runAsync(() => ruleDiveTypes(db, 'd35')),
+      isNot(contains('deep')),
+    );
   });
 
   testWidgets('a skipped action is reported though nothing changed', (

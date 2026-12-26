@@ -2359,9 +2359,16 @@ class AppDatabase extends _$AppDatabase {
     // was filled from (issue #6093). Synced columns, and the floor moves to
     // it. Numbered 690: main holds 670, and open #6045 claims 680.
     690,
+    // v700: diver_settings.auto_assign_site_on_download and
+    // use_phone_location_for_site, the switches for linking a downloaded
+    // dive to the nearest own site (issue #5967). Defaulted on, no
+    // backfill; the floor does not move. Renumbered from 461, 496, 551, 630
+    // and then 670 as main passed them; numbered 700: main holds 690, and
+    // open #6048 claims it too.
+    700,
     // v710: local active-energy candidates and HealthKit export receipts.
     // These tables are local-only, so the compatibility floor remains 690.
-    // #6043 uses v640, #6045 v700, and #6048 takes this free slot.
+    // #6043 uses v640, #6045 v720, and #6048 takes this free slot.
     710,
   ];
 

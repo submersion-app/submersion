@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/features/import_wizard/domain/models/diver_import_outcome.dart';
+import 'package:submersion/features/import_wizard/presentation/widgets/import_match_sites_offer.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -89,8 +90,14 @@ class ImportSummaryDiverOutcomes extends StatelessWidget {
             l10n.universalImport_summary_fileImported(outcome.diveIds.length),
             style: muted,
           ),
-          if (!outcome.isActive)
+          if (!outcome.isActive) ...[
             Text(l10n.universalImport_summary_switchToSee(name), style: muted),
+            // The active profile's dives have theirs under the summary.
+            ImportMatchSitesOffer(
+              diveIds: outcome.diveIds,
+              diverId: outcome.diverId,
+            ),
+          ],
         ],
       ),
     );

@@ -44002,6 +44002,54 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_siteMatch_relaxed => 'גמיש';
 
   @override
+  String settings_siteMatch_levelWithDistance(String level, String distance) {
+    return '$level ($distance)';
+  }
+
+  @override
+  String get settings_siteMatch_autoAssign_title => 'שיוך אתר צלילה אוטומטי';
+
+  @override
+  String get settings_siteMatch_autoAssign_subtitle =>
+      'לאחר הורדה ממחשב הצלילה, כל צלילה חדשה תשויך לאתר הקרוב ביותר שלך בטווח ההתאמה';
+
+  @override
+  String get settings_siteMatch_usePhone_title => 'שימוש במיקום הטלפון';
+
+  @override
+  String get settings_siteMatch_usePhone_subtitle =>
+      'לצלילה האחרונה בהורדה, אם הסתיימה ב-3 השעות האחרונות ומחשב הצלילה לא תיעד מיקום';
+
+  @override
+  String get siteMatchReview_sourcePhone => 'לפי מיקום הטלפון';
+
+  @override
+  String importSummary_autoSites_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count צלילות שויכו לאתרים אוטומטית',
+      one: 'צלילה אחת שויכה לאתר אוטומטית',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importSummary_autoSites_entry(String site, String distance) {
+    return '$site ($distance)';
+  }
+
+  @override
+  String get importSummary_autoSites_undo => 'ביטול';
+
+  @override
+  String get importSummary_autoSites_undone => 'השיוך האוטומטי לאתרים בוטל';
+
+  @override
+  String get importSummary_autoSites_undoFailed =>
+      'לא ניתן היה לבטל את השיוך לאתרים';
+
+  @override
   String get settings_dataSources_header => 'שילוב Apple HealthKit';
 
   @override
@@ -70009,6 +70057,13 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get changeLog_label_visibilityReRate =>
       'הראות דורגה מחדש לפי סולם הטיול';
+
+  @override
+  String get changeLog_label_autoSiteLink =>
+      'צלילות שהורדו שויכו לאתר הקרוב ביותר';
+
+  @override
+  String get changeLog_label_undoAutoSiteLink => 'השיוך האוטומטי לאתרים בוטל';
 
   @override
   String get changeLog_label_updatePlannedDives => 'צלילות מתוכננות עודכנו';

@@ -22,6 +22,7 @@ import 'package:submersion/features/dive_computer/domain/services/download_resum
 import 'package:submersion/features/dive_computer/presentation/providers/clock_sync_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/discovery_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_of_diver.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/tank_presets/domain/entities/tank_preset_entity.dart';
 import 'package:submersion/features/tank_presets/domain/services/default_tank_preset_resolver.dart';
@@ -93,7 +94,7 @@ Future<String?> loadTripIdForDownload(
   DateTime diveStart, {
   String? diverId,
 }) async {
-  final owner = _isOtherDiver(ref, diverId)
+  final owner = isOtherDiver(ref.read, diverId)
       ? diverId
       : await ref.read(validatedCurrentDiverIdProvider.future);
   final trip = await ref
@@ -101,8 +102,6 @@ Future<String?> loadTripIdForDownload(
       .findTripForDate(diveStart.toUtc(), diverId: owner);
   return trip?.id;
 }
-
-const _loaderLog = LoggerService('DefaultTankPresetForDownloads');
 
 /// The default tank preset to fill downloaded cylinders with, or null when
 /// the diver has not opted in ("Also apply to imported dives" off) or the
@@ -122,9 +121,9 @@ Future<TankPresetEntity?> loadDefaultTankPresetForDownloads(
   String? diverId,
   bool ignoreImportOptIn = false,
 }) async {
-  final otherDiver = _isOtherDiver(ref, diverId);
-  final settings = await _importSettingsFor(
-    ref,
+  final otherDiver = isOtherDiver(ref.read, diverId);
+  final settings = await settingsOfDiver(
+    ref.read,
     diverId,
     fallbackNote: 'importing without a default tank',
   );
@@ -159,8 +158,8 @@ Future<bool> loadOmitUnusedOcGasesForDownloads(
   Ref ref, {
   String? diverId,
 }) async {
-  final settings = await _importSettingsFor(
-    ref,
+  final settings = await settingsOfDiver(
+    ref.read,
     diverId,
     fallbackNote: 'importing every gas',
   );
@@ -177,42 +176,12 @@ Future<bool> loadTrimTankPressureAtSurfacingForDownloads(
   Ref ref, {
   String? diverId,
 }) async {
-  final settings = await _importSettingsFor(
-    ref,
+  final settings = await settingsOfDiver(
+    ref.read,
     diverId,
     fallbackNote: 'reading end pressures at surfacing',
   );
   return settings?.trimTankPressureAtSurfacing ?? true;
-}
-
-/// Whether [diverId] names a diver other than the active one (issue #2050).
-bool _isOtherDiver(Ref ref, String? diverId) =>
-    diverId != null &&
-    diverId.isNotEmpty &&
-    diverId != ref.read(currentDiverIdProvider);
-
-/// The settings of the diver dives are imported for: the live settings for
-/// null, empty or the active diver, another diver's saved settings (the
-/// defaults when they have none), or null when those cannot be read.
-Future<AppSettings?> _importSettingsFor(
-  Ref ref,
-  String? diverId, {
-  required String fallbackNote,
-}) async {
-  if (!_isOtherDiver(ref, diverId)) return ref.read(settingsProvider);
-  try {
-    return await ref
-            .read(diverSettingsRepositoryProvider)
-            .getSettingsForDiver(diverId!) ??
-        const AppSettings();
-  } catch (e, stackTrace) {
-    _loaderLog.error(
-      'Could not read the settings of $diverId; $fallbackNote',
-      error: e,
-      stackTrace: stackTrace,
-    );
-    return null;
-  }
 }
 
 /// State for the download process.
