@@ -5,6 +5,7 @@ import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/core/utils/time_weighted_mean.dart';
 import 'package:submersion/features/dive_import/domain/entities/health_sample.dart';
+import 'package:submersion/features/dive_import/domain/entities/health_body_measurement.dart';
 import 'package:submersion/features/dive_import/domain/entities/imported_dive.dart';
 import 'package:submersion/features/dive_import/domain/services/health_import_service.dart';
 import 'package:submersion/features/dive_import/domain/services/health_source.dart';
@@ -127,6 +128,13 @@ class HealthKitService implements HealthImportService {
     ..._sleepTypes,
   ];
 
+  static const List<HealthDataType> _bodyCompositionTypes = [
+    HealthDataType.WEIGHT,
+    HealthDataType.BODY_FAT_PERCENTAGE,
+    HealthDataType.HEIGHT,
+    HealthDataType.LEAN_BODY_MASS,
+  ];
+
   /// Asleep, however it was logged: since watchOS 9 the watch writes the
   /// stages (core, deep, REM) and leaves "asleep" to older watches and other
   /// apps. All four read under the one sleep permission.
@@ -198,6 +206,22 @@ class HealthKitService implements HealthImportService {
       return await _health.requestAuthorization(
         _metricsTypes,
         permissions: _metricsTypes.map((_) => HealthDataAccess.READ).toList(),
+      );
+    } catch (_) {
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> requestBodyCompositionPermissions() async {
+    if (!_isPlatformSupported || !await _healthKitExists) return false;
+    try {
+      await _health.configure();
+      return await _health.requestAuthorization(
+        _bodyCompositionTypes,
+        permissions: _bodyCompositionTypes
+            .map((_) => HealthDataAccess.READ)
+            .toList(),
       );
     } catch (_) {
       return false;
@@ -303,6 +327,41 @@ class HealthKitService implements HealthImportService {
     ]..sort((a, b) => a.start.compareTo(b.start));
   }
 
+  @override
+  Future<List<HealthBodyMeasurement>> fetchBodyMeasurements({
+    required DateTime start,
+    required DateTime end,
+  }) async {
+    if (!_isPlatformSupported || !await _healthKitExists) return const [];
+    final result = <HealthBodyMeasurement>[];
+    for (final type in _bodyCompositionTypes) {
+      for (final point in await _fetchType(type, start, end)) {
+        final measurement = _normalizeBodyMeasurement(type, point);
+        if (measurement == null) continue;
+        result.add(
+          HealthBodyMeasurement(
+            id: '${measurement.type.name}:${point.uuid}',
+            type: measurement.type,
+            value: measurement.value,
+            canonicalUnit: measurement.unit,
+            sourceUnit: point.unit.name,
+            measuredAt: point.dateFrom.toUtc(),
+            endedAt: point.dateTo.toUtc(),
+            sourceId: point.sourceId,
+            sourceName: point.sourceName,
+            sourceDeviceId: point.sourceDeviceId,
+            deviceModel: point.deviceModel,
+          ),
+        );
+      }
+    }
+    result.sort((a, b) {
+      final at = a.measuredAt.compareTo(b.measuredAt);
+      return at != 0 ? at : a.id.compareTo(b.id);
+    });
+    return result;
+  }
+
   Future<List<HealthSample>> _samples(
     HealthDataType type,
     DateTime start,
@@ -341,6 +400,53 @@ class HealthKitService implements HealthImportService {
       return [];
     }
   }
+
+  ({HealthBodyMeasurementType type, double value, String unit})?
+  _normalizeBodyMeasurement(HealthDataType type, HealthDataPoint point) {
+    if (point.value is! NumericHealthValue) return null;
+    final raw = (point.value as NumericHealthValue).numericValue.toDouble();
+    return switch (type) {
+      HealthDataType.WEIGHT => (
+        type: HealthBodyMeasurementType.bodyMass,
+        value: _massKg(raw, point.unit),
+        unit: 'kg',
+      ),
+      HealthDataType.BODY_FAT_PERCENTAGE => (
+        type: HealthBodyMeasurementType.bodyFatPercentage,
+        value: _percentage(raw, point.unit),
+        unit: 'percent',
+      ),
+      HealthDataType.HEIGHT => (
+        type: HealthBodyMeasurementType.height,
+        value: _heightCm(raw, point.unit),
+        unit: 'cm',
+      ),
+      HealthDataType.LEAN_BODY_MASS => (
+        type: HealthBodyMeasurementType.leanBodyMass,
+        value: _massKg(raw, point.unit),
+        unit: 'kg',
+      ),
+      _ => null,
+    };
+  }
+
+  double _massKg(double value, HealthDataUnit unit) => switch (unit) {
+    HealthDataUnit.GRAM => value / 1000,
+    HealthDataUnit.OUNCE => value * 0.028349523125,
+    HealthDataUnit.POUND => value * 0.45359237,
+    HealthDataUnit.STONE => value * 6.35029318,
+    _ => value,
+  };
+
+  double _heightCm(double value, HealthDataUnit unit) => switch (unit) {
+    HealthDataUnit.METER => value * 100,
+    HealthDataUnit.INCH => value * 2.54,
+    HealthDataUnit.FOOT => value * 30.48,
+    _ => value,
+  };
+
+  double _percentage(double value, HealthDataUnit unit) =>
+      unit == HealthDataUnit.PERCENT && value <= 1 ? value * 100 : value;
 
   /// Convert a HealthKit workout to an ImportedDive entity.
   Future<ImportedDive?> _workoutToDive(HealthDataPoint workoutPoint) async {

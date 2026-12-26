@@ -79303,6 +79303,42 @@ class AppLocalizationsAr extends AppLocalizations {
       'افتح Submersion مرة واحدة لإكمال التحديث، ثم اسأل مجددًا.';
 
   @override
+  String get settings_appleHealth_bodyComposition_title =>
+      'تركيب الجسم من Apple Health';
+
+  @override
+  String get settings_appleHealth_bodyComposition_subtitle =>
+      'يستورد الوزن والطول ونسبة دهون الجسم وكتلة الجسم الخالية من الدهون لهذا الغواص.';
+
+  @override
+  String get bodyWeight_healthHistory_title => 'قياسات Apple Health';
+
+  @override
+  String bodyWeight_healthMeasurement_bodyMass(String value) {
+    return 'الوزن: $value';
+  }
+
+  @override
+  String bodyWeight_healthMeasurement_bodyFat(String value) {
+    return 'دهون الجسم: $value';
+  }
+
+  @override
+  String bodyWeight_healthMeasurement_height(String value) {
+    return 'الطول: $value';
+  }
+
+  @override
+  String bodyWeight_healthMeasurement_leanMass(String value) {
+    return 'كتلة الجسم الخالية من الدهون: $value';
+  }
+
+  @override
+  String bodyWeight_healthMeasurement_source(String source) {
+    return 'المصدر: $source';
+  }
+
+  @override
   String plannerCanvas_setpointFlag(String setpoint) {
     return 'SP $setpoint';
   }

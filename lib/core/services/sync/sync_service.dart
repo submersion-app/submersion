@@ -2345,6 +2345,11 @@ class SyncService {
             records: data.diverWeightEntries,
             hasUpdatedAt: true,
           ),
+          (
+            type: 'diverHealthMeasurements',
+            records: data.diverHealthMeasurements,
+            hasUpdatedAt: true,
+          ),
           (type: 'diveTypes', records: data.diveTypes, hasUpdatedAt: true),
           (type: 'siteTypes', records: data.siteTypes, hasUpdatedAt: true),
           // After its diver (v422, issue #2026). The type ids carry no
@@ -4053,6 +4058,7 @@ class SyncService {
     'mediaSmartAlbums': true,
     'divePlanEquipment': false,
     'diverWeightEntries': true,
+    'diverHealthMeasurements': true,
     'diveTypes': true,
     'siteTypes': true,
     'diveRoles': true,

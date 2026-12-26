@@ -77520,6 +77520,42 @@ class AppLocalizationsNl extends AppLocalizations {
       'Open Submersion één keer om het bijwerken af te ronden en vraag het dan opnieuw.';
 
   @override
+  String get settings_appleHealth_bodyComposition_title =>
+      'Lichaamssamenstelling uit Apple Health';
+
+  @override
+  String get settings_appleHealth_bodyComposition_subtitle =>
+      'Importeert gewicht, lengte, lichaamsvet en vetvrije massa voor deze duiker.';
+
+  @override
+  String get bodyWeight_healthHistory_title => 'Apple Health-metingen';
+
+  @override
+  String bodyWeight_healthMeasurement_bodyMass(String value) {
+    return 'Gewicht: $value';
+  }
+
+  @override
+  String bodyWeight_healthMeasurement_bodyFat(String value) {
+    return 'Lichaamsvet: $value';
+  }
+
+  @override
+  String bodyWeight_healthMeasurement_height(String value) {
+    return 'Lengte: $value';
+  }
+
+  @override
+  String bodyWeight_healthMeasurement_leanMass(String value) {
+    return 'Vetvrije massa: $value';
+  }
+
+  @override
+  String bodyWeight_healthMeasurement_source(String source) {
+    return 'Bron: $source';
+  }
+
+  @override
   String plannerCanvas_setpointFlag(String setpoint) {
     return 'SP $setpoint';
   }

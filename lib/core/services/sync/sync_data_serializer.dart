@@ -375,6 +375,7 @@ class SyncData {
   final List<Map<String, dynamic>> divePlanSeries;
   final List<Map<String, dynamic>> diveScenarios;
   final List<Map<String, dynamic>> diverWeightEntries;
+  final List<Map<String, dynamic>> diverHealthMeasurements;
   final List<Map<String, dynamic>> tags;
   final List<Map<String, dynamic>> diveTags;
   final List<Map<String, dynamic>> diveDiveTypes;
@@ -561,6 +562,7 @@ class SyncData {
     this.divePlanSeries = const [],
     this.diveScenarios = const [],
     this.diverWeightEntries = const [],
+    this.diverHealthMeasurements = const [],
     this.tags = const [],
     this.diveTags = const [],
     this.diveDiveTypes = const [],
@@ -723,6 +725,7 @@ class SyncData {
     'divePlanSeries': divePlanSeries,
     'diveScenarios': diveScenarios,
     'diverWeightEntries': diverWeightEntries,
+    'diverHealthMeasurements': diverHealthMeasurements,
     'tags': tags,
     'diveTags': diveTags,
     'diveDiveTypes': diveDiveTypes,
@@ -896,6 +899,7 @@ class SyncData {
       divePlanSeries: _parseList(json['divePlanSeries']),
       diveScenarios: _parseList(json['diveScenarios']),
       diverWeightEntries: _parseList(json['diverWeightEntries']),
+      diverHealthMeasurements: _parseList(json['diverHealthMeasurements']),
       tags: _parseList(json['tags']),
       diveTags: _parseList(json['diveTags']),
       diveDiveTypes: _parseList(json['diveDiveTypes']),
@@ -1743,6 +1747,12 @@ class SyncDataSerializer {
     (
       key: 'diverWeightEntries',
       table: _db.diverWeightEntries,
+      blob: false,
+      full: null,
+    ),
+    (
+      key: 'diverHealthMeasurements',
+      table: _db.diverHealthMeasurements,
       blob: false,
       full: null,
     ),
@@ -3457,6 +3467,10 @@ class SyncDataSerializer {
         'diverWeightEntries',
         () => _exportDiverWeightEntries(hlcSince),
       ),
+      diverHealthMeasurements: await _safeExport(
+        'diverHealthMeasurements',
+        () => _exportDiverHealthMeasurements(hlcSince),
+      ),
       tags: await _safeExport('tags', () => _exportTags(hlcSince)),
       diveTags: await _safeExport(
         'diveTags',
@@ -4702,6 +4716,11 @@ class SyncDataSerializer {
           _db.diverWeightEntries,
         )..where((t) => t.id.equals(recordId))).getSingleOrNull();
         return row?.toJson();
+      case 'diverHealthMeasurements':
+        final row = await (_db.select(
+          _db.diverHealthMeasurements,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        return row?.toJson();
       case 'tags':
         final row = await (_db.select(
           _db.tags,
@@ -5488,6 +5507,11 @@ class SyncDataSerializer {
       case 'diverWeightEntries':
         final rows = await (_db.select(
           _db.diverWeightEntries,
+        )..where((t) => t.id.isIn(idList))).get();
+        return {for (final r in rows) r.id: r.toJson()};
+      case 'diverHealthMeasurements':
+        final rows = await (_db.select(
+          _db.diverHealthMeasurements,
         )..where((t) => t.id.isIn(idList))).get();
         return {for (final r in rows) r.id: r.toJson()};
       case 'diveTypes':
@@ -7655,6 +7679,13 @@ class SyncDataSerializer {
               DiverWeightEntryRow.fromJson(data).toCompanion(false),
             );
         return;
+      case 'diverHealthMeasurements':
+        await _db
+            .into(_db.diverHealthMeasurements)
+            .insertOnConflictUpdate(
+              DiverHealthMeasurementRow.fromJson(data).toCompanion(false),
+            );
+        return;
       case 'tags':
         await _applyTagRecord(Tag.fromJson(data));
         return;
@@ -9149,6 +9180,19 @@ class SyncDataSerializer {
           ),
         );
         return;
+      case 'diverHealthMeasurements':
+        await _db.batch(
+          (b) => b.insertAllOnConflictUpdate(
+            _db.diverHealthMeasurements,
+            records
+                .map(
+                  (r) =>
+                      DiverHealthMeasurementRow.fromJson(r).toCompanion(false),
+                )
+                .toList(),
+          ),
+        );
+        return;
       // Tags reconcile one at a time: each row may fold a local tag of the
       // same name into itself (or be folded into one), which a single batched
       // insert cannot express. Tag vocabularies are tens of rows, not the
@@ -10246,6 +10290,11 @@ class SyncDataSerializer {
         };
       case 'diverWeightEntries':
         return plain(_db.diverWeightEntries, _db.diverWeightEntries.id);
+      case 'diverHealthMeasurements':
+        return plain(
+          _db.diverHealthMeasurements,
+          _db.diverHealthMeasurements.id,
+        );
       case 'equipmentSetItems':
         final query = _db.selectOnly(_db.equipmentSetItems)
           ..addColumns([
@@ -10885,6 +10934,8 @@ class SyncDataSerializer {
         return _db.divePlanEquipment;
       case 'diverWeightEntries':
         return _db.diverWeightEntries;
+      case 'diverHealthMeasurements':
+        return _db.diverHealthMeasurements;
       case 'equipmentSetItems':
         return _db.equipmentSetItems;
       case 'divers':
@@ -11261,6 +11312,11 @@ class SyncDataSerializer {
       case 'diverWeightEntries':
         await (_db.delete(
           _db.diverWeightEntries,
+        )..where((t) => t.id.equals(recordId))).go();
+        return;
+      case 'diverHealthMeasurements':
+        await (_db.delete(
+          _db.diverHealthMeasurements,
         )..where((t) => t.id.equals(recordId))).go();
         return;
       case 'diveWeights':
@@ -12206,6 +12262,17 @@ class SyncDataSerializer {
     String? hlcSince,
   ) async {
     final query = _db.select(_db.diverWeightEntries);
+    if (hlcSince != null) {
+      query.where((t) => t.hlc.isBiggerThanValue(hlcSince));
+    }
+    final rows = await query.get();
+    return rows.map((r) => r.toJson()).toList();
+  }
+
+  Future<List<Map<String, dynamic>>> _exportDiverHealthMeasurements(
+    String? hlcSince,
+  ) async {
+    final query = _db.select(_db.diverHealthMeasurements);
     if (hlcSince != null) {
       query.where((t) => t.hlc.isBiggerThanValue(hlcSince));
     }

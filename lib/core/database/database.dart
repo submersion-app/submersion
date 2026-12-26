@@ -143,6 +143,7 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     DiveEquipment,
     DiveWeights,
     DiverWeightEntries,
+    DiverHealthMeasurements,
     DivePlanEquipment,
     EquipmentSets,
     EquipmentSetItems,
@@ -399,7 +400,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 700;
+  static const int currentSchemaVersion = 720;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2339,7 +2340,7 @@ class AppDatabase extends _$AppDatabase {
     // v640: courses may be planned before their start date is known
     // (issue #5677). The start date becomes nullable, and the floor moves to
     // it. Renumbered from 541 as main passed it: a database past a rung
-    // never runs it. Numbered 640: main holds 620, and open #5975 claims 630.
+    // never runs it. Numbered 640: this migration is now part of main.
     640,
     // v650: dive_centers.whatsapp, a center's WhatsApp number (issue #5660).
     // A synced column, and the floor moves to it. Numbered 650: main holds
@@ -2349,19 +2350,24 @@ class AppDatabase extends _$AppDatabase {
     // dive_plans.ascent_setpoint_stages, CCR ascent setpoint stages (issue
     // #5923). Nullable columns an older peer omits, so the floor does not
     // move. Renumbered from 464 as main passed it; numbered 670: main holds
-    // 650, and open pull requests claim up to 660.
+    // 650, and #6166 took the intervening 660 slot.
     670,
     // v690: dive_tanks.fill_card_id and fill_card_fills, the fill card a tank
     // was filled from (issue #6093). Synced columns, and the floor moves to
-    // it. Numbered 690: main holds 670, and open #6045 claims 680.
+    // it. Numbered 690: this migration is now part of main.
     690,
     // v700: diver_settings.auto_assign_site_on_download and
     // use_phone_location_for_site, the switches for linking a downloaded
     // dive to the nearest own site (issue #5967). Defaulted on, no
     // backfill; the floor does not move. Renumbered from 461, 496, 551, 630
     // and then 670 as main passed them; numbered 700: main holds 690, and
-    // open #6048 claims it too.
+    // #6048 is reserved for v710.
     700,
+    // v720 (issue #5786): Apple Health body-measurement provenance rows.
+    // Additive and local to a diver; the compatibility floor is already 690
+    // because v690 changed the synced dive-tank schema. #6048 is reserved
+    // for v710.
+    720,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

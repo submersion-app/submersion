@@ -73059,6 +73059,42 @@ class AppLocalizationsZh extends AppLocalizations {
   String get voiceActions_upgradePending => '请先打开一次 Submersion 完成更新，然后再问一次。';
 
   @override
+  String get settings_appleHealth_bodyComposition_title =>
+      '来自 Apple Health 的身体成分';
+
+  @override
+  String get settings_appleHealth_bodyComposition_subtitle =>
+      '为此潜水员导入体重、身高、体脂和瘦体重。';
+
+  @override
+  String get bodyWeight_healthHistory_title => 'Apple Health 测量值';
+
+  @override
+  String bodyWeight_healthMeasurement_bodyMass(String value) {
+    return '体重：$value';
+  }
+
+  @override
+  String bodyWeight_healthMeasurement_bodyFat(String value) {
+    return '体脂：$value';
+  }
+
+  @override
+  String bodyWeight_healthMeasurement_height(String value) {
+    return '身高：$value';
+  }
+
+  @override
+  String bodyWeight_healthMeasurement_leanMass(String value) {
+    return '瘦体重：$value';
+  }
+
+  @override
+  String bodyWeight_healthMeasurement_source(String source) {
+    return '来源：$source';
+  }
+
+  @override
   String plannerCanvas_setpointFlag(String setpoint) {
     return 'SP $setpoint';
   }

@@ -88,6 +88,8 @@ class SettingsKeys {
   // to, and the last automatic import.
   static const String healthAutoImportDiver = 'health_auto_import_diver';
   static const String healthMetricsDiver = 'health_metrics_diver';
+  static const String healthBodyCompositionDiver =
+      'health_body_composition_diver';
   static const String healthImportWatermark = 'health_import_watermark_ms';
   static const String healthReviewAnnounced = 'health_review_announced';
   // Save dives to Apple Health (issue #2931), device-local: the diver the

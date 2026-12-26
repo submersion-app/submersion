@@ -77991,6 +77991,42 @@ class AppLocalizationsIt extends AppLocalizations {
       'Apri Submersion una volta per completare l\'aggiornamento, poi chiedi di nuovo.';
 
   @override
+  String get settings_appleHealth_bodyComposition_title =>
+      'Composizione corporea da Apple Health';
+
+  @override
+  String get settings_appleHealth_bodyComposition_subtitle =>
+      'Importa peso, altezza, massa grassa e massa magra per questo subacqueo.';
+
+  @override
+  String get bodyWeight_healthHistory_title => 'Misurazioni Apple Health';
+
+  @override
+  String bodyWeight_healthMeasurement_bodyMass(String value) {
+    return 'Peso: $value';
+  }
+
+  @override
+  String bodyWeight_healthMeasurement_bodyFat(String value) {
+    return 'Massa grassa: $value';
+  }
+
+  @override
+  String bodyWeight_healthMeasurement_height(String value) {
+    return 'Altezza: $value';
+  }
+
+  @override
+  String bodyWeight_healthMeasurement_leanMass(String value) {
+    return 'Massa magra: $value';
+  }
+
+  @override
+  String bodyWeight_healthMeasurement_source(String source) {
+    return 'Fonte: $source';
+  }
+
+  @override
   String plannerCanvas_setpointFlag(String setpoint) {
     return 'SP $setpoint';
   }

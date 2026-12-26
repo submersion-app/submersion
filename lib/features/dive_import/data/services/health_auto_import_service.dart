@@ -10,6 +10,7 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_import/data/services/apple_watch_computer.dart';
 import 'package:submersion/features/dive_import/data/services/health_dive_writer.dart';
 import 'package:submersion/features/dive_import/data/services/health_fill_service.dart';
+import 'package:submersion/features/dive_import/data/services/health_body_measurement_import_service.dart';
 import 'package:submersion/features/dive_import/domain/entities/imported_dive.dart';
 import 'package:submersion/features/dive_import/domain/services/health_dive_classifier.dart';
 import 'package:submersion/features/dive_import/domain/services/health_import_service.dart';
@@ -67,6 +68,8 @@ class HealthAutoImportService {
     DiveConsolidationService? consolidation,
     Future<Set<String>> Function(Iterable<String> diveIds)? deletedDiveIds,
     Future<bool> Function(String diverId)? diverExists,
+    HealthBodyMeasurementImportService? bodyMeasurementImporter,
+    String? Function()? bodyCompositionDiverId,
   }) : _health = health,
        _diverExists =
            diverExists ??
@@ -78,7 +81,9 @@ class HealthAutoImportService {
        _boundDiverId = boundDiverId,
        _dives = dives,
        _writer = writer ?? HealthDiveWriter(dives: dives),
-       _consolidation = consolidation ?? DiveConsolidationService(dives) {
+       _consolidation = consolidation ?? DiveConsolidationService(dives),
+       _bodyMeasurementImporter = bodyMeasurementImporter,
+       _bodyCompositionDiverId = bodyCompositionDiverId {
     _filler =
         filler ??
         HealthFillService(
@@ -109,6 +114,8 @@ class HealthAutoImportService {
   final HealthDiveWriter _writer;
   final DiveConsolidationService _consolidation;
   late final HealthFillService _filler;
+  final HealthBodyMeasurementImportService? _bodyMeasurementImporter;
+  final String? Function()? _bodyCompositionDiverId;
 
   /// Whether the bound diver still exists: deleted, or merged into another
   /// profile (perhaps on another device), they get nothing written.
@@ -120,6 +127,28 @@ class HealthAutoImportService {
   final Future<Set<String>> Function(Iterable<String> diveIds) _deletedDiveIds;
 
   Future<HealthAutoImportResult> run({DateTime? now}) async {
+    final end = now ?? DateTime.now();
+    final bodyDiverId = _bodyCompositionDiverId?.call();
+    if (_bodyMeasurementImporter != null &&
+        bodyDiverId != null &&
+        await _diverExists(bodyDiverId)) {
+      try {
+        await _bodyMeasurementImporter.run(
+          diverId: bodyDiverId,
+          start: end.subtract(const Duration(days: 30)),
+          end: end,
+        );
+      } catch (e, stackTrace) {
+        // Body composition is optional and must never prevent the existing
+        // dive import from running.
+        _log.error(
+          'Automatic Apple Health body measurement import failed',
+          error: e,
+          stackTrace: stackTrace,
+        );
+      }
+    }
+
     final diverId = _boundDiverId();
     if (diverId == null || !await _diverExists(diverId)) {
       return const HealthAutoImportResult();
@@ -127,7 +156,6 @@ class HealthAutoImportService {
     if (!(await _health.permissionStatus()).canAttemptRead) {
       return const HealthAutoImportResult();
     }
-    final end = now ?? DateTime.now();
     final watermark = _prefs.getInt(SettingsKeys.healthImportWatermark);
     final start = watermark == null
         ? end.subtract(firstRunReach)

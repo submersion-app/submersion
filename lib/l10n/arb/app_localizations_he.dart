@@ -76399,6 +76399,42 @@ class AppLocalizationsHe extends AppLocalizations {
       'פתחו את Submersion פעם אחת כדי להשלים את העדכון, ואז שאלו שוב.';
 
   @override
+  String get settings_appleHealth_bodyComposition_title =>
+      'הרכב הגוף מ־Apple Health';
+
+  @override
+  String get settings_appleHealth_bodyComposition_subtitle =>
+      'מייבא משקל, גובה, שומן גוף ומסת גוף רזה עבור צולל זה.';
+
+  @override
+  String get bodyWeight_healthHistory_title => 'מדידות Apple Health';
+
+  @override
+  String bodyWeight_healthMeasurement_bodyMass(String value) {
+    return 'משקל: $value';
+  }
+
+  @override
+  String bodyWeight_healthMeasurement_bodyFat(String value) {
+    return 'שומן גוף: $value';
+  }
+
+  @override
+  String bodyWeight_healthMeasurement_height(String value) {
+    return 'גובה: $value';
+  }
+
+  @override
+  String bodyWeight_healthMeasurement_leanMass(String value) {
+    return 'מסת גוף רזה: $value';
+  }
+
+  @override
+  String bodyWeight_healthMeasurement_source(String source) {
+    return 'מקור: $source';
+  }
+
+  @override
   String plannerCanvas_setpointFlag(String setpoint) {
     return 'SP $setpoint';
   }

@@ -10,6 +10,7 @@ import 'package:submersion/features/dive_import/data/services/health_export_runn
 import 'package:submersion/features/dive_import/data/services/health_export_scheduler.dart';
 import 'package:submersion/features/dive_import/data/services/health_export_sweep.dart';
 import 'package:submersion/features/dive_import/domain/services/health_import_service.dart';
+import 'package:submersion/features/dive_import/domain/entities/health_body_measurement.dart';
 import 'package:submersion/features/dive_import/presentation/health_auto_export.dart';
 import 'package:submersion/features/dive_import/presentation/providers/dive_import_providers.dart';
 import 'package:submersion/features/dive_import/presentation/providers/health_export_providers.dart';
@@ -25,9 +26,10 @@ import '../../../../helpers/mock_providers.dart';
 import '../../../dive_import/fakes/fake_health_export_service.dart';
 
 class _Health extends Fake implements HealthImportService {
-  _Health({this.completes = true});
+  _Health({this.completes = true, this.failBodyRead = false});
 
   final bool completes;
+  final bool failBodyRead;
   final asked = <String>[];
 
   @override
@@ -41,6 +43,25 @@ class _Health extends Fake implements HealthImportService {
     asked.add('metrics');
     return completes;
   }
+
+  @override
+  Future<bool> requestBodyCompositionPermissions() async {
+    asked.add('bodyComposition');
+    return completes;
+  }
+
+  @override
+  Future<HealthPermissionStatus> permissionStatus() async =>
+      HealthPermissionStatus.granted;
+
+  @override
+  Future<List<HealthBodyMeasurement>> fetchBodyMeasurements({
+    required DateTime start,
+    required DateTime end,
+  }) async {
+    if (failBodyRead) throw StateError('Health read failed');
+    return const [];
+  }
 }
 
 /// The Apple Health switches (issue #637): iOS only, each asks Health for
@@ -49,6 +70,7 @@ void main() {
   Future<_Health> pump(
     WidgetTester tester, {
     bool completes = true,
+    bool failBodyRead = false,
     FakeHealthExportService? export,
     List<String> earlierDives = const [],
     bool recordedByAppleWatch = true,
@@ -98,7 +120,7 @@ void main() {
                 ),
             },
           );
-    final health = _Health(completes: completes);
+    final health = _Health(completes: completes, failBodyRead: failBodyRead);
     final diver = Diver(
       id: 'a',
       name: 'Alex',
@@ -164,6 +186,42 @@ void main() {
 
     expect(health.asked, ['metrics']);
     expect(find.text('For: Alex'), findsOneWidget);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('turning on body composition imports the history', (
+    tester,
+  ) async {
+    final health = await pump(tester);
+
+    await tester.tap(find.text('Body composition from Apple Health'));
+    await tester.pumpAndSettle();
+
+    expect(health.asked, ['bodyComposition']);
+    expect(find.text('For: Alex'), findsOneWidget);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('body history failure does not undo the enabled switch', (
+    tester,
+  ) async {
+    final health = await pump(tester, failBodyRead: true);
+
+    await tester.tap(find.text('Body composition from Apple Health'));
+    await tester.pumpAndSettle();
+
+    expect(health.asked, ['bodyComposition']);
+    expect(find.text('For: Alex'), findsOneWidget);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('turning body composition off unbinds the diver', (tester) async {
+    final health = await pump(tester);
+
+    await tester.tap(find.text('Body composition from Apple Health'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Body composition from Apple Health'));
+    await tester.pumpAndSettle();
+
+    expect(health.asked, ['bodyComposition']);
+    expect(find.text('For: Alex'), findsNothing);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('a request that fails leaves the switch off', (tester) async {

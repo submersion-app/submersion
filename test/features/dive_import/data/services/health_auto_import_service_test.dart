@@ -5,19 +5,23 @@ import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart' hide Dive;
 import 'package:submersion/core/database/open_check/open_check_store.dart';
 import 'package:submersion/features/dive_import/data/services/apple_watch_computer.dart';
+import 'package:submersion/features/dive_import/data/services/health_body_measurement_import_service.dart';
 import 'package:submersion/features/dive_import/data/services/health_auto_import_service.dart';
 import 'package:submersion/features/dive_import/domain/entities/imported_dive.dart';
+import 'package:submersion/features/dive_import/domain/entities/health_body_measurement.dart';
 import 'package:submersion/features/dive_import/domain/services/health_import_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/services/dive_consolidation_service.dart';
 import 'package:submersion/features/dive_log/domain/services/profile_alignment.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/divers/data/repositories/diver_health_measurement_repository.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 import '../../../../helpers/test_database.dart';
 
 class _Health extends Fake implements HealthImportService {
   List<ImportedDive> workouts = [];
+  List<HealthBodyMeasurement> bodyMeasurements = [];
   HealthPermissionStatus status = HealthPermissionStatus.granted;
   int fetches = 0;
 
@@ -41,6 +45,12 @@ class _Health extends Fake implements HealthImportService {
 
   @override
   ImportSource get source => ImportSource.appleWatch;
+
+  @override
+  Future<List<HealthBodyMeasurement>> fetchBodyMeasurements({
+    required DateTime start,
+    required DateTime end,
+  }) async => bodyMeasurements;
 }
 
 /// A merge that always fails, as a full disk or a broken row would.
@@ -79,11 +89,16 @@ void main() {
     profile: const [],
   );
 
-  HealthAutoImportService service() => HealthAutoImportService(
+  HealthAutoImportService service({
+    HealthBodyMeasurementImportService? bodyMeasurementImporter,
+    String? Function()? bodyCompositionDiverId,
+  }) => HealthAutoImportService(
     health: health,
     prefs: prefs,
     boundDiverId: () => bound,
     dives: dives,
+    bodyMeasurementImporter: bodyMeasurementImporter,
+    bodyCompositionDiverId: bodyCompositionDiverId,
   );
 
   setUp(() async {
@@ -116,6 +131,62 @@ void main() {
     expect(health.fetches, 0);
     expect(result.newDiveIds, isEmpty);
   });
+
+  test(
+    'automatic import stores body measurements for the selected diver',
+    () async {
+      final measuredAt = DateTime.utc(2026, 7, 17, 12);
+      health.bodyMeasurements = [
+        HealthBodyMeasurement(
+          id: 'bodyMass:sample-1',
+          type: HealthBodyMeasurementType.bodyMass,
+          value: 82,
+          canonicalUnit: 'kg',
+          sourceUnit: 'kg',
+          measuredAt: measuredAt,
+          endedAt: measuredAt,
+          sourceId: 'scale-1',
+          sourceName: 'Scale',
+          sourceDeviceId: 'watch-1',
+        ),
+      ];
+      final importer = HealthBodyMeasurementImportService(
+        health: health,
+        measurements: DiverHealthMeasurementRepository(db),
+      );
+
+      final result = await service(
+        bodyMeasurementImporter: importer,
+        bodyCompositionDiverId: () => 'a',
+      ).run(now: now);
+
+      expect(result.isEmpty, isTrue);
+      final rows = await DiverHealthMeasurementRepository(db).getForDiver('a');
+      expect(rows, hasLength(1));
+      expect(rows.single.value, 82);
+      expect(rows.single.sourceName, 'Scale');
+    },
+  );
+
+  test(
+    'a body-composition import failure does not block watch import',
+    () async {
+      health.workouts = [workout('w1', ten)];
+      final importer = _FailingBodyMeasurementImportService(
+        health,
+        DiverHealthMeasurementRepository(db),
+      );
+
+      final result = await service(
+        bodyMeasurementImporter: importer,
+        bodyCompositionDiverId: () => 'a',
+      ).run(now: now);
+
+      expect(result.newDiveIds, [
+        healthDiveId(diverId: 'a', workoutUuid: 'w1'),
+      ]);
+    },
+  );
 
   test('a bound diver who was deleted gets nothing read or written', () async {
     bound = 'deleted-diver';
@@ -411,4 +482,19 @@ void main() {
     expect(health.fetches, 0);
     expect(result.newDiveIds, isEmpty);
   });
+}
+
+class _FailingBodyMeasurementImportService
+    extends HealthBodyMeasurementImportService {
+  _FailingBodyMeasurementImportService(
+    HealthImportService health,
+    DiverHealthMeasurementRepository measurements,
+  ) : super(health: health, measurements: measurements);
+
+  @override
+  Future<HealthBodyMeasurementImportResult> run({
+    required String diverId,
+    required DateTime start,
+    required DateTime end,
+  }) async => throw StateError('body measurement import failed');
 }

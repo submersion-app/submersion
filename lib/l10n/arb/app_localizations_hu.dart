@@ -77481,6 +77481,42 @@ class AppLocalizationsHu extends AppLocalizations {
       'Nyisd meg egyszer a Submersiont a frissítés befejezéséhez, majd kérdezz újra.';
 
   @override
+  String get settings_appleHealth_bodyComposition_title =>
+      'Testösszetétel az Apple Healthből';
+
+  @override
+  String get settings_appleHealth_bodyComposition_subtitle =>
+      'Importálja ennek a búvárnak a súlyát, magasságát, testzsírját és sovány testtömegét.';
+
+  @override
+  String get bodyWeight_healthHistory_title => 'Apple Health-mérések';
+
+  @override
+  String bodyWeight_healthMeasurement_bodyMass(String value) {
+    return 'Súly: $value';
+  }
+
+  @override
+  String bodyWeight_healthMeasurement_bodyFat(String value) {
+    return 'Testzsír: $value';
+  }
+
+  @override
+  String bodyWeight_healthMeasurement_height(String value) {
+    return 'Magasság: $value';
+  }
+
+  @override
+  String bodyWeight_healthMeasurement_leanMass(String value) {
+    return 'Sovány testtömeg: $value';
+  }
+
+  @override
+  String bodyWeight_healthMeasurement_source(String source) {
+    return 'Forrás: $source';
+  }
+
+  @override
   String plannerCanvas_setpointFlag(String setpoint) {
     return 'SP $setpoint';
   }

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/dive_import/domain/entities/health_body_measurement.dart';
+import 'package:submersion/features/divers/domain/entities/diver_health_measurement.dart';
 import 'package:submersion/features/divers/domain/entities/diver_weight_entry.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_weight_entry_providers.dart';
@@ -101,9 +103,85 @@ class BodyWeightEditPage extends ConsumerWidget {
     ].join(' · ');
   }
 
+  static String _healthMeasurementTitle(
+    BuildContext context,
+    UnitFormatter units,
+    DiverHealthMeasurement measurement,
+  ) {
+    final value = switch (measurement.type) {
+      HealthBodyMeasurementType.bodyMass => units.formatWeight(
+        measurement.value,
+      ),
+      HealthBodyMeasurementType.bodyFatPercentage =>
+        '${formatRoundedForInput(measurement.value, 1)}%',
+      HealthBodyMeasurementType.height => units.formatHeight(measurement.value),
+      HealthBodyMeasurementType.leanBodyMass => units.formatWeight(
+        measurement.value,
+      ),
+    };
+    return switch (measurement.type) {
+      HealthBodyMeasurementType.bodyMass =>
+        context.l10n.bodyWeight_healthMeasurement_bodyMass(value),
+      HealthBodyMeasurementType.bodyFatPercentage =>
+        context.l10n.bodyWeight_healthMeasurement_bodyFat(value),
+      HealthBodyMeasurementType.height =>
+        context.l10n.bodyWeight_healthMeasurement_height(value),
+      HealthBodyMeasurementType.leanBodyMass =>
+        context.l10n.bodyWeight_healthMeasurement_leanMass(value),
+    };
+  }
+
+  static Widget _sectionTitle(BuildContext context, String title) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+    child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+  );
+
+  Widget _history(
+    BuildContext context,
+    WidgetRef ref,
+    UnitFormatter units,
+    List<DiverWeightEntry> manual,
+    List<DiverHealthMeasurement> imported,
+  ) {
+    if (manual.isEmpty && imported.isEmpty) {
+      return Center(child: Text(context.l10n.diverProfile_bodyWeight_empty));
+    }
+    return ListView(
+      children: [
+        if (manual.isNotEmpty) ...[
+          _sectionTitle(context, context.l10n.diverProfile_bodyWeight_title),
+          for (final entry in manual)
+            ListTile(
+              leading: const Icon(Icons.monitor_weight),
+              title: Text(units.formatWeight(entry.weightKg)),
+              subtitle: Text(_subtitle(context, units, entry)),
+              trailing: IconButton(
+                icon: const Icon(Icons.delete_outline),
+                tooltip: context.l10n.bodyWeight_deleteTooltip,
+                onPressed: () => _deleteEntry(context, ref, units, entry),
+              ),
+            ),
+        ],
+        if (imported.isNotEmpty) ...[
+          _sectionTitle(context, context.l10n.bodyWeight_healthHistory_title),
+          for (final measurement in imported)
+            ListTile(
+              leading: const Icon(Icons.health_and_safety_outlined),
+              title: Text(_healthMeasurementTitle(context, units, measurement)),
+              subtitle: Text(
+                '${units.formatDate(measurement.measuredAt)} · '
+                '${context.l10n.bodyWeight_healthMeasurement_source(measurement.sourceName)}',
+              ),
+            ),
+        ],
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final entriesAsync = ref.watch(diverWeightEntriesProvider);
+    final importedAsync = ref.watch(diverHealthMeasurementsProvider);
     final units = ref.watch(unitFormatterProvider);
 
     return Scaffold(
@@ -116,30 +194,11 @@ class BodyWeightEditPage extends ConsumerWidget {
       body: entriesAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Center(child: Text('$error')),
-        data: (entries) {
-          if (entries.isEmpty) {
-            return Center(
-              child: Text(context.l10n.diverProfile_bodyWeight_empty),
-            );
-          }
-          return ListView.separated(
-            itemCount: entries.length,
-            separatorBuilder: (_, _) => const Divider(height: 1),
-            itemBuilder: (context, index) {
-              final entry = entries[index];
-              return ListTile(
-                leading: const Icon(Icons.monitor_weight),
-                title: Text(units.formatWeight(entry.weightKg)),
-                subtitle: Text(_subtitle(context, units, entry)),
-                trailing: IconButton(
-                  icon: const Icon(Icons.delete_outline),
-                  tooltip: context.l10n.bodyWeight_deleteTooltip,
-                  onPressed: () => _deleteEntry(context, ref, units, entry),
-                ),
-              );
-            },
-          );
-        },
+        data: (entries) => importedAsync.when(
+          loading: () => _history(context, ref, units, entries, const []),
+          error: (_, _) => _history(context, ref, units, entries, const []),
+          data: (imported) => _history(context, ref, units, entries, imported),
+        ),
       ),
     );
   }

@@ -74685,6 +74685,41 @@ class AppLocalizationsJa extends AppLocalizations {
       'Submersionを一度開いて更新を完了してから、もう一度聞いてください。';
 
   @override
+  String get settings_appleHealth_bodyComposition_title => 'Apple Health の体組成';
+
+  @override
+  String get settings_appleHealth_bodyComposition_subtitle =>
+      'このダイバーの体重、身長、体脂肪、除脂肪体重をインポートします。';
+
+  @override
+  String get bodyWeight_healthHistory_title => 'Apple Health の測定値';
+
+  @override
+  String bodyWeight_healthMeasurement_bodyMass(String value) {
+    return '体重: $value';
+  }
+
+  @override
+  String bodyWeight_healthMeasurement_bodyFat(String value) {
+    return '体脂肪: $value';
+  }
+
+  @override
+  String bodyWeight_healthMeasurement_height(String value) {
+    return '身長: $value';
+  }
+
+  @override
+  String bodyWeight_healthMeasurement_leanMass(String value) {
+    return '除脂肪体重: $value';
+  }
+
+  @override
+  String bodyWeight_healthMeasurement_source(String source) {
+    return 'ソース: $source';
+  }
+
+  @override
   String plannerCanvas_setpointFlag(String setpoint) {
     return 'SP $setpoint';
   }

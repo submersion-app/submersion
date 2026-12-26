@@ -213,7 +213,7 @@ extension RungsFromV454 on AppDatabase {
     // prepaid fill card a tank was filled from and how many fills it took.
     // Nullable, no backfill, re-asserted in beforeOpen. The floor moves to
     // 690: an older reader would drop the link and later publish it as
-    // null. Numbered 690: main holds 670, and open #6045 claims 680.
+    // null. Numbered 690: this migration is now part of main.
     if (from < 690) await _assertFillCardLinkSchema();
     if (from < 690) await reportProgress();
 
@@ -226,5 +226,12 @@ extension RungsFromV454 on AppDatabase {
     // runs it.
     if (from < 700) await _assertAutoSiteAssignmentColumns();
     if (from < 700) await reportProgress();
+
+    // v720 (issue #5786): diver_health_measurements, the provenance retained
+    // for body measurements imported from Apple Health. The table is additive
+    // and local to a diver; the compatibility floor is already 690 because
+    // v690 changed the synced dive-tank schema. #6048 is reserved for v710.
+    if (from < 720) await _assertDiverHealthMeasurementsTable();
+    if (from < 720) await reportProgress();
   }
 }

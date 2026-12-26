@@ -77825,6 +77825,42 @@ class AppLocalizationsDe extends AppLocalizations {
       'Öffne Submersion einmal, um die Aktualisierung abzuschließen, und frag dann noch einmal.';
 
   @override
+  String get settings_appleHealth_bodyComposition_title =>
+      'Körperzusammensetzung aus Apple Health';
+
+  @override
+  String get settings_appleHealth_bodyComposition_subtitle =>
+      'Importiert Gewicht, Größe, Körperfett und fettfreie Körpermasse für diesen Taucher.';
+
+  @override
+  String get bodyWeight_healthHistory_title => 'Apple-Health-Messungen';
+
+  @override
+  String bodyWeight_healthMeasurement_bodyMass(String value) {
+    return 'Gewicht: $value';
+  }
+
+  @override
+  String bodyWeight_healthMeasurement_bodyFat(String value) {
+    return 'Körperfett: $value';
+  }
+
+  @override
+  String bodyWeight_healthMeasurement_height(String value) {
+    return 'Größe: $value';
+  }
+
+  @override
+  String bodyWeight_healthMeasurement_leanMass(String value) {
+    return 'Fettfreie Körpermasse: $value';
+  }
+
+  @override
+  String bodyWeight_healthMeasurement_source(String source) {
+    return 'Quelle: $source';
+  }
+
+  @override
   String plannerCanvas_setpointFlag(String setpoint) {
     return 'SP $setpoint';
   }
