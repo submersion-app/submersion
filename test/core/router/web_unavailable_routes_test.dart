@@ -28,6 +28,7 @@ const _native = DeviceCapabilities(
   cloudICloud: true,
   cloudGit: true,
   cloudGoogleDrive: true,
+  ssiSiteFill: true,
   isBrowser: false,
 );
 

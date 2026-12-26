@@ -20,6 +20,7 @@ domain.DivePlan _plan({
   bool ean40Travel = false,
   double? ppO2Deco,
   double ean40Start = 207,
+  double backStart = 232,
 }) => domain.DivePlan(
   id: 'plan-mod',
   name: 'MOD override',
@@ -27,7 +28,7 @@ domain.DivePlan _plan({
   gfHigh: 70,
   ppO2Deco: ppO2Deco,
   tanks: [
-    const DiveTank(id: 'back', volume: 24, startPressure: 232, gasMix: _back),
+    DiveTank(id: 'back', volume: 24, startPressure: backStart, gasMix: _back),
     DiveTank(
       id: 'ean40',
       volume: 11.1,
@@ -106,12 +107,14 @@ void main() {
   });
 
   test('an override deeper than the limit is used, and reported', () {
-    bool stopsAt33(PlanOutcome o) => o.stops.any((s) => s.depthMeters == 33);
-    // Without it the 33 m stop is still on back gas; breathing EAN40 from
-    // 33 m instead clears that stop altogether.
-    expect(stopsAt33(engine.compute(_plan())), isTrue);
+    Iterable<String?> tanksAt33(PlanOutcome o) =>
+        o.stops.where((s) => s.depthMeters == 33).map((s) => s.tankId);
+    // Without it the 33 m stop is on back gas; with it, EAN40 is breathed
+    // from 33 m.
+    expect(tanksAt33(engine.compute(_plan())), ['back']);
     final outcome = engine.compute(_plan(ean40Mod: 33));
-    expect(stopsAt33(outcome), isFalse);
+    expect(tanksAt33(outcome), everyElement('ean40'));
+    expect(_deepestEan40Stop(outcome), 33);
     final critical = outcome.issues.where(
       (i) => i.type == PlanIssueType.ppO2Critical,
     );
@@ -125,9 +128,9 @@ void main() {
   });
 
   test('a reported override takes its place in severity order', () {
-    // A short-filled EAN40 adds a gas issue of lower severity; the critical
-    // MOD issue must still come ahead of it.
-    final outcome = engine.compute(_plan(ean40Mod: 33, ean40Start: 70));
+    // A short-filled back gas adds a reserve issue of lower severity; the
+    // critical MOD issue must still come ahead of it.
+    final outcome = engine.compute(_plan(ean40Mod: 33, backStart: 220));
     final severities = outcome.issues.map((i) => i.severity).toList();
     expect(severities, contains(PlanIssueSeverity.critical));
     expect(

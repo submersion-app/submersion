@@ -106,7 +106,7 @@ void main() {
       }
     });
 
-    test('snapping only ever lengthens a stop, by under a minute', () {
+    test('snapping moves the stops by under a minute each', () {
       const off = SchedulePolicy(
         intermediateAscentRate: 6,
         shallowAscentRate: 3,
@@ -126,9 +126,11 @@ void main() {
         currentDepth: 45,
         policy: on,
       );
-      // Extra seconds at a deeper stop off-gas the tissues a little more, so
-      // a later stop may clear a minute sooner; compare where the depths
-      // still line up and check the total never shrinks.
+      // Both round each stop up once, to under a minute over the model:
+      // counted from the arrival, or to the dive clock's minute (#5929). So
+      // the snapped stops may come out shorter as well as longer, but the
+      // two schedules stop at the same depths and never differ by a minute
+      // a stop or more.
       expect(
         snapped.map((s) => s.depthMeters),
         exact.map((s) => s.depthMeters),
@@ -139,8 +141,7 @@ void main() {
         totalExact += exact[i].durationSeconds;
         totalSnapped += snapped[i].durationSeconds;
       }
-      expect(totalSnapped, greaterThanOrEqualTo(totalExact));
-      expect(totalSnapped - totalExact, lessThan(60 * exact.length));
+      expect((totalSnapped - totalExact).abs(), lessThan(60 * exact.length));
     });
   });
 
