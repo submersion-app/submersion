@@ -71,9 +71,15 @@ class _AddNotOwnedGearSheet extends ConsumerStatefulWidget {
 class _AddNotOwnedGearSheetState extends ConsumerState<_AddNotOwnedGearSheet> {
   static final _log = LoggerService.forClass(_AddNotOwnedGearSheet);
 
+  /// What no dive wears, so what this sheet does not add to one: a fill card
+  /// (issue #6093) is named by the tank it filled.
+  static const _notWorn = {EquipmentType.fillCard};
+
   final _name = TextEditingController();
   final _notes = TextEditingController();
-  late EquipmentType? _type = widget.initialType;
+  late EquipmentType? _type = _notWorn.contains(widget.initialType)
+      ? null
+      : widget.initialType;
   String _from = '';
 
   /// Set by the first Add, so an untouched sheet shows no errors.
@@ -199,6 +205,7 @@ class _AddNotOwnedGearSheetState extends ConsumerState<_AddNotOwnedGearSheet> {
             errorText: _checked && _type == null
                 ? l10n.equipment_notOwned_typeValidation
                 : null,
+            hidden: _notWorn,
             onChanged: (type) => setState(() => _type = type),
           ),
           const SizedBox(height: Spacing.s16),

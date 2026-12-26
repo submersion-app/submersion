@@ -92,6 +92,7 @@ const List<EquipmentType> kHeadToToeTypeOrder = [
   // computers, lights and transmitters alike.
   EquipmentType.o2Cell,
   EquipmentType.battery,
+  EquipmentType.fillCard,
   EquipmentType.other,
 ];
 
@@ -163,6 +164,7 @@ const List<EquipmentType> kDressingTypeOrder = [
   // computers, lights and transmitters alike.
   EquipmentType.o2Cell,
   EquipmentType.battery,
+  EquipmentType.fillCard,
   EquipmentType.other,
 ];
 
@@ -235,6 +237,7 @@ const List<EquipmentType> kCanonicalTypeOrder = [
   // another item rather than being gear a diver wears.
   EquipmentType.o2Cell,
   EquipmentType.battery,
+  EquipmentType.fillCard,
   EquipmentType.other,
 ];
 

@@ -75,6 +75,7 @@ extension EquipmentTypeGrouping on EquipmentType {
     EquipmentType.bag => EquipmentTypeGroup.transport,
     EquipmentType.o2Cell ||
     EquipmentType.battery ||
+    EquipmentType.fillCard ||
     EquipmentType.other => EquipmentTypeGroup.consumables,
   };
 }

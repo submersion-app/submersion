@@ -260,6 +260,23 @@ void main() {
       expect((await tanks()).map((t) => t.id), ['tank-0', 'tank-1']);
     });
 
+    test('is kept when the diver named its fill card (#6093)', () async {
+      await insertTank('tank-0', index: 0);
+      await insertTank('tank-1', index: 1);
+      await db.customStatement(
+        'INSERT INTO equipment (id, name, type, created_at, updated_at) '
+        "VALUES ('card', 'Card', 'fillCard', 1, 1)",
+      );
+      await db.customStatement(
+        "UPDATE dive_tanks SET fill_card_id = 'card', fill_card_fills = 1 "
+        "WHERE id = 'tank-1'",
+      );
+
+      await reparse(ReparseService(db: db), parsedWith([0]));
+
+      expect((await tanks()).map((t) => t.id), ['tank-0', 'tank-1']);
+    });
+
     test('is removed when its extra regulator list is empty', () async {
       await insertTank('tank-0', index: 0);
       await insertTank('tank-1', index: 1, extraRegulatorIds: '[]');

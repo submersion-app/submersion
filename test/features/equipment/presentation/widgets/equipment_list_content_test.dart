@@ -2406,7 +2406,7 @@ void main() {
       int shift(EquipmentType t) =>
           (german.indexOf(t) - english.indexOf(t)).abs();
       final candidates = english.where(
-        (t) => english.indexOf(t) <= 14 && german.indexOf(t) <= 14,
+        (t) => english.indexOf(t) <= 15 && german.indexOf(t) <= 15,
       );
       final type = candidates.reduce((a, b) => shift(a) >= shift(b) ? a : b);
       expect(

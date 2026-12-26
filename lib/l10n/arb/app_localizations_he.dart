@@ -7174,107 +7174,13 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get decoCalculator_addToPlanner => 'הוסף למתכנן';
-
-  @override
-  String decoCalculator_bottomTimeSemantics(Object time) {
-    return 'זמן תחתית: $time דקות';
-  }
-
-  @override
-  String get decoCalculator_createPlanTooltip =>
-      'צור תכנית צלילה מהפרמטרים הנוכחיים';
-
-  @override
-  String decoCalculator_createdPlanSnackbar(
-    Object depth,
-    Object depthSymbol,
-    Object time,
-    Object gasMixName,
-  ) {
-    return 'נוצרה תכנית: $depth$depthSymbol למשך $time דקות על $gasMixName';
-  }
-
-  @override
-  String get decoCalculator_customMixTrimix => 'תערובת מותאמת (טרימיקס)';
-
-  @override
-  String decoCalculator_depthSemantics(Object depth, Object depthSymbol) {
-    return 'עומק: $depth $depthSymbol';
-  }
-
-  @override
   String get decoCalculator_diveParameters => 'פרמטרי צלילה';
-
-  @override
-  String get decoCalculator_endCaution => 'זהירות';
-
-  @override
-  String get decoCalculator_endDanger => 'סכנה';
-
-  @override
-  String get decoCalculator_endSafe => 'בטוח';
-
-  @override
-  String get decoCalculator_field_bottomTime => 'זמן תחתית';
-
-  @override
-  String get decoCalculator_field_depth => 'עומק';
-
-  @override
-  String get decoCalculator_field_gasMix => 'תערובת גז';
-
-  @override
-  String get decoCalculator_gasSafety => 'בטיחות גז';
-
-  @override
-  String get decoCalculator_hideCustomMix => 'הסתר תערובת מותאמת';
-
-  @override
-  String get decoCalculator_hideCustomMixSemantics =>
-      'הסתר בורר תערובת גז מותאמת';
-
-  @override
-  String get decoCalculator_modExceeded => 'MOD חרג';
-
-  @override
-  String get decoCalculator_modSafe => 'MOD בטוח';
-
-  @override
-  String get decoCalculator_ppO2Caution => 'ppO2 זהירות';
-
-  @override
-  String get decoCalculator_ppO2Danger => 'ppO2 סכנה';
-
-  @override
-  String get decoCalculator_ppO2Hypoxic => 'ppO2 היפוקסי';
-
-  @override
-  String get decoCalculator_ppO2Safe => 'ppO2 בטוח';
-
-  @override
-  String get decoCalculator_resetToDefaults => 'אפס לברירת מחדל';
-
-  @override
-  String get decoCalculator_showCustomMixSemantics =>
-      'הצג בורר תערובת גז מותאמת';
-
-  @override
-  String decoCalculator_timeValueMin(Object time) {
-    return '$time דקות';
-  }
-
-  @override
-  String get decoCalculator_title => 'מחשבון דקומפרסיה';
 
   @override
   String get decoCalculator_waterType => 'סוג מים';
 
   @override
   String get decoCalculator_waterType_custom => 'מותאם אישית';
-
-  @override
-  String get decoCalculator_waterType_standard => 'רגיל';
 
   @override
   String diveCenters_accessibility_markerLabel(Object name) {
@@ -8384,14 +8290,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveLog_deco_tissueSlow => 'איטית';
-
-  @override
-  String get diveLog_deco_title => 'מצב דקו';
-
-  @override
-  String diveLog_deco_totalDecoTime(Object time) {
-    return 'סה\"כ: $time';
-  }
 
   @override
   String get diveLog_deco_withheld_ccr =>
@@ -12168,6 +12066,33 @@ class AppLocalizationsHe extends AppLocalizations {
       'הוצע מתוך הבלונים המלאים של הטיול';
 
   @override
+  String get diveLog_tank_fillCardNone => 'ללא';
+
+  @override
+  String diveLog_tank_fillCardSuggest(String card, String fills) {
+    return 'להשתמש ב-$card? ($fills)';
+  }
+
+  @override
+  String diveLog_tank_fillCardLine(String card) {
+    return 'כרטיסיית מילויים: $card';
+  }
+
+  @override
+  String get diveLog_detail_label_fillsFromCards => 'מילויים מכרטיסיות';
+
+  @override
+  String diveLog_fillCard_fillCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count מילויים',
+      one: '$count מילוי',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveLog_tissue_title => 'עומס רקמות';
 
   @override
@@ -15623,6 +15548,64 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get enum_equipmentType_battery => 'סוללה';
+
+  @override
+  String get enum_equipmentType_fillCard => 'כרטיסיית מילויים';
+
+  @override
+  String equipment_fillCard_left(int left, int capacity) {
+    return 'נותרו $left מתוך $capacity';
+  }
+
+  @override
+  String equipment_fillCard_used(int count) {
+    return '$count נוצלו';
+  }
+
+  @override
+  String get equipment_fillCard_usedUp => 'נוצלה';
+
+  @override
+  String equipment_fillCard_usedUpOver(int count) {
+    return 'נוצלה, חריגה של $count';
+  }
+
+  @override
+  String equipment_fillCard_expired(String date) {
+    return 'פגה ב-$date';
+  }
+
+  @override
+  String get equipment_fillCard_addFill => 'מילוי נוסף';
+
+  @override
+  String get equipment_fillCard_removeFill => 'מילוי אחד פחות';
+
+  @override
+  String get equipment_fillCard_sectionTitle => 'מילויים';
+
+  @override
+  String get equipment_fillCard_fillsLeft => 'מילויים שנותרו';
+
+  @override
+  String get equipment_fillCard_usedOnDives => 'נוצלו בצלילות';
+
+  @override
+  String get equipment_fillCard_pricePerFill => 'מחיר למילוי';
+
+  @override
+  String get equipment_fillCard_divesTitle => 'צלילות בכרטיסייה זו';
+
+  @override
+  String equipment_fillCard_otherProfiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count מילויים בצלילות של פרופילים אחרים',
+      one: '$count מילוי בצלילות של פרופילים אחרים',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get enum_equipmentType_computer => 'מחשב צלילה';
@@ -25158,13 +25141,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get planning_appBar_title => 'תכנון';
 
   @override
-  String get planning_card_decoCalculator_subtitle =>
-      'תכנן צלילות עם עצירות דקומפרסיה';
-
-  @override
-  String get planning_card_decoCalculator_title => 'מחשבון דקו';
-
-  @override
   String get planning_card_divePlanner_subtitle =>
       'צור תוכניות צלילה רב-שלביות';
 
@@ -26697,6 +26673,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get equipmentDetailSection_twinSet_description => 'המכל שמוצמד לזה';
 
   @override
+  String get equipmentDetailSection_fills_description =>
+      'מה נשאר בכרטיסיית המילויים';
+
+  @override
   String get equipmentDetailSection_serviceClocks_description =>
       'מתי הטיפול הבא';
 
@@ -27276,9 +27256,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get navShortcut_offlineMaps => 'מפות לא מקוונות';
-
-  @override
-  String get navShortcut_short_deco => 'דקו';
 
   @override
   String get navShortcut_short_gasCalculators => 'מחשבוני גז';
@@ -30566,6 +30543,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_conflict_field_extraRegulatorIds => 'וסתים נוספים';
+
+  @override
+  String get settings_conflict_field_fillCardFills => 'מילויים מהכרטיסייה';
 
   @override
   String get settings_conflict_field_shoreSwimM => 'שחייה לחוף';
@@ -47013,6 +46993,18 @@ class AppLocalizationsHe extends AppLocalizations {
   String get attrLabel_rechargeable => 'נטענת';
 
   @override
+  String get attrLabel_fill_capacity => 'מספר מילויים';
+
+  @override
+  String get attrLabel_fill_gas_kind => 'גז';
+
+  @override
+  String get attrLabel_other_fills_used => 'מילויים אחרים שנוצלו';
+
+  @override
+  String get attrLabel_expires_on => 'בתוקף עד';
+
+  @override
   String get attrLabel_battery_type => 'סוללה';
 
   @override
@@ -47626,6 +47618,18 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get attrChoice_battery_type_lithium_primary => 'ליתיום (לא נטענת)';
+
+  @override
+  String get attrChoice_fill_gas_kind_air => 'אוויר';
+
+  @override
+  String get attrChoice_fill_gas_kind_nitrox => 'ניטרוקס';
+
+  @override
+  String get attrChoice_fill_gas_kind_trimix => 'טרימיקס';
+
+  @override
+  String get attrChoice_fill_gas_kind_any => 'כל גז';
 
   @override
   String get attrChoice_motor_type_brushless => 'ללא מברשות';
@@ -72189,14 +72193,6 @@ class AppLocalizationsHe extends AppLocalizations {
       'הזינו מה כבר נמצא בבלון ואת תערובת היעד. השלב האחרון בכל ערבול הוא ניתוח התערובת המוגמרת.';
 
   @override
-  String get info_decoCalculator_summary =>
-      'צלילה ברמה אחת שמורצת דרך מודל Buhlmann ZHL-16C, ומציגה את גבולות הגז, העצירות ועומס הרקמות.';
-
-  @override
-  String get info_decoCalculator_howToUse =>
-      'קבעו את העומק, הזמן, הגז ותנאי המים. גבולות הגז, העצירות ותרשים הרקמות מתעדכנים עם כל שינוי. הזמן נספר מעזיבת פני המים, כך שהירידה בקצב הירידה של המתכנן היא חלק ממנו.';
-
-  @override
   String get info_surfaceIntervalTool_summary =>
       'האם צלילה שנייה נכנסת לגבולות ללא עצירות אחרי מרווח שטח, לפי עומס הרקמות שנותר מהצלילה הראשונה.';
 
@@ -76291,4 +76287,66 @@ class AppLocalizationsHe extends AppLocalizations {
   String divePlanner_segmentList_setpointChange(String setpoint) {
     return 'שינוי נקודת כיוון ל-$setpoint bar';
   }
+
+  @override
+  String get ccrAscentStages_title => 'החלפות נקודת כיוון בעלייה';
+
+  @override
+  String get ccrAscentStages_setpoint => 'נקודת כיוון';
+
+  @override
+  String get ccrAscentStages_depth => 'עומק';
+
+  @override
+  String get ccrAscentStages_add => 'הוספת החלפה';
+
+  @override
+  String get ccrAscentStages_remove => 'הסרת החלפה';
+
+  @override
+  String get ccrAscentStages_duplicateDepth =>
+      'לא בשימוש: למעבר אחר יש אותו עומק';
+
+  @override
+  String ccrAscentStages_item(String setpoint, String depth) {
+    return '$setpoint bar מ-$depth';
+  }
+
+  @override
+  String get ccrAscentStages_none =>
+      'אין: העלייה שומרת על נקודות הכיוון שלמעלה';
+
+  @override
+  String get ccrAscentStages_offNote =>
+      'אין החלפות נקודת כיוון בעלייה של תוכנית זו';
+
+  @override
+  String get ccrAscentStages_info =>
+      'העלה את נקודת הכיוון בשלבים בעלייה: מכל עומק ומעלה, המעגל פועל בנקודת כיוון זו עד שההחלפה הבאה נכנסת לתוקף. תוכנית משתמשת בהן אלא אם הגדירה משלה.';
+
+  @override
+  String plannerCanvas_issue_setpointStageAboveReach(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return 'נקודת כיוון $setpoint bar אינה ניתנת להשגה ב-$depth: הלולאה נותנת שם לכל היותר $bound bar';
+  }
+
+  @override
+  String plannerCanvas_issue_setpointStageBelowDiluent(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return 'נקודת כיוון $setpoint bar נמוכה מ-$bound bar שהמדלל לבדו נותן ב-$depth';
+  }
+
+  @override
+  String get settings_conflict_field_ccrAscentSetpointStages =>
+      'החלפות נקודת כיוון בעלייה';
+
+  @override
+  String get settings_conflict_field_ascentSetpointStages =>
+      'החלפות נקודת כיוון בעלייה';
 }

@@ -7315,108 +7315,13 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get decoCalculator_addToPlanner => 'Hozzáadás a tervezőhöz';
-
-  @override
-  String decoCalculator_bottomTimeSemantics(Object time) {
-    return 'Fenéken töltött idő: $time perc';
-  }
-
-  @override
-  String get decoCalculator_createPlanTooltip =>
-      'Merülési terv létrehozása a jelenlegi paraméterekből';
-
-  @override
-  String decoCalculator_createdPlanSnackbar(
-    Object depth,
-    Object depthSymbol,
-    Object time,
-    Object gasMixName,
-  ) {
-    return 'Létrehozott terv: $depth$depthSymbol $time percre $gasMixName keverékkel';
-  }
-
-  @override
-  String get decoCalculator_customMixTrimix => 'Egyedi keverék (Trimix)';
-
-  @override
-  String decoCalculator_depthSemantics(Object depth, Object depthSymbol) {
-    return 'Mélység: $depth $depthSymbol';
-  }
-
-  @override
   String get decoCalculator_diveParameters => 'Merülési paraméterek';
-
-  @override
-  String get decoCalculator_endCaution => 'Óvatosan';
-
-  @override
-  String get decoCalculator_endDanger => 'Veszély';
-
-  @override
-  String get decoCalculator_endSafe => 'Biztonságos';
-
-  @override
-  String get decoCalculator_field_bottomTime => 'Fenéken töltött idő';
-
-  @override
-  String get decoCalculator_field_depth => 'Mélység';
-
-  @override
-  String get decoCalculator_field_gasMix => 'Gázkeverék';
-
-  @override
-  String get decoCalculator_gasSafety => 'Gáz biztonság';
-
-  @override
-  String get decoCalculator_hideCustomMix => 'Egyedi keverék elrejtése';
-
-  @override
-  String get decoCalculator_hideCustomMixSemantics =>
-      'Egyedi gázkeverék választó elrejtése';
-
-  @override
-  String get decoCalculator_modExceeded => 'MOD túllépve';
-
-  @override
-  String get decoCalculator_modSafe => 'MOD biztonságos';
-
-  @override
-  String get decoCalculator_ppO2Caution => 'ppO2 óvatosan';
-
-  @override
-  String get decoCalculator_ppO2Danger => 'ppO2 veszély';
-
-  @override
-  String get decoCalculator_ppO2Hypoxic => 'ppO2 hipoxikus';
-
-  @override
-  String get decoCalculator_ppO2Safe => 'ppO2 biztonságos';
-
-  @override
-  String get decoCalculator_resetToDefaults =>
-      'Alapértelmezések visszaállítása';
-
-  @override
-  String get decoCalculator_showCustomMixSemantics =>
-      'Egyedi gázkeverék választó megjelenítése';
-
-  @override
-  String decoCalculator_timeValueMin(Object time) {
-    return '$time perc';
-  }
-
-  @override
-  String get decoCalculator_title => 'Dekompressziós kalkulátor';
 
   @override
   String get decoCalculator_waterType => 'Víztípus';
 
   @override
   String get decoCalculator_waterType_custom => 'Egyedi';
-
-  @override
-  String get decoCalculator_waterType_standard => 'Normál';
 
   @override
   String diveCenters_accessibility_markerLabel(Object name) {
@@ -8544,14 +8449,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveLog_deco_tissueSlow => 'Lassú';
-
-  @override
-  String get diveLog_deco_title => 'Dekó állapot';
-
-  @override
-  String diveLog_deco_totalDecoTime(Object time) {
-    return 'Összes: $time';
-  }
 
   @override
   String get diveLog_deco_withheld_ccr =>
@@ -12409,6 +12306,33 @@ class AppLocalizationsHu extends AppLocalizations {
       'Javaslat az utazás teli palackjai közül';
 
   @override
+  String get diveLog_tank_fillCardNone => 'Nincs';
+
+  @override
+  String diveLog_tank_fillCardSuggest(String card, String fills) {
+    return 'Használod: $card? ($fills)';
+  }
+
+  @override
+  String diveLog_tank_fillCardLine(String card) {
+    return 'Töltőkártya: $card';
+  }
+
+  @override
+  String get diveLog_detail_label_fillsFromCards => 'Töltések kártyáról';
+
+  @override
+  String diveLog_fillCard_fillCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count töltés',
+      one: '$count töltés',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveLog_tissue_title => 'Szövettelítődés';
 
   @override
@@ -15920,6 +15844,64 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get enum_equipmentType_battery => 'Akkumulátor';
+
+  @override
+  String get enum_equipmentType_fillCard => 'Töltőkártya';
+
+  @override
+  String equipment_fillCard_left(int left, int capacity) {
+    return '$left maradt ($capacity közül)';
+  }
+
+  @override
+  String equipment_fillCard_used(int count) {
+    return '$count felhasználva';
+  }
+
+  @override
+  String get equipment_fillCard_usedUp => 'Elfogyott';
+
+  @override
+  String equipment_fillCard_usedUpOver(int count) {
+    return 'Elfogyott, $count túllépés';
+  }
+
+  @override
+  String equipment_fillCard_expired(String date) {
+    return 'Lejárt: $date';
+  }
+
+  @override
+  String get equipment_fillCard_addFill => 'Eggyel több töltés';
+
+  @override
+  String get equipment_fillCard_removeFill => 'Eggyel kevesebb töltés';
+
+  @override
+  String get equipment_fillCard_sectionTitle => 'Töltések';
+
+  @override
+  String get equipment_fillCard_fillsLeft => 'Hátralévő töltések';
+
+  @override
+  String get equipment_fillCard_usedOnDives => 'Merüléseken felhasználva';
+
+  @override
+  String get equipment_fillCard_pricePerFill => 'Töltésenkénti ár';
+
+  @override
+  String get equipment_fillCard_divesTitle => 'Merülések ezzel a kártyával';
+
+  @override
+  String equipment_fillCard_otherProfiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count töltés más profilok merülésein',
+      one: '$count töltés más profilok merülésein',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get enum_equipmentType_computer => 'Merülésszámítógép';
@@ -25596,13 +25578,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get planning_appBar_title => 'Tervezés';
 
   @override
-  String get planning_card_decoCalculator_subtitle =>
-      'Merülések tervezése dekompressziós megállókkal';
-
-  @override
-  String get planning_card_decoCalculator_title => 'Dekó kalkulátor';
-
-  @override
   String get planning_card_divePlanner_subtitle =>
       'Többszintű merülési tervek készítése';
 
@@ -27166,6 +27141,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'A palack, amellyel ez párban van';
 
   @override
+  String get equipmentDetailSection_fills_description =>
+      'Mi maradt a töltőkártyán';
+
+  @override
   String get equipmentDetailSection_serviceClocks_description =>
       'Mikor esedékes a következő szerviz';
 
@@ -27757,9 +27736,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get navShortcut_offlineMaps => 'Offline térképek';
-
-  @override
-  String get navShortcut_short_deco => 'Dekó';
 
   @override
   String get navShortcut_short_gasCalculators => 'Gázkalk.';
@@ -31159,6 +31135,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_conflict_field_extraRegulatorIds => 'További reduktorok';
+
+  @override
+  String get settings_conflict_field_fillCardFills => 'Töltések a kártyáról';
 
   @override
   String get settings_conflict_field_shoreSwimM => 'Úszás a partig';
@@ -47883,6 +47862,18 @@ class AppLocalizationsHu extends AppLocalizations {
   String get attrLabel_rechargeable => 'Újratölthető';
 
   @override
+  String get attrLabel_fill_capacity => 'Töltések száma';
+
+  @override
+  String get attrLabel_fill_gas_kind => 'Gáz';
+
+  @override
+  String get attrLabel_other_fills_used => 'Egyéb felhasznált töltések';
+
+  @override
+  String get attrLabel_expires_on => 'Lejár';
+
+  @override
   String get attrLabel_battery_type => 'Akkumulátor';
 
   @override
@@ -48499,6 +48490,18 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get attrChoice_battery_type_lithium_primary =>
       'Lítium (nem újratölthető)';
+
+  @override
+  String get attrChoice_fill_gas_kind_air => 'Levegő';
+
+  @override
+  String get attrChoice_fill_gas_kind_nitrox => 'Nitrox';
+
+  @override
+  String get attrChoice_fill_gas_kind_trimix => 'Trimix';
+
+  @override
+  String get attrChoice_fill_gas_kind_any => 'Bármely gáz';
 
   @override
   String get attrChoice_motor_type_brushless => 'Szénkefe nélküli';
@@ -73254,14 +73257,6 @@ class AppLocalizationsHu extends AppLocalizations {
       'Adja meg, mi van már a palackban, és a célkeveréket. Minden keverés utolsó lépése a kész keverék elemzése.';
 
   @override
-  String get info_decoCalculator_summary =>
-      'Egyszintű merülés a Buhlmann ZHL-16C modellel számolva, gázhatárokkal, megállókkal és szöveti terheléssel.';
-
-  @override
-  String get info_decoCalculator_howToUse =>
-      'Adja meg a mélységet, az időt, a gázt és a vízviszonyokat. A gázhatárok, a megállók és a szövetdiagram minden változáskor frissülnek. Az idő a felszín elhagyásától számít, így a tervező merülési sebességével végzett leereszkedés is beletartozik.';
-
-  @override
   String get info_surfaceIntervalTool_summary =>
       'Belefér-e egy második merülés a dekompressziómentes határba egy felszíni idő után, az első merülésből áthozott szöveti terhelés alapján.';
 
@@ -77366,4 +77361,66 @@ class AppLocalizationsHu extends AppLocalizations {
   String divePlanner_segmentList_setpointChange(String setpoint) {
     return 'Setpoint-váltás erre: $setpoint bar';
   }
+
+  @override
+  String get ccrAscentStages_title => 'Setpoint-váltások feljövetelkor';
+
+  @override
+  String get ccrAscentStages_setpoint => 'Setpoint';
+
+  @override
+  String get ccrAscentStages_depth => 'Mélység';
+
+  @override
+  String get ccrAscentStages_add => 'Váltás hozzáadása';
+
+  @override
+  String get ccrAscentStages_remove => 'Váltás törlése';
+
+  @override
+  String get ccrAscentStages_duplicateDepth =>
+      'Nincs használva: egy másik váltásnak ugyanez a mélysége';
+
+  @override
+  String ccrAscentStages_item(String setpoint, String depth) {
+    return '$setpoint bar $depth mélységtől';
+  }
+
+  @override
+  String get ccrAscentStages_none =>
+      'Nincs: a feljövetel a fenti setpointokat tartja';
+
+  @override
+  String get ccrAscentStages_offNote =>
+      'Nincs setpoint-váltás a terv feljövetelén';
+
+  @override
+  String get ccrAscentStages_info =>
+      'Emeld a setpointot lépcsőkben feljövetelkor: minden mélységtől felfelé a kör azt a setpointot tartja, amíg a következő váltás át nem veszi. Egy terv ezeket használja, hacsak nem ad meg sajátot.';
+
+  @override
+  String plannerCanvas_issue_setpointStageAboveReach(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return 'A $setpoint bar setpoint $depth mélységben nem érhető el: a kör ott legfeljebb $bound bart ad';
+  }
+
+  @override
+  String plannerCanvas_issue_setpointStageBelowDiluent(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return 'A $setpoint bar setpoint a hígítógáz által $depth mélységben önmagában adott $bound bar alatt van';
+  }
+
+  @override
+  String get settings_conflict_field_ccrAscentSetpointStages =>
+      'Setpoint-váltások feljövetelkor';
+
+  @override
+  String get settings_conflict_field_ascentSetpointStages =>
+      'Setpoint-váltások feljövetelkor';
 }

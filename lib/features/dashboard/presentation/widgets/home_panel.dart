@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dashboard/presentation/home_panel_accent.dart';
 import 'package:submersion/features/dashboard/presentation/home_panels.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/home_bar_edge_axis.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel_empty.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -20,6 +21,20 @@ double homeRowHeight(HomePanelHeight height, BuildContext context) {
   };
   final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6);
   return base * scale;
+}
+
+/// The height one line of text in [style] takes under [context], at the
+/// diver's text size.
+double homeTextLineHeight(BuildContext context, TextStyle? style) {
+  final painter = TextPainter(
+    text: TextSpan(text: ' ', style: homeChartMeasureStyle(context, style)),
+    textDirection: TextDirection.ltr,
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: 1,
+  )..layout();
+  final height = painter.height;
+  painter.dispose();
+  return height;
 }
 
 /// The frame every Home panel shares: the theme's card with an accent icon and
@@ -63,10 +78,34 @@ class HomePanel extends StatefulWidget {
     required this.child,
     this.trailing,
     this.onTap,
-    this.padding = const EdgeInsets.fromLTRB(10, 8, 10, 10),
+    this.padding = _defaultPadding,
     this.fit = HomePanelFit.fill,
     super.key,
   });
+
+  static const _defaultPadding = EdgeInsets.fromLTRB(10, 8, 10, 10);
+  static const double _iconSize = 16;
+  static const double _titleGap = 6;
+
+  // A tight line height keeps the title row as tall as the old small
+  // capitals one, so panels sized for it keep their content.
+  static TextStyle? _titleStyle(ThemeData theme) =>
+      theme.textTheme.titleSmall?.copyWith(
+        color: theme.colorScheme.onSurface,
+        fontWeight: FontWeight.w500,
+        height: 1.15,
+      );
+
+  /// The height a panel with the usual padding needs to show [content]
+  /// pixels of content under its title, for a row sized to its text.
+  static double heightAround(BuildContext context, double content) =>
+      _defaultPadding.vertical +
+      math.max(
+        _iconSize,
+        homeTextLineHeight(context, _titleStyle(Theme.of(context))),
+      ) +
+      _titleGap +
+      content;
 
   /// The accent of the panel [context] sits in, or null outside a panel.
   static Color? accentOf(BuildContext context) =>
@@ -109,16 +148,9 @@ class _HomePanelState extends State<HomePanel> {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final accent = homeAccent(theme, widget.accentKey);
-    // A tight line height keeps the title row as tall as the old small
-    // capitals one, so panels sized for it keep their content.
-    final titleStyle = theme.textTheme.titleSmall?.copyWith(
-      color: scheme.onSurface,
-      fontWeight: FontWeight.w500,
-      height: 1.15,
-    );
     final header = Row(
       children: [
-        Icon(widget.icon, size: 16, color: accent),
+        Icon(widget.icon, size: HomePanel._iconSize, color: accent),
         const SizedBox(width: 6),
         Flexible(
           // The panel's own label already says the title, so the drawn
@@ -128,7 +160,7 @@ class _HomePanelState extends State<HomePanel> {
               widget.title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: titleStyle,
+              style: HomePanel._titleStyle(theme),
             ),
           ),
         ),
@@ -186,7 +218,11 @@ class _HomePanelState extends State<HomePanel> {
                 Padding(padding: const EdgeInsets.all(8), child: header)
               else
                 header,
-              SizedBox(height: widget.padding == EdgeInsets.zero ? 0 : 6),
+              SizedBox(
+                height: widget.padding == EdgeInsets.zero
+                    ? 0
+                    : HomePanel._titleGap,
+              ),
               Flexible(
                 fit: clip ? FlexFit.loose : FlexFit.tight,
                 child: ClipRect(

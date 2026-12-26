@@ -918,6 +918,42 @@ void main() {
       expect(await statusOf('dA'), QualityStatus.resolved);
     });
 
+    test(
+      'undo brings back a fill of a card no longer shared (#6093)',
+      () async {
+        final db = DatabaseService.instance.database;
+        await seedBoth();
+        final finding = await seedPair();
+        await db.customStatement(
+          'INSERT INTO divers (id, name, created_at, updated_at) '
+          "VALUES ('ann', 'Ann', 0, 0), ('bob', 'Bob', 0, 0)",
+        );
+        await db.customStatement(
+          'INSERT INTO equipment (id, diver_id, name, type, created_at, '
+          "updated_at) VALUES ('card', 'bob', 'Card', 'fillCard', 0, 0)",
+        );
+        await db.customStatement(
+          "UPDATE dives SET diver_id = 'ann' WHERE id = 'dB'",
+        );
+        await db.customStatement(
+          'INSERT INTO dive_tanks (id, dive_id, fill_card_id, fill_card_fills) '
+          "VALUES ('t', 'dB', 'card', 2)",
+        );
+
+        final result = await executor.deleteDuplicate(
+          keepDiveId: 'dA',
+          deleteDiveId: 'dB',
+          findingId: finding.id,
+        );
+        await result.undo!();
+
+        final tank = (await diveRepo.getDiveById(
+          'dB',
+        ))!.tanks.singleWhere((t) => t.id == 't');
+        expect((tank.fillCardId, tank.fillCardFills), ('card', 2));
+      },
+    );
+
     test('goes through the sync tombstone path', () async {
       // A plain row delete would resurrect the copy on the next sync from
       // any peer that still has it.

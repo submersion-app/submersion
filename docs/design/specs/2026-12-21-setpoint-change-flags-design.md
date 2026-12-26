@@ -15,9 +15,8 @@ changes out from the ppO2 column.
   visual language: chart flag, runtime table line, segment list.
 - The switch by depth, down and up, counts, and so does a leg's own setpoint.
 - Not here: a continuous setpoint line on the chart (#3716); open-circuit
-  bailout, which has no setpoint and shows none; the ascent setpoint stages of
-  #5923, which plug into the same mechanism once both are merged (each stage
-  depth is one more cut depth).
+  bailout, which has no setpoint and shows none. The ascent setpoint stages of
+  #5923 plug into the same mechanism: each stage depth is one more cut depth.
 
 ## Approaches
 

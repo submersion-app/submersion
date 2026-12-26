@@ -86,6 +86,11 @@ extension _EquipmentDetailBody on _EquipmentDetailContent {
         _buildDetailsSection(context, ref, equipment, units),
       ),
     ],
+    // Calculated from the dives (issue #6093).
+    EquipmentDetailSectionId.fills => [
+      _sectionGap,
+      _calculated(FillCardFillsCard(card: equipment)),
+    ],
     // The manufacturer's pages from the equipment catalogue (issue #5118).
     // Brings its own top gap and fades only the card inside it, so it takes
     // no room, and shows no "Calculated" word, when it is hidden.

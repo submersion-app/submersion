@@ -159,6 +159,32 @@ void main() {
     expect(find.text('Please choose a type'), findsNothing);
   });
 
+  testWidgets('a fill card is not offered: no dive wears one (#6093)', (
+    tester,
+  ) async {
+    final card = find.byKey(const ValueKey('equipment-type-picker-fillCard'));
+    final battery = find.byKey(const ValueKey('equipment-type-picker-battery'));
+    await open(
+      tester,
+      _FakeRepository(),
+      // What the gear picker's filter was left on.
+      initialType: EquipmentType.fillCard,
+    );
+    expect(
+      find.descendant(of: type, matching: find.text('Fill card')),
+      findsNothing,
+    );
+
+    await tester.tap(type);
+    await tester.pumpAndSettle();
+    expect(battery, findsOneWidget);
+    expect(card, findsNothing);
+
+    await tester.enterText(find.byType(TextField).last, 'card');
+    await tester.pumpAndSettle();
+    expect(card, findsNothing);
+  });
+
   testWidgets('it stores gear that is not owned, for the diver given', (
     tester,
   ) async {

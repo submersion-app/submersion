@@ -4572,35 +4572,9 @@
       }
     }
   },
-  "decoCalculator_addToPlanner": "Add to Planner",
-  "decoCalculator_bottomTimeSemantics": "Bottom time: {time} minutes",
-  "decoCalculator_createPlanTooltip": "Create a dive plan from current parameters",
-  "decoCalculator_createdPlanSnackbar": "Created plan: {depth}{depthSymbol} for {time}min on {gasMixName}",
-  "decoCalculator_customMixTrimix": "Custom Mix (Trimix)",
-  "decoCalculator_depthSemantics": "Depth: {depth} {depthSymbol}",
   "decoCalculator_diveParameters": "Dive Parameters",
-  "decoCalculator_endCaution": "Caution",
-  "decoCalculator_endDanger": "Danger",
-  "decoCalculator_endSafe": "Safe",
-  "decoCalculator_field_bottomTime": "Bottom Time",
-  "decoCalculator_field_depth": "Depth",
-  "decoCalculator_field_gasMix": "Gas Mix",
-  "decoCalculator_gasSafety": "Gas Safety",
-  "decoCalculator_hideCustomMix": "Hide Custom Mix",
-  "decoCalculator_hideCustomMixSemantics": "Hide custom gas mix selector",
-  "decoCalculator_modExceeded": "MOD Exceeded",
-  "decoCalculator_modSafe": "MOD Safe",
-  "decoCalculator_ppO2Caution": "ppO2 Caution",
-  "decoCalculator_ppO2Danger": "ppO2 Danger",
-  "decoCalculator_ppO2Hypoxic": "ppO2 Hypoxic",
-  "decoCalculator_ppO2Safe": "ppO2 Safe",
-  "decoCalculator_resetToDefaults": "Reset to defaults",
-  "decoCalculator_showCustomMixSemantics": "Show custom gas mix selector",
-  "decoCalculator_timeValueMin": "{time} min",
-  "decoCalculator_title": "Deco Calculator",
   "decoCalculator_waterType": "Water type",
   "decoCalculator_waterType_custom": "Custom",
-  "decoCalculator_waterType_standard": "Standard",
   "diveCenters_accessibility_markerLabel": "Dive center: {name}",
   "diveCenters_accessibility_selected": "selected",
   "diveCenters_accessibility_viewDetails": "View details for {name}",
@@ -5143,8 +5117,6 @@
   },
   "diveLog_deco_tissueFast": "Fast",
   "diveLog_deco_tissueSlow": "Slow",
-  "diveLog_deco_title": "Deco Status",
-  "diveLog_deco_totalDecoTime": "Total: {time}",
   "diveLog_deco_withheld_ccr": "This rebreather dive has no recorded setpoint or loop ppO2, so its tissue loading, NDL and decompression cannot be calculated. Add the setpoint when editing the dive to calculate them.",
   "diveLog_deco_withheld_scr": "This semi-closed rebreather dive has no measured loop ppO2, so its tissue loading, NDL and decompression cannot be calculated.",
   "diveLog_delete_cancel": "Cancel",
@@ -7041,6 +7013,36 @@
   "diveLog_tank_tripCylinderNone": "None",
   "diveLog_tank_tripCylinderMissing": "No longer on this trip",
   "diveLog_tank_tripCylinderSuggested": "Suggested from the trip's full cylinders",
+  "diveLog_tank_fillCardNone": "None",
+  "diveLog_tank_fillCardSuggest": "Use {card}? ({fills})",
+  "@diveLog_tank_fillCardSuggest": {
+    "description": "Offers a prepaid fill card for a cylinder (issue #6093). fills is equipment_fillCard_left or equipment_fillCard_used.",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      },
+      "fills": {
+        "type": "String"
+      }
+    }
+  },
+  "diveLog_tank_fillCardLine": "Fill card: {card}",
+  "@diveLog_tank_fillCardLine": {
+    "placeholders": {
+      "card": {
+        "type": "String"
+      }
+    }
+  },
+  "diveLog_detail_label_fillsFromCards": "Fills from cards",
+  "diveLog_fillCard_fillCount": "{count, plural, one{{count} fill} other{{count} fills}}",
+  "@diveLog_fillCard_fillCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "diveLog_tissue_title": "Tissue Loading",
   "diveLog_tissue_viewMenuTooltip": "Chart view",
   "diveLog_tooltip_avgCalculated": "(avg, calculated)",
@@ -7322,13 +7324,6 @@
   "@diveLog_deco_gf_tooltipRecordedAlgorithm": {
     "placeholders": {
       "algorithm": {
-        "type": "Object"
-      }
-    }
-  },
-  "@diveLog_deco_totalDecoTime": {
-    "placeholders": {
-      "time": {
         "type": "Object"
       }
     }
@@ -9827,6 +9822,62 @@
   "enum_equipmentType_dpv": "DPV",
   "enum_equipmentType_o2Cell": "O2 cell",
   "enum_equipmentType_battery": "Battery",
+  "enum_equipmentType_fillCard": "Fill card",
+  "equipment_fillCard_left": "{left} of {capacity} left",
+  "@equipment_fillCard_left": {
+    "description": "What is left on a prepaid card of cylinder fills (issue #6093)",
+    "placeholders": {
+      "left": {
+        "type": "int"
+      },
+      "capacity": {
+        "type": "int"
+      }
+    }
+  },
+  "equipment_fillCard_used": "{count} used",
+  "@equipment_fillCard_used": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "equipment_fillCard_usedUp": "Used up",
+  "equipment_fillCard_usedUpOver": "Used up, {count} over",
+  "@equipment_fillCard_usedUpOver": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "equipment_fillCard_expired": "Expired {date}",
+  "@equipment_fillCard_expired": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "equipment_fillCard_addFill": "One more fill",
+  "equipment_fillCard_removeFill": "One fewer fill",
+  "equipment_fillCard_sectionTitle": "Fills",
+  "@equipment_fillCard_sectionTitle": {
+    "description": "Title of the section on a prepaid fill card's page (issue #6093)"
+  },
+  "equipment_fillCard_fillsLeft": "Fills left",
+  "equipment_fillCard_usedOnDives": "Used on dives",
+  "equipment_fillCard_pricePerFill": "Price per fill",
+  "equipment_fillCard_divesTitle": "Dives on this card",
+  "equipment_fillCard_otherProfiles": "{count, plural, one{{count} fill on other profiles' dives} other{{count} fills on other profiles' dives}}",
+  "@equipment_fillCard_otherProfiles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "enum_equipmentType_computer": "Dive Computer",
   "enum_equipmentType_drysuit": "Drysuit",
   "enum_equipmentType_baselayer": "Base Layer",
@@ -16607,8 +16658,6 @@
   "plannerCanvas_turnRule_sixths": "Sixths",
   "plannerCanvas_turnRule_thirds": "Thirds",
   "planning_appBar_title": "Planning",
-  "planning_card_decoCalculator_subtitle": "Plan dives with decompression stops",
-  "planning_card_decoCalculator_title": "Deco Calculator",
   "planning_card_divePlanner_subtitle": "Create multi-level dive plans",
   "planning_card_divePlanner_title": "Dive Planner",
   "planning_card_gasCalculators_subtitle": "Depth limits, mixes, gas use and blending",
@@ -17416,6 +17465,7 @@
   "equipmentDetailSection_location_description": "Where the item is kept, and its recent moves",
   "equipmentDetailSection_passport_description": "Cylinder fills and inspections, or the gear tag",
   "equipmentDetailSection_twinSet_description": "The cylinder this one is paired with",
+  "equipmentDetailSection_fills_description": "What is left on a fill card",
   "equipmentDetailSection_serviceClocks_description": "When the next service is due",
   "equipmentDetailSection_exposure_description": "What the item has been through on your dives",
   "equipmentDetailSection_condition_description": "Condition findings and trends",
@@ -17726,10 +17776,6 @@
   "navShortcut_offlineMaps": "Offline maps",
   "@navShortcut_offlineMaps": {
     "description": "Nav shortcut label for the offline maps settings page."
-  },
-  "navShortcut_short_deco": "Deco",
-  "@navShortcut_short_deco": {
-    "description": "Short nav bar label for the Deco Calculator shortcut; must fit one bottom-bar slot."
   },
   "navShortcut_short_gasCalculators": "Gas calcs",
   "@navShortcut_short_gasCalculators": {
@@ -18923,6 +18969,7 @@
   "settings_conflict_field_shallowAscentRate": "Ascent rate between shallow stops",
   "settings_conflict_field_sharedComputerIds": "Shared with computers",
   "settings_conflict_field_extraRegulatorIds": "Extra regulators",
+  "settings_conflict_field_fillCardFills": "Fills from card",
   "settings_conflict_field_shoreSwimM": "Shore swim",
   "settings_conflict_field_shoreWalkM": "Shore walk",
   "settings_conflict_field_shortName": "Short name",
@@ -25570,32 +25617,6 @@
   "weather_wmo_snowShowers": "Snow showers",
   "weather_wmo_thunderstorm": "Thunderstorm",
   "weather_wmo_thunderstormHail": "Thunderstorm with hail",
-  "@decoCalculator_createdPlanSnackbar": {
-    "placeholders": {
-      "depth": {
-        "type": "Object"
-      },
-      "depthSymbol": {
-        "type": "Object"
-      },
-      "time": {
-        "type": "Object"
-      },
-      "gasMixName": {
-        "type": "Object"
-      }
-    }
-  },
-  "@decoCalculator_depthSemantics": {
-    "placeholders": {
-      "depth": {
-        "type": "Object"
-      },
-      "depthSymbol": {
-        "type": "Object"
-      }
-    }
-  },
   "@diveLog_detail_collapsed_atTime": {
     "placeholders": {
       "timestamp": {
@@ -29270,6 +29291,10 @@
     "description": "Label of the field and row saying where gear the diver does not own came from: the dive center, friend or test event it was rented, borrowed or tried from."
   },
   "attrLabel_rechargeable": "Rechargeable",
+  "attrLabel_fill_capacity": "Fills",
+  "attrLabel_fill_gas_kind": "Gas",
+  "attrLabel_other_fills_used": "Other fills used",
+  "attrLabel_expires_on": "Expires",
   "attrLabel_battery_type": "Battery",
   "attrLabel_battery_capacity_wh": "Battery capacity (Wh)",
   "attrLabel_motor_type": "Motor",
@@ -29515,6 +29540,10 @@
   "attrChoice_battery_type_lead_acid": "Lead-acid",
   "attrChoice_battery_type_alkaline": "Alkaline",
   "attrChoice_battery_type_lithium_primary": "Lithium (non-rechargeable)",
+  "attrChoice_fill_gas_kind_air": "Air",
+  "attrChoice_fill_gas_kind_nitrox": "Nitrox",
+  "attrChoice_fill_gas_kind_trimix": "Trimix",
+  "attrChoice_fill_gas_kind_any": "Any gas",
   "attrChoice_motor_type_brushless": "Brushless",
   "attrChoice_motor_type_brushed": "Brushed",
   "attrChoice_sleeve_length_short": "Short",
@@ -42934,8 +42963,6 @@
   "info_calculators_blender_summary": "A partial-pressure blend: the fill gases to add, in order, to reach the target mix.",
   "info_calculators_blender_background": "Each gas is added up to the pressure shown and the cylinder is left to settle before the next. Fill gases and their order are configurable, so the last gas can be EAN32 instead of air.",
   "info_calculators_blender_howToUse": "Enter what is already in the cylinder and the target mix. The last step of every blend is analyzing the finished mix.",
-  "info_decoCalculator_summary": "A single-level dive run through the Buhlmann ZHL-16C model, showing its gas limits, stops and tissue loading.",
-  "info_decoCalculator_howToUse": "Set the depth, the time, the gas and the water conditions. The gas limits, the stops and the tissue chart update as each value changes. The time counts from leaving the surface, so the descent at the planner's descent rate is part of it.",
   "info_surfaceIntervalTool_summary": "Whether a second dive fits within no-stop limits after a surface interval, from the tissue loading carried over from the first dive.",
   "info_surfaceIntervalTool_background": "The model's 16 compartments release gas during the interval, fast ones within minutes and slow ones over hours. The leading compartment is the most loaded one and usually sets the NDL.",
   "info_surfaceIntervalTool_howToUse": "Set the first dive, the second dive and the surface interval. The result shows the minimum interval and the NDL for the second dive.",
@@ -44747,5 +44774,22 @@
   "plannerCanvas_setpointFlag": "SP {setpoint}",
   "@plannerCanvas_setpointFlag": {"description": "Label of a chart flag and table mark where a CCR loop changes setpoint", "placeholders": {"setpoint": {"type": "String"}}},
   "divePlanner_segmentList_setpointChange": "Setpoint change to {setpoint} bar",
-  "@divePlanner_segmentList_setpointChange": {"placeholders": {"setpoint": {"type": "String"}}}
+  "@divePlanner_segmentList_setpointChange": {"placeholders": {"setpoint": {"type": "String"}}},
+  "ccrAscentStages_title": "Ascent setpoint switches",
+  "ccrAscentStages_setpoint": "Setpoint",
+  "ccrAscentStages_depth": "Depth",
+  "ccrAscentStages_add": "Add switch",
+  "ccrAscentStages_remove": "Remove switch",
+  "ccrAscentStages_duplicateDepth": "Not used: another switch has the same depth",
+  "ccrAscentStages_item": "{setpoint} bar from {depth}",
+  "@ccrAscentStages_item": {"description": "One ascent setpoint switch: a setpoint and the depth it applies from", "placeholders": {"setpoint": {"type": "String"}, "depth": {"type": "String"}}},
+  "ccrAscentStages_none": "None: the ascent keeps the setpoints above",
+  "ccrAscentStages_offNote": "No setpoint switches on this plan's ascent",
+  "ccrAscentStages_info": "Raise the setpoint in steps on the ascent: from each depth up, the loop runs that setpoint until the next switch takes over. A plan uses these unless it sets its own.",
+  "plannerCanvas_issue_setpointStageAboveReach": "Setpoint {setpoint} bar is out of reach at {depth}: the loop gives at most {bound} bar there",
+  "@plannerCanvas_issue_setpointStageAboveReach": {"placeholders": {"setpoint": {"type": "String"}, "depth": {"type": "String"}, "bound": {"type": "String"}}},
+  "plannerCanvas_issue_setpointStageBelowDiluent": "Setpoint {setpoint} bar is below the {bound} bar the diluent alone gives at {depth}",
+  "@plannerCanvas_issue_setpointStageBelowDiluent": {"placeholders": {"setpoint": {"type": "String"}, "depth": {"type": "String"}, "bound": {"type": "String"}}},
+  "settings_conflict_field_ccrAscentSetpointStages": "Ascent setpoint switches",
+  "settings_conflict_field_ascentSetpointStages": "Ascent setpoint switches"
 }

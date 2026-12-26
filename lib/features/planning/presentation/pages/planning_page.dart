@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
 
-import 'package:submersion/features/deco_calculator/presentation/pages/deco_calculator_page.dart';
 import 'package:submersion/features/planning/presentation/planning_tools.dart';
 import 'package:submersion/features/planning/presentation/widgets/planning_list_content.dart';
 import 'package:submersion/features/planning/presentation/widgets/planning_summary_widget.dart';
@@ -29,7 +28,7 @@ class PlanningPage extends ConsumerWidget {
         sectionId: 'planning',
         // Not the default 'selected': the planning hub shares no route with
         // another scaffold today, but 'tool' keeps the URL self-describing
-        // (/planning?tool=deco-calculator).
+        // (/planning?tool=weight-calculator).
         queryParamKey: 'tool',
         masterBuilder: (context, onItemSelected, selectedId) =>
             PlanningListContent(
@@ -51,8 +50,6 @@ class PlanningPage extends ConsumerWidget {
   /// hand-edited link should land somewhere useful.
   Widget _buildTool(BuildContext context, String toolId) {
     switch (toolId) {
-      case 'deco-calculator':
-        return const DecoCalculatorPage(embedded: true);
       // Gas Calculators is deliberately absent: it takes the whole window and
       // runs a split view of its own. See
       // PlanningToolPresentation.splitViewPage.
