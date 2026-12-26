@@ -336,14 +336,14 @@ class HealthKitService implements HealthImportService {
     final result = <HealthBodyMeasurement>[];
     for (final type in _bodyCompositionTypes) {
       for (final point in await _fetchType(type, start, end)) {
-        final value = _bodyMeasurementValue(type, point);
-        if (value == null) continue;
+        final measurement = _normalizeBodyMeasurement(type, point);
+        if (measurement == null) continue;
         result.add(
           HealthBodyMeasurement(
-            id: '${_bodyMeasurementType(type).name}:${point.uuid}',
-            type: _bodyMeasurementType(type),
-            value: value.value,
-            canonicalUnit: value.unit,
+            id: '${measurement.type.name}:${point.uuid}',
+            type: measurement.type,
+            value: measurement.value,
+            canonicalUnit: measurement.unit,
             sourceUnit: point.unit.name,
             measuredAt: point.dateFrom.toUtc(),
             endedAt: point.dateTo.toUtc(),
@@ -401,31 +401,28 @@ class HealthKitService implements HealthImportService {
     }
   }
 
-  HealthBodyMeasurementType _bodyMeasurementType(HealthDataType type) {
-    return switch (type) {
-      HealthDataType.WEIGHT => HealthBodyMeasurementType.bodyMass,
-      HealthDataType.BODY_FAT_PERCENTAGE =>
-        HealthBodyMeasurementType.bodyFatPercentage,
-      HealthDataType.HEIGHT => HealthBodyMeasurementType.height,
-      HealthDataType.LEAN_BODY_MASS => HealthBodyMeasurementType.leanBodyMass,
-      _ => throw ArgumentError.value(type, 'type'),
-    };
-  }
-
-  ({double value, String unit})? _bodyMeasurementValue(
-    HealthDataType type,
-    HealthDataPoint point,
-  ) {
+  ({HealthBodyMeasurementType type, double value, String unit})?
+  _normalizeBodyMeasurement(HealthDataType type, HealthDataPoint point) {
     if (point.value is! NumericHealthValue) return null;
     final raw = (point.value as NumericHealthValue).numericValue.toDouble();
     return switch (type) {
-      HealthDataType.WEIGHT => (value: _massKg(raw, point.unit), unit: 'kg'),
+      HealthDataType.WEIGHT => (
+        type: HealthBodyMeasurementType.bodyMass,
+        value: _massKg(raw, point.unit),
+        unit: 'kg',
+      ),
       HealthDataType.BODY_FAT_PERCENTAGE => (
+        type: HealthBodyMeasurementType.bodyFatPercentage,
         value: _percentage(raw, point.unit),
         unit: 'percent',
       ),
-      HealthDataType.HEIGHT => (value: _heightCm(raw, point.unit), unit: 'cm'),
+      HealthDataType.HEIGHT => (
+        type: HealthBodyMeasurementType.height,
+        value: _heightCm(raw, point.unit),
+        unit: 'cm',
+      ),
       HealthDataType.LEAN_BODY_MASS => (
+        type: HealthBodyMeasurementType.leanBodyMass,
         value: _massKg(raw, point.unit),
         unit: 'kg',
       ),

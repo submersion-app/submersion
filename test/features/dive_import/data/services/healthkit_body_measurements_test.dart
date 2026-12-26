@@ -90,6 +90,11 @@ void main() {
           .value,
       22,
     );
+    final leanMass = result.singleWhere(
+      (m) => m.type == HealthBodyMeasurementType.leanBodyMass,
+    );
+    expect(leanMass.value, 70);
+    expect(leanMass.canonicalUnit, 'kg');
     expect(result.every((m) => m.id == '${m.type.name}:sample-1'), isTrue);
     expect(result.first.sourceName, 'Example Scale');
     expect(result.first.measuredAt, at);
