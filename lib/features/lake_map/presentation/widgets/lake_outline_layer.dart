@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -7,7 +8,9 @@ import 'package:latlong2/latlong.dart';
 
 import 'package:submersion/core/theme/map_track_colors.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_outline.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
+import 'package:submersion/features/lake_map/domain/services/map_reach.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The lakes of the lake pack on a flutter_map map (issue #5327): from
@@ -32,16 +35,36 @@ class LakeOutlineLayer extends ConsumerStatefulWidget {
   ConsumerState<LakeOutlineLayer> createState() => _LakeOutlineLayerState();
 }
 
+/// One lake's outline as map polygons: a light halo, and the lake over it.
+typedef _LakePolygons = ({
+  List<Polygon<String>> halo,
+  List<Polygon<String>> lake,
+});
+
 class _LakeOutlineLayerState extends ConsumerState<LakeOutlineLayer> {
   final LayerHitNotifier<String> _hit = ValueNotifier(null);
 
-  /// The outlines of the last locator as map layers, rebuilt only when it
-  /// changes: this layer rebuilds on every camera move, and the pack's
-  /// outlines hold hundreds of thousands of points. The layers themselves are
-  /// kept, not just their polygons: a [PolygonLayer] follows the camera on its
-  /// own, but projects and simplifies every outline again for each new widget
-  /// it is given.
-  ({LakeLocator locator, Widget halo, Widget lakes})? _built;
+  /// The lakes around the view as map layers, rebuilt only when other lakes
+  /// come within reach: this layer rebuilds on every camera move, and a
+  /// [PolygonLayer] projects and simplifies every outline it holds, on the UI
+  /// thread, for each new widget and each zoom level. All of the pack's
+  /// lakes, hundreds of thousands of points, would drop frames wherever the
+  /// map is. The layers themselves are kept, not just their polygons: they
+  /// follow the camera on their own.
+  ({List<String> ids, Widget halo, Widget lakes})? _built;
+
+  /// The area [_built] holds the lakes of, wider than the view so a short
+  /// move needs no new layers, and the zoom level it was made for: further
+  /// in, the lakes of the old area would be more than the view needs.
+  ({MapReach area, int zoom})? _reach;
+
+  /// The outlines as polygons by water id, made when a lake first comes
+  /// within reach, and the locator they are from.
+  final Map<String, _LakePolygons> _polygons = {};
+  LakeLocator? _locator;
+
+  /// How much wider than the view the lakes are kept.
+  static const double _spare = 2;
 
   /// The button for a tapped lake sits below the row of controls the map
   /// pages lay over the top right corner, and clear of the buttons under it:
@@ -69,53 +92,98 @@ class _LakeOutlineLayerState extends ConsumerState<LakeOutlineLayer> {
     super.dispose();
   }
 
-  ({LakeLocator locator, Widget halo, Widget lakes}) _layersOf(
+  ({List<String> ids, Widget halo, Widget lakes}) _layersOf(
     LakeLocator locator,
+    MapCamera camera,
   ) {
-    final built = _built;
-    if (built != null && identical(built.locator, locator)) return built;
-    final halo = <Polygon<String>>[];
-    final lakes = <Polygon<String>>[];
-    for (final outline in locator.outlines) {
-      for (final polygon in outline.polygons) {
-        final points = [
-          for (final p in polygon.outer) LatLng(p.latitude, p.longitude),
-        ];
-        final holes = [
-          for (final hole in polygon.holes)
-            [for (final p in hole) LatLng(p.latitude, p.longitude)],
-        ];
-        // Fixed colours: the map tiles under them do not follow the theme.
-        halo.add(
-          Polygon<String>(
-            points: points,
-            holePointsList: holes,
-            borderColor: MapTrackColors.halo,
-            borderStrokeWidth: 3.5,
-          ),
-        );
-        lakes.add(
-          Polygon<String>(
-            points: points,
-            holePointsList: holes,
-            color: MapTrackColors.lakeOutline.withValues(alpha: 0.15),
-            borderColor: MapTrackColors.lakeOutline,
-            borderStrokeWidth: 1.5,
-            hitValue: outline.waterId,
-          ),
-        );
-      }
+    if (!identical(_locator, locator)) {
+      _locator = locator;
+      _polygons.clear();
+      _built = null;
+      _reach = null;
     }
+    final bounds = camera.visibleBounds;
+    final view = MapReach(
+      latitude: (bounds.south + bounds.north) / 2,
+      longitude: bounds.longitudeCenter,
+      halfHeight: (bounds.north - bounds.south) / 2,
+      halfWidth: bounds.longitudeWidth / 2,
+    );
+    final zoom = camera.zoom.floor();
+    final built = _built;
+    final reach = _reach;
+    if (built != null &&
+        reach != null &&
+        reach.zoom == zoom &&
+        reach.area.covers(view)) {
+      return built;
+    }
+    final area = view.scaled(_spare);
+    _reach = (area: area, zoom: zoom);
+    final near = [
+      for (final outline in locator.outlines)
+        if (area.touches(outline.bounds)) outline,
+    ];
+    final ids = [for (final outline in near) outline.waterId];
+    if (built != null && listEquals(built.ids, ids)) return built;
+    final polygons = [
+      for (final outline in near)
+        _polygons[outline.waterId] ??= _polygonsOf(outline),
+    ];
+    // The lake last under the pointer may be gone from the new layers, and
+    // layers without any lake never say that nothing was hit.
+    _hit.value = null;
     return _built = (
-      locator: locator,
-      halo: IgnorePointer(child: PolygonLayer<String>(polygons: halo)),
+      ids: ids,
+      halo: IgnorePointer(
+        child: PolygonLayer<String>(
+          polygons: [for (final p in polygons) ...p.halo],
+        ),
+      ),
       lakes: MouseRegion(
         // Only over a lake: the rest of the map keeps its own cursor.
         hitTestBehavior: HitTestBehavior.deferToChild,
         cursor: SystemMouseCursors.click,
-        child: PolygonLayer<String>(polygons: lakes, hitNotifier: _hit),
+        child: PolygonLayer<String>(
+          polygons: [for (final p in polygons) ...p.lake],
+          hitNotifier: _hit,
+        ),
       ),
     );
+  }
+
+  static _LakePolygons _polygonsOf(LakeOutline outline) {
+    final halo = <Polygon<String>>[];
+    final lake = <Polygon<String>>[];
+    for (final polygon in outline.polygons) {
+      final points = [
+        for (final p in polygon.outer) LatLng(p.latitude, p.longitude),
+      ];
+      final holes = [
+        for (final hole in polygon.holes)
+          [for (final p in hole) LatLng(p.latitude, p.longitude)],
+      ];
+      // Fixed colours: the map tiles under them do not follow the theme.
+      halo.add(
+        Polygon<String>(
+          points: points,
+          holePointsList: holes,
+          borderColor: MapTrackColors.halo,
+          borderStrokeWidth: 3.5,
+        ),
+      );
+      lake.add(
+        Polygon<String>(
+          points: points,
+          holePointsList: holes,
+          color: MapTrackColors.lakeOutline.withValues(alpha: 0.15),
+          borderColor: MapTrackColors.lakeOutline,
+          borderStrokeWidth: 1.5,
+          hitValue: outline.waterId,
+        ),
+      );
+    }
+    return (halo: halo, lake: lake);
   }
 
   /// The lake the last tap landed on, offered as a button; null after a tap
@@ -155,12 +223,12 @@ class _LakeOutlineLayerState extends ConsumerState<LakeOutlineLayer> {
   @override
   Widget build(BuildContext context) {
     final locator = ref.watch(lakeLocatorProvider).value;
-    final zoom = MapCamera.of(context).zoom;
-    if (locator == null || zoom < LakeOutlineLayer.minZoom) {
+    final camera = MapCamera.of(context);
+    if (locator == null || camera.zoom < LakeOutlineLayer.minZoom) {
       _picked = null;
       return const SizedBox.shrink();
     }
-    final layers = _layersOf(locator);
+    final layers = _layersOf(locator, camera);
     final picked = _picked;
     return Listener(
       key: const ValueKey('lakeOutlineLayer'),

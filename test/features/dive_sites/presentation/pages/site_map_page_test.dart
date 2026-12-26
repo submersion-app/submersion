@@ -13,6 +13,8 @@ import 'package:submersion/features/dive_sites/data/repositories/site_repository
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/site_map_page.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
+import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_outline_layer.dart';
 import 'package:submersion/features/maps/domain/entities/heat_map_point.dart';
 import 'package:submersion/features/maps/presentation/providers/heat_map_providers.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_layers_button.dart';
@@ -59,6 +61,7 @@ Future<void> _pumpPage(
   Size size = const Size(600, 900),
   Widget Function(SiteMapPage page)? home,
   LocationService? location,
+  bool drawsLakes = false,
 }) async {
   // The default phone-sized surface keeps MapListScaffold in mobile mode,
   // which renders only the map pane (no list pane providers to mock).
@@ -75,6 +78,7 @@ Future<void> _pumpPage(
     ProviderScope(
       overrides: [
         ...base,
+        lakeRendererAvailableProvider.overrideWithValue(drawsLakes),
         if (location != null)
           locationServiceProvider.overrideWithValue(location),
         sitesWithCountsProvider.overrideWith((ref) async => sites),
@@ -276,6 +280,64 @@ void main() {
     final locate = tester.getRect(button);
     expect(locate.center.dx, closeTo(style.center.dx, 1));
     expect(locate.top, greaterThan(style.bottom));
+  });
+
+  testWidgets('on a phone the 3D lake map opens from the map, not from the '
+      'app bar, which has no room left', (tester) async {
+    await _pumpPage(
+      tester,
+      const SiteMapPage(),
+      size: const Size(360, 780),
+      drawsLakes: true,
+    );
+
+    final button = find.byKey(const ValueKey('lakeMapButton'));
+    expect(
+      find.descendant(of: find.byType(AppBar), matching: button),
+      findsNothing,
+    );
+    expect(button.hitTestable(), findsOneWidget);
+    expect(
+      tester.getRect(button).top,
+      greaterThan(tester.getRect(find.byType(MyLocationButton)).bottom),
+    );
+    expect(find.byType(LakeOutlineLayer), findsOneWidget);
+  });
+
+  testWidgets('with a wide window the 3D lake map opens from the app bar', (
+    tester,
+  ) async {
+    // A phone on its side: the column of buttons on the map would run into
+    // the Add Site button with one more.
+    await _pumpPage(
+      tester,
+      const SiteMapPage(),
+      size: const Size(780, 360),
+      drawsLakes: true,
+    );
+
+    final button = find.byKey(const ValueKey('lakeMapButton'));
+    expect(
+      find.descendant(of: find.byType(AppBar), matching: button),
+      findsOneWidget,
+    );
+    expect(button, findsOneWidget);
+  });
+
+  testWidgets('a device that cannot draw the lake map has no way into it', (
+    tester,
+  ) async {
+    await _pumpPage(tester, const SiteMapPage(), size: const Size(360, 780));
+
+    expect(find.byKey(const ValueKey('lakeMapButton')), findsNothing);
+    expect(find.byType(LakeOutlineLayer), findsNothing);
+    // No empty round face where the button would be.
+    expect(
+      tester
+          .widget<MapCornerControls>(find.byType(MapCornerControls))
+          .moreButton,
+      isNull,
+    );
   });
 
   testWidgets('Show my location eases the camera onto the device', (

@@ -60,11 +60,27 @@ class LakePackCoverageStore {
     }
   }
 
+  /// When the pack last answered with the kept release: when it was saved,
+  /// or [confirm]ed since. Kept as the manifest's modification time, so it
+  /// goes with the copy it is about. Null when none is kept.
+  Future<DateTime?> answeredAt() async {
+    try {
+      return await _manifest.lastModified();
+    } on FileSystemException {
+      return null;
+    }
+  }
+
+  /// Notes that the pack answered at [at] with the release kept already.
+  Future<void> confirm(DateTime at) => _manifest.setLastModified(at);
+
   /// Keeps [release]: the outlines first, so a kept manifest never names
-  /// outlines that are not there.
+  /// outlines that are not there. A release that brings no outlines file has
+  /// the one kept already.
   Future<void> save(LakePackRelease release) async {
     await root.create(recursive: true);
-    await _write(_outlines, release.outlinesSource);
+    final outlines = release.outlinesSource;
+    if (outlines != null) await _write(_outlines, outlines);
     await _write(_manifest, utf8.encode(release.manifestSource));
   }
 

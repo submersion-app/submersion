@@ -37,7 +37,7 @@ final lakePackRetryIntervalProvider = Provider<Duration>(
 
 /// How long a fetch that answered (a release, or none published) stands
 /// before the release is asked for again, so an app left open for days still
-/// picks up a corrected lake.
+/// picks up a corrected lake. Counted across restarts, by the kept copy.
 final lakePackRecheckIntervalProvider = Provider<Duration>(
   (ref) => const Duration(days: 1),
 );
@@ -72,6 +72,10 @@ class LakeCoverageNotifier extends AsyncNotifier<LakeLocator?> {
   /// What this notifier last made the process-wide coverage.
   LakeLocator? _published;
 
+  /// The release the device keeps, which a fetch need not bring again; null
+  /// while none is kept.
+  KnownLakePack? _kept;
+
   @override
   Future<LakeLocator?> build() async {
     if (kIsWeb) return null;
@@ -84,9 +88,12 @@ class LakeCoverageNotifier extends AsyncNotifier<LakeLocator?> {
     });
     LakePackRelease? kept;
     try {
-      kept = await (await ref.read(
-        lakePackCoverageStoreProvider.future,
-      ))?.load();
+      final store = await ref.read(lakePackCoverageStoreProvider.future);
+      kept = await store?.load();
+      if (kept != null) {
+        _kept = (manifest: kept.manifest, outlines: kept.outlines);
+        _answeredAt ??= _keptAnswer(await store?.answeredAt());
+      }
     } on Object catch (e) {
       // No kept coverage on this device: the next fetch brings it.
       _log.warning('Kept lake pack coverage unavailable', error: e);
@@ -96,6 +103,23 @@ class LakeCoverageNotifier extends AsyncNotifier<LakeLocator?> {
     return locator;
   }
 
+  /// The kept release's last answer as [_answeredAt]. Not one from the
+  /// future (the clock was set back since), which would put the checks off
+  /// until then, nor in a build that reads a pack of its own: that one is
+  /// rebuilt between two starts.
+  static DateTime? _keptAnswer(DateTime? at) =>
+      const bool.hasEnvironment('LAKE_PACK_MANIFEST_URL') ||
+          at == null ||
+          at.isAfter(DateTime.now())
+      ? null
+      : at;
+
+  /// Whether the release answered recently enough not to be asked for again.
+  bool get _answered => _within(_answeredAt, lakePackRecheckIntervalProvider);
+
+  bool _within(DateTime? at, Provider<Duration> wait) =>
+      at != null && DateTime.now().difference(at) < ref.read(wait);
+
   /// Fetches the published release in the background, unless it answered
   /// within [lakePackRecheckIntervalProvider] or a failed fetch is more
   /// recent than [lakePackRetryIntervalProvider]. Returns at once.
@@ -103,14 +127,10 @@ class LakeCoverageNotifier extends AsyncNotifier<LakeLocator?> {
   /// [retryNow] skips the wait after a failed or refused fetch: for a
   /// screen whose diver asked for the lakes, or tapped retry.
   void refreshIfDue({bool retryNow = false}) {
-    if (kIsWeb || _running != null) return;
-    final now = DateTime.now();
-    bool within(DateTime? at, Provider<Duration> wait) =>
-        at != null && now.difference(at) < ref.read(wait);
-    if (within(_answeredAt, lakePackRecheckIntervalProvider)) return;
+    if (kIsWeb || _running != null || _answered) return;
     if (!retryNow &&
-        (within(_refusedAt, lakePackRecheckIntervalProvider) ||
-            within(_failedAt, lakePackRetryIntervalProvider))) {
+        (_within(_refusedAt, lakePackRecheckIntervalProvider) ||
+            _within(_failedAt, lakePackRetryIntervalProvider))) {
       return;
     }
     _running = _check();
@@ -152,22 +172,37 @@ class LakeCoverageNotifier extends AsyncNotifier<LakeLocator?> {
   });
 
   Future<void> _refresh() async {
-    // The kept copy first, so it never replaces a fetched release.
+    // The kept copy first, so it never replaces a fetched release. It may
+    // also say that the release answered recently, before this start.
     await future;
+    if (!ref.mounted || _answered) return;
     try {
-      final release = await ref.read(lakePackClientProvider).fetchRelease();
+      final known = _kept;
+      final release = await ref
+          .read(lakePackClientProvider)
+          .fetchRelease(known: known);
       if (release == null) {
         await _absentOnce('nothing published');
         return;
       }
-      _answeredAt = DateTime.now();
+      final answeredAt = _answeredAt = DateTime.now();
       _absentSince = null;
-      final locator = _locatorOf(release);
-      _publish(locator);
+      // The release known already is not published again: every map and
+      // terrain that watches the coverage would start over for nothing.
+      final unchanged =
+          release.outlinesSource == null && release.manifest == known?.manifest;
+      if (!unchanged) _publish(_locatorOf(release));
       try {
-        await (await ref.read(
-          lakePackCoverageStoreProvider.future,
-        ))?.save(release);
+        final store = await ref.read(lakePackCoverageStoreProvider.future);
+        if (unchanged) {
+          await store?.confirm(answeredAt);
+        } else if (store != null) {
+          // Nothing counts as kept while the files are being replaced, nor
+          // after that failed: the next fetch then brings all of it.
+          _kept = null;
+          await store.save(release);
+          _kept = (manifest: release.manifest, outlines: release.outlines);
+        }
       } on Object catch (e) {
         _log.warning('Could not keep the lake pack coverage', error: e);
       }
@@ -223,6 +258,7 @@ class LakeCoverageNotifier extends AsyncNotifier<LakeLocator?> {
   /// The pack is gone or unusable: no coverage, here or on the device.
   Future<void> _forget(String why) async {
     _log.warning('Lake pack $why');
+    _kept = null;
     _publish(null);
     try {
       await (await ref.read(lakePackCoverageStoreProvider.future))?.clear();
