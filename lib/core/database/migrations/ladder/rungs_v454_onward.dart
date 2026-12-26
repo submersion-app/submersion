@@ -194,11 +194,19 @@ extension RungsFromV454 on AppDatabase {
     if (from < 640) await _assertUndatedCoursesSchema();
     if (from < 640) await reportProgress();
 
-    // v641 (issue #5786): diver_health_measurements, the provenance retained
+    // v650 (issue #5660): dive_centers.whatsapp, a center's WhatsApp number.
+    // Nullable, no backfill, re-asserted in beforeOpen. The floor moves to
+    // 650: an older reader would drop the number and later publish it as
+    // null. Numbered 650: main is at 640, and open #5975 claims 630.
+    if (from < 650) await _assertDiveCenterWhatsappColumn();
+    if (from < 650) await reportProgress();
+
+    // v680 (issue #5786): diver_health_measurements, the provenance retained
     // for body measurements imported from Apple Health. The table is additive
-    // and local to a diver; the compatibility floor is already 640 because
-    // v640 changed the course schema. v642 remains reserved for #6048.
-    if (from < 641) await _assertDiverHealthMeasurementsTable();
-    if (from < 641) await reportProgress();
+    // and local to a diver; the compatibility floor is already 650 because
+    // v650 changed the synced dive-center schema. #6166 holds v660, 670 is
+    // intentionally skipped, and v690 remains reserved for #6048.
+    if (from < 680) await _assertDiverHealthMeasurementsTable();
+    if (from < 680) await reportProgress();
   }
 }

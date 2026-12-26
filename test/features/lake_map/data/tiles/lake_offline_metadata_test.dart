@@ -52,6 +52,15 @@ void main() {
     expect(back.prototype, isTrue);
   });
 
+  test('keeps every country of a border lake', () {
+    final border = water.copyWith(otherCountries: ['DE', 'AT']);
+    final back = LakePackManifest.parse(
+      encodeLakeOfflineMetadata(manifest, border),
+    );
+    expect(back.waters.single.countries, ['CH', 'DE', 'AT']);
+    expect(back.waters, [border]);
+  });
+
   test('keeps only the sources the water credits', () {
     final back = LakePackManifest.parse(
       encodeLakeOfflineMetadata(manifest, water),

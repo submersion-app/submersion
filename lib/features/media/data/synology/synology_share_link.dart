@@ -38,6 +38,21 @@ class SynologyShareLink {
   /// Identifies the share across hosts and codes, for caches keyed by share.
   String get key => '$origin|$pathPrefix|$code';
 
+  /// Identifies the NAS without the share: every album shared from it lists
+  /// an item under the same id, so this plus an item id names one photo
+  /// across albums (issue #5983). Without [pathPrefix]: the web client adds
+  /// `/photo` depending on where the link was copied from, and both forms
+  /// reach the same albums.
+  String get nasKey => '$origin';
+
+  /// What the API URLs built for the albums of this NAS start with, with
+  /// and without the `/photo` prefix, for a coarse lookup that [nasKey]
+  /// then confirms.
+  List<String> get apiUrlPrefixes => [
+    for (final prefix in const ['', '/photo'])
+      origin.replace(path: '$prefix$_entryPath').toString(),
+  ];
+
   /// The endpoint every API call goes to.
   Uri get apiUri => origin.replace(path: '$pathPrefix$_entryPath');
 
@@ -151,6 +166,15 @@ class SynologyShareLink {
   static bool isStream(Uri stored) =>
       tryParseApiUri(stored) != null &&
       stored.queryParameters['api'] == 'SYNO.Foto.Streaming';
+
+  /// Whether the share behind a stored URL lets the item's original be had:
+  /// false for a rendition of a photo and for a video of a share that
+  /// allows no downloads. A live photo is stored as a rendition in every
+  /// album, so it compares equal.
+  static bool offersOriginal(Uri stored) =>
+      tryParseApiUri(stored) != null &&
+      stored.queryParameters['api'] != 'SYNO.Foto.Thumbnail' &&
+      stored.queryParameters['dl'] != '0';
 
   /// The original file of the item a stored URL points at, for playing a
   /// video in full quality instead of its conversion; null when [stored] is

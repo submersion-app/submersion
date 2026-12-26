@@ -400,7 +400,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 641;
+  static const int currentSchemaVersion = 680;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -667,7 +667,14 @@ class AppDatabase extends _$AppDatabase {
   /// so storing a planned course without a date fails there. Those peers are
   /// held until they update. Their own payloads still arrive here and decode
   /// cleanly: they always carry a date.
-  static const int minimumCompatibleSchemaVersion = 640;
+  ///
+  /// Raised 640 -> 650 by a dive center's WhatsApp number (#5660): v650 adds
+  /// the synced column dive_centers.whatsapp, where null is none. A peer
+  /// below 650 would drop it and later erase it on every device, as with
+  /// the affiliation numbers above, so it is held until it updates. Its own
+  /// payloads still arrive here and decode cleanly: a missing key keeps this
+  /// device's number.
+  static const int minimumCompatibleSchemaVersion = 650;
 
   /// Every schema version that has a migration block in onUpgrade.
   /// Used to calculate progress step counts. When adding a new migration,
@@ -2325,10 +2332,15 @@ class AppDatabase extends _$AppDatabase {
     // it. Renumbered from 541 as main passed it: a database past a rung
     // never runs it. Numbered 640: this migration is now part of main.
     640,
-    // v641: Apple Health body-measurement provenance rows (issue #5786).
-    // Additive and local to a diver; the compatibility floor is already 640
-    // because v640 changed the course schema. v642 remains reserved for #6048.
-    641,
+    // v650: dive_centers.whatsapp, a center's WhatsApp number (issue #5660).
+    // A synced column, and the floor moves to it. Numbered 650: main holds
+    // 640, and open #5975 claims 630.
+    650,
+    // v680 (issue #5786): Apple Health body-measurement provenance rows.
+    // Additive and local to a diver; the compatibility floor is already 650
+    // because v650 changed the synced dive-center schema. #6166 holds v660,
+    // 670 is intentionally skipped, and v690 remains reserved for #6048.
+    680,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

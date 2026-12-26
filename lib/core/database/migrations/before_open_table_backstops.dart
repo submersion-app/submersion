@@ -248,7 +248,7 @@ extension TableBackstopsFromV217 on AppDatabase {
     // #5287; idempotent, the rebuild is skipped once both are nullable).
     await _assertUndatedTripsSchema();
 
-    // v472 backstop: normalized Apple Health body measurements (issue #5786).
+    // v680 backstop: normalized Apple Health body measurements (issue #5786).
     await _assertDiverHealthMeasurementsTable();
   }
 }

@@ -1144,6 +1144,9 @@ class UddfExportBuilders {
                         if (center.phone != null) {
                           builder.element('phone', nest: center.phone);
                         }
+                        if (center.whatsapp != null) {
+                          builder.element('whatsapp', nest: center.whatsapp);
+                        }
                         if (center.email != null) {
                           builder.element('email', nest: center.email);
                         }
