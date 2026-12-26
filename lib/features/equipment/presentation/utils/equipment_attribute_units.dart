@@ -233,8 +233,6 @@ String formatAttributeValue(
     case AttributeKind.date:
       return attr.valueNum == null
           ? ''
-          : units.formatDate(
-              DateTime.fromMillisecondsSinceEpoch(attr.valueNum!.toInt()),
-            );
+          : units.formatDate(def.dateOfNumber(attr.valueNum!));
   }
 }

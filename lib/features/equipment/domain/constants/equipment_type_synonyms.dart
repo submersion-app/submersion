@@ -72,5 +72,6 @@ const Map<EquipmentType, List<String>> kEquipmentTypeSynonyms = {
   EquipmentType.bag: ['gear bag', 'dry bag', 'mesh bag', 'backpack'],
   EquipmentType.o2Cell: ['oxygen sensor', 'oxygen cell'],
   EquipmentType.battery: ['accumulator', 'rechargeable'],
+  EquipmentType.fillCard: ['air card', 'gas card', 'punch card'],
   EquipmentType.other: ['misc'],
 };

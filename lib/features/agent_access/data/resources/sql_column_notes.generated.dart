@@ -329,6 +329,8 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'end_pressure': 'bar',
     'equipment_id': 'The cylinder\'s gear item, written by the transmitter registry',
     'extra_regulator_ids': 'the regulators on this cylinder after the first, a JSON array of equipment ids (tank_extra_regulators.dart)',
+    'fill_card_fills': 'how many fills the tank took from fillCardId, one or more',
+    'fill_card_id': 'the prepaid fill card this tank was filled from, an equipment row of type fillCard',
     'hand_set_fields': 'the cylinder values the diver set by hand, kept on re-parse',
     'passport_id': 'the passport id of the tagged cylinder this tank was filled from, set when the diver scanned a tag or picked a cylinder that has one',
     'preset_name': 'preset name (e.g., \'al80\', \'hp100\')',

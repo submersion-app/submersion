@@ -399,7 +399,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 670;
+  static const int currentSchemaVersion = 690;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -673,7 +673,17 @@ class AppDatabase extends _$AppDatabase {
   /// the affiliation numbers above, so it is held until it updates. Its own
   /// payloads still arrive here and decode cleanly: a missing key keeps this
   /// device's number.
-  static const int minimumCompatibleSchemaVersion = 650;
+  ///
+  /// Raised 650 -> 690 by fill cards (#6093): v690 adds the synced columns
+  /// dive_tanks.fill_card_id and fill_card_fills, where null is no card. A
+  /// peer below 690 drops them. Once that peer upgrades, both are null
+  /// there, and its next edit of the tank publishes explicit nulls, which
+  /// the merge applies as real values (only an omitted key is refilled from
+  /// the local row), taking the fills off the card on every device. Peers
+  /// below 690 are held until they update. Their own payloads still arrive
+  /// here and decode cleanly: a missing key keeps this device's link, or is
+  /// none for a tank new here.
+  static const int minimumCompatibleSchemaVersion = 690;
 
   /// Every schema version that has a migration block in onUpgrade.
   /// Used to calculate progress step counts. When adding a new migration,
@@ -2341,6 +2351,10 @@ class AppDatabase extends _$AppDatabase {
     // move. Renumbered from 464 as main passed it; numbered 670: main holds
     // 650, and open pull requests claim up to 660.
     670,
+    // v690: dive_tanks.fill_card_id and fill_card_fills, the fill card a tank
+    // was filled from (issue #6093). Synced columns, and the floor moves to
+    // it. Numbered 690: main holds 670, and open #6045 claims 680.
+    690,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

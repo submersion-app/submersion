@@ -19,6 +19,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/ed
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_gas_switch_sitting.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tank_gas_switches.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tank_regulator_gear.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tank_fill_cards.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tank_rules.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tank_series_exchange.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tanks_fields.dart';
@@ -148,6 +149,10 @@ class _DiveTanksCardEditorState extends ConsumerState<DiveTanksCardEditor> {
         updated.id,
         none: updated.tripCylinderId == null,
       );
+    }
+    // Taken off by hand: not offered straight back.
+    if (before.fillCardId != null && updated.fillCardId == null) {
+      declineFillCard(_session, updated.id);
     }
     final after = [for (final t in tanks) t.id == updated.id ? updated : t];
     setTanks(_session, after);
@@ -483,6 +488,8 @@ class _DiveTanksCardEditorState extends ConsumerState<DiveTanksCardEditor> {
         .firstOrNull
         ?.id;
     final suggested = suggestedTankIds(_session);
+    final fillCards = watchFillCardChoices(ref, _session);
+    final declinedCards = declinedFillCardTanks(_session);
     final generation = (
       tankRowsGeneration(_session),
       _followed.generationOf(_session),
@@ -504,6 +511,12 @@ class _DiveTanksCardEditorState extends ConsumerState<DiveTanksCardEditor> {
             primarySourceId: primarySourceId,
           ),
           suggested: suggested.contains(tank.id),
+          fillCards: fillCards,
+          offerFillCard: !declinedCards.contains(tank.id),
+          // The session keeps the note without a tick: nothing on the dive
+          // changed.
+          onFillCardDeclined: () =>
+              setState(() => declineFillCard(_session, tank.id)),
           diveId: dive.id,
           diveMode: mode,
           diveDate: dive.effectiveEntryTime,

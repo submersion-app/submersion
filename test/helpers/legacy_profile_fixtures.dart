@@ -98,8 +98,21 @@ void createLegacyProfileTables(sqlite3.Database rawDb) {
   ''');
 }
 
+/// Creates a stub of the equipment table that a tank's fill_card_id (v690)
+/// references, when [rawDb] is a connection [AppDatabase] has opened: foreign
+/// keys are on there, and SQLite refuses a tank while the table is missing.
+/// Does nothing before an open, whose rungs would take the stub for a real
+/// table and upgrade it.
+void createTankCardParent(sqlite3.Database rawDb) {
+  if (rawDb.select('PRAGMA foreign_keys').first.values.first != 1) return;
+  rawDb.execute(
+    'CREATE TABLE IF NOT EXISTS equipment (id TEXT NOT NULL PRIMARY KEY)',
+  );
+}
+
 /// Two dives, two computers, two data sources, two tanks.
 void seedParents(sqlite3.Database rawDb) {
+  createTankCardParent(rawDb);
   rawDb.execute("INSERT INTO dives (id) VALUES ('d1'), ('d2')");
   rawDb.execute("INSERT INTO dive_computers (id) VALUES ('c1'), ('c2')");
   rawDb.execute(

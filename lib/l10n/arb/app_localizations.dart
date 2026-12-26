@@ -19298,6 +19298,36 @@ abstract class AppLocalizations {
   /// **'Suggested from the trip\'s full cylinders'**
   String get diveLog_tank_tripCylinderSuggested;
 
+  /// No description provided for @diveLog_tank_fillCardNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get diveLog_tank_fillCardNone;
+
+  /// Offers a prepaid fill card for a cylinder (issue #6093). fills is equipment_fillCard_left or equipment_fillCard_used.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {card}? ({fills})'**
+  String diveLog_tank_fillCardSuggest(String card, String fills);
+
+  /// No description provided for @diveLog_tank_fillCardLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill card: {card}'**
+  String diveLog_tank_fillCardLine(String card);
+
+  /// No description provided for @diveLog_detail_label_fillsFromCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Fills from cards'**
+  String get diveLog_detail_label_fillsFromCards;
+
+  /// No description provided for @diveLog_fillCard_fillCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} fill} other{{count} fills}}'**
+  String diveLog_fillCard_fillCount(int count);
+
   /// No description provided for @diveLog_tissue_title.
   ///
   /// In en, this message translates to:
@@ -24873,6 +24903,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Battery'**
   String get enum_equipmentType_battery;
+
+  /// No description provided for @enum_equipmentType_fillCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill card'**
+  String get enum_equipmentType_fillCard;
+
+  /// What is left on a prepaid card of cylinder fills (issue #6093)
+  ///
+  /// In en, this message translates to:
+  /// **'{left} of {capacity} left'**
+  String equipment_fillCard_left(int left, int capacity);
+
+  /// No description provided for @equipment_fillCard_used.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} used'**
+  String equipment_fillCard_used(int count);
+
+  /// No description provided for @equipment_fillCard_usedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Used up'**
+  String get equipment_fillCard_usedUp;
+
+  /// No description provided for @equipment_fillCard_usedUpOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Used up, {count} over'**
+  String equipment_fillCard_usedUpOver(int count);
+
+  /// No description provided for @equipment_fillCard_expired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired {date}'**
+  String equipment_fillCard_expired(String date);
+
+  /// No description provided for @equipment_fillCard_addFill.
+  ///
+  /// In en, this message translates to:
+  /// **'One more fill'**
+  String get equipment_fillCard_addFill;
+
+  /// No description provided for @equipment_fillCard_removeFill.
+  ///
+  /// In en, this message translates to:
+  /// **'One fewer fill'**
+  String get equipment_fillCard_removeFill;
+
+  /// Title of the section on a prepaid fill card's page (issue #6093)
+  ///
+  /// In en, this message translates to:
+  /// **'Fills'**
+  String get equipment_fillCard_sectionTitle;
+
+  /// No description provided for @equipment_fillCard_fillsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Fills left'**
+  String get equipment_fillCard_fillsLeft;
+
+  /// No description provided for @equipment_fillCard_usedOnDives.
+  ///
+  /// In en, this message translates to:
+  /// **'Used on dives'**
+  String get equipment_fillCard_usedOnDives;
+
+  /// No description provided for @equipment_fillCard_pricePerFill.
+  ///
+  /// In en, this message translates to:
+  /// **'Price per fill'**
+  String get equipment_fillCard_pricePerFill;
+
+  /// No description provided for @equipment_fillCard_divesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dives on this card'**
+  String get equipment_fillCard_divesTitle;
+
+  /// No description provided for @equipment_fillCard_otherProfiles.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} fill on other profiles\' dives} other{{count} fills on other profiles\' dives}}'**
+  String equipment_fillCard_otherProfiles(int count);
 
   /// No description provided for @enum_equipmentType_computer.
   ///
@@ -42397,6 +42511,12 @@ abstract class AppLocalizations {
   /// **'The cylinder this one is paired with'**
   String get equipmentDetailSection_twinSet_description;
 
+  /// No description provided for @equipmentDetailSection_fills_description.
+  ///
+  /// In en, this message translates to:
+  /// **'What is left on a fill card'**
+  String get equipmentDetailSection_fills_description;
+
   /// No description provided for @equipmentDetailSection_serviceClocks_description.
   ///
   /// In en, this message translates to:
@@ -48957,6 +49077,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Extra regulators'**
   String get settings_conflict_field_extraRegulatorIds;
+
+  /// No description provided for @settings_conflict_field_fillCardFills.
+  ///
+  /// In en, this message translates to:
+  /// **'Fills from card'**
+  String get settings_conflict_field_fillCardFills;
 
   /// No description provided for @settings_conflict_field_shoreSwimM.
   ///
@@ -74480,6 +74606,30 @@ abstract class AppLocalizations {
   /// **'Rechargeable'**
   String get attrLabel_rechargeable;
 
+  /// No description provided for @attrLabel_fill_capacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Fills'**
+  String get attrLabel_fill_capacity;
+
+  /// No description provided for @attrLabel_fill_gas_kind.
+  ///
+  /// In en, this message translates to:
+  /// **'Gas'**
+  String get attrLabel_fill_gas_kind;
+
+  /// No description provided for @attrLabel_other_fills_used.
+  ///
+  /// In en, this message translates to:
+  /// **'Other fills used'**
+  String get attrLabel_other_fills_used;
+
+  /// No description provided for @attrLabel_expires_on.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires'**
+  String get attrLabel_expires_on;
+
   /// No description provided for @attrLabel_battery_type.
   ///
   /// In en, this message translates to:
@@ -75697,6 +75847,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Lithium (non-rechargeable)'**
   String get attrChoice_battery_type_lithium_primary;
+
+  /// No description provided for @attrChoice_fill_gas_kind_air.
+  ///
+  /// In en, this message translates to:
+  /// **'Air'**
+  String get attrChoice_fill_gas_kind_air;
+
+  /// No description provided for @attrChoice_fill_gas_kind_nitrox.
+  ///
+  /// In en, this message translates to:
+  /// **'Nitrox'**
+  String get attrChoice_fill_gas_kind_nitrox;
+
+  /// No description provided for @attrChoice_fill_gas_kind_trimix.
+  ///
+  /// In en, this message translates to:
+  /// **'Trimix'**
+  String get attrChoice_fill_gas_kind_trimix;
+
+  /// No description provided for @attrChoice_fill_gas_kind_any.
+  ///
+  /// In en, this message translates to:
+  /// **'Any gas'**
+  String get attrChoice_fill_gas_kind_any;
 
   /// No description provided for @attrChoice_motor_type_brushless.
   ///

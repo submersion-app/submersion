@@ -208,5 +208,13 @@ extension RungsFromV454 on AppDatabase {
     // past a rung never runs it.
     if (from < 670) await _assertCcrAscentSetpointStageColumns();
     if (from < 670) await reportProgress();
+
+    // v690 (issue #6093): dive_tanks.fill_card_id and fill_card_fills, the
+    // prepaid fill card a tank was filled from and how many fills it took.
+    // Nullable, no backfill, re-asserted in beforeOpen. The floor moves to
+    // 690: an older reader would drop the link and later publish it as
+    // null. Numbered 690: main holds 670, and open #6045 claims 680.
+    if (from < 690) await _assertFillCardLinkSchema();
+    if (from < 690) await reportProgress();
   }
 }

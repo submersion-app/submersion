@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/fill_card_rules.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_editor.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/tank_fill_card_picker.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_enum_display.dart';
@@ -30,6 +33,9 @@ class TankRow extends StatefulWidget {
     this.tripCylinderStates,
     this.takenTripCylinderIds = const {},
     this.suggested = false,
+    this.fillCards,
+    this.offerFillCard = true,
+    this.onFillCardDeclined,
     this.diveId,
     this.diveMode = DiveMode.oc,
     this.diveDate,
@@ -58,6 +64,16 @@ class TankRow extends StatefulWidget {
 
   /// Forwarded to [TankEditor.suggested].
   final bool suggested;
+
+  /// Forwarded to [TankEditor.fillCards]; also names the linked card on the
+  /// closed row, and gives the one offered.
+  final FillCardChoices? fillCards;
+
+  /// Whether a card may be offered; false once the diver has declined one.
+  final bool offerFillCard;
+
+  /// The diver dismissed the offer.
+  final VoidCallback? onFillCardDeclined;
 
   /// Forwarded to [TankEditor.diveId].
   final String? diveId;
@@ -123,6 +139,47 @@ class _TankRowState extends State<TankRow> {
     );
   }
 
+  /// The card the tank is linked to, on the closed row.
+  Widget? _fillCardLine(BuildContext context, ThemeData theme) {
+    final linked = widget.tank.fillCardId;
+    final card = widget.fillCards?.cards
+        .where((c) => c.id == linked)
+        .firstOrNull;
+    if (card == null || !widget.tank.role.isCylinder) return null;
+    final l10n = context.l10n;
+    return Text(
+      fillCardTankLine(l10n, card.name, widget.tank.fillCardFills),
+      style: theme.textTheme.bodySmall!.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+      ),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
+  }
+
+  /// The card offered for the tank, open or closed: a downloaded dive's
+  /// cylinders are closed, and the diver need not open one to take it.
+  Widget? _fillCardSuggestion() {
+    final choices = widget.fillCards;
+    if (choices == null || !widget.offerFillCard) return null;
+    final card = suggestedFillCard(
+      tank: widget.tank,
+      diveDate: widget.diveDate ?? DateTime.now(),
+      cards: [
+        for (final card in choices.cards)
+          if (!choices.keptBy.containsKey(card.id)) card,
+      ],
+      usages: choices.usages,
+    );
+    if (card == null) return null;
+    return TankFillCardSuggestion(
+      card: card,
+      usage: choices.usages[card.id]!,
+      onUse: () => widget.onChanged(tankFilledFrom(widget.tank, card)),
+      onDismiss: widget.onFillCardDeclined,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -147,12 +204,21 @@ class _TankRowState extends State<TankRow> {
               tripCylinderStates: widget.tripCylinderStates,
               takenTripCylinderIds: widget.takenTripCylinderIds,
               suggested: widget.suggested,
+              fillCards: widget.fillCards,
               diveId: widget.diveId,
               diveMode: widget.diveMode,
               diveDate: widget.diveDate,
               // The outline above frames it (issue #4962).
               framed: false,
             ),
+            if (_fillCardSuggestion() case final suggestion?)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  start: Spacing.s16,
+                  end: Spacing.s4,
+                ),
+                child: suggestion,
+              ),
             Align(
               alignment: Alignment.centerRight,
               child: TextButton(
@@ -199,6 +265,8 @@ class _TankRowState extends State<TankRow> {
                     overflow: TextOverflow.ellipsis,
                   ),
                   ?_tripCylinderLine(context, theme),
+                  ?_fillCardLine(context, theme),
+                  ?_fillCardSuggestion(),
                 ],
               ),
             ),

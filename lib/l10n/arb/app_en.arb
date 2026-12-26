@@ -7013,6 +7013,36 @@
   "diveLog_tank_tripCylinderNone": "None",
   "diveLog_tank_tripCylinderMissing": "No longer on this trip",
   "diveLog_tank_tripCylinderSuggested": "Suggested from the trip's full cylinders",
+  "diveLog_tank_fillCardNone": "None",
+  "diveLog_tank_fillCardSuggest": "Use {card}? ({fills})",
+  "@diveLog_tank_fillCardSuggest": {
+    "description": "Offers a prepaid fill card for a cylinder (issue #6093). fills is equipment_fillCard_left or equipment_fillCard_used.",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      },
+      "fills": {
+        "type": "String"
+      }
+    }
+  },
+  "diveLog_tank_fillCardLine": "Fill card: {card}",
+  "@diveLog_tank_fillCardLine": {
+    "placeholders": {
+      "card": {
+        "type": "String"
+      }
+    }
+  },
+  "diveLog_detail_label_fillsFromCards": "Fills from cards",
+  "diveLog_fillCard_fillCount": "{count, plural, one{{count} fill} other{{count} fills}}",
+  "@diveLog_fillCard_fillCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "diveLog_tissue_title": "Tissue Loading",
   "diveLog_tissue_viewMenuTooltip": "Chart view",
   "diveLog_tooltip_avgCalculated": "(avg, calculated)",
@@ -9792,6 +9822,62 @@
   "enum_equipmentType_dpv": "DPV",
   "enum_equipmentType_o2Cell": "O2 cell",
   "enum_equipmentType_battery": "Battery",
+  "enum_equipmentType_fillCard": "Fill card",
+  "equipment_fillCard_left": "{left} of {capacity} left",
+  "@equipment_fillCard_left": {
+    "description": "What is left on a prepaid card of cylinder fills (issue #6093)",
+    "placeholders": {
+      "left": {
+        "type": "int"
+      },
+      "capacity": {
+        "type": "int"
+      }
+    }
+  },
+  "equipment_fillCard_used": "{count} used",
+  "@equipment_fillCard_used": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "equipment_fillCard_usedUp": "Used up",
+  "equipment_fillCard_usedUpOver": "Used up, {count} over",
+  "@equipment_fillCard_usedUpOver": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "equipment_fillCard_expired": "Expired {date}",
+  "@equipment_fillCard_expired": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "equipment_fillCard_addFill": "One more fill",
+  "equipment_fillCard_removeFill": "One fewer fill",
+  "equipment_fillCard_sectionTitle": "Fills",
+  "@equipment_fillCard_sectionTitle": {
+    "description": "Title of the section on a prepaid fill card's page (issue #6093)"
+  },
+  "equipment_fillCard_fillsLeft": "Fills left",
+  "equipment_fillCard_usedOnDives": "Used on dives",
+  "equipment_fillCard_pricePerFill": "Price per fill",
+  "equipment_fillCard_divesTitle": "Dives on this card",
+  "equipment_fillCard_otherProfiles": "{count, plural, one{{count} fill on other profiles' dives} other{{count} fills on other profiles' dives}}",
+  "@equipment_fillCard_otherProfiles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "enum_equipmentType_computer": "Dive Computer",
   "enum_equipmentType_drysuit": "Drysuit",
   "enum_equipmentType_baselayer": "Base Layer",
@@ -17374,6 +17460,7 @@
   "equipmentDetailSection_location_description": "Where the item is kept, and its recent moves",
   "equipmentDetailSection_passport_description": "Cylinder fills and inspections, or the gear tag",
   "equipmentDetailSection_twinSet_description": "The cylinder this one is paired with",
+  "equipmentDetailSection_fills_description": "What is left on a fill card",
   "equipmentDetailSection_serviceClocks_description": "When the next service is due",
   "equipmentDetailSection_exposure_description": "What the item has been through on your dives",
   "equipmentDetailSection_condition_description": "Condition findings and trends",
@@ -18877,6 +18964,7 @@
   "settings_conflict_field_shallowAscentRate": "Ascent rate between shallow stops",
   "settings_conflict_field_sharedComputerIds": "Shared with computers",
   "settings_conflict_field_extraRegulatorIds": "Extra regulators",
+  "settings_conflict_field_fillCardFills": "Fills from card",
   "settings_conflict_field_shoreSwimM": "Shore swim",
   "settings_conflict_field_shoreWalkM": "Shore walk",
   "settings_conflict_field_shortName": "Short name",
@@ -29198,6 +29286,10 @@
     "description": "Label of the field and row saying where gear the diver does not own came from: the dive center, friend or test event it was rented, borrowed or tried from."
   },
   "attrLabel_rechargeable": "Rechargeable",
+  "attrLabel_fill_capacity": "Fills",
+  "attrLabel_fill_gas_kind": "Gas",
+  "attrLabel_other_fills_used": "Other fills used",
+  "attrLabel_expires_on": "Expires",
   "attrLabel_battery_type": "Battery",
   "attrLabel_battery_capacity_wh": "Battery capacity (Wh)",
   "attrLabel_motor_type": "Motor",
@@ -29443,6 +29535,10 @@
   "attrChoice_battery_type_lead_acid": "Lead-acid",
   "attrChoice_battery_type_alkaline": "Alkaline",
   "attrChoice_battery_type_lithium_primary": "Lithium (non-rechargeable)",
+  "attrChoice_fill_gas_kind_air": "Air",
+  "attrChoice_fill_gas_kind_nitrox": "Nitrox",
+  "attrChoice_fill_gas_kind_trimix": "Trimix",
+  "attrChoice_fill_gas_kind_any": "Any gas",
   "attrChoice_motor_type_brushless": "Brushless",
   "attrChoice_motor_type_brushed": "Brushed",
   "attrChoice_sleeve_length_short": "Short",
