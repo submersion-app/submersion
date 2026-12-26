@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:io';
 
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -154,6 +156,34 @@ void main() {
         );
       });
     }
+  });
+
+  test('an original answered too late is let go unread (issue #6158)', () {
+    fakeAsync((async) {
+      final answer = Completer<http.StreamedResponse>();
+      var cancelled = false;
+      final body = StreamController<List<int>>(
+        onCancel: () => cancelled = true,
+      );
+      Object? failure;
+      unawaited(
+        serverVideoSourceOf((
+          smaller: Uri.parse('https://nas.example.com/small'),
+          original: Uri.parse('https://nas.example.com/original'),
+          headersFor: (_) async => const <String, String>{},
+          client: MockClient.streaming((_, _) => answer.future),
+        ), VideoVersion.original).then<void>(
+          (_) {},
+          onError: (Object e) => failure = e,
+        ),
+      );
+      async.elapse(const Duration(minutes: 2));
+      expect(failure, isA<TimeoutException>());
+
+      answer.complete(http.StreamedResponse(body.stream, 200));
+      async.flushMicrotasks();
+      expect(cancelled, isTrue);
+    });
   });
 
   test('a reader says whether it reads an original', () async {

@@ -16,6 +16,9 @@ import 'package:video_player_platform_interface/video_player_platform_interface.
 class _FakePlatform extends VideoPlayerPlatform {
   final Set<String> failing = {};
 
+  /// Sources that neither start nor fail.
+  final Set<String> silent = {};
+
   /// Sources whose seek the platform refuses.
   final Set<String> failingSeeks = {};
   final Map<int, StreamController<VideoEvent>> _events = {};
@@ -44,6 +47,7 @@ class _FakePlatform extends VideoPlayerPlatform {
     late final StreamController<VideoEvent> events;
     events = _events[id] = StreamController<VideoEvent>.broadcast(
       onListen: () => scheduleMicrotask(() {
+        if (silent.contains(uri)) return;
         if (failing.contains(uri)) {
           events.addError(
             PlatformException(code: 'VideoError', message: 'cannot decode'),
@@ -281,6 +285,44 @@ void main() {
         expect(platform.playing, contains(id));
       },
     );
+  });
+
+  group('let go while it still opens (issue #6158)', () {
+    test('a stream releases its player at once, and tries no other '
+        'version', () async {
+      final original = _Candidate('original', ServedTier.original);
+      final rendition = _Candidate('rendition', ServedTier.rendition);
+      platform.silent.add('https://store.test/original/1');
+      final opener = openerFor([original, rendition]);
+      final opening = opener.open().timeout(const Duration(seconds: 5));
+      await pumpEventQueue();
+      expect(platform.sources, hasLength(1));
+
+      opener.dispose();
+      await expectLater(opening, throwsA(isA<StateError>()));
+      await Future.wait(releasing);
+      expect(platform.disposed, {1});
+      expect(original.closed, original.opened);
+      expect(rendition.opened, isEmpty);
+    });
+
+    test('so does one that is being reopened', () async {
+      final original = _Candidate('original', ServedTier.original);
+      final rendition = _Candidate('rendition', ServedTier.rendition);
+      final opener = openerFor([original, rendition]);
+      final first = await opener.open();
+      platform.silent.add('https://store.test/original/2');
+      final reopening = opener
+          .reopenAfterError(first)
+          .timeout(const Duration(seconds: 5));
+      await pumpEventQueue();
+
+      opener.dispose();
+      await expectLater(reopening, throwsA(isA<StateError>()));
+      await Future.wait(releasing);
+      expect(platform.disposed, {2});
+      expect(rendition.opened, isEmpty);
+    });
   });
 
   group('watch', () {
@@ -550,11 +592,12 @@ void main() {
         await pumpEventQueue();
         expect(leased, ['bm-1']);
         opener.dispose();
-        expect(released, isEmpty);
-        gate.complete();
-        await opening;
-        await pumpEventQueue();
+        await expectLater(
+          opening.timeout(const Duration(seconds: 5)),
+          throwsA(isA<StateError>()),
+        );
         expect(released, ['/scoped/clip.mp4']);
+        gate.complete();
         // Not held for a dispose that already came.
         opener.dispose();
         await pumpEventQueue();

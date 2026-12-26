@@ -93,6 +93,7 @@ class MediaIdentificationService {
     Future<VideoFileReader?> Function(MediaItem item)? resolveStoredVideo,
     OriginalScanRecord? originalScans,
     bool Function(MediaItem item)? originalPlayable,
+    void Function()? Function(MediaItem item)? holdVideo,
     BackgroundHolds? holds,
     bool Function()? isForeground,
     Duration holdQuiet = const Duration(seconds: 3),
@@ -124,6 +125,7 @@ class MediaIdentificationService {
        _resolveStoredVideo = resolveStoredVideo,
        _originalScans = originalScans,
        _originalPlayable = originalPlayable ?? ((_) => false),
+       _holdVideo = holdVideo ?? ((_) => null),
        _holds = holds,
        _isForeground = isForeground ?? (() => false),
        _holdQuiet = holdQuiet,
@@ -177,6 +179,10 @@ class MediaIdentificationService {
   /// recorded, as it could a shared album's: a scan that is not in the
   /// record may have read it.
   final bool Function(MediaItem) _originalPlayable;
+
+  /// Keeps the file a video is read from here while it is scanned, until
+  /// the answer is called; null for a video nothing would remove.
+  final void Function()? Function(MediaItem) _holdVideo;
 
   /// Videos whose original is being downloaded to be scanned: no scan
   /// nobody asked for starts on them ([OriginalScans.awaitOriginal]).
@@ -828,19 +834,24 @@ class MediaIdentificationService {
       SpeciesItemTiming.current?.step('prepare');
       var putBack = false;
       if (video) {
-        putBack = await _refreshVideo(
-          job,
-          pack,
-          run,
-          stored,
-          undecided,
-          storedEmbeddings,
-          cell: cell,
-          cropsPresent: cropsPresent,
-          embeddingsPresent: embeddingsPresent,
-          madeHere: madeHere,
-          generation: generation,
-        );
+        final release = _holdVideo(item);
+        try {
+          putBack = await _refreshVideo(
+            job,
+            pack,
+            run,
+            stored,
+            undecided,
+            storedEmbeddings,
+            cell: cell,
+            cropsPresent: cropsPresent,
+            embeddingsPresent: embeddingsPresent,
+            madeHere: madeHere,
+            generation: generation,
+          );
+        } finally {
+          release?.call();
+        }
       } else {
         final action = job.fresh
             ? RefreshAction.analyse

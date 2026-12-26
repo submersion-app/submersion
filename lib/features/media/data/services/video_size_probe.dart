@@ -1,6 +1,6 @@
-import 'dart:async';
-
 import 'package:http/http.dart' as http;
+
+import 'package:submersion/features/media/data/services/send_within.dart';
 
 /// A video's length in bytes where the server said, and whether the server
 /// refuses to hand the video out.
@@ -25,11 +25,8 @@ Future<SizeProbe> probeVideoSize(
     final request = http.Request('GET', url)
       ..headers.addAll(headers)
       ..headers['Range'] = 'bytes=0-0';
-    final response = await client.send(request).timeout(timeout);
-    // Never waited on: the headers have said everything there is to know.
-    unawaited(
-      response.stream.listen(null, onError: (_) {}).cancel().catchError((_) {}),
-    );
+    final response = await sendWithin(client, request, timeout);
+    letGoUnread(response);
     return _read(response);
   } on Object {
     return _unknown;

@@ -2,11 +2,13 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:drift/native.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -24,6 +26,7 @@ import 'package:submersion/features/media/presentation/providers/video_playback_
 import 'package:submersion/features/media/presentation/providers/video_quality_settings_providers.dart';
 import 'package:submersion/features/media/presentation/providers/video_version_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
+import 'package:submersion/features/species_id/data/pack/species_pack_store.dart';
 import 'package:submersion/features/species_id/data/repositories/identification_embedding_repository.dart';
 import 'package:submersion/features/species_id/data/services/identification_crop_store.dart';
 import 'package:submersion/features/species_id/data/services/media_identification_service.dart';
@@ -55,6 +58,19 @@ class _Credentials extends Fake implements NetworkCredentialsService {
   Future<Map<String, String>?> headersFor(Uri uri) async => {'Cookie': 'sid=1'};
 }
 
+/// A store with a pack installed.
+class _PackStore extends SpeciesPackStore {
+  _PackStore() : super(supportPath: () async => '/unused', engine: 'fake');
+
+  final _loaded = pack();
+
+  @override
+  Future<InstalledPack?> installed() async => _loaded.pack;
+
+  @override
+  Future<LoadedPack> load(InstalledPack pack) async => _loaded;
+}
+
 /// Hands a test the ref the reader functions take.
 final _refProvider = Provider<Ref>((ref) => ref);
 
@@ -66,6 +82,7 @@ void main() {
   late NetworkVideoCache cache;
   late ScanVideoDownloads downloads;
   late OriginalScanRecord record;
+  late List<Override> overrides;
   late ProviderContainer container;
   late MediaIdentificationService service;
 
@@ -108,24 +125,25 @@ void main() {
       headersFor: (_) async => null,
     );
     downloads = ScanVideoDownloads(root: () async => p.join(dir.path, 'scans'));
+    overrides = [
+      deviceCapabilitiesProvider.overrideWithValue(currentDeviceCapabilities()),
+      networkVideoCacheProvider.overrideWithValue(cache),
+      networkCredentialsServiceProvider.overrideWithValue(_Credentials()),
+      httpClientProvider.overrideWithValue(client),
+      mediaStoreRuntimeProvider.overrideWith((ref) async => null),
+      scanVideoDownloadsProvider.overrideWithValue(downloads),
+      originalScanRecordProvider.overrideWithValue(record),
+      // Never what an automatic scan goes by.
+      scanAtOriginalProvider.overrideWith(
+        (ref) => ScanAtOriginalNotifier.unstored(true),
+      ),
+    ];
     container = ProviderContainer(
       retry: (_, _) => null,
       overrides: [
         // Read by the lane's tests only.
         mediaIdentificationServiceProvider.overrideWith((ref) => service),
-        deviceCapabilitiesProvider.overrideWithValue(
-          currentDeviceCapabilities(),
-        ),
-        networkVideoCacheProvider.overrideWithValue(cache),
-        networkCredentialsServiceProvider.overrideWithValue(_Credentials()),
-        httpClientProvider.overrideWithValue(client),
-        mediaStoreRuntimeProvider.overrideWith((ref) async => null),
-        scanVideoDownloadsProvider.overrideWithValue(downloads),
-        originalScanRecordProvider.overrideWithValue(record),
-        // Never what an automatic scan goes by.
-        scanAtOriginalProvider.overrideWith(
-          (ref) => ScanAtOriginalNotifier.unstored(true),
-        ),
+        ...overrides,
       ],
     );
   });
@@ -281,6 +299,57 @@ void main() {
       expect(await bytes(await smallerCopyReaderOf(ref(), item)), [9]);
       expect(asked, [_smaller]);
     });
+  });
+
+  test('the smaller copy stays in the player\'s cache while it is '
+      'scanned', () async {
+    marineLifeIdEnabled = true;
+    addTearDown(resetMarineLifeIdEnabled);
+    await MediaRepository().createMedia(item);
+    final engine = FakeEngine();
+    final local = LocalCacheDatabase(NativeDatabase.memory());
+    addTearDown(local.close);
+    // With the app's own scan service.
+    final app = ProviderContainer(
+      retry: (_, _) => null,
+      overrides: [
+        visionEngineProvider.overrideWithValue(engine),
+        speciesPackStoreProvider.overrideWithValue(_PackStore()),
+        identificationEmbeddingRepositoryProvider.overrideWithValue(
+          IdentificationEmbeddingRepository(database: local),
+        ),
+        identificationCropStoreProvider.overrideWithValue(
+          IdentificationCropStore(supportPath: () async => dir.path),
+        ),
+        ...overrides,
+      ],
+    );
+    addTearDown(app.dispose);
+    final path = (await cache.fileFor(_smaller))!;
+    await File(path).setLastModified(DateTime(2020));
+    final gate = engine.videoGate = Completer<void>();
+    final scanned = app
+        .read(mediaIdentificationServiceProvider)
+        .request(
+          item,
+          byHand: true,
+          resolveVideo: app.read(smallerCopyReaderProvider),
+        );
+    await waitUntil(() async => engine.detectCalls.isNotEmpty);
+
+    // The player's original arrives, past what its cache may hold.
+    await cache.fileFor(_original);
+    expect(File(path).existsSync(), isTrue);
+
+    engine.videoGate = null;
+    gate.complete();
+    await scanned;
+    final run = await app
+        .read(mediaIdentificationRepositoryProvider)
+        .runFor('m1');
+    expect(run?.scanComplete, isTrue);
+    await cache.fileFor(Uri.parse('https://nas.example.com/next.mp4'));
+    expect(File(path).existsSync(), isFalse);
   });
 
   group('the lane', () {

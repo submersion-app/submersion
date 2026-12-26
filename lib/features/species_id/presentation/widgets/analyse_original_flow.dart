@@ -138,13 +138,19 @@ class VersionScans {
 
   /// Whether analysing it starts over: it has nothing left to do.
   Future<bool> get analysed async {
+    final provider = mediaAnalysisStatusProvider(
+      AnalysisTarget(item, location),
+    );
+    // Held while it answers: the toolbar that shows it is hidden while the
+    // video plays, and let go part way it has no answer.
+    final held = _container.listen(provider, (_, _) {});
     try {
-      final status = await _container.read(
-        mediaAnalysisStatusProvider(AnalysisTarget(item, location)).future,
-      );
+      final status = await _container.read(provider.future);
       return status.state == MediaAnalysisState.analysed;
     } on Object {
       return false;
+    } finally {
+      held.close();
     }
   }
 }

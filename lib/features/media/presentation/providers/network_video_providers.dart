@@ -62,6 +62,25 @@ bool hasPlayableOriginal(MediaItem item) {
       SynologyShareLink.originalFor(uri) != null;
 }
 
+/// Keeps the files [cache] has of [item], in either version, until the answer
+/// is called: a scan comes back to its file for every chunk, and the player
+/// may fetch the other version meanwhile. Null for any other item.
+void Function()? holdNetworkVideo(NetworkVideoCache cache, MediaItem item) {
+  if (!isNetworkVideo(item)) return null;
+  final releases = [
+    for (final url in {
+      networkVideoUrl(item, original: false),
+      networkVideoUrl(item, original: true),
+    })
+      if (url != null) cache.hold(url),
+  ];
+  return () {
+    for (final release in releases) {
+      release();
+    }
+  };
+}
+
 /// The URL [item] plays from: its own, or the original when the diver chose
 /// it and there is one.
 Uri? networkVideoUrl(MediaItem item, {required bool original}) {

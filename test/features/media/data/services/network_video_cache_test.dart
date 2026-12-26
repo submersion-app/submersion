@@ -139,6 +139,30 @@ void main() {
     expect(videos.where((e) => e.path.endsWith('.part')), isEmpty);
   });
 
+  test('an answer that comes too late is let go unread', () async {
+    final answer = Completer<http.StreamedResponse>();
+    var cancelled = false;
+    final body = StreamController<List<int>>(onCancel: () => cancelled = true);
+    addTearDown(() => unawaited(body.close()));
+    final c = NetworkVideoCache(
+      client: MockClient.streaming((_, _) => answer.future),
+      directory: () async => Directory(p.join(dir.path, 'videos')),
+      headersFor: (_) async => null,
+      stallTimeout: const Duration(milliseconds: 20),
+    );
+    expect(await c.fileFor(url), isNull);
+
+    answer.complete(
+      http.StreamedResponse(
+        body.stream,
+        200,
+        headers: {'content-type': 'video/mp4'},
+      ),
+    );
+    await pumpEventQueue();
+    expect(cancelled, isTrue);
+  });
+
   test('a failed transfer leaves nothing behind', () async {
     final c = cache((_) async => throw http.ClientException('down'));
     expect(await c.fileFor(url), isNull);

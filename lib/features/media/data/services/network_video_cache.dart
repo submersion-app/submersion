@@ -11,6 +11,7 @@ import 'package:path/path.dart' as p;
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/media/data/services/cancellable_transfer.dart';
 import 'package:submersion/features/media/data/services/motion_photo.dart';
+import 'package:submersion/features/media/data/services/send_within.dart';
 
 /// Downloads network videos into a directory so the player can open them as
 /// files.
@@ -57,7 +58,7 @@ class NetworkVideoCache {
   final Duration stallTimeout;
 
   Future<http.StreamedResponse> _send(http.Request request) =>
-      _client.send(request).timeout(stallTimeout);
+      sendWithin(_client, request, stallTimeout);
 
   /// [response]'s body, failing once no bytes arrive for [stallTimeout].
   Stream<List<int>> _body(http.StreamedResponse response) =>
@@ -317,7 +318,7 @@ class NetworkVideoCache {
         _send(http.Request('GET', url)..headers.addAll(headers)).then((r) {
           // Answered after a cancel: nobody reads it, so the connection is
           // let go here.
-          if (transfer.cancelled) unawaited(r.stream.listen(null).cancel());
+          if (transfer.cancelled) letGoUnread(r);
           return r;
         }),
       );

@@ -460,9 +460,13 @@ void main() {
       expect(players.source, _playback);
       expect(label('Auto'), findsOneWidget);
       expect(find.text(_failedNotice), findsNothing);
+      // The original stops loading at once, not when it is ready.
+      expect(players.released, {1, 2});
 
-      // The original answering after all is let go again.
+      // Its failing after all opens nothing more.
+      players.refuses = (uri) => uri == _uploaded;
       await act(tester, () async => gate.complete());
+      expect(players.sources, [_playback, _uploaded, _playback]);
       expect(players.released, {1, 2});
       expect(label('Auto'), findsOneWidget);
     });
@@ -510,6 +514,25 @@ void main() {
       });
       expect(players.source, contains(NetworkVideoCache.fileNameOf(_original)));
       expect(label('Original'), findsOneWidget);
+    });
+
+    testWidgets('still downloading from an earlier visit is not taken for '
+        'the smaller copy that loads now', (tester) async {
+      await act(tester, () async => unawaited(cache.fileFor(_original)));
+      await pump(tester, item: _synology, filesAsInTheApp: true);
+      expect(downloads, hasLength(2));
+      expect(cache.isDownloading(_original), isTrue);
+      expect(find.textContaining('Downloading original'), findsNothing);
+      expect(find.text('Play smaller copy'), findsNothing);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+      await arrive(tester);
+      expect(
+        players.source,
+        contains(NetworkVideoCache.fileNameOf(_conversion)),
+      );
+      expect(label('Auto'), findsOneWidget);
+      await act(tester, () async => cache.cancel(_original));
     });
 
     testWidgets('keeps the screen on for as long as its download is '
@@ -620,6 +643,7 @@ void main() {
     expect(players.source, _uploaded);
 
     await act(tester, () => tester.sendKeyEvent(LogicalKeyboardKey.arrowRight));
+    expect(players.released, {1, 2});
     await act(tester, () async {
       players.readyGate = null;
       gate.complete();

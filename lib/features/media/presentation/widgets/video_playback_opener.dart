@@ -110,10 +110,13 @@ class VideoPlaybackOpener {
   Duration _lastPosition = Duration.zero;
   bool _lastPlaying = false;
 
-  /// Set by [dispose]: an address that arrives afterwards is let go at once.
-  bool _disposed = false;
+  /// Completed by [dispose]: an address that arrives afterwards is let go at
+  /// once, and a player still opening is waited for no longer.
+  final _gone = Completer<void>();
+  bool get _disposed => _gone.isCompleted;
 
-  /// An initialised player, or the last candidate's error.
+  /// An initialised player, or the last candidate's error. Throws as soon as
+  /// this is disposed, with the player it was opening released.
   Future<VideoPlayerController> open() async {
     switch (playback) {
       case FilePlayback(:final path, :final bookmarkRef):
@@ -156,6 +159,8 @@ class VideoPlaybackOpener {
           try {
             return await _openCandidate(candidate);
           } on Object catch (e, stack) {
+            // Left: no other version is wanted either.
+            if (_disposed) rethrow;
             lastError = e;
             lastStack = stack;
           }
@@ -249,10 +254,10 @@ class VideoPlaybackOpener {
     return controller;
   }
 
-  /// Lets go of every address still open (relay tickets) and stops
-  /// following the watched player.
+  /// Lets go of every address still open (relay tickets), stops following
+  /// the watched player, and ends an [open] or a reopen under way.
   void dispose() {
-    _disposed = true;
+    if (!_disposed) _gone.complete();
     _unwatch();
     final held = _held;
     _held = null;
@@ -270,11 +275,13 @@ class VideoPlaybackOpener {
     try {
       next = await reopenAfterError(failed);
     } on Object catch (e, stackTrace) {
-      _log.warning(
-        'A streamed video could not be reopened',
-        error: e,
-        stackTrace: stackTrace,
-      );
+      if (!_disposed) {
+        _log.warning(
+          'A streamed video could not be reopened',
+          error: e,
+          stackTrace: stackTrace,
+        );
+      }
     }
     if (_disposed) {
       // The caller let go meanwhile and releases [failed] itself.
@@ -330,13 +337,18 @@ class VideoPlaybackOpener {
   }
 
   /// Initialises [controller] and gives it the opening volume, before
-  /// anything can play it; a [timeout] bounds the initialisation.
+  /// anything can play it; a [timeout] bounds the initialisation. Throws at
+  /// once when this is disposed meanwhile: a slow stream would go on loading
+  /// until it was ready, and a player released before that never says so.
   Future<void> _initialize(
     VideoPlayerController controller, {
     Duration? timeout,
   }) async {
-    final initializing = controller.initialize();
-    await (timeout == null ? initializing : initializing.timeout(timeout));
+    final ready = Future.any<void>([
+      controller.initialize(),
+      _gone.future.then((_) => throw StateError('the opener was disposed')),
+    ]);
+    await (timeout == null ? ready : ready.timeout(timeout));
     final volume = _volume;
     if (volume != null) await controller.setVolume(volume());
   }
@@ -351,8 +363,12 @@ class VideoPlaybackOpener {
         : null;
   }
 
+  /// Closes [url] unless it is closed already: [dispose] closes one whose
+  /// player is still opening, and so does that player's failure after it.
   void _close(StreamCandidate candidate, Uri url) {
-    _open.removeWhere((entry) => entry.$2 == url);
+    final index = _open.indexWhere((entry) => entry.$2 == url);
+    if (index < 0) return;
+    _open.removeAt(index);
     candidate.close(url);
   }
 }

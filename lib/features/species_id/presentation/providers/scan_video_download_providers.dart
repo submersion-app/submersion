@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/storage/cache_location.dart';
+import 'package:submersion/features/media/data/services/send_within.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/domain/value_objects/video_version.dart';
@@ -64,13 +65,13 @@ Future<ScanVideoSource> serverVideoSourceOf(
   };
   final request = http.Request('GET', url)
     ..headers.addAll(await video.headersFor(url));
-  final response = await video.client.send(request).timeout(_stallTimeout);
+  final response = await sendWithin(video.client, request, _stallTimeout);
   final type = response.headers['content-type'];
   if (response.statusCode < 200 ||
       response.statusCode >= 300 ||
       (type != null && (type.contains('json') || type.contains('html')))) {
     // Unread, the answer would hold its connection.
-    unawaited(response.stream.listen(null).cancel());
+    letGoUnread(response);
     // Without the address, which on a share carries what opens it.
     throw http.ClientException('No video: HTTP ${response.statusCode}, $type');
   }

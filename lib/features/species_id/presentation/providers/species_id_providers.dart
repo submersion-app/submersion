@@ -462,6 +462,8 @@ final Provider<MediaIdentificationService> mediaIdentificationServiceProvider =
         resolveStoredVideo: (item) => storedVideoFileOf(ref, item),
         originalScans: ref.watch(originalScanRecordProvider),
         originalPlayable: hasPlayableOriginal,
+        holdVideo: (item) =>
+            holdNetworkVideo(ref.read(networkVideoCacheProvider), item),
         holds: ref.watch(backgroundHoldsProvider),
         isForeground: appInForeground,
         taggedSpecies: identifications.taggedSpecies,

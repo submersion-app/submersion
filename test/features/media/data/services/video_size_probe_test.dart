@@ -123,4 +123,24 @@ void main() {
       (length: null, refused: false),
     );
   });
+
+  test('an answer that comes too late is let go unread', () async {
+    final answer = Completer<http.StreamedResponse>();
+    var cancelled = false;
+    final body = StreamController<List<int>>(onCancel: () => cancelled = true);
+    addTearDown(() => unawaited(body.close()));
+    expect(
+      await probeVideoSize(
+        MockClient.streaming((_, _) => answer.future),
+        url,
+        timeout: const Duration(milliseconds: 10),
+      ),
+      (length: null, refused: false),
+    );
+
+    // The whole video, from a server that ignores the range.
+    answer.complete(reply(200, length: 900, body: body.stream));
+    await pumpEventQueue();
+    expect(cancelled, isTrue);
+  });
 }

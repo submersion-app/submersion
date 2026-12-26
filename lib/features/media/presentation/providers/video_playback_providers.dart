@@ -101,7 +101,7 @@ final videoPlaybackProvider = FutureProvider.family<VideoPlayback, MediaItem>(
     final resolving = ref.keepAlive();
     try {
       // Watches the diver's choice of version, so switching asks again.
-      final version = await playVersionOf(ref, item);
+      final version = await ref.watch(playVersionProvider(item).future);
       // An Immich video streams from its server; nothing is downloaded.
       final immich = await immichStreamPlayback(ref, item, version: version);
       if (immich != null) return immich;

@@ -331,6 +331,9 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
         // as it plays (issue #5492).
         lease: ref.read(videoFileLeaseProvider),
       );
+      // Held before it opens: leaving the video ends a stream still loading.
+      _opener?.dispose();
+      _opener = opener;
       final controller = await opener.open();
       if (!stale()) await _seekToResume(controller);
 
@@ -340,8 +343,6 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
         return;
       }
 
-      _opener?.dispose();
-      _opener = opener;
       setState(() {
         _controller = controller;
         _isInitialized = true;
@@ -362,22 +363,22 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
       if (resume?.play ?? false) unawaited(controller.play());
       opener.watch(controller, onReplaced: _onReplaced);
     } catch (e, stackTrace) {
+      // Left while it loaded, which ends the load too.
+      if (stale()) return;
       _log.warning(
         'Video $mediaId failed to load',
         error: e,
         stackTrace: stackTrace,
       );
-      if (!stale()) {
-        if (openingOriginalFile) {
-          _originalFailed();
-          unawaited(_initializeVideo());
-          return;
-        }
-        setState(() {
-          _error = 'failedToLoadVideo';
-          _isLoading = false;
-        });
+      if (openingOriginalFile) {
+        _originalFailed();
+        unawaited(_initializeVideo());
+        return;
       }
+      setState(() {
+        _error = 'failedToLoadVideo';
+        _isLoading = false;
+      });
     }
   }
 
@@ -471,7 +472,7 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
     // on, or the page sits next to the current one (the viewer's galleries
     // keep a neighbour built with allowImplicitScrolling). Paged further
     // away, the page is disposed and the default applies again.
-    final chosen = ref.watch(chosenVideoVersionProvider(widget.item.id));
+    ref.watch(chosenVideoVersionProvider(widget.item.id));
     // Not while off screen, where no player is open: this page then lets go
     // of it, which clears it.
     final playingVersion = widget.isCurrent
@@ -489,10 +490,14 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
     }
 
     if (_isLoading) {
-      // A shared album's original downloads whole before it plays.
+      // A shared album's original downloads whole before it plays. One still
+      // on its way while the smaller copy loads is not what is waited for.
+      final item = resolved ?? widget.item;
       final original =
-          chosen != VideoVersion.smaller && hasPlayableOriginal(widget.item)
-          ? networkVideoUrl(widget.item, original: true)
+          hasPlayableOriginal(item) &&
+              ref.watch(playVersionProvider(item)).value ==
+                  VideoVersion.original
+          ? networkVideoUrl(item, original: true)
           : null;
       if (original != null || _streamingOriginal) {
         return OriginalDownloadView(

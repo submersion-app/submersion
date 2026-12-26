@@ -141,8 +141,12 @@ final openVideoVersionProvider = StateProvider.family<VideoVersion?, String>(
 );
 
 /// The version [item] plays: the diver's choice, else the default, read as
-/// the video opens. A new choice rebuilds what called this; a new default or
-/// network does not, as the video on screen stays as it is.
+/// the video opens. A new choice asks again; a new default or network does
+/// not, as the video on screen stays as it is.
+final playVersionProvider = FutureProvider.autoDispose
+    .family<VideoVersion, MediaItem>(playVersionOf, retry: (_, _) => null);
+
+/// [playVersionProvider]'s answer.
 Future<VideoVersion> playVersionOf(Ref ref, MediaItem item) async {
   final chosen = ref.watch(chosenVideoVersionProvider(item.id));
   final setting = ref.read(playOriginalsProvider);

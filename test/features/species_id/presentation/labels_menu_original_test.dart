@@ -59,6 +59,9 @@ void main() {
   /// The item the viewer shows, or null when it is closed.
   late ValueNotifier<MediaItem?> shown;
 
+  /// Whether the viewer shows its toolbar, which playing a video hides.
+  late ValueNotifier<bool> toolbar;
+
   final video = testMediaItem(id: 'v1', mediaType: MediaType.video).copyWith(
     sourceType: MediaSourceType.manifestEntry,
     url: _link.streamUri(id: 7, cacheKey: '7_1').toString(),
@@ -73,6 +76,8 @@ void main() {
     playerCache = _PlayerCache();
     shown = ValueNotifier(video);
     addTearDown(shown.dispose);
+    toolbar = ValueNotifier(true);
+    addTearDown(toolbar.dispose);
   });
 
   /// Shows the video with its toolbar action, as the viewer does.
@@ -105,9 +110,14 @@ void main() {
           ),
           networkKindProvider.overrideWithValue(() async => network),
           smallerCopyReaderProvider.overrideWithValue((_) async => null),
-          mediaAnalysisStatusProvider(
-            AnalysisTarget(video, null),
-          ).overrideWith((ref) async => (state: state, found: 3)),
+          mediaAnalysisStatusProvider(AnalysisTarget(video, null)).overrideWith(
+            (ref) async {
+              // As the app's own does: it reads on after its first answer.
+              await Future<void>.delayed(const Duration(milliseconds: 30));
+              ref.read(scanAtOriginalProvider);
+              return (state: state, found: 3);
+            },
+          ),
           mediaIdentificationBusyProvider(
             'v1',
           ).overrideWith((ref) => Stream.value(busy)),
@@ -123,23 +133,37 @@ void main() {
           valueListenable: shown,
           builder: (context, item, _) => item == null
               ? const SizedBox.shrink()
-              : Consumer(
-                  builder: (context, ref, _) {
-                    final action = marineLifeLabelsAction(ref, item, null);
-                    return Column(
-                      children: [
-                        IdentificationTrigger(item: item),
-                        Text('ring ${action.ring?.value}'),
-                        Text('status ${action.status?.name}'),
-                        Builder(
-                          builder: (anchor) => TextButton(
-                            onPressed: () => action.onPressed!(anchor),
-                            child: const Text('labels'),
-                          ),
-                        ),
-                      ],
-                    );
-                  },
+              : Column(
+                  children: [
+                    IdentificationTrigger(item: item),
+                    ValueListenableBuilder(
+                      valueListenable: toolbar,
+                      builder: (context, visible, _) => visible
+                          ? Consumer(
+                              builder: (context, ref, _) {
+                                final action = marineLifeLabelsAction(
+                                  ref,
+                                  item,
+                                  null,
+                                );
+                                return Column(
+                                  children: [
+                                    Text('ring ${action.ring?.value}'),
+                                    Text('status ${action.status?.name}'),
+                                    Builder(
+                                      builder: (anchor) => TextButton(
+                                        onPressed: () =>
+                                            action.onPressed!(anchor),
+                                        child: const Text('labels'),
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              },
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
                 ),
         ),
       ),
@@ -428,6 +452,21 @@ void main() {
       expect(service.resolvers.single, isNotNull);
       // Asked for something else: no longer the status.
       expect(lane.state, isEmpty);
+    });
+
+    testWidgets('has the smaller copy scanned again from its notice while '
+        'the controls are hidden', (tester) async {
+      lane.show('v1', const OriginalScanDownloading(0.4));
+      await show(tester);
+      toolbar.value = false;
+      await tester.pumpAndSettle();
+      lane.show('v1', const OriginalScanFailed());
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Analyse smaller copy'));
+      await tester.pumpAndSettle();
+      expect(service.requested, ['v1']);
+      // Analysed already: asked for without that, it would do nothing.
+      expect(service.fresh, [true]);
     });
 
     testWidgets('is not said over another page, and still in the menu when '
