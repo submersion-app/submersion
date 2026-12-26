@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/dive_3d/application/spatial_providers.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/reckoned_path.dart';
 import 'package:submersion/features/dive_3d/presentation/pages/spatial_site_page.dart';
 import 'package:submersion/features/dive_3d/presentation/scene_overlay.dart';
@@ -21,6 +22,7 @@ import 'package:submersion/features/lake_map/presentation/providers/lake_scene_s
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/site_lake_scene.dart';
+import 'package:submersion/features/nav_track/domain/entities/nav_track.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/site_scape/presentation/lake_position_pane.dart';
 import 'package:submersion/features/site_scape/presentation/site_terrain_pane.dart';
@@ -36,6 +38,30 @@ const _located = DiveSite(
   location: GeoPoint(47.06, 9.06),
 );
 
+ReckonedPath _pathOf(PathProvenance provenance) => ReckonedPath(
+  points: const [],
+  provenance: provenance,
+  minEast: 0,
+  maxEast: 0,
+  minNorth: 0,
+  maxNorth: 0,
+  maxDepth: 0,
+  durationSeconds: 0,
+);
+
+NavTrack _route(GeoPoint start) => NavTrack(
+  id: 'route-1',
+  diveId: 'd1',
+  source: NavTrackSource.seacraftEnc,
+  startTime: 0,
+  endTime: 20000,
+  pointCount: 0,
+  anchorLatitude: start.latitude,
+  anchorLongitude: start.longitude,
+  createdAt: DateTime.utc(2026, 9, 10),
+  updatedAt: DateTime.utc(2026, 9, 10),
+);
+
 /// The 3D page of a dive without a site to place it at (issue #6203).
 void main() {
   setUp(withRendererLoading);
@@ -48,13 +74,18 @@ void main() {
     bool offered = true,
     bool unsupported = false,
     bool hasPath = true,
+    GeoPoint? routeStart,
+    bool routeShown = false,
     Size? surface,
   }) async {
     if (surface != null) {
       await tester.binding.setSurfaceSize(surface);
       addTearDown(() => tester.binding.setSurfaceSize(null));
     }
-    final overrides = await getBaseOverrides(lakePack: lakeManifest());
+    final overrides = await getBaseOverrides(
+      lakePack: lakeManifest(),
+      primaryNavTrack: routeStart == null ? null : _route(routeStart),
+    );
     final water = lakeWater();
     await tester.pumpWidget(
       testApp(
@@ -66,6 +97,13 @@ void main() {
               dateTime: DateTime.utc(2026, 7, 28),
               entryLocation: entry,
               site: site,
+            ),
+          ),
+          spatialReckonedPathProvider.overrideWith(
+            (ref, id) async => _pathOf(
+              routeShown
+                  ? PathProvenance.measured
+                  : PathProvenance.deadReckoned,
             ),
           ),
           lakeMapOfferedProvider.overrideWithValue(offered),
@@ -183,6 +221,26 @@ void main() {
     await pumpDive(tester, surface: const Size(360, 640));
     expect(find.byType(SiteLakeScene), findsOneWidget);
     expect(tester.takeException(), isNull);
+    await close(tester);
+  });
+
+  for (final entry in [_entry, null]) {
+    testWidgets('a linked route places the dive at its own start, with '
+        '${entry == null ? 'no' : 'another'} GPS entry', (tester) async {
+      const start = GeoPoint(47.055, 9.055);
+      await pumpDive(tester, entry: entry, routeStart: start, routeShown: true);
+      final scene = tester.widget<SiteLakeScene>(find.byType(SiteLakeScene));
+      expect((scene.subject as LakePositionSubject).position, start);
+      await close(tester);
+    });
+  }
+
+  testWidgets('a linked route that is not shown leaves it to the entry', (
+    tester,
+  ) async {
+    await pumpDive(tester, routeStart: const GeoPoint(47.055, 9.055));
+    final scene = tester.widget<SiteLakeScene>(find.byType(SiteLakeScene));
+    expect((scene.subject as LakePositionSubject).position, _entry);
     await close(tester);
   });
 

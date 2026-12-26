@@ -623,6 +623,21 @@ final siteActivePathSourceProvider = FutureProvider.autoDispose
       );
     });
 
+/// Where a dive without a site to place it at starts (issue #6203): the
+/// start of the path shown, which is the linked route's own while that is
+/// drawn, and the dive's GPS entry otherwise. Null without either.
+final divePositionProvider = FutureProvider.autoDispose
+    .family<GeoPoint?, String>((ref, diveId) async {
+      final path = await ref.watch(spatialReckonedPathProvider(diveId).future);
+      if (path?.provenance == PathProvenance.measured) {
+        final route = await ref.watch(
+          primaryNavTrackForDiveProvider(diveId).future,
+        );
+        if (route?.anchor case final start?) return start;
+      }
+      return (await ref.watch(diveProvider(diveId).future))?.entryLocation;
+    });
+
 /// The one dive's or route's path that `SiteTerrainPane` is playing back on
 /// top of the site scene, placed with the SAME projection as the site's own
 /// terrain (reconstructed from [SiteSeascapeReady.axisInputs], exactly how

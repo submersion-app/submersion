@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
+import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
 import 'package:submersion/features/dive_3d/application/spatial_providers.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/dead_reckoning_service.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/reckoned_path.dart';
@@ -29,9 +30,15 @@ ReckonedPath reckoned() {
   );
 }
 
+/// Placed nowhere: these are about the standalone view.
+Future<List<Override>> _overrides({NavTrack? primaryNavTrack}) async => [
+  ...await getBaseOverrides(primaryNavTrack: primaryNavTrack),
+  divePositionProvider.overrideWith((ref, id) => null),
+];
+
 void main() {
   Future<void> pumpStandalone(WidgetTester tester) async {
-    final overrides = await getBaseOverrides();
+    final overrides = await _overrides();
     final path = reckoned();
     final scene = const SpatialGeometryService().build(path, siteMaxDepth: 30);
     await tester.pumpWidget(
@@ -51,7 +58,7 @@ void main() {
   }
 
   testWidgets('renders the seascape and the honesty captions', (tester) async {
-    final overrides = await getBaseOverrides();
+    final overrides = await _overrides();
     final path = reckoned();
     final scene = const SpatialGeometryService().build(path, siteMaxDepth: 30);
     await tester.pumpWidget(
@@ -81,7 +88,7 @@ void main() {
   testWidgets('real-terrain scene shows chips and legend, contours on', (
     tester,
   ) async {
-    final overrides = await getBaseOverrides();
+    final overrides = await _overrides();
     final path = reckoned();
     // Sloping 5 -> 45 m grid: contours and a labeled 25 m major exist.
     final grid = BathymetryGrid(
@@ -223,7 +230,7 @@ void main() {
   });
 
   testWidgets('synthesized scene hides chips and legend', (tester) async {
-    final overrides = await getBaseOverrides();
+    final overrides = await _overrides();
     final path = reckoned();
     final scene = const SpatialGeometryService().build(path, siteMaxDepth: 30);
     await tester.pumpWidget(
@@ -266,7 +273,7 @@ void main() {
         createdAt: DateTime(2026, 9, 10),
         updatedAt: DateTime(2026, 9, 10),
       );
-      final overrides = await getBaseOverrides(primaryNavTrack: route);
+      final overrides = await _overrides(primaryNavTrack: route);
       final measuredScene = const SpatialGeometryService().build(
         reckoned(),
         siteMaxDepth: 30,
@@ -314,7 +321,7 @@ void main() {
   testWidgets(
     'the "Show underwater track" toggle is absent with no track linked',
     (tester) async {
-      final overrides = await getBaseOverrides();
+      final overrides = await _overrides();
       final path = reckoned();
       final scene = const SpatialGeometryService().build(
         path,
@@ -348,7 +355,7 @@ void main() {
   testWidgets('shows a message when the path cannot be reconstructed', (
     tester,
   ) async {
-    final overrides = await getBaseOverrides();
+    final overrides = await _overrides();
     await tester.pumpWidget(
       testApp(
         overrides: [

@@ -33,7 +33,7 @@ class LakePositionPage extends ConsumerWidget {
   });
 
   /// Where the path starts; null for one without a position.
-  final GeoPoint? position;
+  final FutureProvider<GeoPoint?> position;
   final SeascapePlaybackContext playbackContext;
   final String title;
 
@@ -42,21 +42,23 @@ class LakePositionPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final position = this.position;
-    if (position == null ||
-        !ref.watch(lakeMapOfferedProvider) ||
+    if (!ref.watch(lakeMapOfferedProvider) ||
         ref.watch(lakeRendererUnsupportedProvider)) {
       return fallback;
     }
+    // Both waited for: the fallback fetches terrain of its own, which would
+    // be thrown away a frame later.
+    final loading = Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: const Center(child: CircularProgressIndicator()),
+    );
+    final positionAsync = ref.watch(this.position);
+    if (!positionAsync.hasSettled) return loading;
+    // The value kept through a reload, as for the lake below.
+    final position = positionAsync.hasValue ? positionAsync.value : null;
+    if (position == null) return fallback;
     final lakeAsync = ref.watch(positionLakeProvider(position));
-    // Waited for: the fallback fetches terrain of its own, which would be
-    // thrown away a frame later.
-    if (!lakeAsync.hasSettled) {
-      return Scaffold(
-        appBar: AppBar(title: Text(title)),
-        body: const Center(child: CircularProgressIndicator()),
-      );
-    }
+    if (!lakeAsync.hasSettled) return loading;
     final lake = lakeAsync.value;
     if (lake == null || ref.watch(lakeTerrainUnavailableProvider(lake.id))) {
       return fallback;

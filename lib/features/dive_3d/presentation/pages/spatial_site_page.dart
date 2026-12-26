@@ -52,8 +52,8 @@ import 'package:submersion/l10n/l10n_extension.dart';
 ///   levels, markers and features (#3219).
 ///   A site in a lake of the lake pack (issue #5327) goes there directly:
 ///   the pane draws it with the lake renderer, whatever the seascape has.
-/// - no site, or one with no coordinates, but a GPS entry in a lake of the
-///   lake pack -> the lake renderer around that entry (issue #6203).
+/// - no site, or one with no coordinates, but a start in a lake of the lake
+///   pack -> the lake renderer around that start (issue #6203).
 /// - otherwise no site, or one with no coordinates or bathymetry ->
 ///   [_DiveSeascapeStandalone], this page's original
 ///   self-contained implementation (own terrain fetch centered on the
@@ -80,19 +80,33 @@ class SpatialSitePage extends ConsumerWidget {
     }
     final dive = diveAsync.valueOrNull;
     final siteId = dive?.site?.id;
-    if (siteId == null || dive?.site?.location == null) {
-      final position = dive?.entryLocation;
-      // No site to place the dive at: its own GPS entry may still lie in a
-      // lake of the lake pack (issue #6203).
-      if (siteId == null || position != null) {
-        return LakePositionPage(
-          position: position,
-          playbackContext: DivePlaybackContext(diveId),
-          title: context.l10n.dive3d_spatial_title,
-          fallback: _DiveSeascapeStandalone(diveId: diveId),
-        );
-      }
+    final ownView = siteId == null
+        ? _DiveSeascapeStandalone(diveId: diveId)
+        : _DiveAtSite(diveId: diveId, siteId: siteId);
+    if (dive?.site?.location == null) {
+      // No site to place the dive at: its own start may still lie in a lake
+      // of the lake pack (issue #6203).
+      return LakePositionPage(
+        position: divePositionProvider(diveId),
+        playbackContext: DivePlaybackContext(diveId),
+        title: context.l10n.dive3d_spatial_title,
+        fallback: ownView,
+      );
     }
+    return ownView;
+  }
+}
+
+/// The 3D page of a dive with a site: [SiteTerrainPane] when it has anything
+/// to show there, the standalone view otherwise.
+class _DiveAtSite extends ConsumerWidget {
+  const _DiveAtSite({required this.diveId, required this.siteId});
+
+  final String diveId;
+  final String siteId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     final pane = Scaffold(
       appBar: AppBar(title: Text(context.l10n.dive3d_spatial_title)),
       body: SiteTerrainPane(
