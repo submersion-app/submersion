@@ -16,6 +16,7 @@ import 'package:submersion/features/species_id/domain/entities/original_scan_sta
 import 'package:submersion/features/species_id/presentation/providers/original_scan_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/analyse_original_flow.dart';
+import 'package:submersion/shared/widgets/keeps_screen_on.dart';
 
 /// Asks for the photo or video on screen to be analysed for marine life
 /// (issues #4668, #4675), once it has been shown a moment. Draws nothing.
@@ -200,6 +201,7 @@ class _IdentificationTriggerState extends ConsumerState<IdentificationTrigger>
 
   @override
   Widget build(BuildContext context) {
+    var downloading = false;
     if (_applies) {
       final id = widget.item.id;
       ref.listen(mediaTagChipsProvider(id), (previous, next) {
@@ -216,6 +218,11 @@ class _IdentificationTriggerState extends ConsumerState<IdentificationTrigger>
           if (next is! OriginalScanFailed || !_showing) return;
           showOriginalFailedNotice(context, widget.item, widget.location);
         });
+        downloading = ref.watch(
+          originalScanLaneProvider.select(
+            (lane) => lane[id] is OriginalScanDownloading,
+          ),
+        );
       }
       // A shared album's video is scanned from the file its player opens. A
       // request made while the player still downloads an original finds none,
@@ -227,6 +234,9 @@ class _IdentificationTriggerState extends ConsumerState<IdentificationTrigger>
         });
       }
     }
-    return const SizedBox.shrink();
+    // A phone that locks suspends the app, and the download with it.
+    return downloading
+        ? const KeepsScreenOn(child: SizedBox.shrink())
+        : const SizedBox.shrink();
   }
 }

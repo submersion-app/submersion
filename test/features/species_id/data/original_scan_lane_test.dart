@@ -21,6 +21,12 @@ class _Target implements OriginalScanTarget {
   /// Whether every scan throws.
   var fails = false;
 
+  /// Originals a scan the lane did not ask for reads.
+  final scannedElsewhere = <String>{};
+
+  @override
+  bool scansOriginal(String mediaId) => scannedElsewhere.contains(mediaId);
+
   @override
   void awaitOriginal(String mediaId) => events.add('await $mediaId');
 
@@ -189,6 +195,25 @@ void main() {
     target.scans['v1']!.complete();
     await waitUntil(() async => servers.containsKey('v3'));
     // Scanned, and a newer one is here.
+    await waitUntil(() async => files().where((f) => f.contains('v1')).isEmpty);
+    expect(downloads.originalPathOf('v2'), isNotNull);
+  });
+
+  test('one whose scan was taken up again without the lane stays while it '
+      'is read', () async {
+    await downloading('v1');
+    await arrives('v1');
+    // Cut short: over for the lane, then taken up from the viewer.
+    target.scans['v1']!.complete();
+    await pumpEventQueue();
+    target.scannedElsewhere.add('v1');
+
+    await downloading('v2');
+    await arrives('v2');
+    expect(files(), hasLength(2));
+
+    target.scannedElsewhere.clear();
+    target.scans['v2']!.complete();
     await waitUntil(() async => files().where((f) => f.contains('v1')).isEmpty);
     expect(downloads.originalPathOf('v2'), isNotNull);
   });

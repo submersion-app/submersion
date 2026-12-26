@@ -126,6 +126,20 @@ extension OriginalScans on MediaIdentificationService {
   bool _readOriginal(MediaIdentificationRun? run) =>
       _originalScans?.contains(run?.runId) ?? false;
 
+  /// The original of [job]'s video, to carry on a scan of it that was cut
+  /// short; null when it is no longer on this device. [job] is then a scan
+  /// of the original, as the one it carries on was: left, it goes on in the
+  /// background, and its file is not removed meanwhile.
+  Future<VideoFileReader?> _originalStillHere(_Job job) async {
+    final resolve = job.pickedReader ?? _resolveStoredVideo;
+    final reader = await resolve?.call(job.item);
+    if (reader == null || !readsOriginal(reader)) return null;
+    job
+      ..original = true
+      ..pickedReader = resolve;
+    return reader;
+  }
+
   /// The file [job] reads its video from; null, and [job] unreadable, when
   /// there is none.
   Future<VideoFileReader?> _readerFor(_Job job) async {

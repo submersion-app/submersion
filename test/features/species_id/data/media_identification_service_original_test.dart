@@ -342,6 +342,55 @@ void main() {
     });
   });
 
+  group('a scan of the original cut short by the app going to the '
+      'background', () {
+    Future<void> cutShort() async {
+      engine.videoFailureAt = (startMs) => startMs > 0
+          ? const VisionEngineException(VisionEngineException.notForeground)
+          : null;
+      await scanOriginal();
+      engine.videoFailureAt = null;
+      expect((await stored()).complete, isFalse);
+      expect((await stored()).runId, 'run-0');
+      reads.clear();
+    }
+
+    test('carries on when the diver comes back to it, as a scan of the '
+        'original', () async {
+      await cutShort();
+      storedIsOriginal = true;
+      await partWay(
+        () => service.request(v1),
+        () => expect(service.scansOriginal('v1'), isTrue),
+      );
+      expect(reads.toSet(), {'stored'});
+      expect((await stored()).runId, 'run-0');
+      expect((await stored()).complete, isTrue);
+      expect(service.scansOriginal('v1'), isFalse);
+    });
+
+    test('goes on in the background from the original when left '
+        'again', () async {
+      await cutShort();
+      storedIsOriginal = true;
+      await partWay(
+        () => service.request(v1),
+        () => service.cancelPending('v1'),
+      );
+      await waitUntil(() async => !service.isBusy('v1'));
+      expect(reads.toSet(), {'stored'});
+      expect((await stored()).runId, 'run-0');
+      expect((await stored()).complete, isTrue);
+    });
+
+    test('stays as it is once the original is gone', () async {
+      await cutShort();
+      await service.request(v1);
+      expect(reads, isEmpty);
+      expect((await stored()).complete, isFalse);
+    });
+  });
+
   group('new models', () {
     test('no opening scans an original again', () async {
       await scanOriginal();

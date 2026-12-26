@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/services/storage/shared_scratch_folder.dart';
 import 'package:submersion/features/media/data/services/cancellable_transfer.dart';
 import 'package:submersion/features/media/domain/value_objects/video_version.dart';
 import 'package:submersion/features/species_id/data/services/video_identification_scan.dart';
@@ -42,8 +43,9 @@ const _extensionOfType = {
 /// are removed, so a run of scans costs a few clips' space, never a
 /// library's. What an earlier run left (the app was killed before it could
 /// tidy) is cleared at the next start ([clearLeftovers]), and in any case
-/// before the first download. How far a download has got
-/// is told through [progressOf] and [changes].
+/// before the first download, unless another copy of the app is using the
+/// folder. How far a download has got is told through [progressOf] and
+/// [changes].
 ///
 /// The original of a video (issue #6158) is kept apart from its smaller
 /// copy, so neither ever answers for the other. One stays at a time, as it
@@ -89,6 +91,9 @@ class ScanVideoDownloads {
 
   /// Keys whose last download failed.
   final _failed = <String>{};
+
+  /// Shared with any other copy of the app that runs: its videos stay.
+  final _folder = SharedScratchFolder();
 
   /// Clearing what an earlier run left, once, before any download writes.
   Future<void>? _swept;
@@ -167,7 +172,7 @@ class ScanVideoDownloads {
   Future<void> clearLeftovers() async {
     try {
       final root = await _rootPath();
-      await (_swept ??= _sweep(root));
+      await (_swept ??= _folder.join(root));
     } on Object catch (e) {
       _log.debug('Could not clear old videos to scan: ${_reasonOf(e)}');
     }
@@ -215,7 +220,9 @@ class ScanVideoDownloads {
     Future<ScanVideoSource> Function() open,
     String extension,
   ) async {
-    final name = key.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_');
+    // Named for this process too: another copy of the app can be downloading
+    // the same video.
+    final name = '${key.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_')}_$pid';
     File? part;
     final transfer = _transfers[key] = CancellableTransfer(onProgress: _tell);
     // This attempt answers for itself: an earlier failure no longer counts.
@@ -223,7 +230,7 @@ class ScanVideoDownloads {
     try {
       final root = await _rootPath();
       part = File(p.join(root, '$name.part'));
-      await (_swept ??= _sweep(root));
+      await (_swept ??= _folder.join(root));
       await Directory(root).create(recursive: true);
       final source = await transfer.race(
         open().then((source) {
@@ -317,22 +324,13 @@ class ScanVideoDownloads {
 
   Future<String> _rootPath() async => _root ??= await _rootOf();
 
-  /// Clears [root] of what an earlier run left.
-  static Future<void> _sweep(String root) async {
-    try {
-      final folder = Directory(root);
-      if (await folder.exists()) await folder.delete(recursive: true);
-    } on FileSystemException {
-      // Cleared at the next run's first download.
-    }
-  }
-
   void _tell() {
     if (!_changes.isClosed) _changes.add(null);
   }
 
   /// Removes every video downloaded here.
   Future<void> dispose() async {
+    final own = [for (final file in _files) file.path];
     _files.clear();
     for (final transfer in _transfers.values) {
       transfer.cancel();
@@ -341,6 +339,15 @@ class ScanVideoDownloads {
     await _changes.close();
     // A folder never looked up holds nothing of this run's.
     final root = _root;
-    if (root != null) await _sweep(root);
+    if (root == null) return;
+    await _swept;
+    if (await _folder.leave(root)) return;
+    for (final path in own) {
+      try {
+        await File(path).delete();
+      } on FileSystemException {
+        // Cleared once no copy of the app uses the folder.
+      }
+    }
   }
 }

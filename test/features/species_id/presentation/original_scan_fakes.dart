@@ -12,6 +12,9 @@ class _NoTarget implements OriginalScanTarget {
   void originalAbandoned(String mediaId) {}
 
   @override
+  bool scansOriginal(String mediaId) => false;
+
+  @override
   Future<void> scan(
     MediaItem item, {
     GeoPoint? location,

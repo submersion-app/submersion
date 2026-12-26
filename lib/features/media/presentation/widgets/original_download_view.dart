@@ -8,6 +8,7 @@ import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/media/presentation/providers/network_video_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/toolbar_progress_ring.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/keeps_screen_on.dart';
 
 /// The viewer's loading state for a video that may play its original (issue
 /// #6158). A shared album's downloads whole first: how far that has got, and
@@ -45,31 +46,34 @@ class OriginalDownloadView extends ConsumerWidget {
           );
         }
         final progress = cache.progressOf(url);
-        return Center(
-          child: Padding(
-            padding: const EdgeInsets.all(Spacing.s24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                CircularProgressIndicator(
-                  value: progress,
-                  color: MediaOverlayColors.labelText,
-                ),
-                const SizedBox(height: Spacing.s16),
-                Text(
-                  progress == null
-                      ? l10n.media_quality_downloading
-                      : l10n.media_quality_downloadingPercent(
-                          scanPercentText(context, progress),
-                        ),
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+        // A phone that locks suspends the app, and the download with it.
+        return KeepsScreenOn(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(Spacing.s24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CircularProgressIndicator(
+                    value: progress,
                     color: MediaOverlayColors.labelText,
                   ),
-                ),
-                const SizedBox(height: Spacing.s16),
-                _PlaySmallerButton(onPressed: onPlaySmaller),
-              ],
+                  const SizedBox(height: Spacing.s16),
+                  Text(
+                    progress == null
+                        ? l10n.media_quality_downloading
+                        : l10n.media_quality_downloadingPercent(
+                            scanPercentText(context, progress),
+                          ),
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: MediaOverlayColors.labelText,
+                    ),
+                  ),
+                  const SizedBox(height: Spacing.s16),
+                  _PlaySmallerButton(onPressed: onPlaySmaller),
+                ],
+              ),
             ),
           ),
         );

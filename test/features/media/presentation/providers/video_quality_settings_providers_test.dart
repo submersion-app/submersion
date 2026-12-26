@@ -7,9 +7,11 @@ import 'package:submersion/features/media/data/parsers/manifest_format.dart';
 import 'package:submersion/features/media/data/repositories/manifest_subscription_repository.dart';
 import 'package:submersion/features/media/domain/value_objects/video_version.dart';
 import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
-import 'package:submersion/features/media/presentation/providers/network_sources_providers.dart';
 import 'package:submersion/features/media/presentation/providers/video_quality_settings_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+
+import '../../../../helpers/test_database.dart';
+import '../../../../helpers/wait_until.dart';
 
 /// The per-device defaults for original quality (issue #6158).
 void main() {
@@ -76,19 +78,11 @@ void main() {
   });
 
   group('the settings show where a server video can be', () {
-    ManifestSubscription subscription(String url) => ManifestSubscription(
-      id: url,
-      manifestUrl: url,
-      format: ManifestFormat.values.first,
-      pollIntervalSeconds: 86400,
-      isActive: true,
-      createdAt: DateTime.utc(2026),
-      updatedAt: DateTime.utc(2026),
-    );
+    setUp(setUpTestDatabase);
+    tearDown(tearDownTestDatabase);
 
     ProviderContainer container({
       Set<String> signedIn = const {},
-      List<ManifestSubscription> subscriptions = const [],
       DeviceCapabilities? capabilities,
     }) {
       final c = ProviderContainer(
@@ -97,9 +91,6 @@ void main() {
             capabilities ?? currentDeviceCapabilities(),
           ),
           immichSignedInIdsProvider.overrideWith((ref) async => signedIn),
-          manifestSubscriptionsProvider.overrideWith(
-            (ref) async => subscriptions,
-          ),
         ],
       );
       addTearDown(c.dispose);
@@ -109,6 +100,13 @@ void main() {
     Future<bool> shown(ProviderContainer c) =>
         c.read(serverVideosHereProvider.future);
 
+    Future<ManifestSubscription> add(String url, {bool subscribed = true}) =>
+        ManifestSubscriptionRepository().createSubscription(
+          manifestUrl: url,
+          format: ManifestFormat.json,
+          isActive: subscribed,
+        );
+
     const share = 'https://nas.example.com:5001/mo/sharing/code1';
 
     test('with an Immich key here', () async {
@@ -116,21 +114,26 @@ void main() {
     });
 
     test('with a Synology shared album subscribed', () async {
-      expect(
-        await shown(container(subscriptions: [subscription(share)])),
-        isTrue,
-      );
+      await add(share);
+      expect(await shown(container()), isTrue);
+    });
+
+    test('with one added without subscribing to it', () async {
+      await add(share, subscribed: false);
+      expect(await shown(container()), isTrue);
+    });
+
+    test('as soon as an album is added', () async {
+      final c = container();
+      c.listen(serverVideosHereProvider, (_, _) {});
+      expect(await shown(c), isFalse);
+      await add(share, subscribed: false);
+      await waitUntil(() => shown(c));
     });
 
     test('not with other subscriptions only, nor with nothing', () async {
-      expect(
-        await shown(
-          container(
-            subscriptions: [subscription('https://example.com/feed.json')],
-          ),
-        ),
-        isFalse,
-      );
+      expect(await shown(container()), isFalse);
+      await add('https://example.com/feed.json');
       expect(await shown(container()), isFalse);
     });
 

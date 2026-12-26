@@ -107,6 +107,9 @@ class _ScanService implements OriginalScanTarget {
   void originalAbandoned(String mediaId) => _service.originalAbandoned(mediaId);
 
   @override
+  bool scansOriginal(String mediaId) => _service.scansOriginal(mediaId);
+
+  @override
   Future<void> scan(
     MediaItem item, {
     GeoPoint? location,

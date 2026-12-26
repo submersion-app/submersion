@@ -9,6 +9,9 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/media/domain/value_objects/video_version.dart';
 import 'package:submersion/features/species_id/data/services/scan_video_downloads.dart';
 
+import '../../../../helpers/dart_process.dart';
+import '../../../../helpers/silent_files.dart';
+
 /// A video kept on a server (an Immich one) is scanned from a file here,
 /// downloaded once for the whole scan, which reads it chunk by chunk.
 void main() {
@@ -478,12 +481,80 @@ void main() {
       final kept = await original('a1');
       // Nothing can be written under a name a folder already has.
       Directory(
-        p.join(root.path, 'videos', 'original_b2.part'),
+        p.join(root.path, 'videos', 'original_b2_$pid.part'),
       ).createSync(recursive: true);
       expect(await original('b2'), isNull);
       expect(File(kept!).existsSync(), isTrue);
       expect(downloads.originalPathOf('b2'), isNull);
     });
+  });
+
+  group('with another copy of the app running', () {
+    /// A second process that takes the folder's lock as [mode] says, tells
+    /// how that went, and holds it until it is stopped.
+    Future<DartProcess> otherCopy(String mode) => DartProcess.start(
+      root,
+      '''
+import 'dart:io';
+void main(List<String> args) {
+  final file = File(args.single)..createSync(recursive: true);
+  final handle = file.openSync(mode: FileMode.append);
+  try {
+    handle.lockSync(FileLock.$mode);
+    print('free');
+  } on FileSystemException {
+    print('held');
+  }
+  stdin.readLineSync();
+}
+''',
+      [p.join(root.path, 'videos.lock')],
+    );
+
+    Future<File> theirs() =>
+        File(p.join(root.path, 'videos', 'theirs.mp4')).create(recursive: true);
+
+    test('its videos stay, at the start and at the end', () async {
+      final other = await otherCopy('shared');
+      addTearDown(other.stop);
+      expect(await other.nextLine(), 'free');
+      final file = await theirs();
+
+      await downloads.clearLeftovers();
+      final own = await downloads.fetchOriginal('a1', server('a1', [1, 2, 3]));
+      expect(file.existsSync(), isTrue);
+
+      await downloads.dispose();
+      expect(file.existsSync(), isTrue);
+      expect(File(own!).existsSync(), isFalse);
+    });
+
+    test('once it has ended, what it left is cleared', () async {
+      final other = await otherCopy('shared');
+      expect(await other.nextLine(), 'free');
+      final file = await theirs();
+      await other.stop();
+
+      await downloads.clearLeftovers();
+      expect(file.existsSync(), isFalse);
+    });
+
+    test('it can tell that this one uses the folder', () async {
+      await downloads.clearLeftovers();
+      final other = await otherCopy('exclusive');
+      addTearDown(other.stop);
+      expect(await other.nextLine(), 'held');
+    });
+  });
+
+  test('a folder whose file system has no locks is cleared too', () async {
+    final left = File(p.join(root.path, 'videos', 'old.mp4'));
+    await left.create(recursive: true);
+    await withoutFileLocks(
+      p.join(root.path, 'videos.lock'),
+      downloads.clearLeftovers,
+    );
+    expect(left.existsSync(), isFalse);
   });
 
   test('dispose removes what was downloaded', () async {

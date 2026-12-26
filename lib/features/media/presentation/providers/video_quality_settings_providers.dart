@@ -6,7 +6,7 @@ import 'package:submersion/core/services/media_store/network_status_service.dart
 import 'package:submersion/features/media/data/synology/synology_share_link.dart';
 import 'package:submersion/features/media/domain/value_objects/video_version.dart';
 import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
-import 'package:submersion/features/media/presentation/providers/network_sources_providers.dart';
+import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/serial_preference_writes.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
@@ -97,14 +97,17 @@ final networkKindProvider = Provider<Future<NetworkKind?> Function()>((ref) {
 });
 
 /// Whether this device can have videos with two versions on a server: an
-/// Immich account signed in here, or a Synology shared album subscribed to.
-/// The settings for them show only then, and never in a browser, whose
-/// player sends no key.
+/// Immich account signed in here, or a Synology shared album, whether its
+/// subscription is on or not: importing one without subscribing keeps an
+/// inactive one. The settings for them show only then, and never in a
+/// browser, whose player sends no key.
 final serverVideosHereProvider = FutureProvider<bool>((ref) async {
   if (ref.watch(deviceCapabilitiesProvider).isBrowser) return false;
   final signedIn = await ref.watch(immichSignedInIdsProvider.future);
   if (signedIn.isNotEmpty) return true;
-  final subscriptions = await ref.watch(manifestSubscriptionsProvider.future);
+  final repository = ref.watch(manifestSubscriptionRepositoryProvider);
+  ref.invalidateSelfWhen(repository.watchSubscriptionsChanges());
+  final subscriptions = await repository.listAll();
   return subscriptions.any(
     (s) => SynologyShareLink.tryParseShareUrl(s.manifestUrl) != null,
   );

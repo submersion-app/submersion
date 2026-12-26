@@ -18,6 +18,10 @@ abstract interface class OriginalScanTarget {
   /// The original of [mediaId] is not coming.
   void originalAbandoned(String mediaId);
 
+  /// Whether a scan of the original of [mediaId] runs or waits, one the
+  /// lane did not ask for included.
+  bool scansOriginal(String mediaId);
+
   /// Scans the original of [item], now on this device. Completes once
   /// nothing reads it any more, on screen or in the background.
   Future<void> scan(
@@ -64,7 +68,10 @@ class OriginalScanLane extends StateNotifier<Map<String, OriginalScanState>> {
        _stillHere = stillHere,
        _databaseGeneration = databaseGeneration,
        super(const {}) {
-    _downloads.inUse = (id) => _asks.containsKey(id) || _scanning.contains(id);
+    _downloads.inUse = (id) =>
+        _asks.containsKey(id) ||
+        _scanning.contains(id) ||
+        _target.scansOriginal(id);
     _progress = _downloads.changes.listen((_) => _tellProgress());
   }
 

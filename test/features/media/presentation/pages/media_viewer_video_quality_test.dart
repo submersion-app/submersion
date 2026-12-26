@@ -14,6 +14,7 @@ import 'package:submersion/core/services/accounts/account_credentials_store.dart
 import 'package:submersion/core/services/accounts/account_kind.dart';
 import 'package:submersion/core/services/accounts/adapters/immich_account_adapter.dart';
 import 'package:submersion/core/services/accounts/connected_account.dart';
+import 'package:submersion/core/services/screen_awake.dart';
 import 'package:submersion/features/media/data/services/network_credentials_service.dart';
 import 'package:submersion/features/media/data/services/network_video_cache.dart';
 import 'package:submersion/features/media/data/synology/synology_share_link.dart';
@@ -467,6 +468,39 @@ void main() {
       });
       expect(players.source, contains(NetworkVideoCache.fileNameOf(_original)));
       expect(label('Original'), findsOneWidget);
+    });
+
+    testWidgets('keeps the screen on for as long as its download is '
+        'watched', (tester) async {
+      final screenOn = <bool>[];
+      ScreenAwake.debugToggle = ({required bool enable}) async =>
+          screenOn.add(enable);
+      addTearDown(ScreenAwake.debugReset);
+
+      await pump(tester, item: _synology);
+      expect(screenOn, isEmpty);
+      await pick(tester, 'original');
+      expect(screenOn, [true]);
+      await arrive(tester);
+      expect(label('Original'), findsOneWidget);
+      expect(screenOn, [true, false]);
+    });
+
+    testWidgets('lets the screen go off once the viewer is left', (
+      tester,
+    ) async {
+      final screenOn = <bool>[];
+      ScreenAwake.debugToggle = ({required bool enable}) async =>
+          screenOn.add(enable);
+      addTearDown(ScreenAwake.debugReset);
+
+      await pump(tester, item: _synology);
+      await pick(tester, 'original');
+      await act(tester, () => tester.pumpWidget(const SizedBox()));
+      expect(screenOn, [true, false]);
+      // The download goes on by itself, with nobody watching it.
+      await arrive(tester);
+      expect(screenOn, [true, false]);
     });
 
     testWidgets('says it downloads when the server gives no size, and can '

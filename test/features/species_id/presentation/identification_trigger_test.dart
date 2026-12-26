@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/screen_awake.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/species_tag_chip.dart';
@@ -15,10 +16,13 @@ import 'package:submersion/features/media/domain/entities/media_source_type.dart
 import 'package:submersion/features/media/domain/value_objects/video_version.dart';
 import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/video_version_providers.dart';
+import 'package:submersion/features/species_id/domain/entities/original_scan_state.dart';
+import 'package:submersion/features/species_id/presentation/providers/original_scan_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/identification_trigger.dart';
 
 import '../../media/presentation/support/media_widget_harness.dart';
+import 'original_scan_fakes.dart';
 import 'species_id_fakes.dart';
 
 void main() {
@@ -154,6 +158,54 @@ void main() {
     open(VideoVersion.original);
     await tester.pump();
     expect(service.requested, ['v1', 'v1']);
+  });
+
+  testWidgets('the screen stays on while the original of the video on screen '
+      'downloads to be scanned', (tester) async {
+    final screenOn = <bool>[];
+    ScreenAwake.debugToggle = ({required bool enable}) async =>
+        screenOn.add(enable);
+    addTearDown(ScreenAwake.debugReset);
+    final lane = RecordingScanLane();
+    final video = testMediaItem(id: 'v1', mediaType: MediaType.video).copyWith(
+      sourceType: MediaSourceType.serviceConnector,
+      remoteAssetId: 'asset-v1',
+    );
+    Widget page({bool covered = false}) => ProviderScope(
+      overrides: [
+        mediaIdentificationServiceProvider.overrideWithValue(service),
+        mediaTagChipsProvider.overrideWith((ref, id) async => chips),
+        originalScanLaneProvider.overrideWith((ref) => lane),
+      ],
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: TickerMode(
+          enabled: !covered,
+          child: IdentificationTrigger(item: video),
+        ),
+      ),
+    );
+    Future<void> show(String id, OriginalScanState? now) async {
+      lane.show(id, now);
+      await tester.pump();
+    }
+
+    await tester.pumpWidget(page());
+    await show('v2', const OriginalScanDownloading(0.5));
+    await show('v1', const OriginalScanQueued());
+    expect(screenOn, isEmpty);
+    await show('v1', const OriginalScanDownloading());
+    await show('v1', const OriginalScanDownloading(0.5));
+    expect(screenOn, [true]);
+
+    // Another page over the viewer: nobody watches it.
+    await tester.pumpWidget(page(covered: true));
+    expect(screenOn, [true, false]);
+    await tester.pumpWidget(page());
+    expect(screenOn, [true, false, true]);
+
+    await show('v1', null);
+    expect(screenOn, [true, false, true, false]);
   });
 
   testWidgets('on Linux without ffmpeg a video is never asked for', (

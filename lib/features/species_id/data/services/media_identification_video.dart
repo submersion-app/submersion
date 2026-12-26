@@ -55,7 +55,11 @@ extension _VideoScanning on MediaIdentificationService {
         final renamed = await _identifications.runFor(job.item.id) ?? run;
         return _diversOnly(job, pack, cell, renamed, generation);
       case VideoRefreshAction.resume:
-        final reader = await _readerFor(job);
+        // The app going to the background cuts a scan short, and nobody
+        // names a version on the way back (issue #6158).
+        final reader =
+            (ofOriginal && !job.asked ? await _originalStillHere(job) : null) ??
+            await _readerFor(job);
         if (reader == null) return false;
         if (readsOriginal(reader) != ofOriginal) {
           // One scan never mixes the versions (issue #6158): it waits for

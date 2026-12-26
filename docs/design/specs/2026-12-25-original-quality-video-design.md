@@ -165,9 +165,11 @@ the scan finishes. What is recorded is the version really read.
   starts over, exactly as Analyse again does. A video never scanned starts
   as an ordinary Analyse.
 - A scan of an original left part way carries on only from the original, and
-  only if that file is still here. A scan download does not outlive the app's
-  run (what a killed app left is cleared at the next start), so after a restart the video reads as partly analysed until the diver
-  taps Analyse.
+  only if that file is still here. One cut short by the app going to the
+  background does so by itself when the video is next on screen. A scan
+  download does not outlive the app's run (what a killed app left is cleared at
+  the next start, unless another copy of the app is running), so after a
+  restart the video reads as partly analysed until the diver taps Analyse.
 - A Find species run leaves a video scanned from the original alone, finished
   or not, and does not count it as work to do.
 - No automatic scan replaces the results of an original with the smaller
@@ -205,6 +207,9 @@ scan left part way does today.
 - Originals download one at a time, in the order asked for. A file still
   waiting for its scan is never removed to make room.
 - A change of network does not stop it: the diver asked for it (call).
+- The screen stays on while the original of the video on screen downloads, for
+  playing or for a scan: a phone that locks suspends the app, and the download
+  is lost.
 - Closing the app ends it. Nothing is downloaded again until asked for.
 
 **When the original cannot be downloaded** (refused, dropped, no space), nothing
@@ -222,8 +227,8 @@ Both are kept on the device, not synced, like the cellular setting (call).
   videos.
 
 Each shows only where this device can use an Immich account or the logbook has a
-Synology shared album subscription, so other divers do not meet a setting that
-does nothing for them (call).
+Synology shared album, subscribed to or not, so other divers do not meet a
+setting that does nothing for them (call).
 
 ## Constraints
 
