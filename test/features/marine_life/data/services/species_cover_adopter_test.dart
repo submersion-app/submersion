@@ -1,15 +1,24 @@
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_cover_repository.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
 import 'package:submersion/features/marine_life/data/services/species_cover_adopter.dart';
+import 'package:submersion/features/marine_life/domain/entities/species_cover.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_species_repository.dart';
 import 'package:submersion/features/media/data/services/asset_resolution_service.dart';
 import 'package:submersion/features/media/data/services/enrichment_service.dart';
 import 'package:submersion/features/media/data/services/existing_media_matcher.dart';
 import 'package:submersion/features/media/data/services/linked_gallery_assets.dart';
+import 'package:submersion/features/media/data/services/local_bookmark_storage.dart';
+import 'package:submersion/features/media/data/services/local_file_handle_factory.dart';
+import 'package:submersion/features/media/data/services/local_file_link_service.dart';
+import 'package:submersion/features/media/data/services/local_media_platform.dart';
 import 'package:submersion/features/media/data/services/media_import_service.dart';
 import 'package:submersion/features/media/data/services/photo_picker_service.dart';
 import 'package:submersion/features/media/data/services/species_tagging_service.dart';
@@ -57,6 +66,29 @@ class _FailingCreate extends MediaRepository {
       Future.error(StateError('disk full'));
 }
 
+/// Mints a bookmark for any path, as macOS does for a picked one.
+class _Platform extends Fake implements LocalMediaPlatform {
+  bool fail = false;
+
+  @override
+  Future<Uint8List> createBookmark(String filePath) async {
+    if (fail) throw StateError('no access');
+    return Uint8List.fromList([1]);
+  }
+}
+
+/// This device's keychain, which no sync fills.
+class _Bookmarks extends Fake implements LocalBookmarkStorage {
+  final blobs = <String, Uint8List>{};
+
+  @override
+  Future<void> write(String bookmarkRef, Uint8List blob) async =>
+      blobs[bookmarkRef] = blob;
+
+  @override
+  Future<Uint8List?> read(String bookmarkRef) async => blobs[bookmarkRef];
+}
+
 /// Picking a picture from outside the app to stand for a species (issue
 /// #5771).
 void main() {
@@ -67,30 +99,47 @@ void main() {
   late List<String> enqueued;
   late SpeciesCoverAdopter adopter;
   late int matchersBuilt;
+  late _Platform platform;
+  late _Bookmarks bookmarks;
 
   SpeciesCoverAdopter build({
     LinkedGalleryAssets linked = const LinkedGalleryAssets(),
     MediaRepository? mediaRepository,
     String? storeId,
-  }) => SpeciesCoverAdopter(
-    imports: MediaImportService(
+  }) {
+    final files = LocalFileLinkService(
       mediaRepository: mediaRepository ?? media,
-      enrichmentService: const EnrichmentService(),
+      handles: LocalFileHandleFactory(
+        platform: platform,
+        bookmarkStorage: bookmarks,
+        usesSecurityScopedBookmarks: true,
+        keepsPathBesideBookmark: true,
+      ),
+      readMetadata: (_) async => null,
       onMediaCreated: enqueued.add,
+    );
+    return SpeciesCoverAdopter(
+      imports: MediaImportService(
+        mediaRepository: mediaRepository ?? media,
+        enrichmentService: const EnrichmentService(),
+        onMediaCreated: enqueued.add,
+        linkedGalleryAssets: linked,
+        linkExisting: (item) => ExistingMediaLinker(db).linkExisting(item),
+      ),
+      media: mediaRepository ?? media,
+      matcher: () {
+        matchersBuilt++;
+        return ExistingMediaMatcher(db);
+      },
       linkedGalleryAssets: linked,
-      linkExisting: (item) => ExistingMediaLinker(db).linkExisting(item),
-    ),
-    media: mediaRepository ?? media,
-    matcher: () {
-      matchersBuilt++;
-      return ExistingMediaMatcher(db);
-    },
-    linkedGalleryAssets: linked,
-    tagging: tagging,
-    covers: covers,
-    enqueueUpload: enqueued.add,
-    storeScope: () async => (storeId: storeId, takesOver: true),
-  );
+      linkFile: files.linkFileUnplaced,
+      keepReadable: files.keepReadable,
+      tagging: tagging,
+      covers: covers,
+      enqueueUpload: enqueued.add,
+      storeScope: () async => (storeId: storeId, takesOver: true),
+    );
+  }
 
   setUp(() async {
     db = await setUpTestDatabase();
@@ -99,6 +148,8 @@ void main() {
     tagging = _Tagging();
     enqueued = [];
     matchersBuilt = 0;
+    platform = _Platform();
+    bookmarks = _Bookmarks();
     await insertTestDiver('d1');
     await insertTestSpecies(id: 's1', name: 'Manta');
     adopter = build();
@@ -325,6 +376,170 @@ void main() {
     expect((await covers.coversFor('d1'))['s1']!.mediaId, prior.id);
     // The new picture is kept but never queued: it is not a cover.
     expect(enqueued, isEmpty);
+  });
+
+  // A folder of pictures sets many covers (issue #5694).
+  group('adoptFile', () {
+    late Directory folder;
+
+    setUp(() async {
+      folder = await Directory.systemTemp.createTemp('cover_folder_');
+    });
+    tearDown(() => folder.delete(recursive: true));
+
+    String photo(String name) {
+      final file = File(p.join(folder.path, name))..writeAsBytesSync([1]);
+      return file.path;
+    }
+
+    /// Sets it over the cover there now, or over [replacing] when the diver
+    /// saw another one.
+    Future<String> adopt(
+      String path, {
+      SpeciesCover? Function()? replacing,
+    }) async => adopter.adoptFile(
+      diverId: 'd1',
+      speciesId: 's1',
+      path: path,
+      replacing: replacing != null
+          ? replacing()
+          : (await covers.coversFor('d1'))['s1'],
+    );
+
+    /// A cover to be left alone when the new one fails.
+    Future<String> priorCover() async {
+      final prior = await media.createMedia(
+        row(platformAssetId: 'old', retain: true),
+      );
+      await covers.setCover(diverId: 'd1', speciesId: 's1', mediaId: prior.id);
+      return prior.id;
+    }
+
+    test('links a new file, tags it and makes it the cover', () async {
+      final path = photo('manta.jpg');
+      final id = await adopt(path);
+
+      final saved = await media.getMediaById(id);
+      expect(saved!.localPath, path);
+      expect(saved.bookmarkRef, isNotNull);
+      expect(saved.retainInLibrary, isTrue);
+      expect(await MediaSpeciesRepository().findTag(id, 's1'), isNotNull);
+      expect((await covers.coversFor('d1'))['s1']!.mediaId, id);
+      expect(enqueued, [id]);
+    });
+
+    test('the same file again adds no second row', () async {
+      final path = photo('manta.jpg');
+      final first = await adopt(path);
+      expect(await adopt(path), first);
+      expect(await mediaCount(), 1);
+    });
+
+    // A row synced from another Mac, or restored from a backup, names a
+    // bookmark that only the other keychain holds.
+    test('a reused file can be opened here after a restart', () async {
+      final path = photo('manta.jpg');
+      final id = await adopt(path);
+      final ref = (await media.getMediaById(id))!.bookmarkRef!;
+      bookmarks.blobs.clear();
+
+      expect(await adopt(path), id);
+      expect(bookmarks.blobs.keys, [ref]);
+      expect((await media.getMediaById(id))!.bookmarkRef, ref);
+    });
+
+    test('a bookmark this device holds is left alone', () async {
+      final path = photo('manta.jpg');
+      final id = await adopt(path);
+      final ref = (await media.getMediaById(id))!.bookmarkRef!;
+      final held = bookmarks.blobs[ref] = Uint8List.fromList([7]);
+
+      await adopt(path);
+      expect(bookmarks.blobs, {ref: held});
+    });
+
+    test('a reused file with no new bookmark is still the cover', () async {
+      final path = photo('manta.jpg');
+      final id = await adopt(path);
+      bookmarks.blobs.clear();
+      platform.fail = true;
+
+      expect(await adopt(path), id);
+      expect((await covers.coversFor('d1'))['s1']!.mediaId, id);
+    });
+
+    test("a file on the diver's dive is reused, and sighted there", () async {
+      await insertTestDive(
+        id: 'dive1',
+        at: DateTime(2020, 5, 1),
+        diverId: 'd1',
+      );
+      final path = photo('manta.jpg');
+      final onDive = await media.createMedia(
+        row(localPath: path, diveId: 'dive1'),
+      );
+
+      expect(await adopt(path), onDive.id);
+      expect(await mediaCount(), 1);
+      final sighting = (await db.select(db.sightings).get()).single;
+      expect(sighting.diveId, 'dive1');
+      expect(sighting.speciesId, 's1');
+    });
+
+    test('a file that is gone leaves the old cover', () async {
+      final prior = await priorCover();
+      await expectLater(
+        adopt(p.join(folder.path, 'gone.jpg')),
+        throwsA(isA<FileSystemException>()),
+      );
+      expect((await covers.coversFor('d1'))['s1']!.mediaId, prior);
+      expect(enqueued, isEmpty);
+    });
+
+    test('a linked file that is gone leaves the old cover too', () async {
+      final path = photo('manta.jpg');
+      await media.createMedia(row(localPath: path, retain: true));
+      final prior = await priorCover();
+      File(path).deleteSync();
+
+      await expectLater(adopt(path), throwsA(isA<FileSystemException>()));
+      expect((await covers.coversFor('d1'))['s1']!.mediaId, prior);
+      expect(await db.select(db.mediaSpecies).get(), isEmpty);
+    });
+
+    // A cover picked from one file before a folder could be used is linked by
+    // its path alone, which a sandboxed Mac forgets.
+    test('a file linked by its path alone gets a bookmark', () async {
+      final path = photo('manta.jpg');
+      final bare = await media.createMedia(row(localPath: path, retain: true));
+      expect(bare.bookmarkRef, isNull);
+
+      expect(await adopt(path), bare.id);
+      final saved = (await media.getMediaById(bare.id))!;
+      expect(saved.bookmarkRef, isNotNull);
+      expect(bookmarks.blobs.keys, [saved.bookmarkRef]);
+      expect(saved.localPath, path);
+      expect(saved.retainInLibrary, isTrue);
+    });
+
+    test('a cover chosen since is kept, and nothing is linked', () async {
+      final prior = await priorCover();
+      await expectLater(
+        adopt(photo('manta.jpg'), replacing: () => null),
+        throwsA(isA<SpeciesCoverChangedException>()),
+      );
+      expect((await covers.coversFor('d1'))['s1']!.mediaId, prior);
+      expect(await mediaCount(), 1);
+      expect(enqueued, isEmpty);
+    });
+
+    test('a failing tag leaves the old cover and queues nothing', () async {
+      final prior = await priorCover();
+      tagging.fail = true;
+      await expectLater(adopt(photo('manta.jpg')), throwsStateError);
+      expect((await covers.coversFor('d1'))['s1']!.mediaId, prior);
+      expect(enqueued, isEmpty);
+    });
   });
 
   group('useTile', () {

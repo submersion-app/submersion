@@ -49,6 +49,7 @@ import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/core/constants/gas_consumption_display.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/deco/entities/cns_calculation_method.dart';
+import 'package:submersion/core/deco/entities/setpoint_stage.dart';
 import 'package:submersion/core/presentation/startup_brightness.dart';
 import 'package:submersion/core/presentation/startup_theme.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -547,6 +548,11 @@ class AppSettings implements UnitFormatterSettings {
   /// #3793).
   final double ccrSetpointSwitchDepth;
 
+  /// The setpoints a CCR plan's loop rises to on the ascent, each from its
+  /// own depth up, deepest first, unless the plan sets its own (issue
+  /// #5923). Empty = none.
+  final List<SetpointStage> ccrAscentSetpointStages;
+
   /// ppO2 a CCR diluent may reach on a flush, which sets its MOD.
   @override
   final double ccrDiluentModPpO2;
@@ -732,8 +738,17 @@ class AppSettings implements UnitFormatterSettings {
   /// (issue #5356).
   final bool mapNoaaCharts;
 
-  /// How aggressively downloaded dives are auto-matched to sites.
+  /// How aggressively downloaded dives are auto-matched to sites. Its inner
+  /// radius is also how far [autoAssignSiteOnDownload] reaches.
   final SiteMatchSensitivity siteMatchSensitivity;
+
+  /// Whether a dive computer download links each new dive without a site to
+  /// the nearest own site within the matching distance (issue #5967).
+  final bool autoAssignSiteOnDownload;
+
+  /// Whether that link may use the phone's position for a dive that ended
+  /// in the last hours and has no dive computer GPS (issue #5967).
+  final bool usePhoneLocationForSite;
 
   /// Whether an import reads cylinder end pressure at the moment of surfacing
   /// rather than at the end of the recording (issue #1092).
@@ -1170,6 +1185,7 @@ class AppSettings implements UnitFormatterSettings {
     this.ccrSetpointLow = 0.7,
     this.ccrSetpointHigh = 1.3,
     this.ccrSetpointSwitchDepth = 10.0,
+    this.ccrAscentSetpointStages = const [],
     this.ccrDiluentModPpO2 = 1.6,
     this.cnsWarningThreshold = 80,
     this.ascentRateWarning = 9.0,
@@ -1226,7 +1242,11 @@ class AppSettings implements UnitFormatterSettings {
     this.mapStyle = MapStyle.openStreetMap,
     this.mapSeamarks = false,
     this.mapNoaaCharts = false,
-    this.siteMatchSensitivity = SiteMatchSensitivity.balanced,
+    // Strict since issue #5967: its inner radius is how far the automatic
+    // site link reaches. A stored value is kept as it is.
+    this.siteMatchSensitivity = SiteMatchSensitivity.strict,
+    this.autoAssignSiteOnDownload = true,
+    this.usePhoneLocationForSite = true,
     this.trimTankPressureAtSurfacing = true,
     this.cardColorGradientPreset = 'ocean',
     this.cardColorGradientStart,
@@ -1385,9 +1405,6 @@ class AppSettings implements UnitFormatterSettings {
   double get gfLowDecimal => gfLow / 100.0;
   double get gfHighDecimal => gfHigh / 100.0;
 
-  /// Gradient factor string representation (e.g., "30/70")
-  String get gfDisplay => '$gfLow/$gfHigh';
-
   AppSettings copyWith({
     DepthUnit? depthUnit,
     TemperatureUnit? temperatureUnit,
@@ -1448,6 +1465,7 @@ class AppSettings implements UnitFormatterSettings {
     double? ccrSetpointLow,
     double? ccrSetpointHigh,
     double? ccrSetpointSwitchDepth,
+    List<SetpointStage>? ccrAscentSetpointStages,
     double? ccrDiluentModPpO2,
     int? cnsWarningThreshold,
     double? ascentRateWarning,
@@ -1504,6 +1522,8 @@ class AppSettings implements UnitFormatterSettings {
     bool? mapSeamarks,
     bool? mapNoaaCharts,
     SiteMatchSensitivity? siteMatchSensitivity,
+    bool? autoAssignSiteOnDownload,
+    bool? usePhoneLocationForSite,
     bool? trimTankPressureAtSurfacing,
     String? cardColorGradientPreset,
     int? cardColorGradientStart,
@@ -1717,6 +1737,8 @@ class AppSettings implements UnitFormatterSettings {
       ccrSetpointHigh: ccrSetpointHigh ?? this.ccrSetpointHigh,
       ccrSetpointSwitchDepth:
           ccrSetpointSwitchDepth ?? this.ccrSetpointSwitchDepth,
+      ccrAscentSetpointStages:
+          ccrAscentSetpointStages ?? this.ccrAscentSetpointStages,
       ccrDiluentModPpO2: ccrDiluentModPpO2 ?? this.ccrDiluentModPpO2,
       cnsWarningThreshold: cnsWarningThreshold ?? this.cnsWarningThreshold,
       ascentRateWarning: ascentRateWarning ?? this.ascentRateWarning,
@@ -1787,6 +1809,10 @@ class AppSettings implements UnitFormatterSettings {
       mapSeamarks: mapSeamarks ?? this.mapSeamarks,
       mapNoaaCharts: mapNoaaCharts ?? this.mapNoaaCharts,
       siteMatchSensitivity: siteMatchSensitivity ?? this.siteMatchSensitivity,
+      autoAssignSiteOnDownload:
+          autoAssignSiteOnDownload ?? this.autoAssignSiteOnDownload,
+      usePhoneLocationForSite:
+          usePhoneLocationForSite ?? this.usePhoneLocationForSite,
       trimTankPressureAtSurfacing:
           trimTankPressureAtSurfacing ?? this.trimTankPressureAtSurfacing,
       cardColorGradientPreset:
@@ -3275,6 +3301,27 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     );
   }
 
+  /// The diver's default ascent setpoint stages (issue #5923), each
+  /// setpoint on the [ccrPpO2Min]..[ccrPpO2Max] 0.1 bar grid and each depth
+  /// on the switch depth's millimeter grid, deepest first.
+  Future<void> setCcrAscentSetpointStages(List<SetpointStage> stages) async {
+    final onGrid = ccrAscentStagesOnGrid(stages);
+    await _update((s) => s.copyWith(ccrAscentSetpointStages: onGrid));
+  }
+
+  /// [stages] on the grids the Settings store: each setpoint on the
+  /// [ccrPpO2Min]..[ccrPpO2Max] 0.1 bar grid, each depth on the switch
+  /// depth's millimeter grid, deepest first, one per depth.
+  static List<SetpointStage> ccrAscentStagesOnGrid(
+    List<SetpointStage> stages,
+  ) => SetpointStage.normalize([
+    for (final stage in stages)
+      SetpointStage(
+        depthMeters: ccrSwitchDepthOnGrid(stage.depthMeters),
+        setpointBar: ccrPpO2OnGrid(stage.setpointBar),
+      ),
+  ]);
+
   Future<void> setCnsWarningThreshold(int value) async {
     final clamped = value.clamp(50, 100);
     await _update((s) => s.copyWith(cnsWarningThreshold: clamped));
@@ -3763,6 +3810,12 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
 
   Future<void> setSiteMatchSensitivity(SiteMatchSensitivity value) =>
       _update((s) => s.copyWith(siteMatchSensitivity: value));
+
+  Future<void> setAutoAssignSiteOnDownload(bool value) =>
+      _update((s) => s.copyWith(autoAssignSiteOnDownload: value));
+
+  Future<void> setUsePhoneLocationForSite(bool value) =>
+      _update((s) => s.copyWith(usePhoneLocationForSite: value));
 
   Future<void> setDownloadsFollowComputerOwner(bool value) =>
       _update((s) => s.copyWith(downloadsFollowComputerOwner: value));
@@ -4272,10 +4325,6 @@ final temperatureUnitProvider = Provider<TemperatureUnit>((ref) {
   return ref.watch(settingsProvider.select((s) => s.temperatureUnit));
 });
 
-final pressureUnitProvider = Provider<PressureUnit>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.pressureUnit));
-});
-
 /// The equation of state every gas calculation in the app runs on.
 ///
 /// Services that convert pressure to volume take this in their constructor, so
@@ -4305,10 +4354,6 @@ final preferredCurrencyCodesProvider = Provider<List<String>>((ref) {
     settingsProvider.select((s) => s.preferredCurrencyCodes.join(',')),
   );
   return key.isEmpty ? const [] : List.unmodifiable(key.split(','));
-});
-
-final altitudeUnitProvider = Provider<AltitudeUnit>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.altitudeUnit));
 });
 
 final coordinateFormatProvider = Provider<CoordinateFormat>((ref) {
@@ -4409,6 +4454,10 @@ final ccrSetpointSwitchDepthProvider = Provider<double>((ref) {
   return ref.watch(settingsProvider.select((s) => s.ccrSetpointSwitchDepth));
 });
 
+final ccrAscentSetpointStagesProvider = Provider<List<SetpointStage>>((ref) {
+  return ref.watch(settingsProvider.select((s) => s.ccrAscentSetpointStages));
+});
+
 final ccrDiluentModPpO2Provider = Provider<double>((ref) {
   return ref.watch(settingsProvider.select((s) => s.ccrDiluentModPpO2));
 });
@@ -4429,14 +4478,6 @@ final ascentRateCriticalProvider = Provider<double>((ref) {
   return ref.watch(settingsProvider.select((s) => s.ascentRateCritical));
 });
 
-final showCeilingOnProfileProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.showCeilingOnProfile));
-});
-
-final showDecoStopsOnProfileProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.showDecoStopsOnProfile));
-});
-
 final safetyReviewEnabledProvider = Provider<bool>((ref) {
   return ref.watch(settingsProvider.select((s) => s.safetyReviewEnabled));
 });
@@ -4453,14 +4494,6 @@ final safetyReviewDisabledRulesProvider = Provider<Set<String>>((ref) {
 
 final conditionEngineEnabledProvider = Provider<bool>((ref) {
   return ref.watch(settingsProvider.select((s) => s.conditionEngineEnabled));
-});
-
-final showAscentRateColorsProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.showAscentRateColors));
-});
-
-final showNdlOnProfileProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.showNdlOnProfile));
 });
 
 final lastStopDepthProvider = Provider<double>((ref) {
@@ -4619,10 +4652,6 @@ final decoStopIncrementProvider = Provider<double>((ref) {
 });
 
 /// Appearance settings convenience providers
-final showDepthColoredDiveCardsProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.showDepthColoredDiveCards));
-});
-
 final cardColorAttributeProvider = Provider<CardColorAttribute>((ref) {
   return ref.watch(settingsProvider.select((s) => s.cardColorAttribute));
 });
@@ -4721,94 +4750,6 @@ final firstWeekdayProvider = Provider<int?>((ref) {
   return resolveFirstWeekday(
     ref.watch(settingsProvider.select((s) => s.firstDayOfWeek)),
     ref.watch(deviceRegionProvider),
-  );
-});
-
-/// Notification settings convenience providers
-final notificationsEnabledProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.notificationsEnabled));
-});
-
-final serviceReminderDaysProvider = Provider<List<int>>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.serviceReminderDays));
-});
-
-final reminderTimeProvider = Provider<TimeOfDay>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.reminderTime));
-});
-
-/// Dive profile chart defaults convenience providers
-final defaultRightAxisMetricProvider = Provider<ProfileRightAxisMetric>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.defaultRightAxisMetric));
-});
-
-final defaultShowTemperatureProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.defaultShowTemperature));
-});
-
-final defaultShowPressureProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.defaultShowPressure));
-});
-
-final defaultShowHeartRateProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.defaultShowHeartRate));
-});
-
-final defaultShowSacProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.defaultShowSac));
-});
-
-final defaultShowEventsProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.defaultShowEvents));
-});
-
-final defaultShowPpO2Provider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.defaultShowPpO2));
-});
-
-final defaultShowPpN2Provider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.defaultShowPpN2));
-});
-
-final defaultShowPpHeProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.defaultShowPpHe));
-});
-
-final defaultShowGasDensityProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.defaultShowGasDensity));
-});
-
-final defaultShowGfProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.defaultShowGf));
-});
-
-final defaultShowSurfaceGfProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.defaultShowSurfaceGf));
-});
-
-final defaultShowMeanDepthProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.defaultShowMeanDepth));
-});
-
-final defaultShowTtsProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.defaultShowTts));
-});
-
-final defaultShowGtrProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.defaultShowGtr));
-});
-
-final defaultShowCnsProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.defaultShowCns));
-});
-
-final defaultShowOtuProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.defaultShowOtu));
-});
-
-final defaultShowGasSwitchMarkersProvider = Provider<bool>((ref) {
-  return ref.watch(
-    settingsProvider.select((s) => s.defaultShowGasSwitchMarkers),
   );
 });
 

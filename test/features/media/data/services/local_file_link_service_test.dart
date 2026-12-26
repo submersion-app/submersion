@@ -1,9 +1,12 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 import 'package:path/path.dart' as p;
+import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
+import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/services/local_bookmark_storage.dart';
 import 'package:submersion/features/media/data/services/local_file_handle_factory.dart';
@@ -424,6 +427,92 @@ void main() {
       ).thenAnswer((_) async => {'/b.pdf'});
       expect(await service().linkedPathsForSite('site-1'), {'/a.jpg'});
       expect(await service().linkedPathsForEquipment('gear-1'), {'/b.pdf'});
+    });
+  });
+
+  // A species cover from a folder (issue #5694).
+  group('linkFileUnplaced', () {
+    test('links the file with no owner, kept in the library', () async {
+      final item = await service(
+        metadata: MediaSourceMetadata(
+          takenAt: DateTime.utc(2019, 3, 2),
+          takenAtSource: TakenAtSource.nativeExif,
+          width: 4000,
+          height: 3000,
+          mimeType: 'image/jpeg',
+        ),
+      ).linkFileUnplaced(photo('octopus vulgaris.jpg'));
+
+      final saved =
+          verify(repo.createMedia(captureAny)).captured.single as MediaItem;
+      expect(item.id, 'media-octopus vulgaris.jpg');
+      expect(saved.sourceType, MediaSourceType.localFile);
+      expect(saved.mediaType, MediaType.photo);
+      expect(saved.retainInLibrary, isTrue);
+      expect(saved.diveId, isNull);
+      expect(saved.siteId, isNull);
+      expect(saved.equipmentId, isNull);
+      expect(saved.localPath, p.join(tmp.path, 'octopus vulgaris.jpg'));
+      expect(saved.filePath, isNull);
+      expect(saved.takenAt, DateTime.utc(2019, 3, 2));
+      expect(saved.width, 4000);
+    });
+
+    test('keeps the bookmark that reopens the file on macOS', () async {
+      final platform = MockLocalMediaPlatform();
+      final storage = MockLocalBookmarkStorage();
+      when(
+        platform.createBookmark(any),
+      ).thenAnswer((_) async => Uint8List.fromList([7]));
+      when(storage.write(any, any)).thenAnswer((_) async {});
+      final path = photo('manta.jpg');
+
+      await LocalFileLinkService(
+        mediaRepository: repo,
+        handles: LocalFileHandleFactory(
+          platform: platform,
+          bookmarkStorage: storage,
+          usesSecurityScopedBookmarks: true,
+          keepsPathBesideBookmark: true,
+        ),
+        readMetadata: (_) async => null,
+      ).linkFileUnplaced(path);
+
+      final saved =
+          verify(repo.createMedia(captureAny)).captured.single as MediaItem;
+      expect(saved.localPath, path);
+      expect(saved.bookmarkRef, isNotNull);
+      verify(storage.write(saved.bookmarkRef, any)).called(1);
+    });
+
+    test('queues no upload: it is no cover yet', () async {
+      await service().linkFileUnplaced(photo('manta.jpg'));
+      expect(created, isEmpty);
+    });
+
+    test('an unreadable capture record still links', () async {
+      final item = await service(
+        metadataThrows: true,
+      ).linkFileUnplaced(photo('manta.jpg'));
+      expect(item.originalFilename, 'manta.jpg');
+    });
+
+    test('throws for a file that is gone', () async {
+      await expectLater(
+        service().linkFileUnplaced(p.join(tmp.path, 'gone.jpg')),
+        throwsA(isA<FileSystemException>()),
+      );
+      verifyNever(repo.createMedia(any));
+    });
+
+    test('demo mode refuses', () async {
+      DemoModeGate.instance.markActive(true);
+      addTearDown(() => DemoModeGate.instance.markActive(false));
+      await expectLater(
+        service().linkFileUnplaced(photo('manta.jpg')),
+        throwsA(isA<DemoModeSealedException>()),
+      );
+      verifyNever(repo.createMedia(any));
     });
   });
 }

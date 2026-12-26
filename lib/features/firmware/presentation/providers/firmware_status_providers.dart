@@ -37,7 +37,8 @@ String? installedFirmwareOf(
 }
 
 /// The firmware status of every fitted, firmware-capable item the active
-/// diver has, by item id. A gear twin with no maker or model of its own is
+/// diver owns, by item id: a rental's updates are its owner's to install
+/// (#3326). A gear twin with no maker or model of its own is
 /// matched by its newest registration's.
 final firmwareStatusesProvider = FutureProvider<Map<String, FirmwareStatus>>((
   ref,
@@ -51,7 +52,7 @@ final firmwareStatusesProvider = FutureProvider<Map<String, FirmwareStatus>>((
   }
   return {
     for (final item in items)
-      if (item.isFitted && EquipmentAttributeCatalog.hasFirmware(item.type))
+      if (item.isMaintained && EquipmentAttributeCatalog.hasFirmware(item.type))
         item.id: _statusOf(item, byItem[item.id] ?? const [], catalogue),
   };
 });

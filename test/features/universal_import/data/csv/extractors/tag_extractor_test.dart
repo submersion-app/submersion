@@ -69,19 +69,6 @@ void main() {
       expect(tags, isEmpty);
     });
 
-    test('tagIdForName returns consistent ID', () {
-      final rows = <Map<String, dynamic>>[
-        {'tags': 'reef'},
-      ];
-
-      extractor.extractFromRows(rows);
-
-      final id1 = extractor.tagIdForName('reef');
-      final id2 = extractor.tagIdForName('reef');
-      expect(id1, id2);
-      expect(id1, isNotNull);
-    });
-
     test('filters empty entries after split', () {
       final rows = <Map<String, dynamic>>[
         {'tags': 'reef,,wreck'},

@@ -4572,35 +4572,9 @@
       }
     }
   },
-  "decoCalculator_addToPlanner": "Add to Planner",
-  "decoCalculator_bottomTimeSemantics": "Bottom time: {time} minutes",
-  "decoCalculator_createPlanTooltip": "Create a dive plan from current parameters",
-  "decoCalculator_createdPlanSnackbar": "Created plan: {depth}{depthSymbol} for {time}min on {gasMixName}",
-  "decoCalculator_customMixTrimix": "Custom Mix (Trimix)",
-  "decoCalculator_depthSemantics": "Depth: {depth} {depthSymbol}",
   "decoCalculator_diveParameters": "Dive Parameters",
-  "decoCalculator_endCaution": "Caution",
-  "decoCalculator_endDanger": "Danger",
-  "decoCalculator_endSafe": "Safe",
-  "decoCalculator_field_bottomTime": "Bottom Time",
-  "decoCalculator_field_depth": "Depth",
-  "decoCalculator_field_gasMix": "Gas Mix",
-  "decoCalculator_gasSafety": "Gas Safety",
-  "decoCalculator_hideCustomMix": "Hide Custom Mix",
-  "decoCalculator_hideCustomMixSemantics": "Hide custom gas mix selector",
-  "decoCalculator_modExceeded": "MOD Exceeded",
-  "decoCalculator_modSafe": "MOD Safe",
-  "decoCalculator_ppO2Caution": "ppO2 Caution",
-  "decoCalculator_ppO2Danger": "ppO2 Danger",
-  "decoCalculator_ppO2Hypoxic": "ppO2 Hypoxic",
-  "decoCalculator_ppO2Safe": "ppO2 Safe",
-  "decoCalculator_resetToDefaults": "Reset to defaults",
-  "decoCalculator_showCustomMixSemantics": "Show custom gas mix selector",
-  "decoCalculator_timeValueMin": "{time} min",
-  "decoCalculator_title": "Deco Calculator",
   "decoCalculator_waterType": "Water type",
   "decoCalculator_waterType_custom": "Custom",
-  "decoCalculator_waterType_standard": "Standard",
   "diveCenters_accessibility_markerLabel": "Dive center: {name}",
   "diveCenters_accessibility_selected": "selected",
   "diveCenters_accessibility_viewDetails": "View details for {name}",
@@ -4713,6 +4687,10 @@
   "diveCenters_label_saved": "Saved",
   "diveCenters_label_source": "Source: {source}",
   "diveCenters_label_website": "Website",
+  "diveCenters_label_whatsapp": "WhatsApp",
+  "diveCenters_whatsapp_hint": "Include the country code, such as +62",
+  "diveCenters_whatsapp_sameAsPhone": "Same as phone",
+  "diveCenters_whatsapp_needsCountryCode": "WhatsApp needs the full number with its country code, such as +62 812 3456 7890",
   "diveCenters_label_permanentlyClosed": "Permanently closed",
   "diveCenters_field_logo": "Logo",
   "diveCenters_field_stamp": "Stamp",
@@ -5139,8 +5117,6 @@
   },
   "diveLog_deco_tissueFast": "Fast",
   "diveLog_deco_tissueSlow": "Slow",
-  "diveLog_deco_title": "Deco Status",
-  "diveLog_deco_totalDecoTime": "Total: {time}",
   "diveLog_deco_withheld_ccr": "This rebreather dive has no recorded setpoint or loop ppO2, so its tissue loading, NDL and decompression cannot be calculated. Add the setpoint when editing the dive to calculate them.",
   "diveLog_deco_withheld_scr": "This semi-closed rebreather dive has no measured loop ppO2, so its tissue loading, NDL and decompression cannot be calculated.",
   "diveLog_delete_cancel": "Cancel",
@@ -5633,6 +5609,14 @@
   "diveLog_edit_saveAsSetDialog_description": "Description (optional)",
   "diveLog_edit_saveAsSetDialog_descriptionHint": "e.g., Light gear for warm water",
   "diveLog_edit_saveAsSetDialog_error": "Error creating set: {error}",
+  "diveLog_edit_saveAsSetDialog_leftOut": "{count, plural, =1{1 item you don't own is left out.} other{{count} items you don't own are left out.}}",
+  "@diveLog_edit_saveAsSetDialog_leftOut": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "diveLog_edit_saveAsSetDialog_setName": "Set Name",
   "diveLog_edit_saveAsSetDialog_setNameHint": "e.g., Tropical Diving",
   "diveLog_edit_saveAsSetDialog_success": "Equipment set \"{name}\" created",
@@ -7029,6 +7013,36 @@
   "diveLog_tank_tripCylinderNone": "None",
   "diveLog_tank_tripCylinderMissing": "No longer on this trip",
   "diveLog_tank_tripCylinderSuggested": "Suggested from the trip's full cylinders",
+  "diveLog_tank_fillCardNone": "None",
+  "diveLog_tank_fillCardSuggest": "Use {card}? ({fills})",
+  "@diveLog_tank_fillCardSuggest": {
+    "description": "Offers a prepaid fill card for a cylinder (issue #6093). fills is equipment_fillCard_left or equipment_fillCard_used.",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      },
+      "fills": {
+        "type": "String"
+      }
+    }
+  },
+  "diveLog_tank_fillCardLine": "Fill card: {card}",
+  "@diveLog_tank_fillCardLine": {
+    "placeholders": {
+      "card": {
+        "type": "String"
+      }
+    }
+  },
+  "diveLog_detail_label_fillsFromCards": "Fills from cards",
+  "diveLog_fillCard_fillCount": "{count, plural, one{{count} fill} other{{count} fills}}",
+  "@diveLog_fillCard_fillCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "diveLog_tissue_title": "Tissue Loading",
   "diveLog_tissue_viewMenuTooltip": "Chart view",
   "diveLog_tooltip_avgCalculated": "(avg, calculated)",
@@ -7310,13 +7324,6 @@
   "@diveLog_deco_gf_tooltipRecordedAlgorithm": {
     "placeholders": {
       "algorithm": {
-        "type": "Object"
-      }
-    }
-  },
-  "@diveLog_deco_totalDecoTime": {
-    "placeholders": {
-      "time": {
         "type": "Object"
       }
     }
@@ -8397,6 +8404,55 @@
   "diveSites_edit_gps_longitude_label": "Longitude",
   "diveSites_edit_gps_longitude_validation": "Invalid longitude",
   "diveSites_edit_gps_pickFromMap": "Pick from Map",
+  "diveSites_edit_gps_fromSsi": "From SSI",
+  "@diveSites_edit_gps_fromSsi": {
+    "description": "Text button on a dive site's Location card, beside Use My Location and Pick from Map, that opens the sheet filling the site from its page on SSI's dive site locator. SSI is the training agency's name and is not translated"
+  },
+  "diveSites_ssiFill_title": "Fill from SSI",
+  "@diveSites_ssiFill_title": {
+    "description": "Title of the sheet that fills a dive site from its page on SSI's dive site locator"
+  },
+  "diveSites_ssiFill_field": "Link or dive site ID",
+  "@diveSites_ssiFill_field": {
+    "description": "Label of the sheet's one text field, which takes a link to an SSI dive site page or the site's number"
+  },
+  "diveSites_ssiFill_hint": "Paste a link to the site's page on scubago.com, SSI's dive site locator, or the number at the end of it.",
+  "@diveSites_ssiFill_hint": {
+    "description": "Help under the field of the Fill from SSI sheet. scubago.com is the website's address and is not translated"
+  },
+  "diveSites_ssiFill_submit": "Fill",
+  "@diveSites_ssiFill_submit": {
+    "description": "Button of the Fill from SSI sheet that reads the page and fills the dive site's empty details"
+  },
+  "diveSites_ssiFill_reading": "Reading the page from SSI",
+  "@diveSites_ssiFill_reading": {
+    "description": "Progress line of the Fill from SSI sheet while the dive site's page is being read"
+  },
+  "diveSites_ssiFill_notALink": "That isn't an SSI dive site link or number",
+  "@diveSites_ssiFill_notALink": {
+    "description": "Message in the Fill from SSI sheet when the text entered is neither a number nor a link to an SSI dive site page"
+  },
+  "diveSites_ssiFill_notFound": "SSI has no dive site with that number",
+  "@diveSites_ssiFill_notFound": {
+    "description": "Message in the Fill from SSI sheet when SSI's locator has no dive site with the number entered"
+  },
+  "diveSites_ssiFill_failed": "Couldn't read the page from SSI",
+  "@diveSites_ssiFill_failed": {
+    "description": "Message in the Fill from SSI sheet when the page could not be reached or read; shown with a Try again button"
+  },
+  "diveSites_ssiFill_filled": "{count, plural, =1{1 detail filled in} other{{count} details filled in}}",
+  "@diveSites_ssiFill_filled": {
+    "description": "Message after a dive site read from SSI filled details of the site being edited",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diveSites_ssiFill_nothingToFill": "Nothing new to fill in",
+  "@diveSites_ssiFill_nothingToFill": {
+    "description": "Message after a dive site read from SSI had nothing to add to the site being edited"
+  },
   "diveSites_edit_gps_lookupFromCoordinates": "Look up from coordinates",
   "diveSites_edit_gps_lookupNeedsCoordinates": "Add coordinates in Location to use this.",
   "diveSites_edit_snackbar_lookupNothingFound": "No location details found for these coordinates",
@@ -9753,8 +9809,11 @@
   "enum_equipmentStatus_retired": "Retired",
   "enum_equipmentStatus_sold": "Sold",
   "enum_equipmentStatus_spare": "Spare",
-  "enum_equipmentStatus_rental": "Rental",
+  "enum_equipmentStatus_rental": "Not owned",
   "enum_equipmentStatus_wanted": "Wanted",
+  "@enum_equipmentStatus_rental": {
+    "description": "Status of gear the diver used but does not own: rented, borrowed or tried. Also the title of its section in the dive gear picker."
+  },
   "enum_equipmentType_backplate": "Backplate",
   "enum_equipmentType_bcd": "BCD",
   "enum_equipmentType_boots": "Boots",
@@ -9763,6 +9822,62 @@
   "enum_equipmentType_dpv": "DPV",
   "enum_equipmentType_o2Cell": "O2 cell",
   "enum_equipmentType_battery": "Battery",
+  "enum_equipmentType_fillCard": "Fill card",
+  "equipment_fillCard_left": "{left} of {capacity} left",
+  "@equipment_fillCard_left": {
+    "description": "What is left on a prepaid card of cylinder fills (issue #6093)",
+    "placeholders": {
+      "left": {
+        "type": "int"
+      },
+      "capacity": {
+        "type": "int"
+      }
+    }
+  },
+  "equipment_fillCard_used": "{count} used",
+  "@equipment_fillCard_used": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "equipment_fillCard_usedUp": "Used up",
+  "equipment_fillCard_usedUpOver": "Used up, {count} over",
+  "@equipment_fillCard_usedUpOver": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "equipment_fillCard_expired": "Expired {date}",
+  "@equipment_fillCard_expired": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "equipment_fillCard_addFill": "One more fill",
+  "equipment_fillCard_removeFill": "One fewer fill",
+  "equipment_fillCard_sectionTitle": "Fills",
+  "@equipment_fillCard_sectionTitle": {
+    "description": "Title of the section on a prepaid fill card's page (issue #6093)"
+  },
+  "equipment_fillCard_fillsLeft": "Fills left",
+  "equipment_fillCard_usedOnDives": "Used on dives",
+  "equipment_fillCard_pricePerFill": "Price per fill",
+  "equipment_fillCard_divesTitle": "Dives on this card",
+  "equipment_fillCard_otherProfiles": "{count, plural, one{{count} fill on other profiles' dives} other{{count} fills on other profiles' dives}}",
+  "@equipment_fillCard_otherProfiles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "enum_equipmentType_computer": "Dive Computer",
   "enum_equipmentType_drysuit": "Drysuit",
   "enum_equipmentType_baselayer": "Base Layer",
@@ -10393,6 +10508,15 @@
   "gearPassport_scan_notYours": "Not in your gear",
   "gearPassport_scan_view": "View",
   "gearPassport_scan_wishlist": "{name} is marked Wanted",
+  "gearPassport_scan_notOwned": "{name} is marked Not owned",
+  "@gearPassport_scan_notOwned": {
+    "description": "Said when a scanned item has the Not owned status, so it is not in the diver's kit.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "@gearPassport_scan_retired": {
     "description": "Said when a scanned item is retired (or switched inactive, which the app shows as Retired), so it is not added to a dive or trip.",
     "placeholders": {
@@ -10803,6 +10927,35 @@
   "equipment_detail_purchasePriceLabel": "Purchase Price",
   "equipment_detail_retiredChip": "Retired",
   "equipment_detail_markPurchased": "Mark as purchased",
+  "equipment_detail_ownItNow": "I own it now",
+  "equipment_notOwned_from": "From {name}",
+  "equipment_notOwned_addTitle": "Add gear you don't own",
+  "equipment_notOwned_addToDive": "Add to dive",
+  "equipment_notOwned_addFailed": "Could not add the gear. Try again.",
+  "equipment_notOwned_typeValidation": "Please choose a type",
+  "@equipment_notOwned_typeValidation": {
+    "description": "Error under the type field of the sheet for gear the diver does not own, when no type was picked."
+  },
+  "@equipment_notOwned_addFailed": {
+    "description": "Shown in the sheet when saving gear the diver does not own failed. The sheet keeps what was typed."
+  },
+  "@equipment_notOwned_addToDive": {
+    "description": "Button of the sheet for gear the diver does not own: saves it and puts it on the dive."
+  },
+  "@equipment_notOwned_addTitle": {
+    "description": "Row at the top of a dive's gear picker, and the title of the sheet it opens: record gear the diver rented, borrowed or tried on this dive."
+  },
+  "@equipment_notOwned_from": {
+    "description": "Line under gear the diver does not own, naming where it was rented, borrowed or tried from.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@equipment_detail_ownItNow": {
+    "description": "Button on an item marked Not owned: the diver now owns it, so it joins their gear as Active."
+  },
   "equipment_detail_serialNumberLabel": "Serial Number",
   "equipment_serviceClocks_title": "Service clocks",
   "equipment_serviceClocks_addClock": "Add clock",
@@ -11267,8 +11420,12 @@
   "equipment_edit_snackbar_showAction": "Show",
   "equipment_edit_snackbar_updated": "Equipment updated",
   "equipment_edit_statusLabel": "Status",
-  "equipment_edit_statusRentalHelper": "Gear you dive but don't own. It has no service clocks, location or purchase details.",
-  "@equipment_edit_statusRentalHelper": {"description": "Gear editor: helper text under the Status field while Rental is selected"},
+  "equipment_edit_statusRentalHelper": "It has no service clocks, location or purchase details.",
+  "@equipment_edit_statusRentalHelper": {"description": "Gear editor: helper text under the Status field while Not owned is selected"},
+  "equipment_edit_keepWithMyGear": "Keep with my gear",
+  "@equipment_edit_keepWithMyGear": {"description": "Gear editor: switch on an item the diver does not own. On, the item is listed with their own gear."},
+  "equipment_edit_keepWithMyGear_caption": "In your gear list, sets and trips. When off, it is only offered when you log a dive.",
+  "@equipment_edit_keepWithMyGear_caption": {"description": "Gear editor: caption of the Keep with my gear switch"},
   "equipment_edit_tagsLabel": "Tags",
   "equipment_edit_parentLabel": "Installed in",
   "equipment_edit_parentNone": "Not installed in anything",
@@ -13080,6 +13237,46 @@
   "marineLife_speciesPage_title": "Species",
   "marineLife_speciesPage_searchHint": "Search species you have seen",
   "marineLife_speciesPage_manageCatalogTooltip": "Manage catalog",
+  "marineLife_coverFolder_title": "Covers from a folder",
+  "@marineLife_coverFolder_title": {"description": "Species page menu entry, and the title of the page it opens: sets species covers from a folder of pictures named after species"},
+  "marineLife_coverFolder_ready": "Ready to set ({count})",
+  "@marineLife_coverFolder_ready": {"description": "Section heading: species with no picture yet that a file in the folder matches", "placeholders": {"count": {"type": "int"}}},
+  "marineLife_coverFolder_covered": "Already have a picture ({count})",
+  "@marineLife_coverFolder_covered": {"description": "Section heading: matched species that already have a picture", "placeholders": {"count": {"type": "int"}}},
+  "marineLife_coverFolder_unmatched": "Matched no species ({count})",
+  "@marineLife_coverFolder_unmatched": {"description": "Section heading: files whose names hold no scientific name", "placeholders": {"count": {"type": "int"}}},
+  "marineLife_coverFolder_set": "{count, plural, one{Set {count} cover} other{Set {count} covers}}",
+  "@marineLife_coverFolder_set": {"description": "Button that makes the ticked pictures covers", "placeholders": {"count": {"type": "int"}}},
+  "marineLife_coverFolder_setting": "Setting {done} of {total}",
+  "@marineLife_coverFolder_setting": {"description": "Progress while covers are set", "placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
+  "marineLife_coverFolder_done": "{count, plural, one{{count} cover set} other{{count} covers set}}",
+  "@marineLife_coverFolder_done": {"description": "Result after setting covers", "placeholders": {"count": {"type": "int"}}},
+  "marineLife_coverFolder_failed": "{count, plural, one{{count} file could not be used} other{{count} files could not be used}}",
+  "@marineLife_coverFolder_failed": {"description": "Heading over the files that failed", "placeholders": {"count": {"type": "int"}}},
+  "marineLife_coverFolder_missing": "The file could not be opened",
+  "@marineLife_coverFolder_missing": {"description": "Why a file failed: it is gone or may not be read"},
+  "marineLife_coverFolder_refused": "The cover could not be set",
+  "@marineLife_coverFolder_refused": {"description": "Why a file failed, for any other reason"},
+  "marineLife_coverFolder_changed": "The species' cover changed since this list was made. Choose the folder again to review it.",
+  "@marineLife_coverFolder_changed": {"description": "Why a file was not used: the species got another cover while the list was open, which is kept"},
+  "marineLife_coverFolder_noPhotos": "No photos in this folder",
+  "@marineLife_coverFolder_noPhotos": {"description": "The chosen folder holds no photos"},
+  "marineLife_coverFolder_unreadable": "This folder could not be read",
+  "@marineLife_coverFolder_unreadable": {"description": "The chosen folder is gone or may not be read"},
+  "marineLife_coverFolder_partial": "Only the first {count} photos and videos were read. Choose a smaller folder for the rest.",
+  "@marineLife_coverFolder_partial": {"description": "The chosen folder holds more files than are read at once, so some were left out", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
+  "marineLife_coverFolder_noMatch": "No file name holds a species' scientific name",
+  "@marineLife_coverFolder_noMatch": {"description": "The folder has photos, but none matched a species"},
+  "marineLife_coverFolder_rule": "Put the scientific name in the file name, for example Octopus vulgaris.jpg",
+  "@marineLife_coverFolder_rule": {"description": "How to name a file so it matches. Keep the example file name as it is"},
+  "marineLife_coverFolder_choose": "Choose a folder",
+  "@marineLife_coverFolder_choose": {"description": "Button that opens the folder dialog"},
+  "marineLife_coverFolder_another": "Choose another folder",
+  "@marineLife_coverFolder_another": {"description": "Button that opens the folder dialog again"},
+  "marineLife_coverFolder_current": "Current picture",
+  "@marineLife_coverFolder_current": {"description": "Screen reader label of the picture a species has now"},
+  "marineLife_coverFolder_replacement": "New picture",
+  "@marineLife_coverFolder_replacement": {"description": "Screen reader label of the picture that would become the cover"},
   "marineLife_speciesPage_sortTooltip": "Sort",
   "marineLife_speciesPage_sort_mostDives": "Most dives",
   "marineLife_abundance_label": "How many",
@@ -16456,8 +16653,6 @@
   "plannerCanvas_turnRule_sixths": "Sixths",
   "plannerCanvas_turnRule_thirds": "Thirds",
   "planning_appBar_title": "Planning",
-  "planning_card_decoCalculator_subtitle": "Plan dives with decompression stops",
-  "planning_card_decoCalculator_title": "Deco Calculator",
   "planning_card_divePlanner_subtitle": "Create multi-level dive plans",
   "planning_card_divePlanner_title": "Dive Planner",
   "planning_card_gasCalculators_subtitle": "Depth limits, mixes and gas use",
@@ -17265,6 +17460,7 @@
   "equipmentDetailSection_location_description": "Where the item is kept, and its recent moves",
   "equipmentDetailSection_passport_description": "Cylinder fills and inspections, or the gear tag",
   "equipmentDetailSection_twinSet_description": "The cylinder this one is paired with",
+  "equipmentDetailSection_fills_description": "What is left on a fill card",
   "equipmentDetailSection_serviceClocks_description": "When the next service is due",
   "equipmentDetailSection_exposure_description": "What the item has been through on your dives",
   "equipmentDetailSection_condition_description": "Condition findings and trends",
@@ -17575,10 +17771,6 @@
   "navShortcut_offlineMaps": "Offline maps",
   "@navShortcut_offlineMaps": {
     "description": "Nav shortcut label for the offline maps settings page."
-  },
-  "navShortcut_short_deco": "Deco",
-  "@navShortcut_short_deco": {
-    "description": "Short nav bar label for the Deco Calculator shortcut; must fit one bottom-bar slot."
   },
   "navShortcut_short_gasCalculators": "Gas calcs",
   "@navShortcut_short_gasCalculators": {
@@ -18772,6 +18964,7 @@
   "settings_conflict_field_shallowAscentRate": "Ascent rate between shallow stops",
   "settings_conflict_field_sharedComputerIds": "Shared with computers",
   "settings_conflict_field_extraRegulatorIds": "Extra regulators",
+  "settings_conflict_field_fillCardFills": "Fills from card",
   "settings_conflict_field_shoreSwimM": "Shore swim",
   "settings_conflict_field_shoreWalkM": "Shore walk",
   "settings_conflict_field_shortName": "Short name",
@@ -23584,6 +23777,8 @@
   "trips_list_fab_addTrip": "Add Trip",
   "trips_list_filters_clearAll": "Clear all",
   "trips_list_inProgress": "In progress",
+  "trips_list_currentSection": "{count, plural, =1{Current Trip} other{Current Trips}}",
+  "@trips_list_currentSection": {"description": "Trip list section header over trips that have started and not yet ended; count is how many such trips (a larger trip with its side trips counts once)", "placeholders": {"count": {"type": "int"}}},
   "trips_list_pastSection": "Past Trips",
   "trips_list_undatedSection": "Not Dated Yet",
   "trips_list_datesNotSet": "Dates not set",
@@ -25417,32 +25612,6 @@
   "weather_wmo_snowShowers": "Snow showers",
   "weather_wmo_thunderstorm": "Thunderstorm",
   "weather_wmo_thunderstormHail": "Thunderstorm with hail",
-  "@decoCalculator_createdPlanSnackbar": {
-    "placeholders": {
-      "depth": {
-        "type": "Object"
-      },
-      "depthSymbol": {
-        "type": "Object"
-      },
-      "time": {
-        "type": "Object"
-      },
-      "gasMixName": {
-        "type": "Object"
-      }
-    }
-  },
-  "@decoCalculator_depthSemantics": {
-    "placeholders": {
-      "depth": {
-        "type": "Object"
-      },
-      "depthSymbol": {
-        "type": "Object"
-      }
-    }
-  },
   "@diveLog_detail_collapsed_atTime": {
     "placeholders": {
       "timestamp": {
@@ -27038,6 +27207,20 @@
   "settings_siteMatch_strict": "Strict",
   "settings_siteMatch_balanced": "Balanced",
   "settings_siteMatch_relaxed": "Relaxed",
+  "settings_siteMatch_levelWithDistance": "{level} ({distance})",
+  "@settings_siteMatch_levelWithDistance": {"description": "Auto site matching level with the distance the automatic site link reaches, e.g. \"Strict (100 m)\" (issue #5967)", "placeholders": {"level": {"type": "String"}, "distance": {"type": "String"}}},
+  "settings_siteMatch_autoAssign_title": "Assign dive site automatically",
+  "settings_siteMatch_autoAssign_subtitle": "After a dive computer download, link each new dive to your nearest own site within the matching distance",
+  "settings_siteMatch_usePhone_title": "Use phone location",
+  "settings_siteMatch_usePhone_subtitle": "For the newest dive of a download, when it ended in the last 3 hours and the dive computer recorded no position",
+  "siteMatchReview_sourcePhone": "from phone location",
+  "importSummary_autoSites_title": "{count, plural, =1{1 dive linked to a site automatically} other{{count} dives linked to sites automatically}}",
+  "@importSummary_autoSites_title": {"description": "Import summary: how many downloaded dives were linked to an own site automatically (issue #5967)", "placeholders": {"count": {"type": "int"}}},
+  "importSummary_autoSites_entry": "{site} ({distance})",
+  "@importSummary_autoSites_entry": {"description": "Import summary: a site a download linked dives to, with its distance from the dive position (issue #5967)", "placeholders": {"site": {"type": "String"}, "distance": {"type": "String"}}},
+  "importSummary_autoSites_undo": "Undo",
+  "importSummary_autoSites_undone": "Automatic site links undone",
+  "importSummary_autoSites_undoFailed": "Could not undo the site links",
   "settings_dataSources_header": "Apple HealthKit Integration",
   "settings_dataSources_appleHealth_title": "Apple HealthKit",
   "settings_dataSources_appleHealth_subtitle": "Underwater Diving Data",
@@ -29112,7 +29295,15 @@
   "attrLabel_cell_slot": "Cell slot",
   "attrLabel_installed_date": "Installed",
   "attrLabel_ownership_end_date": "Ownership ended",
+  "attrLabel_borrowed_from": "From",
+  "@attrLabel_borrowed_from": {
+    "description": "Label of the field and row saying where gear the diver does not own came from: the dive center, friend or test event it was rented, borrowed or tried from."
+  },
   "attrLabel_rechargeable": "Rechargeable",
+  "attrLabel_fill_capacity": "Fills",
+  "attrLabel_fill_gas_kind": "Gas",
+  "attrLabel_other_fills_used": "Other fills used",
+  "attrLabel_expires_on": "Expires",
   "attrLabel_battery_type": "Battery",
   "attrLabel_battery_capacity_wh": "Battery capacity (Wh)",
   "attrLabel_motor_type": "Motor",
@@ -29358,6 +29549,10 @@
   "attrChoice_battery_type_lead_acid": "Lead-acid",
   "attrChoice_battery_type_alkaline": "Alkaline",
   "attrChoice_battery_type_lithium_primary": "Lithium (non-rechargeable)",
+  "attrChoice_fill_gas_kind_air": "Air",
+  "attrChoice_fill_gas_kind_nitrox": "Nitrox",
+  "attrChoice_fill_gas_kind_trimix": "Trimix",
+  "attrChoice_fill_gas_kind_any": "Any gas",
   "attrChoice_motor_type_brushless": "Brushless",
   "attrChoice_motor_type_brushed": "Brushed",
   "attrChoice_sleeve_length_short": "Short",
@@ -32609,6 +32804,7 @@
   "enum_diveCenterField_street": "Street",
   "enum_diveCenterField_postalCode": "Postal Code",
   "enum_diveCenterField_phone": "Phone",
+  "enum_diveCenterField_whatsapp": "WhatsApp",
   "enum_diveCenterField_email": "Email",
   "enum_diveCenterField_website": "Website",
   "enum_diveCenterField_affiliations": "Affiliations",
@@ -32624,6 +32820,7 @@
   "enum_diveCenterField_street_short": "Street",
   "enum_diveCenterField_postalCode_short": "ZIP",
   "enum_diveCenterField_phone_short": "Phone",
+  "enum_diveCenterField_whatsapp_short": "WhatsApp",
   "enum_diveCenterField_email_short": "Email",
   "enum_diveCenterField_website_short": "Website",
   "enum_diveCenterField_affiliations_short": "Affiliations",
@@ -34165,6 +34362,7 @@
   "common_relativeTime_overdue": "overdue",
   "media_cache_calculating": "Calculating cache size…",
   "media_cache_cardTitle": "Cache management",
+  "media_cache_cardDescription": "Images loaded from URLs, manifest feeds and Synology shares. Old entries are removed on their own after a while, so there is no size to set here.",
   "media_cache_clearAction": "Clear cache",
   "media_cache_clearBody": "Removes downloaded thumbnails and full-size network images. Linked media rows are kept; images will re-download on next view.",
   "media_cache_clearConfirm": "Clear",
@@ -35630,13 +35828,15 @@
   "divePlanner_quickPlan_subtitle": "Create a simple rectangular dive profile",
   "divePlanner_quickPlan_depthLabel": "Depth:",
   "divePlanner_quickPlan_depthSemantics": "Depth: {depth}",
+  "divePlanner_quickPlan_range": "{min} to {max} {unit}",
+  "divePlanner_quickPlan_outOfRange": "Quick plan takes {min} to {max} {unit}",
   "divePlanner_quickPlan_timeLabel": "Time:",
   "divePlanner_quickPlan_bottomTimeSemantics": "{minutes, plural, =1{Bottom time: 1 minute} other{Bottom time: {minutes} minutes}}",
-  "divePlanner_quickPlan_previewSemantics": "Plan preview: Descent to {depth}, bottom time {minutes} minutes including the descent, ascent with safety stop",
+  "divePlanner_quickPlan_previewSemantics": "Plan preview: Descent to {depth}, bottom time {minutes} minutes including the descent, ascent and stops computed",
   "divePlanner_quickPlan_previewTitle": "Plan Preview:",
   "divePlanner_quickPlan_previewDescent": "Descent to {depth}",
   "divePlanner_quickPlan_previewBottomTime": "Bottom time: {minutes} min, descent included",
-  "divePlanner_quickPlan_previewAscent": "Ascent with safety stop",
+  "divePlanner_quickPlan_previewAscent": "Ascent and stops computed",
   "divePlanner_quickPlan_create": "Create",
   "divePlanner_semantics_sacRate": "RMV: {value} {volumeSymbol} per minute",
   "divePlanner_semantics_reservePressure": "Reserve pressure in {pressureSymbol}",
@@ -35964,6 +36164,34 @@
     "placeholders": {
       "depth": {
         "type": "Object"
+      }
+    }
+  },
+  "@divePlanner_quickPlan_range": {
+    "description": "Under a number box in the Quick Plan dialog: the values it takes, for a depth (5 to 150 m) or a bottom time (2 to 120 min)",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "@divePlanner_quickPlan_outOfRange": {
+    "description": "Error under a number box in the Quick Plan dialog when the typed depth or bottom time is outside the values it takes",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "String"
       }
     }
   },
@@ -37993,12 +38221,19 @@
   "settings_media_autoColorCorrectionSubtitle": "Warms up blue underwater photos and videos on screen, using the depth each was taken at. Your files are never changed.",
   "settings_photosMedia_cacheHeader": "Cache",
   "settings_mediaCache_memory_title": "In-memory image cache",
-  "settings_mediaCache_memory_subtitle": "Decoded images kept in memory for the galleries and the full-screen viewer. Applies immediately, on this device only.",
+  "settings_mediaCache_memory_subtitle": "Decoded images kept in memory for the galleries and the full-screen viewer. Applies immediately, on this device only. Emptied when the app closes.",
   "settings_mediaCache_disk_title": "Thumbnail disk cache",
-  "settings_mediaCache_disk_subtitle": "Thumbnails kept on this device. Originals and compressed copies are not counted.",
+  "settings_mediaCache_disk_subtitle": "Thumbnails kept on this device. Originals, compressed copies and images from network sources such as Synology are not counted; network images have their own cache under Network sources.",
   "settings_mediaCache_disk_empty": "Empty cache",
   "settings_mediaCache_disk_emptied": "Thumbnail cache emptied",
   "settings_mediaCache_disk_emptyFailed": "Could not empty the thumbnail cache",
+  "settings_mediaCache_disk_partlyEmptied": "Some thumbnails are still in use and could not be removed. Try again later.",
+  "settings_mediaCache_inUse": "In use: {size}",
+  "@settings_mediaCache_inUse": {"placeholders": {"size": {"type": "String"}}},
+  "settings_mediaCache_disk_emptiedFreed": "Thumbnail cache emptied, {size} freed",
+  "@settings_mediaCache_disk_emptiedFreed": {"placeholders": {"size": {"type": "String"}}},
+  "settings_mediaCache_storageUsage_title": "Show full storage usage",
+  "settings_mediaCache_storageUsage_subtitle": "Originals, compressed copies, network images and everything else on this device",
   "media_status_transferFailed": "Upload failed",
   "media_status_transferring": "Uploading",
   "media_status_queued": "Waiting to upload",
@@ -41033,6 +41268,34 @@
   "@rules_picker_appendNotes": {"description": "Action picker entry that appends to dive notes"},
   "rules_picker_appendDescription": "Append to description",
   "@rules_picker_appendDescription": {"description": "Action picker entry that appends to a site description"},
+  "rules_pickerGroup_lists": "Lists",
+  "@rules_pickerGroup_lists": {"description": "Action picker heading of the group of actions about: Lists"},
+  "rules_pickerGroup_diveStats": "Dive and statistics",
+  "@rules_pickerGroup_diveStats": {"description": "Action picker heading of the group of actions about: Dive and statistics"},
+  "rules_pickerGroup_organization": "Organization",
+  "@rules_pickerGroup_organization": {"description": "Action picker heading of the group of actions about: Organization"},
+  "rules_pickerGroup_waterConditions": "Water and conditions",
+  "@rules_pickerGroup_waterConditions": {"description": "Action picker heading of the group of actions about: Water and conditions"},
+  "rules_pickerGroup_weather": "Weather",
+  "@rules_pickerGroup_weather": {"description": "Action picker heading of the group of actions about: Weather"},
+  "rules_pickerGroup_decoComputer": "Deco and dive computer",
+  "@rules_pickerGroup_decoComputer": {"description": "Action picker heading of the group of actions about: Deco and dive computer"},
+  "rules_pickerGroup_rebreather": "Dive mode and rebreather",
+  "@rules_pickerGroup_rebreather": {"description": "Action picker heading of the group of actions about: Dive mode and rebreather"},
+  "rules_pickerGroup_equipment": "Equipment",
+  "@rules_pickerGroup_equipment": {"description": "Action picker heading of the group of actions about: Equipment"},
+  "rules_pickerGroup_notes": "Notes",
+  "@rules_pickerGroup_notes": {"description": "Action picker heading of the group of actions about: Notes"},
+  "rules_pickerGroup_location": "Location",
+  "@rules_pickerGroup_location": {"description": "Action picker heading of the group of actions about: Location"},
+  "rules_pickerGroup_site": "Dive site",
+  "@rules_pickerGroup_site": {"description": "Action picker heading of the group of actions about: Dive site"},
+  "rules_pickerGroup_accessSafety": "Access and safety",
+  "@rules_pickerGroup_accessSafety": {"description": "Action picker heading of the group of actions about: Access and safety"},
+  "rules_pickerGroup_description": "Description",
+  "@rules_pickerGroup_description": {"description": "Action picker heading of the group of actions about: Description"},
+  "rules_picker_noMatch": "No action matches",
+  "@rules_picker_noMatch": {"description": "Shown in the action picker when the search matches no action"},
   "rules_actionEditor_value": "Value",
   "@rules_actionEditor_value": {"description": "Label of a set-field action's value input"},
   "rules_actionEditor_text": "Text to append",
@@ -42036,6 +42299,8 @@
   "@changeLog_label_visibilityReRate": {
     "description": "Change log entry title for re-rating a trip's chip-rated dives after its visibility scale changed (issue #5543)."
   },
+  "changeLog_label_autoSiteLink": "Linked downloaded dives to the nearest site",
+  "changeLog_label_undoAutoSiteLink": "Undid the automatic site links",
   "changeLog_label_updatePlannedDives": "Updated planned dives",
   "@changeLog_label_updatePlannedDives": {
     "description": "Change log entry title for the planner's Create / Update planned dives, which writes a plan's dives into the log as planned entries."
@@ -42709,8 +42974,6 @@
   "info_calculators_blender_summary": "A partial-pressure blend: the fill gases to add, in order, to reach the target mix.",
   "info_calculators_blender_background": "Each gas is added up to the pressure shown and the cylinder is left to settle before the next. Fill gases and their order are configurable, so the last gas can be EAN32 instead of air.",
   "info_calculators_blender_howToUse": "Enter what is already in the cylinder and the target mix. The last step of every blend is analyzing the finished mix.",
-  "info_decoCalculator_summary": "A single-level dive run through the Buhlmann ZHL-16C model, showing its gas limits, stops and tissue loading.",
-  "info_decoCalculator_howToUse": "Set the depth, the time, the gas and the water conditions. The gas limits, the stops and the tissue chart update as each value changes. The time counts from leaving the surface, so the descent at the planner's descent rate is part of it.",
   "info_surfaceIntervalTool_summary": "Whether a second dive fits within no-stop limits after a surface interval, from the tissue loading carried over from the first dive.",
   "info_surfaceIntervalTool_background": "The model's 16 compartments release gas during the interval, fast ones within minutes and slow ones over hours. The leading compartment is the most loaded one and usually sets the NDL.",
   "info_surfaceIntervalTool_howToUse": "Set the first dive, the second dive and the surface interval. The result shows the minimum interval and the NDL for the second dive.",
@@ -44260,6 +44523,8 @@
   "@lakeMap_action_open": {"description": "Dive sites map: tooltip of the button opening the list of lakes in the 3D lake map"},
   "lakeMap_lakes_title": "Lakes in 3D",
   "@lakeMap_lakes_title": {"description": "Title of the list of lake pack lakes that open in the 3D lake map"},
+  "lakeMap_lakes_count": "{count, plural, =1{1 lake} other{{count} lakes}}",
+  "@lakeMap_lakes_count": {"description": "Lake list of the 3D lake map: number of lakes in a country group, shown at the end of its header", "placeholders": {"count": {"type": "int"}}},
   "lakeMap_action_home": "Back to the start view",
   "@lakeMap_action_home": {"description": "3D lake map: tooltip of the button returning the camera to its start pose"},
   "lakeMap_controls_title": "Controls",
@@ -44280,6 +44545,10 @@
   "@lakeMap_error_load": {"description": "3D lake map: the lake or the lake list could not be loaded"},
   "lakeMap_error_noPack": "No lake data is available.",
   "@lakeMap_error_noPack": {"description": "3D lake map: no lake data is published or the lake is not in it"},
+  "lakeMap_pack_loading": "Loading lake data…",
+  "@lakeMap_pack_loading": {"description": "Lake map and site 3D view: the lake pack (the list of lakes and their outlines) is still being downloaded, shown with a progress bar instead of \"no data\""},
+  "lakeMap_pack_loadFailed": "The lake data could not be loaded. Check the connection and try again.",
+  "@lakeMap_pack_loadFailed": {"description": "Lake map and site 3D view: the lake pack (the list of lakes and their outlines) could not be downloaded; shown with a Try again button"},
   "lakeMap_error_unsupported": "This device cannot draw the 3D lake map.",
   "@lakeMap_error_unsupported": {"description": "3D lake map: the device lacks the graphics support the 3D map needs"},
   "lakeMap_offline_section": "3D lake map",
@@ -44324,6 +44593,16 @@
   "@lakeMap_overlay_open": {"description": "Dive sites map: button shown after tapping a lake marked on the map, opening that lake in the 3D lake map", "placeholders": {"lake": {"type": "String"}}},
   "lakeMap_action_sites": "Go to a dive site",
   "@lakeMap_action_sites": {"description": "3D lake map: app bar button and sheet title; lists the diver's dive sites in the lake, picking one flies the camera there"},
+  "lakeMap_sources_title": "Data sources",
+  "@lakeMap_sources_title": {"description": "3D lake map: title of the sheet listing the sources of the depth data on screen"},
+  "lakeMap_sources_show": "Shows the data sources",
+  "@lakeMap_sources_show": {"description": "3D lake map: accessibility hint of the tappable depth data credit, which opens the data sources sheet"},
+  "lakeMap_sources_licence": "Licence: {licence}",
+  "@lakeMap_sources_licence": {"description": "3D lake map data sources sheet: a source's licence as the lake pack names it", "placeholders": {"licence": {"type": "String"}}},
+  "lakeMap_sources_dataset": "Dataset",
+  "@lakeMap_sources_dataset": {"description": "3D lake map data sources sheet: row that opens the dataset's web page"},
+  "lakeMap_sources_linkFailed": "The link could not be opened.",
+  "@lakeMap_sources_linkFailed": {"description": "3D lake map data sources sheet: no app could open a licence or dataset link"},
   "buddies_list_groupBy_none": "None",
   "@buddies_list_groupBy_none": {"description": "Buddies list grouping option: no grouping"},
   "buddies_list_groupBy_group": "Buddy group",
@@ -44520,6 +44799,34 @@
   "@training_flags_beachPurple_means": {"description": "What the beachPurple entry means, from its named source"},
   "training_flags_beachPurple_where": "US",
   "@training_flags_beachPurple_where": {"description": "Where the beachPurple entry's meaning applies"},
+  "settings_synology_title": "Synology Photos",
+  "@settings_synology_title": {"description": "Media Sources row and page title for shared Synology Photos albums; Synology Photos is a product name"},
+  "settings_synology_subtitle": "Link shared albums from your Synology NAS to dives",
+  "@settings_synology_subtitle": {"description": "Media Sources row subtitle for shared Synology Photos albums"},
+  "settings_synology_description": "Submersion links the photos and videos of shared Synology Photos albums that were taken during your dives. The photos stay on your NAS. A photo that several of your albums share appears only once.",
+  "@settings_synology_description": {"description": "Explanation at the top of the Synology Photos page"},
+  "settings_synology_howToTitle": "How to share an album",
+  "@settings_synology_howToTitle": {"description": "Synology Photos page: heading of the short guide on sharing an album"},
+  "settings_synology_howToSteps": "In Synology Photos, open the album, choose Share, turn on the share link and copy it. A password is optional. An album with a tag filter, such as \"Diving\", picks up new photos by itself.",
+  "@settings_synology_howToSteps": {"description": "Synology Photos page: the guide on sharing an album as a link; Share and Share link are the names Synology Photos uses"},
+  "settings_synology_albumsTitle": "Shared albums",
+  "@settings_synology_albumsTitle": {"description": "Synology Photos page: heading of the list of subscribed shared albums"},
+  "settings_synology_emptyTitle": "No shared album yet",
+  "@settings_synology_emptyTitle": {"description": "Synology Photos page: list title when no shared album is subscribed"},
+  "settings_synology_emptySubtitle": "Add an album with its share link.",
+  "@settings_synology_emptySubtitle": {"description": "Synology Photos page: list subtitle when no shared album is subscribed"},
+  "settings_synology_addAlbum": "Add album",
+  "@settings_synology_addAlbum": {"description": "Synology Photos page: button that opens the page to add a shared album"},
+  "media_synologyAdd_title": "Add shared album",
+  "@media_synologyAdd_title": {"description": "Title of the page that adds a shared Synology Photos album"},
+  "media_synologyAdd_linkLabel": "Share link",
+  "@media_synologyAdd_linkLabel": {"description": "Add shared album page: label of the field for the album's share link"},
+  "media_synologyAdd_idle": "Paste the album's share link and read it.",
+  "@media_synologyAdd_idle": {"description": "Add shared album page: hint shown before a link was read"},
+  "media_synologyAdd_read": "Read",
+  "@media_synologyAdd_read": {"description": "Add shared album page: button that reads the pasted share link"},
+  "media_synologyAdd_notAShare": "This is not a Synology Photos share link. Copy the album's link from Share in Synology Photos.",
+  "@media_synologyAdd_notAShare": {"description": "Add shared album page: shown when the pasted link is not a Synology Photos share link; Share is the name Synology Photos uses"},
   "diveDay_title": "Dive day",
   "@diveDay_title": {"description": "Title of the Dive day page: one big-button screen for marking dives at the site"},
   "diveDay_start": "Start dive day",
@@ -44618,5 +44925,26 @@
   "voiceActions_unreadable": "Submersion can't read your logbook right now. Open the app and try again.",
   "voiceActions_folderUnreachable": "Siri can't read a logbook kept in a folder you chose. Open the app to see your dives.",
   "@voiceActions_folderUnreachable": {"description": "Spoken by Siri on iPhone only"},
-  "voiceActions_upgradePending": "Open Submersion once to finish updating, then ask again."
+  "voiceActions_upgradePending": "Open Submersion once to finish updating, then ask again.",
+  "plannerCanvas_setpointFlag": "SP {setpoint}",
+  "@plannerCanvas_setpointFlag": {"description": "Label of a chart flag and table mark where a CCR loop changes setpoint", "placeholders": {"setpoint": {"type": "String"}}},
+  "divePlanner_segmentList_setpointChange": "Setpoint change to {setpoint} bar",
+  "@divePlanner_segmentList_setpointChange": {"placeholders": {"setpoint": {"type": "String"}}},
+  "ccrAscentStages_title": "Ascent setpoint switches",
+  "ccrAscentStages_setpoint": "Setpoint",
+  "ccrAscentStages_depth": "Depth",
+  "ccrAscentStages_add": "Add switch",
+  "ccrAscentStages_remove": "Remove switch",
+  "ccrAscentStages_duplicateDepth": "Not used: another switch has the same depth",
+  "ccrAscentStages_item": "{setpoint} bar from {depth}",
+  "@ccrAscentStages_item": {"description": "One ascent setpoint switch: a setpoint and the depth it applies from", "placeholders": {"setpoint": {"type": "String"}, "depth": {"type": "String"}}},
+  "ccrAscentStages_none": "None: the ascent keeps the setpoints above",
+  "ccrAscentStages_offNote": "No setpoint switches on this plan's ascent",
+  "ccrAscentStages_info": "Raise the setpoint in steps on the ascent: from each depth up, the loop runs that setpoint until the next switch takes over. A plan uses these unless it sets its own.",
+  "plannerCanvas_issue_setpointStageAboveReach": "Setpoint {setpoint} bar is out of reach at {depth}: the loop gives at most {bound} bar there",
+  "@plannerCanvas_issue_setpointStageAboveReach": {"placeholders": {"setpoint": {"type": "String"}, "depth": {"type": "String"}, "bound": {"type": "String"}}},
+  "plannerCanvas_issue_setpointStageBelowDiluent": "Setpoint {setpoint} bar is below the {bound} bar the diluent alone gives at {depth}",
+  "@plannerCanvas_issue_setpointStageBelowDiluent": {"placeholders": {"setpoint": {"type": "String"}, "depth": {"type": "String"}, "bound": {"type": "String"}}},
+  "settings_conflict_field_ccrAscentSetpointStages": "Ascent setpoint switches",
+  "settings_conflict_field_ascentSetpointStages": "Ascent setpoint switches"
 }

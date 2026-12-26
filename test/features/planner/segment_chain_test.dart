@@ -43,6 +43,49 @@ void main() {
       expect(legs.map((l) => l.endDepth), [30.0, 30.0, 6.0]);
     });
 
+    group('onFinalAscent (#5923)', () {
+      test('marks the legs after the last bottom leg', () {
+        final legs = _chain.resolve([
+          _seg(30, 3), // descend
+          _seg(30, 20), // bottom
+          _seg(21, 2), // ascend
+          _seg(21, 2), // stop
+          _seg(6, 3), // ascend
+        ]);
+        expect(legs.map((l) => l.onFinalAscent), [
+          false,
+          false,
+          true,
+          true,
+          true,
+        ]);
+      });
+
+      test('a multi-level dive is on its ascent only after its last level', () {
+        final legs = _chain.resolve([
+          _seg(30, 3), // descend
+          _seg(30, 10), // bottom
+          _seg(20, 2), // up to the second level
+          _seg(40, 4), // and down again
+          _seg(40, 5), // bottom
+          _seg(10, 4), // ascend
+        ]);
+        expect(legs.map((l) => l.onFinalAscent), [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+        ]);
+      });
+
+      test('a plan of only the descent and bottom has no ascent leg', () {
+        final legs = _chain.resolve([_seg(30, 3), _seg(30, 20)]);
+        expect(legs.any((l) => l.onFinalAscent), isFalse);
+      });
+    });
+
     test('classifies a standard square profile', () {
       final legs = _chain.resolve([
         _seg(30, 3), // descend

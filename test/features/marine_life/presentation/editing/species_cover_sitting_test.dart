@@ -24,7 +24,7 @@ class _Covers extends SpeciesCoverRepository {
 }
 
 /// Records what it was asked to write, and whether it queued an upload.
-class _Adopter implements SpeciesCoverAdopter {
+class _Adopter extends Fake implements SpeciesCoverAdopter {
   final calls = <Object>[];
   Object? failWith;
 

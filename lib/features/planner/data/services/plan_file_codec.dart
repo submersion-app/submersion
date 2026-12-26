@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/deco/entities/setpoint_stage.dart';
 import 'package:submersion/core/deco/schedule_policy.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -123,6 +124,9 @@ Map<String, dynamic> _planToMap(domain.DivePlan plan) => {
   'setpointHigh': plan.setpointHigh,
   'setpointSwitchDepth': plan.setpointSwitchDepth,
   if (plan.setpointSwitchOff) 'setpointSwitchOff': true,
+  // Absent follows Settings; an empty list turns the stages off (#5923).
+  if (plan.ascentSetpointStages case final stages?)
+    'ascentSetpointStages': [for (final stage in stages) stage.toJson()],
   'scrInjectionRate': plan.scrInjectionRate,
   'scrVo2': plan.scrVo2,
   'pscrVo2': plan.pscrVo2,
@@ -508,6 +512,11 @@ domain.DivePlan _importedPlan(
     // Tolerant read: anything but a literal true (a hand-edited 1 or
     // "true") is the default, never a failed import.
     setpointSwitchOff: plan['setpointSwitchOff'] == true,
+    // Tolerant read: a malformed entry is dropped, a value that is not a
+    // list follows Settings.
+    ascentSetpointStages: SetpointStage.listFromJsonValue(
+      plan['ascentSetpointStages'],
+    ),
     scrInjectionRate: _positive(plan['scrInjectionRate']),
     scrVo2: _positive(plan['scrVo2']),
     pscrVo2: _positive(plan['pscrVo2']),

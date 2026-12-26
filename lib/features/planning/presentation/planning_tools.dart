@@ -113,13 +113,6 @@ List<PlanningTool> planningToolsOf(BuildContext context) {
 
   return [
     PlanningTool(
-      id: 'deco-calculator',
-      icon: Icons.calculate,
-      color: colorScheme.secondary,
-      title: context.l10n.planning_card_decoCalculator_title,
-      subtitle: context.l10n.planning_card_decoCalculator_subtitle,
-    ),
-    PlanningTool(
       id: kGasCalculatorsToolId,
       icon: Icons.science,
       color: colorScheme.tertiary,

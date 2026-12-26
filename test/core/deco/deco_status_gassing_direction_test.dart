@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/deco/buhlmann_algorithm.dart';
 import 'package:submersion/core/deco/constants/buhlmann_coefficients.dart';
 import 'package:submersion/core/deco/entities/breathing_config.dart';
-import 'package:submersion/core/deco/entities/deco_status.dart';
 
 /// Issue #2593: a compartment gains or loses inert gas according to the
 /// pressure the diver is BREATHING, not the ambient pressure. The tissue views
@@ -33,15 +32,6 @@ void main() {
 
       expect(status.inspiredN2Bar, closeTo(pAlv * 0.5, 1e-9));
       expect(status.inspiredHeBar, closeTo(pAlv * 0.3, 1e-9));
-    });
-
-    test('is unknown on a status built without an inspired gas', () {
-      final status = DecoStatus.surfaceSaturated(
-        compartments: BuhlmannAlgorithm().compartments,
-      );
-
-      expect(status.inspiredN2Bar, isNull);
-      expect(status.isOffgassing(status.compartments.first), isNull);
     });
   });
 

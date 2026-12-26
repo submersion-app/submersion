@@ -35,21 +35,6 @@ class TideRecordRepository {
     return _rowToEntity(rows.first);
   }
 
-  /// Get tide records for multiple dives.
-  ///
-  /// Returns a map where keys are dive IDs and values are tide records.
-  Future<Map<String, domain.TideRecord>> getTideRecordsForDives(
-    List<String> diveIds,
-  ) async {
-    if (diveIds.isEmpty) return {};
-
-    final rows = await (_db.select(
-      _db.tideRecords,
-    )..where((t) => t.diveId.isIn(diveIds))).get();
-
-    return {for (final row in rows) row.diveId: _rowToEntity(row)};
-  }
-
   /// Save a tide record for a dive.
   ///
   /// If a record already exists for this dive, it will be replaced.
@@ -165,12 +150,6 @@ class TideRecordRepository {
             .getSingle();
 
     return (count ?? 0) > 0;
-  }
-
-  /// Get all tide records (for statistics/analysis).
-  Future<List<domain.TideRecord>> getAllTideRecords() async {
-    final rows = await _db.select(_db.tideRecords).get();
-    return rows.map(_rowToEntity).toList();
   }
 
   /// Convert database row to domain entity.

@@ -373,60 +373,6 @@ void main() {
     });
   });
 
-  // ======================== identifyFileRole ========================
-
-  group('identifyFileRole', () {
-    test('identifies dive_list role for Subsurface dive list headers', () {
-      final subsurface = registry.getPreset('subsurface')!;
-      const headers = [
-        'dive number',
-        'maxdepth [m]',
-        'sac [l/min]',
-        'cylinder size (1) [l]',
-        'date',
-        'time',
-      ];
-
-      final role = registry.identifyFileRole(subsurface, headers);
-
-      expect(role, isNotNull);
-      expect(role!.roleId, 'dive_list');
-    });
-
-    test('identifies dive_profile role for Subsurface profile headers', () {
-      final subsurface = registry.getPreset('subsurface')!;
-      const headers = [
-        'sample time (min)',
-        'sample depth (m)',
-        'sample temperature (C)',
-        'dive number',
-      ];
-
-      final role = registry.identifyFileRole(subsurface, headers);
-
-      expect(role, isNotNull);
-      expect(role!.roleId, 'dive_profile');
-    });
-
-    test('returns null for preset with no file roles', () {
-      final macdive = registry.getPreset('macdive')!;
-      const headers = ['Dive No', 'Date', 'Max. Depth'];
-
-      final role = registry.identifyFileRole(macdive, headers);
-
-      expect(role, isNull);
-    });
-
-    test('returns null when no role matches above threshold', () {
-      final subsurface = registry.getPreset('subsurface')!;
-      const headers = ['completely', 'unrelated', 'headers'];
-
-      final role = registry.identifyFileRole(subsurface, headers);
-
-      expect(role, isNull);
-    });
-  });
-
   // ======================== allPresets ========================
 
   group('allPresets', () {

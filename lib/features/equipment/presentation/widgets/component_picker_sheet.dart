@@ -97,7 +97,7 @@ class _ComponentPickerSheetState extends ConsumerState<ComponentPickerSheet>
     };
     return [
       for (final item in active)
-        if (!excluded.contains(item.id)) item,
+        if (!excluded.contains(item.id) && !item.isFillCard) item,
     ];
   }
 

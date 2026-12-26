@@ -165,17 +165,23 @@ void main() {
       // The window ends 14 to 15 minutes into the stop, inside its first break,
       // so the first 12 oxygen minutes are at the raised rate and the rest are
       // not. Charging the stop's oxygen in one lump would raise 14 of them.
+      final hypercapniaMinutes = ((toStop + 14 * 60) / 60).ceil();
       final outcome = hypercapnicSolver.solve(
         _plan(
           airBreaks: breaks,
           hypercapniaAmv: hypercapniaAmv,
-          hypercapniaMinutes: ((toStop + 14 * 60) / 60).ceil(),
+          hypercapniaMinutes: hypercapniaMinutes,
         ),
       )!;
-      expect(
-        outcome.worstCase.runtimeSeconds,
-        baseline.worstCase.runtimeSeconds,
-      );
+      // The raised rate can make a bailout a few seconds later the worst
+      // case, its stops landing on the dive's minutes a little differently
+      // (#5929). The window must still end inside that worst case's first
+      // break, 14 to 15 minutes into its last stop.
+      final windowIntoStop =
+          outcome.worstCase.runtimeSeconds +
+          hypercapniaMinutes * 60 -
+          outcome.ocStops.last.arrivalRuntimeSeconds;
+      expect(windowIntoStop, inInclusiveRange(14 * 60, 15 * 60 - 1));
 
       final stop = outcome.worstCase.schedule.stops.last;
       final oxygenSeconds = stop.durationSeconds - stop.airBreakSeconds;

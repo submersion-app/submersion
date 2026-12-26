@@ -7,8 +7,8 @@ import 'package:submersion/shared/widgets/nav/nav_shortcuts.dart';
 /// section it sits in: `/planning/gas-blender/trimix` belongs to a
 /// Blender shortcut (3) more than to Planning (1). Prefixes match whole
 /// segments only, so `/dives` never claims `/dives-x`. A desktop selection
-/// form scores one more than its path, so `/planning?tool=deco-calculator`
-/// belongs to a Deco shortcut rather than to Planning.
+/// form scores one more than its path, so `/planning?tool=weight-calculator`
+/// belongs to a Weight Calculator shortcut rather than to Planning.
 int navMatchScore(NavDestination destination, Uri location) {
   final segments = _segments(location.path);
   var best = 0;

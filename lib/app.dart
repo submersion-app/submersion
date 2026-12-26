@@ -9,6 +9,7 @@ import 'package:intl/intl.dart';
 import 'package:submersion/core/services/storage/gc/storage_gc_coordinator.dart';
 import 'package:submersion/core/utils/system_sheet_lifecycle.dart';
 import 'package:submersion/core/view_only/view_only_mode.dart';
+import 'package:submersion/features/notifications/presentation/providers/fill_card_reminder_providers.dart';
 import 'package:submersion/features/pop_out/domain/window_focus_arbiter.dart';
 import 'package:submersion/features/pop_out/presentation/providers/pop_out_host.dart';
 import 'package:submersion/features/pop_out/presentation/providers/pop_out_providers.dart';
@@ -311,6 +312,11 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     // A delete that takes a diver's current medical clearance, on any path,
     // hands its reminders back to the one it superseded (#4609).
     ref.listenManual(clearanceDeleteRearmProvider, (_, _) {});
+    // Fill card expiry reminders (issue #6093), which a dive's fills change
+    // too. Desktop delivers no reminder.
+    if (!hasDesktopWindow()) {
+      ref.listenManual(fillCardReminderSyncProvider, (_, _) {});
+    }
     // Nearby Bluetooth sync (issue #3731): the switch re-decides whether the
     // radio is on.
     ref.listenManual<bool>(

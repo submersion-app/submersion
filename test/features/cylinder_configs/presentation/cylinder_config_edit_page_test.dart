@@ -147,24 +147,29 @@ void main() {
     expect(find.text('JJ-CCR'), findsOneWidget);
   });
 
-  testWidgets('a wanted rebreather is not offered as the owning unit (#2025)', (
-    tester,
-  ) async {
+  testWidgets('a rebreather outside the kit is not offered as the '
+      'owning unit (#2025, #3326)', (tester) async {
     final t = now.millisecondsSinceEpoch;
-    await db
-        .into(db.equipment)
-        .insert(
-          EquipmentCompanion.insert(
-            id: 'rb-wish',
-            name: 'Dream CCR',
-            type: 'rebreather',
-            diverId: const Value('d1'),
-            status: const Value('wanted'),
-            isActive: const Value(false),
-            createdAt: t,
-            updatedAt: t,
-          ),
-        );
+    for (final (id, name, status, isActive) in [
+      ('rb-wish', 'Dream CCR', 'wanted', false),
+      ('rb-rent', 'Rental CCR', 'rental', false),
+      ('rb-kept', 'Training CCR', 'rental', true),
+    ]) {
+      await db
+          .into(db.equipment)
+          .insert(
+            EquipmentCompanion.insert(
+              id: id,
+              name: name,
+              type: 'rebreather',
+              diverId: const Value('d1'),
+              status: Value(status),
+              isActive: Value(isActive),
+              createdAt: t,
+              updatedAt: t,
+            ),
+          );
+    }
     await tester.pumpWidget(host());
     await tester.pumpAndSettle();
 
@@ -173,6 +178,9 @@ void main() {
 
     expect(find.text('JJ-CCR'), findsOneWidget);
     expect(find.text('Dream CCR'), findsNothing);
+    expect(find.text('Rental CCR'), findsNothing);
+    // One the diver keeps with their own gear is in the kit.
+    expect(find.text('Training CCR'), findsOneWidget);
   });
 
   testWidgets('saving persists the configuration and its cylinders', (

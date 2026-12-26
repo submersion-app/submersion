@@ -134,6 +134,9 @@ offered, and the app says so where they would be:
   log scan**, the device **photo library**, and the **biometric lock**.
 - **Background sync and reminders**. Sync runs while the tab is open.
 - **Offline map tiles**. Maps load their tiles from the network.
+- **From SSI** on a dive site's Location card. SSI's dive site pages do
+  not let another website read them. Fill the site in on your phone or
+  computer; it arrives in the browser by sync.
 - **Depth profiles from dive computer logs inside another app's
   database**. Shearwater Cloud, MacDive, Diving Log and DiveMate databases
   import in the browser. A Shearwater Cloud dive, or a MacDive dive with

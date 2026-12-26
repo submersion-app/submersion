@@ -164,7 +164,8 @@ class CylinderPassportRepository {
       EquipmentType.values.asNameMap()[name] ?? EquipmentType.other;
 
   /// In service: active and neither retired, sold nor wanted (#2025), as
-  /// EquipmentItem.isFitted defines it.
+  /// EquipmentItem.isFitted defines it. A rental not kept with the diver's
+  /// gear (#3326) is inactive.
   static bool _isFitted(EquipmentData row) =>
       row.isActive &&
       row.status != EquipmentStatus.retired.name &&

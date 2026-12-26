@@ -7,7 +7,6 @@ import 'package:submersion/features/backup/presentation/pages/backup_settings_pa
 import 'package:submersion/features/certifications/presentation/pages/certification_wallet_page.dart';
 import 'package:submersion/features/connections/presentation/connections_links.dart';
 import 'package:submersion/features/connections/presentation/pages/connections_page.dart';
-import 'package:submersion/features/deco_calculator/presentation/pages/deco_calculator_page.dart';
 import 'package:submersion/features/dive_centers/presentation/pages/dive_center_map_page.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/site_map_page.dart';
 import 'package:submersion/features/equipment/presentation/pages/equipment_set_list_page.dart';
@@ -45,6 +44,7 @@ import 'package:submersion/features/transfer/presentation/pages/transfer_compute
 import 'package:submersion/features/trim_calculator/presentation/pages/trim_calculator_page.dart';
 import 'package:submersion/features/unit_converter/presentation/pages/unit_converter_page.dart';
 import 'package:submersion/features/weight_planner/presentation/pages/weight_planner_page.dart';
+import 'package:submersion/shared/widgets/nav/nav_id_aliases.dart';
 import 'package:submersion/shared/widgets/nav/nav_shortcuts.dart';
 import 'package:submersion/features/import_wizard/presentation/widgets/leave_running_import_dialog.dart';
 
@@ -60,7 +60,6 @@ final Map<String, NavShortcutPageBuilder> kNavShortcutPages = Map.unmodifiable({
   // Planning.
   // A fresh start, like the hub's Dive Planner row (#5872).
   'dive-planner': (_) => const PlanCanvasPage(startFresh: true),
-  'deco-calculator': (_) => const DecoCalculatorPage(),
   'gas-calculators': (_) => const GasCalculatorsPage(),
   'weight-calculator': (_) => const WeightPlannerPage(),
   'trim-calculator': (_) => const TrimCalculatorPage(),
@@ -139,16 +138,25 @@ void runNavShortcutTapAction(String location, ProviderReader read) {
 /// It has no parent route, so go_router builds the page as a one-page stack:
 /// no back arrow, and system Back goes to the dashboard like any other
 /// top-level tab (see `resolveUpLocation`). Planning pages keep the Planning
-/// safety disclaimer. An id with no page (a stale bookmark, a hand-edited
-/// URL) lands on the dashboard.
+/// safety disclaimer. The id of a shortcut whose page was removed opens the
+/// shortcut that took over ([kRetiredNavShortcutIds]), with its query. Any
+/// other id with no page (a stale bookmark, a hand-edited URL) lands on the
+/// dashboard.
 ///
 /// [pages] defaults to [kNavShortcutPages]; tests pass their own.
 GoRoute navShortcutRoute({Map<String, NavShortcutPageBuilder>? pages}) {
   final resolved = pages ?? kNavShortcutPages;
   return GoRoute(
     path: '$kShortcutLocationPrefix/:id',
-    redirect: (context, state) =>
-        resolved.containsKey(state.pathParameters['id']) ? null : kRootLocation,
+    redirect: (context, state) {
+      final id = state.pathParameters['id'];
+      if (resolved.containsKey(id)) return null;
+      final replacement = kRetiredNavShortcutIds[id];
+      if (replacement == null || !resolved.containsKey(replacement)) {
+        return kRootLocation;
+      }
+      return state.uri.replace(path: shortcutLocation(replacement)).toString();
+    },
     // The import wizard as a shortcut asks before leaving a running import,
     // as it does under Transfer.
     onExit: (context, state) => state.pathParameters['id'] == 'import-wizard'

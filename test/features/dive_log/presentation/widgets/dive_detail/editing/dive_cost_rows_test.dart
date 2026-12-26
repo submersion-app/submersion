@@ -10,6 +10,8 @@ import 'package:submersion/features/dive_centers/presentation/providers/dive_cen
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_cost_rows.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_details_fields.dart';
+import 'package:submersion/features/equipment/domain/services/fill_card_usage.dart';
+import 'package:submersion/features/equipment/presentation/providers/fill_card_providers.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/domain/entities/trip_cost.dart';
 import 'package:submersion/features/trips/presentation/providers/side_trip_providers.dart';
@@ -18,6 +20,7 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
+import '../../../../../../helpers/fill_cards.dart';
 import '../../../../../../helpers/mock_providers.dart';
 
 final _center = DiveCenter(
@@ -48,6 +51,7 @@ void main() {
     bool tripLinesPending = false,
     List<TripCost> sideTripLines = const [],
     String? sideTripParent = 't1',
+    List<dynamic> extra = const [],
   }) async {
     final shown =
         dive ??
@@ -60,6 +64,7 @@ void main() {
     final overrides = await getBaseOverrides();
     await tester.pumpWidget(
       ProviderScope(
+        key: UniqueKey(),
         overrides: [
           ...overrides,
           diveCenterPricesProvider(
@@ -76,6 +81,7 @@ void main() {
             parentTripIdProvider(
               side,
             ).overrideWith((ref) async => sideTripParent),
+          ...extra,
         ].cast(),
         child: MaterialApp(
           locale: const Locale('en'),
@@ -309,5 +315,28 @@ void main() {
       );
       expect(find.byTooltip(l.diveLog_edit_costFromPriceList), findsOneWidget);
     });
+  });
+
+  testWidgets('the fills from cards stand under the cost (#6093)', (
+    tester,
+  ) async {
+    await pump(tester);
+    expect(find.text(l.diveLog_detail_label_fillsFromCards), findsNothing);
+
+    final card = fillCard(capacity: 10, price: 100);
+    await pump(
+      tester,
+      dive: createTestDiveWithBottomTime().copyWith(
+        tanks: const [DiveTank(id: 'a', fillCardId: 'c1', fillCardFills: 2)],
+      ),
+      extra: [
+        fillCardProvider('c1').overrideWith(
+          (ref) async =>
+              (card: card, usage: FillCardUsage.of(card, usedOnDives: 2)),
+        ),
+      ],
+    );
+    expect(find.text(l.diveLog_detail_label_fillsFromCards), findsOneWidget);
+    expect(find.text('2 fills · ${formatMoney(20, 'EUR')}'), findsOneWidget);
   });
 }

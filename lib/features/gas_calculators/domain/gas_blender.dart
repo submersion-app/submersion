@@ -28,21 +28,6 @@ export 'package:submersion/features/gas_calculators/domain/blending/equation_of_
 /// `molarDensity(zFactor, p, m, T20) * kGasConstant * T20 * zFactor(1, m)`.
 double normalVolume(double p, GasMix m) => p * zFactor(1, m) / zFactor(p, m);
 
-/// Inverse of [normalVolume]: the real pressure (bar) holding surface volume
-/// [vol] of mix [m]. Fixed-point iteration (Z depends on the pressure sought).
-double pressureForVolume(GasMix m, double vol) {
-  var p = vol;
-  for (var i = 0; i < 100; i++) {
-    final pNew = vol * zFactor(p, m) / zFactor(1, m);
-    if ((pNew - p).abs() < 0.0001) {
-      p = pNew;
-      break;
-    }
-    p = pNew;
-  }
-  return p;
-}
-
 /// Why a blend cannot be produced. Mapped to a localized message by the UI.
 enum BlendError {
   targetPressureNotHigher,

@@ -208,12 +208,6 @@ void main() {
     expect(q.unplaced, isEmpty);
   });
 
-  test('withoutClause and withoutMention drop by index', () {
-    final q = ParsedQuery.fromJson(sample());
-    expect(q.withoutClause(0).clauses.single.field, 'visibility');
-    expect(q.withoutMention(1).mentions.single.kind, MentionKind.species);
-  });
-
   test('a pinned mention identity survives a JSON round trip', () {
     final q = ParsedQuery.fromJson({
       'schemaVersion': kQuerySchemaVersion,

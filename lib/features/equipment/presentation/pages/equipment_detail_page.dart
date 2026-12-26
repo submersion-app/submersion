@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/features/divers/presentation/providers/new_record_diver.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
+import 'package:submersion/features/equipment/presentation/widgets/fill_card_fills_card.dart';
 import 'package:submersion/features/equipment/presentation/widgets/first_stage_move_sheet.dart';
 import 'package:submersion/features/equipment/presentation/widgets/first_stage_specs_section.dart';
 import 'package:submersion/features/equipment/presentation/widgets/first_stages_builder.dart';
@@ -349,10 +350,10 @@ class _EquipmentDetailContent extends ConsumerWidget {
       }
     }
 
-    // Wishlist gear (#2025) is out of service clocks: a schedule kept from
-    // when it was owned shows nothing until the item is bought again. An
+    // Gear that is not the diver's (#2025, #3326) is out of service clocks: a
+    // schedule it keeps shows nothing until the item is bought. An
     // item not yet created has no clock to show (plan 11).
-    if (!equipment.isWanted && !_creating) {
+    if (equipment.isOwnGear && !_creating) {
       consider(ref.watch(equipmentRollupClockProvider).value?[equipmentId]);
       // The same read as the Service clocks card, so the two never disagree
       // and the clocks are evaluated once (issue #5042).

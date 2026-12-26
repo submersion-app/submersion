@@ -28,6 +28,7 @@ import 'package:submersion/core/router/training_locations.dart';
 import 'package:submersion/features/training/presentation/pages/training_page.dart';
 import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/router/app_router.dart';
+import 'package:submersion/core/router/retired_planning_tools.dart';
 import 'package:submersion/features/connections/presentation/connections_links.dart';
 import 'package:submersion/features/checklists/presentation/pages/checklist_template_edit_page.dart';
 import 'package:submersion/features/checklists/presentation/pages/checklist_templates_page.dart';
@@ -1670,7 +1671,7 @@ void main() {
     // Regression: the gate used to live inside PlanningPage's and
     // GasCalculatorsPage's own build() methods. A plain GoRoute only renders
     // its own exact-match page, so a deep link straight to a leaf route below
-    // them (the deco calculator, a gas calculator detail page, ...) replaced
+    // them (the weight calculator, a gas calculator detail page, ...) replaced
     // those pages outright and never reached the gate. It now lives in a
     // ShellRoute around the whole /planning subtree, so whichever leaf route
     // matched is still wrapped.
@@ -1700,12 +1701,12 @@ void main() {
               shell.routes.any((r) => r is GoRoute && r.name == 'planning'),
         );
 
-    test('deco-calculator and the gas calculators share one gated shell', () {
-      final decoShell = shellContaining('decoCalculator');
+    test('weight-calculator and the gas calculators share one gated shell', () {
+      final weightShell = shellContaining('weightCalculator');
       final gasShell = shellContaining('gasCalculators');
-      expect(decoShell, same(gatedShell()));
+      expect(weightShell, same(gatedShell()));
       expect(
-        decoShell,
+        weightShell,
         same(gasShell),
         reason:
             'One shell must cover the whole /planning subtree, not a '
@@ -1719,14 +1720,14 @@ void main() {
       await tester.pumpWidget(const MaterialApp(home: SizedBox()));
       final context = tester.element(find.byType(SizedBox));
 
-      final shell = shellContaining('decoCalculator');
+      final shell = shellContaining('weightCalculator');
       final state = GoRouterState(
         router.configuration,
-        uri: Uri.parse('/planning/deco-calculator'),
-        matchedLocation: '/planning/deco-calculator',
-        fullPath: '/planning/deco-calculator',
+        uri: Uri.parse('/planning/weight-calculator'),
+        matchedLocation: '/planning/weight-calculator',
+        fullPath: '/planning/weight-calculator',
         pathParameters: const {},
-        pageKey: const ValueKey('/planning/deco-calculator'),
+        pageKey: const ValueKey('/planning/weight-calculator'),
       );
       const leaf = SizedBox(key: Key('leaf'));
       // A NoTransitionPage, like every other top-level tab: a builder-only
@@ -1740,6 +1741,57 @@ void main() {
       expect((wrapped as PlanningDisclaimerGate).child, same(leaf));
     });
 
+    // The Deco Calculator was removed in favour of the Dive Planner (#6135):
+    // its page address and its hub selection both go to the planner.
+    testWidgets('the retired deco calculator addresses redirect to the dive '
+        'planner', (tester) async {
+      await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+      final context = tester.element(find.byType(SizedBox));
+
+      Future<String?> redirect(String path, String location) async {
+        final route = _findRouteByPath(router.configuration.routes, path);
+        expect(route?.redirect, isNotNull, reason: path);
+        return route!.redirect!(
+          context,
+          GoRouterState(
+            router.configuration,
+            uri: Uri.parse(location),
+            matchedLocation: Uri.parse(location).path,
+            fullPath: path,
+            pathParameters: const {},
+            pageKey: ValueKey(location),
+          ),
+        );
+      }
+
+      // Each retired tool has both of its addresses redirected: the router
+      // builds the page route from the same map the hub redirect reads.
+      expect(kRetiredPlanningToolLocations, contains('deco-calculator'));
+      for (final MapEntry(key: id, value: target)
+          in kRetiredPlanningToolLocations.entries) {
+        expect(await redirect(id, '/planning/$id'), target, reason: id);
+        expect(
+          await redirect('/planning', '/planning?tool=$id'),
+          target,
+          reason: id,
+        );
+      }
+      expect(
+        kRetiredPlanningToolLocations['deco-calculator'],
+        '/planning/dive-planner',
+      );
+      expect(await redirect('/planning', '/planning?tool=no-fly'), isNull);
+      // The hub's redirect also runs for its children, which it must leave
+      // alone or the planner would redirect to itself.
+      expect(
+        await redirect(
+          '/planning',
+          '/planning/dive-planner?tool=deco-calculator',
+        ),
+        isNull,
+      );
+    });
+
     test('every tool under /planning is inside the gated shell', () {
       // Each of these is reachable by a direct deep link that bypasses
       // PlanningPage/GasCalculatorsPage entirely, so each needs its OWN
@@ -1749,7 +1801,6 @@ void main() {
         'planning',
         'divePlanner',
         'editPlan',
-        'decoCalculator',
         'gasCalculators',
         'gasBlender',
         'weightCalculator',

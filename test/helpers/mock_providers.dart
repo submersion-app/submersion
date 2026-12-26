@@ -1,3 +1,4 @@
+import 'package:submersion/core/deco/entities/setpoint_stage.dart';
 import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
@@ -344,6 +345,9 @@ class MockSettingsNotifier extends StateNotifier<AppSettings>
     ccrDiluentModPpO2: diluentModPpO2,
   );
   @override
+  Future<void> setCcrAscentSetpointStages(List<SetpointStage> stages) async =>
+      state = state.copyWith(ccrAscentSetpointStages: stages);
+  @override
   Future<void> setCnsWarningThreshold(int value) async =>
       state = state.copyWith(cnsWarningThreshold: value);
   @override
@@ -670,6 +674,12 @@ class MockSettingsNotifier extends StateNotifier<AppSettings>
   @override
   Future<void> setSiteMatchSensitivity(SiteMatchSensitivity value) async =>
       state = state.copyWith(siteMatchSensitivity: value);
+  @override
+  Future<void> setAutoAssignSiteOnDownload(bool value) async =>
+      state = state.copyWith(autoAssignSiteOnDownload: value);
+  @override
+  Future<void> setUsePhoneLocationForSite(bool value) async =>
+      state = state.copyWith(usePhoneLocationForSite: value);
   @override
   Future<void> setTrimTankPressureAtSurfacing(bool value) async =>
       state = state.copyWith(trimTankPressureAtSurfacing: value);

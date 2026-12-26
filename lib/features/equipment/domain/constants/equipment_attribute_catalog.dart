@@ -57,9 +57,10 @@ enum AttributeGroup {
   firmware,
 
   /// When the item left the diver's hands (issue #5588): the date it was
-  /// retired, sold or lost. Drawn by the Details editor under the status,
-  /// labelled by it, and on the detail page under the status row; no
-  /// generic attribute section renders it.
+  /// retired, sold or lost, labelled by the status. And where gear they do
+  /// not own came from (issue #3326). Drawn by the Details editor under the
+  /// status, and on the detail page under the status row; no generic
+  /// attribute section renders them.
   ownership,
 
   /// Written by the app, never by a form: identifiers a feature owns, such
@@ -191,10 +192,19 @@ abstract final class EquipmentAttrKeys {
   // Ownership (issue #5588): when a retired, sold or lost item left.
   static const ownershipEndDate = 'ownership_end_date';
 
+  // Where gear the diver does not own came from (issue #3326).
+  static const borrowedFrom = 'borrowed_from';
+
   // Child items (o2Cell, battery).
   static const cellSlot = 'cell_slot';
   static const installedDate = 'installed_date';
   static const rechargeable = 'rechargeable';
+
+  // Fill cards (issue #6093).
+  static const fillCapacity = 'fill_capacity';
+  static const fillGasKind = 'fill_gas_kind';
+  static const otherFillsUsed = 'other_fills_used';
+  static const expiresOn = 'expires_on';
 
   // DPV mission planning (issue #2086). The three existing keys are named
   // here so the planner never spells a raw string; the two tow factors are
@@ -244,6 +254,16 @@ class EquipmentAttributeDef {
   /// stands on its own.
   final AttributeDependency? shownWhen;
 
+  /// Whether a date may be ahead of today. Most record something that has
+  /// happened (a hydro test, an install) and stop at today; a fill card's
+  /// expiry (issue #6093) is ahead.
+  final bool allowsFutureDate;
+
+  /// Whether a date is a day of the calendar, stored as its midnight in UTC
+  /// so every timezone reads the same day back (issue #6093). The others
+  /// hold the local midnight of the device that wrote them.
+  final bool isCalendarDay;
+
   const EquipmentAttributeDef({
     required this.key,
     required this.kind,
@@ -253,7 +273,24 @@ class EquipmentAttributeDef {
     this.metricOnly = false,
     this.dualScale = false,
     this.shownWhen,
+    this.allowsFutureDate = false,
+    this.isCalendarDay = false,
   });
+
+  /// The local date a [AttributeKind.date] attribute's stored [number] is.
+  DateTime dateOfNumber(double number) {
+    final date = DateTime.fromMillisecondsSinceEpoch(
+      number.round(),
+      isUtc: isCalendarDay,
+    );
+    return isCalendarDay ? DateTime(date.year, date.month, date.day) : date;
+  }
+
+  /// What a [AttributeKind.date] attribute stores for the picked [date].
+  double numberOfDate(DateTime date) =>
+      (isCalendarDay ? DateTime.utc(date.year, date.month, date.day) : date)
+          .millisecondsSinceEpoch
+          .toDouble();
 }
 
 /// Data-driven per-type attribute schema (CertificationLevelCatalog pattern).
@@ -305,12 +342,19 @@ abstract final class EquipmentAttributeCatalog {
     ),
   ];
 
-  /// When the item left the diver's hands (issue #5588), present for every
-  /// equipment type. Read only while its status says it is gone.
+  /// Whose the item is, present for every equipment type: when it left the
+  /// diver's hands (issue #5588), read only while its status says it is
+  /// gone, and where gear they do not own came from (issue #3326), read
+  /// only while its status is Not owned.
   static const List<EquipmentAttributeDef> ownership = [
     EquipmentAttributeDef(
       key: EquipmentAttrKeys.ownershipEndDate,
       kind: AttributeKind.date,
+      group: AttributeGroup.ownership,
+    ),
+    EquipmentAttributeDef(
+      key: EquipmentAttrKeys.borrowedFrom,
+      kind: AttributeKind.text,
       group: AttributeGroup.ownership,
     ),
   ];
@@ -387,6 +431,7 @@ abstract final class EquipmentAttributeCatalog {
   static const Set<EquipmentType> _noAppearance = {
     EquipmentType.o2Cell,
     EquipmentType.battery,
+    EquipmentType.fillCard,
     EquipmentType.other,
   };
 
@@ -1144,7 +1189,36 @@ abstract final class EquipmentAttributeCatalog {
         kind: AttributeKind.flag,
       ),
     ],
+    EquipmentType.fillCard: [
+      EquipmentAttributeDef(
+        key: EquipmentAttrKeys.fillCapacity,
+        kind: AttributeKind.number,
+      ),
+      // The options are FillGasKind's names.
+      EquipmentAttributeDef(
+        key: EquipmentAttrKeys.fillGasKind,
+        kind: AttributeKind.choice,
+        choiceKeys: ['air', 'nitrox', 'trimix', 'any'],
+      ),
+      EquipmentAttributeDef(
+        key: EquipmentAttrKeys.otherFillsUsed,
+        kind: AttributeKind.number,
+      ),
+      EquipmentAttributeDef(
+        key: EquipmentAttrKeys.expiresOn,
+        kind: AttributeKind.date,
+        allowsFutureDate: true,
+        isCalendarDay: true,
+      ),
+    ],
     EquipmentType.other: [],
+  };
+
+  /// Universal attributes a fill card (issue #6093) has no use for: it never
+  /// goes in the water.
+  static const Set<String> _notOnFillCards = {
+    EquipmentAttrKeys.buoyancyKg,
+    EquipmentAttrKeys.dryWeightKg,
   };
 
   /// Curated attributes for [type]: type-specific first, then universal,
@@ -1153,7 +1227,10 @@ abstract final class EquipmentAttributeCatalog {
   /// [EquipmentAttributeDef.group].
   static List<EquipmentAttributeDef> attributesFor(EquipmentType type) => [
     ...(_byType[type] ?? const []),
-    ...universal,
+    if (type == EquipmentType.fillCard)
+      ...universal.where((d) => !_notOnFillCards.contains(d.key))
+    else
+      ...universal,
     ...purchase,
     ...ownership,
     if (!_noAppearance.contains(type)) ...appearance,

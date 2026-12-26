@@ -6,10 +6,8 @@ import 'package:submersion/features/buddies/presentation/providers/buddy_provide
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_providers.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
+import 'package:submersion/features/equipment/presentation/widgets/contact_suggestions.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
-
-/// At most this many buddies and dive centres are suggested at once.
-const _maxSuggestions = 8;
 
 /// The purchase record's Seller (issue #5140): a text field that suggests
 /// the diver's buddies and dive centres as they type. Picking one links it
@@ -28,22 +26,6 @@ class EquipmentSellerField extends ConsumerStatefulWidget {
   @override
   ConsumerState<EquipmentSellerField> createState() =>
       _EquipmentSellerFieldState();
-}
-
-enum _Kind { buddy, center, typed }
-
-class _Option {
-  final _Kind kind;
-  final String? id;
-  final String name;
-
-  /// What the list shows: a buddy with its name suffix (issue #5795). The
-  /// pick stores [name].
-  final String? shown;
-
-  const _Option(this.kind, this.name, [this.id, this.shown]);
-
-  String get label => shown ?? name;
 }
 
 bool _isLinked(GearSeller v) => v.buddyId != null || v.centerId != null;
@@ -81,31 +63,23 @@ class _EquipmentSellerFieldState extends ConsumerState<EquipmentSellerField> {
     super.dispose();
   }
 
-  List<_Option> _suggestions(
+  List<ContactSuggestion> _suggestions(
     String typed,
     List<Buddy> buddies,
     List<DiveCenter> centers,
   ) {
-    final query = typed.trim().toLowerCase();
-    if (query.isEmpty) return const [];
-    bool matches(String name) => name.toLowerCase().contains(query);
+    if (typed.trim().isEmpty) return const [];
     return [
-      ...[
-        for (final b in buddies)
-          if (matches(b.labelWithSuffix))
-            _Option(_Kind.buddy, b.name, b.id, b.labelWithSuffix),
-        for (final c in centers)
-          if (matches(c.name)) _Option(_Kind.center, c.name, c.id),
-      ].take(_maxSuggestions),
-      _Option(_Kind.typed, typed.trim()),
+      ...suggestContacts(typed, buddies: buddies, centers: centers),
+      ContactSuggestion(ContactKind.typed, typed.trim()),
     ];
   }
 
-  void _pick(_Option option) {
-    if (option.kind == _Kind.typed) return;
+  void _pick(ContactSuggestion option) {
+    if (option.kind == ContactKind.typed) return;
     widget.onChanged((
-      buddyId: option.kind == _Kind.buddy ? option.id : null,
-      centerId: option.kind == _Kind.center ? option.id : null,
+      buddyId: option.kind == ContactKind.buddy ? option.id : null,
+      centerId: option.kind == ContactKind.center ? option.id : null,
       name: option.name,
     ));
   }
@@ -118,7 +92,7 @@ class _EquipmentSellerFieldState extends ConsumerState<EquipmentSellerField> {
     final value = widget.value;
     if (_isLinked(value)) return _chip(context, value, buddies, centers);
     return LayoutBuilder(
-      builder: (context, constraints) => RawAutocomplete<_Option>(
+      builder: (context, constraints) => RawAutocomplete<ContactSuggestion>(
         textEditingController: _text,
         focusNode: _focus,
         displayStringForOption: (o) => o.name,
@@ -139,11 +113,12 @@ class _EquipmentSellerFieldState extends ConsumerState<EquipmentSellerField> {
               // its first suggestion, a buddy the diver never picked.
               onSubmitted: (_) => focusNode.unfocus(),
             ),
-        optionsViewBuilder: (context, onSelected, options) => _OptionsList(
-          width: constraints.maxWidth,
-          options: options.toList(),
-          onSelected: onSelected,
-        ),
+        optionsViewBuilder: (context, onSelected, options) =>
+            ContactSuggestionList(
+              width: constraints.maxWidth,
+              options: options.toList(),
+              onSelected: onSelected,
+            ),
       ),
     );
   }
@@ -170,7 +145,9 @@ class _EquipmentSellerFieldState extends ConsumerState<EquipmentSellerField> {
         alignment: AlignmentDirectional.centerStart,
         child: InputChip(
           key: const ValueKey('gear-edit-seller-chip'),
-          avatar: Icon(_iconFor(isBuddy ? _Kind.buddy : _Kind.center)),
+          avatar: Icon(
+            contactIconFor(isBuddy ? ContactKind.buddy : ContactKind.center),
+          ),
           label: Text(
             name ?? value.name,
             maxLines: 1,
@@ -179,70 +156,6 @@ class _EquipmentSellerFieldState extends ConsumerState<EquipmentSellerField> {
           deleteButtonTooltipMessage: l10n.equipment_seller_clear,
           onDeleted: () =>
               widget.onChanged((buddyId: null, centerId: null, name: '')),
-        ),
-      ),
-    );
-  }
-}
-
-IconData _iconFor(_Kind kind) => switch (kind) {
-  _Kind.buddy => Icons.person_outline,
-  _Kind.center => Icons.storefront_outlined,
-  _Kind.typed => Icons.edit_outlined,
-};
-
-class _OptionsList extends StatelessWidget {
-  final double width;
-  final List<_Option> options;
-  final ValueChanged<_Option> onSelected;
-
-  const _OptionsList({
-    required this.width,
-    required this.options,
-    required this.onSelected,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    return Align(
-      alignment: AlignmentDirectional.topStart,
-      child: Material(
-        elevation: 4,
-        borderRadius: BorderRadius.circular(8),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: width, maxHeight: 320),
-          child: ListView(
-            padding: EdgeInsets.zero,
-            shrinkWrap: true,
-            children: [
-              for (final option in options)
-                ListTile(
-                  dense: true,
-                  leading: Icon(_iconFor(option.kind)),
-                  title: Text(
-                    option.kind == _Kind.typed
-                        ? l10n.equipment_seller_keepTyped(option.name)
-                        : option.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  trailing: switch (option.kind) {
-                    _Kind.buddy => Text(
-                      l10n.equipment_seller_kindBuddy,
-                      style: theme.textTheme.labelSmall,
-                    ),
-                    _Kind.center => Text(
-                      l10n.equipment_seller_kindDiveCenter,
-                      style: theme.textTheme.labelSmall,
-                    ),
-                    _Kind.typed => null,
-                  },
-                  onTap: () => onSelected(option),
-                ),
-            ],
-          ),
         ),
       ),
     );

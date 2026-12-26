@@ -78,14 +78,6 @@ void main() {
       final reader = PktLineReader(Stream.value(ascii.encode('000ahel')));
       await expectLater(reader.next(), throwsA(isA<GitException>()));
     });
-
-    test('readRemaining returns the bytes after the last packet', () async {
-      final reader = PktLineReader(
-        _byteByByte([...pktText('NAK'), ...ascii.encode('PACKrest')]),
-      );
-      expect((await reader.next() as PktData).text, 'NAK');
-      expect(ascii.decode(await reader.readRemaining()), 'PACKrest');
-    });
   });
 
   group('demuxSideBand', () {

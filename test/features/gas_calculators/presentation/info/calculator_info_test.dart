@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
-import 'package:submersion/features/deco_calculator/presentation/info/deco_calculator_info.dart';
 import 'package:submersion/features/gas_calculators/domain/gas_limits.dart';
 import 'package:submersion/features/gas_calculators/presentation/gas_calculator_tools.dart';
 import 'package:submersion/features/gas_calculators/presentation/info/calculator_info.dart';
@@ -93,10 +92,8 @@ void main() {
     expect(labels(consumption), isNot(contains(label(DiveTerm.sac))));
   });
 
-  test('the deco calculator and surface interval tool have sheets', () {
-    final deco = decoCalculatorInfo(l10n, units);
+  test('the surface interval tool has a sheet', () {
     final si = surfaceIntervalInfo(l10n, units);
-    expect(deco.howToUse, isNotEmpty);
     expect(labels(si), contains(label(DiveTerm.leadingCompartment)));
     expect(si.background, isNotEmpty);
   });

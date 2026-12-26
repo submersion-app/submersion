@@ -582,6 +582,11 @@ final Map<String, ConflictField> siteTripFields = {
     (l) => DiveCenterField.website.localizedDisplayName(l),
     FieldKind.shortText,
   ),
+  // A dive center's WhatsApp number (issue #5660).
+  'whatsapp': ConflictField(
+    (l) => DiveCenterField.whatsapp.localizedDisplayName(l),
+    FieldKind.shortText,
+  ),
 };
 
 /// Columns whose meaning depends on the entity, keyed `entity.column`.

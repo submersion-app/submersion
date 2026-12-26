@@ -67,12 +67,6 @@ class MacDiveValueMapper {
     return raw.clamp(0.0, 5.0).round();
   }
 
-  /// Normalizes a MacDive dive-type string to a trimmed canonical form.
-  /// MacDive uses arbitrary dive-type labels; Submersion doesn't constrain
-  /// to an enum. Callers who need to create DiveTypes entities pass the
-  /// result as a tag name.
-  static String normalizeDiveType(String raw) => raw.trim();
-
   /// "Shear" or "shears" as a whole word, for [equipmentType].
   static final _shearWord = RegExp(r'\bshears?\b');
 
@@ -155,6 +149,9 @@ class MacDiveValueMapper {
     r'|(?:eis|hauben|neopren)westen?\b',
   );
 
+  /// A prepaid card of cylinder fills, for [equipmentType] (#6093).
+  static final _fillCard = RegExp(r'\b(?:fill|air|gas|punch)[\s-]*cards?\b');
+
   /// Maps MacDive's free-text equipment type onto [EquipmentType].
   ///
   /// MacDive lets the diver type anything into the field, so real libraries
@@ -179,6 +176,10 @@ class MacDiveValueMapper {
     if (_bagHeadNoun.hasMatch(head) && !_accessoryJoin.hasMatch(head)) {
       return EquipmentType.bag;
     }
+
+    // A prepaid card of fills (#6093), before the gas and cylinder words
+    // that say what it fills ("Tank fill card").
+    if (_fillCard.hasMatch(s)) return EquipmentType.fillCard;
 
     // Socks (#2900) come before the suits and layers, because the garment
     // they go with ("Drysuit socks", "Undersuit socks") would claim them.

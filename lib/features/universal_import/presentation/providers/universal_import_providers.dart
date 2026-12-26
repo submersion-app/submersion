@@ -767,6 +767,7 @@ class UniversalImportNotifier extends StateNotifier<UniversalImportState> {
       currentStep: ImportWizardStep.fileSelection,
       garminNothingNew: false,
       clearGarminPendingMarker: true,
+      garminDivePaths: const {},
     );
 
     try {
@@ -807,7 +808,10 @@ class UniversalImportNotifier extends StateNotifier<UniversalImportState> {
           // inside the wizard, and the mark would make its next opening
           // skip the reset, showing these dives again without reading the
           // watch.
-          state = state.copyWith(garminPendingMarker: pendingMarker);
+          state = state.copyWith(
+            garminPendingMarker: pendingMarker,
+            garminDivePaths: divePaths.toSet(),
+          );
           // Reading the files takes a moment too, and a reset in that
           // moment must not be undone by their arrival.
           if (divePaths.length == 1) {
@@ -986,36 +990,6 @@ class UniversalImportNotifier extends StateNotifier<UniversalImportState> {
   }
 
   // -- Step 2a: Additional Files (multi-file CSV presets only) --
-
-  /// Pick a secondary file (e.g. dive profile CSV for Subsurface).
-  Future<void> pickAdditionalFile() async {
-    state = state.copyWith(isLoading: true, clearError: true);
-
-    try {
-      final pickedFile = await FilePicker.pickFile(type: FileType.any);
-
-      if (pickedFile == null) {
-        state = state.copyWith(isLoading: false);
-        return;
-      }
-
-      // Reads through the handle, so a SAF pick with no local path works
-      // instead of failing with "Could not access file".
-      final bytes = await pickedFile.readAsBytes();
-
-      state = state.copyWith(
-        isLoading: false,
-        additionalFileBytes: bytes,
-        additionalFileName: pickedFile.name,
-        currentStep: ImportWizardStep.fieldMapping,
-      );
-    } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: _l10n.universalImport_error_additionalFilePickFailed('$e'),
-      );
-    }
-  }
 
   /// Skip the optional additional file and proceed to field mapping.
   void skipAdditionalFile() {

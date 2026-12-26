@@ -4,13 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/router/shortcut_locations.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/nav/nav_destinations.dart';
+import 'package:submersion/shared/widgets/nav/nav_id_aliases.dart';
 import 'package:submersion/shared/widgets/nav/nav_shortcuts.dart';
 
 void main() {
   test('catalog ids are unique and never collide with built-ins', () {
     final ids = kNavShortcuts.map((s) => s.id).toList();
     expect(ids.toSet().length, ids.length);
-    expect(kNavShortcuts.length, 47);
+    expect(kNavShortcuts.length, 46);
     for (final id in kNavShortcutOrderIds) {
       expect(movableNavIds, isNot(contains(id)));
     }
@@ -151,9 +152,16 @@ void main() {
       expect(backup.label(l10n), 'Backups');
     });
 
+    test('the deco calculator shortcut is retired (#6135)', () {
+      expect(navShortcutById('deco-calculator'), isNull);
+      expect(
+        navShortcutById(kRetiredNavShortcutIds['deco-calculator']!),
+        isNotNull,
+      );
+    });
+
     test('the long names all have a short nav label', () {
       const long = {
-        'deco-calculator',
         'gas-calculators',
         'weight-calculator',
         'surface-interval',

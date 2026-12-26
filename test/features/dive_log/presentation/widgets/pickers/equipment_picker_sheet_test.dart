@@ -147,14 +147,22 @@ void main() {
     });
   });
 
-  testWidgets('lists equipment of every type with icons', (tester) async {
-    // One item per type exercises the full icon mapping.
+  testWidgets('lists equipment of every wearable type with icons', (
+    tester,
+  ) async {
+    // One item per type exercises the full icon mapping. A fill card is never
+    // worn on a dive (issue #6093), so it is the one type left out.
     final equipment = [
       for (final (i, type) in EquipmentType.values.indexed) _item('e$i', type),
     ];
     await _pump(tester, equipment: equipment);
     expect(find.text('Add Equipment'), findsOneWidget);
-    expect(find.byType(ListTile), findsNWidgets(EquipmentType.values.length));
+    expect(
+      find.byType(ListTile),
+      findsNWidgets(EquipmentType.values.length - 1),
+    );
+    final card = EquipmentType.values.indexOf(EquipmentType.fillCard);
+    expect(find.text('Item e$card'), findsNothing);
   });
 
   testWidgets('filters out already selected items and selects on tap', (

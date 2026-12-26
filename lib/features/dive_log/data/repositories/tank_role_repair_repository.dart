@@ -6,6 +6,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     as domain;
+import 'package:submersion/features/dive_log/data/repositories/fill_card_links.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_repository.dart';
 import 'package:submersion/features/dive_log/domain/services/as_imported_gas_cylinder.dart';
 import 'package:submersion/features/dive_log/domain/services/ccr_bailout_timeline.dart';
@@ -105,8 +106,11 @@ class TankRoleRepairRepository {
   /// so its switches have a tank to point at again.
   Future<void> undoUseAsBailout(UseAsBailoutUndo undo) async {
     final now = DateTime.now().millisecondsSinceEpoch;
-    for (final row in undo.tankRows) {
-      await _db.into(_db.diveTanks).insertOnConflictUpdate(row);
+    for (final row in await withLiveFillCards(_db, undo.tankRows)) {
+      // With its nulls: the row itself would leave a cleared column as it is.
+      await _db
+          .into(_db.diveTanks)
+          .insertOnConflictUpdate(row.toCompanion(false));
       // A merged cylinder's tombstone would delete it again on every other
       // device once it syncs.
       await _sync.removeDeletion(entityType: 'diveTanks', recordId: row.id);
@@ -142,6 +146,7 @@ class TankRoleRepairRepository {
     computerId: row.computerId,
     transmitterSerial: row.transmitterSerial,
     equipmentId: row.equipmentId,
+    fillCardId: row.fillCardId,
     sourceTankIndex: row.sourceTankIndex,
   );
 

@@ -140,7 +140,7 @@ lib/
 │   │       │   └── dive_edit_page.dart
 │   │       ├── widgets/
 │   │       │   ├── dive_profile_chart.dart
-│   │       │   └── deco_info_panel.dart
+│   │       │   └── compact_deco_status_card.dart
 │   │       └── providers/
 │   │           └── dive_providers.dart
 │   │
@@ -340,11 +340,10 @@ The decompression and gas code lives in `lib/core/deco/`.
 - **Decompression models.** `BuhlmannAlgorithm` (`buhlmann_algorithm.dart`)
   implements Buhlmann ZH-L16C with gradient factors, using the 16
   compartment coefficients in `constants/buhlmann_coefficients.dart`
-  (`GradientFactorPresets` holds the presets). `VpmBAlgorithm`
-  (`vpm_b_algorithm.dart`) implements VPM-B. Callers that should not care
+  (`GradientFactorPresets` holds the presets). Callers that should not care
   which model runs use the `DecoModel` interface in `deco_model.dart`
   (which also defines `DecoSchedule` and `DecoSegment`), implemented by
-  `BuhlmannGf` in the same file and `VpmB` in `vpm_b.dart`.
+  `BuhlmannGf` in the same file.
 - **Oxygen exposure.** `O2ToxicityCalculator` (`o2_toxicity_calculator.dart`)
   tracks CNS% from the NOAA exposure limits and pulmonary exposure as OTU.
   How a ppO2 between or beyond the table entries is charged is a diver

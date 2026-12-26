@@ -29,10 +29,11 @@ The sections below list what each card holds.
 
 ### Location (GPS coordinates)
 
-Two quick-capture buttons are provided:
+Three quick-capture buttons are provided:
 
 - **Use My Location** reads the device GPS and fills in latitude and longitude. On mobile, if permission is denied, a snackbar links directly to app settings. When the device returns a location, country and region are reverse-geocoded and pre-filled if those fields are still blank.
 - **Pick from Map** opens a full-screen interactive map where you tap to drop a pin. Country and region are reverse-geocoded from the pin position and pre-filled if still blank.
+- **From SSI** fills the site from its page on [scubago.com](https://www.scubago.com/en/search?area=Divesite), SSI's dive site locator. Paste a link to the site's page there, or the number at the end of that link, and tap **Fill**. The site's name, coordinates and **Website** are filled in where they are still blank, and the place names are then looked up from those coordinates. Nothing you have typed is replaced: a site that already has coordinates keeps them. A message says how many details were filled, with **Undo**. SSI's description and photos are not copied. This button is not in the web app.
 
 You can also type decimal latitude and longitude directly. Coordinates are validated on save (latitude −90 to 90, longitude −180 to 180).
 
@@ -189,7 +190,7 @@ For lakes in the app's lake data (the Swiss lakes from swisstopo's swissBATHY3D,
 
 **Opening it:**
 
-- On the dive sites map, the cube button in the toolbar opens **Lakes in 3D**, a list of the lakes; pick one.
+- On the dive sites map, the cube button in the toolbar opens **Lakes in 3D**, the lakes grouped by country. Every country starts folded; tap one to show its lakes, and it stays open the next time. Pick a lake.
 - From zoom 10, each lake on the dive sites map is outlined. Tap the water to get a **<lake> in 3D** button.
 - On a site in such a lake, the site's 3D seascape is drawn from the same data, and **Open in the 3D lake map** expands it to full screen, starting at that site and showing its dive paths.
 
@@ -333,17 +334,29 @@ For each dive with a recorded GPS position, the matcher:
    - No candidates within the outer radius means **No Match**.
 3. Every dive then goes to the review screen: auto-matches arrive already selected, suggestions wait for your choice, and dives with no match are listed so you can create a site for them.
 
+### Linking a download to your nearest site
+
+A dive computer download goes one step further on its own: each new dive without a site is linked straight away to the nearest of **your own** sites within the preset's **inner radius**, however close the next site is. No review is needed; the import summary lists what it linked and offers **Undo**.
+
+- **Position.** The dive computer's exit fix, else its entry fix. A computer without GPS leaves the phone's location while you download: it counts only for the newest dive of the download, only when that dive ended at most 3 hours before, and only when the phone's accuracy is within the inner radius. When the computer sent a dive without its date and time, no dive uses it, because the newest one cannot be told. Older dives in the same download, such as an earlier dive of the day at another site, keep no position from the phone.
+- **Own sites only.** A site from the built-in database is never linked on its own. When none of your sites lies close enough, the dive goes to the review screen, where the built-in sites around the dive's position (the phone's included) are suggested; confirming one adds it to your sites.
+- **Nothing is overwritten.** A dive that already has a site, from a planned dive or a logbook rule, is left as it is.
+- **Downloads only.** File and cloud imports keep the review screen. A Garmin watch read by cable with **Import from Garmin Device** counts as a download; `.fit` files you choose yourself do not.
+- **Several profiles.** Dives that go to another profile follow that profile's own settings: whether to link, whether to use the phone's location, and the matching distance. While the dives download, the phone's location is looked up only when the active profile has both switches on.
+
+The phone's location is never saved on the dive. Turn the automatic link off with **Assign dive site automatically**, or keep it for dive computer GPS only by turning off **Use phone location** (shown on Android and iOS), both in **Settings > Data > Advanced > Import options**.
+
 ### Sensitivity presets
 
 Three presets control the inner radius, outer radius, and separation margin:
 
 | Preset | Inner radius | Outer radius | Separation |
 |--------|-------------|-------------|------------|
-| **Strict** | 100 m (330 ft) | 500 m (1640 ft) | 100 m (330 ft) |
-| **Balanced** (default) | 150 m (490 ft) | 1000 m (3280 ft) | 75 m (245 ft) |
+| **Strict** (default) | 100 m (330 ft) | 500 m (1640 ft) | 100 m (330 ft) |
+| **Balanced** | 150 m (490 ft) | 1000 m (3280 ft) | 75 m (245 ft) |
 | **Relaxed** | 300 m (985 ft) | 2000 m (6560 ft) | 50 m (165 ft) |
 
-Change the preset with **Auto site matching** in **Settings > Data > Advanced > Import options**.
+Change the preset with **Auto site matching** in **Settings > Data > Advanced > Import options**; each preset shows its inner radius in your distance unit. Strict is the default for a new profile; a profile that already had a preset keeps it.
 
 > [!TIP]
 > **Strict** works well when your sites have precise GPS marks and your dive computer records accurate surface positions. **Relaxed** is better when you surface well away from the entry point, or when GPS accuracy on your computer is limited.

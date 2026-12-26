@@ -37,6 +37,18 @@ const Set<EquipmentDetailSectionId> _newItemSections = {
   EquipmentDetailSectionId.documents,
 };
 
+/// What describes gear that is dived, serviced and tagged: not for a fill
+/// card (issue #6093), which stays in a wallet.
+const Set<EquipmentDetailSectionId> _wornGearSections = {
+  EquipmentDetailSectionId.passport,
+  EquipmentDetailSectionId.serviceClocks,
+  EquipmentDetailSectionId.serviceHistory,
+  EquipmentDetailSectionId.exposure,
+  EquipmentDetailSectionId.condition,
+  EquipmentDetailSectionId.divePhotos,
+  EquipmentDetailSectionId.components,
+};
+
 /// Whether section [id] belongs on [item]'s page at all, whatever the
 /// diver's visibility setting: a dive computer's controls only on a
 /// computer, a twin set only on a cylinder. [creating] is an item not yet
@@ -48,6 +60,7 @@ bool equipmentDetailSectionApplies(
   required bool multipleDivers,
 }) {
   if (creating && !_newItemSections.contains(id)) return false;
+  if (item.isFillCard && _wornGearSections.contains(id)) return false;
   return switch (id) {
     EquipmentDetailSectionId.diveComputer =>
       item.type == EquipmentType.computer,
@@ -57,12 +70,16 @@ bool equipmentDetailSectionApplies(
     ),
     EquipmentDetailSectionId.transmitter =>
       item.type == EquipmentType.transmitter,
+    // Upkeep is the owner's: gear the diver does not own (#3326) has no tag,
+    // no clocks and no condition of theirs to watch. A cylinder keeps its
+    // card for its fills.
     EquipmentDetailSectionId.passport =>
-      item.type == EquipmentType.tank || !item.isWanted,
+      item.type == EquipmentType.tank || item.isOwnGear,
     EquipmentDetailSectionId.twinSet => item.type == EquipmentType.tank,
-    // Wishlist gear (#2025) is out of service clocks, and so is a rental
-    // (#5838), which is not the diver's to service.
-    EquipmentDetailSectionId.serviceClocks => !item.isWanted && !item.isRental,
+    EquipmentDetailSectionId.fills => item.isFillCard,
+    // Wishlist gear (#2025) is out of service clocks, and so is gear the
+    // diver does not own (#3326, #5838).
+    EquipmentDetailSectionId.serviceClocks => item.isOwnGear,
     EquipmentDetailSectionId.serviceHistory => !item.isRental,
     // A rental is not tracked by place (#5838).
     EquipmentDetailSectionId.location => !item.isRental,
