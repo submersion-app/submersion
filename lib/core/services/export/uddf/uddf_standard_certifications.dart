@@ -1,6 +1,7 @@
 import 'package:xml/xml.dart';
 
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/services/export/uddf/uddf_certification_union.dart';
 import 'package:submersion/core/services/export/uddf/uddf_import_parsers.dart';
 
 /// Certifications in the standard UDDF place (issue #6150).
@@ -52,6 +53,39 @@ abstract final class UddfStandardCertifications {
         ?_parseCard(certElement, diver),
   ];
 
+  /// Reads the cards of [buddyElement], a `<buddy>` of [diver], into
+  /// [buddy], the map [UddfImportParsers.parseFullBuddy] made of it.
+  ///
+  /// The specification lets a buddy hold `<certification>` directly as well
+  /// as under `<education>`. Submersion writes one card directly, as a level
+  /// and an agency that [buddy] already holds, so that one is left alone.
+  static void addBuddyCards(
+    Map<String, dynamic> buddy,
+    XmlElement buddyElement, {
+    required XmlElement diver,
+  }) {
+    final directElements = buddyElement.findElements('certification');
+    if (directElements.isNotEmpty &&
+        UddfImportParsers.writtenBySubmersion(buddyElement)) {
+      return;
+    }
+    final direct = [
+      for (final certElement in directElements) ?_parseCard(certElement, diver),
+    ];
+    final cards = unionCertificationCards(
+      direct,
+      ofPerson(buddyElement, diver: diver),
+    );
+    if (cards.isEmpty) return;
+    buddy['certifications'] = cards;
+    // The list now holds the direct card in full.
+    if (direct.isNotEmpty) {
+      buddy
+        ..remove('certificationLevel')
+        ..remove('certificationAgency');
+    }
+  }
+
   /// One card, or null when neither a level nor a specialty names it.
   static Map<String, dynamic>? _parseCard(
     XmlElement certElement,
@@ -69,7 +103,7 @@ abstract final class UddfStandardCertifications {
       'level': title,
       // The importer reads a missing agency as PADI, which would credit the
       // card to an agency the file never named.
-      'agency': _text(certElement, 'organization') ?? CertificationAgency.other,
+      'agency': _agency(certElement) ?? CertificationAgency.other,
       'cardNumber': _text(certElement, 'certificatenumber'),
       'instructorName': _instructorName(certElement, diver),
       'issueDate': _date(certElement, 'issuedate'),
@@ -78,14 +112,21 @@ abstract final class UddfStandardCertifications {
     };
   }
 
+  /// The issuing agency as written. The specification defines
+  /// `<organization>`, but its own examples spell it `<organisation>`;
+  /// `<agency>` is Submersion's name for it.
+  static String? _agency(XmlElement certElement) =>
+      _text(certElement, 'organization') ??
+      _text(certElement, 'organisation') ??
+      _text(certElement, 'agency');
+
   /// The instructor named in the card, or the person its `<link>` points to.
   static String? _instructorName(XmlElement certElement, XmlElement diver) {
     final instructor = certElement.getElement('instructor');
     if (instructor != null) {
-      if (instructor.childElements.isEmpty) {
-        return _nonBlank(instructor.innerText);
-      }
-      final name = _personName(instructor);
+      final name = instructor.childElements.isEmpty
+          ? _nonBlank(instructor.innerText)
+          : _personName(instructor);
       if (name != null) return name;
     }
 

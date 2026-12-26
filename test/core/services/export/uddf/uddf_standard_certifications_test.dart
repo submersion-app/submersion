@@ -10,10 +10,15 @@ import 'package:xml/xml.dart';
 
 /// A file whose owner holds [cards], shaped as the UDDF 3.2.3 specification
 /// has it: `<diver><owner><education><certification>`.
-String _uddf(String cards, {String buddies = '', String extra = ''}) =>
+String _uddf(
+  String cards, {
+  String buddies = '',
+  String extra = '',
+  String generator = 'Diving Log 6.0',
+}) =>
     '''<?xml version="1.0" encoding="UTF-8"?>
 <uddf version="3.2.3">
-<generator><name>Diving Log 6.0</name></generator>
+<generator><name>$generator</name></generator>
 <diver>
   <owner id="owner">
     <personal><firstname>Test</firstname><lastname>Diver</lastname></personal>
@@ -88,6 +93,16 @@ void main() {
       expect(cert['agency'], CertificationAgency.other);
     });
 
+    test('reads the agency in the spelling the specification examples use', () {
+      final cert = _parse(
+        '<certification><level>Gold</level>'
+        '<certificatenumber>374650</certificatenumber>'
+        '<organisation>CMAS</organisation></certification>',
+      ).single;
+
+      expect(cert['agency'], 'CMAS');
+    });
+
     test('skips a card with nothing to name it by', () {
       expect(
         _parse(
@@ -116,6 +131,18 @@ void main() {
       ).single;
 
       expect(cert['instructorName'], isNull);
+    });
+
+    test('follows the link past an empty instructor element', () {
+      final cert = _parse(
+        '<certification><level>Bronze</level><instructor/><link ref="ingo"/>'
+        '</certification>',
+        buddies:
+            '<buddy id="ingo"><personal><firstname>Ingo</firstname>'
+            '<lastname>Knattermann</lastname></personal></buddy>',
+      ).single;
+
+      expect(cert['instructorName'], 'Ingo Knattermann');
     });
 
     test('reads an instructor given as bare text', () {
@@ -199,12 +226,43 @@ void main() {
           buddies:
               '<buddy id="b1"><personal><firstname>Sam</firstname></personal>'
               '$card<education>$card</education></buddy>',
+          generator: 'Submersion',
         ),
       );
 
       final buddy = result.buddies.single;
       expect(buddy['certificationLevel'], 'Rescue Diver');
       expect(buddy.containsKey('certifications'), isFalse);
+    });
+
+    test('another app can list a buddy card in both places', () async {
+      final result = await UddfFullImportService().importAllDataFromUddf(
+        _uddf(
+          '',
+          buddies:
+              '<buddy id="b1"><personal><firstname>Sam</firstname></personal>'
+              '<certification><level>Rescue Diver</level>'
+              '<organization>SSI</organization></certification>'
+              '<education><certification><level>Rescue Diver</level>'
+              '<organization>SSI</organization>'
+              '<certificatenumber>R-1</certificatenumber></certification>'
+              '$_fullCard</education></buddy>',
+        ),
+      );
+
+      final buddy = result.buddies.single;
+      final cards = (buddy['certifications'] as List)
+          .cast<Map<String, dynamic>>();
+      expect(
+        [for (final c in cards) (c['name'], c['agency'], c['cardNumber'])],
+        [
+          ('Rescue Diver', 'SSI', 'R-1'),
+          ('Open Water Diver', 'PADI', '0601AB1234'),
+        ],
+      );
+      // The direct card is in the list, so it is not offered a second time.
+      expect(buddy.containsKey('certificationLevel'), isFalse);
+      expect(buddy.containsKey('certificationAgency'), isFalse);
     });
 
     test('a Submersion backup keeps its own cards, with no copy', () async {
