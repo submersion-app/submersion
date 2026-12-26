@@ -238,6 +238,7 @@ void main() {
       smaller: 10,
       original: 4080218931,
     ),
+    Future<VideoVersionSizes?>? sizesLater,
     bool filesAsInTheApp = false,
   }) async {
     await pumpVideoViewer(
@@ -262,7 +263,9 @@ void main() {
         immichAccountAdapterProvider.overrideWithValue(adapter),
         networkCredentialsServiceProvider.overrideWithValue(_Credentials()),
         networkVideoCacheProvider.overrideWithValue(cache),
-        videoVersionSizesProvider.overrideWith((ref, item) async => sizes),
+        videoVersionSizesProvider.overrideWith(
+          (ref, item) => sizesLater ?? Future.value(sizes),
+        ),
         playOriginalsProvider.overrideWith(
           (ref) => PlayOriginalsNotifier.unstored(setting),
         ),
@@ -291,6 +294,45 @@ void main() {
       await pump(tester);
       expect(players.sources, [_playback]);
       expect(label('Auto'), findsOneWidget);
+    });
+
+    testWidgets('does not wait for a server slow to say how long the '
+        'versions are', (tester) async {
+      final answer = Completer<VideoVersionSizes?>();
+      await pump(tester, sizesLater: answer.future);
+      expect(label('Auto'), findsOneWidget);
+
+      await act(
+        tester,
+        () async => answer.complete(
+          const VideoVersionSizes(smaller: 10, original: 4080218931),
+        ),
+      );
+      await act(tester, () => tester.tap(button));
+      expect(find.text('3.8 GB'), findsOneWidget);
+    });
+
+    testWidgets('goes once the server says there is one file', (tester) async {
+      final answer = Completer<VideoVersionSizes?>();
+      await pump(tester, sizesLater: answer.future);
+      expect(button, findsOneWidget);
+      await act(
+        tester,
+        () async =>
+            answer.complete(const VideoVersionSizes(smaller: 9, original: 9)),
+      );
+      expect(button, findsNothing);
+    });
+
+    testWidgets('never shows for a video with one version, asked or not', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        item: _synology.copyWith(url: 'https://example.com/a.mp4'),
+        sizesLater: Completer<VideoVersionSizes?>().future,
+      );
+      expect(button, findsNothing);
     });
 
     for (final (why, sizes) in [

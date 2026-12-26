@@ -152,6 +152,14 @@ void main() {
           VideoVersion.original;
       expect(await file(c), [1, 2, 3]);
       expect(asked, [_original]);
+
+      // The cache let go of it while the player still had it open: it is
+      // several GB nobody asked to fetch again.
+      await (await cache.cachedFileOf(_original)).delete();
+      asked.clear();
+      c.invalidate(resolvedFilePathProvider(item));
+      expect(await file(c), [9]);
+      expect(asked, [_smaller]);
     });
   });
 

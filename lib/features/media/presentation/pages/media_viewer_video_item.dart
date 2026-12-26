@@ -563,8 +563,15 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
 
     // Asked as the video comes on screen; nothing waits on the answer.
     final sizes = widget.isCurrent
-        ? ref.watch(videoVersionSizesProvider(widget.item)).value
+        ? ref.watch(videoVersionSizesProvider(widget.item))
         : null;
+    // Offered until the server says that there is one version after all: a
+    // slow one would otherwise keep the button away.
+    final offersVersions =
+        sizes != null &&
+        (sizes.hasValue
+            ? sizes.value?.offersChoice ?? false
+            : ref.watch(videoHasVersionsProvider(widget.item)).value ?? false);
 
     return Focus(
       focusNode: _focusNode,
@@ -706,7 +713,7 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
           if ((!widget.fullscreen || widget.showOverlay) &&
               !widget.people.active &&
               playingVersion != null &&
-              (sizes?.offersChoice ?? false))
+              offersVersions)
             // Below the viewer's top bar (close, lock, info, share), which
             // draws over this page.
             Positioned(
@@ -717,7 +724,7 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
               right: Spacing.s16,
               child: VideoQualityButton(
                 playing: playingVersion,
-                originalBytes: sizes?.original,
+                originalBytes: sizes.value?.original,
                 onPick: _switchVersion,
               ),
             ),

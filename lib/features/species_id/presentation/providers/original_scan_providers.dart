@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/database_service.dart';
@@ -37,12 +36,9 @@ VideoFileReader readerOfVersion(
 Future<String?> originalHereOf(Ref ref, MediaItem item) async {
   final scanned = ref.read(scanVideoDownloadsProvider).originalPathOf(item.id);
   if (scanned != null || !hasPlayableOriginal(item)) return scanned;
-  final played = await ref
+  return ref
       .read(networkVideoCacheProvider)
-      .cachedFileOf(networkVideoUrl(item, original: true)!);
-  return await played.exists() && await played.length() > 0
-      ? played.path
-      : null;
+      .pathIfHere(networkVideoUrl(item, original: true)!);
 }
 
 /// Whether the original of a video is on this device already, so having it
@@ -76,11 +72,11 @@ Future<VideoFileReader?> smallerCopyReaderOf(Ref ref, MediaItem item) async {
   if (immich != null) return immich;
   final video = await serverVideoOf(ref, item);
   if (video == null) return null;
-  final File played = await ref
+  final played = await ref
       .read(networkVideoCacheProvider)
-      .cachedFileOf(video.smaller);
-  if (await played.exists() && await played.length() > 0) {
-    return <T>(Future<T> Function(String path) read) => read(played.path);
+      .pathIfHere(video.smaller);
+  if (played != null) {
+    return <T>(Future<T> Function(String path) read) => read(played);
   }
   return ref
       .read(scanVideoDownloadsProvider)

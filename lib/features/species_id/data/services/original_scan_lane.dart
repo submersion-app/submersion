@@ -134,6 +134,9 @@ class OriginalScanLane extends StateNotifier<Map<String, OriginalScanState>> {
       again: again,
     );
     _target.awaitOriginal(item.id);
+    // The scan that stops for it may still be downloading the smaller copy,
+    // and would hold the queue until that is here.
+    _downloads.cancel(item.id, version: VideoVersion.smaller);
     _show(item.id, const OriginalScanQueued());
     unawaited(_pump());
     return ask.done.future;

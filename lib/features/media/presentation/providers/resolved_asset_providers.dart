@@ -222,11 +222,16 @@ Future<String?> offDeviceFilePath(Ref ref, MediaItem item) async {
       ).select((version) => version == VideoVersion.original),
     );
     final cache = ref.read(networkVideoCacheProvider);
-    for (final original in [if (originalOpen) true, false]) {
-      final url = networkVideoUrl(item, original: original);
-      final path = url == null ? null : await cache.fileFor(url);
+    // Only while it is here: the cache may have let go of a file the player
+    // still has open, and it can be several GB.
+    if (originalOpen) {
+      final url = networkVideoUrl(item, original: true);
+      final path = url == null ? null : await cache.pathIfHere(url);
       if (path != null) return path;
     }
+    final url = networkVideoUrl(item, original: false);
+    final path = url == null ? null : await cache.fileFor(url);
+    if (path != null) return path;
   }
 
   // This device's offline copy (issue #5443), which needs no store.

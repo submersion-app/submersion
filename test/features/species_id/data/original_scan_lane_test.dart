@@ -199,6 +199,25 @@ void main() {
     expect(downloads.originalPathOf('v2'), isNotNull);
   });
 
+  test('the smaller copy a scan is still downloading is given up, so that '
+      'scan holds up no other', () async {
+    final smaller = StreamController<List<int>>();
+    addTearDown(smaller.close);
+    var asked = false;
+    final read = downloads.readerFor('v1', () async {
+      asked = true;
+      return (bytes: smaller.stream, length: 4, type: 'video/mp4');
+    })((path) async => path);
+    await waitUntil(() async => asked);
+
+    await downloading('v1');
+    expect(await read.timeout(const Duration(seconds: 5)), isNull);
+    expect(downloads.failedLast('v1'), isFalse);
+
+    await arrives('v1');
+    expect(downloads.originalPathOf('v1'), isNotNull);
+  });
+
   test('one whose scan was taken up again without the lane stays while it '
       'is read', () async {
     await downloading('v1');

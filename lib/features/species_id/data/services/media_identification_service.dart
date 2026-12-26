@@ -92,6 +92,7 @@ class MediaIdentificationService {
     Future<VideoFileReader?> Function(MediaItem item)? resolveVideo,
     Future<VideoFileReader?> Function(MediaItem item)? resolveStoredVideo,
     OriginalScanRecord? originalScans,
+    bool Function(MediaItem item)? originalPlayable,
     BackgroundHolds? holds,
     bool Function()? isForeground,
     Duration holdQuiet = const Duration(seconds: 3),
@@ -122,6 +123,7 @@ class MediaIdentificationService {
        _resolveVideo = resolveVideo ?? ((_) async => null),
        _resolveStoredVideo = resolveStoredVideo,
        _originalScans = originalScans,
+       _originalPlayable = originalPlayable ?? ((_) => false),
        _holds = holds,
        _isForeground = isForeground ?? (() => false),
        _holdQuiet = holdQuiet,
@@ -170,6 +172,11 @@ class MediaIdentificationService {
   /// Which scans read a server video's original (issue #6158); null knows
   /// of none.
   final OriginalScanRecord? _originalScans;
+
+  /// Whether the player could open a video's original before scans were
+  /// recorded, as it could a shared album's: a scan that is not in the
+  /// record may have read it.
+  final bool Function(MediaItem) _originalPlayable;
 
   /// Videos whose original is being downloaded to be scanned: no scan
   /// nobody asked for starts on them ([OriginalScans.awaitOriginal]).

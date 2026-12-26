@@ -25,13 +25,21 @@ extension _VideoScanning on MediaIdentificationService {
       job.leftAlone = true;
       return false;
     }
+    final unknown = _versionUnknown(job.item, run, madeHere: madeHere);
+    if (unknown && !job.original && !job.asked && !job.fresh) {
+      job
+        ..outcome = RunItemOutcome.skipped
+        ..leftAlone = true;
+      return false;
+    }
     if (job.original) {
       // It starts over what the smaller copy found, and never what there
       // is nothing of.
       job.fresh = run != null && (job.fresh || !ofOriginal);
-    } else if (ofOriginal && job.pickedReader != null) {
+    } else if (unknown || (ofOriginal && job.pickedReader != null)) {
       // The smaller copy picked by name is read, whatever else the
-      // original's results would need.
+      // original's results would need; and nothing carries on a scan of a
+      // version that is not known.
       job.fresh = true;
     }
     // A fresh request scans from the start whatever the video needs.
@@ -177,7 +185,11 @@ extension _VideoScanning on MediaIdentificationService {
       namingBars: NamingBars.fromNaming(manifest.naming),
     );
     final original = readsOriginal(reader);
-    await _originalScans?.started(runId, original: original);
+    await _originalScans?.started(
+      runId,
+      original: original,
+      hasOriginal: _originalPlayable(job.item),
+    );
     // Last before anything is stored: another logbook may have been opened
     // during any wait above.
     if (_databaseGeneration() != generation) {

@@ -32,8 +32,12 @@ class _SlowRecord extends OriginalScanRecord {
   void Function()? onStarted;
 
   @override
-  Future<void> started(String runId, {required bool original}) async {
-    await super.started(runId, original: original);
+  Future<void> started(
+    String runId, {
+    required bool original,
+    bool hasOriginal = false,
+  }) async {
+    await super.started(runId, original: original, hasOriginal: hasOriginal);
     onStarted?.call();
   }
 }
@@ -58,6 +62,10 @@ void main() {
   /// What the player holds, and so what an ordinary scan reads.
   late bool playerHoldsOriginal;
   late bool storedIsOriginal;
+
+  /// Whether the player could open the original of a video before scans
+  /// were recorded, as it could a share's.
+  late bool originalPlayable;
   late String packVersion;
   late List<String> settled;
   var ids = 0;
@@ -93,6 +101,7 @@ void main() {
     settled = [];
     playerHoldsOriginal = false;
     storedIsOriginal = false;
+    originalPlayable = false;
     packVersion = '2026.11.1';
     ids = 0;
     runs = 0;
@@ -113,6 +122,7 @@ void main() {
       holds: holds,
       holdQuiet: Duration.zero,
       originalScans: record,
+      originalPlayable: (_) => originalPlayable,
       onItemSettled: (item, _) async => settled.add(item.id),
       taggedSpecies: (_) async => const [],
       enabled: () => true,
@@ -389,6 +399,64 @@ void main() {
       expect(reads, isEmpty);
       expect((await stored()).complete, isFalse);
     });
+  });
+
+  group('a part scan from before scans were recorded, which may have read '
+      'the original', () {
+    setUp(() async {
+      originalPlayable = true;
+      await leavePartWay(() => service.request(v1));
+      await record.replaced('run-0');
+    });
+
+    test('is not carried on, on screen or in the background', () async {
+      final before = await stored();
+      await service.request(v1);
+      service.carryOn([(item: v1, location: null)]);
+      await waitUntil(() async => !service.isBusy('v1'));
+      expect(reads, isEmpty);
+      expect((await stored()).rows, before.rows);
+      expect((await stored()).complete, isFalse);
+    });
+
+    test('is nothing to do for a Find species run, which leaves it '
+        'alone', () async {
+      expect(
+        await service.requestFromRun(
+          v1,
+          resolveImage: (_) async => null,
+          resolveVideo: theSmaller,
+        ),
+        RunItemOutcome.skipped,
+      );
+      expect(reads, isEmpty);
+      Future<Set<String>> current({required bool originalsAsDone}) =>
+          service.upToDate(
+            [v1],
+            manifest: pack().pack.manifest,
+            locationOf: (_) => null,
+            originalsAsDone: originalsAsDone,
+          );
+      expect(await current(originalsAsDone: true), {'v1'});
+      expect(await current(originalsAsDone: false), isEmpty);
+    });
+
+    test('starts over when the diver taps Analyse', () async {
+      await service.request(v1, byHand: true);
+      expect(reads.toSet(), {'smaller'});
+      expect((await stored()).runId, 'run-1');
+      expect((await stored()).complete, isTrue);
+    });
+  });
+
+  test('a recorded part scan of a video whose original can be played still '
+      'carries on', () async {
+    originalPlayable = true;
+    await leavePartWay(() => service.request(v1));
+    await service.request(v1);
+    expect(reads.toSet(), {'smaller'});
+    expect((await stored()).runId, 'run-0');
+    expect((await stored()).complete, isTrue);
   });
 
   group('new models', () {

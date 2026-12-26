@@ -14,6 +14,7 @@ import 'package:submersion/features/media/domain/entities/media_source_type.dart
 import 'package:submersion/features/marine_life/presentation/providers/species_providers.dart';
 import 'package:submersion/features/media/data/streaming/video_playback_plan.dart';
 import 'package:submersion/features/media/presentation/providers/media_bytes_providers.dart';
+import 'package:submersion/features/media/presentation/providers/network_video_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
@@ -460,6 +461,7 @@ final Provider<MediaIdentificationService> mediaIdentificationServiceProvider =
         // A scan the diver left carries on from a copy here (issue #5334).
         resolveStoredVideo: (item) => storedVideoFileOf(ref, item),
         originalScans: ref.watch(originalScanRecordProvider),
+        originalPlayable: hasPlayableOriginal,
         holds: ref.watch(backgroundHoldsProvider),
         isForeground: appInForeground,
         taggedSpecies: identifications.taggedSpecies,

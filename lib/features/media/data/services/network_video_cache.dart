@@ -116,6 +116,13 @@ class NetworkVideoCache {
   Future<File> cachedFileOf(Uri url) async =>
       File(p.join((await _directory()).path, fileNameOf(url)));
 
+  /// The file holding the video at [url] when it is here; null otherwise,
+  /// and nothing is downloaded.
+  Future<String?> pathIfHere(Uri url) async {
+    final file = await cachedFileOf(url);
+    return await file.exists() && await file.length() > 0 ? file.path : null;
+  }
+
   /// The name the video at [url] is kept under, so a path can be told for
   /// one version of a video or another.
   static String fileNameOf(Uri url) => '${_keyOf(url)}.mp4';

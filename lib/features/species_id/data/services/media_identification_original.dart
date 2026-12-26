@@ -126,6 +126,20 @@ extension OriginalScans on MediaIdentificationService {
   bool _readOriginal(MediaIdentificationRun? run) =>
       _originalScans?.contains(run?.runId) ?? false;
 
+  /// Whether the unfinished scan [run] of [item] is from before scans were
+  /// recorded, when it may have read the original. Carrying it on could mix
+  /// the versions, so only the diver has the video scanned again.
+  bool _versionUnknown(
+    MediaItem item,
+    MediaIdentificationRun? run, {
+    required bool madeHere,
+  }) =>
+      run != null &&
+      madeHere &&
+      !run.scanComplete &&
+      _originalPlayable(item) &&
+      !(_originalScans?.knows(run.runId) ?? true);
+
   /// The original of [job]'s video, to carry on a scan of it that was cut
   /// short; null when it is no longer on this device. [job] is then a scan
   /// of the original, as the one it carries on was: left, it goes on in the

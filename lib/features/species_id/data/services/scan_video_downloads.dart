@@ -260,7 +260,9 @@ class ScanVideoDownloads {
       await _evict();
       return path;
     } on Object catch (e) {
-      if (e is TransferCancelled) {
+      // Asked of the transfer: cancelled before its first bytes, the error
+      // of closing a file never written takes the place of its own.
+      if (transfer.cancelled) {
         _log.debug('A download of a video to scan was cancelled');
       } else {
         _log.warning('Could not download a video to scan: ${_reasonOf(e)}');

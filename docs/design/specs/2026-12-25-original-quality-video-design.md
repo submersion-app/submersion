@@ -80,8 +80,9 @@ video comes on screen in the viewer, and a length is remembered for the session.
 
 - Lengths equal: no choice is offered.
 - Original refused: no choice is offered.
-- Length not given, or no answer in time: the choice is offered with no size.
-  Nothing waits on the request.
+- Length not given, or no answer yet: the choice is offered with no size, and
+  goes away if the lengths then turn out to be equal or the original is
+  refused. Nothing waits on the request.
 
 Immich serves both files with range support (checked in its server source).
 Synology honours ranges on its stream and is expected to on its original. This
@@ -170,6 +171,9 @@ the scan finishes. What is recorded is the version really read.
   download does not outlive the app's run (what a killed app left is cleared at
   the next start, unless another copy of the app is running), so after a
   restart the video reads as partly analysed until the diver taps Analyse.
+- Earlier versions of the app could scan a Synology original without noting it.
+  A part scan of a shared album's video that is not in the record therefore
+  waits for the diver to tap Analyse, which starts over.
 - A Find species run leaves a video scanned from the original alone, finished
   or not, and does not count it as work to do.
 - No automatic scan replaces the results of an original with the smaller

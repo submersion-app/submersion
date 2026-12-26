@@ -31,6 +31,24 @@ void main() {
     expect(OriginalScanRecord(prefs).contains('r2'), isTrue);
   });
 
+  test('which version a scan read is known only once it was told', () async {
+    final record = OriginalScanRecord(prefs);
+    await record.started('r1', original: true, hasOriginal: true);
+    await record.started('r2', original: false, hasOriginal: true);
+    // One with a single version has nothing to tell apart.
+    await record.started('r3', original: false);
+    final reopened = OriginalScanRecord(prefs);
+    expect(reopened.knows('r1'), isTrue);
+    expect(reopened.knows('r2'), isTrue);
+    expect(reopened.contains('r2'), isFalse);
+    expect(reopened.knows('r3'), isFalse);
+    // An earlier version of the app gave some scans no id at all.
+    expect(reopened.knows(null), isFalse);
+
+    await reopened.replaced('r2');
+    expect(OriginalScanRecord(prefs).knows('r2'), isFalse);
+  });
+
   test('a run with no id was not a scan of an original', () {
     expect(OriginalScanRecord(prefs).contains(null), isFalse);
   });

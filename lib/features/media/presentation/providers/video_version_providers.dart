@@ -64,6 +64,15 @@ Future<ServerVideo?> serverVideoOf(Ref ref, MediaItem item) async {
   );
 }
 
+/// Whether a video has a choice of version, told without asking its server
+/// anything: known at once, where [videoVersionSizesProvider] can take as
+/// long as the server does.
+final videoHasVersionsProvider = FutureProvider.autoDispose
+    .family<bool, MediaItem>(
+      (ref, item) async => await serverVideoOf(ref, item) != null,
+      retry: (_, _) => null,
+    );
+
 /// The lengths servers gave this session, by address: a video's length does
 /// not change while the app runs, and asking costs a request.
 class VideoLengths {

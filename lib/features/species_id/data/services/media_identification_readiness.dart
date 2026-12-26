@@ -13,7 +13,8 @@ extension Readiness on MediaIdentificationService {
   /// read twice; without it they are read here.
   ///
   /// A video scanned from the original, wholly or partly, is nothing to do
-  /// for a run, which leaves it alone (issue #6158). [originalsAsDone]
+  /// for a run, which leaves it alone (issue #6158), and so is a part scan
+  /// that may have read one ([_versionUnknown]). [originalsAsDone]
   /// false judges it as any other, for saying how its scan stands.
   Future<Set<String>> upToDate(
     List<MediaItem> items, {
@@ -47,12 +48,14 @@ extension Readiness on MediaIdentificationService {
     for (final item in items) {
       final run = runs[item.id];
       if (run == null) continue;
-      if (originalsAsDone && _readOriginal(run)) {
+      final madeHere = run.analysedBy == null || _madeBy(run, me);
+      if (originalsAsDone &&
+          (_readOriginal(run) ||
+              _versionUnknown(item, run, madeHere: madeHere))) {
         current.add(item.id);
         continue;
       }
       final cell = _regionCell(manifest, locationOf(item));
-      final madeHere = run.analysedBy == null || _madeBy(run, me);
       // Embeddings only choose between naming again and looking again,
       // never whether there is something to do.
       bool nothingToDo({required bool crops}) =>
@@ -102,7 +105,8 @@ extension Readiness on MediaIdentificationService {
   /// while the diver model is off after failing ([_peopleIsOff]): a run
   /// would do nothing for divers until the models load again. Apart from
   /// [upToDate], which says nothing of divers. A video scanned from the
-  /// original is left out, since a run leaves it alone (issue #6158).
+  /// original, or that may have been, is left out, since a run leaves it
+  /// alone (issue #6158).
   Future<Set<String>> diversNeeded(List<MediaItem> items) async {
     if (items.isEmpty) return const {};
     final pack = _pack ??= await _loadPack();
@@ -141,7 +145,22 @@ extension Readiness on MediaIdentificationService {
       for (final item in items)
         if (item.isVideo && needing.contains(item.id)) item.id,
     ]);
-    return needing..removeWhere((id) => _readOriginal(runs[id]));
+    final me = runs.values.any((r) => r.analysedBy != null)
+        ? await _deviceId()
+        : null;
+    return {
+      for (final item in items)
+        if (needing.contains(item.id))
+          if (runs[item.id] case final run
+              when run == null ||
+                  !_readOriginal(run) &&
+                      !_versionUnknown(
+                        item,
+                        run,
+                        madeHere: run.analysedBy == null || _madeBy(run, me),
+                      ))
+            item.id,
+    };
   }
 }
 

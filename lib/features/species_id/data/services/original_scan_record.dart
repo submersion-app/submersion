@@ -21,30 +21,60 @@ bool readsOriginal(VideoFileReader reader) => _originals[reader] ?? false;
 class OriginalScanRecord {
   OriginalScanRecord(SharedPreferences prefs)
     : _prefs = prefs,
-      _runs = (prefs.getStringList(_key) ?? const []).toSet();
+      _runs = (prefs.getStringList(_key) ?? const []).toSet(),
+      _smaller = (prefs.getStringList(_smallerKey) ?? const []).toSet();
 
   /// Empty, with nothing behind it.
-  OriginalScanRecord.unstored() : _prefs = null, _runs = const {};
+  OriginalScanRecord.unstored()
+    : _prefs = null,
+      _runs = const {},
+      _smaller = const {};
 
   static const _key = 'species_id_original_runs';
+  static const _smallerKey = 'species_id_smaller_runs';
 
   final SharedPreferences? _prefs;
   Set<String> _runs;
+
+  /// Those that read the smaller copy of a video whose original can be
+  /// played: a scan in neither list is from before there was one.
+  Set<String> _smaller;
 
   bool get isEmpty => _runs.isEmpty;
 
   /// Whether the scan [runId] read an original.
   bool contains(String? runId) => runId != null && _runs.contains(runId);
 
+  /// Whether it was told which version the scan [runId] read.
+  bool knows(String? runId) =>
+      runId != null && (_runs.contains(runId) || _smaller.contains(runId));
+
   /// The scan [runId] is about to start. Told before its run is stored, so
-  /// a scan of an original is never taken for one of the smaller copy.
-  Future<void> started(String runId, {required bool original}) async {
-    if (original) await _keep({..._runs, runId});
+  /// a scan of an original is never taken for one of the smaller copy. One
+  /// of the smaller copy is kept only where the video [hasOriginal].
+  Future<void> started(
+    String runId, {
+    required bool original,
+    bool hasOriginal = false,
+  }) async {
+    if (original) {
+      await _keep({..._runs, runId});
+    } else if (hasOriginal) {
+      await _keepSmaller({..._smaller, runId});
+    }
   }
 
   /// The scan [runId] is gone: another took its place.
   Future<void> replaced(String? runId) async {
     if (contains(runId)) await _keep({..._runs}..remove(runId));
+    if (_smaller.contains(runId)) {
+      await _keepSmaller({..._smaller}..remove(runId));
+    }
+  }
+
+  Future<void> _keepSmaller(Set<String> runs) async {
+    _smaller = runs;
+    await _prefs?.setStringList(_smallerKey, runs.toList());
   }
 
   Future<void> _keep(Set<String> runs) async {
