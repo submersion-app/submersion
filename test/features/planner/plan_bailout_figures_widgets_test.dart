@@ -177,7 +177,7 @@ void main() {
     expect(find.text('Calculated at GF 100/100'), findsOneWidget);
     expect(
       container.read(planHeadlineFiguresProvider).ttsSeconds,
-      lessThan(before!),
+      lessThan(before),
     );
   });
 
