@@ -34,6 +34,9 @@ class _Host extends StatefulWidget {
 class _HostState extends State<_Host> {
   late List<SetpointStage>? stages = widget.initial;
 
+  /// Another plan's stages, as when the diver opens one.
+  void load(List<SetpointStage> other) => setState(() => stages = other);
+
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
     child: Column(
@@ -183,6 +186,22 @@ void main() {
         SetpointStage(depthMeters: 30, setpointBar: 1.5),
         SetpointStage(depthMeters: 21, setpointBar: 1.4),
       ]);
+    });
+
+    testWidgets('stages changed from outside replace the rows', (tester) async {
+      final host = await _pump(tester, initial: _stages);
+      host.load(const [
+        SetpointStage(depthMeters: 9, setpointBar: 1.6),
+        SetpointStage(depthMeters: 40, setpointBar: 1.3),
+      ]);
+      await tester.pumpAndSettle();
+
+      List<double?> values(String label) => [
+        for (final field in tester.widgetList<PlanNumberField>(_field(label)))
+          field.value,
+      ];
+      expect(values('Depth'), [40, 9]);
+      expect(values('Setpoint'), [1.3, 1.6]);
     });
 
     testWidgets('two rows at one depth mark the one not used', (tester) async {
