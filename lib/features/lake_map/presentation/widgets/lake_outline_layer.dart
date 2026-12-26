@@ -11,6 +11,7 @@ import 'package:submersion/features/lake_map/application/lake_pack_providers.dar
 import 'package:submersion/features/lake_map/domain/entities/lake_outline.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
 import 'package:submersion/features/lake_map/domain/services/map_reach.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The lakes of the lake pack on a flutter_map map (issue #5327): from
@@ -30,6 +31,34 @@ class LakeOutlineLayer extends ConsumerStatefulWidget {
 
   /// Opens the lake map of a tapped lake; the default pushes its route.
   final void Function(BuildContext context, String waterId)? onOpen;
+
+  /// The credits of the lakes this layer marks in [camera]'s view, each once
+  /// and as the source words it: the outlines come from the lakes' surveys,
+  /// whose licences ask for a credit wherever the data is shown. A map with
+  /// this layer lists them among its own.
+  static List<String> creditsIn(LakeLocator locator, MapCamera camera) {
+    if (camera.zoom < minZoom) return const [];
+    final view = _viewOf(camera);
+    final manifest = locator.manifest;
+    return {
+      for (final outline in locator.outlines)
+        if (view.touches(outline.bounds))
+          if (manifest.waterById(outline.waterId) case final water?)
+            for (final source in lakeSourcesOf(manifest, water))
+              source.attribution,
+    }.toList();
+  }
+
+  /// What [camera] shows of the map.
+  static MapReach _viewOf(MapCamera camera) {
+    final bounds = camera.visibleBounds;
+    return MapReach(
+      latitude: (bounds.south + bounds.north) / 2,
+      longitude: bounds.longitudeCenter,
+      halfHeight: (bounds.north - bounds.south) / 2,
+      halfWidth: bounds.longitudeWidth / 2,
+    );
+  }
 
   @override
   ConsumerState<LakeOutlineLayer> createState() => _LakeOutlineLayerState();
@@ -102,13 +131,7 @@ class _LakeOutlineLayerState extends ConsumerState<LakeOutlineLayer> {
       _built = null;
       _reach = null;
     }
-    final bounds = camera.visibleBounds;
-    final view = MapReach(
-      latitude: (bounds.south + bounds.north) / 2,
-      longitude: bounds.longitudeCenter,
-      halfHeight: (bounds.north - bounds.south) / 2,
-      halfWidth: bounds.longitudeWidth / 2,
-    );
+    final view = LakeOutlineLayer._viewOf(camera);
     final zoom = camera.zoom.floor();
     final built = _built;
     final reach = _reach;

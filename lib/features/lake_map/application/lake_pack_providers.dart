@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/storage/cache_location.dart';
+import 'package:submersion/core/services/storage/device_storage_service.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_coverage_store.dart';
@@ -22,11 +24,23 @@ final lakePackClientProvider = Provider<LakePackClient>((ref) {
 
 /// Where the lake pack's coverage is kept between launches; null on the
 /// web, which reads no lake pack (release assets send no CORS headers).
+///
+/// Opening it excludes the folder from device backups: 15 MB (December 2026)
+/// that a new device downloads again. Android's rule files leave it out.
 final lakePackCoverageStoreProvider = FutureProvider<LakePackCoverageStore?>((
   ref,
 ) async {
   if (kIsWeb) return null;
-  return LakePackCoverageStore((await cacheLocation()).lakePack);
+  final root = (await cacheLocation()).lakePack;
+  try {
+    // Apple marks a folder that is there.
+    await root.create(recursive: true);
+    await ref.read(deviceStorageServiceProvider).excludeFromBackup(root.path);
+  } on FileSystemException catch (e) {
+    // The store then keeps nothing, and says so itself.
+    _log.warning('No folder for the lake pack', error: e);
+  }
+  return LakePackCoverageStore(root);
 });
 
 /// How long after a failed fetch of the published release the next one may
