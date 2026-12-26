@@ -5,8 +5,8 @@ import 'package:latlong2/latlong.dart';
 import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/maps/presentation/providers/map_tile_providers.dart';
-import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_credits_button.dart';
 import 'package:submersion/features/maps/presentation/widgets/region_download_dialog.dart';
 import 'package:submersion/features/maps/presentation/widgets/region_selection.dart';
 import 'package:submersion/features/maps/presentation/widgets/region_selector.dart';
@@ -14,6 +14,7 @@ import 'package:submersion/features/maps/presentation/widgets/trackpad_zoom_map.
 import 'package:submersion/features/maps/presentation/widgets/world_copies.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
+import 'package:submersion/shared/widgets/section_header_title.dart';
 
 /// Page for selecting a rectangular region on a map and opening the
 /// [RegionDownloadDialog] for that region.
@@ -175,7 +176,6 @@ class _RegionPickerPageState extends ConsumerState<RegionPickerPage> {
                   // The chosen rectangle, drawn with the camera of the same
                   // frame.
                   ...regionSelectionLayers(_selection),
-                  const MapAttribution(),
                 ],
               ),
             ),
@@ -188,8 +188,14 @@ class _RegionPickerPageState extends ConsumerState<RegionPickerPage> {
             // The standard corner controls (the map style button; no compass,
             // since this map does not rotate), anchored to the top-right
             // corner. The style is app-wide, so the tiles here and the tiles
-            // a download fetches are the same style.
-            const Positioned(top: 16, right: 16, child: MapCornerControls()),
+            // a download fetches are the same style. The credits are here
+            // because the buttons below and the drawing layer cover the
+            // whole map.
+            const Positioned(
+              top: 16,
+              right: 16,
+              child: MapCornerControls(moreButton: MapCreditsButton()),
+            ),
             // Instruction card, then the mode toggle under it. They take the
             // width left of the style button, in a column, so a long
             // translation grows the card without overlapping the controls.
@@ -230,11 +236,15 @@ class _RegionPickerPageState extends ConsumerState<RegionPickerPage> {
                 ],
               ),
             ),
-            // Zoom buttons, above the action buttons.
+            // Zoom buttons, above the action buttons. Side by side in a low
+            // window, where a stack of them reaches the corner controls.
             Positioned(
               right: 16,
               bottom: 96,
-              child: Column(
+              child: Flex(
+                direction: isCompactHeaderHeight(context)
+                    ? Axis.horizontal
+                    : Axis.vertical,
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   FloatingActionButton.small(
@@ -243,7 +253,7 @@ class _RegionPickerPageState extends ConsumerState<RegionPickerPage> {
                     onPressed: () => _zoomBy(1),
                     child: const Icon(Icons.add),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox.square(dimension: 8),
                   FloatingActionButton.small(
                     heroTag: null,
                     tooltip: l10n.maps_regionSelector_zoomOut,

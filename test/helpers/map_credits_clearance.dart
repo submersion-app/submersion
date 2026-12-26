@@ -40,3 +40,56 @@ Future<void> expectMapCreditsClearOfFab(WidgetTester tester) async {
     );
   }
 }
+
+/// Points around the edge of [rect] and its middle: enough to notice a
+/// control lying over any side of it.
+List<Offset> _probes(Rect rect) {
+  final r = rect.deflate(1);
+  return [r.center, r.centerLeft, r.centerRight, r.topCenter, r.bottomCenter];
+}
+
+/// Checks that nothing lies over the credits button, and that opening it
+/// shows every one of [credits] in full, with no part behind a control.
+///
+/// For a page whose own controls cover the map's corners, so there is no one
+/// floating button to stay clear of.
+Future<void> expectMapCreditsReadable(
+  WidgetTester tester,
+  List<String> credits,
+) async {
+  final icon = find.byIcon(Icons.info_outlined);
+  final open = icon.hitTestable();
+  expect(open, findsOneWidget, reason: 'the credits button cannot be tapped');
+
+  void expectOnTop(Finder finder, String what) {
+    final target = tester.renderObject(finder);
+    final rect = tester.getRect(finder);
+    for (final point in _probes(rect)) {
+      final hit = tester.hitTestOnBinding(point).path;
+      expect(
+        hit.any((entry) => entry.target == target),
+        isTrue,
+        reason: '$what at $rect is covered at $point',
+      );
+    }
+  }
+
+  expectOnTop(
+    find.ancestor(of: icon, matching: find.byType(IconButton)),
+    'the credits button',
+  );
+  await tester.tap(open);
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 1));
+  final screen = Offset.zero & tester.view.physicalSize;
+  for (final credit in credits) {
+    final line = find.text(credit);
+    expect(line, findsOneWidget, reason: 'the credit "$credit" is not shown');
+    final paragraph = find.descendant(
+      of: line,
+      matching: find.byType(RichText),
+    );
+    expect(screen.contains(tester.getRect(paragraph).bottomRight), isTrue);
+    expectOnTop(paragraph, '"$credit"');
+  }
+}

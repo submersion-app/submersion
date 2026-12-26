@@ -9,12 +9,13 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/maps/presentation/providers/map_tile_providers.dart';
-import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_credits_button.dart';
 import 'package:submersion/features/maps/presentation/widgets/trackpad_zoom_map.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/shared/widgets/app_bar_text_action.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
+import 'package:submersion/shared/widgets/section_header_title.dart';
 
 /// Result from the location picker
 class PickedLocation {
@@ -136,6 +137,7 @@ class _LocationPickerMapState extends ConsumerState<LocationPickerMap> {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final units = ref.watch(unitFormatterProvider);
+    final lowWindow = isCompactHeaderHeight(context);
 
     // Default to a world view if no initial location
     final initialCenter = widget.initialLocation ?? const LatLng(20.0, 0.0);
@@ -208,13 +210,18 @@ class _LocationPickerMapState extends ConsumerState<LocationPickerMap> {
                         ),
                       ],
                     ),
-                  const MapAttribution(),
                 ],
               ),
             ),
 
-            // Map style switcher. No compass: this map does not rotate.
-            const Positioned(top: 16, right: 16, child: MapCornerControls()),
+            // Map style switcher and the map's credits, which the controls
+            // below would cover in the map's own corner. No compass: this map
+            // does not rotate.
+            const Positioned(
+              top: 16,
+              right: 16,
+              child: MapCornerControls(moreButton: MapCreditsButton()),
+            ),
 
             // Instructions overlay, short of the right edge so it leaves
             // room for the style switcher.
@@ -276,12 +283,13 @@ class _LocationPickerMapState extends ConsumerState<LocationPickerMap> {
               ),
             ),
 
-            // Coordinates display
+            // Coordinates display: above the floating button, or beside it in
+            // a low window, where above it would reach the corner controls.
             if (_selectedLocation != null)
               Positioned(
-                bottom: 100,
+                bottom: lowWindow ? 24 : 100,
                 left: 16,
-                right: 16,
+                right: lowWindow ? 88 : 16,
                 child: Semantics(
                   // Per-axis rather than the combined grid reference: this is
                   // read aloud, and "16Q DH 96898 51535" is far harder to
