@@ -1,6 +1,9 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/list_view_mode.dart';
+import 'package:submersion/core/festive/festive_calendar.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_summary.dart';
@@ -8,6 +11,9 @@ import 'package:submersion/features/dive_log/presentation/providers/dive_provide
 import 'package:submersion/features/dive_log/presentation/widgets/dive_list_content.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
+import 'package:submersion/shared/widgets/festive/festive_note.dart';
+
+import '../../../../helpers/global_test_defaults.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
 
@@ -29,7 +35,11 @@ class _MockPaginatedNotifier
 }
 
 void main() {
-  Future<Widget> buildContent({required bool showAppBar}) async {
+  Future<Widget> buildContent({
+    required bool showAppBar,
+    bool pushed = false,
+    bool showBackButton = false,
+  }) async {
     final summaries = [
       DiveSummary.fromDive(
         Dive(id: 'd1', dateTime: DateTime(2026, 3, 15), diveNumber: 1),
@@ -47,7 +57,21 @@ void main() {
           (ref) => _MockPaginatedNotifier(summaries),
         ),
       ],
-      child: DiveListContent(showAppBar: showAppBar),
+      child: pushed
+          ? Builder(
+              builder: (context) => TextButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => DiveListContent(showAppBar: showAppBar),
+                  ),
+                ),
+                child: const Text('Open'),
+              ),
+            )
+          : DiveListContent(
+              showAppBar: showAppBar,
+              showBackButton: showBackButton,
+            ),
     );
   }
 
@@ -77,6 +101,112 @@ void main() {
     await tester.tap(find.byIcon(Icons.more_vert));
     await tester.pumpAndSettle();
     expect(find.text('Sort'), findsOneWidget);
+  });
+
+  testWidgets('a festival mark leaves the title whole, or moves to the menu', (
+    tester,
+  ) async {
+    addTearDown(applyGlobalTestDefaults);
+    FestiveCalendar.enabled = true;
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    for (final width in [360.0, 412.0]) {
+      tester.view.physicalSize = Size(width, 800);
+      final content = await buildContent(showAppBar: true);
+      await withClock(Clock.fixed(DateTime(2027, 12, 25)), () async {
+        await tester.pumpWidget(content);
+        await tester.pumpAndSettle();
+
+        // The room the title gets, not whether it fits: the test font is far
+        // wider than the app's. A long title such as the German one needs
+        // about 120, and the section icon 32 more.
+        final title = tester.renderObject<RenderParagraph>(
+          find.descendant(
+            of: find.text('Dives').first,
+            matching: find.byType(RichText),
+          ),
+        );
+        final room = title.constraints.maxWidth;
+        expect(room, greaterThanOrEqualTo(width < 400 ? 120 : 152));
+        if (width < 400) {
+          expect(find.byType(FestiveAction), findsNothing);
+          await tester.tap(find.byIcon(Icons.more_vert));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Today: Christmas'));
+        } else {
+          await tester.tap(find.byType(FestiveAction));
+        }
+        await tester.pumpAndSettle();
+        expect(find.byType(AlertDialog), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
+  });
+
+  testWidgets('a back button folds the festival mark on a wider phone', (
+    tester,
+  ) async {
+    addTearDown(applyGlobalTestDefaults);
+    FestiveCalendar.enabled = true;
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    for (final (width, folds) in [(412.0, true), (470.0, false)]) {
+      tester.view.physicalSize = Size(width, 800);
+      final content = await buildContent(showAppBar: true, pushed: true);
+      await withClock(Clock.fixed(DateTime(2027, 12, 25)), () async {
+        await tester.pumpWidget(content);
+        await tester.tap(find.text('Open'));
+        await tester.pumpAndSettle();
+        expect(find.byType(BackButton), findsOneWidget);
+        expect(
+          find.byType(FestiveAction),
+          folds ? findsNothing : findsOneWidget,
+        );
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
+  });
+
+  testWidgets('the compact bar folds the festival mark in a narrow pane', (
+    tester,
+  ) async {
+    addTearDown(applyGlobalTestDefaults);
+    FestiveCalendar.enabled = true;
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    for (final (width, hasBack, folds) in [
+      (360.0, false, true),
+      (440.0, false, false),
+      (440.0, true, true),
+    ]) {
+      tester.view.physicalSize = Size(width, 800);
+      final content = await buildContent(
+        showAppBar: false,
+        showBackButton: hasBack,
+      );
+      await withClock(Clock.fixed(DateTime(2027, 12, 25)), () async {
+        await tester.pumpWidget(content);
+        await tester.pumpAndSettle();
+        expect(
+          find.byType(BackButton),
+          hasBack ? findsOneWidget : findsNothing,
+        );
+        if (folds) {
+          expect(find.byType(FestiveAction), findsNothing);
+          await tester.tap(find.byIcon(Icons.more_vert));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Today: Christmas'));
+        } else {
+          await tester.tap(find.byType(FestiveAction));
+        }
+        await tester.pumpAndSettle();
+        expect(find.byType(AlertDialog), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
   });
 
   testWidgets('the folded Sort menu entry opens the sort sheet', (

@@ -27,6 +27,7 @@ import 'package:submersion/core/database/database_engine_preflight.dart';
 import 'package:submersion/core/database/database_version_exception.dart';
 import 'package:submersion/core/domain/entities/migration_progress.dart';
 import 'package:submersion/core/platform/data_isolation/release_library_guard.dart';
+import 'package:submersion/core/festive/festive_calendar.dart';
 import 'package:submersion/core/presentation/pages/lock_escape_dialogs.dart';
 import 'package:submersion/core/presentation/pages/lock_screen_view.dart';
 import 'package:submersion/core/presentation/startup_brightness.dart';
@@ -2202,6 +2203,7 @@ class _StartupWrapperState extends State<StartupWrapper>
                         key: const ValueKey('splash'),
                         body: OceanBackground(
                           brightness: brightness,
+                          motif: FestiveCalendar.today(),
                           child: SafeArea(
                             child: Center(
                               child: Builder(

@@ -75784,6 +75784,107 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dashboard_hero_statCountries => 'دول';
 
   @override
+  String festive_note_today(String festival) {
+    return 'اليوم: $festival';
+  }
+
+  @override
+  String festive_note_theseDays(String festival) {
+    return 'هذه الأيام: $festival';
+  }
+
+  @override
+  String get festive_newYear_name => 'رأس السنة الميلادية';
+
+  @override
+  String get festive_newYear_about =>
+      'تستقبل الألعاب النارية العام الجديد في معظم أنحاء العالم. وفي تقاويم أخرى تبدأ السنة في يوم مختلف.';
+
+  @override
+  String get festive_christmas_name => 'عيد الميلاد';
+
+  @override
+  String get festive_christmas_about =>
+      'يحتفل المسيحيون بميلاد يسوع. وهو لكثيرين غيرهم أيضًا وقت للعائلة والأضواء والهدايا.';
+
+  @override
+  String get festive_orthodoxChristmas_name => 'عيد الميلاد الأرثوذكسي والقبطي';
+
+  @override
+  String get festive_orthodoxChristmas_about =>
+      'يحتفل كثير من المسيحيين الأرثوذكس والأقباط بميلاد يسوع في 7 يناير، لأن كنائسهم تتبع تقويمًا أقدم.';
+
+  @override
+  String get festive_easter_name => 'عيد الفصح';
+
+  @override
+  String get festive_easter_about =>
+      'يحتفل المسيحيون بقيامة يسوع. ويرمز البيض الملون إلى الحياة الجديدة.';
+
+  @override
+  String get festive_orthodoxEaster_name => 'عيد الفصح الأرثوذكسي';
+
+  @override
+  String get festive_orthodoxEaster_about =>
+      'يحتفل المسيحيون الأرثوذكس بقيامة يسوع، وغالبًا في موعد لاحق عن الكنائس الأخرى. ويُصبغ البيض تقليديًا باللون الأحمر.';
+
+  @override
+  String get festive_eidAlFitr_name => 'عيد الفطر';
+
+  @override
+  String get festive_eidAlFitr_about =>
+      'يحتفل المسلمون بانتهاء شهر رمضان، شهر الصيام. ويتوقف اليوم المحدد على رؤية الهلال.';
+
+  @override
+  String get festive_eidAlAdha_name => 'عيد الأضحى';
+
+  @override
+  String get festive_eidAlAdha_about =>
+      'عيد الأضحى أحد العيدين الكبيرين في الإسلام، ويأتي في موسم الحج إلى مكة. ويتشارك كثيرون الطعام مع العائلة والجيران والمحتاجين.';
+
+  @override
+  String get festive_lunarNewYear_name => 'رأس السنة القمرية';
+
+  @override
+  String get festive_lunarNewYear_about =>
+      'يُحتفل ببداية السنة في التقويم القمري في الصين وكوريا وفيتنام وأماكن كثيرة أخرى. وترمز الفوانيس الحمراء إلى الحظ السعيد.';
+
+  @override
+  String get festive_midAutumn_name => 'عيد منتصف الخريف';
+
+  @override
+  String get festive_midAutumn_about =>
+      'تجتمع العائلات في الصين وفيتنام وأجزاء أخرى من آسيا تحت البدر. وتحضر فيه الفوانيس وكعك القمر.';
+
+  @override
+  String get festive_diwali_name => 'ديوالي';
+
+  @override
+  String get festive_diwali_about =>
+      'يُحتفل بعيد الأضواء في الهند ولدى الهندوس والسيخ والجاينيين حول العالم. وترمز مصابيح الزيت الصغيرة إلى انتصار النور على الظلام.';
+
+  @override
+  String get festive_hanukkah_name => 'حانوكا';
+
+  @override
+  String get festive_hanukkah_about =>
+      'يستمر عيد الأنوار اليهودي ثمانية أيام. وفي كل مساء تُضاء شمعة إضافية.';
+
+  @override
+  String get festive_oceanDay_name => 'اليوم العالمي للمحيطات';
+
+  @override
+  String get festive_oceanDay_about =>
+      'في 8 يونيو تلفت الأمم المتحدة الانتباه إلى المحيطات وحمايتها. يوم مناسب للاعتناء بالبحر الذي تغوص فيه.';
+
+  @override
+  String get festive_marineDay_name => 'يوم البحر';
+
+  @override
+  String get festive_marineDay_about =>
+      'تشكر اليابان البحر على عطاياه في ثالث يوم اثنين من يوليو. وهو يوم عطلة رسمية هناك.';
+
+  @override
   String get dashboard_quickActions_sectionTitle => 'إجراءات سريعة';
 
   @override

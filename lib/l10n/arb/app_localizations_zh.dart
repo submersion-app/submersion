@@ -69837,6 +69837,99 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dashboard_hero_statCountries => '国家';
 
   @override
+  String festive_note_today(String festival) {
+    return '今天：$festival';
+  }
+
+  @override
+  String festive_note_theseDays(String festival) {
+    return '这几天：$festival';
+  }
+
+  @override
+  String get festive_newYear_name => '新年';
+
+  @override
+  String get festive_newYear_about => '世界许多地方都用烟花迎接新的一年。在其他历法中，一年从另外的日子开始。';
+
+  @override
+  String get festive_christmas_name => '圣诞节';
+
+  @override
+  String get festive_christmas_about => '基督徒庆祝耶稣诞生。对许多其他人来说，这也是属于家人、灯光和礼物的时节。';
+
+  @override
+  String get festive_orthodoxChristmas_name => '东正教和科普特圣诞节';
+
+  @override
+  String get festive_orthodoxChristmas_about =>
+      '许多东正教和科普特基督徒在1月7日庆祝耶稣诞生，因为他们的教会沿用更古老的历法。';
+
+  @override
+  String get festive_easter_name => '复活节';
+
+  @override
+  String get festive_easter_about => '基督徒庆祝耶稣复活。彩蛋象征新的生命。';
+
+  @override
+  String get festive_orthodoxEaster_name => '东正教复活节';
+
+  @override
+  String get festive_orthodoxEaster_about =>
+      '东正教徒庆祝耶稣复活，日期往往晚于其他教会。按照传统，鸡蛋会染成红色。';
+
+  @override
+  String get festive_eidAlFitr_name => '开斋节';
+
+  @override
+  String get festive_eidAlFitr_about => '穆斯林庆祝斋月结束。具体日期取决于新月的观测。';
+
+  @override
+  String get festive_eidAlAdha_name => '宰牲节';
+
+  @override
+  String get festive_eidAlAdha_about =>
+      '宰牲节是伊斯兰教两大节日之一，正值麦加朝觐期间。许多人与家人、邻居和有需要的人分享食物。';
+
+  @override
+  String get festive_lunarNewYear_name => '农历新年';
+
+  @override
+  String get festive_lunarNewYear_about => '中国、韩国、越南和许多其他地方都庆祝农历新年。红灯笼象征好运。';
+
+  @override
+  String get festive_midAutumn_name => '中秋节';
+
+  @override
+  String get festive_midAutumn_about => '中国、越南和亚洲其他地方的家庭在满月下团聚。人们赏灯笼、吃月饼。';
+
+  @override
+  String get festive_diwali_name => '排灯节';
+
+  @override
+  String get festive_diwali_about =>
+      '印度以及世界各地的印度教徒、锡克教徒和耆那教徒都庆祝这个光明的节日。小小的油灯象征光明战胜黑暗。';
+
+  @override
+  String get festive_hanukkah_name => '光明节';
+
+  @override
+  String get festive_hanukkah_about => '犹太教的光明节持续八天。每晚多点亮一支蜡烛。';
+
+  @override
+  String get festive_oceanDay_name => '世界海洋日';
+
+  @override
+  String get festive_oceanDay_about =>
+      '每年6月8日，联合国呼吁人们关注海洋及其保护。这是爱护你所潜水的海洋的好日子。';
+
+  @override
+  String get festive_marineDay_name => '海之日';
+
+  @override
+  String get festive_marineDay_about => '日本在七月的第三个星期一感谢大海的恩惠。这一天是当地的公共假日。';
+
+  @override
   String get dashboard_quickActions_sectionTitle => '快捷操作';
 
   @override

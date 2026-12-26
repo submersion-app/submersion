@@ -74492,6 +74492,107 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dashboard_hero_statCountries => 'países';
 
   @override
+  String festive_note_today(String festival) {
+    return 'Hoje: $festival';
+  }
+
+  @override
+  String festive_note_theseDays(String festival) {
+    return 'Nestes dias: $festival';
+  }
+
+  @override
+  String get festive_newYear_name => 'Ano Novo';
+
+  @override
+  String get festive_newYear_about =>
+      'O fogo de artifício recebe o novo ano em grande parte do mundo. Noutros calendários, o ano começa noutro dia.';
+
+  @override
+  String get festive_christmas_name => 'Natal';
+
+  @override
+  String get festive_christmas_about =>
+      'Os cristãos celebram o nascimento de Jesus. Para muitas outras pessoas também é um tempo de família, luzes e presentes.';
+
+  @override
+  String get festive_orthodoxChristmas_name => 'Natal ortodoxo e copta';
+
+  @override
+  String get festive_orthodoxChristmas_about =>
+      'Muitos cristãos ortodoxos e coptas celebram o nascimento de Jesus a 7 de janeiro, porque as suas igrejas seguem um calendário mais antigo.';
+
+  @override
+  String get festive_easter_name => 'Páscoa';
+
+  @override
+  String get festive_easter_about =>
+      'Os cristãos celebram a ressurreição de Jesus. Os ovos coloridos simbolizam a vida nova.';
+
+  @override
+  String get festive_orthodoxEaster_name => 'Páscoa ortodoxa';
+
+  @override
+  String get festive_orthodoxEaster_about =>
+      'Os cristãos ortodoxos celebram a ressurreição de Jesus, muitas vezes mais tarde do que outras igrejas. Os ovos são tradicionalmente tingidos de vermelho.';
+
+  @override
+  String get festive_eidAlFitr_name => 'Festa do fim do Ramadão';
+
+  @override
+  String get festive_eidAlFitr_about =>
+      'Os muçulmanos celebram o fim do Ramadão, o mês do jejum. O dia exato depende da observação da lua nova.';
+
+  @override
+  String get festive_eidAlAdha_name => 'Festa do Sacrifício';
+
+  @override
+  String get festive_eidAlAdha_about =>
+      'A Festa do Sacrifício é uma das duas grandes festas do islão e ocorre na época do Hajj, a grande peregrinação. Muitos partilham uma refeição com a família, os vizinhos e pessoas necessitadas.';
+
+  @override
+  String get festive_lunarNewYear_name => 'Ano Novo Lunar';
+
+  @override
+  String get festive_lunarNewYear_about =>
+      'O novo ano do calendário lunar é celebrado na China, na Coreia, no Vietname e em muitos outros lugares. As lanternas vermelhas simbolizam a boa sorte.';
+
+  @override
+  String get festive_midAutumn_name => 'Festival do Meio do Outono';
+
+  @override
+  String get festive_midAutumn_about =>
+      'Famílias na China, no Vietname e noutras partes da Ásia reúnem-se sob a lua cheia. Há lanternas e bolos lunares.';
+
+  @override
+  String get festive_diwali_name => 'Diwali';
+
+  @override
+  String get festive_diwali_about =>
+      'A festa das luzes é celebrada na Índia e por hindus, siques e jainistas em todo o mundo. Pequenas lamparinas a óleo simbolizam a vitória da luz sobre a escuridão.';
+
+  @override
+  String get festive_hanukkah_name => 'Hanukkah';
+
+  @override
+  String get festive_hanukkah_about =>
+      'A festa judaica das luzes dura oito dias. Todas as noites acende-se mais uma vela.';
+
+  @override
+  String get festive_oceanDay_name => 'Dia Mundial dos Oceanos';
+
+  @override
+  String get festive_oceanDay_about =>
+      'A 8 de junho, as Nações Unidas chamam a atenção para os oceanos e a sua proteção. Um bom dia para cuidar do mar onde mergulhas.';
+
+  @override
+  String get festive_marineDay_name => 'Dia do Mar';
+
+  @override
+  String get festive_marineDay_about =>
+      'O Japão agradece as dádivas do mar na terceira segunda-feira de julho. Lá é feriado.';
+
+  @override
   String get dashboard_quickActions_sectionTitle => 'Ações Rápidas';
 
   @override

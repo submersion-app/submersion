@@ -73011,6 +73011,107 @@ class AppLocalizationsHe extends AppLocalizations {
   String get dashboard_hero_statCountries => 'מדינות';
 
   @override
+  String festive_note_today(String festival) {
+    return 'היום: $festival';
+  }
+
+  @override
+  String festive_note_theseDays(String festival) {
+    return 'בימים אלה: $festival';
+  }
+
+  @override
+  String get festive_newYear_name => 'ראש השנה האזרחית';
+
+  @override
+  String get festive_newYear_about =>
+      'זיקוקים מקבלים את השנה החדשה ברוב העולם. בלוחות שנה אחרים השנה מתחילה ביום אחר.';
+
+  @override
+  String get festive_christmas_name => 'חג המולד';
+
+  @override
+  String get festive_christmas_about =>
+      'הנוצרים חוגגים את הולדת ישו. גם עבור רבים אחרים זה זמן של משפחה, אורות ומתנות.';
+
+  @override
+  String get festive_orthodoxChristmas_name => 'חג המולד האורתודוקסי והקופטי';
+
+  @override
+  String get festive_orthodoxChristmas_about =>
+      'נוצרים אורתודוקסים וקופטים רבים חוגגים את הולדת ישו ב-7 בינואר, משום שהכנסיות שלהם הולכות לפי לוח שנה עתיק יותר.';
+
+  @override
+  String get festive_easter_name => 'חג הפסחא';
+
+  @override
+  String get festive_easter_about =>
+      'הנוצרים חוגגים את תחיית ישו. הביצים הצבעוניות מסמלות חיים חדשים.';
+
+  @override
+  String get festive_orthodoxEaster_name => 'חג הפסחא האורתודוקסי';
+
+  @override
+  String get festive_orthodoxEaster_about =>
+      'הנוצרים האורתודוקסים חוגגים את תחיית ישו, לעיתים קרובות מאוחר יותר מכנסיות אחרות. נהוג לצבוע את הביצים באדום.';
+
+  @override
+  String get festive_eidAlFitr_name => 'עיד אל-פיטר';
+
+  @override
+  String get festive_eidAlFitr_about =>
+      'המוסלמים חוגגים את סיום חודש הצום רמדאן. היום המדויק תלוי בראיית הירח החדש.';
+
+  @override
+  String get festive_eidAlAdha_name => 'עיד אל-אדחא';
+
+  @override
+  String get festive_eidAlAdha_about =>
+      'חג הקורבן הוא אחד משני החגים הגדולים של האסלאם וחל בתקופת העלייה לרגל למכה. רבים חולקים ארוחה עם משפחה, שכנים ונזקקים.';
+
+  @override
+  String get festive_lunarNewYear_name => 'ראש השנה הירחי';
+
+  @override
+  String get festive_lunarNewYear_about =>
+      'השנה החדשה של הלוח הירחי נחגגת בסין, בקוריאה, בווייטנאם ובמקומות רבים נוספים. הפנסים האדומים מסמלים מזל טוב.';
+
+  @override
+  String get festive_midAutumn_name => 'פסטיבל אמצע הסתיו';
+
+  @override
+  String get festive_midAutumn_about =>
+      'משפחות בסין, בווייטנאם ובחלקים אחרים של אסיה מתכנסות תחת הירח המלא. יש פנסים ועוגות ירח.';
+
+  @override
+  String get festive_diwali_name => 'דיוואלי';
+
+  @override
+  String get festive_diwali_about =>
+      'חג האורות נחגג בהודו ובקרב הינדים, סיקים וג׳יינים ברחבי העולם. מנורות שמן קטנות מסמלות את ניצחון האור על החושך.';
+
+  @override
+  String get festive_hanukkah_name => 'חנוכה';
+
+  @override
+  String get festive_hanukkah_about =>
+      'חג האורים היהודי נמשך שמונה ימים. בכל ערב מדליקים נר נוסף.';
+
+  @override
+  String get festive_oceanDay_name => 'יום האוקיינוסים העולמי';
+
+  @override
+  String get festive_oceanDay_about =>
+      'ב-8 ביוני האומות המאוחדות מפנות תשומת לב לאוקיינוסים ולהגנה עליהם. יום טוב לשמור על הים שבו צוללים.';
+
+  @override
+  String get festive_marineDay_name => 'יום הים';
+
+  @override
+  String get festive_marineDay_about =>
+      'יפן מודה על מתנות הים ביום שני השלישי של יולי. זהו יום חג רשמי שם.';
+
+  @override
   String get dashboard_quickActions_sectionTitle => 'פעולות מהירות';
 
   @override

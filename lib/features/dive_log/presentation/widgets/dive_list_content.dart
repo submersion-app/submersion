@@ -4,6 +4,8 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:submersion/core/festive/festive_calendar.dart';
+import 'package:submersion/shared/widgets/festive/festive_note.dart';
 import 'package:submersion/core/app/app_exit_guard.dart';
 import 'package:submersion/features/rules/presentation/run_rules_flow.dart';
 import 'package:submersion/features/rules/domain/rule_subject.dart';
@@ -147,6 +149,11 @@ const double _kPrefetchViewports = 3;
 /// constant in MasterDetailScaffold) once its own padding is subtracted, so
 /// that pane always folds; narrow phones fold too, wide hosts do not.
 const double _kFoldSortWidth = 480;
+
+/// Below this the app bar has no room for a festival's mark beside a long
+/// title, so the mark goes into the overflow menu. A back button takes its
+/// width on top.
+const double _kFoldFestiveMarkWidth = 400;
 
 final _log = LoggerService.forClass(DiveListContent);
 
@@ -1602,6 +1609,13 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
                       context,
                       filter,
                       foldSort: constraints.maxWidth < _kFoldSortWidth,
+                      foldFestiveMark:
+                          constraints.maxWidth <
+                          _kFoldFestiveMarkWidth +
+                              (ModalRoute.of(context)?.impliesAppBarDismissal ??
+                                      false
+                                  ? kToolbarHeight
+                                  : 0),
                     ),
               body: body,
               floatingActionButton: selection.isActive
@@ -1625,6 +1639,7 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
     String? title,
     List<Widget> extraActions = const [],
     bool foldSort = false,
+    bool foldFestiveMark = false,
   }) {
     return AppBar(
       title: FeatureAppBarTitle(
@@ -1634,6 +1649,7 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
       ),
       actions: [
         ...extraActions,
+        if (!foldFestiveMark) const FestiveTodayAction(),
         if (widget.onMapViewToggle != null)
           IconButton(
             icon: Icon(
@@ -1663,6 +1679,9 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
           onSelected: (value) {
             if (value == 'sort') {
               _showSortSheet(context);
+            } else if (value == festiveMenuValue) {
+              final motif = FestiveCalendar.today();
+              if (motif != null) showFestiveAbout(context, motif);
             } else if (value == 'numbering') {
               showDiveNumberingDialog(context);
             } else if (value == 'match_sites') {
@@ -1696,6 +1715,9 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
             final currentMode = ref.read(diveListViewModeProvider);
             return logbookMenuEntries(
               [
+                if (foldFestiveMark)
+                  if (FestiveCalendar.today() case final motif?)
+                    festiveMenuEntry(context, motif),
                 if (foldSort)
                   PopupMenuItem(
                     value: 'sort',
@@ -1827,6 +1849,10 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final foldSort = constraints.maxWidth < _kFoldSortWidth;
+        final foldFestiveMark =
+            constraints.maxWidth <
+            _kFoldFestiveMarkWidth +
+                (widget.showBackButton ? kToolbarHeight : 0);
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           decoration: BoxDecoration(
@@ -1861,6 +1887,7 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
                   ),
                 ),
               ),
+              if (!foldFestiveMark) const FestiveTodayAction(),
               // Map toggle: shown in detailed/compact mode only.
               // In table mode, TableModeLayout manages the map toggle.
               if (widget.onMapViewToggle != null)
@@ -1886,6 +1913,9 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
                 onSelected: (value) {
                   if (value == 'sort') {
                     _showSortSheet(context);
+                  } else if (value == festiveMenuValue) {
+                    final motif = FestiveCalendar.today();
+                    if (motif != null) showFestiveAbout(context, motif);
                   } else if (value == 'numbering') {
                     showDiveNumberingDialog(context);
                   } else if (value == 'match_sites') {
@@ -1923,6 +1953,9 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
                   final currentMode = ref.read(diveListViewModeProvider);
                   return logbookMenuEntries(
                     [
+                      if (foldFestiveMark)
+                        if (FestiveCalendar.today() case final motif?)
+                          festiveMenuEntry(context, motif),
                       if (foldSort)
                         PopupMenuItem(
                           value: 'sort',

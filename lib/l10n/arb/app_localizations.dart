@@ -115741,6 +115741,174 @@ abstract class AppLocalizations {
   /// **'countries'**
   String get dashboard_hero_statCountries;
 
+  /// Quiet line on the home banner while a festival is on
+  ///
+  /// In en, this message translates to:
+  /// **'Today: {festival}'**
+  String festive_note_today(String festival);
+
+  /// Quiet line on the home banner while a festival is on
+  ///
+  /// In en, this message translates to:
+  /// **'These days: {festival}'**
+  String festive_note_theseDays(String festival);
+
+  /// No description provided for @festive_newYear_name.
+  ///
+  /// In en, this message translates to:
+  /// **'New Year'**
+  String get festive_newYear_name;
+
+  /// No description provided for @festive_newYear_about.
+  ///
+  /// In en, this message translates to:
+  /// **'Fireworks welcome the new year in much of the world. In other calendars the year begins on a different day.'**
+  String get festive_newYear_about;
+
+  /// No description provided for @festive_christmas_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Christmas'**
+  String get festive_christmas_name;
+
+  /// No description provided for @festive_christmas_about.
+  ///
+  /// In en, this message translates to:
+  /// **'Christians celebrate the birth of Jesus. For many others it is a time for family, lights and presents too.'**
+  String get festive_christmas_about;
+
+  /// No description provided for @festive_orthodoxChristmas_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Orthodox and Coptic Christmas'**
+  String get festive_orthodoxChristmas_name;
+
+  /// No description provided for @festive_orthodoxChristmas_about.
+  ///
+  /// In en, this message translates to:
+  /// **'Many Orthodox and Coptic Christians celebrate the birth of Jesus on 7 January, because their churches follow an older calendar.'**
+  String get festive_orthodoxChristmas_about;
+
+  /// No description provided for @festive_easter_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Easter'**
+  String get festive_easter_name;
+
+  /// No description provided for @festive_easter_about.
+  ///
+  /// In en, this message translates to:
+  /// **'Christians celebrate the resurrection of Jesus. Coloured eggs stand for new life.'**
+  String get festive_easter_about;
+
+  /// No description provided for @festive_orthodoxEaster_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Orthodox Easter'**
+  String get festive_orthodoxEaster_name;
+
+  /// No description provided for @festive_orthodoxEaster_about.
+  ///
+  /// In en, this message translates to:
+  /// **'Orthodox Christians celebrate the resurrection of Jesus, often on a later date than other churches. Eggs are traditionally dyed red.'**
+  String get festive_orthodoxEaster_about;
+
+  /// No description provided for @festive_eidAlFitr_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Eid al-Fitr'**
+  String get festive_eidAlFitr_name;
+
+  /// No description provided for @festive_eidAlFitr_about.
+  ///
+  /// In en, this message translates to:
+  /// **'Muslims celebrate the end of the fasting month of Ramadan. The exact day depends on the sighting of the new moon.'**
+  String get festive_eidAlFitr_about;
+
+  /// No description provided for @festive_eidAlAdha_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Eid al-Adha'**
+  String get festive_eidAlAdha_name;
+
+  /// No description provided for @festive_eidAlAdha_about.
+  ///
+  /// In en, this message translates to:
+  /// **'The Festival of Sacrifice is one of the two great festivals of Islam and falls in the time of the pilgrimage to Mecca. Many share a meal with family, neighbours and people in need.'**
+  String get festive_eidAlAdha_about;
+
+  /// No description provided for @festive_lunarNewYear_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Lunar New Year'**
+  String get festive_lunarNewYear_name;
+
+  /// No description provided for @festive_lunarNewYear_about.
+  ///
+  /// In en, this message translates to:
+  /// **'The new year of the lunar calendar is celebrated in China, Korea, Vietnam and many other places. Red lanterns stand for good fortune.'**
+  String get festive_lunarNewYear_about;
+
+  /// No description provided for @festive_midAutumn_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Mid-Autumn Festival'**
+  String get festive_midAutumn_name;
+
+  /// No description provided for @festive_midAutumn_about.
+  ///
+  /// In en, this message translates to:
+  /// **'Families in China, Vietnam and other parts of Asia gather under the full moon. There are lanterns and mooncakes.'**
+  String get festive_midAutumn_about;
+
+  /// No description provided for @festive_diwali_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Diwali'**
+  String get festive_diwali_name;
+
+  /// No description provided for @festive_diwali_about.
+  ///
+  /// In en, this message translates to:
+  /// **'The festival of lights is celebrated in India and by Hindus, Sikhs and Jains around the world. Small oil lamps stand for the victory of light over darkness.'**
+  String get festive_diwali_about;
+
+  /// No description provided for @festive_hanukkah_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Hanukkah'**
+  String get festive_hanukkah_name;
+
+  /// No description provided for @festive_hanukkah_about.
+  ///
+  /// In en, this message translates to:
+  /// **'The Jewish festival of lights lasts eight days. Each evening one more candle is lit.'**
+  String get festive_hanukkah_about;
+
+  /// No description provided for @festive_oceanDay_name.
+  ///
+  /// In en, this message translates to:
+  /// **'World Oceans Day'**
+  String get festive_oceanDay_name;
+
+  /// No description provided for @festive_oceanDay_about.
+  ///
+  /// In en, this message translates to:
+  /// **'On 8 June the United Nations draw attention to the oceans and their protection. A good day to look after the sea you dive in.'**
+  String get festive_oceanDay_about;
+
+  /// No description provided for @festive_marineDay_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Marine Day'**
+  String get festive_marineDay_name;
+
+  /// No description provided for @festive_marineDay_about.
+  ///
+  /// In en, this message translates to:
+  /// **'Japan gives thanks for the gifts of the sea on the third Monday in July. It is a public holiday there.'**
+  String get festive_marineDay_about;
+
   /// No description provided for @dashboard_quickActions_sectionTitle.
   ///
   /// In en, this message translates to:

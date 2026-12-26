@@ -1,16 +1,24 @@
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/festive/festive_calendar.dart';
+import 'package:submersion/core/presentation/widgets/festive/logo_rocket.dart';
+import 'package:submersion/core/presentation/widgets/festive/logo_shark.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/hero_header.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/hero_logo_rocket.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/hero_logo_shark.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/hero_search_button.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/hero_snowy_logo.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/shared/widgets/festive/festive_note.dart';
 
+import '../../../../helpers/global_test_defaults.dart';
 import '../../../../helpers/mock_providers.dart';
 
 // The banner's layout at phone and desktop widths, split from
@@ -111,8 +119,78 @@ void main() {
       });
     }
 
+    testWidgets('what happens to the logo leaves it a button', (tester) async {
+      addTearDown(applyGlobalTestDefaults);
+      FestiveCalendar.enabled = true;
+      for (final (day, logo) in [
+        (DateTime(2027, 6, 8), HeroEdibleLogo),
+        (DateTime(2027, 7, 19), HeroEdibleLogo),
+        (DateTime(2027, 12, 25), HeroSnowyLogo),
+        (DateTime(2027, 1, 7), HeroSnowyLogo),
+        (DateTime(2028), HeroBlastLogo),
+        (DateTime(2027, 8, 20), null),
+      ]) {
+        await withClock(Clock.fixed(day), () => pumpBanner(tester, width: 390));
+        for (final type in [HeroEdibleLogo, HeroSnowyLogo, HeroBlastLogo]) {
+          expect(
+            find.byType(type),
+            type == logo ? findsOneWidget : findsNothing,
+          );
+        }
+        Finder painted<T>() =>
+            find.byWidgetPredicate((w) => w is CustomPaint && w.painter is T);
+        // One shark behind the content and one in front of it.
+        expect(
+          painted<LogoSharkPainter>(),
+          logo == HeroEdibleLogo ? findsNWidgets(2) : findsNothing,
+        );
+        expect(
+          painted<LogoRocketPainter>(),
+          logo == HeroBlastLogo ? findsOneWidget : findsNothing,
+        );
+        await tester.tap(find.byTooltip('About Submersion'));
+        await tester.pump(const Duration(seconds: 1));
+        expect(tester.takeException(), isNull);
+        expect(find.byType(Dialog), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
     // Below a 960 point row the greeting shares the row with the stats, a
     // third to two thirds, so the stats are not squeezed to a sliver.
+    testWidgets('a festival adds its line, and an ordinary day does not', (
+      tester,
+    ) async {
+      addTearDown(applyGlobalTestDefaults);
+      FestiveCalendar.enabled = true;
+      for (final width in [320.0, 1200.0]) {
+        await withClock(
+          Clock.fixed(DateTime(2027, 12, 25)),
+          () => pumpBanner(tester, width: width, textScale: 1.3),
+        );
+        expect(find.text('Today: Christmas'), findsOneWidget);
+        // A button of its own, not the whole banner.
+        expect(
+          tester.getSemantics(find.byType(FestiveNote)),
+          matchesSemantics(
+            label: 'Today: Christmas',
+            isButton: true,
+            isFocusable: true,
+            hasTapAction: true,
+            hasFocusAction: true,
+          ),
+        );
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox());
+        await withClock(
+          Clock.fixed(DateTime(2027, 8, 20)),
+          () => pumpBanner(tester, width: width),
+        );
+        expect(find.byType(FestiveNote), findsNothing);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
     testWidgets('a narrow desktop greeting shares the row with the stats', (
       tester,
     ) async {

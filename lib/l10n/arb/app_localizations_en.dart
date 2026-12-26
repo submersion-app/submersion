@@ -73403,6 +73403,107 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboard_hero_statCountries => 'countries';
 
   @override
+  String festive_note_today(String festival) {
+    return 'Today: $festival';
+  }
+
+  @override
+  String festive_note_theseDays(String festival) {
+    return 'These days: $festival';
+  }
+
+  @override
+  String get festive_newYear_name => 'New Year';
+
+  @override
+  String get festive_newYear_about =>
+      'Fireworks welcome the new year in much of the world. In other calendars the year begins on a different day.';
+
+  @override
+  String get festive_christmas_name => 'Christmas';
+
+  @override
+  String get festive_christmas_about =>
+      'Christians celebrate the birth of Jesus. For many others it is a time for family, lights and presents too.';
+
+  @override
+  String get festive_orthodoxChristmas_name => 'Orthodox and Coptic Christmas';
+
+  @override
+  String get festive_orthodoxChristmas_about =>
+      'Many Orthodox and Coptic Christians celebrate the birth of Jesus on 7 January, because their churches follow an older calendar.';
+
+  @override
+  String get festive_easter_name => 'Easter';
+
+  @override
+  String get festive_easter_about =>
+      'Christians celebrate the resurrection of Jesus. Coloured eggs stand for new life.';
+
+  @override
+  String get festive_orthodoxEaster_name => 'Orthodox Easter';
+
+  @override
+  String get festive_orthodoxEaster_about =>
+      'Orthodox Christians celebrate the resurrection of Jesus, often on a later date than other churches. Eggs are traditionally dyed red.';
+
+  @override
+  String get festive_eidAlFitr_name => 'Eid al-Fitr';
+
+  @override
+  String get festive_eidAlFitr_about =>
+      'Muslims celebrate the end of the fasting month of Ramadan. The exact day depends on the sighting of the new moon.';
+
+  @override
+  String get festive_eidAlAdha_name => 'Eid al-Adha';
+
+  @override
+  String get festive_eidAlAdha_about =>
+      'The Festival of Sacrifice is one of the two great festivals of Islam and falls in the time of the pilgrimage to Mecca. Many share a meal with family, neighbours and people in need.';
+
+  @override
+  String get festive_lunarNewYear_name => 'Lunar New Year';
+
+  @override
+  String get festive_lunarNewYear_about =>
+      'The new year of the lunar calendar is celebrated in China, Korea, Vietnam and many other places. Red lanterns stand for good fortune.';
+
+  @override
+  String get festive_midAutumn_name => 'Mid-Autumn Festival';
+
+  @override
+  String get festive_midAutumn_about =>
+      'Families in China, Vietnam and other parts of Asia gather under the full moon. There are lanterns and mooncakes.';
+
+  @override
+  String get festive_diwali_name => 'Diwali';
+
+  @override
+  String get festive_diwali_about =>
+      'The festival of lights is celebrated in India and by Hindus, Sikhs and Jains around the world. Small oil lamps stand for the victory of light over darkness.';
+
+  @override
+  String get festive_hanukkah_name => 'Hanukkah';
+
+  @override
+  String get festive_hanukkah_about =>
+      'The Jewish festival of lights lasts eight days. Each evening one more candle is lit.';
+
+  @override
+  String get festive_oceanDay_name => 'World Oceans Day';
+
+  @override
+  String get festive_oceanDay_about =>
+      'On 8 June the United Nations draw attention to the oceans and their protection. A good day to look after the sea you dive in.';
+
+  @override
+  String get festive_marineDay_name => 'Marine Day';
+
+  @override
+  String get festive_marineDay_about =>
+      'Japan gives thanks for the gifts of the sea on the third Monday in July. It is a public holiday there.';
+
+  @override
   String get dashboard_quickActions_sectionTitle => 'Quick Actions';
 
   @override

@@ -5,7 +5,10 @@ import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
+import 'package:submersion/core/festive/festive_motif.dart';
+import 'package:submersion/core/presentation/widgets/festive/festive_effect_painter.dart';
 import 'package:submersion/core/presentation/widgets/frame_budget_watch.dart';
+import 'package:submersion/core/presentation/widgets/ocean_clock.dart';
 
 /// Specification for a single animated bubble.
 class BubbleSpec {
@@ -61,11 +64,20 @@ class OceanBackground extends StatefulWidget {
   /// the splash rather than stepping down to the dark-theme palette.
   final Brightness? brightness;
 
+  /// Drawn in place of the bubbles when set.
+  final FestiveMotif? motif;
+
+  /// Whether [child] is a banner whose text starts at the leading edge, which
+  /// the [motif] then keeps clear of.
+  final bool textAtStart;
+
   const OceanBackground({
     super.key,
     required this.child,
     this.borderRadius = BorderRadius.zero,
     this.brightness,
+    this.motif,
+    this.textAtStart = false,
   });
 
   @override
@@ -81,6 +93,14 @@ class _OceanBackgroundState extends State<OceanBackground>
 
   /// Animation position in cycles, read by the painter.
   final _animationValue = ValueNotifier<double>(0);
+
+  /// The time for drawings in the child. Null while the effects hold still,
+  /// so that none of theirs stays on screen half way, and from the start again
+  /// when they move on.
+  final _childTime = ValueNotifier<double?>(null);
+
+  /// The [_animationValue] at which [_childTime] started.
+  double _childStart = 0;
 
   /// Drives repaints at [_frameInterval]. A vsync ticker would request a frame
   /// on every display refresh (60 to 120 times a second) for bubbles that take
@@ -141,6 +161,7 @@ class _OceanBackgroundState extends State<OceanBackground>
     if (_shouldAnimate) {
       _watchFrames(true);
       if (_frameTimer != null) return;
+      _childStart = _position;
       _stopwatch.start();
       _frameTimer = Timer.periodic(_frameInterval, (_) => _onFrame());
     } else {
@@ -148,6 +169,7 @@ class _OceanBackgroundState extends State<OceanBackground>
       _frameTimer?.cancel();
       _frameTimer = null;
       _stopwatch.stop();
+      _childTime.value = null;
     }
   }
 
@@ -168,9 +190,12 @@ class _OceanBackgroundState extends State<OceanBackground>
     }
   }
 
+  double get _position =>
+      _stopwatch.elapsedMicroseconds / (_cyclePeriod * 1000000);
+
   void _onFrame() {
-    _animationValue.value =
-        _stopwatch.elapsedMicroseconds / (_cyclePeriod * 1000000);
+    _animationValue.value = _position;
+    _childTime.value = _animationValue.value - _childStart;
   }
 
   @override
@@ -180,6 +205,7 @@ class _OceanBackgroundState extends State<OceanBackground>
     _frameTimer?.cancel();
     _stopwatch.stop();
     _animationValue.dispose();
+    _childTime.dispose();
     super.dispose();
   }
 
@@ -204,6 +230,8 @@ class _OceanBackgroundState extends State<OceanBackground>
         ? Colors.white.withValues(alpha: 0.10)
         : Colors.white.withValues(alpha: 0.22);
     final causticOpacity = isDark ? 0.06 : 0.12;
+    final motif = widget.motif;
+    final textSide = widget.textAtStart ? Directionality.of(context) : null;
 
     return Container(
       width: double.infinity,
@@ -229,13 +257,22 @@ class _OceanBackgroundState extends State<OceanBackground>
                         animationValue: t,
                         bubbleColor: bubbleColor,
                         causticOpacity: causticOpacity,
+                        showBubbles: motif == null,
                       ),
+                      foregroundPainter: motif == null
+                          ? null
+                          : FestiveEffectPainter(
+                              motif: motif,
+                              animationValue: t,
+                              opacity: isDark ? 0.6 : 0.7,
+                              textSide: textSide,
+                            ),
                     );
                   },
                 ),
               ),
             ),
-            widget.child,
+            OceanClock(time: _childTime, child: widget.child),
           ],
         ),
       ),
@@ -248,17 +285,19 @@ class OceanEffectPainter extends CustomPainter {
   final double animationValue;
   final Color bubbleColor;
   final double causticOpacity;
+  final bool showBubbles;
 
   OceanEffectPainter({
     required this.animationValue,
     required this.bubbleColor,
     required this.causticOpacity,
+    this.showBubbles = true,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
     _paintCaustics(canvas, size);
-    _paintBubbles(canvas, size);
+    if (showBubbles) _paintBubbles(canvas, size);
   }
 
   /// Each patch fills only its own square: the gradient is transparent
@@ -345,5 +384,6 @@ class OceanEffectPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(OceanEffectPainter oldDelegate) =>
-      animationValue != oldDelegate.animationValue;
+      animationValue != oldDelegate.animationValue ||
+      showBubbles != oldDelegate.showBubbles;
 }
