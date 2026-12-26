@@ -45,6 +45,8 @@ void main() {
     double? volume,
     String? siteId,
     String? name,
+    int? entry,
+    int? number,
   }) async {
     await db
         .into(db.dives)
@@ -55,6 +57,8 @@ void main() {
             siteId: Value(siteId),
             name: Value(name),
             diveDateTime: Value(start),
+            entryTime: Value(entry),
+            diveNumber: Value(number),
             maxDepth: Value(maxDepth),
             avgDepth: Value(avgDepth),
             runtime: Value(runtimeSeconds),
@@ -222,6 +226,22 @@ void main() {
       await dive('none', start: utc(2026, 1, 3));
       await dive('c', start: utc(2026, 1, 4), maxDepth: 18);
       expect(await repository.getRecentMaxDepths(limit: 2), [30, 18]);
+    });
+
+    test('in the order of the dive list, not of insertion', () async {
+      // A log imported with dates and no times: the dive number decides.
+      await dive('b', start: utc(2026, 3, 1), number: 101, maxDepth: 30);
+      await dive('a', start: utc(2026, 3, 1), number: 102, maxDepth: 12);
+      // Its start was read in the wrong zone; its entry time is the diver's.
+      await dive(
+        'c',
+        start: utc(2026, 3, 2),
+        entry: utc(2026, 2, 28),
+        number: 100,
+        maxDepth: 40,
+      );
+      expect(await repository.getRecentMaxDepths(limit: 12), [40, 30, 12]);
+      expect(await repository.getRecentMaxDepths(limit: 1), [12]);
     });
 
     test('only the diver asked for, and none for an empty log', () async {

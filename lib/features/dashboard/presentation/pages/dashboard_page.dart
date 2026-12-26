@@ -329,6 +329,7 @@ class DashboardPage extends ConsumerWidget {
     ref.invalidate(homeSacSeriesProvider);
     ref.invalidate(homeRecentRuntimesProvider);
     ref.invalidate(homeRecentDepthsProvider);
+    ref.invalidate(homeRecentDaysProvider);
     ref.invalidate(homeAveragesProvider);
     ref.invalidate(homeGasMixProvider);
     ref.invalidate(homeDiveTypesProvider);

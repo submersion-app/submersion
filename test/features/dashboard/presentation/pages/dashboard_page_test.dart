@@ -555,11 +555,12 @@ void main() {
     expect(slot.bottom, lessThanOrEqualTo(keys.top));
   });
 
-  testWidgets('pull to refresh rereads the headline tiles\' bars', (
+  testWidgets('pull to refresh rereads the headline tiles\' graphics', (
     tester,
   ) async {
     var runtimes = 0;
     var depths = 0;
+    var days = 0;
     await pumpHome(
       tester,
       height: 900,
@@ -572,6 +573,10 @@ void main() {
           depths++;
           return const <double>[];
         }),
+        homeRecentDaysProvider.overrideWith((ref) async {
+          days++;
+          return const <int>[];
+        }),
       ],
     );
     // The harness fakes the numbers, so stand in for them as the reader.
@@ -581,12 +586,13 @@ void main() {
     for (final source in [
       homeRecentRuntimesProvider,
       homeRecentDepthsProvider,
+      homeRecentDaysProvider,
     ]) {
       final reader = container.listen(source, (_, _) {});
       addTearDown(reader.close);
     }
     await tester.pump();
-    expect((runtimes, depths), (1, 1));
+    expect((runtimes, depths, days), (1, 1, 1));
     final indicator = tester.state<RefreshIndicatorState>(
       find.byType(RefreshIndicator),
     );
@@ -594,7 +600,7 @@ void main() {
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect((runtimes, depths), (2, 2));
+    expect((runtimes, depths, days), (2, 2, 2));
   });
 
   testWidgets('pull to refresh refetches', (tester) async {

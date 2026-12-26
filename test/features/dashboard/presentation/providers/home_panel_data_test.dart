@@ -334,26 +334,6 @@ void main() {
       expect(days.where((n) => n > 0), hasLength(2));
     });
 
-    test('marks the last dive\'s day when the counts leave it out', () {
-      // A dive excluded from the statistics is still the last dive.
-      expect(homeRecentDays(const {}, _now, daysSinceLastDive: 3)[26], 1);
-      expect(
-        homeRecentDays(
-          {DateTime(2026, 11, 17): 4},
-          _now,
-          daysSinceLastDive: 3,
-        )[26],
-        4,
-      );
-      // Before the strip, or dated ahead of today: nothing to mark.
-      for (final days in [30, 400, -1, null]) {
-        expect(
-          homeRecentDays(const {}, _now, daysSinceLastDive: days),
-          everyElement(0),
-        );
-      }
-    });
-
     test('crosses a daylight saving change without losing a day', () {
       // Stepped by calendar day, not by 24 hours.
       final days = homeRecentDays({

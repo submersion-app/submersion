@@ -7,7 +7,6 @@ import 'package:submersion/features/checklists/presentation/providers/checklist_
 import 'package:submersion/features/dashboard/presentation/home_panels.dart';
 import 'package:submersion/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:submersion/features/dashboard/presentation/providers/gauge_providers.dart';
-import 'package:submersion/features/dashboard/presentation/providers/home_panel_data.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_providers.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
@@ -22,7 +21,7 @@ ProviderContainer _container({
   bool gaugesFail = false,
   int species = 0,
   ({String id, String? title})? deepest,
-  Map<DateTime, int> days = const {},
+  List<int> days = const [],
 }) {
   final container = ProviderContainer(
     overrides: [
@@ -64,7 +63,7 @@ ProviderContainer _container({
       homeSpeciesCountProvider.overrideWith((ref) async => species),
       homeNewSpeciesThisYearProvider.overrideWith((ref) async => 0),
       homeDeepestThisYearProvider.overrideWith((ref) async => deepest),
-      homeActivityDaysProvider.overrideWith((ref) async => days),
+      homeRecentDaysProvider.overrideWith((ref) async => days),
       homeRecentRuntimesProvider.overrideWith(
         (ref) async => const [2400, 3000],
       ),
@@ -135,31 +134,13 @@ void main() {
   });
 
   test('the tiles get their recent runtimes, depths and days', () async {
-    final n = await withClock(
-      Clock.fixed(DateTime(2026, 3, 4, 9)),
-      () => _container(
-        days: {DateTime(2026, 3, 4): 2, DateTime(2026, 2, 3): 1},
-      ).read(homeKeyNumbersProvider.future),
-    );
+    final n = await _container(
+      days: const [1, 0, 2],
+    ).read(homeKeyNumbersProvider.future);
     expect(n.runtimeSeries, [2400, 3000]);
     expect(n.depthSeries, [18, 30]);
-    expect(n.recentDays, hasLength(homeRecentDayCount));
-    // Thirty days ending today: 3 February is the first of them.
-    expect(n.recentDays.first, 1);
-    expect(n.recentDays.last, 2);
-    expect(n.recentDays.reduce((a, b) => a + b), 3);
+    expect(n.recentDays, [1, 0, 2]);
   });
-
-  test(
-    'the last dive\'s own day is marked even when no count has it',
-    () async {
-      final n = await _container(
-        recent: [Dive(id: 'd', dateTime: DateTime(2026, 11, 16))],
-      ).read(homeKeyNumbersProvider.future);
-      // The fake says the last dive was four days ago.
-      expect(n.recentDays[homeRecentDayCount - 1 - 4], 1);
-    },
-  );
 
   test('one SAC value gives an average and no comparison', () async {
     final n = await _container(

@@ -37,7 +37,8 @@ class SpeciesSighting {
 ///
 /// None takes a filter: Home shows the diver's whole log, whatever the
 /// Insights page is filtered to. All apply the stats scope (no planned,
-/// draft or excluded dives), as the year stats do.
+/// draft or excluded dives), as the year stats do, but for
+/// [getDailyLoggedDiveCounts], which says why.
 extension InsightsRepositoryHome on InsightsRepository {
   /// Dives per calendar day from [from] to [to], both days included. Keys
   /// are local midnights; days with no dives are absent.
@@ -47,6 +48,43 @@ extension InsightsRepositoryHome on InsightsRepository {
   /// own date, as the calendar matrix does.
   Future<Map<DateTime, int>> getDailyDiveCounts({
     String? diverId,
+    required DateTime from,
+    required DateTime to,
+  }) => _countsByDay(
+    'dive_date_time',
+    DiveStatsScope.predicate(alias: 'dives'),
+    diverId: diverId,
+    from: from,
+    to: to,
+  );
+
+  /// Every logged dive per calendar day from [from] to [to], for the last dive
+  /// tile, whose number and name come from the newest dive of the log. Days go
+  /// by the entry time where there is one, as that dive's do.
+  ///
+  /// stats-scope-exempt: it says when the diver last dived, not how much, so a
+  /// dive left out of the statistics still counts. Only plans are left out.
+  Future<Map<DateTime, int>> getDailyLoggedDiveCounts({
+    String? diverId,
+    required DateTime from,
+    required DateTime to,
+  }) => _countsByDay(
+    _diveStart,
+    'dives.is_planned = 0',
+    diverId: diverId,
+    from: from,
+    to: to,
+  );
+
+  /// A dive's start as the dive list sorts it.
+  static const String _diveStart = 'COALESCE(entry_time, dive_date_time)';
+
+  /// The dives matching [scope] on each day of [from] to [to], a dive's day
+  /// read from [start].
+  Future<Map<DateTime, int>> _countsByDay(
+    String start,
+    String scope, {
+    required String? diverId,
     required DateTime from,
     required DateTime to,
   }) async {
@@ -66,11 +104,11 @@ extension InsightsRepositoryHome on InsightsRepository {
           .customSelect(
             '''
         SELECT
-          strftime('%Y-%m-%d', dive_date_time / 1000, 'unixepoch') AS day,
+          strftime('%Y-%m-%d', $start / 1000, 'unixepoch') AS day,
           COUNT(*) AS count
         FROM dives
-        WHERE dive_date_time >= ? AND dive_date_time < ?
-        $diverFilter${DiveStatsScope.and(alias: 'dives')}
+        WHERE $start >= ? AND $start < ?
+        $diverFilter AND $scope
         GROUP BY day
         ''',
             variables: [
@@ -136,7 +174,8 @@ extension InsightsRepositoryHome on InsightsRepository {
       _recentPositiveValues('dives.max_depth', diverId: diverId, limit: limit);
 
   /// The SQL [expression] over `dives` for the newest [limit] dives where it
-  /// is above zero, oldest first.
+  /// is above zero, oldest first. Newest as the dive list has it, so the last
+  /// value is the last dive's even among dives that start at one moment.
   Future<List<double>> _recentPositiveValues(
     String expression, {
     required String? diverId,
@@ -151,7 +190,7 @@ extension InsightsRepositoryHome on InsightsRepository {
         FROM dives
         WHERE $expression > 0
         $diverFilter${DiveStatsScope.and(alias: 'dives')}
-        ORDER BY dive_date_time DESC
+        ORDER BY $_diveStart DESC, COALESCE(dive_number, 0) DESC, id DESC
         LIMIT ?
         ''',
             variables: [
