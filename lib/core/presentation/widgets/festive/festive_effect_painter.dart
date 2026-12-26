@@ -144,7 +144,11 @@ class FestiveEffectPainter extends CustomPainter {
       case FestiveMotif.midAutumn:
         canvas.save();
         canvas.translate(_place(0.72, size), size.height * 0.5);
-        FestiveGlyphs.fullMoon(canvas, r * 1.3, opacity);
+        FestiveGlyphs.fullMoon(
+          canvas,
+          r * 1.2,
+          _alphaAt(_place(0.72, size), size),
+        );
         canvas.restore();
         _drift(canvas, size, r * 0.75, skip: 3, (i, s, a) {
           FestiveGlyphs.paperLantern(canvas, s, a, const Color(0xFFFF8F00));
@@ -190,10 +194,12 @@ class FestiveEffectPainter extends CustomPainter {
     final share = side == TextDirection.rtl
         ? 1 - x / size.width
         : x / size.width;
-    // On a phone the greeting and its numbers reach further across.
-    final textEnd = size.width < 600 ? 0.58 : 0.38;
-    final t = ((share - textEnd) / 0.14).clamp(0.0, 1.0);
-    return opacity * (0.22 + 0.78 * t);
+    // The greeting and the numbers beside or below it take up about this much
+    // of the banner, on a phone as on a desktop.
+    const textEnd = 0.68;
+    const heldBack = 0.35;
+    final t = ((share - textEnd) / 0.08).clamp(0.0, 1.0);
+    return opacity * (heldBack + (1 - heldBack) * t);
   }
 
   /// Fewer drawings on a phone than across a desktop banner.

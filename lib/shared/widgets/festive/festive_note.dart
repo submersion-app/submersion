@@ -83,7 +83,7 @@ class FestiveNote extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: Spacing.s4),
           child: Text(
             festiveLine(context.l10n, motif),
-            maxLines: 1,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: Theme.of(
               context,

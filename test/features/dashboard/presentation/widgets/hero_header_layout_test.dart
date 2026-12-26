@@ -1,6 +1,7 @@
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/festive/festive_calendar.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/hero_header.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/hero_search_button.dart';
@@ -10,7 +11,9 @@ import 'package:submersion/features/dive_log/presentation/providers/dive_provide
 import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/shared/widgets/festive/festive_note.dart';
 
+import '../../../../helpers/global_test_defaults.dart';
 import '../../../../helpers/mock_providers.dart';
 
 // The banner's layout at phone and desktop widths, split from
@@ -113,6 +116,28 @@ void main() {
 
     // Below a 960 point row the greeting shares the row with the stats, a
     // third to two thirds, so the stats are not squeezed to a sliver.
+    testWidgets('a festival adds its line, and an ordinary day does not', (
+      tester,
+    ) async {
+      addTearDown(applyGlobalTestDefaults);
+      FestiveCalendar.enabled = true;
+      for (final width in [320.0, 1200.0]) {
+        await withClock(
+          Clock.fixed(DateTime(2027, 12, 25)),
+          () => pumpBanner(tester, width: width, textScale: 1.3),
+        );
+        expect(find.text('Today: Christmas'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox());
+        await withClock(
+          Clock.fixed(DateTime(2027, 8, 20)),
+          () => pumpBanner(tester, width: width),
+        );
+        expect(find.byType(FestiveNote), findsNothing);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
     testWidgets('a narrow desktop greeting shares the row with the stats', (
       tester,
     ) async {

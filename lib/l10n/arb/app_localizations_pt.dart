@@ -74537,18 +74537,18 @@ class AppLocalizationsPt extends AppLocalizations {
       'Os cristãos ortodoxos celebram a ressurreição de Jesus, muitas vezes mais tarde do que outras igrejas. Os ovos são tradicionalmente tingidos de vermelho.';
 
   @override
-  String get festive_eidAlFitr_name => 'Eid al-Fitr';
+  String get festive_eidAlFitr_name => 'Festa do fim do Ramadão';
 
   @override
   String get festive_eidAlFitr_about =>
       'Os muçulmanos celebram o fim do Ramadão, o mês do jejum. O dia exato depende da observação da lua nova.';
 
   @override
-  String get festive_eidAlAdha_name => 'Eid al-Adha';
+  String get festive_eidAlAdha_name => 'Festa do Sacrifício';
 
   @override
   String get festive_eidAlAdha_about =>
-      'A Festa do Sacrifício é uma das duas grandes festas do islão e ocorre na época da peregrinação a Meca. Muitos partilham uma refeição com a família, os vizinhos e pessoas necessitadas.';
+      'A Festa do Sacrifício é uma das duas grandes festas do islão e ocorre na época do Hajj, a grande peregrinação. Muitos partilham uma refeição com a família, os vizinhos e pessoas necessitadas.';
 
   @override
   String get festive_lunarNewYear_name => 'Ano Novo Lunar';

@@ -74576,14 +74576,14 @@ class AppLocalizationsIt extends AppLocalizations {
       'I cristiani ortodossi celebrano la risurrezione di Gesù, spesso più tardi delle altre Chiese. Le uova sono tradizionalmente tinte di rosso.';
 
   @override
-  String get festive_eidAlFitr_name => 'Eid al-Fitr';
+  String get festive_eidAlFitr_name => 'Festa della fine del Ramadan';
 
   @override
   String get festive_eidAlFitr_about =>
       'I musulmani celebrano la fine del Ramadan, il mese del digiuno. Il giorno esatto dipende dall’avvistamento della luna nuova.';
 
   @override
-  String get festive_eidAlAdha_name => 'Eid al-Adha';
+  String get festive_eidAlAdha_name => 'Festa del Sacrificio';
 
   @override
   String get festive_eidAlAdha_about =>
