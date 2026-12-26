@@ -7,14 +7,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/screen_awake.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/species_tag_chip.dart';
+import 'package:submersion/features/media/data/synology/synology_share_link.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/domain/value_objects/video_version.dart';
 import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
+import 'package:submersion/features/media/presentation/providers/video_version_providers.dart';
+import 'package:submersion/features/species_id/domain/entities/original_scan_state.dart';
+import 'package:submersion/features/species_id/presentation/providers/original_scan_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/identification_trigger.dart';
 
 import '../../media/presentation/support/media_widget_harness.dart';
+import 'original_scan_fakes.dart';
 import 'species_id_fakes.dart';
 
 void main() {
@@ -120,6 +128,84 @@ void main() {
     expect(service.requested, isEmpty);
     await tester.pump(const Duration(milliseconds: 2));
     expect(service.requested, ['v1']);
+  });
+
+  testWidgets('a shared album\'s video is asked for again once its player '
+      'opens, which its original may keep waiting (issue #6158)', (
+    tester,
+  ) async {
+    final link = SynologyShareLink.tryParseShareLink(
+      Uri.parse('https://nas.example.com:5001/mo/sharing/code1'),
+    )!;
+    final shared = testMediaItem(id: 'v1', mediaType: MediaType.video).copyWith(
+      sourceType: MediaSourceType.manifestEntry,
+      url: link.streamUri(id: 7, cacheKey: '7_1').toString(),
+    );
+    await tester.pumpWidget(host(shared));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(IdentificationTrigger)),
+    );
+    void open(VideoVersion? version) =>
+        container.read(openVideoVersionProvider('v1').notifier).state = version;
+    // Opened within the dwell: the first request finds it.
+    open(VideoVersion.smaller);
+    await tester.pump(const Duration(milliseconds: 401));
+    expect(service.requested, ['v1']);
+    // The player lets go to download the original, and opens that.
+    open(null);
+    await tester.pump();
+    expect(service.requested, ['v1']);
+    open(VideoVersion.original);
+    await tester.pump();
+    expect(service.requested, ['v1', 'v1']);
+  });
+
+  testWidgets('the screen stays on while the original of the video on screen '
+      'downloads to be scanned', (tester) async {
+    final screenOn = <bool>[];
+    ScreenAwake.debugToggle = ({required bool enable}) async =>
+        screenOn.add(enable);
+    addTearDown(ScreenAwake.debugReset);
+    final lane = RecordingScanLane();
+    final video = testMediaItem(id: 'v1', mediaType: MediaType.video).copyWith(
+      sourceType: MediaSourceType.serviceConnector,
+      remoteAssetId: 'asset-v1',
+    );
+    Widget page({bool covered = false}) => ProviderScope(
+      overrides: [
+        mediaIdentificationServiceProvider.overrideWithValue(service),
+        mediaTagChipsProvider.overrideWith((ref, id) async => chips),
+        originalScanLaneProvider.overrideWith((ref) => lane),
+      ],
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: TickerMode(
+          enabled: !covered,
+          child: IdentificationTrigger(item: video),
+        ),
+      ),
+    );
+    Future<void> show(String id, OriginalScanState? now) async {
+      lane.show(id, now);
+      await tester.pump();
+    }
+
+    await tester.pumpWidget(page());
+    await show('v2', const OriginalScanDownloading(0.5));
+    await show('v1', const OriginalScanQueued());
+    expect(screenOn, isEmpty);
+    await show('v1', const OriginalScanDownloading());
+    await show('v1', const OriginalScanDownloading(0.5));
+    expect(screenOn, [true]);
+
+    // Another page over the viewer: nobody watches it.
+    await tester.pumpWidget(page(covered: true));
+    expect(screenOn, [true, false]);
+    await tester.pumpWidget(page());
+    expect(screenOn, [true, false, true]);
+
+    await show('v1', null);
+    expect(screenOn, [true, false, true, false]);
   });
 
   testWidgets('on Linux without ffmpeg a video is never asked for', (

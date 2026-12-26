@@ -197,6 +197,9 @@ Future<MediaAnalysisStatus> readMediaAnalysisStatus(
         locationOf: (_) => target.location,
         // Read once, above.
         read: (runs, stored),
+        // Outdated is said of an original too, though nothing scans it
+        // again unasked (issue #6158).
+        originalsAsDone: false,
       );
   // A video left part way is told apart from an item looked at in
   // full by other models or for another place (issue #4958).

@@ -294,6 +294,7 @@ void main() {
       api.playbackUri('a').toString(),
       '$baseUrl/api/assets/a/video/playback',
     );
+    expect(api.originalUri('a').toString(), '$baseUrl/api/assets/a/original');
     expect(api.headers, {'x-api-key': apiKey});
   });
 
