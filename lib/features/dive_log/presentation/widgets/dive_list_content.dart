@@ -1849,6 +1849,10 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final foldSort = constraints.maxWidth < _kFoldSortWidth;
+        final foldFestiveMark =
+            constraints.maxWidth <
+            _kFoldFestiveMarkWidth +
+                (widget.showBackButton ? kToolbarHeight : 0);
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           decoration: BoxDecoration(
@@ -1883,7 +1887,7 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
                   ),
                 ),
               ),
-              const FestiveTodayAction(),
+              if (!foldFestiveMark) const FestiveTodayAction(),
               // Map toggle: shown in detailed/compact mode only.
               // In table mode, TableModeLayout manages the map toggle.
               if (widget.onMapViewToggle != null)
@@ -1909,6 +1913,9 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
                 onSelected: (value) {
                   if (value == 'sort') {
                     _showSortSheet(context);
+                  } else if (value == festiveMenuValue) {
+                    final motif = FestiveCalendar.today();
+                    if (motif != null) showFestiveAbout(context, motif);
                   } else if (value == 'numbering') {
                     showDiveNumberingDialog(context);
                   } else if (value == 'match_sites') {
@@ -1946,6 +1953,9 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
                   final currentMode = ref.read(diveListViewModeProvider);
                   return logbookMenuEntries(
                     [
+                      if (foldFestiveMark)
+                        if (FestiveCalendar.today() case final motif?)
+                          festiveMenuEntry(context, motif),
                       if (foldSort)
                         PopupMenuItem(
                           value: 'sort',

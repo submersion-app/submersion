@@ -38,6 +38,7 @@ void main() {
   Future<Widget> buildContent({
     required bool showAppBar,
     bool pushed = false,
+    bool showBackButton = false,
   }) async {
     final summaries = [
       DiveSummary.fromDive(
@@ -67,7 +68,10 @@ void main() {
                 child: const Text('Open'),
               ),
             )
-          : DiveListContent(showAppBar: showAppBar),
+          : DiveListContent(
+              showAppBar: showAppBar,
+              showBackButton: showBackButton,
+            ),
     );
   }
 
@@ -160,6 +164,46 @@ void main() {
           find.byType(FestiveAction),
           folds ? findsNothing : findsOneWidget,
         );
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
+  });
+
+  testWidgets('the compact bar folds the festival mark in a narrow pane', (
+    tester,
+  ) async {
+    addTearDown(applyGlobalTestDefaults);
+    FestiveCalendar.enabled = true;
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    for (final (width, hasBack, folds) in [
+      (360.0, false, true),
+      (440.0, false, false),
+      (440.0, true, true),
+    ]) {
+      tester.view.physicalSize = Size(width, 800);
+      final content = await buildContent(
+        showAppBar: false,
+        showBackButton: hasBack,
+      );
+      await withClock(Clock.fixed(DateTime(2027, 12, 25)), () async {
+        await tester.pumpWidget(content);
+        await tester.pumpAndSettle();
+        expect(
+          find.byType(BackButton),
+          hasBack ? findsOneWidget : findsNothing,
+        );
+        if (folds) {
+          expect(find.byType(FestiveAction), findsNothing);
+          await tester.tap(find.byIcon(Icons.more_vert));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Today: Christmas'));
+        } else {
+          await tester.tap(find.byType(FestiveAction));
+        }
+        await tester.pumpAndSettle();
+        expect(find.byType(AlertDialog), findsOneWidget);
         await tester.pumpWidget(const SizedBox());
       });
     }
