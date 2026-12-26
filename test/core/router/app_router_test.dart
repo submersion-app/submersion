@@ -28,6 +28,7 @@ import 'package:submersion/core/router/training_locations.dart';
 import 'package:submersion/features/training/presentation/pages/training_page.dart';
 import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/router/app_router.dart';
+import 'package:submersion/core/router/retired_planning_tools.dart';
 import 'package:submersion/features/connections/presentation/connections_links.dart';
 import 'package:submersion/features/checklists/presentation/pages/checklist_template_edit_page.dart';
 import 'package:submersion/features/checklists/presentation/pages/checklist_templates_page.dart';
@@ -1763,12 +1764,20 @@ void main() {
         );
       }
 
+      // Each retired tool has both of its addresses redirected: the router
+      // builds the page route from the same map the hub redirect reads.
+      expect(kRetiredPlanningToolLocations, contains('deco-calculator'));
+      for (final MapEntry(key: id, value: target)
+          in kRetiredPlanningToolLocations.entries) {
+        expect(await redirect(id, '/planning/$id'), target, reason: id);
+        expect(
+          await redirect('/planning', '/planning?tool=$id'),
+          target,
+          reason: id,
+        );
+      }
       expect(
-        await redirect('deco-calculator', '/planning/deco-calculator'),
-        '/planning/dive-planner',
-      );
-      expect(
-        await redirect('/planning', '/planning?tool=deco-calculator'),
+        kRetiredPlanningToolLocations['deco-calculator'],
         '/planning/dive-planner',
       );
       expect(await redirect('/planning', '/planning?tool=no-fly'), isNull);

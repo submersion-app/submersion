@@ -9,8 +9,9 @@ const _planningHubPath = '/planning';
 /// A tool had two addresses: its own page (`/planning/<id>`) and, on a wide
 /// window, the hub with the tool selected (`/planning?tool=<id>`). Both
 /// outlive the tool in bookmarks and browser history, so both redirect. The
-/// page address is a redirect-only route in the router; the hub address goes
-/// through [retiredPlanningToolRedirect].
+/// router builds a redirect-only route for each entry's page address, and the
+/// hub address goes through [retiredPlanningToolRedirect]. A new entry also
+/// needs its page address in `viewOnlyOpenRoutes`, which a test checks.
 const Map<String, String> kRetiredPlanningToolLocations = {
   // The Deco Calculator was removed in favour of the Dive Planner, whose
   // Quick plan covers the single-level dive (#6135).

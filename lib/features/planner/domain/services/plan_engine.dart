@@ -804,8 +804,8 @@ class PlanEngine {
   /// must not switch to barometric sea-level pressure and subtly change the
   /// deco math. A negative altitude is a dive below sea level, which the
   /// planner accepts, so it takes its barometric surface pressure like any
-  /// other altitude (#4314). Null water type is
-  /// salt, the planner default; a custom salinity overrides either.
+  /// other altitude (#4314). Null water type is salt, the planner default; a
+  /// custom salinity overrides either.
   static DiveEnvironment environmentForConditions({
     double? altitude,
     WaterType? waterType,

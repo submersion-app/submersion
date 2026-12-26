@@ -1,16 +1,16 @@
 # Planning & Calculators
 
 Submersion's Planning area gathers the tools you use before a dive: a full dive
-planner with saved plans, seven gas calculators, a weight calculator, a
-surface-interval tool, and two live clocks for flying after diving and your
-current oxygen load. Everything runs on your device with no account or
-connection.
+planner with saved plans, seven gas calculators, a weight calculator, a trim
+calculator, a surface-interval tool, two live clocks for flying after diving
+and your current oxygen load, and a unit converter. Everything runs on your
+device with no account or connection.
 
 > [!NOTE]
 > **Where to find it:** **Planning** in the navigation. The list starts with the
 > **Dive Planner** and your three most recent saved plans, then the **Tools**.
-> On a tablet or computer, tools open beside the list; the Dive Planner and Gas
-> Calculators take the whole window.
+> On a tablet or computer, tools open beside the list; the Dive Planner, Gas
+> Calculators and Trim Calculator take the whole window.
 
 > [!WARNING]
 > These tools are for planning purposes only. Always verify their numbers
@@ -25,9 +25,11 @@ connection.
 | **Dive Planner** | What does this whole dive look like: depths, gases, deco, gas use, and what if it goes wrong? |
 | **Gas Calculators** | What is my MOD, best mix, gas use, reserve, narcotic depth or gas density, and how do I blend trimix? |
 | **Weight Calculator** | How much lead should I carry, and where? |
+| **Trim Calculator** | Do my lead and gear leave me level, head-heavy or feet-heavy? |
 | **Surface Interval** | How long must I wait before my next dive? |
 | **Flying after diving** | When can I fly? |
 | **Current CNS/OTU load** | How much oxygen exposure am I still carrying? |
+| **Unit converter** | What is this depth, pressure, cylinder size or gas rate in the other units? |
 
 ---
 
@@ -159,8 +161,10 @@ included, the way the logbook and the dive tables count it, so it is at least
 the descent plus a minute at depth. When a very slow descent makes that more
 than 120 minutes, the limit rises with it. Quick Plan takes the place of the
 former Deco Calculator: for one depth on one gas, the planner then shows the
-no-stop time or the stops the dive needs. **Plan as DPV mission** instead
-builds the profile from a scooter route.
+no-stop time or the stops the dive needs. It does not show the calculator's
+GF99, surface GF or tissue loading for a plan; a logged dive's page still
+shows all three. **Plan as DPV mission** instead builds the profile from a
+scooter route.
 
 ### Cave and overhead dives
 
@@ -469,6 +473,21 @@ its own page: see [Weight Planner](weight-planner.md).
 
 ---
 
+## Trim Calculator
+
+The trim calculator works out how your lead and gear balance you in the water:
+level, head-heavy or feet-heavy, and whether you roll to one side. It opens on
+your latest logged dive, and **Change dive** picks another; the dive needs its
+cylinders or an exposure suit logged. You see the diver from the side and from
+behind, with a **Pitch** and a **Roll** reading.
+
+It is a try-out, and nothing is saved: drag a weight on either diver to move
+it, change the arm and knee position or the cylinder's height on the band, or
+add a test item. **Level me** lists what would level you, such as carrying less
+lead, moving lead or sliding the cylinder, and **Apply** tries a fix out.
+
+---
+
 ## Surface Interval
 
 When you plan a second dive in a day, the surface-interval tool tells you how
@@ -524,12 +543,22 @@ cap for today in your run of diving days, and the run's diving days against
 what its highest day allows. When everything has cleared, it reads "No active
 load".
 
+## Unit converter
+
+The unit converter turns a value between metric and imperial units: depth,
+pressure, temperature, weight, gas volume, altitude and distance. Two more
+categories do the arithmetic that is easy to get wrong by hand. **Cylinder**
+converts between a water volume and a rated capacity at a working pressure,
+and names the cylinder the figures match, so an AL80 reads 77.4 cuft, its
+rating. **SAC / RMV** converts a gas rate between pressure per minute and
+volume per minute for the cylinder it was measured on.
+
 ---
 
 Your entries in the gas calculators and the surface-interval tool are kept
-while the app is open and reset when you restart
-it, with two exceptions: the MOD calculator remembers its inputs, and the
-Trimix blender keeps its fill gases, conditions and billing defaults (also in
+while the app is open and reset when you restart it, with two exceptions: the
+MOD calculator remembers its inputs, and the Trimix blender keeps its fill
+gases, conditions and billing defaults (also in
 **Settings > Manage > Trimix Mixer**). There, the order of the **Fill gases**
 is the order the blender fills them in: drag a gas by its handle (≡) on the
 right of its name to move it, together with its price and purge volume. With the

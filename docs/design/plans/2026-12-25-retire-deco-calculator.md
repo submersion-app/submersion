@@ -397,3 +397,9 @@ What was built differs from the tasks above in these places:
   constant, since the panel was the only caller that set it.
 - **Review:** the user guide's opening paragraph still listed the calculator
   under another name ("a quick decompression calculator"); removed.
+- **Later review:** the redirect-only page routes are built from
+  `kRetiredPlanningToolLocations` instead of one hand-written route, so a map
+  entry covers both of a tool's addresses. Tests now drive a router through
+  the retired addresses, check every retired shortcut's replacement has a
+  page, and name the retired addresses in the view-only cases. The user guide
+  says which readouts the planner does not show.

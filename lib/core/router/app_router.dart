@@ -500,13 +500,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     name: 'plannedDives',
                     builder: (context, state) => const PlannedDivesPage(),
                   ),
-                  // The Deco Calculator was removed in favour of the Dive
-                  // Planner (#6135); keep old deep links working.
-                  GoRoute(
-                    path: 'deco-calculator',
-                    redirect: (context, state) =>
-                        kRetiredPlanningToolLocations['deco-calculator'],
-                  ),
+                  // Removed tools, such as the Deco Calculator (#6135): keep
+                  // their old page addresses working.
+                  for (final retired in kRetiredPlanningToolLocations.entries)
+                    GoRoute(
+                      path: retired.key,
+                      redirect: (context, state) => retired.value,
+                    ),
                   GoRoute(
                     path: 'gas-calculators',
                     name: 'gasCalculators',
