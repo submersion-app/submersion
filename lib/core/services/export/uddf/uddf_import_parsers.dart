@@ -1349,6 +1349,7 @@ class UddfImportParsers {
 
     center['country'] = getElementText(centerElement, 'country');
     center['phone'] = getElementText(centerElement, 'phone');
+    center['whatsapp'] = getElementText(centerElement, 'whatsapp');
     center['email'] = getElementText(centerElement, 'email');
     center['website'] = getElementText(centerElement, 'website');
 

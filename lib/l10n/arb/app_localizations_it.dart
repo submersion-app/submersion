@@ -7818,6 +7818,20 @@ class AppLocalizationsIt extends AppLocalizations {
   String get diveCenters_label_website => 'Sito Web';
 
   @override
+  String get diveCenters_label_whatsapp => 'WhatsApp';
+
+  @override
+  String get diveCenters_whatsapp_hint =>
+      'Includi il prefisso internazionale, ad esempio +62';
+
+  @override
+  String get diveCenters_whatsapp_sameAsPhone => 'Uguale al telefono';
+
+  @override
+  String get diveCenters_whatsapp_needsCountryCode =>
+      'WhatsApp richiede il numero completo con il prefisso internazionale, ad esempio +62 812 3456 7890';
+
+  @override
   String get diveCenters_label_permanentlyClosed => 'Chiuso definitivamente';
 
   @override
@@ -53486,6 +53500,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get enum_diveCenterField_phone => 'Telefono';
 
   @override
+  String get enum_diveCenterField_whatsapp => 'WhatsApp';
+
+  @override
   String get enum_diveCenterField_email => 'Email';
 
   @override
@@ -53529,6 +53546,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get enum_diveCenterField_phone_short => 'Tel.';
+
+  @override
+  String get enum_diveCenterField_whatsapp_short => 'WhatsApp';
 
   @override
   String get enum_diveCenterField_email_short => 'Email';
@@ -76986,6 +77006,17 @@ class AppLocalizationsIt extends AppLocalizations {
   String get lakeMap_lakes_title => 'Laghi in 3D';
 
   @override
+  String lakeMap_lakes_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count laghi',
+      one: '1 lago',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lakeMap_action_home => 'Torna alla vista iniziale';
 
   @override
@@ -77503,6 +77534,54 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'Stati Uniti';
+
+  @override
+  String get settings_synology_title => 'Synology Photos';
+
+  @override
+  String get settings_synology_subtitle =>
+      'Collega gli album condivisi del tuo NAS Synology alle immersioni';
+
+  @override
+  String get settings_synology_description =>
+      'Submersion collega le foto e i video degli album condivisi di Synology Photos scattati durante le tue immersioni. Le foto restano sul tuo NAS. Una foto presente in più album compare una sola volta.';
+
+  @override
+  String get settings_synology_howToTitle => 'Come condividere un album';
+
+  @override
+  String get settings_synology_howToSteps =>
+      'In Synology Photos apri l\'album, scegli Condividi, attiva il link di condivisione e copialo. La password è facoltativa. Un album con filtro per tag, come \"Immersioni\", aggiunge da solo le nuove foto.';
+
+  @override
+  String get settings_synology_albumsTitle => 'Album condivisi';
+
+  @override
+  String get settings_synology_emptyTitle => 'Nessun album condiviso';
+
+  @override
+  String get settings_synology_emptySubtitle =>
+      'Aggiungi un album con il suo link di condivisione.';
+
+  @override
+  String get settings_synology_addAlbum => 'Aggiungi album';
+
+  @override
+  String get media_synologyAdd_title => 'Aggiungi album condiviso';
+
+  @override
+  String get media_synologyAdd_linkLabel => 'Link di condivisione';
+
+  @override
+  String get media_synologyAdd_idle =>
+      'Incolla il link di condivisione dell\'album e leggilo.';
+
+  @override
+  String get media_synologyAdd_read => 'Leggi';
+
+  @override
+  String get media_synologyAdd_notAShare =>
+      'Questo non è un link di condivisione di Synology Photos. Copia il link dell\'album da Condividi in Synology Photos.';
 
   @override
   String get diveDay_title => 'Giornata di immersioni';

@@ -1517,6 +1517,7 @@ class UddfEntityImporter {
         longitude: centerData['longitude'] as double?,
         country: centerData['country'] as String?,
         phone: centerData['phone'] as String?,
+        whatsapp: centerData['whatsapp'] as String?,
         email: centerData['email'] as String?,
         website: centerData['website'] as String?,
         affiliations: affiliations,

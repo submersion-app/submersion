@@ -404,7 +404,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 642;
+  static const int currentSchemaVersion = 690;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -671,7 +671,14 @@ class AppDatabase extends _$AppDatabase {
   /// so storing a planned course without a date fails there. Those peers are
   /// held until they update. Their own payloads still arrive here and decode
   /// cleanly: they always carry a date.
-  static const int minimumCompatibleSchemaVersion = 640;
+  ///
+  /// Raised 640 -> 650 by a dive center's WhatsApp number (#5660): v650 adds
+  /// the synced column dive_centers.whatsapp, where null is none. A peer
+  /// below 650 would drop it and later erase it on every device, as with
+  /// the affiliation numbers above, so it is held until it updates. Its own
+  /// payloads still arrive here and decode cleanly: a missing key keeps this
+  /// device's number.
+  static const int minimumCompatibleSchemaVersion = 650;
 
   /// Every schema version that has a migration block in onUpgrade.
   /// Used to calculate progress step counts. When adding a new migration,
@@ -2328,11 +2335,14 @@ class AppDatabase extends _$AppDatabase {
     // (issue #5677). The start date becomes nullable, and the floor moves to
     // it. The captured main commit owns this rung and floor.
     640,
-    // v642: local active-energy candidates and HealthKit export receipts.
-    // Eric's course PR and #6045's HealthKit PR use v640 and v641. This PR
-    // takes the third free slot. These tables are local-only, so the
-    // compatibility floor remains 640.
-    642,
+    // v650: dive_centers.whatsapp, a center's WhatsApp number (issue #5660).
+    // A synced column, and the floor moves to it. Numbered 650: main holds
+    // 640, and open #5975 claims 630.
+    650,
+    // v690: local active-energy candidates and HealthKit export receipts.
+    // These tables are local-only, so the compatibility floor remains 650.
+    // #6043 uses v640, #6045 v680, and #6048 takes this free slot.
+    690,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

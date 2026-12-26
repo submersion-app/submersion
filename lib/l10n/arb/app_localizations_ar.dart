@@ -7964,6 +7964,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveCenters_label_website => 'الموقع الإلكتروني';
 
   @override
+  String get diveCenters_label_whatsapp => 'WhatsApp';
+
+  @override
+  String get diveCenters_whatsapp_hint => 'أدرج رمز البلد، مثل ‎+62';
+
+  @override
+  String get diveCenters_whatsapp_sameAsPhone => 'نفس رقم الهاتف';
+
+  @override
+  String get diveCenters_whatsapp_needsCountryCode =>
+      'يحتاج WhatsApp إلى الرقم الكامل مع رمز البلد، مثل ‎+62 812 3456 7890';
+
+  @override
   String get diveCenters_label_permanentlyClosed => 'مغلق نهائيًا';
 
   @override
@@ -54362,6 +54375,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enum_diveCenterField_phone => 'الهاتف';
 
   @override
+  String get enum_diveCenterField_whatsapp => 'WhatsApp';
+
+  @override
   String get enum_diveCenterField_email => 'البريد الإلكتروني';
 
   @override
@@ -54405,6 +54421,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get enum_diveCenterField_phone_short => 'الهاتف';
+
+  @override
+  String get enum_diveCenterField_whatsapp_short => 'WhatsApp';
 
   @override
   String get enum_diveCenterField_email_short => 'البريد';
@@ -78274,6 +78293,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lakeMap_lakes_title => 'البحيرات ثلاثية الأبعاد';
 
   @override
+  String lakeMap_lakes_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count بحيرة',
+      many: '$count بحيرة',
+      few: '$count بحيرات',
+      two: 'بحيرتان',
+      one: 'بحيرة واحدة',
+      zero: 'لا بحيرات',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lakeMap_action_home => 'العودة إلى العرض الأولي';
 
   @override
@@ -78797,6 +78831,53 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'الولايات المتحدة';
+
+  @override
+  String get settings_synology_title => 'Synology Photos';
+
+  @override
+  String get settings_synology_subtitle =>
+      'ربط الألبومات المشتركة من جهاز Synology NAS الخاص بك بالغطسات';
+
+  @override
+  String get settings_synology_description =>
+      'يربط Submersion صور ومقاطع فيديو ألبومات Synology Photos المشتركة التي التُقطت أثناء غطساتك. تبقى الصور على جهاز NAS الخاص بك. تظهر الصورة الموجودة في عدة ألبومات مرة واحدة فقط.';
+
+  @override
+  String get settings_synology_howToTitle => 'كيفية مشاركة ألبوم';
+
+  @override
+  String get settings_synology_howToSteps =>
+      'في Synology Photos، افتح الألبوم واختر مشاركة، ثم فعّل رابط المشاركة وانسخه. كلمة المرور اختيارية. الألبوم الذي يستخدم عامل تصفية بالوسوم، مثل \"غوص\"، يضيف الصور الجديدة تلقائيًا.';
+
+  @override
+  String get settings_synology_albumsTitle => 'الألبومات المشتركة';
+
+  @override
+  String get settings_synology_emptyTitle => 'لا توجد ألبومات مشتركة بعد';
+
+  @override
+  String get settings_synology_emptySubtitle =>
+      'أضف ألبومًا باستخدام رابط المشاركة الخاص به.';
+
+  @override
+  String get settings_synology_addAlbum => 'إضافة ألبوم';
+
+  @override
+  String get media_synologyAdd_title => 'إضافة ألبوم مشترك';
+
+  @override
+  String get media_synologyAdd_linkLabel => 'رابط المشاركة';
+
+  @override
+  String get media_synologyAdd_idle => 'الصق رابط مشاركة الألبوم ثم اقرأه.';
+
+  @override
+  String get media_synologyAdd_read => 'قراءة';
+
+  @override
+  String get media_synologyAdd_notAShare =>
+      'هذا ليس رابط مشاركة من Synology Photos. انسخ رابط الألبوم من خيار مشاركة في Synology Photos.';
 
   @override
   String get diveDay_title => 'يوم الغوص';

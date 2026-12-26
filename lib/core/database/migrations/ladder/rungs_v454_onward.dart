@@ -194,11 +194,17 @@ extension RungsFromV454 on AppDatabase {
     if (from < 640) await _assertUndatedCoursesSchema();
     if (from < 640) await reportProgress();
 
-    // v642: local active-energy candidates and HealthKit export receipts.
+    // v650 (issue #5660): dive_centers.whatsapp, a center's WhatsApp number.
+    // Nullable, no backfill, re-asserted in beforeOpen. The floor moves to
+    // 650: an older reader would drop the number and later publish it as
+    // null. Numbered 650: main is at 640, and open #5975 claims 630.
+    if (from < 650) await _assertDiveCenterWhatsappColumn();
+    if (from < 650) await reportProgress();
+
+    // v690: local active-energy candidates and HealthKit export receipts.
     // These tables are local-only and re-asserted in beforeOpen; the floor
-    // remains 640. Eric's course PR and #6045's HealthKit PR use v640 and
-    // v641, so this PR takes the third free slot.
-    if (from < 642) await _assertDiveEnergyTables();
-    if (from < 642) await reportProgress();
+    // remains 650. #6043 uses v640 and #6045 v680, so this PR takes v690.
+    if (from < 690) await _assertDiveEnergyTables();
+    if (from < 690) await reportProgress();
   }
 }
