@@ -8,43 +8,47 @@ import '../../helpers/test_app.dart';
 
 /// The Gas Calculators row on the Planning hub once listed four calculators
 /// by name and went stale as MND/END, Gas Density and the Trimix blender
-/// joined them (#3092). Its subtitle may describe the hub in general terms or
-/// name every calculator, but never a subset of them.
+/// joined them (#3092). A hub's subtitle may describe it in general terms or
+/// name every calculator in it, but never a subset of them.
 void main() {
   for (final locale in AppLocalizations.supportedLocales) {
-    testWidgets('Gas Calculators subtitle names none or all calculators '
+    testWidgets('gas hub subtitles name none or all calculators '
         '(${locale.toLanguageTag()})', (tester) async {
-      late String subtitle;
-      late List<String> calculatorTitles;
+      late Map<String, List<String>> titlesBySubtitle;
 
       await tester.pumpWidget(
         testApp(
           locale: locale,
           child: Builder(
             builder: (context) {
-              subtitle = planningToolsOf(
+              String subtitleOf(String id) => planningToolsOf(
                 context,
-              ).firstWhere((t) => t.id == kGasCalculatorsToolId).subtitle;
-              calculatorTitles = [
-                for (final tool in gasCalculatorToolsOf(context)) tool.title,
-              ];
+              ).firstWhere((t) => t.id == id).subtitle;
+              titlesBySubtitle = {
+                subtitleOf(kGasCalculatorsToolId): [
+                  for (final tool in gasCalculatorToolsOf(context)) tool.title,
+                ],
+                subtitleOf(kGasBlenderToolId): [
+                  for (final tool in gasBlenderToolsOf(context)) tool.title,
+                ],
+              };
               return const SizedBox.shrink();
             },
           ),
         ),
       );
 
-      final named = calculatorTitles
-          .where((title) => subtitle.contains(title))
-          .toList();
-
-      expect(
-        named.isEmpty || named.length == calculatorTitles.length,
-        isTrue,
-        reason:
-            'Subtitle "$subtitle" names $named but not the rest of '
-            '$calculatorTitles',
-      );
+      expect(titlesBySubtitle, hasLength(2));
+      for (final MapEntry(key: subtitle, value: titles)
+          in titlesBySubtitle.entries) {
+        final named = titles.where(subtitle.contains).toList();
+        expect(
+          named.isEmpty || named.length == titles.length,
+          isTrue,
+          reason:
+              'Subtitle "$subtitle" names $named but not the rest of $titles',
+        );
+      }
     });
   }
 }

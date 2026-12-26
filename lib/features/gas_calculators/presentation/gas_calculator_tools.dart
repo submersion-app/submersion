@@ -1,24 +1,47 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/icons/submersion_icons.dart';
 import 'package:submersion/features/planning/presentation/planning_tools.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Path the calculators hang off, and the page that lists them.
 const String kGasCalculatorsRoutePrefix = '/planning/$kGasCalculatorsToolId';
 
+/// Path the Gas blender hub's calculators hang off, and the page listing them.
+const String kGasBlenderRoutePrefix = '/planning/$kGasBlenderToolId';
+
+/// Id of the Trimix blender within the Gas blender hub.
+const String kTrimixBlenderId = 'trimix';
+
+/// The id the Trimix blender had while it was one of the gas calculators.
+/// Links to it still arrive and are redirected (issue #6157).
+const String kLegacyBlenderId = 'blender';
+
 /// The blender's archive of paid invoices. A static sibling of the
-/// per-calculator routes generated from [kGasCalculatorIds] rather than a
+/// per-calculator routes generated from [kGasBlenderIds] rather than a
 /// child of the blender's own route, since the blender route itself is
 /// generated from that loop and has no `routes:` of its own to hang a child
 /// off.
 const String kBlenderInvoiceArchiveRoute =
-    '$kGasCalculatorsRoutePrefix/blender/invoices';
+    '$kGasBlenderRoutePrefix/$kTrimixBlenderId/invoices';
 
 /// The Trimix Mixer's settings page, which lives under Settings rather than
 /// under the calculator: the gear on the calculator and the Settings >
 /// Manage > Planning entry open the same route, so neither can drift into a
 /// second way of reaching the page.
 const String kTrimixMixerSettingsRoute = '/settings/trimix-mixer';
+
+/// Query parameter of [kTrimixMixerSettingsRoute]: the calculator whose
+/// settings to show. Without it the page shows all of them.
+const String kBlenderSettingsToolParam = 'for';
+
+/// Where the settings gear of the Gas blender calculator [toolId] leads.
+String blenderSettingsLocation(String toolId) => toolId == kTrimixBlenderId
+    ? kTrimixMixerSettingsRoute
+    : Uri(
+        path: kTrimixMixerSettingsRoute,
+        queryParameters: {kBlenderSettingsToolParam: toolId},
+      ).toString();
 
 /// Ids of the calculators, in display order.
 ///
@@ -32,7 +55,14 @@ const List<String> kGasCalculatorIds = [
   'mnd',
   'icd',
   'density',
-  'blender',
+];
+
+/// Ids of the Gas blender hub's calculators, in display order.
+const List<String> kGasBlenderIds = [
+  kTrimixBlenderId,
+  'nitrox',
+  'top-up',
+  'transfill',
 ];
 
 /// The gas calculators, in display order.
@@ -112,12 +142,46 @@ List<PlanningTool> gasCalculatorToolsOf(BuildContext context) {
       title: context.l10n.gasCalculators_tab_density,
       subtitle: context.l10n.gasCalculators_desc_density,
     ),
-    tool(
-      id: 'blender',
-      icon: Icons.gas_meter,
+  ];
+}
+
+/// The Gas blender hub's calculators, in display order.
+List<PlanningTool> gasBlenderToolsOf(BuildContext context) {
+  final colorScheme = Theme.of(context).colorScheme;
+  final l10n = context.l10n;
+
+  return [
+    PlanningTool(
+      id: kTrimixBlenderId,
+      icon: SubmersionIcons.trimix,
+      color: colorScheme.primary,
+      title: l10n.gasCalculators_tab_blender,
+      subtitle: l10n.gasCalculators_desc_blender,
+      routePrefix: kGasBlenderRoutePrefix,
+    ),
+    PlanningTool(
+      id: 'nitrox',
+      icon: SubmersionIcons.nitrox,
+      color: colorScheme.tertiary,
+      title: l10n.gasBlender_nitrox_title,
+      subtitle: l10n.gasBlender_nitrox_desc,
+      routePrefix: kGasBlenderRoutePrefix,
+    ),
+    PlanningTool(
+      id: 'top-up',
+      icon: Icons.vertical_align_top,
+      color: colorScheme.secondary,
+      title: l10n.gasBlender_topUp_title,
+      subtitle: l10n.gasBlender_topUp_desc,
+      routePrefix: kGasBlenderRoutePrefix,
+    ),
+    PlanningTool(
+      id: 'transfill',
+      icon: Icons.sync_alt,
       color: colorScheme.primary.withValues(alpha: 0.8),
-      title: context.l10n.gasCalculators_tab_blender,
-      subtitle: context.l10n.gasCalculators_desc_blender,
+      title: l10n.gasBlender_transfill_title,
+      subtitle: l10n.gasBlender_transfill_desc,
+      routePrefix: kGasBlenderRoutePrefix,
     ),
   ];
 }

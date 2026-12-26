@@ -25704,7 +25704,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get planning_card_gasCalculators_subtitle =>
-      'Limites de profundidade, misturas, consumo de gás e enchimento';
+      'Limites de profundidade, misturas e consumo de gás';
 
   @override
   String get planning_card_gasCalculators_title => 'Calculadoras de Gás';
@@ -73868,6 +73868,173 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get info_settings_ascentRate_summary =>
       'As velocidades a partir das quais o perfil colore a subida e registra eventos de velocidade de subida.';
+
+  @override
+  String get planning_card_gasBlender_title => 'Mistura de gases';
+
+  @override
+  String get planning_card_gasBlender_subtitle =>
+      'Misturar, completar e trasfegar cilindros';
+
+  @override
+  String get navShortcut_short_nitrox => 'Nitrox';
+
+  @override
+  String get gasBlender_start => 'Início';
+
+  @override
+  String get gasBlender_end => 'Fim';
+
+  @override
+  String get gasBlender_addOxygen => 'Adicionar oxigénio';
+
+  @override
+  String get gasBlender_addAir => 'Adicionar ar';
+
+  @override
+  String gasBlender_fillStep(String gas, String pressure) {
+    return '$gas até $pressure';
+  }
+
+  @override
+  String get gasBlender_nitrox_title => 'Misturador de nitrox';
+
+  @override
+  String get gasBlender_nitrox_desc => 'Oxigénio e ar para um nitrox alvo';
+
+  @override
+  String get gasBlender_topUp_title => 'Complemento';
+
+  @override
+  String get gasBlender_topUp_desc =>
+      'A mistura depois de completar um cilindro';
+
+  @override
+  String get gasBlender_transfill_title => 'Trasfega';
+
+  @override
+  String get gasBlender_transfill_desc =>
+      'Pressões e mistura após encher a partir de um cilindro de armazenamento';
+
+  @override
+  String get gasBlender_topUpGas => 'Gás de complemento';
+
+  @override
+  String get gasBlender_result => 'Resultado';
+
+  @override
+  String get gasBlender_finishedMix => 'Mistura final';
+
+  @override
+  String get gasBlender_settingsShared =>
+      'Definições partilhadas: uma alteração aplica-se a todas as calculadoras da mistura de gases.';
+
+  @override
+  String gasBlender_settingsFillTempNotFor(String calculator) {
+    return 'A temperatura de enchimento não é usada em: $calculator.';
+  }
+
+  @override
+  String gasBlender_settingsOnlyFor(String calculator) {
+    return 'Apenas para: $calculator';
+  }
+
+  @override
+  String gasBlender_mod(String ppO2, String depth) {
+    return 'MOD a ppO₂ $ppO2: $depth';
+  }
+
+  @override
+  String gasBlender_fillTo(String temperature) {
+    return 'Encher até, a $temperature';
+  }
+
+  @override
+  String get gasBlender_storage => 'Cilindro de armazenamento';
+
+  @override
+  String get gasBlender_receiver => 'Cilindro a encher';
+
+  @override
+  String get gasBlender_equalize => 'Igualar';
+
+  @override
+  String get gasBlender_increase => 'Aumentar a pressão em';
+
+  @override
+  String get gasBlender_increaseNotReached =>
+      'A pressão de armazenamento é insuficiente para esse aumento. Esta é a pressão mais alta que se consegue atingir.';
+
+  @override
+  String get gasBlender_carryOver => 'Usar a pressão restante';
+
+  @override
+  String get gasBlender_error_increaseRequired =>
+      'Introduza quanto a pressão deve aumentar.';
+
+  @override
+  String get gasBlender_error_storageNotHigher =>
+      'A pressão do cilindro de armazenamento tem de ser superior à do cilindro a encher.';
+
+  @override
+  String gasBlender_notice_overPressure(
+    String pressure,
+    String name,
+    String workingPressure,
+  ) {
+    return '$pressure está acima da pressão de trabalho de $name ($workingPressure).';
+  }
+
+  @override
+  String gasBlender_notice_hypoxic(String limit) {
+    return 'Esta mistura não é respirável à superfície: a sua ppO₂ aí é inferior a $limit.';
+  }
+
+  @override
+  String gasBlender_notice_oxygenClean(String o2) {
+    return 'Entra gás com $o2 de O₂ neste cilindro. O cilindro e a torneira têm de estar limpos para oxigénio, seja qual for a mistura final.';
+  }
+
+  @override
+  String gasBlender_notice_oxygenCleanMix(String o2) {
+    return 'A mistura final contém $o2 de O₂. O cilindro e a torneira têm de estar limpos para oxigénio.';
+  }
+
+  @override
+  String get gasBlender_error_topUpGasNitrogen =>
+      'O gás de complemento não contém oxigénio nem hélio, ou seja, seria azoto puro. Verifique a mistura.';
+
+  @override
+  String get gasBlender_info_nitrox_summary =>
+      'Nitrox por pressões parciais: quanto oxigénio adicionar primeiro e quanto ar depois.';
+
+  @override
+  String get gasBlender_info_nitrox_background =>
+      'O modelo de gás e as temperaturas são os do misturador de trimix e definem-se nas definições dele.';
+
+  @override
+  String get gasBlender_info_nitrox_howToUse =>
+      'Introduza a pressão e o teor de oxigénio no início e no fim. O resultado indica quanto oxigénio e quanto ar adicionar. O último passo de cada mistura é analisar a mistura final.';
+
+  @override
+  String get gasBlender_info_topUp_summary =>
+      'Que mistura fica no cilindro depois de o completar com um só gás, por exemplo ar sobre um resto de trimix.';
+
+  @override
+  String get gasBlender_info_topUp_howToUse =>
+      'Introduza o que está no cilindro, o gás de complemento e a pressão final. No fim, é preciso analisar a mistura.';
+
+  @override
+  String get gasBlender_info_transfill_summary =>
+      'Que pressão marcam os dois cilindros e que mistura fica no cilindro cheio depois de passar gás de um cilindro de armazenamento.';
+
+  @override
+  String get gasBlender_info_transfill_background =>
+      'O gás só flui da pressão mais alta para a mais baixa, por isso o cilindro de armazenamento mantém a sua mistura. As pressões são as dos dois cilindros já estabilizados; logo após o enchimento, o cilindro cheio está quente e marca mais.';
+
+  @override
+  String get gasBlender_info_transfill_howToUse =>
+      'Introduza o volume de água, a pressão e a mistura dos dois cilindros. Deixe-os igualar ou aumente a pressão num valor fixo. Para encher o cilindro seguinte, use a pressão restante.';
 
   @override
   String get gasCalculators_blender_analyseNote =>

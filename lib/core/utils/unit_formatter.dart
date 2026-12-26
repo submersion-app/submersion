@@ -270,6 +270,15 @@ class UnitFormatter {
     return '${formatFixedForDisplay(converted, decimals)} ${settings.pressureUnit.symbol}';
   }
 
+  /// Format a MAXIMUM pressure rounded DOWN in the display unit, so that the
+  /// pressure shown never exceeds the limit it stands for.
+  String formatPressureFloor(double? value, {int decimals = 0}) {
+    if (value == null) return '--';
+    final converted = PressureUnit.bar.convert(value, settings.pressureUnit);
+    final floored = floorToFractionDigits(converted, decimals);
+    return '${formatFixedForDisplay(floored, decimals)} ${settings.pressureUnit.symbol}';
+  }
+
   /// Format pressure value without unit (for ranges like "200 → 50")
   String formatPressureValue(double? value, {int decimals = 0}) {
     if (value == null) return '--';

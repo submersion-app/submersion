@@ -46,15 +46,22 @@ void main() {
   });
 
   testWidgets('search matches the parent label too', (tester) async {
-    // Tall enough that the sheet builds all eight calculators.
+    // Tall enough that the sheet builds every calculator.
     await _open(tester, _host(const {}, (_) {}), size: const Size(400, 1600));
     await tester.enterText(find.byType(TextField), 'gas calc');
     await tester.pumpAndSettle();
 
     // Every calculator lists Gas Calculators as its parent.
     expect(find.text('MOD'), findsOneWidget);
-    expect(find.text('Trimix blender'), findsOneWidget);
+    expect(find.text('Trimix blender'), findsNothing);
     expect(find.text('Records'), findsNothing);
+
+    // The blender hub is a parent of its own.
+    await tester.enterText(find.byType(TextField), 'gas blender');
+    await tester.pumpAndSettle();
+    expect(find.text('Trimix blender'), findsOneWidget);
+    expect(find.text('Transfill'), findsOneWidget);
+    expect(find.text('MOD'), findsNothing);
   });
 
   testWidgets('an entry already added is disabled', (tester) async {
@@ -93,7 +100,7 @@ void main() {
     );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'blender');
+    await tester.enterText(find.byType(TextField), 'trimix blender');
     await tester.pumpAndSettle();
 
     expect(find.text('Trimix blender'), findsNothing);

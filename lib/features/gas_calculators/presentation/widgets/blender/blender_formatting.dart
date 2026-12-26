@@ -46,6 +46,15 @@ String formatPreciseMix(
   return 'EAN${_trim(m.o2)}';
 }
 
+/// The mix a fill ends up with, as the answer to a calculation.
+///
+/// Unlike [formatPreciseMix] it says "Air" only for air. 21.8% O₂ passes for
+/// air in a logbook, but here it is the figure to hold the analyzer against.
+String formatFinishedMix(BuildContext context, GasMix m) =>
+    m.isAir && _trim(m.o2) != _trim(21)
+    ? 'EAN${_trim(m.o2)}'
+    : formatPreciseMix(context, m);
+
 /// The name to print for a fill gas. Same rules, kept as a separate entry
 /// point so the call sites read as what they mean.
 String formatPreciseGasName(BuildContext context, GasMix m) =>

@@ -5,7 +5,8 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/info_sheet/dive_terms.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_content.dart';
 
-/// The info sheet for the gas calculator [id] (one of `kGasCalculatorIds`).
+/// The info sheet for the gas calculator [id] (one of `kGasCalculatorIds` or
+/// `kGasBlenderIds`).
 ///
 /// Each sheet carries the facts the calculator's old About card stated,
 /// without its advice, plus the terms its results use and how to use it.
@@ -58,11 +59,32 @@ InfoContent calculatorInfo(
       l10n.info_calculators_icd_howToUse,
       const [DiveTerm.isobaricCounterdiffusion],
     ),
-    'blender' => (
+    'trimix' => (
       l10n.gasCalculators_tab_blender,
       l10n.info_calculators_blender_summary,
       l10n.info_calculators_blender_background,
       l10n.info_calculators_blender_howToUse,
+      const [DiveTerm.trimix, DiveTerm.nitrox],
+    ),
+    'nitrox' => (
+      l10n.gasBlender_nitrox_title,
+      l10n.gasBlender_info_nitrox_summary,
+      l10n.gasBlender_info_nitrox_background,
+      l10n.gasBlender_info_nitrox_howToUse,
+      const [DiveTerm.nitrox, DiveTerm.mod],
+    ),
+    'top-up' => (
+      l10n.gasBlender_topUp_title,
+      l10n.gasBlender_info_topUp_summary,
+      null,
+      l10n.gasBlender_info_topUp_howToUse,
+      const [DiveTerm.trimix, DiveTerm.nitrox],
+    ),
+    'transfill' => (
+      l10n.gasBlender_transfill_title,
+      l10n.gasBlender_info_transfill_summary,
+      l10n.gasBlender_info_transfill_background,
+      l10n.gasBlender_info_transfill_howToUse,
       const [DiveTerm.trimix, DiveTerm.nitrox],
     ),
     _ => throw ArgumentError.value(id, 'id', 'not a gas calculator'),

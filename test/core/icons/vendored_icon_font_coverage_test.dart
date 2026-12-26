@@ -107,6 +107,13 @@ void main() {
       'tank_twin_set': SubmersionIcons.tankTwinSet,
       'shorts': SubmersionIcons.shorts,
       'tank_surface_supply': SubmersionIcons.tankSurfaceSupply,
+      'nitrox': SubmersionIcons.nitrox,
+      'trimix': SubmersionIcons.trimix,
+      'gas_blender': SubmersionIcons.gasBlender,
+      'dive_planner': SubmersionIcons.divePlanner,
+      'dive_plan': SubmersionIcons.divePlan,
+      'dive_plan_outlined': SubmersionIcons.divePlanOutlined,
+      'dive_plans': SubmersionIcons.divePlans,
     };
     final cmap = cmaps[SubmersionIcons.fontFamily]!;
     for (final entry in drawn.entries) {

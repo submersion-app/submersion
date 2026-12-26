@@ -72,6 +72,16 @@ Future<EquipmentItem?> showBlenderCylinderPicker(
   );
   if (choice is EquipmentItem) return choice;
   if (choice != _scan || !context.mounted) return null;
+  return scanBlenderCylinder(context, ref);
+}
+
+/// Scans a cylinder's tag and resolves the diver's own cylinder it is on.
+/// Says so and resolves null for a foreign tag or text that is not a tag.
+Future<EquipmentItem?> scanBlenderCylinder(
+  BuildContext context,
+  WidgetRef ref,
+) async {
+  final l10n = context.l10n;
   final messenger = ScaffoldMessenger.maybeOf(context);
   final text = await ref.read(passportScanLauncherProvider)(context);
   if (text == null || !context.mounted) return null;

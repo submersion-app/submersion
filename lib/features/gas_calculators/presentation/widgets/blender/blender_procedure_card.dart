@@ -8,9 +8,9 @@ import 'package:submersion/features/cylinder_passports/presentation/utils/write_
 import 'package:submersion/features/cylinder_passports/presentation/widgets/log_fill_sheet.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
-import 'package:submersion/features/gas_calculators/domain/gas_blender.dart';
 import 'package:submersion/features/gas_calculators/presentation/providers/gas_blender_providers.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/blender/blender_cylinder_picker.dart';
+import 'package:submersion/features/gas_calculators/presentation/widgets/blender/blender_error_card.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/blender/blender_formatting.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/blender/blender_step_table.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -36,29 +36,12 @@ class BlenderProcedureCard extends ConsumerWidget {
     final decimals = pressureDecimalsFor(units.settings.pressureUnit);
 
     if (outcome.error != null) {
-      return Card(
-        color: colorScheme.errorContainer,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Icon(Icons.error_outline, color: colorScheme.onErrorContainer),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  _errorText(
-                    context,
-                    units,
-                    outcome.error!,
-                    outcome.drainToBar,
-                  ),
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onErrorContainer,
-                  ),
-                ),
-              ),
-            ],
-          ),
+      return BlenderErrorCard(
+        text: blendErrorText(
+          context.l10n,
+          units,
+          outcome.error!,
+          drainToBar: outcome.drainToBar,
         ),
       );
     }
@@ -199,43 +182,5 @@ class BlenderProcedureCard extends ConsumerWidget {
         ),
       ],
     );
-  }
-
-  String _errorText(
-    BuildContext context,
-    UnitFormatter units,
-    BlendError error,
-    double? drainToBar,
-  ) {
-    switch (error) {
-      case BlendError.targetPressureNotHigher:
-        return context.l10n.gasCalculators_blender_error_targetPressure;
-      case BlendError.invalidMix:
-        return context.l10n.gasCalculators_blender_error_invalidMix;
-      case BlendError.identicalNitroxGases:
-        return context.l10n.gasCalculators_blender_error_identicalGases;
-      case BlendError.linearlyDependentGases:
-        return context.l10n.gasCalculators_blender_error_linearlyDependent;
-      case BlendError.cannotRemoveHelium:
-        return context.l10n.gasCalculators_blender_error_cannotRemoveHelium;
-      case BlendError.insufficientFillGases:
-        return context.l10n.gasCalculators_blender_error_insufficientGases;
-      case BlendError.targetNotReached:
-        return context.l10n.gasCalculators_blender_error_targetNotReached;
-      case BlendError.implausibleStartMix:
-        return context.l10n.gasCalculators_blender_error_implausibleStartMix;
-      case BlendError.negativeAmountRequired:
-        // Naming the pressure to bleed down to is the whole answer here; a
-        // bare "not achievable" leaves the blender to guess it.
-        if (drainToBar == null) {
-          return context.l10n.gasCalculators_blender_error_negativeAmount;
-        }
-        if (drainToBar < 1) {
-          return context.l10n.gasCalculators_blender_error_drainEmpty;
-        }
-        return context.l10n.gasCalculators_blender_error_drainTo(
-          units.formatPressure(drainToBar),
-        );
-    }
   }
 }

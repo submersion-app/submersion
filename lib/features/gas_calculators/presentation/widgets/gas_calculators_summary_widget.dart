@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/accessibility/semantic_helpers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// What the Gas Calculators detail pane shows before a calculator is picked.
+/// What the Gas Calculators and Gas blender detail panes show before a calculator is picked.
 ///
 /// Deliberately no calculator shortcuts. The list is permanently visible in
 /// the master pane a few hundred pixels to the left, so repeating it here
@@ -12,7 +12,10 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// shows it; this pane does not, and says so plainly instead of inventing
 /// filler.
 class GasCalculatorsSummaryWidget extends StatelessWidget {
-  const GasCalculatorsSummaryWidget({super.key});
+  const GasCalculatorsSummaryWidget({super.key, this.title});
+
+  /// The hub's name; null is Gas Calculators.
+  final String? title;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +26,7 @@ class GasCalculatorsSummaryWidget extends StatelessWidget {
       padding: const EdgeInsets.all(24),
       children: [
         Text(
-          context.l10n.gasCalculators_title,
+          title ?? context.l10n.gasCalculators_title,
           style: theme.textTheme.headlineSmall?.copyWith(
             fontWeight: FontWeight.w600,
           ),

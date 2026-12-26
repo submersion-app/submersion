@@ -24372,7 +24372,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get planning_card_divePlanner_title => '潜水计划器';
 
   @override
-  String get planning_card_gasCalculators_subtitle => '深度限制、混合气、耗气量与配气';
+  String get planning_card_gasCalculators_subtitle => '深度限制、混合气与耗气量';
 
   @override
   String get planning_card_gasCalculators_title => '气体计算器';
@@ -69281,6 +69281,162 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get info_settings_ascentRate_summary => '剖面图为上升着色并记录上升速度事件所用的速度。';
+
+  @override
+  String get planning_card_gasBlender_title => '气体混合';
+
+  @override
+  String get planning_card_gasBlender_subtitle => '气瓶混气与充填';
+
+  @override
+  String get navShortcut_short_nitrox => '高氧';
+
+  @override
+  String get gasBlender_start => '起始';
+
+  @override
+  String get gasBlender_end => '终止';
+
+  @override
+  String get gasBlender_addOxygen => '加入氧气';
+
+  @override
+  String get gasBlender_addAir => '加入空气';
+
+  @override
+  String gasBlender_fillStep(String gas, String pressure) {
+    return '$gas充至 $pressure';
+  }
+
+  @override
+  String get gasBlender_nitrox_title => '高氧配气器';
+
+  @override
+  String get gasBlender_nitrox_desc => '达到目标高氧所需的氧气和空气';
+
+  @override
+  String get gasBlender_topUp_title => '补气';
+
+  @override
+  String get gasBlender_topUp_desc => '气瓶补气后的混合气';
+
+  @override
+  String get gasBlender_transfill_title => '倒气';
+
+  @override
+  String get gasBlender_transfill_desc => '从储气瓶充填后的压力和混合气';
+
+  @override
+  String get gasBlender_topUpGas => '补充气';
+
+  @override
+  String get gasBlender_result => '结果';
+
+  @override
+  String get gasBlender_finishedMix => '最终混合气';
+
+  @override
+  String get gasBlender_settingsShared => '共用设置：此处的更改适用于气体混合中的所有计算器。';
+
+  @override
+  String gasBlender_settingsFillTempNotFor(String calculator) {
+    return '以下计算器不使用充气温度：$calculator。';
+  }
+
+  @override
+  String gasBlender_settingsOnlyFor(String calculator) {
+    return '仅用于：$calculator';
+  }
+
+  @override
+  String gasBlender_mod(String ppO2, String depth) {
+    return 'ppO₂ $ppO2 时的 MOD：$depth';
+  }
+
+  @override
+  String gasBlender_fillTo(String temperature) {
+    return '在 $temperature 下充至';
+  }
+
+  @override
+  String get gasBlender_storage => '储气瓶';
+
+  @override
+  String get gasBlender_receiver => '待充气瓶';
+
+  @override
+  String get gasBlender_equalize => '均压';
+
+  @override
+  String get gasBlender_increase => '压力升高';
+
+  @override
+  String get gasBlender_increaseNotReached => '储气压力不足以升高这么多。这是可以达到的最高压力。';
+
+  @override
+  String get gasBlender_carryOver => '沿用储气压力';
+
+  @override
+  String get gasBlender_error_increaseRequired => '请输入压力要升高多少。';
+
+  @override
+  String get gasBlender_error_storageNotHigher => '储气瓶的压力必须高于待充气瓶的压力。';
+
+  @override
+  String gasBlender_notice_overPressure(
+    String pressure,
+    String name,
+    String workingPressure,
+  ) {
+    return '$pressure 超过了 $name 的工作压力（$workingPressure）。';
+  }
+
+  @override
+  String gasBlender_notice_hypoxic(String limit) {
+    return '此混合气在水面不可呼吸：其水面 ppO₂ 低于 $limit。';
+  }
+
+  @override
+  String gasBlender_notice_oxygenClean(String o2) {
+    return '有含 $o2 O₂ 的气体进入此气瓶。无论最终混合气是什么，气瓶和瓶阀都必须经过氧清洁。';
+  }
+
+  @override
+  String gasBlender_notice_oxygenCleanMix(String o2) {
+    return '最终混合气含 $o2 O₂。气瓶和瓶阀必须经过氧清洁。';
+  }
+
+  @override
+  String get gasBlender_error_topUpGasNitrogen =>
+      '补充气既不含氧气也不含氦气，即为纯氮气。请检查其混合比。';
+
+  @override
+  String get gasBlender_info_nitrox_summary => '分压法配制高氧：先加入多少氧气，再加入多少空气。';
+
+  @override
+  String get gasBlender_info_nitrox_background => '气体模型和温度与三混气配气器相同，在其设置中更改。';
+
+  @override
+  String get gasBlender_info_nitrox_howToUse =>
+      '输入起始和终止时的压力与氧含量。结果显示需要加入多少氧气和多少空气。每次混气的最后一步都是分析最终混合气。';
+
+  @override
+  String get gasBlender_info_topUp_summary => '用一种气体补气后瓶内的混合气，例如在剩余的三混气上补空气。';
+
+  @override
+  String get gasBlender_info_topUp_howToUse => '输入瓶内气体、补充气和最终压力。请分析最终混合气。';
+
+  @override
+  String get gasBlender_info_transfill_summary =>
+      '气体从储气瓶流出后，两个气瓶的压力以及被充气瓶内的混合气。';
+
+  @override
+  String get gasBlender_info_transfill_background =>
+      '气体只会从高压流向低压，因此储气瓶的混合气不变。所示压力为两个气瓶温度稳定后的数值；刚充完时，被充气瓶温度较高，读数也更高。';
+
+  @override
+  String get gasBlender_info_transfill_howToUse =>
+      '输入两个气瓶的水容积、压力和混合气。让两者均压，或将压力升高一个固定值。充下一个气瓶时，沿用储气压力。';
 
   @override
   String get gasCalculators_blender_analyseNote => '下水前务必分析配好的混合气。';

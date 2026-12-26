@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/icons/submersion_icons.dart';
 import 'package:submersion/core/icons/mdi_icons.dart';
 import 'package:submersion/core/router/shortcut_locations.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -110,6 +111,32 @@ NavShortcut _gasCalculator(
   ),
 );
 
+/// A calculator of the Gas blender hub.
+///
+/// [id] is given in full because the Trimix blender's, `gas-blender`, dates
+/// from before the hub and is stored in divers' navigation orders.
+NavShortcut _gasBlenderTool(
+  String id,
+  String calc,
+  IconData icon,
+  String Function(AppLocalizations) label, {
+  String Function(AppLocalizations)? navLabel,
+}) => NavShortcut(
+  id: id,
+  group: NavShortcutGroup.planning,
+  icon: icon,
+  label: label,
+  navLabel: navLabel,
+  parentLabel: (l10n) => l10n.planning_card_gasBlender_title,
+  canonicalPath: '/planning/gas-blender/$calc',
+  accent: 'planning',
+  selection: NavSelectionMatch(
+    path: '/planning/gas-blender',
+    queryKey: 'calc',
+    queryValue: calc,
+  ),
+);
+
 NavShortcut _insightsPage(
   String page,
   IconData icon,
@@ -137,7 +164,7 @@ final List<NavShortcut> kNavShortcuts = List.unmodifiable([
   // whole window, so neither has a detail-pane form.
   _planningTool(
     'dive-planner',
-    Icons.edit_calendar,
+    SubmersionIcons.divePlanner,
     (l10n) => l10n.planning_card_divePlanner_title,
     inDetailPane: false,
   ),
@@ -213,11 +240,40 @@ final List<NavShortcut> kNavShortcuts = List.unmodifiable([
     Icons.compress,
     (l10n) => l10n.gasCalculators_tab_density,
   ),
-  _gasCalculator(
-    'blender',
-    Icons.gas_meter,
+  NavShortcut(
+    id: 'gas-blender-hub',
+    group: NavShortcutGroup.planning,
+    icon: SubmersionIcons.gasBlender,
+    label: (l10n) => l10n.planning_card_gasBlender_title,
+    parentLabel: (l10n) => l10n.nav_planning,
+    canonicalPath: '/planning/gas-blender',
+    accent: 'planning',
+  ),
+  _gasBlenderTool(
+    'gas-blender',
+    'trimix',
+    SubmersionIcons.trimix,
     (l10n) => l10n.gasCalculators_tab_blender,
     navLabel: (l10n) => l10n.navShortcut_short_blender,
+  ),
+  _gasBlenderTool(
+    'gas-blender-nitrox',
+    'nitrox',
+    SubmersionIcons.nitrox,
+    (l10n) => l10n.gasBlender_nitrox_title,
+    navLabel: (l10n) => l10n.navShortcut_short_nitrox,
+  ),
+  _gasBlenderTool(
+    'gas-blender-top-up',
+    'top-up',
+    Icons.vertical_align_top,
+    (l10n) => l10n.gasBlender_topUp_title,
+  ),
+  _gasBlenderTool(
+    'gas-blender-transfill',
+    'transfill',
+    Icons.sync_alt,
+    (l10n) => l10n.gasBlender_transfill_title,
   ),
 
   // Insights.

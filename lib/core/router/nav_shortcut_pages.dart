@@ -11,6 +11,8 @@ import 'package:submersion/features/dive_centers/presentation/pages/dive_center_
 import 'package:submersion/features/dive_sites/presentation/pages/site_map_page.dart';
 import 'package:submersion/features/equipment/presentation/pages/equipment_set_list_page.dart';
 import 'package:submersion/features/gas_calculators/presentation/gas_calculator_tools.dart';
+import 'package:submersion/features/gas_calculators/presentation/pages/gas_blender_detail_page.dart';
+import 'package:submersion/features/gas_calculators/presentation/pages/gas_blender_page.dart';
 import 'package:submersion/features/gas_calculators/presentation/pages/gas_calculator_detail_page.dart';
 import 'package:submersion/features/gas_calculators/presentation/pages/gas_calculators_page.dart';
 import 'package:submersion/features/import_wizard/presentation/pages/universal_import_wizard_route.dart';
@@ -67,6 +69,12 @@ final Map<String, NavShortcutPageBuilder> kNavShortcutPages = Map.unmodifiable({
   'cns-otu': (_) => const CnsOtuPage(),
   for (final calc in kGasCalculatorIds)
     'gas-$calc': (_) => GasCalculatorDetailPage(toolId: calc),
+  // The id is older than the hub: it has always been the Trimix blender.
+  'gas-blender': (_) => const GasBlenderDetailPage(toolId: kTrimixBlenderId),
+  'gas-blender-hub': (_) => const GasBlenderPage(),
+  for (final calc in kGasBlenderIds)
+    if (calc != kTrimixBlenderId)
+      'gas-blender-$calc': (_) => GasBlenderDetailPage(toolId: calc),
 
   // Insights.
   'insights-overview': (_) => const InsightsOverviewPage(),

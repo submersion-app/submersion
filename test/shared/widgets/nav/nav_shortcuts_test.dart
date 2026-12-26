@@ -11,7 +11,7 @@ void main() {
   test('catalog ids are unique and never collide with built-ins', () {
     final ids = kNavShortcuts.map((s) => s.id).toList();
     expect(ids.toSet().length, ids.length);
-    expect(kNavShortcuts.length, 42);
+    expect(kNavShortcuts.length, 46);
     for (final id in kNavShortcutOrderIds) {
       expect(movableNavIds, isNot(contains(id)));
     }
@@ -47,9 +47,9 @@ void main() {
     final d = navShortcutDestination(navShortcutById('gas-blender')!);
     expect(d.id, 'shortcut:gas-blender');
     expect(d.route, shortcutLocation('gas-blender'));
-    expect(d.extraMatchPaths, ['/planning/gas-calculators/blender']);
+    expect(d.extraMatchPaths, ['/planning/gas-blender/trimix']);
     expect(d.selection?.queryKey, 'calc');
-    expect(d.selection?.queryValue, 'blender');
+    expect(d.selection?.queryValue, 'trimix');
     expect(d.accentId, 'planning');
   });
 
@@ -167,6 +167,7 @@ void main() {
         'surface-interval',
         'unit-converter',
         'gas-blender',
+        'gas-blender-nitrox',
         'insights-gas',
         'insights-time-patterns',
         'insights-profile',

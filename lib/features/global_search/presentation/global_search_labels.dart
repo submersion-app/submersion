@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/icons/mdi_icons.dart';
+import 'package:submersion/core/icons/submersion_icons.dart';
 import 'package:submersion/features/global_search/domain/global_search_models.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -37,7 +38,7 @@ IconData globalSearchKindIcon(GlobalSearchKind kind) => switch (kind) {
   GlobalSearchKind.courses => Icons.school,
   GlobalSearchKind.species => MdiIcons.fish,
   GlobalSearchKind.documents => Icons.folder_copy,
-  GlobalSearchKind.divePlans => Icons.edit_calendar,
+  GlobalSearchKind.divePlans => SubmersionIcons.divePlan,
   GlobalSearchKind.gpsTracks => Icons.route,
   GlobalSearchKind.underwaterRoutes => Icons.explore,
 };

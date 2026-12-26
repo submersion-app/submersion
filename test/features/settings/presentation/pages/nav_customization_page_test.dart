@@ -722,7 +722,7 @@ void main() {
           findsOneWidget,
         );
         // Its parent is its subtitle, as in the More sheet.
-        expect(find.text('Gas Calculators'), findsOneWidget);
+        expect(find.text('Gas blender'), findsOneWidget);
       });
 
       testWidgets('adding on Phone leaves the Desktop order alone', (

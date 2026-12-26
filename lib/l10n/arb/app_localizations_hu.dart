@@ -25593,7 +25593,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get planning_card_gasCalculators_subtitle =>
-      'Mélységhatárok, keverékek, gázfogyasztás és töltés';
+      'Mélységhatárok, keverékek és gázfogyasztás';
 
   @override
   String get planning_card_gasCalculators_title => 'Gáz kalkulátorok';
@@ -73467,6 +73467,172 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get info_settings_ascentRate_summary =>
       'Azok a sebességek, amelyeknél a profil kiszínezi a feljövetelt, és feljövetelsebesség-eseményeket rögzít.';
+
+  @override
+  String get planning_card_gasBlender_title => 'Gázkeverő';
+
+  @override
+  String get planning_card_gasBlender_subtitle =>
+      'Palackok keverése, feltöltése és átfejtése';
+
+  @override
+  String get navShortcut_short_nitrox => 'Nitrox';
+
+  @override
+  String get gasBlender_start => 'Kezdet';
+
+  @override
+  String get gasBlender_end => 'Vég';
+
+  @override
+  String get gasBlender_addOxygen => 'Oxigén hozzáadása';
+
+  @override
+  String get gasBlender_addAir => 'Levegő hozzáadása';
+
+  @override
+  String gasBlender_fillStep(String gas, String pressure) {
+    return '$gas eddig: $pressure';
+  }
+
+  @override
+  String get gasBlender_nitrox_title => 'Nitrox keverő';
+
+  @override
+  String get gasBlender_nitrox_desc => 'Oxigén és levegő a kívánt nitroxhoz';
+
+  @override
+  String get gasBlender_topUp_title => 'Feltöltés';
+
+  @override
+  String get gasBlender_topUp_desc => 'A keverék egy palack feltöltése után';
+
+  @override
+  String get gasBlender_transfill_title => 'Átfejtés';
+
+  @override
+  String get gasBlender_transfill_desc =>
+      'Nyomások és keverék tárolópalackból való töltés után';
+
+  @override
+  String get gasBlender_topUpGas => 'Feltöltő gáz';
+
+  @override
+  String get gasBlender_result => 'Eredmény';
+
+  @override
+  String get gasBlender_finishedMix => 'Kész keverék';
+
+  @override
+  String get gasBlender_settingsShared =>
+      'Közös beállítások: a módosítás a gázkeverő összes kalkulátorára érvényes.';
+
+  @override
+  String gasBlender_settingsFillTempNotFor(String calculator) {
+    return 'A töltési hőmérsékletet nem használja: $calculator.';
+  }
+
+  @override
+  String gasBlender_settingsOnlyFor(String calculator) {
+    return 'Csak ehhez: $calculator';
+  }
+
+  @override
+  String gasBlender_mod(String ppO2, String depth) {
+    return 'MOD $ppO2 ppO₂ mellett: $depth';
+  }
+
+  @override
+  String gasBlender_fillTo(String temperature) {
+    return 'Töltés eddig, $temperature mellett';
+  }
+
+  @override
+  String get gasBlender_storage => 'Tárolópalack';
+
+  @override
+  String get gasBlender_receiver => 'Töltendő palack';
+
+  @override
+  String get gasBlender_equalize => 'Kiegyenlítés';
+
+  @override
+  String get gasBlender_increase => 'Nyomásnövelés';
+
+  @override
+  String get gasBlender_increaseNotReached =>
+      'A tárolónyomás túl alacsony ehhez a növeléshez. Ez az elérhető legmagasabb nyomás.';
+
+  @override
+  String get gasBlender_carryOver => 'Tárolónyomás átvétele';
+
+  @override
+  String get gasBlender_error_increaseRequired =>
+      'Adja meg, mennyivel nőjön a nyomás.';
+
+  @override
+  String get gasBlender_error_storageNotHigher =>
+      'A tárolópalack nyomásának magasabbnak kell lennie, mint a töltendő palacké.';
+
+  @override
+  String gasBlender_notice_overPressure(
+    String pressure,
+    String name,
+    String workingPressure,
+  ) {
+    return '$pressure meghaladja a(z) $name üzemi nyomását ($workingPressure).';
+  }
+
+  @override
+  String gasBlender_notice_hypoxic(String limit) {
+    return 'Ez a keverék a felszínen nem lélegezhető: ppO₂-je ott $limit alatt van.';
+  }
+
+  @override
+  String gasBlender_notice_oxygenClean(String o2) {
+    return 'Ebbe a palackba $o2 O₂-tartalmú gáz kerül. A palacknak és a szelepnek oxigéntisztának kell lennie, bármi is a kész keverék.';
+  }
+
+  @override
+  String gasBlender_notice_oxygenCleanMix(String o2) {
+    return 'A kész keverék $o2 O₂-t tartalmaz. A palacknak és a szelepnek oxigéntisztának kell lennie.';
+  }
+
+  @override
+  String get gasBlender_error_topUpGasNitrogen =>
+      'A feltöltő gáz sem oxigént, sem héliumot nem tartalmaz, ez tiszta nitrogén lenne. Ellenőrizze a keverékét.';
+
+  @override
+  String get gasBlender_info_nitrox_summary =>
+      'Nitrox parciális nyomással: mennyi oxigén kerül be először, és utána mennyi levegő.';
+
+  @override
+  String get gasBlender_info_nitrox_background =>
+      'A gázmodell és a hőmérsékletek azonosak a trimix keverőével, és annak beállításaiban adhatók meg.';
+
+  @override
+  String get gasBlender_info_nitrox_howToUse =>
+      'Adja meg a nyomást és az oxigéntartalmat a kezdetnél és a végnél. Az eredmény megmutatja, mennyi oxigént és mennyi levegőt kell hozzáadni. Minden keverés utolsó lépése a kész keverék elemzése.';
+
+  @override
+  String get gasBlender_info_topUp_summary =>
+      'Milyen keverék van a palackban, miután egyetlen gázzal feltöltötték, például levegővel egy trimixmaradékra.';
+
+  @override
+  String get gasBlender_info_topUp_howToUse =>
+      'Adja meg a palack tartalmát, a feltöltő gázt és a végnyomást. Elemezze a kész keveréket.';
+
+  @override
+  String get gasBlender_info_transfill_summary =>
+      'Milyen nyomást mutat a két palack, és milyen keverék van a megtöltöttben, miután a gáz átáramlott a tárolópalackból.';
+
+  @override
+  String get gasBlender_info_transfill_background =>
+      'A gáz csak a magasabb nyomás felől áramlik az alacsonyabb felé, ezért a tárolópalack keveréke nem változik. A nyomások a két palack lehűlése után érvényesek; közvetlenül töltés után a megtöltött palack meleg, és többet mutat.';
+
+  @override
+  String get gasBlender_info_transfill_howToUse =>
+      'Adja meg mindkét palack víztérfogatát, nyomását és keverékét. Hagyja őket kiegyenlítődni, vagy növelje a nyomást egy adott értékkel. A következő palackhoz vegye át a tárolónyomást.';
 
   @override
   String get gasCalculators_blender_analyseNote =>

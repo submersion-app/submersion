@@ -831,6 +831,347 @@ add(
     _surface_supply(),
 )
 
+# Nitrox (#6157): what tells a nitrox cylinder apart is the wide band round it
+# that names the gas. Colour is not available to a glyph, so the band is set
+# off by a gap above and below. EAN runs along the cylinder: across it, the
+# letters close up at 24 px. The cylinder is cut into three solids, because a
+# gap as wide as the cylinder would leave hairlines at its edges. Appended
+# last: code points are assigned in declaration order.
+def _between(pts, top, bottom):
+    """The part of a convex outline between two horizontal lines."""
+    for limit, sign in ((top, 1), (bottom, -1)):
+        out = []
+        for (x1, y1), (x2, y2) in zip(pts, pts[1:] + pts[:1]):
+            in1, in2 = sign * (y1 - limit) >= 0, sign * (y2 - limit) >= 0
+            if in1:
+                out.append((x1, y1))
+            if in1 != in2:
+                t = (limit - y1) / (y2 - y1)
+                out.append((x1 + t * (x2 - x1), limit))
+        pts = out
+    return pts
+
+
+def _banded_cylinder(band_top, band_bottom, *lettering):
+    """A cylinder with a wide contents band, and the lettering cut into it."""
+    x, w, top, bottom, gap = 6.25, 11.5, 5.0, 29.0, 1.0
+    body = list(_cylinder_pts(x, top, w, bottom - top))
+    return g(
+        _polys(_valve_pts(x + w / 2, top, 1.0, -1)),
+        poly(_between(body, top, band_top - gap)),         # shoulder
+        poly(_between(body, band_top, band_bottom)),       # band
+        poly(_between(body, band_bottom + gap, bottom)),   # foot
+        *lettering,
+    )
+
+
+def _nitrox():
+    band_top, band_bottom = 9.8, 25.4
+    cw, ch, s, step = 4.0, 6.7, 1.4, 4.8
+    mid, apex, rise = cw / 2, s * 0.55, ch * 0.08
+
+    def turned(index, pts, solid=False):
+        # Drawn upright, turned to read from the foot to the valve.
+        start = band_bottom - 1.0 - index * step
+        return poly(
+            [(12 - ch / 2 + py, start - px) for px, py in pts], solid=solid
+        )
+
+    return _banded_cylinder(
+        band_top, band_bottom,
+        turned(0, [
+            (0, 0), (cw, 0), (cw, s), (s, s), (s, (ch - s) / 2),
+            (cw * 0.9, (ch - s) / 2), (cw * 0.9, (ch + s) / 2),
+            (s, (ch + s) / 2), (s, ch - s), (cw, ch - s), (cw, ch), (0, ch),
+        ]),
+        turned(1, [
+            (0, ch), (mid - apex, 0), (mid + apex, 0), (cw, ch),
+            (cw - s * 1.05, ch), (cw - s * 1.05 - rise, ch * 0.8),
+            (s * 1.05 + rise, ch * 0.8), (s * 1.05, ch),
+        ]),
+        turned(1, [
+            (mid - cw * 0.13, ch * 0.58), (mid + cw * 0.13, ch * 0.58),
+            (mid, ch * 0.3),
+        ], solid=True),
+        turned(2, [
+            (0, ch), (0, 0), (s, 0), (cw - s, ch * 0.6), (cw - s, 0),
+            (cw, 0), (cw, ch), (cw - s, ch), (s, ch * 0.4), (s, ch),
+        ]),
+    )
+
+
+add(
+    "nitrox",
+    "Nitrox",
+    "An upright cylinder with a wide contents band that reads EAN.",
+    _nitrox(),
+)
+
+# Trimix (#6157): the nitrox cylinder with Tx on its band. Two letters are
+# short enough to stand across the cylinder and stay legible at 24 px, so the
+# band is no taller than on a real sticker.
+def _trimix():
+    band_top, band_bottom = 11.2, 22.2
+    tw, xw, ch, s, spacing = 4.9, 4.4, 7.8, 1.6, 0.5
+    xt, d = ch * 0.3, 1.75       # top of the lower-case x, width of its strokes
+    xm, half, waist = (xt + ch) / 2, (ch - xt) / 2, d * 0.64
+    left = 12 - (tw + spacing + xw) / 2
+    top = (band_top + band_bottom - ch) / 2
+
+    def placed(offset, pts):
+        return poly(
+            [(left + offset + px, top + py) for px, py in pts], solid=False
+        )
+
+    return _banded_cylinder(
+        band_top, band_bottom,
+        placed(0, [
+            (0, 0), (tw, 0), (tw, s), ((tw + s) / 2, s), ((tw + s) / 2, ch),
+            ((tw - s) / 2, ch), ((tw - s) / 2, s), (0, s),
+        ]),
+        placed(tw + spacing, [
+            (0, xt), (d, xt), (xw / 2, xm - half * 0.36), (xw - d, xt),
+            (xw, xt), (xw / 2 + waist, xm), (xw, ch), (xw - d, ch),
+            (xw / 2, xm + half * 0.36), (d, ch), (0, ch),
+            (xw / 2 - waist, xm),
+        ]),
+    )
+
+
+add(
+    "trimix",
+    "Trimix",
+    "An upright cylinder with a wide contents band that reads Tx.",
+    _trimix(),
+)
+
+
+# Gas blender (#6157): O2, N2 and He in a cycle of arrows. The gases stand free
+# rather than on discs, which would cost a fifth of their size.
+def _ellipse_pts(cx, cy, rx, ry):
+    return _ring_pts(cx, cy, rx, ry, 0, 360)[:-1]
+
+
+def _ring_pts(cx, cy, rx, ry, start, end, steps=28):
+    """Points on an ellipse; angles in degrees, clockwise from the right."""
+    angles = [
+        math.radians(start + (end - start) * i / steps)
+        for i in range(steps + 1)
+    ]
+    return [(cx + rx * math.cos(a), cy + ry * math.sin(a)) for a in angles]
+
+
+def _letter_o(x, y, w, h, s):
+    cx, cy = x + w / 2, y + h / 2
+    return (
+        poly(_ellipse_pts(cx, cy, w / 2, h / 2))
+        + poly(_ellipse_pts(cx, cy, w / 2 - s, h / 2 - s), solid=False)
+    )
+
+
+def _letter_n(x, y, w, h, s):
+    return poly([
+        (x, y + h), (x, y), (x + s, y), (x + w - s, y + h * 0.6),
+        (x + w - s, y), (x + w, y), (x + w, y + h), (x + w - s, y + h),
+        (x + s, y + h * 0.4), (x + s, y + h),
+    ])
+
+
+def _letter_h(x, y, w, h, s):
+    return (
+        rrect(x, y, s, h, 0)
+        + rrect(x + w - s, y, s, h, 0)
+        + rrect(x + s / 2, y + (h - s) / 2, w - s, s, 0)
+    )
+
+
+def _letter_e(x, y, w, h, s):
+    cx, cy, rx, ry = x + w / 2, y + h / 2, w / 2, h / 2
+    beam = s * 0.84
+    return (
+        # An open ring, from the lower lip round to the crossbar.
+        poly(
+            _ring_pts(cx, cy, rx, ry, 40, 360)
+            + _ring_pts(cx, cy, rx - s, ry - s, 360, 40)
+        )
+        + rrect(x + s / 2, cy - beam / 2, w - s / 2 - 0.15, beam, 0)
+    )
+
+
+def _digit_2(x, y, w, h, s):
+    r = w / 2
+    return poly(
+        _ring_pts(x + r, y + r, r, r, 180, 390, 14)
+        + [
+            (x + s * 1.45, y + h - s), (x + w, y + h - s), (x + w, y + h),
+            (x, y + h), (x, y + h - s * 0.9),
+        ]
+        + _ring_pts(x + r, y + r, r - s, r - s, 390, 180, 14)
+    )
+
+
+def _cycle_arrow(cx, cy, r, start, end):
+    """An arc of radius r with its head at end, both angles in degrees."""
+    width, head, spread = 1.5, 3.0, 4.4
+    neck = end - math.degrees(head / r)
+    shaft = neck + 3  # into the head, so that no hairline opens between them
+
+    def at(radius, degrees):
+        return _ring_pts(cx, cy, radius, radius, degrees, degrees, 1)[0]
+
+    return poly(
+        _ring_pts(cx, cy, r + width / 2, r + width / 2, start, shaft, 16)
+        + _ring_pts(cx, cy, r - width / 2, r - width / 2, shaft, start, 16)
+    ) + poly([at(r - spread / 2, neck), at(r + spread / 2, neck), at(r, end)])
+
+
+def _gas_blender():
+    s, small = 1.6, 1.15
+    return g(
+        # O2 at the top, He and N2 at the lower corners.
+        _letter_o(7.3, 0.0, 5.7, 7.1, s),
+        _digit_2(13.5, 3.5, 3.2, 4.8, small),
+        _letter_h(0.0, 13.0, 5.1, 7.1, s),
+        _letter_e(5.8, 14.8, 4.6, 5.3, s * 0.9),
+        _letter_n(14.4, 13.0, 5.3, 7.1, s),
+        _digit_2(20.2, 16.4, 3.2, 4.8, small),
+        _cycle_arrow(12, 12, 9.3, -44, 0),
+        _cycle_arrow(12, 12.6, 10.4, 68, 112),
+        _cycle_arrow(12, 12, 9.3, 180, 226),
+    )
+
+
+add(
+    "gas_blender",
+    "Gas blender",
+    "O2, N2 and He, joined by arrows into a cycle.",
+    _gas_blender(),
+)
+
+# Planning: the dive planner is a plan sheet with a calculator in front of it,
+# and the sheet alone is the Planning section and a saved plan. The sheet
+# carries a dive profile, which is what makes it a dive plan rather than any
+# document. Appended last: code points are assigned in declaration order.
+def _stroke(points, w, solid=True):
+    """A polyline as one contour, with mitred joins and round caps.
+
+    `bar` segments cannot cut a line out of a solid: where two holes overlap
+    the winding goes to -1, which nonzero fills again.
+    """
+    r = w / 2
+    dirs = []
+    for (x1, y1), (x2, y2) in zip(points, points[1:]):
+        length = math.hypot(x2 - x1, y2 - y1)
+        dirs.append(((x2 - x1) / length, (y2 - y1) / length))
+
+    def side(sign):
+        out = []
+        for i in range(1, len(points) - 1):
+            (ax, ay), (bx, by) = dirs[i - 1], dirs[i]
+            k = sign * r / (1 + ax * bx + ay * by)
+            x, y = points[i]
+            out.append((x - (ay + by) * k, y + (ax + bx) * k))
+        return out
+
+    def cap(point, angle):
+        steps = 12
+        return [
+            (
+                point[0] + r * math.cos(angle - math.pi * i / steps),
+                point[1] + r * math.sin(angle - math.pi * i / steps),
+            )
+            for i in range(steps + 1)
+        ]
+
+    end = math.atan2(dirs[-1][1], dirs[-1][0]) + math.pi / 2
+    start = math.atan2(dirs[0][1], dirs[0][0]) - math.pi / 2
+    return poly(
+        side(1) + cap(points[-1], end) + side(-1)[::-1] + cap(points[0], start),
+        solid,
+    )
+
+
+def _dive_planner():
+    # The sheet, its lower right corner cut back to leave a gap round the
+    # calculator.
+    sheet = (
+        "M4 2H15A2 2 0 0 1 17 4V8.7H13.7A3 3 0 0 0 10.7 11.7V21"
+        "H4A2 2 0 0 1 2 19V4A2 2 0 0 1 4 2Z"
+    )
+    profile = [(4.8, 5.8), (5.8, 11.2), (8.8, 11.2), (10.2, 8), (12, 8), (13.6, 5.8)]
+    return g(
+        sheet,
+        _stroke(profile, 1.6, solid=False),            # dive profile
+        rrect(4.55, 15.15, 4.5, 1.7, 0.85, solid=False),  # line of text
+        rrect(12.5, 10.5, 9.5, 11.5, 1.8),             # calculator
+        rrect(14.2, 12.2, 6.1, 2.3, 0.5, solid=False),  # display
+        *[
+            rrect(x, y, 2.2, 1.6, 0.4, solid=False)    # keys
+            for x in (14.2, 18.1)
+            for y in (16, 18.6)
+        ],
+    )
+
+
+def _dive_plan(outlined):
+    # The outline's frame takes room from the profile, so it is drawn narrower.
+    left, right = (7.7, 16.3) if outlined else (7, 17)
+    profile = [
+        (left, 6.4),
+        (left + 1.1, 12.2),
+        (11.4, 12.2),
+        (13.1, 8.8),
+        (14.8, 8.8),
+        (right, 6.4),
+    ]
+    return g(
+        rrect(4, 2, 16, 20, 2),                        # sheet
+        *([rrect(5.8, 3.8, 12.4, 16.4, 0.6, solid=False)] if outlined else []),
+        _stroke(profile, 1.7, solid=outlined),         # dive profile
+        rrect(left, 15, right - left, 1.6, 0.8, solid=outlined),  # text
+        rrect(left, 17.6, 5.5, 1.6, 0.8, solid=outlined),
+    )
+
+
+def _dive_plans():
+    profile = [(4.4, 10.7), (5.3, 15.2), (7.8, 15.2), (9.1, 12.6), (10.6, 12.6), (12, 10.7)]
+    return g(
+        rrect(2, 7.5, 12.5, 14.5, 1.8),                # front sheet
+        _stroke(profile, 1.5, solid=False),            # dive profile
+        rrect(4.4, 17.9, 7.6, 1.5, 0.75, solid=False),  # line of text
+        _stroke([(6.2, 5.2), (15.8, 5.2), (16.5, 5.5), (16.8, 6.2), (16.8, 18)], 1.6),  # second sheet
+        _stroke([(9.3, 2.1), (18.9, 2.1), (19.6, 2.4), (19.9, 3.1), (19.9, 14.9)], 1.6),  # third sheet
+    )
+
+
+add(
+    "dive_planner",
+    "Dive Planner",
+    "A plan sheet with a dive profile, a pocket calculator in front of it.",
+    _dive_planner(),
+)
+
+add(
+    "dive_plan",
+    "Dive Plan",
+    "The plan sheet alone, with its dive profile and two lines of text.",
+    _dive_plan(outlined=False),
+)
+
+add(
+    "dive_plan_outlined",
+    "Dive Plan (outlined)",
+    "The plan sheet alone, as an outline.",
+    _dive_plan(outlined=True),
+)
+
+add(
+    "dive_plans",
+    "Dive Plans",
+    "Several plan sheets stacked with an offset, the front one whole.",
+    _dive_plans(),
+)
+
 # Private Use Area code points, assigned in declaration order and never
 # renumbered: they are baked into the committed font and into
 # lib/core/icons/submersion_icons.dart.

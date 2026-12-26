@@ -5,7 +5,6 @@ import 'package:submersion/features/gas_calculators/presentation/gas_calculator_
 import 'package:submersion/features/gas_calculators/presentation/pages/gas_calculator_detail_page.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/best_mix_calculator.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/density_calculator.dart';
-import 'package:submersion/features/gas_calculators/presentation/widgets/gas_blender_calculator.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/gas_calculators_summary_widget.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/gas_consumption_calculator.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/icd_calculator.dart';
@@ -48,7 +47,6 @@ void main() {
     'mnd': MndCalculator,
     'icd': IcdCalculator,
     'density': DensityCalculator,
-    'blender': GasBlenderCalculator,
   };
 
   test('the id list and the widget switch cover the same calculators', () {

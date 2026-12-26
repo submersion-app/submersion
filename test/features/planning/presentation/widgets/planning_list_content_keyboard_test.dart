@@ -56,9 +56,9 @@ void main() {
       'weight-calculator',
     ]);
 
-    // Up past the tools: Gas Calculators opens a split view of its own and
-    // the planner is a full page, so both wait too.
-    for (var i = 0; i < 3; i++) {
+    // Up past the tools: Gas blender and Gas Calculators open a split view
+    // of their own and the planner is a full page, so all three wait too.
+    for (var i = 0; i < 4; i++) {
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
       await tester.pumpAndSettle();
     }
