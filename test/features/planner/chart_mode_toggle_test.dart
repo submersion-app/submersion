@@ -113,6 +113,21 @@ void main() {
     expect(tester.widget<PlanChip>(_bailoutChip).emphasized, isFalse);
   });
 
+  testWidgets("it names the bailout's gradient factors where they are not the "
+      "plan's (#5924)", (tester) async {
+    final container = await _mount(tester, const ChartModeToggle());
+    expect(tester.widget<PlanChip>(_bailoutChip).value, isNull);
+
+    final notifier = container.read(divePlanNotifierProvider.notifier);
+    notifier.updateBailoutGradientFactors(100, 100);
+    await tester.pumpAndSettle();
+    expect(tester.widget<PlanChip>(_bailoutChip).value, 'GF 100/100');
+
+    notifier.updateBailoutGradientFactors(null, null);
+    await tester.pumpAndSettle();
+    expect(tester.widget<PlanChip>(_bailoutChip).value, isNull);
+  });
+
   testWidgets('tapping it turns the Bailout view on, and off again', (
     tester,
   ) async {

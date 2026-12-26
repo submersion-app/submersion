@@ -399,7 +399,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 700;
+  static const int currentSchemaVersion = 730;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2362,6 +2362,12 @@ class AppDatabase extends _$AppDatabase {
     // and then 670 as main passed them; numbered 700: main holds 690, and
     // open #6048 claims it too.
     700,
+    // v730: diver_settings.planner_bailout_gf_enabled/low/high and
+    // dive_plans.bailout_gf_low/high, the gradient factors of a loop plan's
+    // open-circuit bailout (issue #5924). Off by default, no backfill; the
+    // floor does not move. Numbered 730: main holds 700, and open pull
+    // requests claim up to 720.
+    730,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

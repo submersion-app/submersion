@@ -323,6 +323,16 @@ class MockSettingsNotifier extends StateNotifier<AppSettings>
     maxO2DepthMeters: maxO2DepthMeters,
   );
   @override
+  Future<void> setPlannerBailoutGradientFactors({
+    required bool enabled,
+    required int low,
+    required int high,
+  }) async => state = state.copyWith(
+    plannerBailoutGfEnabled: enabled,
+    plannerBailoutGfLow: low,
+    plannerBailoutGfHigh: high,
+  );
+  @override
   Future<void> setPlannerHypercapniaConfig({
     required bool enabled,
     required double factor,

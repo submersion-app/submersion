@@ -5,6 +5,7 @@ import 'package:submersion/features/agent_access/data/planning/plan_request.dart
 import 'package:submersion/features/agent_access/data/planning/plan_request_series.dart';
 import 'package:submersion/features/agent_access/data/planning/plan_result_document.dart';
 import 'package:submersion/features/planner/data/services/stored_series_results.dart';
+import 'package:submersion/features/planner/domain/entities/dive_plan.dart';
 import 'package:submersion/features/planner/domain/services/plan_engine.dart';
 
 /// What `compute_plan` returns for each dive (issue #4203).
@@ -245,6 +246,7 @@ void main() {
     });
     // Open circuit: no loop settings.
     expect(settings.containsKey('setpoint_low_bar'), isFalse);
+    expect(settings.containsKey('bailout_gf_low'), isFalse);
   });
 
   test('a loop reports the setpoints it breathes', () {
@@ -277,6 +279,44 @@ void main() {
       'value': config.ccrSetpointSwitchDepth,
       'source': 'settings',
     });
+
+    // The bailout's GF: the diver's own, theirs for a bailout, or the plan's
+    // (issue #5924).
+    final loop = built.stored.dives.single.plan;
+    List<Object?> bailoutGf(DivePlan plan, PlanEngineConfig config) {
+      final own = effectiveSettings(plan, config);
+      return [own['bailout_gf_low'], own['bailout_gf_high']];
+    }
+
+    expect(bailoutGf(loop, config), [
+      {'value': 30, 'source': 'settings'},
+      {'value': 70, 'source': 'settings'},
+    ]);
+    expect(bailoutGf(loop.copyWith(gfLow: 40, gfHigh: 80), config), [
+      {'value': 40, 'source': 'plan'},
+      {'value': 80, 'source': 'plan'},
+    ]);
+    expect(
+      bailoutGf(
+        loop.copyWith(gfLow: 40, bailoutGfHigh: 95),
+        config.copyWith(bailoutGfLow: 90, bailoutGfHigh: 100),
+      ),
+      [
+        {'value': 90, 'source': 'settings'},
+        {'value': 95, 'source': 'plan'},
+      ],
+    );
+    // A low held to the high is the high's value, whoever set the low.
+    expect(
+      bailoutGf(
+        loop.copyWith(bailoutGfHigh: 80),
+        config.copyWith(bailoutGfLow: 100, bailoutGfHigh: 100),
+      ),
+      [
+        {'value': 80, 'source': 'plan'},
+        {'value': 80, 'source': 'plan'},
+      ],
+    );
 
     final own = built.stored.dives.single.plan.copyWith(
       setpointSwitchDepth: 6.0,

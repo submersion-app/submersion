@@ -159,6 +159,7 @@ Future<void> _changeEverySetting(SettingsNotifier n) {
     n.setPlannerSacDeco(16),
     n.setPlannerSacStressedFactor(2.5),
     n.setPlannerBuddyFactor(1.5),
+    n.setPlannerBailoutGradientFactors(enabled: true, low: 80, high: 90),
     n.setPlannerHypercapniaConfig(enabled: true, factor: 3, minutes: 5),
     n.setPlannerProblemSolvingMinutes(4),
     n.setPlannerBestMixEndMeters(25),

@@ -61,6 +61,31 @@ void main() {
       DatabaseService.instance.resetForTesting();
     });
 
+    test('the bailout gradient factors round-trip (#5924)', () async {
+      await repository.createSettingsForDiver('d1');
+      var loaded = (await repository.getSettingsForDiver('d1'))!;
+      expect(loaded.plannerBailoutGfEnabled, isFalse);
+      expect(
+        (loaded.plannerBailoutGfLow, loaded.plannerBailoutGfHigh),
+        (100, 100),
+      );
+
+      await repository.updateSettingsForDiver(
+        'd1',
+        const AppSettings(
+          plannerBailoutGfEnabled: true,
+          plannerBailoutGfLow: 85,
+          plannerBailoutGfHigh: 95,
+        ),
+      );
+      loaded = (await repository.getSettingsForDiver('d1'))!;
+      expect(loaded.plannerBailoutGfEnabled, isTrue);
+      expect(
+        (loaded.plannerBailoutGfLow, loaded.plannerBailoutGfHigh),
+        (85, 95),
+      );
+    });
+
     test('new settings have none', () async {
       await repository.createSettingsForDiver('d1');
       final loaded = await repository.getSettingsForDiver('d1');

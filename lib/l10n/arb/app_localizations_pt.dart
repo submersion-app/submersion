@@ -12754,6 +12754,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get divePlanner_label_gfHigh => 'GF Alto';
 
   @override
+  String get divePlanner_label_bailoutGfHigh => 'GF alto de bailout';
+
+  @override
+  String get divePlanner_label_bailoutGfLow => 'GF baixo de bailout';
+
+  @override
   String get divePlanner_label_gfLow => 'GF Baixo';
 
   @override
@@ -24855,6 +24861,11 @@ class AppLocalizationsPt extends AppLocalizations {
       'Gás de bailout insuficiente para o pior caso';
 
   @override
+  String plannerCanvas_bailout_gradientFactors(int low, int high) {
+    return 'Calculado com GF $low/$high';
+  }
+
+  @override
   String get plannerCanvas_bailout_schedule => 'Plano a partir do pior caso';
 
   @override
@@ -33703,6 +33714,20 @@ class AppLocalizationsPt extends AppLocalizations {
   String settings_decompression_gfValue(Object gfLow, Object gfHigh) {
     return 'GF $gfLow/$gfHigh';
   }
+
+  @override
+  String get settings_decompression_bailoutGf_title => 'GF para o bailout';
+
+  @override
+  String get settings_decompression_bailoutGf_same => 'Igual ao GF normal';
+
+  @override
+  String get settings_decompression_bailoutGf_own =>
+      'GF próprio para o bailout';
+
+  @override
+  String get settings_decompression_bailoutGf_info =>
+      'Para o bailout em circuito aberto dos planos CCR, SCR e pSCR. Um GF mais alto encurta a subida de emergência, mas deixa menos margem contra a doença descompressiva. O mergulho no circuito mantém o seu próprio GF.';
 
   @override
   String get settings_decompression_header_gradientFactors =>

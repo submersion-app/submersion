@@ -12961,6 +12961,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get divePlanner_label_gfHigh => 'GF عالي';
 
   @override
+  String get divePlanner_label_bailoutGfHigh => 'GF المرتفع للطوارئ';
+
+  @override
+  String get divePlanner_label_bailoutGfLow => 'GF المنخفض للطوارئ';
+
+  @override
   String get divePlanner_label_gfLow => 'GF منخفض';
 
   @override
@@ -25313,6 +25319,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'غاز الإنقاذ غير كافٍ لأسوأ حالة';
 
   @override
+  String plannerCanvas_bailout_gradientFactors(int low, int high) {
+    return 'محسوب عند GF $low/$high';
+  }
+
+  @override
   String get plannerCanvas_bailout_schedule => 'الجدول من أسوأ حالة';
 
   @override
@@ -34134,6 +34145,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String settings_decompression_gfValue(Object gfLow, Object gfHigh) {
     return 'GF $gfLow/$gfHigh';
   }
+
+  @override
+  String get settings_decompression_bailoutGf_title => 'GF لصعود الطوارئ';
+
+  @override
+  String get settings_decompression_bailoutGf_same => 'مثل GF العادي';
+
+  @override
+  String get settings_decompression_bailoutGf_own => 'GF خاص بصعود الطوارئ';
+
+  @override
+  String get settings_decompression_bailoutGf_info =>
+      'لصعود الطوارئ بالدائرة المفتوحة في خطط CCR وSCR وpSCR. القيمة الأعلى تقصّر صعود الطوارئ لكنها تترك هامشًا أقل ضد مرض تخفيف الضغط. تحتفظ الغطسة على الدائرة بقيم GF الخاصة بها.';
 
   @override
   String get settings_decompression_header_gradientFactors => 'عوامل التدرج';

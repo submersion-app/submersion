@@ -145,5 +145,9 @@ extension BeforeOpenSettingsColumns on AppDatabase {
     // v700 backstop: diver_settings.auto_assign_site_on_download and
     // use_phone_location_for_site (issue #5967).
     await _assertAutoSiteAssignmentColumns();
+
+    // v730 backstop: the bailout gradient factors on diver_settings and
+    // dive_plans (issue #5924).
+    await _assertBailoutGradientFactorColumns();
   }
 }

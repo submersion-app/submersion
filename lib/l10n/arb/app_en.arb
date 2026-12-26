@@ -7968,6 +7968,8 @@
   "divePlanner_label_empty": "EMPTY",
   "divePlanner_label_gasConsumption": "Gas Consumption",
   "divePlanner_label_gfHigh": "GF High",
+  "divePlanner_label_bailoutGfHigh": "Bailout GF High",
+  "divePlanner_label_bailoutGfLow": "Bailout GF Low",
   "divePlanner_label_gfLow": "GF Low",
   "divePlanner_label_minutesUnit": "min",
   "divePlanner_label_secondsUnit": "s",
@@ -15974,6 +15976,17 @@
     "description": "Navigation label for trips section"
   },
   "plannerCanvas_bailout_insufficient": "Bailout gas insufficient for the worst case",
+  "plannerCanvas_bailout_gradientFactors": "Calculated at GF {low}/{high}",
+  "@plannerCanvas_bailout_gradientFactors": {
+    "placeholders": {
+      "low": {
+        "type": "int"
+      },
+      "high": {
+        "type": "int"
+      }
+    }
+  },
   "plannerCanvas_bailout_schedule": "Schedule from the worst case",
   "plannerCanvas_bailout_required": "Required {liters}",
   "@plannerCanvas_bailout_required": {
@@ -19870,6 +19883,10 @@
   "settings_decompression_dialog_save": "Save",
   "settings_decompression_dialog_title": "Gradient Factors",
   "settings_decompression_gfValue": "GF {gfLow}/{gfHigh}",
+  "settings_decompression_bailoutGf_title": "GF for bailout",
+  "settings_decompression_bailoutGf_same": "Same as the normal GF",
+  "settings_decompression_bailoutGf_own": "Own GF for bailout",
+  "settings_decompression_bailoutGf_info": "For the open-circuit bailout of CCR, SCR and pSCR plans. A higher GF shortens the emergency ascent but leaves less margin against decompression sickness. The dive on the loop keeps its own GF.",
   "settings_decompression_header_gradientFactors": "Gradient Factors",
   "settings_decompression_header_oxygenToxicity": "Oxygen Toxicity",
   "settings_decompression_ppO2LimitsTitle": "ppO2 limits OC",

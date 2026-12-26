@@ -13,6 +13,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/settings/presentation/widgets/bailout_gf_tile.dart';
 import 'package:submersion/features/settings/presentation/widgets/ascent_rate_thresholds_tile.dart';
 import 'package:submersion/features/settings/presentation/widgets/ccr_ascent_stages_tile.dart';
 import 'package:submersion/features/settings/presentation/widgets/ccr_ppo2_limit_dialog.dart';
@@ -61,19 +62,26 @@ class DecompressionSettingsContent extends ConsumerWidget {
           const SizedBox(height: 8),
           ViewOnlyLock(
             child: Card(
-              child: ListTile(
-                leading: const Icon(Icons.timeline),
-                title: Text(
-                  context.l10n.settings_decompression_currentSettings,
-                ),
-                subtitle: Text(
-                  context.l10n.settings_decompression_gfValue(
-                    settings.gfLow,
-                    settings.gfHigh,
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: const Icon(Icons.timeline),
+                    title: Text(
+                      context.l10n.settings_decompression_currentSettings,
+                    ),
+                    subtitle: Text(
+                      context.l10n.settings_decompression_gfValue(
+                        settings.gfLow,
+                        settings.gfHigh,
+                      ),
+                    ),
+                    trailing: const Icon(Icons.edit),
+                    onTap: () =>
+                        _showGradientFactorPicker(context, ref, settings),
                   ),
-                ),
-                trailing: const Icon(Icons.edit),
-                onTap: () => _showGradientFactorPicker(context, ref, settings),
+                  const Divider(height: 1),
+                  const BailoutGfTile(),
+                ],
               ),
             ),
           ),

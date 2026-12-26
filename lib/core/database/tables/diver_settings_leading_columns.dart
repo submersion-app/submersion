@@ -178,6 +178,17 @@ mixin DiverSettingsLeadingColumns on Table {
   // insert names its values; this is the fallback for one that does not.
   IntColumn get gfLow => integer().withDefault(const Constant(50))();
   IntColumn get gfHigh => integer().withDefault(const Constant(85))();
+
+  /// Whether a loop plan's open-circuit bailout has gradient factors of its
+  /// own (v730, issue #5924). Off, it uses the plan's.
+  BoolColumn get plannerBailoutGfEnabled =>
+      boolean().withDefault(const Constant(false))();
+
+  /// The bailout's gradient factors while plannerBailoutGfEnabled is on.
+  IntColumn get plannerBailoutGfLow =>
+      integer().withDefault(const Constant(100))();
+  IntColumn get plannerBailoutGfHigh =>
+      integer().withDefault(const Constant(100))();
   RealColumn get ppO2MaxWorking => real().withDefault(const Constant(1.4))();
   RealColumn get ppO2MaxDeco => real().withDefault(const Constant(1.6))();
   // Per-O2-band deco ppO2 limits (v319, issue #3580): an optional, finer

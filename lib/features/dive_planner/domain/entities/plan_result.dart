@@ -455,6 +455,12 @@ class DivePlanState extends Equatable {
   /// (issue #3552). Mirrors [DivePlan.gfHigh].
   final int? gfHigh;
 
+  /// Gradient factors (0-100) of the open-circuit bailout on a loop plan
+  /// (issue #5924). Null = use the diver's Settings default, resolved by
+  /// `PlanEngineConfig.resolvedFor`.
+  final int? bailoutGfLow;
+  final int? bailoutGfHigh;
+
   /// Surface air consumption rate in L/min. Null = use the diver's Settings
   /// default (issue #3552). Mirrors [DivePlan.sacBottom].
   final double? sacRate;
@@ -732,6 +738,8 @@ class DivePlanState extends Equatable {
     required this.tanks,
     this.gfLow,
     this.gfHigh,
+    this.bailoutGfLow,
+    this.bailoutGfHigh,
     this.sacRate,
     this.sacDeco,
     this.sacStressed,
@@ -843,6 +851,10 @@ class DivePlanState extends Equatable {
     bool clearGfLow = false,
     int? gfHigh,
     bool clearGfHigh = false,
+    int? bailoutGfLow,
+    bool clearBailoutGfLow = false,
+    int? bailoutGfHigh,
+    bool clearBailoutGfHigh = false,
     double? sacRate,
     bool clearSacRate = false,
     double? sacDeco,
@@ -969,6 +981,12 @@ class DivePlanState extends Equatable {
       tanks: tanks ?? this.tanks,
       gfLow: clearGfLow ? null : (gfLow ?? this.gfLow),
       gfHigh: clearGfHigh ? null : (gfHigh ?? this.gfHigh),
+      bailoutGfLow: clearBailoutGfLow
+          ? null
+          : (bailoutGfLow ?? this.bailoutGfLow),
+      bailoutGfHigh: clearBailoutGfHigh
+          ? null
+          : (bailoutGfHigh ?? this.bailoutGfHigh),
       sacRate: clearSacRate ? null : (sacRate ?? this.sacRate),
       sacDeco: clearSacDeco ? null : (sacDeco ?? this.sacDeco),
       sacStressed: clearSacStressed ? null : (sacStressed ?? this.sacStressed),
@@ -1124,6 +1142,8 @@ class DivePlanState extends Equatable {
     tanks,
     gfLow,
     gfHigh,
+    bailoutGfLow,
+    bailoutGfHigh,
     sacRate,
     sacDeco,
     sacStressed,

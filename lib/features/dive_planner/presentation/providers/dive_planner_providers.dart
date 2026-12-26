@@ -776,6 +776,19 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
     );
   }
 
+  /// Update the bailout's own gradient factors (issue #5924). Null clears
+  /// back to the diver's Settings default.
+  void updateBailoutGradientFactors(int? low, int? high) {
+    state = state.copyWith(
+      bailoutGfLow: low,
+      clearBailoutGfLow: low == null,
+      bailoutGfHigh: high,
+      clearBailoutGfHigh: high == null,
+      isDirty: true,
+      updatedAt: DateTime.now(),
+    );
+  }
+
   /// Update SAC rate.
   void updateSacRate(double sacRate) {
     state = state.copyWith(

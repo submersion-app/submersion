@@ -12281,6 +12281,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get divePlanner_label_gfHigh => 'GF High';
 
   @override
+  String get divePlanner_label_bailoutGfHigh => 'ベイルアウトGF High';
+
+  @override
+  String get divePlanner_label_bailoutGfLow => 'ベイルアウトGF Low';
+
+  @override
   String get divePlanner_label_gfLow => 'GF Low';
 
   @override
@@ -23892,6 +23898,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get plannerCanvas_bailout_insufficient => '最悪の場合に対してベイルアウトガスが不足しています';
 
   @override
+  String plannerCanvas_bailout_gradientFactors(int low, int high) {
+    return 'GF $low/$high で計算';
+  }
+
+  @override
   String get plannerCanvas_bailout_schedule => '最悪の場合のスケジュール';
 
   @override
@@ -32217,6 +32228,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String settings_decompression_gfValue(Object gfLow, Object gfHigh) {
     return 'GF $gfLow/$gfHigh';
   }
+
+  @override
+  String get settings_decompression_bailoutGf_title => 'ベイルアウトのGF';
+
+  @override
+  String get settings_decompression_bailoutGf_same => '通常のGFと同じ';
+
+  @override
+  String get settings_decompression_bailoutGf_own => 'ベイルアウト専用のGF';
+
+  @override
+  String get settings_decompression_bailoutGf_info =>
+      'CCR、SCR、pSCRプランのオープンサーキット・ベイルアウトに使います。GFを高くすると緊急浮上は短くなりますが、減圧症に対する余裕は小さくなります。ループでのダイビングは元のGFのままです。';
 
   @override
   String get settings_decompression_header_gradientFactors => 'グラディエントファクター';
