@@ -7396,6 +7396,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveCenters_label_website => '网站';
 
   @override
+  String get diveCenters_label_whatsapp => 'WhatsApp';
+
+  @override
+  String get diveCenters_whatsapp_hint => '请包含国家/地区代码，例如 +62';
+
+  @override
+  String get diveCenters_whatsapp_sameAsPhone => '与电话相同';
+
+  @override
+  String get diveCenters_whatsapp_needsCountryCode =>
+      'WhatsApp 需要包含国家/地区代码的完整号码，例如 +62 812 3456 7890';
+
+  @override
   String get diveCenters_label_permanentlyClosed => '已永久关闭';
 
   @override
@@ -8976,6 +8989,17 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String diveLog_edit_saveAsSetDialog_error(Object error) {
     return '创建套装出错：$error';
+  }
+
+  @override
+  String diveLog_edit_saveAsSetDialog_leftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件不属于您的装备不会包含在内。',
+      one: '1 件不属于您的装备不会包含在内。',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -12934,6 +12958,48 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveSites_edit_gps_pickFromMap => '选择从地图';
 
   @override
+  String get diveSites_edit_gps_fromSsi => '从 SSI 获取';
+
+  @override
+  String get diveSites_ssiFill_title => '从 SSI 填写';
+
+  @override
+  String get diveSites_ssiFill_field => '链接或潜水点 ID';
+
+  @override
+  String get diveSites_ssiFill_hint =>
+      '请粘贴该潜水点在 scubago.com（SSI 的潜水点查询网站）上的页面链接，或链接末尾的编号。';
+
+  @override
+  String get diveSites_ssiFill_submit => '填写';
+
+  @override
+  String get diveSites_ssiFill_reading => '正在从 SSI 读取页面';
+
+  @override
+  String get diveSites_ssiFill_notALink => '这不是 SSI 潜水点的链接或编号';
+
+  @override
+  String get diveSites_ssiFill_notFound => 'SSI 没有该编号的潜水点';
+
+  @override
+  String get diveSites_ssiFill_failed => '无法从 SSI 读取页面';
+
+  @override
+  String diveSites_ssiFill_filled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已填写 $count 项信息',
+      one: '已填写 1 项信息',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_ssiFill_nothingToFill => '没有新的信息可填写';
+
+  @override
   String get diveSites_edit_gps_lookupFromCoordinates => '根据坐标查找';
 
   @override
@@ -15073,7 +15139,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enum_equipmentStatus_spare => '备用';
 
   @override
-  String get enum_equipmentStatus_rental => '租用';
+  String get enum_equipmentStatus_rental => '非自有';
 
   @override
   String get enum_equipmentStatus_wanted => '想要';
@@ -16335,6 +16401,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String gearPassport_scan_notOwned(String name) {
+    return '$name 的状态为非自有';
+  }
+
+  @override
   String gearPassport_scan_retired(String name) {
     return '$name 的状态为已退役';
   }
@@ -17039,6 +17110,26 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipment_detail_markPurchased => '标记为已购买';
 
   @override
+  String get equipment_detail_ownItNow => '现在归我了';
+
+  @override
+  String equipment_notOwned_from(String name) {
+    return '来自 $name';
+  }
+
+  @override
+  String get equipment_notOwned_addTitle => '添加不属于您的装备';
+
+  @override
+  String get equipment_notOwned_addToDive => '添加到潜水';
+
+  @override
+  String get equipment_notOwned_addFailed => '无法添加装备。请重试。';
+
+  @override
+  String get equipment_notOwned_typeValidation => '请选择类型';
+
+  @override
   String get equipment_detail_serialNumberLabel => '序列编号';
 
   @override
@@ -17627,8 +17718,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipment_edit_statusLabel => '状态';
 
   @override
-  String get equipment_edit_statusRentalHelper =>
-      '你潜水时使用但不属于你的装备。它没有维护倒计时、位置和购买信息。';
+  String get equipment_edit_statusRentalHelper => '它没有维护倒计时、位置和购买信息。';
+
+  @override
+  String get equipment_edit_keepWithMyGear => '与我的装备放在一起';
+
+  @override
+  String get equipment_edit_keepWithMyGear_caption =>
+      '显示在你的装备列表、套装和旅行中。关闭后，仅在记录潜水时提供。';
 
   @override
   String get equipment_edit_tagsLabel => '标签';
@@ -20569,6 +20666,102 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get marineLife_speciesPage_manageCatalogTooltip => '管理目录';
+
+  @override
+  String get marineLife_coverFolder_title => '从文件夹设置封面';
+
+  @override
+  String marineLife_coverFolder_ready(int count) {
+    return '可以设置（$count）';
+  }
+
+  @override
+  String marineLife_coverFolder_covered(int count) {
+    return '已有图片（$count）';
+  }
+
+  @override
+  String marineLife_coverFolder_unmatched(int count) {
+    return '未匹配到物种（$count）';
+  }
+
+  @override
+  String marineLife_coverFolder_set(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '设置 $count 个封面',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marineLife_coverFolder_setting(int done, int total) {
+    return '已设置 $done 个，共 $total 个';
+  }
+
+  @override
+  String marineLife_coverFolder_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已设置 $count 个封面',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marineLife_coverFolder_failed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个文件无法使用',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get marineLife_coverFolder_missing => '无法打开该文件';
+
+  @override
+  String get marineLife_coverFolder_refused => '无法设置封面';
+
+  @override
+  String get marineLife_coverFolder_changed => '此列表生成后，该物种的封面已更改。请重新选择文件夹以查看。';
+
+  @override
+  String get marineLife_coverFolder_noPhotos => '此文件夹中没有照片';
+
+  @override
+  String get marineLife_coverFolder_unreadable => '无法读取此文件夹';
+
+  @override
+  String marineLife_coverFolder_partial(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '仅读取了前 $countString 个照片和视频。其余文件请选择较小的文件夹。';
+  }
+
+  @override
+  String get marineLife_coverFolder_noMatch => '没有文件名包含物种的学名';
+
+  @override
+  String get marineLife_coverFolder_rule =>
+      '请在文件名中写入学名，例如 Octopus vulgaris.jpg';
+
+  @override
+  String get marineLife_coverFolder_choose => '选择文件夹';
+
+  @override
+  String get marineLife_coverFolder_another => '选择其他文件夹';
+
+  @override
+  String get marineLife_coverFolder_current => '当前图片';
+
+  @override
+  String get marineLife_coverFolder_replacement => '新图片';
 
   @override
   String get marineLife_speciesPage_sortTooltip => '排序';
@@ -38338,6 +38531,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trips_list_inProgress => '进行中';
 
   @override
+  String trips_list_currentSection(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '当前旅行',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trips_list_pastSection => '过往旅行';
 
   @override
@@ -45003,6 +45206,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get attrLabel_ownership_end_date => '不再拥有日期';
 
   @override
+  String get attrLabel_borrowed_from => '来自';
+
+  @override
   String get attrLabel_rechargeable => '可充电';
 
   @override
@@ -50192,6 +50398,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enum_diveCenterField_phone => '电话';
 
   @override
+  String get enum_diveCenterField_whatsapp => 'WhatsApp';
+
+  @override
   String get enum_diveCenterField_email => '电子邮件';
 
   @override
@@ -50235,6 +50444,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get enum_diveCenterField_phone_short => '电话';
+
+  @override
+  String get enum_diveCenterField_whatsapp_short => 'WhatsApp';
 
   @override
   String get enum_diveCenterField_email_short => '邮箱';
@@ -55175,6 +55387,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_cache_cardTitle => '缓存管理';
 
   @override
+  String get media_cache_cardDescription =>
+      '从 URL、清单订阅源和 Synology 共享加载的图像。旧条目会在一段时间后自动删除，因此这里无需设置大小。';
+
+  @override
   String get media_cache_clearAction => '清除缓存';
 
   @override
@@ -56960,6 +57176,16 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String divePlanner_quickPlan_range(int min, int max, String unit) {
+    return '$min 至 $max $unit';
+  }
+
+  @override
+  String divePlanner_quickPlan_outOfRange(int min, int max, String unit) {
+    return '快捷计划可接受 $min 至 $max $unit';
+  }
+
+  @override
   String get divePlanner_quickPlan_timeLabel => '时间：';
 
   @override
@@ -56974,7 +57200,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewSemantics(Object depth, int minutes) {
-    return '计划预览：下降至 $depth，底部时间 $minutes 分钟（含下降），上升并做安全停留';
+    return '计划预览：下降至 $depth，底部时间 $minutes 分钟（含下降），上升和停留由计算得出';
   }
 
   @override
@@ -56991,7 +57217,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get divePlanner_quickPlan_previewAscent => '上升并做安全停留';
+  String get divePlanner_quickPlan_previewAscent => '上升和停留由计算得出';
 
   @override
   String get divePlanner_quickPlan_create => '创建';
@@ -59926,13 +60152,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_mediaCache_memory_subtitle =>
-      '为图库和全屏查看器保留在内存中的已解码图像。立即生效，仅限此设备。';
+      '为图库和全屏查看器保留在内存中的已解码图像。立即生效，仅限此设备。关闭应用时清空。';
 
   @override
   String get settings_mediaCache_disk_title => '缩略图磁盘缓存';
 
   @override
-  String get settings_mediaCache_disk_subtitle => '保存在此设备上的缩略图。原始文件和压缩副本不计入。';
+  String get settings_mediaCache_disk_subtitle =>
+      '保存在此设备上的缩略图。原始文件、压缩副本以及来自 Synology 等网络来源的图像不计入；网络图像在“网络来源”下有单独的缓存。';
 
   @override
   String get settings_mediaCache_disk_empty => '清空缓存';
@@ -59942,6 +60169,26 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_mediaCache_disk_emptyFailed => '无法清空缩略图缓存';
+
+  @override
+  String get settings_mediaCache_disk_partlyEmptied => '部分缩略图仍在使用中，无法删除。请稍后重试。';
+
+  @override
+  String settings_mediaCache_inUse(String size) {
+    return '已使用：$size';
+  }
+
+  @override
+  String settings_mediaCache_disk_emptiedFreed(String size) {
+    return '缩略图缓存已清空，释放了 $size';
+  }
+
+  @override
+  String get settings_mediaCache_storageUsage_title => '查看完整存储使用情况';
+
+  @override
+  String get settings_mediaCache_storageUsage_subtitle =>
+      '原始文件、压缩副本、网络图像以及此设备上的其他所有内容';
 
   @override
   String get media_status_transferFailed => '上传失败';
@@ -64538,6 +64785,48 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get rules_picker_appendDescription => '追加到描述';
+
+  @override
+  String get rules_pickerGroup_lists => '列表';
+
+  @override
+  String get rules_pickerGroup_diveStats => '潜水与统计';
+
+  @override
+  String get rules_pickerGroup_organization => '组织';
+
+  @override
+  String get rules_pickerGroup_waterConditions => '水域与条件';
+
+  @override
+  String get rules_pickerGroup_weather => '天气';
+
+  @override
+  String get rules_pickerGroup_decoComputer => '减压与潜水电脑';
+
+  @override
+  String get rules_pickerGroup_rebreather => '潜水模式与循环呼吸器';
+
+  @override
+  String get rules_pickerGroup_equipment => '装备';
+
+  @override
+  String get rules_pickerGroup_notes => '备注';
+
+  @override
+  String get rules_pickerGroup_location => '位置';
+
+  @override
+  String get rules_pickerGroup_site => '潜点';
+
+  @override
+  String get rules_pickerGroup_accessSafety => '交通与安全';
+
+  @override
+  String get rules_pickerGroup_description => '描述';
+
+  @override
+  String get rules_picker_noMatch => '没有匹配的操作';
 
   @override
   String get rules_actionEditor_value => '值';
@@ -71887,6 +72176,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lakeMap_lakes_title => '3D湖泊';
 
   @override
+  String lakeMap_lakes_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个湖泊',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lakeMap_action_home => '返回初始视图';
 
   @override
@@ -71920,6 +72219,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get lakeMap_error_noPack => '没有可用的湖泊数据。';
+
+  @override
+  String get lakeMap_pack_loading => '正在加载湖泊数据…';
+
+  @override
+  String get lakeMap_pack_loadFailed => '无法加载湖泊数据。请检查网络连接后重试。';
 
   @override
   String get lakeMap_error_unsupported => '此设备无法显示3D湖泊地图。';
@@ -72003,6 +72308,23 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get lakeMap_action_sites => '前往潜水点';
+
+  @override
+  String get lakeMap_sources_title => '数据来源';
+
+  @override
+  String get lakeMap_sources_show => '显示数据来源';
+
+  @override
+  String lakeMap_sources_licence(String licence) {
+    return '许可：$licence';
+  }
+
+  @override
+  String get lakeMap_sources_dataset => '数据集';
+
+  @override
+  String get lakeMap_sources_linkFailed => '无法打开链接。';
 
   @override
   String get buddies_list_groupBy_none => '无';
@@ -72352,6 +72674,51 @@ class AppLocalizationsZh extends AppLocalizations {
   String get training_flags_beachPurple_where => '美国';
 
   @override
+  String get settings_synology_title => 'Synology Photos';
+
+  @override
+  String get settings_synology_subtitle => '将 Synology NAS 上的共享相册关联到潜水';
+
+  @override
+  String get settings_synology_description =>
+      'Submersion 会关联在潜水期间拍摄的 Synology Photos 共享相册中的照片和视频。照片保留在你的 NAS 上。同时出现在多个相册中的照片只显示一次。';
+
+  @override
+  String get settings_synology_howToTitle => '如何共享相册';
+
+  @override
+  String get settings_synology_howToSteps =>
+      '在 Synology Photos 中打开相册，选择“共享”，开启共享链接并复制。密码为可选项。带标签筛选的相册（例如“潜水”）会自动收录新照片。';
+
+  @override
+  String get settings_synology_albumsTitle => '共享相册';
+
+  @override
+  String get settings_synology_emptyTitle => '尚无共享相册';
+
+  @override
+  String get settings_synology_emptySubtitle => '使用共享链接添加相册。';
+
+  @override
+  String get settings_synology_addAlbum => '添加相册';
+
+  @override
+  String get media_synologyAdd_title => '添加共享相册';
+
+  @override
+  String get media_synologyAdd_linkLabel => '共享链接';
+
+  @override
+  String get media_synologyAdd_idle => '粘贴相册的共享链接并读取。';
+
+  @override
+  String get media_synologyAdd_read => '读取';
+
+  @override
+  String get media_synologyAdd_notAShare =>
+      '这不是 Synology Photos 共享链接。请在 Synology Photos 的“共享”中复制相册链接。';
+
+  @override
   String get diveDay_title => '潜水日';
 
   @override
@@ -72568,6 +72935,63 @@ class AppLocalizationsZh extends AppLocalizations {
   String divePlanner_segmentList_setpointChange(String setpoint) {
     return '设定点切换至 $setpoint bar';
   }
+
+  @override
+  String get ccrAscentStages_title => '上升时的设定点切换';
+
+  @override
+  String get ccrAscentStages_setpoint => '设定点';
+
+  @override
+  String get ccrAscentStages_depth => '深度';
+
+  @override
+  String get ccrAscentStages_add => '添加切换';
+
+  @override
+  String get ccrAscentStages_remove => '移除切换';
+
+  @override
+  String get ccrAscentStages_duplicateDepth => '未使用：另一个切换使用相同深度';
+
+  @override
+  String ccrAscentStages_item(String setpoint, String depth) {
+    return '从 $depth 起 $setpoint bar';
+  }
+
+  @override
+  String get ccrAscentStages_none => '无：上升时保持上方的设定点';
+
+  @override
+  String get ccrAscentStages_offNote => '此计划的上升中没有设定点切换';
+
+  @override
+  String get ccrAscentStages_info =>
+      '在上升时分阶段提高设定点：从每个深度往上，回路保持该设定点，直到下一个切换接替。计划会使用这些设置，除非它设定了自己的切换。';
+
+  @override
+  String plannerCanvas_issue_setpointStageAboveReach(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return '设定点 $setpoint bar 在 $depth 无法达到：回路在该处最多提供 $bound bar';
+  }
+
+  @override
+  String plannerCanvas_issue_setpointStageBelowDiluent(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return '设定点 $setpoint bar 低于稀释气在 $depth 单独提供的 $bound bar';
+  }
+
+  @override
+  String get settings_conflict_field_ccrAscentSetpointStages => '上升时的设定点切换';
+
+  @override
+  String get settings_conflict_field_ascentSetpointStages => '上升时的设定点切换';
 
   @override
   String get problemReport_title => '报告问题';

@@ -89,9 +89,6 @@ class ProfileEvent extends Equatable {
   /// Whether this is a warning-level event
   bool get isWarning => severity == EventSeverity.warning;
 
-  /// Whether this is an alert-level event
-  bool get isAlert => severity == EventSeverity.alert;
-
   /// Whether this event has associated data value
   bool get hasValue => value != null;
 

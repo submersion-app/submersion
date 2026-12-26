@@ -457,6 +457,7 @@ CREATE TABLE dive_centers (
   longitude REAL,
   country TEXT,
   phone TEXT,
+  whatsapp TEXT,          -- number or link, as typed (v650)
   email TEXT,
   website TEXT,
   affiliations TEXT,

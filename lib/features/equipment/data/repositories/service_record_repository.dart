@@ -247,25 +247,6 @@ class ServiceRecordRepository {
     return results.map(_mapCustomRowToServiceRecord).toList();
   }
 
-  /// Get all overdue service records
-  Future<List<domain.ServiceRecord>> getOverdueServices() async {
-    final now = DateTime.now().millisecondsSinceEpoch;
-
-    final results = await _db
-        .customSelect(
-          '''
-      SELECT * FROM service_records
-      WHERE next_service_due IS NOT NULL
-        AND next_service_due < ?
-      ORDER BY next_service_due ASC
-    ''',
-          variables: [Variable.withInt(now)],
-        )
-        .get();
-
-    return results.map(_mapCustomRowToServiceRecord).toList();
-  }
-
   /// Get service record count for an equipment item
   Future<int> getRecordCount(String equipmentId) async {
     final result = await _db

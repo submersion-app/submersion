@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
+import 'package:submersion/core/deco/entities/setpoint_stage.dart';
 import 'package:submersion/core/deco/schedule_policy.dart' show AirBreakPolicy;
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -337,15 +338,6 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
   void updateName(String name) {
     state = state.copyWith(
       name: name,
-      isDirty: true,
-      updatedAt: DateTime.now(),
-    );
-  }
-
-  /// Update plan notes.
-  void updateNotes(String notes) {
-    state = state.copyWith(
-      notes: notes,
       isDirty: true,
       updatedAt: DateTime.now(),
     );
@@ -1104,6 +1096,18 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
     );
   }
 
+  /// Set the plan's own ascent setpoint stages (issue #5923), in the order
+  /// the diver has them; the engine reads them deepest first. Null returns
+  /// the plan to the diver's Settings, an empty list turns them off.
+  void updateAscentSetpointStages(List<SetpointStage>? stages) {
+    state = state.copyWith(
+      ascentSetpointStages: stages == null ? null : List.unmodifiable(stages),
+      clearAscentSetpointStages: stages == null,
+      isDirty: true,
+      updatedAt: DateTime.now(),
+    );
+  }
+
   /// Update the plan's own semi-closed loop flow (issue #4660), surface
   /// L/min; only supplied values change, and a clear flag returns that field
   /// to following the diver's Settings default.
@@ -1469,20 +1473,9 @@ final planResultsProvider = Provider<PlanResult>((ref) {
   );
 });
 
-/// Provider for generated profile points (for charting).
-final planProfilePointsProvider = Provider<List<DiveProfilePoint>>((ref) {
-  final state = ref.watch(divePlanNotifierProvider);
-  final calculator = ref.watch(planCalculatorServiceProvider);
-
-  return calculator.generateProfilePoints(state.segments);
-});
-
 // ============================================================================
 // Selection/UI State Providers
 // ============================================================================
 
 /// Currently selected segment for editing.
 final selectedSegmentIdProvider = StateProvider<String?>((ref) => null);
-
-/// Whether the simple plan dialog is shown.
-final showSimplePlanDialogProvider = StateProvider<bool>((ref) => false);

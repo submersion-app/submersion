@@ -61,6 +61,7 @@ backup". What actually leaves the device:
 |---|---|---|
 | Google Drive, Dropbox, S3-compatible storage (user's own account) | Encrypted sync and backup envelopes | User enables sync or takes a backup |
 | `nominatim.openstreetmap.org` | Dive site coordinates, for reverse geocoding; a dive center's name, city and country, to find its details | User geocodes a site, or taps Search for details on a dive center |
+| `www.scubago.com` | The number of one SSI dive site, as the user entered it | User taps Fill in From SSI on a dive site |
 | `tile.openstreetmap.org`, `tile.opentopomap.org`, `server.arcgisonline.com`, `data.geo.admin.ch` | Map tile requests, which imply the viewed area | User opens a map |
 | `connectapi.garmin.com`, `sso.garmin.com` | Garmin account credentials via Garmin's own OAuth, then dive downloads | User connects Garmin Connect |
 | `lr.adobe.io`, `ims-na1.adobelogin.com` | Adobe account OAuth, then photo library queries | User connects Lightroom |
@@ -1044,6 +1045,7 @@ dive site's coordinates to any of these:
 |---|---|
 | `nominatim.openstreetmap.org` | Reverse and forward geocoding, and Search for details on a dive center, which sends its name, city and country |
 | `raw.githubusercontent.com` | Receives no coordinates: which server the Nominatim lookups above go to (`nominatim_host.dart`), asked before one, at most once an hour |
+| `www.scubago.com` | Receives no coordinates: From SSI on a dive site, which asks for one SSI dive site's public page by its number (`ssi_site_fetch_service.dart`) |
 | `tile.openstreetmap.org`, `tile.opentopomap.org`, `server.arcgisonline.com`, `data.geo.admin.ch` | Map tiles, which imply the viewed area |
 | `archive-api.open-meteo.com` | Historical weather for a dive's date and place |
 | `api.open-meteo.com` | Elevation lookup, and the forecast on a dive site's page |

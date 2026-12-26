@@ -399,7 +399,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 620;
+  static const int currentSchemaVersion = 670;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -660,7 +660,20 @@ class AppDatabase extends _$AppDatabase {
   /// numbers on every device. Peers below 590 are held until they update.
   /// Their own payloads still arrive here and decode cleanly: a missing key
   /// keeps this device's numbers, or is none for a center new here.
-  static const int minimumCompatibleSchemaVersion = 590;
+  ///
+  /// Raised 590 -> 640 by courses without dates (#5677): v640 makes the
+  /// synced course start date nullable. A peer below 640 still requires it,
+  /// so storing a planned course without a date fails there. Those peers are
+  /// held until they update. Their own payloads still arrive here and decode
+  /// cleanly: they always carry a date.
+  ///
+  /// Raised 640 -> 650 by a dive center's WhatsApp number (#5660): v650 adds
+  /// the synced column dive_centers.whatsapp, where null is none. A peer
+  /// below 650 would drop it and later erase it on every device, as with
+  /// the affiliation numbers above, so it is held until it updates. Its own
+  /// payloads still arrive here and decode cleanly: a missing key keeps this
+  /// device's number.
+  static const int minimumCompatibleSchemaVersion = 650;
 
   /// Every schema version that has a migration block in onUpgrade.
   /// Used to calculate progress step counts. When adding a new migration,
@@ -2242,8 +2255,7 @@ class AppDatabase extends _$AppDatabase {
     462,
     // v465: the device-local open_check table, what launch remembers about
     // the last full check (issue #6053). Never synced, so the floor does not
-    // move. Numbered 465: open #6014, #6043, #6045 and #6048 claim 463 and
-    // #6018 464.
+    // move. Numbered 465: main reached it before the queued changes below.
     465,
     // v468: media_diver_dismissals.video_position_ms, a dismissed diver's
     // moment in a video (issue #5887). A nullable column; the floor does
@@ -2314,6 +2326,21 @@ class AppDatabase extends _$AppDatabase {
     // (#5959, #5913, #6087, #6118); numbered 620: main holds 610, and no
     // open work claims a number above it.
     620,
+    // v640: courses may be planned before their start date is known
+    // (issue #5677). The start date becomes nullable, and the floor moves to
+    // it. Renumbered from 541 as main passed it: a database past a rung
+    // never runs it. Numbered 640: main holds 620, and open #5975 claims 630.
+    640,
+    // v650: dive_centers.whatsapp, a center's WhatsApp number (issue #5660).
+    // A synced column, and the floor moves to it. Numbered 650: main holds
+    // 640, and open #5975 claims 630.
+    650,
+    // v670: diver_settings.ccr_ascent_setpoint_stages and
+    // dive_plans.ascent_setpoint_stages, CCR ascent setpoint stages (issue
+    // #5923). Nullable columns an older peer omits, so the floor does not
+    // move. Renumbered from 464 as main passed it; numbered 670: main holds
+    // 650, and open pull requests claim up to 660.
+    670,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

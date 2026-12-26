@@ -3681,21 +3681,6 @@ class DiveMatchResult {
     this.depthDifferenceMeters,
   });
 
-  /// Time difference as Duration
-  Duration get timeDifference => Duration(milliseconds: timeDifferenceMs);
-
   /// Whether this is a high-confidence match (score >= 0.8)
   bool get isHighConfidence => score >= 0.8;
-
-  /// Whether this is a likely match (score >= 0.6)
-  bool get isLikelyMatch => score >= 0.6;
-
-  /// Human-readable confidence level
-  String get confidenceLevel {
-    if (score >= 0.9) return 'Exact';
-    if (score >= 0.8) return 'Very Likely';
-    if (score >= 0.6) return 'Likely';
-    if (score >= 0.5) return 'Possible';
-    return 'Unlikely';
-  }
 }

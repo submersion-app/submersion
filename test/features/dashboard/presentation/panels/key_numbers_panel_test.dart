@@ -12,6 +12,7 @@ import 'package:submersion/features/dashboard/presentation/providers/home_panel_
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_charts.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/home_tile_charts.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -25,6 +26,9 @@ final _full = HomeKeyNumbers(
   divesThisYear: 47,
   timeThisYearSeconds: 41 * 3600,
   monthlySeries: const [2, 0, 4, 9, 3, 0, 5, 2, 7, 1, 3, 11],
+  runtimeSeries: const [3000, 2400, 3300, 2900, 3100],
+  depthSeries: const [18, 30, 22, 42.1, 12],
+  recentDays: [for (var i = 0; i < 30; i++) i == 17 ? 2 : 0],
   daysSinceLastDive: 12,
   lastDiveId: 'd412',
   lastDiveTitle: 'Salt Pier',
@@ -48,6 +52,21 @@ final _full = HomeKeyNumbers(
   species: 143,
   newSpeciesThisYear: 12,
 );
+
+/// The tile titled [title], and the graphic it draws.
+Finder _tile(String title) =>
+    find.ancestor(of: find.text(title), matching: find.byType(HomePanel));
+
+final _graphics = find.byWidgetPredicate(
+  (w) =>
+      w is HomeSparkline ||
+      w is HomeBars ||
+      w is HomeDayStrip ||
+      w is HomeTrack,
+);
+
+Finder _graphicIn(String title) =>
+    find.descendant(of: _tile(title), matching: _graphics);
 
 Future<void> _pump(
   WidgetTester tester, {
@@ -430,7 +449,7 @@ void main() {
     expect(nav.location, '/dives');
   });
 
-  group('trend line lies inside the tile\'s content area', () {
+  group('a graphic lies inside the tile\'s content area', () {
     const sparse = HomeKeyNumbers(
       careerDives: 36,
       careerTimeSeconds: 74000,
@@ -459,9 +478,8 @@ void main() {
               },
             ),
           );
-          final sparks = find.byType(HomeSparkline);
-          expect(sparks, findsWidgets);
-          for (final element in sparks.evaluate()) {
+          expect(_graphics, findsWidgets);
+          for (final element in _graphics.evaluate()) {
             final spark = tester.getRect(find.byWidget(element.widget));
             final panel = tester.getRect(
               find
@@ -523,17 +541,18 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('the panel is three short rows tall', (tester) async {
+    testWidgets('the panel is as tall as its three rows', (tester) async {
       await _pump(tester, width: 390, settings: five);
       final context = tester.element(find.byType(KeyNumbersPanel));
-      final short = homeRowHeight(HomePanelHeight.short, context);
+      final headline = tester.getSize(_tile('Dives')).height;
+      final pair = tester.getSize(_tile('Species')).height;
       expect(
         KeyNumbersPanel.heightFor(context, HomeWidthTier.phone, 5),
-        3 * short + 2 * 8,
+        headline + 2 * pair + 2 * 8,
       );
       expect(
         KeyNumbersPanel.heightFor(context, HomeWidthTier.phone, 4),
-        2 * short + 8,
+        2 * pair + 8,
       );
     });
 
@@ -652,30 +671,190 @@ void main() {
     });
   });
 
-  testWidgets('two months of dives draw no Dives line', (tester) async {
+  // Issue #6165: every tile was as tall as a tile with a line under its
+  // text, and only the gas tile drew one.
+  group('no tile keeps an empty band under its text', () {
+    for (final width in [390.0, 800.0, 1280.0]) {
+      for (final scale in [1.0, 1.3, 1.6, 2.0]) {
+        testWidgets('at width $width, text scale $scale', (tester) async {
+          await _pump(tester, width: width, textScale: scale);
+          for (final (title, comparison) in [
+            ('Dives', '+47 this year'),
+            ('Time under', '+41 h this year'),
+            ('Species', '+12 this year'),
+          ]) {
+            final tile = tester.getRect(_tile(title));
+            final text = tester.getRect(find.text(comparison));
+            // The panel's bottom padding is 10; the row's height is whole
+            // pixels, so it can be up to one more.
+            expect(tile.bottom - text.bottom, greaterThanOrEqualTo(10));
+            expect(tile.bottom - text.bottom, lessThanOrEqualTo(11.01));
+          }
+        });
+      }
+    }
+  });
+
+  testWidgets('every tile draws a graphic beside its number', (tester) async {
+    await _pump(
+      tester,
+      // Eight tiles in the test font, whose every glyph is an em wide.
+      width: 2400,
+      settings: const AppSettings(hiddenHomeKeyNumbers: {}),
+    );
+    for (final (title, value) in [
+      ('Dives', '412'),
+      ('Time under', '386 h'),
+      ('Last dive', '12 days'),
+      ('Avg RMV', '14.2 L/min'),
+      ('Deepest this year', '42.1 m'),
+      ('Species', '143'),
+      ('Next trip', '23 days'),
+      ('Avg depth', '21 m'),
+    ]) {
+      expect(_graphicIn(title), findsOneWidget, reason: title);
+      final graphic = tester.getRect(_graphicIn(title));
+      final number = tester.getRect(
+        find.descendant(of: _tile(title), matching: find.text(value)),
+      );
+      expect(graphic.left, greaterThan(number.right), reason: title);
+      expect(graphic.top, greaterThanOrEqualTo(number.top - 1), reason: title);
+      expect(
+        graphic.bottom,
+        lessThanOrEqualTo(number.bottom + 1),
+        reason: title,
+      );
+    }
+  });
+
+  testWidgets('a headline keeps its whole width for its site and date', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      width: 390,
+      settings: AppSettings(
+        hiddenHomeKeyNumbers: {
+          for (final t in HomeKeyNumber.values)
+            if (t != HomeKeyNumber.lastDive) t.name,
+        },
+      ),
+      numbers: HomeKeyNumbers(
+        careerDives: 30,
+        careerTimeSeconds: 30 * 3600,
+        daysSinceLastDive: 12,
+        lastDiveId: 'd30',
+        lastDiveTitle: 'Bull Shark Point',
+        recentDays: _full.recentDays,
+      ),
+    );
+    final tile = tester.getRect(_tile('Last dive'));
+    final graphic = tester.getRect(_graphicIn('Last dive'));
+    // Beside the number and out to the tile's edge, over the line of text.
+    expect(graphic.right, tile.right - 10);
+    expect(graphic.width, greaterThan(160));
+    expect(
+      tester.getRect(find.text('Bull Shark Point')).top,
+      greaterThanOrEqualTo(graphic.bottom),
+    );
+  });
+
+  testWidgets('a wide tile keeps its graphic small', (tester) async {
+    await _pump(
+      tester,
+      width: 1600,
+      numbers: const HomeKeyNumbers(
+        careerDives: 9,
+        careerTimeSeconds: 9 * 3000,
+        runtimeSeries: [3000, 2400],
+      ),
+    );
+    final graphic = tester.getRect(_graphicIn('Time under'));
+    expect(graphic.width, 160);
+    expect(graphic.right, tester.getRect(_tile('Time under')).right - 10);
+  });
+
+  testWidgets('in a right-to-left language the graphic sits left of the '
+      'number', (tester) async {
+    await pumpPanel(
+      tester,
+      const KeyNumbersPanel(),
+      width: 1280,
+      locale: const Locale('he'),
+      overrides: [homeKeyNumbersProvider.overrideWith((ref) async => _full)],
+    );
+    final graphic = tester.getRect(find.byType(HomeBars).first);
+    expect(graphic.right, lessThan(tester.getRect(find.text('412')).left));
+  });
+
+  testWidgets('a number that leaves too little room drops its graphic', (
+    tester,
+  ) async {
+    await _pump(tester, width: 320, textScale: 2);
+    expect(_graphicIn('Avg RMV'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('dives in a single month still draw the Dives bars', (
+    tester,
+  ) async {
     await _pump(
       tester,
       width: 1280,
       numbers: const HomeKeyNumbers(
         careerDives: 6,
         careerTimeSeconds: 6 * 3000,
-        monthlySeries: [0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 2, 0],
+        monthlySeries: [0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0],
       ),
     );
-    expect(find.byType(HomeSparkline), findsNothing);
+    expect(tester.widget<HomeBars>(_graphicIn('Dives')).markEmpty, isTrue);
   });
 
-  testWidgets('three months of dives draw the Dives line', (tester) async {
+  testWidgets('no dives in the last twelve months draw no Dives bars', (
+    tester,
+  ) async {
     await _pump(
       tester,
       width: 1280,
       numbers: const HomeKeyNumbers(
-        careerDives: 7,
-        careerTimeSeconds: 7 * 3000,
-        monthlySeries: [0, 0, 0, 0, 0, 0, 0, 1, 4, 0, 2, 0],
+        careerDives: 6,
+        careerTimeSeconds: 6 * 3000,
+        monthlySeries: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
       ),
     );
-    expect(find.byType(HomeSparkline), findsOneWidget);
+    expect(_graphics, findsNothing);
+  });
+
+  testWidgets('one dive draws no bars, and a few keep to their own width', (
+    tester,
+  ) async {
+    HomeKeyNumbers withRuntimes(List<double> runtimes) => HomeKeyNumbers(
+      careerDives: runtimes.length,
+      careerTimeSeconds: 3000,
+      runtimeSeries: runtimes,
+    );
+    await _pump(tester, width: 1280, numbers: withRuntimes(const [3000]));
+    expect(_graphicIn('Time under'), findsNothing);
+
+    await tester.pumpWidget(const SizedBox());
+    await _pump(tester, width: 1280, numbers: withRuntimes(const [3000, 2400]));
+    // Two dives take two of the twelve places, at the newest end.
+    expect(tester.widget<HomeBars>(_graphicIn('Time under')).values, [
+      for (var i = 0; i < 10; i++) 0,
+      3000,
+      2400,
+    ]);
+  });
+
+  testWidgets('depth bars hang down from the surface', (tester) async {
+    await _pump(
+      tester,
+      width: 1600,
+      settings: const AppSettings(hiddenHomeKeyNumbers: {}),
+    );
+    for (final title in ['Deepest this year', 'Avg depth']) {
+      expect(tester.widget<HomeBars>(_graphicIn(title)).hanging, isTrue);
+    }
   });
 
   // Every phone tile count, small and large text: the row the panel is

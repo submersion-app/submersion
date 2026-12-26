@@ -134,7 +134,7 @@ class _TripChecklistsPanelState extends ConsumerState<TripChecklistsPanel>
                   : null;
               final available = {
                 for (final item in inventory ?? const <EquipmentItem>[])
-                  if (!item.isWanted) item.id: item,
+                  if (!item.isOutsideKit) item.id: item,
               };
               return _buildList(
                 context,
@@ -277,7 +277,7 @@ class _TripChecklistsPanelState extends ConsumerState<TripChecklistsPanel>
       if (gear == null) return;
       final available = [
         for (final equipment in inventory)
-          if (equipment.id == gearId && !equipment.isWanted) equipment,
+          if (equipment.id == gearId && !equipment.isOutsideKit) equipment,
       ];
       if (session.isDisposed || available.isEmpty) return;
       if (isDone) {

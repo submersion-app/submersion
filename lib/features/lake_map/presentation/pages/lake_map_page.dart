@@ -10,6 +10,7 @@ import 'package:submersion/features/lake_map/application/lake_tile_providers.dar
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_pack_coverage.dart';
 import 'package:submersion/features/lake_map/domain/terrain/lake_terrain_look.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
@@ -21,6 +22,8 @@ import 'package:submersion/features/lake_map/presentation/widgets/lake_map_legen
 import 'package:submersion/features/lake_map/presentation/widgets/lake_site_list_sheet.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_site_marker.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_message.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_tile_activity.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_pack_pending_message.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -49,6 +52,9 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
   /// over with fresh readers and no backoff.
   int _attempt = 0;
 
+  /// Whether the view is still bringing in tiles (issue #6036).
+  final ValueNotifier<bool> _tilesLoading = ValueNotifier(false);
+
   /// The site last flown to from the list, highlighted like the focus site.
   String? _pickedSiteId;
 
@@ -56,6 +62,7 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
   void dispose() {
     _home.dispose();
     _fly.dispose();
+    _tilesLoading.dispose();
     super.dispose();
   }
 
@@ -147,7 +154,12 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
         },
       );
     }
-    return const Center(child: CircularProgressIndicator());
+    // The lake waits for the lake pack on a first start (issue #6036).
+    return const LakePackPendingMessage(
+      // A failed load shows as this page's own error, with its retry.
+      offerRetry: false,
+      child: Center(child: CircularProgressIndicator()),
+    );
   }
 
   Widget _body(
@@ -157,14 +169,14 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
     LakePackManifest? manifest,
   ) {
     // A copy downloaded for offline use is read instead of the published
-    // archive, whatever its revision, and drawn with its own box, zoom range
-    // and water level. Waited for: the view would read over the network
-    // first, or start over and lose the camera once the copy is known.
+    // archive, whatever its revision (see [lakeToDraw]). Waited for: the view
+    // would read over the network first, or start over and lose the camera
+    // once the copy is known.
     final copy = ref.watch(offlineLakeCopyProvider(water.id));
     if (!copy.hasSettled) {
       return const Center(child: CircularProgressIndicator());
     }
-    final read = copy.value?.waters.single ?? water;
+    final read = lakeToDraw(water, copy.value);
     final controls = ref.watch(lakeMapControlsNotifierProvider);
     final focusSiteId = widget.focusSiteId;
     LakeSiteOverlay? focus;
@@ -219,13 +231,14 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
       children: [
         LakeTerrainView(
           key: ValueKey(
-            'lakeTerrain_${water.id}_${read.asset.sha256}_${exaggeration}_'
-            '$_attempt',
+            'lakeTerrain_${water.id}_${LakePackCoverage.revisionOf(read)}_'
+            '${exaggeration}_$_attempt',
           ),
           water: read,
           readTile: (z, x, y) => repository.tile(read, z, x, y),
           rejectTile: (z, x, y) => repository.forget(read, z, x, y),
           pool: ref.read(lakeMeshPoolProvider.future),
+          tilesLoading: _tilesLoading,
           controls: controls,
           markers: markers,
           paths: focus?.paths ?? const [],
@@ -253,6 +266,9 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
           const Center(child: CircularProgressIndicator()),
         if (_status == LakeViewStatus.unsupported)
           LakeMapMessage(text: context.l10n.lakeMap_error_unsupported),
+        // Over the blank scene too. No retry: the tiles did answer.
+        if (_status == LakeViewStatus.empty)
+          LakeMapMessage(text: context.l10n.lakeMap_error_noPack, opaque: true),
         // Over the blank scene, which keeps retrying underneath and takes
         // the message away when a tile arrives.
         if (_status == LakeViewStatus.failed)
@@ -264,8 +280,8 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
             }),
             opaque: true,
           ),
-        // Both let touches and the wheel through to the terrain: there is
-        // nothing to tap on them, and a drag may well start there.
+        // Both let drags and the wheel through to the terrain, which may well
+        // start there; a tap on the credit opens its sources (issue #6003).
         if (_status == LakeViewStatus.ready) ...[
           Positioned(
             right: Spacing.s8,
@@ -275,9 +291,17 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
               child: SafeArea(
                 left: false,
                 bottom: false,
-                child: LakeMapLegend(
-                  deepestMeters: look.legendDeepestMeters,
-                  bands: look.rampBands,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    LakeTileActivity(loading: _tilesLoading),
+                    const SizedBox(width: Spacing.s8),
+                    LakeMapLegend(
+                      deepestMeters: look.legendDeepestMeters,
+                      bands: look.rampBands,
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -288,21 +312,19 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
             left: Spacing.s8,
             right: Spacing.s8,
             bottom: Spacing.s8,
-            child: IgnorePointer(
-              child: SafeArea(
-                child: Align(
-                  alignment: Alignment.bottomLeft,
-                  heightFactor: 1,
-                  child: LakeMapAttribution(
-                    sources: lakeCreditOf(
-                      water,
-                      published: manifest,
-                      copy: copy.value,
-                    ),
-                    imageryCredit: look.wantsImagery
-                        ? imagery?.attribution
-                        : null,
+            child: SafeArea(
+              child: Align(
+                alignment: Alignment.bottomLeft,
+                heightFactor: 1,
+                child: LakeMapAttribution(
+                  sources: lakeCreditOf(
+                    water,
+                    published: manifest,
+                    copy: copy.value,
                   ),
+                  imageryCredit: look.wantsImagery
+                      ? imagery?.attribution
+                      : null,
                 ),
               ),
             ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_set.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_set_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -10,21 +11,31 @@ import 'package:submersion/shared/widgets/markdown_notes/markdown_notes_field.da
 /// an equipment set of the active diver's, at once: a set is a record of
 /// its own. Shared by the dive form and the dive page's Equipment card,
 /// where it outlives a cancelled sitting (issue #4527).
+///
+/// A set is of the diver's kit, so the caller leaves rentals not kept with
+/// their gear out of [topLevelIds] (issue #3326) and passes how many as
+/// [leftOut].
 void showSaveGearAsSetDialog(
   BuildContext context, {
   required List<String> topLevelIds,
+  int leftOut = 0,
 }) {
   showDialog<void>(
     context: context,
-    builder: (context) => _SaveGearAsSetDialog(topLevelIds: topLevelIds),
+    builder: (context) =>
+        _SaveGearAsSetDialog(topLevelIds: topLevelIds, leftOut: leftOut),
   );
 }
 
 /// The dialog itself: it owns its text fields, which go with it.
 class _SaveGearAsSetDialog extends ConsumerStatefulWidget {
-  const _SaveGearAsSetDialog({required this.topLevelIds});
+  const _SaveGearAsSetDialog({
+    required this.topLevelIds,
+    required this.leftOut,
+  });
 
   final List<String> topLevelIds;
+  final int leftOut;
 
   @override
   ConsumerState<_SaveGearAsSetDialog> createState() =>
@@ -106,6 +117,15 @@ class _SaveGearAsSetDialogState extends ConsumerState<_SaveGearAsSetDialog> {
             ),
             style: Theme.of(context).textTheme.bodyMedium,
           ),
+          if (widget.leftOut > 0) ...[
+            const SizedBox(height: Spacing.s8),
+            Text(
+              context.l10n.diveLog_edit_saveAsSetDialog_leftOut(widget.leftOut),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
           const SizedBox(height: 16),
           TextField(
             controller: _nameController,

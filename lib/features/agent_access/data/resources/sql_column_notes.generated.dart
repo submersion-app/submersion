@@ -76,7 +76,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'instructor_number': 'Instructor cert number',
     'location': 'Dive center/shop',
     'name': 'e.g., "Advanced Open Water Diver"',
-    'start_date': 'Unix timestamp',
+    'start_date': 'Null until the diver knows when the course will happen',
   },
   'custom_certification_agencies': {
     'color_argb': 'Primary e-card colour (ARGB)',
@@ -127,6 +127,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'stamp_svg': 'the center\'s stamp, a one-colour SVG document written by the stamp vectorizer, at most 64 KB',
     'state_province': 'State, province, or region',
     'street': 'Street address',
+    'whatsapp': 'the center\'s WhatsApp number or link, as typed',
   },
   'dive_computer_connections': {
     'address': 'Device-local: this device\'s BLE identifier or USB port',
@@ -225,6 +226,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'air_breaks_explicitly_off': 'True = no air breaks for this plan regardless of the diver\'s Settings default',
     'annotations_json': 'Notes pinned to points of the profile',
     'ascent_rate': 'Null = use the diver\'s Settings default',
+    'ascent_setpoint_stages': 'The setpoints the loop rises to on the ascent, each from its own depth up: a JSON list of `{"depthM", "setpointBar"}`',
     'descent_rate': 'Null = use the diver\'s Settings default',
     'deviation_depth_delta': 'Contingency config (Phase 5 UI)',
     'dive_name': 'The dive\'s own name within its series ("Dive 2", "Night dive")',
@@ -372,6 +374,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'card_color_attribute': 'Card coloring settings',
     'card_photo_overlay_dark': 'Opacity (0..1) of the black overlay over a dive card\'s photo on the dark theme',
     'card_photo_overlay_light': 'Opacity (0..1) of the white overlay over a dive card\'s photo on the light theme',
+    'ccr_ascent_setpoint_stages': 'The setpoints a CCR plan\'s loop rises to on the ascent, each from its own depth up: a JSON list of `{"depthM", "setpointBar"}`',
     'ccr_setpoint_low': 'CCR ppO2 limits: the diver\'s default setpoints and the ppO2 a diluent may reach on a flush, which sets its MOD',
     'ccr_setpoint_switch_depth': 'The depth (m) a CCR plan switches from the low to the high setpoint, unless the plan sets its own depth or switches it off',
     'certification_list_view_mode': 'the certification and course list view modes, which were in-memory only and reset on every restart',

@@ -218,6 +218,25 @@ void main() {
     expect(onTheDay, contains('In Progress'));
   });
 
+  test(
+    'the status of a course with no dates is Not Dated Yet (#5677)',
+    () async {
+      final text = await exportText(
+        [],
+        of: course.clearCompletionDate().copyWith(startDate: null),
+      );
+      expect(text, contains('Not Dated Yet'));
+      expect(text, isNot(contains('In Progress')));
+    },
+  );
+
+  test('a completed course with no start prints Not set beside Start Date '
+      '(#5677)', () async {
+    final text = await exportText([], of: course.copyWith(startDate: null));
+    expect(text, contains('Not set'));
+    expect(text, isNot(contains('Dates not set')));
+  });
+
   test('Total Minutes sums runtime, not bottom time', () async {
     final text = await exportText([
       trainingDive(

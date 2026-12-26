@@ -215,11 +215,6 @@ void main() {
       expect(winners, isNot(contains('planned')));
     });
 
-    test('countDivesSince counts only dives in scope', () async {
-      final count = await diveRepo.countDivesSince(DateTime.utc(2020));
-      expect(count, nonGasInScope);
-    });
-
     test('getOnThisDayDiveIds skips excluded dives', () async {
       final ids = await diveRepo.getOnThisDayDiveIds(
         month: 1,

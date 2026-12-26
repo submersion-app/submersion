@@ -29,10 +29,11 @@ The sections below list what each card holds.
 
 ### Location (GPS coordinates)
 
-Two quick-capture buttons are provided:
+Three quick-capture buttons are provided:
 
 - **Use My Location** reads the device GPS and fills in latitude and longitude. On mobile, if permission is denied, a snackbar links directly to app settings. When the device returns a location, country and region are reverse-geocoded and pre-filled if those fields are still blank.
 - **Pick from Map** opens a full-screen interactive map where you tap to drop a pin. Country and region are reverse-geocoded from the pin position and pre-filled if still blank.
+- **From SSI** fills the site from its page on [scubago.com](https://www.scubago.com/en/search?area=Divesite), SSI's dive site locator. Paste a link to the site's page there, or the number at the end of that link, and tap **Fill**. The site's name, coordinates and **Website** are filled in where they are still blank, and the place names are then looked up from those coordinates. Nothing you have typed is replaced: a site that already has coordinates keeps them. A message says how many details were filled, with **Undo**. SSI's description and photos are not copied. This button is not in the web app.
 
 You can also type decimal latitude and longitude directly. Coordinates are validated on save (latitude −90 to 90, longitude −180 to 180).
 
@@ -189,7 +190,7 @@ For lakes in the app's lake data (the Swiss lakes from swisstopo's swissBATHY3D,
 
 **Opening it:**
 
-- On the dive sites map, the cube button in the toolbar opens **Lakes in 3D**, a list of the lakes; pick one.
+- On the dive sites map, the cube button in the toolbar opens **Lakes in 3D**, the lakes grouped by country. Every country starts folded; tap one to show its lakes, and it stays open the next time. Pick a lake.
 - From zoom 10, each lake on the dive sites map is outlined. Tap the water to get a **<lake> in 3D** button.
 - On a site in such a lake, the site's 3D seascape is drawn from the same data, and **Open in the 3D lake map** expands it to full screen, starting at that site and showing its dive paths.
 

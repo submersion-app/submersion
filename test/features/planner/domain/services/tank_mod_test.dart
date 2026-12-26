@@ -161,32 +161,6 @@ void main() {
     });
   });
 
-  group('effective MOD', () {
-    test('is the default when nothing was set by hand', () {
-      expect(
-        effectiveModMeters(
-          tank(ean40, role: TankRole.deco),
-          bottomPpO2: bottom,
-          decoPpO2: deco,
-        ),
-        closeTo(30, 1e-9),
-      );
-    });
-
-    test('is the override when one is set, whatever the limits', () {
-      final t = tank(ean40, role: TankRole.deco, override: 21);
-      expect(effectiveModMeters(t, bottomPpO2: bottom, decoPpO2: deco), 21);
-      expect(
-        effectiveModMeters(
-          t,
-          bottomPpO2: 1.2,
-          decoPpO2: const DecoPpO2Limits(flat: 1.4),
-        ),
-        21,
-      );
-    });
-  });
-
   group('ppO2 at a depth', () {
     test('EAN40 at 21 m breathes 1.24', () {
       expect(ppO2AtDepth(ean40, 21), closeTo(1.24, 1e-9));

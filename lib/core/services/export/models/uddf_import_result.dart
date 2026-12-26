@@ -210,39 +210,4 @@ class UddfImportResult {
     if (diveRef == null) return const [];
     return byDiveRef[diveRef] ?? byDiveRef['dive_$diveRef'] ?? const [];
   }
-
-  /// Returns a copy with [sourceFileName] replaced.
-  UddfImportResult copyWithSourceFileName(String? sourceFileName) {
-    return UddfImportResult(
-      dives: dives,
-      sites: sites,
-      equipment: equipment,
-      buddies: buddies,
-      certifications: certifications,
-      diveCenters: diveCenters,
-      species: species,
-      sightings: sightings,
-      serviceRecords: serviceRecords,
-      settings: settings,
-      owner: owner,
-      trips: trips,
-      tags: tags,
-      customDiveTypes: customDiveTypes,
-      customDiveRoles: customDiveRoles,
-      customSiteTypes: customSiteTypes,
-      siteTypeDiveTypes: siteTypeDiveTypes,
-      serviceKinds: serviceKinds,
-      diveComputers: diveComputers,
-      equipmentSets: equipmentSets,
-      courses: courses,
-      fills: fills,
-      currencyRules: currencyRules,
-      currencyPrefs: currencyPrefs,
-      currencyEvents: currencyEvents,
-      sourceFileName: sourceFileName,
-      dataSourcesByDiveRef: dataSourcesByDiveRef,
-      unpairedDumps: unpairedDumps,
-      divesMissingSite: divesMissingSite,
-    );
-  }
 }
