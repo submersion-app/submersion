@@ -44281,6 +44281,8 @@
   "@lakeMap_action_open": {"description": "Dive sites map: tooltip of the button opening the list of lakes in the 3D lake map"},
   "lakeMap_lakes_title": "Lakes in 3D",
   "@lakeMap_lakes_title": {"description": "Title of the list of lake pack lakes that open in the 3D lake map"},
+  "lakeMap_lakes_count": "{count, plural, =1{1 lake} other{{count} lakes}}",
+  "@lakeMap_lakes_count": {"description": "Lake list of the 3D lake map: number of lakes in a country group, shown at the end of its header", "placeholders": {"count": {"type": "int"}}},
   "lakeMap_action_home": "Back to the start view",
   "@lakeMap_action_home": {"description": "3D lake map: tooltip of the button returning the camera to its start pose"},
   "lakeMap_controls_title": "Controls",

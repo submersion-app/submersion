@@ -22061,6 +22061,7 @@
   "lakeMap_title": "3D-Seekarte",
   "lakeMap_action_open": "3D-Seekarte",
   "lakeMap_lakes_title": "Seen in 3D",
+  "lakeMap_lakes_count": "{count, plural, =1{1 See} other{{count} Seen}}",
   "lakeMap_action_home": "Zurück zur Startansicht",
   "lakeMap_controls_title": "Steuerung",
   "lakeMap_controls_help": "Ein Finger schaut sich um, Zusammenziehen oder Spreizen zoomt zu den Fingern hin, zwei Finger ziehen die Karte und Drehen mit zwei Fingern dreht sie. Mit der Maus schaut die linke Taste sich um, das Rad zoomt und die mittlere Taste zieht die Karte; W, A, S, D, Q und E fliegen.",

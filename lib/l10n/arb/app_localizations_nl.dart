@@ -76519,6 +76519,17 @@ class AppLocalizationsNl extends AppLocalizations {
   String get lakeMap_lakes_title => 'Meren in 3D';
 
   @override
+  String lakeMap_lakes_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count meren',
+      one: '1 meer',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lakeMap_action_home => 'Terug naar het startbeeld';
 
   @override

@@ -76986,6 +76986,17 @@ class AppLocalizationsIt extends AppLocalizations {
   String get lakeMap_lakes_title => 'Laghi in 3D';
 
   @override
+  String lakeMap_lakes_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count laghi',
+      one: '1 lago',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lakeMap_action_home => 'Torna alla vista iniziale';
 
   @override

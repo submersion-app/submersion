@@ -40,6 +40,7 @@ Map<String, Object?> _water(LakeWater water) => {
   'id': water.id,
   'name': water.name,
   'country': water.country,
+  if (water.otherCountries.isNotEmpty) 'countries': water.countries,
   'sourceId': water.sourceId,
   'shoreSourceId': ?water.shoreSourceId,
   'bbox': [

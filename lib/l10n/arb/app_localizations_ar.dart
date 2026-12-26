@@ -78274,6 +78274,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lakeMap_lakes_title => 'البحيرات ثلاثية الأبعاد';
 
   @override
+  String lakeMap_lakes_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count بحيرة',
+      many: '$count بحيرة',
+      few: '$count بحيرات',
+      two: 'بحيرتان',
+      one: 'بحيرة واحدة',
+      zero: 'لا بحيرات',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lakeMap_action_home => 'العودة إلى العرض الأولي';
 
   @override

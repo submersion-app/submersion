@@ -119320,6 +119320,12 @@ abstract class AppLocalizations {
   /// **'Lakes in 3D'**
   String get lakeMap_lakes_title;
 
+  /// Lake list of the 3D lake map: number of lakes in a country group, shown at the end of its header
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 lake} other{{count} lakes}}'**
+  String lakeMap_lakes_count(int count);
+
   /// 3D lake map: tooltip of the button returning the camera to its start pose
   ///
   /// In en, this message translates to:

@@ -21936,6 +21936,7 @@
   "lakeMap_title": "Carte 3D du lac",
   "lakeMap_action_open": "Carte 3D du lac",
   "lakeMap_lakes_title": "Lacs en 3D",
+  "lakeMap_lakes_count": "{count, plural, =1{{count} lac} other{{count} lacs}}",
   "lakeMap_action_home": "Revenir à la vue de départ",
   "lakeMap_controls_title": "Commandes",
   "lakeMap_controls_help": "Un doigt regarde autour, un pincement zoome vers les doigts, deux doigts déplacent la carte et tourner deux doigts la fait pivoter. À la souris, le bouton gauche regarde autour, la molette zoome et le bouton du milieu déplace la carte ; W, A, S, D, Q et E font voler.",

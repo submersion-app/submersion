@@ -72115,6 +72115,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lakeMap_lakes_title => '3D湖泊';
 
   @override
+  String lakeMap_lakes_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个湖泊',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lakeMap_action_home => '返回初始视图';
 
   @override

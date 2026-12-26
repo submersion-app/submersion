@@ -73729,6 +73729,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get lakeMap_lakes_title => '3Dで見る湖';
 
   @override
+  String lakeMap_lakes_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countか所の湖',
+      one: '1か所の湖',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lakeMap_action_home => '開始ビューに戻る';
 
   @override

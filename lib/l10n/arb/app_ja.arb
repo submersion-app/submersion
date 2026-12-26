@@ -21935,6 +21935,7 @@
   "lakeMap_title": "3D湖マップ",
   "lakeMap_action_open": "3D湖マップ",
   "lakeMap_lakes_title": "3Dで見る湖",
+  "lakeMap_lakes_count": "{count, plural, =1{1か所の湖} other{{count}か所の湖}}",
   "lakeMap_action_home": "開始ビューに戻る",
   "lakeMap_controls_title": "操作",
   "lakeMap_controls_help": "1本指で見回し、ピンチで指の方向へズーム、2本指でマップをドラッグ、2本指を回すとマップが回転します。マウスでは左ボタンで見回し、ホイールでズーム、中ボタンでマップをドラッグします。W、A、S、D、Q、Eで飛行します。",

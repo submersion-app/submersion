@@ -76479,6 +76479,17 @@ class AppLocalizationsHu extends AppLocalizations {
   String get lakeMap_lakes_title => 'Tavak 3D-ben';
 
   @override
+  String lakeMap_lakes_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tó',
+      one: '1 tó',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lakeMap_action_home => 'Vissza a kezdő nézethez';
 
   @override
