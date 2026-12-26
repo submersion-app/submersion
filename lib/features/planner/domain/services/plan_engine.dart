@@ -24,6 +24,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/services/deco_zone_entry.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/planner/domain/entities/segment_phase.dart';
+import 'package:submersion/features/planner/domain/entities/plan_tissue_profile.dart';
 import 'package:submersion/features/planner/domain/services/air_break_runs.dart';
 import 'package:submersion/features/planner/domain/services/ascent_line_folding.dart';
 import 'package:submersion/features/planner/domain/services/diluent_switch_time.dart';
@@ -1149,6 +1150,7 @@ class PlanEngine {
     final esotSteps = <RuntimeIncrement>[];
     var maxPpO2 = 0.0;
     int? ndlAtBottom;
+    PlanTissueSample? bottom;
     var authoredDecoSeconds = 0;
     final maxDepth = plan.maxDepth;
     final segmentOutcomes = <SegmentOutcome>[];
@@ -1251,6 +1253,7 @@ class PlanEngine {
       // declared bottom type, which this depth test already subsumed.
       if (leg.endDepth >= maxDepth - 0.1) {
         ndlAtBottom = ndl;
+        bottom = (seconds: runtime, depth: leg.endDepth, state: state);
       }
       if (leg.phase == SegmentPhase.stop) {
         authoredDecoSeconds += leg.durationSeconds;
@@ -1306,7 +1309,7 @@ class PlanEngine {
     // The same replay walks the authored legs at that resolution, so it is
     // also where a leg that takes the diver above the ceiling shows up, and
     // it ends at the surface, so its last state is the surfaced tissue.
-    final (:trace, :decoZone, :breaches, :surfaced) = _ceilingTrace(
+    final (:trace, :decoZone, :breaches, :surfaced, :samples) = _ceilingTrace(
       model,
       plan,
       legs,
@@ -1448,6 +1451,15 @@ class PlanEngine {
       endTissue: state as BuhlmannState,
       tissueTimeline: timeline,
       surfacedTissue: surfaced,
+      tissueProfile: bottom == null || maxDepth <= 0
+          ? null
+          : PlanTissueProfile(
+              samples: List.unmodifiable(samples),
+              bottom: bottom,
+              environment: environment,
+              gfLow: config.gfLow / 100,
+              gfHigh: config.gfHigh / 100,
+            ),
       ceilingTrace: trace,
       decoZoneTrace: decoZone,
       ascentStartSeconds: planAscentStartSeconds(legs),
@@ -1502,6 +1514,7 @@ class PlanEngine {
     List<DecoZoneSample> decoZone,
     Iterable<_CeilingBreach> breaches,
     BuhlmannState surfaced,
+    List<PlanTissueSample> samples,
   })
   _ceilingTrace(
     DecoModel model,
@@ -1518,7 +1531,10 @@ class PlanEngine {
     // into (a rate-split travel and hold, the two sides of a setpoint switch)
     // report as that one segment.
     final breaches = <String, _CeilingBreach>{};
-    var traceState = initialState;
+    final samples = <PlanTissueSample>[
+      (seconds: 0, depth: 0.0, state: initialState as BuhlmannState),
+    ];
+    TissueState traceState = initialState;
     var runtime = 0;
 
     void sampleLeg(
@@ -1568,6 +1584,11 @@ class PlanEngine {
         final ceiling = owesDeco ? model.ceilingMeters(traceState) : 0.0;
         if (elapsed % ceilingSampleSeconds == 0 || elapsed == durationSeconds) {
           trace.add((runtime, ceiling));
+          samples.add((
+            seconds: runtime,
+            depth: legEnd,
+            state: traceState as BuhlmannState,
+          ));
           decoZone.add((
             seconds: runtime,
             depthMeters: legEnd,
@@ -1693,6 +1714,7 @@ class PlanEngine {
       decoZone: decoZoneWhenOwed(decoZone, trace),
       breaches: breaches.values,
       surfaced: traceState as BuhlmannState,
+      samples: samples,
     );
   }
 

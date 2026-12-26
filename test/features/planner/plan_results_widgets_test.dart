@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/tissue_pressure_bar_chart.dart';
+import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
+    as domain;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/map_style.dart';
@@ -104,6 +108,56 @@ Widget _outcomeHarness(PlanOutcome outcome) => testApp(
 );
 
 void main() {
+  for (final mode in [domain.PlanMode.oc, domain.PlanMode.ccr]) {
+    testWidgets(
+      'Results follows the $mode tissue profile and resets to bottom',
+      (tester) async {
+        await tester.pumpWidget(
+          _harness(PlanResultsSheet(controller: ScrollController())),
+        );
+        final sheet = find.byType(PlanResultsSheet);
+        final bars = find.byType(TissuePressureBarChart);
+        expect(bars, findsNothing);
+        final scope = ProviderScope.containerOf(tester.element(sheet));
+        if (mode == domain.PlanMode.ccr) {
+          scope.read(divePlanNotifierProvider.notifier).updateMode(mode);
+        }
+        await _seedDecoPlan(tester, sheet);
+        final plan = scope.read(activePlanOutcomeProvider);
+        TissuePressureBarChart chart() =>
+            tester.widget<TissuePressureBarChart>(bars);
+        final bottom = chart().status;
+        expect(bottom.currentDepthMeters, 45);
+        expect(bottom.compartments, plan.endTissue.compartments);
+        expect(bottom.compartments, hasLength(16));
+        expect(find.text('GF99'), findsOneWidget);
+        expect(find.text('SURFGF'), findsOneWidget);
+        expect(find.text('${bottom.surfGf.toStringAsFixed(0)}%'), findsWidgets);
+        expect(chart().leadingIndex, bottom.gf99LeadingCompartmentNumber - 1);
+        Future<void> scrub(double? seconds) async {
+          scope.read(scrubTimeProvider.notifier).state = seconds;
+          await tester.pump();
+        }
+
+        await scrub(0);
+        expect(chart().status.currentDepthMeters, 0);
+        expect(chart().status.gf99, 0);
+        await scrub(plan.tissueProfile!.bottom.seconds.toDouble());
+        expect(chart().status.compartments, bottom.compartments);
+        await scrub(61);
+        expect(chart().status.currentDepthMeters, inExclusiveRange(0, 45));
+        await scrub(plan.runtimeSeconds.toDouble());
+        final surface = chart().status;
+        expect(surface.compartments, plan.surfacedTissue.compartments);
+        expect(surface.gf99, surface.surfGf);
+        expect(surface.gf99, greaterThan(0));
+        expect(find.text('${surface.gf99.toStringAsFixed(0)}%'), findsWidgets);
+        await scrub(null);
+        expect(chart().status.compartments, bottom.compartments);
+      },
+    );
+  }
+
   testWidgets('gas row shows used and end liters/pressure readings', (
     tester,
   ) async {
