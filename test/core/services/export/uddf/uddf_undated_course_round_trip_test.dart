@@ -44,7 +44,7 @@ void main() {
       repositories: buildRepositories(),
       diverId: diverId,
     );
-    return (await CourseRepository().getCoursesForDiver(diverId)).single;
+    return (await CourseRepository().getAllCourses(diverId: diverId)).single;
   }
 
   test('the export marks a course with no start date', () async {
@@ -113,7 +113,7 @@ void main() {
         diverId: diverId,
       );
 
-      final restored = await CourseRepository().getCoursesForDiver(diverId);
+      final restored = await CourseRepository().getAllCourses(diverId: diverId);
       expect(restored.single.startDate, start);
     });
   }
