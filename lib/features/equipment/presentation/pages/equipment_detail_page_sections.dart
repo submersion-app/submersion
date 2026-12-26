@@ -157,56 +157,64 @@ extension _EquipmentDetailSections on _EquipmentDetailContent {
                     _buildDetailRow(context, label, units.formatDate(end)),
               if (host != null)
                 InstalledInRow(part: equipment, host: host, units: units),
-              diveCountAsync.when(
-                data: (count) => _buildCountLinkRow(
-                  context,
-                  label: context.l10n.equipment_detail_divesLabel,
-                  semanticsLabel:
-                      context.l10n.equipment_detail_divesSemanticLabel,
-                  countText: count == 1
-                      ? context.l10n.equipment_detail_divesCountSingular(count)
-                      : context.l10n.equipment_detail_divesCountPlural(count),
-                  count: count,
-                  onTap: () => openDiveList(
+              // A fill card is on no dive's gear list: its Fills card lists the
+              // dives it filled (issue #6093).
+              if (!equipment.isFillCard) ...[
+                diveCountAsync.when(
+                  data: (count) => _buildCountLinkRow(
                     context,
-                    ref,
-                    DiveFilterState.itemUse(equipmentId),
+                    label: context.l10n.equipment_detail_divesLabel,
+                    semanticsLabel:
+                        context.l10n.equipment_detail_divesSemanticLabel,
+                    countText: count == 1
+                        ? context.l10n.equipment_detail_divesCountSingular(
+                            count,
+                          )
+                        : context.l10n.equipment_detail_divesCountPlural(count),
+                    count: count,
+                    onTap: () => openDiveList(
+                      context,
+                      ref,
+                      DiveFilterState.itemUse(equipmentId),
+                    ),
                   ),
-                ),
-                loading: () => _buildDetailRow(
-                  context,
-                  context.l10n.equipment_detail_divesLabel,
-                  '...',
-                ),
-                error: (e, s) => const SizedBox.shrink(),
-              ),
-              EquipmentDiveTimeRow(equipmentId: equipmentId),
-              // A reload, since the count follows the trip filter: every dive
-              // write runs one, and the row keeps its figure meanwhile.
-              tripCountAsync.when(
-                skipLoadingOnReload: true,
-                data: (count) => _buildCountLinkRow(
-                  context,
-                  label: context.l10n.equipment_detail_tripsLabel,
-                  semanticsLabel:
-                      context.l10n.equipment_detail_tripsSemanticLabel,
-                  countText: count == 1
-                      ? context.l10n.equipment_detail_tripsCountSingular(count)
-                      : context.l10n.equipment_detail_tripsCountPlural(count),
-                  count: count,
-                  onTap: () => openTripList(
+                  loading: () => _buildDetailRow(
                     context,
-                    ref,
-                    TripFilterState(equipmentId: equipmentId),
+                    context.l10n.equipment_detail_divesLabel,
+                    '...',
                   ),
+                  error: (e, s) => const SizedBox.shrink(),
                 ),
-                loading: () => _buildDetailRow(
-                  context,
-                  context.l10n.equipment_detail_tripsLabel,
-                  '...',
+                EquipmentDiveTimeRow(equipmentId: equipmentId),
+                // A reload, since the count follows the trip filter: every dive
+                // write runs one, and the row keeps its figure meanwhile.
+                tripCountAsync.when(
+                  skipLoadingOnReload: true,
+                  data: (count) => _buildCountLinkRow(
+                    context,
+                    label: context.l10n.equipment_detail_tripsLabel,
+                    semanticsLabel:
+                        context.l10n.equipment_detail_tripsSemanticLabel,
+                    countText: count == 1
+                        ? context.l10n.equipment_detail_tripsCountSingular(
+                            count,
+                          )
+                        : context.l10n.equipment_detail_tripsCountPlural(count),
+                    count: count,
+                    onTap: () => openTripList(
+                      context,
+                      ref,
+                      TripFilterState(equipmentId: equipmentId),
+                    ),
+                  ),
+                  loading: () => _buildDetailRow(
+                    context,
+                    context.l10n.equipment_detail_tripsLabel,
+                    '...',
+                  ),
+                  error: (e, s) => const SizedBox.shrink(),
                 ),
-                error: (e, s) => const SizedBox.shrink(),
-              ),
+              ],
               // Sharing is chosen in the Details editor; closed, the card
               // shows what the sitting holds.
               EquipmentSharingRow(

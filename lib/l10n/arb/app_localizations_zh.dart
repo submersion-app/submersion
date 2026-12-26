@@ -6939,104 +6939,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get decoCalculator_addToPlanner => '添加到计划';
-
-  @override
-  String decoCalculator_bottomTimeSemantics(Object time) {
-    return '底部时间：$time 分钟';
-  }
-
-  @override
-  String get decoCalculator_createPlanTooltip => '根据当前参数创建潜水计划';
-
-  @override
-  String decoCalculator_createdPlanSnackbar(
-    Object depth,
-    Object depthSymbol,
-    Object time,
-    Object gasMixName,
-  ) {
-    return '已创建计划：$depth$depthSymbol，$time分钟，使用 $gasMixName';
-  }
-
-  @override
-  String get decoCalculator_customMixTrimix => '自定义混合气（三混气）';
-
-  @override
-  String decoCalculator_depthSemantics(Object depth, Object depthSymbol) {
-    return '深度: $depth $depthSymbol';
-  }
-
-  @override
   String get decoCalculator_diveParameters => '潜水参数';
-
-  @override
-  String get decoCalculator_endCaution => '注意';
-
-  @override
-  String get decoCalculator_endDanger => '危险';
-
-  @override
-  String get decoCalculator_endSafe => '安全';
-
-  @override
-  String get decoCalculator_field_bottomTime => '底部时间';
-
-  @override
-  String get decoCalculator_field_depth => '深度';
-
-  @override
-  String get decoCalculator_field_gasMix => '气体混合';
-
-  @override
-  String get decoCalculator_gasSafety => '气体安全';
-
-  @override
-  String get decoCalculator_hideCustomMix => '隐藏自定义混合气';
-
-  @override
-  String get decoCalculator_hideCustomMixSemantics => '隐藏自定义混合气选择器';
-
-  @override
-  String get decoCalculator_modExceeded => '超过最大作业深度';
-
-  @override
-  String get decoCalculator_modSafe => '最大作业深度安全';
-
-  @override
-  String get decoCalculator_ppO2Caution => '氧分压注意';
-
-  @override
-  String get decoCalculator_ppO2Danger => '氧分压危险';
-
-  @override
-  String get decoCalculator_ppO2Hypoxic => '氧分压低氧';
-
-  @override
-  String get decoCalculator_ppO2Safe => '氧分压安全';
-
-  @override
-  String get decoCalculator_resetToDefaults => '重置为默认值';
-
-  @override
-  String get decoCalculator_showCustomMixSemantics => '显示自定义混合气选择器';
-
-  @override
-  String decoCalculator_timeValueMin(Object time) {
-    return '$time 分钟';
-  }
-
-  @override
-  String get decoCalculator_title => '减压计算器';
 
   @override
   String get decoCalculator_waterType => '水体类型';
 
   @override
   String get decoCalculator_waterType_custom => '自定义';
-
-  @override
-  String get decoCalculator_waterType_standard => '标准';
 
   @override
   String diveCenters_accessibility_markerLabel(Object name) {
@@ -8116,14 +8025,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveLog_deco_tissueSlow => '慢速';
-
-  @override
-  String get diveLog_deco_title => '减压状态';
-
-  @override
-  String diveLog_deco_totalDecoTime(Object time) {
-    return '总计：$time';
-  }
 
   @override
   String get diveLog_deco_withheld_ccr =>
@@ -11809,6 +11710,32 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_tank_tripCylinderSuggested => '从行程中已充满的气瓶建议';
 
   @override
+  String get diveLog_tank_fillCardNone => '无';
+
+  @override
+  String diveLog_tank_fillCardSuggest(String card, String fills) {
+    return '使用 $card？（$fills）';
+  }
+
+  @override
+  String diveLog_tank_fillCardLine(String card) {
+    return '充气卡：$card';
+  }
+
+  @override
+  String get diveLog_detail_label_fillsFromCards => '充气卡充气';
+
+  @override
+  String diveLog_fillCard_fillCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次充气',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveLog_tissue_title => '组织饱和度';
 
   @override
@@ -15167,6 +15094,63 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get enum_equipmentType_battery => '电池';
+
+  @override
+  String get enum_equipmentType_fillCard => '充气卡';
+
+  @override
+  String equipment_fillCard_left(int left, int capacity) {
+    return '剩余 $left/$capacity 次';
+  }
+
+  @override
+  String equipment_fillCard_used(int count) {
+    return '已用 $count 次';
+  }
+
+  @override
+  String get equipment_fillCard_usedUp => '已用完';
+
+  @override
+  String equipment_fillCard_usedUpOver(int count) {
+    return '已用完，超出 $count 次';
+  }
+
+  @override
+  String equipment_fillCard_expired(String date) {
+    return '已于 $date 到期';
+  }
+
+  @override
+  String get equipment_fillCard_addFill => '增加一次充气';
+
+  @override
+  String get equipment_fillCard_removeFill => '减少一次充气';
+
+  @override
+  String get equipment_fillCard_sectionTitle => '充气';
+
+  @override
+  String get equipment_fillCard_fillsLeft => '剩余充气';
+
+  @override
+  String get equipment_fillCard_usedOnDives => '潜水已用';
+
+  @override
+  String get equipment_fillCard_pricePerFill => '每次充气价格';
+
+  @override
+  String get equipment_fillCard_divesTitle => '使用此卡的潜水';
+
+  @override
+  String equipment_fillCard_otherProfiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '其他档案的潜水使用了 $count 次充气',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get enum_equipmentType_computer => '潜水电脑';
@@ -24359,12 +24343,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get planning_appBar_title => '计划';
 
   @override
-  String get planning_card_decoCalculator_subtitle => '规划需要减压停留的潜水';
-
-  @override
-  String get planning_card_decoCalculator_title => '减压计算器';
-
-  @override
   String get planning_card_divePlanner_subtitle => '创建多层潜水计划';
 
   @override
@@ -25825,6 +25803,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipmentDetailSection_twinSet_description => '与此气瓶配对的气瓶';
 
   @override
+  String get equipmentDetailSection_fills_description => '充气卡上的剩余次数';
+
+  @override
   String get equipmentDetailSection_serviceClocks_description => '下次保养的到期时间';
 
   @override
@@ -26367,9 +26348,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get navShortcut_offlineMaps => '离线地图';
-
-  @override
-  String get navShortcut_short_deco => '减压';
 
   @override
   String get navShortcut_short_gasCalculators => '气体计算';
@@ -29480,6 +29458,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_conflict_field_extraRegulatorIds => '额外调节器';
+
+  @override
+  String get settings_conflict_field_fillCardFills => '充气卡扣除次数';
 
   @override
   String get settings_conflict_field_shoreSwimM => '游回岸边';
@@ -42359,6 +42340,53 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_siteMatch_relaxed => '宽松';
 
   @override
+  String settings_siteMatch_levelWithDistance(String level, String distance) {
+    return '$level ($distance)';
+  }
+
+  @override
+  String get settings_siteMatch_autoAssign_title => '自动分配潜点';
+
+  @override
+  String get settings_siteMatch_autoAssign_subtitle =>
+      '从潜水电脑下载后，将每次新潜水关联到匹配距离内最近的自有潜点';
+
+  @override
+  String get settings_siteMatch_usePhone_title => '使用手机位置';
+
+  @override
+  String get settings_siteMatch_usePhone_subtitle =>
+      '用于下载中最新的一次潜水：在过去 3 小时内结束且潜水电脑未记录位置';
+
+  @override
+  String get siteMatchReview_sourcePhone => '来自手机位置';
+
+  @override
+  String importSummary_autoSites_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已自动将 $count 次潜水关联到潜点',
+      one: '已自动将 1 次潜水关联到潜点',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importSummary_autoSites_entry(String site, String distance) {
+    return '$site ($distance)';
+  }
+
+  @override
+  String get importSummary_autoSites_undo => '撤销';
+
+  @override
+  String get importSummary_autoSites_undone => '已撤销自动潜点关联';
+
+  @override
+  String get importSummary_autoSites_undoFailed => '无法撤销潜点关联';
+
+  @override
   String get settings_dataSources_header => 'Apple HealthKit 集成';
 
   @override
@@ -45212,6 +45240,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get attrLabel_rechargeable => '可充电';
 
   @override
+  String get attrLabel_fill_capacity => '充气次数';
+
+  @override
+  String get attrLabel_fill_gas_kind => '气体';
+
+  @override
+  String get attrLabel_other_fills_used => '其他已用次数';
+
+  @override
+  String get attrLabel_expires_on => '到期日';
+
+  @override
   String get attrLabel_battery_type => '电池';
 
   @override
@@ -45825,6 +45865,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get attrChoice_battery_type_lithium_primary => '锂（不可充电）';
+
+  @override
+  String get attrChoice_fill_gas_kind_air => '空气';
+
+  @override
+  String get attrChoice_fill_gas_kind_nitrox => '高氧空气';
+
+  @override
+  String get attrChoice_fill_gas_kind_trimix => '三混气';
+
+  @override
+  String get attrChoice_fill_gas_kind_any => '任意气体';
 
   @override
   String get attrChoice_motor_type_brushless => '无刷';
@@ -67068,6 +67120,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get changeLog_label_visibilityReRate => '已按旅行标准重新评定能见度';
 
   @override
+  String get changeLog_label_autoSiteLink => '已将下载的潜水关联到最近的潜点';
+
+  @override
+  String get changeLog_label_undoAutoSiteLink => '已撤销自动潜点关联';
+
+  @override
   String get changeLog_label_updatePlannedDives => '已更新计划潜水';
 
   @override
@@ -69068,14 +69126,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get info_calculators_blender_howToUse =>
       '输入气瓶中已有的气体和目标混合气。每次混气的最后一步都是分析最终混合气。';
-
-  @override
-  String get info_decoCalculator_summary =>
-      '以 Buhlmann ZHL-16C 模型计算的单一深度潜水，显示其气体限值、停留和组织负荷。';
-
-  @override
-  String get info_decoCalculator_howToUse =>
-      '设置深度、时间、气体和水况。每次修改后，气体限值、停留和组织图都会更新。时间从离开水面时开始计算，因此按计划器下降速率进行的下降也包含在内。';
 
   @override
   String get info_surfaceIntervalTool_summary =>
@@ -72935,4 +72985,61 @@ class AppLocalizationsZh extends AppLocalizations {
   String divePlanner_segmentList_setpointChange(String setpoint) {
     return '设定点切换至 $setpoint bar';
   }
+
+  @override
+  String get ccrAscentStages_title => '上升时的设定点切换';
+
+  @override
+  String get ccrAscentStages_setpoint => '设定点';
+
+  @override
+  String get ccrAscentStages_depth => '深度';
+
+  @override
+  String get ccrAscentStages_add => '添加切换';
+
+  @override
+  String get ccrAscentStages_remove => '移除切换';
+
+  @override
+  String get ccrAscentStages_duplicateDepth => '未使用：另一个切换使用相同深度';
+
+  @override
+  String ccrAscentStages_item(String setpoint, String depth) {
+    return '从 $depth 起 $setpoint bar';
+  }
+
+  @override
+  String get ccrAscentStages_none => '无：上升时保持上方的设定点';
+
+  @override
+  String get ccrAscentStages_offNote => '此计划的上升中没有设定点切换';
+
+  @override
+  String get ccrAscentStages_info =>
+      '在上升时分阶段提高设定点：从每个深度往上，回路保持该设定点，直到下一个切换接替。计划会使用这些设置，除非它设定了自己的切换。';
+
+  @override
+  String plannerCanvas_issue_setpointStageAboveReach(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return '设定点 $setpoint bar 在 $depth 无法达到：回路在该处最多提供 $bound bar';
+  }
+
+  @override
+  String plannerCanvas_issue_setpointStageBelowDiluent(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return '设定点 $setpoint bar 低于稀释气在 $depth 单独提供的 $bound bar';
+  }
+
+  @override
+  String get settings_conflict_field_ccrAscentSetpointStages => '上升时的设定点切换';
+
+  @override
+  String get settings_conflict_field_ascentSetpointStages => '上升时的设定点切换';
 }

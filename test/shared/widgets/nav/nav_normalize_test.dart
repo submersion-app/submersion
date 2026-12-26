@@ -141,6 +141,47 @@ void main() {
       expect(result, movableNavIds);
     });
 
+    // The Deco Calculator was retired in favour of the Dive Planner (#6135).
+    const withPlanner = ['shortcut:dive-planner', 'shortcut:gas-blender'];
+
+    test('a retired shortcut becomes its replacement in the same slot', () {
+      final result = normalizeNavOrder(
+        stored: ['shortcut:deco-calculator', 'dives'],
+        movableIds: movableNavIds,
+        shortcutOrderIds: withPlanner,
+      );
+      expect(result.take(2), ['shortcut:dive-planner', 'dives']);
+    });
+
+    test(
+      'a retired shortcut is dropped when its replacement is stored too',
+      () {
+        for (final stored in [
+          ['shortcut:dive-planner', 'shortcut:deco-calculator'],
+          ['shortcut:deco-calculator', 'shortcut:dive-planner'],
+        ]) {
+          final result = normalizeNavOrder(
+            stored: stored,
+            movableIds: movableNavIds,
+            shortcutOrderIds: withPlanner,
+          );
+          expect(result.first, 'shortcut:dive-planner', reason: '$stored');
+          expect(result.where((id) => id.startsWith('shortcut:')), [
+            'shortcut:dive-planner',
+          ], reason: '$stored');
+        }
+      },
+    );
+
+    test('a retired shortcut never replaces an id the build still knows', () {
+      final result = normalizeNavOrder(
+        stored: ['shortcut:deco-calculator'],
+        movableIds: movableNavIds,
+        shortcutOrderIds: ['shortcut:deco-calculator', 'shortcut:dive-planner'],
+      );
+      expect(result.first, 'shortcut:deco-calculator');
+    });
+
     test('legacy ids pass shortcut ids through untouched', () {
       expect(withLegacyNavIds(['shortcut:gas-blender', 'insights']), [
         'shortcut:gas-blender',

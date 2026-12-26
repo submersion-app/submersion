@@ -235,7 +235,7 @@ GoRoute(
 | `/planning` | planning | PlanningPage |
 | `/planning/dive-planner` | divePlanner | DivePlannerPage |
 | `/planning/dive-planner/:planId` | editPlan | DivePlannerPage |
-| `/planning/deco-calculator` | decoCalculator | DecoCalculatorPage |
+| `/planning/deco-calculator` | (none) | Redirects to `/planning/dive-planner` (the Deco Calculator was removed, issue #6135) |
 | `/planning/gas-calculators` | gasCalculators | GasCalculatorsPage |
 | `/planning/weight-calculator` | weightCalculator | WeightCalculatorPage |
 | `/planning/surface-interval` | surfaceInterval | SurfaceIntervalToolPage |

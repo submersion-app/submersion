@@ -95,6 +95,26 @@ void main() {
     expect((await pass.itemsById(['mine', 'hire'])).map((i) => i.id), ['mine']);
   });
 
+  test('a pass leaves fill cards out (issue #6093)', () async {
+    for (final (id, type) in [('reg', 'regulator'), ('card', 'fillCard')]) {
+      await db
+          .into(db.equipment)
+          .insert(
+            EquipmentCompanion.insert(
+              id: id,
+              name: id,
+              type: type,
+              createdAt: 1,
+              updatedAt: 1,
+            ),
+          );
+    }
+    final pass = EquipmentFindingsPass(refresher: _Refresher('none'));
+
+    expect((await pass.activeItems()).map((i) => i.id), ['reg']);
+    expect((await pass.itemsById(['reg', 'card'])).map((i) => i.id), ['reg']);
+  });
+
   test('itemsById includes an item shared with the diver', () async {
     // Issue #2046: a shared item is as much the sharee's as an owned one.
     for (final id in ['owner', 'wife']) {

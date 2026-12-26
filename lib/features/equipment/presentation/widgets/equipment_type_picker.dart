@@ -40,13 +40,15 @@ class EquipmentTypeChoice {
 /// [noneLabel], an entry with that label leads the list and returns a choice
 /// with no type. With [onSuggest], a search that finds nothing offers the
 /// Suggest a category link, which closes the picker and calls it with the
-/// search text. Returns null when the picker is dismissed.
+/// search text. Neither the list nor a search shows a [hidden] type. Returns
+/// null when the picker is dismissed.
 Future<EquipmentTypeChoice?> showEquipmentTypePicker(
   BuildContext context, {
   required String title,
   required EquipmentType? selected,
   String? noneLabel,
   ValueChanged<String>? onSuggest,
+  Set<EquipmentType> hidden = const {},
 }) => _showAdaptive<EquipmentTypeChoice>(
   context,
   (asSheet) => _EquipmentTypePicker(
@@ -55,6 +57,7 @@ Future<EquipmentTypeChoice?> showEquipmentTypePicker(
     noneLabel: noneLabel,
     onSuggest: onSuggest,
     multi: null,
+    hidden: hidden,
     autofocusSearch: !asSheet,
     asSheet: asSheet,
   ),
@@ -130,6 +133,7 @@ class _EquipmentTypePicker extends StatefulWidget {
     required this.noneLabel,
     required this.onSuggest,
     required this.multi,
+    this.hidden = const {},
     required this.autofocusSearch,
     required this.asSheet,
   });
@@ -141,6 +145,7 @@ class _EquipmentTypePicker extends StatefulWidget {
 
   /// The starting set when ticking several types; null for a single pick.
   final Set<EquipmentType>? multi;
+  final Set<EquipmentType> hidden;
   final bool autofocusSearch;
   final bool asSheet;
 
@@ -176,11 +181,14 @@ class _EquipmentTypePickerState extends State<_EquipmentTypePicker> {
         : {..._ticked, type};
   });
 
-  List<EquipmentType> _matches(AppLocalizations l10n) => searchEquipmentTypes(
-    _query,
-    label: (t) => t.localizedName(l10n),
-    englishLabel: (t) => t.localizedName(_english),
-  );
+  List<EquipmentType> _matches(AppLocalizations l10n) => [
+    for (final type in searchEquipmentTypes(
+      _query,
+      label: (t) => t.localizedName(l10n),
+      englishLabel: (t) => t.localizedName(_english),
+    ))
+      if (!widget.hidden.contains(type)) type,
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -297,7 +305,8 @@ class _EquipmentTypePickerState extends State<_EquipmentTypePicker> {
           ),
         ),
         for (final type in typesInGroup(group).sortedByLocalizedName(l10n))
-          _typeRow(context, type, withGroup: false),
+          if (!widget.hidden.contains(type))
+            _typeRow(context, type, withGroup: false),
       ],
     ];
   }

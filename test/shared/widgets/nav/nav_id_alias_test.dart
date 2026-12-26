@@ -323,4 +323,25 @@ void main() {
       ]);
     });
   });
+
+  group('retired nav shortcuts (#6135)', () {
+    test('a retired shortcut is never written back for older builds', () {
+      expect(withLegacyNavIds(['shortcut:dive-planner', 'dives']), [
+        'shortcut:dive-planner',
+        'dives',
+      ]);
+    });
+
+    test('retired shortcut order ids map to their replacement', () {
+      expect(
+        replacementForRetiredShortcutOrderId('shortcut:deco-calculator'),
+        'shortcut:dive-planner',
+      );
+      expect(
+        replacementForRetiredShortcutOrderId('shortcut:gas-blender'),
+        isNull,
+      );
+      expect(replacementForRetiredShortcutOrderId('deco-calculator'), isNull);
+    });
+  });
 }

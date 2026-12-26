@@ -4,6 +4,7 @@ import 'package:submersion/features/equipment/domain/entities/equipment_catalogu
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
+import 'package:submersion/features/equipment/domain/entities/fill_gas_kind.dart';
 
 /// Diving equipment entity
 class EquipmentItem extends Equatable {
@@ -118,6 +119,33 @@ class EquipmentItem extends Equatable {
     return slot != null && slot >= 1 && slot <= 6 ? slot : null;
   }
 
+  /// The fills a fill card was sold with (issue #6093), or null when unset or
+  /// below one, which no card is.
+  int? get fillCapacity {
+    final fills = attrNum(EquipmentAttrKeys.fillCapacity)?.round();
+    return fills != null && fills >= 1 ? fills : null;
+  }
+
+  /// The gas a fill card pays for; any gas when unset.
+  FillGasKind get fillGasKind =>
+      FillGasKind.fromKey(attrText(EquipmentAttrKeys.fillGasKind));
+
+  /// The fills used from a card that are on no logged dive.
+  int get otherFillsUsed {
+    final fills = attrNum(EquipmentAttrKeys.otherFillsUsed)?.round() ?? 0;
+    return fills < 0 ? 0 : fills;
+  }
+
+  /// The last day a fill card can be used, the same day in every timezone.
+  DateTime? get fillCardExpiresOn {
+    final number = attrNum(EquipmentAttrKeys.expiresOn);
+    return number == null
+        ? null
+        : EquipmentAttributeCatalog.defFor(
+            EquipmentAttrKeys.expiresOn,
+          )?.dateOfNumber(number);
+  }
+
   /// When a child item was installed in its parent; the parent's dives on or
   /// after this date count for the child.
   DateTime? get installedDate {
@@ -170,6 +198,10 @@ class EquipmentItem extends Equatable {
 
   /// On the diver's wishlist rather than in the kit (#2025).
   bool get isWanted => status == EquipmentStatus.wanted;
+
+  /// A prepaid card of cylinder fills (issue #6093), which tanks name as
+  /// where they were filled from and no dive wears.
+  bool get isFillCard => type == EquipmentType.fillCard;
 
   /// Not in the diver's kit: wanted, or a rental they do not keep with their
   /// own gear. What every surface about the kit leaves out. One about what

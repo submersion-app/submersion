@@ -354,6 +354,7 @@ void main() {
         expect(result.fillOutcomes.single.diveId, 'p1');
         expect(result.importedCounts[ImportEntityType.dives], 0);
         expect(result.importedDiveIds, ['p1']);
+        expect(result.newestDownloadedDiveId, 'p1');
         verifyNever(
           mockImportService.importSingleDiveAsNew(
             any,

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/deco/deco_model.dart';
+import 'package:submersion/core/deco/entities/setpoint_stage.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
@@ -38,12 +39,14 @@ List<(double, double, int)> _pieces(
   double end,
   int seconds, {
   double switchDepth = 10,
+  List<SetpointStage> ascentStages = const [],
 }) => [
   for (final piece in splitAtSetpointSwitch(
     plan,
     segment,
     DecoSegment(startDepth: start, endDepth: end, durationSeconds: seconds),
     switchDepth: switchDepth,
+    ascentStages: ascentStages,
   ))
     (piece.startDepth, piece.endDepth, piece.durationSeconds),
 ];
@@ -138,6 +141,62 @@ void main() {
         ),
         [(0.0, 10.0, 60), (10.0, 20.0, 60)],
       );
+    });
+
+    group('ascent setpoint stages (#5923)', () {
+      const stages = [
+        SetpointStage(depthMeters: 21, setpointBar: 1.4),
+        SetpointStage(depthMeters: 6, setpointBar: 1.5),
+      ];
+
+      test('cuts at every stage the leg crosses', () {
+        expect(_pieces(_plan(), _segment(), 30, 0, 300, ascentStages: stages), [
+          (30.0, 21.0, 90),
+          (21.0, 6.0, 150),
+          (6.0, 0.0, 60),
+        ]);
+      });
+
+      test('cuts at a switch deeper than the first stage too', () {
+        expect(
+          _pieces(
+            _plan(),
+            _segment(),
+            40,
+            0,
+            400,
+            switchDepth: 30,
+            ascentStages: stages,
+          ),
+          [
+            (40.0, 30.0, 100),
+            (30.0, 21.0, 90),
+            (21.0, 6.0, 150),
+            (6.0, 0.0, 60),
+          ],
+        );
+      });
+
+      test('a switch shallower than the first stage cuts nothing', () {
+        expect(_pieces(_plan(), _segment(), 30, 9, 210, ascentStages: stages), [
+          (30.0, 21.0, 90),
+          (21.0, 9.0, 120),
+        ]);
+      });
+
+      test('a fixed per-segment setpoint still wins', () {
+        expect(
+          _pieces(
+            _plan(),
+            _segment(setpoint: 1.0),
+            30,
+            0,
+            300,
+            ascentStages: stages,
+          ),
+          [(30.0, 0.0, 300)],
+        );
+      });
     });
   });
 }

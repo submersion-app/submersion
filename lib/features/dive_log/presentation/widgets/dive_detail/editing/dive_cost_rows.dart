@@ -9,6 +9,7 @@ import 'package:submersion/features/dive_centers/presentation/providers/dive_cen
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/services/dive_cost_suggestion.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_details_fields.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_fill_card_lines.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/currency_picker.dart';
 import 'package:submersion/features/trips/presentation/providers/side_trip_providers.dart';
@@ -22,7 +23,8 @@ import 'package:submersion/shared/widgets/record_editing/record_number_row.dart'
 /// dive on its own, and its currency. While the dive has no cost, its
 /// centre's single-dive price is offered as a one-tap fill; nothing is
 /// stored unless the diver takes it. When a trip cost line sets the dive's
-/// cost, the row says so and what is typed is kept but not counted.
+/// cost, the row says so and what is typed is kept but not counted. What the
+/// cylinders took from fill cards (issue #6093) stands beneath, read-only.
 class DiveCostRows extends ConsumerWidget {
   const DiveCostRows({super.key, required this.session});
 
@@ -113,6 +115,11 @@ class DiveCostRows extends ConsumerWidget {
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
+          ),
+        if (watchFillsFromCards(ref, l10n, dive) case final fills?)
+          FormRow.display(
+            label: l10n.diveLog_detail_label_fillsFromCards,
+            value: fills,
           ),
         FormRow.custom(
           label: l10n.diveLog_edit_row_costCurrency,

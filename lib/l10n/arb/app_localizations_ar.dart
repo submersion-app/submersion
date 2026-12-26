@@ -7475,108 +7475,13 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get decoCalculator_addToPlanner => 'إضافة إلى المخطط';
-
-  @override
-  String decoCalculator_bottomTimeSemantics(Object time) {
-    return 'وقت القاع: $time دقيقة';
-  }
-
-  @override
-  String get decoCalculator_createPlanTooltip =>
-      'إنشاء خطة غوص من المعاملات الحالية';
-
-  @override
-  String decoCalculator_createdPlanSnackbar(
-    Object depth,
-    Object depthSymbol,
-    Object time,
-    Object gasMixName,
-  ) {
-    return 'تم إنشاء خطة: $depth$depthSymbol لـ $time دقيقة على $gasMixName';
-  }
-
-  @override
-  String get decoCalculator_customMixTrimix => 'خليط مخصص (Trimix)';
-
-  @override
-  String decoCalculator_depthSemantics(Object depth, Object depthSymbol) {
-    return 'العمق: $depth $depthSymbol';
-  }
-
-  @override
   String get decoCalculator_diveParameters => 'معاملات الغوص';
-
-  @override
-  String get decoCalculator_endCaution => 'تحذير';
-
-  @override
-  String get decoCalculator_endDanger => 'خطر';
-
-  @override
-  String get decoCalculator_endSafe => 'آمن';
-
-  @override
-  String get decoCalculator_field_bottomTime => 'وقت القاع';
-
-  @override
-  String get decoCalculator_field_depth => 'العمق';
-
-  @override
-  String get decoCalculator_field_gasMix => 'خليط الغاز';
-
-  @override
-  String get decoCalculator_gasSafety => 'سلامة الغاز';
-
-  @override
-  String get decoCalculator_hideCustomMix => 'إخفاء الخليط المخصص';
-
-  @override
-  String get decoCalculator_hideCustomMixSemantics =>
-      'إخفاء محدد خليط الغاز المخصص';
-
-  @override
-  String get decoCalculator_modExceeded => 'تجاوز MOD';
-
-  @override
-  String get decoCalculator_modSafe => 'MOD آمن';
-
-  @override
-  String get decoCalculator_ppO2Caution => 'تحذير ppO2';
-
-  @override
-  String get decoCalculator_ppO2Danger => 'خطر ppO2';
-
-  @override
-  String get decoCalculator_ppO2Hypoxic => 'ppO2 نقص أكسجين';
-
-  @override
-  String get decoCalculator_ppO2Safe => 'ppO2 آمن';
-
-  @override
-  String get decoCalculator_resetToDefaults =>
-      'إعادة تعيين إلى الإعدادات الافتراضية';
-
-  @override
-  String get decoCalculator_showCustomMixSemantics =>
-      'إظهار محدد خليط الغاز المخصص';
-
-  @override
-  String decoCalculator_timeValueMin(Object time) {
-    return '$time دقيقة';
-  }
-
-  @override
-  String get decoCalculator_title => 'حاسبة تخفيف الضغط';
 
   @override
   String get decoCalculator_waterType => 'نوع الماء';
 
   @override
   String get decoCalculator_waterType_custom => 'مخصص';
-
-  @override
-  String get decoCalculator_waterType_standard => 'قياسي';
 
   @override
   String diveCenters_accessibility_markerLabel(Object name) {
@@ -8722,14 +8627,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveLog_deco_tissueSlow => 'بطيئة';
-
-  @override
-  String get diveLog_deco_title => 'حالة الديكو';
-
-  @override
-  String diveLog_deco_totalDecoTime(Object time) {
-    return 'الإجمالي: $time';
-  }
 
   @override
   String get diveLog_deco_withheld_ccr =>
@@ -12641,6 +12538,36 @@ class AppLocalizationsAr extends AppLocalizations {
       'مقترحة من الأسطوانات الممتلئة في الرحلة';
 
   @override
+  String get diveLog_tank_fillCardNone => 'بدون';
+
+  @override
+  String diveLog_tank_fillCardSuggest(String card, String fills) {
+    return 'استخدام $card؟ ($fills)';
+  }
+
+  @override
+  String diveLog_tank_fillCardLine(String card) {
+    return 'بطاقة التعبئة: $card';
+  }
+
+  @override
+  String get diveLog_detail_label_fillsFromCards => 'تعبئات من البطاقات';
+
+  @override
+  String diveLog_fillCard_fillCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تعبئة',
+      many: '$count تعبئة',
+      few: '$count تعبئات',
+      two: 'تعبئتان',
+      one: '$count تعبئة',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveLog_tissue_title => 'تحميل الأنسجة';
 
   @override
@@ -16244,6 +16171,67 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get enum_equipmentType_battery => 'بطارية';
+
+  @override
+  String get enum_equipmentType_fillCard => 'بطاقة تعبئة';
+
+  @override
+  String equipment_fillCard_left(int left, int capacity) {
+    return 'متبقٍ $left من $capacity';
+  }
+
+  @override
+  String equipment_fillCard_used(int count) {
+    return 'مستخدم: $count';
+  }
+
+  @override
+  String get equipment_fillCard_usedUp => 'مستنفدة';
+
+  @override
+  String equipment_fillCard_usedUpOver(int count) {
+    return 'مستنفدة، بزيادة $count';
+  }
+
+  @override
+  String equipment_fillCard_expired(String date) {
+    return 'انتهت في $date';
+  }
+
+  @override
+  String get equipment_fillCard_addFill => 'تعبئة إضافية';
+
+  @override
+  String get equipment_fillCard_removeFill => 'تعبئة أقل';
+
+  @override
+  String get equipment_fillCard_sectionTitle => 'التعبئات';
+
+  @override
+  String get equipment_fillCard_fillsLeft => 'التعبئات المتبقية';
+
+  @override
+  String get equipment_fillCard_usedOnDives => 'المستخدم في الغوصات';
+
+  @override
+  String get equipment_fillCard_pricePerFill => 'السعر لكل تعبئة';
+
+  @override
+  String get equipment_fillCard_divesTitle => 'الغوصات على هذه البطاقة';
+
+  @override
+  String equipment_fillCard_otherProfiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تعبئة في غوصات ملفات أخرى',
+      many: '$count تعبئة في غوصات ملفات أخرى',
+      few: '$count تعبئات في غوصات ملفات أخرى',
+      two: 'تعبئتان في غوصات ملفات أخرى',
+      one: '$count تعبئة في غوصات ملفات أخرى',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get enum_equipmentType_computer => 'حاسوب غوص';
@@ -26156,13 +26144,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get planning_appBar_title => 'التخطيط';
 
   @override
-  String get planning_card_decoCalculator_subtitle =>
-      'خطط للغوصات مع محطات تخفيف الضغط';
-
-  @override
-  String get planning_card_decoCalculator_title => 'حاسبة تخفيف الضغط';
-
-  @override
   String get planning_card_divePlanner_subtitle =>
       'إنشاء خطط غوص متعددة المستويات';
 
@@ -27740,6 +27721,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'الأسطوانة المقترنة بهذه';
 
   @override
+  String get equipmentDetailSection_fills_description =>
+      'ما تبقى على بطاقة التعبئة';
+
+  @override
   String get equipmentDetailSection_serviceClocks_description =>
       'موعد الصيانة التالية';
 
@@ -28328,9 +28313,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get navShortcut_offlineMaps => 'الخرائط غير المتصلة';
-
-  @override
-  String get navShortcut_short_deco => 'إزالة الضغط';
 
   @override
   String get navShortcut_short_gasCalculators => 'حاسبات الغاز';
@@ -31703,6 +31685,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_conflict_field_extraRegulatorIds => 'منظمات تنفس إضافية';
+
+  @override
+  String get settings_conflict_field_fillCardFills => 'التعبئات من البطاقة';
 
   @override
   String get settings_conflict_field_shoreSwimM => 'السباحة إلى الشاطئ';
@@ -45810,6 +45795,58 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_siteMatch_relaxed => 'متساهل';
 
   @override
+  String settings_siteMatch_levelWithDistance(String level, String distance) {
+    return '$level ($distance)';
+  }
+
+  @override
+  String get settings_siteMatch_autoAssign_title => 'تعيين موقع الغوص تلقائيًا';
+
+  @override
+  String get settings_siteMatch_autoAssign_subtitle =>
+      'بعد التنزيل من كمبيوتر الغوص، يُربط كل غوص جديد بأقرب موقع خاص بك ضمن مسافة المطابقة';
+
+  @override
+  String get settings_siteMatch_usePhone_title => 'استخدام موقع الهاتف';
+
+  @override
+  String get settings_siteMatch_usePhone_subtitle =>
+      'لأحدث غطسة في التنزيل، إذا انتهت خلال آخر 3 ساعات ولم يسجّل كمبيوتر الغوص أي موقع';
+
+  @override
+  String get siteMatchReview_sourcePhone => 'من موقع الهاتف';
+
+  @override
+  String importSummary_autoSites_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم ربط $count غطسة بمواقع تلقائيًا',
+      many: 'تم ربط $count غطسة بمواقع تلقائيًا',
+      few: 'تم ربط $count غطسات بمواقع تلقائيًا',
+      two: 'تم ربط غطستين بموقعين تلقائيًا',
+      one: 'تم ربط غطسة واحدة بموقع تلقائيًا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importSummary_autoSites_entry(String site, String distance) {
+    return '$site ($distance)';
+  }
+
+  @override
+  String get importSummary_autoSites_undo => 'تراجع';
+
+  @override
+  String get importSummary_autoSites_undone =>
+      'تم التراجع عن الربط التلقائي بالمواقع';
+
+  @override
+  String get importSummary_autoSites_undoFailed =>
+      'تعذّر التراجع عن ربط المواقع';
+
+  @override
   String get settings_dataSources_header => 'تكامل Apple HealthKit';
 
   @override
@@ -48918,6 +48955,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get attrLabel_rechargeable => 'قابلة لإعادة الشحن';
 
   @override
+  String get attrLabel_fill_capacity => 'عدد التعبئات';
+
+  @override
+  String get attrLabel_fill_gas_kind => 'الغاز';
+
+  @override
+  String get attrLabel_other_fills_used => 'تعبئات أخرى مستخدمة';
+
+  @override
+  String get attrLabel_expires_on => 'تنتهي في';
+
+  @override
   String get attrLabel_battery_type => 'البطارية';
 
   @override
@@ -49532,6 +49581,18 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get attrChoice_battery_type_lithium_primary =>
       'ليثيوم (غير قابلة لإعادة الشحن)';
+
+  @override
+  String get attrChoice_fill_gas_kind_air => 'هواء';
+
+  @override
+  String get attrChoice_fill_gas_kind_nitrox => 'نيتروكس';
+
+  @override
+  String get attrChoice_fill_gas_kind_trimix => 'ترايمكس';
+
+  @override
+  String get attrChoice_fill_gas_kind_any => 'أي غاز';
 
   @override
   String get attrChoice_motor_type_brushless => 'بدون فرشات';
@@ -72694,6 +72755,14 @@ class AppLocalizationsAr extends AppLocalizations {
       'أُعيد تقييم الرؤية وفق مقياس الرحلة';
 
   @override
+  String get changeLog_label_autoSiteLink =>
+      'تم ربط الغطسات المنزّلة بأقرب موقع';
+
+  @override
+  String get changeLog_label_undoAutoSiteLink =>
+      'تم التراجع عن الربط التلقائي بالمواقع';
+
+  @override
   String get changeLog_label_updatePlannedDives => 'تم تحديث الغطسات المخططة';
 
   @override
@@ -74900,14 +74969,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get info_calculators_blender_howToUse =>
       'أدخل ما في الأسطوانة حاليًا والخليط المستهدف. الخطوة الأخيرة في كل مزج هي تحليل الخليط النهائي.';
-
-  @override
-  String get info_decoCalculator_summary =>
-      'غطسة بمستوى واحد تمر عبر نموذج Buhlmann ZHL-16C، تعرض حدود الغاز والتوقفات وتحميل الأنسجة.';
-
-  @override
-  String get info_decoCalculator_howToUse =>
-      'اضبط العمق والوقت والغاز وظروف الماء. تتحدث حدود الغاز والتوقفات ومخطط الأنسجة مع تغير كل قيمة. يُحسب الوقت من مغادرة السطح، لذا فإن النزول بسرعة النزول في المخطِّط جزء منه.';
 
   @override
   String get info_surfaceIntervalTool_summary =>
@@ -79168,4 +79229,65 @@ class AppLocalizationsAr extends AppLocalizations {
   String divePlanner_segmentList_setpointChange(String setpoint) {
     return 'تغيير نقطة الضبط إلى $setpoint bar';
   }
+
+  @override
+  String get ccrAscentStages_title => 'تبديلات نقطة الضبط أثناء الصعود';
+
+  @override
+  String get ccrAscentStages_setpoint => 'نقطة الضبط';
+
+  @override
+  String get ccrAscentStages_depth => 'العمق';
+
+  @override
+  String get ccrAscentStages_add => 'إضافة تبديل';
+
+  @override
+  String get ccrAscentStages_remove => 'إزالة التبديل';
+
+  @override
+  String get ccrAscentStages_duplicateDepth =>
+      'غير مستخدم: تبديل آخر له العمق نفسه';
+
+  @override
+  String ccrAscentStages_item(String setpoint, String depth) {
+    return '$setpoint bar من $depth';
+  }
+
+  @override
+  String get ccrAscentStages_none => 'لا شيء: يحتفظ الصعود بنقاط الضبط أعلاه';
+
+  @override
+  String get ccrAscentStages_offNote =>
+      'لا تبديلات لنقطة الضبط في صعود هذه الخطة';
+
+  @override
+  String get ccrAscentStages_info =>
+      'ارفع نقطة الضبط على مراحل أثناء الصعود: من كل عمق فما فوق، تعمل الدائرة على نقطة الضبط تلك حتى يتولى التبديل التالي. تستخدم الخطة هذه القيم ما لم تحدد قيمها الخاصة.';
+
+  @override
+  String plannerCanvas_issue_setpointStageAboveReach(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return 'نقطة الضبط $setpoint bar غير قابلة للبلوغ عند $depth: تعطي الدائرة هناك $bound bar على الأكثر';
+  }
+
+  @override
+  String plannerCanvas_issue_setpointStageBelowDiluent(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return 'نقطة الضبط $setpoint bar أقل من $bound bar التي يعطيها المخفف وحده عند $depth';
+  }
+
+  @override
+  String get settings_conflict_field_ccrAscentSetpointStages =>
+      'تبديلات نقطة الضبط أثناء الصعود';
+
+  @override
+  String get settings_conflict_field_ascentSetpointStages =>
+      'تبديلات نقطة الضبط أثناء الصعود';
 }

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/deco/entities/setpoint_stage.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/deco/schedule_policy.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -184,6 +185,41 @@ void main() {
     final file = jsonDecode(plain) as Map<String, dynamic>;
     (file['plan'] as Map<String, dynamic>)['setpointSwitchOff'] = 1;
     expect(subplanFromJson(jsonEncode(file)).setpointSwitchOff, isFalse);
+  });
+
+  test('ascent setpoint stages survive the round trip (#5923)', () {
+    const stages = [
+      SetpointStage(depthMeters: 21, setpointBar: 1.4),
+      SetpointStage(depthMeters: 6, setpointBar: 1.5),
+    ];
+    final staged = _plan().copyWith(ascentSetpointStages: stages);
+    expect(subplanFromJson(planToSubplanJson(staged)).ascentSetpointStages, [
+      ...stages,
+    ]);
+
+    // Off (an empty list) stays Off, and absent stays following Settings.
+    final off = _plan().copyWith(ascentSetpointStages: const []);
+    expect(
+      subplanFromJson(planToSubplanJson(off)).ascentSetpointStages,
+      isEmpty,
+    );
+    final plain = planToSubplanJson(_plan());
+    expect(plain, isNot(contains('ascentSetpointStages')));
+    expect(subplanFromJson(plain).ascentSetpointStages, isNull);
+
+    // A hand-edited entry that is not a stage is dropped, not a failure.
+    final file = jsonDecode(planToSubplanJson(staged)) as Map<String, dynamic>;
+    ((file['plan'] as Map<String, dynamic>)['ascentSetpointStages'] as List)
+        .add({'depthM': 'deep'});
+    expect(subplanFromJson(jsonEncode(file)).ascentSetpointStages, stages);
+
+    // So is a depth past what a double holds, which would import as infinity
+    // and then fail every later save.
+    final imported = subplanFromJson(
+      jsonEncode(file).replaceFirst('"deep"', '1e999, "setpointBar": 1.4'),
+    );
+    expect(imported.ascentSetpointStages, stages);
+    expect(planToSubplanJson(imported), contains('ascentSetpointStages'));
   });
 
   // Issue #3552: an unset field means "follow Settings". Importing a file

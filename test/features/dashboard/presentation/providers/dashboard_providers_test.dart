@@ -63,6 +63,38 @@ void main() {
       },
     );
 
+    test('counts a day that the clocks cut to 23 hours', () async {
+      // The local zone's own spring change; a zone without one has no such
+      // day, and any date will do.
+      final shortDay = [for (var d = 1; d <= 365; d++) DateTime(2026, 1, d)]
+          .firstWhere(
+            (day) =>
+                DateTime(day.year, day.month, day.day + 1).difference(day) <
+                const Duration(days: 1),
+            orElse: () => DateTime(2026, 3, 8),
+          );
+      final container = ProviderContainer(
+        overrides: [
+          recentDivesProvider.overrideWith(
+            (ref) async => [
+              _diveWithEntryTime(
+                DateTime(shortDay.year, shortDay.month, shortDay.day - 1, 12),
+              ),
+            ],
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final days = await withClock(
+        Clock.fixed(
+          DateTime(shortDay.year, shortDay.month, shortDay.day + 1, 12),
+        ),
+        () => container.read(daysSinceLastDiveProvider.future),
+      );
+      expect(days, 2);
+    });
+
     test('returns 2 for a dive two calendar days ago', () async {
       final twoDaysAgo = DateTime.now().subtract(const Duration(days: 2));
       final oldDive = _diveWithEntryTime(
