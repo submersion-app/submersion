@@ -74087,6 +74087,107 @@ class AppLocalizationsHu extends AppLocalizations {
   String get dashboard_hero_statCountries => 'ország';
 
   @override
+  String festive_note_today(String festival) {
+    return 'Ma: $festival';
+  }
+
+  @override
+  String festive_note_theseDays(String festival) {
+    return 'Ezekben a napokban: $festival';
+  }
+
+  @override
+  String get festive_newYear_name => 'Újév';
+
+  @override
+  String get festive_newYear_about =>
+      'A világ nagy részén tűzijáték köszönti az új évet. Az év első merülése még előtted áll.';
+
+  @override
+  String get festive_christmas_name => 'Karácsony';
+
+  @override
+  String get festive_christmas_about =>
+      'A keresztények Jézus születését ünneplik. Sokak számára ez egyben a család, a fények és az ajándékok ideje is.';
+
+  @override
+  String get festive_orthodoxChristmas_name => 'Ortodox és kopt karácsony';
+
+  @override
+  String get festive_orthodoxChristmas_about =>
+      'Sok ortodox és kopt keresztény január 7-én ünnepli Jézus születését, mert egyházaik régebbi naptárt követnek.';
+
+  @override
+  String get festive_easter_name => 'Húsvét';
+
+  @override
+  String get festive_easter_about =>
+      'A keresztények Jézus feltámadását ünneplik. A színes tojások az új életet jelképezik.';
+
+  @override
+  String get festive_orthodoxEaster_name => 'Ortodox húsvét';
+
+  @override
+  String get festive_orthodoxEaster_about =>
+      'Az ortodox keresztények Jézus feltámadását ünneplik, gyakran később, mint más egyházak. A tojásokat hagyományosan pirosra festik.';
+
+  @override
+  String get festive_eidAlFitr_name => 'Íd al-Fitr';
+
+  @override
+  String get festive_eidAlFitr_about =>
+      'A muszlimok a ramadán böjti hónap végét ünneplik. A pontos nap az újhold megfigyelésétől függ.';
+
+  @override
+  String get festive_eidAlAdha_name => 'Íd al-Adhá';
+
+  @override
+  String get festive_eidAlAdha_about =>
+      'Az áldozati ünnep az iszlám két nagy ünnepének egyike, és a mekkai zarándoklat idejére esik. Sokan közösen étkeznek a családdal, a szomszédokkal és a rászorulókkal.';
+
+  @override
+  String get festive_lunarNewYear_name => 'Holdújév';
+
+  @override
+  String get festive_lunarNewYear_about =>
+      'A holdnaptár új évét Kínában, Koreában, Vietnámban és sok más helyen ünneplik. A piros lampionok a szerencsét jelképezik.';
+
+  @override
+  String get festive_midAutumn_name => 'Őszközép ünnepe';
+
+  @override
+  String get festive_midAutumn_about =>
+      'Kínában, Vietnámban és Ázsia más részein a családok a telihold alatt gyűlnek össze. Lampionok és holdsütemények is vannak.';
+
+  @override
+  String get festive_diwali_name => 'Diváli';
+
+  @override
+  String get festive_diwali_about =>
+      'A fények ünnepét Indiában, valamint világszerte a hinduk, a szikhek és a dzsainák ünneplik. A kis olajmécsesek a fény győzelmét jelképezik a sötétség felett.';
+
+  @override
+  String get festive_hanukkah_name => 'Hanuka';
+
+  @override
+  String get festive_hanukkah_about =>
+      'A fények zsidó ünnepe nyolc napig tart. Minden este eggyel több gyertyát gyújtanak.';
+
+  @override
+  String get festive_oceanDay_name => 'Óceánok világnapja';
+
+  @override
+  String get festive_oceanDay_about =>
+      'Június 8-án az ENSZ az óceánokra és védelmükre hívja fel a figyelmet. Jó nap arra, hogy vigyázz a tengerre, amelyben merülsz.';
+
+  @override
+  String get festive_marineDay_name => 'A tenger napja';
+
+  @override
+  String get festive_marineDay_about =>
+      'Japán július harmadik hétfőjén mond köszönetet a tenger ajándékaiért. Ott ez munkaszüneti nap.';
+
+  @override
   String get dashboard_quickActions_sectionTitle => 'Gyors műveletek';
 
   @override

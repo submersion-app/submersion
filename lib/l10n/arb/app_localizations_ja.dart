@@ -71429,6 +71429,105 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dashboard_hero_statCountries => 'か国';
 
   @override
+  String festive_note_today(String festival) {
+    return '今日は$festival';
+  }
+
+  @override
+  String festive_note_theseDays(String festival) {
+    return 'この時期は$festival';
+  }
+
+  @override
+  String get festive_newYear_name => '新年';
+
+  @override
+  String get festive_newYear_about =>
+      '世界の多くの場所で、花火が新しい年を迎えます。今年最初のダイビングはこれからです。';
+
+  @override
+  String get festive_christmas_name => 'クリスマス';
+
+  @override
+  String get festive_christmas_about =>
+      'キリスト教徒がイエスの誕生を祝う日です。それ以外の多くの人にとっても、家族と光と贈り物の季節です。';
+
+  @override
+  String get festive_orthodoxChristmas_name => '正教会とコプト教会のクリスマス';
+
+  @override
+  String get festive_orthodoxChristmas_about =>
+      '正教会やコプト教会の多くの信徒は、1月7日にイエスの誕生を祝います。教会がより古い暦に従っているためです。';
+
+  @override
+  String get festive_easter_name => 'イースター';
+
+  @override
+  String get festive_easter_about => 'キリスト教徒がイエスの復活を祝う日です。色とりどりの卵は新しい命を表します。';
+
+  @override
+  String get festive_orthodoxEaster_name => '正教会の復活祭';
+
+  @override
+  String get festive_orthodoxEaster_about =>
+      '正教会の信徒がイエスの復活を祝う日で、ほかの教会より遅いことがよくあります。卵は伝統的に赤く染められます。';
+
+  @override
+  String get festive_eidAlFitr_name => 'イド・アル＝フィトル';
+
+  @override
+  String get festive_eidAlFitr_about =>
+      'イスラム教徒が断食月ラマダンの終わりを祝う祭りです。正確な日は新月の観測によって決まります。';
+
+  @override
+  String get festive_eidAlAdha_name => 'イド・アル＝アドハー';
+
+  @override
+  String get festive_eidAlAdha_about =>
+      '犠牲祭はイスラム教の二大祭の一つで、メッカ巡礼の時期にあたります。多くの人が家族や隣人、困っている人と食事を分かち合います。';
+
+  @override
+  String get festive_lunarNewYear_name => '旧正月';
+
+  @override
+  String get festive_lunarNewYear_about =>
+      '太陰暦の新年は、中国、韓国、ベトナムをはじめ多くの場所で祝われます。赤い提灯は幸運を表します。';
+
+  @override
+  String get festive_midAutumn_name => '中秋節';
+
+  @override
+  String get festive_midAutumn_about =>
+      '中国やベトナムなどアジアの各地で、家族が満月の下に集まります。提灯と月餅が欠かせません。';
+
+  @override
+  String get festive_diwali_name => 'ディワリ';
+
+  @override
+  String get festive_diwali_about =>
+      '光の祭りは、インドをはじめ、世界中のヒンドゥー教徒、シク教徒、ジャイナ教徒に祝われます。小さなオイルランプは闇に対する光の勝利を表します。';
+
+  @override
+  String get festive_hanukkah_name => 'ハヌカ';
+
+  @override
+  String get festive_hanukkah_about =>
+      'ユダヤ教の光の祭りは8日間続きます。毎晩、ろうそくを1本ずつ増やして灯します。';
+
+  @override
+  String get festive_oceanDay_name => '世界海洋デー';
+
+  @override
+  String get festive_oceanDay_about =>
+      '6月8日、国連は海とその保護に目を向けるよう呼びかけます。自分が潜る海を大切にするのにぴったりの日です。';
+
+  @override
+  String get festive_marineDay_name => '海の日';
+
+  @override
+  String get festive_marineDay_about => '日本では7月の第3月曜日に、海の恵みに感謝します。国民の祝日です。';
+
+  @override
   String get dashboard_quickActions_sectionTitle => 'クイックアクション';
 
   @override

@@ -4,6 +4,8 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:submersion/core/festive/festive_calendar.dart';
+import 'package:submersion/shared/widgets/festive/festive_note.dart';
 import 'package:submersion/core/app/app_exit_guard.dart';
 import 'package:submersion/features/rules/presentation/run_rules_flow.dart';
 import 'package:submersion/features/rules/domain/rule_subject.dart';
@@ -1634,6 +1636,8 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
       ),
       actions: [
         ...extraActions,
+        if (FestiveCalendar.today() case final motif?)
+          FestiveAction(motif: motif),
         if (widget.onMapViewToggle != null)
           IconButton(
             icon: Icon(
@@ -1861,6 +1865,8 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
                   ),
                 ),
               ),
+              if (FestiveCalendar.today() case final motif?)
+                FestiveAction(motif: motif),
               // Map toggle: shown in detailed/compact mode only.
               // In table mode, TableModeLayout manages the map toggle.
               if (widget.onMapViewToggle != null)

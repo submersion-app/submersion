@@ -36,6 +36,7 @@ import 'package:submersion/core/presentation/widgets/backup_status_views.dart';
 import 'package:submersion/core/presentation/widgets/dive_log_unavailable_view.dart';
 import 'package:submersion/core/presentation/widgets/icloud_download_progress.dart';
 import 'package:submersion/core/presentation/widgets/interrupted_restore_view.dart';
+import 'package:submersion/core/festive/festive_calendar.dart';
 import 'package:submersion/core/presentation/widgets/ocean_background.dart';
 import 'package:submersion/core/presentation/widgets/startup_failure_view.dart';
 import 'package:submersion/core/presentation/widgets/startup_recovery_dialogs.dart';
@@ -2202,6 +2203,7 @@ class _StartupWrapperState extends State<StartupWrapper>
                         key: const ValueKey('splash'),
                         body: OceanBackground(
                           brightness: brightness,
+                          motif: FestiveCalendar.today(),
                           child: SafeArea(
                             child: Center(
                               child: Builder(

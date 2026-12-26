@@ -74665,6 +74665,107 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dashboard_hero_statCountries => 'pays';
 
   @override
+  String festive_note_today(String festival) {
+    return 'Aujourd’hui : $festival';
+  }
+
+  @override
+  String festive_note_theseDays(String festival) {
+    return 'Ces jours-ci : $festival';
+  }
+
+  @override
+  String get festive_newYear_name => 'Nouvel An';
+
+  @override
+  String get festive_newYear_about =>
+      'Les feux d’artifice saluent la nouvelle année dans une grande partie du monde. La première plongée de l’année reste à venir.';
+
+  @override
+  String get festive_christmas_name => 'Noël';
+
+  @override
+  String get festive_christmas_about =>
+      'Les chrétiens célèbrent la naissance de Jésus. Pour beaucoup d’autres, c’est aussi un temps de famille, de lumières et de cadeaux.';
+
+  @override
+  String get festive_orthodoxChristmas_name => 'Noël orthodoxe et copte';
+
+  @override
+  String get festive_orthodoxChristmas_about =>
+      'De nombreux chrétiens orthodoxes et coptes célèbrent la naissance de Jésus le 7 janvier, car leurs Églises suivent un calendrier plus ancien.';
+
+  @override
+  String get festive_easter_name => 'Pâques';
+
+  @override
+  String get festive_easter_about =>
+      'Les chrétiens célèbrent la résurrection de Jésus. Les œufs colorés symbolisent la vie nouvelle.';
+
+  @override
+  String get festive_orthodoxEaster_name => 'Pâques orthodoxe';
+
+  @override
+  String get festive_orthodoxEaster_about =>
+      'Les chrétiens orthodoxes célèbrent la résurrection de Jésus, souvent plus tard que les autres Églises. Les œufs sont traditionnellement teints en rouge.';
+
+  @override
+  String get festive_eidAlFitr_name => 'Aïd al-Fitr';
+
+  @override
+  String get festive_eidAlFitr_about =>
+      'Les musulmans célèbrent la fin du mois de jeûne du ramadan. Le jour exact dépend de l’observation de la nouvelle lune.';
+
+  @override
+  String get festive_eidAlAdha_name => 'Aïd al-Adha';
+
+  @override
+  String get festive_eidAlAdha_about =>
+      'La fête du Sacrifice est l’une des deux grandes fêtes de l’islam et a lieu à l’époque du pèlerinage à La Mecque. Beaucoup partagent un repas avec leur famille, leurs voisins et des personnes dans le besoin.';
+
+  @override
+  String get festive_lunarNewYear_name => 'Nouvel An lunaire';
+
+  @override
+  String get festive_lunarNewYear_about =>
+      'La nouvelle année du calendrier lunaire est fêtée en Chine, en Corée, au Vietnam et dans bien d’autres lieux. Les lanternes rouges symbolisent la chance.';
+
+  @override
+  String get festive_midAutumn_name => 'Fête de la mi-automne';
+
+  @override
+  String get festive_midAutumn_about =>
+      'En Chine, au Vietnam et ailleurs en Asie, les familles se réunissent sous la pleine lune. On y trouve des lanternes et des gâteaux de lune.';
+
+  @override
+  String get festive_diwali_name => 'Diwali';
+
+  @override
+  String get festive_diwali_about =>
+      'La fête des lumières est célébrée en Inde et par les hindous, les sikhs et les jaïns du monde entier. De petites lampes à huile symbolisent la victoire de la lumière sur l’obscurité.';
+
+  @override
+  String get festive_hanukkah_name => 'Hanoucca';
+
+  @override
+  String get festive_hanukkah_about =>
+      'La fête juive des lumières dure huit jours. Chaque soir, on allume une bougie de plus.';
+
+  @override
+  String get festive_oceanDay_name => 'Journée mondiale de l’océan';
+
+  @override
+  String get festive_oceanDay_about =>
+      'Le 8 juin, les Nations unies attirent l’attention sur les océans et leur protection. Une bonne journée pour prendre soin de la mer où tu plonges.';
+
+  @override
+  String get festive_marineDay_name => 'Jour de la mer';
+
+  @override
+  String get festive_marineDay_about =>
+      'Le Japon remercie la mer pour ses bienfaits le troisième lundi de juillet. C’est un jour férié là-bas.';
+
+  @override
   String get dashboard_quickActions_sectionTitle => 'Actions rapides';
 
   @override

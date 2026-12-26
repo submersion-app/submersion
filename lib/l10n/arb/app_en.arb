@@ -43277,6 +43277,50 @@
   "dashboard_hero_statHours": "hours",
   "dashboard_hero_statSites": "sites",
   "dashboard_hero_statCountries": "countries",
+  "festive_note_today": "Today: {festival}",
+  "@festive_note_today": {
+    "description": "Quiet line on the home banner while a festival is on",
+    "placeholders": {
+      "festival": {
+        "type": "String"
+      }
+    }
+  },
+  "festive_note_theseDays": "These days: {festival}",
+  "@festive_note_theseDays": {
+    "description": "Quiet line on the home banner while a festival is on",
+    "placeholders": {
+      "festival": {
+        "type": "String"
+      }
+    }
+  },
+  "festive_newYear_name": "New Year",
+  "festive_newYear_about": "Fireworks welcome the new year in much of the world. The first dive of the year is still ahead.",
+  "festive_christmas_name": "Christmas",
+  "festive_christmas_about": "Christians celebrate the birth of Jesus. For many others it is a time for family, lights and presents too.",
+  "festive_orthodoxChristmas_name": "Orthodox and Coptic Christmas",
+  "festive_orthodoxChristmas_about": "Many Orthodox and Coptic Christians celebrate the birth of Jesus on 7 January, because their churches follow an older calendar.",
+  "festive_easter_name": "Easter",
+  "festive_easter_about": "Christians celebrate the resurrection of Jesus. Coloured eggs stand for new life.",
+  "festive_orthodoxEaster_name": "Orthodox Easter",
+  "festive_orthodoxEaster_about": "Orthodox Christians celebrate the resurrection of Jesus, often on a later date than other churches. Eggs are traditionally dyed red.",
+  "festive_eidAlFitr_name": "Eid al-Fitr",
+  "festive_eidAlFitr_about": "Muslims celebrate the end of the fasting month of Ramadan. The exact day depends on the sighting of the new moon.",
+  "festive_eidAlAdha_name": "Eid al-Adha",
+  "festive_eidAlAdha_about": "The Festival of Sacrifice is one of the two great festivals of Islam and falls in the time of the pilgrimage to Mecca. Many share a meal with family, neighbours and people in need.",
+  "festive_lunarNewYear_name": "Lunar New Year",
+  "festive_lunarNewYear_about": "The new year of the lunar calendar is celebrated in China, Korea, Vietnam and many other places. Red lanterns stand for good fortune.",
+  "festive_midAutumn_name": "Mid-Autumn Festival",
+  "festive_midAutumn_about": "Families in China, Vietnam and other parts of Asia gather under the full moon. There are lanterns and mooncakes.",
+  "festive_diwali_name": "Diwali",
+  "festive_diwali_about": "The festival of lights is celebrated in India and by Hindus, Sikhs and Jains around the world. Small oil lamps stand for the victory of light over darkness.",
+  "festive_hanukkah_name": "Hanukkah",
+  "festive_hanukkah_about": "The Jewish festival of lights lasts eight days. Each evening one more candle is lit.",
+  "festive_oceanDay_name": "World Oceans Day",
+  "festive_oceanDay_about": "On 8 June the United Nations draw attention to the oceans and their protection. A good day to look after the sea you dive in.",
+  "festive_marineDay_name": "Marine Day",
+  "festive_marineDay_about": "Japan gives thanks for the gifts of the sea on the third Monday in July. It is a public holiday there.",
   "dashboard_quickActions_sectionTitle": "Quick Actions",
   "dashboard_quickActions_insights": "Insights",
   "equipment_catalogue_offerLine": "Built-in equipment catalogue has details for this model",

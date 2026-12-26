@@ -74366,6 +74366,108 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dashboard_hero_statCountries => 'Länder';
 
   @override
+  String festive_note_today(String festival) {
+    return 'Heute: $festival';
+  }
+
+  @override
+  String festive_note_theseDays(String festival) {
+    return 'In diesen Tagen: $festival';
+  }
+
+  @override
+  String get festive_newYear_name => 'Neujahr';
+
+  @override
+  String get festive_newYear_about =>
+      'In weiten Teilen der Welt begrüßt Feuerwerk das neue Jahr. Der erste Tauchgang des Jahres liegt noch vor dir.';
+
+  @override
+  String get festive_christmas_name => 'Weihnachten';
+
+  @override
+  String get festive_christmas_about =>
+      'Christen feiern die Geburt Jesu. Auch für viele andere ist es eine Zeit für Familie, Lichter und Geschenke.';
+
+  @override
+  String get festive_orthodoxChristmas_name =>
+      'Orthodoxes und koptisches Weihnachten';
+
+  @override
+  String get festive_orthodoxChristmas_about =>
+      'Viele orthodoxe und koptische Christen feiern die Geburt Jesu am 7. Januar, weil ihre Kirchen einem älteren Kalender folgen.';
+
+  @override
+  String get festive_easter_name => 'Ostern';
+
+  @override
+  String get festive_easter_about =>
+      'Christen feiern die Auferstehung Jesu. Bunte Eier stehen für neues Leben.';
+
+  @override
+  String get festive_orthodoxEaster_name => 'Orthodoxes Ostern';
+
+  @override
+  String get festive_orthodoxEaster_about =>
+      'Orthodoxe Christen feiern die Auferstehung Jesu, oft später als andere Kirchen. Die Eier werden traditionell rot gefärbt.';
+
+  @override
+  String get festive_eidAlFitr_name => 'Fest des Fastenbrechens';
+
+  @override
+  String get festive_eidAlFitr_about =>
+      'Muslime feiern das Ende des Fastenmonats Ramadan. Der genaue Tag hängt von der Sichtung des Neumonds ab.';
+
+  @override
+  String get festive_eidAlAdha_name => 'Opferfest';
+
+  @override
+  String get festive_eidAlAdha_about =>
+      'Das Opferfest ist eines der beiden großen Feste des Islam und fällt in die Zeit der Pilgerfahrt nach Mekka. Viele teilen ein Essen mit Familie, Nachbarn und Bedürftigen.';
+
+  @override
+  String get festive_lunarNewYear_name => 'Mondneujahr';
+
+  @override
+  String get festive_lunarNewYear_about =>
+      'Das neue Jahr des Mondkalenders wird in China, Korea, Vietnam und an vielen anderen Orten gefeiert. Rote Laternen stehen für Glück.';
+
+  @override
+  String get festive_midAutumn_name => 'Mondfest';
+
+  @override
+  String get festive_midAutumn_about =>
+      'Familien in China, Vietnam und anderen Teilen Asiens kommen unter dem Vollmond zusammen. Dazu gehören Laternen und Mondkuchen.';
+
+  @override
+  String get festive_diwali_name => 'Diwali';
+
+  @override
+  String get festive_diwali_about =>
+      'Das Lichterfest wird in Indien und von Hindus, Sikhs und Jains auf der ganzen Welt gefeiert. Kleine Öllampen stehen für den Sieg des Lichts über die Dunkelheit.';
+
+  @override
+  String get festive_hanukkah_name => 'Chanukka';
+
+  @override
+  String get festive_hanukkah_about =>
+      'Das jüdische Lichterfest dauert acht Tage. Jeden Abend wird eine Kerze mehr angezündet.';
+
+  @override
+  String get festive_oceanDay_name => 'Welttag der Ozeane';
+
+  @override
+  String get festive_oceanDay_about =>
+      'Am 8. Juni machen die Vereinten Nationen auf die Ozeane und ihren Schutz aufmerksam. Ein guter Tag, um auf das Meer zu achten, in dem du tauchst.';
+
+  @override
+  String get festive_marineDay_name => 'Tag des Meeres';
+
+  @override
+  String get festive_marineDay_about =>
+      'Japan dankt am dritten Montag im Juli für die Gaben des Meeres. Der Tag ist dort ein Feiertag.';
+
+  @override
   String get dashboard_quickActions_sectionTitle => 'Schnellaktionen';
 
   @override

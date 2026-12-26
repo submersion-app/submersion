@@ -74076,6 +74076,107 @@ class AppLocalizationsNl extends AppLocalizations {
   String get dashboard_hero_statCountries => 'landen';
 
   @override
+  String festive_note_today(String festival) {
+    return 'Vandaag: $festival';
+  }
+
+  @override
+  String festive_note_theseDays(String festival) {
+    return 'Deze dagen: $festival';
+  }
+
+  @override
+  String get festive_newYear_name => 'Nieuwjaar';
+
+  @override
+  String get festive_newYear_about =>
+      'In een groot deel van de wereld verwelkomt vuurwerk het nieuwe jaar. De eerste duik van het jaar ligt nog voor je.';
+
+  @override
+  String get festive_christmas_name => 'Kerstmis';
+
+  @override
+  String get festive_christmas_about =>
+      'Christenen vieren de geboorte van Jezus. Ook voor veel anderen is het een tijd van familie, lichtjes en cadeaus.';
+
+  @override
+  String get festive_orthodoxChristmas_name => 'Orthodox en koptisch Kerstmis';
+
+  @override
+  String get festive_orthodoxChristmas_about =>
+      'Veel orthodoxe en koptische christenen vieren de geboorte van Jezus op 7 januari, omdat hun kerken een oudere kalender volgen.';
+
+  @override
+  String get festive_easter_name => 'Pasen';
+
+  @override
+  String get festive_easter_about =>
+      'Christenen vieren de opstanding van Jezus. Gekleurde eieren staan voor nieuw leven.';
+
+  @override
+  String get festive_orthodoxEaster_name => 'Orthodox Pasen';
+
+  @override
+  String get festive_orthodoxEaster_about =>
+      'Orthodoxe christenen vieren de opstanding van Jezus, vaak later dan andere kerken. De eieren worden traditioneel rood geverfd.';
+
+  @override
+  String get festive_eidAlFitr_name => 'Suikerfeest';
+
+  @override
+  String get festive_eidAlFitr_about =>
+      'Moslims vieren het einde van de vastenmaand ramadan. De precieze dag hangt af van het waarnemen van de nieuwe maan.';
+
+  @override
+  String get festive_eidAlAdha_name => 'Offerfeest';
+
+  @override
+  String get festive_eidAlAdha_about =>
+      'Het Offerfeest is een van de twee grote feesten van de islam en valt in de tijd van de bedevaart naar Mekka. Velen delen een maaltijd met familie, buren en mensen in nood.';
+
+  @override
+  String get festive_lunarNewYear_name => 'Maannieuwjaar';
+
+  @override
+  String get festive_lunarNewYear_about =>
+      'Het nieuwe jaar van de maankalender wordt gevierd in China, Korea, Vietnam en op veel andere plaatsen. Rode lantaarns staan voor geluk.';
+
+  @override
+  String get festive_midAutumn_name => 'Midherfstfeest';
+
+  @override
+  String get festive_midAutumn_about =>
+      'Families in China, Vietnam en andere delen van Azië komen samen onder de volle maan. Er zijn lantaarns en maancakes.';
+
+  @override
+  String get festive_diwali_name => 'Diwali';
+
+  @override
+  String get festive_diwali_about =>
+      'Het lichtfeest wordt gevierd in India en door hindoes, sikhs en jains over de hele wereld. Kleine olielampjes staan voor de overwinning van het licht op de duisternis.';
+
+  @override
+  String get festive_hanukkah_name => 'Chanoeka';
+
+  @override
+  String get festive_hanukkah_about =>
+      'Het joodse lichtfeest duurt acht dagen. Elke avond wordt er een kaars meer aangestoken.';
+
+  @override
+  String get festive_oceanDay_name => 'Wereldoceanendag';
+
+  @override
+  String get festive_oceanDay_about =>
+      'Op 8 juni vragen de Verenigde Naties aandacht voor de oceanen en hun bescherming. Een goede dag om te zorgen voor de zee waarin je duikt.';
+
+  @override
+  String get festive_marineDay_name => 'Dag van de Zee';
+
+  @override
+  String get festive_marineDay_about =>
+      'Japan bedankt de zee voor haar gaven op de derde maandag van juli. Het is daar een feestdag.';
+
+  @override
   String get dashboard_quickActions_sectionTitle => 'Snelle acties';
 
   @override

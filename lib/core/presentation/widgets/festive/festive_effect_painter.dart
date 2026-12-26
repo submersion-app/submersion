@@ -1,0 +1,339 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import 'package:submersion/core/festive/festive_motif.dart';
+import 'package:submersion/core/presentation/widgets/festive/festive_glyphs.dart';
+
+/// Draws [motif] as one still mark centred on the origin, for an icon.
+void paintFestiveMark(Canvas canvas, FestiveMotif motif, double r) {
+  switch (motif) {
+    case FestiveMotif.newYear:
+      FestiveGlyphs.firework(canvas, r, 1, FestiveGlyphs.gold, 0.4);
+    case FestiveMotif.christmas:
+      FestiveGlyphs.snowflake(canvas, r, 1);
+    case FestiveMotif.orthodoxChristmas:
+      FestiveGlyphs.star(canvas, r, 1, points: 8);
+    case FestiveMotif.easter:
+      FestiveGlyphs.egg(
+        canvas,
+        r,
+        1,
+        const Color(0xFFFFF176),
+        const Color(0xFFEF6C00),
+      );
+    case FestiveMotif.orthodoxEaster:
+      FestiveGlyphs.egg(
+        canvas,
+        r,
+        1,
+        const Color(0xFFC62828),
+        FestiveGlyphs.gold,
+      );
+    case FestiveMotif.eidAlFitr:
+      FestiveGlyphs.fanous(canvas, r, 1);
+    case FestiveMotif.eidAlAdha:
+      FestiveGlyphs.crescent(canvas, r, 1);
+    case FestiveMotif.lunarNewYear:
+      FestiveGlyphs.paperLantern(canvas, r, 1, FestiveGlyphs.red);
+    case FestiveMotif.midAutumn:
+      FestiveGlyphs.fullMoon(canvas, r * 0.8, 1);
+    case FestiveMotif.diwali:
+      FestiveGlyphs.diya(canvas, r, 1, 1);
+    case FestiveMotif.hanukkah:
+      FestiveGlyphs.nineCandles(canvas, r, 1, 1);
+    case FestiveMotif.oceanDay:
+      FestiveGlyphs.turtle(canvas, r, 1, 0);
+    case FestiveMotif.marineDay:
+      FestiveGlyphs.fish(canvas, r, 1, Colors.white);
+  }
+}
+
+typedef _Spot = ({double x, double scale, double speed, double phase});
+
+/// Places across the width, ordered so that a narrow banner can take only
+/// the first few and still look evenly filled.
+const List<_Spot> _spots = [
+  (x: 0.50, scale: 1.00, speed: 0.50, phase: 0.45),
+  (x: 0.86, scale: 0.90, speed: 0.60, phase: 0.70),
+  (x: 0.14, scale: 0.90, speed: 0.55, phase: 0.30),
+  (x: 0.68, scale: 0.75, speed: 0.70, phase: 0.22),
+  (x: 0.32, scale: 0.80, speed: 0.65, phase: 0.62),
+  (x: 0.95, scale: 0.65, speed: 0.80, phase: 0.38),
+  (x: 0.05, scale: 0.65, speed: 0.75, phase: 0.66),
+  (x: 0.77, scale: 0.60, speed: 0.85, phase: 0.55),
+  (x: 0.41, scale: 0.60, speed: 0.80, phase: 0.25),
+  (x: 0.59, scale: 0.60, speed: 0.90, phase: 0.74),
+  (x: 0.23, scale: 0.60, speed: 0.85, phase: 0.50),
+];
+
+/// Paints a festival's motif in place of the ocean bubbles.
+class FestiveEffectPainter extends CustomPainter {
+  const FestiveEffectPainter({
+    required this.motif,
+    required this.animationValue,
+    required this.opacity,
+    this.textSide,
+  });
+
+  final FestiveMotif motif;
+
+  /// Position in animation cycles, as the ocean painter counts them.
+  final double animationValue;
+  final double opacity;
+
+  /// The direction of the text the drawings pass behind, which starts at the
+  /// leading edge as in the home banner. The drawings are held back there so
+  /// it stays easy to read. Null for a screen with no such text.
+  final TextDirection? textSide;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final r = (size.height * 0.24).clamp(12.0, 40.0);
+    switch (motif) {
+      case FestiveMotif.newYear:
+        _burst(canvas, size, r * 1.3);
+      case FestiveMotif.christmas:
+        _drift(canvas, size, r * 0.75, down: true, (i, s, a) {
+          FestiveGlyphs.snowflake(canvas, s, a);
+        });
+      case FestiveMotif.orthodoxChristmas:
+        _drift(canvas, size, r * 0.75, down: true, (i, s, a) {
+          i.isEven
+              ? FestiveGlyphs.star(canvas, s, a, points: 8)
+              : FestiveGlyphs.snowflake(canvas, s, a);
+        });
+      case FestiveMotif.easter:
+        const dyes = [
+          (Color(0xFFF48FB1), Color(0xFFFFFFFF)),
+          (Color(0xFFFFF176), Color(0xFFEF6C00)),
+          (Color(0xFFCE93D8), Color(0xFFFFF59D)),
+          (Color(0xFFAED581), Color(0xFFFFFFFF)),
+        ];
+        _drift(canvas, size, r * 0.85, (i, s, a) {
+          final (base, band) = dyes[i % dyes.length];
+          FestiveGlyphs.egg(canvas, s, a, base, band);
+        });
+      case FestiveMotif.orthodoxEaster:
+        _drift(canvas, size, r * 0.85, (i, s, a) {
+          FestiveGlyphs.egg(
+            canvas,
+            s,
+            a,
+            const Color(0xFFC62828),
+            FestiveGlyphs.gold,
+          );
+        });
+      case FestiveMotif.eidAlFitr:
+        _hang(canvas, size, r, (i, s, a) {
+          i % 3 == 1
+              ? FestiveGlyphs.crescent(canvas, s * 0.8, a)
+              : FestiveGlyphs.fanous(canvas, s, a);
+        });
+      case FestiveMotif.eidAlAdha:
+        _hang(canvas, size, r * 0.8, (i, s, a) {
+          i % 3 == 0
+              ? FestiveGlyphs.crescent(canvas, s, a)
+              : FestiveGlyphs.star(canvas, s * 0.6, a);
+        });
+      case FestiveMotif.lunarNewYear:
+        _hang(canvas, size, r, (i, s, a) {
+          FestiveGlyphs.paperLantern(canvas, s, a, FestiveGlyphs.red);
+        });
+      case FestiveMotif.midAutumn:
+        canvas.save();
+        canvas.translate(_place(0.72, size), size.height * 0.5);
+        FestiveGlyphs.fullMoon(canvas, r * 1.3, opacity);
+        canvas.restore();
+        _drift(canvas, size, r * 0.75, skip: 3, (i, s, a) {
+          FestiveGlyphs.paperLantern(canvas, s, a, const Color(0xFFFF8F00));
+        });
+      case FestiveMotif.diwali:
+        _stand(canvas, size, r * 0.85, (i, s, a, flicker) {
+          FestiveGlyphs.diya(canvas, s, a, flicker);
+        });
+      case FestiveMotif.hanukkah:
+        _stand(canvas, size, r * 1.35, every: 2.6, (i, s, a, flicker) {
+          FestiveGlyphs.nineCandles(canvas, s, a, flicker);
+        });
+      case FestiveMotif.oceanDay:
+        _swim(canvas, size, r * 0.7, (i, s, a) {
+          i % 5 == 0
+              ? FestiveGlyphs.turtle(
+                  canvas,
+                  s * 1.7,
+                  a,
+                  math.sin(animationValue * 8 * math.pi),
+                )
+              : FestiveGlyphs.fish(canvas, s, a, _fishColor(i));
+        });
+      case FestiveMotif.marineDay:
+        _waves(canvas, size, r * 0.8);
+        _swim(canvas, size, r * 0.6, (i, s, a) {
+          FestiveGlyphs.fish(canvas, s, a, _fishColor(i));
+        });
+    }
+  }
+
+  static Color _fishColor(int i) =>
+      const [Color(0xFFFFCC80), Color(0xFFFFF176), Color(0xFFFFFFFF)][i % 3];
+
+  /// A drawing's place across [size] for [share] of the way from the leading
+  /// edge.
+  double _place(double share, Size size) =>
+      size.width * (textSide == TextDirection.rtl ? 1 - share : share);
+
+  double _alphaAt(double x, Size size) {
+    final side = textSide;
+    if (side == null) return opacity;
+    final share = side == TextDirection.rtl
+        ? 1 - x / size.width
+        : x / size.width;
+    // On a phone the greeting and its numbers reach further across.
+    final textEnd = size.width < 600 ? 0.58 : 0.38;
+    final t = ((share - textEnd) / 0.14).clamp(0.0, 1.0);
+    return opacity * (0.22 + 0.78 * t);
+  }
+
+  /// Fewer drawings on a phone than across a desktop banner.
+  int _count(Size size) => (size.width / 90).round().clamp(5, _spots.length);
+
+  void _at(Canvas canvas, double x, double y, double angle, VoidCallback draw) {
+    canvas.save();
+    canvas.translate(x, y);
+    canvas.rotate(angle);
+    draw();
+    canvas.restore();
+  }
+
+  void _drift(
+    Canvas canvas,
+    Size size,
+    double r,
+    void Function(int i, double r, double a) draw, {
+    bool down = false,
+    int? skip,
+  }) {
+    for (var i = 0; i < _count(size); i++) {
+      if (i == skip) continue;
+      final spot = _spots[i];
+      final progress = (animationValue * spot.speed + spot.phase) % 1.0;
+      final travel = (size.height + r * 2.4) * progress - r * 1.2;
+      final sway = math.sin(progress * 4 * math.pi);
+      _at(
+        canvas,
+        _place(spot.x, size) + sway * 4,
+        down ? travel : size.height - travel,
+        down ? progress * math.pi : sway * 0.15,
+        () => draw(i, r * spot.scale, _alphaAt(_place(spot.x, size), size)),
+      );
+    }
+  }
+
+  void _burst(Canvas canvas, Size size, double r) {
+    const colors = [
+      FestiveGlyphs.gold,
+      Color(0xFFFF8A80),
+      Color(0xFFFFFFFF),
+      Color(0xFFB39DDB),
+    ];
+    for (var i = 0; i < _count(size); i++) {
+      final spot = _spots[i];
+      final open = (animationValue * spot.speed * 3 + spot.phase) % 1.0;
+      _at(
+        canvas,
+        _place(spot.x, size),
+        size.height * (0.25 + 0.45 * ((spot.phase * 7) % 1.0)),
+        0,
+        () => FestiveGlyphs.firework(
+          canvas,
+          r * spot.scale,
+          _alphaAt(_place(spot.x, size), size),
+          colors[i % colors.length],
+          open,
+        ),
+      );
+    }
+  }
+
+  void _hang(
+    Canvas canvas,
+    Size size,
+    double r,
+    void Function(int i, double r, double a) draw,
+  ) {
+    for (var i = 0; i < _count(size); i++) {
+      final spot = _spots[i];
+      final s = r * (0.6 + spot.scale * 0.4);
+      final cord =
+          math.min(size.height, 240) * (0.12 + 0.3 * ((spot.phase * 7) % 1.0));
+      final angle =
+          math.sin((animationValue * 2 + spot.phase) * 2 * math.pi) * 0.06;
+      _at(canvas, _place(spot.x, size), 0, angle, () {
+        canvas.drawLine(
+          Offset.zero,
+          Offset(0, cord),
+          Paint()
+            ..color = FestiveGlyphs.gold.withValues(alpha: opacity * 0.6)
+            ..strokeWidth = 1,
+        );
+        canvas.translate(0, cord + s * 0.8);
+        draw(i, s, _alphaAt(_place(spot.x, size), size));
+      });
+    }
+  }
+
+  void _stand(
+    Canvas canvas,
+    Size size,
+    double r,
+    void Function(int i, double r, double a, double flicker) draw, {
+    double every = 1,
+  }) {
+    final n = (_count(size) / every).ceil();
+    for (var i = 0; i < n; i++) {
+      final flicker =
+          1 + math.sin((animationValue * 9 + i * 0.37) * 2 * math.pi) * 0.08;
+      _at(
+        canvas,
+        size.width * (i + 0.5) / n,
+        size.height - r * 1.05,
+        0,
+        () => draw(i, r, _alphaAt(size.width * (i + 0.5) / n, size), flicker),
+      );
+    }
+  }
+
+  void _swim(
+    Canvas canvas,
+    Size size,
+    double r,
+    void Function(int i, double r, double a) draw,
+  ) {
+    for (var i = 0; i < _count(size); i++) {
+      final spot = _spots[i];
+      final span = size.width + r * 6;
+      final x = (spot.x * span + animationValue * 0.35 * span) % span - r * 3;
+      final y =
+          size.height * (0.2 + 0.6 * ((spot.phase * 5) % 1.0)) +
+          math.sin((animationValue * 2 + spot.phase) * 2 * math.pi) * 3;
+      _at(canvas, x, y, 0, () => draw(i, r * spot.scale, _alphaAt(x, size)));
+    }
+  }
+
+  void _waves(Canvas canvas, Size size, double r) {
+    for (var x = 0.0; x < size.width + r; x += r * 2) {
+      _at(canvas, x, size.height, 0, () {
+        FestiveGlyphs.waveScale(canvas, r, opacity * 0.6);
+      });
+    }
+  }
+
+  @override
+  bool shouldRepaint(FestiveEffectPainter oldDelegate) =>
+      motif != oldDelegate.motif ||
+      animationValue != oldDelegate.animationValue ||
+      opacity != oldDelegate.opacity ||
+      textSide != oldDelegate.textSide;
+}
