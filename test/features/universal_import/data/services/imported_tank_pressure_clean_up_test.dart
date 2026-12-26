@@ -6,7 +6,7 @@ import 'package:submersion/features/universal_import/data/services/imported_tank
 void main() {
   /// A 10 m dive that surfaces at 100 bar, then a surface tail that bleeds
   /// down to 70 bar.
-  Map<String, dynamic> dive({required double start, required double end}) => {
+  Map<String, dynamic> dive({required double? start, required double? end}) => {
     'tanks': [
       {'startPressure': start, 'endPressure': end},
     ],
@@ -60,5 +60,72 @@ void main() {
 
       expect(startOf(cleaned), 200.0, reason: 'trimAtSurfacing: $trim');
     }
+  });
+
+  group('pressures the source left out (issue #6188)', () {
+    test('are read from the cylinder\'s own readings', () {
+      final cleaned = importedDiveTankPressures(
+        dive(start: null, end: null),
+        trimAtSurfacing: true,
+      );
+
+      expect(startOf(cleaned), 200.0);
+      expect(endOf(cleaned), 100.0);
+    });
+
+    test('with the trim off, the end is the last reading', () {
+      final cleaned = importedDiveTankPressures(
+        dive(start: null, end: null),
+        trimAtSurfacing: false,
+      );
+
+      expect(endOf(cleaned), 70.0);
+    });
+
+    test('only the missing one is filled', () {
+      final cleaned = importedDiveTankPressures(
+        dive(start: 210, end: null),
+        trimAtSurfacing: true,
+      );
+
+      expect(startOf(cleaned), 210.0);
+      expect(endOf(cleaned), 100.0);
+    });
+
+    test('a cylinder with no readings keeps none', () {
+      final source = {...dive(start: null, end: null), 'profile': const []};
+
+      expect(
+        importedDiveTankPressures(source, trimAtSurfacing: true),
+        same(source),
+      );
+    });
+
+    test('readings no cylinder holds fill nothing', () {
+      for (final bar in [0.0, 564.5]) {
+        final source = {
+          'tanks': [
+            {'startPressure': null, 'endPressure': null},
+          ],
+          'profile': [
+            for (final t in [0, 60, 120])
+              {
+                'timestamp': t,
+                'depth': 10.0,
+                'allTankPressures': [
+                  {'tankIndex': 0, 'pressure': bar},
+                ],
+              },
+          ],
+        };
+        final cleaned = importedDiveTankPressures(
+          source,
+          trimAtSurfacing: true,
+        );
+
+        expect(startOf(cleaned), isNull, reason: '$bar bar');
+        expect(endOf(cleaned), isNull, reason: '$bar bar');
+      }
+    });
   });
 }

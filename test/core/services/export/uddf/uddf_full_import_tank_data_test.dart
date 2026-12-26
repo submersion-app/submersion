@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:submersion/core/services/export/uddf/uddf_full_import_service.dart';
 import 'package:submersion/core/services/export/uddf/uddf_tank_ref_router.dart';
+import 'package:submersion/features/universal_import/data/services/imported_tank_pressure_clean_up.dart';
 
 /// Tank-data cases the wider suite in uddf_full_import_service_test.dart does
 /// not reach: Shearwater's positional T1/T2 pressure refs across several
@@ -232,6 +233,119 @@ void main() {
       final tanks = result.dives.first['tanks'] as List<Map<String, dynamic>>;
 
       expect(tanks.map((t) => t[kUddfSourceSlotKey]), [1, 2]);
+    });
+  });
+
+  group('cylinders whose header pressures are unusable (issue #6188)', () {
+    /// Six bare tankdata as Shearwater Cloud writes them, [headers] first
+    /// and 0/0 placeholders after, with one waypoint per entry of [samples].
+    String cloudDive({
+      required List<(int, int)> headers,
+      required List<Map<String, int>> samples,
+    }) {
+      final slots = [
+        ...headers,
+        for (var i = headers.length; i < 6; i++) (0, 0),
+      ];
+      return '''
+<uddf version="3.2.3">
+  <profiledata>
+    <repetitiongroup>
+      <dive id="dive-1">
+        <informationbeforedive>
+          <datetime>2026-09-01T14:18:24Z</datetime>
+        </informationbeforedive>
+        ${[for (final (begin, end) in slots) '<tankdata><tankpressurebegin>$begin</tankpressurebegin><tankpressureend>$end</tankpressureend></tankdata>'].join('\n')}
+        <samples>
+          ${[
+        for (final (i, refs) in samples.indexed) '<waypoint><depth>10</depth><divetime>${i * 60}</divetime>${[for (final r in refs.entries) '<tankpressure ref="${r.key}">${r.value}</tankpressure>'].join()}</waypoint>',
+      ].join('\n')}
+        </samples>
+      </dive>
+    </repetitiongroup>
+  </profiledata>
+</uddf>
+''';
+    }
+
+    /// The dive as the file import writes it, clean-up included.
+    Future<Map<String, dynamic>> importCleaned(String content) async =>
+        importedDiveTankPressures(
+          await importOne(content),
+          trimAtSurfacing: true,
+        );
+
+    List<Map<String, dynamic>> tanksOf(Map<String, dynamic> dive) =>
+        (dive['tanks'] as List? ?? const []).cast<Map<String, dynamic>>();
+
+    const drain = [
+      {'T1': 20000000},
+      {'T1': 15000000},
+      {'T1': 7000000},
+    ];
+
+    for (final (name, header) in [
+      ('both zero', (0, 0)),
+      ('a zero begin', (0, 7000000)),
+      ('a zero end', (20000000, 0)),
+    ]) {
+      test('$name: start and end come from the samples', () async {
+        final dive = await importCleaned(
+          cloudDive(headers: [header], samples: drain),
+        );
+
+        final tank = tanksOf(dive).single;
+        expect(tank['startPressure'], closeTo(200, 1e-6));
+        expect(tank['endPressure'], closeTo(70, 1e-6));
+        expect(tank[kUddfSourceSlotKey], 1);
+        final profile = dive['profile'] as List<Map<String, dynamic>>;
+        expect(
+          profile.map((p) => (p['allTankPressures'] as List).single),
+          everyElement(containsPair('tankIndex', 0)),
+        );
+      });
+    }
+
+    test('a begin below the end keeps the cylinder', () async {
+      final dive = await importCleaned(
+        cloudDive(headers: [(6900000, 7000000)], samples: drain),
+      );
+
+      expect(tanksOf(dive), hasLength(1));
+      expect(tanksOf(dive).single['endPressure'], closeTo(70, 1e-6));
+    });
+
+    test('the cylinder kept is the one the slot names', () async {
+      final dive = await importCleaned(
+        cloudDive(
+          headers: [(0, 0), (18000000, 8000000)],
+          samples: [
+            {'T1': 20000000, 'T2': 18000000},
+            {'T1': 7000000, 'T2': 8000000},
+          ],
+        ),
+      );
+
+      final tanks = tanksOf(dive);
+      expect(tanks.map((t) => t[kUddfSourceSlotKey]), [1, 2]);
+      expect(tanks[0]['startPressure'], closeTo(200, 1e-6));
+      expect(tanks[0]['endPressure'], closeTo(70, 1e-6));
+      expect(tanks[1]['startPressure'], closeTo(180, 1e-6));
+      expect(tanks[1]['endPressure'], closeTo(80, 1e-6));
+    });
+
+    test('a slot that never read a cylinder adds none', () async {
+      final dive = await importCleaned(
+        cloudDive(
+          headers: [(20000000, 7000000)],
+          samples: [
+            {'T1': 20000000, 'T2': 0, 'T3': 56454292, 'T4': 200000},
+            {'T1': 7000000, 'T2': 0, 'T3': 56454292, 'T4': 200000},
+          ],
+        ),
+      );
+
+      expect(tanksOf(dive), hasLength(1));
     });
   });
 }
