@@ -78566,6 +78566,17 @@ class AppLocalizationsAr extends AppLocalizations {
       'نزّل بحيرة لعرضها ثلاثية الأبعاد دون اتصال.';
 
   @override
+  String get lakeMap_offline_searchHint => 'ابحث بالبحيرة أو البلد';
+
+  @override
+  String get lakeMap_offline_noMatch => 'لا توجد بحيرة مطابقة';
+
+  @override
+  String lakeMap_offline_savedCount(int count) {
+    return '$count دون اتصال';
+  }
+
+  @override
   String lakeMap_offline_saved(String size) {
     return 'دون اتصال · $size';
   }

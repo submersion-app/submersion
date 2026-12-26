@@ -1,18 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:submersion/features/lake_map/application/lake_offline_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_offline_store.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_list_folds_provider.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_offline_section.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 import '../../../helpers/test_app.dart';
 import 'lake_map_fixtures.dart';
 
 void main() {
   const english = Locale('en');
+  late SharedPreferences prefs;
+
+  /// Stores [codes] as the countries open on the page.
+  Future<void> openCountries(List<String> codes) async {
+    SharedPreferences.setMockInitialValues({
+      LakeListOpenCountriesNotifier.offlineStorageKey: codes,
+    });
+    prefs = await SharedPreferences.getInstance();
+  }
+
+  // The rows' tests look at Switzerland's lakes; the folding has its own.
+  setUp(() => openCountries(['CH']));
 
   List<Object> overrides({
     Map<String, LakeOfflineState> offline = const {},
@@ -30,7 +45,10 @@ void main() {
 
   Widget page(List<Object> overrides) => testApp(
     locale: english,
-    overrides: overrides,
+    overrides: [
+      sharedPreferencesProvider.overrideWithValue(prefs),
+      ...overrides,
+    ],
     child: const CustomScrollView(slivers: [LakeOfflineSection()]),
   );
 
@@ -322,6 +340,132 @@ void main() {
     expect(downloads.calls, ['remove ch-test']);
     expect(find.text('Remove Testsee?'), findsNothing);
     expect(find.byType(SnackBar), findsNothing);
+  });
+
+  group('countries and search', () {
+    final waters = [
+      lakeWater(id: 'ch-zurich', name: 'Zürichsee'),
+      lakeWater(id: 'ch-thun', name: 'Thunersee'),
+      lakeWater(id: 'at-zell', name: 'Zeller See', country: 'AT'),
+      lakeWater(id: 'ch-boden', name: 'Bodensee', otherCountries: const ['AT']),
+    ];
+
+    Future<void> pump(
+      WidgetTester tester, {
+      Map<String, LakeOfflineState> offline = const {},
+    }) async {
+      await tester.pumpWidget(
+        page([
+          ...overrides(offline: offline),
+          lakeOfflineListProvider.overrideWith(
+            (ref) async => lakeManifest(waters: waters),
+          ),
+        ]),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> search(WidgetTester tester, String text) async {
+      await tester.enterText(
+        find.byKey(const ValueKey('lakeOfflineSearch')),
+        text,
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('every country starts folded, with its lake count', (
+      tester,
+    ) async {
+      await openCountries([]);
+      await pump(tester);
+      expect(
+        tester.getTopLeft(find.text('Austria')).dy,
+        lessThan(tester.getTopLeft(find.text('Switzerland')).dy),
+      );
+      expect(find.text('2 lakes'), findsOneWidget);
+      expect(find.text('3 lakes'), findsOneWidget);
+      expect(find.text('Thunersee'), findsNothing);
+    });
+
+    testWidgets('an opened country shows its lakes and is remembered, apart '
+        'from the 3D list', (tester) async {
+      await openCountries([]);
+      await pump(tester);
+      await tester.tap(find.text('Switzerland'));
+      await tester.pumpAndSettle();
+      expect(find.text('Thunersee'), findsOneWidget);
+      expect(find.text('Zeller See'), findsNothing);
+      expect(
+        prefs.getStringList(LakeListOpenCountriesNotifier.offlineStorageKey),
+        ['CH'],
+      );
+      expect(
+        prefs.getStringList(LakeListOpenCountriesNotifier.storageKey),
+        isNull,
+      );
+    });
+
+    testWidgets('a folded country says how many of its lakes are offline', (
+      tester,
+    ) async {
+      await openCountries([]);
+      await pump(
+        tester,
+        offline: {
+          'ch-thun': LakeOfflineState.current,
+          'ch-zurich': LakeOfflineState.outdated,
+        },
+      );
+      expect(find.text('2 offline'), findsOneWidget);
+    });
+
+    testWidgets('a search ignores accents, opens what it finds and leaves '
+        'the stored countries alone', (tester) async {
+      await openCountries([]);
+      await pump(tester);
+      await search(tester, 'zurich');
+      expect(find.text('Zürichsee'), findsOneWidget);
+      expect(find.text('Thunersee'), findsNothing);
+      expect(find.text('Austria'), findsNothing);
+      expect(
+        prefs.getStringList(LakeListOpenCountriesNotifier.offlineStorageKey),
+        isEmpty,
+      );
+
+      await tester.tap(find.byKey(const ValueKey('lakeOfflineClearSearch')));
+      await tester.pumpAndSettle();
+      expect(find.text('Zürichsee'), findsNothing);
+      expect(find.text('Austria'), findsOneWidget);
+    });
+
+    testWidgets('a search for a country shows all its lakes', (tester) async {
+      await openCountries([]);
+      await pump(tester);
+      await search(tester, 'austria');
+      expect(find.text('Zeller See'), findsOneWidget);
+      expect(find.text('Bodensee'), findsOneWidget);
+      expect(find.text('Switzerland'), findsNothing);
+    });
+
+    testWidgets('a country folds among the results without being stored', (
+      tester,
+    ) async {
+      await pump(tester);
+      await search(tester, 'thun');
+      await tester.tap(find.text('Switzerland'));
+      await tester.pumpAndSettle();
+      expect(find.text('Thunersee'), findsNothing);
+      expect(
+        prefs.getStringList(LakeListOpenCountriesNotifier.offlineStorageKey),
+        ['CH'],
+      );
+    });
+
+    testWidgets('a search that finds nothing says so', (tester) async {
+      await pump(tester);
+      await search(tester, 'xyz');
+      expect(find.text('No lakes match your search'), findsOneWidget);
+    });
   });
 }
 

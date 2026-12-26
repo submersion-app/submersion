@@ -77101,6 +77101,17 @@ class AppLocalizationsDe extends AppLocalizations {
       'Lade einen See herunter, um ihn ohne Verbindung in 3D anzusehen.';
 
   @override
+  String get lakeMap_offline_searchHint => 'Nach See oder Land suchen';
+
+  @override
+  String get lakeMap_offline_noMatch => 'Kein passender See gefunden';
+
+  @override
+  String lakeMap_offline_savedCount(int count) {
+    return '$count offline';
+  }
+
+  @override
   String lakeMap_offline_saved(String size) {
     return 'Offline · $size';
   }
