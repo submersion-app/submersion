@@ -101,19 +101,57 @@ class SourceWatchTest(unittest.TestCase):
             path.write_text(watch.render_report(self.snapshot, []), encoding="utf-8")
             self.assertEqual(watch.load_previous_body(path), self.snapshot)
 
-    def test_malformed_or_missing_previous_state_is_ignored(self):
+    def test_a_missing_previous_state_is_a_first_run(self):
         with tempfile.TemporaryDirectory() as directory:
             directory = Path(directory)
             self.assertIsNone(watch.load_previous_body(None))
             self.assertIsNone(watch.load_previous_body(directory / "missing.md"))
 
-            for name, body in (
-                ("no-marker.md", "old issue body"),
-                ("bad-json.md", "<!-- source-watch-state: {not json} -->"),
-            ):
+            for name, body in (("empty.md", ""), ("no-marker.md", "old issue body")):
                 path = directory / name
                 path.write_text(body, encoding="utf-8")
                 self.assertIsNone(watch.load_previous_body(path))
+
+    def test_a_saved_state_that_cannot_be_read_is_refused(self):
+        # Taken for a first run, it would switch off the short-page guard.
+        body = watch.render_report(self.snapshot, [])
+        length = self.snapshot["sources"][0]["visible_chars"]
+        stray_comma = body.replace(f'"visible_chars":{length}', '"visible_chars":0,')
+        self.assertNotEqual(stray_comma, body)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "issue.md"
+            for broken in (
+                stray_comma,
+                "<!-- source-watch-state: {not json} -->",
+                "<!-- source-watch-state: gone -->",
+            ):
+                with self.subTest(body=broken[:60]):
+                    self.assertIsNotNone(watch.watch_issue([{"body": broken}]))
+                    path.write_text(broken, encoding="utf-8")
+                    with self.assertRaisesRegex(RuntimeError, "cannot be read"):
+                        watch.load_previous_body(path)
+
+    def test_cli_writes_nothing_when_the_saved_state_cannot_be_read(self):
+        with tempfile.TemporaryDirectory() as directory:
+            directory = Path(directory)
+            previous = directory / "previous.md"
+            previous.write_text("<!-- source-watch-state: {,} -->", encoding="utf-8")
+            report = directory / "report.md"
+            output = directory / "output.json"
+            with patch.object(watch, "fetch", return_value="<p>Down for maintenance</p>"):
+                with self.assertRaisesRegex(RuntimeError, "cannot be read"):
+                    watch.main(
+                        [
+                            "--previous-body",
+                            str(previous),
+                            "--report",
+                            str(report),
+                            "--output",
+                            str(output),
+                        ]
+                    )
+            self.assertFalse(report.exists())
+            self.assertFalse(output.exists())
 
     def test_cli_writes_changed_report_and_machine_output(self):
         with tempfile.TemporaryDirectory() as directory:

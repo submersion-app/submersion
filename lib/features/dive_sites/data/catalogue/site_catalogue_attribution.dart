@@ -121,7 +121,9 @@ not be used commercially.
 https://www.nc.gov/disclaimer-terms-use
 
 OpenCaves cave information. Available under Creative Commons
-Attribution-ShareAlike 4.0. Credit OpenCaves and contributors.
+Attribution-ShareAlike 4.0. Credit OpenCaves and contributors. These
+records are a selection and have been changed: site types, hazard notes
+and descriptions were added or reworded.
 https://opencaves.org/terms
 https://creativecommons.org/licenses/by-sa/4.0/
 

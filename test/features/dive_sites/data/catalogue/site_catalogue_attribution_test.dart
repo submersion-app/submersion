@@ -155,6 +155,21 @@ void main() {
     expect(text, contains('without alteration'));
   });
 
+  test('OpenCaves is credited with its licence and the changes made', () async {
+    final text = await licenceText();
+
+    // CC BY-SA 4.0, section 3(a)(1)(B): whoever shares changed material has
+    // to say that it was changed.
+    expect(
+      text,
+      contains(
+        'Creative Commons Attribution-ShareAlike 4.0. Credit OpenCaves and '
+        'contributors. These records are a selection and have been changed: '
+        'site types, hazard notes and descriptions were added or reworded.',
+      ),
+    );
+  });
+
   test('Texas is credited with the line TPWD asks for', () async {
     final text = await licenceText();
 

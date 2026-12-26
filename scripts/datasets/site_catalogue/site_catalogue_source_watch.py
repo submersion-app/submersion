@@ -39,6 +39,7 @@ from urllib.request import Request, urlopen
 SOURCES = (("opencaves", "OpenCaves cave catalogue", "https://opencaves.org/caves"),)
 USER_AGENT = "dive-site-harvester/1.0"
 STATE_MARKER = "source-watch-state:"
+_STATE_START = re.compile(r"<!--\s*" + re.escape(STATE_MARKER))
 INTAKE_WORKFLOW = (
     "https://github.com/submersion-app/submersion/actions/workflows/"
     "site-catalogue-release.yml"
@@ -114,25 +115,32 @@ def watch_issue(issues: Iterable[dict[str, object]]) -> dict[str, object] | None
     The label alone does not say who wrote an issue, and the workflow replaces
     the body of the one it is given, so only a body holding the state counts.
     """
-    marker = re.compile(r"<!--\s*" + re.escape(STATE_MARKER))
     return next(
-        (issue for issue in issues if marker.search(str(issue.get("body") or ""))),
+        (issue for issue in issues if _STATE_START.search(str(issue.get("body") or ""))),
         None,
     )
 
 
 def load_previous_body(path: Path | None) -> dict[str, object] | None:
+    """Return the state saved in an issue body, or None when it holds none.
+
+    A state that is there but cannot be read raises: taken for a first run, it
+    would switch off the check on the page's length.
+    """
     if path is None or not path.exists():
         return None
     body = path.read_text(encoding="utf-8")
-    match = re.search(r"<!--\s*%s\s*(\{.*?\})\s*-->" % re.escape(STATE_MARKER), body)
-    if not match:
+    if not _STATE_START.search(body):
         return None
+    match = re.search(_STATE_START.pattern + r"\s*(\{.*?\})\s*-->", body)
     try:
-        value = json.loads(match.group(1))
-    except json.JSONDecodeError:
-        return None
-    return value if isinstance(value, dict) else None
+        return json.loads(match.group(1) if match else "")
+    except json.JSONDecodeError as error:
+        raise RuntimeError(
+            f"the state saved in the watch issue cannot be read ({error}); keeping it as "
+            "it is. Correct the hidden comment at the top of the issue (its edit history "
+            "has the last good one), or delete the comment to start again."
+        ) from error
 
 
 def require_plausible(previous: dict[str, object] | None, current: dict[str, object]) -> None:
