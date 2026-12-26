@@ -12,6 +12,7 @@ import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_pack_coverage.dart';
 import 'package:submersion/features/lake_map/domain/terrain/lake_terrain_look.dart';
+import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_marker_layer.dart';
@@ -255,7 +256,13 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
                 ),
           homeRequests: _home,
           flyRequests: _fly,
-          onStatus: (s) => setState(() => _status = s),
+          onStatus: (s) {
+            setState(() => _status = s);
+            if (s == LakeViewStatus.unsupported) {
+              // Remembered for the other lake views (issue #6005).
+              ref.read(lakeRendererUnsupportedProvider.notifier).state = true;
+            }
+          },
           markerBuilder: (context, marker) => LakeSiteMarker(
             label: marker.label,
             highlighted: marker.highlighted,
