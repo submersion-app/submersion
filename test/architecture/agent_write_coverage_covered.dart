@@ -12,6 +12,10 @@ final reachedThrough = <String, String>{
   // own update of the same row (issue #5884).
   'lib/features/marine_life/data/repositories/species_repository.dart:setSightingSpecies':
       'updateSighting',
+  // A folder of covers (issue #5694) sets each one by the cover the diver
+  // saw; an agent sets one by itself.
+  'lib/features/marine_life/data/repositories/species_cover_repository.dart:replaceCover':
+      'setCover',
   // A move takes the media's species tags along (issue #5122).
   'lib/features/media/data/repositories/media_repository.dart:reassignMediaToDive':
       'moveMediaToDive',
@@ -268,6 +272,8 @@ final covered = <String, String>{
   'lib/features/dive_log/data/repositories/dive_child_row_repository.dart:deleteWeight':
       'dive_weights',
   'lib/features/marine_life/data/repositories/species_cover_repository.dart:setCover':
+      'species_covers',
+  'lib/features/marine_life/data/repositories/species_cover_repository.dart:replaceCover':
       'species_covers',
   'lib/features/marine_life/data/repositories/species_cover_repository.dart:clearCover':
       'species_covers',
