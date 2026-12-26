@@ -41,6 +41,7 @@ import 'package:submersion/features/backup/domain/entities/backup_settings.dart'
 import 'package:submersion/features/backup/domain/entities/restore_mode.dart';
 import 'package:submersion/features/backup/domain/newest_backup_time.dart';
 import 'package:submersion/features/backup/presentation/providers/post_restore_safety_review.dart';
+import 'package:submersion/features/backup/presentation/providers/quarantined_database_providers.dart';
 import 'package:submersion/features/dive_log/data/services/derived_metrics_scheduler.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
@@ -623,7 +624,6 @@ class BackupOperationNotifier extends StateNotifier<BackupOperationState> {
         status: BackupOperationStatus.restoreComplete,
         restoredFrom: restoredFrom,
       );
-      _ref.invalidate(backupHistoryProvider);
     } on BackupEncryptedException {
       // The page prompts for the passphrase and retries with the secret.
       state = const BackupOperationState(status: BackupOperationStatus.idle);
@@ -653,6 +653,13 @@ class BackupOperationNotifier extends StateNotifier<BackupOperationState> {
         status: BackupOperationStatus.error,
         message: _l10n.backup_operation_restoreFailed('$e'),
       );
+    } finally {
+      // Even a restore that then fails can set a database aside, and makes a
+      // safety backup first, which prunes older ones. The open Backups page
+      // holds the lists it read before (issue #6194).
+      _ref.invalidate(quarantinedDatabasesProvider);
+      _ref.read(backupSettingsProvider.notifier).refresh();
+      _ref.invalidate(backupHistoryProvider);
     }
   }
 
