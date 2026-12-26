@@ -7396,6 +7396,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveCenters_label_website => '网站';
 
   @override
+  String get diveCenters_label_whatsapp => 'WhatsApp';
+
+  @override
+  String get diveCenters_whatsapp_hint => '请包含国家/地区代码，例如 +62';
+
+  @override
+  String get diveCenters_whatsapp_sameAsPhone => '与电话相同';
+
+  @override
+  String get diveCenters_whatsapp_needsCountryCode =>
+      'WhatsApp 需要包含国家/地区代码的完整号码，例如 +62 812 3456 7890';
+
+  @override
   String get diveCenters_label_permanentlyClosed => '已永久关闭';
 
   @override
@@ -12943,6 +12956,48 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveSites_edit_gps_pickFromMap => '选择从地图';
+
+  @override
+  String get diveSites_edit_gps_fromSsi => '从 SSI 获取';
+
+  @override
+  String get diveSites_ssiFill_title => '从 SSI 填写';
+
+  @override
+  String get diveSites_ssiFill_field => '链接或潜水点 ID';
+
+  @override
+  String get diveSites_ssiFill_hint =>
+      '请粘贴该潜水点在 scubago.com（SSI 的潜水点查询网站）上的页面链接，或链接末尾的编号。';
+
+  @override
+  String get diveSites_ssiFill_submit => '填写';
+
+  @override
+  String get diveSites_ssiFill_reading => '正在从 SSI 读取页面';
+
+  @override
+  String get diveSites_ssiFill_notALink => '这不是 SSI 潜水点的链接或编号';
+
+  @override
+  String get diveSites_ssiFill_notFound => 'SSI 没有该编号的潜水点';
+
+  @override
+  String get diveSites_ssiFill_failed => '无法从 SSI 读取页面';
+
+  @override
+  String diveSites_ssiFill_filled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已填写 $count 项信息',
+      one: '已填写 1 项信息',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_ssiFill_nothingToFill => '没有新的信息可填写';
 
   @override
   String get diveSites_edit_gps_lookupFromCoordinates => '根据坐标查找';
@@ -50343,6 +50398,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enum_diveCenterField_phone => '电话';
 
   @override
+  String get enum_diveCenterField_whatsapp => 'WhatsApp';
+
+  @override
   String get enum_diveCenterField_email => '电子邮件';
 
   @override
@@ -50386,6 +50444,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get enum_diveCenterField_phone_short => '电话';
+
+  @override
+  String get enum_diveCenterField_whatsapp_short => 'WhatsApp';
 
   @override
   String get enum_diveCenterField_email_short => '邮箱';
@@ -72115,6 +72176,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lakeMap_lakes_title => '3D湖泊';
 
   @override
+  String lakeMap_lakes_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个湖泊',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lakeMap_action_home => '返回初始视图';
 
   @override
@@ -72601,6 +72672,51 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => '美国';
+
+  @override
+  String get settings_synology_title => 'Synology Photos';
+
+  @override
+  String get settings_synology_subtitle => '将 Synology NAS 上的共享相册关联到潜水';
+
+  @override
+  String get settings_synology_description =>
+      'Submersion 会关联在潜水期间拍摄的 Synology Photos 共享相册中的照片和视频。照片保留在你的 NAS 上。同时出现在多个相册中的照片只显示一次。';
+
+  @override
+  String get settings_synology_howToTitle => '如何共享相册';
+
+  @override
+  String get settings_synology_howToSteps =>
+      '在 Synology Photos 中打开相册，选择“共享”，开启共享链接并复制。密码为可选项。带标签筛选的相册（例如“潜水”）会自动收录新照片。';
+
+  @override
+  String get settings_synology_albumsTitle => '共享相册';
+
+  @override
+  String get settings_synology_emptyTitle => '尚无共享相册';
+
+  @override
+  String get settings_synology_emptySubtitle => '使用共享链接添加相册。';
+
+  @override
+  String get settings_synology_addAlbum => '添加相册';
+
+  @override
+  String get media_synologyAdd_title => '添加共享相册';
+
+  @override
+  String get media_synologyAdd_linkLabel => '共享链接';
+
+  @override
+  String get media_synologyAdd_idle => '粘贴相册的共享链接并读取。';
+
+  @override
+  String get media_synologyAdd_read => '读取';
+
+  @override
+  String get media_synologyAdd_notAShare =>
+      '这不是 Synology Photos 共享链接。请在 Synology Photos 的“共享”中复制相册链接。';
 
   @override
   String get diveDay_title => '潜水日';

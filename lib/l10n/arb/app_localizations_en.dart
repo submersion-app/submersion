@@ -7700,6 +7700,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveCenters_label_website => 'Website';
 
   @override
+  String get diveCenters_label_whatsapp => 'WhatsApp';
+
+  @override
+  String get diveCenters_whatsapp_hint =>
+      'Include the country code, such as +62';
+
+  @override
+  String get diveCenters_whatsapp_sameAsPhone => 'Same as phone';
+
+  @override
+  String get diveCenters_whatsapp_needsCountryCode =>
+      'WhatsApp needs the full number with its country code, such as +62 812 3456 7890';
+
+  @override
   String get diveCenters_label_permanentlyClosed => 'Permanently closed';
 
   @override
@@ -13412,6 +13426,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveSites_edit_gps_pickFromMap => 'Pick from Map';
+
+  @override
+  String get diveSites_edit_gps_fromSsi => 'From SSI';
+
+  @override
+  String get diveSites_ssiFill_title => 'Fill from SSI';
+
+  @override
+  String get diveSites_ssiFill_field => 'Link or dive site ID';
+
+  @override
+  String get diveSites_ssiFill_hint =>
+      'Paste a link to the site\'s page on scubago.com, SSI\'s dive site locator, or the number at the end of it.';
+
+  @override
+  String get diveSites_ssiFill_submit => 'Fill';
+
+  @override
+  String get diveSites_ssiFill_reading => 'Reading the page from SSI';
+
+  @override
+  String get diveSites_ssiFill_notALink =>
+      'That isn\'t an SSI dive site link or number';
+
+  @override
+  String get diveSites_ssiFill_notFound =>
+      'SSI has no dive site with that number';
+
+  @override
+  String get diveSites_ssiFill_failed => 'Couldn\'t read the page from SSI';
+
+  @override
+  String diveSites_ssiFill_filled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count details filled in',
+      one: '1 detail filled in',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_ssiFill_nothingToFill => 'Nothing new to fill in';
 
   @override
   String get diveSites_edit_gps_lookupFromCoordinates =>
@@ -52637,6 +52695,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enum_diveCenterField_phone => 'Phone';
 
   @override
+  String get enum_diveCenterField_whatsapp => 'WhatsApp';
+
+  @override
   String get enum_diveCenterField_email => 'Email';
 
   @override
@@ -52680,6 +52741,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enum_diveCenterField_phone_short => 'Phone';
+
+  @override
+  String get enum_diveCenterField_whatsapp_short => 'WhatsApp';
 
   @override
   String get enum_diveCenterField_email_short => 'Email';
@@ -75825,6 +75889,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lakeMap_lakes_title => 'Lakes in 3D';
 
   @override
+  String lakeMap_lakes_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lakes',
+      one: '1 lake',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lakeMap_action_home => 'Back to the start view';
 
   @override
@@ -76334,6 +76409,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'US';
+
+  @override
+  String get settings_synology_title => 'Synology Photos';
+
+  @override
+  String get settings_synology_subtitle =>
+      'Link shared albums from your Synology NAS to dives';
+
+  @override
+  String get settings_synology_description =>
+      'Submersion links the photos and videos of shared Synology Photos albums that were taken during your dives. The photos stay on your NAS. A photo that several of your albums share appears only once.';
+
+  @override
+  String get settings_synology_howToTitle => 'How to share an album';
+
+  @override
+  String get settings_synology_howToSteps =>
+      'In Synology Photos, open the album, choose Share, turn on the share link and copy it. A password is optional. An album with a tag filter, such as \"Diving\", picks up new photos by itself.';
+
+  @override
+  String get settings_synology_albumsTitle => 'Shared albums';
+
+  @override
+  String get settings_synology_emptyTitle => 'No shared album yet';
+
+  @override
+  String get settings_synology_emptySubtitle =>
+      'Add an album with its share link.';
+
+  @override
+  String get settings_synology_addAlbum => 'Add album';
+
+  @override
+  String get media_synologyAdd_title => 'Add shared album';
+
+  @override
+  String get media_synologyAdd_linkLabel => 'Share link';
+
+  @override
+  String get media_synologyAdd_idle =>
+      'Paste the album\'s share link and read it.';
+
+  @override
+  String get media_synologyAdd_read => 'Read';
+
+  @override
+  String get media_synologyAdd_notAShare =>
+      'This is not a Synology Photos share link. Copy the album\'s link from Share in Synology Photos.';
 
   @override
   String get diveDay_title => 'Dive day';
