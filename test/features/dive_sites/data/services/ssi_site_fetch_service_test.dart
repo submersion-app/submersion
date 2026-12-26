@@ -233,6 +233,44 @@ void main() {
       });
     }
 
+    test('are not followed to the page of another site', () async {
+      // That site's page may hold a place with no address, which would be
+      // read as the site that was asked for.
+      const other =
+          '<script type="application/ld+json">{"@type":"Place","name":"Pedras Secas","geo":{"latitude":-3.83,"longitude":-32.4}}</script>';
+      final messages = <String>[];
+      final logs = LoggerService.logStream.listen(
+        (entry) => messages.add(entry.message),
+      );
+      addTearDown(logs.cancel);
+
+      final result = await serviceOf(
+        (url) => url == Uri.parse(_asked)
+            ? _redirect('/en/explore/divesite/pedras-secas-64407', 301)
+            : _page(other),
+      ).fetch(_id);
+      await pumpEventQueue();
+
+      expect(result, isA<SsiSiteFetchFailed>());
+      expect(requests.single.url, Uri.parse(_asked));
+      expect(messages.single, contains('redirect'));
+      expect(messages.single, isNot(matches('107845|64407|scubago')));
+    });
+
+    test(
+      'are followed to the same site under zeros that lead its number',
+      () async {
+        final result = await serviceOf(
+          (url) => url == Uri.parse(_asked)
+              ? _redirect('/en/explore/divesite/laje-dois-irmos-0107845')
+              : _page(),
+        ).fetch(_id);
+
+        expect(result, isA<SsiSiteFound>());
+        expect(requests, hasLength(2));
+      },
+    );
+
     test('stop after three', () async {
       var hop = 0;
       final result = await serviceOf(

@@ -96,6 +96,10 @@ class SsiSiteFetchService {
           final target = _targetOf(response, from: url);
           // The locator's own word for a number it does not know.
           if (_isNotFoundPage(target)) return const SsiSiteNotFound();
+          // Another site's page is not followed to: it may hold a place
+          // that names no address, which would be read as this site.
+          final named = ssiSiteIdOf(target.toString());
+          if (named != null && named != number) throw const _Misdirected();
           if (hops == _maxRedirects) throw const _Misdirected();
           url = target;
           continue;
@@ -236,7 +240,8 @@ class _Refused implements Exception {
   final int status;
 }
 
-/// A redirect with no address, off the locator, or one too many.
+/// A redirect with no address, off the locator, to another site's page, or
+/// one too many.
 class _Misdirected implements Exception {
   const _Misdirected();
 }

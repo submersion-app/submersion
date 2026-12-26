@@ -67,10 +67,23 @@ class SiteSsiFillButton extends StatelessWidget {
               ? null
               : SnackBarAction(
                   label: l10n.diveSites_list_merge_undo,
-                  onPressed: fill.undo,
+                  onPressed: () => _undo(fill),
                 ),
         ),
       );
+  }
+
+  /// Takes [fill] back. A site the diver has moved since keeps their
+  /// position and loses the altitude of the place SSI gave; theirs is then
+  /// looked up, as after any move, which no move did while the altitude
+  /// was not empty.
+  void _undo(SiteSsiFill fill) {
+    final altitude = session.valueOf(siteAltitudeField);
+    fill.undo();
+    final point = session.valueOf(siteLocationField);
+    final tookAltitude =
+        altitude != null && session.valueOf(siteAltitudeField) == null;
+    if (tookAltitude && point != null) onMoved(point);
   }
 
   @override

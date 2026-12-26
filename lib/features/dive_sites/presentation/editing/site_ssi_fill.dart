@@ -71,19 +71,14 @@ class _Before<V> {
 
   /// Whether the field was written since; when it was, adds the way back to
   /// [undos]. The way back leaves a field changed again since, and one
-  /// [keep] holds on to; [alsoUndo] runs once the field is put back.
-  bool written(
-    List<void Function()> undos, {
-    bool Function()? keep,
-    void Function()? alsoUndo,
-  }) {
+  /// [keep] holds on to.
+  bool written(List<void Function()> undos, {bool Function()? keep}) {
     final revision = _session.fieldRevisionOf(_field.id);
     if (revision == _revision) return false;
     undos.add(() {
       if (_session.fieldRevisionOf(_field.id) != revision) return;
       if (keep?.call() ?? false) return;
       _session.set(_field, _value);
-      alsoUndo?.call();
     });
     return true;
   }
@@ -126,12 +121,18 @@ SiteSsiFill fillSiteFromSsi(
       undos,
       // Coordinates typed since stay: the rows show them, not the sitting.
       keep: () => _halfTyped(session),
-      // The altitude this position brought goes with it. Left behind, it
-      // would outlast the position: a later move fills only an empty one.
-      alsoUndo: () =>
-          takeBackAltitudeFoundAt(session, point, since: altitudeRevision),
     );
-    if (filledPosition) count++;
+    if (filledPosition) {
+      count++;
+      // The altitude this position brought goes once the site is no longer
+      // there: put back to none, or moved since by the diver, whose own
+      // position stays. Left behind it would be another place's altitude,
+      // and no later move would replace it: a move fills only an empty one.
+      undos.add(() {
+        if (session.valueOf(siteLocationField) == point) return;
+        takeBackAltitudeFoundAt(session, point, since: altitudeRevision);
+      });
+    }
     if (country.written(undos)) count++;
     countryCode.written(undos);
     for (final other in others) {

@@ -142,6 +142,9 @@ one of those is busy, as they are for each other. It is not built on the web.
   and a request that runs out of them is ended, not left running: the
   client is told to end it, and the service stops reading its answer whether
   or not the client does.
+- A redirect is followed only on the locator, and never to the page of
+  another dive site: that page may hold a place with no address, which would
+  be read as the site that was asked for.
 - The blocks are found in one pass over the page, each script taken from
   its opening tag to its closing one, so a page of tags that never close
   cannot hold the app.
@@ -188,7 +191,9 @@ The fill changes the sitting only; nothing is saved until the diver saves.
 - Undo puts back each field the fill set, except any the diver has changed
   since. With the position goes the altitude that position brought: left
   behind, it would outlast the position, since a later move fills only an
-  empty altitude.
+  empty altitude. It goes too when the diver has moved the site since: their
+  position stays, the altitude of the place SSI gave does not, and the
+  altitude of their own position is then looked up.
 - A filled Website opens the Contact card, without moving the diver to it:
   a new site does not lay that card out, and the fill should be in view.
 

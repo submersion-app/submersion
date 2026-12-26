@@ -305,6 +305,49 @@ void main() {
       expect(session.valueOf(siteAltitudeField), 900);
     });
 
+    test('takes it back when the diver has moved the site since', () async {
+      const elsewhere = GeoPoint(10.1166, 99.8119);
+      final session = sittingOn(empty);
+      final fill = fillSiteFromSsi(session, _ssi, place: _place);
+      await altitudeArrives(session, 1800);
+      // The diver's own position: no altitude is looked up for it, since
+      // the field is not empty.
+      moveSiteTo(session, elsewhere);
+      await altitudeArrives(session, 12);
+      expect(session.valueOf(siteAltitudeField), 1800);
+
+      fill.undo();
+
+      // The position is theirs and stays. The altitude was SSI's place's.
+      expect(session.valueOf(siteLocationField), elsewhere);
+      expect(session.valueOf(siteAltitudeField), isNull);
+    });
+
+    test('keeps one the diver set after moving the site', () async {
+      final session = sittingOn(empty);
+      final fill = fillSiteFromSsi(session, _ssi, place: _place);
+      await altitudeArrives(session, 1800);
+      moveSiteTo(session, const GeoPoint(10.1166, 99.8119));
+      session.set(siteAltitudeField, 3.0);
+
+      fill.undo();
+
+      expect(session.valueOf(siteAltitudeField), 3);
+    });
+
+    test('keeps it for a site moved away and back again', () async {
+      final session = sittingOn(empty);
+      final fill = fillSiteFromSsi(session, _ssi, place: _place);
+      await altitudeArrives(session, 1800);
+      moveSiteTo(session, const GeoPoint(10.1166, 99.8119));
+      moveSiteTo(session, _at);
+
+      fill.undo();
+
+      expect(session.valueOf(siteLocationField), _at);
+      expect(session.valueOf(siteAltitudeField), 1800);
+    });
+
     test(
       'keeps it while the position stays for half-typed coordinates',
       () async {

@@ -219,6 +219,51 @@ void main() {
     expect(harness.session.valueOf(siteAltitudeField), isNull);
   });
 
+  testWidgets('Undo after the diver moved the site looks its altitude up '
+      'again', (tester) async {
+    const elsewhere = GeoPoint(10.1166, 99.8119);
+    elevation = _Elevation(1800);
+    final harness = await pump(tester);
+    await ask(tester);
+    await found(tester);
+    await tester.pump(const Duration(seconds: 2));
+    final session = harness.session;
+    expect(session.valueOf(siteAltitudeField), 1800);
+    // The diver's own position, by any way of giving one.
+    session.set(siteLocationField, elsewhere);
+    await tester.pump();
+
+    await tester.tap(find.text(l.diveSites_list_merge_undo));
+    await tester.pump();
+
+    // Theirs stays, without the altitude of the place SSI gave.
+    expect(session.valueOf(siteLocationField), elsewhere);
+    expect(session.valueOf(siteAltitudeField), isNull);
+
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(elevation.asked, [_at, elsewhere]);
+    expect(session.valueOf(siteAltitudeField), 1800);
+  });
+
+  testWidgets('Undo looks up no altitude for a site that had none', (
+    tester,
+  ) async {
+    final harness = await pump(
+      tester,
+      site: const DiveSite(id: 's1', name: '', location: GeoPoint(10, 20)),
+    );
+    await ask(tester);
+    await found(tester);
+
+    await tester.tap(find.text(l.diveSites_list_merge_undo));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 2));
+
+    expect(elevation.asked, isEmpty);
+    expect(harness.session.valueOf(siteAltitudeField), isNull);
+  });
+
   testWidgets('says so when the site has every detail already', (tester) async {
     await pump(
       tester,
