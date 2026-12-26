@@ -2,10 +2,52 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/services/export/shared/file_export_utils.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/planner/data/services/plan_slate_pdf_service.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/export_destination_sheet.dart';
 
 const _log = LoggerService('PlanExport');
+
+/// Lets the diver choose the compact printable slate or the UI-like graphic
+/// treatment before the destination sheet opens.
+Future<PlanSlatePdfFormat?> showPlanSlateExportFormatSheet(
+  BuildContext context,
+) => showModalBottomSheet<PlanSlatePdfFormat>(
+  context: context,
+  useSafeArea: true,
+  builder: (sheetContext) => SafeArea(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: Text(
+            sheetContext.l10n.plannerCanvas_slate_formatTitle,
+            style: Theme.of(sheetContext).textTheme.titleMedium,
+          ),
+        ),
+        ListTile(
+          leading: const Icon(Icons.print_outlined),
+          title: Text(sheetContext.l10n.plannerCanvas_slate_formatPrintable),
+          subtitle: Text(
+            sheetContext.l10n.plannerCanvas_slate_formatPrintableSubtitle,
+          ),
+          onTap: () =>
+              Navigator.pop(sheetContext, PlanSlatePdfFormat.printable),
+        ),
+        ListTile(
+          leading: const Icon(Icons.dashboard_customize_outlined),
+          title: Text(sheetContext.l10n.plannerCanvas_slate_formatGraphic),
+          subtitle: Text(
+            sheetContext.l10n.plannerCanvas_slate_formatGraphicSubtitle,
+          ),
+          onTap: () => Navigator.pop(sheetContext, PlanSlatePdfFormat.graphic),
+        ),
+        const SizedBox(height: 8),
+      ],
+    ),
+  ),
+);
 
 /// A planner export once it has been built: what to write and what to call it.
 typedef PlanExportFile = ({List<int> bytes, String fileName, String mimeType});

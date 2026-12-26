@@ -6,6 +6,7 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/planner/data/services/plan_slate_pdf_service.dart';
+import 'package:submersion/features/planner/data/services/plan_slate_overhead.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/domain/entities/plan_annotation.dart';
@@ -13,11 +14,14 @@ import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/services/bailout_solver.dart';
 import 'package:submersion/features/planner/domain/services/contingency_service.dart';
 import 'package:submersion/features/planner/domain/services/plan_engine.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
+import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
 import 'package:submersion/features/planner/domain/services/range_table_service.dart';
 import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_export_files.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations_de.dart';
+import 'package:submersion/l10n/arb/app_localizations_en.dart';
 
 import '../../helpers/fake_hosts.dart';
 
@@ -73,6 +77,52 @@ final _labels = PlanSlateLabels(
   noEligibleBailoutGas: (depth, deepestMod) => 'No gas: $depth, $deepestMod',
 );
 
+final _overheadLabels = PlanSlateLabels(
+  runtimeTable: _labels.runtimeTable,
+  gasPlan: _labels.gasPlan,
+  contingencies: _labels.contingencies,
+  lostGasLabel: _labels.lostGasLabel,
+  rangeTable: _labels.rangeTable,
+  bailout: _labels.bailout,
+  duration: _labels.duration,
+  depth: _labels.depth,
+  runtime: _labels.runtime,
+  gas: _labels.gas,
+  turnAt: _labels.turnAt,
+  minGas: _labels.minGas,
+  problemSolving: _labels.problemSolving,
+  noTurnRule: _labels.noTurnRule,
+  noStartPressure: _labels.noStartPressure,
+  noVolume: _labels.noVolume,
+  base: _labels.base,
+  notes: _labels.notes,
+  note: _labels.note,
+  minutes: _labels.minutes,
+  maxPrefix: _labels.maxPrefix,
+  noEligibleBailoutGas: _labels.noEligibleBailoutGas,
+  overhead: PlanSlateOverheadLabels(
+    team: 'Team',
+    diver: 'Diver',
+    start: 'Start',
+    turn: 'Turn',
+    atTurn: 'At turn',
+    worstCase: 'Worst case',
+    you: 'You',
+    defaultName: (number) => 'Diver $number',
+    sketch: 'Route',
+    entrance: 'Entrance',
+    turnMark: 'Turn',
+    assumptions: (rule, stress, minutes) => '$rule | $stress | $minutes',
+    noRule: 'No rule',
+    turnAt: (minutes) => 'Turn at $minutes min',
+    turnEnd: (minutes) => 'Turn at end, $minutes min',
+    turnNoRule: 'No turn rule',
+    adjusted: (fraction) => 'Adjusted $fraction',
+    disclaimer: 'Plan, not a guarantee.',
+    warning: (issue, units) => issue.message,
+  ),
+);
+
 domain.DivePlan _plan({domain.PlanMode mode = domain.PlanMode.oc}) {
   return domain.DivePlan(
     id: 'plan-1',
@@ -106,24 +156,93 @@ domain.DivePlan _plan({domain.PlanMode mode = domain.PlanMode.oc}) {
   );
 }
 
-Future<List<int>> _build(domain.DivePlan plan) {
+PlanSegment _overheadSegment(String id, int seconds, int order) => PlanSegment(
+  id: id,
+  targetDepth: 15,
+  durationSeconds: seconds,
+  tankId: 'back',
+  gasMix: _air,
+  order: order,
+);
+
+domain.DivePlan _overheadPlan() => withOverheadSegments(
+  domain.DivePlan(
+    id: 'cave',
+    name: 'Cave',
+    mode: domain.PlanMode.oc,
+    turnPressureRule: domain.TurnPressureRule.thirds,
+    sacBottom: 15,
+    sacStressed: 30,
+    reservePressure: 50,
+    tanks: const [
+      DiveTank(
+        id: 'back',
+        volume: 24,
+        startPressure: 230,
+        gasMix: _air,
+        role: TankRole.backGas,
+      ),
+    ],
+    segments: [
+      _overheadSegment('main', 900, 0),
+      _overheadSegment('side', 300, 1),
+      _overheadSegment('on', 600, 2),
+    ],
+    overhead: const PlanOverhead(
+      team: [
+        OverheadBuddy(
+          id: 'buddy',
+          name: '',
+          sacLitersPerMinute: 25,
+          cylinderLiters: 12,
+          startBar: 200,
+          reserveBar: 50,
+        ),
+      ],
+      markers: [
+        RouteMarker(
+          id: 'turn',
+          afterSegmentId: 'main',
+          kind: RouteMarkerKind.turnBack,
+          label: 'T1',
+        ),
+      ],
+    ),
+    createdAt: DateTime(2026, 7, 5),
+    updatedAt: DateTime(2026, 7, 5),
+  ),
+);
+
+Future<List<int>> _build(
+  domain.DivePlan plan, {
+  List<PlanSlateProfilePoint> profile = const [],
+  List<PlanSlateSetting> settings = const [],
+  PlanSlatePdfFormat format = PlanSlatePdfFormat.printable,
+  RangeTable? rangeTable,
+  BailoutOutcome? bailout,
+  PlanOutcome? outcome,
+  PlanSlateLabels? labels,
+}) {
   const engine = PlanEngine();
   const contingency = ContingencyService();
   const rangeService = RangeTableService();
-  final outcome = engine.compute(plan);
+  final computed = outcome ?? engine.compute(plan);
   return const PlanSlatePdfService().buildSlate(
     plan: plan,
-    outcome: outcome,
+    outcome: computed,
     deviations: contingency.deviations(plan),
     lostGas: contingency.lostGas(plan),
-    rangeTable: rangeService.compute(plan),
-    bailout: const BailoutSolver().solve(plan),
+    rangeTable: rangeTable ?? rangeService.compute(plan),
+    bailout: bailout ?? const BailoutSolver().solve(plan),
     units: const UnitFormatter(AppSettings()),
-    labels: _labels,
+    labels: labels ?? _labels,
     deviationDepthDelta: plan.deviationDepthDelta ?? 5.0,
     deviationTimeMinutes: plan.deviationTimeMinutes ?? 5,
     gfLow: plan.gfLow ?? 50,
     gfHigh: plan.gfHigh ?? 85,
+    profile: profile,
+    settings: settings,
+    format: format,
   );
 }
 
@@ -146,6 +265,159 @@ void main() {
     expect(bytes, isNotEmpty);
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
   });
+
+  test('graphic slate renders its UI-like treatment', () async {
+    final bytes = await _build(
+      _plan(mode: domain.PlanMode.ccr),
+      profile: const [
+        PlanSlateProfilePoint(0, 0),
+        PlanSlateProfilePoint(1_200, 45),
+        PlanSlateProfilePoint(2_400, 0),
+      ],
+      format: PlanSlatePdfFormat.graphic,
+    );
+
+    expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+    expect(bytes, isNotEmpty);
+  });
+
+  test('graphic slate renders optional annotations and settings', () async {
+    final plan = _plan().copyWith(
+      annotations: const [
+        PlanAnnotation(
+          id: 'n-1',
+          runtimeSeconds: 600,
+          depthMeters: 45,
+          tag: 'Junction',
+          icon: PlanAnnotationIcon.junction,
+          description: 'Jump left',
+        ),
+      ],
+      salinityPpt: 34.5,
+    );
+    final bytes = await _build(
+      plan,
+      format: PlanSlatePdfFormat.graphic,
+      settings: const [PlanSlateSetting('Bottom RMV', '15 L/min')],
+    );
+
+    expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+  });
+
+  test(
+    'graphic bailout slate prints gas-gap and insufficiency states',
+    () async {
+      const point = BailoutPoint(
+        runtimeSeconds: 1_355,
+        depthMeters: 40,
+        ttsSeconds: 845,
+        litersRequired: 1_500,
+        schedule: DecoSchedule(stops: [], ttsSeconds: 845),
+      );
+      const gap = BailoutOutcome(
+        points: [point],
+        worstCase: point,
+        availableLiters: 1_000,
+        worstCaseRows: [],
+        ccrRows: [],
+        bailoutTanks: [],
+        bailoutTankUsages: [],
+        ceilingTrace: [],
+        ocStops: [],
+        gasGap: BailoutGasGap(depthMeters: 40, deepestModMeters: 30),
+        worstCaseCnsEnd: 0,
+      );
+      final gapBytes = await _build(
+        _plan(mode: domain.PlanMode.ccr),
+        bailout: gap,
+        format: PlanSlatePdfFormat.graphic,
+      );
+      expect(String.fromCharCodes(gapBytes.take(5)), '%PDF-');
+
+      final insufficientBytes = await _build(
+        _plan(mode: domain.PlanMode.ccr),
+        bailout: const BailoutOutcome(
+          points: [point],
+          worstCase: point,
+          availableLiters: 1_000,
+          worstCaseRows: [],
+          ccrRows: [],
+          bailoutTanks: [],
+          bailoutTankUsages: [],
+          ceilingTrace: [],
+          ocStops: [],
+          worstCaseCnsEnd: 0,
+        ),
+        format: PlanSlatePdfFormat.graphic,
+      );
+      expect(String.fromCharCodes(insufficientBytes.take(5)), '%PDF-');
+    },
+  );
+
+  test('printable settings-only slate renders without a range table', () async {
+    final bytes = await _build(
+      _plan(),
+      rangeTable: const RangeTable(depthDeltas: [], timeDeltas: [], cells: []),
+      settings: const [PlanSlateSetting('Last stop', '6 m')],
+    );
+    expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+  });
+
+  test('graphic settings-only slate renders without a range table', () async {
+    final bytes = await _build(
+      _plan(),
+      rangeTable: const RangeTable(depthDeltas: [], timeDeltas: [], cells: []),
+      settings: const [PlanSlateSetting('Last stop', '6 m')],
+      format: PlanSlatePdfFormat.graphic,
+    );
+    expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+  });
+
+  test('printable and graphic slates render overhead team sections', () async {
+    final printable = await _build(_overheadPlan(), labels: _overheadLabels);
+    final graphic = await _build(
+      _overheadPlan(),
+      labels: _overheadLabels,
+      format: PlanSlatePdfFormat.graphic,
+    );
+    expect(String.fromCharCodes(printable.take(5)), '%PDF-');
+    expect(String.fromCharCodes(graphic.take(5)), '%PDF-');
+  });
+
+  test('localized PDF labels replace prime minute marks', () {
+    final labels = planSlateLabels(AppLocalizationsEn());
+    expect(labels.bailoutWorstCase('14′', '40 m'), contains("14'"));
+    expect(labels.bailoutTts('14′'), contains("14'"));
+    expect(planSlatePdfSafeMinuteMarks('TTS 14′'), "TTS 14'");
+  });
+
+  test('the oxygen role is ASCII-safe in the PDF', () {
+    expect(planSlateTankRoleName(TankRole.oxygenSupply), 'O2 Supply');
+  });
+
+  test(
+    'complete slate context renders profile and effective settings',
+    () async {
+      final plain = await _build(_plan(mode: domain.PlanMode.ccr));
+      final complete = await _build(
+        _plan(mode: domain.PlanMode.ccr),
+        profile: const [
+          PlanSlateProfilePoint(0, 0),
+          PlanSlateProfilePoint(120, 40),
+          PlanSlateProfilePoint(2_400, 6),
+          PlanSlateProfilePoint(3_000, 0),
+        ],
+        settings: const [
+          PlanSlateSetting('Bottom RMV', '15.0 L/min'),
+          PlanSlateSetting('CCR setpoint low', '0.70 bar'),
+          PlanSlateSetting('CCR setpoint high', '1.30 bar'),
+        ],
+      );
+
+      expect(String.fromCharCodes(complete.take(5)), '%PDF-');
+      expect(complete.length, greaterThan(plain.length));
+    },
+  );
 
   test('a plan with notes prints them on the slate (#3533)', () async {
     final plain = await _build(_plan());
@@ -449,4 +721,60 @@ void main() {
       );
     });
   });
+
+  test(
+    'graphic gas cards cover pressure limits and over-budget usage',
+    () async {
+      final computed = const PlanEngine().compute(_plan());
+      final customUsages = [
+        const PlanTankUsage(
+          tankId: 'no-start',
+          litersUsed: 2_500,
+          totalLiters: 2_000,
+          startPressure: 200,
+          remainingPressure: -50,
+          percentUsed: 125,
+          reserveViolation: true,
+          turnPressureGap: PlanGasLimitGap.noStartPressure,
+          minGasGap: PlanGasLimitGap.noStartPressure,
+          problemSolvingLiters: 100,
+          problemSolvingPressure: 10,
+        ),
+        const PlanTankUsage(
+          tankId: 'no-rule',
+          litersUsed: 10,
+          percentUsed: 1,
+          turnPressureGap: PlanGasLimitGap.noTurnRule,
+          minGasGap: PlanGasLimitGap.noVolume,
+        ),
+        const PlanTankUsage(
+          tankId: 'no-start-turn',
+          litersUsed: 10,
+          percentUsed: 1,
+          turnPressureGap: PlanGasLimitGap.noStartPressure,
+          minGasGap: PlanGasLimitGap.noVolume,
+        ),
+        const PlanTankUsage(
+          tankId: 'min-no-start',
+          litersUsed: 10,
+          percentUsed: 1,
+          turnPressureBar: 100,
+          minGasGap: PlanGasLimitGap.noStartPressure,
+        ),
+        const PlanTankUsage(
+          tankId: 'computed',
+          litersUsed: 10,
+          percentUsed: 1,
+          turnPressureBar: 100,
+          minGasBar: 80,
+        ),
+      ];
+      final bytes = await _build(
+        _plan(),
+        outcome: computed.copyWith(tankUsages: customUsages),
+        format: PlanSlatePdfFormat.graphic,
+      );
+      expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+    },
+  );
 }

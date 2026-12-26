@@ -25689,6 +25689,23 @@ class AppLocalizationsFr extends AppLocalizations {
   String get plannerCanvas_slate_menu => 'Exporter la plaquette (PDF)';
 
   @override
+  String get plannerCanvas_slate_formatTitle => 'Choisir le format de la fiche';
+
+  @override
+  String get plannerCanvas_slate_formatPrintable => 'Imprimable';
+
+  @override
+  String get plannerCanvas_slate_formatPrintableSubtitle =>
+      'Mise en page compacte à contraste élevé pour l\'impression';
+
+  @override
+  String get plannerCanvas_slate_formatGraphic => 'Graphique';
+
+  @override
+  String get plannerCanvas_slate_formatGraphicSubtitle =>
+      'Mise en page visuelle inspirée du planificateur';
+
+  @override
   String get plannerCanvas_slate_minGas => 'Gaz minimum';
 
   @override

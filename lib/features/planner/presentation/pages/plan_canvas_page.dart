@@ -672,7 +672,9 @@ class _PlanCanvasPageState extends ConsumerState<PlanCanvasPage>
     );
   }
 
-  Future<void> _exportSlate(Rect? shareAnchor) {
+  Future<void> _exportSlate(Rect? shareAnchor) async {
+    final format = await showPlanSlateExportFormatSheet(context);
+    if (format == null || !mounted) return;
     final l10n = context.l10n;
     final labels = planSlateLabels(l10n);
     final localization = PdfLocalization.forLanguageCode(
@@ -684,7 +686,12 @@ class _PlanCanvasPageState extends ConsumerState<PlanCanvasPage>
       savedMessage: l10n.plannerCanvas_slate_saved,
       shareAnchor: shareAnchor,
       build: () async => mounted
-          ? planSlateExport(ref, labels: labels, localization: localization)
+          ? planSlateExport(
+              ref,
+              labels: labels,
+              localization: localization,
+              format: format,
+            )
           : null,
     );
   }

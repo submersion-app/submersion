@@ -25619,6 +25619,23 @@ class AppLocalizationsEs extends AppLocalizations {
   String get plannerCanvas_slate_menu => 'Exportar pizarra (PDF)';
 
   @override
+  String get plannerCanvas_slate_formatTitle => 'Elegir formato de pizarra';
+
+  @override
+  String get plannerCanvas_slate_formatPrintable => 'Imprimible';
+
+  @override
+  String get plannerCanvas_slate_formatPrintableSubtitle =>
+      'Diseño compacto de alto contraste para imprimir';
+
+  @override
+  String get plannerCanvas_slate_formatGraphic => 'Gráfico';
+
+  @override
+  String get plannerCanvas_slate_formatGraphicSubtitle =>
+      'Diseño visual con el estilo del planificador';
+
+  @override
   String get plannerCanvas_slate_minGas => 'Gas mínimo';
 
   @override

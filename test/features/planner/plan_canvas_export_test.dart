@@ -11,6 +11,8 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/planner/data/services/plan_file_names.dart';
+import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
+    as domain;
 import 'package:submersion/features/planner/presentation/pages/plan_canvas_page.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_background_results.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -47,7 +49,7 @@ class _FakeSharePlatform extends SharePlatform {
 
 class _TestSettingsNotifier extends StateNotifier<AppSettings>
     implements SettingsNotifier {
-  _TestSettingsNotifier() : super(const AppSettings());
+  _TestSettingsNotifier([super.state = const AppSettings()]);
 
   @override
   Future<void> setMapStyle(MapStyle style) async =>
@@ -91,10 +93,10 @@ void main() {
     documents.deleteSync(recursive: true);
   });
 
-  Widget harness() => testApp(
+  Widget harness({AppSettings settings = const AppSettings()}) => testApp(
     overrides: [
       ...plannerResultsInline(),
-      settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
+      settingsProvider.overrideWith((ref) => _TestSettingsNotifier(settings)),
     ],
     locale: const Locale('en'),
     child: const PlanCanvasPage(),
@@ -124,17 +126,21 @@ void main() {
     }
   }
 
-  /// Picks [label] from the overflow menu, then [destination] from the
-  /// Save to File / Share sheet it opens.
+  /// Picks [label], then [format], then [destination] from the export sheets.
   Future<void> exportFromOverflow(
     WidgetTester tester,
     String label, {
+    String format = 'Printable',
     String destination = 'Share',
   }) async {
     await tester.tap(find.byType(PopupMenuButton<String>));
     await tester.pumpAndSettle();
     await tester.tap(find.text(label).last);
     await tester.pumpAndSettle();
+    if (label == 'Export slate (PDF)') {
+      await tester.tap(find.text(format).last);
+      await tester.pumpAndSettle();
+    }
     await tester.tap(find.text(destination));
     await tester.pumpAndSettle();
     if (destination == 'Share') await settleRealIo(tester);
@@ -199,10 +205,71 @@ void main() {
 
     // The slate shares the delivery path with the plan file but passes the
     // anchor through its own menu handler, so it needs its own coverage.
-    await exportFromOverflow(tester, 'Export slate (PDF)');
+    await exportFromOverflow(tester, 'Export slate (PDF)', format: 'Graphic');
 
     expect(sharePlatform.calls.single.sharePositionOrigin, overflowRect);
   });
+
+  testWidgets('slate export covers mode-specific planner settings', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1400, 1000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final settings = const AppSettings().copyWith(
+      ppO2DecoBandsEnabled: true,
+      maxO2DepthEnabled: true,
+      plannerTurnPressureRule: domain.TurnPressureRule.custom,
+      plannerTurnPressureFraction: 0.25,
+      plannerAirBreakO2Seconds: 600,
+      plannerAirBreakBreakSeconds: 300,
+    );
+    await tester.pumpWidget(harness(settings: settings));
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(PlanCanvasPage)),
+    );
+
+    loadPlan(container, ccrWithBailoutPlan());
+    await tester.pumpAndSettle();
+    await exportFromOverflow(tester, 'Export slate (PDF)');
+    expect(sharePlatform.calls, hasLength(1));
+
+    sharePlatform.calls.clear();
+    loadPlan(container, ordinaryOcPlan().copyWith(mode: domain.PlanMode.scr));
+    await tester.pumpAndSettle();
+    await exportFromOverflow(tester, 'Export slate (PDF)');
+    expect(sharePlatform.calls, hasLength(1));
+  });
+
+  testWidgets(
+    'slate export prints a resolved standard turn rule and salinity',
+    (tester) async {
+      tester.view.physicalSize = const Size(1400, 1000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        harness(
+          settings: const AppSettings(
+            plannerTurnPressureRule: domain.TurnPressureRule.thirds,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(PlanCanvasPage)),
+      );
+      loadPlan(container, ordinaryOcPlan().copyWith(salinityPpt: 34.5));
+      await tester.pumpAndSettle();
+
+      await exportFromOverflow(tester, 'Export slate (PDF)', format: 'Graphic');
+      expect(sharePlatform.calls, hasLength(1));
+    },
+  );
 
   testWidgets('leaving the canvas while the slate waits still delivers it', (
     tester,
@@ -319,6 +386,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text(label).last);
       await tester.pumpAndSettle();
+      if (label == 'Export slate (PDF)') {
+        await tester.tap(find.text('Printable').last);
+        await tester.pumpAndSettle();
+      }
 
       expect(find.text('Save to File'), findsOneWidget, reason: label);
       expect(find.text('Share'), findsOneWidget, reason: label);

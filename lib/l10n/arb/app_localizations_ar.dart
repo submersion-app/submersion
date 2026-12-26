@@ -26104,6 +26104,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get plannerCanvas_slate_menu => 'تصدير اللوح (PDF)';
 
   @override
+  String get plannerCanvas_slate_formatTitle => 'اختر تنسيق اللوح';
+
+  @override
+  String get plannerCanvas_slate_formatPrintable => 'قابل للطباعة';
+
+  @override
+  String get plannerCanvas_slate_formatPrintableSubtitle =>
+      'تخطيط مدمج عالي التباين للطباعة';
+
+  @override
+  String get plannerCanvas_slate_formatGraphic => 'رسومي';
+
+  @override
+  String get plannerCanvas_slate_formatGraphicSubtitle =>
+      'تخطيط مرئي بأسلوب المخطط';
+
+  @override
   String get plannerCanvas_slate_minGas => 'الحد الأدنى من الغاز';
 
   @override
