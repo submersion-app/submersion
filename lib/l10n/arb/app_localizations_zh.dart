@@ -7396,6 +7396,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveCenters_label_website => '网站';
 
   @override
+  String get diveCenters_label_whatsapp => 'WhatsApp';
+
+  @override
+  String get diveCenters_whatsapp_hint => '请包含国家/地区代码，例如 +62';
+
+  @override
+  String get diveCenters_whatsapp_sameAsPhone => '与电话相同';
+
+  @override
+  String get diveCenters_whatsapp_needsCountryCode =>
+      'WhatsApp 需要包含国家/地区代码的完整号码，例如 +62 812 3456 7890';
+
+  @override
   String get diveCenters_label_permanentlyClosed => '已永久关闭';
 
   @override
@@ -50343,6 +50356,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enum_diveCenterField_phone => '电话';
 
   @override
+  String get enum_diveCenterField_whatsapp => 'WhatsApp';
+
+  @override
   String get enum_diveCenterField_email => '电子邮件';
 
   @override
@@ -50386,6 +50402,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get enum_diveCenterField_phone_short => '电话';
+
+  @override
+  String get enum_diveCenterField_whatsapp_short => 'WhatsApp';
 
   @override
   String get enum_diveCenterField_email_short => '邮箱';

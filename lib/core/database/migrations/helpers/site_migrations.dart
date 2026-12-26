@@ -100,6 +100,12 @@ extension SiteMigrations on AppDatabase {
     await _addColumnIfMissing('dive_centers', 'affiliation_numbers', 'TEXT');
   }
 
+  /// dive_centers.whatsapp (v650, issue #5660). Column only, no backfill.
+  /// Called from the v650 rung and the beforeOpen backstop.
+  Future<void> _assertDiveCenterWhatsappColumn() async {
+    await _addColumnIfMissing('dive_centers', 'whatsapp', 'TEXT');
+  }
+
   /// The site_hides table (v250, issue #2594). Called from the v250 rung
   /// and the beforeOpen backstop. Skipped on a partial migration-test
   /// fixture that lacks a parent table.

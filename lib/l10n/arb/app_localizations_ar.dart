@@ -7964,6 +7964,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveCenters_label_website => 'الموقع الإلكتروني';
 
   @override
+  String get diveCenters_label_whatsapp => 'WhatsApp';
+
+  @override
+  String get diveCenters_whatsapp_hint => 'أدرج رمز البلد، مثل ‎+62';
+
+  @override
+  String get diveCenters_whatsapp_sameAsPhone => 'نفس رقم الهاتف';
+
+  @override
+  String get diveCenters_whatsapp_needsCountryCode =>
+      'يحتاج WhatsApp إلى الرقم الكامل مع رمز البلد، مثل ‎+62 812 3456 7890';
+
+  @override
   String get diveCenters_label_permanentlyClosed => 'مغلق نهائيًا';
 
   @override
@@ -54362,6 +54375,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enum_diveCenterField_phone => 'الهاتف';
 
   @override
+  String get enum_diveCenterField_whatsapp => 'WhatsApp';
+
+  @override
   String get enum_diveCenterField_email => 'البريد الإلكتروني';
 
   @override
@@ -54405,6 +54421,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get enum_diveCenterField_phone_short => 'الهاتف';
+
+  @override
+  String get enum_diveCenterField_whatsapp_short => 'WhatsApp';
 
   @override
   String get enum_diveCenterField_email_short => 'البريد';

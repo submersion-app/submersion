@@ -67,23 +67,23 @@ void main() {
     expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(670));
   });
 
-  test('upgrading from v640 gives an existing diver no stages', () async {
-    final db = AppDatabase(dbAt(640));
+  test('upgrading from v650 gives an existing diver no stages', () async {
+    final db = AppDatabase(dbAt(650));
     addTearDown(db.close);
     expect(await storedSettings(db), {'ccr_ascent_setpoint_stages': null});
   });
 
   test(
-    'upgrading from v640 leaves an existing plan following Settings',
+    'upgrading from v650 leaves an existing plan following Settings',
     () async {
-      final db = AppDatabase(dbAt(640));
+      final db = AppDatabase(dbAt(650));
       addTearDown(db.close);
       expect(await storedPlan(db), {'ascent_setpoint_stages': null});
     },
   );
 
   test('a database already carrying the columns keeps its values', () async {
-    final db = AppDatabase(dbAt(640, withColumns: true));
+    final db = AppDatabase(dbAt(650, withColumns: true));
     addTearDown(db.close);
     expect(await storedSettings(db), {
       'ccr_ascent_setpoint_stages': stagesJson,
