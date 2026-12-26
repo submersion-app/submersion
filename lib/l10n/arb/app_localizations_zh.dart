@@ -12958,6 +12958,48 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveSites_edit_gps_pickFromMap => '选择从地图';
 
   @override
+  String get diveSites_edit_gps_fromSsi => '从 SSI 获取';
+
+  @override
+  String get diveSites_ssiFill_title => '从 SSI 填写';
+
+  @override
+  String get diveSites_ssiFill_field => '链接或潜水点 ID';
+
+  @override
+  String get diveSites_ssiFill_hint =>
+      '请粘贴该潜水点在 scubago.com（SSI 的潜水点查询网站）上的页面链接，或链接末尾的编号。';
+
+  @override
+  String get diveSites_ssiFill_submit => '填写';
+
+  @override
+  String get diveSites_ssiFill_reading => '正在从 SSI 读取页面';
+
+  @override
+  String get diveSites_ssiFill_notALink => '这不是 SSI 潜水点的链接或编号';
+
+  @override
+  String get diveSites_ssiFill_notFound => 'SSI 没有该编号的潜水点';
+
+  @override
+  String get diveSites_ssiFill_failed => '无法从 SSI 读取页面';
+
+  @override
+  String diveSites_ssiFill_filled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已填写 $count 项信息',
+      one: '已填写 1 项信息',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_ssiFill_nothingToFill => '没有新的信息可填写';
+
+  @override
   String get diveSites_edit_gps_lookupFromCoordinates => '根据坐标查找';
 
   @override

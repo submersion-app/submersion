@@ -13624,6 +13624,50 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveSites_edit_gps_pickFromMap => 'Escolher no Mapa';
 
   @override
+  String get diveSites_edit_gps_fromSsi => 'Da SSI';
+
+  @override
+  String get diveSites_ssiFill_title => 'Preencher a partir da SSI';
+
+  @override
+  String get diveSites_ssiFill_field => 'Link ou ID do ponto de mergulho';
+
+  @override
+  String get diveSites_ssiFill_hint =>
+      'Cole um link para a página do ponto em scubago.com, o localizador de pontos de mergulho da SSI, ou o número no final dele.';
+
+  @override
+  String get diveSites_ssiFill_submit => 'Preencher';
+
+  @override
+  String get diveSites_ssiFill_reading => 'Leitura da página da SSI';
+
+  @override
+  String get diveSites_ssiFill_notALink =>
+      'Isso não é um link nem um número de ponto de mergulho da SSI';
+
+  @override
+  String get diveSites_ssiFill_notFound =>
+      'A SSI não tem nenhum ponto de mergulho com esse número';
+
+  @override
+  String get diveSites_ssiFill_failed => 'Não foi possível ler a página da SSI';
+
+  @override
+  String diveSites_ssiFill_filled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count detalhes preenchidos',
+      one: '$count detalhe preenchido',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_ssiFill_nothingToFill => 'Nada novo para preencher';
+
+  @override
   String get diveSites_edit_gps_lookupFromCoordinates =>
       'Consultar pelas coordenadas';
 

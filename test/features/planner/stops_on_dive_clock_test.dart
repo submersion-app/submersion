@@ -170,4 +170,105 @@ void main() {
       );
     }
   });
+
+  test('a first stop of seconds prints the minute it is left too', () {
+    // #5929: a first stop can end within the minute the leg to it rounds up
+    // to. Every dive here owes stops; some of them open with such a stop.
+    var shortFirstStops = 0;
+    for (var depth = 24; depth <= 45; depth += 3) {
+      for (var minutes = 14; minutes <= 40; minutes += 2) {
+        final base = _plan(domain.PlanMode.oc, const []);
+        final outcome = const PlanEngine().compute(
+          base.copyWith(
+            gfLow: 30,
+            gfHigh: 70,
+            segments: [
+              PlanSegment.travel(
+                id: 'down',
+                fromDepth: 0,
+                targetDepth: depth.toDouble(),
+                ratePerMinute: 18,
+                tankId: 'main',
+                gasMix: _air,
+                order: 0,
+              ),
+              PlanSegment.hold(
+                id: 'bottom',
+                depth: depth.toDouble(),
+                durationMinutes: minutes,
+                tankId: 'main',
+                gasMix: _air,
+                order: 1,
+              ),
+            ],
+          ),
+        );
+        if (outcome.stops.isEmpty) continue;
+        if (outcome.stops.first.durationSeconds <= 30) shortFirstStops++;
+        for (final line in scheduleLines(outcome.schedule)) {
+          if (line.row.kind != PlanScheduleRowKind.stop) continue;
+          expect(
+            line.runtimeMinutes * 60,
+            line.row.runtimeSeconds,
+            reason:
+                '$depth m for $minutes min, the ${line.row.depthMeters} m stop',
+          );
+        }
+      }
+    }
+    expect(shortFirstStops, greaterThan(0));
+  });
+
+  test('a level held before the computed stops prints when it ends', () {
+    // The leg from an authored level to the first computed stop can be
+    // shorter than a minute, which leaves the two stops little room.
+    var sharedLegs = 0;
+    for (final holdDepth in [9.0, 12.0]) {
+      for (
+        var bottomSeconds = 1080;
+        bottomSeconds <= 1980;
+        bottomSeconds += 50
+      ) {
+        PlanSegment segment(String id, double depth, int seconds, int order) =>
+            PlanSegment(
+              id: id,
+              targetDepth: depth,
+              durationSeconds: seconds,
+              tankId: 'main',
+              gasMix: _air,
+              order: order,
+            );
+        final outcome = const PlanEngine().compute(
+          _plan(domain.PlanMode.oc, const []).copyWith(
+            gfLow: 30,
+            gfHigh: 70,
+            segments: [
+              segment('down', 30, 100, 0),
+              segment('bottom', 30, bottomSeconds, 1),
+              segment('up', holdDepth, 140, 2),
+              segment('hold', holdDepth, 300, 3),
+            ],
+          ),
+        );
+        expect(outcome.stops, isNotEmpty);
+        final lines = scheduleLines(outcome.schedule);
+        final reason = '$holdDepth m after $bottomSeconds s';
+        expect(
+          lines[3].runtimeMinutes,
+          ScheduleLine.minutesOf(lines[3].row.runtimeSeconds),
+          reason: reason,
+        );
+        for (final line in lines.skip(4)) {
+          if (line.row.kind != PlanScheduleRowKind.stop) continue;
+          expect(
+            line.runtimeMinutes * 60,
+            line.row.runtimeSeconds,
+            reason: '$reason, the ${line.row.depthMeters} m stop',
+          );
+        }
+        if (lines[4].durationMinutes == 0) sharedLegs++;
+      }
+    }
+    expect(sharedLegs, greaterThan(0));
+  });
 }

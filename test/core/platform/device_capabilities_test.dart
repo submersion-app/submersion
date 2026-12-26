@@ -38,6 +38,8 @@ void main() {
         ('revealInFileManager', caps.revealInFileManager),
         ('cloudICloud', caps.cloudICloud),
         ('cloudGit', caps.cloudGit),
+        // SSI's pages let no other site's script read them (issue #5659).
+        ('ssiSiteFill', caps.ssiSiteFill),
       ]) {
         expect(value, isFalse, reason: name);
       }
@@ -59,6 +61,7 @@ void main() {
       // and Linux reads paper logs through Tesseract.
       expect(caps.nearby, isTrue);
       expect(caps.ocrImport, isTrue);
+      expect(caps.ssiSiteFill, isTrue);
       expect(caps.nfc, mobile);
       expect(caps.healthImport, mobile);
       expect(caps.devicePhotoLibrary, mobile || HostPlatform.isMacOS);

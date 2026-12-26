@@ -13123,6 +13123,48 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveSites_edit_gps_pickFromMap => '地図から選択';
 
   @override
+  String get diveSites_edit_gps_fromSsi => 'SSIから';
+
+  @override
+  String get diveSites_ssiFill_title => 'SSIから入力';
+
+  @override
+  String get diveSites_ssiFill_field => 'リンクまたはダイブサイトID';
+
+  @override
+  String get diveSites_ssiFill_hint =>
+      'SSIのダイブサイト検索サイト scubago.com にあるサイトのページへのリンク、またはその末尾の番号を貼り付けてください。';
+
+  @override
+  String get diveSites_ssiFill_submit => '入力';
+
+  @override
+  String get diveSites_ssiFill_reading => 'SSIからページを読み込んでいます';
+
+  @override
+  String get diveSites_ssiFill_notALink => 'SSIのダイブサイトのリンクまたは番号ではありません';
+
+  @override
+  String get diveSites_ssiFill_notFound => 'その番号のダイブサイトはSSIにありません';
+
+  @override
+  String get diveSites_ssiFill_failed => 'SSIからページを読み込めませんでした';
+
+  @override
+  String diveSites_ssiFill_filled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件の情報を入力しました',
+      one: '1件の情報を入力しました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_ssiFill_nothingToFill => '新しく入力する情報はありません';
+
+  @override
   String get diveSites_edit_gps_lookupFromCoordinates => '座標から検索';
 
   @override
