@@ -22010,6 +22010,7 @@
   "lakeMap_offline_searchHint": "Buscar por lago o país",
   "lakeMap_offline_noMatch": "Ningún lago coincide",
   "lakeMap_offline_savedCount": "{count} sin conexión",
+  "lakeMap_offline_unfinishedCount": "{count} sin terminar",
   "lakeMap_offline_saved": "Sin conexión · {size}",
   "lakeMap_offline_progress": "{received} de {total}",
   "lakeMap_offline_download": "Descargar para usar sin conexión",

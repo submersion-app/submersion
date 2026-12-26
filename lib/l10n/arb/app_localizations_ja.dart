@@ -74010,6 +74010,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String lakeMap_offline_unfinishedCount(int count) {
+    return '$count 未完了';
+  }
+
+  @override
   String lakeMap_offline_saved(String size) {
     return 'オフライン · $size';
   }

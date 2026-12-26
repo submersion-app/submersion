@@ -76775,6 +76775,11 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String lakeMap_offline_unfinishedCount(int count) {
+    return '$count befejezetlen';
+  }
+
+  @override
   String lakeMap_offline_saved(String size) {
     return 'Offline · $size';
   }

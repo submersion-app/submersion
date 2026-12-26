@@ -22135,6 +22135,7 @@
   "lakeMap_offline_searchHint": "Nach See oder Land suchen",
   "lakeMap_offline_noMatch": "Kein passender See gefunden",
   "lakeMap_offline_savedCount": "{count} offline",
+  "lakeMap_offline_unfinishedCount": "{count} unvollständig",
   "lakeMap_offline_saved": "Offline · {size}",
   "lakeMap_offline_progress": "{received} von {total}",
   "lakeMap_offline_download": "Für die Offline-Nutzung herunterladen",

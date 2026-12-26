@@ -44475,6 +44475,8 @@
   "@lakeMap_offline_noMatch": {"description": "Offline maps page, 3D lake map section: shown when the search matches no lake"},
   "lakeMap_offline_savedCount": "{count} offline",
   "@lakeMap_offline_savedCount": {"description": "Offline maps page, 3D lake map section: number of lakes of a folded country kept for offline use, below the country's name", "placeholders": {"count": {"type": "int"}}},
+  "lakeMap_offline_unfinishedCount": "{count} unfinished",
+  "@lakeMap_offline_unfinishedCount": {"description": "Offline maps page, 3D lake map section: number of lakes of a folded country whose download is running or was stopped before its end, below the country's name, after the number kept offline", "placeholders": {"count": {"type": "int"}}},
   "lakeMap_offline_saved": "Offline · {size}",
   "@lakeMap_offline_saved": {"description": "Offline maps page, 3D lake map section: subtitle of a lake downloaded for offline use, with its size", "placeholders": {"size": {"type": "String"}}},
   "lakeMap_offline_progress": "{received} of {total}",

@@ -22010,6 +22010,7 @@
   "lakeMap_offline_searchHint": "ابحث بالبحيرة أو البلد",
   "lakeMap_offline_noMatch": "لا توجد بحيرة مطابقة",
   "lakeMap_offline_savedCount": "{count} دون اتصال",
+  "lakeMap_offline_unfinishedCount": "{count} غير مكتمل",
   "lakeMap_offline_saved": "دون اتصال · {size}",
   "lakeMap_offline_progress": "{received} من {total}",
   "lakeMap_offline_download": "تنزيل للاستخدام دون اتصال",

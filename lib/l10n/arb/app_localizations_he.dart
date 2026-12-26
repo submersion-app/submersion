@@ -75698,6 +75698,11 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String lakeMap_offline_unfinishedCount(int count) {
+    return '$count לא הושלמו';
+  }
+
+  @override
   String lakeMap_offline_saved(String size) {
     return 'לא מקוון · $size';
   }

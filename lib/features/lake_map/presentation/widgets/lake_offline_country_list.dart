@@ -97,7 +97,11 @@ class _LakeOfflineCountryListState
               itemBuilder: (context, i) {
                 final (:group, :water) = rows[i];
                 return water == null
-                    ? _header(context, group, isOpen: isOpen(group.code))
+                    ? _CountryHeader(
+                        group: group,
+                        isOpen: isOpen(group.code),
+                        onTap: () => _toggle(group.code),
+                      )
                     : LakeOfflineTile(
                         key: ValueKey('lakeOffline_${group.code}_${water.id}'),
                         water: water,
@@ -145,14 +149,57 @@ class _LakeOfflineCountryListState
 
   void _searchChanged() => setState(() => _foldedResults = const {});
 
-  Widget _header(
-    BuildContext context,
-    LakeCountryGroup group, {
-    required bool isOpen,
-  }) {
+  void _toggle(String code) {
+    if (!_searching) {
+      ref.read(lakeOfflineOpenCountriesProvider.notifier).toggle(code);
+      return;
+    }
+    setState(() {
+      _foldedResults = _foldedResults.contains(code)
+          ? _foldedResults.difference({code})
+          : {..._foldedResults, code};
+    });
+  }
+}
+
+/// A country's header: its flag and number of lakes and, while folded, how
+/// many of them are on the device. A widget of its own, so a download's
+/// progress rebuilds no more than the row it changes.
+class _CountryHeader extends ConsumerWidget {
+  const _CountryHeader({
+    required this.group,
+    required this.isOpen,
+    required this.onTap,
+  });
+
+  final LakeCountryGroup group;
+  final bool isOpen;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final offline = ref.watch(lakeOfflineLakesProvider).value ?? const {};
+    final partial = ref.watch(lakePartialDownloadsProvider).value ?? const {};
     final saved = group.waters.where((w) => offline.containsKey(w.id)).length;
+    // Running, or stopped and to be resumed or removed: the lakes whose own
+    // row shows a progress.
+    final unfinished = ref.watch(
+      lakeDownloadsProvider.select(
+        (running) => group.waters
+            .where(
+              (w) =>
+                  running.containsKey(w.id) ||
+                  (partial.containsKey(w.id) && !offline.containsKey(w.id)),
+            )
+            .length,
+      ),
+    );
+    // Folding must not hide that lakes here take up space.
+    final onDevice = [
+      if (saved > 0) l10n.lakeMap_offline_savedCount(saved),
+      if (unfinished > 0) l10n.lakeMap_offline_unfinishedCount(unfinished),
+    ];
     final flag = shownFlagCode(
       ref,
       section: FlagSection.sites,
@@ -166,25 +213,12 @@ class _LakeOfflineCountryListState
         key: ValueKey('lakeOfflineCountry_${group.code}'),
         label: group.name,
         countLabel: l10n.lakeMap_lakes_count(group.waters.length),
-        // Folding must not hide that lakes here take up space.
-        summary: saved == 0 ? null : l10n.lakeMap_offline_savedCount(saved),
+        summary: onDevice.isEmpty ? null : onDevice.join(' · '),
         isExpanded: isOpen,
         isHeading: true,
         leading: flag == null ? null : CountryFlag(code: flag),
-        onTap: () => _toggle(group.code),
+        onTap: onTap,
       ),
     );
-  }
-
-  void _toggle(String code) {
-    if (!_searching) {
-      ref.read(lakeOfflineOpenCountriesProvider.notifier).toggle(code);
-      return;
-    }
-    setState(() {
-      _foldedResults = _foldedResults.contains(code)
-          ? _foldedResults.difference({code})
-          : {..._foldedResults, code};
-    });
   }
 }

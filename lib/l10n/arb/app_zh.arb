@@ -22010,6 +22010,7 @@
   "lakeMap_offline_searchHint": "按湖泊或国家搜索",
   "lakeMap_offline_noMatch": "没有匹配的湖泊",
   "lakeMap_offline_savedCount": "{count} 离线",
+  "lakeMap_offline_unfinishedCount": "{count} 未完成",
   "lakeMap_offline_saved": "离线 · {size}",
   "lakeMap_offline_progress": "{received} / {total}",
   "lakeMap_offline_download": "下载以供离线使用",

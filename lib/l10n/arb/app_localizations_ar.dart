@@ -78577,6 +78577,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String lakeMap_offline_unfinishedCount(int count) {
+    return '$count غير مكتمل';
+  }
+
+  @override
   String lakeMap_offline_saved(String size) {
     return 'دون اتصال · $size';
   }

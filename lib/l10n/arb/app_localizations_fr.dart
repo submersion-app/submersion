@@ -77424,6 +77424,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String lakeMap_offline_unfinishedCount(int count) {
+    return '$count à terminer';
+  }
+
+  @override
   String lakeMap_offline_saved(String size) {
     return 'Hors ligne · $size';
   }

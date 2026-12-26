@@ -77302,6 +77302,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String lakeMap_offline_unfinishedCount(int count) {
+    return '$count sin terminar';
+  }
+
+  @override
   String lakeMap_offline_saved(String size) {
     return 'Sin conexión · $size';
   }

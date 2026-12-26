@@ -18,7 +18,8 @@ and gets the search that #6007 left out.
 - **Open countries**: `lakeOfflineOpenCountriesProvider`, the 3D list's
   notifier under its own SharedPreferences key.
 - **Offline count**: a folded country says how many of its lakes are kept on
-  the device.
+  the device, and how many downloads are running or were stopped: a partial
+  file takes up space too.
 - **Files**: `lake_offline_section.dart` keeps the heading and the viewing
   cache, `lake_offline_country_list.dart` has the search and the groups,
   `lake_offline_tile.dart` the row of one lake.

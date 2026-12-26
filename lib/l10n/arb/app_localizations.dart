@@ -119759,6 +119759,12 @@ abstract class AppLocalizations {
   /// **'{count} offline'**
   String lakeMap_offline_savedCount(int count);
 
+  /// Offline maps page, 3D lake map section: number of lakes of a folded country whose download is running or was stopped before its end, below the country's name, after the number kept offline
+  ///
+  /// In en, this message translates to:
+  /// **'{count} unfinished'**
+  String lakeMap_offline_unfinishedCount(int count);
+
   /// Offline maps page, 3D lake map section: subtitle of a lake downloaded for offline use, with its size
   ///
   /// In en, this message translates to:

@@ -72393,6 +72393,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String lakeMap_offline_unfinishedCount(int count) {
+    return '$count 未完成';
+  }
+
+  @override
   String lakeMap_offline_saved(String size) {
     return '离线 · $size';
   }

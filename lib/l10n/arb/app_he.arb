@@ -22010,6 +22010,7 @@
   "lakeMap_offline_searchHint": "חיפוש לפי אגם או מדינה",
   "lakeMap_offline_noMatch": "אין אגם תואם",
   "lakeMap_offline_savedCount": "{count} לא מקוון",
+  "lakeMap_offline_unfinishedCount": "{count} לא הושלמו",
   "lakeMap_offline_saved": "לא מקוון · {size}",
   "lakeMap_offline_progress": "{received} מתוך {total}",
   "lakeMap_offline_download": "הורדה לשימוש לא מקוון",

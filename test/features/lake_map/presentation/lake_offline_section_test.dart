@@ -353,10 +353,16 @@ void main() {
     Future<void> pump(
       WidgetTester tester, {
       Map<String, LakeOfflineState> offline = const {},
+      Map<String, int> partial = const {},
+      _Downloads? downloads,
     }) async {
       await tester.pumpWidget(
         page([
-          ...overrides(offline: offline),
+          ...overrides(
+            offline: offline,
+            partial: partial,
+            downloads: downloads,
+          ),
           lakeOfflineListProvider.overrideWith(
             (ref) async => lakeManifest(waters: waters),
           ),
@@ -417,6 +423,29 @@ void main() {
         },
       );
       expect(find.text('2 offline'), findsOneWidget);
+    });
+
+    testWidgets('a folded country tells of a stopped and a running download', (
+      tester,
+    ) async {
+      await openCountries([]);
+      await pump(
+        tester,
+        offline: {'ch-boden': LakeOfflineState.current},
+        // The running one has a partial file too, and counts once.
+        partial: {'ch-thun': 512, 'ch-zurich': 256},
+        downloads: _Downloads(
+          initial: {'ch-zurich': const LakeDownloadProgress(256, 1024)},
+        ),
+      );
+      expect(find.text('1 offline · 2 unfinished'), findsOneWidget);
+      expect(find.text('1 offline'), findsOneWidget, reason: 'Austria');
+    });
+
+    testWidgets('an unfinished download alone is told of too', (tester) async {
+      await openCountries([]);
+      await pump(tester, partial: {'ch-thun': 512});
+      expect(find.text('1 unfinished'), findsOneWidget);
     });
 
     testWidgets('a search ignores accents, opens what it finds and leaves '
