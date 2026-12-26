@@ -5,8 +5,8 @@ Release: v1.8.9.
 
 ## Intent
 
-The Deco Calculator takes one depth, one bottom time and one gas. Everything it
-computes is a subset of what the Dive Planner computes, and features keep being
+The Deco Calculator takes one depth, one bottom time and one gas. The dive it
+works out is a subset of what the Dive Planner plans, and features keep being
 asked for twice: CCR in the calculator (#6096, PR #6097) when the planner
 already has CCR, and depths below 60 m (#1267) when the planner has no such
 limit. Keeping two screens means building and maintaining the same thing twice.
@@ -26,8 +26,15 @@ single-level start.
 ## Non-goals
 
 - No live readout in the Quick plan dialog. NDL and stops appear after Create,
-  as today. This is the one thing divers lose, by choice; it can be added later
-  if it is missed.
+  as today. Divers lose this by choice; it can be added later if it is missed.
+- No replacement for the calculator's tissue readouts or water presets. Its
+  results showed GF99 with the leading compartment, the surface GF and a
+  16-compartment tissue loading chart at the end of the bottom time. The
+  planner shows the no-stop time, the ceiling, the stops and the time to
+  surface, and none of those three. The calculator also had Standard (EN13319)
+  and Brackish water presets; the planner offers salt, fresh or a custom
+  salinity. This was missed when the design was approved, which then named the
+  live readout as the only loss, and was found in the review of PR #6168.
 - No change to Quick plan's range. It was 5 to 40 m, up to 120 minutes, when
   this was written; #6154 widened it to 5 to 150 m while this was in review.
 - No in-app notice that the tool was removed. The release notes say so.
