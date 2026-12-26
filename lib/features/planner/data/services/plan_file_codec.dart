@@ -90,6 +90,9 @@ Map<String, dynamic> _planToMap(domain.DivePlan plan) => {
   'salinityPpt': plan.salinityPpt,
   'gfLow': plan.gfLow,
   'gfHigh': plan.gfHigh,
+  // Absent follows Settings (#5924).
+  'bailoutGfLow': ?plan.bailoutGfLow,
+  'bailoutGfHigh': ?plan.bailoutGfHigh,
   'descentRate': plan.descentRate,
   'ascentRate': plan.ascentRate,
   'intermediateAscentRate': plan.intermediateAscentRate,
@@ -471,6 +474,8 @@ domain.DivePlan _importedPlan(
     salinityPpt: (plan['salinityPpt'] as num?)?.toDouble(),
     gfLow: (plan['gfLow'] as num?)?.toInt(),
     gfHigh: (plan['gfHigh'] as num?)?.toInt(),
+    bailoutGfLow: _gradientFactor(plan['bailoutGfLow']),
+    bailoutGfHigh: _gradientFactor(plan['bailoutGfHigh']),
     // Unset here means "follow Settings" (issue #3552); coercing an absent
     // field to a hardcoded constant would create a per-plan override on
     // import instead of letting it resolve through PlanEngineConfig.
@@ -553,3 +558,8 @@ double? _positive(Object? value) {
   final v = (value as num?)?.toDouble();
   return v != null && v.isFinite && v > 0 ? v : null;
 }
+
+/// A bailout gradient factor read tolerantly (issue #5924): anything that is
+/// not a usable percentage follows Settings rather than failing the import.
+int? _gradientFactor(Object? value) =>
+    value is num && value >= 1 && value <= 100 ? value.round() : null;

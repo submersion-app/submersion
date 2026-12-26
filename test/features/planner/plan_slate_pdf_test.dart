@@ -245,6 +245,7 @@ void main() {
       schedule: DecoSchedule(stops: [], ttsSeconds: 845),
     );
     const bailout = BailoutOutcome(
+      gradientFactors: (low: 90, high: 95),
       worstCaseCnsEnd: 0,
       points: [worst],
       worstCase: worst,
@@ -281,6 +282,8 @@ void main() {
     );
 
     expect(line, startsWith('TTS 14 min @'));
+    // Its own gradient factors, not the header's (#5924).
+    expect(line, endsWith('GF 90/95'));
   });
 
   test('the header dates the plan the way the diver reads it', () {

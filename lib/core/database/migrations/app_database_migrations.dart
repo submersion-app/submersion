@@ -196,6 +196,7 @@ part 'helpers/sighting_seen_at_migrations.dart';
 part 'helpers/plan_printed_runtime_migrations.dart';
 part 'helpers/ppo2_deco_band_migrations.dart';
 part 'helpers/hypercapnia_bailout_migrations.dart';
+part 'helpers/bailout_gradient_factor_migrations.dart';
 part 'helpers/list_arrangement_migrations.dart';
 part 'helpers/pre_dive_migrations.dart';
 part 'helpers/profile_series_history_migrations.dart';

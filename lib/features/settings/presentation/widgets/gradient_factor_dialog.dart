@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:submersion/features/settings/presentation/widgets/gf_slider_row.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
-import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// Gradient Factor preset configurations
 enum GfPreset {
@@ -262,77 +262,15 @@ class _GradientFactorDialogState extends State<GradientFactorDialog> {
               ],
             ),
             const SizedBox(height: 16),
-            Row(
-              children: [
-                SizedBox(
-                  width: 60,
-                  child: Text(
-                    context.l10n.settings_decompression_dialog_gfLow,
-                    style: textTheme.bodyMedium,
-                  ),
-                ),
-                Expanded(
-                  child: Slider(
-                    value: _gfLow.toDouble(),
-                    min: 15,
-                    max: 100,
-                    divisions: 85,
-                    label: '$_gfLow',
-                    onChanged: AppHaptics.of(context).slider(
-                      (value) => _updateGfLow(value.round()),
-                      min: 15,
-                      max: 100,
-                      stepped: true,
-                    ),
-                  ),
-                ),
-                SizedBox(
-                  width: 36,
-                  child: Text(
-                    '$_gfLow',
-                    style: textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                    textAlign: TextAlign.end,
-                  ),
-                ),
-              ],
+            GfSliderRow(
+              label: context.l10n.settings_decompression_dialog_gfLow,
+              value: _gfLow,
+              onChanged: _updateGfLow,
             ),
-            Row(
-              children: [
-                SizedBox(
-                  width: 60,
-                  child: Text(
-                    context.l10n.settings_decompression_dialog_gfHigh,
-                    style: textTheme.bodyMedium,
-                  ),
-                ),
-                Expanded(
-                  child: Slider(
-                    value: _gfHigh.toDouble(),
-                    min: 15,
-                    max: 100,
-                    divisions: 85,
-                    label: '$_gfHigh',
-                    onChanged: AppHaptics.of(context).slider(
-                      (value) => _updateGfHigh(value.round()),
-                      min: 15,
-                      max: 100,
-                      stepped: true,
-                    ),
-                  ),
-                ),
-                SizedBox(
-                  width: 36,
-                  child: Text(
-                    '$_gfHigh',
-                    style: textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                    textAlign: TextAlign.end,
-                  ),
-                ),
-              ],
+            GfSliderRow(
+              label: context.l10n.settings_decompression_dialog_gfHigh,
+              value: _gfHigh,
+              onChanged: _updateGfHigh,
             ),
             const SizedBox(height: 8),
             Text(

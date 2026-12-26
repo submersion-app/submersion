@@ -12727,6 +12727,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get divePlanner_label_gfHigh => 'GF magas';
 
   @override
+  String get divePlanner_label_bailoutGfHigh => 'Bailout felső GF';
+
+  @override
+  String get divePlanner_label_bailoutGfLow => 'Bailout alsó GF';
+
+  @override
   String get divePlanner_label_gfLow => 'GF alacsony';
 
   @override
@@ -24745,6 +24751,11 @@ class AppLocalizationsHu extends AppLocalizations {
       'A bailout gáz nem elegendő a legrosszabb esethez';
 
   @override
+  String plannerCanvas_bailout_gradientFactors(int low, int high) {
+    return 'GF $low/$high értékkel számítva';
+  }
+
+  @override
   String get plannerCanvas_bailout_schedule => 'Terv a legrosszabb esetből';
 
   @override
@@ -33544,6 +33555,20 @@ class AppLocalizationsHu extends AppLocalizations {
   String settings_decompression_gfValue(Object gfLow, Object gfHigh) {
     return 'GF $gfLow/$gfHigh';
   }
+
+  @override
+  String get settings_decompression_bailoutGf_title => 'GF a bailouthoz';
+
+  @override
+  String get settings_decompression_bailoutGf_same =>
+      'Megegyezik a normál GF-fel';
+
+  @override
+  String get settings_decompression_bailoutGf_own => 'Saját GF a bailouthoz';
+
+  @override
+  String get settings_decompression_bailoutGf_info =>
+      'A CCR-, SCR- és pSCR-tervek nyílt körös bailoutjához. A magasabb GF lerövidíti a vészemelkedést, de kisebb tartalékot hagy a dekompressziós betegséggel szemben. A zárt körös merülés megtartja a saját GF-jét.';
 
   @override
   String get settings_decompression_header_gradientFactors =>

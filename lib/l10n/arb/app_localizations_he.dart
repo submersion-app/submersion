@@ -12481,6 +12481,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get divePlanner_label_gfHigh => 'GF גבוה';
 
   @override
+  String get divePlanner_label_bailoutGfHigh => 'GF גבוה לחילוץ';
+
+  @override
+  String get divePlanner_label_bailoutGfLow => 'GF נמוך לחילוץ';
+
+  @override
   String get divePlanner_label_gfLow => 'GF נמוך';
 
   @override
@@ -24316,6 +24322,11 @@ class AppLocalizationsHe extends AppLocalizations {
       'גז חילוץ אינו מספיק למקרה הגרוע ביותר';
 
   @override
+  String plannerCanvas_bailout_gradientFactors(int low, int high) {
+    return 'מחושב לפי GF $low/$high';
+  }
+
+  @override
   String get plannerCanvas_bailout_schedule => 'לוח זמנים מהמקרה הגרוע ביותר';
 
   @override
@@ -32905,6 +32916,19 @@ class AppLocalizationsHe extends AppLocalizations {
   String settings_decompression_gfValue(Object gfLow, Object gfHigh) {
     return 'GF $gfLow/$gfHigh';
   }
+
+  @override
+  String get settings_decompression_bailoutGf_title => 'GF לחילוץ';
+
+  @override
+  String get settings_decompression_bailoutGf_same => 'זהה ל-GF הרגיל';
+
+  @override
+  String get settings_decompression_bailoutGf_own => 'GF נפרד לחילוץ';
+
+  @override
+  String get settings_decompression_bailoutGf_info =>
+      'לעליית חילוץ במעגל פתוח בתוכניות CCR, SCR ו-pSCR. GF גבוה יותר מקצר את עליית החירום אך משאיר פחות מרווח מפני מחלת הדקומפרסיה. הצלילה על הלולאה שומרת על ה-GF שלה.';
 
   @override
   String get settings_decompression_header_gradientFactors => 'גורמי שיפוע';

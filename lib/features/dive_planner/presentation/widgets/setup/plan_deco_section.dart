@@ -6,6 +6,8 @@ import 'package:submersion/features/dive_planner/presentation/providers/dive_pla
 import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan_air_breaks_control.dart';
 import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan_last_stop_selector.dart';
 import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan_number_field.dart';
+import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
+    show PlanMode;
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -20,6 +22,8 @@ class PlanDecoSection extends ConsumerWidget {
     final planState = ref.watch(divePlanNotifierProvider);
     final notifier = ref.read(divePlanNotifierProvider.notifier);
     final units = ref.watch(unitFormatterProvider);
+    final settings = ref.watch(settingsProvider);
+    final ownBailoutGf = settings.plannerBailoutGfEnabled;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -37,6 +41,34 @@ class PlanDecoSection extends ConsumerWidget {
           onChanged: (value) =>
               notifier.updateGradientFactors(planState.gfLow, value),
         ),
+        // Only a loop plan bails out to open circuit (issue #5924). An unset
+        // field follows Settings, which itself may follow the plan's GF.
+        if (planState.mode != PlanMode.oc) ...[
+          _GfField(
+            key: const Key('planBailoutGfLow'),
+            label: context.l10n.divePlanner_label_bailoutGfLow,
+            value: planState.bailoutGfLow,
+            hintValue: ownBailoutGf
+                ? settings.plannerBailoutGfLow
+                : (planState.gfLow ?? settings.gfLow),
+            onChanged: (value) => notifier.updateBailoutGradientFactors(
+              value,
+              planState.bailoutGfHigh,
+            ),
+          ),
+          _GfField(
+            key: const Key('planBailoutGfHigh'),
+            label: context.l10n.divePlanner_label_bailoutGfHigh,
+            value: planState.bailoutGfHigh,
+            hintValue: ownBailoutGf
+                ? settings.plannerBailoutGfHigh
+                : (planState.gfHigh ?? settings.gfHigh),
+            onChanged: (value) => notifier.updateBailoutGradientFactors(
+              planState.bailoutGfLow,
+              value,
+            ),
+          ),
+        ],
         const SizedBox(height: 8),
         PlanLastStopSelector(
           value: planState.lastStopDepth,
@@ -61,6 +93,7 @@ class PlanDecoSection extends ConsumerWidget {
 /// every other planner number box.
 class _GfField extends StatelessWidget {
   const _GfField({
+    super.key,
     required this.label,
     required this.value,
     required this.hintValue,

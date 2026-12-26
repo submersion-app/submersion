@@ -146,7 +146,13 @@ String planSlateBailoutLine(
   return 'TTS ${labels.minutes('${bailoutScheduleMinutes(bailout).tts}')} @ ${units.formatDepth(worst.depthMeters)} '
       '(${units.formatVolume(worst.litersRequired)} / '
       // Usable: what the reserve leaves to breathe (#5425).
-      '${units.formatVolume(bailout.usableLiters)})';
+      '${units.formatVolume(bailout.usableLiters)})'
+      // The pair the ascent was computed at, which need not be the plan's in
+      // the slate's header (#5924).
+      '${switch (bailout.gradientFactors) {
+        final gf? => '   GF ${gf.low}/${gf.high}',
+        null => '',
+      }}';
 }
 
 /// The slate's header line: plan date, mode, gradient factors, and the

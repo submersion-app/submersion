@@ -12741,6 +12741,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get divePlanner_label_gfHigh => 'GF Hoch';
 
   @override
+  String get divePlanner_label_bailoutGfHigh => 'Bailout GF Hoch';
+
+  @override
+  String get divePlanner_label_bailoutGfLow => 'Bailout GF Niedrig';
+
+  @override
   String get divePlanner_label_gfLow => 'GF Niedrig';
 
   @override
@@ -24824,6 +24830,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Bailout-Gas reicht für den schlimmsten Fall nicht aus';
 
   @override
+  String plannerCanvas_bailout_gradientFactors(int low, int high) {
+    return 'Berechnet mit GF $low/$high';
+  }
+
+  @override
   String get plannerCanvas_bailout_schedule => 'Plan ab dem schlimmsten Fall';
 
   @override
@@ -33650,6 +33661,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String settings_decompression_gfValue(Object gfLow, Object gfHigh) {
     return 'GF $gfLow/$gfHigh';
   }
+
+  @override
+  String get settings_decompression_bailoutGf_title => 'GF für Bailout';
+
+  @override
+  String get settings_decompression_bailoutGf_same => 'Gleich wie normaler GF';
+
+  @override
+  String get settings_decompression_bailoutGf_own => 'Eigener GF für Bailout';
+
+  @override
+  String get settings_decompression_bailoutGf_info =>
+      'Für den Bailout im offenen Kreislauf bei CCR-, SCR- und pSCR-Plänen. Ein höherer GF verkürzt den Notaufstieg, lässt aber weniger Spielraum gegen die Dekompressionskrankheit. Der Tauchgang am Kreislauf behält seinen eigenen GF.';
 
   @override
   String get settings_decompression_header_gradientFactors =>

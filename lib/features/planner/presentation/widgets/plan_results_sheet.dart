@@ -427,7 +427,14 @@ class _BailoutSection extends StatelessWidget {
           context.l10n.plannerCanvas_bailout_tts('${minutes.tts}'),
           style: theme.textTheme.bodyMedium,
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: Spacing.s4),
+        if (outcome.gradientFactors case final gf?) ...[
+          Text(
+            context.l10n.plannerCanvas_bailout_gradientFactors(gf.low, gf.high),
+            style: theme.textTheme.bodyMedium,
+          ),
+          const SizedBox(height: Spacing.s4),
+        ],
         if (outcome.decoZoneEntryMeters case final depth?)
           _DecoZoneFrom(depthMeters: depth, units: units),
         BailoutGasFigures(outcome: outcome, units: units),

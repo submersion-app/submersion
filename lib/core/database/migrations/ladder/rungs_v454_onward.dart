@@ -226,5 +226,12 @@ extension RungsFromV454 on AppDatabase {
     // runs it.
     if (from < 700) await _assertAutoSiteAssignmentColumns();
     if (from < 700) await reportProgress();
+
+    // v730 (issue #5924): the gradient factors of a loop plan's open-circuit
+    // bailout, on diver_settings and dive_plans. Off by default, no
+    // backfill, re-asserted in beforeOpen. The floor does not move.
+    // Numbered 730: main holds 700, and open pull requests claim up to 720.
+    if (from < 730) await _assertBailoutGradientFactorColumns();
+    if (from < 730) await reportProgress();
   }
 }

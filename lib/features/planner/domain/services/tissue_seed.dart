@@ -66,3 +66,25 @@ TissueState? seededTissueState({
     gfLowCeilingAnchor: algorithm.gfLowCeilingAnchor,
   );
 }
+
+/// [seed] with its anchor taken at another pair of gradient factors: the
+/// tissues are the same, but the depth GF low is held at depends on GF low.
+/// For a bailout computed at gradient factors of its own (issue #5924).
+BuhlmannState reanchoredSeed(
+  BuhlmannState seed, {
+  required double gfLow,
+  required double gfHigh,
+  required DiveEnvironment environment,
+}) {
+  final algorithm = BuhlmannAlgorithm(
+    gfLow: gfLow,
+    gfHigh: gfHigh,
+    environment: environment,
+  );
+  algorithm.restoreState(seed.compartments);
+  algorithm.deriveGfAnchorFromLoading();
+  return BuhlmannState(
+    compartments: algorithm.compartments,
+    gfLowCeilingAnchor: algorithm.gfLowCeilingAnchor,
+  );
+}

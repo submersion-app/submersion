@@ -56,6 +56,13 @@ PlanEngineConfig planEngineConfigFromSettings(AppSettings settings) {
     airBreakPolicy: plannerAirBreakPolicyOf(settings),
     gfLow: settings.gfLow,
     gfHigh: settings.gfHigh,
+    // Null follows the plan's own gradient factors (issue #5924).
+    bailoutGfLow: settings.plannerBailoutGfEnabled
+        ? settings.plannerBailoutGfLow
+        : null,
+    bailoutGfHigh: settings.plannerBailoutGfEnabled
+        ? settings.plannerBailoutGfHigh
+        : null,
     reservePressure: settings.plannerReservePressure,
     batteryReserveFraction: settings.plannerBatteryReserveFraction,
     walkSpeedMps: settings.plannerWalkSpeedMps,

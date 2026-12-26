@@ -207,6 +207,11 @@ class PlanEngineConfig extends Equatable {
   /// a gradient factor or a reserve margin.
   final int gfLow;
   final int gfHigh;
+
+  /// Gradient factors (0-100) of a loop plan's open-circuit bailout (issue
+  /// #5924). Null follows [gfLow]/[gfHigh]; read them through [bailoutGf].
+  final int? bailoutGfLow;
+  final int? bailoutGfHigh;
   final double reservePressure;
 
   /// The diver's DPV mission defaults (issue #3552): the fraction of
@@ -265,6 +270,8 @@ class PlanEngineConfig extends Equatable {
     this.airBreakPolicy,
     this.gfLow = 50,
     this.gfHigh = 85,
+    this.bailoutGfLow,
+    this.bailoutGfHigh,
     this.reservePressure = 50.0,
     this.batteryReserveFraction = kDefaultBatteryReserveFraction,
     this.walkSpeedMps = kDefaultWalkSpeedMps,
@@ -320,6 +327,8 @@ class PlanEngineConfig extends Equatable {
     airBreakPolicy,
     gfLow,
     gfHigh,
+    bailoutGfLow,
+    bailoutGfHigh,
     reservePressure,
     batteryReserveFraction,
     walkSpeedMps,
@@ -377,6 +386,8 @@ class PlanEngineConfig extends Equatable {
     bool clearAirBreakPolicy = false,
     int? gfLow,
     int? gfHigh,
+    int? bailoutGfLow,
+    int? bailoutGfHigh,
     double? reservePressure,
     double? batteryReserveFraction,
     double? walkSpeedMps,
@@ -440,6 +451,8 @@ class PlanEngineConfig extends Equatable {
           : (airBreakPolicy ?? this.airBreakPolicy),
       gfLow: gfLow ?? this.gfLow,
       gfHigh: gfHigh ?? this.gfHigh,
+      bailoutGfLow: bailoutGfLow ?? this.bailoutGfLow,
+      bailoutGfHigh: bailoutGfHigh ?? this.bailoutGfHigh,
       reservePressure: reservePressure ?? this.reservePressure,
       batteryReserveFraction:
           batteryReserveFraction ?? this.batteryReserveFraction,
@@ -496,11 +509,24 @@ class PlanEngineConfig extends Equatable {
       deviationTimeMinutes: plan.deviationTimeMinutes,
       gfLow: plan.gfLow,
       gfHigh: plan.gfHigh,
+      bailoutGfLow: plan.bailoutGfLow,
+      bailoutGfHigh: plan.bailoutGfHigh,
       reservePressure: plan.reservePressure,
       scrInjectionRateLpm: plan.scrInjectionRate,
       scrVo2Lpm: plan.scrVo2,
       pscrVo2Lpm: plan.pscrVo2,
     );
+  }
+
+  /// The gradient factors the open-circuit bailout is computed at (issue
+  /// #5924). Call on a [resolvedFor] config, as [decoLimits] says.
+  ///
+  /// Each side falls back on its own, so a plan setting only one of them can
+  /// end with a low above the high; the low is then held to the high, which
+  /// is the more conservative of the two readings.
+  ({int low, int high}) get bailoutGf {
+    final high = bailoutGfHigh ?? gfHigh;
+    return (low: math.min(bailoutGfLow ?? gfLow, high), high: high);
   }
 
   /// This config's deco ppO2 limits as a [DecoPpO2Limits] (issue #3580),

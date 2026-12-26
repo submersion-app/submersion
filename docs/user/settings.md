@@ -88,6 +88,16 @@ A lower gradient factor is more conservative. New profiles start on **Medium**
 (50/85). The [planner](planning.md), profile analysis and safety
 review all use these values.
 
+**GF for bailout** sets the gradient factors for the open-circuit bailout of a
+CCR, SCR or pSCR plan: **Same as the normal GF** (the default), or **Own GF for
+bailout** with a pair of its own, starting at 100/100. A plan can set its own
+values over it. The dive on the loop keeps its own GF.
+
+> [!WARNING]
+> A higher bailout GF shortens the emergency ascent but leaves less margin
+> against decompression sickness. 100/100 is plain Bühlmann with no added
+> conservatism: a schedule for an emergency, not one to plan a dive on.
+
 ### Oxygen Toxicity
 
 | Setting | What it does | Default |
