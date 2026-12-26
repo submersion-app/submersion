@@ -37,7 +37,7 @@ final navTrackSceneProvider = FutureProvider.autoDispose
       }
 
       final appearance = ref.watch(
-        settingsProvider.select((s) => s.seascapeAppearance),
+        settingsProvider.select((s) => s.seascapeAppearance.forGeometry),
       );
       final depthUnit = ref.watch(settingsProvider.select((s) => s.depthUnit));
 

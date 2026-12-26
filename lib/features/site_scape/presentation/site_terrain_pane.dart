@@ -141,12 +141,6 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
   /// (which calls the picker then assigns [_hoverPick].value right after,
   /// with no await in between) publishes the pick.
   final ValueNotifier<BathymetryGrid?> _hoverPickGrid = ValueNotifier(null);
-  final Set<SceneOverlay> _visible = {
-    SceneOverlay.markers,
-    SceneOverlay.paths,
-    SceneOverlay.contours,
-    SceneOverlay.features,
-  };
   bool _chartMode = false;
 
   /// The viewport's own camera zoom is a private widget state (see
@@ -235,7 +229,11 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
           SiteLakePaneBody(
             siteId: widget.siteId,
             water: lake,
-            visible: {..._visible},
+            visible: ref.watch(
+              settingsProvider.select(
+                (s) => s.seascapeAppearance.visibleOverlays,
+              ),
+            ),
             scrub: _scrub,
             dock: _dock,
             activePathRequest: activePathRequest,
@@ -440,7 +438,7 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
                                 scene: scrubbableScene,
                                 scrubPosition: _scrub,
                                 visibleOverlays: {
-                                  ..._visible,
+                                  ...appearance.visibleOverlays,
                                   if (!_chartMode) SceneOverlay.water,
                                 },
                                 chartMode: _chartMode,
@@ -748,11 +746,7 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
     SeascapePlaybackContext? playbackContext,
     bool hasLinkedRoute,
   ) => SiteTerrainOverlayChips(
-    visible: _visible,
     playbackContext: playbackContext,
     hasLinkedRoute: hasLinkedRoute,
-    onChanged: (overlay, on) => setState(() {
-      on ? _visible.add(overlay) : _visible.remove(overlay);
-    }),
   );
 }

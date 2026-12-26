@@ -184,6 +184,10 @@ Map tiles are cached locally after the first load, so the map remains usable in 
 
 A downloaded region saves the basemap (Nautical saves its labels too), NOAA charts when that overlay is on, and depth contours when that switch is on. Depth for a region is kept until you delete the region, up to 400 squares (about 160 by 160 km); for a larger region it covers the middle, and the download dialog says so. The depth is saved after the tiles, and the download card shows how many squares are done. Seamarks are never downloaded: OpenSeaMap allows no bulk downloads, so they are shown only where you have browsed with a connection.
 
+## 3D seascape overlays
+
+The buttons below a 3D seascape show or hide the **Dive paths**, **Markers**, **Contours**, **Steep walls** and **Features**. Everything but the steep walls is on at first. Your choice is remembered for your diver profile and applies to every 3D seascape, whether you open it from a site, a dive or an underwater track.
+
 ## 3D lake map
 
 For lakes in the app's lake data (the Swiss lakes from swisstopo's swissBATHY3D, and a few more), the **3D lake map** lets you fly freely over the lake bed and its shore. The web version does not have it.

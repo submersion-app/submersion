@@ -1,14 +1,33 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_3d/application/spatial_providers.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_playback_context.dart';
 import 'package:submersion/features/dive_3d/presentation/scene_overlay.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+
+/// Switches [overlay] for every 3D terrain view and remembers it for the
+/// active diver.
+void setTerrainOverlay(
+  WidgetRef ref,
+  SceneOverlay overlay, {
+  required bool on,
+}) {
+  final appearance = ref.read(settingsProvider).seascapeAppearance;
+  unawaited(
+    ref
+        .read(settingsProvider.notifier)
+        .setSeascapeAppearance(appearance.withOverlay(overlay, on: on)),
+  );
+}
 
 /// The overlay switches under `SiteTerrainPane`'s scene: paths, markers,
 /// contours, steep walls and features, for the seascape and the lake
-/// renderer alike.
+/// renderer alike. The choice is the diver's own, kept with their seascape
+/// appearance and shared by every terrain view (issue #6202).
 ///
 /// [playbackContext] and [hasLinkedRoute] add the "show measured route"
 /// toggle for the dive variant only (a route has no alternate path to
@@ -16,16 +35,10 @@ import 'package:submersion/l10n/l10n_extension.dart';
 class SiteTerrainOverlayChips extends ConsumerWidget {
   const SiteTerrainOverlayChips({
     super.key,
-    required this.visible,
-    required this.onChanged,
     this.playbackContext,
     this.hasLinkedRoute = false,
   });
 
-  final Set<SceneOverlay> visible;
-
-  /// Switches [SceneOverlay] on or off.
-  final void Function(SceneOverlay overlay, bool on) onChanged;
   final SeascapePlaybackContext? playbackContext;
   final bool hasLinkedRoute;
 
@@ -33,10 +46,13 @@ class SiteTerrainOverlayChips extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final playbackContext = this.playbackContext;
+    final visible = ref.watch(
+      settingsProvider.select((s) => s.seascapeAppearance.visibleOverlays),
+    );
     FilterChip chip(SceneOverlay overlay, String label) => FilterChip(
       label: Text(label),
       selected: visible.contains(overlay),
-      onSelected: (on) => onChanged(overlay, on),
+      onSelected: (on) => setTerrainOverlay(ref, overlay, on: on),
     );
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),

@@ -238,7 +238,7 @@ final siteSeascapeProvider = FutureProvider.autoDispose
       // levels, ramp colors, wall threshold), so the scene rebuilds when the
       // diver changes either.
       final appearance = ref.watch(
-        settingsProvider.select((s) => s.seascapeAppearance),
+        settingsProvider.select((s) => s.seascapeAppearance.forGeometry),
       );
       final depthUnit = ref.watch(settingsProvider.select((s) => s.depthUnit));
 
@@ -497,7 +497,7 @@ final siteSeascapePatchLayerProvider = FutureProvider.autoDispose
       if (patchGrid == null) return null;
 
       final appearance = ref.watch(
-        settingsProvider.select((s) => s.seascapeAppearance),
+        settingsProvider.select((s) => s.seascapeAppearance.forGeometry),
       );
       final depthUnit = ref.watch(settingsProvider.select((s) => s.depthUnit));
       // Carries the base scene's own vertical exaggeration (see #2141 and

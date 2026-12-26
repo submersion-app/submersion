@@ -68,6 +68,37 @@ void main() {
     );
   });
 
+  // Issue #6202: the choice used to live in the pane and end with it.
+  testWidgets('the overlay choice outlives the pane', (tester) async {
+    Set<SceneOverlay> shown() => tester
+        .widget<Dive3dInteractiveViewport>(
+          find.byType(Dive3dInteractiveViewport),
+        )
+        .visibleOverlays;
+    await tester.pumpWidget(page(readyState()));
+    await tester.pump();
+    await tester.pump();
+    await tester.tap(find.text('Steep walls'));
+    await tester.tap(find.text('Contours'));
+    await tester.pump();
+    expect(shown(), contains(SceneOverlay.steepWalls));
+    expect(shown(), isNot(contains(SceneOverlay.contours)));
+
+    final saved = ProviderScope.containerOf(
+      tester.element(find.byType(SiteTerrainPane)),
+    ).read(settingsProvider);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(page(readyState(), settings: saved));
+    await tester.pump();
+    await tester.pump();
+    expect(shown(), contains(SceneOverlay.steepWalls));
+    expect(shown(), isNot(contains(SceneOverlay.contours)));
+    FilterChip chip(String label) =>
+        tester.widget<FilterChip>(find.widgetWithText(FilterChip, label));
+    expect(chip('Steep walls').selected, isTrue);
+    expect(chip('Contours').selected, isFalse);
+  });
+
   testWidgets('chart toggle enters chart mode and hides the water plane', (
     tester,
   ) async {

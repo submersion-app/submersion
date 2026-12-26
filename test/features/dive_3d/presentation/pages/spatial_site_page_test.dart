@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
 import 'package:submersion/features/dive_3d/application/spatial_providers.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/dead_reckoning_service.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/reckoned_path.dart';
+import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/spatial_geometry_service.dart';
 import 'package:submersion/features/dive_3d/presentation/pages/spatial_site_page.dart';
 import 'package:submersion/features/dive_3d/presentation/scene_overlay.dart';
@@ -11,6 +13,7 @@ import 'package:submersion/features/dive_3d/presentation/widgets/dive_3d_interac
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/nav_track/domain/entities/nav_track.dart';
 import 'package:submersion/features/nav_track/domain/entities/nav_track_point.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
@@ -128,6 +131,33 @@ void main() {
     expect(viewport.contourLabels, isNotEmpty);
     expect(find.text('Contours'), findsOneWidget);
     expect(find.text('Steep walls'), findsOneWidget);
+
+    // The same remembered choice as the site's view (issue #6202).
+    await tester.tap(find.text('Steep walls'));
+    await tester.pump();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(SpatialSitePage)),
+    );
+    Set<SceneOverlay> saved() =>
+        container.read(settingsProvider).seascapeAppearance.visibleOverlays;
+    Set<SceneOverlay> shown() => tester
+        .widget<Dive3dInteractiveViewport>(
+          find.byType(Dive3dInteractiveViewport),
+        )
+        .visibleOverlays;
+    expect(saved(), contains(SceneOverlay.steepWalls));
+    expect(shown(), contains(SceneOverlay.steepWalls));
+    await tester.tap(find.text('Contours'));
+    await tester.pump();
+    expect(saved(), isNot(contains(SceneOverlay.contours)));
+    expect(shown(), isNot(contains(SceneOverlay.contours)));
+
+    // Markers have no switch here, so hiding them elsewhere leaves them on.
+    await container
+        .read(settingsProvider.notifier)
+        .setSeascapeAppearance(const SeascapeAppearance(visibleOverlays: {}));
+    await tester.pump();
+    expect(shown(), {SceneOverlay.markers, SceneOverlay.water});
     expect(find.byKey(const ValueKey('seascapeDepthLegend')), findsOneWidget);
     expect(
       find.byKey(const ValueKey('seascapeAppearanceButton')),

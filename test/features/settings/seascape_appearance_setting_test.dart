@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.dart';
+import 'package:submersion/features/dive_3d/presentation/scene_overlay.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/settings/data/repositories/diver_settings_repository.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -99,6 +100,7 @@ void main() {
       rampMaxDepthMeters: 40.0,
       contourMode: SeascapeContourMode.custom,
       customLevels: [SeascapeContourLevel(depthMeters: 10.0)],
+      visibleOverlays: {SceneOverlay.paths, SceneOverlay.steepWalls},
     );
     await container.read(settingsProvider.notifier).setSeascapeAppearance(next);
 

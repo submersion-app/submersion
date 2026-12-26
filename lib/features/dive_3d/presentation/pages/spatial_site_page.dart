@@ -30,6 +30,7 @@ import 'package:submersion/features/site_scape/presentation/path_provenance_chip
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_source_sheet.dart';
+import 'package:submersion/features/site_scape/presentation/site_terrain_overlay_chips.dart';
 import 'package:submersion/features/site_scape/presentation/site_terrain_pane.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -145,10 +146,6 @@ class _DiveSeascapeStandaloneState
     with SingleTickerProviderStateMixin {
   final ValueNotifier<double> _position = ValueNotifier(0);
   final ValueNotifier<ScenePick?> _hoverPick = ValueNotifier(null);
-  final Set<SceneOverlay> _visible = {
-    SceneOverlay.markers,
-    SceneOverlay.contours,
-  };
   late final ScenePlayer _player;
 
   @override
@@ -175,6 +172,18 @@ class _DiveSeascapeStandaloneState
     final appearance = ref.watch(
       settingsProvider.select((s) => s.seascapeAppearance),
     );
+    // This view has switches for the contours and the steep walls alone, so
+    // nothing else follows the shared choice: markers hidden in another view
+    // could not be brought back here.
+    final visible = {
+      SceneOverlay.markers,
+      SceneOverlay.water,
+      for (final overlay in const [
+        SceneOverlay.contours,
+        SceneOverlay.steepWalls,
+      ])
+        if (appearance.visibleOverlays.contains(overlay)) overlay,
+    };
     final depthUnit = ref.watch(settingsProvider.select((s) => s.depthUnit));
     // Only a dive with a linked route can toggle between it and the
     // dead-reckoned estimate; a dive with none never shows this chip.
@@ -228,7 +237,7 @@ class _DiveSeascapeStandaloneState
                           return Dive3dInteractiveViewport(
                             scene: scene,
                             scrubPosition: _position,
-                            visibleOverlays: {..._visible, SceneOverlay.water},
+                            visibleOverlays: visible,
                             contourLabels: result.contourLabels,
                             axisFrame: axes?.frame,
                             axisLabels: axes?.labels,
@@ -305,29 +314,27 @@ class _DiveSeascapeStandaloneState
                                 label: Text(
                                   context.l10n.dive3d_seascape_overlay_contours,
                                 ),
-                                selected: _visible.contains(
+                                selected: visible.contains(
                                   SceneOverlay.contours,
                                 ),
-                                onSelected: (on) => setState(() {
-                                  on
-                                      ? _visible.add(SceneOverlay.contours)
-                                      : _visible.remove(SceneOverlay.contours);
-                                }),
+                                onSelected: (on) => setTerrainOverlay(
+                                  ref,
+                                  SceneOverlay.contours,
+                                  on: on,
+                                ),
                               ),
                               FilterChip(
                                 label: Text(
                                   context.l10n.dive3d_seascape_overlay_walls,
                                 ),
-                                selected: _visible.contains(
+                                selected: visible.contains(
                                   SceneOverlay.steepWalls,
                                 ),
-                                onSelected: (on) => setState(() {
-                                  on
-                                      ? _visible.add(SceneOverlay.steepWalls)
-                                      : _visible.remove(
-                                          SceneOverlay.steepWalls,
-                                        );
-                                }),
+                                onSelected: (on) => setTerrainOverlay(
+                                  ref,
+                                  SceneOverlay.steepWalls,
+                                  on: on,
+                                ),
                               ),
                             ],
                             if (hasLinkedRoute)
