@@ -193,6 +193,7 @@ void main() {
     final choices = (
       cards: [spent, open],
       usages: {'spent': used(spent, 1), 'open': used(open, 0)},
+      keptBy: const <String, Set<String>>{},
     );
     List<String> listed(DiveTank tank) => [
       for (final c in fillCardsForTank(tank, choices, diveDate)) c.id,
@@ -200,6 +201,24 @@ void main() {
     expect(listed(tank), ['open']);
     expect(listed(tank.copyWith(fillCardId: 'spent')), ['open', 'spent']);
     expect(listed(tank.copyWith(role: TankRole.surfaceSupply)), isEmpty);
+  });
+
+  test('a card the diver can no longer use is listed only for the cylinder '
+      'stored with it', () {
+    final gone = fillCard(id: 'gone');
+    final choices = (
+      cards: [gone],
+      usages: {'gone': used(gone, 1)},
+      keptBy: {
+        'gone': {'had'},
+      },
+    );
+    bool listed(DiveTank tank) =>
+        fillCardsForTank(tank, choices, diveDate).isNotEmpty;
+    expect(listed(tank.copyWith(id: 'had')), isTrue);
+    expect(listed(tank.copyWith(id: 'other')), isFalse);
+    // Named on it now, whatever is stored.
+    expect(listed(tank.copyWith(id: 'other', fillCardId: 'gone')), isTrue);
   });
 
   group('diveFillShare', () {

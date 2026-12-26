@@ -40,6 +40,41 @@ final fillCardUsagesProvider = FutureProvider<Map<String, FillCardUsage>>((
   };
 });
 
+/// The cards a dive of [diverId] may be filled from, with their usage: that
+/// profile's own and those shared with it, as the dive's save checks. A dive
+/// with no profile yet is the current diver's.
+final diverFillCardsProvider = FutureProvider.autoDispose
+    .family<
+      ({List<EquipmentItem> cards, Map<String, FillCardUsage> usages}),
+      String?
+    >((ref, diverId) async {
+      final current = await ref.watch(validatedCurrentDiverIdProvider.future);
+      if (diverId == null || diverId == current) {
+        return (
+          cards: await ref.watch(fillCardsProvider.future),
+          usages: await ref.watch(fillCardUsagesProvider.future),
+        );
+      }
+      invalidateOnEquipmentListChanges(ref);
+      final cards = [
+        for (final item
+            in await ref
+                .watch(equipmentRepositoryProvider)
+                .getAllEquipment(diverId: diverId))
+          if (item.isFillCard) item,
+      ];
+      final used = cards.isEmpty
+          ? const <String, int>{}
+          : await ref.watch(fillsUsedByCardProvider.future);
+      return (
+        cards: cards,
+        usages: {
+          for (final card in cards)
+            card.id: FillCardUsage.of(card, usedOnDives: used[card.id] ?? 0),
+        },
+      );
+    });
+
 /// One card and its usage by id, whoever owns it, or null when [id] is no
 /// fill card. For a dive's own lines: the fill happened, so a card unshared
 /// or transferred since is still named there.

@@ -49,9 +49,15 @@ List<EquipmentItem> orderCardsForMix(List<EquipmentItem> cards, GasMix mix) =>
     });
 
 /// The cards a dive's cylinders may name, with what is used of each.
+///
+/// [keptBy] holds the cards among them that the dive's diver can no longer
+/// use (unshared or transferred since), each with the cylinders stored as
+/// filled from it. Those may keep it or take it back; a save drops it from
+/// any other, so no other is offered it.
 typedef FillCardChoices = ({
   List<EquipmentItem> cards,
   Map<String, FillCardUsage> usages,
+  Map<String, Set<String>> keptBy,
 });
 
 /// The cards [tank]'s picker lists on a dive on [diveDate], in order: those
@@ -67,7 +73,8 @@ List<EquipmentItem> fillCardsForTank(
     for (final card in choices.cards)
       if (choices.usages[card.id] case final usage?
           when card.id == tank.fillCardId ||
-              cardIsPickable(card, usage, diveDate))
+              (cardIsPickable(card, usage, diveDate) &&
+                  (choices.keptBy[card.id]?.contains(tank.id) ?? true)))
         card,
   ], tank.gasMix);
 }

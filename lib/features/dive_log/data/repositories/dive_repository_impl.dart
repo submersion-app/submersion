@@ -2707,16 +2707,6 @@ class DiveRepository {
       _log.info('Creating dive: ${dive.diveNumber ?? "new"}');
       final id = dive.id.isEmpty ? _uuid.v4() : dive.id;
       final now = DateTime.now().millisecondsSinceEpoch;
-      // A tank may only link a slot on the dive's own trip. Checked before
-      // the tank rows are written: a link to a missing slot would otherwise
-      // fail the save on the foreign key. The trip resolves as the row write
-      // resolves it, since the editor saves Dive(trip: selected) with a null
-      // tripId.
-      final validSlots = await tripCylinderIdsForTrip(
-        _db,
-        dive.tripId ?? dive.trip?.id,
-      );
-      final cardLinks = await loadFillCardLinkCheck(_db, diverId: dive.diverId);
 
       // One transaction for the dive and every child it owns. The profile
       // used to be written inside the child batch below and is now a
@@ -2725,6 +2715,21 @@ class DiveRepository {
       // samples, while createDive rethrows and the caller reports that
       // nothing was saved.
       await _db.transaction(() async {
+        // A tank may only link a slot on the dive's own trip, and a fill card
+        // the dive's diver may use. Checked before the tank rows are written:
+        // a link to a missing row would otherwise fail the save on the
+        // foreign key. Checked inside the transaction, so neither can go, nor
+        // a card be unshared, between the check and the write. The trip
+        // resolves as the row write resolves it, since the editor saves
+        // Dive(trip: selected) with a null tripId.
+        final validSlots = await tripCylinderIdsForTrip(
+          _db,
+          dive.tripId ?? dive.trip?.id,
+        );
+        final cardLinks = await loadFillCardLinkCheck(
+          _db,
+          diverId: dive.diverId,
+        );
         await _db
             .into(_db.dives)
             .insert(
@@ -3102,16 +3107,6 @@ class DiveRepository {
       }
 
       final now = DateTime.now().millisecondsSinceEpoch;
-      // A tank may only link a slot on the dive's own trip. Checked before
-      // the tank rows are written: a link to a missing slot would otherwise
-      // fail the save on the foreign key. The trip resolves as the row write
-      // resolves it, since the editor saves Dive(trip: selected) with a null
-      // tripId.
-      final validSlots = await tripCylinderIdsForTrip(
-        _db,
-        dive.tripId ?? dive.trip?.id,
-      );
-      final cardLinks = await loadFillCardLinkCheck(_db, diverId: dive.diverId);
 
       // One transaction for the dive and every child it owns, the way
       // createDive already does it. Without one, a throw partway through
@@ -3122,6 +3117,21 @@ class DiveRepository {
       // next read then reported that truncation as the truth, and a retry
       // saved it (#1720).
       await _db.transaction(() async {
+        // A tank may only link a slot on the dive's own trip, and a fill card
+        // the dive's diver may use. Checked before the tank rows are written:
+        // a link to a missing row would otherwise fail the save on the
+        // foreign key. Checked inside the transaction, so neither can go, nor
+        // a card be unshared, between the check and the write. The trip
+        // resolves as the row write resolves it, since the editor saves
+        // Dive(trip: selected) with a null tripId.
+        final validSlots = await tripCylinderIdsForTrip(
+          _db,
+          dive.tripId ?? dive.trip?.id,
+        );
+        final cardLinks = await loadFillCardLinkCheck(
+          _db,
+          diverId: dive.diverId,
+        );
         await (_db.update(_db.dives)..where((t) => t.id.equals(dive.id))).write(
           DivesCompanion(
             diverId: Value(dive.diverId),

@@ -165,7 +165,10 @@ class _TankRowState extends State<TankRow> {
     final card = suggestedFillCard(
       tank: widget.tank,
       diveDate: widget.diveDate ?? DateTime.now(),
-      cards: choices.cards,
+      cards: [
+        for (final card in choices.cards)
+          if (!choices.keptBy.containsKey(card.id)) card,
+      ],
       usages: choices.usages,
     );
     if (card == null) return null;

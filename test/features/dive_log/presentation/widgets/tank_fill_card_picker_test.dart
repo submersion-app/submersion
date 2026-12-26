@@ -28,6 +28,7 @@ void main() {
       for (final MapEntry(key: card, value: used) in cards.entries)
         card.id: FillCardUsage.of(card, usedOnDives: used),
     },
+    keptBy: const {},
   );
 
   /// Pumps a row that keeps its own tank, as the page hands each change

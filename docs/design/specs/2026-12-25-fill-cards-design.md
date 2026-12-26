@@ -218,10 +218,12 @@ them; the item is simply not offered for new ones.
 ### Gear list and type picker
 
 "Fill card" appears in the type picker's Consumables family. In the gear
-list a card's second line, below any non-active status, reads in this
-order of precedence: "Used up" (with "N over" when over), "Expired
-{date}", "Expires in N days" (30 days or fewer), else "N of M left" (or
-"N used" with no capacity).
+list a card's second line reads in this order of precedence: "Used up"
+(with "N over" when over), "Expired {date}", "Expires in N days" (30 days
+or fewer), else "N of M left" (or "N used" with no capacity). A non-active
+status goes before it on the same line ("Retired · Used up"); a card only
+on the wishlist shows its status alone. Service, condition and firmware
+badges never show for a card.
 
 ### Card detail page
 
@@ -258,7 +260,9 @@ whose cards are all used up, retired or only on a wishlist sees no picker.
 - Picker entries: None; then cards of the tank's gas kind; then the rest.
   Each shows its name, fills left and expiry text. A card is listed when it
   is active, has fills left and the dive is not after its expiry date; the
-  tank's current card is always listed.
+  tank's current card is always listed. The cards are those the dive's own
+  profile owns or has shared with it. One it can no longer use is listed
+  only for a tank stored with it, and never suggested.
 - Picking a card sets Fills to 1, or 2 when the tank's role is twin set.
   The diver can change it. Fills is hidden while no card is picked.
 - Kind match: an air mix matches Air cards, nitrox matches Nitrox, any

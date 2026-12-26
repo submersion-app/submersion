@@ -22,8 +22,12 @@ final fillCardReminderSyncProvider = FutureProvider<void>((ref) async {
   // Most divers have no card: a gear or dive change then costs them one
   // look at what is pending, never a read of the whole kit.
   final service = ref.read(notificationServiceProvider);
-  if (cards.isEmpty && (await service.pendingFillCardReminders()).isEmpty) {
-    return;
+  if (cards.isEmpty) {
+    if ((await service.pendingFillCardReminders()).isEmpty) return;
+    if (!ref.mounted) return;
+    // What is pending is another profile's, and a sync may bring in the dive
+    // that uses it up. The usages above watch no dives without a card.
+    await ref.watch(fillsUsedByCardProvider.future);
   }
   final settings = ref.read(settingsProvider.notifier);
   try {

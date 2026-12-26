@@ -40,6 +40,7 @@ class _Service implements NotificationService {
 void main() {
   final cards = StateProvider<List<EquipmentItem>>((ref) => const []);
   final used = StateProvider<int>((ref) => 0);
+  final othersUsed = StateProvider<int>((ref) => 0);
   late _Scheduler scheduler;
   late _Service service;
   late MockSettingsNotifier settings;
@@ -61,6 +62,9 @@ void main() {
         notificationSchedulerProvider.overrideWithValue(scheduler),
         notificationServiceProvider.overrideWithValue(service),
         fillCardsProvider.overrideWith((ref) async => ref.watch(cards)),
+        fillsUsedByCardProvider.overrideWith(
+          (ref) async => {'theirs': ref.watch(othersUsed)},
+        ),
         fillCardUsagesProvider.overrideWith(
           (ref) async => {
             for (final card in ref.watch(cards))
@@ -82,6 +86,18 @@ void main() {
     service.pending = {'c1'};
     await settle();
     expect(scheduler.divers, ['d1']);
+  });
+
+  test('with no card of their own, a fill on another profile\'s card with a '
+      'reminder set runs a pass', () async {
+    service.pending = {'theirs'};
+    await settle();
+    final before = scheduler.divers.length;
+
+    // A sync brings in the dive that took its last fill.
+    container.read(othersUsed.notifier).state = 8;
+    await settle();
+    expect(scheduler.divers.length, greaterThan(before));
   });
 
   test('a card added, a fill taken and reminders switched off each run '

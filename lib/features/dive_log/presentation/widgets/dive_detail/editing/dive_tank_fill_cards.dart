@@ -22,26 +22,36 @@ FillCardChoices? watchFillCardChoices(
   WidgetRef ref,
   EditSession<Dive> session,
 ) {
-  if (session.working.isPlanned) return null;
-  final cards = ref.watch(fillCardsProvider).value;
-  final usages = ref.watch(fillCardUsagesProvider).value;
-  if (cards == null || usages == null) return null;
+  final dive = session.working;
+  if (dive.isPlanned) return null;
+  final own = ref.watch(diverFillCardsProvider(dive.diverId)).value;
+  if (own == null) return null;
   final tanks = session.valueOf(diveTanksField);
-  // A card the diver can no longer see is still the one a cylinder was
+  final stored = session.stored;
+  final storedTanks = session.isNew ? const <DiveTank>[] : stored.tanks;
+  // A card the diver can no longer use is still the one a cylinder was
   // filled from.
-  final seen = {for (final card in cards) card.id};
+  final usable = {for (final card in own.cards) card.id};
   final others = [
-    for (final id in {for (final t in tanks) ?t.fillCardId}.difference(seen))
+    for (final id in {
+      for (final t in [...tanks, ...storedTanks]) ?t.fillCardId,
+    }.difference(usable))
       ?ref.watch(fillCardProvider(id)).value,
   ];
-  final stored = session.stored;
-  final storedCounts = !session.isNew && !stored.isPlanned && !stored.isDraft;
+  final storedCounts = !stored.isPlanned && !stored.isDraft;
   return (
-    cards: [...cards, for (final other in others) other.card],
+    cards: [...own.cards, for (final other in others) other.card],
     usages: fillCardUsagesInEdit(
-      {...usages, for (final other in others) other.card.id: other.usage},
-      stored: storedCounts ? stored.tanks : const [],
+      {...own.usages, for (final other in others) other.card.id: other.usage},
+      stored: storedCounts ? storedTanks : const [],
       working: tanks,
     ),
+    keptBy: {
+      for (final other in others)
+        other.card.id: {
+          for (final t in storedTanks)
+            if (t.fillCardId == other.card.id) t.id,
+        },
+    },
   );
 }

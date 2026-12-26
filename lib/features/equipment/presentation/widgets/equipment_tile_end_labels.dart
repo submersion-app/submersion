@@ -50,8 +50,10 @@ EquipmentEndLabels equipmentEndLabels(
   // badge names the part. An ok rollup is no badge, as before.
   // Gear the diver does not own (#3326) is not theirs to look after, so
   // nothing outranks its status in the slot, not even a finding left from
-  // when the item was thought owned.
-  final rollup = item.isRental
+  // when the item was thought owned. A fill card (#6093) is no gear to look
+  // after either, whatever is left from before it was made one.
+  final maintained = !item.isRental && !item.isFillCard;
+  final rollup = !maintained
       ? null
       : ref
             .watch(
@@ -66,7 +68,7 @@ EquipmentEndLabels equipmentEndLabels(
       : rollup;
   // A condition finding competes with the clock for the one badge slot
   // (condition phase 4b); a significant finding lights the avatar too.
-  final shownFinding = item.isRental
+  final shownFinding = !maintained
       ? null
       : ref.watch(conditionBadgeProvider).value?[item.id];
   final source = pickBadgeSource(
@@ -78,7 +80,7 @@ EquipmentEndLabels equipmentEndLabels(
       : dueClock?.status.severity == ServiceClockSeverity.overdue;
   final worstClock = source == BadgeSource.finding ? null : dueClock;
   final finding = source == BadgeSource.finding ? shownFinding : null;
-  final firmwareUpdate = !item.isRental && hasFirmwareUpdate(ref, item.id);
+  final firmwareUpdate = maintained && hasFirmwareUpdate(ref, item.id);
 
   // Every label here is one line: each is width-capped at the end of its
   // line, so a wrapped label would push the card taller than its text.
@@ -100,6 +102,15 @@ EquipmentEndLabels equipmentEndLabels(
   final fillUsage = item.isFillCard
       ? (ref.watch(fillCardUsagesProvider).value ?? const {})[item.id]
       : null;
+  final fillState = fillUsage == null
+      ? null
+      : fillCardStateText(
+          context.l10n,
+          item,
+          fillUsage,
+          today: DateTime.now(),
+          formatDate: ref.watch(unitFormatterProvider).formatDate,
+        );
   final Widget? secondLine;
   if (finding != null) {
     final significant = finding.severity == ConditionSeverity.significant;
@@ -120,8 +131,13 @@ EquipmentEndLabels equipmentEndLabels(
     // A newer firmware release (issue #5104), below a clock or finding.
     secondLine = const FirmwareUpdateBadge();
   } else if (item.status != EquipmentStatus.active) {
+    // A retired card still says it is used up, or what was left on it. One
+    // only wished for has nothing to count.
     secondLine = Text(
-      item.status.localizedName(context.l10n),
+      [
+        item.status.localizedName(context.l10n),
+        if (item.status != EquipmentStatus.wanted) ?fillState,
+      ].join(' · '),
       style: theme.textTheme.labelSmall?.copyWith(
         color: theme.colorScheme.onSecondaryContainer,
         fontWeight: FontWeight.w500,
@@ -129,15 +145,9 @@ EquipmentEndLabels equipmentEndLabels(
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
     );
-  } else if (fillUsage != null) {
+  } else if (fillState != null) {
     secondLine = Text(
-      fillCardStateText(
-        context.l10n,
-        item,
-        fillUsage,
-        today: DateTime.now(),
-        formatDate: ref.watch(unitFormatterProvider).formatDate,
-      ),
+      fillState,
       style: theme.textTheme.labelSmall?.copyWith(
         color: theme.colorScheme.onSurfaceVariant,
         fontWeight: FontWeight.w500,

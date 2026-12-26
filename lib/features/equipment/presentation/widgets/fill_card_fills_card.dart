@@ -10,7 +10,6 @@ import 'package:submersion/features/equipment/data/repositories/fill_card_other_
 import 'package:submersion/features/equipment/data/repositories/fill_card_repository.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/services/fill_card_usage.dart';
-import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/fill_card_providers.dart';
 import 'package:submersion/features/equipment/presentation/utils/fill_card_text.dart';
 import 'package:submersion/features/equipment/presentation/widgets/fill_count_stepper.dart';
@@ -116,10 +115,9 @@ class FillCardFillsCard extends ConsumerWidget {
       recordOperationBlockOf(edit),
     );
     Future<void> change(int next) async {
-      final equipment = ref.read(equipmentRepositoryProvider);
-      if (edit == null) return setOtherFillsUsed(equipment, card.id, next);
+      if (edit == null) return setOtherFillsUsed(card.id, next);
       await recordOperationRunnerOf(edit, record: 'a fill card')(() async {
-        await setOtherFillsUsed(equipment, card.id, next);
+        await setOtherFillsUsed(card.id, next);
         return true;
       });
     }

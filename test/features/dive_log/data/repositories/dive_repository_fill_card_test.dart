@@ -12,6 +12,7 @@ import 'package:submersion/features/equipment/domain/entities/equipment_item.dar
 import '../../../../helpers/fill_cards.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_database.dart';
+import '../../../../helpers/write_after_read.dart';
 
 /// The fill card a dive's tank names, through the dive repository (issue
 /// #6093).
@@ -19,9 +20,11 @@ void main() {
   late AppDatabase db;
   late DiveRepository dives;
   late EquipmentRepository gear;
+  late WriteAfterRead other;
 
   setUp(() async {
-    db = await setUpTestDatabase();
+    other = WriteAfterRead();
+    db = await setUpInterceptedTestDatabase(other);
     dives = DiveRepository();
     gear = EquipmentRepository();
     for (final id in ['ann', 'bob']) {
@@ -89,6 +92,25 @@ void main() {
       ),
     );
     expect(await stored(), (null, null));
+  });
+
+  test('a card deleted or unshared while a dive is saved leaves no gap '
+      'between the check and the write', () async {
+    // The check's last read is the one of the shares.
+    void meanwhile(String write) => other.arm(
+      after: (sql, args) =>
+          sql.contains('equipment_shares') && args.contains('fillCard'),
+      writes: [write],
+    );
+    const tank = DiveTank(id: 't', fillCardId: 'mine', fillCardFills: 1);
+    meanwhile("DELETE FROM equipment WHERE id = 'mine'");
+    await dives.createDive(dive(tank));
+    expect(await stored(), ('mine', 1));
+
+    await dives.updateDive(dive(tank.copyWith(clearFillCard: true)));
+    meanwhile("DELETE FROM equipment WHERE id = 'mine'");
+    await dives.updateDive(dive(tank));
+    expect(await stored(), ('mine', 1));
   });
 
   test('a tank added in an edit stores its card', () async {
