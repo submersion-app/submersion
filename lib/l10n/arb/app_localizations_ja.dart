@@ -7508,6 +7508,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveCenters_label_website => 'ウェブサイト';
 
   @override
+  String get diveCenters_label_whatsapp => 'WhatsApp';
+
+  @override
+  String get diveCenters_whatsapp_hint => '国番号を含めて入力してください（例: +62）';
+
+  @override
+  String get diveCenters_whatsapp_sameAsPhone => '電話番号と同じ';
+
+  @override
+  String get diveCenters_whatsapp_needsCountryCode =>
+      'WhatsAppには国番号を含む完全な番号が必要です（例: +62 812 3456 7890）';
+
+  @override
   String get diveCenters_label_permanentlyClosed => '閉業';
 
   @override
@@ -51178,6 +51191,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enum_diveCenterField_phone => '電話番号';
 
   @override
+  String get enum_diveCenterField_whatsapp => 'WhatsApp';
+
+  @override
   String get enum_diveCenterField_email => 'メールアドレス';
 
   @override
@@ -51221,6 +51237,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get enum_diveCenterField_phone_short => '電話';
+
+  @override
+  String get enum_diveCenterField_whatsapp_short => 'WhatsApp';
 
   @override
   String get enum_diveCenterField_email_short => 'メール';

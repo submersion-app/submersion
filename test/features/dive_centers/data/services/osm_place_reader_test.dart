@@ -152,6 +152,35 @@ void main() {
       expect(tagged({'url': 'b.example'}).website, 'b.example');
     });
 
+    // Issue #5660.
+    test('give the WhatsApp number apart from the phone', () {
+      final place = tagged({
+        'phone': '+62 361 555 0188',
+        'contact:whatsapp': '+62 812 3456 7890; +62 813',
+        'whatsapp': '+62 814',
+      });
+      expect(place.phone, '+62 361 555 0188');
+      expect(place.whatsapp, '+62 812 3456 7890');
+      expect(tagged({'whatsapp': '+62 814'}).whatsapp, '+62 814');
+      expect(tagged({'phone': '1', 'contact:mobile': '2'}).whatsapp, isNull);
+      expect(
+        tagged({'whatsapp': 'https://wa.me/message/ABCDEF'}).whatsapp,
+        'https://wa.me/message/ABCDEF',
+      );
+      // In Arabic digits.
+      final arabic = '+${String.fromCharCodes([0x662, 0x660, 0x661])}';
+      expect(tagged({'whatsapp': arabic}).whatsapp, arabic);
+    });
+
+    // Mappers also use the tag to say only that a place is on WhatsApp.
+    test('give no WhatsApp number from a yes', () {
+      expect(tagged({'whatsapp': 'yes'}).whatsapp, isNull);
+      expect(
+        tagged({'contact:whatsapp': 'yes', 'whatsapp': '+62 814'}).whatsapp,
+        '+62 814',
+      );
+    });
+
     test('with several values keep the first', () {
       final place = tagged({
         'phone': '+49 1; +49 2',
