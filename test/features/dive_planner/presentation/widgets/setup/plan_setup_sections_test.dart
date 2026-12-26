@@ -139,6 +139,31 @@ void main() {
       expect((state.bailoutGfLow, state.bailoutGfHigh), (80, 90));
       expect((state.gfLow, state.gfHigh), (null, null));
     });
+
+    testWidgets('never show a low above the high the bailout uses', (
+      tester,
+    ) async {
+      final notifier = await pumpLoop(
+        tester,
+        const AppSettings(plannerBailoutGfEnabled: true),
+      );
+      notifier.updateBailoutGradientFactors(null, 80);
+      await tester.pumpAndSettle();
+      expect(_planFieldHint(tester, 'Bailout GF Low'), '80');
+
+      // A typed low above the high settles on it when focus leaves.
+      await tester.enterText(_planField('Bailout GF Low'), '95');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(_planFieldText(tester, 'Bailout GF Low'), '80');
+      // ignore: invalid_use_of_protected_member
+      expect(notifier.state.bailoutGfLow, 80);
+
+      // Lowering the high afterwards takes the shown low along.
+      notifier.updateBailoutGradientFactors(80, 70);
+      await tester.pumpAndSettle();
+      expect(_planFieldText(tester, 'Bailout GF Low'), '70');
+    });
   });
 
   group('planWaterOptionFor', () {
