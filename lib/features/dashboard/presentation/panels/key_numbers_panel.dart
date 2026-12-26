@@ -6,16 +6,17 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/constants/gas_consumption_display.dart';
 import 'package:submersion/core/icons/mdi_icons.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dashboard/presentation/home_layout.dart';
 import 'package:submersion/features/dashboard/presentation/home_panel_accent.dart';
 import 'package:submersion/features/dashboard/presentation/home_panels.dart';
-import 'package:submersion/features/dashboard/presentation/home_trend_rules.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_data.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_charts.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/home_tile_charts.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -58,8 +59,23 @@ class KeyNumbersPanel extends ConsumerWidget {
   static bool headlineFirst(HomeWidthTier tier, int tileCount) =>
       tier == HomeWidthTier.phone && tileCount.isOdd;
 
-  /// The panel's height for [tileCount] tiles at [tier]: a short row per
-  /// line of tiles.
+  /// The height of a row of tiles: its title, number and comparison line at
+  /// the diver's text size, and no more, so no tile keeps an empty band under
+  /// its text (issue #6165). Whole pixels, and never past a short row, whose
+  /// growth with the text is capped.
+  static double _rowHeight(BuildContext context, {required bool headline}) {
+    final theme = Theme.of(context);
+    final text =
+        homeTextLineHeight(context, _valueStyle(theme, headline: headline)) +
+        homeTextLineHeight(context, theme.textTheme.labelSmall);
+    return math.min(
+      HomePanel.heightAround(context, text).ceilToDouble(),
+      homeRowHeight(HomePanelHeight.short, context),
+    );
+  }
+
+  /// The panel's height for [tileCount] tiles at [tier]: a row sized to its
+  /// text per line of tiles.
   static double heightFor(
     BuildContext context,
     HomeWidthTier tier,
@@ -67,11 +83,13 @@ class KeyNumbersPanel extends ConsumerWidget {
   ) {
     final count = tileCount < 1 ? 1 : tileCount;
     final perRow = tilesPerRow(tier, count);
-    final rows = headlineFirst(tier, count)
-        ? 1 + (count - 1) ~/ perRow
+    final headline = headlineFirst(tier, count);
+    final plainRows = headline
+        ? (count - 1) ~/ perRow
         : (count + perRow - 1) ~/ perRow;
-    return rows * homeRowHeight(HomePanelHeight.short, context) +
-        (rows - 1) * _gap;
+    return plainRows * (_rowHeight(context, headline: false) + _gap) -
+        _gap +
+        (headline ? _rowHeight(context, headline: true) + _gap : 0);
   }
 
   @override
@@ -112,9 +130,9 @@ class KeyNumbersPanel extends ConsumerWidget {
         for (var i = 0; i < shown.length; i++)
           headline && i == 0
               ? _tileFor(context, ref, shown[i], n).headlined(
-                  // The dives line is the last twelve months; say where it
-                  // starts. Other series carry no dates.
-                  lineStart: shown[i] == HomeKeyNumber.dives
+                  // The dives bars are the last twelve months; say where they
+                  // start. Other series carry no dates.
+                  graphicStart: shown[i] == HomeKeyNumber.dives
                       ? ref
                             .watch(unitFormatterProvider)
                             .formatMonthYear(DateTime(now.year, now.month - 11))
@@ -126,8 +144,7 @@ class KeyNumbersPanel extends ConsumerWidget {
     if (tiles.isEmpty) return const SizedBox.shrink();
 
     final perRow = tilesPerRow(tier, tiles.length);
-    final rowHeight = homeRowHeight(HomePanelHeight.short, context);
-    final rows = <List<Widget>>[
+    final rows = <List<_Tile>>[
       if (tiles.first.headline) [tiles.first],
       for (var i = tiles.first.headline ? 1 : 0; i < tiles.length; i += perRow)
         tiles.sublist(i, math.min(i + perRow, tiles.length)),
@@ -137,7 +154,7 @@ class KeyNumbersPanel extends ConsumerWidget {
         for (var r = 0; r < rows.length; r++) ...[
           if (r > 0) const SizedBox(height: _gap),
           SizedBox(
-            height: rowHeight,
+            height: _rowHeight(context, headline: rows[r].first.headline),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -186,8 +203,10 @@ class KeyNumbersPanel extends ConsumerWidget {
               ? null
               : l10n.dashboard_key_countThisYear(n.divesThisYear!),
           highlight: true,
-          // No line until it has three months of dives to show.
-          series: homeSparklineMonths(n.monthlySeries) ? n.monthlySeries : null,
+          // A year with no dives in it has no bars to show.
+          graphic: n.monthlySeries.any((v) => v > 0)
+              ? HomeBars(n.monthlySeries, markEmpty: true)
+              : null,
           semantics: '${n.careerDives}',
           onTap: () => context.push('/dives'),
         );
@@ -204,6 +223,7 @@ class KeyNumbersPanel extends ConsumerWidget {
           comparison: (yearSeconds ?? 0) == 0
               ? null
               : l10n.dashboard_key_hoursThisYear(formatHomeHours(yearSeconds!)),
+          graphic: _recentBars(n.runtimeSeries),
           semantics: '$hours ${l10n.dashboard_key_hoursUnit}',
           onTap: () => context.push('/dives'),
         );
@@ -228,6 +248,7 @@ class KeyNumbersPanel extends ConsumerWidget {
             if (n.lastDiveMaxDepth case final d?) units.formatDepth(d),
             if (n.lastDiveRuntime case final r?) "${r.inMinutes}'",
           ].join(' · '),
+          graphic: n.recentDays.isEmpty ? null : HomeDayStrip(n.recentDays),
           semantics: '$days ${l10n.dashboard_key_daysUnit(days)}',
           onTap: () => context.push('/dives/${n.lastDiveId}'),
         );
@@ -263,7 +284,7 @@ class KeyNumbersPanel extends ConsumerWidget {
           comparison: changeText == null
               ? null
               : l10n.dashboard_key_vsPrevious(changeText),
-          series: n.sacSeries,
+          graphic: n.sacSeries.length > 1 ? HomeSparkline(n.sacSeries) : null,
           semantics: '$value $unit',
           onTap: () => context.push('/insights'),
         );
@@ -284,6 +305,7 @@ class KeyNumbersPanel extends ConsumerWidget {
                   : l10n.dashboard_key_lastYear(
                       units.formatDepth(n.deepestLastYear),
                     )),
+          graphic: _recentBars(n.depthSeries, hanging: true),
           semantics: units.formatDepth(n.deepestThisYear),
           onTap: () => context.push(
             deepestId == null ? '/insights' : '/dives/$deepestId',
@@ -305,6 +327,9 @@ class KeyNumbersPanel extends ConsumerWidget {
                   n.tripChecklistDone!,
                   n.tripChecklistTotal!,
                 ),
+          graphic: n.tripProgress == null
+              ? null
+              : HomeTrack(n.tripProgress!, marker: true),
           semantics:
               '${trip.name}, $tripDays ${l10n.dashboard_key_daysUnit(tripDays)}',
           onTap: () => context.push('/trips/${trip.id}'),
@@ -321,6 +346,7 @@ class KeyNumbersPanel extends ConsumerWidget {
               : l10n.dashboard_key_lastYear(
                   units.formatDepth(n.avgDepthLastYear),
                 ),
+          graphic: _recentBars(n.depthSeries, hanging: true),
           semantics: units.formatDepth(n.avgDepthThisYear),
           onTap: () => context.push('/insights'),
         );
@@ -335,12 +361,36 @@ class KeyNumbersPanel extends ConsumerWidget {
               ? null
               : l10n.dashboard_key_countThisYear(n.newSpeciesThisYear!),
           highlight: true,
+          graphic: n.newSpeciesShare == null
+              ? null
+              : HomeTrack(n.newSpeciesShare!),
           semantics: '${n.species}',
           onTap: () => context.push('/species'),
         );
     }
   }
 }
+
+/// Bars for the newest dives' [values], oldest first, or null for fewer than
+/// two: one bar has nothing to compare with. A short log keeps to the newest
+/// end of the [homeRecentDiveCount] places, so its few bars stay bars rather
+/// than stretching into blocks.
+Widget? _recentBars(List<double> values, {bool hanging = false}) =>
+    values.length < 2
+    ? null
+    : HomeBars([
+        for (var i = values.length; i < homeRecentDiveCount; i++) 0,
+        ...values,
+      ], hanging: hanging);
+
+/// A tile's number: larger on a headline, at a tight line height.
+TextStyle? _valueStyle(ThemeData theme, {required bool headline}) =>
+    (headline ? theme.textTheme.headlineSmall : theme.textTheme.titleLarge)
+        ?.copyWith(
+          fontWeight: FontWeight.w600,
+          height: 1.1,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        );
 
 /// Hours from [seconds]: a decimal under ten, so a first 45-minute dive is
 /// not "0", and whole hours from there. The choice is made on the value as
@@ -358,7 +408,7 @@ String formatHomeHours(int seconds) {
 }
 
 /// One number tile: title, value with its unit, a comparison line, and a
-/// small trend line when there is a series.
+/// small graphic beside the value where there is one and room for it.
 class _Tile extends StatelessWidget {
   final String title;
   final IconData icon;
@@ -372,7 +422,7 @@ class _Tile extends StatelessWidget {
   /// More for the comparison line, shown after it only when the whole line
   /// fits the tile's width; dropped otherwise.
   final String? comparisonExtra;
-  final List<double>? series;
+  final Widget? graphic;
   final String semantics;
 
   /// Draws the comparison in the accent colour: for counts that grew this
@@ -381,11 +431,11 @@ class _Tile extends StatelessWidget {
   final VoidCallback? onTap;
   final Widget? child;
 
-  /// A full-row tile: a larger value, with the trend line beside it.
+  /// A full-row tile: a larger value, with the graphic beside its text.
   final bool headline;
 
-  /// Where a headline's trend line starts, shown under it with "now".
-  final String? lineStart;
+  /// Where a headline's graphic starts, shown under it with "now".
+  final String? graphicStart;
 
   const _Tile({
     required this.title,
@@ -396,15 +446,15 @@ class _Tile extends StatelessWidget {
     required this.semantics,
     this.comparison,
     this.comparisonExtra,
-    this.series,
+    this.graphic,
     this.onTap,
     this.child,
     this.highlight = false,
     this.headline = false,
-    this.lineStart,
+    this.graphicStart,
   });
 
-  _Tile headlined({String? lineStart}) => _Tile(
+  _Tile headlined({String? graphicStart}) => _Tile(
     title: title,
     icon: icon,
     accentKey: accentKey,
@@ -413,11 +463,11 @@ class _Tile extends StatelessWidget {
     semantics: semantics,
     comparison: comparison,
     comparisonExtra: comparisonExtra,
-    series: series,
+    graphic: graphic,
     onTap: onTap,
     highlight: highlight,
     headline: true,
-    lineStart: lineStart,
+    graphicStart: graphicStart,
     child: child,
   );
 
@@ -426,37 +476,38 @@ class _Tile extends StatelessWidget {
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
 
+    final valueStyle = _valueStyle(theme, headline: headline);
+    final number = Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(text: value),
+          if (unit.isNotEmpty)
+            TextSpan(
+              text: ' $unit',
+              style: theme.textTheme.labelSmall?.copyWith(color: muted),
+            ),
+        ],
+      ),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      // A large number, so the accent clears the 3:1 that large text needs;
+      // the small lines under it do not take it.
+      style: valueStyle?.copyWith(color: homeAccent(theme, accentKey)),
+    );
+    final graphic = this.graphic;
+    final beside = headline && graphic != null;
     final text = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text.rich(
-          TextSpan(
-            children: [
-              TextSpan(text: value),
-              if (unit.isNotEmpty)
-                TextSpan(
-                  text: ' $unit',
-                  style: theme.textTheme.labelSmall?.copyWith(color: muted),
-                ),
-            ],
+        if (graphic == null || headline)
+          number
+        else
+          _NumberWithGraphic(
+            number: number,
+            graphic: graphic,
+            height: homeTextLineHeight(context, valueStyle),
           ),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style:
-              (headline
-                      ? theme.textTheme.headlineSmall
-                      : theme.textTheme.titleLarge)
-                  ?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    height: 1.1,
-                    // A large number, so the accent clears the 3:1 that
-                    // large text needs; the small lines under it do not
-                    // take it.
-                    color: homeAccent(theme, accentKey),
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-        ),
         if (comparison != null)
           _FitOrDrop(
             short: comparison!,
@@ -469,7 +520,6 @@ class _Tile extends StatelessWidget {
           ),
       ],
     );
-    final hasLine = child == null && series != null && series!.length > 1;
 
     return HomePanel(
       icon: icon,
@@ -477,24 +527,24 @@ class _Tile extends StatelessWidget {
       title: title,
       semanticsValue: semantics,
       onTap: onTap,
-      // A tile with a trend line fills its box, so the line can take the
-      // height its text leaves; the rest let taller text be clipped.
-      fit: hasLine ? HomePanelFit.fill : HomePanelFit.clip,
+      // A headline's graphic takes the height of its box; the rest let
+      // taller text be clipped.
+      fit: beside ? HomePanelFit.fill : HomePanelFit.clip,
       child:
           child ??
-          (hasLine && headline
+          (beside
               ? CustomMultiChildLayout(
-                  delegate: _TextBesideLine(Directionality.of(context)),
+                  delegate: _TextBesideGraphic(Directionality.of(context)),
                   children: [
-                    LayoutId(id: _TextBesideLine.text, child: text),
+                    LayoutId(id: _TextBesideGraphic.text, child: text),
                     LayoutId(
-                      id: _TextBesideLine.line,
+                      id: _TextBesideGraphic.graphic,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Expanded(child: HomeSparkline(series!)),
-                          if (lineStart != null)
-                            // The line runs oldest to newest left to right in
+                          Expanded(child: graphic),
+                          if (graphicStart != null)
+                            // The graphic runs oldest to newest left to right in
                             // every language, so its labels do too.
                             DefaultTextStyle.merge(
                               style: theme.textTheme.labelSmall?.copyWith(
@@ -508,7 +558,7 @@ class _Tile extends StatelessWidget {
                                 children: [
                                   Flexible(
                                     child: Text(
-                                      lineStart!,
+                                      graphicStart!,
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
@@ -527,34 +577,23 @@ class _Tile extends StatelessWidget {
                     ),
                   ],
                 )
-              : hasLine
-              ? CustomMultiChildLayout(
-                  delegate: _TextThenLine(),
-                  children: [
-                    LayoutId(id: _TextThenLine.text, child: text),
-                    LayoutId(
-                      id: _TextThenLine.line,
-                      child: HomeSparkline(series!),
-                    ),
-                  ],
-                )
               : text),
     );
   }
 }
 
 /// Lays a headline's text out at its own size on the left, at most half the
-/// width, and gives its trend line the rest of the row beside it. The line is
+/// width, and gives its graphic the rest of the row beside it. The graphic is
 /// not shown when less than [minWidth] is left.
-class _TextBesideLine extends MultiChildLayoutDelegate {
+class _TextBesideGraphic extends MultiChildLayoutDelegate {
   /// Puts the text on the reading side: the left, or the right in a
   /// right-to-left language, as the panel title above it is.
   final TextDirection direction;
 
-  _TextBesideLine(this.direction);
+  _TextBesideGraphic(this.direction);
 
   static const text = 'text';
-  static const line = 'line';
+  static const graphic = 'graphic';
   static const double gap = 14;
   static const double minWidth = 40;
 
@@ -569,42 +608,66 @@ class _TextBesideLine extends MultiChildLayoutDelegate {
     positionChild(text, Offset(rtl ? size.width - textSize.width : 0, top));
     final width = size.width - textSize.width - gap;
     layoutChild(
-      line,
+      graphic,
       BoxConstraints.tight(
         width >= minWidth ? Size(width, size.height) : Size.zero,
       ),
     );
-    positionChild(line, Offset(rtl ? 0 : textSize.width + gap, 0));
+    positionChild(graphic, Offset(rtl ? 0 : textSize.width + gap, 0));
   }
 
   @override
-  bool shouldRelayout(_TextBesideLine oldDelegate) =>
+  bool shouldRelayout(_TextBesideGraphic oldDelegate) =>
       oldDelegate.direction != direction;
 }
 
-/// Lays a tile's text out at its own height, then gives the trend line the
-/// height left under it, at most [maxLine], so the line is never drawn
-/// below the tile's clipped content. With less than [minLine] left the line
-/// is not shown.
-class _TextThenLine extends MultiChildLayoutDelegate {
-  static const text = 'text';
-  static const line = 'line';
-  static const double gap = 3;
-  static const double maxLine = 16;
-  static const double minLine = 4;
+/// A tile's number with its graphic at the far end of the same line, at most
+/// [_maxWidth] wide. The number takes the width it needs; the graphic is not
+/// shown when less than [_minWidth] is left beside it.
+class _NumberWithGraphic extends StatelessWidget {
+  final Widget number;
+  final Widget graphic;
+
+  /// The number's own line height, which the graphic keeps to.
+  final double height;
+
+  const _NumberWithGraphic({
+    required this.number,
+    required this.graphic,
+    required this.height,
+  });
+
+  static const double _minWidth = 36;
+  static const double _maxWidth = 160;
 
   @override
-  void performLayout(Size size) {
-    final textSize = layoutChild(text, BoxConstraints(maxWidth: size.width));
-    positionChild(text, Offset.zero);
-    final room = size.height - textSize.height - gap;
-    final height = room >= minLine ? math.min(room, maxLine) : 0.0;
-    layoutChild(line, BoxConstraints.tight(Size(size.width, height)));
-    positionChild(line, Offset(0, textSize.height + gap));
-  }
-
-  @override
-  bool shouldRelayout(_TextThenLine oldDelegate) => false;
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) => Row(
+      children: [
+        ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: box.maxWidth),
+          child: number,
+        ),
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, left) {
+              final room = left.maxWidth - Spacing.s12;
+              if (room < _minWidth) return const SizedBox.shrink();
+              return Align(
+                alignment: AlignmentDirectional.centerEnd,
+                heightFactor: 1,
+                child: SizedBox(
+                  width: math.min(room, _maxWidth),
+                  height: height,
+                  child: graphic,
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 /// Exposed for the settings sub-page: a tile's name in the diver's language.

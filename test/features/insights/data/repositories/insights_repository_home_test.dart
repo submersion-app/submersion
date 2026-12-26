@@ -194,6 +194,57 @@ void main() {
     });
   });
 
+  group('recent runtimes and depths', () {
+    test('the newest runtimes, oldest first', () async {
+      for (var i = 1; i <= 4; i++) {
+        await dive('d$i', start: utc(2026, 1, i), runtimeSeconds: i * 600);
+      }
+      expect(await repository.getRecentRuntimeSeconds(limit: 3), [
+        1200,
+        1800,
+        2400,
+      ]);
+    });
+
+    test('a dive with only a bottom time has no runtime to report', () async {
+      await dive('timed', start: utc(2026, 1, 1), runtimeSeconds: 3000);
+      await dive('bottomOnly', start: utc(2026, 1, 2), runtimeSeconds: 2400);
+      await db.customStatement(
+        "UPDATE dives SET runtime = NULL WHERE id = 'bottomOnly'",
+      );
+      // It does not use up the limit either.
+      expect(await repository.getRecentRuntimeSeconds(limit: 1), [3000]);
+    });
+
+    test('the newest depths, oldest first, skipping dives with none', () async {
+      await dive('a', start: utc(2026, 1, 1), maxDepth: 12);
+      await dive('b', start: utc(2026, 1, 2), maxDepth: 30);
+      await dive('none', start: utc(2026, 1, 3));
+      await dive('c', start: utc(2026, 1, 4), maxDepth: 18);
+      expect(await repository.getRecentMaxDepths(limit: 2), [30, 18]);
+    });
+
+    test('only the diver asked for, and none for an empty log', () async {
+      await diver('me');
+      await diver('other');
+      await dive(
+        'x',
+        start: utc(2026, 1, 1),
+        diverId: 'other',
+        maxDepth: 40,
+        runtimeSeconds: 3000,
+      );
+      expect(
+        await repository.getRecentMaxDepths(diverId: 'me', limit: 12),
+        isEmpty,
+      );
+      expect(
+        await repository.getRecentRuntimeSeconds(diverId: 'me', limit: 12),
+        isEmpty,
+      );
+    });
+  });
+
   group('getAveragesSince', () {
     test('averages only dives on or after the date', () async {
       await dive(

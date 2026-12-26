@@ -115,6 +115,62 @@ extension InsightsRepositoryHome on InsightsRepository {
         : sorted.sublist(sorted.length - limit);
   }
 
+  /// The newest [limit] dives' measured runtimes in seconds, oldest first. A
+  /// dive with only a bottom time has no runtime to report, so it is left
+  /// out and does not use up the limit.
+  Future<List<double>> getRecentRuntimeSeconds({
+    String? diverId,
+    required int limit,
+  }) => _recentPositiveValues(
+    measuredRuntimeSecondsSql('dives'),
+    diverId: diverId,
+    limit: limit,
+  );
+
+  /// The newest [limit] dives' maximum depths in metres, oldest first,
+  /// leaving out dives with none.
+  Future<List<double>> getRecentMaxDepths({
+    String? diverId,
+    required int limit,
+  }) =>
+      _recentPositiveValues('dives.max_depth', diverId: diverId, limit: limit);
+
+  /// The SQL [expression] over `dives` for the newest [limit] dives where it
+  /// is above zero, oldest first.
+  Future<List<double>> _recentPositiveValues(
+    String expression, {
+    required String? diverId,
+    required int limit,
+  }) async {
+    try {
+      final diverFilter = diverId != null ? 'AND diver_id = ?' : '';
+      final rows = await _db
+          .customSelect(
+            '''
+        SELECT CAST($expression AS REAL) AS value
+        FROM dives
+        WHERE $expression > 0
+        $diverFilter${DiveStatsScope.and(alias: 'dives')}
+        ORDER BY dive_date_time DESC
+        LIMIT ?
+        ''',
+            variables: [
+              if (diverId != null) Variable<String>(diverId),
+              Variable<int>(limit),
+            ],
+          )
+          .get();
+      return [for (final row in rows.reversed) row.read<double>('value')];
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to get recent dive values',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
+  }
+
   /// Average maximum depth and measured runtime over dives on or after
   /// [since].
   Future<HomeAverages> getAveragesSince({

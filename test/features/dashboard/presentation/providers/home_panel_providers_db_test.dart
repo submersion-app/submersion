@@ -133,6 +133,25 @@ void main() {
     expect(series.first.date.isBefore(series.last.date), isTrue);
   });
 
+  test('recent runtimes and depths have a value per dive, oldest first, '
+      'at most twelve', () async {
+    expect(await container.read(homeRecentRuntimesProvider.future), [
+      3000,
+      3000,
+      3000,
+      3000,
+      3000,
+    ]);
+    expect(await container.read(homeRecentDepthsProvider.future), [
+      22,
+      21,
+      20,
+      19,
+      18,
+    ]);
+    expect(homeRecentDiveCount, 12);
+  });
+
   test('gas mix and dive types read the log', () async {
     final gas = await container.read(homeGasMixProvider.future);
     expect(gas.map((s) => s.label), contains('Nitrox'));
