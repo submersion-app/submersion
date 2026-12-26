@@ -473,10 +473,14 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
           break;
       }
     }
+    final pose = (camera.position, camera.forward);
+    final moved = pose != _lastPose || camera.flying;
+    _lastPose = pose;
     final budgetChanged = _budget.frame(
       dt * 1000,
       rssBytes: ProcessInfo.currentRss,
       limiting: t.limiting,
+      moved: moved,
       availableBytes: _available.bytes,
     );
     if (budgetChanged) t.selector.maxLive = _budget.value;
@@ -490,12 +494,9 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
         _markerPositions.value = positions;
       }
     }
-    final pose = (camera.position, camera.forward);
-    final moved = pose != _lastPose;
-    _lastPose = pose;
     if (!_demand.frame(
       dt,
-      changed: moved || camera.flying || t.busy || budgetChanged,
+      changed: moved || t.busy || budgetChanged || !_budget.judged,
     )) {
       _rest(t);
     }

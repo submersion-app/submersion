@@ -13,6 +13,7 @@ import 'package:submersion/features/dive_sites/data/repositories/site_repository
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/site_map_page.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/widgets/sites_map_attribution.dart';
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_outline_layer.dart';
 import 'package:submersion/features/maps/domain/entities/heat_map_point.dart';
@@ -302,6 +303,14 @@ void main() {
       greaterThan(tester.getRect(find.byType(MyLocationButton)).bottom),
     );
     expect(find.byType(LakeOutlineLayer), findsOneWidget);
+    // The outlines' credit, with nothing over the button that opens it.
+    expect(
+      find.descendant(
+        of: find.byType(SitesMapAttribution),
+        matching: find.byIcon(Icons.info_outlined).hitTestable(),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('with a wide window the 3D lake map opens from the app bar', (

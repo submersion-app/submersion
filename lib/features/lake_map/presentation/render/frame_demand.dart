@@ -10,7 +10,8 @@ class FrameDemand {
 
   /// How long the view goes on after the last change. More than a second:
   /// the tile budget grows on what it saw in one, and each growth is a
-  /// change that brings more detail to a camera standing still.
+  /// change that brings more detail to a camera standing still. Its first
+  /// judgement takes longer, so the view also counts as changing until then.
   final Duration settle;
 
   /// A frame counts as no longer than this, in seconds: after a pause the
