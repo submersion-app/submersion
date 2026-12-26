@@ -10,6 +10,7 @@ import 'package:http/testing.dart';
 
 import 'package:submersion/features/lake_map/data/lake_outlines_reader.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 
 final _manifestUrl = Uri.parse('https://example.org/v0/manifest.json');
 final _outlinesUrl = Uri.parse('https://example.org/v0/outlines-r1.geojson');
@@ -157,6 +158,36 @@ void main() {
     expect(release!.manifest.waters.single.id, 'ch-zuerichsee');
     expect(release.outlines.single.waterId, 'ch-zuerichsee');
     expect(release.manifestSource, _manifest());
+    expect(release.outlinesSource, _outlines);
+  });
+
+  test('outlines already known are not fetched again', () async {
+    final asked = <Uri>[];
+    final client = _client((req) async {
+      asked.add(req.url);
+      if (req.url == _outlinesUrl) return http.Response.bytes(_outlines, 200);
+      return http.Response.bytes(utf8.encode(_manifest()), 200);
+    });
+    final first = (await client.fetchRelease())!;
+    asked.clear();
+    final again = (await client.fetchRelease(
+      known: (manifest: first.manifest, outlines: first.outlines),
+    ))!;
+    expect(asked, [_manifestUrl]);
+    expect(again.outlines, same(first.outlines));
+    expect(again.outlinesSource, isNull, reason: 'the kept file stands');
+  });
+
+  test('outlines replaced since are fetched', () async {
+    final client = _client((req) async {
+      if (req.url == _outlinesUrl) return http.Response.bytes(_outlines, 200);
+      return http.Response.bytes(utf8.encode(_manifest()), 200);
+    });
+    final old = LakePackManifest.parse(_manifest(outlinesSha: 'f' * 64));
+    final release = await client.fetchRelease(
+      known: (manifest: old, outlines: const []),
+    );
+    expect(release!.outlines.single.waterId, 'ch-zuerichsee');
     expect(release.outlinesSource, _outlines);
   });
 

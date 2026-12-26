@@ -25,6 +25,7 @@ class MapCornerControls extends StatelessWidget {
     this.onLocated,
     this.layersButton,
     this.onFitAll,
+    this.moreButton,
   });
 
   /// The map's controller, which the compass steers. Null for a map that has
@@ -43,11 +44,16 @@ class MapCornerControls extends StatelessWidget {
   /// Adds a fit-all button under the layers button.
   final VoidCallback? onFitAll;
 
+  /// A button of the map's own, below Show my location, for a map whose app
+  /// bar has no room for it. Null leaves it out.
+  final Widget? moreButton;
+
   @override
   Widget build(BuildContext context) {
     final controller = this.controller;
     final onLocated = this.onLocated;
     final onFitAll = this.onFitAll;
+    final moreButton = this.moreButton;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -68,6 +74,10 @@ class MapCornerControls extends StatelessWidget {
           MapRoundControl(
             child: MyLocationButton(onLocated: onLocated, iconSize: 22),
           ),
+        ],
+        if (moreButton != null) ...[
+          const SizedBox(height: 8),
+          MapRoundControl(child: moreButton),
         ],
         if (controller != null) ...[
           const SizedBox(height: 8),

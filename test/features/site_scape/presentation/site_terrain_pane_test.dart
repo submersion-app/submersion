@@ -345,6 +345,7 @@ void main() {
         ProviderScope(
           key: ValueKey(lakePack),
           overrides: [
+            noLake,
             settingsProvider.overrideWith((ref) => TestSettingsNotifier()),
             siteSeascapeProvider.overrideWith((ref, id) => grid.future),
             lakePackPendingProvider.overrideWithValue(lakePack),
@@ -473,6 +474,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            noLake,
             settingsProvider.overrideWith(
               (ref) => TestSettingsNotifier(const AppSettings()),
             ),

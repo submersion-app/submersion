@@ -16,6 +16,7 @@ import 'package:submersion/features/site_scape/presentation/site_scape_view.dart
 import 'package:submersion/features/dive_sites/presentation/widgets/built_in_overlay_view.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/built_in_layers_button.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/built_in_map_selection.dart';
+import 'package:submersion/features/dive_sites/presentation/widgets/sites_map_attribution.dart';
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_button.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_outline_layer.dart';
@@ -23,7 +24,6 @@ import 'package:submersion/features/maps/domain/entities/heat_map_point.dart';
 import 'package:submersion/features/maps/presentation/providers/heat_map_providers.dart';
 import 'package:submersion/features/maps/presentation/widgets/heat_map_controls.dart';
 import 'package:submersion/features/maps/presentation/widgets/heat_map_layer.dart';
-import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_camera_animator.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
@@ -296,7 +296,7 @@ class _SiteMapContentState extends ConsumerState<SiteMapContent>
               // The lakes of the 3D lake map, marked from a zoom where they
               // are well visible; below the markers, so a site in a lake
               // still opens the site.
-              if (lakeMapOffered) const LakeOutlineLayer(),
+              if (ref.watch(lakeMapUsableProvider)) const LakeOutlineLayer(),
               // Depth overlay: the selected site's bathymetry as a
               // translucent ramp + contours, above tiles, below markers.
               SiteFeatureMarkerLayer(siteId: selectedSite?.id),
@@ -363,7 +363,7 @@ class _SiteMapContentState extends ConsumerState<SiteMapContent>
                 ),
               // The device, once Show my location has found it (#4808).
               const MyLocationLayer(),
-              const MapAttribution(),
+              const SitesMapAttribution(),
             ],
           ),
         ),

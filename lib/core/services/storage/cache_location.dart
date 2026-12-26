@@ -90,7 +90,8 @@ class CacheLocation {
 
   /// The lake pack's manifest and outlines as last fetched (issue #1511), so
   /// its coverage is known at once on the next launch: in application
-  /// support, where the OS does not empty it. Under a megabyte.
+  /// support, where the OS does not empty it, and excluded from device
+  /// backups by the store's provider. 15 MB in December 2026.
   Directory get lakePack => _in(_supportBase, _lakePackDir);
 
   Directory _in(Directory base, String name) =>

@@ -186,13 +186,20 @@ A downloaded region saves the basemap (Nautical saves its labels too), NOAA char
 
 ## 3D lake map
 
-For lakes in the app's lake data (the Swiss lakes from swisstopo's swissBATHY3D, and a few more), the **3D lake map** lets you fly freely over the lake bed and its shore. While it is new, it is only in builds that switch it on; the web version does not have it.
+For lakes in the app's lake data (the Swiss lakes from swisstopo's swissBATHY3D, and a few more), the **3D lake map** lets you fly freely over the lake bed and its shore. The web version does not have it.
 
 **Opening it:**
 
-- On the dive sites map, the cube button in the toolbar opens **Lakes in 3D**, the lakes grouped by country. Every country starts folded; tap one to show its lakes, and it stays open the next time. Pick a lake.
-- From zoom 10, each lake on the dive sites map is outlined. Tap the water to get a **<lake> in 3D** button.
+- On the dive sites map, the cube button of the map opens **Lakes in 3D**, the lakes grouped by country. Every country starts folded; tap one to show its lakes, and it stays open the next time. Pick a lake.
+- From zoom 10, each lake on the dive sites map is outlined. Tap the water to get a **<lake> in 3D** button. The info button in the lower corner of the map names the surveys the lakes in view come from.
 - On a site in such a lake, the site's 3D seascape is drawn from the same data, and **Open in the 3D lake map** expands it to full screen, starting at that site and showing its dive paths.
+
+**On a device whose graphics cannot draw it** (an Intel Mac, for example):
+
+- The dive sites map shows neither the cube button nor the lake outlines.
+- A site in such a lake keeps the 3D seascape, without **Open in the 3D lake map**.
+- The lake map itself, if you reach it another way, says "This device cannot draw the 3D lake map."
+- Lakes downloaded under **Offline maps** still serve the 3D seascape and the depth contours.
 
 **Moving around:** one finger looks around, a pinch zooms towards the fingers, two fingers drag the map and turning two fingers turns it. With a mouse, the left button looks around, the wheel zooms towards the pointer and the middle button drags the map; W, A, S, D, Q and E fly, Shift flies faster. The **Controls** button explains this and can reverse the drag directions. The home button goes back to the start view.
 
