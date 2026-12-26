@@ -488,7 +488,10 @@ class _Dive3dInteractiveViewportState extends State<Dive3dInteractiveViewport> {
               guides && widget.visibleOverlays.contains(SceneOverlay.markers)
               ? widget.scene.markers
               : null,
-          contourLabels: widget.contourLabels,
+          // A depth label without its line would mark nothing.
+          contourLabels: widget.visibleOverlays.contains(SceneOverlay.contours)
+              ? widget.contourLabels
+              : null,
           panOffset: _pan,
         );
 

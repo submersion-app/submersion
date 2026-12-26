@@ -50,6 +50,13 @@ class TestSettingsNotifier extends StateNotifier<AppSettings>
       state = state.copyWith(seascapeAppearance: appearance);
 
   @override
+  Future<void> updateSeascapeAppearance(
+    SeascapeAppearance Function(SeascapeAppearance current) change,
+  ) async => state = state.copyWith(
+    seascapeAppearance: change(state.seascapeAppearance),
+  );
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 

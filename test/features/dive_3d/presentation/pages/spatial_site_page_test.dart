@@ -8,6 +8,7 @@ import 'package:submersion/features/dive_3d/domain/spatial/reckoned_path.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/spatial_geometry_service.dart';
 import 'package:submersion/features/dive_3d/presentation/pages/spatial_site_page.dart';
+import 'package:submersion/features/dive_3d/presentation/renderer/tissue_chrome_painters.dart';
 import 'package:submersion/features/dive_3d/presentation/scene_overlay.dart';
 import 'package:submersion/features/dive_3d/presentation/widgets/dive_3d_interactive_viewport.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
@@ -151,6 +152,13 @@ void main() {
     await tester.pump();
     expect(saved(), isNot(contains(SceneOverlay.contours)));
     expect(shown(), isNot(contains(SceneOverlay.contours)));
+    // The depth labels go with their lines.
+    final chrome = tester
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
+        .expand((p) => [p.painter, p.foregroundPainter])
+        .whereType<AxisChromePainter>();
+    expect(chrome, isNotEmpty);
+    expect(chrome.every((p) => p.contourLabels == null), isTrue);
 
     // Markers have no switch here, so hiding them elsewhere leaves them on.
     await container

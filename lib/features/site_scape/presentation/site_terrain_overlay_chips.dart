@@ -15,14 +15,11 @@ void setTerrainOverlay(
   WidgetRef ref,
   SceneOverlay overlay, {
   required bool on,
-}) {
-  final appearance = ref.read(settingsProvider).seascapeAppearance;
-  unawaited(
-    ref
-        .read(settingsProvider.notifier)
-        .setSeascapeAppearance(appearance.withOverlay(overlay, on: on)),
-  );
-}
+}) => unawaited(
+  ref
+      .read(settingsProvider.notifier)
+      .updateSeascapeAppearance((a) => a.withOverlay(overlay, on: on)),
+);
 
 /// The overlay switches under `SiteTerrainPane`'s scene: paths, markers,
 /// contours, steep walls and features, for the seascape and the lake
