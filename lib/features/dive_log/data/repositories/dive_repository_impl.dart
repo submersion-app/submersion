@@ -26,7 +26,6 @@ import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/courses/data/dive_course_links.dart';
 import 'package:submersion/core/services/logger_service.dart';
-import 'package:submersion/core/services/sync/event_scope_tombstone.dart';
 import 'package:submersion/core/utils/stream_debounce.dart';
 import 'package:submersion/core/utils/stream_value_changes.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
@@ -91,7 +90,6 @@ import 'package:submersion/features/dive_log/domain/services/profile_water_tempe
 import 'package:submersion/features/dive_log/domain/services/dive_surface_breathing.dart';
 import 'package:submersion/features/dive_log/domain/services/gas_use_window.dart';
 import 'package:submersion/features/dive_log/domain/services/profile_depth_summary.dart';
-import 'package:submersion/features/dive_log/domain/services/profile_event_mapper.dart';
 import 'package:submersion/features/dive_log/domain/services/profile_series_merge.dart';
 import 'package:submersion/features/dive_log/domain/services/profile_series_owner.dart';
 import 'package:submersion/features/dive_log/domain/services/source_bottom_time.dart';
@@ -140,6 +138,7 @@ import 'package:submersion/features/buddies/domain/entities/buddy.dart'
 import 'package:submersion/features/buddies/data/repositories/buddy_repository.dart';
 import 'package:submersion/features/dive_roles/data/repositories/dive_role_link_repository.dart';
 import 'package:submersion/features/dive_roles/domain/services/dive_role_set.dart';
+import 'package:submersion/features/equipment/data/kit_status_sql.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_observation_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/gear_template_dive_queries.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_visibility_queries.dart';
@@ -4238,18 +4237,6 @@ class DiveRepository {
   /// matching. Names only, never a count.
   // stats-scope-exempt: a name list, not an aggregate; an excluded dive's
   // buddy is still a name the diver may type.
-  Future<List<String>> getDistinctLegacyBuddyNames({String? diverId}) async {
-    final diverFilter = diverId != null ? 'AND diver_id = ?' : '';
-    final rows = await _db
-        .customSelect(
-          'SELECT DISTINCT buddy FROM dives '
-          "WHERE buddy IS NOT NULL AND buddy <> '' $diverFilter "
-          'ORDER BY buddy',
-          variables: [if (diverId != null) Variable(diverId)],
-        )
-        .get();
-    return rows.map((r) => r.read<String>('buddy')).toList();
-  }
 
   /// The diver's distinct non-blank values of one free-text column, most
   /// recently used first, for the dive editor's suggestions (#3229). Values
@@ -5347,25 +5334,6 @@ class DiveRepository {
   static String _warmestTempOf(String inWater) =>
       '(MAX(COALESCE($inWater, d.water_temp), '
       'COALESCE(d.water_temp, $inWater)))';
-
-  /// Number of dives strictly after [since] (dashboard month / year-to-date
-  /// counters): one COUNT statement instead of hydrating every dive.
-  Future<int> countDivesSince(DateTime since, {String? diverId}) async {
-    final diverFilter = diverId != null ? 'AND diver_id = ?' : '';
-    final row = await _db
-        .customSelect(
-          'SELECT COUNT(*) AS c FROM dives '
-          'WHERE dive_date_time > ? $diverFilter'
-          '${DiveStatsScope.and(alias: 'dives')}',
-          variables: [
-            Variable<int>(since.millisecondsSinceEpoch),
-            if (diverId != null) Variable<String>(diverId),
-          ],
-          readsFrom: {_db.dives},
-        )
-        .getSingle();
-    return row.read<int>('c');
-  }
 
   /// Dive ids from prior years sharing the given month/day ("on this
   /// day" dashboard card). Newest first, capped at [limit].
@@ -7138,58 +7106,6 @@ class DiveRepository {
     } catch (e, stackTrace) {
       _log.error(
         'Failed to bulk insert profile events',
-        error: e,
-        stackTrace: stackTrace,
-      );
-      rethrow;
-    }
-  }
-
-  /// Get all profile events for a dive, ordered by timestamp ascending
-  Future<List<ProfileEvent>> getProfileEventsForDive(String diveId) async {
-    try {
-      final rows =
-          await (_db.select(_db.diveProfileEvents)
-                ..where((t) => t.diveId.equals(diveId))
-                ..orderBy([(t) => OrderingTerm.asc(t.timestamp)]))
-              .get();
-      return rows.map(mapDiveProfileEventToProfileEvent).toList();
-    } catch (e, stackTrace) {
-      _log.error(
-        'Failed to get profile events for dive: $diveId',
-        error: e,
-        stackTrace: stackTrace,
-      );
-      return [];
-    }
-  }
-
-  /// Delete all profile events for a dive
-  Future<void> deleteProfileEventsForDive(String diveId) async {
-    try {
-      final deleted = await (_db.delete(
-        _db.diveProfileEvents,
-      )..where((t) => t.diveId.equals(diveId))).go();
-      // One tombstone for the dive's events, not one per event (#1926).
-      if (deleted > 0) {
-        await _syncRepository.logScopedDeletion(
-          EventScopeTombstone(diveId: diveId),
-        );
-      }
-      final now = DateTime.now().millisecondsSinceEpoch;
-      await (_db.update(_db.dives)..where((t) => t.id.equals(diveId))).write(
-        DivesCompanion(updatedAt: Value(now)),
-      );
-      await _syncRepository.markRecordPending(
-        entityType: 'dives',
-        recordId: diveId,
-        localUpdatedAt: now,
-      );
-      SyncEventBus.notifyLocalChange();
-      _log.info('Deleted profile events for dive: $diveId');
-    } catch (e, stackTrace) {
-      _log.error(
-        'Failed to delete profile events for dive: $diveId',
         error: e,
         stackTrace: stackTrace,
       );
@@ -9102,11 +9018,6 @@ class DiveRepository {
   Future<int> countPlannedDivesWithAssembly(String assemblyId) =>
       _gearTemplates.countWithAssembly(assemblyId, planned: true);
 
-  /// How many logged dives carry set [setId], through a gear row it put
-  /// there.
-  Future<int> countLoggedDivesWithSet(String setId) =>
-      _gearTemplates.countWithSet(setId, planned: false);
-
   /// How many logged dives carry any of [setIds]. A dive carrying gear
   /// under two of them, as a set and a set that includes it leave, is one
   /// dive (issue #4525).
@@ -9117,10 +9028,6 @@ class DiveRepository {
     }
     return dives.length;
   }
-
-  /// How many planned dives carry set [setId].
-  Future<int> countPlannedDivesWithSet(String setId) =>
-      _gearTemplates.countWithSet(setId, planned: true);
 
   /// The planned dives that carry gear set [setId] put there.
   Future<List<String>> plannedDiveIdsWithSet(String setId) =>
@@ -9326,8 +9233,9 @@ class DiveRepository {
     ]);
   }
 
-  /// Which of [ids] are active gear (not retired, sold, lost or wanted, still
-  /// flagged active): the expander skips the rest, as `isGearActive` does.
+  /// Which of [ids] are active gear (not retired, sold, lost, wanted or not
+  /// owned, still flagged active): the expander skips the rest, as
+  /// `isGearActive` does.
   Future<Set<String>> _activeIdsAmong(Set<String> ids) async {
     if (ids.isEmpty) return const {};
     final rows =
@@ -10987,18 +10895,6 @@ class DiveRepository {
     }
   }
 
-  /// Whether a primary dive_data_sources row exists for [diveId]. A dive
-  /// with one holds downloaded data and cannot be marked planned (issue
-  /// #2002).
-  Future<bool> hasPrimaryDataSource(String diveId) async {
-    final row =
-        await (_db.select(_db.diveDataSources)
-              ..where((t) => t.diveId.equals(diveId) & t.isPrimary.equals(true))
-              ..limit(1))
-            .getSingleOrNull();
-    return row != null;
-  }
-
   /// Create a primary [DiveDataSource] by back-filling metadata from the
   /// existing [Dives] row.  No-ops if a primary reading already exists.
   Future<void> backfillPrimaryDataSource(String diveId) async {
@@ -11427,12 +11323,6 @@ class DiveStatistics {
 
   Duration get totalTime => Duration(seconds: totalTimeSeconds);
 
-  String get totalTimeFormatted {
-    final hours = totalTime.inHours;
-    final minutes = totalTime.inMinutes % 60;
-    return '${hours}h ${minutes}m';
-  }
-
   // Gregorian average days per month (365.25 / 12).
   static const double _daysPerMonth = 30.44;
 
@@ -11491,8 +11381,6 @@ class MonthlyDiveCount {
     ];
     return months[month - 1];
   }
-
-  String get fullLabel => '$label $year';
 }
 
 /// Depth range statistics for distribution chart

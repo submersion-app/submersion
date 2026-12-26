@@ -1,6 +1,5 @@
 import 'dart:ui';
 
-import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_summary.dart';
 
 /// Which dive attribute to use for card background coloring.
@@ -63,16 +62,6 @@ const Map<String, CardColorGradient> cardColorPresets = {
 
 /// Extract the numeric value from a DiveSummary for a given attribute.
 double? getCardColorValue(DiveSummary dive, CardColorAttribute attribute) {
-  return switch (attribute) {
-    CardColorAttribute.none => null,
-    CardColorAttribute.depth => dive.maxDepth,
-    CardColorAttribute.duration => dive.bottomTime?.inMinutes.toDouble(),
-    CardColorAttribute.temperature => dive.waterTemp,
-  };
-}
-
-/// Extract the numeric value from a full Dive entity for a given attribute.
-double? getCardColorValueFromDive(Dive dive, CardColorAttribute attribute) {
   return switch (attribute) {
     CardColorAttribute.none => null,
     CardColorAttribute.depth => dive.maxDepth,

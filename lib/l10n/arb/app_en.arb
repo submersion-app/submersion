@@ -5637,6 +5637,14 @@
   "diveLog_edit_saveAsSetDialog_description": "Description (optional)",
   "diveLog_edit_saveAsSetDialog_descriptionHint": "e.g., Light gear for warm water",
   "diveLog_edit_saveAsSetDialog_error": "Error creating set: {error}",
+  "diveLog_edit_saveAsSetDialog_leftOut": "{count, plural, =1{1 item you don't own is left out.} other{{count} items you don't own are left out.}}",
+  "@diveLog_edit_saveAsSetDialog_leftOut": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "diveLog_edit_saveAsSetDialog_setName": "Set Name",
   "diveLog_edit_saveAsSetDialog_setNameHint": "e.g., Tropical Diving",
   "diveLog_edit_saveAsSetDialog_success": "Equipment set \"{name}\" created",
@@ -9757,8 +9765,11 @@
   "enum_equipmentStatus_retired": "Retired",
   "enum_equipmentStatus_sold": "Sold",
   "enum_equipmentStatus_spare": "Spare",
-  "enum_equipmentStatus_rental": "Rental",
+  "enum_equipmentStatus_rental": "Not owned",
   "enum_equipmentStatus_wanted": "Wanted",
+  "@enum_equipmentStatus_rental": {
+    "description": "Status of gear the diver used but does not own: rented, borrowed or tried. Also the title of its section in the dive gear picker."
+  },
   "enum_equipmentType_backplate": "Backplate",
   "enum_equipmentType_bcd": "BCD",
   "enum_equipmentType_boots": "Boots",
@@ -10397,6 +10408,15 @@
   "gearPassport_scan_notYours": "Not in your gear",
   "gearPassport_scan_view": "View",
   "gearPassport_scan_wishlist": "{name} is marked Wanted",
+  "gearPassport_scan_notOwned": "{name} is marked Not owned",
+  "@gearPassport_scan_notOwned": {
+    "description": "Said when a scanned item has the Not owned status, so it is not in the diver's kit.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "@gearPassport_scan_retired": {
     "description": "Said when a scanned item is retired (or switched inactive, which the app shows as Retired), so it is not added to a dive or trip.",
     "placeholders": {
@@ -10807,6 +10827,35 @@
   "equipment_detail_purchasePriceLabel": "Purchase Price",
   "equipment_detail_retiredChip": "Retired",
   "equipment_detail_markPurchased": "Mark as purchased",
+  "equipment_detail_ownItNow": "I own it now",
+  "equipment_notOwned_from": "From {name}",
+  "equipment_notOwned_addTitle": "Add gear you don't own",
+  "equipment_notOwned_addToDive": "Add to dive",
+  "equipment_notOwned_addFailed": "Could not add the gear. Try again.",
+  "equipment_notOwned_typeValidation": "Please choose a type",
+  "@equipment_notOwned_typeValidation": {
+    "description": "Error under the type field of the sheet for gear the diver does not own, when no type was picked."
+  },
+  "@equipment_notOwned_addFailed": {
+    "description": "Shown in the sheet when saving gear the diver does not own failed. The sheet keeps what was typed."
+  },
+  "@equipment_notOwned_addToDive": {
+    "description": "Button of the sheet for gear the diver does not own: saves it and puts it on the dive."
+  },
+  "@equipment_notOwned_addTitle": {
+    "description": "Row at the top of a dive's gear picker, and the title of the sheet it opens: record gear the diver rented, borrowed or tried on this dive."
+  },
+  "@equipment_notOwned_from": {
+    "description": "Line under gear the diver does not own, naming where it was rented, borrowed or tried from.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@equipment_detail_ownItNow": {
+    "description": "Button on an item marked Not owned: the diver now owns it, so it joins their gear as Active."
+  },
   "equipment_detail_serialNumberLabel": "Serial Number",
   "equipment_serviceClocks_title": "Service clocks",
   "equipment_serviceClocks_addClock": "Add clock",
@@ -11271,8 +11320,12 @@
   "equipment_edit_snackbar_showAction": "Show",
   "equipment_edit_snackbar_updated": "Equipment updated",
   "equipment_edit_statusLabel": "Status",
-  "equipment_edit_statusRentalHelper": "Gear you dive but don't own. It has no service clocks, location or purchase details.",
-  "@equipment_edit_statusRentalHelper": {"description": "Gear editor: helper text under the Status field while Rental is selected"},
+  "equipment_edit_statusRentalHelper": "It has no service clocks, location or purchase details.",
+  "@equipment_edit_statusRentalHelper": {"description": "Gear editor: helper text under the Status field while Not owned is selected"},
+  "equipment_edit_keepWithMyGear": "Keep with my gear",
+  "@equipment_edit_keepWithMyGear": {"description": "Gear editor: switch on an item the diver does not own. On, the item is listed with their own gear."},
+  "equipment_edit_keepWithMyGear_caption": "In your gear list, sets and trips. When off, it is only offered when you log a dive.",
+  "@equipment_edit_keepWithMyGear_caption": {"description": "Gear editor: caption of the Keep with my gear switch"},
   "equipment_edit_tagsLabel": "Tags",
   "equipment_edit_parentLabel": "Installed in",
   "equipment_edit_parentNone": "Not installed in anything",
@@ -23588,6 +23641,8 @@
   "trips_list_fab_addTrip": "Add Trip",
   "trips_list_filters_clearAll": "Clear all",
   "trips_list_inProgress": "In progress",
+  "trips_list_currentSection": "{count, plural, =1{Current Trip} other{Current Trips}}",
+  "@trips_list_currentSection": {"description": "Trip list section header over trips that have started and not yet ended; count is how many such trips (a larger trip with its side trips counts once)", "placeholders": {"count": {"type": "int"}}},
   "trips_list_pastSection": "Past Trips",
   "trips_list_undatedSection": "Not Dated Yet",
   "trips_list_datesNotSet": "Dates not set",
@@ -29116,6 +29171,10 @@
   "attrLabel_cell_slot": "Cell slot",
   "attrLabel_installed_date": "Installed",
   "attrLabel_ownership_end_date": "Ownership ended",
+  "attrLabel_borrowed_from": "From",
+  "@attrLabel_borrowed_from": {
+    "description": "Label of the field and row saying where gear the diver does not own came from: the dive center, friend or test event it was rented, borrowed or tried from."
+  },
   "attrLabel_rechargeable": "Rechargeable",
   "attrLabel_battery_type": "Battery",
   "attrLabel_battery_capacity_wh": "Battery capacity (Wh)",
@@ -34171,6 +34230,7 @@
   "common_relativeTime_overdue": "overdue",
   "media_cache_calculating": "Calculating cache size…",
   "media_cache_cardTitle": "Cache management",
+  "media_cache_cardDescription": "Images loaded from URLs, manifest feeds and Synology shares. Old entries are removed on their own after a while, so there is no size to set here.",
   "media_cache_clearAction": "Clear cache",
   "media_cache_clearBody": "Removes downloaded thumbnails and full-size network images. Linked media rows are kept; images will re-download on next view.",
   "media_cache_clearConfirm": "Clear",
@@ -37999,12 +38059,19 @@
   "settings_media_autoColorCorrectionSubtitle": "Warms up blue underwater photos and videos on screen, using the depth each was taken at. Your files are never changed.",
   "settings_photosMedia_cacheHeader": "Cache",
   "settings_mediaCache_memory_title": "In-memory image cache",
-  "settings_mediaCache_memory_subtitle": "Decoded images kept in memory for the galleries and the full-screen viewer. Applies immediately, on this device only.",
+  "settings_mediaCache_memory_subtitle": "Decoded images kept in memory for the galleries and the full-screen viewer. Applies immediately, on this device only. Emptied when the app closes.",
   "settings_mediaCache_disk_title": "Thumbnail disk cache",
-  "settings_mediaCache_disk_subtitle": "Thumbnails kept on this device. Originals and compressed copies are not counted.",
+  "settings_mediaCache_disk_subtitle": "Thumbnails kept on this device. Originals, compressed copies and images from network sources such as Synology are not counted; network images have their own cache under Network sources.",
   "settings_mediaCache_disk_empty": "Empty cache",
   "settings_mediaCache_disk_emptied": "Thumbnail cache emptied",
   "settings_mediaCache_disk_emptyFailed": "Could not empty the thumbnail cache",
+  "settings_mediaCache_disk_partlyEmptied": "Some thumbnails are still in use and could not be removed. Try again later.",
+  "settings_mediaCache_inUse": "In use: {size}",
+  "@settings_mediaCache_inUse": {"placeholders": {"size": {"type": "String"}}},
+  "settings_mediaCache_disk_emptiedFreed": "Thumbnail cache emptied, {size} freed",
+  "@settings_mediaCache_disk_emptiedFreed": {"placeholders": {"size": {"type": "String"}}},
+  "settings_mediaCache_storageUsage_title": "Show full storage usage",
+  "settings_mediaCache_storageUsage_subtitle": "Originals, compressed copies, network images and everything else on this device",
   "media_status_transferFailed": "Upload failed",
   "media_status_transferring": "Uploading",
   "media_status_queued": "Waiting to upload",
@@ -41039,6 +41106,34 @@
   "@rules_picker_appendNotes": {"description": "Action picker entry that appends to dive notes"},
   "rules_picker_appendDescription": "Append to description",
   "@rules_picker_appendDescription": {"description": "Action picker entry that appends to a site description"},
+  "rules_pickerGroup_lists": "Lists",
+  "@rules_pickerGroup_lists": {"description": "Action picker heading of the group of actions about: Lists"},
+  "rules_pickerGroup_diveStats": "Dive and statistics",
+  "@rules_pickerGroup_diveStats": {"description": "Action picker heading of the group of actions about: Dive and statistics"},
+  "rules_pickerGroup_organization": "Organization",
+  "@rules_pickerGroup_organization": {"description": "Action picker heading of the group of actions about: Organization"},
+  "rules_pickerGroup_waterConditions": "Water and conditions",
+  "@rules_pickerGroup_waterConditions": {"description": "Action picker heading of the group of actions about: Water and conditions"},
+  "rules_pickerGroup_weather": "Weather",
+  "@rules_pickerGroup_weather": {"description": "Action picker heading of the group of actions about: Weather"},
+  "rules_pickerGroup_decoComputer": "Deco and dive computer",
+  "@rules_pickerGroup_decoComputer": {"description": "Action picker heading of the group of actions about: Deco and dive computer"},
+  "rules_pickerGroup_rebreather": "Dive mode and rebreather",
+  "@rules_pickerGroup_rebreather": {"description": "Action picker heading of the group of actions about: Dive mode and rebreather"},
+  "rules_pickerGroup_equipment": "Equipment",
+  "@rules_pickerGroup_equipment": {"description": "Action picker heading of the group of actions about: Equipment"},
+  "rules_pickerGroup_notes": "Notes",
+  "@rules_pickerGroup_notes": {"description": "Action picker heading of the group of actions about: Notes"},
+  "rules_pickerGroup_location": "Location",
+  "@rules_pickerGroup_location": {"description": "Action picker heading of the group of actions about: Location"},
+  "rules_pickerGroup_site": "Dive site",
+  "@rules_pickerGroup_site": {"description": "Action picker heading of the group of actions about: Dive site"},
+  "rules_pickerGroup_accessSafety": "Access and safety",
+  "@rules_pickerGroup_accessSafety": {"description": "Action picker heading of the group of actions about: Access and safety"},
+  "rules_pickerGroup_description": "Description",
+  "@rules_pickerGroup_description": {"description": "Action picker heading of the group of actions about: Description"},
+  "rules_picker_noMatch": "No action matches",
+  "@rules_picker_noMatch": {"description": "Shown in the action picker when the search matches no action"},
   "rules_actionEditor_value": "Value",
   "@rules_actionEditor_value": {"description": "Label of a set-field action's value input"},
   "rules_actionEditor_text": "Text to append",
@@ -44142,6 +44237,10 @@
   "@lakeMap_error_load": {"description": "3D lake map: the lake or the lake list could not be loaded"},
   "lakeMap_error_noPack": "No lake data is available.",
   "@lakeMap_error_noPack": {"description": "3D lake map: no lake data is published or the lake is not in it"},
+  "lakeMap_pack_loading": "Loading lake data…",
+  "@lakeMap_pack_loading": {"description": "Lake map and site 3D view: the lake pack (the list of lakes and their outlines) is still being downloaded, shown with a progress bar instead of \"no data\""},
+  "lakeMap_pack_loadFailed": "The lake data could not be loaded. Check the connection and try again.",
+  "@lakeMap_pack_loadFailed": {"description": "Lake map and site 3D view: the lake pack (the list of lakes and their outlines) could not be downloaded; shown with a Try again button"},
   "lakeMap_error_unsupported": "This device cannot draw the 3D lake map.",
   "@lakeMap_error_unsupported": {"description": "3D lake map: the device lacks the graphics support the 3D map needs"},
   "lakeMap_offline_section": "3D lake map",
@@ -44186,6 +44285,16 @@
   "@lakeMap_overlay_open": {"description": "Dive sites map: button shown after tapping a lake marked on the map, opening that lake in the 3D lake map", "placeholders": {"lake": {"type": "String"}}},
   "lakeMap_action_sites": "Go to a dive site",
   "@lakeMap_action_sites": {"description": "3D lake map: app bar button and sheet title; lists the diver's dive sites in the lake, picking one flies the camera there"},
+  "lakeMap_sources_title": "Data sources",
+  "@lakeMap_sources_title": {"description": "3D lake map: title of the sheet listing the sources of the depth data on screen"},
+  "lakeMap_sources_show": "Shows the data sources",
+  "@lakeMap_sources_show": {"description": "3D lake map: accessibility hint of the tappable depth data credit, which opens the data sources sheet"},
+  "lakeMap_sources_licence": "Licence: {licence}",
+  "@lakeMap_sources_licence": {"description": "3D lake map data sources sheet: a source's licence as the lake pack names it", "placeholders": {"licence": {"type": "String"}}},
+  "lakeMap_sources_dataset": "Dataset",
+  "@lakeMap_sources_dataset": {"description": "3D lake map data sources sheet: row that opens the dataset's web page"},
+  "lakeMap_sources_linkFailed": "The link could not be opened.",
+  "@lakeMap_sources_linkFailed": {"description": "3D lake map data sources sheet: no app could open a licence or dataset link"},
   "buddies_list_groupBy_none": "None",
   "@buddies_list_groupBy_none": {"description": "Buddies list grouping option: no grouping"},
   "buddies_list_groupBy_group": "Buddy group",
@@ -44480,5 +44589,9 @@
   "voiceActions_unreadable": "Submersion can't read your logbook right now. Open the app and try again.",
   "voiceActions_folderUnreachable": "Siri can't read a logbook kept in a folder you chose. Open the app to see your dives.",
   "@voiceActions_folderUnreachable": {"description": "Spoken by Siri on iPhone only"},
-  "voiceActions_upgradePending": "Open Submersion once to finish updating, then ask again."
+  "voiceActions_upgradePending": "Open Submersion once to finish updating, then ask again.",
+  "plannerCanvas_setpointFlag": "SP {setpoint}",
+  "@plannerCanvas_setpointFlag": {"description": "Label of a chart flag and table mark where a CCR loop changes setpoint", "placeholders": {"setpoint": {"type": "String"}}},
+  "divePlanner_segmentList_setpointChange": "Setpoint change to {setpoint} bar",
+  "@divePlanner_segmentList_setpointChange": {"placeholders": {"setpoint": {"type": "String"}}}
 }

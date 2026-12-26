@@ -270,7 +270,6 @@ Golden vectors for the decompression engines; see
 [deco_golden/README.md](deco_golden/README.md).
 
 - `scripts/deco_golden/generate_vectors.py`: Bühlmann golden vectors.
-- `scripts/deco_golden/vpmb_generate.py`: VPM-B golden vectors.
 
 ## demo_data/
 

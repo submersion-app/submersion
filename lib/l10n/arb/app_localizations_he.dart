@@ -9281,6 +9281,17 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String diveLog_edit_saveAsSetDialog_leftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count פריטים שאינם שלך לא ייכללו.',
+      one: 'פריט אחד שאינו שלך לא ייכלל.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveLog_edit_saveAsSetDialog_setName => 'שם הסט';
 
   @override
@@ -15541,7 +15552,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get enum_equipmentStatus_spare => 'רזרבי';
 
   @override
-  String get enum_equipmentStatus_rental => 'מושכר';
+  String get enum_equipmentStatus_rental => 'לא שלי';
 
   @override
   String get enum_equipmentStatus_wanted => 'רצוי';
@@ -16826,6 +16837,11 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String gearPassport_scan_notOwned(String name) {
+    return 'הסטטוס של $name: לא שלי';
+  }
+
+  @override
   String gearPassport_scan_retired(String name) {
     return 'הסטטוס של $name: הוצא משימוש';
   }
@@ -17538,6 +17554,27 @@ class AppLocalizationsHe extends AppLocalizations {
   String get equipment_detail_markPurchased => 'סמן כנרכש';
 
   @override
+  String get equipment_detail_ownItNow => 'עכשיו זה שלי';
+
+  @override
+  String equipment_notOwned_from(String name) {
+    return 'מאת $name';
+  }
+
+  @override
+  String get equipment_notOwned_addTitle => 'הוספת ציוד שאינו שלך';
+
+  @override
+  String get equipment_notOwned_addToDive => 'הוספה לצלילה';
+
+  @override
+  String get equipment_notOwned_addFailed =>
+      'לא ניתן להוסיף את הציוד. נסה שוב.';
+
+  @override
+  String get equipment_notOwned_typeValidation => 'נא לבחור סוג';
+
+  @override
   String get equipment_detail_serialNumberLabel => 'מספר סידורי';
 
   @override
@@ -18148,7 +18185,14 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get equipment_edit_statusRentalHelper =>
-      'ציוד שצוללים איתו אך אינו בבעלותך. אין לו שעוני טיפולים, מיקום או פרטי רכישה.';
+      'אין לו שעוני טיפולים, מיקום או פרטי רכישה.';
+
+  @override
+  String get equipment_edit_keepWithMyGear => 'לשמור עם הציוד שלי';
+
+  @override
+  String get equipment_edit_keepWithMyGear_caption =>
+      'ברשימת הציוד, בסטים ובטיולים. כשהאפשרות כבויה, הוא מוצע רק בעת רישום צלילה.';
 
   @override
   String get equipment_edit_tagsLabel => 'תגיות';
@@ -39830,6 +39874,17 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trips_list_inProgress => 'בעיצומו';
 
   @override
+  String trips_list_currentSection(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'הטיולים הנוכחיים',
+      one: 'הטיול הנוכחי',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trips_list_pastSection => 'טיולים קודמים';
 
   @override
@@ -46784,6 +46839,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get attrLabel_ownership_end_date => 'תאריך סיום הבעלות';
+
+  @override
+  String get attrLabel_borrowed_from => 'מאת';
 
   @override
   String get attrLabel_rechargeable => 'נטענת';
@@ -57556,6 +57614,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get media_cache_cardTitle => 'ניהול מטמון';
 
   @override
+  String get media_cache_cardDescription =>
+      'תמונות שנטענו מכתובות URL, מעדכוני מניפסט ומשיתופי Synology. רשומות ישנות נמחקות מעצמן לאחר זמן מה, ולכן אין כאן גודל להגדרה.';
+
+  @override
   String get media_cache_clearAction => 'ניקוי מטמון';
 
   @override
@@ -62618,14 +62680,14 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_mediaCache_memory_subtitle =>
-      'תמונות מפוענחות שנשמרות בזיכרון עבור הגלריות והצגת מסך מלא. חל מיד, במכשיר זה בלבד.';
+      'תמונות מפוענחות שנשמרות בזיכרון עבור הגלריות והצגת מסך מלא. חל מיד, במכשיר זה בלבד. מתרוקן כשהאפליקציה נסגרת.';
 
   @override
   String get settings_mediaCache_disk_title => 'מטמון תמונות ממוזערות בדיסק';
 
   @override
   String get settings_mediaCache_disk_subtitle =>
-      'תמונות ממוזערות שנשמרות במכשיר זה. קובצי מקור ועותקים דחוסים אינם נספרים.';
+      'תמונות ממוזערות שנשמרות במכשיר זה. קובצי מקור, עותקים דחוסים ותמונות ממקורות רשת כמו Synology אינם נספרים; לתמונות רשת יש מטמון משלהן תחת מקורות רשת.';
 
   @override
   String get settings_mediaCache_disk_empty => 'ריקון המטמון';
@@ -62636,6 +62698,27 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get settings_mediaCache_disk_emptyFailed =>
       'לא ניתן היה לרוקן את מטמון התמונות הממוזערות';
+
+  @override
+  String get settings_mediaCache_disk_partlyEmptied =>
+      'חלק מהתמונות הממוזערות עדיין בשימוש ולא ניתן היה להסיר אותן. נסו שוב מאוחר יותר.';
+
+  @override
+  String settings_mediaCache_inUse(String size) {
+    return 'בשימוש: $size';
+  }
+
+  @override
+  String settings_mediaCache_disk_emptiedFreed(String size) {
+    return 'מטמון התמונות הממוזערות רוקן, $size שוחררו';
+  }
+
+  @override
+  String get settings_mediaCache_storageUsage_title => 'הצגת כל השימוש באחסון';
+
+  @override
+  String get settings_mediaCache_storageUsage_subtitle =>
+      'קובצי מקור, עותקים דחוסים, תמונות רשת וכל השאר במכשיר זה';
 
   @override
   String get media_status_transferFailed => 'ההעלאה נכשלה';
@@ -67373,6 +67456,48 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get rules_picker_appendDescription => 'הוסף לתיאור';
+
+  @override
+  String get rules_pickerGroup_lists => 'רשימות';
+
+  @override
+  String get rules_pickerGroup_diveStats => 'צלילה וסטטיסטיקה';
+
+  @override
+  String get rules_pickerGroup_organization => 'ארגון';
+
+  @override
+  String get rules_pickerGroup_waterConditions => 'מים ותנאים';
+
+  @override
+  String get rules_pickerGroup_weather => 'מזג אוויר';
+
+  @override
+  String get rules_pickerGroup_decoComputer => 'דקו ומחשב צלילה';
+
+  @override
+  String get rules_pickerGroup_rebreather => 'מצב צלילה וריברידר';
+
+  @override
+  String get rules_pickerGroup_equipment => 'ציוד';
+
+  @override
+  String get rules_pickerGroup_notes => 'הערות';
+
+  @override
+  String get rules_pickerGroup_location => 'מיקום';
+
+  @override
+  String get rules_pickerGroup_site => 'אתר צלילה';
+
+  @override
+  String get rules_pickerGroup_accessSafety => 'גישה ובטיחות';
+
+  @override
+  String get rules_pickerGroup_description => 'תיאור';
+
+  @override
+  String get rules_picker_noMatch => 'אין פעולה תואמת';
 
   @override
   String get rules_actionEditor_value => 'ערך';
@@ -75227,6 +75352,13 @@ class AppLocalizationsHe extends AppLocalizations {
   String get lakeMap_error_noPack => 'אין נתוני אגם זמינים.';
 
   @override
+  String get lakeMap_pack_loading => 'טוען נתוני אגמים…';
+
+  @override
+  String get lakeMap_pack_loadFailed =>
+      'לא ניתן לטעון את נתוני האגמים. בדקו את החיבור ונסו שוב.';
+
+  @override
   String get lakeMap_error_unsupported =>
       'מכשיר זה אינו יכול להציג את מפת האגם בתלת־ממד.';
 
@@ -75311,6 +75443,23 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get lakeMap_action_sites => 'מעבר לאתר צלילה';
+
+  @override
+  String get lakeMap_sources_title => 'מקורות הנתונים';
+
+  @override
+  String get lakeMap_sources_show => 'מציג את מקורות הנתונים';
+
+  @override
+  String lakeMap_sources_licence(String licence) {
+    return 'רישיון: $licence';
+  }
+
+  @override
+  String get lakeMap_sources_dataset => 'מערך נתונים';
+
+  @override
+  String get lakeMap_sources_linkFailed => 'לא ניתן היה לפתוח את הקישור.';
 
   @override
   String get buddies_list_groupBy_none => 'ללא';
@@ -75897,4 +76046,14 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get voiceActions_upgradePending =>
       'פתחו את Submersion פעם אחת כדי להשלים את העדכון, ואז שאלו שוב.';
+
+  @override
+  String plannerCanvas_setpointFlag(String setpoint) {
+    return 'SP $setpoint';
+  }
+
+  @override
+  String divePlanner_segmentList_setpointChange(String setpoint) {
+    return 'שינוי נקודת כיוון ל-$setpoint bar';
+  }
 }

@@ -9340,6 +9340,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String diveLog_edit_saveAsSetDialog_leftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items you don\'t own are left out.',
+      one: '1 item you don\'t own is left out.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveLog_edit_saveAsSetDialog_setName => 'Set Name';
 
   @override
@@ -15648,7 +15659,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enum_equipmentStatus_spare => 'Spare';
 
   @override
-  String get enum_equipmentStatus_rental => 'Rental';
+  String get enum_equipmentStatus_rental => 'Not owned';
 
   @override
   String get enum_equipmentStatus_wanted => 'Wanted';
@@ -16941,6 +16952,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String gearPassport_scan_notOwned(String name) {
+    return '$name is marked Not owned';
+  }
+
+  @override
   String gearPassport_scan_retired(String name) {
     return '$name is marked Retired';
   }
@@ -17652,6 +17668,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get equipment_detail_markPurchased => 'Mark as purchased';
 
   @override
+  String get equipment_detail_ownItNow => 'I own it now';
+
+  @override
+  String equipment_notOwned_from(String name) {
+    return 'From $name';
+  }
+
+  @override
+  String get equipment_notOwned_addTitle => 'Add gear you don\'t own';
+
+  @override
+  String get equipment_notOwned_addToDive => 'Add to dive';
+
+  @override
+  String get equipment_notOwned_addFailed =>
+      'Could not add the gear. Try again.';
+
+  @override
+  String get equipment_notOwned_typeValidation => 'Please choose a type';
+
+  @override
   String get equipment_detail_serialNumberLabel => 'Serial Number';
 
   @override
@@ -18270,7 +18307,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get equipment_edit_statusRentalHelper =>
-      'Gear you dive but don\'t own. It has no service clocks, location or purchase details.';
+      'It has no service clocks, location or purchase details.';
+
+  @override
+  String get equipment_edit_keepWithMyGear => 'Keep with my gear';
+
+  @override
+  String get equipment_edit_keepWithMyGear_caption =>
+      'In your gear list, sets and trips. When off, it is only offered when you log a dive.';
 
   @override
   String get equipment_edit_tagsLabel => 'Tags';
@@ -40155,6 +40199,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trips_list_inProgress => 'In progress';
 
   @override
+  String trips_list_currentSection(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Current Trips',
+      one: 'Current Trip',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trips_list_pastSection => 'Past Trips';
 
   @override
@@ -47158,6 +47213,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get attrLabel_ownership_end_date => 'Ownership ended';
+
+  @override
+  String get attrLabel_borrowed_from => 'From';
 
   @override
   String get attrLabel_rechargeable => 'Rechargeable';
@@ -57961,6 +58019,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get media_cache_cardTitle => 'Cache management';
 
   @override
+  String get media_cache_cardDescription =>
+      'Images loaded from URLs, manifest feeds and Synology shares. Old entries are removed on their own after a while, so there is no size to set here.';
+
+  @override
   String get media_cache_clearAction => 'Clear cache';
 
   @override
@@ -62980,14 +63042,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_mediaCache_memory_subtitle =>
-      'Decoded images kept in memory for the galleries and the full-screen viewer. Applies immediately, on this device only.';
+      'Decoded images kept in memory for the galleries and the full-screen viewer. Applies immediately, on this device only. Emptied when the app closes.';
 
   @override
   String get settings_mediaCache_disk_title => 'Thumbnail disk cache';
 
   @override
   String get settings_mediaCache_disk_subtitle =>
-      'Thumbnails kept on this device. Originals and compressed copies are not counted.';
+      'Thumbnails kept on this device. Originals, compressed copies and images from network sources such as Synology are not counted; network images have their own cache under Network sources.';
 
   @override
   String get settings_mediaCache_disk_empty => 'Empty cache';
@@ -62998,6 +63060,28 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_mediaCache_disk_emptyFailed =>
       'Could not empty the thumbnail cache';
+
+  @override
+  String get settings_mediaCache_disk_partlyEmptied =>
+      'Some thumbnails are still in use and could not be removed. Try again later.';
+
+  @override
+  String settings_mediaCache_inUse(String size) {
+    return 'In use: $size';
+  }
+
+  @override
+  String settings_mediaCache_disk_emptiedFreed(String size) {
+    return 'Thumbnail cache emptied, $size freed';
+  }
+
+  @override
+  String get settings_mediaCache_storageUsage_title =>
+      'Show full storage usage';
+
+  @override
+  String get settings_mediaCache_storageUsage_subtitle =>
+      'Originals, compressed copies, network images and everything else on this device';
 
   @override
   String get media_status_transferFailed => 'Upload failed';
@@ -67753,6 +67837,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rules_picker_appendDescription => 'Append to description';
+
+  @override
+  String get rules_pickerGroup_lists => 'Lists';
+
+  @override
+  String get rules_pickerGroup_diveStats => 'Dive and statistics';
+
+  @override
+  String get rules_pickerGroup_organization => 'Organization';
+
+  @override
+  String get rules_pickerGroup_waterConditions => 'Water and conditions';
+
+  @override
+  String get rules_pickerGroup_weather => 'Weather';
+
+  @override
+  String get rules_pickerGroup_decoComputer => 'Deco and dive computer';
+
+  @override
+  String get rules_pickerGroup_rebreather => 'Dive mode and rebreather';
+
+  @override
+  String get rules_pickerGroup_equipment => 'Equipment';
+
+  @override
+  String get rules_pickerGroup_notes => 'Notes';
+
+  @override
+  String get rules_pickerGroup_location => 'Location';
+
+  @override
+  String get rules_pickerGroup_site => 'Dive site';
+
+  @override
+  String get rules_pickerGroup_accessSafety => 'Access and safety';
+
+  @override
+  String get rules_pickerGroup_description => 'Description';
+
+  @override
+  String get rules_picker_noMatch => 'No action matches';
 
   @override
   String get rules_actionEditor_value => 'Value';
@@ -75643,6 +75769,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lakeMap_error_noPack => 'No lake data is available.';
 
   @override
+  String get lakeMap_pack_loading => 'Loading lake data…';
+
+  @override
+  String get lakeMap_pack_loadFailed =>
+      'The lake data could not be loaded. Check the connection and try again.';
+
+  @override
   String get lakeMap_error_unsupported =>
       'This device cannot draw the 3D lake map.';
 
@@ -75727,6 +75860,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lakeMap_action_sites => 'Go to a dive site';
+
+  @override
+  String get lakeMap_sources_title => 'Data sources';
+
+  @override
+  String get lakeMap_sources_show => 'Shows the data sources';
+
+  @override
+  String lakeMap_sources_licence(String licence) {
+    return 'Licence: $licence';
+  }
+
+  @override
+  String get lakeMap_sources_dataset => 'Dataset';
+
+  @override
+  String get lakeMap_sources_linkFailed => 'The link could not be opened.';
 
   @override
   String get buddies_list_groupBy_none => 'None';
@@ -76312,4 +76462,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get voiceActions_upgradePending =>
       'Open Submersion once to finish updating, then ask again.';
+
+  @override
+  String plannerCanvas_setpointFlag(String setpoint) {
+    return 'SP $setpoint';
+  }
+
+  @override
+  String divePlanner_segmentList_setpointChange(String setpoint) {
+    return 'Setpoint change to $setpoint bar';
+  }
 }

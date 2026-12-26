@@ -80,21 +80,25 @@ List<List<TripListRow>> tripRowGroups(List<TripListRow> rows) {
   return groups;
 }
 
-/// The trip list's three sections (issue #5287): trips not dated yet, then
-/// upcoming (soonest first), then past (in the list's own order).
+/// The trip list's sections: trips not dated yet (issue #5287), then those
+/// in progress (issue #5710) and upcoming (each soonest start first), then
+/// past (in the list's own order).
 typedef TripListSections = ({
   List<List<TripListRow>> undated,
+  List<List<TripListRow>> inProgress,
   List<List<TripListRow>> upcoming,
   List<List<TripListRow>> past,
 });
 
 /// Pure. [groups] (from [tripRowGroups]) placed in their section by each
-/// group's top-level trip, judged against one [today].
+/// group's top-level trip, judged against one [today]. A trip on its first
+/// or last day is in progress.
 TripListSections sectionTripGroups(
   List<List<TripListRow>> groups,
   DateTime today,
 ) {
   final undated = <List<TripListRow>>[];
+  final inProgress = <List<TripListRow>>[];
   final upcoming = <List<TripListRow>>[];
   final past = <List<TripListRow>>[];
   for (final group in groups) {
@@ -103,15 +107,23 @@ TripListSections sectionTripGroups(
       undated.add(group);
     } else if (trip.endsBefore(today)) {
       past.add(group);
-    } else {
+    } else if (trip.startsAfter(today)) {
       upcoming.add(group);
+    } else {
+      inProgress.add(group);
     }
   }
   undated.sort(
     (a, b) => compareUndatedTrips(a.first.item.trip, b.first.item.trip),
   );
-  upcoming.sort(
-    (a, b) => compareTripStarts(a.first.item.trip, b.first.item.trip),
+  int byStart(List<TripListRow> a, List<TripListRow> b) =>
+      compareTripStarts(a.first.item.trip, b.first.item.trip);
+  inProgress.sort(byStart);
+  upcoming.sort(byStart);
+  return (
+    undated: undated,
+    inProgress: inProgress,
+    upcoming: upcoming,
+    past: past,
   );
-  return (undated: undated, upcoming: upcoming, past: past);
 }

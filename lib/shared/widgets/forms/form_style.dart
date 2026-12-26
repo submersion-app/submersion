@@ -33,12 +33,6 @@ abstract final class FormStyle {
   /// floating label of the field below, which sits across its top border.
   static const double fieldGap = 12;
 
-  /// Padding around a hero stat strip.
-  static const EdgeInsets heroPadding = EdgeInsets.symmetric(
-    horizontal: Spacing.s12,
-    vertical: 10,
-  );
-
   /// Vertical gap between consecutive sections.
   static const double sectionGap = 14;
 
@@ -52,42 +46,6 @@ abstract final class FormStyle {
   /// Hairline divider color between rows.
   static Color dividerColor(BuildContext context) =>
       Theme.of(context).colorScheme.outlineVariant;
-
-  /// Big number in a hero stat cell.
-  ///
-  /// Pass [dense] for nested contexts (e.g. tank cards) where the value
-  /// shares a narrower cell and the full-size number would overflow.
-  static TextStyle heroValueStyle(BuildContext context, {bool dense = false}) {
-    final theme = Theme.of(context);
-    final base = dense
-        ? theme.textTheme.titleMedium!
-        : theme.textTheme.titleLarge!;
-    return base.copyWith(
-      fontWeight: FontWeight.w800,
-      letterSpacing: dense ? -0.3 : -0.5,
-      color: theme.colorScheme.onSurface,
-    );
-  }
-
-  /// Small unit suffix inside a hero value (" m", " min").
-  static TextStyle heroUnitStyle(BuildContext context) {
-    final theme = Theme.of(context);
-    return theme.textTheme.labelMedium!.copyWith(
-      fontWeight: FontWeight.w600,
-      color: theme.colorScheme.onSurfaceVariant,
-    );
-  }
-
-  /// Uppercase micro-label under a hero value.
-  static TextStyle heroLabelStyle(BuildContext context) {
-    final theme = Theme.of(context);
-    return theme.textTheme.labelSmall!.copyWith(
-      fontSize: 9,
-      letterSpacing: 0.8,
-      fontWeight: FontWeight.w700,
-      color: theme.colorScheme.onSurfaceVariant,
-    );
-  }
 
   /// Padding of the header row inside a section card.
   static const EdgeInsets headerPadding = EdgeInsets.symmetric(

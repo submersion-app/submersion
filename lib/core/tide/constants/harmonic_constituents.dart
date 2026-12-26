@@ -266,13 +266,3 @@ final DateTime referenceEpoch = DateTime.utc(2000, 1, 1, 0, 0, 0);
 
 /// Convert degrees to radians
 double degreesToRadians(double degrees) => degrees * 3.141592653589793 / 180.0;
-
-/// Convert radians to degrees
-double radiansToDegrees(double radians) => radians * 180.0 / 3.141592653589793;
-
-/// Normalize angle to 0-360 degrees
-double normalizeAngle(double degrees) {
-  double result = degrees % 360.0;
-  if (result < 0) result += 360.0;
-  return result;
-}

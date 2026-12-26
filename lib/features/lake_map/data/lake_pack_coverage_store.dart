@@ -28,8 +28,9 @@ class LakePackCoverageStore {
     try {
       if (!await _manifest.exists()) return null;
       final source = await _manifest.readAsString();
+      // Off the UI isolate: it runs at every start (#6032).
       // As LakePackClient took it: a debug build's loopback test pack too.
-      final manifest = LakePackManifest.parse(
+      final manifest = await LakePackManifest.parseOffIsolate(
         source,
         allowLoopbackHttp: kDebugMode,
       );

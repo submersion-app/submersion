@@ -72,7 +72,7 @@
 // direction the floor cannot reach, an older peer's edit of a center
 // arriving here without the key, is the last group below.
 //
-// The floor moved 590 -> 650 with a dive center's WhatsApp number (#5660):
+// The floor moved 640 -> 650 with a dive center's WhatsApp number (#5660):
 // v650 adds the synced column dive_centers.whatsapp, covered by the same
 // group.
 import 'dart:convert';

@@ -37,15 +37,6 @@ enum DiveComputerConnectionKind {
         DeviceConnectionType.infrared => infrared,
       };
 
-  /// The discovery transport for a direct kind; null for file and cloud.
-  DeviceConnectionType? get deviceConnectionType => switch (this) {
-    ble => DeviceConnectionType.ble,
-    bluetoothClassic => DeviceConnectionType.bluetoothClassic,
-    usb => DeviceConnectionType.usb,
-    infrared => DeviceConnectionType.infrared,
-    file || cloud => null,
-  };
-
   /// The `dive_computers.connection_type` value this kind mirrors into, so
   /// a peer still on a build before connections keeps working.
   String? get legacyConnectionType => switch (this) {

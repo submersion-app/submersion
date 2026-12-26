@@ -41,11 +41,11 @@ open a chat with one tap.
 ## Design
 
 **Storage.** `dive_centers.whatsapp`, nullable text, stored as typed. Schema
-v650: main is at 620, and unmerged work holds 630 and 640. No backfill, and
+v650: main is at 640, and unmerged work holds 630. No backfill, and
 re-asserted in `beforeOpen`. The sync floor moves to 650, as it did for
 affiliation numbers (v590): an older reader would drop the number and later
 publish it as null. The newest release (v1.8.8) is at schema 436 and the floor
-on main is already 590, so this holds no released version that is not held
+on main is already 640, so this holds no released version that is not held
 already.
 
 **Editor.** A WhatsApp field under Phone in the Contact card, with the

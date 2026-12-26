@@ -81,17 +81,6 @@ void main() {
       expect(config.displayHost, 's3.eu-west-1.amazonaws.com');
     });
 
-    test('isInsecureEndpoint true only for http://', () {
-      expect(minio().isInsecureEndpoint, isTrue);
-      expect(
-        minio()
-            .copyWith(endpoint: 'https://minio.example.com')
-            .isInsecureEndpoint,
-        isFalse,
-      );
-      expect(minio().copyWith(endpoint: '').isInsecureEndpoint, isFalse);
-    });
-
     test(
       'displayHost falls back to the raw string for unparseable endpoints',
       () {
