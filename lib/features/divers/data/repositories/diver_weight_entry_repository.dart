@@ -56,23 +56,6 @@ class DiverWeightEntryRepository {
     return rows.isEmpty ? null : rows.first;
   }
 
-  /// The entry measured closest to [at] (either side), or null. Entry
-  /// counts are tiny, so the nearest is picked in Dart.
-  Future<DiverWeightEntry?> entryNearest(String diverId, DateTime at) async {
-    final rows = await getEntriesForDiver(diverId);
-    if (rows.isEmpty) return null;
-    DiverWeightEntry best = rows.first;
-    var bestDelta = (best.measuredAt.difference(at)).abs();
-    for (final row in rows.skip(1)) {
-      final delta = (row.measuredAt.difference(at)).abs();
-      if (delta < bestDelta) {
-        best = row;
-        bestDelta = delta;
-      }
-    }
-    return best;
-  }
-
   /// The latest measurement made on or before [at]. A later measurement is
   /// never applied to a historical dive.
   Future<DiverWeightEntry?> entryAtOrBefore(String diverId, DateTime at) async {

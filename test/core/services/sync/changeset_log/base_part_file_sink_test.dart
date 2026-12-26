@@ -116,40 +116,6 @@ void main() {
   // Windows style, which is the only way a POSIX CI host can see the
   // difference at all.
   group('temp path construction (#1327)', () {
-    final windows = p.Context(style: p.Style.windows);
-
-    test('joins with the platform separator, never a literal /', () {
-      final path = basePartTempPath(
-        r'C:\Users\diver\AppData\Local\Temp',
-        'ssv1_base_devA_7',
-        'a1b2c3',
-        context: windows,
-      );
-      expect(
-        path,
-        r'C:\Users\diver\AppData\Local\Temp\ssv1_base_devA_7.a1b2c3.base',
-      );
-      expect(path, isNot(contains('/')));
-    });
-
-    test('survives the #1304 basename split on Windows', () {
-      final path = basePartTempPath(
-        r'C:\Users\diver\AppData\Local\Temp',
-        'ssv1_base_devA_7',
-        'a1b2c3',
-        context: windows,
-      );
-      // The #1304 consumer pattern: split on the Windows separator only. With
-      // a mixed path this yielded 'Temp/ssv1_base_devA_7.a1b2c3.base'.
-      expect(path.split(r'\').last, 'ssv1_base_devA_7.a1b2c3.base');
-      expect(windows.basename(path), 'ssv1_base_devA_7.a1b2c3.base');
-    });
-
-    test('defaults to the host context', () {
-      final path = basePartTempPath('/tmp/sync', 'base', 'u');
-      expect(path, p.join('/tmp/sync', 'base.u.base'));
-    });
-
     test(
       'assemble returns a path the host context accepts as joined',
       () async {

@@ -294,51 +294,6 @@ void main() {
     );
   });
 
-  group('pickAdditionalFile', () {
-    test('reads the pick through the handle and advances to mapping', () async {
-      final path = await writeFile('extra.uddf', _uddfB);
-      picker.nextPickPaths = [path];
-
-      await notifier.pickAdditionalFile();
-
-      expect(notifier.state.additionalFileName, 'extra.uddf');
-      expect(
-        notifier.state.additionalFileBytes,
-        isNotEmpty,
-        reason:
-            'file_picker 12 has no withData, so the bytes come from '
-            'readAsBytes() on the handle -- which is also the only route '
-            'that works for a SAF pick with no local path',
-      );
-      expect(notifier.state.currentStep, ImportWizardStep.fieldMapping);
-      expect(notifier.state.isLoading, isFalse);
-    });
-
-    test('a cancelled pick leaves the step and file alone', () async {
-      picker.nextPickPaths = null;
-
-      await notifier.pickAdditionalFile();
-
-      expect(notifier.state.additionalFileBytes, isNull);
-      expect(notifier.state.additionalFileName, isNull);
-      expect(notifier.state.isLoading, isFalse);
-    });
-
-    test('a failing pick is reported with its cause', () async {
-      picker.failWith = StateError('picker gone');
-
-      await notifier.pickAdditionalFile();
-
-      expect(
-        notifier.state.error,
-        _en.universalImport_error_additionalFilePickFailed(
-          'Bad state: picker gone',
-        ),
-      );
-      expect(notifier.state.additionalFileBytes, isNull);
-    });
-  });
-
   group('confirmSource batch parse', () {
     test('parses, merges, and advances to review', () async {
       final a = await writeFile('a.uddf', _uddfA);

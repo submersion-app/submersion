@@ -158,12 +158,6 @@ class GasSwitchWithTank extends Equatable {
     return ((1.4 / o2Fraction) - 1.0) * 10.0;
   }
 
-  /// MOD for this gas at 1.6 bar ppO2 (deco limit)
-  double get modDeco {
-    if (o2Fraction <= 0) return 0;
-    return ((1.6 / o2Fraction) - 1.0) * 10.0;
-  }
-
   /// Delegate to gasSwitch properties
   String get id => gasSwitch.id;
   String get diveId => gasSwitch.diveId;

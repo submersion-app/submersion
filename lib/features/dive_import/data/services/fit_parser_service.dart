@@ -227,22 +227,6 @@ class FitParserService {
     );
   }
 
-  /// Parse multiple FIT files, returning only valid dive activities.
-  Future<List<ImportedDive>> parseFitFiles(
-    List<Uint8List> fileBytes, {
-    List<String>? fileNames,
-  }) async {
-    final results = <ImportedDive>[];
-    for (var i = 0; i < fileBytes.length; i++) {
-      final fileName = (fileNames != null && i < fileNames.length)
-          ? fileNames[i]
-          : null;
-      final dive = await parseFitFile(fileBytes[i], fileName: fileName);
-      if (dive != null) results.add(dive);
-    }
-    return results;
-  }
-
   /// Exit GPS, from the first source that has a full fix:
   ///
   /// 1. `session.end_position_lat/long`, which a Garmin watch fills in from the

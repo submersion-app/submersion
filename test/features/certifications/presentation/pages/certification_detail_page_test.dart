@@ -233,6 +233,33 @@ void main() {
         });
       });
 
+      testWidgets('a linked course with no dates reads Not Dated Yet (#5677)', (
+        tester,
+      ) async {
+        final overrides = await getBaseOverrides();
+        await pumpDetail(tester, [
+          ...overrides,
+          certificationByIdProvider(
+            certificationWithIdOnly.id,
+          ).overrideWith((ref) async => certificationWithIdOnly),
+          courseForCertificationProvider(
+            certificationWithIdOnly.id,
+          ).overrideWith(
+            (ref) async => Course(
+              id: 'k1',
+              diverId: 'd1',
+              name: 'Rescue',
+              agency: 'padi',
+              createdAt: DateTime(2026),
+              updatedAt: DateTime(2026),
+            ),
+          ),
+          buddyByIdProvider(buddy.id).overrideWith((ref) async => buddy),
+        ]);
+
+        expect(find.text('PADI - Not Dated Yet'), findsOneWidget);
+      });
+
       testWidgets('a linked course under way reads In Progress', (
         tester,
       ) async {

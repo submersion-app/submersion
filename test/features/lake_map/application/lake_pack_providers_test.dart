@@ -646,4 +646,112 @@ void main() {
       expect(await c.read(lakePackManifestProvider.future), isNull);
     });
   });
+
+  group('whether a screen without coverage waits for the pack', () {
+    test(
+      'is running while the release is fetched, idle once it is known',
+      () async {
+        final answer = Completer<void>();
+        final publishing = _publishing('ch-a');
+        final c = container((req) async {
+          await answer.future;
+          return publishing(req);
+        });
+        final pending = c.listen(lakePackPendingProvider, (_, _) {});
+        addTearDown(pending.close);
+        await c.read(lakeLocatorProvider.future);
+        expect(c.read(lakePackPendingProvider), LakePackCheck.idle);
+        final notifier = c.read(lakeLocatorProvider.notifier);
+        final check = notifier.refresh();
+        await pumpEventQueue();
+        expect(c.read(lakePackPendingProvider), LakePackCheck.running);
+        answer.complete();
+        await check;
+        await pumpEventQueue();
+        expect(knownWater(c), 'ch-a');
+        expect(c.read(lakePackPendingProvider), LakePackCheck.idle);
+        expect(c.read(lakePackCheckProvider), LakePackCheck.idle);
+      },
+    );
+
+    test('is failed when the fetch failed, running again on a retry', () async {
+      var calls = 0;
+      final answer = Completer<void>();
+      final publishing = _publishing('ch-a');
+      final c = container((req) async {
+        if (calls++ == 0) throw http.ClientException('offline');
+        await answer.future;
+        return publishing(req);
+      });
+      final pending = c.listen(lakePackPendingProvider, (_, _) {});
+      addTearDown(pending.close);
+      await c.read(lakeLocatorProvider.future);
+      final notifier = c.read(lakeLocatorProvider.notifier);
+      await notifier.refresh();
+      await pumpEventQueue();
+      expect(c.read(lakePackPendingProvider), LakePackCheck.failed);
+      // Within the retry interval nothing runs, and the failure stays.
+      notifier.refreshIfDue();
+      await pumpEventQueue();
+      expect(c.read(lakePackPendingProvider), LakePackCheck.failed);
+      final retried = notifier.refresh(retryNow: true);
+      await pumpEventQueue();
+      expect(c.read(lakePackPendingProvider), LakePackCheck.running);
+      answer.complete();
+      await retried;
+      await pumpEventQueue();
+      expect(c.read(lakePackPendingProvider), LakePackCheck.idle);
+    });
+
+    test('a refused fetch is failed too', () async {
+      final c = container((req) async => http.Response('', 403));
+      final pending = c.listen(lakePackPendingProvider, (_, _) {});
+      addTearDown(pending.close);
+      await c.read(lakeLocatorProvider.future);
+      await c.read(lakeLocatorProvider.notifier).refresh();
+      await pumpEventQueue();
+      expect(c.read(lakePackPendingProvider), LakePackCheck.failed);
+    });
+
+    test('nothing published counts as failed until it is confirmed', () async {
+      // One absence may be a release being replaced; a second one after the
+      // retry interval says there is no pack.
+      final c = container(
+        (req) async => http.Response('', 404),
+        retryInterval: Duration.zero,
+      );
+      final pending = c.listen(lakePackPendingProvider, (_, _) {});
+      addTearDown(pending.close);
+      await c.read(lakeLocatorProvider.future);
+      final notifier = c.read(lakeLocatorProvider.notifier);
+      await notifier.refresh();
+      await pumpEventQueue();
+      expect(c.read(lakePackPendingProvider), LakePackCheck.failed);
+      await notifier.refresh();
+      await pumpEventQueue();
+      expect(c.read(lakePackPendingProvider), LakePackCheck.idle);
+    });
+
+    test(
+      'a pack already known is never waited for, its recheck silent',
+      () async {
+        await keep('ch-kept');
+        final c = container((req) => Completer<http.Response>().future);
+        final pending = c.listen(lakePackPendingProvider, (_, _) {});
+        addTearDown(pending.close);
+        await c.read(lakeLocatorProvider.future);
+        c.read(lakeLocatorProvider.notifier).refreshIfDue();
+        await pumpEventQueue();
+        expect(c.read(lakePackCheckProvider), LakePackCheck.running);
+        expect(c.read(lakePackPendingProvider), LakePackCheck.idle);
+      },
+    );
+
+    test('reading the kept copy alone is no wait', () {
+      final c = container(_publishing('ch-a'));
+      final pending = c.listen(lakePackPendingProvider, (_, _) {});
+      addTearDown(pending.close);
+      expect(c.read(lakePackPendingProvider), LakePackCheck.idle);
+    });
+  });
 }

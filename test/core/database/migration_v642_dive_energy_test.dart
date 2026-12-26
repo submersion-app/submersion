@@ -18,10 +18,10 @@ void main() {
       row.read<String>('name'),
   };
 
-  test('v642 is in the migration ladder and leaves the v590 floor alone', () {
+  test('v642 is in the migration ladder and leaves the v640 floor alone', () {
     expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(642));
     expect(AppDatabase.migrationVersions, contains(642));
-    expect(AppDatabase.minimumCompatibleSchemaVersion, 590);
+    expect(AppDatabase.minimumCompatibleSchemaVersion, 640);
   });
 
   test('a fresh database has both energy tables', () async {

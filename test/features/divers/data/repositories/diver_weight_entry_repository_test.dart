@@ -86,23 +86,6 @@ void main() {
     expect(await repository.latestEntry(diverId), isNull);
   });
 
-  test('entryNearest picks the closest-dated entry on both sides', () async {
-    await repository.createEntry(entry(DateTime(2024, 1, 1), 78.0));
-    await repository.createEntry(entry(DateTime(2026, 1, 1), 84.0));
-
-    final nearEarly = await repository.entryNearest(
-      diverId,
-      DateTime(2024, 6, 1),
-    );
-    expect(nearEarly!.weightKg, 78.0);
-
-    final nearLate = await repository.entryNearest(
-      diverId,
-      DateTime(2025, 12, 1),
-    );
-    expect(nearLate!.weightKg, 84.0);
-  });
-
   test(
     'entryAtOrBefore keeps a later measurement off historical dives',
     () async {

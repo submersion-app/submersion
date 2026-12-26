@@ -59,6 +59,65 @@ void main() {
     expect(await db.select(db.speciesCovers).get(), hasLength(1));
   });
 
+  group('replacing the cover the diver saw', () {
+    Future<void> replace(SpeciesCover? replacing) => repository.replaceCover(
+      diverId: 'diver-a',
+      speciesId: 'grouper',
+      mediaId: 'm2',
+      replacing: replacing,
+    );
+    Future<void> set(String mediaId, [String? crop]) => repository.setCover(
+      diverId: 'diver-a',
+      speciesId: 'grouper',
+      mediaId: mediaId,
+      identificationId: crop,
+    );
+    Future<SpeciesCover?> now() async =>
+        (await repository.coversFor('diver-a'))['grouper'];
+
+    test('sets it over that one, or over none', () async {
+      await replace(null);
+      expect((await now())!.mediaId, 'm2');
+
+      await set('m1', 'i1');
+      await replace(await now());
+      expect(
+        await now(),
+        const SpeciesCover(speciesId: 'grouper', mediaId: 'm2'),
+      );
+    });
+
+    test('sets it when that one was cleared since', () async {
+      await set('m1');
+      final seen = await now();
+      await repository.clearCover(diverId: 'diver-a', speciesId: 'grouper');
+      await replace(seen);
+      expect((await now())!.mediaId, 'm2');
+    });
+
+    test('keeps one chosen since, another crop of a photo included', () async {
+      await set('m1', 'i1');
+      for (final seen in [
+        null,
+        const SpeciesCover(speciesId: 'grouper', mediaId: 'm0'),
+        const SpeciesCover(speciesId: 'grouper', mediaId: 'm1'),
+      ]) {
+        await expectLater(
+          replace(seen),
+          throwsA(isA<SpeciesCoverChangedException>()),
+        );
+      }
+      expect(
+        await now(),
+        const SpeciesCover(
+          speciesId: 'grouper',
+          mediaId: 'm1',
+          identificationId: 'i1',
+        ),
+      );
+    });
+  });
+
   test('clear empties the row instead of deleting it', () async {
     await repository.setCover(
       diverId: 'diver-a',
