@@ -31,7 +31,7 @@ When you scan, Submersion shows a **Bluetooth** tab and a **USB Cable** tab. The
 Garmin watches are not downloaded over Bluetooth or USB pairing. Their dives come in through one of these instead:
 
 - **FIT files:** **Transfer** > **File Import**, then choose `.fit` files exported from Garmin Connect or copied from the watch.
-- **Cable (desktop):** with the watch plugged in, **Transfer** > **File Import** shows **Import from Garmin Device**, which reads the watch's `GARMIN/Activity` folder.
+- **Cable (desktop):** with the watch plugged in, **Transfer** > **File Import** shows **Import from Garmin Device**, which reads the watch's `GARMIN/Activity` folder. New dives with GPS are [linked to your nearest site](#matching-dives-to-sites), as after any download.
 - **Garmin Connect:** **Transfer** > **Cloud** > **Garmin** signs in to your account and imports dives directly.
 
 A dive that comes with its FIT file is filed under the model that recorded it:

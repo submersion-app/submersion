@@ -34,7 +34,8 @@ as a second position source for divers whose computer has no GPS.
 5. **Never overwrite.** A dive that already has a site (a filled planned dive,
    a logbook rule) is left alone.
 6. **Dive computer downloads only.** File and cloud imports keep the review
-   page.
+   page. A Garmin watch read by cable is a download too, although its dives
+   come through the file import.
 
 ## Flow
 
@@ -180,3 +181,12 @@ Each records the question, the choice, the rejected alternative and why.
 13. **A new dive whose site has no coordinates** (a placeholder from a
     logbook rule) is not relinked, but a phone position is kept for it, so
     the review can locate its site.
+14. **A Garmin watch read by cable.** It shares the file import's wizard, in
+    which the diver can also pick files, before or after reading the watch. So
+    the link goes by what was read, not by how the wizard was opened: the
+    import state holds the dive files the watch offered, and the result says
+    whether the import was of those (`fromDeviceDownload`). FIT files the
+    diver picks keep the review, also when they were copied from a watch.
+    Only the watch's own GPS counts, since it is read on a desktop. That
+    import goes on when the wizard is closed, and the link then runs too;
+    without a summary, its Undo is in the change log.

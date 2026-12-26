@@ -341,9 +341,9 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
   /// not need it.
   final DiveHealthMetricsService? _healthMetrics;
 
-  /// Links a dive computer download's new dives to the nearest own site
-  /// (issue #5967). Null for every other source, and in tests that do not
-  /// need it.
+  /// Links the new dives of a dive computer download, or of a Garmin watch
+  /// read by cable, to the nearest own site (issue #5967). Null for a source
+  /// that never reads a device, and in tests that do not need it.
   final DownloadSiteLinker? _siteLinker;
   String? _diverId;
 
@@ -1330,9 +1330,11 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
             );
 
       // The nearest own site for the new dives that still have none, after
-      // the rules so a rule's site wins (issue #5967). Never throws.
+      // the rules so a rule's site wins (issue #5967). Dives read from files
+      // keep the site review. Never throws.
       final linker = _siteLinker;
-      final autoSites = token.isCancelled || linker == null
+      final autoSites =
+          token.isCancelled || linker == null || !result.fromDeviceDownload
           ? AutoSiteAssignment.empty
           : await linker.link(result, activeDiverId: _diverId);
 

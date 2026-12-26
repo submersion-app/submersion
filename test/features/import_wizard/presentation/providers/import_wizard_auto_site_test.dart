@@ -68,6 +68,7 @@ const _imported = UnifiedImportResult(
   consolidatedCount: 0,
   skippedCount: 0,
   importedDiveIds: ['d1'],
+  fromDeviceDownload: true,
 );
 
 /// Issue #5967: a dive computer download links its new dives to the nearest
@@ -175,6 +176,25 @@ void main() {
     final wizard = ImportWizardNotifier(adapter, siteLinker: linker())
       ..setBundle(_bundle);
     adapter.during = wizard.cancelImport;
+
+    await wizard.performImport();
+
+    expect(dives['d1']!.site, isNull);
+    expect(wizard.state.autoSites.linked, isEmpty);
+  });
+
+  test('dives read from files keep the site review', () async {
+    final wizard = ImportWizardNotifier(
+      _Adapter(
+        const UnifiedImportResult(
+          importedCounts: {ImportEntityType.dives: 1},
+          consolidatedCount: 0,
+          skippedCount: 0,
+          importedDiveIds: ['d1'],
+        ),
+      ),
+      siteLinker: linker(),
+    )..setBundle(_bundle);
 
     await wizard.performImport();
 

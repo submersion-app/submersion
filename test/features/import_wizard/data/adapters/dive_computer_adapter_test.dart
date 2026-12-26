@@ -164,6 +164,8 @@ void main() {
         {ImportEntityType.dives: selected},
         {ImportEntityType.dives: actions},
       );
+      // What lets the wizard link the dives to a site at all.
+      expect(result.fromDeviceDownload, isTrue);
       return result.newestDownloadedDiveId;
     }
 

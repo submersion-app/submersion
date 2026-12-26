@@ -368,6 +368,57 @@ void main() {
     );
   });
 
+  test('links dives still being imported when the wizard closes', () async {
+    // A Garmin's dives go on being imported without it.
+    await SiteRepository().createSite(
+      const DiveSite(
+        id: 'reef',
+        name: 'Reef',
+        location: GeoPoint(46.5001, 7.5),
+      ),
+    );
+    await DiveRepository().createDive(
+      Dive(
+        id: 'd1',
+        dateTime: DateTime.utc(2026, 7, 1, 13),
+        exitLocation: const GeoPoint(46.5, 7.5),
+      ),
+    );
+    settings.finishLoad(const AppSettings());
+    final wizard = ProviderContainer(
+      parent: container,
+      overrides: [
+        _linkerProvider.overrideWith(
+          (ref) => downloadSiteLinkerFor(
+            ref,
+            read: container.read,
+            withPhone: false,
+          ),
+        ),
+      ],
+    );
+    final linker = wizard.read(_linkerProvider);
+
+    wizard.dispose();
+    final result = await linker.link(_oneDive);
+
+    expect(result.linked.single.siteId, 'reef');
+  });
+
+  test('leaves the phone alone for a watch read by cable', () async {
+    geolocator.position = _positionAt(46.5, accuracy: 8);
+    settings.finishLoad(const AppSettings());
+    final linker = container.read(
+      Provider((ref) => downloadSiteLinkerFor(ref, withPhone: false)),
+    );
+
+    download.markDownloading();
+    await pumpEventQueue();
+
+    expect(linker.phoneAvailable, isFalse);
+    expect(geolocator.serviceChecks, 0);
+  });
+
   test('keeps the phone position of a dive with no site around for the '
       'review', () async {
     geolocator.position = _positionAt(46.5, accuracy: 8);

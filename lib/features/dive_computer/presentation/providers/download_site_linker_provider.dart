@@ -36,38 +36,47 @@ const kDownloadLocationAccuracyDeclinedKey =
 /// wizard opens: the scan step asks for Bluetooth then, and Android drops a
 /// permission request made while another one is waiting for its answer. By
 /// the time a download connects, every scan has had its answer.
-DownloadSiteLinker downloadSiteLinkerFor(Ref ref) {
+///
+/// [read] is for a wizard whose import goes on once it is closed: it reads
+/// from a container that outlives [ref], which the link needs only then.
+/// Without [withPhone] the phone is never asked, for a watch read by cable.
+DownloadSiteLinker downloadSiteLinkerFor(
+  Ref ref, {
+  ProviderReader? read,
+  bool withPhone = true,
+}) {
+  final readNow = read ?? ref.read;
   // Read now: a link or an undo still running when the diver leaves the
   // wizard records its positions afterwards, when [ref] can no longer be
   // used. The points belong to the app, so they outlive the wizard.
-  final phonePoints = ref.read(downloadPhonePointsProvider.notifier);
+  final phonePoints = readNow(downloadPhonePointsProvider.notifier);
   final linker = DownloadSiteLinker(
-    settings: () => _linkSettings(ref.read(settingsProvider)),
+    settings: () => _linkSettings(readNow(settingsProvider)),
     settingsFor: (diverId) async {
       final settings = await settingsOfDiver(
-        ref,
+        readNow,
         diverId,
         fallbackNote: 'leaving its dives for the site review',
       );
       return settings == null ? null : _linkSettings(settings);
     },
-    settingsLoaded: () => ref.read(settingsProvider.notifier).settingsLoaded,
+    settingsLoaded: () => readNow(settingsProvider.notifier).settingsLoaded,
     assignerFor: (radiusMeters, fix) => DownloadSiteAssigner.fromRepositories(
-      diveRepository: ref.read(diveRepositoryProvider),
-      siteRepository: ref.read(siteRepositoryProvider),
+      diveRepository: readNow(diveRepositoryProvider),
+      siteRepository: readNow(siteRepositoryProvider),
       radiusMeters: radiusMeters,
       phoneFix: fix,
     ),
     recordPhonePoints: (points) =>
         phonePoints.update((current) => {...current, ...points}),
-    phoneAvailable: ref.read(phoneLocationAvailableProvider),
+    phoneAvailable: withPhone && readNow(phoneLocationAvailableProvider),
     captureFactory: () {
-      final prefs = ref.read(sharedPreferencesProvider);
+      final prefs = readNow(sharedPreferencesProvider);
       return DownloadPhoneFixCapture(
         openStream: () => geolocatorPhoneFixes(
           mayAsk: !(prefs.getBool(kDownloadLocationDeclinedKey) ?? false),
           onDeclined: () => prefs.setBool(kDownloadLocationDeclinedKey, true),
-          isRecording: () => ref.read(gpsTrackRecorderProvider).isRecording,
+          isRecording: () => readNow(gpsTrackRecorderProvider).isRecording,
           receiverOnly:
               prefs.getBool(kDownloadLocationAccuracyDeclinedKey) ?? false,
           onAccuracyDeclined: () =>

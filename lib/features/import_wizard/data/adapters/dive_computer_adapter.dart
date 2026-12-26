@@ -1205,6 +1205,7 @@ class DiveComputerAdapter
       // diverOutcomes, as a multi-profile file import does (issue #2050).
       importedDiveIds: diverOutcomes.isEmpty ? importedDiveIds : const [],
       newestDownloadedDiveId: newestDownloadedDiveId,
+      fromDeviceDownload: true,
       updatedExistingDiveIds: updatedExistingDiveIds,
       mergedOrReplacedDiveIds: mergedOrReplacedDiveIds,
       diverOutcomes: diverOutcomes,

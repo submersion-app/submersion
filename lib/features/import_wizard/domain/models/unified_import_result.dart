@@ -45,6 +45,12 @@ class UnifiedImportResult {
   /// download stands for this dive only (issue #5967).
   final String? newestDownloadedDiveId;
 
+  /// Whether the dives were read from the dive computer itself: a download,
+  /// or a Garmin watch connected by cable. Only then are they linked to the
+  /// nearest own site without asking; files are imported at a desk, away from
+  /// the site, and keep the review (issue #5967).
+  final bool fromDeviceDownload;
+
   /// Dives already in the log that this import wrote into: a download
   /// consolidated onto them, replaced their source, or corrected their times.
   /// Only the GPS track sweep reads these (issue #3704); "View Dives", rules
@@ -94,6 +100,7 @@ class UnifiedImportResult {
     required this.skippedCount,
     this.importedDiveIds = const [],
     this.newestDownloadedDiveId,
+    this.fromDeviceDownload = false,
     this.updatedExistingDiveIds = const [],
     this.mergedOrReplacedDiveIds = const [],
     this.importedSiteIds = const [],

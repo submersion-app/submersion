@@ -153,7 +153,7 @@ class SiteMatchReviewNotifier extends StateNotifier<SiteMatchReviewState> {
     if (_diverId == null) return null;
     final settings =
         await settingsOfDiver(
-          _ref,
+          _ref.read,
           _diverId,
           fallbackNote: 'matching its dives with the default sensitivity',
         ) ??

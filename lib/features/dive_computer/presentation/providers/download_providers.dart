@@ -94,7 +94,7 @@ Future<String?> loadTripIdForDownload(
   DateTime diveStart, {
   String? diverId,
 }) async {
-  final owner = isOtherDiver(ref, diverId)
+  final owner = isOtherDiver(ref.read, diverId)
       ? diverId
       : await ref.read(validatedCurrentDiverIdProvider.future);
   final trip = await ref
@@ -121,9 +121,9 @@ Future<TankPresetEntity?> loadDefaultTankPresetForDownloads(
   String? diverId,
   bool ignoreImportOptIn = false,
 }) async {
-  final otherDiver = isOtherDiver(ref, diverId);
+  final otherDiver = isOtherDiver(ref.read, diverId);
   final settings = await settingsOfDiver(
-    ref,
+    ref.read,
     diverId,
     fallbackNote: 'importing without a default tank',
   );
@@ -159,7 +159,7 @@ Future<bool> loadOmitUnusedOcGasesForDownloads(
   String? diverId,
 }) async {
   final settings = await settingsOfDiver(
-    ref,
+    ref.read,
     diverId,
     fallbackNote: 'importing every gas',
   );
@@ -177,7 +177,7 @@ Future<bool> loadTrimTankPressureAtSurfacingForDownloads(
   String? diverId,
 }) async {
   final settings = await settingsOfDiver(
-    ref,
+    ref.read,
     diverId,
     fallbackNote: 'reading end pressures at surfacing',
   );

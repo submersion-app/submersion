@@ -52,6 +52,9 @@ class _UnifiedImportWizardState extends State<UnifiedImportWizard> {
 
   @override
   Widget build(BuildContext context) {
+    // Outlives the wizard's own scope, as an import of the universal
+    // adapters does.
+    final app = ProviderScope.containerOf(context, listen: false);
     return RunningImportGate(
       title: importWizardTitle(_adapter, context.l10n),
       child: ProviderScope(
@@ -71,11 +74,19 @@ class _UnifiedImportWizardState extends State<UnifiedImportWizard> {
                   // stops when the wizard goes away.
                   continuesWithoutWizard: _adapter is UniversalAdapter,
                   // A dive computer download links its new dives to the
-                  // nearest own site (issue #5967); files are imported at a
-                  // desk, away from the site, and keep the review.
-                  siteLinker: _adapter is DiveComputerAdapter
-                      ? downloadSiteLinkerFor(ref)
-                      : null,
+                  // nearest own site (issue #5967). So does a Garmin watch
+                  // read by cable, through the universal adapter: the result
+                  // says whether its dives came from the watch or from files,
+                  // which keep the review.
+                  siteLinker: switch (_adapter) {
+                    DiveComputerAdapter() => downloadSiteLinkerFor(ref),
+                    UniversalAdapter() => downloadSiteLinkerFor(
+                      ref,
+                      read: app.read,
+                      withPhone: false,
+                    ),
+                    _ => null,
+                  },
                 ),
           ),
         ],
