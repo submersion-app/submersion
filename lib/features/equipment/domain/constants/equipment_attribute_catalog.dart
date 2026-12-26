@@ -259,6 +259,11 @@ class EquipmentAttributeDef {
   /// expiry (issue #6093) is ahead.
   final bool allowsFutureDate;
 
+  /// Whether a date is a day of the calendar, stored as its midnight in UTC
+  /// so every timezone reads the same day back (issue #6093). The others
+  /// hold the local midnight of the device that wrote them.
+  final bool isCalendarDay;
+
   const EquipmentAttributeDef({
     required this.key,
     required this.kind,
@@ -269,7 +274,23 @@ class EquipmentAttributeDef {
     this.dualScale = false,
     this.shownWhen,
     this.allowsFutureDate = false,
+    this.isCalendarDay = false,
   });
+
+  /// The local date a [AttributeKind.date] attribute's stored [number] is.
+  DateTime dateOfNumber(double number) {
+    final date = DateTime.fromMillisecondsSinceEpoch(
+      number.round(),
+      isUtc: isCalendarDay,
+    );
+    return isCalendarDay ? DateTime(date.year, date.month, date.day) : date;
+  }
+
+  /// What a [AttributeKind.date] attribute stores for the picked [date].
+  double numberOfDate(DateTime date) =>
+      (isCalendarDay ? DateTime.utc(date.year, date.month, date.day) : date)
+          .millisecondsSinceEpoch
+          .toDouble();
 }
 
 /// Data-driven per-type attribute schema (CertificationLevelCatalog pattern).
@@ -1187,6 +1208,7 @@ abstract final class EquipmentAttributeCatalog {
         key: EquipmentAttrKeys.expiresOn,
         kind: AttributeKind.date,
         allowsFutureDate: true,
+        isCalendarDay: true,
       ),
     ],
     EquipmentType.other: [],

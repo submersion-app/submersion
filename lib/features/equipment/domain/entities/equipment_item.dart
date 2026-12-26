@@ -136,10 +136,14 @@ class EquipmentItem extends Equatable {
     return fills < 0 ? 0 : fills;
   }
 
-  /// The last day a fill card can be used, as the local day picked.
+  /// The last day a fill card can be used, the same day in every timezone.
   DateTime? get fillCardExpiresOn {
-    final ms = attrNum(EquipmentAttrKeys.expiresOn);
-    return ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms.round());
+    final number = attrNum(EquipmentAttrKeys.expiresOn);
+    return number == null
+        ? null
+        : EquipmentAttributeCatalog.defFor(
+            EquipmentAttrKeys.expiresOn,
+          )?.dateOfNumber(number);
   }
 
   /// When a child item was installed in its parent; the parent's dives on or

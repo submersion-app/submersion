@@ -1591,7 +1591,7 @@ class DiveConsolidationService {
       // gasSwitches.tankId further down) are FKs into diveTanks, and FK
       // enforcement is immediate under `PRAGMA foreign_keys = ON`, so the
       // parent tank rows must exist before any row that references them.
-      for (final r in snapshot.tankRows) {
+      for (final r in await withLiveFillCards(_db, snapshot.tankRows)) {
         await _db
             .into(_db.diveTanks)
             .insert(r.toCompanion(false), mode: InsertMode.insertOrReplace);

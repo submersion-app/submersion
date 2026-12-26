@@ -102,10 +102,12 @@ New per-type attributes in `equipment_attribute_catalog.dart`:
 | `fill_capacity` | number, whole, 1 or more | Fills the card was sold with |
 | `fill_gas_kind` | choice: `air`, `nitrox`, `trimix`, `any` | Unset reads as `any` |
 | `other_fills_used` | number, whole, 0 or more | Fills used that are on no logged dive |
-| `expires_on` | date | May be in the future |
+| `expires_on` | date | A calendar day, which may be in the future |
 
 The date attribute kind stops at today in the edit form. It gains a
-per-attribute "may be in the future" switch, used by `expires_on` only.
+per-attribute "may be in the future" switch, used by `expires_on` only. Its
+value is that day's midnight in UTC, so a card expires on the same day in
+every timezone; the other dates keep their local midnight.
 
 A card does not show the universal Buoyancy and Dry weight attributes or
 the appearance attributes.

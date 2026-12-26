@@ -339,7 +339,7 @@ class EquipmentAttributeFormSection extends StatelessWidget {
       case AttributeKind.date:
         final date = current?.valueNum == null
             ? null
-            : DateTime.fromMillisecondsSinceEpoch(current!.valueNum!.toInt());
+            : def.dateOfNumber(current!.valueNum!);
         return InkWell(
           key: fieldKey,
           onTap: () async {
@@ -359,9 +359,7 @@ class EquipmentAttributeFormSection extends StatelessWidget {
             );
             if (picked != null) {
               onChanged(
-                _base(
-                  def.key,
-                ).copyWith(valueNum: picked.millisecondsSinceEpoch.toDouble()),
+                _base(def.key).copyWith(valueNum: def.numberOfDate(picked)),
               );
             }
           },

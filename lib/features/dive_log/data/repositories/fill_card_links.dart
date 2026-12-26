@@ -102,6 +102,27 @@ Future<void> restoreFillCardLinks(
   }
 }
 
+/// Saved tank [rows] as an undo can write them back: a link to a card that
+/// has gone since, such as by a sync, is cleared, or the foreign key would
+/// fail the whole undo.
+Future<List<DiveTank>> withLiveFillCards(
+  AppDatabase db,
+  List<DiveTank> rows,
+) async {
+  if (rows.every((r) => r.fillCardId == null)) return rows;
+  final check = await loadFillCardLinkCheck(db, diverId: null);
+  return [
+    for (final row in rows)
+      if (check.existing.contains(row.fillCardId))
+        row
+      else
+        row.copyWith(
+          fillCardId: const Value(null),
+          fillCardFills: const Value(null),
+        ),
+  ];
+}
+
 /// The [FillCardLink] a tank row stores.
 FillCardLink fillCardLinkOf(DiveTank row) =>
     (cardId: row.fillCardId, fills: row.fillCardFills);

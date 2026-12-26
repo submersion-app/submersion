@@ -18,6 +18,7 @@ void main() {
     EquipmentType type,
     String key, {
     DateTime? stored,
+    ValueChanged<EquipmentAttribute>? onChanged,
   }) async {
     await tester.pumpWidget(
       testApp(
@@ -36,7 +37,7 @@ void main() {
                 ),
             },
             units: const UnitFormatter(AppSettings()),
-            onChanged: (_) {},
+            onChanged: onChanged ?? (_) {},
             onCleared: (_) {},
           ),
         ),
@@ -51,19 +52,26 @@ void main() {
   }
 
   testWidgets('a fill card can expire years from now', (tester) async {
-    final next = DateTime(DateTime.now().year + 1, 5, 20);
+    final next = DateTime.utc(DateTime.now().year + 1, 5, 20);
+    EquipmentAttribute? saved;
     final picker = await openPicker(
       tester,
       EquipmentType.fillCard,
       EquipmentAttrKeys.expiresOn,
       stored: next,
+      onChanged: (a) => saved = a,
     );
     expect(
       picker.lastDate.isAfter(DateTime.now().add(const Duration(days: 3650))),
       isTrue,
     );
     // A stored future date opens on its own month, not on today's.
-    expect(picker.initialDate, DateUtils.dateOnly(next));
+    expect(picker.initialDate, DateTime(next.year, 5, 20));
+    // Picking it again stores the same calendar day, not this device's
+    // midnight.
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(saved?.valueNum, next.millisecondsSinceEpoch);
   });
 
   testWidgets('a hydro test still cannot be in the future', (tester) async {

@@ -105,12 +105,22 @@ void main() {
     expect(card({}).fillGasKind, FillGasKind.any);
   });
 
-  test('the expiry reads back as the day it was picked', () {
-    final picked = DateTime(2027, 3, 12);
+  // Stored as local midnight, a day picked in London read as the day before
+  // in New York.
+  test('the expiry is a day of the calendar, the same in every timezone', () {
+    final stored = DateTime.utc(2027, 6, 30).millisecondsSinceEpoch;
     expect(
-      card({'expires_on': picked.millisecondsSinceEpoch}).fillCardExpiresOn,
-      picked,
+      card({'expires_on': stored}).fillCardExpiresOn,
+      DateTime(2027, 6, 30),
     );
+    final def = EquipmentAttributeCatalog.defFor(EquipmentAttrKeys.expiresOn)!;
+    expect(def.numberOfDate(DateTime(2027, 6, 30)), stored);
+    expect(def.dateOfNumber(stored.toDouble()), DateTime(2027, 6, 30));
+    // Every other date keeps the local midnight it always had.
+    final hydro = EquipmentAttributeCatalog.defFor('last_hydro_test')!;
+    final local = DateTime(2027, 6, 30);
+    expect(hydro.numberOfDate(local), local.millisecondsSinceEpoch);
+    expect(hydro.dateOfNumber(hydro.numberOfDate(local)), local);
     expect(card({}).fillCardExpiresOn, isNull);
   });
 

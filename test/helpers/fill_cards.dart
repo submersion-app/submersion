@@ -47,7 +47,11 @@ EquipmentItem fillCard({
       if (expires != null)
         attr(
           EquipmentAttrKeys.expiresOn,
-          number: expires.millisecondsSinceEpoch.toDouble(),
+          number: DateTime.utc(
+            expires.year,
+            expires.month,
+            expires.day,
+          ).millisecondsSinceEpoch.toDouble(),
         ),
     ],
   );
