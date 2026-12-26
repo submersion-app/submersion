@@ -13,6 +13,7 @@ import 'package:submersion/features/media/domain/entities/media_source_type.dart
 import 'package:submersion/features/media/presentation/pages/media_sources_page.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/immich_logo.dart';
+import 'package:submersion/features/media/presentation/widgets/synology_photos_logo.dart';
 import 'package:submersion/features/settings/domain/data_health/media_health.dart';
 import 'package:submersion/features/settings/presentation/widgets/data_health/health_symbol.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -502,6 +503,121 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(markOnImmich(), findsNothing);
+    });
+  });
+
+  group('Synology Photos card (issue #5984)', () {
+    Widget wrapHealth(List<FeatureHealth> findings) => ProviderScope(
+      overrides: [
+        mediaHealthProvider.overrideWithValue(
+          pickHealth(DataFeature.media, findings),
+        ),
+      ],
+      child: const MaterialApp(
+        locale: Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: MediaSourcesPage(),
+      ),
+    );
+
+    FeatureHealth finding(HealthReason reason, String subjectId) =>
+        FeatureHealth(
+          feature: DataFeature.media,
+          level: HealthLevel.attention,
+          reason: reason,
+          subjectId: subjectId,
+          name: 'Album',
+        );
+
+    final row = find.byKey(const Key('mediaSourcesSynology'));
+    Finder markOnSynology() =>
+        find.descendant(of: row, matching: find.byType(HealthSymbol));
+
+    testWidgets("shows Synology Photos' own icon", (tester) async {
+      _useTallSurface(tester);
+      await tester.pumpWidget(wrapHealth(const []));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.descendant(of: row, matching: find.text('Synology Photos')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: row, matching: find.byType(SynologyPhotosLogo)),
+        findsOneWidget,
+      );
+      expect(markOnSynology(), findsNothing);
+    });
+
+    for (final reason in [
+      HealthReason.mediaSubscriptionNeedsPassword,
+      HealthReason.mediaSubscriptionFailing,
+    ]) {
+      testWidgets('marks itself for a shared album ${reason.name} finding', (
+        tester,
+      ) async {
+        _useTallSurface(tester);
+        await tester.pumpWidget(
+          wrapHealth([finding(reason, mediaSetupSynology)]),
+        );
+        await tester.pumpAndSettle();
+
+        expect(markOnSynology(), findsOneWidget);
+      });
+    }
+
+    testWidgets("leaves a failing feed to Network sources' card", (
+      tester,
+    ) async {
+      _useTallSurface(tester);
+      await tester.pumpWidget(
+        wrapHealth([
+          finding(
+            HealthReason.mediaSubscriptionFailing,
+            mediaSetupSubscriptions,
+          ),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      expect(markOnSynology(), findsNothing);
+    });
+
+    testWidgets('pushes to the Synology Photos page', (tester) async {
+      _useTallSurface(tester);
+      final router = GoRouter(
+        initialLocation: '/settings/media-sources',
+        routes: [
+          GoRoute(
+            path: '/settings/media-sources',
+            builder: (context, state) => const MediaSourcesPage(),
+            routes: [
+              GoRoute(
+                path: 'synology',
+                builder: (context, state) =>
+                    const Scaffold(body: Text('SYNOLOGY_PAGE')),
+              ),
+            ],
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp.router(
+            routerConfig: router,
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+
+      expect(find.text('SYNOLOGY_PAGE'), findsOneWidget);
     });
   });
 }

@@ -13,6 +13,7 @@ import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/core/data/visibility/item_sharing.dart';
 import 'package:submersion/core/data/visibility/shared_item_policy.dart';
 import 'package:submersion/features/divers/data/repositories/item_shares_repository.dart';
+import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
 import 'package:submersion/features/trips/data/repositories/trip_repository.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 
@@ -277,6 +278,150 @@ void main() {
         );
       },
     );
+  });
+
+  // Issue #5978: Solo says nobody dived together, so both copies of the
+  // dive must land in the same slice of the Solo vs Buddy card.
+  group('Solo', () {
+    Future<void> expectSameSlice({
+      required List<String> ericRoles,
+      required String chrisRole,
+      required List<String> chrisOwnRoles,
+      required List<String> ericLinkRoles,
+      required ({int solo, int buddy, int notRecorded}) slice,
+    }) async {
+      final dive = await sourceDive(
+        diverRoleIds: ericRoles,
+        members: [
+          BuddyWithRole(
+            buddy: chrisBuddy,
+            roles: [DiveRole.synthetic(chrisRole)],
+          ),
+        ],
+      );
+      final outcome = await service.mirror(
+        sourceDiveId: dive.id,
+        targetDiverIds: [chris],
+      );
+      final siblingId = outcome.createdDiveIds.single;
+      final sibling = (await dives.getDiveById(siblingId))!;
+      expect(sibling.diverRoleIds, chrisOwnRoles);
+      final links = await buddies.getBuddiesForDive(siblingId);
+      expect(links.single.roleIds, ericLinkRoles);
+
+      // Insights leaves planned dives out, so log the copy first.
+      await dives.updateDive(sibling.copyWith(isPlanned: false));
+      final insights = InsightsRepository();
+      expect(await insights.getSoloVsBuddyCount(diverId: eric), slice);
+      expect(await insights.getSoloVsBuddyCount(diverId: chris), slice);
+      // Each ranks the other, a Solo companion included.
+      final ericTop = await insights.getTopBuddies(diverId: eric);
+      expect([for (final b in ericTop) b.name], ['Chris']);
+      final chrisTop = await insights.getTopBuddies(diverId: chris);
+      expect([for (final b in chrisTop) b.name], ['Eric']);
+    }
+
+    test('a Solo companion: the copy is solo as well', () async {
+      await expectSameSlice(
+        ericRoles: const [],
+        chrisRole: DiveRole.soloId,
+        chrisOwnRoles: [DiveRole.soloId],
+        ericLinkRoles: [DiveRole.soloId],
+        slice: (solo: 1, buddy: 0, notRecorded: 0),
+      );
+    });
+
+    test('both Solo: the copy is solo as well', () async {
+      await expectSameSlice(
+        ericRoles: [DiveRole.soloId],
+        chrisRole: DiveRole.soloId,
+        chrisOwnRoles: [DiveRole.soloId],
+        ericLinkRoles: [DiveRole.soloId],
+        slice: (solo: 1, buddy: 0, notRecorded: 0),
+      );
+    });
+
+    test('a Solo owner with a real buddy: the copy is a buddy dive', () async {
+      await expectSameSlice(
+        ericRoles: [DiveRole.soloId],
+        chrisRole: DiveRole.buddyId,
+        chrisOwnRoles: [DiveRole.buddyId],
+        ericLinkRoles: [DiveRole.buddyId],
+        slice: (solo: 0, buddy: 1, notRecorded: 0),
+      );
+    });
+
+    test('an owner whose own role is Buddy is linked as Solo, and each dive '
+        'follows its own diver\'s role', () async {
+      final dive = await sourceDive(
+        diverRoleIds: [DiveRole.buddyId],
+        members: [
+          BuddyWithRole(
+            buddy: chrisBuddy,
+            roles: [DiveRole.synthetic(DiveRole.soloId)],
+          ),
+        ],
+      );
+      final outcome = await service.mirror(
+        sourceDiveId: dive.id,
+        targetDiverIds: [chris],
+      );
+      final siblingId = outcome.createdDiveIds.single;
+      final links = await buddies.getBuddiesForDive(siblingId);
+      expect(links.single.roleIds, [DiveRole.soloId]);
+
+      // Eric recorded Buddy with no buddy linked; Chris recorded Solo.
+      final sibling = (await dives.getDiveById(siblingId))!;
+      await dives.updateDive(sibling.copyWith(isPlanned: false));
+      final insights = InsightsRepository();
+      expect(await insights.getSoloVsBuddyCount(diverId: eric), (
+        solo: 0,
+        buddy: 0,
+        notRecorded: 1,
+      ));
+      expect(await insights.getSoloVsBuddyCount(diverId: chris), (
+        solo: 1,
+        buddy: 0,
+        notRecorded: 0,
+      ));
+      final chrisTop = await insights.getTopBuddies(diverId: chris);
+      expect([for (final b in chrisTop) b.name], ['Eric']);
+    });
+
+    test('a role of the owner\'s own makes them an Other Diver, and so are '
+        'the owner\'s buddies', () async {
+      final ana = await buddies.createBuddy(buddy(eric, 'Ana'));
+      final dive = await sourceDive(
+        diverRoleIds: [DiveRole.instructorId],
+        members: [
+          BuddyWithRole(
+            buddy: chrisBuddy,
+            roles: [DiveRole.synthetic(DiveRole.soloId)],
+          ),
+          BuddyWithRole(buddy: ana, roles: [DiveRole.builtInBuddy()]),
+        ],
+      );
+      final outcome = await service.mirror(
+        sourceDiveId: dive.id,
+        targetDiverIds: [chris],
+      );
+      final siblingId = outcome.createdDiveIds.single;
+      final links = await buddies.getBuddiesForDive(siblingId);
+      expect(
+        {for (final b in links) b.buddy.name: b.roleIds},
+        {
+          'Eric': [DiveRole.otherDiverId, DiveRole.instructorId],
+          'Ana': [DiveRole.otherDiverId],
+        },
+      );
+      final sibling = (await dives.getDiveById(siblingId))!;
+      await dives.updateDive(sibling.copyWith(isPlanned: false));
+      expect(await InsightsRepository().getSoloVsBuddyCount(diverId: chris), (
+        solo: 1,
+        buddy: 0,
+        notRecorded: 0,
+      ));
+    });
   });
 
   test(

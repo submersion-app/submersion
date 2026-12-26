@@ -78,6 +78,7 @@ class LakeTerrainView extends StatefulWidget {
     required this.markerBuilder,
     this.onFeatureTap,
     this.onStatus,
+    this.tilesLoading,
     this.homeRequests,
     this.flyRequests,
     this.paths = const [],
@@ -106,6 +107,10 @@ class LakeTerrainView extends StatefulWidget {
   /// See [LakeMarkerLayer.onFeatureTap].
   final ValueChanged<LakeMarker>? onFeatureTap;
   final ValueChanged<LakeViewStatus>? onStatus;
+
+  /// Set to whether tiles are on their way, every frame it changes; a host
+  /// shows it with a LakeTileActivity.
+  final ValueNotifier<bool>? tilesLoading;
 
   /// Each notification puts the camera back on its start pose.
   final Listenable? homeRequests;
@@ -401,6 +406,10 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
     t.applyReady();
     // The update may have changed which tiles are drawn.
     camera.constrain();
+    final tilesLoading = widget.tilesLoading;
+    if (tilesLoading != null && tilesLoading.value != t.busy) {
+      tilesLoading.value = t.busy;
+    }
     final cameraComponent = _cameraComponent;
     if (cameraComponent != null) {
       _paths?.update(cameraComponent.toCamera(), _viewport);

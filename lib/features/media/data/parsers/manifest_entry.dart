@@ -75,6 +75,24 @@ class ManifestEntry extends Equatable {
     this.filename,
   });
 
+  /// This entry under [entryKey], for a row that keeps its own key while
+  /// it shows what this entry names.
+  ManifestEntry withKey(String entryKey) => ManifestEntry(
+    entryKey: entryKey,
+    url: url,
+    takenAt: takenAt,
+    caption: caption,
+    thumbnailUrl: thumbnailUrl,
+    latitude: latitude,
+    longitude: longitude,
+    width: width,
+    height: height,
+    durationSeconds: durationSeconds,
+    mediaType: mediaType,
+    metadataComplete: metadataComplete,
+    filename: filename,
+  );
+
   @override
   List<Object?> get props => [
     entryKey,

@@ -61,12 +61,20 @@ class PhotosVideosPage extends ConsumerWidget {
             title: HealthMarkedTitle(
               title: Text(l10n.settings_photos_library),
               feature: DataFeature.media,
+              // And while a shared Synology album wants its password or
+              // failed (issue #5984), listed on Media sources.
               reasons: const {
                 HealthReason.mediaFinishSetup,
                 HealthReason.mediaImmichKeyRejected,
                 HealthReason.mediaImmichFailing,
+                HealthReason.mediaSubscriptionNeedsPassword,
+                HealthReason.mediaSubscriptionFailing,
               },
-              subjectIds: const {mediaSetupLightroom, mediaSetupImmich},
+              subjectIds: const {
+                mediaSetupLightroom,
+                mediaSetupImmich,
+                mediaSetupSynology,
+              },
             ),
             subtitle: Text(l10n.settings_photosMedia_photoSources_subtitle),
             trailing: const Icon(Icons.chevron_right),

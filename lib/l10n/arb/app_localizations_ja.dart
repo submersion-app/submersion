@@ -20894,6 +20894,103 @@ class AppLocalizationsJa extends AppLocalizations {
   String get marineLife_speciesPage_manageCatalogTooltip => 'カタログを管理';
 
   @override
+  String get marineLife_coverFolder_title => 'フォルダーから表紙を設定';
+
+  @override
+  String marineLife_coverFolder_ready(int count) {
+    return '設定できます ($count)';
+  }
+
+  @override
+  String marineLife_coverFolder_covered(int count) {
+    return 'すでに写真があります ($count)';
+  }
+
+  @override
+  String marineLife_coverFolder_unmatched(int count) {
+    return '一致する種がありません ($count)';
+  }
+
+  @override
+  String marineLife_coverFolder_set(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件の表紙を設定',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marineLife_coverFolder_setting(int done, int total) {
+    return '$total 件中 $done 件を設定済み';
+  }
+
+  @override
+  String marineLife_coverFolder_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件の表紙を設定しました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marineLife_coverFolder_failed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件のファイルを使用できませんでした',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get marineLife_coverFolder_missing => 'ファイルを開けませんでした';
+
+  @override
+  String get marineLife_coverFolder_refused => '表紙を設定できませんでした';
+
+  @override
+  String get marineLife_coverFolder_changed =>
+      'このリストの作成後に、この種の表紙が変更されました。確認するにはフォルダーをもう一度選択してください。';
+
+  @override
+  String get marineLife_coverFolder_noPhotos => 'このフォルダーに写真はありません';
+
+  @override
+  String get marineLife_coverFolder_unreadable => 'このフォルダーを読み取れませんでした';
+
+  @override
+  String marineLife_coverFolder_partial(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '最初の $countString 件の写真と動画だけを読み取りました。残りは小さいフォルダーを選択してください。';
+  }
+
+  @override
+  String get marineLife_coverFolder_noMatch => '学名を含むファイル名がありません';
+
+  @override
+  String get marineLife_coverFolder_rule =>
+      'ファイル名に学名を入れてください。例: Octopus vulgaris.jpg';
+
+  @override
+  String get marineLife_coverFolder_choose => 'フォルダーを選択';
+
+  @override
+  String get marineLife_coverFolder_another => '別のフォルダーを選択';
+
+  @override
+  String get marineLife_coverFolder_current => '現在の写真';
+
+  @override
+  String get marineLife_coverFolder_replacement => '新しい写真';
+
+  @override
   String get marineLife_speciesPage_sortTooltip => '並べ替え';
 
   @override
@@ -38974,6 +39071,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get trips_list_inProgress => '進行中';
+
+  @override
+  String trips_list_currentSection(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '現在のトリップ',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get trips_list_pastSection => '過去のトリップ';
@@ -58275,6 +58382,16 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String divePlanner_quickPlan_range(int min, int max, String unit) {
+    return '$minから$max $unit';
+  }
+
+  @override
+  String divePlanner_quickPlan_outOfRange(int min, int max, String unit) {
+    return 'クイックプランで指定できるのは$minから$max $unitです';
+  }
+
+  @override
   String get divePlanner_quickPlan_timeLabel => '時間：';
 
   @override
@@ -58290,7 +58407,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewSemantics(Object depth, int minutes) {
-    return 'プランのプレビュー：$depthまで潜降、潜降を含むボトムタイム$minutes分、安全停止を含む浮上';
+    return 'プランのプレビュー：$depthまで潜降、潜降を含むボトムタイム$minutes分、浮上と停止は自動計算';
   }
 
   @override
@@ -58307,7 +58424,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get divePlanner_quickPlan_previewAscent => '安全停止を含む浮上';
+  String get divePlanner_quickPlan_previewAscent => '浮上と停止は自動計算';
 
   @override
   String get divePlanner_quickPlan_create => '作成';
@@ -73612,6 +73729,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get lakeMap_lakes_title => '3Dで見る湖';
 
   @override
+  String lakeMap_lakes_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countか所の湖',
+      one: '1か所の湖',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lakeMap_action_home => '開始ビューに戻る';
 
   @override
@@ -73645,6 +73773,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get lakeMap_error_noPack => '利用できる湖のデータがありません。';
+
+  @override
+  String get lakeMap_pack_loading => '湖のデータを読み込んでいます…';
+
+  @override
+  String get lakeMap_pack_loadFailed => '湖のデータを読み込めませんでした。接続を確認してもう一度お試しください。';
 
   @override
   String get lakeMap_error_unsupported => 'このデバイスでは3D湖マップを表示できません。';
@@ -74098,6 +74232,51 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'アメリカ';
+
+  @override
+  String get settings_synology_title => 'Synology Photos';
+
+  @override
+  String get settings_synology_subtitle => 'Synology NAS の共有アルバムをダイビングにリンクします';
+
+  @override
+  String get settings_synology_description =>
+      'Submersion は、ダイビング中に撮影された Synology Photos 共有アルバムの写真と動画をリンクします。写真は NAS に残ります。複数のアルバムにある写真は 1 回だけ表示されます。';
+
+  @override
+  String get settings_synology_howToTitle => 'アルバムの共有方法';
+
+  @override
+  String get settings_synology_howToSteps =>
+      'Synology Photos でアルバムを開き、[共有] を選んで共有リンクをオンにし、コピーします。パスワードは任意です。「ダイビング」などのタグフィルター付きアルバムは、新しい写真を自動で取り込みます。';
+
+  @override
+  String get settings_synology_albumsTitle => '共有アルバム';
+
+  @override
+  String get settings_synology_emptyTitle => '共有アルバムはまだありません';
+
+  @override
+  String get settings_synology_emptySubtitle => '共有リンクでアルバムを追加してください。';
+
+  @override
+  String get settings_synology_addAlbum => 'アルバムを追加';
+
+  @override
+  String get media_synologyAdd_title => '共有アルバムを追加';
+
+  @override
+  String get media_synologyAdd_linkLabel => '共有リンク';
+
+  @override
+  String get media_synologyAdd_idle => 'アルバムの共有リンクを貼り付けて読み込んでください。';
+
+  @override
+  String get media_synologyAdd_read => '読み込む';
+
+  @override
+  String get media_synologyAdd_notAShare =>
+      'これは Synology Photos の共有リンクではありません。Synology Photos の[共有]からアルバムのリンクをコピーしてください。';
 
   @override
   String get diveDay_title => 'ダイブデイ';

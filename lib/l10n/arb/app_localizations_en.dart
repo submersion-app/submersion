@@ -21386,6 +21386,108 @@ class AppLocalizationsEn extends AppLocalizations {
   String get marineLife_speciesPage_manageCatalogTooltip => 'Manage catalog';
 
   @override
+  String get marineLife_coverFolder_title => 'Covers from a folder';
+
+  @override
+  String marineLife_coverFolder_ready(int count) {
+    return 'Ready to set ($count)';
+  }
+
+  @override
+  String marineLife_coverFolder_covered(int count) {
+    return 'Already have a picture ($count)';
+  }
+
+  @override
+  String marineLife_coverFolder_unmatched(int count) {
+    return 'Matched no species ($count)';
+  }
+
+  @override
+  String marineLife_coverFolder_set(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Set $count covers',
+      one: 'Set $count cover',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marineLife_coverFolder_setting(int done, int total) {
+    return 'Setting $done of $total';
+  }
+
+  @override
+  String marineLife_coverFolder_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count covers set',
+      one: '$count cover set',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marineLife_coverFolder_failed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files could not be used',
+      one: '$count file could not be used',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get marineLife_coverFolder_missing => 'The file could not be opened';
+
+  @override
+  String get marineLife_coverFolder_refused => 'The cover could not be set';
+
+  @override
+  String get marineLife_coverFolder_changed =>
+      'The species\' cover changed since this list was made. Choose the folder again to review it.';
+
+  @override
+  String get marineLife_coverFolder_noPhotos => 'No photos in this folder';
+
+  @override
+  String get marineLife_coverFolder_unreadable =>
+      'This folder could not be read';
+
+  @override
+  String marineLife_coverFolder_partial(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Only the first $countString photos and videos were read. Choose a smaller folder for the rest.';
+  }
+
+  @override
+  String get marineLife_coverFolder_noMatch =>
+      'No file name holds a species\' scientific name';
+
+  @override
+  String get marineLife_coverFolder_rule =>
+      'Put the scientific name in the file name, for example Octopus vulgaris.jpg';
+
+  @override
+  String get marineLife_coverFolder_choose => 'Choose a folder';
+
+  @override
+  String get marineLife_coverFolder_another => 'Choose another folder';
+
+  @override
+  String get marineLife_coverFolder_current => 'Current picture';
+
+  @override
+  String get marineLife_coverFolder_replacement => 'New picture';
+
+  @override
   String get marineLife_speciesPage_sortTooltip => 'Sort';
 
   @override
@@ -40183,6 +40285,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trips_list_inProgress => 'In progress';
+
+  @override
+  String trips_list_currentSection(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Current Trips',
+      one: 'Current Trip',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get trips_list_pastSection => 'Past Trips';
@@ -59890,6 +60003,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String divePlanner_quickPlan_range(int min, int max, String unit) {
+    return '$min to $max $unit';
+  }
+
+  @override
+  String divePlanner_quickPlan_outOfRange(int min, int max, String unit) {
+    return 'Quick plan takes $min to $max $unit';
+  }
+
+  @override
   String get divePlanner_quickPlan_timeLabel => 'Time:';
 
   @override
@@ -59905,7 +60028,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewSemantics(Object depth, int minutes) {
-    return 'Plan preview: Descent to $depth, bottom time $minutes minutes including the descent, ascent with safety stop';
+    return 'Plan preview: Descent to $depth, bottom time $minutes minutes including the descent, ascent and stops computed';
   }
 
   @override
@@ -59922,7 +60045,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get divePlanner_quickPlan_previewAscent => 'Ascent with safety stop';
+  String get divePlanner_quickPlan_previewAscent => 'Ascent and stops computed';
 
   @override
   String get divePlanner_quickPlan_create => 'Create';
@@ -75702,6 +75825,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lakeMap_lakes_title => 'Lakes in 3D';
 
   @override
+  String lakeMap_lakes_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lakes',
+      one: '1 lake',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lakeMap_action_home => 'Back to the start view';
 
   @override
@@ -75736,6 +75870,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lakeMap_error_noPack => 'No lake data is available.';
+
+  @override
+  String get lakeMap_pack_loading => 'Loading lake data…';
+
+  @override
+  String get lakeMap_pack_loadFailed =>
+      'The lake data could not be loaded. Check the connection and try again.';
 
   @override
   String get lakeMap_error_unsupported =>
@@ -76204,6 +76345,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'US';
+
+  @override
+  String get settings_synology_title => 'Synology Photos';
+
+  @override
+  String get settings_synology_subtitle =>
+      'Link shared albums from your Synology NAS to dives';
+
+  @override
+  String get settings_synology_description =>
+      'Submersion links the photos and videos of shared Synology Photos albums that were taken during your dives. The photos stay on your NAS. A photo that several of your albums share appears only once.';
+
+  @override
+  String get settings_synology_howToTitle => 'How to share an album';
+
+  @override
+  String get settings_synology_howToSteps =>
+      'In Synology Photos, open the album, choose Share, turn on the share link and copy it. A password is optional. An album with a tag filter, such as \"Diving\", picks up new photos by itself.';
+
+  @override
+  String get settings_synology_albumsTitle => 'Shared albums';
+
+  @override
+  String get settings_synology_emptyTitle => 'No shared album yet';
+
+  @override
+  String get settings_synology_emptySubtitle =>
+      'Add an album with its share link.';
+
+  @override
+  String get settings_synology_addAlbum => 'Add album';
+
+  @override
+  String get media_synologyAdd_title => 'Add shared album';
+
+  @override
+  String get media_synologyAdd_linkLabel => 'Share link';
+
+  @override
+  String get media_synologyAdd_idle =>
+      'Paste the album\'s share link and read it.';
+
+  @override
+  String get media_synologyAdd_read => 'Read';
+
+  @override
+  String get media_synologyAdd_notAShare =>
+      'This is not a Synology Photos share link. Copy the album\'s link from Share in Synology Photos.';
 
   @override
   String get diveDay_title => 'Dive day';

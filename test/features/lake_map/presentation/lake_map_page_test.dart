@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
@@ -22,6 +23,7 @@ import 'package:submersion/features/lake_map/presentation/widgets/lake_map_legen
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_message.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_site_marker.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_source_sheet.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_tile_activity.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 import '../../../helpers/mock_providers.dart';
@@ -396,6 +398,25 @@ void main() {
       expect(find.byType(LakeMapMessage), findsNothing);
     });
 
+    testWidgets('tiles on their way show a small spinner beside the legend', (
+      tester,
+    ) async {
+      await show(tester);
+      view(tester).onStatus!(LakeViewStatus.ready);
+      await tester.pump();
+      Finder spinner() => find.descendant(
+        of: find.byType(LakeTileActivity),
+        matching: find.byType(CircularProgressIndicator),
+      );
+      expect(spinner(), findsNothing);
+      view(tester).tilesLoading!.value = true;
+      await tester.pump();
+      expect(spinner(), findsOneWidget);
+      view(tester).tilesLoading!.value = false;
+      await tester.pump(const Duration(seconds: 1));
+      expect(spinner(), findsNothing);
+    });
+
     testWidgets('a long credit wraps on a narrow phone', (tester) async {
       tester.view
         ..physicalSize = const Size(360, 760)
@@ -577,6 +598,27 @@ void main() {
     expect(manifests, greaterThan(1));
     expect(repositories, greaterThan(1));
     expect(find.byType(LakeTerrainView), findsOneWidget);
+  });
+
+  testWidgets('while the lake pack loads the page says so', (tester) async {
+    // Without the manifest the shared overrides set.
+    final base = [...await overrides()]..removeAt(1);
+    await tester.pumpWidget(
+      testApp(
+        locale: english,
+        overrides: [
+          ...base,
+          lakeScreenManifestProvider.overrideWith(
+            (ref) => Completer<LakePackManifest?>().future,
+          ),
+          lakePackPendingProvider.overrideWithValue(LakePackCheck.running),
+        ],
+        child: const LakeMapPage(waterId: 'ch-test'),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('Loading lake data…'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
   });
 
   testWidgets('retry shows that it is trying', (tester) async {

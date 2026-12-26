@@ -45,7 +45,6 @@ import 'package:submersion/features/dive_log/data/sql/analysis_inputs_stamp_sql.
 import 'package:submersion/features/dive_log/query/dive_filter_query.dart';
 import 'package:submersion/features/dive_roles/data/buddy_link_counts_sql.dart';
 import 'package:submersion/features/dive_roles/data/diver_role_set_sql.dart';
-import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_dive_statistics.dart';
 import 'package:submersion/features/dive_sites/query/site_query_entity.dart'
     show dartWhitespaceSqlChars;
@@ -1880,14 +1879,17 @@ class InsightsRepository with InsightsChartDives {
   ///
   /// Whether a free-text buddy names someone is decided in Dart by
   /// [LegacyNameParser], the rule the dive detail page uses, so a legacy
-  /// placeholder such as "None" or "solo", or a blank, is no buddy. SQL
-  /// groups the dives with no linked buddy by their text, so only the
-  /// distinct texts cross into Dart, not one row per dive.
+  /// placeholder such as "None" or "solo", or a blank, is no buddy. Neither
+  /// is a name that only repeats a linked Solo companion or Other Diver. SQL
+  /// groups the dives with no linked buddy by their text and linked names,
+  /// so only the distinct pairs cross into Dart, not one row per dive.
   ///
-  /// A dive without a buddy is solo only when the diver's own role on it is
-  /// the built-in Solo role. Otherwise nothing says whether they dived alone
-  /// or just never filled the buddy in, so it counts as not recorded
-  /// (issue #1998). A recorded buddy wins over a Solo role.
+  /// A dive without a buddy is solo only when someone on it is recorded as
+  /// Solo: the diver's own role, or a companion whose role is Solo, which
+  /// says nobody dived together and so makes no buddy (issue #5978).
+  /// Otherwise nothing says whether they dived alone or just never filled
+  /// the buddy in, so it counts as not recorded (issue #1998). A recorded
+  /// buddy wins over a Solo role.
   Future<({int solo, int buddy, int notRecorded})> getSoloVsBuddyCount({
     String? diverId,
     DiveFilterState filter = const DiveFilterState(),
@@ -1895,16 +1897,15 @@ class InsightsRepository with InsightsChartDives {
     try {
       final diverFilter = diverId != null ? 'AND d.diver_id = ?' : '';
       final df = _diveFilter(filter, alias: 'd');
-      // The Solo role id binds first: its placeholder sits in the inner
-      // SELECT list, ahead of the WHERE clause's.
-      final params = [DiveRole.soloId, ?diverId, ...df.params];
+      final params = [?diverId, ...df.params];
 
-      // A dive with a linked buddy groups with a NULL text, since its text
-      // cannot change the answer.
+      // A dive with a linked buddy groups with a NULL text and names, since
+      // they cannot change the answer.
       final results = await _db.customSelect('''
         SELECT
           has_linked,
           CASE WHEN has_linked THEN NULL ELSE buddy_text END AS buddy_text,
+          CASE WHEN has_linked THEN NULL ELSE linked_names END AS linked_names,
           is_solo,
           COUNT(*) AS count
         FROM (
@@ -1913,7 +1914,7 @@ class InsightsRepository with InsightsChartDives {
           FROM dives d
           WHERE 1=1 $diverFilter ${df.clause}
         )
-        GROUP BY 1, 2, 3
+        GROUP BY 1, 2, 3, 4
         ''', variables: params.map((p) => Variable(p)).toList()).get();
 
       var solo = 0;
@@ -1924,6 +1925,7 @@ class InsightsRepository with InsightsChartDives {
         switch (_focusBuddyKey(
           hasLinked: row.read<bool>('has_linked'),
           text: row.read<String?>('buddy_text'),
+          linkedNames: row.read<String?>('linked_names'),
           isSolo: row.read<bool>('is_solo'),
         )) {
           case 'buddy':

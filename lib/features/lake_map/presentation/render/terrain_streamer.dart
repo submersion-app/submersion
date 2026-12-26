@@ -118,6 +118,15 @@ class _Imagery {
   final int generation;
 }
 
+/// Whether a view still waits for something it will show: [terrain] on its
+/// way, or [imagery] while the surface drapes it. A map tile still being
+/// fetched after a switch to depth colours changes nothing on screen.
+bool streamerBusy({
+  required bool terrain,
+  required bool imagery,
+  required bool wantsImagery,
+}) => terrain || (imagery && wantsImagery);
+
 /// Streams the level-of-detail cut of one lake's archive into a [Scene].
 ///
 /// [TerrainLodSelector] decides which tiles the camera needs; this class
@@ -264,6 +273,14 @@ class TerrainStreamer {
   int get liveCount => _live.length;
   int get renderCount => _render.length;
   int get pendingCount => _inFlight.length + _ready.length;
+
+  /// Tiles or their imagery are being fetched, built or uploaded: parts of
+  /// the view may still be missing.
+  bool get busy => streamerBusy(
+    terrain: _inFlight.isNotEmpty || _waiting.isNotEmpty || _ready.isNotEmpty,
+    imagery: _imageryInFlight.isNotEmpty,
+    wantsImagery: _wantsImagery,
+  );
 
   /// The budget made the detail coarser than asked for.
   bool get limiting => _limiting;

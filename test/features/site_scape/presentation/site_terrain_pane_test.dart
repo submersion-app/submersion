@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/map_style.dart';
@@ -13,7 +14,9 @@ import 'package:submersion/features/dive_3d/domain/geometry/marker_layout.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_feature.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_feature_providers.dart';
+import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/site_scape/presentation/site_terrain_pane.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'site_terrain_pane_test_support.dart';
 
@@ -331,6 +334,86 @@ void main() {
       findsOneWidget,
     );
     expect(find.byType(CircularProgressIndicator), findsNothing);
+  });
+
+  testWidgets('the lake pack note shows while the grid still loads, a failed '
+      'pack only once the grid is missing', (tester) async {
+    for (final lakePack in [LakePackCheck.running, LakePackCheck.failed]) {
+      final running = lakePack == LakePackCheck.running;
+      final grid = Completer<SiteSeascapeState>();
+      await tester.pumpWidget(
+        ProviderScope(
+          key: ValueKey(lakePack),
+          overrides: [
+            settingsProvider.overrideWith((ref) => TestSettingsNotifier()),
+            siteSeascapeProvider.overrideWith((ref, id) => grid.future),
+            lakePackPendingProvider.overrideWithValue(lakePack),
+            siteFeaturesProvider(
+              'site-1',
+            ).overrideWith((ref) async => const <SiteFeature>[]),
+          ],
+          child: const MaterialApp(
+            locale: Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(body: SiteTerrainPane(siteId: 'site-1')),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(
+        find.text('Loading lake data…'),
+        running ? findsOneWidget : findsNothing,
+      );
+      expect(
+        find.byType(CircularProgressIndicator),
+        running ? findsNothing : findsOneWidget,
+      );
+      expect(find.text('Retry'), findsNothing);
+      grid.complete(const SiteSeascapeNoData());
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Retry'), running ? findsNothing : findsOneWidget);
+    }
+  });
+
+  testWidgets('no data while the lake pack loads says it is loading', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      page(const SiteSeascapeNoData(), lakePack: LakePackCheck.running),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Loading lake data…'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(
+      find.text('No bathymetry available for this location'),
+      findsNothing,
+    );
+  });
+
+  testWidgets('no data after the lake pack failed keeps it, with a retry', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      page(const SiteSeascapeNoData(), lakePack: LakePackCheck.failed),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(
+      find.text(
+        'The lake data could not be loaded. Check the connection and try '
+        'again.',
+      ),
+      findsOneWidget,
+    );
+    // Without the pack nothing says the site is in a lake.
+    expect(
+      find.text('No bathymetry available for this location'),
+      findsOneWidget,
+    );
+    expect(find.text('Retry'), findsOneWidget);
   });
 
   // Bug 7: navigating from one dive site's 3D view to another's, within the
