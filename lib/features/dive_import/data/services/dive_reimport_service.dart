@@ -740,6 +740,7 @@ class DiveReimportService {
     if (!await hasCylinderHandSetMarks(db, diveId)) return const [];
     final fileData = _withImportPressureCleanUp(diveData);
     final tanksData = _tanksDataOf(fileData);
+    final reportedTanks = _tanksDataOf(diveData);
     // With the cylinders the diver removed, as [_carryOverTanks] pairs: they
     // decide whether gas tells the cylinders apart.
     final pairing = await pairResyncTanks(
@@ -753,7 +754,11 @@ class DiveReimportService {
       for (var i = 0; i < tanksData.length; i++)
         if (pairing.matched[i] case final row?)
           ...keepCylinderHandSetFields(
-            _fileCylinderValues(tanksData[i]),
+            _fileCylinderValues(
+              tanksData[i],
+              row: row,
+              reported: reportedTanks[i],
+            ),
             row,
             cylinderNumber: pairing.cylinderNumberOf(row),
           ).kept,
@@ -939,6 +944,7 @@ class DiveReimportService {
     required Iterable<CylinderHandSetChange> replaceCylinders,
   }) async {
     final tanksData = _tanksDataOf(diveData);
+    final reportedTanks = _tanksDataOf(rawDiveData);
     final record = await RemovedCylinders.read(db, diveId);
     final accounted = record.isReconciled(sourceId);
     final pairing = await pairResyncTanks(
@@ -1019,7 +1025,7 @@ class DiveReimportService {
               parsedRoleSource: fileRoleSource,
             );
         final guarded = keepCylinderHandSetFields(
-          _fileCylinderValues(t),
+          _fileCylinderValues(t, row: row, reported: reportedTanks[i]),
           row,
           cylinderNumber: pairing.cylinderNumberOf(row),
           replace: replaceCylinders,
@@ -1182,11 +1188,21 @@ class DiveReimportService {
       (diveData['tanks'] as List?)?.cast<Map<String, dynamic>>() ??
       const <Map<String, dynamic>>[];
 
-  /// The values a stored cylinder takes from [tank], the file's: its
+  /// The values stored cylinder [row] takes from [tank], the file's: its
   /// pressures and gas mix, each left as stored where the file has none.
-  static DiveTanksCompanion _fileCylinderValues(Map<String, dynamic> tank) {
-    final startPressure = _asDouble(tank['startPressure']);
-    final endPressure = _asDouble(tank['endPressure']);
+  ///
+  /// [reported] is the same tank as parsed. A pressure it lacks was read from
+  /// the cylinder's readings (issue #6188), so it fills an empty one and
+  /// never replaces one the diver may have typed.
+  static DiveTanksCompanion _fileCylinderValues(
+    Map<String, dynamic> tank, {
+    required DiveTank row,
+    required Map<String, dynamic> reported,
+  }) {
+    double? pressure(String key, double? stored) =>
+        reported[key] == null && stored != null ? null : _asDouble(tank[key]);
+    final startPressure = pressure('startPressure', row.startPressure);
+    final endPressure = pressure('endPressure', row.endPressure);
     final gasMix = tank['gasMix'];
     return DiveTanksCompanion(
       startPressure: Value.absentIfNull(startPressure),

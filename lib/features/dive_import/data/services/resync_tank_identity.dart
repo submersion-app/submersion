@@ -22,7 +22,9 @@ String? parsedTankRoleName(Object? role) => switch (role) {
 /// is that tank may hold (issue #4665): the file's raw start (an import from
 /// before the pressure clean-up, issue #2441, stored it as it was), the
 /// deglitched one in [tanksData], and, for a file with an Avelo Hydrotank,
-/// the one the import stored while it took every tank for back gas.
+/// the one the import stored while it took every tank for back gas. A tank
+/// the file gives no start has none: the start the clean-up reads from its
+/// readings (issue #6188) says nothing about one the diver typed.
 ///
 /// [tanksData] are the file's tanks as resync writes them, deglitched with
 /// their own roles; [rawDiveData] is the file as parsed.
@@ -44,7 +46,10 @@ List<List<double?>> storedStartCandidates({
 
   return [
     for (var i = 0; i < tanksData.length; i++)
-      [startOf(rawTanks, i), startOf(tanksData, i), startOf(asImported, i)],
+      if (startOf(rawTanks, i) case final reported?)
+        [reported, startOf(tanksData, i), startOf(asImported, i)]
+      else
+        const [],
   ];
 }
 

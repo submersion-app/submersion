@@ -255,7 +255,9 @@ class ShearwaterDiveMapper {
   ///
   /// A tank is included when its transmitter is on, or when it records a
   /// pressure whatever the transmitter says (issue #6188). The rest are the
-  /// computer's unused slots.
+  /// computer's unused slots. A tank whose transmitter is not on carries
+  /// [transmitterOffKey] and comes after those that are, so it never shifts
+  /// the positions the raw log's tanks line up with.
   /// Pressures are converted from PSI to bar (rounded to int).
   static List<Map<String, dynamic>> mapTanks(ShearwaterRawDive rawDive) {
     final tankData =
@@ -263,6 +265,7 @@ class ShearwaterDiveMapper {
     if (tankData.isEmpty) return const [];
 
     final results = <Map<String, dynamic>>[];
+    final switchedOff = <Map<String, dynamic>>[];
 
     for (final raw in tankData) {
       final tank = raw as Map<String, dynamic>;
@@ -271,21 +274,23 @@ class ShearwaterDiveMapper {
       final start = _parsePsiPressure(tank['StartPressurePSI']);
       final end = _parsePsiPressure(tank['EndPressurePSI']);
       final hasPressure = (start ?? 0) > 0 || (end ?? 0) > 0;
-      if (transmitter?['IsOn'] != true && !hasPressure) continue;
+      final isOn = transmitter?['IsOn'] == true;
+      if (!isOn && !hasPressure) continue;
 
       final gasProfile = tank['GasProfile'] as Map<String, dynamic>?;
       final o2 = _toDouble(gasProfile?['O2Percent']) ?? 21.0;
       final he = _toDouble(gasProfile?['HePercent']) ?? 0.0;
 
-      results.add({
+      (isOn ? results : switchedOff).add({
         'gasMix': GasMix(o2: o2, he: he),
         'startPressure': start,
         'endPressure': end,
         'name': transmitter?['Name'] as String? ?? '',
+        if (!isOn) transmitterOffKey: true,
       });
     }
 
-    return results;
+    return [...results, ...switchedOff];
   }
 
   /// The identity a dive's site is filed under, or null when the dive says

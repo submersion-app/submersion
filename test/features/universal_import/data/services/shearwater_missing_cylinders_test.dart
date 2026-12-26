@@ -186,6 +186,42 @@ void main() {
     });
   });
 
+  group('a slot with typed pressures and its transmitter off', () {
+    for (final (name, serials) in [
+      ('with serials', [111, 222]),
+      ('without serials', [null, null]),
+    ]) {
+      test('takes no readings from the cylinders that logged, $name', () {
+        final dive = imported(
+          [
+            row(0, isOn: false, start: '2900', end: '2000'),
+            row(1, isOn: true, start: '2900', end: '1015'),
+            row(2, isOn: true, start: '2900', end: '1160'),
+          ],
+          parsed([
+            (start: 200, end: 70, serial: serials[0]),
+            (start: 200, end: 80, serial: serials[1]),
+          ]),
+        );
+
+        final tanks = tanksOf(dive);
+        expect(tanks.map((t) => t['name']), ['T2', 'T3', 'T1']);
+        expect(tanks.map((t) => t['transmitterSerial']), [
+          for (final s in serials) s?.toString(),
+          null,
+        ]);
+        final last =
+            (dive['profile'] as List<Map<String, dynamic>>)
+                    .last['allTankPressures']
+                as List<Map<String, dynamic>>;
+        expect(
+          {for (final r in last) r['tankIndex']: r['pressure']},
+          {0: 70.0, 1: 80.0},
+        );
+      });
+    }
+  });
+
   test('a listed cylinder without pressures takes them from its readings', () {
     final dive = imported([
       row(0, isOn: true),

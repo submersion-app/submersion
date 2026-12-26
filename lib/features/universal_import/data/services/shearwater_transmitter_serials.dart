@@ -6,6 +6,10 @@ import 'package:submersion/features/dive_log/domain/services/transmitter_serial.
 /// libdivecomputer's `DC_USAGE_HYDROTANK`, a fork extension.
 const int _hydrotankUsage = 4;
 
+/// The key a listed tank carries when the export records pressures for it but
+/// not a transmitter that is on, as one the diver typed (issue #6188).
+const transmitterOffKey = 'transmitterOff';
+
 /// [metaTanks] with the transmitter serial of the parsed tank each one pairs
 /// with (issue #4388): Shearwater Cloud's metadata names a dive's tanks but
 /// carries no serial, while libdivecomputer reads the serial off the raw log.
@@ -13,7 +17,8 @@ const int _hydrotankUsage = 4;
 /// Both lists run in slot order, and libdivecomputer leaves out a slot that
 /// never read a pressure. So when every metadata tank with a pressure lines
 /// up with the parsed tank at the same position, they pair in order, which
-/// settles two cylinders filled to the same pressure. Otherwise a tank pairs
+/// settles two cylinders filled to the same pressure. Failing that, the tanks
+/// whose transmitter is on are lined up on their own. Otherwise a tank pairs
 /// with the one parsed tank whose start pressure is within tolerance, and
 /// only when no other tank claims it. Anything less certain leaves the
 /// serial unset: a wrong serial would give the tank another cylinder's
@@ -46,19 +51,24 @@ List<Map<String, dynamic>> withTransmitterSerials(
     for (var i = 0; i < metaTanks.length; i++)
       if (startOf(metaTanks[i]) != null) i,
   ];
-  final inSlotOrder =
-      withPressure.length == candidates.length &&
+  bool inSlotOrder(List<int> positions) =>
+      positions.length == candidates.length &&
       [
-        for (var k = 0; k < withPressure.length; k++)
+        for (var k = 0; k < positions.length; k++)
           close(
-            startOf(metaTanks[withPressure[k]])!,
+            startOf(metaTanks[positions[k]])!,
             candidates[k].startPressureBar!,
           ),
       ].every((ok) => ok);
+  final switchedOn = [
+    for (final i in withPressure)
+      if (metaTanks[i][transmitterOffKey] != true) i,
+  ];
+  final lined = [withPressure, switchedOn].where(inSlotOrder).firstOrNull;
 
-  if (inSlotOrder) {
-    for (var k = 0; k < withPressure.length; k++) {
-      pairing[withPressure[k]] = k;
+  if (lined != null) {
+    for (var k = 0; k < lined.length; k++) {
+      pairing[lined[k]] = k;
     }
   } else {
     final claims = List<int>.filled(candidates.length, 0);
