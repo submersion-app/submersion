@@ -11340,166 +11340,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 dive waiting for your dive computer} other{{count} dives waiting for your dive computer}}'**
   String dashboard_waitingForDownload_title(int count);
 
-  /// No description provided for @decoCalculator_addToPlanner.
-  ///
-  /// In en, this message translates to:
-  /// **'Add to Planner'**
-  String get decoCalculator_addToPlanner;
-
-  /// No description provided for @decoCalculator_bottomTimeSemantics.
-  ///
-  /// In en, this message translates to:
-  /// **'Bottom time: {time} minutes'**
-  String decoCalculator_bottomTimeSemantics(Object time);
-
-  /// No description provided for @decoCalculator_createPlanTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Create a dive plan from current parameters'**
-  String get decoCalculator_createPlanTooltip;
-
-  /// No description provided for @decoCalculator_createdPlanSnackbar.
-  ///
-  /// In en, this message translates to:
-  /// **'Created plan: {depth}{depthSymbol} for {time}min on {gasMixName}'**
-  String decoCalculator_createdPlanSnackbar(
-    Object depth,
-    Object depthSymbol,
-    Object time,
-    Object gasMixName,
-  );
-
-  /// No description provided for @decoCalculator_customMixTrimix.
-  ///
-  /// In en, this message translates to:
-  /// **'Custom Mix (Trimix)'**
-  String get decoCalculator_customMixTrimix;
-
-  /// No description provided for @decoCalculator_depthSemantics.
-  ///
-  /// In en, this message translates to:
-  /// **'Depth: {depth} {depthSymbol}'**
-  String decoCalculator_depthSemantics(Object depth, Object depthSymbol);
-
   /// No description provided for @decoCalculator_diveParameters.
   ///
   /// In en, this message translates to:
   /// **'Dive Parameters'**
   String get decoCalculator_diveParameters;
-
-  /// No description provided for @decoCalculator_endCaution.
-  ///
-  /// In en, this message translates to:
-  /// **'Caution'**
-  String get decoCalculator_endCaution;
-
-  /// No description provided for @decoCalculator_endDanger.
-  ///
-  /// In en, this message translates to:
-  /// **'Danger'**
-  String get decoCalculator_endDanger;
-
-  /// No description provided for @decoCalculator_endSafe.
-  ///
-  /// In en, this message translates to:
-  /// **'Safe'**
-  String get decoCalculator_endSafe;
-
-  /// No description provided for @decoCalculator_field_bottomTime.
-  ///
-  /// In en, this message translates to:
-  /// **'Bottom Time'**
-  String get decoCalculator_field_bottomTime;
-
-  /// No description provided for @decoCalculator_field_depth.
-  ///
-  /// In en, this message translates to:
-  /// **'Depth'**
-  String get decoCalculator_field_depth;
-
-  /// No description provided for @decoCalculator_field_gasMix.
-  ///
-  /// In en, this message translates to:
-  /// **'Gas Mix'**
-  String get decoCalculator_field_gasMix;
-
-  /// No description provided for @decoCalculator_gasSafety.
-  ///
-  /// In en, this message translates to:
-  /// **'Gas Safety'**
-  String get decoCalculator_gasSafety;
-
-  /// No description provided for @decoCalculator_hideCustomMix.
-  ///
-  /// In en, this message translates to:
-  /// **'Hide Custom Mix'**
-  String get decoCalculator_hideCustomMix;
-
-  /// No description provided for @decoCalculator_hideCustomMixSemantics.
-  ///
-  /// In en, this message translates to:
-  /// **'Hide custom gas mix selector'**
-  String get decoCalculator_hideCustomMixSemantics;
-
-  /// No description provided for @decoCalculator_modExceeded.
-  ///
-  /// In en, this message translates to:
-  /// **'MOD Exceeded'**
-  String get decoCalculator_modExceeded;
-
-  /// No description provided for @decoCalculator_modSafe.
-  ///
-  /// In en, this message translates to:
-  /// **'MOD Safe'**
-  String get decoCalculator_modSafe;
-
-  /// No description provided for @decoCalculator_ppO2Caution.
-  ///
-  /// In en, this message translates to:
-  /// **'ppO2 Caution'**
-  String get decoCalculator_ppO2Caution;
-
-  /// No description provided for @decoCalculator_ppO2Danger.
-  ///
-  /// In en, this message translates to:
-  /// **'ppO2 Danger'**
-  String get decoCalculator_ppO2Danger;
-
-  /// No description provided for @decoCalculator_ppO2Hypoxic.
-  ///
-  /// In en, this message translates to:
-  /// **'ppO2 Hypoxic'**
-  String get decoCalculator_ppO2Hypoxic;
-
-  /// No description provided for @decoCalculator_ppO2Safe.
-  ///
-  /// In en, this message translates to:
-  /// **'ppO2 Safe'**
-  String get decoCalculator_ppO2Safe;
-
-  /// No description provided for @decoCalculator_resetToDefaults.
-  ///
-  /// In en, this message translates to:
-  /// **'Reset to defaults'**
-  String get decoCalculator_resetToDefaults;
-
-  /// No description provided for @decoCalculator_showCustomMixSemantics.
-  ///
-  /// In en, this message translates to:
-  /// **'Show custom gas mix selector'**
-  String get decoCalculator_showCustomMixSemantics;
-
-  /// No description provided for @decoCalculator_timeValueMin.
-  ///
-  /// In en, this message translates to:
-  /// **'{time} min'**
-  String decoCalculator_timeValueMin(Object time);
-
-  /// No description provided for @decoCalculator_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Deco Calculator'**
-  String get decoCalculator_title;
 
   /// No description provided for @decoCalculator_waterType.
   ///
@@ -11512,12 +11357,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Custom'**
   String get decoCalculator_waterType_custom;
-
-  /// No description provided for @decoCalculator_waterType_standard.
-  ///
-  /// In en, this message translates to:
-  /// **'Standard'**
-  String get decoCalculator_waterType_standard;
 
   /// No description provided for @diveCenters_accessibility_markerLabel.
   ///
@@ -13292,18 +13131,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Slow'**
   String get diveLog_deco_tissueSlow;
-
-  /// No description provided for @diveLog_deco_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Deco Status'**
-  String get diveLog_deco_title;
-
-  /// No description provided for @diveLog_deco_totalDecoTime.
-  ///
-  /// In en, this message translates to:
-  /// **'Total: {time}'**
-  String diveLog_deco_totalDecoTime(Object time);
 
   /// No description provided for @diveLog_deco_withheld_ccr.
   ///
@@ -40116,18 +39943,6 @@ abstract class AppLocalizations {
   /// **'Planning'**
   String get planning_appBar_title;
 
-  /// No description provided for @planning_card_decoCalculator_subtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Plan dives with decompression stops'**
-  String get planning_card_decoCalculator_subtitle;
-
-  /// No description provided for @planning_card_decoCalculator_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Deco Calculator'**
-  String get planning_card_decoCalculator_title;
-
   /// No description provided for @planning_card_divePlanner_subtitle.
   ///
   /// In en, this message translates to:
@@ -43575,12 +43390,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Offline maps'**
   String get navShortcut_offlineMaps;
-
-  /// Short nav bar label for the Deco Calculator shortcut; must fit one bottom-bar slot.
-  ///
-  /// In en, this message translates to:
-  /// **'Deco'**
-  String get navShortcut_short_deco;
 
   /// Short nav bar label for the Gas Calculators shortcut; must fit one bottom-bar slot.
   ///
@@ -114503,18 +114312,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter what is already in the cylinder and the target mix. The last step of every blend is analyzing the finished mix.'**
   String get info_calculators_blender_howToUse;
-
-  /// No description provided for @info_decoCalculator_summary.
-  ///
-  /// In en, this message translates to:
-  /// **'A single-level dive run through the Buhlmann ZHL-16C model, showing its gas limits, stops and tissue loading.'**
-  String get info_decoCalculator_summary;
-
-  /// No description provided for @info_decoCalculator_howToUse.
-  ///
-  /// In en, this message translates to:
-  /// **'Set the depth, the time, the gas and the water conditions. The gas limits, the stops and the tissue chart update as each value changes. The time counts from leaving the surface, so the descent at the planner\'s descent rate is part of it.'**
-  String get info_decoCalculator_howToUse;
 
   /// No description provided for @info_surfaceIntervalTool_summary.
   ///

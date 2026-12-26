@@ -58,7 +58,7 @@ class NavDestination {
   final List<String> extraMatchPaths;
 
   /// A desktop master-detail selection that shows this destination's page,
-  /// such as `/planning?tool=deco-calculator`.
+  /// such as `/planning?tool=weight-calculator`.
   final NavSelectionMatch? selection;
 
   /// Whether a device with [DeviceCapabilities] offers this destination at
@@ -77,9 +77,9 @@ class NavDestination {
 /// A location shape that selects one item inside a master-detail page: the
 /// page's [path] with [queryKey] set to [queryValue].
 ///
-/// `/planning?tool=deco-calculator` is the Deco calculator in the Planning
-/// detail pane, so a Deco shortcut owns that location even though its path
-/// is Planning's.
+/// `/planning?tool=weight-calculator` is the Weight Calculator in the
+/// Planning detail pane, so a Weight Calculator shortcut owns that location
+/// even though its path is Planning's.
 class NavSelectionMatch {
   const NavSelectionMatch({
     required this.path,
@@ -291,6 +291,10 @@ final List<String> kDefaultPrimaryIds = List.unmodifiable(
 ///   position. A shortcut this build does not know is dropped, and a missing
 ///   one is never appended: shortcuts are the diver's additions, not part of
 ///   the guaranteed set.
+/// - A shortcut whose page was removed is read as the one that took over
+///   ([kRetiredNavShortcutIds]), in the same position, unless this build
+///   still knows it. If the replacement is stored too, the later of the two
+///   is dropped as a duplicate.
 ///
 /// Values written before the order was widened held only the three phone
 /// bottom-bar slots. Those normalize to the front, so an upgrading user keeps
@@ -303,7 +307,10 @@ List<String> normalizeNavOrder({
   Iterable<String> shortcutOrderIds = const [],
 }) {
   final result = <String>[];
-  for (final storedId in stored) {
+  for (final rawId in stored) {
+    final storedId = shortcutOrderIds.contains(rawId)
+        ? rawId
+        : replacementForRetiredShortcutOrderId(rawId) ?? rawId;
     if (shortcutOrderIds.contains(storedId)) {
       if (!result.contains(storedId)) result.add(storedId);
       continue;

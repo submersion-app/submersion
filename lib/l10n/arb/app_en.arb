@@ -4572,35 +4572,9 @@
       }
     }
   },
-  "decoCalculator_addToPlanner": "Add to Planner",
-  "decoCalculator_bottomTimeSemantics": "Bottom time: {time} minutes",
-  "decoCalculator_createPlanTooltip": "Create a dive plan from current parameters",
-  "decoCalculator_createdPlanSnackbar": "Created plan: {depth}{depthSymbol} for {time}min on {gasMixName}",
-  "decoCalculator_customMixTrimix": "Custom Mix (Trimix)",
-  "decoCalculator_depthSemantics": "Depth: {depth} {depthSymbol}",
   "decoCalculator_diveParameters": "Dive Parameters",
-  "decoCalculator_endCaution": "Caution",
-  "decoCalculator_endDanger": "Danger",
-  "decoCalculator_endSafe": "Safe",
-  "decoCalculator_field_bottomTime": "Bottom Time",
-  "decoCalculator_field_depth": "Depth",
-  "decoCalculator_field_gasMix": "Gas Mix",
-  "decoCalculator_gasSafety": "Gas Safety",
-  "decoCalculator_hideCustomMix": "Hide Custom Mix",
-  "decoCalculator_hideCustomMixSemantics": "Hide custom gas mix selector",
-  "decoCalculator_modExceeded": "MOD Exceeded",
-  "decoCalculator_modSafe": "MOD Safe",
-  "decoCalculator_ppO2Caution": "ppO2 Caution",
-  "decoCalculator_ppO2Danger": "ppO2 Danger",
-  "decoCalculator_ppO2Hypoxic": "ppO2 Hypoxic",
-  "decoCalculator_ppO2Safe": "ppO2 Safe",
-  "decoCalculator_resetToDefaults": "Reset to defaults",
-  "decoCalculator_showCustomMixSemantics": "Show custom gas mix selector",
-  "decoCalculator_timeValueMin": "{time} min",
-  "decoCalculator_title": "Deco Calculator",
   "decoCalculator_waterType": "Water type",
   "decoCalculator_waterType_custom": "Custom",
-  "decoCalculator_waterType_standard": "Standard",
   "diveCenters_accessibility_markerLabel": "Dive center: {name}",
   "diveCenters_accessibility_selected": "selected",
   "diveCenters_accessibility_viewDetails": "View details for {name}",
@@ -5143,8 +5117,6 @@
   },
   "diveLog_deco_tissueFast": "Fast",
   "diveLog_deco_tissueSlow": "Slow",
-  "diveLog_deco_title": "Deco Status",
-  "diveLog_deco_totalDecoTime": "Total: {time}",
   "diveLog_deco_withheld_ccr": "This rebreather dive has no recorded setpoint or loop ppO2, so its tissue loading, NDL and decompression cannot be calculated. Add the setpoint when editing the dive to calculate them.",
   "diveLog_deco_withheld_scr": "This semi-closed rebreather dive has no measured loop ppO2, so its tissue loading, NDL and decompression cannot be calculated.",
   "diveLog_delete_cancel": "Cancel",
@@ -7322,13 +7294,6 @@
   "@diveLog_deco_gf_tooltipRecordedAlgorithm": {
     "placeholders": {
       "algorithm": {
-        "type": "Object"
-      }
-    }
-  },
-  "@diveLog_deco_totalDecoTime": {
-    "placeholders": {
-      "time": {
         "type": "Object"
       }
     }
@@ -16602,8 +16567,6 @@
   "plannerCanvas_turnRule_sixths": "Sixths",
   "plannerCanvas_turnRule_thirds": "Thirds",
   "planning_appBar_title": "Planning",
-  "planning_card_decoCalculator_subtitle": "Plan dives with decompression stops",
-  "planning_card_decoCalculator_title": "Deco Calculator",
   "planning_card_divePlanner_subtitle": "Create multi-level dive plans",
   "planning_card_divePlanner_title": "Dive Planner",
   "planning_card_gasCalculators_subtitle": "Depth limits, mixes, gas use and blending",
@@ -17721,10 +17684,6 @@
   "navShortcut_offlineMaps": "Offline maps",
   "@navShortcut_offlineMaps": {
     "description": "Nav shortcut label for the offline maps settings page."
-  },
-  "navShortcut_short_deco": "Deco",
-  "@navShortcut_short_deco": {
-    "description": "Short nav bar label for the Deco Calculator shortcut; must fit one bottom-bar slot."
   },
   "navShortcut_short_gasCalculators": "Gas calcs",
   "@navShortcut_short_gasCalculators": {
@@ -25565,32 +25524,6 @@
   "weather_wmo_snowShowers": "Snow showers",
   "weather_wmo_thunderstorm": "Thunderstorm",
   "weather_wmo_thunderstormHail": "Thunderstorm with hail",
-  "@decoCalculator_createdPlanSnackbar": {
-    "placeholders": {
-      "depth": {
-        "type": "Object"
-      },
-      "depthSymbol": {
-        "type": "Object"
-      },
-      "time": {
-        "type": "Object"
-      },
-      "gasMixName": {
-        "type": "Object"
-      }
-    }
-  },
-  "@decoCalculator_depthSemantics": {
-    "placeholders": {
-      "depth": {
-        "type": "Object"
-      },
-      "depthSymbol": {
-        "type": "Object"
-      }
-    }
-  },
   "@diveLog_detail_collapsed_atTime": {
     "placeholders": {
       "timestamp": {
@@ -42929,8 +42862,6 @@
   "info_calculators_blender_summary": "A partial-pressure blend: the fill gases to add, in order, to reach the target mix.",
   "info_calculators_blender_background": "Each gas is added up to the pressure shown and the cylinder is left to settle before the next. Fill gases and their order are configurable, so the last gas can be EAN32 instead of air.",
   "info_calculators_blender_howToUse": "Enter what is already in the cylinder and the target mix. The last step of every blend is analyzing the finished mix.",
-  "info_decoCalculator_summary": "A single-level dive run through the Buhlmann ZHL-16C model, showing its gas limits, stops and tissue loading.",
-  "info_decoCalculator_howToUse": "Set the depth, the time, the gas and the water conditions. The gas limits, the stops and the tissue chart update as each value changes. The time counts from leaving the surface, so the descent at the planner's descent rate is part of it.",
   "info_surfaceIntervalTool_summary": "Whether a second dive fits within no-stop limits after a surface interval, from the tissue loading carried over from the first dive.",
   "info_surfaceIntervalTool_background": "The model's 16 compartments release gas during the interval, fast ones within minutes and slow ones over hours. The leading compartment is the most loaded one and usually sets the NDL.",
   "info_surfaceIntervalTool_howToUse": "Set the first dive, the second dive and the surface interval. The result shows the minimum interval and the NDL for the second dive.",

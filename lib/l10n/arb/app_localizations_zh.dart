@@ -6939,104 +6939,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get decoCalculator_addToPlanner => '添加到计划';
-
-  @override
-  String decoCalculator_bottomTimeSemantics(Object time) {
-    return '底部时间：$time 分钟';
-  }
-
-  @override
-  String get decoCalculator_createPlanTooltip => '根据当前参数创建潜水计划';
-
-  @override
-  String decoCalculator_createdPlanSnackbar(
-    Object depth,
-    Object depthSymbol,
-    Object time,
-    Object gasMixName,
-  ) {
-    return '已创建计划：$depth$depthSymbol，$time分钟，使用 $gasMixName';
-  }
-
-  @override
-  String get decoCalculator_customMixTrimix => '自定义混合气（三混气）';
-
-  @override
-  String decoCalculator_depthSemantics(Object depth, Object depthSymbol) {
-    return '深度: $depth $depthSymbol';
-  }
-
-  @override
   String get decoCalculator_diveParameters => '潜水参数';
-
-  @override
-  String get decoCalculator_endCaution => '注意';
-
-  @override
-  String get decoCalculator_endDanger => '危险';
-
-  @override
-  String get decoCalculator_endSafe => '安全';
-
-  @override
-  String get decoCalculator_field_bottomTime => '底部时间';
-
-  @override
-  String get decoCalculator_field_depth => '深度';
-
-  @override
-  String get decoCalculator_field_gasMix => '气体混合';
-
-  @override
-  String get decoCalculator_gasSafety => '气体安全';
-
-  @override
-  String get decoCalculator_hideCustomMix => '隐藏自定义混合气';
-
-  @override
-  String get decoCalculator_hideCustomMixSemantics => '隐藏自定义混合气选择器';
-
-  @override
-  String get decoCalculator_modExceeded => '超过最大作业深度';
-
-  @override
-  String get decoCalculator_modSafe => '最大作业深度安全';
-
-  @override
-  String get decoCalculator_ppO2Caution => '氧分压注意';
-
-  @override
-  String get decoCalculator_ppO2Danger => '氧分压危险';
-
-  @override
-  String get decoCalculator_ppO2Hypoxic => '氧分压低氧';
-
-  @override
-  String get decoCalculator_ppO2Safe => '氧分压安全';
-
-  @override
-  String get decoCalculator_resetToDefaults => '重置为默认值';
-
-  @override
-  String get decoCalculator_showCustomMixSemantics => '显示自定义混合气选择器';
-
-  @override
-  String decoCalculator_timeValueMin(Object time) {
-    return '$time 分钟';
-  }
-
-  @override
-  String get decoCalculator_title => '减压计算器';
 
   @override
   String get decoCalculator_waterType => '水体类型';
 
   @override
   String get decoCalculator_waterType_custom => '自定义';
-
-  @override
-  String get decoCalculator_waterType_standard => '标准';
 
   @override
   String diveCenters_accessibility_markerLabel(Object name) {
@@ -8116,14 +8025,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveLog_deco_tissueSlow => '慢速';
-
-  @override
-  String get diveLog_deco_title => '减压状态';
-
-  @override
-  String diveLog_deco_totalDecoTime(Object time) {
-    return '总计：$time';
-  }
 
   @override
   String get diveLog_deco_withheld_ccr =>
@@ -24359,12 +24260,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get planning_appBar_title => '计划';
 
   @override
-  String get planning_card_decoCalculator_subtitle => '规划需要减压停留的潜水';
-
-  @override
-  String get planning_card_decoCalculator_title => '减压计算器';
-
-  @override
   String get planning_card_divePlanner_subtitle => '创建多层潜水计划';
 
   @override
@@ -26367,9 +26262,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get navShortcut_offlineMaps => '离线地图';
-
-  @override
-  String get navShortcut_short_deco => '减压';
 
   @override
   String get navShortcut_short_gasCalculators => '气体计算';
@@ -69068,14 +68960,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get info_calculators_blender_howToUse =>
       '输入气瓶中已有的气体和目标混合气。每次混气的最后一步都是分析最终混合气。';
-
-  @override
-  String get info_decoCalculator_summary =>
-      '以 Buhlmann ZHL-16C 模型计算的单一深度潜水，显示其气体限值、停留和组织负荷。';
-
-  @override
-  String get info_decoCalculator_howToUse =>
-      '设置深度、时间、气体和水况。每次修改后，气体限值、停留和组织图都会更新。时间从离开水面时开始计算，因此按计划器下降速率进行的下降也包含在内。';
 
   @override
   String get info_surfaceIntervalTool_summary =>

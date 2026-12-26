@@ -7332,109 +7332,13 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get decoCalculator_addToPlanner => 'Zum Planer hinzufügen';
-
-  @override
-  String decoCalculator_bottomTimeSemantics(Object time) {
-    return 'Grundzeit: $time Minuten';
-  }
-
-  @override
-  String get decoCalculator_createPlanTooltip =>
-      'Tauchplan aus aktuellen Parametern erstellen';
-
-  @override
-  String decoCalculator_createdPlanSnackbar(
-    Object depth,
-    Object depthSymbol,
-    Object time,
-    Object gasMixName,
-  ) {
-    return 'Plan erstellt: $depth$depthSymbol für ${time}min mit $gasMixName';
-  }
-
-  @override
-  String get decoCalculator_customMixTrimix =>
-      'Benutzerdefiniertes Gemisch (Trimix)';
-
-  @override
-  String decoCalculator_depthSemantics(Object depth, Object depthSymbol) {
-    return 'Tiefe: $depth $depthSymbol';
-  }
-
-  @override
   String get decoCalculator_diveParameters => 'Tauchparameter';
-
-  @override
-  String get decoCalculator_endCaution => 'Vorsicht';
-
-  @override
-  String get decoCalculator_endDanger => 'Gefahr';
-
-  @override
-  String get decoCalculator_endSafe => 'Sicher';
-
-  @override
-  String get decoCalculator_field_bottomTime => 'Grundzeit';
-
-  @override
-  String get decoCalculator_field_depth => 'Tiefe';
-
-  @override
-  String get decoCalculator_field_gasMix => 'Gasgemisch';
-
-  @override
-  String get decoCalculator_gasSafety => 'Gassicherheit';
-
-  @override
-  String get decoCalculator_hideCustomMix =>
-      'Benutzerdefiniertes Gemisch ausblenden';
-
-  @override
-  String get decoCalculator_hideCustomMixSemantics =>
-      'Benutzerdefinierte Gasgemischauswahl ausblenden';
-
-  @override
-  String get decoCalculator_modExceeded => 'MOD überschritten';
-
-  @override
-  String get decoCalculator_modSafe => 'MOD sicher';
-
-  @override
-  String get decoCalculator_ppO2Caution => 'ppO2 Vorsicht';
-
-  @override
-  String get decoCalculator_ppO2Danger => 'ppO2 Gefahr';
-
-  @override
-  String get decoCalculator_ppO2Hypoxic => 'ppO2 Hypoxisch';
-
-  @override
-  String get decoCalculator_ppO2Safe => 'ppO2 sicher';
-
-  @override
-  String get decoCalculator_resetToDefaults => 'Auf Standardwerte zurücksetzen';
-
-  @override
-  String get decoCalculator_showCustomMixSemantics =>
-      'Benutzerdefinierte Gasgemischauswahl anzeigen';
-
-  @override
-  String decoCalculator_timeValueMin(Object time) {
-    return '$time min';
-  }
-
-  @override
-  String get decoCalculator_title => 'Deko-Rechner';
 
   @override
   String get decoCalculator_waterType => 'Wassertyp';
 
   @override
   String get decoCalculator_waterType_custom => 'Benutzerdefiniert';
-
-  @override
-  String get decoCalculator_waterType_standard => 'Standard';
 
   @override
   String diveCenters_accessibility_markerLabel(Object name) {
@@ -8561,14 +8465,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diveLog_deco_tissueSlow => 'Langsam';
-
-  @override
-  String get diveLog_deco_title => 'Dekostatus';
-
-  @override
-  String diveLog_deco_totalDecoTime(Object time) {
-    return 'Gesamt: $time';
-  }
 
   @override
   String get diveLog_deco_withheld_ccr =>
@@ -25659,13 +25555,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get planning_appBar_title => 'Planung';
 
   @override
-  String get planning_card_decoCalculator_subtitle =>
-      'Tauchgänge mit Dekostopps planen';
-
-  @override
-  String get planning_card_decoCalculator_title => 'Deko-Rechner';
-
-  @override
   String get planning_card_divePlanner_subtitle =>
       'Mehrstufige Tauchpläne erstellen';
 
@@ -27817,9 +27706,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get navShortcut_offlineMaps => 'Offline-Karten';
-
-  @override
-  String get navShortcut_short_deco => 'Deko';
 
   @override
   String get navShortcut_short_gasCalculators => 'Gasrechner';
@@ -73513,14 +73399,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get info_calculators_blender_howToUse =>
       'Eingeben, was bereits in der Flasche ist, und das Zielgemisch. Der letzte Schritt jeder Mischung ist die Analyse des fertigen Gemischs.';
-
-  @override
-  String get info_decoCalculator_summary =>
-      'Ein Tauchgang auf einer Tiefe, durch das Buhlmann-Modell ZHL-16C gerechnet, mit Gasgrenzen, Stopps und Gewebebeladung.';
-
-  @override
-  String get info_decoCalculator_howToUse =>
-      'Tiefe, Zeit, Gas und Wasserbedingungen festlegen. Gasgrenzen, Stopps und Gewebediagramm aktualisieren sich bei jeder Änderung. Die Zeit zählt ab dem Verlassen der Oberfläche, der Abstieg mit der Abstiegsrate des Planers gehört also dazu.';
 
   @override
   String get info_surfaceIntervalTool_summary =>

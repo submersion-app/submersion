@@ -17,8 +17,7 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// whether a bar still holds load left over from diving. The red line is the
 /// surface M-value (100%).
 ///
-/// Used by the tissue loading card and the deco calculator's panel, so both
-/// draw, label and explain the same chart.
+/// Used by the tissue loading card.
 class TissuePressureBarChart extends StatefulWidget {
   final DecoStatus status;
 
@@ -31,14 +30,11 @@ class TissuePressureBarChart extends StatefulWidget {
   final int? leadingIndex;
 
   /// Called with a compartment's index when it is hovered or tapped; null
-  /// when the host has nothing to follow the hover (deco calculator).
+  /// when the host has nothing to follow the hover.
   final ValueChanged<int>? onCompartmentHover;
 
   /// Called when the pointer leaves the chart.
   final VoidCallback? onHoverExit;
-
-  /// Height of the bars' area.
-  final double chartHeight;
 
   const TissuePressureBarChart({
     super.key,
@@ -47,10 +43,12 @@ class TissuePressureBarChart extends StatefulWidget {
     this.leadingIndex,
     this.onCompartmentHover,
     this.onHoverExit,
-    this.chartHeight = 50.0,
   });
 
   static const double maxLoadingPercent = 120.0;
+
+  /// Height of the bars' area.
+  static const double barAreaHeight = 50.0;
 
   /// Height of the surface level marker drawn across each bar.
   static const double markerHeight = 2.0;
@@ -125,7 +123,7 @@ class _TissuePressureBarChartState extends State<TissuePressureBarChart> {
   @override
   Widget build(BuildContext context) {
     final status = widget.status;
-    final chartHeight = widget.chartHeight;
+    const chartHeight = TissuePressureBarChart.barAreaHeight;
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final l10n = context.l10n;

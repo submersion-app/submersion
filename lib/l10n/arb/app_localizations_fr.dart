@@ -7345,108 +7345,13 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get decoCalculator_addToPlanner => 'Ajouter au planificateur';
-
-  @override
-  String decoCalculator_bottomTimeSemantics(Object time) {
-    return 'Temps au fond : $time minutes';
-  }
-
-  @override
-  String get decoCalculator_createPlanTooltip =>
-      'Créer un plan de plongée à partir des paramètres actuels';
-
-  @override
-  String decoCalculator_createdPlanSnackbar(
-    Object depth,
-    Object depthSymbol,
-    Object time,
-    Object gasMixName,
-  ) {
-    return 'Plan créé : $depth$depthSymbol pendant ${time}min sur $gasMixName';
-  }
-
-  @override
-  String get decoCalculator_customMixTrimix => 'Mélange personnalisé (Trimix)';
-
-  @override
-  String decoCalculator_depthSemantics(Object depth, Object depthSymbol) {
-    return 'Profondeur : $depth $depthSymbol';
-  }
-
-  @override
   String get decoCalculator_diveParameters => 'Paramètres de plongée';
-
-  @override
-  String get decoCalculator_endCaution => 'Attention';
-
-  @override
-  String get decoCalculator_endDanger => 'Danger';
-
-  @override
-  String get decoCalculator_endSafe => 'Sûr';
-
-  @override
-  String get decoCalculator_field_bottomTime => 'Temps au fond';
-
-  @override
-  String get decoCalculator_field_depth => 'Profondeur';
-
-  @override
-  String get decoCalculator_field_gasMix => 'Mélange gazeux';
-
-  @override
-  String get decoCalculator_gasSafety => 'Sécurité du gaz';
-
-  @override
-  String get decoCalculator_hideCustomMix => 'Masquer le mélange personnalisé';
-
-  @override
-  String get decoCalculator_hideCustomMixSemantics =>
-      'Masquer le sélecteur de mélange gazeux personnalisé';
-
-  @override
-  String get decoCalculator_modExceeded => 'MOD dépassée';
-
-  @override
-  String get decoCalculator_modSafe => 'MOD sûre';
-
-  @override
-  String get decoCalculator_ppO2Caution => 'ppO2 attention';
-
-  @override
-  String get decoCalculator_ppO2Danger => 'ppO2 danger';
-
-  @override
-  String get decoCalculator_ppO2Hypoxic => 'ppO2 hypoxique';
-
-  @override
-  String get decoCalculator_ppO2Safe => 'ppO2 sûr';
-
-  @override
-  String get decoCalculator_resetToDefaults =>
-      'Réinitialiser aux valeurs par défaut';
-
-  @override
-  String get decoCalculator_showCustomMixSemantics =>
-      'Afficher le sélecteur de mélange gazeux personnalisé';
-
-  @override
-  String decoCalculator_timeValueMin(Object time) {
-    return '$time min';
-  }
-
-  @override
-  String get decoCalculator_title => 'Calculateur de décompression';
 
   @override
   String get decoCalculator_waterType => 'Type d\'eau';
 
   @override
   String get decoCalculator_waterType_custom => 'Personnalisé';
-
-  @override
-  String get decoCalculator_waterType_standard => 'Standard';
 
   @override
   String diveCenters_accessibility_markerLabel(Object name) {
@@ -8580,14 +8485,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get diveLog_deco_tissueSlow => 'Lent';
-
-  @override
-  String get diveLog_deco_title => 'Statut déco';
-
-  @override
-  String diveLog_deco_totalDecoTime(Object time) {
-    return 'Total : $time';
-  }
 
   @override
   String get diveLog_deco_withheld_ccr =>
@@ -25747,13 +25644,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get planning_appBar_title => 'Planification';
 
   @override
-  String get planning_card_decoCalculator_subtitle =>
-      'Planifiez des plongées avec paliers de décompression';
-
-  @override
-  String get planning_card_decoCalculator_title => 'Calculateur déco';
-
-  @override
   String get planning_card_divePlanner_subtitle =>
       'Créez des plans de plongée multi-niveaux';
 
@@ -27914,9 +27804,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get navShortcut_offlineMaps => 'Cartes hors ligne';
-
-  @override
-  String get navShortcut_short_deco => 'Déco';
 
   @override
   String get navShortcut_short_gasCalculators => 'Calc. gaz';
@@ -73811,14 +73698,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get info_calculators_blender_howToUse =>
       'Saisissez ce qui est déjà dans le bloc et le mélange cible. La dernière étape de tout mélange est l\'analyse du mélange obtenu.';
-
-  @override
-  String get info_decoCalculator_summary =>
-      'Une plongée à un seul palier passée dans le modèle Buhlmann ZHL-16C, avec ses limites de gaz, ses paliers et la charge tissulaire.';
-
-  @override
-  String get info_decoCalculator_howToUse =>
-      'Réglez la profondeur, la durée, le gaz et les conditions de l\'eau. Les limites du gaz, les paliers et le graphique des tissus se mettent à jour à chaque changement. La durée compte depuis le départ de la surface : la descente, à la vitesse de descente du planificateur, en fait partie.';
 
   @override
   String get info_surfaceIntervalTool_summary =>
