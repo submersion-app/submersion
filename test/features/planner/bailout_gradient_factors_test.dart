@@ -13,6 +13,7 @@ import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/domain/services/bailout_solver.dart';
 import 'package:submersion/features/planner/domain/services/dive_plan_state_mapper.dart';
+import 'package:submersion/features/planner/domain/services/max_segment_duration.dart';
 import 'package:submersion/features/planner/domain/services/plan_engine.dart';
 import 'package:submersion/features/planner/domain/services/plan_setting_groups.dart';
 import 'package:submersion/features/planner/domain/services/tissue_seed.dart';
@@ -253,5 +254,17 @@ void main() {
       final reset = applyGroup(PlanSettingGroup.deco, from: to, to: applied);
       expect((reset.bailoutGfLow, reset.bailoutGfHigh), (null, null));
     });
+  });
+
+  test('the suggested bottom time allows for the bailout at its own GF', () {
+    MaxSegmentDuration longest(domain.DivePlan plan) =>
+        const MaxSegmentDurationSolver().solve(plan, segmentId: 'bottom');
+    final same = longest(_plan());
+    final own = longest(_plan(bailoutGfLow: 100, bailoutGfHigh: 100));
+
+    // The bailout's reserve is what ends both, so its schedule decides.
+    expect(same.limit?.limit, SegmentGasLimit.bailoutReserve);
+    expect(own.limit?.limit, SegmentGasLimit.bailoutReserve);
+    expect(own.maxMinutes, greaterThan(same.maxMinutes!));
   });
 }
