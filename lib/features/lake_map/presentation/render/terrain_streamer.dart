@@ -18,6 +18,7 @@ import 'package:submersion/features/lake_map/domain/terrain/tile_geometry.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_mesh.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_mesh_pool.dart';
 import 'package:submersion/features/lake_map/presentation/render/archive_tile_decoder.dart';
+import 'package:submersion/features/lake_map/presentation/render/frame_demand.dart';
 
 const _log = LoggerService('lakeTerrain');
 
@@ -282,6 +283,18 @@ class TerrainStreamer {
     wantsImagery: _wantsImagery,
   );
 
+  /// When a tile of the view, or its imagery, that could not be fetched is
+  /// to be asked for again; null when none waits. A view that stopped
+  /// drawing has to go on then, since [update] is what asks.
+  DateTime? get nextRetry => firstAfter(_updatedAt, [
+    for (final id in _wanted) _failed[id]?.retryAt,
+    if (_wantsImagery)
+      for (final id in _render) _imageryRetryAt[id],
+  ]);
+
+  /// The time of the last [update], which asked for what was due by then.
+  DateTime _updatedAt = DateTime.now();
+
   /// The budget made the detail coarser than asked for.
   bool get limiting => _limiting;
 
@@ -307,6 +320,7 @@ class TerrainStreamer {
     required double fovY,
   }) {
     if (_disposed) return;
+    final now = _updatedAt = DateTime.now();
     final at = Vec3(eye.x, eye.y, eye.z);
     final selection = selector.select(
       eye: at,
@@ -327,10 +341,9 @@ class TerrainStreamer {
       entry.value.node?.visible = shown;
       entry.value.water?.visible = _waterVisible(entry.key);
     }
-    if (_wantsImagery) _requestImagery();
+    if (_wantsImagery) _requestImagery(now);
 
     if (_live.length >= selector.maxLive) return;
-    final now = DateTime.now();
     for (final id in selector.missing(
       selection,
       at,
@@ -368,8 +381,7 @@ class TerrainStreamer {
 
   /// Drawn tiles still without their imagery (the surface mode changed, or
   /// the map tile failed earlier) ask for it, a few at a time.
-  void _requestImagery() {
-    final now = DateTime.now();
+  void _requestImagery(DateTime now) {
     for (final id in _render) {
       if (_imageryInFlight.length >= maxInFlight) return;
       final live = _live[id];

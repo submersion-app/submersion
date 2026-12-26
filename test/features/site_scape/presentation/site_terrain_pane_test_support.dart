@@ -18,6 +18,7 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_feature.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_feature_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/site_scape/presentation/site_terrain_pane.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -27,6 +28,11 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 /// importing the other) because these are test-only helpers, not
 /// production code with a natural single owner.
 typedef Override = riverpod.Override;
+
+/// No site lies in a lake of the lake pack, so the views show the seascape.
+/// Every native build offers the lake map, and without an answer to this the
+/// pane waits for one instead of showing its terrain.
+final Override noLake = siteLakeProvider.overrideWith((ref, id) => null);
 
 class TestSettingsNotifier extends StateNotifier<AppSettings>
     implements SettingsNotifier {
@@ -145,12 +151,15 @@ Widget page(
   List<Widget> leadingActions = const [],
   Locale locale = const Locale('en'),
   LakePackCheck lakePack = LakePackCheck.idle,
+  // Set when [extraOverrides] says which lake the site lies in.
+  bool ownLake = false,
 }) => ProviderScope(
   overrides: [
     settingsProvider.overrideWith((ref) => TestSettingsNotifier(settings)),
     siteSeascapeProvider.overrideWith((ref, id) async => state),
     lakePackPendingProvider.overrideWithValue(lakePack),
     siteFeaturesProvider('site-1').overrideWith((ref) async => features),
+    if (!ownLake) noLake,
     ...extraOverrides,
   ],
   child: MaterialApp(

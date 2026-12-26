@@ -17,6 +17,8 @@ import 'package:submersion/features/settings/presentation/providers/debug_log_pr
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../features/lake_map/presentation/lake_map_fixtures.dart'
+    show lakeCoverage;
 import 'fake_hosts.dart';
 import 'fake_path_provider.dart';
 import 'global_test_defaults.dart';
@@ -112,6 +114,8 @@ Future<void> withViewOnlyApp(
     overrides: [
       sharedPreferencesProvider.overrideWithValue(prefs),
       deviceCapabilitiesProvider.overrideWithValue(DeviceCapabilities.web),
+      // As in a browser, which has no lake pack.
+      lakeCoverage(null),
       logFileServiceProvider.overrideWithValue(
         LogFileService(logDirectory: Directory.systemTemp.path),
       ),
