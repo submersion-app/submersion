@@ -26,6 +26,7 @@ import 'package:submersion/features/species_id/data/services/transient_download_
 import 'package:submersion/features/species_id/data/services/transient_downloads.dart';
 import 'package:submersion/features/species_id/data/services/video_identification_scan.dart';
 import 'package:submersion/features/species_id/domain/entities/dive_species_run_state.dart';
+import 'package:submersion/features/species_id/presentation/providers/original_scan_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 
 /// A video's file for a Find species run (issue #4727): resolved the way
@@ -36,8 +37,12 @@ Future<VideoFileReader?> runVideoFileOf(Ref ref, MediaItem item) async {
   final path = await ref.read(resolvedFilePathProvider(item).future);
   if (path == null) return null;
   final access = ref.read(videoFileAccessProvider);
-  return <T>(Future<T> Function(String path) read) =>
-      access<T>(path: path, bookmarkRef: item.bookmarkRef, read: read);
+  return readerOfVersion(
+    item,
+    path,
+    <T>(Future<T> Function(String path) read) =>
+        access<T>(path: path, bookmarkRef: item.bookmarkRef, read: read),
+  );
 }
 
 /// Whether a photo library item's original is on this device (issue
