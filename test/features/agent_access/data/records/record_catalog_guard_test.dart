@@ -88,8 +88,7 @@ const _unexposedTables = {
   // Which found divers a diver asked not to be asked about (issue #5887):
   // the state of marks the app derives on a device, screen state.
   'media_diver_dismissals',
-  // A diver's cover crop and ID practice boxes per species: screen state.
-  'species_covers',
+  // A diver's ID practice boxes per species: screen state.
   'species_practice',
   // Personal notes on a shared library site, keyed by a device-synced id.
   'library_site_notes',

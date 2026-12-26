@@ -5,8 +5,10 @@ import 'package:submersion/core/opening_hours/opening_hours.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_centers/data/repositories/dive_center_repository.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
+import 'package:submersion/features/dive_centers/presentation/editing/dive_center_edit_fields.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
 import '../../../../helpers/test_database.dart';
 
@@ -336,6 +338,42 @@ void main() {
 
         expect(result!.affiliations, containsAll(['PADI', 'SSI', 'NAUI']));
       });
+    });
+
+    // Issue #5660.
+    test('a WhatsApp number is stored, found, changed and cleared', () async {
+      final center = await repository.createDiveCenter(
+        createTestCenter(name: 'Chat Center').copyWith(whatsapp: '+62 812'),
+      );
+      Future<DiveCenter> stored() async =>
+          (await repository.getDiveCenterById(center.id))!;
+      expect((await stored()).whatsapp, '+62 812');
+      final found = await repository.searchDiveCenters('Chat');
+      expect(found.single.whatsapp, '+62 812');
+
+      await repository.updateDiveCenter(
+        (await stored()).copyWith(whatsapp: '+62 813'),
+      );
+      expect((await stored()).whatsapp, '+62 813');
+
+      final session = EditSession(await stored())
+        ..set(diveCenterWhatsappField, null);
+      await repository.updateDiveCenter(session.working);
+      expect((await stored()).whatsapp, isNull);
+    });
+
+    test('a WhatsApp number comes with the center of a dive', () async {
+      final center = await repository.createDiveCenter(
+        createTestCenter(name: 'Chat Center').copyWith(whatsapp: '+62 812'),
+      );
+      final dives = DiveRepository();
+      final dive = await dives.createDive(
+        Dive(id: '', dateTime: DateTime(2026), diveCenter: center),
+      );
+      final listed = (await dives.getAllDives()).single;
+      expect(listed.diveCenter!.whatsapp, '+62 812');
+      final read = (await dives.getDiveById(dive.id))!;
+      expect(read.diveCenter!.whatsapp, '+62 812');
     });
 
     // The number each agency gives a center (issue #5661).

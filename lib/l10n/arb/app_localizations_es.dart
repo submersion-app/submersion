@@ -7818,6 +7818,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String get diveCenters_label_website => 'Sitio Web';
 
   @override
+  String get diveCenters_label_whatsapp => 'WhatsApp';
+
+  @override
+  String get diveCenters_whatsapp_hint =>
+      'Incluye el código de país, por ejemplo +62';
+
+  @override
+  String get diveCenters_whatsapp_sameAsPhone => 'Igual que el teléfono';
+
+  @override
+  String get diveCenters_whatsapp_needsCountryCode =>
+      'WhatsApp necesita el número completo con el código de país, por ejemplo +62 812 3456 7890';
+
+  @override
   String get diveCenters_label_permanentlyClosed => 'Cerrado permanentemente';
 
   @override
@@ -21687,6 +21701,108 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get marineLife_speciesPage_manageCatalogTooltip =>
       'Gestionar catálogo';
+
+  @override
+  String get marineLife_coverFolder_title => 'Portadas desde una carpeta';
+
+  @override
+  String marineLife_coverFolder_ready(int count) {
+    return 'Listas para asignar ($count)';
+  }
+
+  @override
+  String marineLife_coverFolder_covered(int count) {
+    return 'Ya tienen una imagen ($count)';
+  }
+
+  @override
+  String marineLife_coverFolder_unmatched(int count) {
+    return 'No coinciden con ninguna especie ($count)';
+  }
+
+  @override
+  String marineLife_coverFolder_set(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Asignar $count portadas',
+      one: 'Asignar $count portada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marineLife_coverFolder_setting(int done, int total) {
+    return 'Asignando $done de $total';
+  }
+
+  @override
+  String marineLife_coverFolder_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count portadas asignadas',
+      one: '$count portada asignada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marineLife_coverFolder_failed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'No se pudieron usar $count archivos',
+      one: 'No se pudo usar $count archivo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get marineLife_coverFolder_missing => 'No se pudo abrir el archivo';
+
+  @override
+  String get marineLife_coverFolder_refused => 'No se pudo asignar la portada';
+
+  @override
+  String get marineLife_coverFolder_changed =>
+      'La portada de la especie ha cambiado desde que se creó esta lista. Elige la carpeta de nuevo para revisarla.';
+
+  @override
+  String get marineLife_coverFolder_noPhotos => 'No hay fotos en esta carpeta';
+
+  @override
+  String get marineLife_coverFolder_unreadable =>
+      'No se pudo leer esta carpeta';
+
+  @override
+  String marineLife_coverFolder_partial(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Solo se leyeron las primeras $countString fotos y vídeos. Elige una carpeta más pequeña para el resto.';
+  }
+
+  @override
+  String get marineLife_coverFolder_noMatch =>
+      'Ningún nombre de archivo contiene el nombre científico de una especie';
+
+  @override
+  String get marineLife_coverFolder_rule =>
+      'Pon el nombre científico en el nombre del archivo, por ejemplo Octopus vulgaris.jpg';
+
+  @override
+  String get marineLife_coverFolder_choose => 'Elegir una carpeta';
+
+  @override
+  String get marineLife_coverFolder_another => 'Elegir otra carpeta';
+
+  @override
+  String get marineLife_coverFolder_current => 'Imagen actual';
+
+  @override
+  String get marineLife_coverFolder_replacement => 'Imagen nueva';
 
   @override
   String get marineLife_speciesPage_sortTooltip => 'Ordenar';
@@ -53398,6 +53514,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get enum_diveCenterField_phone => 'Teléfono';
 
   @override
+  String get enum_diveCenterField_whatsapp => 'WhatsApp';
+
+  @override
   String get enum_diveCenterField_email => 'Correo electrónico';
 
   @override
@@ -53441,6 +53560,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get enum_diveCenterField_phone_short => 'Tel.';
+
+  @override
+  String get enum_diveCenterField_whatsapp_short => 'WhatsApp';
 
   @override
   String get enum_diveCenterField_email_short => 'Correo';
@@ -60841,6 +60963,16 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String divePlanner_quickPlan_range(int min, int max, String unit) {
+    return 'De $min a $max $unit';
+  }
+
+  @override
+  String divePlanner_quickPlan_outOfRange(int min, int max, String unit) {
+    return 'El plan rápido admite de $min a $max $unit';
+  }
+
+  @override
   String get divePlanner_quickPlan_timeLabel => 'Tiempo:';
 
   @override
@@ -60856,7 +60988,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewSemantics(Object depth, int minutes) {
-    return 'Vista previa del plan: descenso a $depth, tiempo de fondo $minutes minutos con el descenso incluido, ascenso con parada de seguridad';
+    return 'Vista previa del plan: descenso a $depth, tiempo de fondo $minutes minutos con el descenso incluido, ascenso y paradas calculados';
   }
 
   @override
@@ -60874,7 +61006,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get divePlanner_quickPlan_previewAscent =>
-      'Ascenso con parada de seguridad';
+      'Ascenso y paradas calculados';
 
   @override
   String get divePlanner_quickPlan_create => 'Crear';
@@ -76893,6 +77025,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get lakeMap_lakes_title => 'Lagos en 3D';
 
   @override
+  String lakeMap_lakes_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lagos',
+      one: '1 lago',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lakeMap_action_home => 'Volver a la vista inicial';
 
   @override
@@ -77409,6 +77552,54 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'EE. UU.';
+
+  @override
+  String get settings_synology_title => 'Synology Photos';
+
+  @override
+  String get settings_synology_subtitle =>
+      'Vincula álbumes compartidos de tu NAS Synology a las inmersiones';
+
+  @override
+  String get settings_synology_description =>
+      'Submersion vincula las fotos y vídeos de los álbumes compartidos de Synology Photos tomados durante tus inmersiones. Las fotos se quedan en tu NAS. Una foto que comparten varios de tus álbumes aparece solo una vez.';
+
+  @override
+  String get settings_synology_howToTitle => 'Cómo compartir un álbum';
+
+  @override
+  String get settings_synology_howToSteps =>
+      'En Synology Photos, abre el álbum, elige Compartir, activa el enlace para compartir y cópialo. La contraseña es opcional. Un álbum con filtro de etiqueta, como \"Buceo\", añade las fotos nuevas por sí solo.';
+
+  @override
+  String get settings_synology_albumsTitle => 'Álbumes compartidos';
+
+  @override
+  String get settings_synology_emptyTitle => 'Aún no hay álbumes compartidos';
+
+  @override
+  String get settings_synology_emptySubtitle =>
+      'Añade un álbum con su enlace para compartir.';
+
+  @override
+  String get settings_synology_addAlbum => 'Añadir álbum';
+
+  @override
+  String get media_synologyAdd_title => 'Añadir álbum compartido';
+
+  @override
+  String get media_synologyAdd_linkLabel => 'Enlace para compartir';
+
+  @override
+  String get media_synologyAdd_idle =>
+      'Pega el enlace para compartir del álbum y léelo.';
+
+  @override
+  String get media_synologyAdd_read => 'Leer';
+
+  @override
+  String get media_synologyAdd_notAShare =>
+      'Este no es un enlace para compartir de Synology Photos. Copia el enlace del álbum desde Compartir en Synology Photos.';
 
   @override
   String get diveDay_title => 'Día de buceo';

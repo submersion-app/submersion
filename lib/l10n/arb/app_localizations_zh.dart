@@ -7396,6 +7396,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveCenters_label_website => '网站';
 
   @override
+  String get diveCenters_label_whatsapp => 'WhatsApp';
+
+  @override
+  String get diveCenters_whatsapp_hint => '请包含国家/地区代码，例如 +62';
+
+  @override
+  String get diveCenters_whatsapp_sameAsPhone => '与电话相同';
+
+  @override
+  String get diveCenters_whatsapp_needsCountryCode =>
+      'WhatsApp 需要包含国家/地区代码的完整号码，例如 +62 812 3456 7890';
+
+  @override
   String get diveCenters_label_permanentlyClosed => '已永久关闭';
 
   @override
@@ -20611,6 +20624,102 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get marineLife_speciesPage_manageCatalogTooltip => '管理目录';
+
+  @override
+  String get marineLife_coverFolder_title => '从文件夹设置封面';
+
+  @override
+  String marineLife_coverFolder_ready(int count) {
+    return '可以设置（$count）';
+  }
+
+  @override
+  String marineLife_coverFolder_covered(int count) {
+    return '已有图片（$count）';
+  }
+
+  @override
+  String marineLife_coverFolder_unmatched(int count) {
+    return '未匹配到物种（$count）';
+  }
+
+  @override
+  String marineLife_coverFolder_set(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '设置 $count 个封面',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marineLife_coverFolder_setting(int done, int total) {
+    return '已设置 $done 个，共 $total 个';
+  }
+
+  @override
+  String marineLife_coverFolder_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已设置 $count 个封面',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marineLife_coverFolder_failed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个文件无法使用',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get marineLife_coverFolder_missing => '无法打开该文件';
+
+  @override
+  String get marineLife_coverFolder_refused => '无法设置封面';
+
+  @override
+  String get marineLife_coverFolder_changed => '此列表生成后，该物种的封面已更改。请重新选择文件夹以查看。';
+
+  @override
+  String get marineLife_coverFolder_noPhotos => '此文件夹中没有照片';
+
+  @override
+  String get marineLife_coverFolder_unreadable => '无法读取此文件夹';
+
+  @override
+  String marineLife_coverFolder_partial(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '仅读取了前 $countString 个照片和视频。其余文件请选择较小的文件夹。';
+  }
+
+  @override
+  String get marineLife_coverFolder_noMatch => '没有文件名包含物种的学名';
+
+  @override
+  String get marineLife_coverFolder_rule =>
+      '请在文件名中写入学名，例如 Octopus vulgaris.jpg';
+
+  @override
+  String get marineLife_coverFolder_choose => '选择文件夹';
+
+  @override
+  String get marineLife_coverFolder_another => '选择其他文件夹';
+
+  @override
+  String get marineLife_coverFolder_current => '当前图片';
+
+  @override
+  String get marineLife_coverFolder_replacement => '新图片';
 
   @override
   String get marineLife_speciesPage_sortTooltip => '排序';
@@ -50247,6 +50356,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enum_diveCenterField_phone => '电话';
 
   @override
+  String get enum_diveCenterField_whatsapp => 'WhatsApp';
+
+  @override
   String get enum_diveCenterField_email => '电子邮件';
 
   @override
@@ -50290,6 +50402,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get enum_diveCenterField_phone_short => '电话';
+
+  @override
+  String get enum_diveCenterField_whatsapp_short => 'WhatsApp';
 
   @override
   String get enum_diveCenterField_email_short => '邮箱';
@@ -57019,6 +57134,16 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String divePlanner_quickPlan_range(int min, int max, String unit) {
+    return '$min 至 $max $unit';
+  }
+
+  @override
+  String divePlanner_quickPlan_outOfRange(int min, int max, String unit) {
+    return '快捷计划可接受 $min 至 $max $unit';
+  }
+
+  @override
   String get divePlanner_quickPlan_timeLabel => '时间：';
 
   @override
@@ -57033,7 +57158,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewSemantics(Object depth, int minutes) {
-    return '计划预览：下降至 $depth，底部时间 $minutes 分钟（含下降），上升并做安全停留';
+    return '计划预览：下降至 $depth，底部时间 $minutes 分钟（含下降），上升和停留由计算得出';
   }
 
   @override
@@ -57050,7 +57175,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get divePlanner_quickPlan_previewAscent => '上升并做安全停留';
+  String get divePlanner_quickPlan_previewAscent => '上升和停留由计算得出';
 
   @override
   String get divePlanner_quickPlan_create => '创建';
@@ -72009,6 +72134,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lakeMap_lakes_title => '3D湖泊';
 
   @override
+  String lakeMap_lakes_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个湖泊',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lakeMap_action_home => '返回初始视图';
 
   @override
@@ -72495,6 +72630,51 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => '美国';
+
+  @override
+  String get settings_synology_title => 'Synology Photos';
+
+  @override
+  String get settings_synology_subtitle => '将 Synology NAS 上的共享相册关联到潜水';
+
+  @override
+  String get settings_synology_description =>
+      'Submersion 会关联在潜水期间拍摄的 Synology Photos 共享相册中的照片和视频。照片保留在你的 NAS 上。同时出现在多个相册中的照片只显示一次。';
+
+  @override
+  String get settings_synology_howToTitle => '如何共享相册';
+
+  @override
+  String get settings_synology_howToSteps =>
+      '在 Synology Photos 中打开相册，选择“共享”，开启共享链接并复制。密码为可选项。带标签筛选的相册（例如“潜水”）会自动收录新照片。';
+
+  @override
+  String get settings_synology_albumsTitle => '共享相册';
+
+  @override
+  String get settings_synology_emptyTitle => '尚无共享相册';
+
+  @override
+  String get settings_synology_emptySubtitle => '使用共享链接添加相册。';
+
+  @override
+  String get settings_synology_addAlbum => '添加相册';
+
+  @override
+  String get media_synologyAdd_title => '添加共享相册';
+
+  @override
+  String get media_synologyAdd_linkLabel => '共享链接';
+
+  @override
+  String get media_synologyAdd_idle => '粘贴相册的共享链接并读取。';
+
+  @override
+  String get media_synologyAdd_read => '读取';
+
+  @override
+  String get media_synologyAdd_notAShare =>
+      '这不是 Synology Photos 共享链接。请在 Synology Photos 的“共享”中复制相册链接。';
 
   @override
   String get diveDay_title => '潜水日';

@@ -12,6 +12,8 @@ extension BeforeOpenCourseLinks on AppDatabase {
     await _assertCourseRequirementConditionColumns();
     // v460 backstop: every course read selects the whole row.
     await _assertCourseCostColumns();
+    // v640 backstop: courses may be planned before their dates are known.
+    await _assertUndatedCoursesSchema();
     // v610 backstop: every course read joins its instructors. The seed is
     // the rung's alone.
     await _assertCourseInstructorSchema();
