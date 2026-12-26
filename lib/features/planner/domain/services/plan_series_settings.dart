@@ -139,10 +139,6 @@ PlanSeries applyGroupToAll(
   return series.copyWith(dives: dives);
 }
 
-/// Whether the dive at [index] keeps its own values of [group].
-bool overridesGroup(PlanSeries series, int index, PlanSettingGroup group) =>
-    series.dives[index].settingOverrides.contains(group);
-
 /// [dive] with the values of the [groups] it does not override taken from
 /// [source].
 PlanSeriesDive _follow(

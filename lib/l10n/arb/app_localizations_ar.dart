@@ -41461,6 +41461,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trips_list_inProgress => 'جارية';
 
   @override
+  String trips_list_currentSection(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'الرحلات الحالية',
+      many: 'الرحلات الحالية',
+      few: 'الرحلات الحالية',
+      two: 'الرحلتان الحاليتان',
+      one: 'الرحلة الحالية',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trips_list_pastSection => 'الرحلات السابقة';
 
   @override
@@ -78188,6 +78202,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get lakeMap_error_noPack => 'لا تتوفر بيانات للبحيرة.';
+
+  @override
+  String get lakeMap_pack_loading => 'جارٍ تحميل بيانات البحيرات…';
+
+  @override
+  String get lakeMap_pack_loadFailed =>
+      'تعذّر تحميل بيانات البحيرات. تحقق من الاتصال وحاول مرة أخرى.';
 
   @override
   String get lakeMap_error_unsupported =>

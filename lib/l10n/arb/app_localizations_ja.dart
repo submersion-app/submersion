@@ -38992,6 +38992,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trips_list_inProgress => '進行中';
 
   @override
+  String trips_list_currentSection(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '現在のトリップ',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trips_list_pastSection => '過去のトリップ';
 
   @override
@@ -73661,6 +73671,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get lakeMap_error_noPack => '利用できる湖のデータがありません。';
+
+  @override
+  String get lakeMap_pack_loading => '湖のデータを読み込んでいます…';
+
+  @override
+  String get lakeMap_pack_loadFailed => '湖のデータを読み込めませんでした。接続を確認してもう一度お試しください。';
 
   @override
   String get lakeMap_error_unsupported => 'このデバイスでは3D湖マップを表示できません。';

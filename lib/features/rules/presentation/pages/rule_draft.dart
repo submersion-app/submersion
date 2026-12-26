@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 
 import 'package:submersion/core/query/domain/query_node.dart';
 import 'package:submersion/features/rules/data/repositories/rule_repository.dart';
-import 'package:submersion/features/rules/domain/entities/rule.dart';
 import 'package:submersion/features/rules/domain/entities/rule_action.dart';
 import 'package:submersion/features/rules/domain/rule_subject.dart';
 
@@ -75,16 +74,6 @@ const blankRuleDraft = RuleDraft(
   condition: null,
   conditionValid: true,
   actions: [],
-);
-
-/// The draft of [rule] as the editor fills its form from it.
-RuleDraft ruleDraftOf(Rule rule) => RuleDraft(
-  name: rule.name,
-  subject: rule.subject,
-  triggers: {...rule.triggers},
-  condition: rule.condition,
-  conditionValid: true,
-  actions: [...rule.actions],
 );
 
 /// What Save writes on a stored rule: each part whose draft value differs

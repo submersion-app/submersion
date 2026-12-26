@@ -27,7 +27,7 @@ abstract final class UddfOperatorCenters {
     final refsByKey = <String, String>{
       for (final center in diveCenters)
         if (center['uddfId'] case final String id)
-          if (_key(center['name']) case final String key) key: id,
+          if (nameKey(center['name']) case final String key) key: id,
     };
     final declaredIds = {
       for (final center in diveCenters)
@@ -40,7 +40,7 @@ abstract final class UddfOperatorCenters {
       // A link to a center the file never declares resolves to nothing on
       // import, so the operator still gets its say.
       if (declaredIds.contains(dive['diveCenterRef'])) continue;
-      final key = _key(dive['diveOperator']);
+      final key = nameKey(dive['diveOperator']);
       if (key == null) continue;
       final name = (dive['diveOperator'] as String).trim();
       final country = _siteCountry(dive);
@@ -73,7 +73,9 @@ abstract final class UddfOperatorCenters {
     return id;
   }
 
-  static String? _key(Object? name) {
+  /// [name] as operators and centers are matched on it, ignoring case and
+  /// surrounding space. Null when there is no name.
+  static String? nameKey(Object? name) {
     if (name is! String) return null;
     final key = name.trim().toLowerCase();
     return key.isEmpty ? null : key;

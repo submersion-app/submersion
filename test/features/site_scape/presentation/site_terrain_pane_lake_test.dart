@@ -18,6 +18,7 @@ import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
@@ -37,6 +38,7 @@ void main() {
     required bool inLake,
     LakePackManifest? Function()? copy,
     Stream<NetworkKind>? network,
+    Override? coverage,
   }) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -44,7 +46,13 @@ void main() {
     return [
       sharedPreferencesProvider.overrideWithValue(prefs),
       lakeMapOfferedProvider.overrideWithValue(true),
-      siteLakeProvider.overrideWith((ref, id) async => inLake ? water : null),
+      siteLakeProvider.overrideWith((ref, id) async {
+        if (!inLake) return null;
+        // As the real one: from the release the coverage now names.
+        if (coverage == null) return water;
+        final locator = await ref.watch(lakeLocatorProvider.future);
+        return locator?.manifest.waterById(water.id);
+      }),
       lakeSiteOverlayProvider.overrideWith(
         (ref, request) async => LakeSiteOverlay(
           water: water,
@@ -55,6 +63,7 @@ void main() {
         ),
       ),
       lakePackManifestProvider.overrideWith((ref) async => lakeManifest()),
+      coverage ?? lakeCoverage(lakeManifest()),
       lakeTileRepositoryProvider.overrideWith(
         (ref) async =>
             LakeTileRepository(cache: LakeTileCache(Directory.systemTemp)),
@@ -118,11 +127,13 @@ void main() {
       }
     }
 
-    /// Opens the pane and has its lake view report that it failed.
+    /// Opens the pane and has its lake view report [status].
     Future<ProviderContainer> fail(
       WidgetTester tester, {
       LakePackManifest? Function()? copy,
       required Stream<NetworkKind> network,
+      LakeViewStatus status = LakeViewStatus.failed,
+      Override? coverage,
     }) async {
       await tester.pumpWidget(
         page(
@@ -131,18 +142,138 @@ void main() {
             inLake: true,
             copy: copy,
             network: network,
+            coverage: coverage,
           ),
         ),
       );
       await settle(tester);
       final view = find.byType(LakeTerrainView);
       final container = ProviderScope.containerOf(tester.element(view));
-      tester.widget<LakeTerrainView>(view).onStatus!(LakeViewStatus.failed);
+      tester.widget<LakeTerrainView>(view).onStatus!(status);
       await settle(tester);
       expect(find.byType(SiteLakeScene), findsNothing);
       expect(find.byType(Dive3dInteractiveViewport), findsOneWidget);
       return container;
     }
+
+    testWidgets('shows the seascape for a lake with nothing to draw too', (
+      tester,
+    ) async {
+      // [fail] expects the seascape in place of the lake.
+      await fail(
+        tester,
+        network: Stream.value(NetworkKind.unmetered),
+        status: LakeViewStatus.empty,
+      );
+    });
+
+    LakeWater withArchive(String digit) {
+      final water = lakeWater();
+      return water.copyWith(asset: water.asset.copyWith(sha256: digit * 64));
+    }
+
+    testWidgets('tries an empty lake again once its archive is replaced', (
+      tester,
+    ) async {
+      var published = lakeWater();
+      final container = await fail(
+        tester,
+        network: Stream.value(NetworkKind.unmetered),
+        status: LakeViewStatus.empty,
+        coverage: lakeLocatorProvider.overrideWith(
+          () => _ChangingCoverage(() => published),
+        ),
+      );
+      // A release that leaves the archive as it is changes nothing.
+      published = lakeWater().copyWith(waterLevelM: 401);
+      container.invalidate(lakeLocatorProvider);
+      await settle(tester);
+      expect(find.byType(SiteLakeScene), findsNothing);
+      published = withArchive('c');
+      container.invalidate(lakeLocatorProvider);
+      await settle(tester);
+      expect(find.byType(SiteLakeScene), findsOneWidget);
+    });
+
+    testWidgets('keeps the seascape of an empty lake when the network '
+        'changes', (tester) async {
+      final network = StreamController<NetworkKind>();
+      addTearDown(network.close);
+      network.add(NetworkKind.offline);
+      await fail(tester, network: network.stream, status: LakeViewStatus.empty);
+      for (final kind in [NetworkKind.cellular, NetworkKind.unmetered]) {
+        network.add(kind);
+        await settle(tester);
+        expect(find.byType(SiteLakeScene), findsNothing, reason: '$kind');
+      }
+    });
+
+    testWidgets('keeps the seascape of an empty lake when that archive is '
+        'downloaded', (tester) async {
+      LakePackManifest? copy;
+      final container = await fail(
+        tester,
+        copy: () => copy,
+        network: Stream.value(NetworkKind.unmetered),
+        status: LakeViewStatus.empty,
+      );
+      copy = lakeCopy(lakeWater());
+      container.invalidate(offlineLakeCopyProvider);
+      await settle(tester);
+      expect(find.byType(SiteLakeScene), findsNothing);
+    });
+
+    for (final status in [LakeViewStatus.failed, LakeViewStatus.empty]) {
+      testWidgets('a late "${status.name}" from the replaced archive does not '
+          'count against the new one', (tester) async {
+        var published = lakeWater();
+        await tester.pumpWidget(
+          page(
+            readyState(),
+            extraOverrides: await lakeOverrides(
+              inLake: true,
+              coverage: lakeLocatorProvider.overrideWith(
+                () => _ChangingCoverage(() => published),
+              ),
+            ),
+          ),
+        );
+        await settle(tester);
+        final finder = find.byType(LakeTerrainView);
+        final container = ProviderScope.containerOf(tester.element(finder));
+        final old = tester.widget<LakeTerrainView>(finder);
+        published = withArchive('c');
+        container.invalidate(lakeLocatorProvider);
+        // The new release is known, but no frame was built with it yet.
+        await container.read(lakeLocatorProvider.future);
+        old.onStatus!(status);
+        await settle(tester);
+        expect(finder, findsOneWidget);
+        final now = tester.widget<LakeTerrainView>(finder);
+        expect(now.water.asset.sha256, 'c' * 64);
+        // The new archive's own report does count, the same status included.
+        now.onStatus!(status);
+        await settle(tester);
+        expect(find.byType(SiteLakeScene), findsNothing);
+        expect(find.byType(Dive3dInteractiveViewport), findsOneWidget);
+      });
+    }
+
+    testWidgets('tries the lake again once its empty old copy is removed', (
+      tester,
+    ) async {
+      LakePackManifest? copy = lakeCopy(withArchive('b'));
+      final container = await fail(
+        tester,
+        copy: () => copy,
+        network: Stream.value(NetworkKind.unmetered),
+        status: LakeViewStatus.empty,
+      );
+      copy = null;
+      container.invalidate(offlineLakeCopyProvider);
+      await settle(tester);
+      expect(find.byType(SiteLakeScene), findsOneWidget);
+    });
 
     testWidgets('tries the lake again once the network is back', (
       tester,
@@ -341,4 +472,15 @@ void main() {
       expect(position(), stopped);
     });
   });
+}
+
+/// Coverage of the water [published] names each time it is read.
+class _ChangingCoverage extends FixedLakeCoverage {
+  _ChangingCoverage(this.published) : super(null);
+
+  final LakeWater Function() published;
+
+  @override
+  Future<LakeLocator?> build() async =>
+      lakeLocator(lakeManifest(waters: [published()]));
 }

@@ -40772,6 +40772,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get trips_list_inProgress => 'Läuft gerade';
 
   @override
+  String trips_list_currentSection(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Aktuelle Reisen',
+      one: 'Aktuelle Reise',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trips_list_pastSection => 'Vergangene Reisen';
 
   @override
@@ -76745,6 +76756,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get lakeMap_error_noPack => 'Keine Seedaten verfügbar.';
+
+  @override
+  String get lakeMap_pack_loading => 'Seedaten werden geladen …';
+
+  @override
+  String get lakeMap_pack_loadFailed =>
+      'Die Seedaten konnten nicht geladen werden. Prüfe die Verbindung und versuche es erneut.';
 
   @override
   String get lakeMap_error_unsupported =>

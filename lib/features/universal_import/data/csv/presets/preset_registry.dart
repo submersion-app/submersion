@@ -61,41 +61,6 @@ class PresetRegistry {
     return matches;
   }
 
-  /// For multi-file presets, determines which [PresetFileRole] best matches
-  /// the provided [headers].
-  ///
-  /// Returns the role whose signature headers yield the highest match score,
-  /// or null if the preset has no file roles or no role scores above zero.
-  PresetFileRole? identifyFileRole(CsvPreset preset, List<String> headers) {
-    if (preset.fileRoles.isEmpty) return null;
-
-    final normalizedHeaders = headers
-        .map((h) => h.toLowerCase().trim())
-        .toSet();
-
-    PresetFileRole? bestRole;
-    var bestScore = 0.0;
-
-    for (final role in preset.fileRoles) {
-      if (role.signatureHeaders.isEmpty) continue;
-
-      var matched = 0;
-      for (final sig in role.signatureHeaders) {
-        if (normalizedHeaders.contains(sig.toLowerCase())) {
-          matched++;
-        }
-      }
-
-      final score = matched / role.signatureHeaders.length;
-      if (score > bestScore) {
-        bestScore = score;
-        bestRole = role;
-      }
-    }
-
-    return bestRole;
-  }
-
   /// Adds a user-saved preset. Replaces any existing user preset with the
   /// same ID.
   void addUserPreset(CsvPreset preset) {
