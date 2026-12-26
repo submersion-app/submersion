@@ -63,6 +63,7 @@ const viewOnlySealedRoutes = <String>{
   '/species/new',
   '/species/manage',
   '/species/practice',
+  '/species/covers-from-folder',
   '/species/review',
   '/species/:speciesId/edit',
   // Import. Transfer itself stays, for its export.

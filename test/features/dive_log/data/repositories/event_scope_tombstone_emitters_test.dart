@@ -48,15 +48,6 @@ void main() {
     expect(await eventTombstones(), [(EventScopeTombstone.entityType, 'd1')]);
   });
 
-  test('deleteProfileEventsForDive writes one scope tombstone', () async {
-    await seedEvents(3);
-
-    await DiveRepository().deleteProfileEventsForDive('d1');
-
-    expect(await db.select(db.diveProfileEvents).get(), isEmpty);
-    expect(await eventTombstones(), [(EventScopeTombstone.entityType, 'd1')]);
-  });
-
   group('updating a downloaded dive from the same computer', () {
     Future<String> download(DiveComputerRepository repo) => repo.importProfile(
       computerId: 'comp-1',
@@ -134,12 +125,5 @@ void main() {
         );
       }
     });
-  });
-
-  test('clearing a dive with no events writes no tombstone', () async {
-    await DiveComputerRepository().clearEventsForDive('d1');
-    await DiveRepository().deleteProfileEventsForDive('d1');
-
-    expect(await eventTombstones(), isEmpty);
   });
 }

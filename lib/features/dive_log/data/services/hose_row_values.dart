@@ -27,6 +27,8 @@ DiveTanksCompanion withHoseRowRule(
     presetName: const Value(null),
     surfaceBreathingDuration: const Value(null),
     tripCylinderId: const Value(null),
+    fillCardId: const Value(null),
+    fillCardFills: const Value(null),
     passportId: const Value(null),
     twinPassportId: const Value(null),
     equipmentId: const Value(null),

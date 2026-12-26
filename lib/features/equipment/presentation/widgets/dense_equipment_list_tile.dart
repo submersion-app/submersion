@@ -62,21 +62,29 @@ class DenseEquipmentListTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // The rollup (issue #1487): a due part lights its assembly.
-    final rollup = ref
-        .watch(
-          rollupInstalledParts
-              ? equipmentAssemblyRollupClockProvider
-              : equipmentRollupClockProvider,
-        )
-        .value?[item.id];
+    // The rollup (issue #1487): a due part lights its assembly, except one
+    // the diver does not own (#3326), whose status holds the slot. A fill
+    // card (#6093) is no gear to look after.
+    final maintained = !item.isRental && !item.isFillCard;
+    final rollup = !maintained
+        ? null
+        : ref
+              .watch(
+                rollupInstalledParts
+                    ? equipmentAssemblyRollupClockProvider
+                    : equipmentRollupClockProvider,
+              )
+              .value?[item.id];
     final worstClock =
         rollup == null || rollup.status.severity == ServiceClockSeverity.ok
         ? null
         : rollup;
     // A condition finding competes with the clock for the one badge slot
-    // (condition phase 4b); info findings never reach the map.
-    final finding = ref.watch(conditionBadgeProvider).value?[item.id];
+    // (condition phase 4b); info findings never reach the map. One left on
+    // gear the diver does not own (#3326) is not theirs to act on.
+    final finding = !maintained
+        ? null
+        : ref.watch(conditionBadgeProvider).value?[item.id];
     final source = pickBadgeSource(
       clockSeverity: worstClock?.status.severity,
       finding: finding,
@@ -169,7 +177,8 @@ class DenseEquipmentListTile extends ConsumerWidget {
                 : _buildServiceStatus(
                     context,
                     worstClock,
-                    firmwareUpdate: hasFirmwareUpdate(ref, item.id),
+                    firmwareUpdate:
+                        maintained && hasFirmwareUpdate(ref, item.id),
                   ),
           ),
           RecordListChevron(

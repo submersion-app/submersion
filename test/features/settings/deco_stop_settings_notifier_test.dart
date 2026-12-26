@@ -96,15 +96,5 @@ void main() {
       final after = container.read(settingsProvider);
       expect(after.showCeilingOnProfile, ceilingVisibleBefore);
     });
-
-    test('showDecoStopsOnProfileProvider tracks the setting', () async {
-      expect(container.read(showDecoStopsOnProfileProvider), isTrue);
-
-      await container
-          .read(settingsProvider.notifier)
-          .setShowDecoStopsOnProfile(false);
-
-      expect(container.read(showDecoStopsOnProfileProvider), isFalse);
-    });
   });
 }

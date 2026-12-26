@@ -12,6 +12,10 @@ final reachedThrough = <String, String>{
   // own update of the same row (issue #5884).
   'lib/features/marine_life/data/repositories/species_repository.dart:setSightingSpecies':
       'updateSighting',
+  // A folder of covers (issue #5694) sets each one by the cover the diver
+  // saw; an agent sets one by itself.
+  'lib/features/marine_life/data/repositories/species_cover_repository.dart:replaceCover':
+      'setCover',
   // A move takes the media's species tags along (issue #5122).
   'lib/features/media/data/repositories/media_repository.dart:reassignMediaToDive':
       'moveMediaToDive',
@@ -134,6 +138,9 @@ final reachedThrough = <String, String>{
   // Saving the newest firmware record sets the item's version (#5104).
   'lib/features/equipment/data/repositories/equipment_firmware_version.dart:setRecordedFirmwareVersion':
       'createRecord',
+  // One of the item's attributes, which an equipment edit writes (#6093).
+  'lib/features/equipment/data/repositories/fill_card_other_fills.dart:setOtherFillsUsed':
+      'updateEquipment',
   'lib/features/equipment/data/repositories/service_schedule_repository.dart:applyBaselines':
       'createEquipment',
   'lib/features/planner/data/repositories/dive_plan_mission_store.dart:deleteAll':
@@ -264,6 +271,12 @@ final covered = <String, String>{
       'dive_weights',
   'lib/features/dive_log/data/repositories/dive_child_row_repository.dart:deleteWeight':
       'dive_weights',
+  'lib/features/marine_life/data/repositories/species_cover_repository.dart:setCover':
+      'species_covers',
+  'lib/features/marine_life/data/repositories/species_cover_repository.dart:replaceCover':
+      'species_covers',
+  'lib/features/marine_life/data/repositories/species_cover_repository.dart:clearCover':
+      'species_covers',
   'lib/features/marine_life/data/repositories/species_repository.dart:addSighting':
       'sightings',
   'lib/features/marine_life/data/repositories/species_repository.dart:updateSighting':
@@ -442,6 +455,7 @@ final covered = <String, String>{
     '$gear/service_record_repository.dart:$method': 'service_records',
   '$gear/equipment_firmware_version.dart:setRecordedFirmwareVersion':
       'service_records',
+  '$gear/fill_card_other_fills.dart:setOtherFillsUsed': 'equipment',
   '$gear/equipment_repository_impl.dart:replaceChild': 'equipment',
   for (final method in const ['create', 'update', 'delete'])
     '$gear/equipment_observation_repository.dart:$method':

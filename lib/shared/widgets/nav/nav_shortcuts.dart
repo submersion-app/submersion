@@ -4,6 +4,7 @@ import 'package:submersion/core/icons/mdi_icons.dart';
 import 'package:submersion/core/router/shortcut_locations.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/nav/nav_destinations.dart';
+import 'package:submersion/shared/widgets/nav/nav_id_aliases.dart';
 
 /// Where a shortcut is listed in the Add shortcut picker.
 enum NavShortcutGroup { planning, insights, views, settingsAndTools }
@@ -139,12 +140,6 @@ final List<NavShortcut> kNavShortcuts = List.unmodifiable([
     Icons.edit_calendar,
     (l10n) => l10n.planning_card_divePlanner_title,
     inDetailPane: false,
-  ),
-  _planningTool(
-    'deco-calculator',
-    Icons.calculate,
-    (l10n) => l10n.planning_card_decoCalculator_title,
-    navLabel: (l10n) => l10n.navShortcut_short_deco,
   ),
   _planningTool(
     'gas-calculators',
@@ -437,9 +432,6 @@ final List<NavShortcut> kNavShortcuts = List.unmodifiable([
     ),
   ),
 ]);
-
-/// Marks a nav order entry as a shortcut rather than a built-in id.
-const String kNavShortcutIdPrefix = 'shortcut:';
 
 /// The nav order entry for the catalog shortcut [shortcutId].
 String navShortcutOrderId(String shortcutId) =>

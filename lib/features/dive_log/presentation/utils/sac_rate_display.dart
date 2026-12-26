@@ -87,10 +87,6 @@ class SacRateDisplay {
   int comparableDecimals(Iterable<String?> among) =>
       among.every(readsInVolume) ? units.rmvDecimals : units.sacDecimals;
 
-  /// The unit [formatComparable] writes for entries on [among].
-  String comparableUnit(Iterable<String?> among) =>
-      among.every(readsInVolume) ? units.rmvSymbol : units.sacSymbol;
-
   /// The mean of [segments], as a [comparable] value among [among], which
   /// defaults to their own cylinders. Each stretch converts with its own
   /// cylinder, since a phase can span a gas switch.

@@ -305,14 +305,4 @@ class MetadataWriteService {
     }());
     return supported;
   }
-
-  /// Get supported file types for the current platform.
-  List<String> get supportedTypes {
-    if (HostPlatform.isIOS || HostPlatform.isMacOS) {
-      return ['JPEG', 'HEIC', 'HEIF', 'PNG'];
-    } else if (HostPlatform.isAndroid) {
-      return ['JPEG', 'PNG'];
-    }
-    return [];
-  }
 }

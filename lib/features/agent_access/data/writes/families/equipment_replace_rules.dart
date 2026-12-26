@@ -62,7 +62,12 @@ Future<PlanBlock?> replacementProblem(
       false;
   if (old.parentEquipmentId == null ||
       hostGone ||
-      !inKitSoFar(check.soFar, oldId, stored: old.isFitted)) {
+      !inKitSoFar(
+        check.soFar,
+        oldId,
+        stored: old.isFitted,
+        storedStatus: old.status.name,
+      )) {
     return const PlanBlock(
       BlockReason.invalidValue,
       '$replacesKey: only a part fitted to an item in the kit is replaced.',

@@ -82,6 +82,15 @@ class DiveTank extends Equatable {
   /// it when the dive moves.
   final String? tripCylinderId;
 
+  /// The prepaid fill card this cylinder was filled from (v690, issue
+  /// #6093), a gear item. User-authored like [tripCylinderId]: downloads
+  /// never touch it.
+  final String? fillCardId;
+
+  /// How many fills the cylinder took from [fillCardId]: one, or two for a
+  /// twin set, unless the diver says otherwise. Null without a card.
+  final int? fillCardFills;
+
   /// The passport id of the tagged cylinder this tank was filled from (v287,
   /// issue #2650): set by a scan or a pick of a cylinder that has one,
   /// cleared by a preset or a trip slot. An identity, not a link, so a
@@ -174,6 +183,8 @@ class DiveTank extends Equatable {
     this.regulatorEquipmentId,
     this.extraRegulatorIds = const [],
     this.tripCylinderId,
+    this.fillCardId,
+    this.fillCardFills,
     this.passportId,
     this.twinPassportId,
     this.equipmentId,
@@ -258,6 +269,9 @@ class DiveTank extends Equatable {
     bool clearMaterial = false,
     String? tripCylinderId,
     bool clearTripCylinderId = false,
+    String? fillCardId,
+    int? fillCardFills,
+    bool clearFillCard = false,
     String? passportId,
     bool clearPassportId = false,
     String? twinPassportId,
@@ -299,6 +313,10 @@ class DiveTank extends Equatable {
       tripCylinderId: clearTripCylinderId
           ? null
           : (tripCylinderId ?? this.tripCylinderId),
+      fillCardId: clearFillCard ? null : (fillCardId ?? this.fillCardId),
+      fillCardFills: clearFillCard
+          ? null
+          : (fillCardFills ?? this.fillCardFills),
       passportId: clearPassportId ? null : (passportId ?? this.passportId),
       twinPassportId: clearTwinPassportId
           ? null
@@ -343,6 +361,8 @@ class DiveTank extends Equatable {
     extraRegulatorIds,
     equipmentId,
     tripCylinderId,
+    fillCardId,
+    fillCardFills,
     passportId,
     twinPassportId,
     usageDuration,

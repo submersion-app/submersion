@@ -29,8 +29,9 @@ List<ServiceClockStatus> evaluateLoadedServiceClocks(
 }) {
   // Rental gear is not the diver's to maintain (issue #5838). Every reader
   // of an item's clocks ends here, so its schedules stay stored and count
-  // again once it is the diver's.
-  if (item.isRental) return const [];
+  // again once it is the diver's. An item retyped as a fill card (issue
+  // #6093) needs no service either, and its page shows no clocks.
+  if (item.isRental || item.isFillCard) return const [];
   final classifier = ExposureClassifier(
     thresholds: thresholds,
     loopTimeOnly: exposure.isRebreather,

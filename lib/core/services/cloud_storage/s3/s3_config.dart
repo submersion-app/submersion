@@ -75,10 +75,6 @@ class S3Config {
     return (host == null || host.isEmpty) ? endpoint : host;
   }
 
-  /// Plain-HTTP custom endpoint (credentials travel unencrypted).
-  bool get isInsecureEndpoint =>
-      !isAws && Uri.tryParse(endpoint)?.scheme == 'http';
-
   /// Whether requests travel over TLS. AWS S3 proper is always HTTPS; a
   /// custom endpoint follows its own scheme.
   bool get _usesTls => isAws || Uri.tryParse(endpoint)?.scheme == 'https';

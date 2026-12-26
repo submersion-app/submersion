@@ -23,8 +23,10 @@ class EquipmentTypeField extends StatefulWidget {
     required this.onChanged,
     this.icon,
     this.helperText,
+    this.errorText,
     this.noneLabel,
     this.onSuggest,
+    this.hidden = const {},
   });
 
   final String label;
@@ -32,11 +34,17 @@ class EquipmentTypeField extends StatefulWidget {
   final ValueChanged<EquipmentType?>? onChanged;
   final IconData? icon;
   final String? helperText;
+
+  /// Shown in place of [helperText], for a required type not picked yet.
+  final String? errorText;
   final String? noneLabel;
 
   /// Offered by the picker when a search finds nothing; called with the
   /// search text, so the suggestion can start from it.
   final ValueChanged<String>? onSuggest;
+
+  /// Types the picker leaves out, which make no sense where this is shown.
+  final Set<EquipmentType> hidden;
 
   @override
   State<EquipmentTypeField> createState() => _EquipmentTypeFieldState();
@@ -51,6 +59,7 @@ class _EquipmentTypeFieldState extends State<EquipmentTypeField> {
       selected: widget.value,
       noneLabel: widget.noneLabel,
       onSuggest: widget.onSuggest,
+      hidden: widget.hidden,
     );
     if (!mounted || choice == null || choice.type == widget.value) return;
     // Read after the pick, not before: the field may have been disabled
@@ -77,6 +86,8 @@ class _EquipmentTypeFieldState extends State<EquipmentTypeField> {
             prefixIcon: icon == null ? null : Icon(icon),
             helperText: widget.helperText,
             helperMaxLines: 2,
+            errorText: widget.errorText,
+            errorMaxLines: 2,
             suffixIcon: const Icon(Icons.arrow_drop_down),
             enabled: enabled,
           ),

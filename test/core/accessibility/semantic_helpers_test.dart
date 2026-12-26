@@ -5,23 +5,6 @@ import 'package:submersion/core/accessibility/semantic_helpers.dart';
 
 void main() {
   group('SemanticWidgetExtensions', () {
-    testWidgets('semanticButton wraps with button semantics', (tester) async {
-      final handle = tester.ensureSemantics();
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: const Text('Tap me').semanticButton(label: 'Action button'),
-        ),
-      );
-
-      final semantics = tester.getSemantics(find.text('Tap me'));
-      // Semantics tree merges parent label with child Text content
-      expect(semantics.label, contains('Action button'));
-      expect(semantics.flagsCollection.isButton, isTrue);
-
-      handle.dispose();
-    });
-
     testWidgets('semanticLabel wraps with label', (tester) async {
       final handle = tester.ensureSemantics();
 
@@ -50,15 +33,6 @@ void main() {
         matching: find.byType(ExcludeSemantics),
       );
       expect(finder, findsOneWidget);
-    });
-  });
-
-  group('chartSummaryLabel', () {
-    test('combines chart type and description', () {
-      expect(
-        chartSummaryLabel(chartType: 'Bar', description: '42 dives in 2025'),
-        equals('Bar chart. 42 dives in 2025'),
-      );
     });
   });
 

@@ -38,6 +38,8 @@ import 'package:submersion/features/dive_log/presentation/widgets/tank_editor_he
 import 'package:submersion/features/dive_log/presentation/widgets/tank_enum_display.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_field_grid.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_mnd_field.dart';
+import 'package:submersion/features/dive_log/domain/services/fill_card_rules.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/tank_fill_card_picker.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_preset_dropdown.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_regulator_pickers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_role_option.dart';
@@ -118,6 +120,10 @@ class TankEditor extends ConsumerStatefulWidget {
   /// the diver changes it or the dive is saved.
   final bool suggested;
 
+  /// The fill cards the diver could have filled this tank from (issue
+  /// #6093), with what is left of each; null hides the picker.
+  final FillCardChoices? fillCards;
+
   /// The saved dive this tank belongs to, so a tank its dive computer
   /// recorded can say which mix the computer logged and restore it (issue
   /// #3021). Null while creating a dive, and in bulk edits.
@@ -149,6 +155,7 @@ class TankEditor extends ConsumerStatefulWidget {
     this.tripCylinderStates,
     this.takenTripCylinderIds = const {},
     this.suggested = false,
+    this.fillCards,
     this.diveId,
     this.diveMode = DiveMode.oc,
     this.framed = true,
@@ -611,6 +618,9 @@ class _TankEditorState extends ConsumerState<TankEditor> {
       // Only the trip cylinder picker changes the link; every other edit
       // carries it, or updateDive would wipe it on the next save.
       tripCylinderId: widget.tank.tripCylinderId,
+      // The fill card picker's alone, carried for the same reason.
+      fillCardId: widget.tank.fillCardId,
+      fillCardFills: widget.tank.fillCardFills,
       // Only a cylinder choice changes it; a hand edit is the same metal.
       passportId: _passportId,
       twinPassportId: _twinPassportId,
@@ -681,6 +691,21 @@ class _TankEditorState extends ConsumerState<TankEditor> {
           // contact reaches the regulator's service clocks.
           if (widget.tripCylinderStates case final states? when !_isHose)
             _buildTripCylinderPicker(states),
+          if (widget.fillCards case final choices?)
+            TankFillCardPicker(
+              tank: widget.tank,
+              choices: choices,
+              diveDate: widget.diveDate ?? DateTime.now(),
+              units: units,
+              onChanged: (card, fills) => widget.onChanged(
+                card == null
+                    ? _currentTank().copyWith(clearFillCard: true)
+                    : _currentTank().copyWith(
+                        fillCardId: card,
+                        fillCardFills: fills,
+                      ),
+              ),
+            ),
           TankRegulatorPickers(
             regulatorIds: _regulatorIds,
             onChanged: (ids) {

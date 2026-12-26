@@ -75,6 +75,17 @@ void main() {
     expect(bounds.initial, DateTime(2028, 1, 1));
   });
 
+  test('an undated course completion picker also opens from 1950', () {
+    final bounds = courseDatePickerBounds(
+      isStart: false,
+      start: DateTime(1950),
+      now: DateTime(2026, 11, 19),
+    );
+
+    expect(bounds.first, DateTime(1950));
+    expect(bounds.initial, DateTime(2026, 11, 19));
+  });
+
   test('each field writes only its own value', () {
     final session = EditSession(course)
       ..set(courseNameField, ' Advanced ')

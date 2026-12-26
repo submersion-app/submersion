@@ -48,6 +48,7 @@ import 'package:submersion/features/equipment/data/repositories/service_kind_rep
 import 'package:submersion/features/equipment/data/repositories/service_record_repository.dart';
 import 'package:submersion/features/equipment/data/repositories/service_schedule_repository.dart';
 import 'package:submersion/features/gps_log/data/repositories/gps_track_repository.dart';
+import 'package:submersion/features/marine_life/data/repositories/species_cover_repository.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
 import 'package:submersion/features/equipment/data/repositories/gear_photo_repository.dart';
 import 'package:submersion/features/media/data/repositories/cover_photo_repository.dart';
@@ -161,6 +162,7 @@ class RecordRepositories {
   late final sites = SiteRepository();
   late final smartAlbums = MediaSmartAlbumRepository();
   late final species = SpeciesRepository();
+  late final speciesCovers = SpeciesCoverRepository();
   late final tags = TagRepository();
   late final tankPresets = TankPresetRepository();
   late final transmitters = TransmitterRepository();

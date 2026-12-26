@@ -79,6 +79,15 @@ enum PlanIssueType {
   noUsableGas,
   diluentModExceeded,
 
+  /// A CCR ascent setpoint stage the loop cannot hold where it is breathed
+  /// (#5923): above the most the loop reaches there (pure O2 at that depth,
+  /// less water vapour), or below what the diluent alone gives. A warning
+  /// at the deepest point the stage is in force; a note when it is held
+  /// there but not up to the next stage or the last stop. [PlanIssue.
+  /// atDepth] is the depth checked, [PlanIssue.value] the setpoint and
+  /// [PlanIssue.threshold] the bound it passes, in bar.
+  setpointStageUnreachable,
+
   /// An authored segment takes the diver shallower than the deco ceiling,
   /// skipping stops the plan still owes (#3354). Unlike the limit-exceeded
   /// types, [PlanIssue.value] is the ceiling (the depth the diver had to
@@ -537,6 +546,11 @@ class PlanScheduleRow extends Equatable {
   /// line before, which is what the table highlights: a diver scans for the
   /// switches, not for the gas repeated on every line.
   final bool gasSwitch;
+
+  /// True on a line where a CCR loop changes setpoint (the switch by depth,
+  /// or an ascent setpoint stage, #5923), which the table highlights the way
+  /// it does a gas switch.
+  final bool setpointChange;
   final int airBreakSeconds;
 
   /// The cylinder [airBreakSeconds] are breathed from, or null on a line with
@@ -548,6 +562,14 @@ class PlanScheduleRow extends Equatable {
   /// setpoint for CCR -- not ambient x the carried gas's own O2 fraction,
   /// which on a loop is a different (usually lower) number.
   final double ppO2;
+
+  /// The highest inspired ppO2 anywhere on this line, its [foldedTravel]
+  /// included, bar. [ppO2] is read at one depth, and a loop whose setpoint an
+  /// ascent stage raises on the way up peaks above it (#5923).
+  ///
+  /// Filled on the plan engine's schedule. A bailout table's rows leave it at
+  /// their [ppO2].
+  final double peakPpO2;
 
   /// Equivalent Narcotic Depth at this line's depth, metres, from [gasFO2]/
   /// [gasFHe] via [GasMix.end] -- the same calculation and convention the
@@ -573,12 +595,14 @@ class PlanScheduleRow extends Equatable {
     required this.gasFHe,
     this.tankId,
     this.gasSwitch = false,
+    this.setpointChange = false,
     this.airBreakSeconds = 0,
     this.airBreakTankId,
     this.ppO2 = 0.0,
+    double? peakPpO2,
     this.endMeters = 0.0,
     this.foldedTravel = const [],
-  });
+  }) : peakPpO2 = peakPpO2 ?? ppO2;
 
   /// Elapsed dive time when this line BEGINS, in seconds.
   int get startRuntimeSeconds => runtimeSeconds - durationSeconds;
@@ -593,13 +617,27 @@ class PlanScheduleRow extends Equatable {
     gasFHe,
     tankId,
     gasSwitch,
+    setpointChange,
     airBreakSeconds,
     airBreakTankId,
     ppO2,
+    peakPpO2,
     endMeters,
     foldedTravel,
   ];
 }
+
+/// A moment a CCR plan's loop changes setpoint (#6017): at [seconds] of run
+/// time and [depthMeters], from then on [setpointBar]. [leg] is the index of
+/// the authored leg it is on, inserted stops counted, and null on the
+/// computed ascent: a leg of zero minutes shares its moment with the next
+/// one, so the time alone cannot tell them apart.
+typedef PlanSetpointChange = ({
+  double seconds,
+  double depthMeters,
+  double setpointBar,
+  int? leg,
+});
 
 /// Everything the PlanEngine computes from a DivePlan.
 class PlanOutcome {
@@ -661,6 +699,11 @@ class PlanOutcome {
   /// When the final ascent starts; null when that is not known.
   final int? ascentStartSeconds;
 
+  /// Every change of the CCR setpoint, in dive order (#6017): at the switch
+  /// depth, going down and coming up, and where a leg sets its own. Empty
+  /// off the loop and with the switch off.
+  final List<PlanSetpointChange> setpointChanges;
+
   const PlanOutcome({
     required this.runtimeSeconds,
     required this.maxDepth,
@@ -682,6 +725,7 @@ class PlanOutcome {
     this.ascentStartSeconds,
     this.authoredDecoSeconds = 0,
     this.overhead,
+    this.setpointChanges = const [],
   });
 
   /// The overhead calculation of an overhead plan (issue #5534); null for
@@ -730,6 +774,7 @@ class PlanOutcome {
     ascentStartSeconds: ascentStartSeconds,
     authoredDecoSeconds: authoredDecoSeconds,
     overhead: overhead ?? this.overhead,
+    setpointChanges: setpointChanges,
   );
 
   /// Time spent on stops the diver authored as segments (a stop leg in the
