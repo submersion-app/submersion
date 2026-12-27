@@ -192,7 +192,7 @@ void main() {
       final westEdge = mercXToLon(-kOrigin + id.x * tileMercSize(13));
       // Ends a tenth of a pixel inside the tile: only the western border
       // pixel's centre, half a pixel outside, lies on it.
-      final pixel = 360 / ((1 << 13) * 8);
+      const pixel = 360 / ((1 << 13) * 8);
       final sliver = SeaGrid(
         grid(
           south: 9.99,

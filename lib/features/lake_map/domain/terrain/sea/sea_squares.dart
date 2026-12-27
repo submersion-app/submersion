@@ -1,0 +1,265 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:clock/clock.dart';
+
+import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/domain/terrain/sea/sea_grid.dart';
+
+/// A cell of the bathymetry cache: the corner its 8 km square is keyed by.
+typedef SeaCell = ({double lat, double lon});
+
+/// What asking for a square's depth grid came back with.
+class SeaSquareAnswer {
+  const SeaSquareAnswer(this.grid, {required this.settled});
+
+  /// The grid, null without one.
+  final BathymetryGrid? grid;
+
+  /// Whether asking again would give the same: a cached grid, or no water
+  /// there at all. A grid that is not settled was served provisionally, and
+  /// no grid and not settled is a failure.
+  final bool settled;
+}
+
+/// Asks for the depth grid of the square at [cell]. May fail by throwing.
+typedef SeaSquareLoader = Future<SeaSquareAnswer> Function(SeaCell cell);
+
+/// The squares to hold around a looked-at point, nearest first.
+typedef SeaLattice = List<SeaCell> Function(double latitude, double longitude);
+
+/// Where a view's own square stands.
+enum SeaHomeState {
+  /// Asked for, never answered.
+  pending,
+
+  /// Its grid is held.
+  held,
+
+  /// There is no water there.
+  dry,
+
+  /// Its last request gave no definite answer; it is asked again.
+  failed,
+}
+
+/// How far the looked-at point has to move, from where the view opened or
+/// last grew, before the squares around it are asked for. A view's first
+/// frames and the fitting of its start pose move the point a little, and
+/// must cost the bathymetry services nothing.
+const double kSeaRegrowMeters = 500;
+
+/// The depth squares one sea view holds, and their loading.
+///
+/// A view opens on the place's own square ([home]) alone. Once the camera
+/// has looked somewhere else and rested for [settle], the squares [lattice]
+/// gives around that point are asked for, at most [maxInFlight] at a time,
+/// and those it no longer gives are let go. The free bathymetry services
+/// ask clients to go easy on them, so a square is asked for once while its
+/// answer is held, and one without a definite answer only again after 1, 2,
+/// 4 ... up to 60 seconds, counted per square.
+class SeaSquares {
+  SeaSquares({
+    required this.home,
+    required SeaSquareLoader load,
+    required SeaLattice lattice,
+    required this.settle,
+    required this.maxInFlight,
+    this.regrowMeters = kSeaRegrowMeters,
+    this.onChanged,
+  }) : _load = load,
+       _lattice = lattice {
+    _pump();
+  }
+
+  /// The place's own square: always wanted, never let go.
+  final SeaCell home;
+  final SeaSquareLoader _load;
+  final SeaLattice _lattice;
+
+  /// How long the camera rests before squares are asked for.
+  final Duration settle;
+
+  /// The most squares loading at once.
+  final int maxInFlight;
+  final double regrowMeters;
+
+  /// Called after a grid came or went (see [takeChanged]).
+  final void Function()? onChanged;
+
+  /// The squares to hold, [home] first.
+  late List<SeaCell> _wanted = [home];
+  final Map<SeaCell, SeaGrid> _held = {};
+
+  /// Squares known to have no water.
+  final Set<SeaCell> _dry = {};
+
+  /// Grids served provisionally. Nothing else remembers them: the cache
+  /// has no row, so letting one go would mean resolving it again.
+  final Map<SeaCell, SeaGrid> _provisional = {};
+  final Map<SeaCell, ({int count, DateTime retryAt})> _failed = {};
+  final Set<SeaCell> _inFlight = {};
+  final List<LakeBbox> _changed = [];
+  final Completer<void> _homeAnswered = Completer();
+  Timer? _settle;
+  Timer? _retry;
+  bool _closed = false;
+
+  /// Where the view first looked, and where it looked when it last grew.
+  SeaCell? _first;
+  SeaCell? _grownAt;
+
+  /// The grids to draw: the place's own first, then the lattice squares,
+  /// nearest the last looked-at point first.
+  List<SeaGrid> get held => [for (final cell in _wanted) ?_held[cell]];
+
+  SeaHomeState get homeState {
+    if (_held.containsKey(home)) return SeaHomeState.held;
+    if (_dry.contains(home)) return SeaHomeState.dry;
+    return _failed.containsKey(home)
+        ? SeaHomeState.failed
+        : SeaHomeState.pending;
+  }
+
+  /// Completes with the first answer of any kind for [home], and when the
+  /// view closes.
+  Future<void> get homeAnswered => _homeAnswered.future;
+
+  /// The boxes of the grids that came or went since the last call.
+  List<LakeBbox> takeChanged() {
+    final out = [..._changed];
+    _changed.clear();
+    return out;
+  }
+
+  /// Told where the camera looks, whenever it has moved.
+  void lookAt(double latitude, double longitude) {
+    if (_closed) return;
+    final at = (lat: latitude, lon: longitude);
+    final from = _grownAt ?? _first;
+    if (from == null) {
+      _first = at;
+      return;
+    }
+    _settle?.cancel();
+    _settle = null;
+    // Back where it was: a rest now would grow for a point already left.
+    if (_metersBetween(from, at) <= regrowMeters) return;
+    _settle = Timer(settle, () {
+      _settle = null;
+      _grownAt = at;
+      _grow(at);
+    });
+  }
+
+  void _grow(SeaCell at) {
+    _wanted = [
+      home,
+      for (final cell in _lattice(at.lat, at.lon))
+        if (cell != home) cell,
+    ];
+    final wanted = _wanted.toSet();
+    final before = _changed.length;
+    for (final cell in _held.keys.toList()) {
+      if (!wanted.contains(cell)) _changed.add(_held.remove(cell)!.footprint);
+    }
+    for (final cell in _wanted) {
+      final kept = _provisional[cell];
+      if (kept == null || _held.containsKey(cell)) continue;
+      _held[cell] = kept;
+      _changed.add(kept.footprint);
+    }
+    _pump();
+    if (_changed.length > before) onChanged?.call();
+  }
+
+  /// Asks for the wanted squares that have no answer, nearest first, and
+  /// sets the timer for the next one whose back-off is still running.
+  void _pump() {
+    if (_closed) return;
+    _retry?.cancel();
+    _retry = null;
+    final now = clock.now();
+    DateTime? due;
+    for (final cell in _wanted) {
+      if (_held.containsKey(cell) ||
+          _dry.contains(cell) ||
+          _inFlight.contains(cell)) {
+        continue;
+      }
+      final retryAt = _failed[cell]?.retryAt;
+      if (retryAt != null && retryAt.isAfter(now)) {
+        if (due == null || retryAt.isBefore(due)) due = retryAt;
+        continue;
+      }
+      if (_inFlight.length < maxInFlight) unawaited(_ask(cell));
+    }
+    if (due != null) _retry = Timer(due.difference(now), _pump);
+  }
+
+  Future<void> _ask(SeaCell cell) async {
+    _inFlight.add(cell);
+    SeaSquareAnswer answer;
+    try {
+      answer = await _load(cell);
+    } on Object {
+      answer = const SeaSquareAnswer(null, settled: false);
+    }
+    _inFlight.remove(cell);
+    if (_closed) return;
+    final changed = _take(cell, answer);
+    if (cell == home && !_homeAnswered.isCompleted) _homeAnswered.complete();
+    _pump();
+    if (changed) onChanged?.call();
+  }
+
+  /// Records [answer]; true when a grid to draw came of it.
+  bool _take(SeaCell cell, SeaSquareAnswer answer) {
+    final grid = answer.grid;
+    if (grid == null) {
+      if (answer.settled) {
+        _failed.remove(cell);
+        _dry.add(cell);
+        return false;
+      }
+      final count = (_failed[cell]?.count ?? 0) + 1;
+      final seconds = math.min(60, 1 << math.min(count - 1, 6));
+      _failed[cell] = (
+        count: count,
+        retryAt: clock.now().add(Duration(seconds: seconds)),
+      );
+      return false;
+    }
+    _failed.remove(cell);
+    final sea = SeaGrid(
+      grid,
+      cell == home ? SeaGridKind.place : SeaGridKind.lattice,
+    );
+    if (!answer.settled) _provisional[cell] = sea;
+    // The camera may have left the square while it loaded.
+    if (!_wanted.contains(cell)) return false;
+    _held[cell] = sea;
+    _changed.add(sea.footprint);
+    return true;
+  }
+
+  /// Ends the view's loading: nothing is asked for, held or reported from
+  /// here on, and an answer still on its way is dropped.
+  void close() {
+    _closed = true;
+    _settle?.cancel();
+    _retry?.cancel();
+    _held.clear();
+    _provisional.clear();
+    _changed.clear();
+    if (!_homeAnswered.isCompleted) _homeAnswered.complete();
+  }
+}
+
+double _metersBetween(SeaCell a, SeaCell b) {
+  final north = (b.lat - a.lat) * kMetersPerDegree;
+  final east =
+      (b.lon - a.lon) * kMetersPerDegree * math.cos(a.lat * math.pi / 180);
+  return math.sqrt(north * north + east * east);
+}

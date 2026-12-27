@@ -1,4 +1,12 @@
+import 'dart:async';
+
+import 'package:clock/clock.dart';
+import 'package:fake_async/fake_async.dart';
+
 import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/domain/terrain/sea/sea_grid.dart';
+import 'package:submersion/features/lake_map/domain/terrain/sea/sea_squares.dart';
 
 /// A grid whose south-west cell centre is at [south], [west], [rows] by
 /// [cols] cells of [cell] degrees, with [depth] deciding each cell.
@@ -25,3 +33,63 @@ BathymetryGrid grid({
   resolutionMeters: cell * 111320,
   fetchedAt: DateTime.utc(2026),
 );
+
+/// A loader whose answers a test gives by hand.
+class FakeSquares {
+  final asked = <SeaCell>[];
+
+  /// When each request was made, by the test's clock.
+  final askedAt = <DateTime>[];
+  final _open = <SeaCell, Completer<SeaSquareAnswer>>{};
+
+  int get inFlight => _open.length;
+
+  Future<SeaSquareAnswer> load(SeaCell cell) {
+    asked.add(cell);
+    askedAt.add(clock.now());
+    return (_open[cell] = Completer()).future;
+  }
+
+  void answer(SeaCell cell, SeaSquareAnswer answer) =>
+      _open.remove(cell)!.complete(answer);
+
+  void fail(SeaCell cell) => _open.remove(cell)!.completeError(StateError('x'));
+
+  /// Answers every open request, and those the answers set off, until none
+  /// is open.
+  void answerAll(FakeAsync async, SeaSquareAnswer Function(SeaCell) answer) {
+    while (_open.isNotEmpty) {
+      for (final cell in _open.keys.toList()) {
+        this.answer(cell, answer(cell));
+      }
+      async.flushMicrotasks();
+    }
+  }
+
+  int timesAsked(SeaCell cell) => asked.where((c) => c == cell).length;
+}
+
+const SeaCell home = (lat: 10.0, lon: 20.0);
+
+/// Lattice squares in a column east of [home], 0.06 degrees apart.
+SeaCell square(int i) => (lat: 10.0 + i * 0.06, lon: 20.06);
+
+BathymetryGrid gridAt(SeaCell cell) =>
+    grid(south: cell.lat, west: cell.lon, depth: (_, _) => 12);
+
+SeaSquareAnswer cached(SeaCell cell) =>
+    SeaSquareAnswer(gridAt(cell), settled: true);
+
+SeaSquareAnswer provisional(SeaCell cell) =>
+    SeaSquareAnswer(gridAt(cell), settled: false);
+
+const dry = SeaSquareAnswer(null, settled: true);
+const failure = SeaSquareAnswer(null, settled: false);
+
+/// The box [gridAt] covers for [cell].
+LakeBbox boxOf(SeaCell cell) =>
+    SeaGrid(gridAt(cell), SeaGridKind.lattice).footprint;
+
+/// A lattice with [square] 0 around latitude 10 and [square] 5 around 11.
+List<SeaCell> twoPlaces(double latitude, double longitude) =>
+    latitude < 10.5 ? [square(0)] : [square(5)];
