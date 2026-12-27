@@ -151,6 +151,21 @@ class LakeChartCameraController extends LakeCameraController {
     position = h.clone();
   }
 
+  /// Shows the spot [flight] looks at, at its scale. From its start pose
+  /// that is the chart's own start: the view opened on a site or a path near
+  /// the surface, and the ground in the middle of the picture lies well
+  /// behind it.
+  void takeOver(LakeCameraController flight) {
+    stopFlight();
+    if (flight.atHome && home != null) {
+      goHome();
+    } else {
+      final spot = flight.lookedAt;
+      position = vm.Vector3(spot.x, (spot - flight.position).length, spot.z);
+    }
+    constrain();
+  }
+
   @override
   bool handleKeyEvent(KeyEvent event) {
     final handled = super.handleKeyEvent(event);

@@ -264,11 +264,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
     (widget.chart ? flight : chart).releaseInput();
     if (widget.chart) {
       flight.stopFlight();
-      final spot = flight.lookedAt;
-      chart
-        ..stopFlight()
-        ..position = vm.Vector3(spot.x, (spot - flight.position).length, spot.z)
-        ..constrain();
+      chart.takeOver(flight);
       _chartFrom = chart.position;
     } else if (chart.position != _chartFrom) {
       final at = chart.position;

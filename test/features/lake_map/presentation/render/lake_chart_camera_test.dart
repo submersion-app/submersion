@@ -36,6 +36,35 @@ void main() {
     expect(p.dy, closeTo(280, 1e-3));
   });
 
+  group('taking over from the flying camera', () {
+    LakeCameraController flight() =>
+        LakeCameraController(
+            position: vm.Vector3(100, 160, -120),
+            yaw: math.pi,
+            pitch: -math.atan2(160, 320),
+          )
+          ..home = vm.Vector3(100, 160, -120)
+          ..homeYaw = math.pi
+          ..homePitch = -math.atan2(160, 320)
+          ..groundAt = (_, _) => -140;
+
+    test('starts on the site the view opened on, not on the bed behind', () {
+      final c = chart()..home = vm.Vector3(100, 360, 200);
+      c.takeOver(flight());
+      expect(c.position, vm.Vector3(100, 360, 200));
+    });
+
+    test('shows the ground looked at once the view was moved', () {
+      final f = flight()..position = vm.Vector3(500, 160, -120);
+      final c = chart()..home = vm.Vector3(100, 360, 200);
+      final spot = f.lookedAt;
+      c.takeOver(f);
+      expect(c.position.x, closeTo(500, 1));
+      expect(c.position.z, closeTo(spot.z, 1e-3));
+      expect(c.position.y, closeTo((spot - f.position).length, 1e-3));
+    });
+  });
+
   test('a drag moves the map with the finger, the reversed grab against', () {
     final c = chart();
     final before = spot(c, const Offset(200, 300));
@@ -193,7 +222,7 @@ void main() {
 
     test('looks at the chart\'s spot from its distance, heading kept', () {
       final c = flight()..lookAtFrom(vm.Vector3(300, -20, 900), 250);
-      Node()..addComponent(c);
+      Node().addComponent(c);
       c.update(0.016);
       final to = vm.Vector3(300, -20, 900) - c.position;
       expect(to.length, closeTo(250, 1e-3));
@@ -211,7 +240,7 @@ void main() {
           maxY: 15000,
         )
         ..lookAtFrom(vm.Vector3(0, -20, -1000), 8000);
-      Node()..addComponent(c);
+      Node().addComponent(c);
       c.update(0.016);
       expect(c.position.z, greaterThanOrEqualTo(-1500));
       final to = (vm.Vector3(0, -20, -1000) - c.position).normalized();
@@ -220,7 +249,7 @@ void main() {
 
     test('a view towards the sky comes back looking down', () {
       final c = flight(pitch: 0.4)..lookAtFrom(vm.Vector3(0, -20, 0), 250);
-      Node()..addComponent(c);
+      Node().addComponent(c);
       c.update(0.016);
       expect(c.forward.y, lessThan(-0.2));
       expect(c.position.y, greaterThan(0));
