@@ -22011,7 +22011,7 @@
   "siteCatalogue_row_maxDepth": "Max. {depth}",
   "siteCatalogue_row_placeDepth": "{place} · {depth}",
   "siteCatalogue_resultsHeading": "{section} ({count})",
-  "siteCatalogue_resultsCut": "Az első {count} látható. Pontosítsa a keresést a többi megjelenítéséhez.",
+  "siteCatalogue_resultsCut": "Az első {count} látható. Pontosítsd a keresést a többi megjelenítéséhez.",
   "siteCatalogue_lake_yourSites": "{count, plural, =1{1 a merülőhelyeid közül} other{{count} a merülőhelyeid közül}}",
   "siteCatalogue_choosePrompt": "Válassz egy merülőhelyet a részletek megtekintéséhez.",
   "siteCatalogue_searchFor": "„{text}” keresése a merülőhely-katalógusban",

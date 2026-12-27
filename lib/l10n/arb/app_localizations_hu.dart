@@ -76783,7 +76783,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String siteCatalogue_resultsCut(int count) {
-    return 'Az első $count látható. Pontosítsa a keresést a többi megjelenítéséhez.';
+    return 'Az első $count látható. Pontosítsd a keresést a többi megjelenítéséhez.';
   }
 
   @override

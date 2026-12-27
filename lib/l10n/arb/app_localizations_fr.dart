@@ -77433,7 +77433,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String siteCatalogue_resultsCut(int count) {
-    return 'Les $count premiers sont affichés. Précise ta recherche pour voir les autres.';
+    return 'Les $count premiers sont affichés. Précisez votre recherche pour voir les autres.';
   }
 
   @override
@@ -77441,15 +77441,15 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count de tes sites',
-      one: '$count de tes sites',
+      other: '$count de vos sites',
+      one: '$count de vos sites',
     );
     return '$_temp0';
   }
 
   @override
   String get siteCatalogue_choosePrompt =>
-      'Choisis un site pour voir ses détails.';
+      'Choisissez un site pour voir ses détails.';
 
   @override
   String siteCatalogue_searchFor(String text) {

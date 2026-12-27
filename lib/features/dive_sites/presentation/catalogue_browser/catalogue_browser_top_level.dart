@@ -118,7 +118,7 @@ class _CatalogueBrowserTopLevelState
             ),
           )
         else ...[
-          CatalogueSectionChips(address: address, selected: section),
+          CatalogueSectionChips(selected: section),
           Expanded(
             child: kind == null
                 ? LakeCatalogueCountries(
@@ -141,13 +141,8 @@ class _CatalogueBrowserTopLevelState
 /// that section in this page's place: back leaves the browser, it does not
 /// walk the sections backwards.
 class CatalogueSectionChips extends ConsumerWidget {
-  const CatalogueSectionChips({
-    super.key,
-    required this.address,
-    required this.selected,
-  });
+  const CatalogueSectionChips({super.key, required this.selected});
 
-  final SiteCatalogueAddress address;
   final CatalogueSection selected;
 
   @override

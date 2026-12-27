@@ -34,13 +34,31 @@ final lakeCountryGroupsProvider = Provider.autoDispose
       );
     });
 
+/// The lakes of the coverage this device already knows, by country: what
+/// a search of the whole catalogue looks through. Reading it fetches
+/// nothing, unlike [lakeCountryGroupsProvider].
+final _knownLakeCountryGroupsProvider = Provider.autoDispose
+    .family<List<LakeCountryGroup>, String>((ref, language) {
+      final waters =
+          ref.watch(lakeLocatorProvider).value?.manifest.waters ??
+          const <LakeWater>[];
+      return groupLakesByCountry(
+        waters,
+        (code) => lakeCountryName(code, language),
+      );
+    });
+
 /// The lakes a search of the site catalogue finds, by name: every lake of
 /// a country whose name matches, else the lakes whose own name does, each
 /// once however many countries it lies in.
+///
+/// Among the lakes this device already knows, and nothing more: a diver
+/// searching for a dive site has not asked for the lake pack, and a search
+/// must not fetch it. None until the pack is known.
 final lakeCatalogueMatchesProvider = Provider.autoDispose
     .family<List<LakeWater>, ({String words, String language})>((ref, key) {
       final found = searchLakeGroups(
-        ref.watch(lakeCountryGroupsProvider(key.language)),
+        ref.watch(_knownLakeCountryGroupsProvider(key.language)),
         key.words,
       );
       final byId = <String, LakeWater>{

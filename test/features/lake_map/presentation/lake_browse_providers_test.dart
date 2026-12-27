@@ -78,6 +78,66 @@ void main() {
     });
   });
 
+  group('lakeCatalogueMatchesProvider', () {
+    ProviderContainer containerOf(LakeLocator? known, void Function() onAsk) {
+      final container = ProviderContainer(
+        overrides: [
+          lakeLocatorProvider.overrideWith(() => FixedLakeCoverage(known)),
+          lakeScreenManifestProvider.overrideWith((ref) async {
+            onAsk();
+            return lakeManifest();
+          }),
+        ],
+      );
+      addTearDown(container.dispose);
+      return container;
+    }
+
+    test('finds lakes in the coverage this device knows, by name or by '
+        'country, and asks for no lake pack', () async {
+      var asked = 0;
+      final container = containerOf(
+        lakeLocator(
+          lakeManifest(
+            waters: [
+              lakeWater(),
+              lakeWater(id: 'ch-alpha', name: 'Alphasee'),
+              lakeWater(id: 'at-zeller', name: 'Zeller See', country: 'AT'),
+            ],
+          ),
+        ),
+        () => asked++,
+      );
+      await container.read(lakeLocatorProvider.future);
+      List<String> found(String words) {
+        final key = (words: words, language: 'en');
+        container.listen(lakeCatalogueMatchesProvider(key), (_, _) {});
+        return [
+          for (final water in container.read(lakeCatalogueMatchesProvider(key)))
+            water.id,
+        ];
+      }
+
+      expect(found('alpha'), ['ch-alpha']);
+      expect(found('austria'), ['at-zeller']);
+      expect(found('switzerland'), ['ch-alpha', 'ch-test']);
+      await container.pump();
+      expect(asked, 0);
+    });
+
+    test('finds nothing while the device knows no coverage', () async {
+      var asked = 0;
+      final container = containerOf(null, () => asked++);
+      await container.read(lakeLocatorProvider.future);
+      const key = (words: 'see', language: 'en');
+      container.listen(lakeCatalogueMatchesProvider(key), (_, _) {});
+
+      expect(container.read(lakeCatalogueMatchesProvider(key)), isEmpty);
+      await container.pump();
+      expect(asked, 0);
+    });
+  });
+
   group('lakeSiteCountsProvider', () {
     Future<Map<String, int>> counts(
       List<DiveSite> sites, {

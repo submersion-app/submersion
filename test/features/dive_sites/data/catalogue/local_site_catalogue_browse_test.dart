@@ -211,7 +211,6 @@ void main() {
       expect(pinnacle.place, 'Key Largo');
       expect(pinnacle.maxDepth, 30);
       expect(pinnacle.kind, CatalogueKind.register);
-      expect(pinnacle.typeIds, ['wreck']);
       expect(pinta.place, 'Gulf of Mexico', reason: 'no locality: the sea');
       expect(epave.place, isNull);
       expect(epave.maxDepth, isNull);
@@ -278,7 +277,6 @@ void main() {
       expect(record.id, 'pinnacle');
       expect(record.place, 'Key Largo, United States');
       expect(record.maxDepth, 30);
-      expect(record.typeIds, ['wreck']);
     });
 
     test('leaves the place out when the record names none', () {

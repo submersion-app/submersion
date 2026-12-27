@@ -105,7 +105,6 @@ class CatalogueBrowseRecord extends Equatable {
     this.place,
     this.maxDepth,
     required this.kind,
-    this.typeIds = const [],
   });
 
   /// The row for a whole record, as a search returns it. A search spans
@@ -124,7 +123,6 @@ class CatalogueBrowseRecord extends Equatable {
       place: parts.isEmpty ? null : parts.join(', '),
       maxDepth: site.maxDepth,
       kind: site.kind,
-      typeIds: site.typeIds,
     );
   }
 
@@ -138,27 +136,22 @@ class CatalogueBrowseRecord extends Equatable {
   final double? maxDepth;
   final CatalogueKind kind;
 
-  /// Built-in site type ids (`wreck`, `reef`).
-  final List<String> typeIds;
-
   CatalogueBrowseRecord copyWith({
     String? id,
     String? name,
     String? place,
     double? maxDepth,
     CatalogueKind? kind,
-    List<String>? typeIds,
   }) => CatalogueBrowseRecord(
     id: id ?? this.id,
     name: name ?? this.name,
     place: place ?? this.place,
     maxDepth: maxDepth ?? this.maxDepth,
     kind: kind ?? this.kind,
-    typeIds: typeIds ?? this.typeIds,
   );
 
   @override
-  List<Object?> get props => [id, name, place, maxDepth, kind, typeIds];
+  List<Object?> get props => [id, name, place, maxDepth, kind];
 }
 
 /// The place a browse row names: the locality, or failing that the body

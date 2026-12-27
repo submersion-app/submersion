@@ -110,7 +110,6 @@ class FakeSiteCatalogueBrowse implements SiteCatalogueBrowse {
           ),
           maxDepth: site.maxDepth,
           kind: site.kind,
-          typeIds: site.typeIds,
         ),
     ];
   }

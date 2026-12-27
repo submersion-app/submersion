@@ -5,7 +5,6 @@ import 'package:submersion/core/database/local_cache_database.dart';
 import 'package:submersion/core/text/fuzzy_match.dart';
 import 'package:submersion/features/dive_sites/data/catalogue/catalogue_enum_names.dart';
 import 'package:submersion/features/dive_sites/data/catalogue/catalogue_query_parts.dart';
-import 'package:submersion/features/dive_sites/data/catalogue/site_catalogue_row_mapper.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_browse.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
 import 'package:submersion/features/dive_sites/domain/repositories/site_catalogue_browse.dart';
@@ -125,7 +124,6 @@ class LocalSiteCatalogueBrowse implements SiteCatalogueBrowse {
                 t.bodyOfWater,
                 t.maxDepth,
                 t.kind,
-                t.typeIds,
               ])
               ..where(
                 [
@@ -148,7 +146,6 @@ class LocalSiteCatalogueBrowse implements SiteCatalogueBrowse {
           ),
           maxDepth: row.read(t.maxDepth),
           kind: catalogueKindsByName[row.read(t.kind)] ?? CatalogueKind.site,
-          typeIds: decodeCatalogueStrings(row.read(t.typeIds) ?? '[]'),
         ),
     ];
   });

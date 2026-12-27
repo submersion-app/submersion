@@ -205,10 +205,6 @@ List<CatalogueSource> decodeCatalogueSources(String? stored) {
   ];
 }
 
-/// The strings of one of a row's JSON list columns (`typeIds`). Anything
-/// unreadable is none.
-List<String> decodeCatalogueStrings(String json) => _strings(json);
-
 List<String> _strings(String json) {
   final Object? decoded;
   try {
