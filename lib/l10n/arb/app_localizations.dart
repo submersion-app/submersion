@@ -119987,6 +119987,24 @@ abstract class AppLocalizations {
   /// **'{place} · {depth}'**
   String siteCatalogue_row_placeDepth(String place, String depth);
 
+  /// Site catalogue browser: heading over one section's search results. count is how many are listed, already formatted for the locale
+  ///
+  /// In en, this message translates to:
+  /// **'{section} ({count})'**
+  String siteCatalogue_resultsHeading(String section, String count);
+
+  /// Site catalogue browser: under a section's search results when it has more matches than are listed
+  ///
+  /// In en, this message translates to:
+  /// **'Showing the first {count}. Search for something more specific to see the rest.'**
+  String siteCatalogue_resultsCut(int count);
+
+  /// Site catalogue browser: tooltip of the button that empties a search field
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get siteCatalogue_searchClear;
+
   /// Buddies list grouping option: no grouping
   ///
   /// In en, this message translates to:

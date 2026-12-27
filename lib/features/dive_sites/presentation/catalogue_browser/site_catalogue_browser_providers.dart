@@ -156,3 +156,39 @@ Map<String, String> catalogueOwnedRecords(Iterable<DiveSite> userSites) {
   }
   return owned;
 }
+
+/// How many results of each section a search of the whole catalogue lists.
+const kCatalogueSearchGroupCap = 50;
+
+/// What a search of the whole catalogue found of each kind of record, and
+/// whether each list was cut at [kCatalogueSearchGroupCap].
+typedef CatalogueSearchResult = ({
+  List<CatalogueSite> sites,
+  bool sitesCut,
+  List<CatalogueSite> wrecks,
+  bool wrecksCut,
+});
+
+/// The dive sites and the wrecks and reefs matching the given words. Each
+/// kind is searched apart, so the many wrecks never crowd out the sites.
+// no-tick: local cache data with no change tick; refetched through
+// siteCatalogueRevisionProvider when an import replaces the catalogue.
+final catalogueSearchProvider = FutureProvider.autoDispose
+    .family<CatalogueSearchResult, String>((ref, words) async {
+      ref.watch(siteCatalogueRevisionProvider);
+      final catalogue = ref.watch(siteCatalogueProvider);
+      // One more than is shown, to learn that there was more.
+      Future<List<CatalogueSite>> of(CatalogueKind kind) => catalogue.search(
+        words,
+        kind: kind,
+        limit: kCatalogueSearchGroupCap + 1,
+      );
+      final sites = await of(CatalogueKind.site);
+      final wrecks = await of(CatalogueKind.register);
+      return (
+        sites: sites.take(kCatalogueSearchGroupCap).toList(),
+        sitesCut: sites.length > kCatalogueSearchGroupCap,
+        wrecks: wrecks.take(kCatalogueSearchGroupCap).toList(),
+        wrecksCut: wrecks.length > kCatalogueSearchGroupCap,
+      );
+    });

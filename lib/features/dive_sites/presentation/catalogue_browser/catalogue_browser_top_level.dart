@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -6,22 +8,73 @@ import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/locale_number_symbols.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_browse.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
+import 'package:submersion/features/dive_sites/presentation/catalogue_browser/catalogue_browser_parts.dart';
+import 'package:submersion/features/dive_sites/presentation/catalogue_browser/catalogue_browser_search_results.dart';
 import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_address.dart';
 import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_browser_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_providers.dart';
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
-import 'package:submersion/shared/widgets/country_flag.dart';
+
+/// How long the diver must stop typing before the catalogue is searched.
+const _typingPause = Duration(milliseconds: 250);
 
 /// The browser's top level: the search field, the sections, and the
-/// countries of the chosen section.
-class CatalogueBrowserTopLevel extends ConsumerWidget {
-  const CatalogueBrowserTopLevel({super.key, required this.address});
+/// countries of the chosen section. Words in the field search every
+/// section, and their results take the place of the sections.
+class CatalogueBrowserTopLevel extends ConsumerStatefulWidget {
+  const CatalogueBrowserTopLevel({
+    super.key,
+    required this.address,
+    required this.onOpen,
+    this.selectedId,
+  });
 
   final SiteCatalogueAddress address;
+  final CatalogueRecordOpener onOpen;
+
+  /// The record a wide window shows beside the list.
+  final String? selectedId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CatalogueBrowserTopLevel> createState() =>
+      _CatalogueBrowserTopLevelState();
+}
+
+class _CatalogueBrowserTopLevelState
+    extends ConsumerState<CatalogueBrowserTopLevel> {
+  late final _search = TextEditingController(text: widget.address.words);
+  Timer? _pause;
+
+  /// The words searched for: what was typed, once typing stops.
+  late String _words = widget.address.words.trim();
+
+  @override
+  void dispose() {
+    _pause?.cancel();
+    _search.dispose();
+    super.dispose();
+  }
+
+  void _typed(String text) {
+    _pause?.cancel();
+    // The clear button appears and goes with the text.
+    setState(() {});
+    _pause = Timer(_typingPause, () {
+      if (mounted) setState(() => _words = text.trim());
+    });
+  }
+
+  void _clear() {
+    _pause?.cancel();
+    _search.clear();
+    setState(() => _words = '');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final address = widget.address;
     final section = catalogueShownSection(ref, address);
     final kind = section.kind;
     return Column(
@@ -36,18 +89,39 @@ class CatalogueBrowserTopLevel extends ConsumerWidget {
           ),
           child: TextField(
             key: const ValueKey('catalogueSearch'),
+            controller: _search,
+            textInputAction: TextInputAction.search,
             decoration: InputDecoration(
-              hintText: context.l10n.siteCatalogue_searchHint,
+              hintText: l10n.siteCatalogue_searchHint,
               prefixIcon: const Icon(Icons.search),
+              suffixIcon: _search.text.isEmpty
+                  ? null
+                  : IconButton(
+                      key: const ValueKey('catalogueSearchClear'),
+                      icon: const Icon(Icons.clear),
+                      tooltip: l10n.siteCatalogue_searchClear,
+                      onPressed: _clear,
+                    ),
             ),
+            onChanged: _typed,
           ),
         ),
-        CatalogueSectionChips(address: address, selected: section),
-        Expanded(
-          child: kind == null
-              ? const SizedBox.shrink()
-              : CatalogueCountryList(address: address, kind: kind),
-        ),
+        if (_words.isNotEmpty)
+          Expanded(
+            child: CatalogueSearchResults(
+              words: _words,
+              onOpen: widget.onOpen,
+              selectedId: widget.selectedId,
+            ),
+          )
+        else ...[
+          CatalogueSectionChips(address: address, selected: section),
+          Expanded(
+            child: kind == null
+                ? const SizedBox.shrink()
+                : CatalogueCountryList(address: address, kind: kind),
+          ),
+        ],
       ],
     );
   }
@@ -161,81 +235,6 @@ class CatalogueCountryList extends ConsumerWidget {
           ),
         );
       },
-    );
-  }
-}
-
-/// A row that opens a group of records: a country or a region, with how
-/// many records it holds.
-class CatalogueGroupRow extends ConsumerWidget {
-  const CatalogueGroupRow({
-    super.key,
-    required this.label,
-    required this.count,
-    required this.onTap,
-    this.flagCode,
-    this.showsFlags = true,
-    this.summary,
-  });
-
-  final String label;
-  final int count;
-  final VoidCallback onTap;
-
-  /// The country whose flag leads the row, where the diver shows flags.
-  final String? flagCode;
-
-  /// False for rows that are not countries: no room is kept for a flag.
-  final bool showsFlags;
-
-  /// A line under the label.
-  final String? summary;
-
-  /// As wide as an icon, so a row with no flag lines up with the others.
-  static const double _leadingWidth = Spacing.s24;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final flags = showsFlags && ref.watch(FlagSection.sites.switchProvider);
-    final flag = flagCode == null
-        ? null
-        : shownFlagCode(
-            ref,
-            section: FlagSection.sites,
-            country: null,
-            code: flagCode,
-          );
-    return ListTile(
-      leading: !flags
-          ? null
-          : SizedBox(
-              width: _leadingWidth,
-              child: Center(
-                child: flag == null
-                    ? Icon(
-                        Icons.public,
-                        color: theme.colorScheme.onSurfaceVariant,
-                      )
-                    : CountryFlag(code: flag),
-              ),
-            ),
-      title: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: summary == null ? null : Text(summary!),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            localeNumberFormat().format(count),
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(width: Spacing.s8),
-          const Icon(Icons.chevron_right),
-        ],
-      ),
-      onTap: onTap,
     );
   }
 }

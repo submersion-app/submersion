@@ -76961,6 +76961,19 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String siteCatalogue_resultsHeading(String section, String count) {
+    return '$section ($count)';
+  }
+
+  @override
+  String siteCatalogue_resultsCut(int count) {
+    return 'Showing the first $count. Search for something more specific to see the rest.';
+  }
+
+  @override
+  String get siteCatalogue_searchClear => 'Clear search';
+
+  @override
   String get buddies_list_groupBy_none => 'Geen';
 
   @override

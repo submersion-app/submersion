@@ -5,20 +5,14 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
-import 'package:submersion/core/utils/locale_number_symbols.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_browse.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
 import 'package:submersion/features/dive_sites/presentation/catalogue_browser/catalogue_browser_record_row.dart';
-import 'package:submersion/features/dive_sites/presentation/catalogue_browser/catalogue_browser_top_level.dart';
+import 'package:submersion/features/dive_sites/presentation/catalogue_browser/catalogue_browser_parts.dart';
 import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_address.dart';
 import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_browser_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
-
-/// Opens a record from a browse list. [ownSiteId] is the diver's site
-/// that stands for it, when they have one.
-typedef CatalogueRecordOpener =
-    void Function(CatalogueBrowseRecord record, String? ownSiteId);
 
 /// How long the diver must stop typing before a list is narrowed.
 const _typingPause = Duration(milliseconds: 250);
@@ -105,41 +99,6 @@ class _CatalogueCountryLevelState extends ConsumerState<CatalogueCountryLevel> {
       place: widget.place,
       onOpen: widget.onOpen,
       selectedId: widget.selectedId,
-    );
-  }
-}
-
-/// A line naming the section and how many records are listed.
-class CatalogueCountLine extends StatelessWidget {
-  const CatalogueCountLine({
-    super.key,
-    required this.section,
-    required this.count,
-  });
-
-  final CatalogueSection section;
-  final int count;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l10n = context.l10n;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        Spacing.s16,
-        Spacing.s8,
-        Spacing.s16,
-        Spacing.s4,
-      ),
-      child: Text(
-        l10n.siteCatalogue_sectionCount(
-          catalogueSectionLabel(l10n, section),
-          localeNumberFormat().format(count),
-        ),
-        style: theme.textTheme.bodySmall?.copyWith(
-          color: theme.colorScheme.onSurfaceVariant,
-        ),
-      ),
     );
   }
 }
@@ -285,19 +244,4 @@ class _CatalogueRecordLevelState extends ConsumerState<CatalogueRecordLevel> {
       ],
     );
   }
-}
-
-/// A short message in place of a list.
-class CatalogueBrowserMessage extends StatelessWidget {
-  const CatalogueBrowserMessage(this.text, {super.key});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(Spacing.s24),
-      child: Text(text, textAlign: TextAlign.center),
-    ),
-  );
 }

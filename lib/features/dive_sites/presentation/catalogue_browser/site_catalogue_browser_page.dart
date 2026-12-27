@@ -56,7 +56,10 @@ class SiteCatalogueBrowserPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(title)),
       body: address.country == null || kind == null
-          ? CatalogueBrowserTopLevel(address: address)
+          ? CatalogueBrowserTopLevel(
+              address: address,
+              onOpen: (record, own) => _open(context, record, own),
+            )
           : CatalogueCountryLevel(
               address: address,
               kind: kind,
