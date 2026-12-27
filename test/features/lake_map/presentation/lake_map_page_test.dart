@@ -17,7 +17,9 @@ import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/pages/lake_map_page.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_heading.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_compass.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_legend.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_message.dart';
@@ -456,6 +458,30 @@ void main() {
       view(tester).tilesLoading!.value = false;
       await tester.pump(const Duration(seconds: 1));
       expect(spinner(), findsNothing);
+    });
+
+    testWidgets('has a compass, clear of the legend on a narrow phone', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(320, 480)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await show(tester);
+      view(tester).onStatus!(LakeViewStatus.ready);
+      view(tester).tools!.heading.value = const LakeHeading(
+        bearing: 1,
+        tilt: 0.5,
+      );
+      await tester.pump();
+      final compass = find.byType(LakeCompass);
+      final legend = find.byKey(const ValueKey('lakeMapLegend'));
+      expect(tester.getRect(compass).overlaps(tester.getRect(legend)), isFalse);
+      var asked = 0;
+      view(tester).tools!.north.addListener(() => asked++);
+      await tester.tap(compass);
+      expect(asked, 1);
+      expect(view(tester).tools, isNotNull);
     });
 
     testWidgets('a long credit wraps on a narrow phone', (tester) async {

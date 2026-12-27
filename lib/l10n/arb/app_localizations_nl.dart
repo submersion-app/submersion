@@ -76876,6 +76876,14 @@ class AppLocalizationsNl extends AppLocalizations {
   String get lakeMap_action_sites => 'Naar een duikstek gaan';
 
   @override
+  String lakeMap_spot_aboveWater(String height) {
+    return '$height boven het water';
+  }
+
+  @override
+  String get lakeMap_spot_close => 'Diepteweergave sluiten';
+
+  @override
   String get lakeMap_sources_title => 'Gegevensbronnen';
 
   @override

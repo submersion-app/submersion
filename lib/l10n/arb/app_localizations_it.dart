@@ -77344,6 +77344,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get lakeMap_action_sites => 'Vai a un sito di immersione';
 
   @override
+  String lakeMap_spot_aboveWater(String height) {
+    return '$height sopra l’acqua';
+  }
+
+  @override
+  String get lakeMap_spot_close => 'Chiudi l’indicazione della profondità';
+
+  @override
   String get lakeMap_sources_title => 'Fonti dei dati';
 
   @override

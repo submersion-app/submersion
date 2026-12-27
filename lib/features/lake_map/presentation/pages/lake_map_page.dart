@@ -15,13 +15,16 @@ import 'package:submersion/features/lake_map/domain/services/lake_pack_coverage.
 import 'package:submersion/features/lake_map/domain/terrain/lake_terrain_look.dart';
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_scene_tools.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_compass.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_legend.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_message.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_pack_pending_message.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_scene_markers.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_site_list_sheet.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_spot_readout.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_tile_activity.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/site_scape/presentation/site_terrain_overlay_chips.dart';
@@ -43,6 +46,7 @@ class LakeMapPage extends ConsumerStatefulWidget {
 class _LakeMapPageState extends ConsumerState<LakeMapPage> {
   final LakeHomeRequests _home = LakeHomeRequests();
   final LakeFlyRequests _fly = LakeFlyRequests();
+  final LakeSceneTools _tools = LakeSceneTools();
   LakeViewStatus _status = LakeViewStatus.starting;
 
   /// Bumped by the retry after the first tiles failed: a new view starts
@@ -59,6 +63,7 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
   void dispose() {
     _home.dispose();
     _fly.dispose();
+    _tools.dispose();
     _tilesLoading.dispose();
     super.dispose();
   }
@@ -224,6 +229,9 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
               : (read: imagery.tile, maxZoom: imagery.maxZoom),
           homeRequests: _home,
           flyRequests: _fly,
+          tools: _tools,
+          spotBuilder: (context, spot, onClose) =>
+              LakeSpotReadout(spot: spot, onClose: onClose),
           onStatus: (s) {
             setState(() => _status = s);
             // Remembered for the other lake views (issue #6005), but only
@@ -291,19 +299,26 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
             right: Spacing.s8,
             bottom: Spacing.s8,
             child: SafeArea(
-              child: Align(
-                alignment: Alignment.bottomLeft,
-                heightFactor: 1,
-                child: LakeMapAttribution(
-                  sources: lakeCreditOf(
-                    water,
-                    published: manifest,
-                    copy: copy.value,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  LakeCompass(
+                    heading: _tools.heading,
+                    onTap: _tools.north.turnNorth,
                   ),
-                  imageryCredit: look.wantsImagery
-                      ? imagery?.attribution
-                      : null,
-                ),
+                  const SizedBox(height: Spacing.s4),
+                  LakeMapAttribution(
+                    sources: lakeCreditOf(
+                      water,
+                      published: manifest,
+                      copy: copy.value,
+                    ),
+                    imageryCredit: look.wantsImagery
+                        ? imagery?.attribution
+                        : null,
+                  ),
+                ],
               ),
             ),
           ),

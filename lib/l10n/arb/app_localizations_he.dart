@@ -75758,6 +75758,14 @@ class AppLocalizationsHe extends AppLocalizations {
   String get lakeMap_action_sites => 'מעבר לאתר צלילה';
 
   @override
+  String lakeMap_spot_aboveWater(String height) {
+    return '$height מעל המים';
+  }
+
+  @override
+  String get lakeMap_spot_close => 'סגירת תצוגת העומק';
+
+  @override
   String get lakeMap_sources_title => 'מקורות הנתונים';
 
   @override

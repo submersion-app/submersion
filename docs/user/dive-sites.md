@@ -214,6 +214,10 @@ For lakes in the app's lake data (the Swiss lakes from swisstopo's swissBATHY3D,
 
 **Chart view:** where a site, a dive or an underwater track is drawn from the lake data, the grid button shows the same terrain straight from above, with north up. A drag moves the map, a pinch or the mouse wheel zooms it around the fingers or the pointer, and a scale bar shows distances in your unit. The mountain button goes back to the 3D view, at the spot you were looking at. On a device that cannot draw the lake, the chart is the simple one used at sea.
 
+**Depth at a spot:** tap the terrain to see the depth and the coordinates there, in your units and coordinate format; on land it is the height above the water. A dot marks the spot, and the display stays with it while you move the view. Tap another spot to move it, or the cross to close it. With a mouse, the depth also shows under the pointer. From far away the terrain is drawn coarsely, so the depth becomes more exact as you zoom in.
+
+**Compass:** the rose in the lower corner lies level like the water, so it turns and tilts with the view; the red point is north. Tap it to turn the view to the north. In the chart view north is always up.
+
 **Your dive sites** in the lake are shown as markers; tap one to open the site. The place button in the toolbar lists them by name, and picking one flies the camera there.
 
 **What the ground shows** follows the 3D seascape's appearance settings:

@@ -74070,6 +74070,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get lakeMap_action_sites => 'ダイビングサイトへ移動';
 
   @override
+  String lakeMap_spot_aboveWater(String height) {
+    return '水面から$height上';
+  }
+
+  @override
+  String get lakeMap_spot_close => '水深表示を閉じる';
+
+  @override
   String get lakeMap_sources_title => 'データソース';
 
   @override

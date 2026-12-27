@@ -77485,6 +77485,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get lakeMap_action_sites => 'Aller à un site de plongée';
 
   @override
+  String lakeMap_spot_aboveWater(String height) {
+    return '$height au-dessus de l’eau';
+  }
+
+  @override
+  String get lakeMap_spot_close => 'Fermer l’affichage de la profondeur';
+
+  @override
   String get lakeMap_sources_title => 'Sources des données';
 
   @override

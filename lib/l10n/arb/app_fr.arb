@@ -22027,6 +22027,8 @@
   "lakeMap_offline_removeFailed": "{lake} est en cours d'utilisation et n'a pas pu être entièrement supprimé. Fermez la carte des lacs et réessayez.",
   "lakeMap_overlay_open": "{lake} en 3D",
   "lakeMap_action_sites": "Aller à un site de plongée",
+  "lakeMap_spot_aboveWater": "{height} au-dessus de l’eau",
+  "lakeMap_spot_close": "Fermer l’affichage de la profondeur",
   "lakeMap_sources_title": "Sources des données",
   "lakeMap_sources_show": "Affiche les sources des données",
   "lakeMap_sources_licence": "Licence : {licence}",

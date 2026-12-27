@@ -93,15 +93,30 @@ class LakeCameraController extends FlyCameraController {
     _flyingHome = true;
   }
 
+  /// The yaw that looks north (+Z).
+  static const double northYaw = math.pi;
+
+  /// Turns the view to the north where it stands, keeping its tilt.
+  void turnNorth() {
+    final now = _pose();
+    final off = (northYaw - now.yaw) % (2 * math.pi);
+    if (math.min(off, 2 * math.pi - off) < 1e-3) return;
+    _fly((
+      position: now.position,
+      yaw: northYaw,
+      pitch: now.pitch,
+    ), seconds: 0.8);
+  }
+
   /// The camera's pose, with the direction [look] steers towards: a flight
   /// turns by differences from there.
   LakePose _pose() => (position: position, yaw: _turnYaw, pitch: _turnPitch);
 
-  void _fly(LakePose to) {
+  void _fly(LakePose to, {double seconds = LakeFlight.usualSeconds}) {
     final from = _pose();
     _flyingHome = false;
     _flightPose = from;
-    _flight = LakeFlight(from: from, to: to);
+    _flight = LakeFlight(from: from, to: to, seconds: seconds);
     onInput?.call();
   }
 
@@ -117,6 +132,10 @@ class LakeCameraController extends FlyCameraController {
     if (p.y > 0 && f.y < -0.01) return p + f * (p.y / -f.y);
     return vm.Vector3(p.x, groundAt?.call(p.x, p.z) ?? 0, p.z);
   }
+
+  /// The spot of the drawn terrain under screen point [p]; null over the sky
+  /// and where no terrain is drawn.
+  vm.Vector3? groundUnder(Offset p) => _hit(rayThrough(p));
 
   /// Moves the camera [distance] metres back from [target], or as far as
   /// [bounds] allow, looking at it along the current heading, at least a

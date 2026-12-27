@@ -119849,6 +119849,18 @@ abstract class AppLocalizations {
   /// **'Go to a dive site'**
   String get lakeMap_action_sites;
 
+  /// Height of a tapped spot on the shore above the lake's water level
+  ///
+  /// In en, this message translates to:
+  /// **'{height} above the water'**
+  String lakeMap_spot_aboveWater(String height);
+
+  /// No description provided for @lakeMap_spot_close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close the depth display'**
+  String get lakeMap_spot_close;
+
   /// 3D lake map: title of the sheet listing the sources of the depth data on screen
   ///
   /// In en, this message translates to:

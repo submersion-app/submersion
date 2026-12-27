@@ -18,11 +18,14 @@ import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_spot.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_scene_subject.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_heading.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_marker_layer.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_compass.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_site_marker.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_source_sheet.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_tile_activity.dart';
@@ -93,6 +96,7 @@ void main() {
     Future<LakeTileCache?> Function()? openCache,
     LakePackManifest? copy,
     bool insideScrollingPage = false,
+    bool chart = false,
     ValueNotifier<LakeWater>? water,
   }) async {
     SharedPreferences.setMockInitialValues({});
@@ -117,6 +121,7 @@ void main() {
                 scrub: position,
                 onStatus: (status, _) => reported.add(status),
                 insideScrollingPage: insideScrollingPage,
+                chart: chart,
               ),
             ),
           ),
@@ -366,6 +371,43 @@ void main() {
     view(tester).tilesLoading!.value = false;
     await tester.pump(const Duration(seconds: 1));
     expect(spinner(), findsNothing);
+  });
+
+  testWidgets('the compass turns the view north, but not the chart', (
+    tester,
+  ) async {
+    for (final chart in [false, true]) {
+      await pumpScene(tester, chart: chart, insideScrollingPage: chart);
+      final view = tester.widget<LakeTerrainView>(find.byType(LakeTerrainView));
+      expect(find.byType(LakeCompass), findsNothing);
+      view.onStatus!(LakeViewStatus.ready);
+      view.tools!.heading.value = const LakeHeading(bearing: 1, tilt: 0.5);
+      await tester.pump();
+      var asked = 0;
+      view.tools!.north.addListener(() => asked++);
+      await tester.tap(find.byType(LakeCompass), warnIfMissed: false);
+      expect(asked, chart ? 0 : 1);
+    }
+  });
+
+  testWidgets('the tapped spot outlives a view that starts over', (
+    tester,
+  ) async {
+    const spot = LakeSpot(
+      longitude: 9.05,
+      latitude: 47.05,
+      elevationMeters: -20,
+    );
+    final scene = await pumpScene(tester);
+    LakeTerrainView view() =>
+        tester.widget<LakeTerrainView>(find.byType(LakeTerrainView));
+    final key = view().key;
+    view().tools!.spot.value = spot;
+    scene.settings.exaggerate(2);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
+    expect(view().key, isNot(key));
+    expect(view().tools!.spot.value, spot);
   });
 
   testWidgets('switched off overlays leave their markers out', (tester) async {

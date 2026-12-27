@@ -14,16 +14,22 @@ typedef LakePose = ({vm.Vector3 position, double yaw, double pitch});
 /// rises on the way, so the camera passes over the shore instead of
 /// through it.
 class LakeFlight {
-  LakeFlight({required this.from, required this.to, this.seconds = 1.6})
-    : _yawDelta = _shortest(to.yaw - from.yaw),
-      _lift = math.min(
-        1500.0,
-        0.25 *
-            vm.Vector2(
-              to.position.x - from.position.x,
-              to.position.z - from.position.z,
-            ).length,
-      );
+  LakeFlight({
+    required this.from,
+    required this.to,
+    this.seconds = usualSeconds,
+  }) : _yawDelta = _shortest(to.yaw - from.yaw),
+       _lift = math.min(
+         1500.0,
+         0.25 *
+             vm.Vector2(
+               to.position.x - from.position.x,
+               to.position.z - from.position.z,
+             ).length,
+       );
+
+  /// How long a flight to another place takes.
+  static const double usualSeconds = 1.6;
 
   final LakePose from;
   final LakePose to;

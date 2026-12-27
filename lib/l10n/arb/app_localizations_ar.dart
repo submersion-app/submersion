@@ -78637,6 +78637,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lakeMap_action_sites => 'الانتقال إلى موقع غوص';
 
   @override
+  String lakeMap_spot_aboveWater(String height) {
+    return '$height فوق سطح الماء';
+  }
+
+  @override
+  String get lakeMap_spot_close => 'إغلاق عرض العمق';
+
+  @override
   String get lakeMap_sources_title => 'مصادر البيانات';
 
   @override

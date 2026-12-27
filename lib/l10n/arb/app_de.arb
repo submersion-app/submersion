@@ -22152,6 +22152,8 @@
   "lakeMap_offline_removeFailed": "{lake} ist in Gebrauch und konnte nicht ganz entfernt werden. Schließe die Seekarte und versuche es erneut.",
   "lakeMap_overlay_open": "{lake} in 3D ansehen",
   "lakeMap_action_sites": "Zu einem Tauchplatz fliegen",
+  "lakeMap_spot_aboveWater": "{height} über dem Wasser",
+  "lakeMap_spot_close": "Tiefenanzeige schließen",
   "lakeMap_sources_title": "Datenquellen",
   "lakeMap_sources_show": "Zeigt die Datenquellen",
   "lakeMap_sources_licence": "Lizenz: {licence}",

@@ -78,6 +78,16 @@ class LakeChartCameraController extends LakeCameraController {
     );
   }
 
+  @override
+  vm.Vector3? groundUnder(Offset p) {
+    final off = p - viewportSize.center(Offset.zero);
+    final at = position;
+    final x = at.x + off.dx * metersPerPixel;
+    final z = at.z - off.dy * metersPerPixel;
+    final y = groundAt?.call(x, z);
+    return y == null ? null : vm.Vector3(x, y, z);
+  }
+
   void _pan(Offset delta) {
     final d = invertGrab ? -delta : delta;
     final scale = metersPerPixel;
@@ -124,6 +134,10 @@ class LakeChartCameraController extends LakeCameraController {
     stopFlight();
     _zoom(math.exp(-scrollDelta / 100 * 0.3));
   }
+
+  /// North is up already.
+  @override
+  void turnNorth() {}
 
   /// North stays up.
   @override

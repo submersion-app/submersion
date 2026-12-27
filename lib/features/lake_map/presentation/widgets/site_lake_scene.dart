@@ -15,12 +15,15 @@ import 'package:submersion/features/lake_map/domain/terrain/lake_terrain_look.da
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_scene_subject.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_marker_layer.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_scene_tools.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_compass.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_legend.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_message.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_scale_bar.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_scene_markers.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_spot_readout.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_tile_activity.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/settled_exaggeration.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -81,11 +84,13 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene>
   final ValueNotifier<bool> _tilesLoading = ValueNotifier(false);
 
   final ValueNotifier<double?> _chartScale = ValueNotifier(null);
+  final LakeSceneTools _tools = LakeSceneTools();
 
   @override
   void dispose() {
     _tilesLoading.dispose();
     _chartScale.dispose();
+    _tools.dispose();
     super.dispose();
   }
 
@@ -224,6 +229,9 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene>
                   ),
               ],
               homeRequests: widget.homeRequests,
+              tools: _tools,
+              spotBuilder: (context, spot, onClose) =>
+                  LakeSpotReadout(spot: spot, onClose: onClose),
               onStatus: (status) => _setStatus(status, read),
               insideScrollingPage: widget.insideScrollingPage,
               markerBuilder: (context, marker) => LakeSceneMarker(
@@ -260,21 +268,40 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene>
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  IgnorePointer(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        if (widget.chart)
-                          LakeScaleBar(metersPerPixel: _chartScale),
-                        const Spacer(),
-                        LakeTileActivity(loading: _tilesLoading),
-                        const SizedBox(width: Spacing.s8),
-                        LakeMapLegend(
-                          deepestMeters: look.legendDeepestMeters,
-                          bands: look.rampBands,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          LakeCompass(
+                            heading: _tools.heading,
+                            onTap: widget.chart ? null : _tools.north.turnNorth,
+                          ),
+                          if (widget.chart) ...[
+                            const SizedBox(height: Spacing.s4),
+                            IgnorePointer(
+                              child: LakeScaleBar(metersPerPixel: _chartScale),
+                            ),
+                          ],
+                        ],
+                      ),
+                      const Spacer(),
+                      IgnorePointer(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            LakeTileActivity(loading: _tilesLoading),
+                            const SizedBox(width: Spacing.s8),
+                            LakeMapLegend(
+                              deepestMeters: look.legendDeepestMeters,
+                              bands: look.rampBands,
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: Spacing.s4),
                   Align(

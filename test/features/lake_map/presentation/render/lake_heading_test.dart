@@ -1,0 +1,93 @@
+import 'dart:math' as math;
+
+import 'package:flutter_scene/scene.dart' show Node;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:vector_math/vector_math.dart' as vm;
+
+import 'package:submersion/features/lake_map/presentation/render/lake_camera_controller.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_chart_camera.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_heading.dart';
+
+void main() {
+  void expectOffset(Offset actual, double dx, double dy) {
+    expect(actual.dx, closeTo(dx, 1e-6));
+    expect(actual.dy, closeTo(dy, 1e-6));
+  }
+
+  LakeHeading headingOf({required double yaw, required double pitch}) =>
+      LakeHeading.of(LakeCameraController(yaw: yaw, pitch: pitch).forward);
+
+  test('looking north, north is up and flattened by the tilt', () {
+    final h = headingOf(
+      yaw: LakeCameraController.northYaw,
+      pitch: -math.pi / 4,
+    );
+    expect(h.bearing, closeTo(0, 1e-6));
+    expectOffset(h.roseOffset(0), 0, -math.sin(math.pi / 4));
+    expectOffset(h.roseOffset(math.pi / 2), 1, 0);
+  });
+
+  test('looking east, north is to the left', () {
+    final h = LakeHeading.of(vm.Vector3(1, -1, 0).normalized());
+    expect(h.bearing, closeTo(math.pi / 2, 1e-6));
+    expectOffset(h.roseOffset(0), -1, 0);
+  });
+
+  test('a level or an upward look keeps the least tilt', () {
+    for (final pitch in [0.0, 0.8]) {
+      final h = headingOf(yaw: LakeCameraController.northYaw, pitch: pitch);
+      expectOffset(h.roseOffset(0), 0, -math.sin(LakeHeading.minRoseTilt));
+    }
+  });
+
+  test('the chart looks straight down with north up', () {
+    final h = LakeHeading.of(
+      LakeChartCameraController(position: vm.Vector3(0, 100, 0)).forward,
+    );
+    expectOffset(h.roseOffset(0), 0, -1);
+  });
+
+  group('turning north', () {
+    void settle(LakeCameraController c) {
+      Node().addComponent(c); // where the pose is written to
+      for (var i = 0; i < 200; i++) {
+        c
+          ..advanceFlight(1 / 60)
+          ..update(1 / 60);
+      }
+    }
+
+    test('keeps the place and the tilt, the short way round', () {
+      final c = LakeCameraController(
+        position: vm.Vector3(10, 200, 30),
+        yaw: math.pi + 1.2,
+        pitch: -0.5,
+      )..turnNorth();
+      expect(c.flying, isTrue);
+      settle(c);
+      expect(c.flying, isFalse);
+      expect((c.position - vm.Vector3(10, 200, 30)).length, lessThan(1e-3));
+      expect(LakeHeading.of(c.forward).bearing, closeTo(0, 1e-3));
+      expect(math.asin(c.forward.y), closeTo(-0.5, 1e-3));
+    });
+
+    test('does nothing when the view faces north already', () {
+      final c = LakeCameraController(yaw: LakeCameraController.northYaw)
+        ..turnNorth();
+      expect(c.flying, isFalse);
+    });
+
+    test('a drag takes the camera back', () {
+      final c = LakeCameraController(yaw: 1)
+        ..turnNorth()
+        ..handleDragUpdate(const Offset(5, 0));
+      expect(c.flying, isFalse);
+    });
+
+    test('the chart has nothing to turn', () {
+      final c = LakeChartCameraController(position: vm.Vector3(0, 100, 0))
+        ..turnNorth();
+      expect(c.flying, isFalse);
+    });
+  });
+}

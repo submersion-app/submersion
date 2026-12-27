@@ -76835,6 +76835,14 @@ class AppLocalizationsHu extends AppLocalizations {
   String get lakeMap_action_sites => 'Ugrás egy merülőhelyre';
 
   @override
+  String lakeMap_spot_aboveWater(String height) {
+    return '$height a víz felett';
+  }
+
+  @override
+  String get lakeMap_spot_close => 'Mélységkijelzés bezárása';
+
+  @override
   String get lakeMap_sources_title => 'Adatforrások';
 
   @override

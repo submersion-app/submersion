@@ -22027,6 +22027,8 @@
   "lakeMap_offline_removeFailed": "{lake} 正在使用中，未能完全移除。请关闭湖泊地图后重试。",
   "lakeMap_overlay_open": "{lake} 3D 视图",
   "lakeMap_action_sites": "前往潜水点",
+  "lakeMap_spot_aboveWater": "高出水面 {height}",
+  "lakeMap_spot_close": "关闭深度显示",
   "lakeMap_sources_title": "数据来源",
   "lakeMap_sources_show": "显示数据来源",
   "lakeMap_sources_licence": "许可：{licence}",

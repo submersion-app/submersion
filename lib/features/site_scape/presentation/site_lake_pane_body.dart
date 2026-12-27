@@ -85,7 +85,7 @@ class SiteLakePaneBody extends ConsumerWidget {
             fit: StackFit.expand,
             children: [
               SiteLakeScene(
-                key: ValueKey(('siteLakeScene', subject.place)),
+                key: ValueKey(('siteLakeScene', subject.place, water.id)),
                 subject: subject,
                 water: water,
                 visible: visible,

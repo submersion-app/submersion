@@ -22,9 +22,14 @@ import 'package:submersion/features/lake_map/presentation/render/archive_tile_de
 import 'package:submersion/features/lake_map/presentation/render/frame_demand.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_camera_controller.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_chart_camera.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_heading.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_marker_layer.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_path_layer.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_pointer_input.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_scene_tools.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_spot_input.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_spot_layer.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_spot_tracker.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_start_camera.dart';
 import 'package:submersion/features/lake_map/presentation/render/terrain_streamer.dart';
 
@@ -89,6 +94,8 @@ class LakeTerrainView extends StatefulWidget {
     this.tilesLoading,
     this.homeRequests,
     this.flyRequests,
+    this.tools,
+    this.spotBuilder,
     this.paths = const [],
     this.showPaths = true,
     this.showWater = true,
@@ -127,6 +134,14 @@ class LakeTerrainView extends StatefulWidget {
 
   /// Each request flies the camera to look at its point.
   final LakeFlyRequests? flyRequests;
+
+  /// The compass and the depth read-out of this view (issue #6220). The same
+  /// for its whole life.
+  final LakeSceneTools? tools;
+
+  /// Draws what is known about the tapped spot of [tools], and about the one
+  /// under the mouse pointer.
+  final LakeSpotBuilder? spotBuilder;
 
   final List<LakeOverlayPath> paths;
   final bool showPaths;
@@ -214,6 +229,10 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
   /// rebuild of the scene.
   final ValueNotifier<List<Offset?>> _markerPositions = ValueNotifier(const []);
 
+  /// The tapped spot and the one under the mouse pointer; null without
+  /// [LakeTerrainView.tools].
+  LakeSpotTracker? _spots;
+
   /// Where the markers are in the lake's local frame.
   late LakeMarkerPlacement _markerPlacement;
 
@@ -236,6 +255,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
     _placeMarkers();
     widget.homeRequests?.addListener(_goHome);
     widget.flyRequests?.addListener(_fly);
+    widget.tools?.north.addListener(_turnNorth);
     WidgetsBinding.instance.addObserver(this);
     // A new view starts over, whatever the page saw from an earlier one.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -314,6 +334,8 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
   }
 
   void _goHome() => _camera?.flyHome();
+
+  void _turnNorth() => _camera?.turnNorth();
 
   void _fly() {
     final target = widget.flyRequests?.target;
@@ -405,6 +427,15 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
           )
           ..visible = widget.showPaths
           ..set(widget.paths);
+    if (widget.tools?.spot case final spot?) {
+      _spots = LakeSpotTracker(
+        frame: _frame,
+        exaggeration: widget.exaggeration,
+        groundOf: terrain.drawnGroundOf,
+        spot: spot,
+      );
+      spot.addListener(_wake);
+    }
     camera.groundAt = terrain.groundAt;
     chart.groundAt = terrain.groundAt;
     _budget.vsyncMs = TileBudget.periodFor(
@@ -494,6 +525,11 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
     _available.stop();
     widget.homeRequests?.removeListener(_goHome);
     widget.flyRequests?.removeListener(_fly);
+    widget.tools?.north.removeListener(_turnNorth);
+    if (_spots case final spots?) {
+      spots.spot.removeListener(_wake);
+      spots.dispose();
+    }
     _paths?.dispose();
     _terrain?.dispose();
     // The scene view below is gone by now, so nothing renders it any more.
@@ -540,6 +576,8 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
           break;
       }
     }
+    widget.tools?.heading.value = LakeHeading.of(camera.forward);
+    _spots?.update(camera);
     widget.chartScale?.value = camera is LakeChartCameraController
         ? camera.metersPerPixel
         : null;
@@ -596,7 +634,12 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
           child: Stack(
             fit: StackFit.expand,
             children: [
-              SceneView(scene, autoTick: _drawing, onTick: _onTick),
+              LakeSpotInput(
+                onPress: (at) => _spots?.press(camera, at),
+                onTap: () => _spots?.tap(),
+                onHover: (at) => _spots?.hover(camera, at),
+                child: SceneView(scene, autoTick: _drawing, onTick: _onTick),
+              ),
               if (widget.markers.isNotEmpty)
                 LakeMarkerLayer(
                   markers: widget.markers,
@@ -604,6 +647,11 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
                   builder: widget.markerBuilder,
                   onFeatureTap: widget.onFeatureTap,
                 ),
+              if ((_spots, widget.spotBuilder) case (
+                final spots?,
+                final builder?,
+              ))
+                LakeSpotLayer(spots: spots, builder: builder),
             ],
           ),
         );

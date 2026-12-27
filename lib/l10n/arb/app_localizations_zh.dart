@@ -72452,6 +72452,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lakeMap_action_sites => '前往潜水点';
 
   @override
+  String lakeMap_spot_aboveWater(String height) {
+    return '高出水面 $height';
+  }
+
+  @override
+  String get lakeMap_spot_close => '关闭深度显示';
+
+  @override
   String get lakeMap_sources_title => '数据来源';
 
   @override

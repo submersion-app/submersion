@@ -22026,6 +22026,8 @@
   "lakeMap_offline_removeFailed": "{lake} は使用中のため、完全には削除できませんでした。湖沼マップを閉じてもう一度お試しください。",
   "lakeMap_overlay_open": "{lake}を3Dで",
   "lakeMap_action_sites": "ダイビングサイトへ移動",
+  "lakeMap_spot_aboveWater": "水面から{height}上",
+  "lakeMap_spot_close": "水深表示を閉じる",
   "lakeMap_sources_title": "データソース",
   "lakeMap_sources_show": "データソースを表示します",
   "lakeMap_sources_licence": "ライセンス: {licence}",

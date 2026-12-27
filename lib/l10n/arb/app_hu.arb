@@ -22027,6 +22027,8 @@
   "lakeMap_offline_removeFailed": "{lake} használatban van, ezért nem sikerült teljesen eltávolítani. Zárd be a tótérképet, és próbáld újra.",
   "lakeMap_overlay_open": "{lake} 3D-ben",
   "lakeMap_action_sites": "Ugrás egy merülőhelyre",
+  "lakeMap_spot_aboveWater": "{height} a víz felett",
+  "lakeMap_spot_close": "Mélységkijelzés bezárása",
   "lakeMap_sources_title": "Adatforrások",
   "lakeMap_sources_show": "Megjeleníti az adatforrásokat",
   "lakeMap_sources_licence": "Licenc: {licence}",
