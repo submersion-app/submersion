@@ -49,6 +49,7 @@ class _GatedCatalogue extends FakeSiteCatalogue {
     GeoPoint? areaFirst,
     double areaRadiusMeters = 50000,
     int limit = 50,
+    CatalogueKind? kind,
   }) async {
     await gates[query]?.future;
     return super.search(
@@ -56,6 +57,7 @@ class _GatedCatalogue extends FakeSiteCatalogue {
       areaFirst: areaFirst,
       areaRadiusMeters: areaRadiusMeters,
       limit: limit,
+      kind: kind,
     );
   }
 }
