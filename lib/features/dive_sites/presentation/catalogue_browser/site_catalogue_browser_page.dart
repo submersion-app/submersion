@@ -5,31 +5,52 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_browse.dart';
 import 'package:submersion/features/dive_sites/presentation/catalogue_browser/catalogue_browser_levels.dart';
+import 'package:submersion/features/dive_sites/presentation/catalogue_browser/catalogue_browser_parts.dart';
 import 'package:submersion/features/dive_sites/presentation/catalogue_browser/catalogue_browser_top_level.dart';
 import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_address.dart';
 import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_browser_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/catalogue_site_display.dart';
+import 'package:submersion/features/dive_sites/presentation/pages/catalogue_site_page.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_catalogue_section.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
+
+/// How wide a wide window lays the list out beside the chosen record: the
+/// width of the app's other list panes, as in the gear catalogue browser.
+const double kSiteCatalogueBrowserListWidth = 420;
 
 /// The site catalogue browser (issue #6219): the built-in dive sites,
 /// wrecks and reefs, and lakes, by country and region.
 ///
 /// One page per level. A deeper level is pushed over this one, so back
-/// climbs a level; another section takes this page's place.
-class SiteCatalogueBrowserPage extends ConsumerWidget {
+/// climbs a level; another section takes this page's place. On a wide
+/// window the list keeps to one side and the chosen record shows beside
+/// it; which record is this page's own state, not part of its address.
+class SiteCatalogueBrowserPage extends ConsumerStatefulWidget {
   const SiteCatalogueBrowserPage({super.key, required this.address});
 
   /// What the page shows, as the address that opened it says.
   final SiteCatalogueAddress address;
 
-  /// The name of the level [address] opens: the region, else the country,
-  /// else the browser's own.
-  String _title(BuildContext context, WidgetRef ref, CatalogueSection section) {
+  @override
+  ConsumerState<SiteCatalogueBrowserPage> createState() =>
+      _SiteCatalogueBrowserPageState();
+}
+
+class _SiteCatalogueBrowserPageState
+    extends ConsumerState<SiteCatalogueBrowserPage> {
+  /// The record a wide window shows beside the list.
+  String? _selectedId;
+
+  SiteCatalogueAddress get _address => widget.address;
+
+  /// The name of the level the address opens: the region, else the
+  /// country, else the browser's own.
+  String _title(CatalogueSection section) {
     final l10n = context.l10n;
-    final country = address.country;
+    final country = _address.country;
     if (country == null) return l10n.siteCatalogue_title;
-    final region = address.region;
+    final region = _address.region;
     if (region != null) {
       return region == kCatalogueOther ? l10n.siteCatalogue_other : region;
     }
@@ -43,37 +64,76 @@ class SiteCatalogueBrowserPage extends ConsumerWidget {
     return catalogueCountryName(context, country, fallback: named?.name);
   }
 
-  void _open(BuildContext context, CatalogueBrowseRecord record, String? own) {
+  void _open(CatalogueBrowseRecord record, String? own, {required bool wide}) {
     // The record's own page would replace itself with the diver's site,
     // and with it this browser: their site is opened directly instead.
-    context.push(own != null ? '/sites/$own' : catalogueSitePath(record.id));
+    if (own != null) {
+      context.push('/sites/$own');
+    } else if (wide) {
+      setState(() => _selectedId = record.id);
+    } else {
+      context.push(catalogueSitePath(record.id));
+    }
+  }
+
+  /// The record beside the list became the diver's: their site opens over
+  /// the browser, and the pane, which shows built-in records only, empties.
+  void _ownSiteOpened(String siteId) {
+    setState(() => _selectedId = null);
+    context.push('/sites/$siteId');
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final section = catalogueShownSection(ref, address);
+  Widget build(BuildContext context) {
+    final section = catalogueShownSection(ref, _address);
     final kind = section.kind;
-    final title = _title(context, ref, section);
-    final country = address.country;
+    final title = _title(section);
+    final country = _address.country;
+    final wide = ResponsiveBreakpoints.isMasterDetail(context);
+    final selectedId = wide ? _selectedId : null;
+    void open(CatalogueBrowseRecord record, String? own) =>
+        _open(record, own, wide: wide);
+
+    final Widget levels = country == null
+        ? CatalogueBrowserTopLevel(
+            address: _address,
+            onOpen: open,
+            selectedId: selectedId,
+          )
+        : kind == null
+        // Lakes have no regions: a country lists its lakes.
+        ? LakeCatalogueLakes(
+            country: country,
+            place: title,
+            onMissing: () => context.replace(_address.parent.location),
+          )
+        : CatalogueCountryLevel(
+            address: _address,
+            kind: kind,
+            place: title,
+            onOpen: open,
+            selectedId: selectedId,
+          );
     return Scaffold(
       appBar: AppBar(title: Text(title)),
-      body: country == null
-          ? CatalogueBrowserTopLevel(
-              address: address,
-              onOpen: (record, own) => _open(context, record, own),
-            )
-          : kind == null
-          // Lakes have no regions: a country lists its lakes.
-          ? LakeCatalogueLakes(
-              country: country,
-              place: title,
-              onMissing: () => context.replace(address.parent.location),
-            )
-          : CatalogueCountryLevel(
-              address: address,
-              kind: kind,
-              place: title,
-              onOpen: (record, own) => _open(context, record, own),
+      body: !wide
+          ? levels
+          : Row(
+              children: [
+                SizedBox(width: kSiteCatalogueBrowserListWidth, child: levels),
+                const VerticalDivider(width: 1),
+                Expanded(
+                  child: selectedId == null
+                      ? CatalogueBrowserMessage(
+                          context.l10n.siteCatalogue_choosePrompt,
+                        )
+                      : CatalogueSitePage(
+                          key: ValueKey('catalogue-pane-$selectedId'),
+                          catalogueId: selectedId,
+                          onOwnSite: _ownSiteOpened,
+                        ),
+                ),
+              ],
             ),
     );
   }

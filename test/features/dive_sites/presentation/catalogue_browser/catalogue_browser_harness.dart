@@ -32,9 +32,11 @@ CatalogueSite browseRecord(
   String? sea,
   double? maxDepth,
   List<String> typeIds = const [],
+  GeoPoint? location,
 }) => CatalogueSite(
   id: id,
   name: name,
+  location: location,
   kind: kind,
   countryCode: code,
   country: country,

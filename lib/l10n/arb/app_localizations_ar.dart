@@ -78746,6 +78746,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get siteCatalogue_choosePrompt => 'Choose a site to see its details.';
+
+  @override
   String get buddies_list_groupBy_none => 'بلا';
 
   @override

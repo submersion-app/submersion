@@ -41,10 +41,24 @@ const double kCatalogueSitePageMaxWidth = 720;
 /// A record that is already the diver's never shows this page: the page
 /// replaces itself with that site's own page, when it opens and whenever
 /// the diver's sites change while it is open.
+///
+/// With [onOwnSite] it is a pane beside a list (the site catalogue browser
+/// on a wide window) and not a page of its own: it has no way back in its
+/// bar, and where it would replace itself it tells its host instead.
 class CatalogueSitePage extends ConsumerStatefulWidget {
-  const CatalogueSitePage({super.key, required this.catalogueId});
+  const CatalogueSitePage({
+    super.key,
+    required this.catalogueId,
+    this.onOwnSite,
+  });
 
   final String catalogueId;
+
+  /// Set when the page is shown as a pane. Called with the id of the
+  /// diver's site once the record is theirs; the host opens that site.
+  final ValueChanged<String>? onOwnSite;
+
+  bool get _isPane => onOwnSite != null;
 
   @override
   ConsumerState<CatalogueSitePage> createState() => _CatalogueSitePageState();
@@ -80,7 +94,13 @@ class _CatalogueSitePageState extends ConsumerState<CatalogueSitePage> {
         setState(() => _leaving = false);
         return;
       }
-      context.pushReplacement('/sites/$siteId');
+      // A pane has no page of its own to replace: its host opens the site.
+      final onOwnSite = widget.onOwnSite;
+      if (onOwnSite != null) {
+        onOwnSite(siteId);
+      } else {
+        context.pushReplacement('/sites/$siteId');
+      }
     });
   }
 
@@ -135,13 +155,16 @@ class _CatalogueSitePageState extends ConsumerState<CatalogueSitePage> {
         awaitingImport ||
         (record.isLoading && !record.hasValue)) {
       return Scaffold(
-        appBar: AppBar(title: Text(site?.name ?? '')),
+        appBar: AppBar(
+          automaticallyImplyLeading: !widget._isPane,
+          title: Text(site?.name ?? ''),
+        ),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
     if (site == null) {
       return Scaffold(
-        appBar: AppBar(),
+        appBar: AppBar(automaticallyImplyLeading: !widget._isPane),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
@@ -158,6 +181,7 @@ class _CatalogueSitePageState extends ConsumerState<CatalogueSitePage> {
     final onAdd = _adding ? null : () => _add(site);
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: !widget._isPane,
         title: Text(site.name),
         actions: [
           if (offersLogbookChanges)

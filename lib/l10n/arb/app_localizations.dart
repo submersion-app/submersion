@@ -120011,6 +120011,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 of your sites} other{{count} of your sites}}'**
   String siteCatalogue_lake_yourSites(int count);
 
+  /// Site catalogue browser on a wide window: shown beside the list while no record is chosen
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a site to see its details.'**
+  String get siteCatalogue_choosePrompt;
+
   /// Buddies list grouping option: no grouping
   ///
   /// In en, this message translates to:
