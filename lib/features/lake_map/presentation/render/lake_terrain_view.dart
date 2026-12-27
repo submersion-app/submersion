@@ -260,6 +260,8 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
     final flight = _flight, chart = _chart;
     if (flight == null || chart == null) return;
     chart.viewportSize = flight.viewportSize = _viewport;
+    // A key held through the switch is released on the other camera.
+    (widget.chart ? flight : chart).releaseInput();
     if (widget.chart) {
       flight.stopFlight();
       final spot = flight.lookedAt;

@@ -118,21 +118,34 @@ class LakeCameraController extends FlyCameraController {
     return vm.Vector3(p.x, groundAt?.call(p.x, p.z) ?? 0, p.z);
   }
 
-  /// Moves the camera [distance] metres back from [target], looking at it
-  /// along the current heading, at least a little from above.
+  /// Moves the camera [distance] metres back from [target], or as far as
+  /// [bounds] allow, looking at it along the current heading, at least a
+  /// little from above.
   void lookAtFrom(vm.Vector3 target, double distance) {
     stopFlight();
     final pitch = math.min(_turnPitch, -0.3);
     look(Offset(0, (_turnPitch - pitch) / lookSensitivity));
     final flat = math.cos(pitch);
-    position =
-        target -
-        vm.Vector3(
-              -math.sin(_turnYaw) * flat,
-              math.sin(pitch),
-              -math.cos(_turnYaw) * flat,
-            ) *
-            distance;
+    final back = vm.Vector3(
+      math.sin(_turnYaw) * flat,
+      -math.sin(pitch),
+      math.cos(_turnYaw) * flat,
+    );
+    // Shortened rather than clamped afterwards, which would aim it past the
+    // target.
+    var length = distance;
+    void limit(double from, double step, double min, double max) {
+      if (step.abs() < 1e-9) return;
+      final room = ((step > 0 ? max : min) - from) / step;
+      length = math.min(length, math.max(0, room));
+    }
+
+    if (bounds case final b?) {
+      limit(target.x, back.x, b.minX, b.maxX);
+      limit(target.y, back.y, double.negativeInfinity, b.maxY);
+      limit(target.z, back.z, b.minZ, b.maxZ);
+    }
+    position = target + back * length;
   }
 
   /// Moves the camera along the flight by [dt] seconds; call once per frame

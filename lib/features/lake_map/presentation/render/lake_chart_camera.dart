@@ -154,9 +154,13 @@ class LakeChartCameraController extends LakeCameraController {
   @override
   bool handleKeyEvent(KeyEvent event) {
     final handled = super.handleKeyEvent(event);
-    if (event is KeyUpEvent) {
+    if (HardwareKeyboard.instance.isMetaPressed) {
+      // macOS reports no release of a key while Cmd is held, as in the
+      // flying camera.
+      _held.clear();
+    } else if (event is KeyUpEvent) {
       _held.remove(event.logicalKey);
-    } else if (handled) {
+    } else if (event is KeyDownEvent && handled) {
       _held.add(event.logicalKey);
     }
     return handled;

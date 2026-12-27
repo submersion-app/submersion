@@ -112,6 +112,30 @@ void main() {
     expect(c.position, p);
   });
 
+  testWidgets('a key held as Cmd goes down does not keep moving the map', (
+    tester,
+  ) async {
+    final c = chart();
+    KeyEvent w({bool repeat = false}) => repeat
+        ? const KeyRepeatEvent(
+            logicalKey: LogicalKeyboardKey.keyW,
+            physicalKey: PhysicalKeyboardKey.keyW,
+            timeStamp: Duration.zero,
+          )
+        : const KeyDownEvent(
+            logicalKey: LogicalKeyboardKey.keyW,
+            physicalKey: PhysicalKeyboardKey.keyW,
+            timeStamp: Duration.zero,
+          );
+    c.handleKeyEvent(w());
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
+    c.handleKeyEvent(w(repeat: true));
+    // macOS never reports the release of W.
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+    c.update(0.05);
+    expect(c.position, vm.Vector3(100, 500, 200));
+  });
+
   test('looks straight down with north up, as wide as it says', () {
     final c = chart();
     final node = Node()..addComponent(c);
@@ -175,6 +199,23 @@ void main() {
       expect(to.length, closeTo(250, 1e-3));
       expect((to.normalized() - c.forward).length, lessThan(1e-3));
       expect(c.forward.z, greaterThan(0));
+    });
+
+    test('stays within its bounds and still looks at the spot', () {
+      final c = flight()
+        ..bounds = (
+          minX: -1500,
+          maxX: 1500,
+          minZ: -1500,
+          maxZ: 1500,
+          maxY: 15000,
+        )
+        ..lookAtFrom(vm.Vector3(0, -20, -1000), 8000);
+      Node()..addComponent(c);
+      c.update(0.016);
+      expect(c.position.z, greaterThanOrEqualTo(-1500));
+      final to = (vm.Vector3(0, -20, -1000) - c.position).normalized();
+      expect((to - c.forward).length, lessThan(1e-3));
     });
 
     test('a view towards the sky comes back looking down', () {
