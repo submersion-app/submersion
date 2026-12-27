@@ -17765,6 +17765,15 @@ class AppLocalizationsHu extends AppLocalizations {
   String get equipment_detail_detailsTitle => 'Részletek';
 
   @override
+  String get equipment_detail_groupAbout => 'Általános';
+
+  @override
+  String get equipment_detail_groupPurchase => 'Vásárlás';
+
+  @override
+  String get equipment_detail_groupSpecification => 'Műszaki adatok';
+
+  @override
   String get equipment_detail_diveTimeLabel => 'Merülésidő';
 
   @override
@@ -27112,6 +27121,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settings_equipmentDetailSections_title =>
       'Felszerelés-részletek szakaszai';
+
+  @override
+  String get settings_equipmentDetailSections_wideHint =>
+      'Széles oldalon a rövidebb szakaszok oldalsó oszlopba kerülnek. Ez a sorrend az egyes oszlopokon belül érvényes.';
 
   @override
   String get settings_appearance_header_equipmentDetails =>

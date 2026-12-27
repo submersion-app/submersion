@@ -17715,6 +17715,15 @@ class AppLocalizationsNl extends AppLocalizations {
   String get equipment_detail_detailsTitle => 'Details';
 
   @override
+  String get equipment_detail_groupAbout => 'Algemeen';
+
+  @override
+  String get equipment_detail_groupPurchase => 'Aankoop';
+
+  @override
+  String get equipment_detail_groupSpecification => 'Specificaties';
+
+  @override
   String get equipment_detail_diveTimeLabel => 'Duiktijd';
 
   @override
@@ -27065,6 +27074,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settings_equipmentDetailSections_title =>
       'Secties van uitrustingsdetails';
+
+  @override
+  String get settings_equipmentDetailSections_wideHint =>
+      'Op een brede pagina staan de kortere secties in een zijkolom. Deze volgorde geldt binnen elke kolom.';
 
   @override
   String get settings_appearance_header_equipmentDetails =>

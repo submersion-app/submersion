@@ -17182,6 +17182,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipment_detail_detailsTitle => '詳細';
 
   @override
+  String get equipment_detail_groupAbout => '基本情報';
+
+  @override
+  String get equipment_detail_groupPurchase => '購入';
+
+  @override
+  String get equipment_detail_groupSpecification => '仕様';
+
+  @override
   String get equipment_detail_diveTimeLabel => '潜水時間';
 
   @override
@@ -26164,6 +26173,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_equipmentDetailSections_title => '器材詳細のセクション';
+
+  @override
+  String get settings_equipmentDetailSections_wideHint =>
+      '幅の広いページでは、短いセクションはサイドの列に表示されます。この順序はそれぞれの列の中で適用されます。';
 
   @override
   String get settings_appearance_header_equipmentDetails => '器材の詳細';

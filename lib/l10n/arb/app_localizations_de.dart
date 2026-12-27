@@ -17800,6 +17800,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get equipment_detail_detailsTitle => 'Details';
 
   @override
+  String get equipment_detail_groupAbout => 'Allgemein';
+
+  @override
+  String get equipment_detail_groupPurchase => 'Kauf';
+
+  @override
+  String get equipment_detail_groupSpecification => 'Technische Daten';
+
+  @override
   String get equipment_detail_diveTimeLabel => 'Tauchzeit';
 
   @override
@@ -27187,6 +27196,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settings_equipmentDetailSections_title =>
       'Ausrüstungs-Detailabschnitte';
+
+  @override
+  String get settings_equipmentDetailSections_wideHint =>
+      'Auf einer breiten Seite stehen die kürzeren Abschnitte in einer Seitenspalte. Diese Reihenfolge gilt innerhalb jeder Spalte.';
 
   @override
   String get settings_appearance_header_equipmentDetails =>
