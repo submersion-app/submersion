@@ -5989,6 +5989,7 @@
   "maps_myLocation_tooltip": "Mostra la mia posizione",
   "maps_heatMap_hide": "Nascondi mappa termica",
   "maps_heatMap_overlayOff": "Sovrapposizione mappa termica disattivata",
+  "maps_credits_tooltip": "Crediti della mappa",
   "maps_layers_tooltip": "Livelli della mappa",
   "maps_layers_basemap": "Mappa di base",
   "maps_layers_chartOverlays": "Livelli nautici",
