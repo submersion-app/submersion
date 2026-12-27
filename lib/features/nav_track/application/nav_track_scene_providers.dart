@@ -9,7 +9,6 @@ import 'package:submersion/features/dive_log/presentation/providers/dive_data_re
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/nav_track/domain/nav_track_path_adapter.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_preview_provider.dart';
-import 'package:submersion/features/nav_track/presentation/providers/nav_track_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 /// Where a route without a site to place it at starts (issue #6204): the
