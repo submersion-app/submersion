@@ -102,7 +102,7 @@ class _CatalogueBrowserTopLevelState
                   : IconButton(
                       key: const ValueKey('catalogueSearchClear'),
                       icon: const Icon(Icons.clear),
-                      tooltip: l10n.siteCatalogue_searchClear,
+                      tooltip: l10n.diveLog_listPage_tooltip_clearSearch,
                       onPressed: _clear,
                     ),
             ),
