@@ -18123,6 +18123,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get equipment_detail_detailsTitle => 'التفاصيل';
 
   @override
+  String get equipment_detail_groupAbout => 'عام';
+
+  @override
+  String get equipment_detail_groupPurchase => 'الشراء';
+
+  @override
+  String get equipment_detail_groupSpecification => 'المواصفات';
+
+  @override
   String get equipment_detail_diveTimeLabel => 'وقت الغوص';
 
   @override
@@ -27692,6 +27701,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_equipmentDetailSections_title => 'أقسام تفاصيل المعدات';
+
+  @override
+  String get settings_equipmentDetailSections_wideHint =>
+      'في الصفحة العريضة تظهر الأقسام الأقصر في عمود جانبي. يُطبَّق هذا الترتيب داخل كل عمود.';
 
   @override
   String get settings_appearance_header_equipmentDetails => 'تفاصيل المعدات';

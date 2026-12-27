@@ -109,7 +109,7 @@ void main() {
     await pumpWide(tester);
 
     final column = detailValueLeft(tester, 'Status');
-    for (final label in ['Brand', 'Model', 'Serial Number', 'Dives']) {
+    for (final label in ['Brand', 'Model', 'Serial Number']) {
       expect(detailValueLeft(tester, label), column, reason: label);
     }
     // Beside the labels, not out at the far edge of a 1400 px window.
@@ -137,25 +137,35 @@ void main() {
     expect(copiedText(calls), 'AX-55120');
   });
 
-  testWidgets('Dive Time sits between Dives and Trips, on the shared column', (
+  // The usage figures moved from Details to the header (issue #6209).
+  const divesTile = ValueKey('equipment-figure-dives');
+  const tripsTile = ValueKey('equipment-figure-trips');
+
+  testWidgets('Dive Time sits between Dives and Trips in the header', (
     tester,
   ) async {
     await pumpWide(tester, diveTimeSeconds: 113040);
 
-    double top(String label) => tester.getTopLeft(find.text(label)).dy;
-    expect(top('Dives'), lessThan(top('Dive Time')));
-    expect(top('Dive Time'), lessThan(top('Trips')));
+    double left(String label) => tester.getTopLeft(find.text(label)).dx;
+    expect(left('Dives'), lessThan(left('Dive Time')));
+    expect(left('Dive Time'), lessThan(left('Trips')));
     expect(find.text('31.4 hours'), findsOneWidget);
+    // Above the Details card, not in it.
     expect(
-      detailValueLeft(tester, 'Dive Time'),
-      detailValueLeft(tester, 'Status'),
+      tester.getTopLeft(find.text('Dive Time')).dy,
+      lessThan(tester.getTopLeft(find.text('Status')).dy),
     );
   });
 
-  testWidgets('no recorded time leaves the Dive Time row out', (tester) async {
+  testWidgets('no recorded time leaves the Dive Time figure out', (
+    tester,
+  ) async {
     await pumpWide(tester);
 
-    expect(find.text('3 dives'), findsOneWidget);
+    expect(
+      find.descendant(of: find.byKey(divesTile), matching: find.text('3')),
+      findsOneWidget,
+    );
     expect(find.text('Dive Time'), findsNothing);
   });
 
@@ -164,20 +174,22 @@ void main() {
   ) async {
     await pumpWide(tester);
 
-    InkWell inkWellOf(String text) => tester.widget<InkWell>(
-      find.ancestor(of: find.text(text), matching: find.byType(InkWell)).first,
-    );
+    Finder inkWellIn(Key tile) =>
+        find.descendant(of: find.byKey(tile), matching: find.byType(InkWell));
     // Three dives open the dive list; no trips leave nothing to open.
-    expect(inkWellOf('3 dives').onTap, isNotNull);
-    expect(inkWellOf('0 trips').onTap, isNull);
+    expect(tester.widget<InkWell>(inkWellIn(divesTile)).onTap, isNotNull);
+    expect(inkWellIn(tripsTile), findsNothing);
   });
 
   testWidgets('the Dives chevron follows the count', (tester) async {
     await pumpWide(tester);
 
-    final count = find.text('3 dives');
+    final count = find.descendant(
+      of: find.byKey(divesTile),
+      matching: find.text('3'),
+    );
     final chevron = find.descendant(
-      of: detailRowFor('Dives'),
+      of: find.byKey(divesTile),
       matching: find.byIcon(Icons.chevron_right),
     );
     expect(tester.getTopLeft(chevron).dx, tester.getTopRight(count).dx + 4);
