@@ -13,6 +13,7 @@ import 'package:submersion/features/dive_sites/presentation/catalogue_browser/si
 import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_browser_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/group_count_row.dart';
 
 /// How long the diver must stop typing before a list is narrowed.
 const _typingPause = Duration(milliseconds: 250);
@@ -126,7 +127,7 @@ class _RegionList extends StatelessWidget {
             itemBuilder: (context, index) {
               final region = regions[index];
               final name = region.region ?? kCatalogueOther;
-              return CatalogueGroupRow(
+              return GroupCountRow(
                 key: ValueKey('catalogueRegion_$name'),
                 showsFlags: false,
                 label: region.region ?? context.l10n.siteCatalogue_other,

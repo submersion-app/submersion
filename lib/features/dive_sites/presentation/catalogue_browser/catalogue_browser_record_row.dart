@@ -46,10 +46,20 @@ class CatalogueBrowserRecordRow extends ConsumerWidget {
       selected: selected,
       leading: Icon(catalogueKindIcon(record.kind)),
       title: Text(record.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: where == null
+      // The mark is a line of its own, never the trailing widget: a tile
+      // lays its trailing out first, and a label there would squeeze the
+      // name in a language with longer words.
+      subtitle: where == null && !isMine
           ? null
-          : Text(where, maxLines: 1, overflow: TextOverflow.ellipsis),
-      trailing: isMine ? const _MineMark() : null,
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (where != null)
+                  Text(where, maxLines: 1, overflow: TextOverflow.ellipsis),
+                if (isMine) const _MineMark(),
+              ],
+            ),
       onTap: onTap,
     );
   }
@@ -68,9 +78,13 @@ class _MineMark extends StatelessWidget {
       children: [
         Icon(Icons.check_circle_outline, size: 16, color: color),
         const SizedBox(width: Spacing.s4),
-        Text(
-          context.l10n.siteCatalogue_inMySites,
-          style: theme.textTheme.labelMedium?.copyWith(color: color),
+        Flexible(
+          child: Text(
+            context.l10n.siteCatalogue_inMySites,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelMedium?.copyWith(color: color),
+          ),
         ),
       ],
     );

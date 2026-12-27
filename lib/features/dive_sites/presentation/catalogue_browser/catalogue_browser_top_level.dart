@@ -15,6 +15,7 @@ import 'package:submersion/features/dive_sites/presentation/catalogue_browser/si
 import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_providers.dart';
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/group_count_row.dart';
 
 /// How long the diver must stop typing before the catalogue is searched.
 const _typingPause = Duration(milliseconds: 250);
@@ -222,7 +223,7 @@ class CatalogueCountryList extends ConsumerWidget {
       itemCount: byName.length,
       itemBuilder: (context, index) {
         final country = byName[index];
-        return CatalogueGroupRow(
+        return GroupCountRow(
           key: ValueKey('catalogueCountry_${country.code}'),
           flagCode: country.code == kCatalogueOther ? null : country.code,
           label: catalogueCountryLabel(context, country),

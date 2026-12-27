@@ -105,8 +105,11 @@ void main() {
     final mark = tester.getRect(find.text('In my sites'));
     expect(row.width, 320);
     expect(title.left, greaterThanOrEqualTo(row.left));
-    expect(title.right, lessThanOrEqualTo(mark.left));
+    expect(title.right, lessThanOrEqualTo(row.right));
+    // The mark is under the name, where it cannot squeeze it.
+    expect(mark.top, greaterThanOrEqualTo(title.bottom));
     expect(mark.right, lessThanOrEqualTo(row.right));
+    expect(title.width, greaterThan(200));
     expect(title.height, lessThan(30), reason: 'one line, ellipsized');
     expect(tester.takeException(), isNull);
   });
