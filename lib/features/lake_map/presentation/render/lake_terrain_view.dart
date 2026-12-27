@@ -445,9 +445,10 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
       ..addComponent(chart);
     scene.add(node);
     final world = widget.terrain;
+    final tiles = world.openTiles();
     final selector = TerrainLodSelector(
       frame: _frame,
-      roots: world.roots,
+      roots: tiles.roots,
       maxZoom: world.maxZoom,
       fineLevels: world.fineLevels,
       maxLive: _budget.value,
@@ -455,7 +456,9 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
     final terrain = TerrainStreamer(
       scene: scene,
       selector: selector,
-      tiles: world.openTiles(),
+      tiles: tiles,
+      // Terrain that arrives while the view rests has it draw again.
+      onChanged: _wake,
       waterLevel: world.waterLevelM,
       exaggeration: widget.exaggeration,
       look: widget.look,
@@ -643,6 +646,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
     final pose = (camera.position, camera.forward);
     final moved = pose != _lastPose || camera.flying;
     _lastPose = pose;
+    if (moved) t.cameraAt(camera.position, camera.forward);
     final budgetChanged = _budget.frame(
       dt * 1000,
       rssBytes: ProcessInfo.currentRss,

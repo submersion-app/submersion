@@ -6,30 +6,30 @@ import 'package:flutter_scene/scene.dart';
 import 'package:vector_math/vector_math.dart' as vm;
 
 import 'package:submersion/core/services/logger_service.dart';
-import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.dart';
 import 'package:submersion/features/lake_map/domain/terrain/first_view.dart';
 import 'package:submersion/features/lake_map/domain/terrain/ground_height.dart';
 import 'package:submersion/features/lake_map/domain/terrain/imagery_patience.dart';
 import 'package:submersion/features/lake_map/domain/terrain/imagery_tile.dart';
 import 'package:submersion/features/lake_map/domain/terrain/lake_terrain_look.dart';
+import 'package:submersion/features/lake_map/domain/terrain/look_point.dart';
 import 'package:submersion/features/lake_map/domain/terrain/terrain_lod_selector.dart';
 import 'package:submersion/features/lake_map/domain/terrain/terrain_tile_source.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_cut.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_geometry.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_mesh.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_mesh_pool.dart';
+import 'package:submersion/features/lake_map/domain/terrain/tile_rebuilds.dart';
 import 'package:submersion/features/lake_map/presentation/render/archive_tile_decoder.dart';
 import 'package:submersion/features/lake_map/presentation/render/frame_demand.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_terrain_material.dart';
+
+part 'terrain_streamer_tiles.dart';
 
 const _log = LoggerService('lakeTerrain');
 
 /// The map imagery the terrain can drape: a reader for map tile bytes (null
 /// where there is none to have) and the finest zoom it serves.
 typedef LakeImagerySource = ({TileBytesReader read, int maxZoom});
-
-/// The terrain material, built by flutter_scene's material hook from
-/// `assets/materials/lake_terrain.fmat`.
-const lakeTerrainMaterialPath = 'assets/materials/lake_terrain.fmat';
 
 /// Tile texture sampling. Mipmaps: distant tiles sample a pre-shrunk level
 /// instead of skipping texels, so the relief does not shimmer.
@@ -44,80 +44,6 @@ class TerrainStats {
   int failed = 0;
   int vertices = 0;
   int triangles = 0;
-}
-
-class _Live {
-  _Live(
-    this.node,
-    this.vertices,
-    this.triangles, [
-    this.heights,
-    this.size = 0,
-    this.water,
-    this.material,
-    this.minY = 0,
-    this.maxY = 0,
-  ]) : terminal = true;
-
-  /// A tile without a mesh; see [terminal].
-  _Live.blank({required this.terminal})
-    : node = null,
-      water = null,
-      material = null,
-      vertices = 0,
-      triangles = 0,
-      heights = null,
-      size = 0,
-      minY = 0,
-      maxY = 0;
-
-  /// For a tile without a [node]: true when it has no data at all, so
-  /// nothing below it is loaded either; false when its data is too thin to
-  /// draw at this level, so finer tiles are (PR review).
-  final bool terminal;
-
-  /// Null for a tile without data.
-  final Node? node;
-
-  /// The map imagery is set on [material]; until then the tile draws its
-  /// depth colours whatever the surface mode.
-  bool hasImagery = false;
-
-  /// The tile's terrain material, to restyle it in place.
-  final PreprocessedMaterial? material;
-
-  /// Water surface node, only on tiles at the selector's water zoom (or a
-  /// coarser stand-in): the surface is flat, so one coarse level covers the
-  /// lake in a few draws, and terrain above it hides the part over the shore.
-  final Node? water;
-  final int vertices;
-  final int triangles;
-  final Float32List? heights;
-  final int size;
-
-  /// Terrain height range (local y) of a tile with data.
-  final double minY;
-  final double maxY;
-}
-
-class _Ready {
-  _Ready(this.id, this.mesh, this.material, this.imagery);
-  final TileId id;
-  final TileMeshData mesh;
-  final PreprocessedMaterial material;
-
-  /// The map imagery fetched with the tile, null without.
-  final _Imagery? imagery;
-}
-
-/// A map tile on the GPU and the part of it one terrain tile covers.
-class _Imagery {
-  _Imagery(this.texture, this.ref, this.generation);
-  final Texture2D texture;
-  final ImageryTileRef ref;
-
-  /// The imagery source it came from (see `TerrainStreamer._generation`).
-  final int generation;
 }
 
 /// Whether a view still waits for something it will show: [terrain] on its
@@ -149,10 +75,13 @@ class TerrainStreamer {
     this.maxInFlight = 6,
     this.applyBudget = 4,
     int maxDropped = 120,
+    void Function()? onChanged,
   }) : _look = look,
        _imagery = imagery,
        _maxDropped = maxDropped,
-       _tiles = tiles;
+       _tiles = tiles {
+    _tiles.onChanged = onChanged;
+  }
 
   /// Terrain height range of a tile with a mesh, for the selector's
   /// distance. Without it the selector would measure down to the water, and
@@ -166,6 +95,9 @@ class TerrainStreamer {
   final Scene scene;
   final TerrainLodSelector selector;
   final TerrainTileSource _tiles;
+
+  /// The tiles built from data the source has changed since.
+  final TileRebuilds _rebuilds = TileRebuilds();
 
   /// The lake's reference water level, metres above sea level (y = 0).
   final double waterLevel;
@@ -316,6 +248,7 @@ class TerrainStreamer {
     required double fovY,
   }) {
     if (_disposed) return;
+    _takeChanges();
     final now = _updatedAt = DateTime.now();
     final at = Vec3(eye.x, eye.y, eye.z);
     final selection = selector.select(
@@ -339,14 +272,18 @@ class TerrainStreamer {
     }
     if (_wantsImagery) _requestImagery(now);
 
-    if (_live.length >= selector.maxLive) return;
+    // At the budget nothing is added; a rebuild replaces a tile, so it
+    // still goes on.
+    final full = _live.length >= selector.maxLive;
+    if (full && !_rebuilds.any) return;
     for (final id in selector.missing(
       selection,
       at,
-      _stateOf,
+      _fetchState,
       heightsOf: _heightsOf,
     )) {
       if (_inFlight.contains(id) || _waiting.contains(id)) continue;
+      if (full && !_live.containsKey(id)) continue;
       final failed = _failed[id];
       if (failed != null && now.isBefore(failed.retryAt)) continue;
       final cached = _dropped.remove(id);
@@ -359,6 +296,35 @@ class TerrainStreamer {
       unawaited(_fetch(id));
     }
   }
+
+  /// Takes up what the tile source changed since the last frame: its
+  /// roots, and the tiles whose data is out of date. Those are fetched
+  /// again like missing ones, while what they show stays on screen.
+  void _takeChanges() {
+    selector.roots = _tiles.roots;
+    final boxes = _tiles.takeChanged();
+    if (boxes.isEmpty) return;
+    bool changed(TileId id) => boxes.any((box) => tileMeets(id, box));
+    _rebuilds.mark([..._live.keys, ..._inFlight, ..._waiting].where(changed));
+    _dropped.removeWhere((id, _) => changed(id));
+    _failed.removeWhere((id, _) => changed(id));
+  }
+
+  /// Tells the tile source where the camera looks on the water. Call in
+  /// every frame the camera moved.
+  void cameraAt(vm.Vector3 position, vm.Vector3 forward) {
+    if (_disposed) return;
+    final (x, z) = waterLookPoint(
+      Vec3(position.x, position.y, position.z),
+      Vec3(forward.x, forward.y, forward.z),
+    );
+    final (longitude, latitude) = frame.toGeo(x, z);
+    _tiles.lookAt(longitude, latitude);
+  }
+
+  /// [_stateOf] for the fetch order: an out of date tile counts as absent.
+  TileState _fetchState(TileId id) =>
+      _rebuilds.isStale(id) ? TileState.absent : _stateOf(id);
 
   TileState _stateOf(TileId id) {
     final live = _live[id];
@@ -521,20 +487,27 @@ class TerrainStreamer {
 
   Future<void> _fetch(TileId id) async {
     _inFlight.add(id);
+    final asked = _rebuilds.asked;
     try {
       final source = selector.sourceOf(id);
       final decoded = await _tiles.decode(source.archiveTile);
       if (_disposed) return;
       if (decoded == null) {
-        _failed.remove(id);
-        _live[id] = _Live.blank(terminal: true);
+        _setBlank(id, asked, terminal: true);
         return;
       }
       var rgba = decoded.rgba;
       var size = decoded.size;
-      var pad = 0;
+      var pad = decoded.pad;
       if (source.dz > 0) {
-        (rgba, size) = cutTile(rgba, size, source.dz, source.fx, source.fy);
+        (rgba, size) = cutTile(
+          rgba,
+          size,
+          source.dz,
+          source.fx,
+          source.fy,
+          pad: pad,
+        );
         pad = 1;
       }
       final mesh = await runTileMeshJob(
@@ -553,15 +526,14 @@ class TerrainStreamer {
       if (_disposed) return;
       stats.fetched++;
       if (mesh.isEmpty) {
-        _failed.remove(id);
-        _live[id] = _Live.blank(terminal: !mesh.hasData);
+        _setBlank(id, asked, terminal: !mesh.hasData);
         return;
       }
       final material = await loadFmatMaterial(lakeTerrainMaterialPath);
       final imagery = _wantsImagery ? await _imageryAtOnce(id) : null;
       if (_disposed) return;
       _waiting.add(id);
-      _ready.add(_Ready(id, mesh, material, imagery));
+      _ready.add(_Ready(id, mesh, material, imagery, asked));
     } on Object catch (e) {
       // A tile that fails stays absent and is asked for again later; the
       // coarser stand-in keeps the view covered meanwhile.
@@ -569,6 +541,14 @@ class TerrainStreamer {
     } finally {
       _inFlight.remove(id);
     }
+  }
+
+  /// A tile without a mesh takes the place of whatever [id] showed.
+  void _setBlank(TileId id, int asked, {required bool terminal}) {
+    _detach(id);
+    _failed.remove(id);
+    _live[id] = _Live.blank(terminal: terminal);
+    _rebuilds.landed(id, asked);
   }
 
   /// Puts tile [id] off until its next try, later after every failure.
@@ -584,6 +564,8 @@ class TerrainStreamer {
     );
     // One line per tile, not one per retry.
     if (failures == 1) _log.warning('Lake tile $id failed', error: error);
+    // Nothing landed: a tile not on screen is simply absent again.
+    if (!_live.containsKey(id)) _rebuilds.forget(id);
   }
 
   /// Uploads up to [applyBudget] meshes to the GPU. Call once per frame.
@@ -596,7 +578,8 @@ class TerrainStreamer {
     while (!_disposed && _ready.isNotEmpty && applied < applyBudget) {
       final r = _ready.removeAt(0);
       _waiting.remove(r.id);
-      if (_live.containsKey(r.id)) continue;
+      // Already live: only the rebuild of an out of date tile replaces it.
+      if (_live.containsKey(r.id) && !_rebuilds.isStale(r.id)) continue;
       applied++;
       try {
         _upload(r);
@@ -669,7 +652,11 @@ class TerrainStreamer {
     } else {
       _applyImageryMode(live);
     }
+    // The tile it replaces goes only now, with the new one in the scene:
+    // an upload that failed above has left the old one standing.
+    _detach(r.id);
     _live[r.id] = live;
+    _rebuilds.landed(r.id, r.asked);
   }
 
   /// Terrain height (local y) under local point (x, z) on the terrain drawn
@@ -693,18 +680,33 @@ class TerrainStreamer {
 
   void _remove(TileId id) {
     _imageryRetryAt.remove(id);
-    final live = _live.remove(id);
+    final live = _detach(id);
     if (live == null) return;
+    if (_rebuilds.isStale(id)) {
+      // Out of date, so not worth keeping. A rebuild still on its way
+      // keeps the mark: what it lands with may be out of date as well.
+      if (!_inFlight.contains(id) && !_waiting.contains(id)) {
+        _rebuilds.forget(id);
+      }
+      return;
+    }
+    _dropped[id] = live;
+    while (_dropped.length > _maxDropped) {
+      _dropped.remove(_dropped.keys.first);
+    }
+  }
+
+  /// Takes [id] out of the live set and the scene, and returns it.
+  _Live? _detach(TileId id) {
+    final live = _live.remove(id);
+    if (live == null) return null;
     if (live.water != null) scene.remove(live.water!);
     if (live.node != null) {
       scene.remove(live.node!);
       stats.vertices -= live.vertices;
       stats.triangles -= live.triangles;
     }
-    _dropped[id] = live;
-    while (_dropped.length > _maxDropped) {
-      _dropped.remove(_dropped.keys.first);
-    }
+    return live;
   }
 
   /// Lets go of every tile kept for re-use and keeps none from now on: the
@@ -743,52 +745,10 @@ class TerrainStreamer {
     _ready.clear();
     _waiting.clear();
     _failed.clear();
-    _tiles.clear();
+    _tiles
+      ..onChanged = null
+      ..close();
     _imageryTextures.clear();
     _imageryRetryAt.clear();
-  }
-}
-
-/// The shader's `imagery_mode` for a surface mode (see `lake_terrain.fmat`):
-/// 0 depth colours, 1 imagery everywhere, 2 imagery on the shore only.
-double imageryModeOf(SeascapeSurfaceMode mode) => switch (mode) {
-  SeascapeSurfaceMode.depth => 0,
-  SeascapeSurfaceMode.imagery => 1,
-  SeascapeSurfaceMode.blend => 2,
-};
-
-/// Sets the material parameters of [look] (see `lake_terrain.fmat`).
-void applyLakeTerrainLook(MaterialParameters params, LakeTerrainLook look) {
-  // Four levels per vector; -1 marks an unused slot.
-  double level(int i) =>
-      i < look.levels.length ? look.levels[i].depthMeters : -1.0;
-  vm.Vector4 levelsFrom(int start) => vm.Vector4(
-    level(start),
-    level(start + 1),
-    level(start + 2),
-    level(start + 3),
-  );
-  params
-    ..setFloat('contour_strength', look.contours ? 1 : 0)
-    ..setFloat('contour_major', look.contourMajorMeters)
-    ..setFloat('contour_minor', look.contourMinorMeters)
-    ..setVec4('levels_a', levelsFrom(0))
-    ..setVec4('levels_b', levelsFrom(4))
-    ..setFloat('wall_angle', look.wallAngleDeg)
-    ..setFloat('ramp_max', look.rampMaxMeters)
-    ..setFloat('ramp_bands', look.rampBands.toDouble());
-  for (var i = 0; i < LakeTerrainLook.maxLevels; i++) {
-    final argb = i < look.levels.length ? look.levels[i].colorArgb : null;
-    params.setVec4(
-      'level_color_$i',
-      argb == null
-          ? vm.Vector4.zero()
-          : vm.Vector4(
-              ((argb >> 16) & 0xff) / 255,
-              ((argb >> 8) & 0xff) / 255,
-              (argb & 0xff) / 255,
-              ((argb >> 24) & 0xff) / 255,
-            ),
-    );
   }
 }

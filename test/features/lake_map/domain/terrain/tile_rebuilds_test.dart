@@ -7,11 +7,15 @@ const a = TileId(13, 1, 1), b = TileId(13, 2, 1);
 
 void main() {
   test('a tile fetched after its data changed is up to date again', () {
-    final r = TileRebuilds()..mark([a]);
+    final r = TileRebuilds();
+    expect(r.any, isFalse);
+    r.mark([a]);
     expect(r.isStale(a), isTrue);
     expect(r.isStale(b), isFalse);
+    expect(r.any, isTrue);
     r.landed(a, r.asked);
     expect(r.isStale(a), isFalse);
+    expect(r.any, isFalse);
   });
 
   test('a tile fetched before its data changed is built once more', () {

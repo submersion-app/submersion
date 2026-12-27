@@ -26,6 +26,9 @@ class TileRebuilds {
 
   bool isStale(TileId id) => _stale.containsKey(id);
 
+  /// Whether any tile is out of date.
+  bool get any => _stale.isNotEmpty;
+
   /// A fetch of [id] that started at [asked] has landed.
   void landed(TileId id, int asked) {
     final since = _stale[id];
