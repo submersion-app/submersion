@@ -74015,6 +74015,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String get lakeMap_offline_hint => '湖をダウンロードすると、接続なしで3D表示できます。';
 
   @override
+  String get lakeMap_offline_searchHint => '湖または国で検索';
+
+  @override
+  String get lakeMap_offline_noMatch => '一致する湖はありません';
+
+  @override
+  String lakeMap_offline_savedCount(int count) {
+    return '$count オフライン';
+  }
+
+  @override
+  String lakeMap_offline_unfinishedCount(int count) {
+    return '$count 未完了';
+  }
+
+  @override
   String lakeMap_offline_saved(String size) {
     return 'オフライン · $size';
   }

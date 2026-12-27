@@ -77289,6 +77289,22 @@ class AppLocalizationsIt extends AppLocalizations {
       'Scarica un lago per vederlo in 3D senza connessione.';
 
   @override
+  String get lakeMap_offline_searchHint => 'Cerca per lago o paese';
+
+  @override
+  String get lakeMap_offline_noMatch => 'Nessun lago corrisponde';
+
+  @override
+  String lakeMap_offline_savedCount(int count) {
+    return '$count offline';
+  }
+
+  @override
+  String lakeMap_offline_unfinishedCount(int count) {
+    return '$count da completare';
+  }
+
+  @override
   String lakeMap_offline_saved(String size) {
     return 'Offline · $size';
   }

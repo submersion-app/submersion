@@ -77429,6 +77429,22 @@ class AppLocalizationsFr extends AppLocalizations {
       'Téléchargez un lac pour le voir en 3D sans connexion.';
 
   @override
+  String get lakeMap_offline_searchHint => 'Rechercher un lac ou un pays';
+
+  @override
+  String get lakeMap_offline_noMatch => 'Aucun lac ne correspond';
+
+  @override
+  String lakeMap_offline_savedCount(int count) {
+    return '$count hors ligne';
+  }
+
+  @override
+  String lakeMap_offline_unfinishedCount(int count) {
+    return '$count à terminer';
+  }
+
+  @override
   String lakeMap_offline_saved(String size) {
     return 'Hors ligne · $size';
   }
