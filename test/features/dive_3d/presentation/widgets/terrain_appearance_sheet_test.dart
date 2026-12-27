@@ -641,6 +641,10 @@ void main() {
       tester,
     ) async {
       final container = await pumpSheet(tester, siteId: 'site-1');
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('seascapeExaggerationSlider')),
+      );
+      await tester.pump();
       await tester.drag(
         find.byKey(const ValueKey('seascapeExaggerationSlider')),
         const Offset(200, 0),

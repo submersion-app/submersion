@@ -377,6 +377,7 @@ void main() {
           key: ValueKey(lakePack),
           overrides: [
             noLake,
+            defaultDrag,
             settingsProvider.overrideWith((ref) => TestSettingsNotifier()),
             siteSeascapeProvider.overrideWith((ref, id) => grid.future),
             lakePackPendingProvider.overrideWithValue(lakePack),
@@ -506,6 +507,7 @@ void main() {
         ProviderScope(
           overrides: [
             noLake,
+            defaultDrag,
             settingsProvider.overrideWith(
               (ref) => TestSettingsNotifier(const AppSettings()),
             ),

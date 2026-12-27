@@ -13,6 +13,9 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../site_scape/presentation/site_terrain_pane_test_support.dart'
+    show defaultDrag;
+
 class _TestSettingsNotifier extends StateNotifier<AppSettings>
     implements SettingsNotifier {
   _TestSettingsNotifier() : super(const AppSettings());
@@ -37,6 +40,7 @@ ReckonedPath _path() => const ReckonedPath(
 
 Widget page(SpatialSceneResult? result) => ProviderScope(
   overrides: [
+    defaultDrag,
     settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
     spatialGeometryProvider.overrideWith((ref, id) async => result),
     // Placed nowhere: this is about the standalone view.

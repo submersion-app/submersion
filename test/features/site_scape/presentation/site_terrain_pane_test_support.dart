@@ -8,6 +8,7 @@ import 'package:submersion/features/bathymetry/data/terrain_imagery_service.dart
 import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
 import 'package:submersion/features/bathymetry/domain/terrain_imagery_frame.dart';
 import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
+import 'package:submersion/features/dive_3d/application/terrain_drag_provider.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/bathymetry_terrain_builder.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_playback_context.dart';
@@ -15,6 +16,7 @@ import 'package:submersion/features/dive_3d/domain/spatial/site_seascape_geometr
 import 'package:submersion/features/dive_3d/domain/spatial/spatial_projection.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/site_active_path_overlay_builder.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/reckoned_path.dart';
+import 'package:submersion/features/dive_3d/domain/viewport_drag.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_feature.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_feature_providers.dart';
@@ -34,6 +36,12 @@ typedef Override = riverpod.Override;
 /// Every native build offers the lake map, and without an answer to this the
 /// pane waits for one instead of showing its terrain.
 final Override noLake = siteLakeProvider.overrideWith((ref, id) => null);
+
+/// The drag directions the views start with. The real ones are read from the
+/// shared preferences, which these tests do not set up.
+final Override defaultDrag = terrainDragProvider.overrideWithValue(
+  const ViewportDrag(),
+);
 
 class TestSettingsNotifier extends StateNotifier<AppSettings>
     implements SettingsNotifier {
@@ -172,6 +180,7 @@ Widget page(
     lakePackPendingProvider.overrideWithValue(lakePack),
     siteFeaturesProvider('site-1').overrideWith((ref) async => features),
     if (!ownLake) noLake,
+    defaultDrag,
     ...extraOverrides,
   ],
   child: MaterialApp(
