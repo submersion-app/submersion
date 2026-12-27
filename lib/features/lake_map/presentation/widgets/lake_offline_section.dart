@@ -1,22 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/lake_map/application/lake_offline_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
-import 'package:submersion/features/lake_map/presentation/widgets/lake_offline_country_list.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_offline_tile.dart';
 import 'package:submersion/features/maps/presentation/widgets/offline_maps_section_header.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/utils/byte_format.dart';
+import 'package:submersion/shared/widgets/sliver_card.dart';
 import 'package:submersion/shared/widgets/tile_subtitle_action.dart';
 
-/// The Offline Maps page's section for the 3D lake map (issue #5327): the
-/// tiles cached while viewing lakes, and the lakes of the lake pack, by country
-/// and searchable, to download for use without a connection.
+/// The Offline Maps page's section for the lake map (issue #5327): the
+/// tiles cached while viewing lakes, and the lakes on this device, kept for
+/// use without a connection or part way there.
 ///
-/// A sliver, for a [CustomScrollView]: the pack has about two thousand lakes,
-/// and only the rows on screen are built.
+/// Lakes are found and downloaded in the site catalogue browser, which the
+/// section's last row opens (issue #6219): this page is where their space
+/// is seen and given back.
+///
+/// A sliver, for a [CustomScrollView]: only the rows on screen are built.
 class LakeOfflineSection extends ConsumerWidget {
   const LakeOfflineSection({super.key});
 
@@ -52,11 +58,30 @@ class LakeOfflineSection extends ConsumerWidget {
           SliverToBoxAdapter(
             child: ListTile(title: Text(l10n.lakeMap_error_noPack)),
           )
-        else
-          LakeOfflineCountryList(waters: waters),
+        else ...[
+          _LakesOnDevice(waters: waters),
+          SliverToBoxAdapter(child: _findLakes(context)),
+        ],
       ],
     );
   }
+
+  /// The way to every lake: the site catalogue browser's lakes section.
+  Widget _findLakes(BuildContext context) => Card(
+    margin: const EdgeInsets.fromLTRB(
+      Spacing.s16,
+      Spacing.s8,
+      Spacing.s16,
+      Spacing.s8,
+    ),
+    child: ListTile(
+      key: const ValueKey('lakeOfflineFind'),
+      leading: const Icon(Icons.add),
+      title: Text(context.l10n.lakeMap_offline_find),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () => context.push('/sites/catalogue?section=lakes'),
+    ),
+  );
 
   /// The heading, the viewing cache and what the list below is for.
   Widget _head(BuildContext context, WidgetRef ref, LakeStorageUsage? usage) {
@@ -107,5 +132,50 @@ class LakeOfflineSection extends ConsumerWidget {
     final failed = context.l10n.lakeMap_offline_cache_clearFailed;
     final ok = await ref.read(lakeDownloadsProvider.notifier).clearCache();
     messenger.showSnackBar(SnackBar(content: Text(ok ? done : failed)));
+  }
+}
+
+/// The lakes of [waters] that are on this device, by name: kept offline
+/// (current or an older copy), downloading, or stopped part way. Nothing
+/// when there are none.
+class _LakesOnDevice extends ConsumerWidget {
+  const _LakesOnDevice({required this.waters});
+
+  final List<LakeWater> waters;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final offline = ref.watch(lakeOfflineLakesProvider).value ?? const {};
+    final partial = ref.watch(lakePartialDownloadsProvider).value ?? const {};
+    // Only which lakes are downloading, as one text, so a download's
+    // progress rebuilds its own row and not the list.
+    final running = ref
+        .watch(
+          lakeDownloadsProvider.select(
+            (running) => (running.keys.toList()..sort()).join('\n'),
+          ),
+        )
+        .split('\n')
+        .toSet();
+    final here = [
+      for (final water in waters)
+        if (offline.containsKey(water.id) ||
+            partial.containsKey(water.id) ||
+            running.contains(water.id))
+          water,
+    ]..sort((a, b) => compareTextForSort(a.name, b.name));
+    if (here.isEmpty) return const SliverToBoxAdapter(child: SizedBox.shrink());
+    return SliverCard(
+      margin: const EdgeInsets.symmetric(horizontal: Spacing.s16),
+      sliver: SliverList.separated(
+        itemCount: here.length,
+        separatorBuilder: (_, _) => const Divider(height: 1),
+        itemBuilder: (context, index) => LakeOfflineTile(
+          key: ValueKey('lakeOffline_${here[index].id}'),
+          water: here[index],
+          indent: Spacing.s16,
+        ),
+      ),
+    );
   }
 }

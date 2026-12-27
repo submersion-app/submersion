@@ -78582,6 +78582,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'نزّل بحيرة لعرضها ثلاثية الأبعاد دون اتصال.';
 
   @override
+  String get lakeMap_offline_find => 'Find lakes to download';
+
+  @override
   String get lakeMap_offline_searchHint => 'ابحث بالبحيرة أو البلد';
 
   @override

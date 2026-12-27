@@ -76821,6 +76821,9 @@ class AppLocalizationsNl extends AppLocalizations {
       'Download een meer om het zonder verbinding in 3D te bekijken.';
 
   @override
+  String get lakeMap_offline_find => 'Find lakes to download';
+
+  @override
   String get lakeMap_offline_searchHint => 'Zoeken op meer of land';
 
   @override

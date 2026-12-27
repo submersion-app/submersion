@@ -77117,6 +77117,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Lade einen See herunter, um ihn ohne Verbindung in 3D anzusehen.';
 
   @override
+  String get lakeMap_offline_find => 'Find lakes to download';
+
+  @override
   String get lakeMap_offline_searchHint => 'Nach See oder Land suchen';
 
   @override

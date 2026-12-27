@@ -76780,6 +76780,9 @@ class AppLocalizationsHu extends AppLocalizations {
       'Tölts le egy tavat, hogy kapcsolat nélkül is megnézhesd 3D-ben.';
 
   @override
+  String get lakeMap_offline_find => 'Find lakes to download';
+
+  @override
   String get lakeMap_offline_searchHint => 'Keresés tó vagy ország szerint';
 
   @override

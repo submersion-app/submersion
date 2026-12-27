@@ -76101,7 +76101,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'This device cannot draw the 3D lake map.';
 
   @override
-  String get lakeMap_offline_section => '3D lake map';
+  String get lakeMap_offline_section => 'Lake maps';
 
   @override
   String get lakeMap_offline_cache_title => 'Viewed lake tiles';
@@ -76119,7 +76119,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lakeMap_offline_hint =>
-      'Download a lake to view it in 3D without a connection.';
+      'Download a lake to view it without a connection.';
+
+  @override
+  String get lakeMap_offline_find => 'Find lakes to download';
 
   @override
   String get lakeMap_offline_searchHint => 'Search by lake or country';

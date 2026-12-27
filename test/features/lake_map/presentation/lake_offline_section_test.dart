@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
@@ -8,10 +9,10 @@ import 'package:submersion/features/lake_map/application/lake_pack_providers.dar
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_offline_store.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
-import 'package:submersion/features/lake_map/presentation/providers/lake_list_folds_provider.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_offline_section.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_offline_tile.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/shared/widgets/collapsible_group_header.dart';
 
 import '../../../helpers/test_app.dart';
 import 'lake_map_fixtures.dart';
@@ -20,16 +21,10 @@ void main() {
   const english = Locale('en');
   late SharedPreferences prefs;
 
-  /// Stores [codes] as the countries open on the page.
-  Future<void> openCountries(List<String> codes) async {
-    SharedPreferences.setMockInitialValues({
-      LakeListOpenCountriesNotifier.offlineStorageKey: codes,
-    });
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
     prefs = await SharedPreferences.getInstance();
-  }
-
-  // The rows' tests look at Switzerland's lakes; the folding has its own.
-  setUp(() => openCountries(['CH']));
+  });
 
   List<Object> overrides({
     Map<String, LakeOfflineState> offline = const {},
@@ -54,15 +49,147 @@ void main() {
     child: const CustomScrollView(slivers: [LakeOfflineSection()]),
   );
 
-  testWidgets('lists the lakes by name with the cache size', (tester) async {
-    await tester.pumpWidget(page(overrides()));
+  testWidgets('lists only the lakes on the device, by name, under the cache '
+      'size', (tester) async {
+    await tester.pumpWidget(
+      page(
+        overrides(
+          offline: {
+            'ch-test': LakeOfflineState.current,
+            'ch-alpha': LakeOfflineState.current,
+          },
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
-    expect(find.text('3D lake map'), findsOneWidget);
+    expect(find.text('Lake maps'), findsOneWidget);
     expect(find.text('2.0 KB on this device'), findsOneWidget);
     final alpha = tester.getTopLeft(find.text('Alphasee'));
     final test = tester.getTopLeft(find.text('Testsee'));
     expect(alpha.dy, lessThan(test.dy), reason: 'sorted by name');
-    expect(find.byKey(const ValueKey('lakeOfflineDownload_ch-test')), findsOne);
+    expect(find.byKey(const ValueKey('lakeOfflineRemove_ch-test')), findsOne);
+  });
+
+  testWidgets('a lake that is not on the device is not listed: lakes are '
+      'found in the site catalogue', (tester) async {
+    await tester.pumpWidget(
+      page(overrides(offline: {'ch-test': LakeOfflineState.current})),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Testsee'), findsOneWidget);
+    expect(find.text('Alphasee'), findsNothing);
+    expect(find.byType(LakeOfflineTile), findsOneWidget);
+  });
+
+  testWidgets('with nothing on the device there is the cache, the hint and '
+      'the way to the lakes', (tester) async {
+    await tester.pumpWidget(page(overrides()));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(LakeOfflineTile), findsNothing);
+    expect(find.text('Viewed lake tiles'), findsOneWidget);
+    expect(
+      find.text('Download a lake to view it without a connection.'),
+      findsOneWidget,
+    );
+    expect(find.text('Find lakes to download'), findsOneWidget);
+    expect(find.text('No lake data is available.'), findsNothing);
+  });
+
+  testWidgets('a finished, an older, a stopped and a running lake are all '
+      'listed, each with its controls', (tester) async {
+    await tester.pumpWidget(
+      page([
+        ...overrides(
+          offline: {
+            'ch-a': LakeOfflineState.current,
+            'ch-b': LakeOfflineState.outdated,
+          },
+          partial: {'ch-c': 512},
+          downloads: _Downloads(
+            initial: {'ch-d': const LakeDownloadProgress(1, 2)},
+          ),
+        ),
+        lakeOfflineListProvider.overrideWith(
+          (ref) async => lakeManifest(
+            waters: [
+              lakeWater(id: 'ch-d', name: 'Delta'),
+              lakeWater(id: 'ch-c', name: 'Charlie'),
+              lakeWater(id: 'ch-b', name: 'Bravo'),
+              lakeWater(id: 'ch-a', name: 'Alpha'),
+              lakeWater(id: 'ch-e', name: 'Echo'),
+            ],
+          ),
+        ),
+      ]),
+    );
+    await tester.pumpAndSettle();
+
+    final tops = [
+      for (final name in ['Alpha', 'Bravo', 'Charlie', 'Delta'])
+        tester.getTopLeft(find.text(name)).dy,
+    ];
+    expect(tops, [...tops]..sort(), reason: 'by name');
+    expect(find.text('Echo'), findsNothing);
+    expect(find.byKey(const ValueKey('lakeOfflineRemove_ch-a')), findsOne);
+    expect(find.byKey(const ValueKey('lakeOfflineUpdate_ch-b')), findsOne);
+    expect(find.byKey(const ValueKey('lakeOfflineDownload_ch-c')), findsOne);
+    expect(find.byKey(const ValueKey('lakeOfflineCancel_ch-d')), findsOne);
+  });
+
+  testWidgets('the way to the lakes opens the site catalogue\'s lakes', (
+    tester,
+  ) async {
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => const Scaffold(
+            body: CustomScrollView(slivers: [LakeOfflineSection()]),
+          ),
+        ),
+        GoRoute(
+          path: '/sites/catalogue',
+          builder: (_, state) => Scaffold(
+            body: Text('catalogue ${state.uri.queryParameters['section']}'),
+          ),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      testAppRouter(
+        router: router,
+        locale: english,
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          ...overrides(offline: {'ch-test': LakeOfflineState.current}),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Under the lakes on the device.
+    expect(
+      tester.getTopLeft(find.text('Find lakes to download')).dy,
+      greaterThan(tester.getTopLeft(find.text('Testsee')).dy),
+    );
+    await tester.tap(find.text('Find lakes to download'));
+    await tester.pumpAndSettle();
+    expect(find.text('catalogue lakes'), findsOneWidget);
+  });
+
+  testWidgets('there is no search field and no country to open: the list '
+      'is the lakes on the device', (tester) async {
+    await tester.pumpWidget(
+      page(overrides(offline: {'ch-test': LakeOfflineState.current})),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TextField), findsNothing);
+    expect(find.byType(CollapsibleGroupHeader), findsNothing);
+    expect(find.text('Switzerland'), findsNothing);
   });
 
   group('a lake row used outside this page', () {
@@ -171,14 +298,14 @@ void main() {
     expect(find.text('Remove Testsee?'), findsOneWidget);
   });
 
-  testWidgets('a pack of thousands of lakes builds only the rows on '
+  testWidgets('hundreds of downloaded lakes build only the rows on '
       'screen', (tester) async {
     await tester.pumpWidget(
       page([
         lakePackManifestProvider.overrideWith(
           (ref) async => lakeManifest(
             waters: [
-              for (var i = 0; i < 2000; i++)
+              for (var i = 0; i < 300; i++)
                 lakeWater(
                   id: 'ch-lake-$i',
                   name: 'Lake ${'$i'.padLeft(4, '0')}',
@@ -187,7 +314,10 @@ void main() {
           ),
         ),
         lakeOfflineLakesProvider.overrideWith(
-          (ref) async => const <String, LakeOfflineState>{},
+          (ref) async => {
+            for (var i = 0; i < 300; i++)
+              'ch-lake-$i': LakeOfflineState.current,
+          },
         ),
         lakePartialDownloadsProvider.overrideWith(
           (ref) async => const <String, int>{},
@@ -200,7 +330,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Lake 0000'), findsOneWidget);
     expect(
-      find.byType(ListTile, skipOffstage: false).evaluate().length,
+      find.byType(LakeOfflineTile, skipOffstage: false).evaluate().length,
       lessThan(40),
     );
     final scroll = tester.state<ScrollableState>(find.byType(Scrollable).first);
@@ -209,7 +339,8 @@ void main() {
       scroll.position.jumpTo(scroll.position.maxScrollExtent);
       await tester.pump();
     }
-    expect(find.text('Lake 1999'), findsOneWidget);
+    expect(find.text('Lake 0299'), findsOneWidget);
+    expect(find.text('Find lakes to download'), findsOneWidget);
     expect(find.text('Lake 0000', skipOffstage: false), findsNothing);
   });
 
@@ -323,7 +454,9 @@ void main() {
 
   testWidgets('a failed download says so', (tester) async {
     final downloads = _Downloads(failure: LakeDownloadFailure.network);
-    await tester.pumpWidget(page(overrides(downloads: downloads)));
+    await tester.pumpWidget(
+      page(overrides(partial: {'ch-test': 512}, downloads: downloads)),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('lakeOfflineDownload_ch-test')));
     await tester.pumpAndSettle();
@@ -333,7 +466,9 @@ void main() {
 
   testWidgets('a download stopped on purpose is no failure', (tester) async {
     final downloads = _Downloads(failure: LakeDownloadFailure.cancelled);
-    await tester.pumpWidget(page(overrides(downloads: downloads)));
+    await tester.pumpWidget(
+      page(overrides(partial: {'ch-test': 512}, downloads: downloads)),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('lakeOfflineDownload_ch-test')));
     await tester.pumpAndSettle();
@@ -413,165 +548,8 @@ void main() {
     expect(find.text('Remove Testsee?'), findsNothing);
     expect(find.byType(SnackBar), findsNothing);
   });
-
-  group('countries and search', () {
-    final waters = [
-      lakeWater(id: 'ch-zurich', name: 'Zürichsee'),
-      lakeWater(id: 'ch-thun', name: 'Thunersee'),
-      lakeWater(id: 'at-zell', name: 'Zeller See', country: 'AT'),
-      lakeWater(id: 'ch-boden', name: 'Bodensee', otherCountries: const ['AT']),
-    ];
-
-    Future<void> pump(
-      WidgetTester tester, {
-      Map<String, LakeOfflineState> offline = const {},
-      Map<String, int> partial = const {},
-      _Downloads? downloads,
-    }) async {
-      await tester.pumpWidget(
-        page([
-          ...overrides(
-            offline: offline,
-            partial: partial,
-            downloads: downloads,
-          ),
-          lakeOfflineListProvider.overrideWith(
-            (ref) async => lakeManifest(waters: waters),
-          ),
-        ]),
-      );
-      await tester.pumpAndSettle();
-    }
-
-    Future<void> search(WidgetTester tester, String text) async {
-      await tester.enterText(
-        find.byKey(const ValueKey('lakeOfflineSearch')),
-        text,
-      );
-      await tester.pumpAndSettle();
-    }
-
-    testWidgets('every country starts folded, with its lake count', (
-      tester,
-    ) async {
-      await openCountries([]);
-      await pump(tester);
-      expect(
-        tester.getTopLeft(find.text('Austria')).dy,
-        lessThan(tester.getTopLeft(find.text('Switzerland')).dy),
-      );
-      expect(find.text('2 lakes'), findsOneWidget);
-      expect(find.text('3 lakes'), findsOneWidget);
-      expect(find.text('Thunersee'), findsNothing);
-    });
-
-    testWidgets('an opened country shows its lakes and is remembered, apart '
-        'from the 3D list', (tester) async {
-      await openCountries([]);
-      await pump(tester);
-      await tester.tap(find.text('Switzerland'));
-      await tester.pumpAndSettle();
-      expect(find.text('Thunersee'), findsOneWidget);
-      expect(find.text('Zeller See'), findsNothing);
-      expect(
-        prefs.getStringList(LakeListOpenCountriesNotifier.offlineStorageKey),
-        ['CH'],
-      );
-      expect(
-        prefs.getStringList(LakeListOpenCountriesNotifier.storageKey),
-        isNull,
-      );
-    });
-
-    testWidgets('a folded country says how many of its lakes are offline', (
-      tester,
-    ) async {
-      await openCountries([]);
-      await pump(
-        tester,
-        offline: {
-          'ch-thun': LakeOfflineState.current,
-          'ch-zurich': LakeOfflineState.outdated,
-        },
-      );
-      expect(find.text('2 offline'), findsOneWidget);
-    });
-
-    testWidgets('a folded country tells of a stopped and a running download', (
-      tester,
-    ) async {
-      await openCountries([]);
-      await pump(
-        tester,
-        offline: {'ch-boden': LakeOfflineState.current},
-        // The running one has a partial file too, and counts once.
-        partial: {'ch-thun': 512, 'ch-zurich': 256},
-        downloads: _Downloads(
-          initial: {'ch-zurich': const LakeDownloadProgress(256, 1024)},
-        ),
-      );
-      expect(find.text('1 offline · 2 unfinished'), findsOneWidget);
-      expect(find.text('1 offline'), findsOneWidget, reason: 'Austria');
-    });
-
-    testWidgets('an unfinished download alone is told of too', (tester) async {
-      await openCountries([]);
-      await pump(tester, partial: {'ch-thun': 512});
-      expect(find.text('1 unfinished'), findsOneWidget);
-    });
-
-    testWidgets('a search ignores accents, opens what it finds and leaves '
-        'the stored countries alone', (tester) async {
-      await openCountries([]);
-      await pump(tester);
-      await search(tester, 'zurich');
-      expect(find.text('Zürichsee'), findsOneWidget);
-      expect(find.text('Thunersee'), findsNothing);
-      expect(find.text('Austria'), findsNothing);
-      expect(
-        prefs.getStringList(LakeListOpenCountriesNotifier.offlineStorageKey),
-        isEmpty,
-      );
-
-      await tester.tap(find.byKey(const ValueKey('lakeOfflineClearSearch')));
-      await tester.pumpAndSettle();
-      expect(find.text('Zürichsee'), findsNothing);
-      expect(find.text('Austria'), findsOneWidget);
-    });
-
-    testWidgets('a search for a country shows all its lakes', (tester) async {
-      await openCountries([]);
-      await pump(tester);
-      await search(tester, 'austria');
-      expect(find.text('Zeller See'), findsOneWidget);
-      expect(find.text('Bodensee'), findsOneWidget);
-      expect(find.text('Switzerland'), findsNothing);
-    });
-
-    testWidgets('a country folds among the results without being stored', (
-      tester,
-    ) async {
-      await pump(tester);
-      await search(tester, 'thun');
-      await tester.tap(find.text('Switzerland'));
-      await tester.pumpAndSettle();
-      expect(find.text('Thunersee'), findsNothing);
-      expect(
-        prefs.getStringList(LakeListOpenCountriesNotifier.offlineStorageKey),
-        ['CH'],
-      );
-    });
-
-    testWidgets('a search that finds nothing says so', (tester) async {
-      await pump(tester);
-      await search(tester, 'xyz');
-      expect(find.text('No lakes match your search'), findsOneWidget);
-    });
-  });
 }
 
-/// Downloads that record each action and answer as told, so the section's
-/// buttons and messages can be checked without a store or a network.
 class _Downloads extends LakeDownloadsNotifier {
   _Downloads({
     this.initial = const {},

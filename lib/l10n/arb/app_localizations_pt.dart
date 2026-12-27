@@ -77247,6 +77247,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'Transfira um lago para o ver em 3D sem ligação.';
 
   @override
+  String get lakeMap_offline_find => 'Find lakes to download';
+
+  @override
   String get lakeMap_offline_searchHint => 'Pesquisar por lago ou país';
 
   @override

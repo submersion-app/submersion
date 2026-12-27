@@ -75703,6 +75703,9 @@ class AppLocalizationsHe extends AppLocalizations {
       'הורד אגם כדי לצפות בו בתלת-ממד ללא חיבור.';
 
   @override
+  String get lakeMap_offline_find => 'Find lakes to download';
+
+  @override
   String get lakeMap_offline_searchHint => 'חיפוש לפי אגם או מדינה';
 
   @override

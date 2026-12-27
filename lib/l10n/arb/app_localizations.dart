@@ -119738,7 +119738,7 @@ abstract class AppLocalizations {
   /// Offline maps page: header of the 3D lake map section
   ///
   /// In en, this message translates to:
-  /// **'3D lake map'**
+  /// **'Lake maps'**
   String get lakeMap_offline_section;
 
   /// Offline maps page, 3D lake map section: title of the row for the lake tiles cached while viewing
@@ -119768,8 +119768,14 @@ abstract class AppLocalizations {
   /// Offline maps page, 3D lake map section: explanation above the list of lakes to download
   ///
   /// In en, this message translates to:
-  /// **'Download a lake to view it in 3D without a connection.'**
+  /// **'Download a lake to view it without a connection.'**
   String get lakeMap_offline_hint;
+
+  /// Settings > Offline maps, lake maps section: the last row, which opens the site catalogue browser's list of lakes
+  ///
+  /// In en, this message translates to:
+  /// **'Find lakes to download'**
+  String get lakeMap_offline_find;
 
   /// Offline maps page, 3D lake map section: hint in the search field above the lakes; it searches the names of lakes and countries
   ///
