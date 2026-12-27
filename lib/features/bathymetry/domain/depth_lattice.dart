@@ -18,6 +18,11 @@ const int kDepthMaxSquares = 16;
 /// The most squares loading at once.
 const int kDepthMaxInFlight = 4;
 
+/// How long the camera must rest before a view asks for the squares of
+/// where it now looks, so a pan or a fling does not fire a burst of
+/// requests at the free bathymetry sources.
+const Duration kDepthSettleDelay = Duration(milliseconds: 250);
+
 /// The quantum every lattice step is a whole number of.
 const double _quantum = BathymetryRepository.quantumDeg;
 
