@@ -72491,6 +72491,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lakeMap_sources_linkFailed => '无法打开链接。';
 
   @override
+  String get siteCatalogue_title => 'Site catalogue';
+
+  @override
   String get buddies_list_groupBy_none => '无';
 
   @override

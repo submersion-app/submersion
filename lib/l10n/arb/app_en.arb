@@ -44522,6 +44522,8 @@
   "@lakeMap_sources_dataset": {"description": "3D lake map data sources sheet: row that opens the dataset's web page"},
   "lakeMap_sources_linkFailed": "The link could not be opened.",
   "@lakeMap_sources_linkFailed": {"description": "3D lake map data sources sheet: no app could open a licence or dataset link"},
+  "siteCatalogue_title": "Site catalogue",
+  "@siteCatalogue_title": {"description": "Site catalogue browser: page title, and the label of every entry that opens it"},
   "buddies_list_groupBy_none": "None",
   "@buddies_list_groupBy_none": {"description": "Buddies list grouping option: no grouping"},
   "buddies_list_groupBy_group": "Buddy group",

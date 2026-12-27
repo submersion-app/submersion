@@ -119915,6 +119915,12 @@ abstract class AppLocalizations {
   /// **'The link could not be opened.'**
   String get lakeMap_sources_linkFailed;
 
+  /// Site catalogue browser: page title, and the label of every entry that opens it
+  ///
+  /// In en, this message translates to:
+  /// **'Site catalogue'**
+  String get siteCatalogue_title;
+
   /// Buddies list grouping option: no grouping
   ///
   /// In en, this message translates to:

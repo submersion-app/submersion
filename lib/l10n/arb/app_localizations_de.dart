@@ -77213,6 +77213,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der Link konnte nicht geöffnet werden.';
 
   @override
+  String get siteCatalogue_title => 'Site catalogue';
+
+  @override
   String get buddies_list_groupBy_none => 'Keine';
 
   @override

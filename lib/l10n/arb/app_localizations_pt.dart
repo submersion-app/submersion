@@ -77341,6 +77341,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get lakeMap_sources_linkFailed => 'Não foi possível abrir o link.';
 
   @override
+  String get siteCatalogue_title => 'Site catalogue';
+
+  @override
   String get buddies_list_groupBy_none => 'Nenhum';
 
   @override

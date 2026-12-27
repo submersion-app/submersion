@@ -76874,6 +76874,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get lakeMap_sources_linkFailed => 'A hivatkozás nem nyitható meg.';
 
   @override
+  String get siteCatalogue_title => 'Site catalogue';
+
+  @override
   String get buddies_list_groupBy_none => 'Nincs';
 
   @override

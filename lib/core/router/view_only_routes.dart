@@ -20,7 +20,6 @@ const viewOnlySealedRoutes = <String>{
   '/dives/:diveId/edit-profile',
   // Sites
   '/sites/new',
-  '/sites/import',
   '/sites/catalogue-review',
   '/sites/bulk-edit',
   '/sites/merge',
@@ -180,7 +179,9 @@ const viewOnlyOpenRoutes = <String>{
   '/dives/:diveId',
   '/sites',
   '/sites/map',
+  '/sites/catalogue',
   '/sites/catalogue/:catalogueId',
+  '/sites/import',
   '/sites/lakes',
   '/sites/lakes/:waterId',
   '/sites/:siteId',

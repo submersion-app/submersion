@@ -77383,6 +77383,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get lakeMap_sources_linkFailed => 'Impossibile aprire il link.';
 
   @override
+  String get siteCatalogue_title => 'Site catalogue';
+
+  @override
   String get buddies_list_groupBy_none => 'Nessuno';
 
   @override
