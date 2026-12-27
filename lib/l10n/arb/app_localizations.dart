@@ -28186,6 +28186,24 @@ abstract class AppLocalizations {
   /// **'Details'**
   String get equipment_detail_detailsTitle;
 
+  /// No description provided for @equipment_detail_groupAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get equipment_detail_groupAbout;
+
+  /// No description provided for @equipment_detail_groupPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase'**
+  String get equipment_detail_groupPurchase;
+
+  /// No description provided for @equipment_detail_groupSpecification.
+  ///
+  /// In en, this message translates to:
+  /// **'Specification'**
+  String get equipment_detail_groupSpecification;
+
   /// No description provided for @equipment_detail_diveTimeLabel.
   ///
   /// In en, this message translates to:

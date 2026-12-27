@@ -17567,6 +17567,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get equipment_detail_detailsTitle => 'Details';
 
   @override
+  String get equipment_detail_groupAbout => 'About';
+
+  @override
+  String get equipment_detail_groupPurchase => 'Purchase';
+
+  @override
+  String get equipment_detail_groupSpecification => 'Specification';
+
+  @override
   String get equipment_detail_diveTimeLabel => 'Dive Time';
 
   @override

@@ -82,6 +82,7 @@ import 'package:submersion/features/equipment/presentation/widgets/condition_tre
 import 'package:submersion/features/equipment/presentation/widgets/equipment_avatar.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_bulk_transfer.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_delete_dialog.dart';
+import 'package:submersion/features/equipment/presentation/widgets/detail_group_columns.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_detail_columns.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_documents_section.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_header_figures.dart';
@@ -106,7 +107,6 @@ import 'package:submersion/features/transmitters/presentation/widgets/transmitte
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/selection/bulk_action.dart';
 import 'package:submersion/shared/widgets/detail_row/detail_row.dart';
-import 'package:submersion/shared/widgets/detail_row/detail_row_group.dart';
 import 'package:submersion/shared/widgets/markdown_notes/markdown_notes_view.dart';
 import 'package:submersion/shared/widgets/master_detail/detail_scroll_retainer.dart';
 import 'package:submersion/shared/widgets/record_editing/add_strip.dart';
@@ -124,6 +124,7 @@ import 'package:submersion/features/equipment/domain/entities/equipment_seller.d
 
 part 'equipment_detail_page_body.dart';
 part 'equipment_detail_page_creating.dart';
+part 'equipment_detail_page_details.dart';
 part 'equipment_detail_page_editing.dart';
 part 'equipment_detail_page_menu.dart';
 part 'equipment_detail_page_sections.dart';

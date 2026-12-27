@@ -16968,6 +16968,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipment_detail_detailsTitle => '详情';
 
   @override
+  String get equipment_detail_groupAbout => '基本信息';
+
+  @override
+  String get equipment_detail_groupPurchase => '购买';
+
+  @override
+  String get equipment_detail_groupSpecification => '规格';
+
+  @override
   String get equipment_detail_diveTimeLabel => '潜水时间';
 
   @override

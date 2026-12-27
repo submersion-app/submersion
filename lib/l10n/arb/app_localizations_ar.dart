@@ -18123,6 +18123,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get equipment_detail_detailsTitle => 'التفاصيل';
 
   @override
+  String get equipment_detail_groupAbout => 'عام';
+
+  @override
+  String get equipment_detail_groupPurchase => 'الشراء';
+
+  @override
+  String get equipment_detail_groupSpecification => 'المواصفات';
+
+  @override
   String get equipment_detail_diveTimeLabel => 'وقت الغوص';
 
   @override

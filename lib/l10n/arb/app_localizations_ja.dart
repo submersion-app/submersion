@@ -17182,6 +17182,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipment_detail_detailsTitle => '詳細';
 
   @override
+  String get equipment_detail_groupAbout => '基本情報';
+
+  @override
+  String get equipment_detail_groupPurchase => '購入';
+
+  @override
+  String get equipment_detail_groupSpecification => '仕様';
+
+  @override
   String get equipment_detail_diveTimeLabel => '潜水時間';
 
   @override

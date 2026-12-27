@@ -17800,6 +17800,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get equipment_detail_detailsTitle => 'Details';
 
   @override
+  String get equipment_detail_groupAbout => 'Allgemein';
+
+  @override
+  String get equipment_detail_groupPurchase => 'Kauf';
+
+  @override
+  String get equipment_detail_groupSpecification => 'Technische Daten';
+
+  @override
   String get equipment_detail_diveTimeLabel => 'Tauchzeit';
 
   @override

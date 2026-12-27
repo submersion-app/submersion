@@ -17453,6 +17453,15 @@ class AppLocalizationsHe extends AppLocalizations {
   String get equipment_detail_detailsTitle => 'פרטים';
 
   @override
+  String get equipment_detail_groupAbout => 'כללי';
+
+  @override
+  String get equipment_detail_groupPurchase => 'רכישה';
+
+  @override
+  String get equipment_detail_groupSpecification => 'מפרט';
+
+  @override
   String get equipment_detail_diveTimeLabel => 'זמן צלילה';
 
   @override
