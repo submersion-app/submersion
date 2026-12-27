@@ -119804,8 +119804,8 @@ abstract class AppLocalizations {
   /// Dive site 3D view of a site in a pack lake: tooltip of the button opening the full-screen 3D lake map at the site
   ///
   /// In en, this message translates to:
-  /// **'Open in the 3D lake map'**
-  String get lakeMap_action_openFull;
+  /// **'Whole lake in 3D'**
+  String get lakeMap_action_wholeLake;
 
   /// Offline maps page, 3D lake map section: subtitle of a lake whose offline copy is an older release; it still works offline and the newer release has the given size
   ///

@@ -76845,7 +76845,7 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get lakeMap_action_openFull => 'Openen in de 3D-merenkaart';
+  String get lakeMap_action_wholeLake => 'Hele meer in 3D';
 
   @override
   String lakeMap_offline_outdated(String size) {

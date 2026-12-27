@@ -78606,7 +78606,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get lakeMap_action_openFull => 'فتح في خريطة البحيرات ثلاثية الأبعاد';
+  String get lakeMap_action_wholeLake => 'البحيرة كاملة ثلاثية الأبعاد';
 
   @override
   String lakeMap_offline_outdated(String size) {

@@ -1,16 +1,11 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/async_value_extensions.dart';
-import 'package:submersion/core/router/pushed_route.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_3d/presentation/scene_overlay.dart';
-import 'package:submersion/features/dive_sites/domain/entities/site_feature.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
@@ -25,12 +20,10 @@ import 'package:submersion/features/lake_map/presentation/render/lake_terrain_vi
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_legend.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_message.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_scene_markers.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_tile_activity.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/settled_exaggeration.dart';
-import 'package:submersion/features/lake_map/presentation/widgets/lake_site_marker.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
-import 'package:submersion/features/site_scape/presentation/site_feature_glyph.dart';
-import 'package:submersion/features/site_scape/presentation/site_feature_info_sheet.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// A dive site in a pack lake (issue #5327), or a bare position there (issue
@@ -167,7 +160,13 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene>
       _revision = revision;
       _status = LakeViewStatus.starting;
     }
-    final staticMarkers = _markers(overlay, paths);
+    final staticMarkers = lakeSceneMarkers(
+      visible: widget.visible,
+      paths: paths,
+      sites: overlay.sites,
+      features: overlay.features,
+      highlightedSiteId: subject.siteId,
+    );
     final imagery = ref.watch(lakeImageryClientProvider);
 
     return Stack(
@@ -212,9 +211,14 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene>
               ],
               onStatus: (status) => _setStatus(status, read),
               insideScrollingPage: widget.insideScrollingPage,
-              markerBuilder: (context, marker) =>
-                  _marker(context, marker, overlay.features),
-              onFeatureTap: (marker) => _openFeature(marker, overlay.features),
+              markerBuilder: (context, marker) => LakeSceneMarker(
+                marker,
+                features: overlay.features,
+                // The site itself is already open.
+                opensHighlighted: false,
+              ),
+              onFeatureTap: (marker) =>
+                  openLakeFeature(context, ref, marker, overlay.features),
             );
           },
         ),
@@ -278,133 +282,4 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene>
       ],
     );
   }
-
-  List<LakeMarker> _markers(
-    LakeSiteOverlay overlay,
-    List<LakeOverlayPath> paths,
-  ) => [
-    // First, so a name or a glyph is never hidden behind a dot.
-    if (widget.visible.contains(SceneOverlay.markers))
-      for (final path in paths)
-        for (final (i, marker) in path.markers.indexed)
-          LakeMarker(
-            id: '${path.id}#$i',
-            label: marker.label,
-            longitude: marker.point.longitude,
-            latitude: marker.point.latitude,
-            depthMeters: marker.point.depthMeters,
-            kind: LakeMarkerKind.pathMarker,
-          ),
-    if (widget.visible.contains(SceneOverlay.markers))
-      for (final site in overlay.sites)
-        if (site.location case final location?)
-          LakeMarker(
-            id: site.id,
-            label: site.name,
-            longitude: location.longitude,
-            latitude: location.latitude,
-            highlighted: site.id == widget.subject.siteId,
-          ),
-    if (widget.visible.contains(SceneOverlay.features))
-      for (final feature in overlay.features)
-        LakeMarker(
-          id: feature.id,
-          label: feature.name,
-          longitude: feature.longitude,
-          latitude: feature.latitude,
-          depthMeters: feature.depthMeters,
-          kind: LakeMarkerKind.feature,
-        ),
-  ];
-
-  void _openFeature(LakeMarker marker, List<SiteFeature> features) {
-    final feature = features.where((f) => f.id == marker.id).firstOrNull;
-    if (feature == null) return;
-    unawaited(showSiteFeatureInfoSheet(context, ref, feature));
-  }
-
-  Widget _marker(
-    BuildContext context,
-    LakeMarker marker,
-    List<SiteFeature> features,
-  ) {
-    switch (marker.kind) {
-      case LakeMarkerKind.site:
-        return LakeSiteMarker(
-          label: marker.label,
-          highlighted: marker.highlighted,
-          // The site itself is already open.
-          onTap: marker.highlighted || isAboveShell(context)
-              ? null
-              : () => context.push('/sites/${marker.id}'),
-        );
-      case LakeMarkerKind.feature:
-        final feature = features.where((f) => f.id == marker.id).firstOrNull;
-        return Semantics(
-          button: true,
-          label: marker.label,
-          child: GestureDetector(
-            onTap: () => _openFeature(marker, features),
-            child: SiteFeatureGlyph(
-              typeName: feature?.typeName ?? '',
-              size: LakeMarkerLayer.featureIconSize,
-            ),
-          ),
-        );
-      case LakeMarkerKind.pathMarker:
-        // The colours a route's markers have on its 2D map.
-        final scheme = Theme.of(context).colorScheme;
-        return Semantics(
-          label: marker.label,
-          child: _Dot(
-            key: ValueKey('lakePathMarker_${marker.id}'),
-            size: 10,
-            color: scheme.tertiary,
-            edge: scheme.onTertiary,
-          ),
-        );
-      case LakeMarkerKind.diver:
-        final scheme = Theme.of(context).colorScheme;
-        return _Dot(
-          key: const ValueKey('lakeDiverMarker'),
-          size: 14,
-          color: scheme.error,
-          edge: scheme.surface,
-        );
-    }
-  }
-}
-
-/// A spot on a path: the diver's position while a dive is played back, or a
-/// marker set along a route. Nothing to tap, so a touch passes through to
-/// what lies under it.
-class _Dot extends StatelessWidget {
-  const _Dot({
-    super.key,
-    required this.size,
-    required this.color,
-    required this.edge,
-  });
-
-  final double size;
-  final Color color;
-  final Color edge;
-
-  @override
-  Widget build(BuildContext context) => IgnorePointer(
-    child: Transform.translate(
-      // The view puts a marker's bottom on its spot: half a dot down
-      // centres the dot there.
-      offset: Offset(0, size / 2),
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: color,
-          shape: BoxShape.circle,
-          border: Border.all(color: edge, width: 2),
-        ),
-      ),
-    ),
-  );
 }

@@ -76146,7 +76146,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get lakeMap_action_openFull => 'Open in the 3D lake map';
+  String get lakeMap_action_wholeLake => 'Whole lake in 3D';
 
   @override
   String lakeMap_offline_outdated(String size) {

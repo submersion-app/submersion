@@ -6,7 +6,7 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// The control card docked over the top-right corner of `SiteTerrainPane`:
 /// the host's [leadingActions], then, with [ownActions], the pane's
 /// appearance and chart-mode actions and, for a site in a lake of the lake
-/// pack, the way into the full-screen lake map ([onOpenLakeMap]).
+/// pack, the way into the map of the whole lake ([onOpenLakeMap]).
 ///
 /// [onSize] reports the card's laid-out size, so the pane can lay its
 /// top-left overlays out around it.
@@ -67,8 +67,8 @@ class SiteTerrainDock extends StatelessWidget {
                 if (openLakeMap != null)
                   IconButton(
                     key: const ValueKey('seascapeOpenLakeMap'),
-                    icon: const Icon(Icons.open_in_full, size: 20),
-                    tooltip: l10n.lakeMap_action_openFull,
+                    icon: const Icon(Icons.water, size: 20),
+                    tooltip: l10n.lakeMap_action_wholeLake,
                     onPressed: openLakeMap,
                   ),
               ],

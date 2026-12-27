@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/async_value_extensions.dart';
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/dive_3d/presentation/scene_overlay.dart';
 import 'package:submersion/features/dive_3d/presentation/widgets/terrain_appearance_sheet.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/dive_sites/domain/entities/site_feature.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
@@ -20,13 +21,14 @@ import 'package:submersion/features/lake_map/presentation/render/lake_marker_lay
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_legend.dart';
-import 'package:submersion/features/lake_map/presentation/widgets/lake_site_list_sheet.dart';
-import 'package:submersion/features/lake_map/presentation/widgets/lake_site_marker.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_message.dart';
-import 'package:submersion/features/lake_map/presentation/widgets/lake_tile_activity.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_pack_pending_message.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_scene_markers.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_site_list_sheet.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_tile_activity.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/settled_exaggeration.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/site_scape/presentation/site_terrain_overlay_chips.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The 3D lake map of one lake pack water (issue #5327): free flight over
@@ -208,19 +210,18 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage>
       if (overlay?.water.id == water.id) focus = overlay;
     }
     final sites = ref.watch(lakeSitesProvider(water.id)).value ?? const [];
-    final markers = [
-      for (final site in sites)
-        if (site.location case final location?)
-          LakeMarker(
-            id: site.id,
-            label: site.name,
-            longitude: location.longitude,
-            latitude: location.latitude,
-            highlighted: site.id == (_pickedSiteId ?? focusSiteId),
-          ),
-    ];
+    final paths = focus?.paths ?? const <LakeOverlayPath>[];
+    final features = focus?.features ?? const <SiteFeature>[];
     final appearance = ref.watch(
       settingsProvider.select((s) => s.seascapeAppearance),
+    );
+    final visible = appearance.visibleOverlays;
+    final markers = lakeSceneMarkers(
+      visible: visible,
+      paths: paths,
+      sites: sites,
+      features: features,
+      highlightedSiteId: _pickedSiteId ?? focusSiteId,
     );
     final feet = ref.watch(
       settingsProvider.select((s) => s.depthUnit == DepthUnit.feet),
@@ -235,13 +236,13 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage>
     final exaggeration = settledExaggeration(lakeExaggerationOf(override));
     final look = LakeTerrainLook.from(
       appearance,
-      contours: true,
-      walls: false,
+      contours: visible.contains(SceneOverlay.contours),
+      walls: visible.contains(SceneOverlay.steepWalls),
       feet: feet,
     );
     final center = focus?.center;
     final imagery = ref.watch(lakeImageryClientProvider);
-    return Stack(
+    final scene = Stack(
       fit: StackFit.expand,
       children: [
         LakeTerrainView(
@@ -256,7 +257,8 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage>
           tilesLoading: _tilesLoading,
           controls: controls,
           markers: markers,
-          paths: focus?.paths ?? const [],
+          paths: paths,
+          showPaths: visible.contains(SceneOverlay.paths),
           look: look,
           exaggeration: exaggeration,
           imagery: imagery == null
@@ -280,11 +282,13 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage>
               ref.read(lakeRendererUnsupportedProvider.notifier).state = true;
             }
           },
-          markerBuilder: (context, marker) => LakeSiteMarker(
-            label: marker.label,
-            highlighted: marker.highlighted,
-            onTap: () => context.push('/sites/${marker.id}'),
+          markerBuilder: (context, marker) => LakeSceneMarker(
+            marker,
+            features: features,
+            opensHighlighted: true,
           ),
+          onFeatureTap: (marker) =>
+              openLakeFeature(context, ref, marker, features),
         ),
         if (_status == LakeViewStatus.starting)
           const Center(child: CircularProgressIndicator()),
@@ -354,6 +358,22 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage>
             ),
           ),
         ],
+      ],
+    );
+    return Column(
+      children: [
+        Expanded(child: scene),
+        // Nothing to switch without a scene. Paths and features are those of
+        // the site the map was opened from (issue #6207).
+        if (_status == LakeViewStatus.starting ||
+            _status == LakeViewStatus.ready)
+          SafeArea(
+            top: false,
+            child: SiteTerrainOverlayChips(
+              hasPaths: focus != null,
+              hasFeatures: focus != null,
+            ),
+          ),
       ],
     );
   }

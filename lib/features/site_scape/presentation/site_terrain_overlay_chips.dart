@@ -34,6 +34,7 @@ class SiteTerrainOverlayChips extends ConsumerWidget {
     super.key,
     this.playbackContext,
     this.hasLinkedRoute = false,
+    this.hasPaths = true,
     this.hasFeatures = true,
   });
 
@@ -43,6 +44,9 @@ class SiteTerrainOverlayChips extends ConsumerWidget {
   /// Whether the terrain can have features: they belong to a site, so a
   /// dive without one has none to switch (issue #6203).
   final bool hasFeatures;
+
+  /// False where no dive or route is drawn: nothing to switch.
+  final bool hasPaths;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -61,7 +65,8 @@ class SiteTerrainOverlayChips extends ConsumerWidget {
       child: Wrap(
         spacing: 8,
         children: [
-          chip(SceneOverlay.paths, l10n.dive3d_seascape_overlay_paths),
+          if (hasPaths)
+            chip(SceneOverlay.paths, l10n.dive3d_seascape_overlay_paths),
           chip(SceneOverlay.markers, l10n.dive3d_overlay_markers),
           chip(SceneOverlay.contours, l10n.dive3d_seascape_overlay_contours),
           chip(SceneOverlay.steepWalls, l10n.dive3d_seascape_overlay_walls),

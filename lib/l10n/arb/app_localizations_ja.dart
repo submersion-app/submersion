@@ -74039,7 +74039,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get lakeMap_action_openFull => '3D湖沼マップで開く';
+  String get lakeMap_action_wholeLake => '湖全体を3Dで表示';
 
   @override
   String lakeMap_offline_outdated(String size) {

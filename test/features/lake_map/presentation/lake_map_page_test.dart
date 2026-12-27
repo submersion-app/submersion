@@ -9,10 +9,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.dart';
 import 'package:submersion/features/dive_3d/presentation/widgets/terrain_appearance_sheet.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/dive_sites/domain/entities/site_feature.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/pages/lake_map_page.dart';
@@ -146,6 +148,8 @@ void main() {
       Future<LakeTileRepository> Function()? repository,
       Future<LakePackManifest?> Function()? copy,
       LakePackManifest Function()? manifest,
+      List<LakeOverlayPath> paths = const [],
+      List<SiteFeature> features = const [],
     }) async {
       final router = GoRouter(
         routes: [
@@ -183,9 +187,9 @@ void main() {
               (ref, request) async => LakeSiteOverlay(
                 water: lakeWater(id: overlayWaterId),
                 center: const GeoPoint(47.05, 9.05),
-                paths: const [],
+                paths: paths,
                 sites: sites,
-                features: const [],
+                features: features,
               ),
             ),
           ],
@@ -329,6 +333,79 @@ void main() {
     testWidgets('a site in another lake opens the whole lake', (tester) async {
       await pumpPage(tester, focusSiteId: 'here', overlayWaterId: 'ch-alpha');
       expect(view(tester).focus, isNull);
+    });
+
+    const dive = LakeOverlayPath(
+      id: 'd1',
+      points: [
+        LakeOverlayPoint(longitude: 9.05, latitude: 47.05),
+        LakeOverlayPoint(longitude: 9.06, latitude: 47.06, depthMeters: 20),
+      ],
+      markers: [
+        (label: '1', point: LakeOverlayPoint(longitude: 9.05, latitude: 47.05)),
+      ],
+    );
+    const wreck = SiteFeature(
+      id: 'wreck',
+      siteId: 'here',
+      typeName: 'wreck',
+      name: 'Wreck',
+      latitude: 47.05,
+      longitude: 9.05,
+    );
+
+    Finder chip(String label) => find.widgetWithText(FilterChip, label);
+
+    testWidgets('opened from a site it has every overlay switch, and they '
+        'work on the map', (tester) async {
+      await pumpPage(
+        tester,
+        focusSiteId: 'here',
+        paths: const [dive],
+        features: const [wreck],
+      );
+      expect(view(tester).paths, [dive]);
+      expect(view(tester).showPaths, isTrue);
+      expect(view(tester).look.contours, isTrue);
+      expect(view(tester).look.wallAngleDeg, 0);
+      expect(view(tester).markers.map((m) => m.id), ['d1#0', 'here', 'wreck']);
+
+      Future<void> tap(String label) async {
+        await tester.tap(chip(label));
+        await settle(tester);
+      }
+
+      await tap('Dive paths');
+      expect(view(tester).showPaths, isFalse);
+      await tap('Contours');
+      expect(view(tester).look.contours, isFalse);
+      await tap('Steep walls');
+      expect(view(tester).look.wallAngleDeg, greaterThan(0));
+      await tap('Markers');
+      expect(view(tester).markers.map((m) => m.id), ['wreck']);
+      await tap('Features');
+      expect(view(tester).markers, isEmpty);
+    });
+
+    testWidgets('opened for the whole lake it offers neither paths nor '
+        'features', (tester) async {
+      await pumpPage(tester, paths: const [dive], features: const [wreck]);
+      expect(view(tester).paths, isEmpty);
+      expect(view(tester).markers.map((m) => m.id), ['here']);
+      expect(chip('Dive paths'), findsNothing);
+      expect(chip('Features'), findsNothing);
+      for (final label in ['Markers', 'Contours', 'Steep walls']) {
+        expect(chip(label), findsOneWidget);
+      }
+    });
+
+    testWidgets('a lake that cannot be drawn has nothing to switch', (
+      tester,
+    ) async {
+      await pumpPage(tester);
+      view(tester).onStatus!(LakeViewStatus.failed);
+      await tester.pump();
+      expect(find.byType(FilterChip), findsNothing);
     });
 
     testWidgets('a failed tile store can be retried', (tester) async {
@@ -583,9 +660,15 @@ void main() {
       expect(markers.single.latitude, 47.05);
       expect(view(tester).focus, isNull, reason: 'opened for the whole lake');
       final context = tester.element(find.byType(LakeTerrainView));
-      final marker =
-          view(tester).markerBuilder(context, markers.single) as LakeSiteMarker;
-      marker.onTap!();
+      final entry = OverlayEntry(
+        builder: (_) =>
+            Center(child: view(tester).markerBuilder(context, markers.single)),
+      );
+      Overlay.of(context).insert(entry);
+      await tester.pump();
+      tester.widget<LakeSiteMarker>(find.byType(LakeSiteMarker)).onTap!();
+      entry.remove();
+      entry.dispose();
       await settle(tester);
       expect(find.text('site in'), findsOneWidget);
     });

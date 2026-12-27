@@ -312,7 +312,11 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
                 automaticExaggeration: lake != null && !_chartMode ? 1.0 : null,
               ),
               onToggleChart: () => setState(() => _chartMode = !_chartMode),
-              onOpenLakeMap: lake == null || isAboveShell(context)
+              // The card's way to a larger view is its own full screen.
+              onOpenLakeMap:
+                  lake == null ||
+                      widget.insideScrollingPage ||
+                      isAboveShell(context)
                   ? null
                   : () => context.push(
                       '/sites/lakes/${lake.id}?site=${widget.siteId}',

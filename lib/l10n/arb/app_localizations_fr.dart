@@ -77454,7 +77454,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get lakeMap_action_openFull => 'Ouvrir dans la carte 3D des lacs';
+  String get lakeMap_action_wholeLake => 'Tout le lac en 3D';
 
   @override
   String lakeMap_offline_outdated(String size) {

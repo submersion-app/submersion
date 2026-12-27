@@ -104,6 +104,23 @@ void main() {
     expect(find.byType(Dive3dInteractiveViewport), findsOneWidget);
   });
 
+  testWidgets('the card on the site page leaves the way into the whole lake '
+      'to the full-screen view', (tester) async {
+    withRendererLoading();
+    await tester.pumpWidget(
+      page(
+        readyState(),
+        ownLake: true,
+        insideScrollingPage: true,
+        extraOverrides: await lakeOverrides(inLake: true),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(SiteLakeScene), findsOneWidget);
+    expect(find.byKey(const ValueKey('seascapeOpenLakeMap')), findsNothing);
+  });
+
   testWidgets('a lake whose terrain could not be loaded keeps the seascape, '
       'without the way into the lake map', (tester) async {
     await tester.pumpWidget(
