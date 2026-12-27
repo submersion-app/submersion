@@ -17851,6 +17851,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get equipment_detail_detailsTitle => 'Détails';
 
   @override
+  String get equipment_detail_groupAbout => 'Général';
+
+  @override
+  String get equipment_detail_groupPurchase => 'Achat';
+
+  @override
+  String get equipment_detail_groupSpecification => 'Caractéristiques';
+
+  @override
   String get equipment_detail_diveTimeLabel => 'Temps de plongée';
 
   @override
@@ -27266,6 +27275,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settings_equipmentDetailSections_title =>
       'Sections du détail d\'équipement';
+
+  @override
+  String get settings_equipmentDetailSections_wideHint =>
+      'Sur une page large, les sections les plus courtes s\'affichent dans une colonne latérale. Cet ordre s\'applique dans chaque colonne.';
 
   @override
   String get settings_appearance_header_equipmentDetails =>

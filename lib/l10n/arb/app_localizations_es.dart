@@ -17811,6 +17811,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get equipment_detail_detailsTitle => 'Detalles';
 
   @override
+  String get equipment_detail_groupAbout => 'General';
+
+  @override
+  String get equipment_detail_groupPurchase => 'Compra';
+
+  @override
+  String get equipment_detail_groupSpecification => 'Especificaciones';
+
+  @override
   String get equipment_detail_diveTimeLabel => 'Tiempo de inmersión';
 
   @override
@@ -27197,6 +27206,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settings_equipmentDetailSections_title =>
       'Secciones del detalle del equipo';
+
+  @override
+  String get settings_equipmentDetailSections_wideHint =>
+      'En una página ancha, las secciones más cortas se muestran en una columna lateral. Este orden se aplica dentro de cada columna.';
 
   @override
   String get settings_appearance_header_equipmentDetails =>

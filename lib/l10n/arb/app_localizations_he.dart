@@ -17453,6 +17453,15 @@ class AppLocalizationsHe extends AppLocalizations {
   String get equipment_detail_detailsTitle => 'פרטים';
 
   @override
+  String get equipment_detail_groupAbout => 'כללי';
+
+  @override
+  String get equipment_detail_groupPurchase => 'רכישה';
+
+  @override
+  String get equipment_detail_groupSpecification => 'מפרט';
+
+  @override
   String get equipment_detail_diveTimeLabel => 'זמן צלילה';
 
   @override
@@ -26628,6 +26637,10 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_equipmentDetailSections_title => 'מקטעי פרטי הציוד';
+
+  @override
+  String get settings_equipmentDetailSections_wideHint =>
+      'בעמוד רחב, המקטעים הקצרים מוצגים בעמודה צדדית. הסדר הזה חל בתוך כל עמודה.';
 
   @override
   String get settings_appearance_header_equipmentDetails => 'פרטי ציוד';
