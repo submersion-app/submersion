@@ -44,6 +44,8 @@ class CatalogueBrowserRecordRow extends ConsumerWidget {
         : place ?? depth;
     return ListTile(
       selected: selected,
+      // Selection is a fill (ui-conventions), as in the gear catalogue.
+      selectedTileColor: Theme.of(context).colorScheme.secondaryContainer,
       leading: Icon(catalogueKindIcon(record.kind)),
       title: Text(record.name, maxLines: 1, overflow: TextOverflow.ellipsis),
       // The mark is a line of its own, never the trailing widget: a tile

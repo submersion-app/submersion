@@ -124,6 +124,15 @@ void main() {
       tester.widget<CatalogueBrowserRecordRow>(_row('benwood')).selected,
       isFalse,
     );
+    // Selection is a fill, as in the app's other lists.
+    final tile = tester.widget<ListTile>(
+      find.descendant(of: _row('spiegel'), matching: find.byType(ListTile)),
+    );
+    expect(tile.selected, isTrue);
+    expect(
+      tile.selectedTileColor,
+      Theme.of(tester.element(_row('spiegel'))).colorScheme.secondaryContainer,
+    );
     // Beside the list, not over it.
     expect(
       tester.getRect(_row('spiegel')).right,
