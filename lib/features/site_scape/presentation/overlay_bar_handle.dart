@@ -10,10 +10,14 @@ class OverlayBarHandle extends StatefulWidget {
     super.key,
     required this.open,
     required this.onChanged,
+    this.swipes = true,
   });
 
   final bool open;
   final ValueChanged<bool> onChanged;
+
+  /// False inside a scrolling page, whose swipes this must not take.
+  final bool swipes;
 
   @override
   State<OverlayBarHandle> createState() => _OverlayBarHandleState();
@@ -25,11 +29,20 @@ class _OverlayBarHandleState extends State<OverlayBarHandle> {
 
   double _dragged = 0;
 
+  /// Whether this swipe has done its part: it acts once, however the finger
+  /// moves on.
+  bool _acted = false;
+
+  void _onDragStart(DragStartDetails details) {
+    _dragged = 0;
+    _acted = false;
+  }
+
   void _onDragUpdate(DragUpdateDetails details) {
     _dragged += details.delta.dy;
-    if (_dragged.abs() < _swipe) return;
+    if (_acted || _dragged.abs() < _swipe) return;
+    _acted = true;
     final open = _dragged < 0;
-    _dragged = 0;
     if (open != widget.open) widget.onChanged(open);
   }
 
@@ -45,8 +58,8 @@ class _OverlayBarHandleState extends State<OverlayBarHandle> {
         button: true,
         expanded: widget.open,
         child: GestureDetector(
-          onVerticalDragStart: (_) => _dragged = 0,
-          onVerticalDragUpdate: _onDragUpdate,
+          onVerticalDragStart: widget.swipes ? _onDragStart : null,
+          onVerticalDragUpdate: widget.swipes ? _onDragUpdate : null,
           child: InkWell(
             onTap: () => widget.onChanged(!widget.open),
             child: SizedBox(

@@ -8,6 +8,7 @@ import 'package:submersion/features/dive_3d/domain/spatial/seascape_playback_con
 import 'package:submersion/features/dive_3d/presentation/scene_overlay.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/site_scape/presentation/overlay_bar_handle.dart';
+import 'package:submersion/features/site_scape/presentation/overlay_bar_provider.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Switches [overlay] for every 3D terrain view and remembers it for the
@@ -28,7 +29,7 @@ void setTerrainOverlay(
 /// appearance and shared by every terrain view (issue #6202).
 ///
 /// The switches fold away under a grip, so the terrain gets their room. On a
-/// phone they start folded; the diver's choice is remembered.
+/// phone they start folded; the choice is remembered on the device.
 ///
 /// [playbackContext] and [hasLinkedRoute] add the "show measured route"
 /// toggle for the dive variant only (a route has no alternate path to
@@ -40,6 +41,7 @@ class SiteTerrainOverlayChips extends ConsumerWidget {
     this.hasLinkedRoute = false,
     this.hasPaths = true,
     this.hasFeatures = true,
+    this.insideScrollingPage = false,
   });
 
   final SeascapePlaybackContext? playbackContext;
@@ -52,6 +54,9 @@ class SiteTerrainOverlayChips extends ConsumerWidget {
   /// False where no dive or route is drawn: nothing to switch.
   final bool hasPaths;
 
+  /// Leaves a swipe over the grip to the page around it.
+  final bool insideScrollingPage;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
@@ -61,9 +66,7 @@ class SiteTerrainOverlayChips extends ConsumerWidget {
     );
     // The shorter side, so a phone held sideways counts as one.
     final open =
-        ref.watch(
-          settingsProvider.select((s) => s.seascapeAppearance.overlayBarOpen),
-        ) ??
+        ref.watch(overlayBarOpenProvider) ??
         MediaQuery.sizeOf(context).shortestSide >= 600;
     FilterChip chip(SceneOverlay overlay, String label) => FilterChip(
       label: Text(label),
@@ -107,12 +110,9 @@ class SiteTerrainOverlayChips extends ConsumerWidget {
       children: [
         OverlayBarHandle(
           open: open,
+          swipes: !insideScrollingPage,
           onChanged: (open) => unawaited(
-            ref
-                .read(settingsProvider.notifier)
-                .updateSeascapeAppearance(
-                  (a) => a.copyWith(overlayBarOpen: open),
-                ),
+            ref.read(overlayBarOpenProvider.notifier).setOpen(open),
           ),
         ),
         if (open) switches,

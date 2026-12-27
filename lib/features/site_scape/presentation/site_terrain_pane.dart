@@ -748,5 +748,6 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
   ) => SiteTerrainOverlayChips(
     playbackContext: playbackContext,
     hasLinkedRoute: hasLinkedRoute,
+    insideScrollingPage: widget.insideScrollingPage,
   );
 }
