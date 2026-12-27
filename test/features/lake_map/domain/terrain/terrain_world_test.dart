@@ -25,10 +25,10 @@ void main() {
   });
 
   test('a finest zoom below the root zoom is refused', () {
-    expect(() => world(rootZoom: 12, maxZoom: 11), throwsAssertionError);
+    expect(() => world(rootZoom: 12, maxZoom: 11), throwsArgumentError);
   });
 
   test('negative virtual levels are refused', () {
-    expect(() => world(fineLevels: -1), throwsAssertionError);
+    expect(() => world(fineLevels: -1), throwsArgumentError);
   });
 }

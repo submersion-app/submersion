@@ -219,6 +219,7 @@ void main() {
       tester,
     ) async {
       final copy = lakeWater().copyWith(
+        minZoom: 11,
         maxZoom: 16,
         waterLevelM: 399,
         asset: LakePackAsset(
@@ -238,6 +239,7 @@ void main() {
       await settle(tester);
       expect(view(tester).terrain.revision, LakePackCoverage.revisionOf(copy));
       expect(view(tester).terrain.bounds, copy.bbox);
+      expect(view(tester).terrain.rootZoom, copy.minZoom);
       expect(view(tester).terrain.maxZoom, copy.maxZoom);
       expect(view(tester).terrain.waterLevelM, copy.waterLevelM);
       expect('${view(tester).key}', contains('b' * 12));

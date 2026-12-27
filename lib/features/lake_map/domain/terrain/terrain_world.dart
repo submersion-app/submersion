@@ -5,11 +5,15 @@ import 'package:submersion/features/lake_map/domain/terrain/tile_geometry.dart';
 /// What a terrain view draws, without saying where it comes from: a lake of
 /// the lake pack is one such terrain.
 ///
-/// A view reads it once, when it starts. Hosts build a new one on every
-/// build, so it is not compared: another terrain needs another view key
-/// (see [revision]).
+/// Hosts build a new one on every build, and a view does not compare them:
+/// it takes its tiles, zoom range and level from the one it starts with,
+/// and its box from whichever one it holds. So a later one under the same
+/// view key must describe the same terrain, and another terrain needs
+/// another key (see [revision]).
 class TerrainWorld {
-  const TerrainWorld({
+  /// Throws an [ArgumentError] for a description that cannot be drawn, in
+  /// every build mode: an empty view would say nothing about why.
+  TerrainWorld({
     required this.revision,
     required this.bounds,
     required this.waterLevelM,
@@ -17,11 +21,26 @@ class TerrainWorld {
     required this.maxZoom,
     this.fineLevels = 2,
     required this.openTiles,
-  }) : assert(rootZoom <= maxZoom, 'the finest zoom lies below the roots'),
-       assert(fineLevels >= 0, 'virtual levels cannot be negative');
+  }) {
+    if (rootZoom > maxZoom) {
+      throw ArgumentError.value(
+        maxZoom,
+        'maxZoom',
+        'the finest zoom lies below the roots at $rootZoom',
+      );
+    }
+    if (fineLevels < 0) {
+      throw ArgumentError.value(
+        fineLevels,
+        'fineLevels',
+        'virtual levels cannot be negative',
+      );
+    }
+  }
 
-  /// Names the data drawn: a new value means every tile and the water level
-  /// may differ, so a host puts it into the view's key.
+  /// Names the data drawn, not the place: a new value means every tile and
+  /// the water level may differ. A host puts it into the view's key, beside
+  /// whatever names the place.
   final String revision;
 
   /// The box the terrain fills: the camera starts over it and stays inside

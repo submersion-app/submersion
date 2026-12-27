@@ -353,3 +353,32 @@ Do not push and do not open a pull request. Report to the maintainer:
 - that this pull request touches `lib/**/presentation/` with nothing visible changed, so its description ticks "No visible UI change" and says why;
 - that it needs an issue to link (`Refs #N`, since slice 1 does not resolve it), and none exists yet;
 - that while #6217 is open, a pull request from this branch would carry the chain's commits, so it is best opened once the chain is on `main`.
+
+---
+
+## After the review
+
+One fresh review of the two refactor commits found no defect in the production
+code and led to these changes, made in a third commit:
+
+- `TerrainWorld` throws an `ArgumentError` for a description that cannot be
+  drawn, in every build mode. Task 2 specified asserts, which a release build
+  drops. Its constructor is therefore not `const`.
+- Both hosts build the description once per build (in `SiteLakeScene` it was
+  built for every playback position) and key the view from
+  `terrain.revision`. The keys' values are unchanged.
+- The rebuild test counts renderer starts, since a view that started over in
+  place keeps its state object. The offline-copy tests vary and assert the
+  root zoom. A new test pins that a lake's finest tiles are read once.
+- The doc comments no longer say the view reads its terrain once: it reads
+  the box whenever it refits the start pose, as it read the lake's before.
+
+Carried into the slice 2 plan:
+
+- `TerrainWorld` names its data (`revision`) but not its place; the hosts
+  still add the lake's id to the view key themselves.
+- `TerrainTileSource` has `clear()` and no way to close; a sea source may
+  need one.
+- `widget.terrain` is a `TerrainWorld` while the state's `_terrain` is the
+  `TerrainStreamer`. Renaming the latter was left alone here, because it
+  touches many lines of a file the open pull request chain is still editing.

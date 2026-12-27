@@ -11,7 +11,6 @@ import 'package:submersion/features/lake_map/application/lake_tile_providers.dar
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
-import 'package:submersion/features/lake_map/domain/services/lake_pack_coverage.dart';
 import 'package:submersion/features/lake_map/domain/terrain/lake_terrain_look.dart';
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
@@ -210,19 +209,20 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
       feet: feet,
     );
     final imagery = ref.watch(lakeImageryClientProvider);
+    final terrain = lakeTerrainOf(
+      read,
+      readTile: (z, x, y) => repository.tile(read, z, x, y),
+      rejectTile: (z, x, y) => repository.forget(read, z, x, y),
+    );
     final scene = Stack(
       fit: StackFit.expand,
       children: [
         LakeTerrainView(
           key: ValueKey(
-            'lakeTerrain_${water.id}_${LakePackCoverage.revisionOf(read)}_'
+            'lakeTerrain_${water.id}_${terrain.revision}_'
             '$_attempt',
           ),
-          terrain: lakeTerrainOf(
-            read,
-            readTile: (z, x, y) => repository.tile(read, z, x, y),
-            rejectTile: (z, x, y) => repository.forget(read, z, x, y),
-          ),
+          terrain: terrain,
           pool: ref.read(lakeMeshPoolProvider.future),
           tilesLoading: _tilesLoading,
           controls: controls,

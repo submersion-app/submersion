@@ -65,6 +65,26 @@ void main() {
     },
   );
 
+  test('its tile source keeps the finest tiles, so their cut-outs read them '
+      'once', () async {
+    // The virtual levels are cut from the finest archive tiles: read again
+    // for every cut, a close view would fetch and decode each one many times.
+    final water = lakeWater();
+    var reads = 0;
+    final source = lakeTerrainOf(
+      water,
+      readTile: (z, x, y) async {
+        reads++;
+        return good;
+      },
+      rejectTile: (z, x, y) async {},
+    ).openTiles();
+    final finest = TileId(water.maxZoom, 3, 4);
+    await source.decode(finest);
+    await source.decode(finest);
+    expect(reads, 1);
+  });
+
   test('every view gets a tile source of its own', () {
     final terrain = lakeTerrainOf(
       lakeWater(),

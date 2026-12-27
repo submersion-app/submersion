@@ -69,10 +69,11 @@ enum LakeViewStatus { starting, ready, empty, failed, unsupported }
 /// [markers] as widgets over it, built by [markerBuilder] at their screen
 /// position.
 ///
-/// [terrain] is read once, when the view starts: its box places the camera
-/// and bounds it, its zoom range and tiles feed the streamer, its level is
-/// the water surface. Another terrain needs a new view (give it a key that
-/// includes [TerrainWorld.revision]).
+/// [terrain] gives the box that places and bounds the camera, the zoom
+/// range and the tiles the streamer reads, and the water surface. The view
+/// does not compare one with the next, so a later one under the same key
+/// must describe the same terrain: another terrain needs a new view (give
+/// it a key that includes [TerrainWorld.revision]).
 ///
 /// [exaggeration] is built into every tile mesh: a change needs a new view
 /// (give it a key that includes the value). [look] (the surface mode too),

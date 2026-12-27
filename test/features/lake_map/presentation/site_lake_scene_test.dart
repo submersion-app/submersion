@@ -281,6 +281,7 @@ void main() {
     tester,
   ) async {
     final copy = overlay.water.copyWith(
+      minZoom: 11,
       maxZoom: 16,
       waterLevelM: 399,
       asset: overlay.water.asset.copyWith(sha256: 'b' * 64),
@@ -288,6 +289,7 @@ void main() {
     await pumpScene(tester, copy: lakeCopy(copy, attribution: 'Old survey'));
     expect(view(tester).terrain.revision, LakePackCoverage.revisionOf(copy));
     expect(view(tester).terrain.bounds, copy.bbox);
+    expect(view(tester).terrain.rootZoom, copy.minZoom);
     expect(view(tester).terrain.maxZoom, copy.maxZoom);
     expect(view(tester).terrain.waterLevelM, copy.waterLevelM);
     // Its licence asks for its own credit, not the published release's.
@@ -346,6 +348,16 @@ void main() {
   testWidgets('a rebuild hands the view a new terrain and keeps the view', (
     tester,
   ) async {
+    // A view that started over in place would keep its state object and
+    // lose its camera and every loaded tile: each start prepares the
+    // renderer again, so the starts are what is counted.
+    var starts = 0;
+    final loading = LakeTerrainView.initializeRenderer;
+    LakeTerrainView.initializeRenderer = () {
+      starts++;
+      return loading();
+    };
+    addTearDown(() => LakeTerrainView.initializeRenderer = loading);
     await pumpScene(tester);
     final state = tester.state(find.byType(LakeTerrainView));
     final before = view(tester).terrain;
@@ -355,6 +367,7 @@ void main() {
     expect(view(tester).terrain, isNot(same(before)));
     expect(view(tester).terrain.revision, before.revision);
     expect(tester.state(find.byType(LakeTerrainView)), same(state));
+    expect(starts, 1);
   });
 
   testWidgets('the legend lets touches through, the credit opens its '

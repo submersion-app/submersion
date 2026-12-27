@@ -129,7 +129,7 @@ bool streamerBusy({
   required bool wantsImagery,
 }) => terrain || (imagery && wantsImagery);
 
-/// Streams the level-of-detail cut of one lake's archive into a [Scene].
+/// Streams the level-of-detail cut of one terrain's tiles into a [Scene].
 ///
 /// [TerrainLodSelector] decides which tiles the camera needs; this class
 /// fetches them, has the worker pool build their meshes, uploads at most

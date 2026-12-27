@@ -10,7 +10,6 @@ import 'package:submersion/features/lake_map/application/lake_pack_providers.dar
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
-import 'package:submersion/features/lake_map/domain/services/lake_pack_coverage.dart';
 import 'package:submersion/features/lake_map/domain/terrain/lake_terrain_look.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_scene_subject.dart';
@@ -171,7 +170,13 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene>
     final manifest = ref.watch(lakePackManifestProvider).value;
     final water = widget.water;
     final read = lakeToDraw(water, copy.value);
-    final revision = LakePackCoverage.revisionOf(read);
+    // Built here, not for every position of a playback.
+    final terrain = lakeTerrainOf(
+      read,
+      readTile: (z, x, y) => repository.tile(read, z, x, y),
+      rejectTile: (z, x, y) => repository.forget(read, z, x, y),
+    );
+    final revision = terrain.revision;
     if (_revision != revision) {
       // A new view starts for it: what the last one said is about another
       // archive, and the same answer from this one is news.
@@ -196,11 +201,7 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene>
             final diver = active?.pointAt(scrub);
             return LakeTerrainView(
               key: ValueKey('siteLake_${water.id}_${revision}_$exaggeration'),
-              terrain: lakeTerrainOf(
-                read,
-                readTile: (z, x, y) => repository.tile(read, z, x, y),
-                rejectTile: (z, x, y) => repository.forget(read, z, x, y),
-              ),
+              terrain: terrain,
               pool: ref.read(lakeMeshPoolProvider.future),
               tilesLoading: _tilesLoading,
               controls: ref.watch(lakeMapControlsNotifierProvider),
