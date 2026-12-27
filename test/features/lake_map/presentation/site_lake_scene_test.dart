@@ -20,6 +20,8 @@ import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dar
 import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_spot.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_pack_coverage.dart';
+import 'package:submersion/features/lake_map/domain/terrain/tile_geometry.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_scene_subject.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
@@ -239,7 +241,7 @@ void main() {
       'one kept with the offline copy', (tester) async {
     final kept = overlay.water.copyWith(waterLevelM: 399);
     await pumpScene(tester, copy: lakeCopy(kept));
-    expect(view(tester).water.waterLevelM, 400);
+    expect(view(tester).terrain.waterLevelM, 400);
   });
 
   testWidgets('an open view starts over when the level is corrected', (
@@ -251,7 +253,7 @@ void main() {
     final before = view(tester).key;
     water.value = overlay.water;
     await tester.pump();
-    expect(view(tester).water.waterLevelM, 400);
+    expect(view(tester).terrain.waterLevelM, 400);
     expect(view(tester).key, isNot(before));
   });
 
@@ -284,7 +286,10 @@ void main() {
       asset: overlay.water.asset.copyWith(sha256: 'b' * 64),
     );
     await pumpScene(tester, copy: lakeCopy(copy, attribution: 'Old survey'));
-    expect(view(tester).water, copy);
+    expect(view(tester).terrain.revision, LakePackCoverage.revisionOf(copy));
+    expect(view(tester).terrain.bounds, copy.bbox);
+    expect(view(tester).terrain.maxZoom, copy.maxZoom);
+    expect(view(tester).terrain.waterLevelM, copy.waterLevelM);
     // Its licence asks for its own credit, not the published release's.
     view(tester).onStatus!(LakeViewStatus.ready);
     await tester.pump();
@@ -336,6 +341,20 @@ void main() {
     // Riverpod keeps asking for a while; take the page down first.
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(minutes: 1));
+  });
+
+  testWidgets('a rebuild hands the view a new terrain and keeps the view', (
+    tester,
+  ) async {
+    await pumpScene(tester);
+    final state = tester.state(find.byType(LakeTerrainView));
+    final before = view(tester).terrain;
+    // Any rebuild of the host: it builds the description anew each time.
+    tester.element(find.byType(SiteLakeScene)).markNeedsBuild();
+    await tester.pump();
+    expect(view(tester).terrain, isNot(same(before)));
+    expect(view(tester).terrain.revision, before.revision);
+    expect(tester.state(find.byType(LakeTerrainView)), same(state));
   });
 
   testWidgets('the legend lets touches through, the credit opens its '
@@ -619,7 +638,12 @@ void main() {
     });
     await pumpScene(tester, openCache: () async => cache);
     await tester.runAsync(() async {
-      await view(tester).rejectTile(12, 1, 2);
+      // The one byte kept for it does not decode: the terrain's own tile
+      // source drops it, so a retry reads the archive again.
+      await expectLater(
+        view(tester).terrain.openTiles().decode(const TileId(12, 1, 2)),
+        throwsStateError,
+      );
       expect(await cache.get(water, 12, 1, 2), isNull);
     });
   });

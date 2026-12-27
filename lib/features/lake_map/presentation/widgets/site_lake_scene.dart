@@ -17,6 +17,7 @@ import 'package:submersion/features/lake_map/presentation/providers/lake_scene_s
 import 'package:submersion/features/lake_map/presentation/render/lake_marker_layer.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_scene_tools.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_terrain_world.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_compass.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_legend.dart';
@@ -195,9 +196,11 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene>
             final diver = active?.pointAt(scrub);
             return LakeTerrainView(
               key: ValueKey('siteLake_${water.id}_${revision}_$exaggeration'),
-              water: read,
-              readTile: (z, x, y) => repository.tile(read, z, x, y),
-              rejectTile: (z, x, y) => repository.forget(read, z, x, y),
+              terrain: lakeTerrainOf(
+                read,
+                readTile: (z, x, y) => repository.tile(read, z, x, y),
+                rejectTile: (z, x, y) => repository.forget(read, z, x, y),
+              ),
               pool: ref.read(lakeMeshPoolProvider.future),
               tilesLoading: _tilesLoading,
               controls: ref.watch(lakeMapControlsNotifierProvider),

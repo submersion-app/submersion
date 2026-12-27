@@ -16,6 +16,7 @@ import 'package:submersion/features/lake_map/application/lake_tile_providers.dar
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_pack_coverage.dart';
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/pages/lake_map_page.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
@@ -192,7 +193,7 @@ void main() {
         'one kept with the offline copy', (tester) async {
       final kept = lakeWater(shoreSourceId: 'shore').copyWith(waterLevelM: 399);
       await pumpPage(tester, copy: () async => lakeCopy(kept));
-      expect(view(tester).water.waterLevelM, 400);
+      expect(view(tester).terrain.waterLevelM, 400);
     });
 
     testWidgets('an open view starts over when the level is corrected', (
@@ -210,7 +211,7 @@ void main() {
         tester.element(find.byType(LakeTerrainView)),
       ).invalidate(lakeScreenManifestProvider);
       await settle(tester);
-      expect(view(tester).water.waterLevelM, 400);
+      expect(view(tester).terrain.waterLevelM, 400);
       expect(view(tester).key, isNot(before));
     });
 
@@ -235,7 +236,10 @@ void main() {
       );
       answer.complete(lakeCopy(copy, attribution: 'Old survey'));
       await settle(tester);
-      expect(view(tester).water, copy);
+      expect(view(tester).terrain.revision, LakePackCoverage.revisionOf(copy));
+      expect(view(tester).terrain.bounds, copy.bbox);
+      expect(view(tester).terrain.maxZoom, copy.maxZoom);
+      expect(view(tester).terrain.waterLevelM, copy.waterLevelM);
       expect('${view(tester).key}', contains('b' * 12));
       // Its licence asks for its own credit, not the published release's.
       view(tester).onStatus!(LakeViewStatus.ready);
@@ -248,7 +252,7 @@ void main() {
       tester,
     ) async {
       await pumpPage(tester, copy: () async => throw StateError('disk'));
-      expect(view(tester).water.asset.sha256, 'a' * 64);
+      expect(view(tester).terrain.revision, startsWith('a' * 12));
     });
 
     IconButton button(WidgetTester tester, IconData icon) =>

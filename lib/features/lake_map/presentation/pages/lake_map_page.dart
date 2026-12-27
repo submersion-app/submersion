@@ -17,6 +17,7 @@ import 'package:submersion/features/lake_map/presentation/lake_map_availability.
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_scene_tools.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_terrain_world.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_compass.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_legend.dart';
@@ -217,9 +218,11 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
             'lakeTerrain_${water.id}_${LakePackCoverage.revisionOf(read)}_'
             '$_attempt',
           ),
-          water: read,
-          readTile: (z, x, y) => repository.tile(read, z, x, y),
-          rejectTile: (z, x, y) => repository.forget(read, z, x, y),
+          terrain: lakeTerrainOf(
+            read,
+            readTile: (z, x, y) => repository.tile(read, z, x, y),
+            rejectTile: (z, x, y) => repository.forget(read, z, x, y),
+          ),
           pool: ref.read(lakeMeshPoolProvider.future),
           tilesLoading: _tilesLoading,
           controls: controls,
