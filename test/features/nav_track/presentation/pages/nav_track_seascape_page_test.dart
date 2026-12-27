@@ -159,6 +159,15 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   });
 
+  testWidgets('its settings open from the app bar', (tester) async {
+    await pumpStandalone(tester);
+    await tester.tap(find.byTooltip('3D view settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('Terrain appearance'), findsOneWidget);
+    expect(find.text('Controls'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('play toggles to pause and back', (tester) async {
     await pumpStandalone(tester);
 

@@ -46927,6 +46927,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String get dive3d_seascape_appearance => 'Terreinweergave';
 
   @override
+  String get dive3d_seascape_viewSettings => 'Instellingen van de 3D-weergave';
+
+  @override
+  String get dive3d_seascape_controls_help =>
+      'Eén vinger draait de weergave, knijpen zoomt en twee vingers verslepen haar. Met een muis draait de linkerknop de weergave en zoomt het wiel; op een trackpad verslepen twee vingers haar.';
+
+  @override
   String get dive3d_seascape_chartView => 'Kaartweergave';
 
   @override

@@ -3,11 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/providers/async_value_extensions.dart';
 import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
+import 'package:submersion/features/dive_3d/application/terrain_drag_provider.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_playback_context.dart';
 import 'package:submersion/features/dive_3d/presentation/scene_overlay.dart';
 import 'package:submersion/features/dive_3d/presentation/scene_player.dart';
 import 'package:submersion/features/dive_3d/presentation/widgets/dive_3d_interactive_viewport.dart';
 import 'package:submersion/features/dive_3d/presentation/widgets/scene_player_bar.dart';
+import 'package:submersion/features/dive_3d/presentation/widgets/terrain_appearance_sheet.dart';
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
 import 'package:submersion/features/nav_track/application/nav_track_scene_providers.dart';
@@ -173,7 +175,21 @@ class _NavTrackSeascapeStandaloneState
     final sceneAsync = ref.watch(navTrackSceneProvider(widget.trackId));
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.navTrack_seascape_trackTitle)),
+      appBar: AppBar(
+        title: Text(l10n.navTrack_seascape_trackTitle),
+        actions: [
+          IconButton(
+            key: const ValueKey('seascapeAppearanceButton'),
+            icon: const Icon(Icons.tune),
+            tooltip: l10n.dive3d_seascape_viewSettings,
+            onPressed: () => showTerrainAppearanceSheet(
+              context,
+              isolatePaths: true,
+              lakeRenderer: false,
+            ),
+          ),
+        ],
+      ),
       body: sceneAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) =>
@@ -189,6 +205,7 @@ class _NavTrackSeascapeStandaloneState
                 child: Dive3dInteractiveViewport(
                   scene: scene,
                   scrubPosition: _position,
+                  drag: ref.watch(terrainDragProvider),
                   visibleOverlays: const {
                     SceneOverlay.markers,
                     SceneOverlay.water,

@@ -13089,6 +13089,8 @@
   "@dive3d_seascape_legend_land": {},
   "dive3d_seascape_appearance": "Terep megjelenése",
   "@dive3d_seascape_appearance": {},
+  "dive3d_seascape_viewSettings": "A 3D nézet beállításai",
+  "dive3d_seascape_controls_help": "Egy ujj forgatja a nézetet, a csippentés nagyít, két ujj pedig húzza. Egérrel a bal gomb forgatja a nézetet, a görgő nagyít; érintőpárnán két ujj húzza.",
   "dive3d_seascape_chartView": "Térképnézet",
   "@dive3d_seascape_chartView": {},
   "dive3d_seascape_orbitView": "3D nézet",

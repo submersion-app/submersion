@@ -7,6 +7,7 @@ import 'package:submersion/core/providers/async_value_extensions.dart';
 import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_3d/application/spatial_providers.dart';
+import 'package:submersion/features/dive_3d/application/terrain_drag_provider.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_axes.dart';
@@ -227,12 +228,15 @@ class _DiveSeascapeStandaloneState
           IconButton(
             key: const ValueKey('seascapeAppearanceButton'),
             icon: const Icon(Icons.tune),
-            tooltip: context.l10n.dive3d_seascape_appearance,
+            tooltip: context.l10n.dive3d_seascape_viewSettings,
             // No siteId here (the standalone, no-site dive view): the
             // vertical-exaggeration section never renders, so isolatePaths
             // has no effect either way.
-            onPressed: () =>
-                showTerrainAppearanceSheet(context, isolatePaths: false),
+            onPressed: () => showTerrainAppearanceSheet(
+              context,
+              isolatePaths: false,
+              lakeRenderer: false,
+            ),
           ),
         ],
       ),
@@ -266,6 +270,7 @@ class _DiveSeascapeStandaloneState
                             scene: scene,
                             scrubPosition: _position,
                             visibleOverlays: visible,
+                            drag: ref.watch(terrainDragProvider),
                             contourLabels: result.contourLabels,
                             axisFrame: axes?.frame,
                             axisLabels: axes?.labels,

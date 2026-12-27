@@ -13089,6 +13089,8 @@
   "@dive3d_seascape_legend_land": {},
   "dive3d_seascape_appearance": "Aspetto del terreno",
   "@dive3d_seascape_appearance": {},
+  "dive3d_seascape_viewSettings": "Impostazioni della vista 3D",
+  "dive3d_seascape_controls_help": "Un dito ruota la vista, il pizzico ingrandisce e due dita la trascinano. Con il mouse, il pulsante sinistro ruota la vista e la rotellina ingrandisce; sul trackpad, due dita la trascinano.",
   "dive3d_seascape_chartView": "Vista carta",
   "@dive3d_seascape_chartView": {},
   "dive3d_seascape_orbitView": "Vista 3D",

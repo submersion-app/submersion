@@ -48026,6 +48026,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dive3d_seascape_appearance => 'مظهر التضاريس';
 
   @override
+  String get dive3d_seascape_viewSettings => 'إعدادات العرض ثلاثي الأبعاد';
+
+  @override
+  String get dive3d_seascape_controls_help =>
+      'إصبع واحد يدير العرض، والقرص يكبّر أو يصغّر، وإصبعان يسحبانه. بالفأرة يدير الزر الأيسر العرض وتكبّر العجلة أو تصغّر؛ وعلى لوحة اللمس يسحبه إصبعان.';
+
+  @override
   String get dive3d_seascape_chartView => 'عرض الخريطة';
 
   @override

@@ -85,6 +85,7 @@ void main() {
               child: TerrainAppearanceSheet(
                 siteId: siteId,
                 isolatePaths: false,
+                lakeRenderer: false,
               ),
             ),
           ),
@@ -127,8 +128,11 @@ void main() {
           home: Scaffold(
             body: Builder(
               builder: (context) => TextButton(
-                onPressed: () =>
-                    showTerrainAppearanceSheet(context, isolatePaths: false),
+                onPressed: () => showTerrainAppearanceSheet(
+                  context,
+                  isolatePaths: false,
+                  lakeRenderer: false,
+                ),
                 child: const Text('open'),
               ),
             ),
@@ -799,6 +803,7 @@ void main() {
                   child: TerrainAppearanceSheet(
                     siteId: 'site-1',
                     isolatePaths: false,
+                    lakeRenderer: false,
                   ),
                 ),
               ),
@@ -897,6 +902,7 @@ void main() {
                   child: TerrainAppearanceSheet(
                     siteId: 'site-1',
                     isolatePaths: true,
+                    lakeRenderer: false,
                   ),
                 ),
               ),
@@ -911,5 +917,23 @@ void main() {
         expect(slider.value, closeTo(5.5, 0.01));
       },
     );
+  });
+
+  testWidgets('one sheet holds the appearance and the controls', (
+    tester,
+  ) async {
+    await pumpSheetRoute(tester);
+    expect(find.text('3D view settings'), findsOneWidget);
+    expect(find.text('Terrain appearance'), findsOneWidget);
+    expect(find.text('Controls'), findsOneWidget);
+    expect(find.textContaining('One finger turns the view'), findsOneWidget);
+    for (final (key, on) in [
+      ('lakeMapInvertX', true),
+      ('lakeMapInvertY', true),
+      ('lakeMapInvertGrab', false),
+    ]) {
+      final tile = find.byKey(ValueKey(key));
+      expect(tester.widget<SwitchListTile>(tile).value, on);
+    }
   });
 }

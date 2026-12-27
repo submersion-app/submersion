@@ -157,6 +157,7 @@ class _LakePositionPaneState extends ConsumerState<LakePositionPane>
             onAppearance: () => showTerrainAppearanceSheet(
               context,
               isolatePaths: true,
+              lakeRenderer: true,
               automaticExaggeration: 1.0,
             ),
             onToggleChart: null,

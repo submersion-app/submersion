@@ -9,6 +9,7 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_lod.dart';
 import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
+import 'package:submersion/features/dive_3d/application/terrain_drag_provider.dart';
 import 'package:submersion/features/dive_3d/domain/geometry/marker_layout.dart';
 import 'package:submersion/features/dive_3d/domain/scene_3d.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.dart';
@@ -305,6 +306,7 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
                 context,
                 siteId: widget.siteId,
                 isolatePaths: _isolatePaths,
+                lakeRenderer: lake != null && !_chartMode,
                 // The lake renderer draws true to scale unless the diver
                 // overrides it.
                 automaticExaggeration: lake != null && !_chartMode ? 1.0 : null,
@@ -442,6 +444,7 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
                                   if (!_chartMode) SceneOverlay.water,
                                 },
                                 chartMode: _chartMode,
+                                drag: ref.watch(terrainDragProvider),
                                 contourLabels: contourLabels,
                                 axisFrame: axes.frame,
                                 axisLabels: axes.labels,

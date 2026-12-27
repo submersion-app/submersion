@@ -44347,6 +44347,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dive3d_seascape_appearance => '地形外观';
 
   @override
+  String get dive3d_seascape_viewSettings => '3D 视图设置';
+
+  @override
+  String get dive3d_seascape_controls_help =>
+      '单指旋转视图，双指捏合缩放，双指拖动可移动视图。使用鼠标时，左键旋转视图，滚轮缩放；在触控板上，双指拖动可移动视图。';
+
+  @override
   String get dive3d_seascape_chartView => '海图视图';
 
   @override

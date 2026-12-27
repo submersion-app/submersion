@@ -26,6 +26,7 @@ import 'package:submersion/features/lake_map/presentation/render/lake_terrain_vi
 import 'package:submersion/features/lake_map/presentation/widgets/lake_site_marker.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_source_sheet.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_tile_activity.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/settled_exaggeration.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/site_lake_scene.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
@@ -479,14 +480,14 @@ void main() {
 
     scene.settings.exaggerate(before + 0.5);
     await tester.pump();
-    await tester.pump(SiteLakeScene.exaggerationSettle * 0.5);
+    await tester.pump(SettledExaggeration.settle * 0.5);
     // A further tick restarts the wait.
     scene.settings.exaggerate(before + 1);
     await tester.pump();
-    await tester.pump(SiteLakeScene.exaggerationSettle * 0.75);
+    await tester.pump(SettledExaggeration.settle * 0.75);
     expect(view(tester).exaggeration, before);
 
-    await tester.pump(SiteLakeScene.exaggerationSettle);
+    await tester.pump(SettledExaggeration.settle);
     expect(view(tester).exaggeration, before + 1);
     // The new view starts over: no legend until it has drawn.
     expect(find.byKey(const ValueKey('lakeMapLegend')), findsNothing);

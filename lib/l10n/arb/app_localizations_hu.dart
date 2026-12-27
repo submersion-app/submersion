@@ -46954,6 +46954,13 @@ class AppLocalizationsHu extends AppLocalizations {
   String get dive3d_seascape_appearance => 'Terep megjelenése';
 
   @override
+  String get dive3d_seascape_viewSettings => 'A 3D nézet beállításai';
+
+  @override
+  String get dive3d_seascape_controls_help =>
+      'Egy ujj forgatja a nézetet, a csippentés nagyít, két ujj pedig húzza. Egérrel a bal gomb forgatja a nézetet, a görgő nagyít; érintőpárnán két ujj húzza.';
+
+  @override
   String get dive3d_seascape_chartView => 'Térképnézet';
 
   @override

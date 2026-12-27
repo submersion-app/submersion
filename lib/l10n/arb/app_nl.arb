@@ -13089,6 +13089,8 @@
   "@dive3d_seascape_legend_land": {},
   "dive3d_seascape_appearance": "Terreinweergave",
   "@dive3d_seascape_appearance": {},
+  "dive3d_seascape_viewSettings": "Instellingen van de 3D-weergave",
+  "dive3d_seascape_controls_help": "Eén vinger draait de weergave, knijpen zoomt en twee vingers verslepen haar. Met een muis draait de linkerknop de weergave en zoomt het wiel; op een trackpad verslepen twee vingers haar.",
   "dive3d_seascape_chartView": "Kaartweergave",
   "@dive3d_seascape_chartView": {},
   "dive3d_seascape_orbitView": "3D-weergave",

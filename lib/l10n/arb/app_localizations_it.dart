@@ -47251,6 +47251,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dive3d_seascape_appearance => 'Aspetto del terreno';
 
   @override
+  String get dive3d_seascape_viewSettings => 'Impostazioni della vista 3D';
+
+  @override
+  String get dive3d_seascape_controls_help =>
+      'Un dito ruota la vista, il pizzico ingrandisce e due dita la trascinano. Con il mouse, il pulsante sinistro ruota la vista e la rotellina ingrandisce; sul trackpad, due dita la trascinano.';
+
+  @override
   String get dive3d_seascape_chartView => 'Vista carta';
 
   @override

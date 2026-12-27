@@ -26,6 +26,7 @@ import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attri
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_legend.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_message.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_tile_activity.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/settled_exaggeration.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_site_marker.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/site_scape/presentation/site_feature_glyph.dart';
@@ -64,54 +65,29 @@ class SiteLakeScene extends ConsumerStatefulWidget {
   /// See [LakeTerrainView.insideScrollingPage].
   final bool insideScrollingPage;
 
-  /// How long the exaggeration has to rest before the terrain is rebuilt
-  /// with it: every slider tick writes the setting, and each new value
-  /// meshes the whole view again.
-  static const Duration exaggerationSettle = Duration(milliseconds: 400);
-
   @override
   ConsumerState<SiteLakeScene> createState() => _SiteLakeSceneState();
 }
 
-class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
+class _SiteLakeSceneState extends ConsumerState<SiteLakeScene>
+    with SettledExaggeration {
   LakeViewStatus _status = LakeViewStatus.starting;
 
   /// The archive and level [_status] is about.
   String? _revision;
-  double? _exaggeration;
-  Timer? _settle;
 
   /// Whether the view is still bringing in tiles (issue #6036).
   final ValueNotifier<bool> _tilesLoading = ValueNotifier(false);
 
   @override
   void dispose() {
-    _settle?.cancel();
     _tilesLoading.dispose();
     super.dispose();
   }
 
-  /// The exaggeration the view is built with, following the setting once
-  /// it rests.
-  double _settledExaggeration(double wanted) {
-    final current = _exaggeration;
-    if (current == null) return _exaggeration = wanted;
-    // Any new value restarts the wait; one back at the current value drops
-    // the pending change.
-    _settle?.cancel();
-    _settle = null;
-    if (current != wanted) {
-      _settle = Timer(SiteLakeScene.exaggerationSettle, () {
-        if (!mounted) return;
-        setState(() {
-          _exaggeration = wanted;
-          // A new view starts for it; it reports only when it is ready.
-          _status = LakeViewStatus.starting;
-        });
-      });
-    }
-    return current;
-  }
+  /// A new view starts for it; it reports only when it is ready.
+  @override
+  void onExaggerationSettled() => _status = LakeViewStatus.starting;
 
   void _setStatus(LakeViewStatus status, LakeWater drawn) {
     if (_status == status) return;
@@ -169,7 +145,7 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
         (s) => s.seascapeVerticalExaggerationOverrides[subject.siteId],
       ),
     );
-    final exaggeration = _settledExaggeration(lakeExaggerationOf(override));
+    final exaggeration = settledExaggeration(lakeExaggerationOf(override));
     final look = LakeTerrainLook.from(
       appearance,
       contours: widget.visible.contains(SceneOverlay.contours),

@@ -13089,6 +13089,8 @@
   "@dive3d_seascape_legend_land": {},
   "dive3d_seascape_appearance": "מראה פני השטח",
   "@dive3d_seascape_appearance": {},
+  "dive3d_seascape_viewSettings": "הגדרות התצוגה התלת־ממדית",
+  "dive3d_seascape_controls_help": "אצבע אחת מסובבת את התצוגה, צביטה משנה את הזום ושתי אצבעות גוררות אותה. בעכבר, הלחצן השמאלי מסובב את התצוגה והגלגלת משנה את הזום; במשטח מגע, שתי אצבעות גוררות אותה.",
   "dive3d_seascape_chartView": "תצוגת מפה",
   "@dive3d_seascape_chartView": {},
   "dive3d_seascape_orbitView": "תצוגת תלת-ממד",

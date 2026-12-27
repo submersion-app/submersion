@@ -46106,6 +46106,13 @@ class AppLocalizationsHe extends AppLocalizations {
   String get dive3d_seascape_appearance => 'מראה פני השטח';
 
   @override
+  String get dive3d_seascape_viewSettings => 'הגדרות התצוגה התלת־ממדית';
+
+  @override
+  String get dive3d_seascape_controls_help =>
+      'אצבע אחת מסובבת את התצוגה, צביטה משנה את הזום ושתי אצבעות גוררות אותה. בעכבר, הלחצן השמאלי מסובב את התצוגה והגלגלת משנה את הזום; במשטח מגע, שתי אצבעות גוררות אותה.';
+
+  @override
   String get dive3d_seascape_chartView => 'תצוגת מפה';
 
   @override

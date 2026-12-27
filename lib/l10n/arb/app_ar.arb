@@ -13089,6 +13089,8 @@
   "@dive3d_seascape_legend_land": {},
   "dive3d_seascape_appearance": "مظهر التضاريس",
   "@dive3d_seascape_appearance": {},
+  "dive3d_seascape_viewSettings": "إعدادات العرض ثلاثي الأبعاد",
+  "dive3d_seascape_controls_help": "إصبع واحد يدير العرض، والقرص يكبّر أو يصغّر، وإصبعان يسحبانه. بالفأرة يدير الزر الأيسر العرض وتكبّر العجلة أو تصغّر؛ وعلى لوحة اللمس يسحبه إصبعان.",
   "dive3d_seascape_chartView": "عرض الخريطة",
   "@dive3d_seascape_chartView": {},
   "dive3d_seascape_orbitView": "عرض ثلاثي الأبعاد",

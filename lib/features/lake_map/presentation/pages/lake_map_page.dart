@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/async_value_extensions.dart';
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/dive_3d/presentation/widgets/terrain_appearance_sheet.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
@@ -18,13 +19,13 @@ import 'package:submersion/features/lake_map/presentation/providers/lake_site_pr
 import 'package:submersion/features/lake_map/presentation/render/lake_marker_layer.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
-import 'package:submersion/features/lake_map/presentation/widgets/lake_map_controls_sheet.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_legend.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_site_list_sheet.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_site_marker.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_message.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_tile_activity.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_pack_pending_message.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/settled_exaggeration.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -44,7 +45,8 @@ class LakeMapPage extends ConsumerStatefulWidget {
   ConsumerState<LakeMapPage> createState() => _LakeMapPageState();
 }
 
-class _LakeMapPageState extends ConsumerState<LakeMapPage> {
+class _LakeMapPageState extends ConsumerState<LakeMapPage>
+    with SettledExaggeration {
   final _HomeRequests _home = _HomeRequests();
   final LakeFlyRequests _fly = LakeFlyRequests();
   LakeViewStatus _status = LakeViewStatus.starting;
@@ -66,6 +68,10 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
     _tilesLoading.dispose();
     super.dispose();
   }
+
+  /// A new view starts for it.
+  @override
+  void onExaggerationSettled() => _status = LakeViewStatus.starting;
 
   /// Lists the lake's sites; the one picked is flown to and highlighted.
   Future<void> _pickSite(List<DiveSite> sites) async {
@@ -109,8 +115,16 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
           ),
           IconButton(
             icon: const Icon(Icons.tune),
-            tooltip: l10n.lakeMap_controls_title,
-            onPressed: () => showLakeMapControlsSheet(context),
+            tooltip: l10n.dive3d_seascape_viewSettings,
+            // The site it was opened from brings its own exaggeration, as
+            // in that site's own 3D view.
+            onPressed: () => showTerrainAppearanceSheet(
+              context,
+              siteId: widget.focusSiteId,
+              isolatePaths: false,
+              lakeRenderer: true,
+              automaticExaggeration: 1.0,
+            ),
           ),
         ],
       ),
@@ -218,7 +232,7 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
               (s) => s.seascapeVerticalExaggerationOverrides[focusSiteId],
             ),
           );
-    final exaggeration = lakeExaggerationOf(override);
+    final exaggeration = settledExaggeration(lakeExaggerationOf(override));
     final look = LakeTerrainLook.from(
       appearance,
       contours: true,

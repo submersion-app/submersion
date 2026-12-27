@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.dart';
+import 'package:submersion/features/dive_3d/presentation/widgets/terrain_appearance_sheet.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
@@ -19,7 +20,6 @@ import 'package:submersion/features/lake_map/presentation/providers/lake_map_pro
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
-import 'package:submersion/features/lake_map/presentation/widgets/lake_map_controls_sheet.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_legend.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_message.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_site_marker.dart';
@@ -590,20 +590,23 @@ void main() {
       expect(find.text('site in'), findsOneWidget);
     });
 
-    testWidgets('the controls button opens the sheet', (tester) async {
-      await show(tester);
-      await tester.tap(find.byIcon(Icons.tune));
-      await settle(tester);
-      expect(find.byType(LakeMapControlsSheet), findsOneWidget);
-      for (final key in ['lakeMapInvertX', 'lakeMapInvertY']) {
-        final tile = find.byKey(ValueKey(key));
-        final before = tester.widget<SwitchListTile>(tile).value;
-        await tester.ensureVisible(tile);
-        await tester.tap(tile);
+    testWidgets(
+      'the settings button opens the shared appearance and controls',
+      (tester) async {
+        await show(tester);
+        await tester.tap(find.byIcon(Icons.tune));
         await settle(tester);
-        expect(tester.widget<SwitchListTile>(tile).value, !before);
-      }
-    });
+        expect(find.byType(TerrainAppearanceSheet), findsOneWidget);
+        for (final key in ['lakeMapInvertX', 'lakeMapInvertY']) {
+          final tile = find.byKey(ValueKey(key));
+          final before = tester.widget<SwitchListTile>(tile).value;
+          await tester.ensureVisible(tile);
+          await tester.tap(tile);
+          await settle(tester);
+          expect(tester.widget<SwitchListTile>(tile).value, !before);
+        }
+      },
+    );
   });
 
   testWidgets('retry reloads whichever part failed to load', (tester) async {

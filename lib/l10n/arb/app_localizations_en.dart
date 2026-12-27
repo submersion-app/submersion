@@ -46470,6 +46470,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dive3d_seascape_appearance => 'Terrain appearance';
 
   @override
+  String get dive3d_seascape_viewSettings => '3D view settings';
+
+  @override
+  String get dive3d_seascape_controls_help =>
+      'One finger turns the view, a pinch zooms and two fingers drag it. With a mouse, the left button turns the view and the wheel zooms; on a trackpad, two fingers drag it.';
+
+  @override
   String get dive3d_seascape_chartView => 'Chart view';
 
   @override

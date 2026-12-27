@@ -13252,6 +13252,8 @@
   "@dive3d_seascape_legend_land": {},
   "dive3d_seascape_appearance": "Geländedarstellung",
   "@dive3d_seascape_appearance": {},
+  "dive3d_seascape_viewSettings": "Einstellungen der 3D-Ansicht",
+  "dive3d_seascape_controls_help": "Ein Finger dreht die Ansicht, Zusammenziehen oder Spreizen zoomt und zwei Finger ziehen sie. Mit der Maus dreht die linke Taste die Ansicht und das Rad zoomt; auf dem Trackpad ziehen zwei Finger sie.",
   "dive3d_seascape_chartView": "Kartenansicht",
   "@dive3d_seascape_chartView": {},
   "dive3d_seascape_orbitView": "3D-Ansicht",

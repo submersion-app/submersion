@@ -49,7 +49,7 @@ class SiteTerrainDock extends StatelessWidget {
                 IconButton(
                   key: const ValueKey('seascapeAppearanceButton'),
                   icon: const Icon(Icons.tune, size: 20),
-                  tooltip: l10n.dive3d_seascape_appearance,
+                  tooltip: l10n.dive3d_seascape_viewSettings,
                   onPressed: onAppearance,
                 ),
                 if (onToggleChart != null)

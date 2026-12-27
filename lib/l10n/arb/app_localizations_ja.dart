@@ -45134,6 +45134,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dive3d_seascape_appearance => '地形の外観';
 
   @override
+  String get dive3d_seascape_viewSettings => '3Dビューの設定';
+
+  @override
+  String get dive3d_seascape_controls_help =>
+      '1本指でビューを回転、ピンチでズーム、2本指でドラッグします。マウスでは左ボタンで回転、ホイールでズームし、トラックパッドでは2本指でドラッグします。';
+
+  @override
   String get dive3d_seascape_chartView => 'チャート表示';
 
   @override

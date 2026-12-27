@@ -13089,6 +13089,8 @@
   "@dive3d_seascape_legend_land": {},
   "dive3d_seascape_appearance": "Aspecto del terreno",
   "@dive3d_seascape_appearance": {},
+  "dive3d_seascape_viewSettings": "Ajustes de la vista 3D",
+  "dive3d_seascape_controls_help": "Un dedo gira la vista, el pellizco hace zoom y dos dedos la arrastran. Con el ratón, el botón izquierdo gira la vista y la rueda hace zoom; en un panel táctil, dos dedos la arrastran.",
   "dive3d_seascape_chartView": "Vista de carta",
   "@dive3d_seascape_chartView": {},
   "dive3d_seascape_orbitView": "Vista 3D",

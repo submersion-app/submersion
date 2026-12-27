@@ -13603,6 +13603,8 @@
   "@dive3d_seascape_legend_land": {},
   "dive3d_seascape_appearance": "地形の外観",
   "@dive3d_seascape_appearance": {},
+  "dive3d_seascape_viewSettings": "3Dビューの設定",
+  "dive3d_seascape_controls_help": "1本指でビューを回転、ピンチでズーム、2本指でドラッグします。マウスでは左ボタンで回転、ホイールでズームし、トラックパッドでは2本指でドラッグします。",
   "dive3d_seascape_chartView": "チャート表示",
   "@dive3d_seascape_chartView": {},
   "dive3d_seascape_orbitView": "3D表示",
