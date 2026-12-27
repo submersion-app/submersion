@@ -26,7 +26,7 @@ A Planning card "Gas blender" beside "Gas Calculators", with four calculators:
 
 - **One gas model for all four.** Real-gas model, fill temperature and settled
   temperature come from the Trimix Mixer settings, so the same cylinder never
-  gets two answers. The settings gear is on every calculator. The trimix
+  gets two answers. The settings button is on every calculator. The trimix
   blender's opens the whole page, the others' only the settings they use, and
   the page says which settings are shared.
 - **The nitrox blender mixes oxygen and air only.** Its form is a start and an

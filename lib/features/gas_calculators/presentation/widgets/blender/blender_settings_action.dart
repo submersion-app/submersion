@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/features/gas_calculators/presentation/gas_calculator_tools.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// The gear that opens the blender settings [toolId] uses, placed on the
+/// The button that opens the blender settings [toolId] uses, placed on the
 /// surrounding chrome (the `AppBar`'s actions as a full page, or
 /// `PlanningToolPane`'s actions in the split view) rather than inside
 /// [GasBlenderCalculator]'s own scrollable body, so it sits level with the
@@ -11,14 +11,14 @@ import 'package:submersion/l10n/l10n_extension.dart';
 class BlenderSettingsAction extends StatelessWidget {
   const BlenderSettingsAction({super.key, this.toolId = kTrimixBlenderId});
 
-  /// The Gas blender calculator the gear belongs to.
+  /// The Gas blender calculator the button belongs to.
   final String toolId;
 
   @override
   Widget build(BuildContext context) {
     return IconButton(
       key: const Key('blender-settings'),
-      icon: const Icon(Icons.settings_outlined),
+      icon: const Icon(Icons.tune),
       tooltip: toolId == kTrimixBlenderId
           ? context.l10n.settings_section_trimixMixer_title
           : context.l10n.nav_settings,

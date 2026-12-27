@@ -13,7 +13,7 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/view_only_lock.dart';
 
 /// The Trimix Mixer's own settings, reached both from the calculator's
-/// settings gear and from the global Settings page (issue #1335 follow-up):
+/// settings button and from the global Settings page (issue #1335 follow-up):
 /// fill gases, mixing conditions, and saved target-fill mixes, kept off the
 /// always-visible calculator so the fields a diver sets once per session
 /// don't compete with the ones they retype every fill. Billing has no

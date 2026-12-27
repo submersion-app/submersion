@@ -492,8 +492,8 @@ the cylinder must be oxygen clean. These notes never stop you from calculating.
 
 All four use the gas model and the temperatures from **Settings > Manage >
 Trimix Mixer**, so a change there reaches all of them; only Transfill leaves out
-the fill temperature. The gear at the top of a calculator opens the settings that
-calculator uses. Transfill results are for cylinders that have settled at the
+the fill temperature. The sliders icon at the top of a calculator opens the
+settings that calculator uses. Transfill results are for cylinders that have settled at the
 settled temperature: right after filling, the receiving cylinder is warm and
 reads higher.
 
