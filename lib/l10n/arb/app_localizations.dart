@@ -72983,6 +72983,18 @@ abstract class AppLocalizations {
   /// **'Dive paths'**
   String get dive3d_seascape_overlay_paths;
 
+  /// No description provided for @dive3d_overlayBar_hide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the overlay buttons'**
+  String get dive3d_overlayBar_hide;
+
+  /// No description provided for @dive3d_overlayBar_show.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the overlay buttons'**
+  String get dive3d_overlayBar_show;
+
   /// No description provided for @dive3d_seascape_overlay_contours.
   ///
   /// In en, this message translates to:

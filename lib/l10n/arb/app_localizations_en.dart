@@ -46452,6 +46452,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dive3d_seascape_overlay_paths => 'Dive paths';
 
   @override
+  String get dive3d_overlayBar_hide => 'Hide the overlay buttons';
+
+  @override
+  String get dive3d_overlayBar_show => 'Show the overlay buttons';
+
+  @override
   String get dive3d_seascape_overlay_contours => 'Contours';
 
   @override

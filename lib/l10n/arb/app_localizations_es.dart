@@ -47239,6 +47239,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dive3d_seascape_overlay_paths => 'Trayectos de buceo';
 
   @override
+  String get dive3d_overlayBar_hide => 'Ocultar los botones de capas';
+
+  @override
+  String get dive3d_overlayBar_show => 'Mostrar los botones de capas';
+
+  @override
   String get dive3d_seascape_overlay_contours => 'Isóbatas';
 
   @override

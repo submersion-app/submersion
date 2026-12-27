@@ -45116,6 +45116,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dive3d_seascape_overlay_paths => 'ダイブの経路';
 
   @override
+  String get dive3d_overlayBar_hide => '表示切り替えボタンを隠す';
+
+  @override
+  String get dive3d_overlayBar_show => '表示切り替えボタンを表示';
+
+  @override
   String get dive3d_seascape_overlay_contours => '等深線';
 
   @override

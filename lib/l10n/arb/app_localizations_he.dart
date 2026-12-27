@@ -46088,6 +46088,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get dive3d_seascape_overlay_paths => 'מסלולי צלילה';
 
   @override
+  String get dive3d_overlayBar_hide => 'הסתרת לחצני השכבות';
+
+  @override
+  String get dive3d_overlayBar_show => 'הצגת לחצני השכבות';
+
+  @override
   String get dive3d_seascape_overlay_contours => 'קווי עומק';
 
   @override

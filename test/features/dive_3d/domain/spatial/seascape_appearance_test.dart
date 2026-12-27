@@ -162,6 +162,21 @@ void main() {
       );
     });
 
+    test('the folded buttons are remembered, unset until chosen', () {
+      const unset = SeascapeAppearance();
+      expect(unset.overlayBarOpen, isNull);
+      expect(SeascapeAppearance.decode(unset.encode()).overlayBarOpen, isNull);
+      for (final open in [true, false]) {
+        final a = unset.copyWith(overlayBarOpen: open);
+        expect(SeascapeAppearance.decode(a.encode()), a);
+        expect(a.forGeometry, unset.forGeometry);
+      }
+      expect(
+        SeascapeAppearance.decode('{"overlayBarOpen":"yes"}').overlayBarOpen,
+        isNull,
+      );
+    });
+
     test('switching one leaves the geometry part equal', () {
       const a = SeascapeAppearance(wallAngleDeg: 30);
       final b = a.withOverlay(SceneOverlay.steepWalls, on: true);

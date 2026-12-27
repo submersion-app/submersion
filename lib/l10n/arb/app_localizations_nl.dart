@@ -46909,6 +46909,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get dive3d_seascape_overlay_paths => 'Duikroutes';
 
   @override
+  String get dive3d_overlayBar_hide => 'Knoppen voor lagen verbergen';
+
+  @override
+  String get dive3d_overlayBar_show => 'Knoppen voor lagen tonen';
+
+  @override
   String get dive3d_seascape_overlay_contours => 'Dieptelijnen';
 
   @override

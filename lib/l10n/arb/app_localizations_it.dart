@@ -47233,6 +47233,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dive3d_seascape_overlay_paths => 'Percorsi delle immersioni';
 
   @override
+  String get dive3d_overlayBar_hide => 'Nascondi i pulsanti dei livelli';
+
+  @override
+  String get dive3d_overlayBar_show => 'Mostra i pulsanti dei livelli';
+
+  @override
   String get dive3d_seascape_overlay_contours => 'Isobate';
 
   @override

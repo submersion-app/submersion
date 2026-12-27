@@ -47109,6 +47109,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dive3d_seascape_overlay_paths => 'Tauchgangspfade';
 
   @override
+  String get dive3d_overlayBar_hide =>
+      'Schaltflächen für Einblendungen ausblenden';
+
+  @override
+  String get dive3d_overlayBar_show =>
+      'Schaltflächen für Einblendungen anzeigen';
+
+  @override
   String get dive3d_seascape_overlay_contours => 'Tiefenlinien';
 
   @override

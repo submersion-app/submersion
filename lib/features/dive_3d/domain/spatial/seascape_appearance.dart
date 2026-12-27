@@ -66,6 +66,10 @@ class SeascapeAppearance extends Equatable {
   /// 3D terrain view, whether opened from a site, a dive or a track.
   final Set<SceneOverlay> visibleOverlays;
 
+  /// Whether the overlay buttons below the 3D terrain views are unfolded.
+  /// Null until the diver folds or unfolds them: the screen's size decides.
+  final bool? overlayBarOpen;
+
   /// The overlays a diver can switch in the 3D terrain views.
   static const List<SceneOverlay> overlayToggles = [
     SceneOverlay.paths,
@@ -92,6 +96,7 @@ class SeascapeAppearance extends Equatable {
     this.mapDepthOverlay = false,
     this.surfaceMode = SeascapeSurfaceMode.blend,
     this.visibleOverlays = defaultVisibleOverlays,
+    this.overlayBarOpen,
   });
 
   /// This appearance with [overlay] switched on or off.
@@ -107,9 +112,10 @@ class SeascapeAppearance extends Equatable {
 
   /// What shapes the terrain's geometry. The builders make every overlay and
   /// the views hide those switched off, so a provider that builds a scene
-  /// selects this: switching an overlay then rebuilds nothing.
+  /// selects this: switching an overlay, or folding the buttons away, then
+  /// rebuilds nothing.
   SeascapeAppearance get forGeometry =>
-      copyWith(visibleOverlays: defaultVisibleOverlays);
+      copyWith(visibleOverlays: defaultVisibleOverlays, overlayBarOpen: true);
 
   SeascapeAppearance copyWith({
     double? rampMaxDepthMeters,
@@ -121,6 +127,7 @@ class SeascapeAppearance extends Equatable {
     bool? mapDepthOverlay,
     SeascapeSurfaceMode? surfaceMode,
     Set<SceneOverlay>? visibleOverlays,
+    bool? overlayBarOpen,
   }) => SeascapeAppearance(
     rampMaxDepthMeters: clearRampMax
         ? null
@@ -132,6 +139,7 @@ class SeascapeAppearance extends Equatable {
     mapDepthOverlay: mapDepthOverlay ?? this.mapDepthOverlay,
     surfaceMode: surfaceMode ?? this.surfaceMode,
     visibleOverlays: visibleOverlays ?? this.visibleOverlays,
+    overlayBarOpen: overlayBarOpen ?? this.overlayBarOpen,
   );
 
   String encode() => jsonEncode({
@@ -145,6 +153,7 @@ class SeascapeAppearance extends Equatable {
     'overlays': {
       for (final o in overlayToggles) o.name: visibleOverlays.contains(o),
     },
+    if (overlayBarOpen != null) 'overlayBarOpen': overlayBarOpen,
   });
 
   /// Defensive decode: any missing or malformed field falls back to its
@@ -167,6 +176,7 @@ class SeascapeAppearance extends Equatable {
     final overlayFlag = parsed['mapDepthOverlay'];
     final surface = parsed['surfaceMode'];
     final overlays = parsed['overlays'];
+    final barOpen = parsed['overlayBarOpen'];
     return SeascapeAppearance(
       rampMaxDepthMeters: (ramp is num && ramp.isFinite && ramp > 0)
           ? ramp.toDouble()
@@ -197,6 +207,7 @@ class SeascapeAppearance extends Equatable {
                   o,
             }
           : defaults.visibleOverlays,
+      overlayBarOpen: barOpen is bool ? barOpen : null,
     );
   }
 
@@ -210,5 +221,6 @@ class SeascapeAppearance extends Equatable {
     mapDepthOverlay,
     surfaceMode,
     visibleOverlays,
+    overlayBarOpen,
   ];
 }

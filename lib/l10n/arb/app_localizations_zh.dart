@@ -44329,6 +44329,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dive3d_seascape_overlay_paths => '潜水路径';
 
   @override
+  String get dive3d_overlayBar_hide => '隐藏图层按钮';
+
+  @override
+  String get dive3d_overlayBar_show => '显示图层按钮';
+
+  @override
   String get dive3d_seascape_overlay_contours => '等深线';
 
   @override

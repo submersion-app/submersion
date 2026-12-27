@@ -47193,6 +47193,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dive3d_seascape_overlay_paths => 'Trajetos de mergulho';
 
   @override
+  String get dive3d_overlayBar_hide => 'Ocultar os botões das camadas';
+
+  @override
+  String get dive3d_overlayBar_show => 'Mostrar os botões das camadas';
+
+  @override
   String get dive3d_seascape_overlay_contours => 'Isóbatas';
 
   @override

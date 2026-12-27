@@ -48008,6 +48008,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dive3d_seascape_overlay_paths => 'مسارات الغوص';
 
   @override
+  String get dive3d_overlayBar_hide => 'إخفاء أزرار الطبقات';
+
+  @override
+  String get dive3d_overlayBar_show => 'إظهار أزرار الطبقات';
+
+  @override
   String get dive3d_seascape_overlay_contours => 'خطوط الأعماق';
 
   @override

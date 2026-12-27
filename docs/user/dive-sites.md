@@ -188,6 +188,8 @@ A downloaded region saves the basemap (Nautical saves its labels too), NOAA char
 
 The buttons below a 3D seascape show or hide the **Dive paths**, **Markers**, **Contours**, **Steep walls** and **Features**. Everything but the steep walls is on at first. Your choice is remembered for your diver profile and applies to every 3D seascape, whether you open it from a site, a dive or an underwater track, and to the 3D lake map, which has no dive paths or features to switch.
 
+The grip above the buttons folds them away, so the terrain gets their room: tap it, or swipe it down. Tap it again or swipe it up to bring them back. On a phone they start folded. This is remembered with your choice.
+
 The sliders button opens the **3D view settings** in every 3D terrain view: the terrain's appearance, and under **Controls** three switches that reverse the drag directions, also for the 3D lake map.
 
 ## 3D lake map
