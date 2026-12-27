@@ -9,6 +9,7 @@ import 'package:submersion/features/dive_sites/presentation/providers/site_provi
 import 'package:submersion/features/dive_sites/presentation/widgets/site_summary_widget.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../../../helpers/global_test_defaults.dart';
 import '../../../../helpers/mock_providers.dart';
 
 /// The Sites landing pane summarises a whole library. These tests pin the
@@ -105,7 +106,7 @@ void main() {
     tester,
   ) async {
     ViewOnlyMode.instance.debugActive = true;
-    addTearDown(() => ViewOnlyMode.instance.debugActive = false);
+    addTearDown(applyGlobalTestDefaults);
     await pumpSummary(tester);
 
     expect(find.text('Import'), findsNothing);

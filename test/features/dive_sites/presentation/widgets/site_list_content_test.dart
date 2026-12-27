@@ -44,6 +44,7 @@ import 'package:submersion/features/divers/presentation/providers/item_shares_pr
 import 'package:submersion/core/services/database_service.dart';
 
 import '../../../../helpers/list_create_router.dart';
+import '../../../../helpers/global_test_defaults.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/select_items_menu.dart';
 import '../../../../helpers/selection_contract.dart';
@@ -1831,7 +1832,7 @@ void main() {
     testWidgets('offers the site catalogue in a view-only browser too, '
         'where nothing can be added', (tester) async {
       ViewOnlyMode.instance.debugActive = true;
-      addTearDown(() => ViewOnlyMode.instance.debugActive = false);
+      addTearDown(applyGlobalTestDefaults);
       await pumpEmpty(tester, isFormOpen: false);
 
       expect(find.text('Add Your First Site'), findsNothing);
@@ -1884,7 +1885,7 @@ void main() {
     testWidgets('stays in a view-only browser, where the entries that '
         'change the logbook go', (tester) async {
       ViewOnlyMode.instance.debugActive = true;
-      addTearDown(() => ViewOnlyMode.instance.debugActive = false);
+      addTearDown(applyGlobalTestDefaults);
       await pumpList(tester);
 
       expect(find.text('Site catalogue'), findsOneWidget);

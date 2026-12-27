@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
 import 'package:submersion/core/text/fuzzy_match.dart';
 import 'package:submersion/features/dive_sites/data/catalogue/catalogue_enum_names.dart';
@@ -158,7 +159,7 @@ class LocalSiteCatalogueBrowse implements SiteCatalogueBrowse {
 Expression<bool> _inCountry($SiteCatalogueEntriesTable t, String country) =>
     country == kCatalogueOther
     ? _blank(t.countryCode)
-    : t.countryCode.trim().upper().equals(country.toUpperCase());
+    : t.countryCode.trim().unicodeLower().equals(country.toLowerCase());
 
 /// Rows of [region], or of none for [kCatalogueOther].
 Expression<bool> _inRegion($SiteCatalogueEntriesTable t, String region) =>
