@@ -7,8 +7,7 @@ import 'package:submersion/features/dive_3d/application/spatial_providers.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_playback_context.dart';
 import 'package:submersion/features/dive_3d/presentation/scene_overlay.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
-import 'package:submersion/features/site_scape/presentation/overlay_bar_handle.dart';
-import 'package:submersion/features/site_scape/presentation/overlay_bar_provider.dart';
+import 'package:submersion/features/site_scape/presentation/folding_overlay_bar.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Switches [overlay] for every 3D terrain view and remembers it for the
@@ -28,8 +27,7 @@ void setTerrainOverlay(
 /// renderer alike. The choice is the diver's own, kept with their seascape
 /// appearance and shared by every terrain view (issue #6202).
 ///
-/// The switches fold away under a grip, so the terrain gets their room. On a
-/// phone they start folded; the choice is remembered on the device.
+/// They fold away in a [FoldingOverlayBar].
 ///
 /// [playbackContext] and [hasLinkedRoute] add the "show measured route"
 /// toggle for the dive variant only (a route has no alternate path to
@@ -54,7 +52,7 @@ class SiteTerrainOverlayChips extends ConsumerWidget {
   /// False where no dive or route is drawn: nothing to switch.
   final bool hasPaths;
 
-  /// Leaves a swipe over the grip to the page around it.
+  /// See [FoldingOverlayBar.insideScrollingPage].
   final bool insideScrollingPage;
 
   @override
@@ -64,10 +62,6 @@ class SiteTerrainOverlayChips extends ConsumerWidget {
     final visible = ref.watch(
       settingsProvider.select((s) => s.seascapeAppearance.visibleOverlays),
     );
-    // The shorter side, so a phone held sideways counts as one.
-    final open =
-        ref.watch(overlayBarOpenProvider) ??
-        MediaQuery.sizeOf(context).shortestSide >= 600;
     FilterChip chip(SceneOverlay overlay, String label) => FilterChip(
       label: Text(label),
       selected: visible.contains(overlay),
@@ -105,18 +99,9 @@ class SiteTerrainOverlayChips extends ConsumerWidget {
         ],
       ),
     );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        OverlayBarHandle(
-          open: open,
-          swipes: !insideScrollingPage,
-          onChanged: (open) => unawaited(
-            ref.read(overlayBarOpenProvider.notifier).setOpen(open),
-          ),
-        ),
-        if (open) switches,
-      ],
+    return FoldingOverlayBar(
+      insideScrollingPage: insideScrollingPage,
+      child: switches,
     );
   }
 }

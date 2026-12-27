@@ -147,6 +147,8 @@ class _LakePositionPaneState extends ConsumerState<LakePositionPane>
           chips: (hasLinkedRoute) => SiteTerrainOverlayChips(
             playbackContext: playbackContext,
             hasLinkedRoute: hasLinkedRoute,
+            // The one path here is the one played back, always drawn.
+            hasPaths: false,
             hasFeatures: false,
           ),
         ),

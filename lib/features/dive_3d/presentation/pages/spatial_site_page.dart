@@ -27,6 +27,7 @@ import 'package:submersion/features/dive_3d/presentation/widgets/scene_player_ba
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_playback_context.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_providers.dart';
+import 'package:submersion/features/site_scape/presentation/folding_overlay_bar.dart';
 import 'package:submersion/features/site_scape/presentation/lake_position_pane.dart';
 import 'package:submersion/features/site_scape/presentation/path_provenance_chip.dart';
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
@@ -337,61 +338,65 @@ class _DiveSeascapeStandaloneState
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (result.grid != null || hasLinkedRoute)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        child: Wrap(
-                          spacing: 8,
-                          children: [
-                            if (result.grid != null) ...[
-                              FilterChip(
-                                label: Text(
-                                  context.l10n.dive3d_seascape_overlay_contours,
+                      FoldingOverlayBar(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          child: Wrap(
+                            spacing: 8,
+                            children: [
+                              if (result.grid != null) ...[
+                                FilterChip(
+                                  label: Text(
+                                    context
+                                        .l10n
+                                        .dive3d_seascape_overlay_contours,
+                                  ),
+                                  selected: visible.contains(
+                                    SceneOverlay.contours,
+                                  ),
+                                  onSelected: (on) => setTerrainOverlay(
+                                    ref,
+                                    SceneOverlay.contours,
+                                    on: on,
+                                  ),
                                 ),
-                                selected: visible.contains(
-                                  SceneOverlay.contours,
+                                FilterChip(
+                                  label: Text(
+                                    context.l10n.dive3d_seascape_overlay_walls,
+                                  ),
+                                  selected: visible.contains(
+                                    SceneOverlay.steepWalls,
+                                  ),
+                                  onSelected: (on) => setTerrainOverlay(
+                                    ref,
+                                    SceneOverlay.steepWalls,
+                                    on: on,
+                                  ),
                                 ),
-                                onSelected: (on) => setTerrainOverlay(
-                                  ref,
-                                  SceneOverlay.contours,
-                                  on: on,
+                              ],
+                              if (hasLinkedRoute)
+                                FilterChip(
+                                  key: const ValueKey(
+                                    'spatial-site-show-route-toggle',
+                                  ),
+                                  label: Text(
+                                    context
+                                        .l10n
+                                        .dive3d_seascape_showUnderwaterTrack,
+                                  ),
+                                  selected: showMeasuredRoute,
+                                  onSelected: (on) =>
+                                      ref
+                                              .read(
+                                                showMeasuredRouteProvider(
+                                                  widget.diveId,
+                                                ).notifier,
+                                              )
+                                              .state =
+                                          on,
                                 ),
-                              ),
-                              FilterChip(
-                                label: Text(
-                                  context.l10n.dive3d_seascape_overlay_walls,
-                                ),
-                                selected: visible.contains(
-                                  SceneOverlay.steepWalls,
-                                ),
-                                onSelected: (on) => setTerrainOverlay(
-                                  ref,
-                                  SceneOverlay.steepWalls,
-                                  on: on,
-                                ),
-                              ),
                             ],
-                            if (hasLinkedRoute)
-                              FilterChip(
-                                key: const ValueKey(
-                                  'spatial-site-show-route-toggle',
-                                ),
-                                label: Text(
-                                  context
-                                      .l10n
-                                      .dive3d_seascape_showUnderwaterTrack,
-                                ),
-                                selected: showMeasuredRoute,
-                                onSelected: (on) =>
-                                    ref
-                                            .read(
-                                              showMeasuredRouteProvider(
-                                                widget.diveId,
-                                              ).notifier,
-                                            )
-                                            .state =
-                                        on,
-                              ),
-                          ],
+                          ),
                         ),
                       ),
                     ScenePlayerBar(player: _player),

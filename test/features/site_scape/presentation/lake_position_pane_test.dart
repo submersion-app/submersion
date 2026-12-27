@@ -171,14 +171,17 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('offers no features, which belong to a site, but a chart', (
+  testWidgets('offers no switch for features or paths, but a chart', (
     tester,
   ) async {
     await pumpDive(tester);
-    for (final label in ['Dive paths', 'Markers', 'Contours', 'Steep walls']) {
+    for (final label in ['Markers', 'Contours', 'Steep walls']) {
       expect(find.widgetWithText(FilterChip, label), findsOneWidget);
     }
-    expect(find.widgetWithText(FilterChip, 'Features'), findsNothing);
+    // Features belong to a site, and its one path is always drawn.
+    for (final label in ['Dive paths', 'Features']) {
+      expect(find.widgetWithText(FilterChip, label), findsNothing);
+    }
     LakeTerrainView view() =>
         tester.widget<LakeTerrainView>(find.byType(LakeTerrainView));
     expect(view().chart, isFalse);
