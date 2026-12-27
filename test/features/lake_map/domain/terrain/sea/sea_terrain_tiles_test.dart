@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/terrain/sea/sea_squares.dart';
 import 'package:submersion/features/lake_map/domain/terrain/sea/sea_terrain_tiles.dart';
@@ -51,7 +54,7 @@ Outcome decode(SeaTerrainTiles source, TileId id, FakeAsync async) {
           ..done = true
           ..error = e,
       );
-  async.flushMicrotasks();
+  async.elapse(Duration.zero);
   return out;
 }
 
@@ -59,8 +62,8 @@ Outcome decode(SeaTerrainTiles source, TileId id, FakeAsync async) {
 /// takes the longitude first.
 void grow(SeaTerrainTiles source, FakeAsync async) {
   source
-    ..lookAt(20.0, 10.0)
-    ..lookAt(20.0, 10.01);
+    ..lookAt(longitude: 20.0, latitude: 10.0)
+    ..lookAt(longitude: 20.0, latitude: 10.01);
   async.elapse(const Duration(milliseconds: 250));
 }
 
@@ -85,7 +88,7 @@ void main() {
       final got = decode(source, id, async);
       expect(got.done, isFalse);
       fake.answer(home, cached(home));
-      async.flushMicrotasks();
+      async.elapse(Duration.zero);
       expect(got.done, isTrue);
       expect(got.tile!.size, 130);
       expect(got.tile!.pad, 1);
@@ -101,7 +104,7 @@ void main() {
       final source = tiles(fake);
       final got = decode(source, id, async);
       fake.answer(home, dry);
-      async.flushMicrotasks();
+      async.elapse(Duration.zero);
       expect(got.done, isTrue);
       expect(got.tile, isNull);
       expect(got.error, isNull);
@@ -115,18 +118,135 @@ void main() {
       final source = tiles(fake);
       final got = decode(source, id, async);
       fake.answer(home, failure);
-      async.flushMicrotasks();
+      async.elapse(Duration.zero);
       expect(got.error, isStateError);
       // Asked again before the square's own retry: still a failure, and no
       // request of its own.
       expect(decode(source, id, async).error, isStateError);
       expect(fake.asked, [home]);
-      // The retry brings the grid, and with it the tile.
-      async.elapse(const Duration(seconds: 1));
-      fake.answer(home, cached(home));
-      async.flushMicrotasks();
-      expect(decode(source, id, async).tile, isNotNull);
+      // News for the tiles in the place's box: they were waiting.
       expect(source.takeChanged(), hasLength(1));
+      source.close();
+    });
+  });
+
+  test('a tile asked for while the own square is tried again waits for '
+      'that answer', () {
+    // Each failure of a tile then stands for a failure of the square: the
+    // view calls a place out of reach after two, and one hiccup is not two.
+    fakeAsync((async) {
+      final fake = FakeSquares();
+      final source = tiles(fake);
+      fake.answer(home, failure);
+      async.elapse(const Duration(seconds: 1));
+      expect(fake.asked, [home, home]);
+      final waiting = decode(source, id, async);
+      expect(waiting.done, isFalse);
+      fake.answer(home, cached(home));
+      async.elapse(Duration.zero);
+      expect(waiting.tile, isNotNull);
+
+      final other = FakeSquares();
+      final again = tiles(other);
+      other.answer(home, failure);
+      async.elapse(const Duration(seconds: 1));
+      final second = decode(again, id, async);
+      expect(second.done, isFalse);
+      other.answer(home, failure);
+      async.elapse(Duration.zero);
+      expect(second.error, isStateError);
+      source.close();
+      again.close();
+    });
+  });
+
+  test('a place that turns out to have no water tells its tiles', () {
+    fakeAsync((async) {
+      final fake = FakeSquares();
+      final source = tiles(fake);
+      var woken = 0;
+      source.onChanged = () => woken++;
+      fake.answer(home, failure);
+      async.elapse(Duration.zero);
+      expect(woken, 1);
+      expect(source.takeChanged(), hasLength(1));
+      expect(source.takeChanged(), isEmpty);
+      async.elapse(const Duration(seconds: 1));
+      fake.answer(home, dry);
+      async.elapse(Duration.zero);
+      expect(woken, 2);
+      final changed = source.takeChanged();
+      expect(changed, hasLength(1));
+      expect(tileMeets(id, changed.single), isTrue);
+      expect(decode(source, id, async).tile, isNull);
+      expect(decode(source, id, async).error, isNull);
+      source.close();
+    });
+  });
+
+  test('tiles are cut one to a turn of the event loop', () async {
+    // Cut on the UI isolate: six in one frame would drop it.
+    final source = SeaTerrainTiles(
+      home: home,
+      homeBox: homeBox,
+      rootZoom: 13,
+      load: (cell) async => cached(cell),
+      lattice: (_, _) => const [],
+      settle: const Duration(milliseconds: 250),
+      maxInFlight: 4,
+    );
+    await source.decode(id); // the own square has answered
+    var done = 0;
+    for (var i = 0; i < 4; i++) {
+      unawaited(source.decode(id).then((_) => done++));
+    }
+    var turns = 0;
+    for (var before = 0; done < 4; before = done) {
+      await Future<void>.delayed(Duration.zero);
+      expect(done - before, lessThanOrEqualTo(1));
+      expect(++turns, lessThan(50));
+    }
+    expect(turns, greaterThanOrEqualTo(4));
+    source.close();
+  });
+
+  test('a grid that ends just short of a tile still shapes its border', () {
+    fakeAsync((async) {
+      final west = mercXToLon(-kOrigin + id.x * tileMercSize(13));
+      // The own grid starts a third of a pixel inside the tile, the other
+      // ends a third of a pixel short of it. The tile's western border
+      // pixel, half a pixel outside, lies on the other grid alone.
+      BathymetryGrid from(double edge, int cols, {required bool east}) => grid(
+        south: 9.99,
+        west: (east ? edge - cols * 0.0001 : edge) + 0.00005,
+        rows: 700,
+        cols: cols,
+        cell: 0.0001,
+        depth: (_, _) => 12,
+      );
+      final answers = {
+        home: from(west + 0.0001, 300, east: false),
+        square(0): from(west - 0.0001, 300, east: true),
+      };
+      final source = SeaTerrainTiles(
+        home: home,
+        homeBox: homeBox,
+        rootZoom: 13,
+        load: (cell) async => SeaSquareAnswer(answers[cell], settled: true),
+        lattice: (_, _) => [square(0)],
+        settle: const Duration(milliseconds: 250),
+        maxInFlight: 4,
+      );
+      int border() {
+        final tile = decode(source, id, async).tile!;
+        return tile.rgba[(65 * tile.size) * 4 + 3];
+      }
+
+      async.flushMicrotasks();
+      expect(border(), 0, reason: 'the own grid does not reach it');
+      grow(source, async);
+      async.flushMicrotasks();
+      expect(border(), 255);
       source.close();
     });
   });
@@ -148,7 +268,7 @@ void main() {
       var woken = 0;
       source.onChanged = () => woken++;
       fake.answer(home, cached(home));
-      async.flushMicrotasks();
+      async.elapse(Duration.zero);
       expect(woken, 1);
       source.takeChanged();
       expect(decode(source, east, async).tile, isNull);
@@ -186,7 +306,7 @@ void main() {
       source.takeChanged();
       expect(source.roots, contains(east));
 
-      source.lookAt(20.0, 11.0);
+      source.lookAt(longitude: 20.0, latitude: 11.0);
       async.elapse(const Duration(milliseconds: 250));
       expect(source.roots, isNot(contains(east)));
       expect(source.roots, contains(id));

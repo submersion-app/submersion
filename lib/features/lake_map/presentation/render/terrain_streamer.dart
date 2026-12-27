@@ -80,7 +80,13 @@ class TerrainStreamer {
        _imagery = imagery,
        _maxDropped = maxDropped,
        _tiles = tiles {
-    _tiles.onChanged = onChanged;
+    // Taken up at once, not with the next frame: a tile cut after the
+    // change would otherwise still be marked as older than it.
+    _tiles.onChanged = () {
+      if (_disposed) return;
+      _takeChanges();
+      onChanged?.call();
+    };
   }
 
   /// Terrain height range of a tile with a mesh, for the selector's
@@ -121,7 +127,9 @@ class TerrainStreamer {
     _imageryRetryAt.clear();
     _patience.reset();
     for (final live in [..._live.values, ..._dropped.values]) {
-      live.hasImagery = false;
+      live
+        ..hasImagery = false
+        ..imagery = null;
       _applyImageryMode(live);
     }
   }
@@ -319,7 +327,7 @@ class TerrainStreamer {
       Vec3(forward.x, forward.y, forward.z),
     );
     final (longitude, latitude) = frame.toGeo(x, z);
-    _tiles.lookAt(longitude, latitude);
+    _tiles.lookAt(latitude: latitude, longitude: longitude);
   }
 
   /// [_stateOf] for the fetch order: an out of date tile counts as absent.
@@ -470,9 +478,16 @@ class TerrainStreamer {
     }
   }
 
+  /// The imagery tile [id] shows now, if it is of the current source.
+  _Imagery? _shownImagery(TileId id) {
+    final shown = _live[id]?.imagery;
+    return shown?.generation == _generation ? shown : null;
+  }
+
   void _setImagery(_Live live, _Imagery imagery) {
     final material = live.material;
     if (material == null) return;
+    live.imagery = imagery;
     final ref = imagery.ref;
     material.parameters
       ..setTexture(
@@ -487,11 +502,13 @@ class TerrainStreamer {
 
   Future<void> _fetch(TileId id) async {
     _inFlight.add(id);
-    final asked = _rebuilds.asked;
     try {
       final source = selector.sourceOf(id);
       final decoded = await _tiles.decode(source.archiveTile);
       if (_disposed) return;
+      // Read once the data is in hand: a change the source made while the
+      // tile waited for it is part of that data.
+      final asked = _rebuilds.asked;
       if (decoded == null) {
         _setBlank(id, asked, terminal: true);
         return;
@@ -530,11 +547,16 @@ class TerrainStreamer {
         return;
       }
       final material = await loadFmatMaterial(lakeTerrainMaterialPath);
-      final imagery = _wantsImagery ? await _imageryAtOnce(id) : null;
+      // A rebuild keeps the imagery its tile already shows.
+      final imagery = !_wantsImagery
+          ? null
+          : _shownImagery(id) ?? await _imageryAtOnce(id);
       if (_disposed) return;
       _waiting.add(id);
       _ready.add(_Ready(id, mesh, material, imagery, asked));
     } on Object catch (e) {
+      // A view that went meanwhile closed its tiles: no failure of theirs.
+      if (_disposed) return;
       // A tile that fails stays absent and is asked for again later; the
       // coarser stand-in keeps the view covered meanwhile.
       _noteFailure(id, e);

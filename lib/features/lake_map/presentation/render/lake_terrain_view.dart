@@ -215,6 +215,16 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
   /// Where the camera stood in the last frame.
   (vm.Vector3, vm.Vector3)? _lastPose;
 
+  /// Whether the diver has steered the camera yet. Before that it moves
+  /// too (the start pose is fitted, terrain loading under it lifts it), and
+  /// none of that is a reason for the terrain to load more.
+  bool _steered = false;
+
+  void _onInput() {
+    _steered = true;
+    _wake();
+  }
+
   /// Wakes a resting view when tiles it could not fetch are due again.
   Timer? _retry;
 
@@ -335,7 +345,10 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
     _retry = Timer(wait < _shortestRest ? _shortestRest : wait, _wake);
   }
 
-  void _goHome() => _camera?.flyHome();
+  void _goHome() {
+    _steered = true;
+    _camera?.flyHome();
+  }
 
   void _turnNorth() => _camera?.turnNorth();
 
@@ -386,6 +399,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
   void _fly() {
     final target = widget.flyRequests?.target;
     if (target == null) return;
+    _steered = true;
     final (x, z) = _frame.toLocal(target.longitude, target.latitude);
     _camera?.flyTo(vm.Vector3(x, -target.depthMeters * widget.exaggeration, z));
   }
@@ -421,14 +435,14 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
       focus: widget.focus,
       exaggeration: widget.exaggeration,
     );
-    _flight = camera..onInput = _wake;
+    _flight = camera..onInput = _onInput;
     final chart = lakeChartCamera(
       _frame,
       widget.terrain.bounds,
       aspect: _startAspect,
       focus: widget.focus,
     );
-    _chart = chart..onInput = _wake;
+    _chart = chart..onInput = _onInput;
     _chartFrom = null;
     _applyControls();
     // Driven by _onTick, not by the scene, which would move it only after
@@ -646,7 +660,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
     final pose = (camera.position, camera.forward);
     final moved = pose != _lastPose || camera.flying;
     _lastPose = pose;
-    if (moved) t.cameraAt(camera.position, camera.forward);
+    if (moved && _steered) t.cameraAt(camera.position, camera.forward);
     final budgetChanged = _budget.frame(
       dt * 1000,
       rssBytes: ProcessInfo.currentRss,

@@ -51,7 +51,8 @@ void main() {
     var woken = 0;
     tiles
       ..onChanged = (() => woken++)
-      ..lookAt(b.west, b.south) // an archive has nothing to follow
+      // An archive has nothing to follow.
+      ..lookAt(longitude: b.west, latitude: b.south)
       ..close();
     expect(woken, 0);
     expect(tiles.takeChanged(), isEmpty);

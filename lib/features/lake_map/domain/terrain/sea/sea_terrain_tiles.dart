@@ -1,4 +1,5 @@
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/domain/terrain/sea/sea_grid.dart';
 import 'package:submersion/features/lake_map/domain/terrain/sea/sea_squares.dart';
 import 'package:submersion/features/lake_map/domain/terrain/sea/sea_tile.dart';
 import 'package:submersion/features/lake_map/domain/terrain/terrain_tile_source.dart';
@@ -47,6 +48,12 @@ class SeaTerrainTiles extends TerrainTileSource {
   List<TileId>? _roots;
   bool _closed = false;
 
+  /// The own square's state when [takeChanged] last reported.
+  SeaHomeState _homeReported = SeaHomeState.pending;
+
+  /// The last cut asked for, which the next one follows.
+  Future<void> _lastCut = Future.value();
+
   /// The tiles under the place's own box and under every grid held, the
   /// place's first.
   @override
@@ -71,38 +78,66 @@ class SeaTerrainTiles extends TerrainTileSource {
     );
   }
 
+  /// The boxes of the grids that came or went, and the place's own box
+  /// when its square turned out to be out of reach or without water: the
+  /// tiles there were waiting to hear, or were cut on another footing.
   @override
-  List<LakeBbox> takeChanged() => [
-    for (final box in _squares.takeChanged()) _reach(box),
-  ];
+  List<LakeBbox> takeChanged() {
+    final home = _squares.homeState;
+    final heard = home != _homeReported && home != SeaHomeState.held;
+    _homeReported = home;
+    return [
+      for (final box in _squares.takeChanged()) _reach(box),
+      if (heard) _reach(homeBox),
+    ];
+  }
+
+  /// Completes when it is this cut's turn: one turn of the event loop
+  /// after the cut before it. A cut takes a few milliseconds on the UI
+  /// isolate, and a view asks for several tiles in one frame; in turns, no
+  /// frame waits for more than one.
+  Future<void> _turnToCut() =>
+      _lastCut = _lastCut.then((_) => Future<void>.delayed(Duration.zero));
 
   /// The tile cut from the grids held now. Where they give nothing, a tile
-  /// in the place's own box waits for that square's first answer, fails
-  /// while the square has no definite one (to be asked for again), and is
-  /// empty once the square is known. Any other tile is empty at once.
+  /// in the place's own box waits for the answer to a request for that
+  /// square that is under way, fails while the square has no definite
+  /// answer and none is on its way (to be asked for again), and is empty
+  /// once the square is known. Any other tile is empty at once.
+  ///
+  /// So a tile fails once for each failed request for the square, and the
+  /// view's count of a tile's failures is a count of real attempts.
   @override
   Future<DecodedTile?> decode(TileId id) async {
     while (true) {
       if (_closed) throw StateError('the sea terrain is closed');
-      final tile = seaTileFrom(id, [
-        for (final grid in _squares.held)
-          if (tileMeets(id, _reach(grid.footprint))) grid,
-      ], pixels: pixels);
-      if (tile != null || !tileMeets(id, homeBox)) return tile;
-      switch (_squares.homeState) {
-        case SeaHomeState.held || SeaHomeState.dry:
-          return null;
-        case SeaHomeState.failed:
-          throw StateError('the depth grid of this place is out of reach');
-        case SeaHomeState.pending:
-          await _squares.homeAnswered;
+      if (_gridsUnder(id).isNotEmpty) {
+        await _turnToCut();
+        if (_closed) throw StateError('the sea terrain is closed');
       }
+      // Gathered after the wait: a grid may have come or gone meanwhile.
+      final tile = seaTileFrom(id, _gridsUnder(id), pixels: pixels);
+      if (tile != null || !tileMeets(id, homeBox)) return tile;
+      final asking = _squares.homeAsking;
+      if (asking != null) {
+        await asking;
+        continue;
+      }
+      if (_squares.homeState == SeaHomeState.failed) {
+        throw StateError('the depth grid of this place is out of reach');
+      }
+      return null;
     }
   }
 
+  List<SeaGrid> _gridsUnder(TileId id) => [
+    for (final grid in _squares.held)
+      if (tileMeets(id, _reach(grid.footprint))) grid,
+  ];
+
   @override
-  void lookAt(double longitude, double latitude) =>
-      _squares.lookAt(latitude, longitude);
+  void lookAt({required double latitude, required double longitude}) =>
+      _squares.lookAt(latitude: latitude, longitude: longitude);
 
   /// Nothing to let go of: tiles are cut anew from the grids, not kept.
   @override

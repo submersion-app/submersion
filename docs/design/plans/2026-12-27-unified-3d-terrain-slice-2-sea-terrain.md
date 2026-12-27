@@ -845,3 +845,76 @@ Run: `dart format .` (expect 0 changed), `flutter analyze` (expect "No issues fo
 git add lib/features/lake_map lib/features/bathymetry test/features/lake_map
 git commit -m "feat(lake-map): a terrain for any place at sea"
 ```
+
+---
+
+## After the review
+
+One fresh review of the whole slice found nothing critical. It traced the pack
+lake path as unchanged and found no height step across 173 pairs of
+neighbouring tiles. Its four important findings and its minor ones were all
+fixed, in one commit after Task 6. Where the fix departs from this plan or
+from the spec, it is listed here.
+
+Departures from the spec:
+
+- **The root zoom follows the latitude.** The spec names one fixed zoom, 13.
+  A tile shrinks with the cosine of the latitude, so at zoom 13 a view at 70
+  degrees north held about 350 roots after one growth, more than a phone's
+  tile budget. `seaRootZoomAt` picks the coarsest zoom at which a tile is no
+  wider on the ground than a row of the depth lattice: 13 from the equator
+  to 47 degrees, 12 to 70, 11 to 80. A root is then 3.3 to 6.7 km wide
+  everywhere, and the finest zoom is one below the roots. The spec's reason
+  for zoom 13 (a tile no wider than a lattice step) is kept; its number is
+  not.
+- **Squares the camera left do not pass through the streamer's dropped-tile
+  cache.** A tile under a grid that went is out of date, since its blend may
+  differ when the camera returns, so it is cut again.
+
+Departures from this plan:
+
+- **A provisional grid is remembered by the loader, not by each view.**
+  `seaSquareLoader` keeps the last 32 for as long as it lives, and
+  `SeaSquares` lets every square go alike. Kept per view, a provisional own
+  square was resolved over the network again by every new view, and a view
+  starts over on each step of the depth slider.
+- **A tile waits for a request for the own square that is under way** in
+  place of failing at once. A tile then fails once per failed request, so
+  the view's "out of reach after two failures" counts real attempts.
+- **Every answer for the own square is reported**, with the place's box as
+  changed when the square turned out to be out of reach or without water.
+- **Tiles are cut one to a turn of the event loop**, since the cut runs on
+  the UI isolate and a view asks for several tiles in a frame.
+- **Changes are taken up when the source reports them**, not with the next
+  frame, and a fetch notes what it knows of after its data is in hand. A
+  tile cut after a change is then never marked as older than it.
+- **The view reports the camera only once the diver has steered it.** The
+  fitting of the start pose and terrain loading under the camera both move
+  it, and neither is a reason to load more. The 500 m threshold stays as the
+  second guard.
+- `lookAt` takes named arguments on both the tile source and the squares, a
+  look point that is no number is passed over, the lattice reaches across
+  the antimeridian, a rebuilt tile starts with the map imagery its
+  predecessor showed, and a view that closes no longer logs its waiting
+  tiles as failed.
+- The streamer's private tile records sit in a part file,
+  `terrain_streamer_tiles.dart`, to keep the streamer under 800 lines. It is
+  at 773.
+
+Carried into later slices:
+
+- Slice 5 builds one `seaSquareLoader` for the session, in a provider, and
+  hands it to every sea terrain. A loader per view would bring the first
+  finding back.
+- Slice 5 sets how far the camera may travel at sea, shows the tile activity
+  mark while grids load, lists the sources of the grids drawn, and decides
+  what a host's view key does when lake pack coverage loads after a view was
+  built.
+- A view that starts over (a step of the depth slider) opens on the own
+  square again and loses the squares flown to. That is how hosts restart a
+  view today; slice 5 weighs whether it matters at sea.
+- If device tests show dropped frames while tiles are cut, the cut moves to
+  the mesh workers: the grids are typed lists and cross an isolate boundary
+  as they are.
+- The streamer has about 25 lines left before the limit. The next slice that
+  adds to it moves its map imagery handling into a file of its own first.

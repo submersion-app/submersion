@@ -31,7 +31,7 @@ abstract class TerrainTileSource {
   void Function()? onChanged;
 
   /// Told where the camera looks on the water, in every frame it moved.
-  void lookAt(double longitude, double latitude) {}
+  void lookAt({required double latitude, required double longitude}) {}
 
   /// Ends whatever the source has under way. Nothing is asked of it
   /// afterwards.

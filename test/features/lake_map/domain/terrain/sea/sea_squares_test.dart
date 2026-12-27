@@ -23,8 +23,8 @@ SeaSquares squares(
 /// Looks at latitude 10, then 1.1 km north of it, and rests.
 void grow(SeaSquares s, FakeAsync async) {
   s
-    ..lookAt(10.0, 20.0)
-    ..lookAt(10.01, 20.0);
+    ..lookAt(latitude: 10.0, longitude: 20.0)
+    ..lookAt(latitude: 10.01, longitude: 20.0);
   async.elapse(const Duration(milliseconds: 250));
 }
 
@@ -44,9 +44,9 @@ void main() {
     fakeAsync((async) {
       final fake = FakeSquares();
       final s = squares(fake)
-        ..lookAt(10.0, 20.0)
-        ..lookAt(10.0001, 20.0)
-        ..lookAt(10.002, 20.0);
+        ..lookAt(latitude: 10.0, longitude: 20.0)
+        ..lookAt(latitude: 10.0001, longitude: 20.0)
+        ..lookAt(latitude: 10.002, longitude: 20.0);
       async.elapse(const Duration(seconds: 10));
       expect(fake.asked, [home]);
       s.close();
@@ -57,8 +57,8 @@ void main() {
     fakeAsync((async) {
       final fake = FakeSquares();
       final s = squares(fake)
-        ..lookAt(10.0, 20.0)
-        ..lookAt(10.01, 20.0);
+        ..lookAt(latitude: 10.0, longitude: 20.0)
+        ..lookAt(latitude: 10.01, longitude: 20.0);
       async.elapse(const Duration(milliseconds: 249));
       expect(fake.asked.length, 1);
       async.elapse(const Duration(milliseconds: 1));
@@ -84,9 +84,9 @@ void main() {
   test('a camera still moving waits for its rest', () {
     fakeAsync((async) {
       final fake = FakeSquares();
-      final s = squares(fake)..lookAt(10.0, 20.0);
+      final s = squares(fake)..lookAt(latitude: 10.0, longitude: 20.0);
       for (var i = 0; i < 5; i++) {
-        s.lookAt(10.01 + i * 0.01, 20.0);
+        s.lookAt(latitude: 10.01 + i * 0.01, longitude: 20.0);
         async.elapse(const Duration(milliseconds: 200));
         expect(fake.asked.length, 1);
       }
@@ -100,10 +100,10 @@ void main() {
     fakeAsync((async) {
       final fake = FakeSquares();
       final s = squares(fake)
-        ..lookAt(10.0, 20.0)
-        ..lookAt(10.01, 20.0);
+        ..lookAt(latitude: 10.0, longitude: 20.0)
+        ..lookAt(latitude: 10.01, longitude: 20.0);
       async.elapse(const Duration(milliseconds: 100));
-      s.lookAt(10.0001, 20.0);
+      s.lookAt(latitude: 10.0001, longitude: 20.0);
       async.elapse(const Duration(seconds: 10));
       expect(fake.asked, [home]);
       s.close();
@@ -117,7 +117,7 @@ void main() {
       grow(s, async);
       fake.answerAll(async, cached);
       expect(fake.asked.length, 3);
-      s.lookAt(10.02, 20.0);
+      s.lookAt(latitude: 10.02, longitude: 20.0);
       async.elapse(const Duration(seconds: 1));
       expect(fake.asked.length, 3);
       expect(s.held.length, 3);
@@ -149,10 +149,10 @@ void main() {
         ..answer(home, cached(home))
         ..answer(square(0), dry);
       async.flushMicrotasks();
-      s.lookAt(11.0, 20.0);
+      s.lookAt(latitude: 11.0, longitude: 20.0);
       async.elapse(const Duration(milliseconds: 250));
       fake.answerAll(async, cached);
-      s.lookAt(10.01, 20.0);
+      s.lookAt(latitude: 10.01, longitude: 20.0);
       async.elapse(const Duration(minutes: 5));
       expect(fake.timesAsked(square(0)), 1);
       expect(fake.timesAsked(square(5)), 1);
@@ -170,21 +170,24 @@ void main() {
       expect(s.takeChanged(), [boxOf(home), boxOf(square(0))]);
       expect(s.takeChanged(), isEmpty);
 
-      s.lookAt(11.0, 20.0);
+      s.lookAt(latitude: 11.0, longitude: 20.0);
       async.elapse(const Duration(milliseconds: 250));
       expect(s.held.map((g) => g.footprint), [boxOf(home)]);
       expect(s.takeChanged(), [boxOf(square(0))]);
       fake.answerAll(async, cached);
       expect(s.held.map((g) => g.footprint), [boxOf(home), boxOf(square(5))]);
 
-      s.lookAt(10.01, 20.0);
+      s.lookAt(latitude: 10.01, longitude: 20.0);
       async.elapse(const Duration(milliseconds: 250));
       expect(fake.timesAsked(square(0)), 2);
       s.close();
     });
   });
 
-  test('a provisional grid is kept and never asked for again', () {
+  test('a provisional grid is let go like any other', () {
+    // The loader remembers it (see seaSquareLoader), so asking again costs
+    // the bathymetry services nothing, and a long flight keeps no pile of
+    // grids.
     fakeAsync((async) {
       final fake = FakeSquares();
       final s = squares(fake, lattice: twoPlaces);
@@ -195,17 +198,66 @@ void main() {
       async.flushMicrotasks();
       expect(s.held.length, 2);
 
-      s.lookAt(11.0, 20.0);
+      s.lookAt(latitude: 11.0, longitude: 20.0);
       async.elapse(const Duration(milliseconds: 250));
       fake.answerAll(async, cached);
       expect(s.held.map((g) => g.footprint), isNot(contains(boxOf(square(0)))));
 
-      s.takeChanged();
-      s.lookAt(10.01, 20.0);
-      async.elapse(const Duration(minutes: 5));
-      expect(fake.timesAsked(square(0)), 1);
-      expect(s.held.map((g) => g.footprint), contains(boxOf(square(0))));
-      expect(s.takeChanged(), contains(boxOf(square(0))));
+      s.lookAt(latitude: 10.01, longitude: 20.0);
+      async.elapse(const Duration(milliseconds: 250));
+      expect(fake.timesAsked(square(0)), 2);
+      s.close();
+    });
+  });
+
+  test('a look point that is no number is passed over', () {
+    fakeAsync((async) {
+      final fake = FakeSquares();
+      final s = squares(fake)
+        ..lookAt(latitude: 10.0, longitude: 20.0)
+        ..lookAt(latitude: double.nan, longitude: 20.0)
+        ..lookAt(latitude: 10.0, longitude: double.infinity);
+      async.elapse(const Duration(seconds: 10));
+      expect(fake.asked, [home]);
+      expect(async.pendingTimers, isEmpty);
+      s.close();
+    });
+  });
+
+  test('every answer for the own square is news, a grid or not', () {
+    fakeAsync((async) {
+      final fake = FakeSquares();
+      var changes = 0;
+      final s = squares(fake, onChanged: () => changes++);
+      fake.answer(home, failure);
+      async.flushMicrotasks();
+      expect(changes, 1);
+      async.elapse(const Duration(seconds: 1));
+      fake.answer(home, dry);
+      async.flushMicrotasks();
+      expect(changes, 2);
+      expect(s.homeState, SeaHomeState.dry);
+      s.close();
+    });
+  });
+
+  test('while the own square is being asked for, there is an answer to '
+      'wait for', () {
+    fakeAsync((async) {
+      final fake = FakeSquares();
+      final s = squares(fake);
+      var answers = 0;
+      s.homeAsking!.then((_) => answers++);
+      fake.answer(home, failure);
+      async.flushMicrotasks();
+      expect(answers, 1);
+      expect(s.homeAsking, isNull, reason: 'waiting out its back-off');
+      async.elapse(const Duration(seconds: 1));
+      s.homeAsking!.then((_) => answers++);
+      fake.answer(home, cached(home));
+      async.flushMicrotasks();
+      expect(answers, 2);
+      expect(s.homeAsking, isNull);
       s.close();
     });
   });
@@ -314,10 +366,10 @@ void main() {
       grow(s, async);
       final asked = fake.asked.length;
       s
-        ..lookAt(10.05, 20.0) // a settle timer is waiting
+        ..lookAt(latitude: 10.05, longitude: 20.0) // a settle timer is waiting
         ..close();
       fake.answerAll(async, cached);
-      s.lookAt(12.0, 20.0);
+      s.lookAt(latitude: 12.0, longitude: 20.0);
       async.elapse(const Duration(minutes: 5));
       expect(s.held, isEmpty);
       expect(s.takeChanged(), isEmpty);
@@ -325,6 +377,7 @@ void main() {
       expect(fake.asked.length, asked);
       expect(async.pendingTimers, isEmpty);
       expect(answered, isTrue);
+      expect(s.homeAsking, isNull);
     });
   });
 }

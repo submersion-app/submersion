@@ -40,6 +40,9 @@ class _Live {
   /// depth colours whatever the surface mode.
   bool hasImagery = false;
 
+  /// That imagery, kept so that a rebuild of the tile starts with it.
+  _Imagery? imagery;
+
   /// The tile's terrain material, to restyle it in place.
   final PreprocessedMaterial? material;
 

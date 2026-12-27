@@ -114,6 +114,14 @@ void main() {
       );
       expect(seaDepthAt([wide, own], 10.02, 20.02), 20);
       expect(seaDepthAt([own], 10.02, 20.02).isNaN, isTrue);
+      // Across the hole's edge it is one measured depth or the other, never
+      // a value between them.
+      final across = [
+        for (var i = 0; i <= 20; i++)
+          seaDepthAt([wide, own], 10.02, 20.019 + i * 0.0001),
+      ];
+      expect(across.toSet(), {10.0, 20.0});
+      expect(across.where((d) => d == 20).length, inInclusiveRange(9, 11));
     });
   });
 
@@ -256,6 +264,16 @@ void main() {
         if ((east - a.heightGrid[row * n]).abs() > 1) differs = true;
       }
       expect(differs, isTrue, reason: 'the terrain is not flat');
+
+      // And the tile to the south, along its northern edge.
+      final c = mesh(TileId(13, left.x, left.y + 1));
+      differs = false;
+      for (var col = 0; col < n; col++) {
+        final south = a.heightGrid[(n - 1) * n + col];
+        expect(south, closeTo(c.heightGrid[col], 1e-4));
+        if ((south - a.heightGrid[col]).abs() > 1) differs = true;
+      }
+      expect(differs, isTrue, reason: 'nor flat from north to south');
     });
   });
 }

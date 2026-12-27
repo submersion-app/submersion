@@ -19,7 +19,7 @@ class SeaSquareAnswer {
 
   /// Whether asking again would give the same: a cached grid, or no water
   /// there at all. A grid that is not settled was served provisionally, and
-  /// no grid and not settled is a failure.
+  /// no grid and not settled is a failure, to be asked for again later.
   final bool settled;
 }
 
@@ -59,6 +59,10 @@ const double kSeaRegrowMeters = 500;
 /// ask clients to go easy on them, so a square is asked for once while its
 /// answer is held, and one without a definite answer only again after 1, 2,
 /// 4 ... up to 60 seconds, counted per square.
+///
+/// A square let go is asked for again when the camera comes back. That
+/// costs the services nothing where the loader answers from what it has
+/// (the cache, or a provisional grid it remembers; see `seaSquareLoader`).
 class SeaSquares {
   SeaSquares({
     required this.home,
@@ -85,7 +89,8 @@ class SeaSquares {
   final int maxInFlight;
   final double regrowMeters;
 
-  /// Called after a grid came or went (see [takeChanged]).
+  /// Called after a grid came or went (see [takeChanged]), and after every
+  /// answer for [home], which changes [homeState].
   final void Function()? onChanged;
 
   /// The squares to hold, [home] first.
@@ -95,13 +100,13 @@ class SeaSquares {
   /// Squares known to have no water.
   final Set<SeaCell> _dry = {};
 
-  /// Grids served provisionally. Nothing else remembers them: the cache
-  /// has no row, so letting one go would mean resolving it again.
-  final Map<SeaCell, SeaGrid> _provisional = {};
   final Map<SeaCell, ({int count, DateTime retryAt})> _failed = {};
   final Set<SeaCell> _inFlight = {};
   final List<LakeBbox> _changed = [];
   final Completer<void> _homeAnswered = Completer();
+
+  /// The request for [home] under way, if one is.
+  Completer<void>? _homeAsking;
   Timer? _settle;
   Timer? _retry;
   bool _closed = false;
@@ -126,6 +131,11 @@ class SeaSquares {
   /// view closes.
   Future<void> get homeAnswered => _homeAnswered.future;
 
+  /// Completes with the answer to the request for [home] now under way, of
+  /// whatever kind, and when the view closes; null while none is (the
+  /// square is known, or waits out its back-off).
+  Future<void>? get homeAsking => _homeAsking?.future;
+
   /// The boxes of the grids that came or went since the last call.
   List<LakeBbox> takeChanged() {
     final out = [..._changed];
@@ -134,8 +144,9 @@ class SeaSquares {
   }
 
   /// Told where the camera looks, whenever it has moved.
-  void lookAt(double latitude, double longitude) {
-    if (_closed) return;
+  void lookAt({required double latitude, required double longitude}) {
+    // A camera in a broken pose gives no point to grow around.
+    if (_closed || !latitude.isFinite || !longitude.isFinite) return;
     final at = (lat: latitude, lon: longitude);
     final from = _grownAt ?? _first;
     if (from == null) {
@@ -163,12 +174,6 @@ class SeaSquares {
     final before = _changed.length;
     for (final cell in _held.keys.toList()) {
       if (!wanted.contains(cell)) _changed.add(_held.remove(cell)!.footprint);
-    }
-    for (final cell in _wanted) {
-      final kept = _provisional[cell];
-      if (kept == null || _held.containsKey(cell)) continue;
-      _held[cell] = kept;
-      _changed.add(kept.footprint);
     }
     _pump();
     if (_changed.length > before) onChanged?.call();
@@ -200,6 +205,7 @@ class SeaSquares {
 
   Future<void> _ask(SeaCell cell) async {
     _inFlight.add(cell);
+    final asking = cell == home ? _homeAsking = Completer() : null;
     SeaSquareAnswer answer;
     try {
       answer = await _load(cell);
@@ -209,9 +215,13 @@ class SeaSquares {
     _inFlight.remove(cell);
     if (_closed) return;
     final changed = _take(cell, answer);
-    if (cell == home && !_homeAnswered.isCompleted) _homeAnswered.complete();
+    if (asking != null) {
+      _homeAsking = null;
+      asking.complete();
+      if (!_homeAnswered.isCompleted) _homeAnswered.complete();
+    }
     _pump();
-    if (changed) onChanged?.call();
+    if (changed || cell == home) onChanged?.call();
   }
 
   /// Records [answer]; true when a grid to draw came of it.
@@ -236,7 +246,6 @@ class SeaSquares {
       grid,
       cell == home ? SeaGridKind.place : SeaGridKind.lattice,
     );
-    if (!answer.settled) _provisional[cell] = sea;
     // The camera may have left the square while it loaded.
     if (!_wanted.contains(cell)) return false;
     _held[cell] = sea;
@@ -251,8 +260,9 @@ class SeaSquares {
     _settle?.cancel();
     _retry?.cancel();
     _held.clear();
-    _provisional.clear();
     _changed.clear();
+    _homeAsking?.complete();
+    _homeAsking = null;
     if (!_homeAnswered.isCompleted) _homeAnswered.complete();
   }
 }
