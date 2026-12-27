@@ -194,6 +194,68 @@ void main() {
     );
   });
 
+  // As the rows these figures replaced did: a number is never shown, or
+  // offered as a link, on the strength of a read that has since failed.
+  testWidgets('a count whose later read fails is hidden', (tester) async {
+    final failing = StateProvider<bool>((ref) => false);
+    await pump(
+      tester,
+      diveCount: (ref) async {
+        if (ref.watch(failing)) throw StateError('no database');
+        return 3;
+      },
+      tripCount: (ref) async {
+        if (ref.watch(failing)) throw StateError('no database');
+        return 2;
+      },
+    );
+    expect(inTile(dives, '3'), findsOneWidget);
+    expect(inTile(trips, '2'), findsOneWidget);
+
+    ProviderScope.containerOf(
+      tester.element(find.byType(EquipmentHeaderFigures)),
+    ).read(failing.notifier).state = true;
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(dives), findsNothing);
+    expect(find.byKey(trips), findsNothing);
+    expect(find.textContaining('no database'), findsNothing);
+  });
+
+  // The Trips count reloads on every dive write (its filter reads the
+  // dives) and keeps its number meanwhile; the Dives count shows that it
+  // is being read again.
+  testWidgets('through a reload Trips keeps its number and Dives shows dots', (
+    tester,
+  ) async {
+    final version = StateProvider<int>((ref) => 0);
+    Future<int> slow(Ref ref, int count) async {
+      ref.watch(version);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      return count;
+    }
+
+    await pump(
+      tester,
+      diveCount: (ref) => slow(ref, 3),
+      tripCount: (ref) => slow(ref, 2),
+    );
+    expect(inTile(dives, '3'), findsOneWidget);
+    expect(inTile(trips, '2'), findsOneWidget);
+
+    ProviderScope.containerOf(
+      tester.element(find.byType(EquipmentHeaderFigures)),
+    ).read(version.notifier).state++;
+    await tester.pump();
+
+    expect(inTile(trips, '2'), findsOneWidget);
+    expect(inTile(dives, '...'), findsOneWidget);
+
+    await tester.pumpAndSettle();
+    expect(inTile(dives, '3'), findsOneWidget);
+    expect(inTile(trips, '2'), findsOneWidget);
+  });
+
   group('dive time', () {
     testWidgets('shows the total as hours with one decimal', (tester) async {
       await pump(tester, seconds: (ref) async => 113040);

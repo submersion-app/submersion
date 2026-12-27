@@ -63,13 +63,30 @@ class _EquipmentDetailColumnsState extends State<EquipmentDetailColumns> {
       builder: (context, constraints) {
         final railWidth = equipmentDetailRailWidth(constraints.maxWidth);
         if (railWidth == null || split.rail.isEmpty) return _column(shown);
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(child: _column(split.main)),
-            const SizedBox(width: Spacing.s16),
-            SizedBox(width: railWidth, child: _column(split.rail)),
-          ],
+        // Tab order by position would take the rail's first card before
+        // the rest of the main column: each column is walked whole, the
+        // main one first.
+        return FocusTraversalGroup(
+          policy: OrderedTraversalPolicy(),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: FocusTraversalOrder(
+                  order: const NumericFocusOrder(0),
+                  child: FocusTraversalGroup(child: _column(split.main)),
+                ),
+              ),
+              const SizedBox(width: Spacing.s16),
+              SizedBox(
+                width: railWidth,
+                child: FocusTraversalOrder(
+                  order: const NumericFocusOrder(1),
+                  child: FocusTraversalGroup(child: _column(split.rail)),
+                ),
+              ),
+            ],
+          ),
         );
       },
     );

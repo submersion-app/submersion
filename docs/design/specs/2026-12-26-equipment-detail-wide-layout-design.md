@@ -147,7 +147,9 @@ Rules:
   same rules.
 - The rail is on the trailing side: right in left-to-right locales, left
   in Arabic and Hebrew. Reading and focus order on a wide page is the main
-  column, then the rail.
+  column, then the rail: each column is its own focus traversal group and
+  the main one is ordered first, since tab order by position on screen
+  would take the rail's first card before the rest of the main column.
 
 ### Header figures
 
@@ -156,9 +158,9 @@ card reads today:
 
 | Tile | Shown | Tap |
 | --- | --- | --- |
-| Dives | always, except on a fill card; "..." while loading; hidden on error | opens the dive list filtered to the item, when above zero |
+| Dives | always, except on a fill card; "..." while it is being read; hidden once a read has failed, even with an earlier count in hand | opens the dive list filtered to the item, when above zero |
 | Dive time | when above zero, except on a fill card | none |
-| Trips | always, except on a fill card; "..." while loading; hidden on error | opens the trip list filtered to the item, when above zero |
+| Trips | always, except on a fill card; "..." while first read, its last number through a reload; hidden once a read has failed | opens the trip list filtered to the item, when above zero |
 | Owned for | when the item is owned and has an ownership duration | none |
 
 These are today's rules for each row, unchanged. The four rows leave the

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/constants/enums.dart';
@@ -317,6 +318,71 @@ void main() {
         matching: find.textContaining('Annual service'),
       ),
       findsWidgets,
+    );
+  });
+
+  // Only Location and Notes switched on, and an item with no notes: the
+  // Notes section builds nothing, so Location has the page to itself.
+  testWidgets('a rail card is full width when no main card draws', (
+    tester,
+  ) async {
+    await pumpGearPage(
+      tester,
+      locale: _en,
+      size: _wide,
+      settingsNotifier: settingsWith([
+        for (final s in EquipmentDetailSectionConfig.defaultSections)
+          s.copyWith(
+            visible:
+                s.id == EquipmentDetailSectionId.location ||
+                s.id == EquipmentDetailSectionId.notes,
+          ),
+      ]),
+    );
+
+    final locationCard = tester.getRect(find.byType(EquipmentLocationCard));
+    expect(locationCard.left, 16);
+    expect(locationCard.width, 760);
+  });
+
+  // Flutter's own tab order goes by position on screen, which would take
+  // the rail's first card before the rest of the main column.
+  testWidgets('tabbing finishes the main column before it enters the rail', (
+    tester,
+  ) async {
+    // Tall enough that nothing scrolls as focus moves.
+    await pumpGearPage(tester, locale: _en, size: const Size(792, 6000));
+    final railLeft = tester.getRect(find.byType(EquipmentLocationCard)).left;
+    final columnsTop = cardOf(tester, details).top;
+
+    // Tab until focus comes round again. The first press does not land on
+    // the page's first control, so the round is read from its top: the bar.
+    final round = <FocusNode>[];
+    for (var i = 0; i < 120; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      final node = FocusManager.instance.primaryFocus;
+      if (node == null || round.contains(node)) break;
+      round.add(node);
+    }
+    var start = 0;
+    for (var i = 1; i < round.length; i++) {
+      if (round[i].rect.top < round[start].rect.top) start = i;
+    }
+    final order = [
+      for (final node in [...round.skip(start), ...round.take(start)])
+        // The bar and the header are in neither column.
+        if (node.rect.top >= columnsTop)
+          node.rect.left >= railLeft ? 'rail' : 'main',
+    ];
+
+    expect(order, contains('main'));
+    expect(order, contains('rail'));
+    expect(order.first, 'main');
+    expect(
+      order.join(' '),
+      isNot(contains('rail main')),
+      reason: 'focus left the rail for the main column: $order',
     );
   });
 

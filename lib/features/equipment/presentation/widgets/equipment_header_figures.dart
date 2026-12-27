@@ -64,6 +64,7 @@ class EquipmentHeaderFigures extends ConsumerWidget {
         ?_countTile(
           key: const ValueKey('equipment-figure-trips'),
           read: ref.watch(equipmentTripCountProvider(id)),
+          keepsThroughReload: true,
           label: l10n.equipment_detail_tripsLabel,
           semanticsLabel: l10n.equipment_detail_tripsSemanticLabel,
           inWords: (count) => count == 1
@@ -92,9 +93,11 @@ class EquipmentHeaderFigures extends ConsumerWidget {
     return Padding(padding: padding, child: frame?.call(wrap) ?? wrap);
   }
 
-  /// A count that opens the list it counts when it is above zero: dots
-  /// while it is first read, and no tile for a read that failed with
-  /// nothing to show.
+  /// A count that opens the list it counts when it is above zero, under
+  /// the rules of the row it replaced: dots while it is being read, and no
+  /// tile once a read has failed, so a number that may be out of date is
+  /// neither shown nor offered as a link. With [keepsThroughReload] a
+  /// reload still under way leaves the last number up.
   Widget? _countTile({
     required Key key,
     required AsyncValue<int> read,
@@ -102,16 +105,21 @@ class EquipmentHeaderFigures extends ConsumerWidget {
     required String semanticsLabel,
     required String Function(int count) inWords,
     required VoidCallback open,
+    bool keepsThroughReload = false,
   }) {
-    if (read.hasError && !read.hasValue) return null;
-    final count = read.value;
-    return _FigureTile(
+    _FigureTile tile(int? count) => _FigureTile(
       key: key,
       label: label,
       value: count == null ? _loading : _count(count),
       semanticsLabel: semanticsLabel,
       semanticsValue: count == null ? null : inWords(count),
       onTap: count == null || count <= 0 ? null : open,
+    );
+    return read.when<Widget?>(
+      skipLoadingOnReload: keepsThroughReload,
+      data: tile,
+      loading: () => tile(null),
+      error: (_, _) => null,
     );
   }
 
