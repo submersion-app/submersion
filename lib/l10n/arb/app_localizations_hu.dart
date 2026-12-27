@@ -44354,6 +44354,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get maps_heatMap_overlayOff => 'A hőtérkép réteg ki van kapcsolva';
 
   @override
+  String get maps_credits_tooltip => 'Térképforrások';
+
+  @override
   String get maps_layers_tooltip => 'Térképrétegek';
 
   @override

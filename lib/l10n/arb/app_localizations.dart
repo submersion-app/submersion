@@ -69149,6 +69149,12 @@ abstract class AppLocalizations {
   /// **'Heat map overlay is off'**
   String get maps_heatMap_overlayOff;
 
+  /// No description provided for @maps_credits_tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Map credits'**
+  String get maps_credits_tooltip;
+
   /// No description provided for @maps_layers_tooltip.
   ///
   /// In en, this message translates to:

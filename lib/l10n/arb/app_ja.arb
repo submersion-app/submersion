@@ -12866,6 +12866,7 @@
   "maps_myLocation_tooltip": "現在地を表示",
   "maps_heatMap_hide": "ヒートマップを非表示",
   "maps_heatMap_overlayOff": "ヒートマップのオーバーレイはオフです",
+  "maps_credits_tooltip": "地図のクレジット",
   "maps_layers_tooltip": "地図レイヤー",
   "maps_layers_basemap": "ベースマップ",
   "maps_layers_chartOverlays": "海図オーバーレイ",

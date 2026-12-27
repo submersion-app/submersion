@@ -44307,6 +44307,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get maps_heatMap_overlayOff => 'Heatmap-overlay is uit';
 
   @override
+  String get maps_credits_tooltip => 'Kaartbronnen';
+
+  @override
   String get maps_layers_tooltip => 'Kaartlagen';
 
   @override

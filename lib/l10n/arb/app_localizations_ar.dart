@@ -45334,6 +45334,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get maps_heatMap_overlayOff => 'طبقة خريطة الحرارة معطلة';
 
   @override
+  String get maps_credits_tooltip => 'حقوق بيانات الخريطة';
+
+  @override
   String get maps_layers_tooltip => 'طبقات الخريطة';
 
   @override

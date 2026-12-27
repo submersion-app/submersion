@@ -6428,6 +6428,7 @@
   "maps_myLocation_tooltip": "Meinen Standort anzeigen",
   "maps_heatMap_hide": "Heatmap ausblenden",
   "maps_heatMap_overlayOff": "Heatmap-Overlay ist aus",
+  "maps_credits_tooltip": "Kartenquellen",
   "maps_layers_tooltip": "Kartenebenen",
   "maps_layers_basemap": "Grundkarte",
   "maps_layers_chartOverlays": "Seekarten-Ebenen",

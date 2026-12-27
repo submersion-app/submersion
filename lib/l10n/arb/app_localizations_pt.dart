@@ -44576,6 +44576,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'Sobreposição do mapa de calor desativada';
 
   @override
+  String get maps_credits_tooltip => 'Créditos do mapa';
+
+  @override
   String get maps_layers_tooltip => 'Camadas do mapa';
 
   @override

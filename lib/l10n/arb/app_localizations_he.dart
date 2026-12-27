@@ -43542,6 +43542,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get maps_heatMap_overlayOff => 'שכבת מפת חום כבויה';
 
   @override
+  String get maps_credits_tooltip => 'קרדיטים למפה';
+
+  @override
   String get maps_layers_tooltip => 'שכבות מפה';
 
   @override

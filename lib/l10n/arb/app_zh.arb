@@ -6411,6 +6411,7 @@
   "maps_myLocation_tooltip": "显示我的位置",
   "maps_heatMap_hide": "隐藏热力图",
   "maps_heatMap_overlayOff": "热力图叠加层已关闭",
+  "maps_credits_tooltip": "地图版权信息",
   "maps_layers_tooltip": "地图图层",
   "maps_layers_basemap": "底图",
   "maps_layers_chartOverlays": "海图叠加层",
