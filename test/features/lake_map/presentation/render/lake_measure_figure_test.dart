@@ -1,0 +1,101 @@
+import 'package:flutter/painting.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:submersion/features/lake_map/presentation/render/lake_measure_figure.dart';
+
+void main() {
+  LakeLabelPlacer placer({Iterable<Rect> taken = const []}) => LakeLabelPlacer(
+    area: const Rect.fromLTWH(0, 0, 400, 200),
+    style: const TextStyle(fontSize: 10),
+    plate: const Color(0xFFFFFFFF),
+    textScaler: TextScaler.noScaling,
+    taken: taken,
+  );
+
+  List<Rect> plates(void Function(Canvas canvas) paint) {
+    final canvas = TestRecordingCanvas();
+    paint(canvas);
+    return [
+      for (final i in canvas.invocations)
+        if (i.invocation.memberName == #drawRRect)
+          (i.invocation.positionalArguments.first as RRect).outerRect,
+    ];
+  }
+
+  test('labels give way to each other, and stay inside', () {
+    final shown = plates((canvas) {
+      final p = placer(taken: [const Rect.fromLTWH(180, 90, 40, 20)]);
+      for (var i = 0; i < 3; i++) {
+        p.write(canvas, '120 m', const Offset(200, 100), room: 300);
+      }
+      p.write(canvas, '120 m', const Offset(400, 50), room: 300);
+    });
+    expect(shown, hasLength(greaterThan(1)));
+    for (final (i, a) in shown.indexed) {
+      expect(a.right, lessThanOrEqualTo(400));
+      expect(shown.skip(i + 1).any(a.overlaps), isFalse);
+    }
+  });
+
+  test('a section too small on the screen, or off it, has no label', () {
+    final shown = plates((canvas) {
+      placer()
+        ..write(canvas, '120 m', const Offset(200, 100), room: 20)
+        ..write(canvas, '120 m', const Offset(900, 100), room: 300);
+    });
+    expect(shown, isEmpty);
+  });
+
+  test('two points get all three sizes, flat ones too', () {
+    for (final deep in [60.0, 180.0]) {
+      final figure = LakeMeasureFigure(
+        points: [const Offset(10, 60), Offset(390, deep)],
+        levels: const [Offset(10, 60), Offset(390, 60)],
+      );
+      final shown = plates(
+        (canvas) => figure.paintLabels(canvas, const [
+          (level: '333 m', straight: '337 m', drop: '↓ 47.5m'),
+        ], placer()),
+      );
+      expect(shown, hasLength(3), reason: '$deep');
+    }
+  });
+
+  test('beside a small figure the labels leave it free', () {
+    const figure = LakeMeasureFigure(
+      points: [Offset(150, 60), Offset(220, 130)],
+      levels: [Offset(150, 60), Offset(220, 90)],
+    );
+    final shown = plates(
+      (canvas) => figure.paintLabels(
+        canvas,
+        const [(level: '33 m', straight: '37 m', drop: '↓ 9m')],
+        placer(),
+        beside: true,
+      ),
+    );
+    expect(shown, hasLength(3));
+    for (final plate in shown) {
+      expect(plate.contains(const Offset(197, 93)), isFalse, reason: '$plate');
+    }
+  });
+
+  test('parts that are not known or not in view are left out', () {
+    const figure = LakeMeasureFigure(
+      points: [Offset(10, 60), null, Offset(390, 90)],
+      levels: [Offset(10, 60), Offset(200, 60), null],
+    );
+    final canvas = TestRecordingCanvas();
+    figure
+      ..paintFill(canvas, const Color(0xFF000000))
+      ..paintLines(canvas, const Color(0xFF000000), 2)
+      ..paintLabels(canvas, const [
+        (level: '190 m', straight: null, drop: null),
+        (level: '190 m', straight: null, drop: null),
+      ], placer());
+    final lines = canvas.invocations.where(
+      (i) => i.invocation.memberName == #drawLine,
+    );
+    expect(lines, hasLength(1), reason: 'the first part of the level line');
+  });
+}

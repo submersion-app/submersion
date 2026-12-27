@@ -376,6 +376,14 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
     }
   }
 
+  /// Moves the point below the handle on the level line, dragged to [to].
+  void _moveLevel(LakeCameraController camera, int index, Offset to) {
+    if (_measure?.placeOnLevel(camera, to) case (final lon, final lat)) {
+      final spot = _spots?.spotOver(lon, lat);
+      if (spot != null) widget.tools?.editMeasure((m) => m.move(index, spot));
+    }
+  }
+
   void _fly() {
     final target = widget.flyRequests?.target;
     if (target == null) return;
@@ -720,6 +728,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
                 LakeMeasureLayer(
                   onScreen: measure.onScreen,
                   onMove: (index, to) => _moveMeasured(camera, index, to),
+                  onMoveLevel: (index, to) => _moveLevel(camera, index, to),
                 ),
               if ((_spots, widget.spotBuilder) case (
                 final spots?,

@@ -1,12 +1,16 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:submersion/core/theme/app_colors.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_measure.dart';
 import 'package:submersion/features/lake_map/domain/terrain/terrain_texture.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_measure_figure.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The cross-section along a measured line (issue #6221): distance across,
@@ -17,12 +21,69 @@ class LakeProfileChart extends ConsumerWidget {
     super.key,
     required this.profile,
     required this.cursor,
+    required this.onRemovePoint,
   });
 
   final LakeProfile profile;
   final ValueNotifier<double?> cursor;
 
-  static const double height = 120;
+  /// Told the index of a point to take out of the line: a tap on its number
+  /// offers that.
+  final ValueChanged<int> onRemovePoint;
+
+  /// How far beside a number a finger still means it.
+  static const double _reach = 20;
+
+  /// The point whose number is at [at] in a chart [width] wide.
+  int? _pointAt(Offset at, double width) {
+    if (at.dy > LakeProfilePainter.headroom + Spacing.s8) return null;
+    int? nearest;
+    var least = _reach;
+    for (final (i, x) in LakeProfilePainter.badges(profile, width)) {
+      final off = (x - at.dx).abs();
+      if (off > least) continue;
+      least = off;
+      nearest = i;
+    }
+    return nearest;
+  }
+
+  Future<void> _offerRemoval(
+    BuildContext context,
+    int index,
+    Offset global,
+  ) async {
+    final overlay = Overlay.of(context).context.findRenderObject();
+    if (overlay is! RenderBox) return;
+    final at = overlay.globalToLocal(global);
+    final remove = await showMenu<bool>(
+      context: context,
+      position: RelativeRect.fromRect(
+        at & Size.zero,
+        Offset.zero & overlay.size,
+      ),
+      items: [
+        PopupMenuItem(
+          value: true,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.delete_outline),
+              const SizedBox(width: Spacing.s8),
+              Flexible(
+                child: Text(
+                  context.l10n.lakeMap_measure_removePoint(index + 1),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+    if (remove ?? false) onRemovePoint(index);
+  }
+
+  static const double height = 140;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -31,8 +92,29 @@ class LakeProfileChart extends ConsumerWidget {
     final scheme = theme.colorScheme;
     final scale = LakeProfileScale(profile);
     final small = theme.textTheme.labelSmall;
+    final labels = lakeSectionLabels(profile, units);
+    final l10n = context.l10n;
     return Semantics(
-      label: context.l10n.lakeMap_measure_section,
+      // What the picture of two points says with its labels.
+      label: [
+        l10n.lakeMap_measure_section,
+        if ((profile.straightSections, profile.drops) case (
+          [final straight?],
+          [final drop?],
+        )) ...[
+          l10n.lakeMap_measure_straight(
+            units.formatGeoDistance(straight, decimals: 2),
+          ),
+          l10n.lakeMap_measure_difference(units.formatDepth(drop.abs())),
+        ],
+      ].join(', '),
+      customSemanticsActions: {
+        for (var i = 0; i < profile.stops.length; i++)
+          CustomSemanticsAction(
+            label: l10n.lakeMap_measure_removePoint(i + 1),
+          ): () =>
+              onRemovePoint(i),
+      },
       child: Directionality(
         // Distance runs to the right in every language, as the terrain does.
         textDirection: TextDirection.ltr,
@@ -53,7 +135,25 @@ class LakeProfileChart extends ConsumerWidget {
                     onExit: (_) => leave(),
                     child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
-                      onTapDown: (d) => lookUp(d.localPosition),
+                      onTapDown: (d) {
+                        final point = _pointAt(
+                          d.localPosition,
+                          constraints.maxWidth,
+                        );
+                        // Shows which point it is on the terrain.
+                        point == null
+                            ? lookUp(d.localPosition)
+                            : cursor.value = profile.stops[point];
+                      },
+                      onTapUp: (d) {
+                        final point = _pointAt(
+                          d.localPosition,
+                          constraints.maxWidth,
+                        );
+                        if (point != null) {
+                          _offerRemoval(context, point, d.globalPosition);
+                        }
+                      },
                       onHorizontalDragStart: (d) => lookUp(d.localPosition),
                       onHorizontalDragUpdate: (d) => lookUp(d.localPosition),
                       child: ValueListenableBuilder(
@@ -86,6 +186,7 @@ class LakeProfileChart extends ConsumerWidget {
                               surface: scheme.surface,
                               text: small ?? const TextStyle(),
                               textScaler: MediaQuery.textScalerOf(context),
+                              labels: labels,
                             ),
                           ),
                         ),
@@ -177,6 +278,7 @@ class LakeProfilePainter extends CustomPainter {
     required this.surface,
     required this.text,
     required this.textScaler,
+    required this.labels,
   });
 
   final LakeProfile profile;
@@ -199,11 +301,29 @@ class LakeProfilePainter extends CustomPainter {
   final TextStyle text;
   final TextScaler textScaler;
 
+  /// The size of each section.
+  final List<LakeSectionLabels> labels;
+
   /// Room above the section for the numbers of the points, and below its
   /// deepest spot, so the ground there is still seen.
-  static const double _headroom = 20;
+  static const double headroom = 20;
   static const double _footroom = 10;
   static const double _badge = 8;
+
+  /// The points whose number is drawn in a chart [width] wide, and where. One
+  /// that would hide the number before it is left out.
+  static List<(int index, double x)> badges(LakeProfile profile, double width) {
+    final length = profile.length;
+    final shown = <(int, double)>[];
+    if (length <= 0) return shown;
+    for (final (i, stop) in profile.stops.indexed) {
+      final x = (stop / length * width)
+          .clamp(_badge, math.max(_badge, width - _badge))
+          .toDouble();
+      if (shown.isEmpty || x - shown.last.$2 >= _badge * 2) shown.add((i, x));
+    }
+    return shown;
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -211,12 +331,12 @@ class LakeProfilePainter extends CustomPainter {
     if (length <= 0 || size.isEmpty) return;
     double x(double distance) => distance / length * size.width;
     double y(double elevation) =>
-        _headroom +
-        scale.share(elevation) * (size.height - _headroom - _footroom);
+        headroom +
+        scale.share(elevation) * (size.height - headroom - _footroom);
 
     canvas
       ..save()
-      ..clipRect(Rect.fromLTRB(0, _headroom, size.width, size.height));
+      ..clipRect(Rect.fromLTRB(0, headroom, size.width, size.height));
     for (final run in _runs()) {
       final bed = Path()..moveTo(x(run.first.distance), y(run.first.elevation));
       for (final s in run.skip(1)) {
@@ -237,9 +357,16 @@ class LakeProfilePainter extends CustomPainter {
         ..drawPath(
           bed,
           Paint()
-            ..color = ground
+            ..color = AppColors.measuredBedEdge
             ..style = PaintingStyle.stroke
-            ..strokeWidth = 2,
+            ..strokeWidth = 4,
+        )
+        ..drawPath(
+          bed,
+          Paint()
+            ..color = AppColors.measuredBed
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2.5,
         );
     }
 
@@ -258,25 +385,19 @@ class LakeProfilePainter extends CustomPainter {
       line.dispose();
     }
 
-    var last = double.negativeInfinity;
     final elevations = profile.stopElevations;
     for (final (i, stop) in profile.stops.indexed) {
       final at = x(stop);
       // Down to the point; without a known height there, all the way.
       final e = elevations[i];
       canvas.drawLine(
-        Offset(at, _headroom),
-        Offset(at, e == null ? size.height : math.max(_headroom, y(e))),
+        Offset(at, headroom),
+        Offset(at, e == null ? size.height : math.max(headroom, y(e))),
         thin,
       );
-      final badge = at
-          .clamp(_badge, math.max(_badge, size.width - _badge))
-          .toDouble();
-      // Points close together keep their lines; a number that would hide the
-      // one before it is left out.
-      if (badge - last < _badge * 2) continue;
-      last = badge;
-      final center = Offset(badge, _badge);
+    }
+    for (final (i, x) in badges(profile, size.width)) {
+      final center = Offset(x, _badge);
       canvas.drawCircle(center, _badge, Paint()..color = accent);
       final number = _text(
         '${i + 1}',
@@ -290,10 +411,11 @@ class LakeProfilePainter extends CustomPainter {
 
     canvas
       ..save()
-      ..clipRect(Rect.fromLTRB(0, _headroom, size.width, size.height));
+      ..clipRect(Rect.fromLTRB(0, headroom, size.width, size.height));
     // The first and the last point are on the edge: half a line inside it.
     _drawStraight(
       canvas,
+      size,
       (d) => x(d).clamp(1.0, math.max(1.0, size.width - 1)),
       y,
     );
@@ -310,7 +432,7 @@ class LakeProfilePainter extends CustomPainter {
         ..strokeWidth = 2,
     );
     if (profile.elevationAt(cursor) case final e?) {
-      final spot = Offset(at, math.max(_headroom, y(e)));
+      final spot = Offset(at, math.max(headroom, y(e)));
       canvas
         ..drawCircle(spot, 6, Paint()..color = onAccent)
         ..drawCircle(spot, 4, Paint()..color = accent);
@@ -329,59 +451,53 @@ class LakeProfilePainter extends CustomPainter {
     }
   }
 
-  /// The straight way from point to point under a level line at the height of
-  /// the highest one. For two points that is a triangle, filled, with the
-  /// difference in depth as its third side; for more, a dashed line goes
-  /// from the level one down to each point.
+  /// The straight ways, and the size of each section beside them.
   void _drawStraight(
     Canvas canvas,
+    Size size,
     double Function(double distance) x,
     double Function(double elevation) y,
   ) {
-    final all = [
-      for (final (i, e) in profile.stopElevations.indexed)
-        e == null ? null : Offset(x(profile.stops[i]), y(e)),
-    ];
-    final known = all.nonNulls.toList();
+    final elevations = profile.stopElevations;
+    final known = elevations.nonNulls;
     if (known.length < 2) return;
-    final line = Paint()
-      ..color = accent
-      ..strokeWidth = 2;
-    final level = known.map((p) => p.dy).reduce(math.min);
-    if (all case [final a?, final b?]) {
-      final corner = Offset(a.dy > b.dy ? a.dx : b.dx, level);
-      canvas
-        ..drawPath(
-          Path()..addPolygon([a, corner, b], true),
-          Paint()..color = accent.withValues(alpha: 0.25),
-        )
-        ..drawLine(corner, a.dy > b.dy ? a : b, line);
-    } else {
-      for (final point in known) {
-        _dashedDown(canvas, Offset(point.dx, level), point.dy, line);
-      }
-    }
-    canvas.drawLine(
-      Offset(known.first.dx, level),
-      Offset(known.last.dx, level),
-      line,
-    );
-    for (var i = 1; i < all.length; i++) {
-      if ((all[i - 1], all[i]) case (final a?, final b?)) {
-        canvas.drawLine(a, b, line);
-      }
-    }
+    final level = y(known.reduce(math.max));
+    LakeMeasureFigure(
+        points: [
+          for (final (i, e) in elevations.indexed)
+            e == null ? null : Offset(x(profile.stops[i]), y(e)),
+        ],
+        levels: [for (final stop in profile.stops) Offset(x(stop), level)],
+      )
+      ..paintFill(canvas, accent.withValues(alpha: 0.25))
+      ..paintLines(canvas, accent, 2)
+      ..paintLabels(
+        canvas,
+        labels,
+        LakeLabelPlacer(
+          area: Rect.fromLTRB(0, headroom, size.width, size.height),
+          style: text,
+          plate: surface.withValues(alpha: 0.85),
+          textScaler: textScaler,
+          taken: _corners(size, y(0)),
+        ),
+      );
   }
 
-  static void _dashedDown(Canvas canvas, Offset from, double to, Paint paint) {
-    const dash = 4.0, gap = 3.0;
-    for (var y = from.dy; y < to; y += dash + gap) {
-      canvas.drawLine(
-        Offset(from.dx, y),
-        Offset(from.dx, math.min(y + dash, to)),
-        paint,
-      );
-    }
+  /// Where the labels of the water line and of the deepest spot are.
+  List<Rect> _corners(Size size, double water) {
+    final surface = _text(surfaceLabel);
+    final bottom = _text(bottomLabel ?? '');
+    const plate = Spacing.s4 * 2;
+    final taken = [
+      Offset(0, water) & Size(surface.width + plate, surface.height),
+      if (bottomLabel != null)
+        Offset(0, size.height - bottom.height) &
+            Size(bottom.width + plate, bottom.height),
+    ];
+    surface.dispose();
+    bottom.dispose();
+    return taken;
   }
 
   /// The stretches of the line without a gap.
@@ -452,5 +568,6 @@ class LakeProfilePainter extends CustomPainter {
       old.onAccent != onAccent ||
       old.surface != surface ||
       old.text != text ||
-      old.textScaler != textScaler;
+      old.textScaler != textScaler ||
+      !listEquals(old.labels, labels);
 }

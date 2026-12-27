@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:vector_math/vector_math.dart' as vm;
@@ -17,6 +19,8 @@ class LakeMeasureOnScreen {
   const LakeMeasureOnScreen({
     this.line = const [],
     this.points = const [],
+    this.levels = const [],
+    this.profile = LakeProfile.empty,
     this.cursor,
   });
 
@@ -24,18 +28,31 @@ class LakeMeasureOnScreen {
 
   final List<Offset?> line;
   final List<Offset?> points;
+
+  /// The spots above [points] at the height of the highest one.
+  final List<Offset?> levels;
+
+  /// What was measured along the line.
+  final LakeProfile profile;
   final Offset? cursor;
 
   @override
   bool operator ==(Object other) =>
       other is LakeMeasureOnScreen &&
       other.cursor == cursor &&
+      other.profile == profile &&
+      listEquals(other.levels, levels) &&
       listEquals(other.points, points) &&
       listEquals(other.line, line);
 
   @override
-  int get hashCode =>
-      Object.hash(cursor, Object.hashAll(points), Object.hashAll(line));
+  int get hashCode => Object.hash(
+    cursor,
+    profile,
+    Object.hashAll(levels),
+    Object.hashAll(points),
+    Object.hashAll(line),
+  );
 }
 
 /// Lays the measurement of [tools] over the terrain a lake view draws (issue
@@ -63,6 +80,22 @@ class LakeMeasureTracker {
   );
 
   LakeMeasure? _measure;
+
+  /// The height of the level line as it is drawn; null without a known one.
+  double? _level;
+
+  /// The place of the lake under screen point [at] of the level line's
+  /// height; null where the view does not meet it.
+  (double longitude, double latitude)? placeOnLevel(
+    LakeCameraController camera,
+    Offset at,
+  ) {
+    final level = _level;
+    if (level == null) return null;
+    final hit = camera.meetsLevel(at, level);
+    return hit == null ? null : frame.toGeo(hit.x, hit.z);
+  }
+
   LakeMeasureLine? _line;
 
   /// Reads a changed measurement at once rather than with the next frame,
@@ -95,9 +128,19 @@ class LakeMeasureTracker {
         camera.project(vm.Vector3(x, groundOf(x, z)?.height ?? 0, z));
     final distance = tools.cursor.value;
     final cursor = distance == null ? null : line.pointAt(distance);
+    final profile = tools.profile.value;
+    final heights = profile.stopElevations.nonNulls;
+    final level = _level = heights.isEmpty
+        ? null
+        : heights.reduce(math.max) * exaggeration;
     onScreen.value = LakeMeasureOnScreen(
       line: [for (final s in line.samples) at(s.x, s.z)],
       points: [for (final (x, z) in line.corners) at(x, z)],
+      levels: [
+        for (final (x, z) in line.corners)
+          level == null ? null : camera.project(vm.Vector3(x, level, z)),
+      ],
+      profile: profile,
       cursor: cursor == null ? null : at(cursor.$1, cursor.$2),
     );
   }

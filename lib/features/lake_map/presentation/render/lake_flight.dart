@@ -18,6 +18,7 @@ class LakeFlight {
     required this.from,
     required this.to,
     this.seconds = usualSeconds,
+    this.pivot,
   }) : _yawDelta = _shortest(to.yaw - from.yaw),
        _lift = math.min(
          1500.0,
@@ -34,6 +35,10 @@ class LakeFlight {
   final LakePose from;
   final LakePose to;
   final double seconds;
+
+  /// The spot to circle on the way, which stays where it is in the view; null
+  /// flies straight.
+  final vm.Vector3? pivot;
   final double _yawDelta;
   final double _lift;
   double _t = 0;
@@ -45,13 +50,24 @@ class LakeFlight {
   LakePose step(double dt) {
     _t = math.min(1, _t + (seconds <= 0 ? 1 : dt / seconds));
     final s = _t * _t * (3 - 2 * _t); // smoothstep
-    final position = from.position + (to.position - from.position) * s
-      ..y += _lift * math.sin(math.pi * s);
+    final pivot = this.pivot;
+    final position = pivot == null
+        ? (from.position + (to.position - from.position) * s
+            ..y += _lift * math.sin(math.pi * s))
+        : circled(from.position, pivot, _yawDelta * s);
     return (
       position: position,
       yaw: done ? from.yaw + _yawDelta : from.yaw + _yawDelta * s,
       pitch: from.pitch + (to.pitch - from.pitch) * s,
     );
+  }
+
+  /// [eye] carried around [pivot] as the view turns by [yaw] with it.
+  static vm.Vector3 circled(vm.Vector3 eye, vm.Vector3 pivot, double yaw) {
+    final off = eye - pivot;
+    final c = math.cos(yaw), s = math.sin(yaw);
+    return pivot +
+        vm.Vector3(off.x * c + off.z * s, off.y, -off.x * s + off.z * c);
   }
 
   /// [a] wrapped into (-pi, pi].

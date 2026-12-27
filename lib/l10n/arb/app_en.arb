@@ -44532,6 +44532,14 @@
   },
   "lakeMap_measure_undo": "Remove the last point",
   "@lakeMap_measure_undo": {},
+  "lakeMap_measure_removePoint": "Remove point {number}",
+  "@lakeMap_measure_removePoint": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "lakeMap_measure_clear": "Remove all points",
   "@lakeMap_measure_clear": {},
   "lakeMap_measure_section": "Depth cross-section",

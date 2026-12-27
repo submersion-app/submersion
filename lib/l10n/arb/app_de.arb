@@ -22159,6 +22159,7 @@
   "lakeMap_measure_next": "Tippe auf das Gelände, um den nächsten Punkt zu setzen",
   "lakeMap_measure_deepest": "Größte Tiefe: {depth}",
   "lakeMap_measure_undo": "Letzten Punkt entfernen",
+  "lakeMap_measure_removePoint": "Punkt {number} entfernen",
   "lakeMap_measure_clear": "Alle Punkte entfernen",
   "lakeMap_measure_section": "Tiefenquerschnitt",
   "lakeMap_measure_showSection": "Querschnitt einblenden",

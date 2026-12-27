@@ -77389,6 +77389,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get lakeMap_measure_undo => 'Quitar el último punto';
 
   @override
+  String lakeMap_measure_removePoint(int number) {
+    return 'Quitar el punto $number';
+  }
+
+  @override
   String get lakeMap_measure_clear => 'Quitar todos los puntos';
 
   @override

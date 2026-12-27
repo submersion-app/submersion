@@ -22034,6 +22034,7 @@
   "lakeMap_measure_next": "Tik op het terrein om het volgende punt te zetten",
   "lakeMap_measure_deepest": "Grootste diepte: {depth}",
   "lakeMap_measure_undo": "Laatste punt verwijderen",
+  "lakeMap_measure_removePoint": "Punt {number} verwijderen",
   "lakeMap_measure_clear": "Alle punten verwijderen",
   "lakeMap_measure_section": "Dieptedoorsnede",
   "lakeMap_measure_showSection": "Doorsnede tonen",

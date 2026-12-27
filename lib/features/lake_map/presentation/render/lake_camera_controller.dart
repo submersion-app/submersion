@@ -96,27 +96,37 @@ class LakeCameraController extends FlyCameraController {
   /// The yaw that looks north (+Z).
   static const double northYaw = math.pi;
 
-  /// Turns the view to the north where it stands, keeping its tilt.
+  /// Turns the view to the north around the spot it looks at, which stays in
+  /// the middle, keeping its tilt.
   void turnNorth() {
     final now = _pose();
     final off = (northYaw - now.yaw) % (2 * math.pi);
     if (math.min(off, 2 * math.pi - off) < 1e-3) return;
-    _fly((
-      position: now.position,
-      yaw: northYaw,
-      pitch: now.pitch,
-    ), seconds: 0.8);
+    final pivot = lookedAt;
+    _fly(
+      (
+        position: LakeFlight.circled(now.position, pivot, off),
+        yaw: northYaw,
+        pitch: now.pitch,
+      ),
+      seconds: 0.8,
+      pivot: pivot,
+    );
   }
 
   /// The camera's pose, with the direction [look] steers towards: a flight
   /// turns by differences from there.
   LakePose _pose() => (position: position, yaw: _turnYaw, pitch: _turnPitch);
 
-  void _fly(LakePose to, {double seconds = LakeFlight.usualSeconds}) {
+  void _fly(
+    LakePose to, {
+    double seconds = LakeFlight.usualSeconds,
+    vm.Vector3? pivot,
+  }) {
     final from = _pose();
     _flyingHome = false;
     _flightPose = from;
-    _flight = LakeFlight(from: from, to: to, seconds: seconds);
+    _flight = LakeFlight(from: from, to: to, seconds: seconds, pivot: pivot);
     onInput?.call();
   }
 
@@ -136,6 +146,15 @@ class LakeCameraController extends FlyCameraController {
   /// The spot of the drawn terrain under screen point [p]; null over the sky
   /// and where no terrain is drawn.
   vm.Vector3? groundUnder(Offset p) => _hit(rayThrough(p));
+
+  /// The spot at height [y] under screen point [p]; null where the view goes
+  /// the other way, or meets it only near the horizon.
+  vm.Vector3? meetsLevel(Offset p, double y) {
+    final eye = position, ray = rayThrough(p);
+    if (ray.y.abs() < 1e-4) return null;
+    final t = (y - eye.y) / ray.y;
+    return t <= 0 || t > viewDistance ? null : eye + ray * t;
+  }
 
   /// Moves the camera [distance] metres back from [target], or as far as
   /// [bounds] allow, looking at it along the current heading, at least a

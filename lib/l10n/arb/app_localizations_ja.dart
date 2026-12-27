@@ -74095,6 +74095,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get lakeMap_measure_undo => '最後の点を削除';
 
   @override
+  String lakeMap_measure_removePoint(int number) {
+    return '点 $number を削除';
+  }
+
+  @override
   String get lakeMap_measure_clear => 'すべての点を削除';
 
   @override

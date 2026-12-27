@@ -21,6 +21,11 @@ class LakeMeasure extends Equatable {
     for (final (i, p) in points.indexed) i == index ? point : p,
   ]);
 
+  LakeMeasure removeAt(int index) => LakeMeasure([
+    for (final (i, p) in points.indexed)
+      if (i != index) p,
+  ]);
+
   LakeMeasure removeLast() =>
       points.isEmpty ? this : LakeMeasure(points.sublist(0, points.length - 1));
 
@@ -63,24 +68,26 @@ class LakeProfile extends Equatable {
   /// The whole line along the terrain; null with a gap in it.
   double? get bedLength => _sum(bedSections);
 
-  /// The straight lines through the water from each point to the next.
-  double? get straightLength {
-    final at = stopElevations, level = sections;
-    return _sum([
-      for (var i = 0; i < level.length; i++)
-        if ((at[i], at[i + 1]) case (final a?, final b?))
-          _slope(level[i], b - a)
-        else
-          null,
-    ]);
+  /// How much deeper the end of each section is than its start, metres; below
+  /// zero where it is shallower.
+  List<double?> get drops {
+    final at = stopElevations;
+    return [
+      for (var i = 1; i < at.length; i++)
+        if ((at[i - 1], at[i]) case (final a?, final b?)) a - b else null,
+    ];
   }
 
-  /// How much deeper one of two points is than the other; null for more
-  /// points, where it would say little.
-  double? get heightDifference => switch (stopElevations) {
-    [final a?, final b?] => (b - a).abs(),
-    _ => null,
-  };
+  /// The straight line through the water from each point to the next.
+  List<double?> get straightSections {
+    final level = sections;
+    return [
+      for (final (i, drop) in drops.indexed)
+        drop == null ? null : _slope(level[i], drop),
+    ];
+  }
+
+  double? get straightLength => _sum(straightSections);
 
   static double _slope(double level, double rise) =>
       math.sqrt(level * level + rise * rise);

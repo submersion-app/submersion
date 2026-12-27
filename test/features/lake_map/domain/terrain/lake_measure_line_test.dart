@@ -78,7 +78,7 @@ void main() {
       ..read((x, _) => (height: bed(x), zoom: 1));
     expect(two.profile.length, closeTo(100, 1e-3));
     expect(two.profile.bedLength, closeTo(110, 0.1));
-    expect(two.profile.heightDifference, closeTo(30, 1e-6));
+    expect(two.profile.drops, [closeTo(30, 1e-6)]);
     expect(two.profile.straightLength, closeTo(104.403, 1e-2));
 
     final three = line([spot(0, 0), spot(40, 0), spot(100, 0)])
@@ -86,7 +86,11 @@ void main() {
     expect(three.profile.bedSections.first, closeTo(50, 0.05));
     expect(three.profile.bedSections.last, closeTo(60, 0.05));
     expect(three.profile.straightLength, closeTo(110, 0.05));
-    expect(three.profile.heightDifference, isNull);
+    expect(three.profile.drops, [closeTo(30, 1e-6), closeTo(0, 1e-6)]);
+    expect(three.profile.straightSections, [
+      closeTo(50, 0.05),
+      closeTo(60, 0.05),
+    ]);
   });
 
   test('a gap leaves the way along the bed unknown, there only', () {

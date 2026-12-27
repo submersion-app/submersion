@@ -22034,6 +22034,7 @@
   "lakeMap_measure_next": "Toque no terreno para definir o ponto seguinte",
   "lakeMap_measure_deepest": "Profundidade máxima: {depth}",
   "lakeMap_measure_undo": "Remover o último ponto",
+  "lakeMap_measure_removePoint": "Remover o ponto {number}",
   "lakeMap_measure_clear": "Remover todos os pontos",
   "lakeMap_measure_section": "Corte de profundidade",
   "lakeMap_measure_showSection": "Mostrar o corte",

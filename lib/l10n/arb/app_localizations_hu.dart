@@ -76862,6 +76862,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String get lakeMap_measure_undo => 'Utolsó pont eltávolítása';
 
   @override
+  String lakeMap_measure_removePoint(int number) {
+    return '$number. pont eltávolítása';
+  }
+
+  @override
   String get lakeMap_measure_clear => 'Összes pont eltávolítása';
 
   @override

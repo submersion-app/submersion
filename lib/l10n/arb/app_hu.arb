@@ -22034,6 +22034,7 @@
   "lakeMap_measure_next": "Koppints a terepre a következő pont elhelyezéséhez",
   "lakeMap_measure_deepest": "Legnagyobb mélység: {depth}",
   "lakeMap_measure_undo": "Utolsó pont eltávolítása",
+  "lakeMap_measure_removePoint": "{number}. pont eltávolítása",
   "lakeMap_measure_clear": "Összes pont eltávolítása",
   "lakeMap_measure_section": "Mélységi keresztmetszet",
   "lakeMap_measure_showSection": "Keresztmetszet megjelenítése",

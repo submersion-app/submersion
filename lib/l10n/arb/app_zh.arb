@@ -22034,6 +22034,7 @@
   "lakeMap_measure_next": "点按地形以设置下一个点",
   "lakeMap_measure_deepest": "最大深度：{depth}",
   "lakeMap_measure_undo": "移除最后一个点",
+  "lakeMap_measure_removePoint": "移除点 {number}",
   "lakeMap_measure_clear": "移除所有点",
   "lakeMap_measure_section": "深度剖面",
   "lakeMap_measure_showSection": "显示剖面",

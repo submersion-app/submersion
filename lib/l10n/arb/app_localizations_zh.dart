@@ -72477,6 +72477,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lakeMap_measure_undo => '移除最后一个点';
 
   @override
+  String lakeMap_measure_removePoint(int number) {
+    return '移除点 $number';
+  }
+
+  @override
   String get lakeMap_measure_clear => '移除所有点';
 
   @override

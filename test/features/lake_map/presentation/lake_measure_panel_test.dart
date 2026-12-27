@@ -78,8 +78,6 @@ void main() {
     await tester.pump();
     expect(find.text('Horizontal: 300 m'), findsOneWidget);
     expect(find.text('Along the bottom: 301 m'), findsOneWidget);
-    expect(find.text('Straight line: 301 m'), findsOneWidget);
-    expect(find.textContaining('Depth difference'), findsNothing);
     expect(find.text('1–2: 120 m (121 m along the bottom)'), findsOneWidget);
     expect(find.text('2–3: 180 m (181 m along the bottom)'), findsOneWidget);
     expect(find.text('Greatest depth: 30.0m'), findsOneWidget);
@@ -105,7 +103,7 @@ void main() {
     measure([0, 300]);
     await tester.pump();
     expect(find.text('Horizontal: 984 ft'), findsOneWidget);
-    expect(find.text('Depth difference: 98.4ft'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Depth difference: 98.4ft')), findsOne);
     expect(find.text('Greatest depth: 98.4ft'), findsOneWidget);
   });
 
@@ -157,6 +155,61 @@ void main() {
     expect(painter.readOut, '300 m · 30.0m');
   });
 
+  testWidgets('says how far, how deep and how long each section is', (
+    tester,
+  ) async {
+    await pump(tester);
+    measure(
+      const [0, 120, 300],
+      profile: const LakeProfile(
+        stops: [0, 120, 300],
+        samples: [
+          (distance: 0, elevation: -50),
+          (distance: 120, elevation: -80),
+          (distance: 300, elevation: -30),
+        ],
+      ),
+    );
+    await tester.pump();
+    final painter =
+        tester.widget<CustomPaint>(chart).painter! as LakeProfilePainter;
+    expect(painter.labels, [
+      (level: '120 m', straight: '124 m', drop: '↓ 30.0m'),
+      (level: '180 m', straight: '187 m', drop: '↑ 50.0m'),
+    ]);
+  });
+
+  testWidgets('the buttons are beside the distances on a phone', (
+    tester,
+  ) async {
+    for (final (scale, beside) in [(1.0, true), (2.0, false)]) {
+      await pump(tester, textScale: scale, locale: const Locale('de'));
+      measure([0, 300]);
+      await tester.pump();
+      final text = tester.getRect(find.textContaining('Horizontal'));
+      final undo = tester.getRect(find.byIcon(Icons.undo));
+      expect(undo.left > text.right, beside, reason: '$scale');
+      expect(undo.top > text.bottom, !beside, reason: '$scale');
+    }
+  });
+
+  testWidgets('a tap on a number offers to remove that point', (tester) async {
+    await pump(tester);
+    LakeSpot at(double lon) =>
+        LakeSpot(longitude: lon, latitude: 47, elevationMeters: -5);
+    tools.measure.value = LakeMeasure([at(1), at(2), at(3)]);
+    tools.profile.value = slope([0, 150, 300]);
+    await tester.pump();
+    final number = tester.getRect(chart).topCenter + const Offset(3, 8);
+    await tester.tapAt(number);
+    await tester.pumpAndSettle();
+    expect(tools.measure.value!.points, hasLength(3), reason: 'asks first');
+    expect(tools.cursor.value, 150);
+    await tester.tap(find.text('Remove point 2'));
+    await tester.pumpAndSettle();
+    expect(tools.measure.value, LakeMeasure([at(1), at(3)]));
+  });
+
   testWidgets('draws a filled triangle for two points, dashes for more', (
     tester,
   ) async {
@@ -167,7 +220,7 @@ void main() {
       ..addPolygon(const [
         Offset(1, 20),
         Offset(335, 20),
-        Offset(335, 110),
+        Offset(335, 130),
       ], true);
     expect(
       find.byKey(const ValueKey('lakeProfileChart')),
@@ -177,7 +230,7 @@ void main() {
         final box = path.getBounds();
         return box == triangle.getBounds() &&
             path.contains(const Offset(300, 30)) &&
-            !path.contains(const Offset(30, 90));
+            !path.contains(const Offset(30, 110));
       }),
     );
     // Down to the second and the third point, none for two points.
@@ -186,7 +239,7 @@ void main() {
       tester
           .widget<CustomPaint>(chart)
           .painter!
-          .paint(canvas, const Size(336, 120));
+          .paint(canvas, const Size(336, 140));
       return canvas.invocations
           .where((i) => i.invocation.memberName == #drawLine)
           .map((i) => i.invocation.positionalArguments)

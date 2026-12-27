@@ -4,6 +4,7 @@ import 'package:flutter_scene/scene.dart' show Node;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vector_math/vector_math.dart' as vm;
 
+import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_measure.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_spot.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_geometry.dart';
@@ -13,9 +14,15 @@ import 'package:submersion/features/lake_map/presentation/render/lake_measure_la
 import 'package:submersion/features/lake_map/presentation/render/lake_measure_tracker.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_pointer_input.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_scene_tools.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+
+import '../../../../helpers/test_app.dart';
 
 void main() {
   final frame = LocalFrame(9.05, 47.05);
+  final units = [
+    unitFormatterProvider.overrideWithValue(const UnitFormatter(AppSettings())),
+  ];
   late LakeSceneTools tools;
   late LakeMeasureTracker tracker;
 
@@ -102,8 +109,9 @@ void main() {
     addTearDown(onScreen.dispose);
     final moves = <Offset>[];
     await tester.pumpWidget(
-      MaterialApp(
-        home: ListView(
+      testApp(
+        overrides: units,
+        child: ListView(
           controller: scroll,
           children: [
             SizedBox(
@@ -111,6 +119,7 @@ void main() {
               child: LakeMeasureLayer(
                 onScreen: onScreen,
                 onMove: (_, to) => moves.add(to),
+                onMoveLevel: (_, _) {},
               ),
             ),
             const SizedBox(height: 2000),
@@ -125,6 +134,79 @@ void main() {
     );
     expect(moves.last.dy, closeTo(40, 1e-6));
     expect(scroll.offset, 0);
+  });
+
+  test('the level line is above the points, at the highest one', () {
+    final slope = LakeMeasureTracker(
+      frame: frame,
+      exaggeration: 2,
+      groundOf: (x, _) => (height: x < 1 ? -40 : -100, zoom: 12),
+      tools: tools,
+    );
+    addTearDown(slope.dispose);
+    final camera = LakeCameraController(
+      position: vm.Vector3(0, 100, -300),
+      yaw: LakeCameraController.northYaw,
+      pitch: -0.3,
+    )..viewportSize = const Size(400, 600);
+    tools
+      ..startMeasuring(spot(0, 0))
+      ..editMeasure((m) => m.add(spot(50, 0)));
+    slope.update(camera);
+    final shown = slope.onScreen.value;
+    expect(shown.levels.first, shown.points.first);
+    expect(shown.levels.last!.dy, lessThan(shown.points.last!.dy - 10));
+    expect(shown.profile.drops.single, closeTo(30, 1e-6));
+
+    // The handle leads back to the place it stands over.
+    final (lon, lat) = slope.placeOnLevel(camera, shown.levels.last!)!;
+    final (x, z) = frame.toLocal(lon, lat);
+    expect(x, closeTo(50, 0.01));
+    expect(z, closeTo(0, 0.01));
+    expect(slope.placeOnLevel(camera, Offset.zero), isNull, reason: 'sky');
+  });
+
+  testWidgets('the spot above a point is dragged on its own', (tester) async {
+    final onScreen = ValueNotifier(
+      const LakeMeasureOnScreen(
+        points: [Offset(100, 100), Offset(200, 300)],
+        levels: [Offset(100, 100), Offset(200, 120)],
+      ),
+    );
+    addTearDown(onScreen.dispose);
+    final moves = <(int, Offset)>[], levels = <(int, Offset)>[];
+    await tester.pumpWidget(
+      testApp(
+        overrides: units,
+        child: LakeMeasureLayer(
+          onScreen: onScreen,
+          onMove: (index, to) => moves.add((index, to)),
+          onMoveLevel: (index, to) {
+            levels.add((index, to));
+            // Its point comes along, right up to the level line.
+            onScreen.value = LakeMeasureOnScreen(
+              points: [const Offset(100, 100), to],
+              levels: [const Offset(100, 100), to],
+            );
+          },
+        ),
+      ),
+    );
+    final origin = tester.getTopLeft(find.byType(LakeMeasureLayer));
+    final drag = await tester.startGesture(origin + const Offset(200, 120));
+    for (var i = 0; i < 4; i++) {
+      await drag.moveBy(const Offset(10, 0));
+      await tester.pump();
+    }
+    await drag.up();
+    expect(levels.last, (1, const Offset(240, 120)));
+    expect(moves, isEmpty);
+    // The highest point has nothing above it: there the point itself is taken.
+    await tester.dragFrom(
+      origin + const Offset(100, 100),
+      const Offset(-30, 0),
+    );
+    expect(moves.last.$1, 0);
   });
 
   test('a part behind the camera is left out', () {
@@ -155,13 +237,15 @@ void main() {
       );
       final moves = <(int, Offset)>[];
       await tester.pumpWidget(
-        MaterialApp(
-          home: LakePointerInput(
+        testApp(
+          overrides: units,
+          child: LakePointerInput(
             key: ValueKey(kind),
             camera: camera,
             child: LakeMeasureLayer(
               onScreen: onScreen,
               onMove: (index, to) => moves.add((index, to)),
+              onMoveLevel: (_, _) {},
             ),
           ),
         ),

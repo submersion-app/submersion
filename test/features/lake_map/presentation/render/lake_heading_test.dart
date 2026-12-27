@@ -62,11 +62,14 @@ void main() {
         position: vm.Vector3(10, 200, 30),
         yaw: math.pi + 1.2,
         pitch: -0.5,
-      )..turnNorth();
+      );
+      final spot = c.lookedAt;
+      c.turnNorth();
       expect(c.flying, isTrue);
       settle(c);
       expect(c.flying, isFalse);
-      expect((c.position - vm.Vector3(10, 200, 30)).length, lessThan(1e-3));
+      expect((c.lookedAt - spot).length, lessThan(0.1), reason: 'stays');
+      expect(c.position.y, closeTo(200, 1e-3));
       expect(LakeHeading.of(c.forward).bearing, closeTo(0, 1e-3));
       expect(math.asin(c.forward.y), closeTo(-0.5, 1e-3));
     });

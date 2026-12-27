@@ -22034,6 +22034,7 @@
   "lakeMap_measure_next": "اضغط على التضاريس لتحديد النقطة التالية",
   "lakeMap_measure_deepest": "أقصى عمق: {depth}",
   "lakeMap_measure_undo": "إزالة النقطة الأخيرة",
+  "lakeMap_measure_removePoint": "إزالة النقطة {number}",
   "lakeMap_measure_clear": "إزالة كل النقاط",
   "lakeMap_measure_section": "مقطع عرضي للعمق",
   "lakeMap_measure_showSection": "إظهار المقطع العرضي",

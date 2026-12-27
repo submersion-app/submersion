@@ -119891,6 +119891,12 @@ abstract class AppLocalizations {
   /// **'Remove the last point'**
   String get lakeMap_measure_undo;
 
+  /// No description provided for @lakeMap_measure_removePoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove point {number}'**
+  String lakeMap_measure_removePoint(int number);
+
   /// No description provided for @lakeMap_measure_clear.
   ///
   /// In en, this message translates to:

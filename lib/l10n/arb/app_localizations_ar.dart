@@ -78662,6 +78662,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lakeMap_measure_undo => 'إزالة النقطة الأخيرة';
 
   @override
+  String lakeMap_measure_removePoint(int number) {
+    return 'إزالة النقطة $number';
+  }
+
+  @override
   String get lakeMap_measure_clear => 'إزالة كل النقاط';
 
   @override
