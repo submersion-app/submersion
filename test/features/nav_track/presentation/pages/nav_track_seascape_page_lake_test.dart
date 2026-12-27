@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/reckoned_path.dart';
@@ -17,6 +18,7 @@ import 'package:submersion/features/lake_map/presentation/providers/lake_map_pro
 import 'package:submersion/features/lake_map/presentation/providers/lake_scene_subject.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/site_lake_scene.dart';
 import 'package:submersion/features/nav_track/domain/entities/nav_track.dart';
+import 'package:submersion/features/nav_track/domain/entities/nav_track_point.dart';
 import 'package:submersion/features/nav_track/presentation/pages/nav_track_seascape_page.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_preview_provider.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_providers.dart';
@@ -31,13 +33,17 @@ import '../../../site_scape/presentation/site_terrain_pane_test_support.dart'
 
 const _start = GeoPoint(47.05, 9.05);
 
-NavTrack _track({String? siteId, GeoPoint? start}) => NavTrack(
+NavTrack _track({String? siteId, GeoPoint? start, int points = 3}) => NavTrack(
   id: 't1',
   siteId: siteId,
   source: NavTrackSource.seacraftEnc,
   startTime: 0,
   endTime: 60,
-  pointCount: 0,
+  pointCount: points,
+  points: [
+    for (var i = 0; i < points; i++)
+      NavTrackPoint(timestamp: i * 60, north: i * 10, east: 0, depth: 5),
+  ],
   anchorLatitude: start?.latitude,
   anchorLongitude: start?.longitude,
   createdAt: DateTime.utc(2026, 7, 28),
@@ -55,15 +61,17 @@ void main() {
     bool inLake = true,
     bool offered = true,
     bool previewing = false,
+    int points = 3,
   }) async {
     final overrides = await getBaseOverrides(lakePack: lakeManifest());
     final water = lakeWater();
-    final track = _track(siteId: siteId, start: start);
+    final track = _track(siteId: siteId, start: start, points: points);
     await tester.pumpWidget(
       testApp(
         overrides: [
           ...overrides,
           navTrackByIdProvider('t1').overrideWith((ref) async => track),
+          navTrackWithMarkersProvider('t1').overrideWith((ref) async => track),
           if (previewing)
             navTrackPreviewProvider('t1').overrideWith((ref) => track),
           siteSeascapeProvider.overrideWith(
@@ -137,6 +145,18 @@ void main() {
     );
   }
 
+  testWidgets('a page opened for an unsaved correction keeps its view when '
+      'the preview ends', (tester) async {
+    await pumpTrack(tester, previewing: true);
+    ProviderScope.containerOf(
+      tester.element(find.byType(NavTrackSeascapePage)),
+    ).read(navTrackPreviewProvider('t1').notifier).state = null;
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(LakePositionPage), findsNothing);
+    await close(tester);
+  });
+
   for (final (name, pump) in [
     ('no start point', (WidgetTester t) => pumpTrack(t, start: null)),
     (
@@ -147,6 +167,8 @@ void main() {
       'a build without the lake map',
       (WidgetTester t) => pumpTrack(t, offered: false),
     ),
+    // It has nothing to draw in the lake; the standalone view says so.
+    ('no path', (WidgetTester t) => pumpTrack(t, points: 1)),
     // The lake view reads the route from storage, not the held correction.
     (
       'an unsaved correction shown',

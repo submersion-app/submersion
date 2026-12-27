@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/providers/async_value_extensions.dart';
+import 'package:submersion/core/router/pushed_route.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_playback_context.dart';
@@ -159,8 +160,9 @@ class _LakePositionPaneState extends ConsumerState<LakePositionPane>
               automaticExaggeration: 1.0,
             ),
             onToggleChart: null,
-            onOpenLakeMap: () =>
-                context.push('/sites/lakes/${widget.water.id}'),
+            onOpenLakeMap: isAboveShell(context)
+                ? null
+                : () => context.push('/sites/lakes/${widget.water.id}'),
           ),
         ),
       ],

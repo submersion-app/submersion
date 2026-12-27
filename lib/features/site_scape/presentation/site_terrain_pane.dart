@@ -4,6 +4,7 @@ import 'package:submersion/core/providers/provider.dart';
 
 import 'package:submersion/core/constants/map_tile_config.dart';
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/router/pushed_route.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_lod.dart';
@@ -309,7 +310,7 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
                 automaticExaggeration: lake != null && !_chartMode ? 1.0 : null,
               ),
               onToggleChart: () => setState(() => _chartMode = !_chartMode),
-              onOpenLakeMap: lake == null
+              onOpenLakeMap: lake == null || isAboveShell(context)
                   ? null
                   : () => context.push(
                       '/sites/lakes/${lake.id}?site=${widget.siteId}',

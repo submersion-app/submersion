@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/async_value_extensions.dart';
+import 'package:submersion/core/router/pushed_route.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_3d/presentation/scene_overlay.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_feature.dart';
@@ -357,7 +358,7 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
           label: marker.label,
           highlighted: marker.highlighted,
           // The site itself is already open.
-          onTap: marker.highlighted
+          onTap: marker.highlighted || isAboveShell(context)
               ? null
               : () => context.push('/sites/${marker.id}'),
         );

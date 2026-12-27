@@ -33,13 +33,25 @@ import 'package:submersion/l10n/l10n_extension.dart';
 ///   `navTrackSceneProvider`'s anchor-point terrain, with no markers,
 ///   features or LOD -- there is no site record to hang those on. Not a
 ///   regression: this is the same limitation the route always had.
-class NavTrackSeascapePage extends ConsumerWidget {
+class NavTrackSeascapePage extends ConsumerStatefulWidget {
   const NavTrackSeascapePage({super.key, required this.trackId});
 
   final String trackId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<NavTrackSeascapePage> createState() =>
+      _NavTrackSeascapePageState();
+}
+
+class _NavTrackSeascapePageState extends ConsumerState<NavTrackSeascapePage> {
+  /// Whether this page showed a held correction. It keeps the standalone view
+  /// then: the preview ends as the page is popped, and another view would
+  /// start loading in a page on its way out.
+  bool _previewed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final trackId = widget.trackId;
     final trackAsync = ref.watch(navTrackByIdProvider(trackId));
     // Waits for the route to resolve rather than reading .valueOrNull before
     // routing: that would read as "no site" while still loading and start
@@ -55,9 +67,9 @@ class NavTrackSeascapePage extends ConsumerWidget {
     final siteId = trackAsync.valueOrNull?.siteId;
     // A correction held in a sitting is drawn on this route alone: the
     // site's view reads every route from storage (issue #4527).
-    final previewing = ref.watch(navTrackPreviewProvider(trackId)) != null;
+    if (ref.watch(navTrackPreviewProvider(trackId)) != null) _previewed = true;
     final standalone = _NavTrackSeascapeStandalone(trackId: trackId);
-    if (previewing) return standalone;
+    if (_previewed) return standalone;
     // No site that shows anything: the route's own start may still lie in a
     // lake of the lake pack (issue #6204).
     final atOwnStart = LakePositionPage(

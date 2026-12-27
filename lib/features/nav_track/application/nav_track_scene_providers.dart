@@ -3,6 +3,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/bathymetry/application/bathymetry_providers.dart';
 import 'package:submersion/features/bathymetry/data/bathymetry_repository.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
+import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
 import 'package:submersion/features/dive_3d/application/spatial_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_data_retention.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
@@ -12,11 +13,16 @@ import 'package:submersion/features/nav_track/presentation/providers/nav_track_p
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 /// Where a route without a site to place it at starts (issue #6204): the
-/// start point set on its alignment page. Null for a route without one.
+/// start point set on its alignment page. Null for a route without one, and
+/// for one without a path to draw there.
 final navTrackPositionProvider = FutureProvider.autoDispose
     .family<GeoPoint?, String>(
-      (ref, trackId) async =>
-          (await ref.watch(navTrackByIdProvider(trackId).future))?.anchor,
+      (ref, trackId) async => (await ref.watch(
+        siteActivePathSourceProvider((
+          pathId: trackId,
+          source: PathOverlaySource.navTrack,
+        )).future,
+      ))?.anchorPoint,
     );
 
 /// The standalone route seascape (spec
