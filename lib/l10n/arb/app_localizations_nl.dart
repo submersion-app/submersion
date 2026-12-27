@@ -76838,6 +76838,22 @@ class AppLocalizationsNl extends AppLocalizations {
       'Download een meer om het zonder verbinding in 3D te bekijken.';
 
   @override
+  String get lakeMap_offline_searchHint => 'Zoeken op meer of land';
+
+  @override
+  String get lakeMap_offline_noMatch => 'Geen meer gevonden';
+
+  @override
+  String lakeMap_offline_savedCount(int count) {
+    return '$count offline';
+  }
+
+  @override
+  String lakeMap_offline_unfinishedCount(int count) {
+    return '$count onvoltooid';
+  }
+
+  @override
   String lakeMap_offline_saved(String size) {
     return 'Offline · $size';
   }

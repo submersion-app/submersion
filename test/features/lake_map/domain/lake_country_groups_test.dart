@@ -76,4 +76,34 @@ void main() {
   test('no waters, no groups', () {
     expect(groupLakesByCountry(const [], nameOf), isEmpty);
   });
+
+  group('searchLakeGroups', () {
+    final groups = groupLakesByCountry([
+      lakeWater(id: 'ch-zurich', name: 'Zürichsee'),
+      lakeWater(id: 'ch-thun', name: 'Thunersee'),
+      lakeWater(id: 'at-atter', name: 'Attersee', country: 'AT'),
+    ], nameOf);
+
+    List<String> found(String query) => [
+      for (final g in searchLakeGroups(groups, query))
+        for (final w in g.waters) '${g.code} ${w.name}',
+    ];
+
+    test('an empty search finds everything', () {
+      expect(searchLakeGroups(groups, '  '), same(groups));
+    });
+
+    test('finds lakes by name, whatever the case and accents', () {
+      expect(found(' ZURICH '), ['CH Zürichsee']);
+    });
+
+    test('finds every lake of a country by its name', () {
+      expect(found('osterr'), ['AT Attersee']);
+      expect(found('schweiz'), ['CH Thunersee', 'CH Zürichsee']);
+    });
+
+    test('nothing found is no group', () {
+      expect(found('xyz'), isEmpty);
+    });
+  });
 }

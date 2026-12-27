@@ -119801,6 +119801,30 @@ abstract class AppLocalizations {
   /// **'Download a lake to view it in 3D without a connection.'**
   String get lakeMap_offline_hint;
 
+  /// Offline maps page, 3D lake map section: hint in the search field above the lakes; it searches the names of lakes and countries
+  ///
+  /// In en, this message translates to:
+  /// **'Search by lake or country'**
+  String get lakeMap_offline_searchHint;
+
+  /// Offline maps page, 3D lake map section: shown when the search matches no lake
+  ///
+  /// In en, this message translates to:
+  /// **'No lakes match your search'**
+  String get lakeMap_offline_noMatch;
+
+  /// Offline maps page, 3D lake map section: number of lakes of a folded country kept for offline use, below the country's name
+  ///
+  /// In en, this message translates to:
+  /// **'{count} offline'**
+  String lakeMap_offline_savedCount(int count);
+
+  /// Offline maps page, 3D lake map section: number of lakes of a folded country whose download is running or was stopped before its end, below the country's name, after the number kept offline
+  ///
+  /// In en, this message translates to:
+  /// **'{count} unfinished'**
+  String lakeMap_offline_unfinishedCount(int count);
+
   /// Offline maps page, 3D lake map section: subtitle of a lake downloaded for offline use, with its size
   ///
   /// In en, this message translates to:

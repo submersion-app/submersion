@@ -75720,6 +75720,22 @@ class AppLocalizationsHe extends AppLocalizations {
       'הורד אגם כדי לצפות בו בתלת-ממד ללא חיבור.';
 
   @override
+  String get lakeMap_offline_searchHint => 'חיפוש לפי אגם או מדינה';
+
+  @override
+  String get lakeMap_offline_noMatch => 'אין אגם תואם';
+
+  @override
+  String lakeMap_offline_savedCount(int count) {
+    return '$count לא מקוון';
+  }
+
+  @override
+  String lakeMap_offline_unfinishedCount(int count) {
+    return '$count לא הושלמו';
+  }
+
+  @override
   String lakeMap_offline_saved(String size) {
     return 'לא מקוון · $size';
   }
