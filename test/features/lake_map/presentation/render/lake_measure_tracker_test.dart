@@ -90,6 +90,26 @@ void main() {
     expect(tracker.onScreen.value, LakeMeasureOnScreen.nothing);
   });
 
+  test('the line breaks where the terrain is not loaded', () {
+    final patchy = LakeMeasureTracker(
+      frame: frame,
+      exaggeration: 1,
+      groundOf: (x, _) => x > 20 ? null : (height: -20, zoom: 12),
+      tools: tools,
+    );
+    addTearDown(patchy.dispose);
+    tools
+      ..startMeasuring(spot(0, 0))
+      ..editMeasure((m) => m.add(spot(50, 0)))
+      ..cursor.value = 40;
+    patchy.update(chart());
+    final shown = patchy.onScreen.value;
+    expect(shown.line.first, isNotNull);
+    expect(shown.line.last, isNull);
+    expect(shown.cursor, isNull);
+    expect(shown.points, everyElement(isNotNull), reason: 'still to be moved');
+  });
+
   test('a changed line and its profile belong together at once', () {
     tools.startMeasuring(spot(0, 0));
     for (var i = 1; i < 4; i++) {

@@ -131,8 +131,12 @@ class LakeMeasureTracker {
       return;
     }
     if (line.read(groundOf)) tools.profile.value = line.profile;
+    // A point keeps its handle over terrain not loaded yet; the way along the
+    // bottom breaks off there, as the cross-section does.
     Offset? at(double x, double z) =>
         camera.project(vm.Vector3(x, groundOf(x, z)?.height ?? 0, z));
+    Offset? onBed(double x, double z) =>
+        groundOf(x, z) == null ? null : at(x, z);
     final distance = tools.cursor.value;
     final cursor = distance == null ? null : line.pointAt(distance);
     final profile = tools.profile.value;
@@ -141,14 +145,14 @@ class LakeMeasureTracker {
         ? null
         : heights.reduce(math.max) * exaggeration;
     onScreen.value = LakeMeasureOnScreen(
-      line: [for (final s in line.samples) at(s.x, s.z)],
+      line: [for (final s in line.samples) onBed(s.x, s.z)],
       points: [for (final (x, z) in line.corners) at(x, z)],
       levels: [
         for (final (x, z) in line.corners)
           level == null ? null : camera.project(vm.Vector3(x, level, z)),
       ],
       profile: profile,
-      cursor: cursor == null ? null : at(cursor.$1, cursor.$2),
+      cursor: cursor == null ? null : onBed(cursor.$1, cursor.$2),
     );
   }
 
