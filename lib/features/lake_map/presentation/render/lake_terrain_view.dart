@@ -456,8 +456,11 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
     final terrain = TerrainStreamer(
       scene: scene,
       selector: selector,
-      readTile: widget.readTile,
-      rejectTile: widget.rejectTile,
+      tiles: ArchiveTileDecoder(
+        readTile: widget.readTile,
+        rejectTile: widget.rejectTile,
+        maxZoom: water.maxZoom,
+      ),
       waterLevel: water.waterLevelM,
       exaggeration: widget.exaggeration,
       look: widget.look,

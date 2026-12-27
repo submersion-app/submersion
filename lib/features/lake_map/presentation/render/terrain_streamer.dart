@@ -13,6 +13,7 @@ import 'package:submersion/features/lake_map/domain/terrain/imagery_patience.dar
 import 'package:submersion/features/lake_map/domain/terrain/imagery_tile.dart';
 import 'package:submersion/features/lake_map/domain/terrain/lake_terrain_look.dart';
 import 'package:submersion/features/lake_map/domain/terrain/terrain_lod_selector.dart';
+import 'package:submersion/features/lake_map/domain/terrain/terrain_tile_source.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_cut.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_geometry.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_mesh.dart';
@@ -139,8 +140,7 @@ class TerrainStreamer {
   TerrainStreamer({
     required this.scene,
     required this.selector,
-    required TileBytesReader readTile,
-    required TileBytesRejected rejectTile,
+    required TerrainTileSource tiles,
     required this.waterLevel,
     this.exaggeration = 1.0,
     LakeTerrainLook look = const LakeTerrainLook(),
@@ -152,11 +152,7 @@ class TerrainStreamer {
   }) : _look = look,
        _imagery = imagery,
        _maxDropped = maxDropped,
-       _tiles = ArchiveTileDecoder(
-         readTile: readTile,
-         rejectTile: rejectTile,
-         maxZoom: selector.maxZoom,
-       );
+       _tiles = tiles;
 
   /// Terrain height range of a tile with a mesh, for the selector's
   /// distance. Without it the selector would measure down to the water, and
@@ -169,7 +165,7 @@ class TerrainStreamer {
 
   final Scene scene;
   final TerrainLodSelector selector;
-  final ArchiveTileDecoder _tiles;
+  final TerrainTileSource _tiles;
 
   /// The lake's reference water level, metres above sea level (y = 0).
   final double waterLevel;
