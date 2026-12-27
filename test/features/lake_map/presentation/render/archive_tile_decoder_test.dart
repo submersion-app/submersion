@@ -39,6 +39,7 @@ void main() {
         readTile: read,
         rejectTile: (z, x, y) => cache.remove(water, z, x, y),
         maxZoom: 17,
+        roots: const [TileId(10, 0, 0)],
       );
       await expectLater(decoder.decode(id), throwsStateError);
       origin = good;
@@ -52,6 +53,7 @@ void main() {
       readTile: (z, x, y) async => x == 0 ? null : good,
       rejectTile: (z, x, y) async => rejected++,
       maxZoom: 17,
+      roots: const [TileId(10, 0, 0)],
     );
     expect(await decoder.decode(const TileId(17, 0, 0)), isNull);
     expect(await decoder.decode(const TileId(17, 1, 0)), isNotNull);
@@ -67,6 +69,7 @@ void main() {
       },
       rejectTile: (z, x, y) async {},
       maxZoom: 17,
+      roots: const [TileId(10, 0, 0)],
     );
     await decoder.decode(const TileId(17, 1, 1));
     await decoder.decode(const TileId(17, 1, 1));

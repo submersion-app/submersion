@@ -14,12 +14,18 @@ typedef TileBytesReader = Future<Uint8List?> Function(int z, int x, int y);
 typedef TileBytesRejected = Future<void> Function(int z, int x, int y);
 
 /// Reads and decodes archive tiles, keeping the finest zoom's recent ones.
-class ArchiveTileDecoder implements TerrainTileSource {
+class ArchiveTileDecoder extends TerrainTileSource {
   ArchiveTileDecoder({
     required this.readTile,
     required this.rejectTile,
     required this.maxZoom,
+    required this.roots,
   });
+
+  /// The tiles over the archive's box at its coarsest zoom. They never
+  /// change: an archive is whole from the start.
+  @override
+  final List<TileId> roots;
 
   final TileBytesReader readTile;
   final TileBytesRejected rejectTile;

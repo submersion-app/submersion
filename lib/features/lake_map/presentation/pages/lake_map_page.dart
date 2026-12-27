@@ -219,7 +219,7 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
       children: [
         LakeTerrainView(
           key: ValueKey(
-            'lakeTerrain_${water.id}_${terrain.revision}_'
+            'lakeTerrain_${terrain.id}_${terrain.revision}_'
             '$_attempt',
           ),
           terrain: terrain,

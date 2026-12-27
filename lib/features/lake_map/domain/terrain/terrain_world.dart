@@ -14,6 +14,7 @@ class TerrainWorld {
   /// Throws an [ArgumentError] for a description that cannot be drawn, in
   /// every build mode: an empty view would say nothing about why.
   TerrainWorld({
+    required this.id,
     required this.revision,
     required this.bounds,
     required this.waterLevelM,
@@ -38,9 +39,12 @@ class TerrainWorld {
     }
   }
 
+  /// Names the place: a lake of the pack, or a spot at sea. A host puts it
+  /// into the view's key, with [revision].
+  final String id;
+
   /// Names the data drawn, not the place: a new value means every tile and
-  /// the water level may differ. A host puts it into the view's key, beside
-  /// whatever names the place.
+  /// the water level may differ.
   final String revision;
 
   /// The box the terrain fills: the camera starts over it and stays inside

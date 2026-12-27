@@ -200,7 +200,7 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene>
           builder: (context, scrub, _) {
             final diver = active?.pointAt(scrub);
             return LakeTerrainView(
-              key: ValueKey('siteLake_${water.id}_${revision}_$exaggeration'),
+              key: ValueKey('siteLake_${terrain.id}_${revision}_$exaggeration'),
               terrain: terrain,
               pool: ref.read(lakeMeshPoolProvider.future),
               tilesLoading: _tilesLoading,

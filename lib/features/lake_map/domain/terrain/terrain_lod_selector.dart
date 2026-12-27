@@ -63,18 +63,43 @@ class LodSelection {
 /// the view frustum, so turning the camera on the spot loads nothing; memory
 /// is bounded by [maxLive], not by the size of the lake.
 class TerrainLodSelector {
+  /// Throws an [ArgumentError] for [roots] that cannot be drawn (see the
+  /// setter), in every build mode.
   TerrainLodSelector({
     required this.frame,
-    required this.roots,
+    required List<TileId> roots,
     required this.maxZoom,
     this.resolution = 64,
     this.pixelError = 1.0,
     this.fineLevels = 2,
     this.maxLive = 500,
-  }) : assert(roots.isNotEmpty, 'a terrain needs at least one root tile');
+  }) {
+    this.roots = roots;
+  }
 
   final LocalFrame frame;
-  final List<TileId> roots;
+
+  /// The coarsest tiles, always held. A terrain whose data arrives while it
+  /// is on screen sets them anew between selections; the tiles under a root
+  /// that went are then no longer wanted. Never empty, and all at one zoom:
+  /// the selection walks down from that zoom.
+  List<TileId> get roots => _roots;
+  late List<TileId> _roots;
+  set roots(List<TileId> value) {
+    if (identical(value, _rootsGiven)) return;
+    if (value.isEmpty) {
+      throw ArgumentError.value(value, 'roots', 'a terrain needs a root tile');
+    }
+    if (value.any((id) => id.z != value.first.z)) {
+      throw ArgumentError.value(value, 'roots', 'roots of more than one zoom');
+    }
+    _rootsGiven = value;
+    _roots = List.unmodifiable(value);
+  }
+
+  /// The list last given, so that handing the same one over every frame
+  /// costs nothing.
+  List<TileId>? _rootsGiven;
 
   /// The archive's finest zoom.
   final int maxZoom;

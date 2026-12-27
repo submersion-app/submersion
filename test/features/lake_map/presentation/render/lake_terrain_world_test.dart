@@ -25,12 +25,36 @@ void main() {
       readTile: (z, x, y) async => null,
       rejectTile: (z, x, y) async {},
     );
+    expect(terrain.id, water.id);
     expect(terrain.revision, LakePackCoverage.revisionOf(water));
     expect(terrain.bounds, water.bbox);
     expect(terrain.waterLevelM, water.waterLevelM);
     expect(terrain.rootZoom, water.minZoom);
     expect(terrain.maxZoom, water.maxZoom);
     expect(terrain.fineLevels, 2);
+  });
+
+  test('its tiles hold the roots over the lake\'s box and never change', () {
+    final water = lakeWater();
+    final tiles = lakeTerrainOf(
+      water,
+      readTile: (z, x, y) async => null,
+      rejectTile: (z, x, y) async {},
+    ).openTiles();
+    final b = water.bbox;
+    expect(
+      tiles.roots,
+      tilesCovering(b.west, b.south, b.east, b.north, water.minZoom),
+    );
+    expect(tiles.roots, isNotEmpty);
+    expect(tiles.takeChanged(), isEmpty);
+    var woken = 0;
+    tiles
+      ..onChanged = (() => woken++)
+      ..lookAt(b.west, b.south) // an archive has nothing to follow
+      ..close();
+    expect(woken, 0);
+    expect(tiles.takeChanged(), isEmpty);
   });
 
   test('its tile source reads the lake through the given reader', () async {
