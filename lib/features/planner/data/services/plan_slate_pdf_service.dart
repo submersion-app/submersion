@@ -95,6 +95,7 @@ class PlanSlateLabels {
   final String Function(String depth) decoZoneFrom;
   final String ppO2;
   final String end;
+  final String cylinderName, cylinderRole, cylinderSize, mean;
   final String cylinderStart;
   final String cylinderUsed;
   final String cylinderEnd;
@@ -144,6 +145,10 @@ class PlanSlateLabels {
     this.decoZoneFrom = _planSlateEnglishDecoZoneFrom,
     this.ppO2 = 'PO2',
     this.end = 'END',
+    this.cylinderName = 'Name',
+    this.cylinderRole = 'Role',
+    this.cylinderSize = 'Size',
+    this.mean = 'mean',
     this.cylinderStart = 'Start',
     this.cylinderUsed = 'Used',
     this.cylinderEnd = 'End',
@@ -370,6 +375,8 @@ class PlanSlatePdfService {
     await PdfFonts.instance.initialize();
     final pdf = pw.Document(theme: await PdfFonts.instance.themeFor(loc));
     final graphic = format == PlanSlatePdfFormat.graphic;
+    final pairRange =
+        plan.annotations.isEmpty && rangeTable != null && !rangeTable.isEmpty;
 
     pw.Widget section(String title, pw.Widget body) => _section(title, body);
 
@@ -409,7 +416,10 @@ class PlanSlatePdfService {
             ),
             pw.SizedBox(height: 10),
             if (profile.length > 1) ...[
-              section(labels.profile, _profileChart(profile, units, schedule)),
+              section(
+                labels.profile,
+                _profileChart(profile, units, schedule, labels),
+              ),
               pw.SizedBox(height: 6),
             ],
             _graphicSectionPair(
@@ -430,6 +440,13 @@ class PlanSlatePdfService {
                   labels,
                   graphic: graphic,
                 ),
+              )
+            else if (pairRange)
+              _graphicSectionPair(
+                labels.runtimeTable,
+                _runtimeTable(outcome, units, labels, graphic: true),
+                labels.rangeTableTts,
+                _rangeGrid(rangeTable, units, labels, graphic: true),
               )
             else
               section(
@@ -454,9 +471,11 @@ class PlanSlatePdfService {
               ],
             if (bailout != null) ...[
               pw.SizedBox(height: 6),
-              section(
-                labels.bailout,
-                _graphicBailoutSection(bailout, units, labels),
+              pw.Inseparable(
+                child: section(
+                  labels.bailout,
+                  _graphicBailoutSection(bailout, units, labels),
+                ),
               ),
             ],
             if (deviations.isNotEmpty || lostGas.isNotEmpty) ...[
@@ -473,7 +492,8 @@ class PlanSlatePdfService {
                 ),
               ),
             ],
-            if (rangeTable != null &&
+            if (!pairRange &&
+                rangeTable != null &&
                 !rangeTable.isEmpty &&
                 settings.isNotEmpty) ...[
               pw.SizedBox(height: 10),
@@ -483,17 +503,21 @@ class PlanSlatePdfService {
                 labels.plannerSettings,
                 _settingsTable(settings, graphic: graphic),
               ),
-            ] else if (rangeTable != null && !rangeTable.isEmpty) ...[
+            ] else if (!pairRange &&
+                rangeTable != null &&
+                !rangeTable.isEmpty) ...[
               pw.SizedBox(height: 10),
-              section(
-                labels.rangeTableTts,
-                _rangeGrid(rangeTable, units, labels, graphic: graphic),
+              pw.Inseparable(
+                child: section(
+                  labels.rangeTableTts,
+                  _rangeGrid(rangeTable, units, labels, graphic: graphic),
+                ),
               ),
             ] else if (settings.isNotEmpty) ...[
               pw.SizedBox(height: 10),
               section(
                 labels.plannerSettings,
-                _settingsTable(settings, graphic: graphic),
+                _splitSettings(settings, graphic: true),
               ),
             ],
           ],
@@ -555,11 +579,11 @@ class PlanSlatePdfService {
         gfHigh: gfHigh,
         graphic: false,
       ),
-      pw.SizedBox(height: 10),
+      pw.SizedBox(height: 5),
       if (profile.length > 1) ...[
         _sectionTitle(labels.profile),
-        _profileChart(profile, units, schedule),
-        pw.SizedBox(height: 10),
+        _profileChart(profile, units, schedule, labels),
+        pw.SizedBox(height: 5),
       ],
       if (bailout != null) ...[
         _printablePair(
@@ -579,25 +603,42 @@ class PlanSlatePdfService {
         _sectionTitle(labels.cylinders),
         _cylinderTable(plan, outcome, units, labels),
       ],
-      pw.SizedBox(height: 10),
-      _printablePair(
-        _printableSection(
-          labels.runtimeTable,
-          _runtimeTable(outcome, units, labels, graphic: false),
-        ),
-        _printableSection(
-          labels.gasPlan,
-          _gasTable(plan, outcome, units, labels),
-        ),
+      pw.SizedBox(height: 5),
+      pw.Row(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          pw.Expanded(
+            flex: 3,
+            child: _printableSection(
+              labels.runtimeTable,
+              _runtimeTable(outcome, units, labels, graphic: false),
+            ),
+          ),
+          pw.Expanded(
+            flex: bailout == null ? 5 : 3,
+            child: _printableSection(
+              labels.gasPlan,
+              _gasTable(plan, outcome, units, labels),
+            ),
+          ),
+          if (rangeTable != null && !rangeTable.isEmpty)
+            pw.Expanded(
+              flex: 5,
+              child: _printableSection(
+                labels.rangeTableTts,
+                _rangeGrid(rangeTable, units, labels, graphic: false),
+              ),
+            ),
+        ],
       ),
       if (plan.annotations.isNotEmpty) ...[
-        pw.SizedBox(height: 10),
+        pw.SizedBox(height: 5),
         _sectionTitle(labels.notes),
         _annotationTable(plan.annotations, units, labels, graphic: false),
       ],
       if (outcome.overhead case final overhead?)
         if (labels.overhead case final overheadLabels?) ...[
-          pw.SizedBox(height: 10),
+          pw.SizedBox(height: 5),
           _sectionTitle(overheadLabels.team),
           ...planSlateOverheadSection(
             overhead,
@@ -607,32 +648,14 @@ class PlanSlatePdfService {
           ),
         ],
       if (contingencySections.isNotEmpty) ...[
-        pw.SizedBox(height: 10),
+        pw.SizedBox(height: 5),
         _sectionTitle(labels.contingencies),
         contingencyRow,
       ],
-      if (rangeTable != null && !rangeTable.isEmpty && settings.isNotEmpty) ...[
-        pw.SizedBox(height: 10),
-        _printablePair(
-          _printableSection(
-            labels.rangeTableTts,
-            _rangeGrid(rangeTable, units, labels, graphic: false),
-          ),
-          _printableSection(
-            labels.plannerSettings,
-            _settingsTable(settings, graphic: false),
-          ),
-        ),
-      ] else if (rangeTable != null && !rangeTable.isEmpty) ...[
-        pw.SizedBox(height: 10),
-        _sectionTitle(labels.rangeTableTts),
-        _rangeGrid(rangeTable, units, labels, graphic: false),
-      ],
-      if (settings.isNotEmpty &&
-          (rangeTable == null || rangeTable.isEmpty)) ...[
-        pw.SizedBox(height: 10),
+      if (settings.isNotEmpty) ...[
+        pw.SizedBox(height: 6),
         _sectionTitle(labels.plannerSettings),
-        _settingsTable(settings, graphic: false),
+        _splitSettings(settings, graphic: false),
       ],
     ];
   }
@@ -853,7 +876,7 @@ class PlanSlatePdfService {
     UnitFormatter units,
     PlanSlateLabels labels,
   ) => pw.SizedBox(
-    width: 251,
+    width: 166,
     child: pw.Column(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
@@ -1267,7 +1290,7 @@ class PlanSlatePdfService {
       crossAxisAlignment: pw.CrossAxisAlignment.stretch,
       children: [
         pw.Container(
-          padding: const pw.EdgeInsets.fromLTRB(10, 7, 10, 7),
+          padding: const pw.EdgeInsets.fromLTRB(8, 3, 8, 3),
           decoration: pw.BoxDecoration(
             color: PdfColor.fromHex('#F4F8FC'),
             border: pw.Border.all(
@@ -1313,6 +1336,18 @@ class PlanSlatePdfService {
     ),
   );
 
+  pw.Widget _splitSettings(
+    List<PlanSlateSetting> settings, {
+    required bool graphic,
+  }) {
+    final half = (settings.length + 1) ~/ 2;
+    return _printableRow([
+      _settingsTable(settings.take(half).toList(), graphic: graphic),
+      if (settings.length > 1)
+        _settingsTable(settings.skip(half).toList(), graphic: graphic),
+    ]);
+  }
+
   pw.Widget _settingsTable(
     List<PlanSlateSetting> settings, {
     required bool graphic,
@@ -1321,9 +1356,9 @@ class PlanSlatePdfService {
       color: graphic ? PdfColors.white : null,
       padding: pw.EdgeInsets.symmetric(
         horizontal: graphic ? 4 : 2,
-        vertical: graphic ? 2 : 1,
+        vertical: 1,
       ),
-      child: pw.Text(text, style: pw.TextStyle(fontSize: graphic ? 9 : 7.5)),
+      child: pw.Text(text, style: pw.TextStyle(fontSize: graphic ? 8.5 : 7.5)),
     );
 
     return pw.Table(
@@ -1331,7 +1366,12 @@ class PlanSlatePdfService {
       tableWidth: pw.TableWidth.min,
       children: [
         for (final setting in settings)
-          pw.TableRow(children: [cell(setting.label), cell(setting.value)]),
+          pw.TableRow(
+            children: [
+              cell(setting.label.replaceAll('₂', '2')),
+              cell(setting.value.replaceAll('₂', '2')),
+            ],
+          ),
       ],
     );
   }
@@ -1364,13 +1404,13 @@ class PlanSlatePdfService {
       children: [
         pw.TableRow(
           children: [
-            cell('Name', header: true),
-            cell('Role', header: true),
-            cell('Gas', header: true),
-            cell('Size', header: true),
-            cell('Start', header: true),
-            cell('Used', header: true),
-            cell('End', header: true),
+            cell(labels.cylinderName, header: true),
+            cell(labels.cylinderRole, header: true),
+            cell(labels.gas, header: true),
+            cell(labels.cylinderSize, header: true),
+            cell(labels.cylinderStart, header: true),
+            cell(labels.cylinderUsed, header: true),
+            cell(labels.cylinderEnd, header: true),
           ],
         ),
         for (final tank in plan.tanks)
@@ -1409,9 +1449,10 @@ class PlanSlatePdfService {
     List<PlanSlateProfilePoint> profile,
     UnitFormatter units,
     List<PlanScheduleRow> schedule,
+    PlanSlateLabels labels,
   ) {
     const width = 510.0;
-    const height = 170.0;
+    const height = 134.0;
     const left = 44.0;
     const right = 12.0;
     const top = 12.0;
@@ -1444,6 +1485,21 @@ class PlanSlatePdfService {
     const plotBottom = height - bottom;
     const textStyle = pw.TextStyle(fontSize: 7, color: PdfColors.grey700);
 
+    // Keep adjacent short stops readable without covering the ascent line.
+    final stopLabels = <(ScheduleLine, double, double)>[];
+    for (final line in scheduleLines(schedule)) {
+      if (line.row.kind != PlanScheduleRowKind.stop) continue;
+      final xPos = (x(line.row.runtimeSeconds.toDouble()) + 2)
+          .clamp(left, plotRight - 42)
+          .toDouble();
+      var yPos = plotY(line.row.depthMeters) + 2;
+      for (final (_, priorX, priorY) in stopLabels) {
+        if (xPos - priorX < 42 && (yPos - priorY).abs() < 10) {
+          yPos = priorY + 10;
+        }
+      }
+      stopLabels.add((line, xPos, yPos.clamp(top, plotBottom - 10).toDouble()));
+    }
     return pw.SizedBox(
       width: width,
       height: height,
@@ -1567,20 +1623,14 @@ class PlanSlatePdfService {
               right: 4,
               top: plotY(meanDepth) - 11,
               child: pw.Text(
-                'mean ${units.formatDepth(meanDepth)}',
+                '${labels.mean} ${units.formatDepth(meanDepth)}',
                 style: textStyle,
               ),
             ),
-          for (final line in scheduleLines(
-            schedule,
-          ).where((line) => line.row.kind == PlanScheduleRowKind.stop))
+          for (final (line, xPos, yPos) in stopLabels)
             pw.Positioned(
-              left: (x(line.row.runtimeSeconds.toDouble()) - 22.0)
-                  .clamp(left, plotRight - 44.0)
-                  .toDouble(),
-              top: (plotY(line.row.depthMeters) - 18.0)
-                  .clamp(top, plotBottom - 16.0)
-                  .toDouble(),
+              left: xPos,
+              top: yPos,
               child: pw.Container(
                 padding: const pw.EdgeInsets.symmetric(
                   horizontal: 2,
@@ -1646,12 +1696,12 @@ class PlanSlatePdfService {
       color: graphic && header ? PdfColor.fromHex('#1565C0') : null,
       padding: pw.EdgeInsets.symmetric(
         horizontal: graphic ? 4 : 2,
-        vertical: graphic ? 2 : 1,
+        vertical: 1,
       ),
       child: pw.Text(
         text,
         style: pw.TextStyle(
-          fontSize: graphic ? 9 : 7.5,
+          fontSize: graphic ? 8.5 : 7.5,
           fontWeight: header ? pw.FontWeight.bold : null,
           color: graphic && header ? PdfColors.white : null,
         ),
@@ -1695,12 +1745,12 @@ class PlanSlatePdfService {
       color: graphic && header ? PdfColor.fromHex('#1565C0') : null,
       padding: pw.EdgeInsets.symmetric(
         horizontal: graphic ? 4 : 2,
-        vertical: graphic ? 2 : 1,
+        vertical: 1,
       ),
       child: pw.Text(
         text,
         style: pw.TextStyle(
-          fontSize: graphic ? 9 : 7.5,
+          fontSize: graphic ? 8.5 : 7.5,
           fontWeight: header ? pw.FontWeight.bold : null,
           color: graphic && header ? PdfColors.white : null,
         ),

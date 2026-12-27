@@ -19,6 +19,7 @@ import 'package:submersion/features/planner/domain/services/overhead/overhead_pl
 import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
 import 'package:submersion/features/planner/domain/services/range_table_service.dart';
 import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
+import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_export_files.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations_de.dart';
@@ -256,6 +257,61 @@ void main() {
     serveFakeHost('fonts.gstatic.com');
   });
 
+  test(
+    'short OC plan fits one graphic page with settings and profile',
+    () async {
+      final plan = _plan().copyWith(
+        tanks: [_airTank.copyWith(role: TankRole.backGas)],
+        segments: [
+          PlanSegment.travel(
+            id: 'down',
+            fromDepth: 0,
+            targetDepth: 12,
+            tankId: 'tank-1',
+            gasMix: _air,
+            order: 0,
+            ratePerMinute: 18,
+          ),
+          PlanSegment.hold(
+            id: 'level',
+            depth: 12,
+            durationMinutes: 20,
+            tankId: 'tank-1',
+            gasMix: _air,
+            order: 1,
+          ),
+        ],
+      );
+      final labels = planSlateLabels(AppLocalizationsEn());
+      const config = PlanEngineConfig();
+      final outcome = const PlanEngine().compute(plan);
+      final series = buildCanvasSeries(
+        plan: plan,
+        outcome: outcome,
+        config: config,
+      );
+      final bytes = await _build(
+        plan,
+        format: PlanSlatePdfFormat.graphic,
+        labels: labels,
+        profile: [
+          for (final p in series.profile)
+            PlanSlateProfilePoint(p.timeSeconds, p.depth),
+        ],
+        settings: planSlateSettings(
+          plan,
+          config,
+          const UnitFormatter(AppSettings()),
+          labels,
+        ),
+      );
+      expect(
+        RegExp(r'/Type\s*/Page\b').allMatches(String.fromCharCodes(bytes)),
+        hasLength(1),
+      );
+    },
+  );
+
   test('OC slate renders a parseable PDF with all sections', () async {
     final bytes = await _build(_plan());
     expect(bytes, isNotEmpty);
@@ -297,6 +353,11 @@ void main() {
       ],
       salinityPpt: 34.5,
     );
+    final withoutSettings = await _build(
+      plan,
+      format: PlanSlatePdfFormat.graphic,
+    );
+    expect(String.fromCharCodes(withoutSettings.take(5)), '%PDF-');
     final bytes = await _build(
       plan,
       format: PlanSlatePdfFormat.graphic,
@@ -544,22 +605,54 @@ void main() {
   test(
     'CCR trimix slate renders the resolved dual diluent/bailout role',
     () async {
-      final plan = _plan(mode: domain.PlanMode.ccr).copyWith(
+      const trimix = GasMix(o2: 18, he: 45);
+      final base = _plan(mode: domain.PlanMode.ccr);
+      final plan = base.copyWith(
+        segments: [
+          for (final segment in base.segments) segment.copyWith(gasMix: trimix),
+        ],
         tanks: [
-          _airTank.copyWith(
-            gasMix: const GasMix(o2: 18, he: 45),
-            diluentAlsoBailout: true,
-          ),
-          _bailoutTank,
+          _airTank.copyWith(gasMix: trimix, diluentAlsoBailout: true),
+          _bailoutTank.copyWith(role: TankRole.backGas),
         ],
       );
-      final bytes = await _build(
-        plan,
-        labels: planSlateLabels(AppLocalizationsDe()),
-        format: PlanSlatePdfFormat.graphic,
+      final labels = planSlateLabels(AppLocalizationsDe());
+      expect(labels.tts(labels.minutes('30')), 'TTS 30 Min.');
+      expect(labels.cylinders, 'Flaschen');
+      const config = PlanEngineConfig();
+      final outcome = const PlanEngine().compute(plan);
+      final series = buildCanvasSeries(
+        plan: plan,
+        outcome: outcome,
+        config: config,
       );
-
-      expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+      for (final format in PlanSlatePdfFormat.values) {
+        final bytes = await _build(
+          plan,
+          labels: labels,
+          format: format,
+          outcome: outcome,
+          settings: planSlateSettings(
+            plan,
+            config,
+            const UnitFormatter(AppSettings()),
+            labels,
+          ),
+          profile: [
+            for (final p in series.profile)
+              PlanSlateProfilePoint(p.timeSeconds, p.depth),
+          ],
+        );
+        expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+        final pages = RegExp(
+          r'/Type\s*/Page\b',
+        ).allMatches(String.fromCharCodes(bytes)).length;
+        expect(
+          pages,
+          inInclusiveRange(1, format == PlanSlatePdfFormat.printable ? 1 : 2),
+          reason: format.name,
+        );
+      }
     },
   );
 
