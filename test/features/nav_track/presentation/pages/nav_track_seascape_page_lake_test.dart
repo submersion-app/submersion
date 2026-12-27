@@ -79,6 +79,7 @@ void main() {
           ),
           noLake,
           lakeMapOfferedProvider.overrideWithValue(offered),
+          lakeRendererAvailableProvider.overrideWithValue(true),
           lakeAtProvider.overrideWith(
             (ref, point) async => inLake ? water : null,
           ),
