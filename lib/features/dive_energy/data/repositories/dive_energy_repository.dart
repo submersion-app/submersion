@@ -162,6 +162,15 @@ class DiveEnergyRepository {
     return row?.externalRecordId;
   }
 
+  Future<void> forgetExport(String diveId) async {
+    await (_db.delete(_db.diveEnergyExports)..where(
+          (t) =>
+              t.diveId.equals(diveId) &
+              t.destination.equals(_destinationHealthKit),
+        ))
+        .go();
+  }
+
   Future<void> recordExport({
     required String diveId,
     required String fingerprint,
@@ -205,6 +214,14 @@ class DiveEnergyRepository {
                   t.candidateKey.equals(record.candidateKey),
             ))
             .getSingleOrNull();
+    if (existing != null &&
+        existing.activeKilocalories == record.activeKilocalories &&
+        existing.inputsJson == jsonEncode(record.inputs) &&
+        existing.parametersJson == jsonEncode(record.parameters) &&
+        existing.sourceName == record.sourceName &&
+        existing.method == record.method) {
+      return;
+    }
     final now = DateTime.now().millisecondsSinceEpoch;
     final id = existing?.id ?? (record.id.isEmpty ? _uuid.v4() : record.id);
     await _db
@@ -223,7 +240,11 @@ class DiveEnergyRepository {
             sourceId: Value(record.sourceId),
             sourceName: Value(record.sourceName),
             createdAt: Value(existing?.createdAt ?? now),
-            updatedAt: Value(now),
+            updatedAt: Value(
+              existing == null || now > existing.updatedAt
+                  ? now
+                  : existing.updatedAt + 1,
+            ),
           ),
         );
   }

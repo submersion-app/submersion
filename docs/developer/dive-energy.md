@@ -45,15 +45,36 @@ References:
 When an imported Apple Health workout includes energy, it is stored as
 `imported` and is never exported again. A dive from an external workout is
 also excluded from export even if a local estimate exists. Local estimates and
-manual corrections are written as a HealthKit underwater-diving workout with
-`totalEnergyBurned` in kilocalories; HealthKit associates that value with the
-workout's active energy.
+manual corrections go through the normal iOS workout export. The native
+`HKWorkoutBuilder` adds one `activeEnergyBurned` quantity in kilocalories over
+the dive interval before finishing the workout. There is no separate calorie
+write. The workout uses the dive ID as its sync identifier and the sample uses
+`submersion.activeEnergy.<dive ID>`. A changed energy input advances the native
+sync version even when the dive row is unchanged. A failed write must not
+advance the local receipt. Cleanup is limited to Submersion's own source.
 
-Each write stores a fingerprint and the UUID returned by HealthKit. Retrying
-the same value is a no-op. If the resolved local value changes, only a
-Submersion-owned UUID may be deleted and replaced. External workout records
-are never modified. Future imported-energy methods should add another
-candidate rather than summing overlapping app/device records.
+### Acceptance check on an isolated iPhone and paired Watch
+
+1. Use a disposable profile with no personal Health data. Let Fitness sync,
+   record today's Move value, and avoid other workouts or movement during the
+   check. Create a synthetic 70 kg weight before a completed 40-minute dive
+   today with no Watch recording. In Settings → Apple Health, enable
+   **Save dives to Apple Health** and grant Workouts and Active Energy.
+2. In HealthKit query the app source and dive sync identifier. Expect one
+   underwater diving workout. Query active energy with
+   `HKQuery.predicateForObjects(from: workout)` and separately by the sample
+   sync identifier. Expect the same single UUID, interval and 220.5 kcal in
+   both queries, matching the workout total. After Watch and Fitness sync,
+   verify the Move increase once, allowing for display rounding. HealthKit
+   totals alone cannot establish Move credit.
+3. Repeat the export and verify unchanged UUIDs and no extra credit. Correct
+   the historical weight to 80 kg. Expect one replacement pair at 252 kcal
+   and no additive credit for the old pair. Repeat to check stable UUIDs.
+4. Remove the weight and check that no stale active energy remains. Restore
+   the weight, then delete the dive. Verify both records disappear and an
+   overlapping synthetic workout from a different source remains untouched.
+   Also test denial of Active Energy followed by granting access and retrying.
+   Never perform these checks against a personal Health store.
 
 The estimator interface is intentionally independent of HealthKit so future
 methods can be added for CCR oxygen use, open-circuit RMV, heart rate, or

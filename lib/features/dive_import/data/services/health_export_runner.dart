@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:submersion/features/dive_energy/data/services/dive_energy_exporter.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_import/data/repositories/health_export_record_store.dart';
 import 'package:submersion/features/dive_import/data/services/dive_export_facts.dart';
@@ -43,6 +46,7 @@ class HealthExportRunner {
     Future<bool> Function(String diverId)? diverExists,
     DiveWorkoutMapper mapper = const DiveWorkoutMapper(),
     DateTime Function()? clock,
+    this.energy,
   }) : _service = service,
        _records = records,
        _loadDive = loadDive,
@@ -55,6 +59,7 @@ class HealthExportRunner {
 
   static final _log = LoggerService.forClass(HealthExportRunner);
 
+  final DiveEnergyExporter? energy;
   final HealthExportService _service;
   final HealthExportRecordStore _records;
   final Future<Dive?> Function(String diveId) _loadDive;
@@ -85,14 +90,18 @@ class HealthExportRunner {
       final facts = await _loadFacts(diveId);
       if (facts == null) return HealthExportOutcome.failed;
       final version = facts.syncVersion;
-      if (facts.recordedByAppleWatch) return await _drop(diveId, version);
+      if (facts.recordedByAppleWatch || facts.energyRevision == 'external') {
+        return await _drop(diveId, version);
+      }
       if (diverId != null && facts.diverId != diverId) {
         return await _diverExists(diverId)
             ? await _release(diveId)
             : HealthExportOutcome.upToDate;
       }
       final record = _records.recordFor(diveId);
-      if (record != null && record.syncVersion >= version) {
+      if (record != null &&
+          record.syncVersion >= version &&
+          record.energyRevision == facts.energyRevision) {
         return HealthExportOutcome.upToDate;
       }
       if ((_records.skippedVersion(diveId) ?? -1) >= version) {
@@ -108,11 +117,34 @@ class HealthExportRunner {
       if (!allowed) {
         return HealthExportOutcome.denied;
       }
-      final uuid = await _service.saveWorkout(payload);
+      final kcal = await energy?.resolve(dive, facts.energyRevision);
+      // The native version must advance even when only local energy changed.
+      // Derive it from the last successful receipt so a failed retry reuses it.
+      final nativeVersion = record == null
+          ? version
+          : math.max(
+              version,
+              (record.workoutVersion ?? record.syncVersion) + 1,
+            );
+      final uuid = await _service.saveWorkout(
+        payload.copyWith(activeKilocalories: kcal, syncVersion: nativeVersion),
+      );
+      if (kcal != null) {
+        await energy!.repository.recordExport(
+          diveId: diveId,
+          fingerprint: '$nativeVersion',
+          activeKilocalories: kcal,
+          externalRecordId: uuid,
+        );
+      } else {
+        await energy?.repository.forgetExport(diveId);
+      }
       await _records.save(
         HealthExportRecord(
           diveId: diveId,
           workoutUuid: uuid,
+          energyRevision: facts.energyRevision,
+          workoutVersion: nativeVersion == version ? null : nativeVersion,
           syncVersion: version,
           exportedAt: _clock().toUtc(),
           diverId: facts.diverId,
@@ -143,7 +175,9 @@ class HealthExportRunner {
       final facts = await _loadFacts(diveId);
       if (facts == null) return HealthExportOutcome.failed;
       final version = facts.syncVersion;
-      if (facts.recordedByAppleWatch) return await _drop(diveId, version);
+      if (facts.recordedByAppleWatch || facts.energyRevision == 'external') {
+        return await _drop(diveId, version);
+      }
       final savedFor = record.diverId;
       if (savedFor != null &&
           facts.diverId != savedFor &&
@@ -192,6 +226,7 @@ class HealthExportRunner {
       return HealthExportOutcome.notExportable;
     }
     await _service.deleteWorkout(diveId);
+    await energy?.repository.forgetExport(diveId);
     await _records.remove(diveId);
     return HealthExportOutcome.removed;
   }
@@ -206,6 +241,7 @@ class HealthExportRunner {
     }
     if (saved) {
       await _service.deleteWorkout(diveId);
+      await energy?.repository.forgetExport(diveId);
       await _records.remove(diveId);
     }
     await _records.skip(diveId, version);

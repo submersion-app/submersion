@@ -42,6 +42,29 @@ void main() {
     expect((calls.single.arguments as Map)['diveId'], 'd1');
   });
 
+  test(
+    'sends fractional active kcal once with the original dive and series',
+    () async {
+      handle((_) async => 'owned-workout');
+      final service = HealthKitExportService(isPlatformSupported: true);
+      final withEnergy = payload.copyWith(
+        activeKilocalories: 275.6,
+        depth: const [WorkoutSample(0, 12)],
+      );
+      expect(await service.saveWorkout(withEnergy), 'owned-workout');
+      expect(calls.single.method, 'saveDive');
+      final args = calls.single.arguments as Map;
+      expect(args['activeKilocalories'], 275.6);
+      expect(args['diveId'], 'd1');
+      expect(args['syncVersion'], 5);
+      expect((args['depth'] as Map)['values'], [12.0]);
+      expect(
+        payload.toChannelArguments(),
+        isNot(contains('activeKilocalories')),
+      );
+    },
+  );
+
   test('turns a platform error into a HealthExportException', () async {
     handle((_) async => throw PlatformException(code: 'notAuthorized'));
 

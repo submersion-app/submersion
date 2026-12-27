@@ -39,7 +39,8 @@ import UIKit
 /// nothing to save to and the channel reports Health unavailable. If
 /// HealthKit will not let this app share depth or water temperature, the
 /// workout is saved with the series it may share.
-/// Nothing is written for energy burned: a dive has no honest figure for it.
+/// Optional activeKilocalories is one interval sample on this builder,
+/// never a standalone workout or a second write of the workout total.
 class HealthExportHandler: NSObject {
     private let channel: FlutterMethodChannel
     private lazy var store = HKHealthStore()
@@ -95,6 +96,8 @@ class HealthExportHandler: NSObject {
         return false
     }
 
+    private static let energyType = HKQuantityType.quantityType(forIdentifier: .activeEnergyBurned)!
+
     private static var heartRateType: HKQuantityType? {
         HKQuantityType.quantityType(forIdentifier: .heartRate)
     }
@@ -115,7 +118,7 @@ class HealthExportHandler: NSObject {
 
     /// Always shareable by any app with the HealthKit entitlement.
     private static var coreShareTypes: Set<HKSampleType> {
-        var types: Set<HKSampleType> = [workoutType]
+        var types: Set<HKSampleType> = [workoutType, energyType]
         if let heartRate = heartRateType { types.insert(heartRate) }
         return types
     }
@@ -127,7 +130,7 @@ class HealthExportHandler: NSObject {
 
     /// Every series type a dive's workout may carry, for deleting them.
     private static var seriesTypes: [HKQuantityType] {
-        [depthType, temperatureType, heartRateType].compactMap { $0 }
+        [depthType, temperatureType, heartRateType, energyType].compactMap { $0 }
     }
 
     // MARK: - Authorization
@@ -216,6 +219,11 @@ class HealthExportHandler: NSObject {
                 return
             }
 
+            if !canShare(Self.energyType),
+               existing.contains(where: { seriesTypes(of: $0).contains(Self.energyType) }) {
+                throw Self.seriesNotDeleted
+            }
+
             // A workout of this version is already there when an earlier
             // save could not delete the workouts it replaced: keep it, and
             // only try those deletes again.
@@ -230,7 +238,12 @@ class HealthExportHandler: NSObject {
             // Saved: only now do the earlier workouts go. If Health will not
             // delete them yet, the save fails, so the dive keeps its earlier
             // record and the next sweep tries again.
-            try await delete(existing.filter { $0.uuid != workout.uuid })
+            // Sync replacement can remove the old workout immediately. Keep
+            // cleaning its series, but never delete an already-removed UUID.
+            try await delete(existing.filter { $0.uuid != workout.uuid }, diveId: diveId)
+            if args["activeKilocalories"] == nil {
+                try await removeEnergy(diveId)
+            }
             reply(result, workout.uuid.uuidString)
         } catch {
             reply(result, Self.error(Self.code(for: error), error.localizedDescription))
@@ -252,6 +265,15 @@ class HealthExportHandler: NSObject {
         do {
             try await call { builder.beginCollection(withStart: start, completion: $0) }
             var written: [String] = []
+            if let kcal = args["activeKilocalories"] as? NSNumber {
+                guard canShare(Self.energyType) else { throw HKError(.errorAuthorizationDenied) }
+                guard let energy = Self.energySample(kcal.doubleValue, start: start, end: end,
+                                                    diveId: diveId, version: syncVersion)
+                else { throw Self.failure }
+                // A failed add must not advance the export receipt.
+                try await call { builder.add([energy], completion: $0) }
+                written.append(Self.energyType.identifier)
+            }
             for (type, unit, key) in seriesSpecs() {
                 let samples = Self.samples(
                     args[key], type: type, unit: unit, start: start, end: end)
@@ -289,6 +311,23 @@ class HealthExportHandler: NSObject {
             builder.discardWorkout()
             throw error
         }
+    }
+
+    private static func energyID(_ diveId: String) -> String {
+        "submersion.activeEnergy." + diveId
+    }
+
+    static func energySample(_ kcal: Double, start: Date, end: Date,
+                             diveId: String, version: Int64) -> HKQuantitySample? {
+        guard kcal.isFinite, kcal > 0, end > start else { return nil }
+        // HealthKit can replace the workout before we delete its old series.
+        // Give the energy sample its own stable identity across retries.
+        return HKQuantitySample(
+            type: energyType, quantity: HKQuantity(unit: .kilocalorie(), doubleValue: kcal),
+            start: start, end: end, metadata: [
+                HKMetadataKeySyncIdentifier: energyID(diveId),
+                HKMetadataKeySyncVersion: NSNumber(value: version),
+            ])
     }
 
     private func seriesSpecs() -> [(HKQuantityType, HKUnit, String)] {
@@ -336,7 +375,8 @@ class HealthExportHandler: NSObject {
         }
         do {
             let existing = try await ownWorkouts(diveId: diveId)
-            try await delete(existing)
+            try await delete(existing, diveId: diveId)
+            try await removeEnergy(diveId)
             reply(result, !existing.isEmpty)
         } catch {
             reply(result, Self.error(Self.code(for: error), error.localizedDescription))
@@ -373,7 +413,7 @@ class HealthExportHandler: NSObject {
     /// all be deleted (one fails, or sharing one was since withdrawn) is kept,
     /// and this throws, so the dive's record stays and a later run tries
     /// again rather than leaving the series behind unassociated.
-    private func delete(_ workouts: [HKWorkout]) async throws {
+    private func delete(_ workouts: [HKWorkout], diveId: String) async throws {
         guard !workouts.isEmpty else { return }
         for workout in workouts {
             for type in seriesTypes(of: workout) {
@@ -382,7 +422,10 @@ class HealthExportHandler: NSObject {
                     try await callCounting {
                         self.store.deleteObjects(
                             of: type,
-                            predicate: HKQuery.predicateForObjects(from: workout),
+                            predicate: NSCompoundPredicate(andPredicateWithSubpredicates: [
+                                HKQuery.predicateForObjects(from: workout),
+                                HKQuery.predicateForObjects(from: HKSource.default()),
+                            ]),
                             withCompletion: $0)
                     }
                 } catch let error as HKError where error.code == .errorNoData {
@@ -391,7 +434,29 @@ class HealthExportHandler: NSObject {
                 }
             }
         }
-        try await call { store.delete(workouts, withCompletion: $0) }
+        let ids = Set(workouts.map { $0.uuid })
+        let remaining = try await ownWorkouts(diveId: diveId).filter { ids.contains($0.uuid) }
+        if !remaining.isEmpty {
+            try await call { store.delete(remaining, withCompletion: $0) }
+        }
+    }
+
+    // HealthKit may leave quantities behind without the replaced workout.
+    // Never match on the time interval: a Watch may have recorded it too.
+    private func removeEnergy(_ diveId: String) async throws {
+        guard canShare(Self.energyType) else { return }
+        let predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
+            HKQuery.predicateForObjects(from: HKSource.default()),
+            HKQuery.predicateForObjects(withMetadataKey: HKMetadataKeySyncIdentifier,
+                                        allowedValues: [Self.energyID(diveId)]),
+        ])
+        do {
+            try await callCounting {
+                store.deleteObjects(of: Self.energyType, predicate: predicate, withCompletion: $0)
+            }
+        } catch let error as HKError where error.code == .errorNoData {
+            // Already removed with the associated series.
+        }
     }
 
     /// The series [workout] was saved with, as its metadata lists them. A

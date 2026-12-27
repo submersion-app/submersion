@@ -28,6 +28,7 @@ class WorkoutPayload extends Equatable {
     required this.start,
     required this.end,
     required this.syncVersion,
+    this.activeKilocalories,
     this.depth = const [],
     this.temperature = const [],
     this.heartRate = const [],
@@ -45,6 +46,7 @@ class WorkoutPayload extends Equatable {
   /// with a lower version is the one that gets replaced.
   final int syncVersion;
 
+  final double? activeKilocalories;
   final List<WorkoutSample> depth;
   final List<WorkoutSample> temperature;
   final List<WorkoutSample> heartRate;
@@ -54,6 +56,7 @@ class WorkoutPayload extends Equatable {
     DateTime? start,
     DateTime? end,
     int? syncVersion,
+    double? activeKilocalories,
     List<WorkoutSample>? depth,
     List<WorkoutSample>? temperature,
     List<WorkoutSample>? heartRate,
@@ -62,6 +65,7 @@ class WorkoutPayload extends Equatable {
     start: start ?? this.start,
     end: end ?? this.end,
     syncVersion: syncVersion ?? this.syncVersion,
+    activeKilocalories: activeKilocalories ?? this.activeKilocalories,
     depth: depth ?? this.depth,
     temperature: temperature ?? this.temperature,
     heartRate: heartRate ?? this.heartRate,
@@ -75,6 +79,7 @@ class WorkoutPayload extends Equatable {
     'start': start.millisecondsSinceEpoch,
     'end': end.millisecondsSinceEpoch,
     'syncVersion': syncVersion,
+    'activeKilocalories': ?activeKilocalories,
     'depth': _columns(depth),
     'temperature': _columns(temperature),
     'heartRate': _columns(heartRate),
@@ -91,6 +96,7 @@ class WorkoutPayload extends Equatable {
     start,
     end,
     syncVersion,
+    activeKilocalories,
     depth,
     temperature,
     heartRate,

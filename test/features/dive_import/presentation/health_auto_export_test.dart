@@ -72,6 +72,55 @@ void main() {
         );
   }
 
+  test(
+    'backfill replaces one workout when historical weight changes',
+    () async {
+      final service = FakeHealthExportService();
+      final c = await container(service: service);
+      final at = DateTime.utc(2024, 6, 2);
+      await addDive('d', at);
+      await c
+          .read(healthSettingsProvider.notifier)
+          .enableExport('a', since: DateTime.utc(2024, 6));
+      Future<void> weight(double kg, int version) async {
+        await db
+            .into(db.diverWeightEntries)
+            .insertOnConflictUpdate(
+              DiverWeightEntriesCompanion.insert(
+                id: 'w',
+                diverId: 'a',
+                measuredAt: at.millisecondsSinceEpoch - 1,
+                weightKg: kg,
+                createdAt: 1,
+                updatedAt: version,
+              ),
+            );
+      }
+
+      await weight(70, 1);
+      expect((await runHealthAutoExport(c))?.saved, 1);
+      final first = service.workouts.values.single;
+      expect(first.activeKilocalories, closeTo(220.5, 0.001));
+      expect((await runHealthAutoExport(c))?.saved, 0);
+      await weight(80, 2);
+      expect((await runHealthAutoExport(c))?.saved, 1);
+      expect(
+        service.workouts.values.single.activeKilocalories,
+        closeTo(252, 0.001),
+      );
+      expect(
+        service.workouts.values.single.syncVersion,
+        greaterThan(first.syncVersion),
+      );
+      expect((await runHealthAutoExport(c))?.saved, 0);
+      expect(service.saveCalls, ['d', 'd']);
+      await db.delete(db.diverWeightEntries).go();
+      expect((await runHealthAutoExport(c))?.saved, 1);
+      expect(service.workouts.values.single.activeKilocalories, isNull);
+      expect((await runHealthAutoExport(c))?.saved, 0);
+    },
+  );
+
   test('does nothing off iOS', () async {
     final c = await container();
 

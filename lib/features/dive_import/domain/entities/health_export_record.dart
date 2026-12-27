@@ -14,6 +14,8 @@ class HealthExportRecord extends Equatable {
     required this.syncVersion,
     required this.exportedAt,
     this.diverId,
+    this.energyRevision,
+    this.workoutVersion,
   });
 
   final String diveId;
@@ -21,6 +23,10 @@ class HealthExportRecord extends Equatable {
 
   /// The dive's version when it was saved (see `healthExportRowVersion`).
   final int syncVersion;
+  // Track local revisions separately so an energy-only replacement cannot
+  // mask a later edit to the dive or site on another device.
+  final String? energyRevision;
+  final int? workoutVersion;
   final DateTime exportedAt;
 
   /// The diver the dive belonged to when it was saved, so a sweep with the
@@ -40,6 +46,8 @@ class HealthExportRecord extends Equatable {
     syncVersion: syncVersion ?? this.syncVersion,
     exportedAt: exportedAt ?? this.exportedAt,
     diverId: diverId ?? this.diverId,
+    energyRevision: energyRevision,
+    workoutVersion: workoutVersion,
   );
 
   Map<String, Object> toJson() => {
@@ -47,6 +55,8 @@ class HealthExportRecord extends Equatable {
     'syncVersion': syncVersion,
     'exportedAt': exportedAt.millisecondsSinceEpoch,
     'diverId': ?diverId,
+    'energyRevision': ?energyRevision,
+    'workoutVersion': ?workoutVersion,
   };
 
   /// Null for an entry this build cannot read.
@@ -56,6 +66,8 @@ class HealthExportRecord extends Equatable {
     final version = json['syncVersion'];
     final at = json['exportedAt'];
     final diver = json['diverId'];
+    final revision = json['energyRevision'];
+    final nativeVersion = json['workoutVersion'];
     if (uuid is! String || version is! int || at is! int) return null;
     return HealthExportRecord(
       diveId: diveId,
@@ -63,6 +75,8 @@ class HealthExportRecord extends Equatable {
       syncVersion: version,
       exportedAt: DateTime.fromMillisecondsSinceEpoch(at, isUtc: true),
       diverId: diver is String ? diver : null,
+      energyRevision: revision is String ? revision : null,
+      workoutVersion: nativeVersion is int ? nativeVersion : null,
     );
   }
 
@@ -73,5 +87,7 @@ class HealthExportRecord extends Equatable {
     syncVersion,
     exportedAt,
     diverId,
+    energyRevision,
+    workoutVersion,
   ];
 }

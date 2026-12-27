@@ -1,6 +1,8 @@
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/features/dive_energy/data/repositories/dive_energy_repository.dart';
+import 'package:submersion/features/dive_energy/data/services/dive_energy_exporter.dart';
 import 'package:submersion/features/dive_import/data/repositories/health_export_record_store.dart';
 import 'package:submersion/features/dive_import/data/services/dive_export_facts.dart';
 import 'package:submersion/features/dive_import/data/services/health_export_runner.dart';
@@ -28,6 +30,7 @@ final healthExportRunnerProvider = Provider<HealthExportRunner?>((ref) {
   final dives = ref.watch(diveRepositoryProvider);
   return HealthExportRunner(
     service: service,
+    energy: DiveEnergyExporter(DiveEnergyRepository()),
     records: ref.watch(healthExportRecordStoreProvider),
     loadDive: dives.getDiveById,
     loadFacts: (id) =>

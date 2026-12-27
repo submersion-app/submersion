@@ -1,3 +1,8 @@
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:submersion/features/dive_import/data/repositories/health_export_record_store.dart';
+import 'package:submersion/features/dive_import/data/services/dive_export_facts.dart';
+import 'package:submersion/features/dive_import/data/services/health_export_runner.dart';
+import '../../../dive_import/fakes/fake_health_export_service.dart';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart' hide Dive;
@@ -10,10 +15,26 @@ import '../../../../helpers/test_database.dart';
 void main() {
   late AppDatabase db;
   late DiveEnergyRepository repository;
+  late FakeHealthExportService health;
+  late HealthExportRunner runner;
+  Future<HealthExportOutcome> export() => runner.exportDive('dive-1');
 
   setUp(() async {
     db = await setUpTestDatabase();
     repository = DiveEnergyRepository(db);
+    SharedPreferences.setMockInitialValues({});
+    health = FakeHealthExportService();
+    runner = HealthExportRunner(
+      service: health,
+      records: HealthExportRecordStore(await SharedPreferences.getInstance()),
+      loadDive: (id) async => Dive(
+        id: id,
+        dateTime: DateTime.utc(2026, 1, 1, 9),
+        runtime: const Duration(hours: 1),
+      ),
+      loadFacts: (id) => readDiveExportFacts(db, id),
+      energy: DiveEnergyExporter(repository),
+    );
     final now = DateTime.now().millisecondsSinceEpoch;
     await db
         .into(db.dives)
@@ -92,36 +113,77 @@ void main() {
       inputs: const {},
       parameters: const {},
     );
-    final sink = _FakeSink();
-    final exporter = DiveEnergyExporter(energy: repository, sink: sink);
-    final dive = Dive(
-      id: 'dive-1',
-      dateTime: DateTime(2026, 1, 1, 9),
-      entryTime: DateTime(2026, 1, 1, 9),
-      exitTime: DateTime(2026, 1, 1, 10),
-      runtime: const Duration(hours: 1),
-    );
-
-    expect(
-      (await exporter.export(dive)).status,
-      DiveEnergyExportStatus.exported,
-    );
-    expect(
-      (await exporter.export(dive)).status,
-      DiveEnergyExportStatus.alreadyCurrent,
-    );
-    expect(sink.writes, 1);
-
+    expect(await export(), HealthExportOutcome.saved);
+    final first = health.workouts['dive-1']!;
+    expect(first.activeKilocalories, 300);
+    expect(await export(), HealthExportOutcome.upToDate);
+    expect(health.saveCalls, hasLength(1));
+    final receipt = await repository.exportedExternalRecordId('dive-1');
+    expect(receipt, 'workout-dive-1-${first.syncVersion}');
     await repository.setManualOverride(
       diveId: 'dive-1',
       activeKilocalories: 320,
     );
+    health.failures['dive-1'] = 'saveFailed';
+    expect(await export(), HealthExportOutcome.failed);
+    expect(health.workouts['dive-1'], first);
+    expect(await repository.exportedExternalRecordId('dive-1'), receipt);
+    health.failures.clear();
+    expect(await export(), HealthExportOutcome.saved);
+    final second = health.workouts.values.single;
+    expect(second.syncVersion, greaterThan(first.syncVersion));
+    expect(second.activeKilocalories, 320);
     expect(
-      (await exporter.export(dive)).status,
-      DiveEnergyExportStatus.exported,
+      await repository.exportedFingerprint('dive-1'),
+      '${second.syncVersion}',
     );
-    expect(sink.deletes, ['healthkit-1']);
-    expect(sink.writes, 2);
+    await repository.clearManualOverride('dive-1');
+    expect(await export(), HealthExportOutcome.saved);
+    expect(health.workouts.values.single.activeKilocalories, 300);
+    await repository.upsertMeasured(
+      diveId: 'dive-1',
+      activeKilocalories: 280,
+      sourceId: 'foreign',
+      sourceName: 'watch',
+    );
+    expect(await export(), HealthExportOutcome.removed);
+    expect(health.deleteCalls, ['dive-1']);
+    expect(await repository.exportedExternalRecordId('dive-1'), isNull);
+  });
+
+  test('unchanged correction keeps receipt until ownership changes', () async {
+    Future<void> correct() =>
+        repository.setManualOverride(diveId: 'dive-1', activeKilocalories: 200);
+    await correct();
+    expect(await export(), HealthExportOutcome.saved);
+    await correct();
+    expect(await export(), HealthExportOutcome.upToDate);
+    expect(
+      await runner.exportDive('dive-1', diverId: 'other'),
+      HealthExportOutcome.removed,
+    );
+    expect(await repository.exportedExternalRecordId('dive-1'), isNull);
+    expect(health.workouts, isEmpty);
+  });
+
+  test('a clock rollback cannot hide a changed manual value', () async {
+    await repository.setManualOverride(
+      diveId: 'dive-1',
+      activeKilocalories: 200,
+    );
+    final future = DateTime.now()
+        .add(const Duration(days: 1))
+        .millisecondsSinceEpoch;
+    await db
+        .update(db.diveEnergyRecords)
+        .write(DiveEnergyRecordsCompanion(updatedAt: Value(future)));
+    expect(await export(), HealthExportOutcome.saved);
+    await repository.setManualOverride(
+      diveId: 'dive-1',
+      activeKilocalories: 250,
+    );
+    expect(await export(), HealthExportOutcome.saved);
+    expect(health.workouts.values.single.activeKilocalories, 250);
   });
 
   test('external provenance is not exported a second time', () async {
@@ -131,14 +193,9 @@ void main() {
       sourceId: 'external-workout',
       sourceName: 'Apple Watch',
     );
-    final sink = _FakeSink();
-    final result = await DiveEnergyExporter(
-      energy: repository,
-      sink: sink,
-    ).export(Dive(id: 'dive-1', dateTime: DateTime(2026, 1, 1)));
-
-    expect(result.status, DiveEnergyExportStatus.skippedExternal);
-    expect(sink.writes, 0);
+    expect(await export(), HealthExportOutcome.notExportable);
+    expect(health.saveCalls, isEmpty);
+    expect(health.deleteCalls, isEmpty);
   });
 
   test('manual correction does not duplicate an external workout', () async {
@@ -152,14 +209,9 @@ void main() {
       diveId: 'dive-1',
       activeKilocalories: 300,
     );
-    final sink = _FakeSink();
-    final result = await DiveEnergyExporter(
-      energy: repository,
-      sink: sink,
-    ).export(Dive(id: 'dive-1', dateTime: DateTime(2026, 1, 1)));
-
-    expect(result.status, DiveEnergyExportStatus.skippedExternal);
-    expect(sink.writes, 0);
+    expect(await export(), HealthExportOutcome.notExportable);
+    expect(health.saveCalls, isEmpty);
+    expect(health.deleteCalls, isEmpty);
   });
 
   test('measured and manual candidates can be cleared and inspected', () async {
@@ -216,25 +268,4 @@ void main() {
       throwsArgumentError,
     );
   });
-}
-
-class _FakeSink implements DiveEnergyExportSink {
-  int writes = 0;
-  final List<String> deletes = [];
-
-  @override
-  Future<String?> writeDiveEnergyWorkout({
-    required DateTime start,
-    required DateTime end,
-    required double activeKilocalories,
-  }) async {
-    writes++;
-    return 'healthkit-$writes';
-  }
-
-  @override
-  Future<bool> deleteOwnedDiveEnergyWorkout(String uuid) async {
-    deletes.add(uuid);
-    return true;
-  }
 }

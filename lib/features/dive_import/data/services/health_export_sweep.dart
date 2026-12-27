@@ -113,7 +113,10 @@ class HealthExportSweep {
     final candidateIds = {for (final c in candidates) c.id};
     final due = [
       for (final c in candidates)
-        if (_isDue(c)) c.id,
+        if (_isDue(c) ||
+            savedFacts[c.id]?.energyRevision !=
+                _records.recordFor(c.id)?.energyRevision)
+          c.id,
       // Saved dives no longer listed that changed since they were saved:
       // each is checked, and its workout deleted if Health must no longer
       // hold it, as for a dive now another diver's.
@@ -192,6 +195,7 @@ class HealthExportSweep {
     final owner = diverId ?? record.diverId;
     return facts.syncVersion > record.syncVersion ||
         facts.recordedByAppleWatch ||
+        facts.energyRevision == 'external' ||
         (owner != null && facts.diverId != owner);
   }
 

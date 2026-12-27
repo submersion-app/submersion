@@ -10,6 +10,7 @@ class DiveExportFacts {
     required this.syncVersion,
     required this.recordedByAppleWatch,
     this.diverId,
+    this.energyRevision,
   });
 
   /// The later of the dive's and its site's versions (see
@@ -22,6 +23,9 @@ class DiveExportFacts {
 
   /// The diver the dive belongs to, if any.
   final String? diverId;
+
+  /// Local input revisions only. Never store weight or kcal in preferences.
+  final String? energyRevision;
 }
 
 /// [DiveExportFacts] for [diveId], or null when the dive is gone.
@@ -42,7 +46,20 @@ Future<Map<String, DiveExportFacts>> readDiveExportFactsFor(
     final rows = await db
         .customSelect(
           'SELECT d.id AS id, $healthExportVersionColumns, '
-          '$appleWatchRecordedSql AS watch, d.diver_id AS diver_id '
+          '''$appleWatchRecordedSql AS watch, d.diver_id AS diver_id,
+          CASE
+            WHEN EXISTS (SELECT 1 FROM dive_energy_records e WHERE e.dive_id=d.id
+              AND e.provenance IN ('imported','measured')) THEN 'external'
+            ELSE COALESCE(
+              (SELECT 'manual:' || e.updated_at FROM dive_energy_records e
+                WHERE e.dive_id=d.id AND e.provenance='manual'),
+              (SELECT 'weight:' || w.id || ':' || w.updated_at FROM diver_weight_entries w
+                WHERE w.diver_id=d.diver_id AND w.measured_at <= COALESCE(d.entry_time,d.dive_date_time)
+                ORDER BY w.measured_at DESC LIMIT 1),
+              (SELECT 'estimate:' || MAX(e.updated_at) FROM dive_energy_records e
+                WHERE e.dive_id=d.id AND e.provenance='estimated')
+            )
+          END AS energy_revision '''
           'FROM dives d $healthExportSiteJoin WHERE d.id IN ($marks)',
           variables: [
             ...appleWatchVariables,
@@ -50,6 +67,8 @@ Future<Map<String, DiveExportFacts>> readDiveExportFactsFor(
           ],
           readsFrom: {
             db.dives,
+            db.diveEnergyRecords,
+            db.diverWeightEntries,
             db.diveSites,
             db.diveComputers,
             db.diveDataSources,
@@ -62,6 +81,7 @@ Future<Map<String, DiveExportFacts>> readDiveExportFactsFor(
           syncVersion: readHealthExportVersion(row),
           recordedByAppleWatch: row.read<bool>('watch'),
           diverId: row.readNullable<String>('diver_id'),
+          energyRevision: row.readNullable<String>('energy_revision'),
         ),
     });
   }

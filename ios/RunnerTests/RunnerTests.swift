@@ -1,4 +1,5 @@
 @testable import Runner
+import HealthKit
 import UIKit
 import XCTest
 
@@ -103,5 +104,26 @@ class BookmarkFactsTests: XCTestCase {
       let facts = BookmarkFacts.details(of: error, blob: Data())
       XCTAssertEqual(facts["posixCode"] as? Int, Int(EACCES))
     }
+  }
+}
+
+final class DiveEnergySampleTests: XCTestCase {
+  func testActiveEnergyUsesTheWholeDiveAndStableIdentity() throws {
+    let start = Date(timeIntervalSince1970: 1700000000)
+    let end = start.addingTimeInterval(2400)
+    func sample(_ value: Double, _ version: Int64) -> HKQuantitySample? {
+      HealthExportHandler.energySample(value, start: start, end: end, diveId: "fixture", version: version)
+    }
+    let first = try XCTUnwrap(sample(275.6, 1))
+    let next = try XCTUnwrap(sample(310, 2))
+    XCTAssertEqual(first.quantityType.identifier, HKQuantityTypeIdentifier.activeEnergyBurned.rawValue)
+    XCTAssertEqual(first.quantity.doubleValue(for: .kilocalorie()), 275.6, accuracy: 0.001)
+    XCTAssertEqual(first.startDate, start)
+    XCTAssertEqual(first.endDate, end)
+    XCTAssertEqual(first.metadata?[HKMetadataKeySyncIdentifier] as? String, "submersion.activeEnergy.fixture")
+    XCTAssertEqual(next.metadata?[HKMetadataKeySyncIdentifier] as? String, "submersion.activeEnergy.fixture")
+    XCTAssertEqual(next.metadata?[HKMetadataKeySyncVersion] as? NSNumber, 2)
+    for bad in [0.0, -1.0, .nan, .infinity] { XCTAssertNil(sample(bad, 1)) }
+    XCTAssertNil(HealthExportHandler.energySample(1, start: end, end: start, diveId: "fixture", version: 1))
   }
 }

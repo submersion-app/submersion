@@ -27,6 +27,8 @@ void main() {
       syncVersion: 1,
       exportedAt: DateTime.utc(2024),
       diverId: 'ann',
+      energyRevision: 'weight:w:2',
+      workoutVersion: 3,
     );
 
     expect(HealthExportRecord.fromJson('d1', record.toJson()), record);
