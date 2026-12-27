@@ -4,6 +4,9 @@ part of 'equipment_detail_page.dart';
 /// name (issue #6209); narrower, under it.
 const double _headerFiguresBesideMinWidth = 720;
 
+/// The most of the header's width the figures take beside the name.
+const double _headerFiguresMaxShare = 0.6;
+
 /// The gear item page's read sections, each a card that the editing host
 /// frames (issue #4527, phase 3, plan 6).
 extension _EquipmentDetailSections on _EquipmentDetailContent {
@@ -115,10 +118,14 @@ extension _EquipmentDetailSections on _EquipmentDetailContent {
                 ],
               ),
             ),
-            // Half the row at most, so a long name keeps its room.
+            // A share of the row at most, so a long name keeps its room:
+            // enough for four ordinary figures on one line where the header
+            // is at its narrowest for this.
             if (beside)
               ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: width / 2),
+                constraints: BoxConstraints(
+                  maxWidth: width * _headerFiguresMaxShare,
+                ),
                 child: figures,
               ),
           ],

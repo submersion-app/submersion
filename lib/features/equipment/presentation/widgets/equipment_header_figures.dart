@@ -169,28 +169,33 @@ class _FigureTile extends StatelessWidget {
       color: onTap == null ? null : colors.primary,
     );
 
-    final body = Column(
-      mainAxisSize: MainAxisSize.min,
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Flexible(child: Text(value, style: valueStyle)),
-            if (onTap != null) ...[
-              const SizedBox(width: Spacing.s4),
-              Icon(Icons.chevron_right, size: 18, color: colors.primary),
+    // One height for every tile, a button's: a figure that opens a list
+    // and one that does not sit on the same lines.
+    final body = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: Spacing.s48),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(child: Text(value, style: valueStyle)),
+              if (onTap != null) ...[
+                const SizedBox(width: Spacing.s4),
+                Icon(Icons.chevron_right, size: 18, color: colors.primary),
+              ],
             ],
-          ],
-        ),
-        Text(
-          label,
-          style: theme.textTheme.labelMedium?.copyWith(
-            color: colors.onSurfaceVariant,
           ),
-        ),
-      ],
+          Text(
+            label,
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
     );
 
     if (onTap == null) return body;
@@ -203,12 +208,7 @@ class _FigureTile extends StatelessWidget {
           button: true,
           label: semanticsLabel,
           value: semanticsValue,
-          child: ExcludeSemantics(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: Spacing.s48),
-              child: body,
-            ),
-          ),
+          child: ExcludeSemantics(child: body),
         ),
       ),
     );

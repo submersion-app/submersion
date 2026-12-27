@@ -141,6 +141,25 @@ void main() {
     expect(inTile(dives, '2'), findsOneWidget);
   });
 
+  testWidgets('a figure that opens a list lines up with one that does not', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      diveCount: (ref) async => 25,
+      seconds: (ref) async => 69840,
+    );
+
+    expect(
+      tester.getTopLeft(inTile(dives, 'Dives')).dy,
+      tester.getTopLeft(inTile(diveTime, 'Dive Time')).dy,
+    );
+    expect(
+      tester.getSize(find.byKey(dives)).height,
+      tester.getSize(find.byKey(diveTime)).height,
+    );
+  });
+
   group('dive time', () {
     testWidgets('shows the total as hours with one decimal', (tester) async {
       await pump(tester, seconds: (ref) async => 113040);

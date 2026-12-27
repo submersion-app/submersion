@@ -17,6 +17,7 @@ import 'package:submersion/features/equipment/presentation/providers/equipment_c
 import 'package:submersion/features/equipment/presentation/providers/equipment_exposure_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_observation_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
+import 'package:submersion/features/equipment/presentation/widgets/equipment_header_figures.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -185,6 +186,20 @@ void main() {
     final tile = tester.getRect(find.byKey(divesTile));
     expect(tile.left, greaterThan(type.right));
     expect(tile.top, lessThan(type.bottom));
+  });
+
+  // The page in the pane beside the gear list, in a window of 1440: 770 of
+  // content, so a header 730 wide inside its card's margin and padding.
+  // Four ordinary figures need a little over half of it.
+  testWidgets('beside the name the figures may take 60% of the header', (
+    tester,
+  ) async {
+    await pumpPage(tester, size: const Size(802, 2400));
+
+    final figures = tester.renderObject<RenderBox>(
+      find.byType(EquipmentHeaderFigures),
+    );
+    expect(figures.constraints.maxWidth, closeTo(730 * 0.6, 0.01));
   });
 
   testWidgets('the figures sit under the name on a narrow header', (
