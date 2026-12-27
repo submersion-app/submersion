@@ -77142,9 +77142,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get lakeMap_action_wholeLake => 'Ganzer See in 3D';
-
-  @override
   String lakeMap_offline_outdated(String size) {
     return 'Ältere Offline-Kopie · Update: $size';
   }

@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
 
 import 'package:submersion/core/constants/map_tile_config.dart';
 import 'package:submersion/core/constants/units.dart';
-import 'package:submersion/core/router/pushed_route.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_lod.dart';
@@ -21,6 +19,7 @@ import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_scene_subject.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_pack_pending_message.dart';
 import 'package:submersion/features/site_scape/presentation/site_lake_pane_body.dart';
 import 'package:submersion/features/site_scape/presentation/site_terrain_dock.dart';
@@ -129,6 +128,9 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
   /// scene's top-left overlays lay out around it, and stay hidden until it
   /// has been measured in its ready form.
   final ValueNotifier<SiteTerrainDockSize?> _dock = ValueNotifier(null);
+
+  /// Sends a lake's camera back to its start view.
+  final LakeHomeRequests _home = LakeHomeRequests();
   final ValueNotifier<ScenePick?> _hoverPick = ValueNotifier(null);
 
   /// Which grid the CURRENT [_hoverPick] value's row/col indices refer to
@@ -202,6 +204,7 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
     _player?.dispose();
     _scrub.dispose();
     _dock.dispose();
+    _home.dispose();
     _hoverPick.dispose();
     _hoverPickGrid.dispose();
     super.dispose();
@@ -242,6 +245,7 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
             insideScrollingPage: widget.insideScrollingPage,
             player: _player,
             onNoPath: () => _player?.stop(),
+            homeRequests: _home,
             chips: (hasLinkedRoute) =>
                 _overlayChips(widget.playbackContext, hasLinkedRoute),
           ),
@@ -286,7 +290,7 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
   /// [body] with the docked control card over its top-right corner: the
   /// host's [SiteTerrainPane.leadingActions], then, with [ownActions], the
   /// pane's appearance and chart-mode actions, and for a site in [lake] the
-  /// way into the full-screen lake map.
+  /// way back to the start view.
   Widget _docked(Widget body, {required bool ownActions, LakeWater? lake}) {
     return Stack(
       fit: StackFit.expand,
@@ -312,15 +316,8 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
                 automaticExaggeration: lake != null && !_chartMode ? 1.0 : null,
               ),
               onToggleChart: () => setState(() => _chartMode = !_chartMode),
-              // The card's way to a larger view is its own full screen.
-              onOpenLakeMap:
-                  lake == null ||
-                      widget.insideScrollingPage ||
-                      isAboveShell(context)
-                  ? null
-                  : () => context.push(
-                      '/sites/lakes/${lake.id}?site=${widget.siteId}',
-                    ),
+              // The seascape has a recentre button of its own.
+              onHome: lake != null && !_chartMode ? _home.goHome : null,
             ),
           ),
       ],

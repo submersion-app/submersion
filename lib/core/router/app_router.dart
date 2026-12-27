@@ -830,10 +830,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: ':waterId',
                     name: 'lakeMap',
-                    builder: (context, state) => LakeMapPage(
-                      waterId: state.pathParameters['waterId']!,
-                      focusSiteId: state.uri.queryParameters['site'],
-                    ),
+                    builder: (context, state) =>
+                        LakeMapPage(waterId: state.pathParameters['waterId']!),
                   ),
                 ],
               ),

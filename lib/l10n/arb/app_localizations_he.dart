@@ -75727,9 +75727,6 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get lakeMap_action_wholeLake => 'כל האגם בתלת־ממד';
-
-  @override
   String lakeMap_offline_outdated(String size) {
     return 'עותק לא מקוון ישן · עדכון: $size';
   }

@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/providers/async_value_extensions.dart';
-import 'package:submersion/core/router/pushed_route.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_playback_context.dart';
@@ -14,6 +12,7 @@ import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_scene_subject.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/site_scape/presentation/site_lake_pane_body.dart';
 import 'package:submersion/features/site_scape/presentation/site_terrain_dock.dart';
@@ -95,6 +94,7 @@ class _LakePositionPaneState extends ConsumerState<LakePositionPane>
     with SingleTickerProviderStateMixin {
   final ValueNotifier<double> _scrub = ValueNotifier(0);
   final ValueNotifier<SiteTerrainDockSize?> _dock = ValueNotifier(null);
+  final LakeHomeRequests _home = LakeHomeRequests();
   late final ScenePlayer _player = ScenePlayer(
     vsync: this,
     duration: const Duration(seconds: 45),
@@ -106,6 +106,7 @@ class _LakePositionPaneState extends ConsumerState<LakePositionPane>
     _player.dispose();
     _scrub.dispose();
     _dock.dispose();
+    _home.dispose();
     super.dispose();
   }
 
@@ -140,6 +141,7 @@ class _LakePositionPaneState extends ConsumerState<LakePositionPane>
           playbackContext: playbackContext,
           player: _player,
           onNoPath: _player.stop,
+          homeRequests: _home,
           chips: (hasLinkedRoute) => SiteTerrainOverlayChips(
             playbackContext: playbackContext,
             hasLinkedRoute: hasLinkedRoute,
@@ -161,9 +163,7 @@ class _LakePositionPaneState extends ConsumerState<LakePositionPane>
               automaticExaggeration: 1.0,
             ),
             onToggleChart: null,
-            onOpenLakeMap: isAboveShell(context)
-                ? null
-                : () => context.push('/sites/lakes/${widget.water.id}'),
+            onHome: _home.goHome,
           ),
         ),
       ],

@@ -76804,9 +76804,6 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get lakeMap_action_wholeLake => 'A teljes tó 3D-ben';
-
-  @override
   String lakeMap_offline_outdated(String size) {
     return 'Régebbi offline példány · frissítés: $size';
   }

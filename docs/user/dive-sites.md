@@ -186,7 +186,7 @@ A downloaded region saves the basemap (Nautical saves its labels too), NOAA char
 
 ## 3D seascape overlays
 
-The buttons below a 3D seascape show or hide the **Dive paths**, **Markers**, **Contours**, **Steep walls** and **Features**. Everything but the steep walls is on at first. Your choice is remembered for your diver profile and applies to every 3D seascape, whether you open it from a site, a dive or an underwater track, and to the 3D lake map. There the dive paths and features are those of the site you opened it from.
+The buttons below a 3D seascape show or hide the **Dive paths**, **Markers**, **Contours**, **Steep walls** and **Features**. Everything but the steep walls is on at first. Your choice is remembered for your diver profile and applies to every 3D seascape, whether you open it from a site, a dive or an underwater track, and to the 3D lake map, which has no dive paths or features to switch.
 
 The sliders button opens the **3D view settings** in every 3D terrain view: the terrain's appearance, and under **Controls** three switches that reverse the drag directions, also for the 3D lake map.
 
@@ -198,13 +198,13 @@ For lakes in the app's lake data (the Swiss lakes from swisstopo's swissBATHY3D,
 
 - On the dive sites map, the cube button of the map opens **Lakes in 3D**, the lakes grouped by country. Every country starts folded; tap one to show its lakes, and it stays open the next time. Pick a lake.
 - From zoom 10, each lake on the dive sites map is outlined. Tap the water to get a **<lake> in 3D** button. The info button in the lower corner of the map names the surveys the lakes in view come from.
-- On a site in such a lake, the site's 3D seascape is drawn from the same data, and the wave button **Whole lake in 3D** in its full screen view opens the lake map, starting at that site and showing its dive paths and features.
+- On a site in such a lake, the site's 3D seascape is drawn from the same data. You can fly over the whole lake from there, and the home button, **Back to the start view**, brings you back to the site.
 - A dive without a site opens its **3D Seascape** in the lake map too, when its GPS entry point, or the start of its linked underwater track, lies in such a lake. An underwater track without a site does the same from its start point.
 
 **On a device whose graphics cannot draw it** (an Intel Mac, for example):
 
 - The dive sites map shows neither the cube button nor the lake outlines.
-- A site in such a lake keeps the 3D seascape, without **Open in the 3D lake map**.
+- A site in such a lake keeps the 3D seascape.
 - The lake map itself, if you reach it another way, says "This device cannot draw the 3D lake map."
 - Lakes downloaded under **Offline maps** still serve the 3D seascape and the depth contours.
 

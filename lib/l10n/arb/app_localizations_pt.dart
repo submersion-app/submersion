@@ -77271,9 +77271,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get lakeMap_action_wholeLake => 'Todo o lago em 3D';
-
-  @override
   String lakeMap_offline_outdated(String size) {
     return 'Cópia offline antiga · atualização: $size';
   }

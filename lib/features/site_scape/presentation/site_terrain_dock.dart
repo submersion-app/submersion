@@ -6,7 +6,7 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// The control card docked over the top-right corner of `SiteTerrainPane`:
 /// the host's [leadingActions], then, with [ownActions], the pane's
 /// appearance and chart-mode actions and, for a site in a lake of the lake
-/// pack, the way into the map of the whole lake ([onOpenLakeMap]).
+/// pack, the way back to the start view ([onHome]).
 ///
 /// [onSize] reports the card's laid-out size, so the pane can lay its
 /// top-left overlays out around it.
@@ -19,7 +19,7 @@ class SiteTerrainDock extends StatelessWidget {
     required this.onAppearance,
     required this.onToggleChart,
     required this.onSize,
-    this.onOpenLakeMap,
+    this.onHome,
   });
 
   final List<Widget> leadingActions;
@@ -30,12 +30,13 @@ class SiteTerrainDock extends StatelessWidget {
   /// Null where there is no chart to switch to, which leaves the switch out.
   final VoidCallback? onToggleChart;
   final ValueChanged<Size> onSize;
-  final VoidCallback? onOpenLakeMap;
+
+  /// Null where the view has no camera to send home, or its own button.
+  final VoidCallback? onHome;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final openLakeMap = onOpenLakeMap;
     return SizeReporter(
       onChange: onSize,
       child: Card(
@@ -64,12 +65,12 @@ class SiteTerrainDock extends StatelessWidget {
                         : l10n.dive3d_seascape_chartView,
                     onPressed: onToggleChart,
                   ),
-                if (openLakeMap != null)
+                if (onHome != null)
                   IconButton(
-                    key: const ValueKey('seascapeOpenLakeMap'),
-                    icon: const Icon(Icons.water, size: 20),
-                    tooltip: l10n.lakeMap_action_wholeLake,
-                    onPressed: openLakeMap,
+                    key: const ValueKey('seascapeHomeButton'),
+                    icon: const Icon(Icons.home_outlined, size: 20),
+                    tooltip: l10n.lakeMap_action_home,
+                    onPressed: onHome,
                   ),
               ],
             ],

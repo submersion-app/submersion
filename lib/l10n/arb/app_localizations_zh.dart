@@ -72421,9 +72421,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get lakeMap_action_wholeLake => '3D 查看整个湖泊';
-
-  @override
   String lakeMap_offline_outdated(String size) {
     return '较旧的离线副本 · 更新：$size';
   }

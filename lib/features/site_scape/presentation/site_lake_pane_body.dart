@@ -37,6 +37,7 @@ class SiteLakePaneBody extends ConsumerWidget {
     this.playbackContext,
     this.player,
     this.onNoPath,
+    this.homeRequests,
     this.insideScrollingPage = false,
   });
 
@@ -57,6 +58,9 @@ class SiteLakePaneBody extends ConsumerWidget {
   /// Called when the played-back dive turns out to have no usable path, or
   /// one that cannot be read: the timeline then has nothing to move along.
   final VoidCallback? onNoPath;
+
+  /// The pane's way back to the start view.
+  final Listenable? homeRequests;
   final bool insideScrollingPage;
 
   @override
@@ -82,6 +86,7 @@ class SiteLakePaneBody extends ConsumerWidget {
                 water: water,
                 visible: visible,
                 scrub: scrub,
+                homeRequests: homeRequests,
                 insideScrollingPage: insideScrollingPage,
                 onStatus: (status, drawn) {
                   if (status == LakeViewStatus.unsupported) {

@@ -180,7 +180,7 @@ void main() {
     }
     expect(find.widgetWithText(FilterChip, 'Features'), findsNothing);
     expect(find.byKey(const ValueKey('seascapeChartToggle')), findsNothing);
-    expect(find.byKey(const ValueKey('seascapeOpenLakeMap')), findsOneWidget);
+    expect(find.byKey(const ValueKey('seascapeHomeButton')), findsOneWidget);
     await close(tester);
   });
 

@@ -42,6 +42,7 @@ class SiteLakeScene extends ConsumerStatefulWidget {
     required this.visible,
     required this.scrub,
     this.onStatus,
+    this.homeRequests,
     this.insideScrollingPage = false,
   });
 
@@ -53,6 +54,9 @@ class SiteLakeScene extends ConsumerStatefulWidget {
   /// Told each new status, and the water the view reporting it was given:
   /// an older offline copy, or one a release has just replaced.
   final void Function(LakeViewStatus status, LakeWater drawn)? onStatus;
+
+  /// See [LakeTerrainView.homeRequests].
+  final Listenable? homeRequests;
 
   /// See [LakeTerrainView.insideScrollingPage].
   final bool insideScrollingPage;
@@ -208,6 +212,7 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene>
                     kind: LakeMarkerKind.diver,
                   ),
               ],
+              homeRequests: widget.homeRequests,
               onStatus: (status) => _setStatus(status, read),
               insideScrollingPage: widget.insideScrollingPage,
               markerBuilder: (context, marker) => LakeSceneMarker(

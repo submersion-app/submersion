@@ -29,6 +29,11 @@ import 'package:submersion/features/lake_map/presentation/render/terrain_streame
 
 const _log = LoggerService('lakeMap');
 
+/// Asks a [LakeTerrainView] to fly its camera back to its start pose.
+class LakeHomeRequests extends ChangeNotifier {
+  void goHome() => notifyListeners();
+}
+
 /// Asks a [LakeTerrainView] to fly its camera to a point of the lake.
 class LakeFlyRequests extends ChangeNotifier {
   LakeOverlayPoint? _target;
