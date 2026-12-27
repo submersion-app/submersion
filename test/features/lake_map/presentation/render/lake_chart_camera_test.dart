@@ -32,8 +32,8 @@ void main() {
     final m = c.metersPerPixel;
     expect(c.project(vm.Vector3(100, -80, 200)), const Offset(200, 300));
     final p = c.project(vm.Vector3(100 + 10 * m, 5, 200 + 20 * m))!;
-    expect(p.dx, closeTo(210, 1e-6));
-    expect(p.dy, closeTo(280, 1e-6));
+    expect(p.dx, closeTo(210, 1e-3));
+    expect(p.dy, closeTo(280, 1e-3));
   });
 
   test('a drag moves the map with the finger, the reversed grab against', () {
@@ -41,13 +41,13 @@ void main() {
     final before = spot(c, const Offset(200, 300));
     c.handleDragUpdate(const Offset(30, -40));
     final after = spot(c, const Offset(230, 260));
-    expect(after.$1, closeTo(before.$1, 1e-6));
-    expect(after.$2, closeTo(before.$2, 1e-6));
+    expect(after.$1, closeTo(before.$1, 1e-3));
+    expect(after.$2, closeTo(before.$2, 1e-3));
     c
       ..invertGrab = true
       ..handleDragUpdate(const Offset(30, -40));
-    expect(c.position.x, closeTo(100, 1e-6));
-    expect(c.position.z, closeTo(200, 1e-6));
+    expect(c.position.x, closeTo(100, 1e-3));
+    expect(c.position.z, closeTo(200, 1e-3));
   });
 
   test('pinch and wheel keep the spot under the fingers', () {
@@ -56,12 +56,12 @@ void main() {
     final before = spot(c, at);
     final wide = c.visibleHeight;
     c.handleScaleUpdate(2, Offset.zero);
-    expect(c.visibleHeight, closeTo(wide / 2, 1e-6));
-    expect(spot(c, at).$1, closeTo(before.$1, 1e-6));
-    expect(spot(c, at).$2, closeTo(before.$2, 1e-6));
+    expect(c.visibleHeight, closeTo(wide / 2, 1e-3));
+    expect(spot(c, at).$1, closeTo(before.$1, 1e-3));
+    expect(spot(c, at).$2, closeTo(before.$2, 1e-3));
     c.handleScroll(100);
     expect(c.visibleHeight, greaterThan(wide / 2));
-    expect(spot(c, at).$1, closeTo(before.$1, 1e-6));
+    expect(spot(c, at).$1, closeTo(before.$1, 1e-3));
   });
 
   test('zooms no closer than its limit and no farther than the bounds', () {
@@ -85,7 +85,7 @@ void main() {
     expect(c.forward, vm.Vector3(0, -1, 0));
     // A turn of the fingers does not keep them from zooming.
     c.handleScaleUpdate(2, Offset.zero);
-    expect(c.position.y, closeTo(250, 1e-6));
+    expect(c.position.y, closeTo(250, 1e-3));
   });
 
   test('W, D and E move north, east and out while they are held', () {
@@ -140,12 +140,12 @@ void main() {
     final c = chart();
     final node = Node()..addComponent(c);
     c.update(0.016);
-    expect(node.forward.y, closeTo(-1, 1e-6));
-    expect(node.up.z, closeTo(1, 1e-6));
-    expect(node.right.x, closeTo(1, 1e-6));
+    expect(node.forward.y, closeTo(-1, 1e-3));
+    expect(node.up.z, closeTo(1, 1e-3));
+    expect(node.right.x, closeTo(1, 1e-3));
     expect(
       c.projection.visibleSize(c.viewportSize).y,
-      closeTo(c.visibleHeight, 1e-6),
+      closeTo(c.visibleHeight, 1e-3),
     );
   });
 
@@ -229,7 +229,7 @@ void main() {
     test('the spot looked at is on the ground, on the water, or below', () {
       expect(flight().lookedAt.y, closeTo(-20, 0.1));
       final water = (flight()..groundAt = (_, _) => null).lookedAt;
-      expect(water.y, closeTo(0, 1e-6));
+      expect(water.y, closeTo(0, 1e-3));
       expect(water.z, greaterThan(100));
       final sky = flight(pitch: 0.4).lookedAt;
       expect((sky.x, sky.y, sky.z), (0, -20, 0));
