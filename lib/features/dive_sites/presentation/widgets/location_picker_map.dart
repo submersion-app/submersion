@@ -6,6 +6,7 @@ import 'package:submersion/features/maps/presentation/widgets/submersion_map_lay
 import 'package:submersion/core/services/geocoding/place_lookup.dart';
 import 'package:submersion/core/services/location_service.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/maps/presentation/providers/map_tile_providers.dart';
@@ -15,7 +16,6 @@ import 'package:submersion/features/maps/presentation/widgets/trackpad_zoom_map.
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/shared/widgets/app_bar_text_action.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
-import 'package:submersion/shared/widgets/section_header_title.dart';
 
 /// Result from the location picker
 class PickedLocation {
@@ -44,6 +44,10 @@ class LocationPickerMap extends ConsumerStatefulWidget {
 }
 
 class _LocationPickerMapState extends ConsumerState<LocationPickerMap> {
+  /// Space kept clear at the right for the floating button: its margin, the
+  /// button and a gap.
+  static const double _besideFab = Spacing.s16 + 56 + Spacing.s16;
+
   final MapController _mapController = MapController();
   LatLng? _selectedLocation;
   bool _isGeocoding = false;
@@ -137,7 +141,7 @@ class _LocationPickerMapState extends ConsumerState<LocationPickerMap> {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final units = ref.watch(unitFormatterProvider);
-    final lowWindow = isCompactHeaderHeight(context);
+    final maxZoom = ref.watch(mapTileMaxZoomProvider);
 
     // Default to a world view if no initial location
     final initialCenter = widget.initialLocation ?? const LatLng(20.0, 0.0);
@@ -160,228 +164,266 @@ class _LocationPickerMapState extends ConsumerState<LocationPickerMap> {
       ),
       body: Semantics(
         label: context.l10n.diveSites_locationPicker_semantics_map,
-        child: Stack(
-          children: [
-            TrackpadZoomMap(
-              controller: _mapController,
-              child: FlutterMap(
-                mapController: _mapController,
-                options: MapOptions(
-                  initialCenter: initialCenter,
-                  initialZoom: initialZoom,
-                  minZoom: 2.0,
-                  maxZoom: ref.watch(mapTileMaxZoomProvider),
-                  onTap: _onMapTap,
-                  interactionOptions: northUpMapInteraction(),
-                ),
-                children: [
-                  const SubmersionMapLayers(overlays: MapOverlayScope.all),
-                  if (_selectedLocation != null)
-                    MarkerLayer(
-                      markers: [
-                        Marker(
-                          point: _selectedLocation!,
-                          width: 50,
-                          height: 50,
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: colorScheme.primary,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: colorScheme.onPrimary,
-                                width: 3,
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.3),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: Center(
-                              child: Icon(
-                                Icons.location_on,
-                                size: 28,
-                                color: colorScheme.onPrimary,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            // By the map's own height: the app's bottom bar takes its share of
+            // the window first.
+            final low = constraints.maxHeight < kLowMapHeight;
+            // The corner controls are a column of two, or a row on a low map.
+            final cornerWidth = MapCornerControls.extent(low ? 2 : 1);
+            final cornerHeight = MapCornerControls.extent(low ? 1 : 2);
+            return Stack(
+              children: [
+                TrackpadZoomMap(
+                  controller: _mapController,
+                  child: FlutterMap(
+                    mapController: _mapController,
+                    options: MapOptions(
+                      initialCenter: initialCenter,
+                      initialZoom: initialZoom,
+                      minZoom: 2.0,
+                      maxZoom: maxZoom,
+                      onTap: _onMapTap,
+                      interactionOptions: northUpMapInteraction(),
                     ),
-                ],
-              ),
-            ),
+                    children: [
+                      const SubmersionMapLayers(overlays: MapOverlayScope.all),
+                      if (_selectedLocation != null)
+                        MarkerLayer(
+                          markers: [
+                            Marker(
+                              point: _selectedLocation!,
+                              width: 50,
+                              height: 50,
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: colorScheme.primary,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: colorScheme.onPrimary,
+                                    width: 3,
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withValues(
+                                        alpha: 0.3,
+                                      ),
+                                      blurRadius: 8,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
+                                ),
+                                child: Center(
+                                  child: Icon(
+                                    Icons.location_on,
+                                    size: 28,
+                                    color: colorScheme.onPrimary,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                    ],
+                  ),
+                ),
 
-            // Map style switcher and the map's credits, which the controls
-            // below would cover in the map's own corner. No compass: this map
-            // does not rotate.
-            const Positioned(
-              top: 16,
-              right: 16,
-              child: MapCornerControls(moreButton: MapCreditsButton()),
-            ),
+                // Map style switcher and the map's credits, which the controls
+                // below would cover in the map's own corner. No compass: this map
+                // does not rotate.
+                Positioned(
+                  top: Spacing.s16,
+                  right: Spacing.s16,
+                  child: MapCornerControls(
+                    direction: low ? Axis.horizontal : Axis.vertical,
+                    moreButton: const MapCreditsButton(),
+                  ),
+                ),
 
-            // Instructions overlay, short of the right edge so it leaves
-            // room for the style switcher.
-            Positioned(
-              top: 16,
-              left: 16,
-              right: 72,
-              child: Semantics(
-                liveRegion: true,
-                label: _selectedLocation == null
-                    ? context
-                          .l10n
-                          .diveSites_locationPicker_instruction_tapToSelect
-                    : _isGeocoding
-                    ? context.l10n.diveSites_locationPicker_semantics_lookingUp
-                    : _locationPreview ??
-                          context
+                // Instructions overlay, short of the right edge so it leaves
+                // room for the corner controls.
+                Positioned(
+                  top: Spacing.s16,
+                  left: Spacing.s16,
+                  right: Spacing.s16 + cornerWidth + Spacing.s12,
+                  child: Semantics(
+                    liveRegion: true,
+                    label: _selectedLocation == null
+                        ? context
                               .l10n
-                              .diveSites_locationPicker_instruction_locationSelected,
-                child: Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Row(
-                      children: [
-                        ExcludeSemantics(
-                          child: Icon(
-                            Icons.touch_app,
-                            color: colorScheme.primary,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            _selectedLocation == null
-                                ? context
-                                      .l10n
-                                      .diveSites_locationPicker_instruction_tapToSelect
-                                : _isGeocoding
-                                ? context
-                                      .l10n
-                                      .diveSites_locationPicker_instruction_lookingUp
-                                : _locationPreview ??
-                                      context
+                              .diveSites_locationPicker_instruction_tapToSelect
+                        : _isGeocoding
+                        ? context
+                              .l10n
+                              .diveSites_locationPicker_semantics_lookingUp
+                        : _locationPreview ??
+                              context
+                                  .l10n
+                                  .diveSites_locationPicker_instruction_locationSelected,
+                    child: Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Row(
+                          children: [
+                            ExcludeSemantics(
+                              child: Icon(
+                                Icons.touch_app,
+                                color: colorScheme.primary,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                _selectedLocation == null
+                                    ? context
                                           .l10n
-                                          .diveSites_locationPicker_instruction_locationSelected,
-                            style: Theme.of(context).textTheme.bodyMedium,
-                          ),
-                        ),
-                        if (_isGeocoding)
-                          const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-
-            // Coordinates display: above the floating button, or beside it in
-            // a low window, where above it would reach the corner controls.
-            if (_selectedLocation != null)
-              Positioned(
-                bottom: lowWindow ? 24 : 100,
-                left: 16,
-                right: lowWindow ? 88 : 16,
-                child: Semantics(
-                  // Per-axis rather than the combined grid reference: this is
-                  // read aloud, and "16Q DH 96898 51535" is far harder to
-                  // follow by ear than degrees. Grid formats degrade to
-                  // decimal degrees here by design.
-                  label: context.l10n
-                      .diveSites_locationPicker_semantics_coordinates(
-                        units.formatLatitude(_selectedLocation!.latitude),
-                        units.formatLongitude(_selectedLocation!.longitude),
-                      ),
-                  child: Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      context
+                                          .diveSites_locationPicker_instruction_tapToSelect
+                                    : _isGeocoding
+                                    ? context
                                           .l10n
-                                          .diveSites_locationPicker_label_latitude,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodySmall
-                                          ?.copyWith(
-                                            color: colorScheme.onSurfaceVariant,
-                                          ),
-                                    ),
-                                    Text(
-                                      units.formatLatitude(
-                                        _selectedLocation!.latitude,
-                                      ),
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .titleMedium
-                                          ?.copyWith(fontFamily: 'monospace'),
-                                    ),
-                                  ],
+                                          .diveSites_locationPicker_instruction_lookingUp
+                                    : _locationPreview ??
+                                          context
+                                              .l10n
+                                              .diveSites_locationPicker_instruction_locationSelected,
+                                style: Theme.of(context).textTheme.bodyMedium,
+                              ),
+                            ),
+                            if (_isGeocoding)
+                              const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
                                 ),
                               ),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      context
-                                          .l10n
-                                          .diveSites_locationPicker_label_longitude,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodySmall
-                                          ?.copyWith(
-                                            color: colorScheme.onSurfaceVariant,
-                                          ),
-                                    ),
-                                    Text(
-                                      units.formatLongitude(
-                                        _selectedLocation!.longitude,
-                                      ),
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .titleMedium
-                                          ?.copyWith(fontFamily: 'monospace'),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
 
-            // FAB for current location
-            Positioned(
-              bottom: 24,
-              right: 16,
-              child: FloatingActionButton(
-                onPressed: _useCurrentLocation,
-                tooltip: context.l10n.diveSites_locationPicker_fab_tooltip,
-                child: const Icon(Icons.my_location),
-              ),
-            ),
-          ],
+                // Coordinates display: above the floating button, or beside it on
+                // a low map. It ends under the corner controls and scrolls when
+                // large text needs more, so it never covers them.
+                if (_selectedLocation != null)
+                  Positioned(
+                    top: Spacing.s16 + cornerHeight + Spacing.s8,
+                    bottom: low ? Spacing.s24 : 100,
+                    left: Spacing.s16,
+                    right: low ? _besideFab : Spacing.s16,
+                    child: Align(
+                      alignment: Alignment.bottomCenter,
+                      child: SingleChildScrollView(
+                        child: Semantics(
+                          // Per-axis rather than the combined grid reference: this is
+                          // read aloud, and "16Q DH 96898 51535" is far harder to
+                          // follow by ear than degrees. Grid formats degrade to
+                          // decimal degrees here by design.
+                          label: context.l10n
+                              .diveSites_locationPicker_semantics_coordinates(
+                                units.formatLatitude(
+                                  _selectedLocation!.latitude,
+                                ),
+                                units.formatLongitude(
+                                  _selectedLocation!.longitude,
+                                ),
+                              ),
+                          child: Card(
+                            child: Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              context
+                                                  .l10n
+                                                  .diveSites_locationPicker_label_latitude,
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .bodySmall
+                                                  ?.copyWith(
+                                                    color: colorScheme
+                                                        .onSurfaceVariant,
+                                                  ),
+                                            ),
+                                            Text(
+                                              units.formatLatitude(
+                                                _selectedLocation!.latitude,
+                                              ),
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .titleMedium
+                                                  ?.copyWith(
+                                                    fontFamily: 'monospace',
+                                                  ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              context
+                                                  .l10n
+                                                  .diveSites_locationPicker_label_longitude,
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .bodySmall
+                                                  ?.copyWith(
+                                                    color: colorScheme
+                                                        .onSurfaceVariant,
+                                                  ),
+                                            ),
+                                            Text(
+                                              units.formatLongitude(
+                                                _selectedLocation!.longitude,
+                                              ),
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .titleMedium
+                                                  ?.copyWith(
+                                                    fontFamily: 'monospace',
+                                                  ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+
+                // FAB for current location
+                Positioned(
+                  bottom: 24,
+                  right: 16,
+                  child: FloatingActionButton(
+                    onPressed: _useCurrentLocation,
+                    tooltip: context.l10n.diveSites_locationPicker_fab_tooltip,
+                    child: const Icon(Icons.my_location),
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );

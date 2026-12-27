@@ -7,10 +7,13 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/maps/data/noaa_chart_wms.dart';
 import 'package:submersion/features/maps/presentation/widgets/chart_overlay_layers.dart';
 import 'package:submersion/features/maps/presentation/pages/region_picker_page.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_credits_button.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_layers_button.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/map_credits_clearance.dart';
+import '../../../../helpers/map_picker_shell.dart';
 import '../../../../helpers/mock_providers.dart';
 
 void main() {
@@ -24,11 +27,9 @@ void main() {
     WidgetTester tester,
     Size size, {
     String language = 'en',
-    double statusBar = 0,
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = size;
-    tester.view.padding = FakeViewPadding(top: statusBar);
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
@@ -82,26 +83,33 @@ void main() {
     }
   }
 
-  testWidgets('a phone on its side leaves every control uncovered', (
-    tester,
-  ) async {
-    await pumpPage(tester, const Size(780, 360), statusBar: 24);
+  for (final MapEntry(key: name, value: (size, bars))
+      in kLowMapWindows.entries) {
+    for (final language in ['en', 'ar', 'de']) {
+      testWidgets('no control covers another inside the app: $name '
+          '($language)', (tester) async {
+        await pumpMapPickerInShell(
+          tester,
+          const RegionPickerPage(),
+          size: size,
+          systemBars: bars,
+          language: language,
+        );
 
-    final creditsButton = tester.getRect(
-      find.ancestor(
-        of: find.byIcon(Icons.info_outlined),
-        matching: find.byType(IconButton),
-      ),
-    );
-    for (final icon in [Icons.add, Icons.remove]) {
-      final zoom = tester.getRect(
-        find.ancestor(
+        Finder zoom(IconData icon) => find.ancestor(
           of: find.byIcon(icon),
           matching: find.byType(FloatingActionButton),
-        ),
-      );
-      expect(creditsButton.overlaps(zoom), isFalse, reason: '$zoom');
+        );
+        expectNoOverlap(tester, {
+          'layers': find.byType(MapLayersButton),
+          'credits': find.byType(MapCreditsButton),
+          'zoom in': zoom(Icons.add),
+          'zoom out': zoom(Icons.remove),
+          'mode switch': find.byType(SegmentedButton<bool>),
+          'select region': find.byType(FilledButton),
+        });
+        await expectMapCreditsReadable(tester, credits);
+      });
     }
-    await expectMapCreditsReadable(tester, credits);
-  });
+  }
 }
