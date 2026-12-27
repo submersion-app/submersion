@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_compass_button.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_layers_button.dart';
 import 'package:submersion/features/maps/presentation/widgets/my_location_button.dart';
@@ -10,6 +11,12 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// The icon every map's fit-all button shows: a focus frame, "fit these into
 /// view". Four outward arrows read as full screen, which fit-all is not.
 const IconData kFitAllIcon = Icons.center_focus_weak;
+
+/// Map height under which a page that also keeps controls along the bottom
+/// lays its [MapCornerControls] out in a row: a phone on its side, or half a
+/// split screen, once the app bar and the bottom bar have taken their share.
+/// A column of two, a stack of two and the action buttons need this much.
+const double kLowMapHeight = 320;
 
 /// The standard column of on-map buttons: the map style switcher, then Show
 /// my location when the map asks for it, with the reset-to-north compass
@@ -26,7 +33,13 @@ class MapCornerControls extends StatelessWidget {
     this.layersButton,
     this.onFitAll,
     this.moreButton,
+    this.direction = Axis.vertical,
   });
+
+  /// How far [buttons] of them reach along [direction], for a page that keeps
+  /// its own controls clear of them.
+  static double extent(int buttons) =>
+      buttons * MapRoundControl.side + (buttons - 1) * Spacing.s8;
 
   /// The map's controller, which the compass steers. Null for a map that has
   /// no compass.
@@ -48,18 +61,26 @@ class MapCornerControls extends StatelessWidget {
   /// bar has no room for it. Null leaves it out.
   final Widget? moreButton;
 
+  /// [Axis.horizontal] lays the buttons out in a row, for a map too low for a
+  /// column (see [kLowMapHeight]). The layers button keeps its place at the
+  /// right-hand end and the others follow to its left, in every language,
+  /// since maps keep these controls in the top right corner.
+  final Axis direction;
+
   @override
   Widget build(BuildContext context) {
     final controller = this.controller;
     final onLocated = this.onLocated;
     final onFitAll = this.onFitAll;
     final moreButton = this.moreButton;
-    return Column(
+    return Flex(
+      direction: direction,
+      textDirection: TextDirection.rtl,
       mainAxisSize: MainAxisSize.min,
+      spacing: Spacing.s8,
       children: [
         layersButton ?? const MapLayersButton(),
-        if (onFitAll != null) ...[
-          const SizedBox(height: 8),
+        if (onFitAll != null)
           MapRoundControl(
             child: IconButton(
               iconSize: 22,
@@ -68,21 +89,12 @@ class MapCornerControls extends StatelessWidget {
               onPressed: onFitAll,
             ),
           ),
-        ],
-        if (onLocated != null) ...[
-          const SizedBox(height: 8),
+        if (onLocated != null)
           MapRoundControl(
             child: MyLocationButton(onLocated: onLocated, iconSize: 22),
           ),
-        ],
-        if (moreButton != null) ...[
-          const SizedBox(height: 8),
-          MapRoundControl(child: moreButton),
-        ],
-        if (controller != null) ...[
-          const SizedBox(height: 8),
-          MapCompassButton(controller: controller),
-        ],
+        if (moreButton != null) MapRoundControl(child: moreButton),
+        if (controller != null) MapCompassButton(controller: controller),
       ],
     );
   }
@@ -94,6 +106,9 @@ class MapCornerControls extends StatelessWidget {
 class MapRoundControl extends StatelessWidget {
   const MapRoundControl({super.key, required this.child});
 
+  /// The width and height of every round map button.
+  static const double side = 44;
+
   final Widget child;
 
   @override
@@ -104,7 +119,7 @@ class MapRoundControl extends StatelessWidget {
       elevation: 2,
       shape: CircleBorder(side: BorderSide(color: colorScheme.outlineVariant)),
       clipBehavior: Clip.antiAlias,
-      child: SizedBox.square(dimension: 44, child: child),
+      child: SizedBox.square(dimension: side, child: child),
     );
   }
 }

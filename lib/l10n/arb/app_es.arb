@@ -6276,6 +6276,7 @@
   "maps_myLocation_tooltip": "Mostrar mi ubicación",
   "maps_heatMap_hide": "Ocultar mapa de calor",
   "maps_heatMap_overlayOff": "La capa de mapa de calor está desactivada",
+  "maps_credits_tooltip": "Créditos del mapa",
   "maps_layers_tooltip": "Capas del mapa",
   "maps_layers_basemap": "Mapa base",
   "maps_layers_chartOverlays": "Capas náuticas",
