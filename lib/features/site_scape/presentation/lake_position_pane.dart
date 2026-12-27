@@ -42,10 +42,7 @@ class LakePositionPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!ref.watch(lakeMapOfferedProvider) ||
-        ref.watch(lakeRendererUnsupportedProvider)) {
-      return fallback;
-    }
+    if (!ref.watch(lakeMapUsableProvider)) return fallback;
     // Both waited for: the fallback fetches terrain of its own, which would
     // be thrown away a frame later.
     final loading = Scaffold(

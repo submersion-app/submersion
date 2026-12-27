@@ -73,6 +73,7 @@ void main() {
     bool inLake = true,
     bool offered = true,
     bool unsupported = false,
+    bool canDraw = true,
     bool hasPath = true,
     GeoPoint? routeStart,
     bool routeShown = false,
@@ -108,6 +109,7 @@ void main() {
           ),
           lakeMapOfferedProvider.overrideWithValue(offered),
           lakeRendererUnsupportedProvider.overrideWith((ref) => unsupported),
+          lakeRendererAvailableProvider.overrideWithValue(canDraw),
           lakeAtProvider.overrideWith(
             (ref, point) async => inLake ? water : null,
           ),
@@ -273,8 +275,12 @@ void main() {
       (WidgetTester t) => pumpDive(t, offered: false),
     ),
     (
-      'a device that cannot draw it',
+      'a lake view that found the device cannot draw it',
       (WidgetTester t) => pumpDive(t, unsupported: true),
+    ),
+    (
+      'a device known not to draw it before any lake view was tried',
+      (WidgetTester t) => pumpDive(t, canDraw: false),
     ),
   ]) {
     testWidgets('keeps the standalone view with $name', (tester) async {
