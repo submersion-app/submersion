@@ -1,7 +1,10 @@
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_measure.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_measure_figure.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 void main() {
   LakeLabelPlacer placer({Iterable<Rect> taken = const []}) => LakeLabelPlacer(
@@ -21,6 +24,22 @@ void main() {
           (i.invocation.positionalArguments.first as RRect).outerRect,
     ];
   }
+
+  test('an arrow says deeper or shallower, and level ground has none', () {
+    final labels = lakeSectionLabels(
+      const LakeProfile(
+        stops: [0, 100, 200, 300],
+        samples: [
+          (distance: 0, elevation: -50),
+          (distance: 100, elevation: -60),
+          (distance: 200, elevation: -60.01),
+          (distance: 300, elevation: -40),
+        ],
+      ),
+      const UnitFormatter(AppSettings()),
+    );
+    expect(labels.map((l) => l.drop), ['↓ 10.0m', '0.0m', '↑ 20.0m']);
+  });
 
   test('labels give way to each other, and stay inside', () {
     final shown = plates((canvas) {

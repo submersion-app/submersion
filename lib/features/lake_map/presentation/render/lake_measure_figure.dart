@@ -27,11 +27,19 @@ List<LakeSectionLabels> lakeSectionLabels(
           null => null,
         },
         drop: switch (drops[i]) {
-          final d? => '${d < 0 ? '↑' : '↓'} ${units.formatDepth(d.abs())}',
+          final d? => _drop(d, units),
           null => null,
         },
       ),
   ];
+}
+
+/// The change in depth [d] with an arrow, or without one where it reads as
+/// none at all.
+String _drop(double d, UnitFormatter units) {
+  final text = units.formatDepth(d.abs());
+  if (text == units.formatDepth(0)) return text;
+  return '${d < 0 ? '↑' : '↓'} $text';
 }
 
 /// The straight ways of a measurement as they are drawn, in the
@@ -105,7 +113,7 @@ class LakeMeasureFigure {
         label,
         middle,
         room: _room(end),
-        away: beside ? _outwards(middle, end) : Offset.zero,
+        away: beside ? _outwards(a, b, end) : null,
       );
     }
 
@@ -138,17 +146,21 @@ class LakeMeasureFigure {
     });
   }
 
-  /// The way out of the section up to point [end] from [at] on its edge.
-  Offset _outwards(Offset at, int end) {
-    final around = [
+  /// Square away from the line [a] to [b], out of the section up to point
+  /// [end] it is an edge of.
+  Offset _outwards(Offset a, Offset b, int end) {
+    final along = b - a;
+    if (along.distance < 1) return const Offset(0, -1);
+    final square = Offset(along.dy, -along.dx) / along.distance;
+    final corners = [
       levels[end - 1],
       levels[end],
       points[end - 1],
       points[end],
     ].nonNulls.toList();
-    final middle = around.reduce((a, b) => a + b) / around.length.toDouble();
-    final out = at - middle;
-    return out.distance < 1 ? Offset.zero : out / out.distance;
+    final middle = corners.reduce((a, b) => a + b) / corners.length.toDouble();
+    final out = (a + b) / 2 - middle;
+    return out.dx * square.dx + out.dy * square.dy < 0 ? -square : square;
   }
 
   /// How large the section up to point [end] is drawn.
@@ -201,13 +213,13 @@ class LakeLabelPlacer {
   /// Writes [label] at [center], or a little above or below it. [room] is how
   /// large the drawn thing is that it belongs to: a label wider than that
   /// would say nothing. With [away], a direction, it is put beside [center]
-  /// on that side.
+  /// on that side, no farther than it needs to be.
   void write(
     Canvas canvas,
     String label,
     Offset center, {
     required double room,
-    Offset away = Offset.zero,
+    Offset? away,
   }) {
     if (!area.inflate(1).contains(center)) return;
     final text = TextPainter(
@@ -218,18 +230,10 @@ class LakeLabelPlacer {
     )..layout();
     final size = Size(text.width + Spacing.s4 * 2, text.height);
     if (size.width <= room && size.width <= area.width) {
-      final beside =
-          center +
-          away *
-              (away == Offset.zero
-                  ? 0
-                  : away.dx.abs() * size.width / 2 +
-                        away.dy.abs() * size.height / 2 +
-                        Spacing.s4);
-      for (final lines in const [0.0, 1.0, -1.0, 2.0]) {
+      for (final offset in _offsets(size, away)) {
         final rect = _inside(
           Rect.fromCenter(
-            center: beside.translate(0, lines * size.height),
+            center: center + offset,
             width: size.width,
             height: size.height,
           ),
@@ -245,6 +249,22 @@ class LakeLabelPlacer {
       }
     }
     text.dispose();
+  }
+
+  /// Where a label of [size] may be from its place, the best first.
+  static Iterable<Offset> _offsets(Size size, Offset? away) {
+    if (away == null) {
+      return [
+        for (final lines in const [0.0, 1.0, -1.0, 2.0])
+          Offset(0, lines * size.height),
+      ];
+    }
+    final clear =
+        away.dx.abs() * size.width / 2 + away.dy.abs() * size.height / 2;
+    return [
+      for (var gap = Spacing.s4; gap <= Spacing.s24; gap += Spacing.s4)
+        away * (clear + gap),
+    ];
   }
 
   /// [rect] moved sideways into [area]; null where it is too high or low.
