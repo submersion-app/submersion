@@ -55,7 +55,7 @@ class GasCalculatorDetailPage extends StatelessWidget {
             );
     }
 
-    // Only the blender has chrome-level actions today (its settings gear,
+    // Only the blender has chrome-level actions today (its settings button,
     // issue #1876 follow-up); every other calculator's page stays plain.
     final actions = toolId == 'blender'
         ? const [BlenderSettingsAction()]

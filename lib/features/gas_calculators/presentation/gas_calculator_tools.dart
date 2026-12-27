@@ -15,7 +15,7 @@ const String kBlenderInvoiceArchiveRoute =
     '$kGasCalculatorsRoutePrefix/blender/invoices';
 
 /// The Trimix Mixer's settings page, which lives under Settings rather than
-/// under the calculator: the gear on the calculator and the Settings >
+/// under the calculator: the button on the calculator and the Settings >
 /// Manage > Planning entry open the same route, so neither can drift into a
 /// second way of reaching the page.
 const String kTrimixMixerSettingsRoute = '/settings/trimix-mixer';

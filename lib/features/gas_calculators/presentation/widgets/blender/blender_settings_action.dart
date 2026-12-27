@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/features/gas_calculators/presentation/gas_calculator_tools.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// The gear that opens the Trimix Mixer's settings page, placed on the
+/// The button that opens the Trimix Mixer's settings page, placed on the
 /// surrounding chrome (the `AppBar`'s actions as a full page, or
 /// `PlanningToolPane`'s actions in the split view) rather than inside
 /// [GasBlenderCalculator]'s own scrollable body, so it sits level with the
@@ -15,7 +15,7 @@ class BlenderSettingsAction extends StatelessWidget {
   Widget build(BuildContext context) {
     return IconButton(
       key: const Key('blender-settings'),
-      icon: const Icon(Icons.settings_outlined),
+      icon: const Icon(Icons.tune),
       tooltip: context.l10n.settings_section_trimixMixer_title,
       // Through the router, not Navigator.push: this widget sits inside the
       // app's ShellRoute, so an imperative route lands on the shell's own
