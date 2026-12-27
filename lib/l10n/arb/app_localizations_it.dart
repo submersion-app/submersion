@@ -77352,6 +77352,62 @@ class AppLocalizationsIt extends AppLocalizations {
   String get lakeMap_spot_close => 'Chiudi l’indicazione della profondità';
 
   @override
+  String get lakeMap_measure_fromHere => 'Misura da qui';
+
+  @override
+  String get lakeMap_measure_first =>
+      'Tocca il terreno per impostare il primo punto';
+
+  @override
+  String get lakeMap_measure_next =>
+      'Tocca il terreno per impostare il punto successivo';
+
+  @override
+  String lakeMap_measure_deepest(String depth) {
+    return 'Profondità massima: $depth';
+  }
+
+  @override
+  String get lakeMap_measure_undo => 'Rimuovi l’ultimo punto';
+
+  @override
+  String get lakeMap_measure_clear => 'Rimuovi tutti i punti';
+
+  @override
+  String get lakeMap_measure_section => 'Sezione delle profondità';
+
+  @override
+  String get lakeMap_measure_showSection => 'Mostra la sezione';
+
+  @override
+  String get lakeMap_measure_hideSection => 'Nascondi la sezione';
+
+  @override
+  String lakeMap_measure_level(String distance) {
+    return 'Orizzontale: $distance';
+  }
+
+  @override
+  String lakeMap_measure_bed(String distance) {
+    return 'Lungo il fondale: $distance';
+  }
+
+  @override
+  String lakeMap_measure_straight(String distance) {
+    return 'Linea retta: $distance';
+  }
+
+  @override
+  String lakeMap_measure_difference(String depth) {
+    return 'Differenza di profondità: $depth';
+  }
+
+  @override
+  String lakeMap_measure_sectionBed(String distance, String bed) {
+    return '$distance ($bed lungo il fondale)';
+  }
+
+  @override
   String get lakeMap_sources_title => 'Fonti dei dati';
 
   @override

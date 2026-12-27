@@ -76884,6 +76884,62 @@ class AppLocalizationsNl extends AppLocalizations {
   String get lakeMap_spot_close => 'Diepteweergave sluiten';
 
   @override
+  String get lakeMap_measure_fromHere => 'Vanaf hier meten';
+
+  @override
+  String get lakeMap_measure_first =>
+      'Tik op het terrein om het eerste punt te zetten';
+
+  @override
+  String get lakeMap_measure_next =>
+      'Tik op het terrein om het volgende punt te zetten';
+
+  @override
+  String lakeMap_measure_deepest(String depth) {
+    return 'Grootste diepte: $depth';
+  }
+
+  @override
+  String get lakeMap_measure_undo => 'Laatste punt verwijderen';
+
+  @override
+  String get lakeMap_measure_clear => 'Alle punten verwijderen';
+
+  @override
+  String get lakeMap_measure_section => 'Dieptedoorsnede';
+
+  @override
+  String get lakeMap_measure_showSection => 'Doorsnede tonen';
+
+  @override
+  String get lakeMap_measure_hideSection => 'Doorsnede verbergen';
+
+  @override
+  String lakeMap_measure_level(String distance) {
+    return 'Horizontaal: $distance';
+  }
+
+  @override
+  String lakeMap_measure_bed(String distance) {
+    return 'Langs de bodem: $distance';
+  }
+
+  @override
+  String lakeMap_measure_straight(String distance) {
+    return 'Rechte lijn: $distance';
+  }
+
+  @override
+  String lakeMap_measure_difference(String depth) {
+    return 'Diepteverschil: $depth';
+  }
+
+  @override
+  String lakeMap_measure_sectionBed(String distance, String bed) {
+    return '$distance ($bed langs de bodem)';
+  }
+
+  @override
   String get lakeMap_sources_title => 'Gegevensbronnen';
 
   @override

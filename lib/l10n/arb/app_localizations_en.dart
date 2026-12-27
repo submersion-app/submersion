@@ -76185,6 +76185,60 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lakeMap_spot_close => 'Close the depth display';
 
   @override
+  String get lakeMap_measure_fromHere => 'Measure from here';
+
+  @override
+  String get lakeMap_measure_first => 'Tap the terrain to set the first point';
+
+  @override
+  String get lakeMap_measure_next => 'Tap the terrain to set the next point';
+
+  @override
+  String lakeMap_measure_deepest(String depth) {
+    return 'Greatest depth: $depth';
+  }
+
+  @override
+  String get lakeMap_measure_undo => 'Remove the last point';
+
+  @override
+  String get lakeMap_measure_clear => 'Remove all points';
+
+  @override
+  String get lakeMap_measure_section => 'Depth cross-section';
+
+  @override
+  String get lakeMap_measure_showSection => 'Show the cross-section';
+
+  @override
+  String get lakeMap_measure_hideSection => 'Hide the cross-section';
+
+  @override
+  String lakeMap_measure_level(String distance) {
+    return 'Horizontal: $distance';
+  }
+
+  @override
+  String lakeMap_measure_bed(String distance) {
+    return 'Along the bottom: $distance';
+  }
+
+  @override
+  String lakeMap_measure_straight(String distance) {
+    return 'Straight line: $distance';
+  }
+
+  @override
+  String lakeMap_measure_difference(String depth) {
+    return 'Depth difference: $depth';
+  }
+
+  @override
+  String lakeMap_measure_sectionBed(String distance, String bed) {
+    return '$distance ($bed along the bottom)';
+  }
+
+  @override
   String get lakeMap_sources_title => 'Data sources';
 
   @override

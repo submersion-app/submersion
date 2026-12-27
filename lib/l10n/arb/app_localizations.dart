@@ -119861,6 +119861,90 @@ abstract class AppLocalizations {
   /// **'Close the depth display'**
   String get lakeMap_spot_close;
 
+  /// No description provided for @lakeMap_measure_fromHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Measure from here'**
+  String get lakeMap_measure_fromHere;
+
+  /// No description provided for @lakeMap_measure_first.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the terrain to set the first point'**
+  String get lakeMap_measure_first;
+
+  /// No description provided for @lakeMap_measure_next.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the terrain to set the next point'**
+  String get lakeMap_measure_next;
+
+  /// No description provided for @lakeMap_measure_deepest.
+  ///
+  /// In en, this message translates to:
+  /// **'Greatest depth: {depth}'**
+  String lakeMap_measure_deepest(String depth);
+
+  /// No description provided for @lakeMap_measure_undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the last point'**
+  String get lakeMap_measure_undo;
+
+  /// No description provided for @lakeMap_measure_clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove all points'**
+  String get lakeMap_measure_clear;
+
+  /// No description provided for @lakeMap_measure_section.
+  ///
+  /// In en, this message translates to:
+  /// **'Depth cross-section'**
+  String get lakeMap_measure_section;
+
+  /// No description provided for @lakeMap_measure_showSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the cross-section'**
+  String get lakeMap_measure_showSection;
+
+  /// No description provided for @lakeMap_measure_hideSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the cross-section'**
+  String get lakeMap_measure_hideSection;
+
+  /// No description provided for @lakeMap_measure_level.
+  ///
+  /// In en, this message translates to:
+  /// **'Horizontal: {distance}'**
+  String lakeMap_measure_level(String distance);
+
+  /// No description provided for @lakeMap_measure_bed.
+  ///
+  /// In en, this message translates to:
+  /// **'Along the bottom: {distance}'**
+  String lakeMap_measure_bed(String distance);
+
+  /// No description provided for @lakeMap_measure_straight.
+  ///
+  /// In en, this message translates to:
+  /// **'Straight line: {distance}'**
+  String lakeMap_measure_straight(String distance);
+
+  /// No description provided for @lakeMap_measure_difference.
+  ///
+  /// In en, this message translates to:
+  /// **'Depth difference: {depth}'**
+  String lakeMap_measure_difference(String depth);
+
+  /// No description provided for @lakeMap_measure_sectionBed.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} ({bed} along the bottom)'**
+  String lakeMap_measure_sectionBed(String distance, String bed);
+
   /// 3D lake map: title of the sheet listing the sources of the depth data on screen
   ///
   /// In en, this message translates to:

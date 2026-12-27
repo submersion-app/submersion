@@ -284,4 +284,20 @@ void main() {
     await finger.up();
     expect(tapped, ['b']);
   });
+
+  test('a finger on a glyph or its name means the marker', () {
+    const markers = [
+      LakeMarker(id: 'a', label: 'A', longitude: 9, latitude: 47),
+      LakeMarker(id: 'b', label: 'B', longitude: 9, latitude: 47),
+      LakeMarker(id: 'c', label: 'C', longitude: 9, latitude: 47),
+    ];
+    const at = [Offset(100, 100), Offset(130, 100), null];
+    String? id(Offset p) => LakeMarkerLayer.markerAt(p, markers, at)?.id;
+    expect(id(const Offset(100, 100)), 'a');
+    expect(id(const Offset(98, 70)), 'a');
+    expect(id(const Offset(125, 80)), 'b', reason: 'the nearer one');
+    expect(id(const Offset(100, 120)), isNull);
+    expect(id(const Offset(100, 30)), isNull);
+    expect(id(const Offset(200, 100)), isNull);
+  });
 }

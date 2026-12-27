@@ -73,6 +73,7 @@ void main() {
     final camera = flight();
     const at = Offset(260, 330);
     t.press(camera, at);
+    final touched = t.pressed;
     t
       ..press(flight(pitch: 0.9), const Offset(200, 10))
       ..tap();
@@ -80,10 +81,17 @@ void main() {
     t.press(camera, at);
     camera.position = vm.Vector3(50, 100, -200);
     t.tap();
-    final (x, z) = frame.toLocal(spot.value!.longitude, spot.value!.latitude);
-    final before = flight().groundUnder(at)!;
-    expect(x, closeTo(before.x, 1e-3));
-    expect(z, closeTo(before.z, 1e-3));
+    expect(spot.value, touched);
+  });
+
+  test('a place of the lake has the depth below it', () {
+    final (lon, lat) = frame.toGeo(30, 40);
+    final t = tracker(exaggeration: 2);
+    final over = t.spotOver(lon, lat);
+    expect((over.longitude, over.latitude), (lon, lat));
+    expect(over.elevationMeters, closeTo(-40, 1e-6));
+    ground = null;
+    expect(t.spotOver(lon, lat).elevationMeters, 0);
   });
 
   test('the chart reads the spot under the finger too', () {

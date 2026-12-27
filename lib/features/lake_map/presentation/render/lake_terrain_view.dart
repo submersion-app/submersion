@@ -24,6 +24,8 @@ import 'package:submersion/features/lake_map/presentation/render/lake_camera_con
 import 'package:submersion/features/lake_map/presentation/render/lake_chart_camera.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_heading.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_marker_layer.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_measure_layer.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_measure_tracker.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_path_layer.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_pointer_input.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_scene_tools.dart';
@@ -135,8 +137,8 @@ class LakeTerrainView extends StatefulWidget {
   /// Each request flies the camera to look at its point.
   final LakeFlyRequests? flyRequests;
 
-  /// The compass and the depth read-out of this view (issue #6220). The same
-  /// for its whole life.
+  /// The compass, the depth read-out (issue #6220) and the measurement (issue
+  /// #6221) of this view. The same for its whole life.
   final LakeSceneTools? tools;
 
   /// Draws what is known about the tapped spot of [tools], and about the one
@@ -232,6 +234,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
   /// The tapped spot and the one under the mouse pointer; null without
   /// [LakeTerrainView.tools].
   LakeSpotTracker? _spots;
+  LakeMeasureTracker? _measure;
 
   /// Where the markers are in the lake's local frame.
   late LakeMarkerPlacement _markerPlacement;
@@ -337,6 +340,42 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
 
   void _turnNorth() => _camera?.turnNorth();
 
+  /// The marker the last press touched.
+  LakeMarker? _pressedMarker;
+
+  void _pressGround(LakeCameraController camera, Offset at) {
+    _spots?.press(camera, at);
+    _pressedMarker = LakeMarkerLayer.markerAt(
+      at,
+      widget.markers,
+      _markerPositions.value,
+    );
+  }
+
+  /// A tap on the terrain: the next point of a measurement, or the spot to
+  /// show the depth of.
+  void _tapGround() {
+    final tools = widget.tools, spots = _spots;
+    if (tools == null || spots == null) return;
+    if (tools.measure.value == null) {
+      spots.tap();
+      return;
+    }
+    // Where the marker stands. The terrain seen behind its glyph is farther
+    // away, by a lot for one on the water.
+    final marker = _pressedMarker;
+    final spot = marker == null
+        ? spots.pressed
+        : spots.spotOver(marker.longitude, marker.latitude);
+    if (spot != null) tools.editMeasure((m) => m.add(spot));
+  }
+
+  void _moveMeasured(LakeCameraController camera, int index, Offset to) {
+    if (_spots?.spotAt(camera, to) case final spot?) {
+      widget.tools?.editMeasure((m) => m.move(index, spot));
+    }
+  }
+
   void _fly() {
     final target = widget.flyRequests?.target;
     if (target == null) return;
@@ -427,14 +466,22 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
           )
           ..visible = widget.showPaths
           ..set(widget.paths);
-    if (widget.tools?.spot case final spot?) {
+    if (widget.tools case final tools?) {
       _spots = LakeSpotTracker(
         frame: _frame,
         exaggeration: widget.exaggeration,
         groundOf: terrain.drawnGroundOf,
-        spot: spot,
+        spot: tools.spot,
       );
-      spot.addListener(_wake);
+      _measure = LakeMeasureTracker(
+        frame: _frame,
+        exaggeration: widget.exaggeration,
+        groundOf: terrain.drawnGroundOf,
+        tools: tools,
+      );
+      for (final changed in [tools.spot, tools.measure, tools.cursor]) {
+        changed.addListener(_wake);
+      }
     }
     camera.groundAt = terrain.groundAt;
     chart.groundAt = terrain.groundAt;
@@ -465,6 +512,8 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
   /// Fits the start pose to a view that was turned or resized since.
   void _refitStart(LakeCameraController camera) {
     if (_viewport.isEmpty || _viewport.aspectRatio == _startAspect) return;
+    // The measurement below takes some of the height: no reason to jump.
+    if (widget.tools?.measure.value != null) return;
     _startAspect = _viewport.aspectRatio;
     refitLakeStart(
       camera,
@@ -526,10 +575,13 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
     widget.homeRequests?.removeListener(_goHome);
     widget.flyRequests?.removeListener(_fly);
     widget.tools?.north.removeListener(_turnNorth);
-    if (_spots case final spots?) {
-      spots.spot.removeListener(_wake);
-      spots.dispose();
+    if (widget.tools case final tools?) {
+      for (final changed in [tools.spot, tools.measure, tools.cursor]) {
+        changed.removeListener(_wake);
+      }
     }
+    _spots?.dispose();
+    _measure?.dispose();
     _paths?.dispose();
     _terrain?.dispose();
     // The scene view below is gone by now, so nothing renders it any more.
@@ -578,6 +630,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
     }
     widget.tools?.heading.value = LakeHeading.of(camera.forward);
     _spots?.update(camera);
+    _measure?.update(camera);
     widget.chartScale?.value = camera is LakeChartCameraController
         ? camera.metersPerPixel
         : null;
@@ -610,6 +663,20 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
     }
   }
 
+  /// While measuring, a tap on a marker of [layer] measures to it instead of
+  /// opening it: a wreck is often where the line should end.
+  Widget _whileNotMeasuring(Widget layer) {
+    final tools = widget.tools;
+    return tools == null
+        ? layer
+        : ValueListenableBuilder(
+            valueListenable: tools.measure,
+            builder: (context, measure, child) =>
+                IgnorePointer(ignoring: measure != null, child: child),
+            child: layer,
+          );
+  }
+
   @override
   Widget build(BuildContext context) {
     final scene = _scene;
@@ -635,17 +702,24 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
             fit: StackFit.expand,
             children: [
               LakeSpotInput(
-                onPress: (at) => _spots?.press(camera, at),
-                onTap: () => _spots?.tap(),
+                onPress: (at) => _pressGround(camera, at),
+                onTap: _tapGround,
                 onHover: (at) => _spots?.hover(camera, at),
                 child: SceneView(scene, autoTick: _drawing, onTick: _onTick),
               ),
               if (widget.markers.isNotEmpty)
-                LakeMarkerLayer(
-                  markers: widget.markers,
-                  positions: _markerPositions,
-                  builder: widget.markerBuilder,
-                  onFeatureTap: widget.onFeatureTap,
+                _whileNotMeasuring(
+                  LakeMarkerLayer(
+                    markers: widget.markers,
+                    positions: _markerPositions,
+                    builder: widget.markerBuilder,
+                    onFeatureTap: widget.onFeatureTap,
+                  ),
+                ),
+              if (_measure case final measure?)
+                LakeMeasureLayer(
+                  onScreen: measure.onScreen,
+                  onMove: (index, to) => _moveMeasured(camera, index, to),
                 ),
               if ((_spots, widget.spotBuilder) case (
                 final spots?,

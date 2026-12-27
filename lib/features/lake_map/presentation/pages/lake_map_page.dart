@@ -21,6 +21,7 @@ import 'package:submersion/features/lake_map/presentation/widgets/lake_compass.d
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_legend.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_message.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_measure_panel.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_pack_pending_message.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_scene_markers.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_site_list_sheet.dart';
@@ -230,8 +231,13 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
           homeRequests: _home,
           flyRequests: _fly,
           tools: _tools,
-          spotBuilder: (context, spot, onClose) =>
-              LakeSpotReadout(spot: spot, onClose: onClose),
+          spotBuilder: (context, spot, onClose) => LakeSpotReadout(
+            spot: spot,
+            onClose: onClose,
+            onMeasure: onClose == null
+                ? null
+                : () => _tools.startMeasuring(spot),
+          ),
           onStatus: (s) {
             setState(() => _status = s);
             // Remembered for the other lake views (issue #6005), but only
@@ -327,7 +333,9 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
     );
     return Column(
       children: [
-        Expanded(child: scene),
+        Expanded(
+          child: LakeMeasureFrame(tools: _tools, scene: scene),
+        ),
         // Nothing to switch without a scene. Dive paths and features belong
         // to a site's own view (issue #6207).
         if (_status == LakeViewStatus.starting ||

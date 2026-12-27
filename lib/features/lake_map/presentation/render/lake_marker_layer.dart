@@ -122,6 +122,34 @@ class LakeMarkerLayer extends StatelessWidget {
     ];
   }
 
+  /// The marker whose glyph or name is at [point], the nearest of several.
+  static LakeMarker? markerAt(
+    Offset point,
+    List<LakeMarker> markers,
+    List<Offset?> positions,
+  ) {
+    LakeMarker? nearest;
+    var best = double.infinity;
+    for (var i = 0; i < markers.length && i < positions.length; i++) {
+      final spot = positions[i];
+      if (spot == null) continue;
+      final d = point - spot;
+      if (d.dx.abs() > _tapWidth / 2 || d.dy < -_tapRise || d.dy > _tapDrop) {
+        continue;
+      }
+      if (d.distance >= best) continue;
+      best = d.distance;
+      nearest = markers[i];
+    }
+    return nearest;
+  }
+
+  /// Around the spot of a marker, what a finger aiming at it touches: its
+  /// glyph and the name above that.
+  static const double _tapWidth = 64;
+  static const double _tapRise = 44;
+  static const double _tapDrop = 12;
+
   LakeMarker? _featureNear(Offset point) {
     final at = positions.value;
     LakeMarker? nearest;

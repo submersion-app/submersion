@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_spot_readout.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_spot.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.dart';
 import 'package:submersion/features/dive_3d/presentation/widgets/terrain_appearance_sheet.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
@@ -482,6 +484,42 @@ void main() {
       await tester.tap(compass);
       expect(asked, 1);
       expect(view(tester).tools, isNotNull);
+    });
+
+    testWidgets('measuring keeps the terrain view and shows its result', (
+      tester,
+    ) async {
+      const spot = LakeSpot(
+        longitude: 9.05,
+        latitude: 47.05,
+        elevationMeters: -20,
+      );
+      await show(tester);
+      final before = tester.state(find.byType(LakeTerrainView));
+      final tools = view(tester).tools!;
+      final readout =
+          view(tester).spotBuilder!(
+                tester.element(find.byType(LakeTerrainView)),
+                spot,
+                () {},
+              )
+              as LakeSpotReadout;
+      readout.onMeasure!();
+      await tester.pump();
+      expect(find.byKey(const ValueKey('lakeMeasurePanel')), findsOneWidget);
+      expect(tester.state(find.byType(LakeTerrainView)), same(before));
+      tools.stopMeasuring();
+      await tester.pump();
+      expect(find.byKey(const ValueKey('lakeMeasurePanel')), findsNothing);
+      // The one under the mouse pointer offers nothing to press.
+      final hovered =
+          view(tester).spotBuilder!(
+                tester.element(find.byType(LakeTerrainView)),
+                spot,
+                null,
+              )
+              as LakeSpotReadout;
+      expect(hovered.onMeasure, isNull);
     });
 
     testWidgets('a long credit wraps on a narrow phone', (tester) async {

@@ -78645,6 +78645,60 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lakeMap_spot_close => 'إغلاق عرض العمق';
 
   @override
+  String get lakeMap_measure_fromHere => 'القياس من هنا';
+
+  @override
+  String get lakeMap_measure_first => 'اضغط على التضاريس لتحديد النقطة الأولى';
+
+  @override
+  String get lakeMap_measure_next => 'اضغط على التضاريس لتحديد النقطة التالية';
+
+  @override
+  String lakeMap_measure_deepest(String depth) {
+    return 'أقصى عمق: $depth';
+  }
+
+  @override
+  String get lakeMap_measure_undo => 'إزالة النقطة الأخيرة';
+
+  @override
+  String get lakeMap_measure_clear => 'إزالة كل النقاط';
+
+  @override
+  String get lakeMap_measure_section => 'مقطع عرضي للعمق';
+
+  @override
+  String get lakeMap_measure_showSection => 'إظهار المقطع العرضي';
+
+  @override
+  String get lakeMap_measure_hideSection => 'إخفاء المقطع العرضي';
+
+  @override
+  String lakeMap_measure_level(String distance) {
+    return 'أفقيًا: $distance';
+  }
+
+  @override
+  String lakeMap_measure_bed(String distance) {
+    return 'على امتداد القاع: $distance';
+  }
+
+  @override
+  String lakeMap_measure_straight(String distance) {
+    return 'خط مستقيم: $distance';
+  }
+
+  @override
+  String lakeMap_measure_difference(String depth) {
+    return 'فرق العمق: $depth';
+  }
+
+  @override
+  String lakeMap_measure_sectionBed(String distance, String bed) {
+    return '$distance ($bed على امتداد القاع)';
+  }
+
+  @override
   String get lakeMap_sources_title => 'مصادر البيانات';
 
   @override

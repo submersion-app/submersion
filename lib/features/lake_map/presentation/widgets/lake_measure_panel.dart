@@ -1,0 +1,264 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_measure.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_scene_tools.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_profile_chart.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
+
+/// A lake [scene] with the result of a measurement below it. The scene keeps
+/// its state when one starts or ends, and at least a good part of the height.
+class LakeMeasureFrame extends StatelessWidget {
+  const LakeMeasureFrame({super.key, required this.tools, required this.scene});
+
+  final LakeSceneTools tools;
+  final Widget scene;
+
+  static const double _panelShare = 0.6;
+
+  /// Less height than this has no room for the cross-section to begin with.
+  static const double _lowView = 420;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => Column(
+      children: [
+        Expanded(child: scene),
+        LakeMeasurePanel(
+          tools: tools,
+          startsFolded: constraints.maxHeight < _lowView,
+          maxHeight: constraints.maxHeight * _panelShare,
+        ),
+      ],
+    ),
+  );
+}
+
+/// The result of the measurement under way in [tools] (issue #6221): the
+/// distances, the greatest depth and the cross-section, which folds away.
+/// Nothing while no one measures.
+class LakeMeasurePanel extends ConsumerStatefulWidget {
+  const LakeMeasurePanel({
+    super.key,
+    required this.tools,
+    required this.startsFolded,
+    this.maxHeight = double.infinity,
+  });
+
+  final LakeSceneTools tools;
+
+  /// Whether the cross-section starts folded: where the scene is small
+  /// already.
+  final bool startsFolded;
+
+  /// What does not fit into this scrolls.
+  final double maxHeight;
+
+  @override
+  ConsumerState<LakeMeasurePanel> createState() => _LakeMeasurePanelState();
+}
+
+class _LakeMeasurePanelState extends ConsumerState<LakeMeasurePanel> {
+  /// Null until the diver folds or unfolds it.
+  bool? _open;
+
+  LakeSceneTools get _tools => widget.tools;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([_tools.measure, _tools.profile]),
+    builder: (context, _) {
+      final measure = _tools.measure.value;
+      return measure == null
+          ? const SizedBox.shrink()
+          : _panel(context, measure, _tools.profile.value);
+    },
+  );
+
+  Widget _panel(
+    BuildContext context,
+    LakeMeasure measure,
+    LakeProfile profile,
+  ) {
+    final l10n = context.l10n;
+    final units = ref.watch(unitFormatterProvider);
+    final theme = Theme.of(context);
+    final points = measure.points.length;
+    // Until a view has read the terrain there is nothing to show.
+    final measured = points > 1 && profile.stops.length == points;
+    final open = _open ?? !widget.startsFolded;
+    final bed = profile.bedLength;
+    return Material(
+      key: const ValueKey('lakeMeasurePanel'),
+      color: theme.colorScheme.surface,
+      child: SafeArea(
+        top: false,
+        bottom: false,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: widget.maxHeight),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: Spacing.s12),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // The buttons move below the texts where both do not fit.
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: Spacing.s4),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            measured
+                                ? l10n.lakeMap_measure_level(
+                                    units.formatGeoDistance(
+                                      profile.length,
+                                      decimals: 2,
+                                    ),
+                                  )
+                                : points == 0
+                                ? l10n.lakeMap_measure_first
+                                : l10n.lakeMap_measure_next,
+                            style: measured
+                                ? theme.textTheme.titleMedium
+                                : theme.textTheme.bodyMedium,
+                          ),
+                          if (measured && bed != null)
+                            Text(
+                              l10n.lakeMap_measure_bed(
+                                units.formatGeoDistance(bed, decimals: 2),
+                              ),
+                              style: theme.textTheme.bodyMedium,
+                            ),
+                        ],
+                      ),
+                    ),
+                    Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        if (measured)
+                          IconButton(
+                            icon: Icon(
+                              open ? Icons.expand_more : Icons.expand_less,
+                            ),
+                            tooltip: open
+                                ? l10n.lakeMap_measure_hideSection
+                                : l10n.lakeMap_measure_showSection,
+                            onPressed: () => setState(() => _open = !open),
+                          ),
+                        IconButton(
+                          icon: const Icon(Icons.undo),
+                          tooltip: l10n.lakeMap_measure_undo,
+                          onPressed: points == 0
+                              ? null
+                              : () => _tools.editMeasure((m) => m.removeLast()),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.delete_outline),
+                          tooltip: l10n.lakeMap_measure_clear,
+                          onPressed: points == 0
+                              ? null
+                              : () => _tools.editMeasure(
+                                  (_) => const LakeMeasure([]),
+                                ),
+                        ),
+                        TextButton(
+                          onPressed: _tools.stopMeasuring,
+                          child: Text(l10n.common_action_done),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                if (measured && open) ...[
+                  _Details(profile: profile, units: units),
+                  if (profile.stops.length > 2)
+                    _Sections(profile: profile, units: units),
+                  LakeProfileChart(profile: profile, cursor: _tools.cursor),
+                  const SizedBox(height: Spacing.s4),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// What else is known of the line: how deep it goes, how much deeper one of
+/// two points is, and the straight way.
+class _Details extends StatelessWidget {
+  const _Details({required this.profile, required this.units});
+
+  final LakeProfile profile;
+  final UnitFormatter units;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final deepest = profile.greatestDepth;
+    final difference = profile.heightDifference;
+    final straight = profile.straightLength;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Spacing.s4),
+      child: Wrap(
+        spacing: Spacing.s16,
+        children: [
+          for (final text in [
+            if (deepest != null)
+              l10n.lakeMap_measure_deepest(units.formatDepth(deepest)),
+            if (difference != null)
+              l10n.lakeMap_measure_difference(units.formatDepth(difference)),
+            if (straight != null)
+              l10n.lakeMap_measure_straight(
+                units.formatGeoDistance(straight, decimals: 2),
+              ),
+          ])
+            Text(text, style: Theme.of(context).textTheme.bodySmall),
+        ],
+      ),
+    );
+  }
+}
+
+/// The distances of each section, in one line that scrolls: a long
+/// measurement must not push the terrain off the screen.
+class _Sections extends StatelessWidget {
+  const _Sections({required this.profile, required this.units});
+
+  final LakeProfile profile;
+  final UnitFormatter units;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: Spacing.s8),
+    child: SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          for (final (i, meters) in profile.sections.indexed)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: Spacing.s16),
+              child: Text(
+                _text(context, i, meters, profile.bedSections[i]),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
+
+  String _text(BuildContext context, int i, double level, double? bed) {
+    final distance = units.formatGeoDistance(level, decimals: 2);
+    return '${i + 1}–${i + 2}: ${bed == null ? distance : context.l10n.lakeMap_measure_sectionBed(distance, units.formatGeoDistance(bed, decimals: 2))}';
+  }
+}

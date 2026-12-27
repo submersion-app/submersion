@@ -75766,6 +75766,62 @@ class AppLocalizationsHe extends AppLocalizations {
   String get lakeMap_spot_close => 'סגירת תצוגת העומק';
 
   @override
+  String get lakeMap_measure_fromHere => 'מדידה מכאן';
+
+  @override
+  String get lakeMap_measure_first =>
+      'יש להקיש על פני השטח כדי לקבוע את הנקודה הראשונה';
+
+  @override
+  String get lakeMap_measure_next =>
+      'יש להקיש על פני השטח כדי לקבוע את הנקודה הבאה';
+
+  @override
+  String lakeMap_measure_deepest(String depth) {
+    return 'עומק מרבי: $depth';
+  }
+
+  @override
+  String get lakeMap_measure_undo => 'הסרת הנקודה האחרונה';
+
+  @override
+  String get lakeMap_measure_clear => 'הסרת כל הנקודות';
+
+  @override
+  String get lakeMap_measure_section => 'חתך עומק';
+
+  @override
+  String get lakeMap_measure_showSection => 'הצגת החתך';
+
+  @override
+  String get lakeMap_measure_hideSection => 'הסתרת החתך';
+
+  @override
+  String lakeMap_measure_level(String distance) {
+    return 'אופקי: $distance';
+  }
+
+  @override
+  String lakeMap_measure_bed(String distance) {
+    return 'לאורך הקרקעית: $distance';
+  }
+
+  @override
+  String lakeMap_measure_straight(String distance) {
+    return 'קו ישר: $distance';
+  }
+
+  @override
+  String lakeMap_measure_difference(String depth) {
+    return 'הפרש עומק: $depth';
+  }
+
+  @override
+  String lakeMap_measure_sectionBed(String distance, String bed) {
+    return '$distance ($bed לאורך הקרקעית)';
+  }
+
+  @override
   String get lakeMap_sources_title => 'מקורות הנתונים';
 
   @override

@@ -72460,6 +72460,60 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lakeMap_spot_close => '关闭深度显示';
 
   @override
+  String get lakeMap_measure_fromHere => '从此处测量';
+
+  @override
+  String get lakeMap_measure_first => '点按地形以设置第一个点';
+
+  @override
+  String get lakeMap_measure_next => '点按地形以设置下一个点';
+
+  @override
+  String lakeMap_measure_deepest(String depth) {
+    return '最大深度：$depth';
+  }
+
+  @override
+  String get lakeMap_measure_undo => '移除最后一个点';
+
+  @override
+  String get lakeMap_measure_clear => '移除所有点';
+
+  @override
+  String get lakeMap_measure_section => '深度剖面';
+
+  @override
+  String get lakeMap_measure_showSection => '显示剖面';
+
+  @override
+  String get lakeMap_measure_hideSection => '隐藏剖面';
+
+  @override
+  String lakeMap_measure_level(String distance) {
+    return '水平距离：$distance';
+  }
+
+  @override
+  String lakeMap_measure_bed(String distance) {
+    return '沿水底距离：$distance';
+  }
+
+  @override
+  String lakeMap_measure_straight(String distance) {
+    return '直线距离：$distance';
+  }
+
+  @override
+  String lakeMap_measure_difference(String depth) {
+    return '深度差：$depth';
+  }
+
+  @override
+  String lakeMap_measure_sectionBed(String distance, String bed) {
+    return '$distance（沿水底 $bed）';
+  }
+
+  @override
   String get lakeMap_sources_title => '数据来源';
 
   @override

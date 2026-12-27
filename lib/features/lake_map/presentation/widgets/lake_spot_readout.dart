@@ -10,12 +10,20 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// or its height above the water on land, in the diver's units and
 /// coordinate notation.
 class LakeSpotReadout extends ConsumerWidget {
-  const LakeSpotReadout({super.key, required this.spot, this.onClose});
+  const LakeSpotReadout({
+    super.key,
+    required this.spot,
+    this.onClose,
+    this.onMeasure,
+  });
 
   final LakeSpot spot;
 
   /// Null for a read-out that goes away by itself.
   final VoidCallback? onClose;
+
+  /// Starts a measurement at [spot] (issue #6221); null leaves that out.
+  final VoidCallback? onMeasure;
 
   static const double _maxWidth = 260;
 
@@ -25,7 +33,7 @@ class LakeSpotReadout extends ConsumerWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final close = onClose;
+    final close = onClose, measure = onMeasure;
     final height = spot.elevationMeters.abs();
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: _maxWidth),
@@ -37,6 +45,7 @@ class LakeSpotReadout extends ConsumerWidget {
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Flexible(
               child: Padding(
@@ -62,6 +71,13 @@ class LakeSpotReadout extends ConsumerWidget {
                       units.formatCoordinates(spot.latitude, spot.longitude),
                       style: theme.textTheme.labelSmall,
                     ),
+                    if (measure != null)
+                      TextButton.icon(
+                        style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                        icon: const Icon(Icons.straighten),
+                        label: Text(l10n.lakeMap_measure_fromHere),
+                        onPressed: measure,
+                      ),
                   ],
                 ),
               ),

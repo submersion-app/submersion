@@ -21,6 +21,7 @@ import 'package:submersion/features/lake_map/presentation/widgets/lake_compass.d
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_legend.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_message.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_measure_panel.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_scale_bar.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_scene_markers.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_spot_readout.dart';
@@ -185,7 +186,7 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene>
     );
     final imagery = ref.watch(lakeImageryClientProvider);
 
-    return Stack(
+    final scene = Stack(
       fit: StackFit.expand,
       children: [
         ValueListenableBuilder<double>(
@@ -230,8 +231,13 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene>
               ],
               homeRequests: widget.homeRequests,
               tools: _tools,
-              spotBuilder: (context, spot, onClose) =>
-                  LakeSpotReadout(spot: spot, onClose: onClose),
+              spotBuilder: (context, spot, onClose) => LakeSpotReadout(
+                spot: spot,
+                onClose: onClose,
+                onMeasure: onClose == null
+                    ? null
+                    : () => _tools.startMeasuring(spot),
+              ),
               onStatus: (status) => _setStatus(status, read),
               insideScrollingPage: widget.insideScrollingPage,
               markerBuilder: (context, marker) => LakeSceneMarker(
@@ -323,5 +329,6 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene>
           ),
       ],
     );
+    return LakeMeasureFrame(tools: _tools, scene: scene);
   }
 }

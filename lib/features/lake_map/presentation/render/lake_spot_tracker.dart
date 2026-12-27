@@ -46,6 +46,8 @@ class LakeSpotTracker {
   /// What the last press touched; null for the sky.
   ({LakeSpot spot, int zoom})? _pressed;
 
+  LakeSpot? get pressed => _pressed?.spot;
+
   /// Looks up the terrain at screen point [at].
   void press(LakeCameraController camera, Offset at) =>
       _pressed = _spotAt(camera, at);
@@ -58,6 +60,21 @@ class LakeSpotTracker {
     _read = tapped.spot;
     _readZoom = tapped.zoom;
     spot.value = tapped.spot;
+  }
+
+  /// The spot of the terrain at screen point [at], null where none is drawn.
+  LakeSpot? spotAt(LakeCameraController camera, Offset at) =>
+      _spotAt(camera, at)?.spot;
+
+  /// The spot of the terrain at a place of the lake, at the water where none
+  /// is drawn there.
+  LakeSpot spotOver(double longitude, double latitude) {
+    final (x, z) = frame.toLocal(longitude, latitude);
+    return LakeSpot(
+      longitude: longitude,
+      latitude: latitude,
+      elevationMeters: (groundOf(x, z)?.height ?? 0) / exaggeration,
+    );
   }
 
   /// The mouse pointer is at [at], or gone.

@@ -74078,6 +74078,60 @@ class AppLocalizationsJa extends AppLocalizations {
   String get lakeMap_spot_close => '水深表示を閉じる';
 
   @override
+  String get lakeMap_measure_fromHere => 'ここから測定';
+
+  @override
+  String get lakeMap_measure_first => '地形をタップして最初の点を設定';
+
+  @override
+  String get lakeMap_measure_next => '地形をタップして次の点を設定';
+
+  @override
+  String lakeMap_measure_deepest(String depth) {
+    return '最大水深: $depth';
+  }
+
+  @override
+  String get lakeMap_measure_undo => '最後の点を削除';
+
+  @override
+  String get lakeMap_measure_clear => 'すべての点を削除';
+
+  @override
+  String get lakeMap_measure_section => '水深断面図';
+
+  @override
+  String get lakeMap_measure_showSection => '断面図を表示';
+
+  @override
+  String get lakeMap_measure_hideSection => '断面図を隠す';
+
+  @override
+  String lakeMap_measure_level(String distance) {
+    return '水平距離: $distance';
+  }
+
+  @override
+  String lakeMap_measure_bed(String distance) {
+    return '水底に沿った距離: $distance';
+  }
+
+  @override
+  String lakeMap_measure_straight(String distance) {
+    return '直線距離: $distance';
+  }
+
+  @override
+  String lakeMap_measure_difference(String depth) {
+    return '水深差: $depth';
+  }
+
+  @override
+  String lakeMap_measure_sectionBed(String distance, String bed) {
+    return '$distance（水底沿い $bed）';
+  }
+
+  @override
   String get lakeMap_sources_title => 'データソース';
 
   @override
