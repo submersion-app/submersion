@@ -76219,6 +76219,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get siteCatalogue_title => 'Site catalogue';
 
   @override
+  String get siteCatalogue_searchHint => 'Search the catalogue';
+
+  @override
+  String get siteCatalogue_section_sites => 'Dive sites';
+
+  @override
+  String get siteCatalogue_section_wrecks => 'Wrecks and reefs';
+
+  @override
+  String get siteCatalogue_section_lakes => 'Lakes';
+
+  @override
+  String siteCatalogue_sectionCount(String label, String count) {
+    return '$label · $count';
+  }
+
+  @override
+  String get siteCatalogue_other => 'Other';
+
+  @override
   String get buddies_list_groupBy_none => 'None';
 
   @override

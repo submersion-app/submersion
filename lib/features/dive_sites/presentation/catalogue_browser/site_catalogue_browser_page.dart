@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/features/dive_sites/presentation/catalogue_browser/catalogue_browser_top_level.dart';
 import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_address.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -15,6 +16,7 @@ class SiteCatalogueBrowserPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.siteCatalogue_title)),
+      body: CatalogueBrowserTopLevel(address: address),
     );
   }
 }

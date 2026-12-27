@@ -119921,6 +119921,42 @@ abstract class AppLocalizations {
   /// **'Site catalogue'**
   String get siteCatalogue_title;
 
+  /// Site catalogue browser: hint in the search field at its top level, which searches dive sites, wrecks and reefs, and lakes
+  ///
+  /// In en, this message translates to:
+  /// **'Search the catalogue'**
+  String get siteCatalogue_searchHint;
+
+  /// Site catalogue browser: the section of places people dive
+  ///
+  /// In en, this message translates to:
+  /// **'Dive sites'**
+  String get siteCatalogue_section_sites;
+
+  /// Site catalogue browser: the section of records from wreck registers and reef deployment lists
+  ///
+  /// In en, this message translates to:
+  /// **'Wrecks and reefs'**
+  String get siteCatalogue_section_wrecks;
+
+  /// Site catalogue browser: the section of lakes that have a lake map
+  ///
+  /// In en, this message translates to:
+  /// **'Lakes'**
+  String get siteCatalogue_section_lakes;
+
+  /// Site catalogue browser: a section's name followed by how many records it holds, on its chip and under a country's title. count is already formatted for the locale
+  ///
+  /// In en, this message translates to:
+  /// **'{label} · {count}'**
+  String siteCatalogue_sectionCount(String label, String count);
+
+  /// Site catalogue browser: the group of records with no country, or of a country's records with no region, listed last
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get siteCatalogue_other;
+
   /// Buddies list grouping option: no grouping
   ///
   /// In en, this message translates to:

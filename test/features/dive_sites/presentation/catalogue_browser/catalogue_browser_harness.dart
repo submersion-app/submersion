@@ -1,0 +1,163 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
+import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_address.dart';
+import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_browser_page.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
+import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
+
+import '../../../../helpers/fake_site_catalogue.dart';
+import '../../../../helpers/fake_site_catalogue_browse.dart';
+import '../../../../helpers/mock_providers.dart';
+
+/// A built-in record for the browser's tests: a wreck in the United
+/// States unless told otherwise.
+CatalogueSite browseRecord(
+  String id,
+  String name, {
+  CatalogueKind kind = CatalogueKind.register,
+  String? code = 'US',
+  String? country = 'United States',
+  String? region,
+  String? locality,
+  String? sea,
+  double? maxDepth,
+  List<String> typeIds = const [],
+}) => CatalogueSite(
+  id: id,
+  name: name,
+  kind: kind,
+  countryCode: code,
+  country: country,
+  region: region,
+  locality: locality,
+  bodyOfWater: sea,
+  maxDepth: maxDepth,
+  typeIds: typeIds,
+  source: 'osm',
+);
+
+/// The browser as a test pumped it.
+class BrowserHarness {
+  BrowserHarness(this.router, this.browse, this.catalogue);
+
+  final GoRouter router;
+  final FakeSiteCatalogueBrowse browse;
+  final FakeSiteCatalogue catalogue;
+}
+
+const kBrowserPhone = Size(390, 844);
+const kBrowserDesktop = Size(1280, 800);
+
+/// Pumps the browser, pushed over a start page as the app opens it, in a
+/// router that also knows the pages its rows lead to.
+Future<BrowserHarness> pumpBrowser(
+  WidgetTester tester, {
+  String location = kSiteCatalogueBrowserPath,
+  List<CatalogueSite> records = const [],
+  List<DiveSite> mine = const [],
+  bool lakesUsable = false,
+  bool importing = false,
+  Size size = kBrowserPhone,
+  AppSettings? settings,
+  List<Override> overrides = const [],
+  bool settle = true,
+}) async {
+  tester.view.devicePixelRatio = 1.0;
+  tester.view.physicalSize = size;
+  addTearDown(tester.view.reset);
+
+  final browse = FakeSiteCatalogueBrowse(records);
+  final catalogue = FakeSiteCatalogue(records);
+  final router = GoRouter(
+    routes: [
+      GoRoute(
+        path: '/',
+        builder: (_, _) => const Scaffold(body: Text('start page')),
+      ),
+      GoRoute(
+        path: kSiteCatalogueBrowserPath,
+        builder: (_, state) => SiteCatalogueBrowserPage(
+          key: ValueKey(state.uri.toString()),
+          address: SiteCatalogueAddress.fromUri(state.uri),
+        ),
+        routes: [
+          GoRoute(
+            path: ':id',
+            builder: (_, state) => Scaffold(
+              body: Text('built-in page ${state.pathParameters['id']}'),
+            ),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/sites/lakes/:id',
+        builder: (_, state) =>
+            Scaffold(body: Text('lake map ${state.pathParameters['id']}')),
+      ),
+      GoRoute(
+        path: '/sites/:id',
+        builder: (_, state) =>
+            Scaffold(body: Text('own site ${state.pathParameters['id']}')),
+      ),
+    ],
+  );
+  addTearDown(router.dispose);
+
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        ...await getBaseOverrides(
+          settingsNotifier: settings == null
+              ? null
+              : MockSettingsNotifier(settings),
+        ),
+        siteCatalogueBrowseProvider.overrideWithValue(browse),
+        siteCatalogueProvider.overrideWithValue(catalogue),
+        siteCatalogueImportingProvider.overrideWith((ref) => importing),
+        lakeMapUsableProvider.overrideWithValue(lakesUsable),
+        sitesWithCountsProvider.overrideWith(
+          (ref) async => [
+            for (final site in mine)
+              SiteWithDiveCount(site: site, diveCount: 0),
+          ],
+        ),
+        ...overrides,
+      ],
+      child: MaterialApp.router(
+        routerConfig: router,
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+      ),
+    ),
+  );
+  router.push(location);
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    // A spinner never settles: long enough for the page to come in.
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+  }
+  return BrowserHarness(router, browse, catalogue);
+}
+
+/// The browser pages in the tree, the one on screen last.
+List<SiteCatalogueBrowserPage> browserPages(WidgetTester tester) => tester
+    .widgetList<SiteCatalogueBrowserPage>(
+      find.byType(SiteCatalogueBrowserPage, skipOffstage: false),
+    )
+    .toList();
+
+/// The address of the browser page on screen.
+SiteCatalogueAddress shownAddress(WidgetTester tester) => tester
+    .widget<SiteCatalogueBrowserPage>(find.byType(SiteCatalogueBrowserPage))
+    .address;
