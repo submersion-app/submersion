@@ -182,7 +182,7 @@ void main() {
     LakeTerrainView view() =>
         tester.widget<LakeTerrainView>(find.byType(LakeTerrainView));
     expect(view().chart, isFalse);
-    await tester.tap(find.byKey(const ValueKey('seascapeChartToggle')));
+    await tester.tap(find.byKey(const ValueKey('seascapeChartButton')));
     await tester.pump();
     expect(view().chart, isTrue);
     expect(find.byKey(const ValueKey('seascapeHomeButton')), findsOneWidget);

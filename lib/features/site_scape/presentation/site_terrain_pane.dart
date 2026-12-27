@@ -311,7 +311,7 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
                 // overrides it.
                 automaticExaggeration: lake != null ? 1.0 : null,
               ),
-              onToggleChart: () => setState(() => _chartMode = !_chartMode),
+              onChartMode: (chart) => setState(() => _chartMode = chart),
               // The seascape has a recentre button of its own.
               onHome: lake != null ? _home.goHome : null,
             ),

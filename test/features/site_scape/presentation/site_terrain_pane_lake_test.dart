@@ -391,7 +391,7 @@ void main() {
     expect(view().chart, isFalse);
     expect(view().showWater, isTrue);
     final state = tester.state(find.byType(LakeTerrainView));
-    await tester.tap(find.byKey(const ValueKey('seascapeChartToggle')));
+    await tester.tap(find.byKey(const ValueKey('seascapeChartButton')));
     await tester.pump();
     await tester.pump();
     expect(find.byType(Dive3dInteractiveViewport), findsNothing);
@@ -404,6 +404,17 @@ void main() {
     );
     // The home button centres the chart again.
     expect(find.byKey(const ValueKey('seascapeHomeButton')), findsOneWidget);
+
+    // The mountain is the way back to 3D, and selected while it is shown.
+    IconButton button(String key) =>
+        tester.widget<IconButton>(find.byKey(ValueKey(key)));
+    expect(button('seascapeTerrainButton').isSelected, isFalse);
+    expect(button('seascapeChartButton').isSelected, isTrue);
+    await tester.tap(find.byKey(const ValueKey('seascapeTerrainButton')));
+    await tester.pump();
+    expect(view().chart, isFalse);
+    expect(button('seascapeTerrainButton').isSelected, isTrue);
+    expect(button('seascapeChartButton').isSelected, isFalse);
   });
 
   /// With the renderer still loading the pane keeps the lake view.

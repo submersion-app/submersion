@@ -105,7 +105,7 @@ void main() {
     await tester.pumpWidget(page(readyState()));
     await tester.pump();
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('seascapeChartToggle')));
+    await tester.tap(find.byKey(const ValueKey('seascapeChartButton')));
     await tester.pump();
     final viewport = tester.widget<Dive3dInteractiveViewport>(
       find.byType(Dive3dInteractiveViewport),

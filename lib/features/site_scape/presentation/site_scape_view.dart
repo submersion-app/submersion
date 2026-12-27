@@ -67,11 +67,8 @@ class SiteScapeModeToggle extends ConsumerWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        IconButton(
-          key: const ValueKey('siteScape2dButton'),
-          icon: const Icon(Icons.map_outlined, size: 20),
-          isSelected: mode == SiteScapeMode.map2d,
-          tooltip: context.l10n.siteScape_mode2d,
+        _MapButton(
+          selected: mode == SiteScapeMode.map2d,
           onPressed: () => onModeChanged(SiteScapeMode.map2d),
         ),
         IconButton(
@@ -92,6 +89,23 @@ class SiteScapeModeToggle extends ConsumerWidget {
   }
 }
 
+/// The way to the 2D map, in [SiteScapeModeToggle] and in the terrain pane.
+class _MapButton extends StatelessWidget {
+  const _MapButton({required this.selected, required this.onPressed});
+
+  final bool selected;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    key: const ValueKey('siteScape2dButton'),
+    icon: const Icon(Icons.map_outlined, size: 20),
+    isSelected: selected,
+    tooltip: context.l10n.siteScape_mode2d,
+    onPressed: onPressed,
+  );
+}
+
 /// Mode-controlled morphable pane: the HOST owns the ephemeral
 /// [SiteScapeMode] (each entry starts where the caller asked) and this
 /// view renders the host's 2D stack and the terrain pane. The 2D stack
@@ -102,7 +116,7 @@ class SiteScapeModeToggle extends ConsumerWidget {
 /// The pane does NOT position a mode toggle over the 2D stack: hosts seat
 /// [SiteScapeModeToggle] in the control cluster they already render, so a
 /// floating toggle card can never land on top of one. In 3D the host's
-/// stack is offstage, so the pane injects the toggle into the terrain
+/// stack is offstage, so the pane injects the map button into the terrain
 /// pane's docked card, which is then the only way back to 2D.
 class SiteScapeView extends ConsumerStatefulWidget {
   final SiteScapeMode mode;
@@ -189,11 +203,10 @@ class _SiteScapeViewState extends ConsumerState<SiteScapeView> {
             child: SiteTerrainPane(
               siteId: widget.selectedSiteId!,
               leadingActions: [
-                SiteScapeModeToggle(
-                  mode: widget.mode,
-                  onModeChanged: widget.onModeChanged,
-                  selectedSiteId: widget.selectedSiteId,
-                  selectedSiteLocation: widget.selectedSiteLocation,
+                // The pane adds the terrain's own views, 3D among them.
+                _MapButton(
+                  selected: false,
+                  onPressed: () => widget.onModeChanged(SiteScapeMode.map2d),
                 ),
               ],
             ),

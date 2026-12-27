@@ -164,7 +164,7 @@ class _LakePositionPaneState extends ConsumerState<LakePositionPane>
               lakeRenderer: true,
               automaticExaggeration: 1.0,
             ),
-            onToggleChart: () => setState(() => _chartMode = !_chartMode),
+            onChartMode: (chart) => setState(() => _chartMode = chart),
             onHome: _home.goHome,
           ),
         ),
