@@ -120017,6 +120017,12 @@ abstract class AppLocalizations {
   /// **'Choose a site to see its details.'**
   String get siteCatalogue_choosePrompt;
 
+  /// Dive sites list: the row under its search field that takes the typed words to the site catalogue browser. text is what the diver typed
+  ///
+  /// In en, this message translates to:
+  /// **'Search the site catalogue for \"{text}\"'**
+  String siteCatalogue_searchFor(String text);
+
   /// Buddies list grouping option: no grouping
   ///
   /// In en, this message translates to:

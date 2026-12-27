@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_with_dive_count.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
@@ -72,6 +73,11 @@ void main() {
           path: '/sites',
           builder: (context, state) => const SiteSummaryWidget(),
         ),
+        GoRoute(
+          path: '/sites/catalogue',
+          builder: (context, state) =>
+              const Scaffold(body: Text('the catalogue')),
+        ),
       ],
     );
 
@@ -94,6 +100,19 @@ void main() {
 
   Finder statTile(String label) =>
       find.ancestor(of: find.text(label), matching: find.byType(Card));
+
+  testWidgets('offers the site catalogue, also in a view-only browser', (
+    tester,
+  ) async {
+    ViewOnlyMode.instance.debugActive = true;
+    addTearDown(() => ViewOnlyMode.instance.debugActive = false);
+    await pumpSummary(tester);
+
+    expect(find.text('Import'), findsNothing);
+    await tester.tap(find.text('Site catalogue'));
+    await tester.pumpAndSettle();
+    expect(find.text('the catalogue'), findsOneWidget);
+  });
 
   group('the overview reports more than a site count', () {
     testWidgets('counts the countries the diver has sites in', (tester) async {

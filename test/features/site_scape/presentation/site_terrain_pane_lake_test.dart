@@ -89,11 +89,10 @@ void main() {
     await tester.pump();
     expect(find.byType(SiteLakeScene), findsOneWidget);
     expect(find.byType(Dive3dInteractiveViewport), findsNothing);
-    expect(
-      find.byKey(const ValueKey('seascapeOpenLakeMap')),
-      findsOneWidget,
-      reason: 'the way into the full-screen lake map',
-    );
+    // The site's own view shows the lake: it carries no link to the lake
+    // map, which the site catalogue lists (issue #6219).
+    expect(find.byKey(const ValueKey('seascapeOpenLakeMap')), findsNothing);
+    expect(find.byIcon(Icons.open_in_full), findsNothing);
 
     // The test device has no Flutter GPU: the lake view reports it and the
     // pane keeps the seascape from then on.
@@ -104,8 +103,8 @@ void main() {
     expect(find.byType(Dive3dInteractiveViewport), findsOneWidget);
   });
 
-  testWidgets('a lake whose terrain could not be loaded keeps the seascape, '
-      'without the way into the lake map', (tester) async {
+  testWidgets('a lake whose terrain could not be loaded keeps the '
+      'seascape', (tester) async {
     await tester.pumpWidget(
       page(
         readyState(),
@@ -120,7 +119,6 @@ void main() {
     await tester.pump();
     expect(find.byType(SiteLakeScene), findsNothing);
     expect(find.byType(Dive3dInteractiveViewport), findsOneWidget);
-    expect(find.byKey(const ValueKey('seascapeOpenLakeMap')), findsNothing);
   });
 
   group('after its terrain could not be loaded, an open pane', () {
@@ -342,11 +340,10 @@ void main() {
     await tester.pump();
     expect(find.byType(SiteLakeScene), findsNothing);
     expect(find.byType(Dive3dInteractiveViewport), findsOneWidget);
-    expect(find.byKey(const ValueKey('seascapeOpenLakeMap')), findsNothing);
   });
 
   testWidgets('chart mode in a lake shows the seascape chart', (tester) async {
-    // A renderer still preparing: the lake map is offered until it is
+    // A renderer still preparing: the pane keeps the lake view until it is
     // known not to draw.
     withRendererLoading();
     await tester.pumpWidget(
@@ -365,8 +362,6 @@ void main() {
       find.byType(Dive3dInteractiveViewport),
     );
     expect(viewport.chartMode, isTrue);
-    // The lake map stays one tap away.
-    expect(find.byKey(const ValueKey('seascapeOpenLakeMap')), findsOneWidget);
   });
 
   /// With the renderer still loading the pane keeps the lake view.

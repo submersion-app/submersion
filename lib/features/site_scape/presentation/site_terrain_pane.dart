@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
 
 import 'package:submersion/core/constants/map_tile_config.dart';
@@ -312,11 +311,6 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
                 automaticExaggeration: lake != null && !_chartMode ? 1.0 : null,
               ),
               onToggleChart: () => setState(() => _chartMode = !_chartMode),
-              onOpenLakeMap: lake == null
-                  ? null
-                  : () => context.push(
-                      '/sites/lakes/${lake.id}?site=${widget.siteId}',
-                    ),
             ),
           ),
       ],

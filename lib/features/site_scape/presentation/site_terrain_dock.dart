@@ -5,8 +5,7 @@ import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The control card docked over the top-right corner of `SiteTerrainPane`:
 /// the host's [leadingActions], then, with [ownActions], the pane's
-/// appearance and chart-mode actions and, for a site in a lake of the lake
-/// pack, the way into the full-screen lake map ([onOpenLakeMap]).
+/// appearance and chart-mode actions.
 ///
 /// [onSize] reports the card's laid-out size, so the pane can lay its
 /// top-left overlays out around it.
@@ -19,7 +18,6 @@ class SiteTerrainDock extends StatelessWidget {
     required this.onAppearance,
     required this.onToggleChart,
     required this.onSize,
-    this.onOpenLakeMap,
   });
 
   final List<Widget> leadingActions;
@@ -28,12 +26,10 @@ class SiteTerrainDock extends StatelessWidget {
   final VoidCallback onAppearance;
   final VoidCallback onToggleChart;
   final ValueChanged<Size> onSize;
-  final VoidCallback? onOpenLakeMap;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final openLakeMap = onOpenLakeMap;
     return SizeReporter(
       onChange: onSize,
       child: Card(
@@ -61,13 +57,6 @@ class SiteTerrainDock extends StatelessWidget {
                       : l10n.dive3d_seascape_chartView,
                   onPressed: onToggleChart,
                 ),
-                if (openLakeMap != null)
-                  IconButton(
-                    key: const ValueKey('seascapeOpenLakeMap'),
-                    icon: const Icon(Icons.open_in_full, size: 20),
-                    tooltip: l10n.lakeMap_action_openFull,
-                    onPressed: openLakeMap,
-                  ),
               ],
             ],
           ),

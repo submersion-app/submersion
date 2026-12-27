@@ -44556,6 +44556,8 @@
   "@siteCatalogue_lake_yourSites": {"description": "Site catalogue browser, lakes section: how many of the diver's own dive sites lie in a lake, on that lake's row. Shown only for 1 or more", "placeholders": {"count": {"type": "int"}}},
   "siteCatalogue_choosePrompt": "Choose a site to see its details.",
   "@siteCatalogue_choosePrompt": {"description": "Site catalogue browser on a wide window: shown beside the list while no record is chosen"},
+  "siteCatalogue_searchFor": "Search the site catalogue for \"{text}\"",
+  "@siteCatalogue_searchFor": {"description": "Dive sites list: the row under its search field that takes the typed words to the site catalogue browser. text is what the diver typed", "placeholders": {"text": {"type": "String"}}},
   "buddies_list_groupBy_none": "None",
   "@buddies_list_groupBy_none": {"description": "Buddies list grouping option: no grouping"},
   "buddies_list_groupBy_group": "Buddy group",

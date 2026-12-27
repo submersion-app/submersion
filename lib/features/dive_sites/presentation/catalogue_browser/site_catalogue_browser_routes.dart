@@ -1,10 +1,13 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_browse.dart';
 import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_address.dart';
 import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_browser_page.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/catalogue_site_page.dart';
+
+/// The glyph of every entry that opens the site catalogue browser.
+const IconData kSiteCatalogueIcon = Icons.menu_book_outlined;
 
 /// The site catalogue browser's routes, children of `/sites`. They go
 /// before its `:siteId` catch-all, which would otherwise read "catalogue",
