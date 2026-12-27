@@ -141,7 +141,7 @@ class LocalSiteCatalogueBrowse implements SiteCatalogueBrowse {
         CatalogueBrowseRecord(
           id: row.read(t.id)!,
           name: row.read(t.name)!,
-          place: cataloguePlace(
+          place: catalogueBrowsePlace(
             locality: row.read(t.locality),
             bodyOfWater: row.read(t.bodyOfWater),
           ),

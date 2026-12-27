@@ -119957,6 +119957,36 @@ abstract class AppLocalizations {
   /// **'Other'**
   String get siteCatalogue_other;
 
+  /// Site catalogue browser: hint in the field that narrows the records of one country or region. place is that country's or region's name, or the word for the group with none
+  ///
+  /// In en, this message translates to:
+  /// **'Search in {place}'**
+  String siteCatalogue_searchIn(String place);
+
+  /// Site catalogue browser: mark on a record that one of the diver's own sites was made from
+  ///
+  /// In en, this message translates to:
+  /// **'In my sites'**
+  String get siteCatalogue_inMySites;
+
+  /// Site catalogue browser: shown in place of a list when the typed words match no record. words is what the diver typed
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here matches \"{words}\".'**
+  String siteCatalogue_noMatch(String words);
+
+  /// Site catalogue browser: a record's maximum depth on its row. depth is a formatted depth with its unit, such as 30m
+  ///
+  /// In en, this message translates to:
+  /// **'Max {depth}'**
+  String siteCatalogue_row_maxDepth(String depth);
+
+  /// Site catalogue browser: second line of a record's row when it has both a place and a maximum depth. depth is the whole maximum depth text, such as Max 30m
+  ///
+  /// In en, this message translates to:
+  /// **'{place} · {depth}'**
+  String siteCatalogue_row_placeDepth(String place, String depth);
+
   /// Buddies list grouping option: no grouping
   ///
   /// In en, this message translates to:

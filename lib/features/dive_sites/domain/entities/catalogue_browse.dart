@@ -89,7 +89,10 @@ class CatalogueBrowseRecord extends Equatable {
   /// countries, so its place line names the country too.
   factory CatalogueBrowseRecord.fromSite(CatalogueSite site) {
     final parts = [
-      cataloguePlace(locality: site.locality, bodyOfWater: site.bodyOfWater),
+      catalogueBrowsePlace(
+        locality: site.locality,
+        bodyOfWater: site.bodyOfWater,
+      ),
       _text(site.country),
     ].nonNulls;
     return CatalogueBrowseRecord(
@@ -121,7 +124,7 @@ class CatalogueBrowseRecord extends Equatable {
 
 /// The place a browse row names: the locality, or failing that the body
 /// of water.
-String? cataloguePlace({String? locality, String? bodyOfWater}) =>
+String? catalogueBrowsePlace({String? locality, String? bodyOfWater}) =>
     _text(locality) ?? _text(bodyOfWater);
 
 String? _text(String? value) {

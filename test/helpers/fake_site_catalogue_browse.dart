@@ -104,7 +104,7 @@ class FakeSiteCatalogueBrowse implements SiteCatalogueBrowse {
         CatalogueBrowseRecord(
           id: site.id,
           name: site.name,
-          place: cataloguePlace(
+          place: catalogueBrowsePlace(
             locality: site.locality,
             bodyOfWater: site.bodyOfWater,
           ),

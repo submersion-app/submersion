@@ -4,8 +4,10 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/text/fuzzy_match.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_browse.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_address.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/lake_map/presentation/lake_country_name.dart';
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -84,4 +86,73 @@ List<CatalogueCountryCount> catalogueCountriesByName(
     final byName = names[a.code]!.compareTo(names[b.code]!);
     return byName != 0 ? byName : a.code.compareTo(b.code);
   });
+}
+
+/// A country lists its regions only when it holds more records than this:
+/// a short list is quicker to read than to drill into.
+const kCatalogueRegionThreshold = 50;
+
+/// Whether a country of [countryCount] records shows its [regions] before
+/// its records: it has more than [kCatalogueRegionThreshold] of them, and
+/// at least one names a region.
+bool catalogueShowsRegions(
+  int countryCount,
+  List<CatalogueRegionCount> regions,
+) =>
+    countryCount > kCatalogueRegionThreshold &&
+    regions.any((region) => region.region != null);
+
+/// The regions of a country holding records of a kind.
+// no-tick: local cache data with no change tick; refetched through
+// siteCatalogueRevisionProvider when an import replaces the catalogue.
+final catalogueRegionsProvider = FutureProvider.autoDispose
+    .family<List<CatalogueRegionCount>, ({CatalogueKind kind, String country})>(
+      (ref, key) {
+        ref.watch(siteCatalogueRevisionProvider);
+        return ref
+            .watch(siteCatalogueBrowseProvider)
+            .regions(key.kind, key.country);
+      },
+    );
+
+/// The records of a scope, narrowed by words.
+// no-tick: local cache data with no change tick; refetched through
+// siteCatalogueRevisionProvider when an import replaces the catalogue.
+final catalogueRecordsProvider = FutureProvider.autoDispose
+    .family<
+      List<CatalogueBrowseRecord>,
+      ({CatalogueBrowseScope scope, String words})
+    >((ref, key) {
+      ref.watch(siteCatalogueRevisionProvider);
+      return ref
+          .watch(siteCatalogueBrowseProvider)
+          .records(key.scope, words: key.words);
+    });
+
+/// The catalogue records the diver has, each with the id of the site of
+/// theirs that stands for it. Built once per change of the diver's sites,
+/// so a list of thousands of rows looks each one up and scans nothing.
+// no-tick: derived from sitesWithCountsProvider, which carries the tick.
+final catalogueOwnedRecordsProvider = Provider.autoDispose<Map<String, String>>(
+  (ref) => catalogueOwnedRecords(
+    (ref.watch(sitesWithCountsProvider).value ?? const []).map(
+      (entry) => entry.site,
+    ),
+  ),
+);
+
+/// Every catalogue record [userSites] claim, with the claiming site's id,
+/// by `catalogueOwnerSiteId`'s rule: the site adopted from a record owns
+/// it before one that took it over in a merge.
+Map<String, String> catalogueOwnedRecords(Iterable<DiveSite> userSites) {
+  final owned = <String, String>{};
+  for (final site in userSites) {
+    for (final id in site.catalogueAnswers.also) {
+      owned.putIfAbsent(id, () => site.id);
+    }
+  }
+  for (final site in userSites) {
+    if (site.catalogueId case final id?) owned[id] = site.id;
+  }
+  return owned;
 }

@@ -1,0 +1,261 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/dive_sites/domain/entities/catalogue_browse.dart';
+import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
+import 'package:submersion/features/dive_sites/presentation/catalogue_browser/catalogue_browser_record_row.dart';
+import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_address.dart';
+import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_browser_providers.dart';
+
+import 'catalogue_browser_harness.dart';
+
+/// [count] wrecks of one country, the first [inFlorida] of them in
+/// Florida, the next [inJersey] in New Jersey and the rest in no region.
+List<CatalogueSite> _wrecks(
+  int count, {
+  int inFlorida = 0,
+  int inJersey = 0,
+  String code = 'US',
+  String country = 'United States',
+}) => [
+  for (var i = 0; i < count; i++)
+    browseRecord(
+      '$code$i',
+      'Wreck ${'$i'.padLeft(4, '0')}',
+      code: code,
+      country: country,
+      region: i < inFlorida
+          ? 'Florida'
+          : i < inFlorida + inJersey
+          ? 'New Jersey'
+          : null,
+    ),
+];
+
+Finder get _rows => find.byType(CatalogueBrowserRecordRow, skipOffstage: false);
+
+void main() {
+  group('catalogueShowsRegions', () {
+    const florida = CatalogueRegionCount(region: 'Florida', count: 30);
+    const unnamed = CatalogueRegionCount(count: 21);
+
+    test('a country of 50 records lists them, however they are spread', () {
+      expect(catalogueShowsRegions(50, const [florida, unnamed]), isFalse);
+    });
+
+    test('a country of 51 records with a named region lists its regions', () {
+      expect(catalogueShowsRegions(51, const [florida, unnamed]), isTrue);
+    });
+
+    test('a country whose records name no region lists them, however '
+        'many', () {
+      expect(
+        catalogueShowsRegions(5000, const [CatalogueRegionCount(count: 5000)]),
+        isFalse,
+      );
+    });
+  });
+
+  testWidgets('a country of more than 50 records lists its regions by name '
+      'under its name, the records with no region last', (tester) async {
+    await pumpBrowser(
+      tester,
+      records: _wrecks(51, inFlorida: 30, inJersey: 15),
+      location: '/sites/catalogue?section=wrecks&country=US',
+    );
+
+    expect(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.text('United States'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Wrecks and reefs · 51'), findsOneWidget);
+    double top(String region) =>
+        tester.getTopLeft(find.byKey(ValueKey('catalogueRegion_$region'))).dy;
+    expect(top('Florida'), lessThan(top('New Jersey')));
+    expect(top('New Jersey'), lessThan(top(kCatalogueOther)));
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('catalogueRegion_Florida')),
+        matching: find.text('30'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('catalogueRegion_other')),
+        matching: find.text('Other'),
+      ),
+      findsOneWidget,
+    );
+    expect(_rows, findsNothing);
+  });
+
+  testWidgets('a region opens its records over the list of regions', (
+    tester,
+  ) async {
+    await pumpBrowser(
+      tester,
+      records: _wrecks(51, inFlorida: 3, inJersey: 15),
+      location: '/sites/catalogue?section=wrecks&country=US',
+    );
+
+    await tester.tap(find.byKey(const ValueKey('catalogueRegion_Florida')));
+    await tester.pumpAndSettle();
+
+    expect(browserPages(tester), hasLength(2));
+    expect(
+      shownAddress(tester),
+      const SiteCatalogueAddress(
+        section: CatalogueSection.wrecks,
+        country: 'US',
+        region: 'Florida',
+      ),
+    );
+    expect(
+      find.descendant(of: find.byType(AppBar), matching: find.text('Florida')),
+      findsOneWidget,
+    );
+    expect(find.byType(CatalogueBrowserRecordRow), findsNWidgets(3));
+    expect(find.text('Search in Florida'), findsOneWidget);
+  });
+
+  testWidgets('a country of 50 records lists them, with no regions', (
+    tester,
+  ) async {
+    await pumpBrowser(
+      tester,
+      records: _wrecks(50, inFlorida: 30),
+      location: '/sites/catalogue?section=wrecks&country=US',
+    );
+
+    expect(find.byKey(const ValueKey('catalogueRegion_Florida')), findsNothing);
+    expect(find.text('Wreck 0000'), findsOneWidget);
+    expect(find.text('Search in United States'), findsOneWidget);
+    expect(find.text('Wrecks and reefs · 50'), findsOneWidget);
+  });
+
+  testWidgets('the records with no country are listed under "Other"', (
+    tester,
+  ) async {
+    await pumpBrowser(
+      tester,
+      records: [
+        browseRecord('lost', 'Mystery', code: null, country: null),
+        ..._wrecks(3),
+      ],
+      location: '/sites/catalogue?section=wrecks&country=other',
+    );
+
+    expect(
+      find.descendant(of: find.byType(AppBar), matching: find.text('Other')),
+      findsOneWidget,
+    );
+    expect(find.byType(CatalogueBrowserRecordRow), findsOneWidget);
+    expect(find.text('Mystery'), findsOneWidget);
+  });
+
+  testWidgets('the records with no region are listed under "Other"', (
+    tester,
+  ) async {
+    await pumpBrowser(
+      tester,
+      records: _wrecks(51, inFlorida: 49),
+      location: '/sites/catalogue?section=wrecks&country=US&region=other',
+    );
+
+    expect(
+      find.descendant(of: find.byType(AppBar), matching: find.text('Other')),
+      findsOneWidget,
+    );
+    expect(find.byType(CatalogueBrowserRecordRow), findsNWidgets(2));
+    expect(find.text('Wreck 0049'), findsOneWidget);
+  });
+
+  testWidgets('a country the catalogue does not hold shows the section', (
+    tester,
+  ) async {
+    await pumpBrowser(
+      tester,
+      records: _wrecks(3),
+      location: '/sites/catalogue?section=wrecks&country=ZZ',
+    );
+
+    expect(browserPages(tester), hasLength(1));
+    expect(
+      shownAddress(tester),
+      const SiteCatalogueAddress(section: CatalogueSection.wrecks),
+    );
+    expect(find.byKey(const ValueKey('catalogueCountry_US')), findsOneWidget);
+  });
+
+  testWidgets('a region the country does not hold shows the country', (
+    tester,
+  ) async {
+    await pumpBrowser(
+      tester,
+      records: _wrecks(51, inFlorida: 30),
+      location: '/sites/catalogue?section=wrecks&country=US&region=Atlantis',
+    );
+
+    expect(browserPages(tester), hasLength(1));
+    expect(
+      shownAddress(tester),
+      const SiteCatalogueAddress(
+        section: CatalogueSection.wrecks,
+        country: 'US',
+      ),
+    );
+    expect(
+      find.byKey(const ValueKey('catalogueRegion_Florida')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a region of thousands builds only the rows on screen', (
+    tester,
+  ) async {
+    await pumpBrowser(
+      tester,
+      records: _wrecks(5000, inFlorida: 5000),
+      location: '/sites/catalogue?section=wrecks&country=US&region=Florida',
+    );
+
+    expect(find.text('Wrecks and reefs · 5,000'), findsOneWidget);
+    expect(find.text('Wreck 0000'), findsOneWidget);
+    expect(_rows.evaluate().length, lessThan(40));
+  });
+
+  testWidgets('words narrow the list once the diver stops typing, and '
+      'words that match nothing say so', (tester) async {
+    await pumpBrowser(
+      tester,
+      records: [
+        browseRecord('a', 'Pinnacle Wreck', region: 'Florida'),
+        browseRecord('b', 'Pinta', region: 'Florida'),
+        browseRecord('c', 'Spiegel Grove', region: 'Florida'),
+      ],
+      location: '/sites/catalogue?section=wrecks&country=US',
+    );
+    expect(find.byType(CatalogueBrowserRecordRow), findsNWidgets(3));
+
+    await tester.enterText(find.byType(TextField), 'pin');
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(
+      find.byType(CatalogueBrowserRecordRow),
+      findsNWidgets(3),
+      reason: 'not read on every keystroke',
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    expect(find.byType(CatalogueBrowserRecordRow), findsNWidgets(2));
+    expect(find.text('Spiegel Grove'), findsNothing);
+
+    await tester.enterText(find.byType(TextField), 'zzz');
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    expect(find.byType(CatalogueBrowserRecordRow), findsNothing);
+    expect(find.text('Nothing here matches "zzz".'), findsOneWidget);
+  });
+}

@@ -77547,6 +77547,29 @@ class AppLocalizationsFr extends AppLocalizations {
   String get siteCatalogue_other => 'Other';
 
   @override
+  String siteCatalogue_searchIn(String place) {
+    return 'Search in $place';
+  }
+
+  @override
+  String get siteCatalogue_inMySites => 'In my sites';
+
+  @override
+  String siteCatalogue_noMatch(String words) {
+    return 'Nothing here matches \"$words\".';
+  }
+
+  @override
+  String siteCatalogue_row_maxDepth(String depth) {
+    return 'Max $depth';
+  }
+
+  @override
+  String siteCatalogue_row_placeDepth(String place, String depth) {
+    return '$place · $depth';
+  }
+
+  @override
   String get buddies_list_groupBy_none => 'Aucun';
 
   @override
