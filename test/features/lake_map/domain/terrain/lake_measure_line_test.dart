@@ -143,6 +143,39 @@ void main() {
     expect(back.profile.greatestDepth, closeTo(7, 1e-6));
   });
 
+  test('a point beside a gap keeps its own height', () {
+    final l = line([spot(0, 0), spot(100, 0), spot(200, 0)])
+      ..read((x, _) => x > 100.5 && x < 150 ? null : (height: -x, zoom: 1));
+    expect(l.profile.drops, [closeTo(100, 0.6), closeTo(100, 0.6)]);
+    expect(l.profile.straightSections.first, isNotNull);
+  });
+
+  test('a section squeezed by a far point comes back as it was', () {
+    LakeMeasureLine after(List<LakeSpot> points, LakeMeasureLine before) =>
+        LakeMeasureLine(
+          LakeMeasure(points),
+          frame: frame,
+          exaggeration: 1,
+          before: before,
+        );
+    // A hole between the points, 30 m deep.
+    double bed(double x) => x > 80 && x < 120 ? -40 : -10;
+    final a = spot(0, 0), b = spot(200, 0), far = spot(20000, 0);
+    var l = line([a, b])..read((x, _) => (height: bed(x), zoom: 12));
+    final bottom = l.profile.bedLength!;
+    for (var i = 0; i < 5; i++) {
+      l = after([a, b, far], l)..read((x, _) => (height: bed(x), zoom: 9));
+      l = after([a, b], l)..read((_, _) => (height: -1, zoom: 9));
+    }
+    expect(l.profile.greatestDepth, closeTo(40, 1e-6));
+    expect(l.profile.bedLength, closeTo(bottom, 1e-3));
+    // What lies between two readings gives way to the terrain itself.
+    final odd = after([a, b, spot(260, 0)], l)
+      ..read((_, _) => (height: -5, zoom: 12));
+    expect(odd.profile.samples.map((s) => s.elevation), contains(-5));
+    expect(odd.read((_, _) => (height: -6, zoom: 12)), isFalse);
+  });
+
   test('no point, one point and two on the same spot draw no section', () {
     for (final points in [
       <LakeSpot>[],

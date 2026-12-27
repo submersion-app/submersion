@@ -116,6 +116,25 @@ void main() {
       }
     });
 
+    testWidgets('keeps clear of the compass', (tester) async {
+      for (final scale in [1.0, 2.0]) {
+        await pump(tester, textScale: scale);
+        final view = tester.getRect(find.byType(LakeSpotLayer));
+        for (final at in const [Offset(40, 370), Offset(10, 300)]) {
+          spots.pinned.value = (spot: bed, at: at);
+          await tester.pump();
+          final box = tester.getRect(find.byType(LakeSpotReadout));
+          final compass = Rect.fromLTWH(
+            view.left + 8,
+            view.bottom - 8 - 48 - 4 - LakeCompass.size,
+            LakeCompass.size,
+            LakeCompass.size,
+          );
+          expect(box.overlaps(compass), isFalse, reason: '$at at $scale');
+        }
+      }
+    });
+
     testWidgets('the close button removes the spot', (tester) async {
       await pump(tester);
       spots.pinned.value = (spot: bed, at: const Offset(160, 200));

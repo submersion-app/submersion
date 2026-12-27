@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_spot.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_spot_tracker.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_compass.dart';
 
 /// Draws what is known about [spot]; [onClose] is null for the one under the
 /// mouse pointer, which goes away by itself.
@@ -22,6 +23,13 @@ class LakeSpotLayer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    // The compass with the credit below it, whose text may wrap.
+    final corner = Size(
+      LakeCompass.size + Spacing.s8,
+      LakeCompass.size +
+          Spacing.s16 +
+          MediaQuery.textScalerOf(context).scale(64),
+    );
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -52,7 +60,7 @@ class LakeSpotLayer extends StatelessWidget {
                       ),
                     ),
                     CustomSingleChildLayout(
-                      delegate: _BesideSpot(pinned.at),
+                      delegate: _BesideSpot(pinned.at, corner),
                       child: builder(
                         context,
                         pinned.spot,
@@ -68,7 +76,7 @@ class LakeSpotLayer extends StatelessWidget {
             builder: (context, hovered, _) => hovered == null
                 ? const SizedBox.shrink()
                 : CustomSingleChildLayout(
-                    delegate: _BesideSpot(hovered.at),
+                    delegate: _BesideSpot(hovered.at, corner),
                     child: builder(context, hovered.spot, null),
                   ),
           ),
@@ -81,9 +89,13 @@ class LakeSpotLayer extends StatelessWidget {
 /// Puts a read-out over its spot, or under it where there is no room, and
 /// keeps it inside the view.
 class _BesideSpot extends SingleChildLayoutDelegate {
-  const _BesideSpot(this.spot);
+  const _BesideSpot(this.spot, this.corner);
 
   final Offset spot;
+
+  /// The part of the view at the bottom left the compass is in, which takes
+  /// taps meant for a read-out under it.
+  final Size corner;
 
   static const double _gap = Spacing.s16;
   static const double _margin = Spacing.s8;
@@ -103,12 +115,19 @@ class _BesideSpot extends SingleChildLayoutDelegate {
     final top = above >= (fitsBelow ? _buttons : _margin) ? above : below;
     double within(double value, double room) =>
         room <= _margin ? _margin : value.clamp(_margin, room);
-    return Offset(
-      within(spot.dx - child.width / 2, size.width - child.width - _margin),
-      within(top, size.height - child.height - _margin),
+    final x = within(
+      spot.dx - child.width / 2,
+      size.width - child.width - _margin,
     );
+    final y = within(top, size.height - child.height - _margin);
+    final free = size.height - corner.height - child.height;
+    if (x >= corner.width || y <= free) return Offset(x, y);
+    // Beside the compass, or above it where the view is too narrow.
+    final fitsBeside = corner.width + child.width + _margin <= size.width;
+    return fitsBeside ? Offset(corner.width, y) : Offset(x, within(free, y));
   }
 
   @override
-  bool shouldRelayout(_BesideSpot old) => old.spot != spot;
+  bool shouldRelayout(_BesideSpot old) =>
+      old.spot != spot || old.corner != corner;
 }

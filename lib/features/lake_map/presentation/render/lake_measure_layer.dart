@@ -19,11 +19,15 @@ class LakeMeasureLayer extends ConsumerWidget {
     required this.onScreen,
     required this.onMove,
     required this.onMoveLevel,
+    this.onTakeLevel,
   });
 
   final ValueListenable<LakeMeasureOnScreen> onScreen;
   final void Function(int index, Offset to) onMove;
   final void Function(int index, Offset to) onMoveLevel;
+
+  /// A spot of the level line was taken and may now be moved.
+  final VoidCallback? onTakeLevel;
 
   /// How far a spot of the level line is from its point before it can be
   /// taken on its own.
@@ -70,9 +74,17 @@ class LakeMeasureLayer extends ConsumerWidget {
                       top: at.dy - _Point.touchSize / 2,
                       // Kept in place, or a drag that brings it to its point
                       // would end there.
-                      child: Visibility.maintain(
-                        visible: (at - point).distance >= _apart,
-                        child: _Point(at: at, index: i, onMove: onMoveLevel),
+                      child: IgnorePointer(
+                        ignoring: (at - point).distance < _apart,
+                        child: Visibility.maintain(
+                          visible: (at - point).distance >= _apart,
+                          child: _Point(
+                            at: at,
+                            index: i,
+                            onMove: onMoveLevel,
+                            onTake: onTakeLevel,
+                          ),
+                        ),
                       ),
                     ),
               for (final (i, at) in measure.points.indexed)
@@ -103,12 +115,14 @@ class _Point extends StatefulWidget {
     required this.index,
     required this.at,
     required this.onMove,
+    this.onTake,
     this.numbered = false,
   });
 
   final int index;
   final Offset at;
   final void Function(int index, Offset to) onMove;
+  final VoidCallback? onTake;
   final bool numbered;
 
   static const double touchSize = 40;
@@ -137,7 +151,10 @@ class _PointState extends State<_Point> {
           _PointDrag: GestureRecognizerFactoryWithHandlers<_PointDrag>(
             _PointDrag.new,
             (drag) => drag
-              ..onStart = ((_) => _to = widget.at)
+              ..onStart = (_) {
+                _to = widget.at;
+                widget.onTake?.call();
+              }
               ..onUpdate = (details) {
                 _to += details.delta;
                 widget.onMove(widget.index, _to);

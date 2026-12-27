@@ -4,6 +4,21 @@ import 'package:submersion/features/lake_map/domain/entities/lake_measure.dart';
 import 'package:submersion/features/lake_map/domain/terrain/ground_height.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_geometry.dart';
 
+/// The two ends of a section, local.
+typedef _Ends = ((double, double), (double, double));
+
+/// The heights read along a section, evenly spaced, and how fine the terrain
+/// under each was.
+class _Reading {
+  const _Reading(this.elevation, this.zoom);
+
+  final List<double?> elevation;
+  final List<int> zoom;
+
+  int get steps => zoom.length - 1;
+  double get fineness => zoom.reduce((a, b) => a + b) / zoom.length;
+}
+
 /// A measured line laid over the drawn terrain (issue #6221): its samples in
 /// the lake's local frame, each at the finest terrain seen there so far.
 /// [exaggeration] is the one the terrain is drawn with. Sections it shares
@@ -54,22 +69,53 @@ class LakeMeasureLine {
   /// start to the one at its end. Null for one without a length.
   final List<({int first, int last})?> _spans = [];
 
+  /// What was once read along each section, by its ends. Heights carried over
+  /// come from here and not from ones already carried over, so a line that
+  /// changes with every step of a drag does not wear them down.
+  final Map<_Ends, _Reading> _readings = {};
+
+  /// Which heights lie between carried ones instead of being read there.
+  late final List<bool> _between = List.filled(_at.length, false);
+
+  _Ends _endsOf(int section) => (_corners[section], _corners[section + 1]);
+
+  /// The best known reading of [section]: the one it was carried over from,
+  /// unless its own samples are about as many and from finer terrain.
+  _Reading? _readingOf(int section) {
+    final span = _spans[section];
+    if (span == null) return null;
+    final (:first, :last) = span;
+    final own = _Reading(
+      _elevation.sublist(first, last + 1),
+      _zoom.sublist(first, last + 1),
+    );
+    final carried = _readings[_endsOf(section)];
+    if (carried == null) return own;
+    final asMany = own.steps >= carried.steps;
+    if (asMany && !_between.sublist(first, last + 1).contains(true)) return own;
+    return own.steps * 2 >= carried.steps && own.fineness > carried.fineness
+        ? own
+        : carried;
+  }
+
   void _takeOver(LakeMeasureLine before) {
-    final old = <((double, double), (double, double)), ({int first, int last})>{
-      for (final (i, span) in before._spans.indexed)
-        (before._corners[i], before._corners[i + 1]): ?span,
+    final old = {
+      for (var i = 0; i < before._spans.length; i++)
+        before._endsOf(i): ?before._readingOf(i),
     };
     for (final (i, span) in _spans.indexed) {
-      final from = span == null ? null : old[(_corners[i], _corners[i + 1])];
+      final from = span == null ? null : old[_endsOf(i)];
       if (span == null || from == null) continue;
-      final steps = span.last - span.first, had = from.last - from.first;
+      _readings[_endsOf(i)] = from;
+      final steps = span.last - span.first;
       for (var s = 0; s <= steps; s++) {
-        final at = from.first + s * had / steps;
+        final at = s * from.steps / steps;
         final a = at.floor(), b = at.ceil();
-        final ea = before._elevation[a], eb = before._elevation[b];
+        final ea = from.elevation[a], eb = from.elevation[b];
         if (ea == null || eb == null) continue;
         _elevation[span.first + s] = ea + (eb - ea) * (at - a);
-        _zoom[span.first + s] = math.min(before._zoom[a], before._zoom[b]);
+        _zoom[span.first + s] = math.min(from.zoom[a], from.zoom[b]);
+        _between[span.first + s] = a != b;
       }
     }
   }
@@ -106,7 +152,9 @@ class LakeMeasureLine {
     var changed = false;
     for (final (i, p) in _at.indexed) {
       final ground = groundOf(p.x, p.z);
-      if (ground == null || ground.zoom <= _zoom[i]) continue;
+      if (ground == null || ground.zoom < _zoom[i]) continue;
+      if (ground.zoom == _zoom[i] && !_between[i]) continue;
+      _between[i] = false;
       _zoom[i] = ground.zoom;
       _elevation[i] = ground.height / exaggeration;
       changed = true;

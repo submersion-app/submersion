@@ -729,6 +729,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
                   onScreen: measure.onScreen,
                   onMove: (index, to) => _moveMeasured(camera, index, to),
                   onMoveLevel: (index, to) => _moveLevel(camera, index, to),
+                  onTakeLevel: measure.holdLevel,
                 ),
               if ((_spots, widget.spotBuilder) case (
                 final spots?,

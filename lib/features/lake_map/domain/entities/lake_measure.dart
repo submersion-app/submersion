@@ -101,14 +101,15 @@ class LakeProfile extends Equatable {
     return sum;
   }
 
+  /// The samples include every point; a hair of rounding must not lose one.
+  static const double _near = 1e-6;
+
   double? _bedBetween(double from, double to) {
     var length = 0.0;
-    // The samples include every point; a hair of rounding must not lose one.
-    const near = 1e-6;
     LakeProfileSample? before;
     for (final s in samples) {
-      if (s.distance < from - near) continue;
-      if (s.distance > to + near) break;
+      if (s.distance < from - _near) continue;
+      if (s.distance > to + _near) break;
       final e = s.elevation;
       if (e == null) return null;
       if (before case (:final distance, elevation: final was?)) {
@@ -146,6 +147,9 @@ class LakeProfile extends Equatable {
     }
     final a = samples[lo], b = samples[hi];
     final ea = a.elevation, eb = b.elevation;
+    // On a sample: its own height, also right beside a gap.
+    if ((distance - a.distance).abs() < _near) return ea;
+    if ((distance - b.distance).abs() < _near) return eb;
     if (ea == null || eb == null) return null;
     final span = b.distance - a.distance;
     return span <= 0 ? ea : ea + (eb - ea) * (distance - a.distance) / span;

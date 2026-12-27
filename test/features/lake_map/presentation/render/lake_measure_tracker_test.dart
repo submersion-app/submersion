@@ -166,6 +166,59 @@ void main() {
     expect(slope.placeOnLevel(camera, Offset.zero), isNull, reason: 'sky');
   });
 
+  test('a dragged handle keeps to the height it was taken at', () {
+    double ground(double x) => x > 80 ? -5 : -40;
+    final shoal = LakeMeasureTracker(
+      frame: frame,
+      exaggeration: 1,
+      groundOf: (x, _) => (height: ground(x), zoom: 12),
+      tools: tools,
+    );
+    addTearDown(shoal.dispose);
+    final camera = LakeCameraController(
+      position: vm.Vector3(0, 100, -300),
+      yaw: LakeCameraController.northYaw,
+      pitch: -0.3,
+    )..viewportSize = const Size(400, 600);
+    tools
+      ..startMeasuring(spot(0, 0))
+      ..editMeasure((m) => m.add(spot(50, 0)));
+    shoal
+      ..update(camera)
+      ..holdLevel();
+    const finger = Offset(150, 380);
+    final before = shoal.placeOnLevel(camera, finger);
+    tools.editMeasure((m) => m.move(1, spot(100, 0)));
+    shoal.update(camera);
+    expect(shoal.placeOnLevel(camera, finger), before);
+    shoal.holdLevel();
+    expect(shoal.placeOnLevel(camera, finger), isNot(before));
+  });
+
+  testWidgets('a hidden handle takes no touch', (tester) async {
+    final onScreen = ValueNotifier(
+      const LakeMeasureOnScreen(
+        points: [Offset(100, 100), Offset(200, 300)],
+        levels: [Offset(100, 100), Offset(200, 275)],
+      ),
+    );
+    addTearDown(onScreen.dispose);
+    var levels = 0;
+    await tester.pumpWidget(
+      testApp(
+        overrides: units,
+        child: LakeMeasureLayer(
+          onScreen: onScreen,
+          onMove: (_, _) {},
+          onMoveLevel: (_, _) => levels++,
+        ),
+      ),
+    );
+    final origin = tester.getTopLeft(find.byType(LakeMeasureLayer));
+    await tester.dragFrom(origin + const Offset(200, 265), const Offset(30, 0));
+    expect(levels, 0);
+  });
+
   testWidgets('the spot above a point is dragged on its own', (tester) async {
     final onScreen = ValueNotifier(
       const LakeMeasureOnScreen(

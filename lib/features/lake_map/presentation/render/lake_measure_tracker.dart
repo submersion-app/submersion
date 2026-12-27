@@ -84,13 +84,20 @@ class LakeMeasureTracker {
   /// The height of the level line as it is drawn; null without a known one.
   double? _level;
 
+  double? _heldLevel;
+
+  /// Keeps the height for [placeOnLevel] while a handle is dragged: over
+  /// higher ground the dragged point itself would lift the level line, and
+  /// the same finger would mean another place.
+  void holdLevel() => _heldLevel = _level;
+
   /// The place of the lake under screen point [at] of the level line's
-  /// height; null where the view does not meet it.
+  /// height, the one last held; null where the view does not meet it.
   (double longitude, double latitude)? placeOnLevel(
     LakeCameraController camera,
     Offset at,
   ) {
-    final level = _level;
+    final level = _heldLevel ?? _level;
     if (level == null) return null;
     final hit = camera.meetsLevel(at, level);
     return hit == null ? null : frame.toGeo(hit.x, hit.z);

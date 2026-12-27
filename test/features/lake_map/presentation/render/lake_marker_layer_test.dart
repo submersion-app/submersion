@@ -300,4 +300,27 @@ void main() {
     expect(id(const Offset(100, 30)), isNull);
     expect(id(const Offset(200, 100)), isNull);
   });
+
+  test('a finger means a dot only right on it, and a long name all along', () {
+    LakeMarker marker(LakeMarkerKind kind, String label) => LakeMarker(
+      id: 'm',
+      label: label,
+      longitude: 9,
+      latitude: 47,
+      kind: kind,
+    );
+    bool hit(LakeMarker m, Offset d) =>
+        LakeMarkerLayer.markerAt(d, [m], const [Offset.zero]) != null;
+    for (final kind in [LakeMarkerKind.pathMarker, LakeMarkerKind.diver]) {
+      expect(hit(marker(kind, 'Turn'), const Offset(6, 6)), isTrue);
+      expect(hit(marker(kind, 'Turn'), const Offset(0, -40)), isFalse);
+    }
+    final wreck = marker(LakeMarkerKind.feature, 'Wreck');
+    expect(hit(wreck, const Offset(0, -10)), isTrue);
+    expect(hit(wreck, const Offset(0, -40)), isFalse);
+    final site = marker(LakeMarkerKind.site, 'The old boat house');
+    expect(hit(site, const Offset(60, -34)), isTrue);
+    expect(hit(site, const Offset(60, -10)), isFalse, reason: 'by the pin');
+    expect(hit(site, const Offset(100, -34)), isFalse);
+  });
 }
