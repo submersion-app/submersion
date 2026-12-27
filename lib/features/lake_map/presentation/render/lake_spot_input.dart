@@ -97,7 +97,6 @@ class _LakeSpotInputState extends State<LakeSpotInput> {
 
   @override
   Widget build(BuildContext context) => MouseRegion(
-    opaque: false,
     onExit: (_) => widget.onHover(null),
     child: Listener(
       behavior: HitTestBehavior.opaque,
