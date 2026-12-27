@@ -771,6 +771,51 @@ void main() {
         'site_away',
       ]);
     });
+
+    test('a search of one kind returns that kind alone', () async {
+      final catalogue = await catalogueOf([
+        at('wreck_a', 'Alpha Reef', 400000, register: true),
+        at('site_b', 'Beta Reef', 400000),
+        at('wreck_here', 'Here Reef', 100, register: true),
+      ]);
+
+      expect(idsOf(await catalogue.search('reef', kind: CatalogueKind.site)), [
+        'site_b',
+      ]);
+      expect(
+        idsOf(
+          await catalogue.search(
+            'reef',
+            kind: CatalogueKind.register,
+            areaFirst: scapa,
+          ),
+        ),
+        ['wreck_here', 'wreck_a'],
+      );
+    });
+
+    test('the limit of a search of one kind counts that kind alone', () async {
+      // Dive sites come first in a search: without the kind they would
+      // fill the limit and no register record would be returned.
+      final catalogue = await catalogueOf([
+        at('site_a', 'Alpha Reef', 400000),
+        at('site_b', 'Beta Reef', 400000),
+        at('wreck_c', 'Gamma Reef', 400000, register: true),
+        at('wreck_d', 'Delta Reef', 400000, register: true),
+        at('wreck_e', 'Epsilon Reef', 400000, register: true),
+      ]);
+
+      expect(
+        idsOf(
+          await catalogue.search(
+            'reef',
+            kind: CatalogueKind.register,
+            limit: 2,
+          ),
+        ),
+        ['wreck_d', 'wreck_e'],
+      );
+    });
   });
 
   test('source returns the stored source or null', () async {

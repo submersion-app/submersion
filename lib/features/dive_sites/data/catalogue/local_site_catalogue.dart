@@ -9,10 +9,8 @@ import 'package:submersion/core/geography/country_code.dart';
 import 'package:submersion/core/geography/sea_names.dart';
 import 'package:submersion/core/services/geocoding/sea_area_index.dart';
 import 'package:submersion/core/services/geocoding/sea_area_service.dart';
-import 'package:submersion/core/services/local_cache_database_service.dart';
-import 'package:submersion/core/services/logger_service.dart';
-import 'package:submersion/core/text/fuzzy_match.dart';
 import 'package:submersion/core/utils/geo_math.dart';
+import 'package:submersion/features/dive_sites/data/catalogue/catalogue_query_parts.dart';
 import 'package:submersion/features/dive_sites/data/catalogue/site_catalogue_importer.dart';
 import 'package:submersion/features/dive_sites/data/catalogue/site_catalogue_parser.dart';
 import 'package:submersion/features/dive_sites/data/catalogue/site_catalogue_row_mapper.dart';
@@ -22,11 +20,6 @@ import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.da
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_withdrawal.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/repositories/site_catalogue.dart';
-
-const _log = LoggerService('LocalSiteCatalogue');
-
-/// The escape character for LIKE patterns built from typed text.
-const _likeEscape = r'\';
 
 /// How many names one statement asks for: under SQLite's limit on bound
 /// values with room to spare.
@@ -151,12 +144,11 @@ class LocalSiteCatalogue implements SiteCatalogue {
     GeoPoint? areaFirst,
     double areaRadiusMeters = 50000,
     int limit = 50,
+    CatalogueKind? kind,
   }) => _read(const [], (db) async {
     // Split exactly as SiteQuery splits a picker query, so the built-in
     // results obey the same "every word" rule as the diver's own sites.
-    final words = normalize(
-      query,
-    ).split(RegExp(r'\s+')).where((word) => word.isNotEmpty).toList();
+    final words = catalogueSearchWords(query);
     if (words.isEmpty) return const [];
 
     // The catalogue names countries in English, and a diver types the name
@@ -174,19 +166,12 @@ class LocalSiteCatalogue implements SiteCatalogue {
     );
 
     Expression<bool> matches($SiteCatalogueEntriesTable t) {
-      final everyWord = words
-          .map<Expression<bool>>(
-            (word) => t.searchText.like(
-              '%${_escapeLike(word)}%',
-              escapeChar: _likeEscape,
-            ),
-          )
-          .reduce((a, b) => a & b);
-      return [
-        everyWord,
+      final found = [
+        catalogueHasEveryWord(t, words),
         if (countryCodes.isNotEmpty) t.countryCode.isIn(countryCodes),
         if (seaNames.isNotEmpty) t.bodyOfWater.isIn(seaNames),
       ].reduce((a, b) => a | b);
+      return _ofKind(t, kind, found);
     }
 
     // The dive's area: every match in it, read whole so the box's corners
@@ -198,7 +183,7 @@ class LocalSiteCatalogue implements SiteCatalogue {
                 ..where(
                   (t) => matches(t) & _inBox(t, areaFirst, areaRadiusMeters),
                 )
-                ..orderBy([_sitesFirst, ..._byName]))
+                ..orderBy([_sitesFirst, ...catalogueByName]))
               .get();
       inArea.addAll(
         rows.where(
@@ -221,7 +206,7 @@ class LocalSiteCatalogue implements SiteCatalogue {
               ..orderBy([
                 (t) => OrderingTerm.desc(_inName(t, words)),
                 _sitesFirst,
-                ..._byName,
+                ...catalogueByName,
               ])
               // Enough to fill the page even if every area match repeats.
               ..limit(limit + areaIds.length))
@@ -314,30 +299,10 @@ class LocalSiteCatalogue implements SiteCatalogue {
     ).where((withdrawal) => withdrawal.id == id).firstOrNull;
   });
 
-  /// Runs [body] against the local cache, answering [fallback] when the
-  /// database is not open (most widget tests, a failed startup step) or the
-  /// query fails.
   Future<T> _read<T>(
     T fallback,
     Future<T> Function(LocalCacheDatabase db) body,
-  ) async {
-    final LocalCacheDatabase db;
-    try {
-      db = _database ?? LocalCacheDatabaseService.instance.database;
-    } on StateError {
-      return fallback;
-    }
-    try {
-      return await body(db);
-    } catch (error, stackTrace) {
-      _log.warning(
-        'A site catalogue read failed; answering as an empty catalogue',
-        error: error,
-        stackTrace: stackTrace,
-      );
-      return fallback;
-    }
-  }
+  ) => readSiteCatalogue(_database, fallback, body);
 }
 
 /// Whether every word of a search is in the site's own name, not only in
@@ -410,16 +375,6 @@ Expression<double> _farFrom($SiteCatalogueEntriesTable t, GeoPoint center) {
   return north * north + east * east;
 }
 
-/// By name as a reader expects it: the search text begins with the folded
-/// name, so "little shark" and "Épave" sort among the L and E names. SQLite
-/// compares the raw name byte by byte, which would put both after "Zenobia".
-/// The raw name and the id only settle ties.
-final List<OrderingTerm Function($SiteCatalogueEntriesTable)> _byName = [
-  (t) => OrderingTerm.asc(t.searchText),
-  (t) => OrderingTerm.asc(t.name),
-  (t) => OrderingTerm.asc(t.id),
-];
-
 /// Rows whose coordinates fall in the box around the circle of
 /// [radiusMeters] about [center]. The box is what the index can answer;
 /// callers cut its corners with a real distance afterwards.
@@ -480,10 +435,3 @@ Iterable<SiteCatalogueRow> _nearestFirst(
   ]..sort((a, b) => a.distance.compareTo(b.distance));
   return inside.map((entry) => entry.row);
 }
-
-/// [word] with LIKE's wildcards made literal, so a search for "100%" finds
-/// that text and not everything.
-String _escapeLike(String word) => word
-    .replaceAll(_likeEscape, '$_likeEscape$_likeEscape')
-    .replaceAll('%', '$_likeEscape%')
-    .replaceAll('_', '${_likeEscape}_');
