@@ -26639,6 +26639,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_equipmentDetailSections_title => 'מקטעי פרטי הציוד';
 
   @override
+  String get settings_equipmentDetailSections_wideHint =>
+      'בעמוד רחב, המקטעים הקצרים מוצגים בעמודה צדדית. הסדר הזה חל בתוך כל עמודה.';
+
+  @override
   String get settings_appearance_header_equipmentDetails => 'פרטי ציוד';
 
   @override

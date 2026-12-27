@@ -7797,6 +7797,7 @@
   "equipmentDetailSection_divePhotos_description": "器材が写っているダイブの写真と動画",
   "equipmentDetailSection_sharingHistory_name": "使用と共有",
   "settings_equipmentDetailSections_title": "器材詳細のセクション",
+  "settings_equipmentDetailSections_wideHint": "幅の広いページでは、短いセクションはサイドの列に表示されます。この順序はそれぞれの列の中で適用されます。",
   "settings_appearance_header_equipmentDetails": "器材の詳細",
   "settings_appearance_header_tripDetails": "トリップの詳細",
   "settings_appearance_autoTripCover": "トリップ写真の自動表示",

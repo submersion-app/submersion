@@ -26830,6 +26830,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Equipment Detail Sections';
 
   @override
+  String get settings_equipmentDetailSections_wideHint =>
+      'On a wide page the shorter sections sit in a side column. This order applies within each column.';
+
+  @override
   String get settings_appearance_header_equipmentDetails => 'Equipment Details';
 
   @override

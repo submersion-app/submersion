@@ -2537,6 +2537,7 @@
   "equipmentDetailSection_divePhotos_description": "Fotos y vídeos de inmersión en los que aparece el artículo",
   "equipmentDetailSection_sharingHistory_name": "Uso y compartición",
   "settings_equipmentDetailSections_title": "Secciones del detalle del equipo",
+  "settings_equipmentDetailSections_wideHint": "En una página ancha, las secciones más cortas se muestran en una columna lateral. Este orden se aplica dentro de cada columna.",
   "settings_appearance_header_equipmentDetails": "Detalles del equipo",
   "settings_appearance_header_tripDetails": "Detalles del viaje",
   "settings_appearance_autoTripCover": "Foto de viaje automática",

@@ -27208,6 +27208,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Secciones del detalle del equipo';
 
   @override
+  String get settings_equipmentDetailSections_wideHint =>
+      'En una página ancha, las secciones más cortas se muestran en una columna lateral. Este orden se aplica dentro de cada columna.';
+
+  @override
   String get settings_appearance_header_equipmentDetails =>
       'Detalles del equipo';
 

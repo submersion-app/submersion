@@ -2537,6 +2537,7 @@
   "equipmentDetailSection_divePhotos_description": "Fotos e vídeos de mergulho em que o item aparece",
   "equipmentDetailSection_sharingHistory_name": "Uso e compartilhamento",
   "settings_equipmentDetailSections_title": "Seções do detalhe do equipamento",
+  "settings_equipmentDetailSections_wideHint": "Em uma página larga, as seções mais curtas ficam em uma coluna lateral. Esta ordem se aplica dentro de cada coluna.",
   "settings_appearance_header_equipmentDetails": "Detalhes do equipamento",
   "settings_appearance_header_tripDetails": "Detalhes da viagem",
   "settings_appearance_autoTripCover": "Foto automática da viagem",

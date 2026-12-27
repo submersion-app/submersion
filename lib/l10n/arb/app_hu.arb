@@ -12087,6 +12087,7 @@
   "equipmentDetailSection_divePhotos_description": "Merülési fotók és videók, amelyeken az eszköz látható",
   "equipmentDetailSection_sharingHistory_name": "Használat és megosztás",
   "settings_equipmentDetailSections_title": "Felszerelés-részletek szakaszai",
+  "settings_equipmentDetailSections_wideHint": "Széles oldalon a rövidebb szakaszok oldalsó oszlopba kerülnek. Ez a sorrend az egyes oszlopokon belül érvényes.",
   "settings_appearance_header_equipmentDetails": "Felszerelés részletei",
   "settings_appearance_header_tripDetails": "Utazás részletei",
   "settings_appearance_autoTripCover": "Automatikus utazási fotó",

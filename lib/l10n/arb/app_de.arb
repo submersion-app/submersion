@@ -2563,6 +2563,7 @@
   "equipmentDetailSection_divePhotos_description": "Tauchgangsfotos und -videos, auf denen das Teil zu sehen ist",
   "equipmentDetailSection_sharingHistory_name": "Nutzung und Freigaben",
   "settings_equipmentDetailSections_title": "Ausrüstungs-Detailabschnitte",
+  "settings_equipmentDetailSections_wideHint": "Auf einer breiten Seite stehen die kürzeren Abschnitte in einer Seitenspalte. Diese Reihenfolge gilt innerhalb jeder Spalte.",
   "settings_appearance_header_equipmentDetails": "Ausrüstungsdetails",
   "settings_appearance_header_tripDetails": "Reisedetails",
   "settings_appearance_autoTripCover": "Automatisches Reisefoto",

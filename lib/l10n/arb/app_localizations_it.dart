@@ -27226,6 +27226,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Sezioni del dettaglio attrezzatura';
 
   @override
+  String get settings_equipmentDetailSections_wideHint =>
+      'In una pagina larga, le sezioni più brevi si trovano in una colonna laterale. Questo ordine vale all\'interno di ogni colonna.';
+
+  @override
   String get settings_appearance_header_equipmentDetails =>
       'Dettagli attrezzatura';
 

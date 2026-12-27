@@ -42487,6 +42487,12 @@ abstract class AppLocalizations {
   /// **'Equipment Detail Sections'**
   String get settings_equipmentDetailSections_title;
 
+  /// No description provided for @settings_equipmentDetailSections_wideHint.
+  ///
+  /// In en, this message translates to:
+  /// **'On a wide page the shorter sections sit in a side column. This order applies within each column.'**
+  String get settings_equipmentDetailSections_wideHint;
+
   /// No description provided for @settings_appearance_header_equipmentDetails.
   ///
   /// In en, this message translates to:

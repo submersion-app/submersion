@@ -27106,6 +27106,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Felszerelés-részletek szakaszai';
 
   @override
+  String get settings_equipmentDetailSections_wideHint =>
+      'Széles oldalon a rövidebb szakaszok oldalsó oszlopba kerülnek. Ez a sorrend az egyes oszlopokon belül érvényes.';
+
+  @override
   String get settings_appearance_header_equipmentDetails =>
       'Felszerelés részletei';
 

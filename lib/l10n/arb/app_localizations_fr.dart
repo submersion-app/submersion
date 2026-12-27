@@ -27277,6 +27277,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Sections du détail d\'équipement';
 
   @override
+  String get settings_equipmentDetailSections_wideHint =>
+      'Sur une page large, les sections les plus courtes s\'affichent dans une colonne latérale. Cet ordre s\'applique dans chaque colonne.';
+
+  @override
   String get settings_appearance_header_equipmentDetails =>
       'Détails de l\'équipement';
 

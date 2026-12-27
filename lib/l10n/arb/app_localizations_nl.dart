@@ -27059,6 +27059,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Secties van uitrustingsdetails';
 
   @override
+  String get settings_equipmentDetailSections_wideHint =>
+      'Op een brede pagina staan de kortere secties in een zijkolom. Deze volgorde geldt binnen elke kolom.';
+
+  @override
   String get settings_appearance_header_equipmentDetails =>
       'Uitrustingsdetails';
 

@@ -7345,6 +7345,7 @@
   "equipmentDetailSection_divePhotos_description": "תמונות וסרטוני צלילה שבהם הפריט מופיע",
   "equipmentDetailSection_sharingHistory_name": "שימוש ושיתוף",
   "settings_equipmentDetailSections_title": "מקטעי פרטי הציוד",
+  "settings_equipmentDetailSections_wideHint": "בעמוד רחב, המקטעים הקצרים מוצגים בעמודה צדדית. הסדר הזה חל בתוך כל עמודה.",
   "settings_appearance_header_equipmentDetails": "פרטי ציוד",
   "settings_appearance_header_tripDetails": "פרטי טיול",
   "settings_appearance_autoTripCover": "תמונת טיול אוטומטית",

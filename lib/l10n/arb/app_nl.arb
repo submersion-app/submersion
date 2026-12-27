@@ -2537,6 +2537,7 @@
   "equipmentDetailSection_divePhotos_description": "Duikfoto's en -video's waarop het item te zien is",
   "equipmentDetailSection_sharingHistory_name": "Gebruik en delen",
   "settings_equipmentDetailSections_title": "Secties van uitrustingsdetails",
+  "settings_equipmentDetailSections_wideHint": "Op een brede pagina staan de kortere secties in een zijkolom. Deze volgorde geldt binnen elke kolom.",
   "settings_appearance_header_equipmentDetails": "Uitrustingsdetails",
   "settings_appearance_header_tripDetails": "Reisdetails",
   "settings_appearance_autoTripCover": "Automatische reisfoto",

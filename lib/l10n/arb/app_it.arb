@@ -12125,6 +12125,7 @@
   "equipmentDetailSection_divePhotos_description": "Foto e video di immersione in cui compare l'articolo",
   "equipmentDetailSection_sharingHistory_name": "Utilizzo e condivisione",
   "settings_equipmentDetailSections_title": "Sezioni del dettaglio attrezzatura",
+  "settings_equipmentDetailSections_wideHint": "In una pagina larga, le sezioni più brevi si trovano in una colonna laterale. Questo ordine vale all'interno di ogni colonna.",
   "settings_appearance_header_equipmentDetails": "Dettagli attrezzatura",
   "settings_appearance_header_tripDetails": "Dettagli viaggio",
   "settings_appearance_autoTripCover": "Foto del viaggio automatica",

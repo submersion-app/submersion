@@ -27703,6 +27703,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_equipmentDetailSections_title => 'أقسام تفاصيل المعدات';
 
   @override
+  String get settings_equipmentDetailSections_wideHint =>
+      'في الصفحة العريضة تظهر الأقسام الأقصر في عمود جانبي. يُطبَّق هذا الترتيب داخل كل عمود.';
+
+  @override
   String get settings_appearance_header_equipmentDetails => 'تفاصيل المعدات';
 
   @override

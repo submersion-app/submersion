@@ -2601,6 +2601,7 @@
   "equipmentDetailSection_divePhotos_description": "拍到该装备的潜水照片和视频",
   "equipmentDetailSection_sharingHistory_name": "使用与共享",
   "settings_equipmentDetailSections_title": "装备详情分区",
+  "settings_equipmentDetailSections_wideHint": "在较宽的页面上，较短的分区显示在侧栏中。此顺序在每一栏内生效。",
   "settings_appearance_header_equipmentDetails": "装备详情",
   "settings_appearance_header_tripDetails": "旅行详情",
   "settings_appearance_autoTripCover": "自动旅行照片",

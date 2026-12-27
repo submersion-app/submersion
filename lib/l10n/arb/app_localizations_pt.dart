@@ -27216,6 +27216,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Seções do detalhe do equipamento';
 
   @override
+  String get settings_equipmentDetailSections_wideHint =>
+      'Em uma página larga, as seções mais curtas ficam em uma coluna lateral. Esta ordem se aplica dentro de cada coluna.';
+
+  @override
   String get settings_appearance_header_equipmentDetails =>
       'Detalhes do equipamento';
 

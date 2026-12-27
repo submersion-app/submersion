@@ -27181,6 +27181,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ausrüstungs-Detailabschnitte';
 
   @override
+  String get settings_equipmentDetailSections_wideHint =>
+      'Auf einer breiten Seite stehen die kürzeren Abschnitte in einer Seitenspalte. Diese Reihenfolge gilt innerhalb jeder Spalte.';
+
+  @override
   String get settings_appearance_header_equipmentDetails =>
       'Ausrüstungsdetails';
 

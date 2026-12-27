@@ -26159,6 +26159,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_equipmentDetailSections_title => '器材詳細のセクション';
 
   @override
+  String get settings_equipmentDetailSections_wideHint =>
+      '幅の広いページでは、短いセクションはサイドの列に表示されます。この順序はそれぞれの列の中で適用されます。';
+
+  @override
   String get settings_appearance_header_equipmentDetails => '器材の詳細';
 
   @override

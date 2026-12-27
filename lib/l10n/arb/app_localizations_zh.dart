@@ -25792,6 +25792,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_equipmentDetailSections_title => '装备详情分区';
 
   @override
+  String get settings_equipmentDetailSections_wideHint =>
+      '在较宽的页面上，较短的分区显示在侧栏中。此顺序在每一栏内生效。';
+
+  @override
   String get settings_appearance_header_equipmentDetails => '装备详情';
 
   @override

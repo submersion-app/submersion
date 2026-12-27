@@ -17463,6 +17463,7 @@
   "equipmentDetailSection_divePhotos_description": "Dive photos and videos that show the item",
   "equipmentDetailSection_sharingHistory_name": "Usage and sharing",
   "settings_equipmentDetailSections_title": "Equipment Detail Sections",
+  "settings_equipmentDetailSections_wideHint": "On a wide page the shorter sections sit in a side column. This order applies within each column.",
   "settings_appearance_header_equipmentDetails": "Equipment Details",
   "settings_appearance_header_tripDetails": "Trip Details",
   "settings_appearance_autoTripCover": "Automatic trip photo",

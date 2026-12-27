@@ -2445,6 +2445,7 @@
   "equipmentDetailSection_divePhotos_description": "صور ومقاطع فيديو الغطس التي تظهر فيها القطعة",
   "equipmentDetailSection_sharingHistory_name": "الاستخدام والمشاركة",
   "settings_equipmentDetailSections_title": "أقسام تفاصيل المعدات",
+  "settings_equipmentDetailSections_wideHint": "في الصفحة العريضة تظهر الأقسام الأقصر في عمود جانبي. يُطبَّق هذا الترتيب داخل كل عمود.",
   "settings_appearance_header_equipmentDetails": "تفاصيل المعدات",
   "settings_appearance_header_tripDetails": "تفاصيل الرحلة",
   "settings_appearance_autoTripCover": "صورة الرحلة التلقائية",
