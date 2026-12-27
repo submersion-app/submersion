@@ -28186,6 +28186,24 @@ abstract class AppLocalizations {
   /// **'Details'**
   String get equipment_detail_detailsTitle;
 
+  /// No description provided for @equipment_detail_groupAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get equipment_detail_groupAbout;
+
+  /// No description provided for @equipment_detail_groupPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase'**
+  String get equipment_detail_groupPurchase;
+
+  /// No description provided for @equipment_detail_groupSpecification.
+  ///
+  /// In en, this message translates to:
+  /// **'Specification'**
+  String get equipment_detail_groupSpecification;
+
   /// No description provided for @equipment_detail_diveTimeLabel.
   ///
   /// In en, this message translates to:
@@ -42468,6 +42486,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Equipment Detail Sections'**
   String get settings_equipmentDetailSections_title;
+
+  /// No description provided for @settings_equipmentDetailSections_wideHint.
+  ///
+  /// In en, this message translates to:
+  /// **'On a wide page the shorter sections sit in a side column. This order applies within each column.'**
+  String get settings_equipmentDetailSections_wideHint;
 
   /// No description provided for @settings_appearance_header_equipmentDetails.
   ///
