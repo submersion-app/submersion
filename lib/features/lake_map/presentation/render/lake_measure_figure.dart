@@ -152,15 +152,19 @@ class LakeMeasureFigure {
     final along = b - a;
     if (along.distance < 1) return const Offset(0, -1);
     final square = Offset(along.dy, -along.dx) / along.distance;
-    final corners = [
-      levels[end - 1],
-      levels[end],
-      points[end - 1],
-      points[end],
-    ].nonNulls.toList();
-    final middle = corners.reduce((a, b) => a + b) / corners.length.toDouble();
-    final out = (a + b) / 2 - middle;
+    final middle = (a + b) / 2;
+    var out =
+        middle -
+        _middleOf([levels[end - 1], levels[end], points[end - 1], points[end]]);
+    // Seen from straight above the section is a line: then away from the
+    // rest of the measurement, or the number would read as its neighbour's.
+    if (out.distance < 1) out = middle - _middleOf(points);
     return out.dx * square.dx + out.dy * square.dy < 0 ? -square : square;
+  }
+
+  static Offset _middleOf(List<Offset?> spots) {
+    final known = spots.nonNulls.toList();
+    return known.reduce((a, b) => a + b) / known.length.toDouble();
   }
 
   /// How large the section up to point [end] is drawn.

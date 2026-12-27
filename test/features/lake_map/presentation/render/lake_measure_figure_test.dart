@@ -80,6 +80,26 @@ void main() {
     }
   });
 
+  test('from above each distance is on the outer side of its line', () {
+    // A point, one far above it and back down to the left: a narrow angle.
+    const spots = [Offset(220, 180), Offset(200, 60), Offset(160, 190)];
+    const figure = LakeMeasureFigure(points: spots, levels: spots);
+    final shown = plates(
+      (canvas) => figure.paintLabels(
+        canvas,
+        const [
+          (level: '333 m', straight: null, drop: null),
+          (level: '411 m', straight: null, drop: null),
+        ],
+        placer(),
+        beside: true,
+      ),
+    );
+    expect(shown, hasLength(2));
+    expect(shown.first.left, greaterThan(210));
+    expect(shown.last.right, lessThan(180));
+  });
+
   test('beside a small figure the labels leave it free', () {
     const figure = LakeMeasureFigure(
       points: [Offset(150, 60), Offset(220, 130)],
