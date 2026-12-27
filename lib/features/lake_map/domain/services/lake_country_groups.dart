@@ -1,3 +1,4 @@
+import 'package:submersion/core/text/fuzzy_match.dart' show normalize;
 import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 
@@ -52,4 +53,35 @@ List<LakeCountryGroup> groupLakesByCountry(
     return byName != 0 ? byName : a.code.compareTo(b.code);
   });
   return List.unmodifiable(groups);
+}
+
+/// The part of [groups] a search for [query] finds, in their order: every
+/// lake of a country whose name matches, else the lakes whose own name does.
+/// Case and accents are ignored; an empty search finds everything.
+List<LakeCountryGroup> searchLakeGroups(
+  List<LakeCountryGroup> groups,
+  String query,
+) {
+  final needle = normalize(query);
+  if (needle.isEmpty) return groups;
+  final found = <LakeCountryGroup>[];
+  for (final group in groups) {
+    if (normalize(group.name).contains(needle)) {
+      found.add(group);
+      continue;
+    }
+    final waters = [
+      for (final water in group.waters)
+        if (normalize(water.name).contains(needle)) water,
+    ];
+    if (waters.isEmpty) continue;
+    found.add(
+      LakeCountryGroup(
+        code: group.code,
+        name: group.name,
+        waters: List.unmodifiable(waters),
+      ),
+    );
+  }
+  return List.unmodifiable(found);
 }

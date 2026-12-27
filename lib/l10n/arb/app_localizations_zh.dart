@@ -72398,6 +72398,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lakeMap_offline_hint => '下载湖泊后即可离线查看其 3D 视图。';
 
   @override
+  String get lakeMap_offline_searchHint => '按湖泊或国家搜索';
+
+  @override
+  String get lakeMap_offline_noMatch => '没有匹配的湖泊';
+
+  @override
+  String lakeMap_offline_savedCount(int count) {
+    return '$count 离线';
+  }
+
+  @override
+  String lakeMap_offline_unfinishedCount(int count) {
+    return '$count 未完成';
+  }
+
+  @override
   String lakeMap_offline_saved(String size) {
     return '离线 · $size';
   }
