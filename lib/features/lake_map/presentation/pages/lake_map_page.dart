@@ -17,7 +17,6 @@ import 'package:submersion/features/lake_map/domain/terrain/lake_terrain_look.da
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
-import 'package:submersion/features/lake_map/presentation/render/lake_marker_layer.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_legend.dart';
