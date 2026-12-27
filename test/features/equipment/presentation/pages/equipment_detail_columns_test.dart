@@ -1,0 +1,195 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:submersion/core/constants/equipment_detail_sections.dart';
+import 'package:submersion/core/services/sync/sync_coordinator.dart';
+import 'package:submersion/features/equipment/presentation/widgets/equipment_location_card.dart';
+import 'package:submersion/features/equipment/presentation/widgets/exposure_card.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/l10n/arb/app_localizations_ar.dart';
+import 'package:submersion/l10n/arb/app_localizations_en.dart';
+import 'package:submersion/shared/widgets/record_editing/add_strip.dart';
+
+import '../../../../helpers/mock_providers.dart';
+import '../../../../helpers/test_database.dart';
+import 'equipment_detail_page_unlock_harness.dart';
+
+/// A wide gear item page shows a main column and a side rail (issue #6209):
+/// the rail from a content width of 760, each card in its own column, and
+/// nothing moving between them.
+const _en = Locale('en');
+
+/// The page pads its content by 16 on each side.
+const _narrow = Size(791, 2400);
+const _wide = Size(792, 2400);
+
+void main() {
+  final l = AppLocalizationsEn();
+  final details = l.equipment_detail_detailsTitle;
+  final location = l.equipment_location_card_title;
+
+  setUp(() async {
+    await setUpTestDatabase();
+    addTearDown(SyncCoordinator.reset);
+  });
+  tearDown(tearDownTestDatabase);
+
+  MockSettingsNotifier settingsWith(
+    List<EquipmentDetailSectionConfig> sections,
+  ) => MockSettingsNotifier(
+    AppSettings(
+      hasAcceptedPlanningDisclaimer: true,
+      equipmentDetailSections: sections,
+    ),
+  );
+
+  List<EquipmentDetailSectionConfig> without(
+    Set<EquipmentDetailSectionId> ids,
+  ) => [
+    for (final s in EquipmentDetailSectionConfig.defaultSections)
+      ids.contains(s.id) ? s.copyWith(visible: false) : s,
+  ];
+
+  Rect cardOf(WidgetTester tester, String title) => tester.getRect(
+    find
+        .ancestor(of: find.text(title).first, matching: find.byType(Card))
+        .first,
+  );
+
+  testWidgets('one column below a content width of 760', (tester) async {
+    await pumpGearPage(tester, locale: _en, size: _narrow);
+
+    final detailsCard = cardOf(tester, details);
+    final locationCard = tester.getRect(find.byType(EquipmentLocationCard));
+    expect(locationCard.top, greaterThan(detailsCard.bottom));
+    expect(locationCard.left, detailsCard.left);
+  });
+
+  testWidgets('two columns from a content width of 760', (tester) async {
+    await pumpGearPage(tester, locale: _en, size: _wide);
+
+    final detailsCard = cardOf(tester, details);
+    final locationCard = tester.getRect(find.byType(EquipmentLocationCard));
+    expect(locationCard.left, greaterThan(detailsCard.right));
+    expect(locationCard.width, 320);
+    // 760 of content less the rail and the 16 between the columns.
+    expect(detailsCard.width, 424);
+    expect(locationCard.right, 792 - 16);
+  });
+
+  testWidgets('both columns start level under the header', (tester) async {
+    await pumpGearPage(
+      tester,
+      locale: _en,
+      size: _wide,
+      settingsNotifier: settingsWith(
+        // Location leads the rail, Details the main column.
+        [
+          const EquipmentDetailSectionConfig(
+            id: EquipmentDetailSectionId.location,
+            visible: true,
+          ),
+          for (final s in EquipmentDetailSectionConfig.defaultSections)
+            if (s.id != EquipmentDetailSectionId.location) s,
+        ],
+      ),
+    );
+
+    expect(
+      tester.getRect(find.byType(EquipmentLocationCard)).top,
+      cardOf(tester, details).top,
+    );
+  });
+
+  testWidgets('the saved order holds inside each column', (tester) async {
+    await pumpGearPage(
+      tester,
+      locale: _en,
+      size: _wide,
+      settingsNotifier: settingsWith([
+        const EquipmentDetailSectionConfig(
+          id: EquipmentDetailSectionId.exposure,
+          visible: true,
+        ),
+        for (final s in EquipmentDetailSectionConfig.defaultSections)
+          if (s.id != EquipmentDetailSectionId.exposure) s,
+      ]),
+    );
+
+    final exposure = tester.getRect(find.byType(ExposureCard));
+    final locationCard = tester.getRect(find.byType(EquipmentLocationCard));
+    expect(exposure.bottom, lessThan(locationCard.top));
+    expect(exposure.left, locationCard.left);
+  });
+
+  testWidgets('no rail for self-hiding cards alone', (tester) async {
+    await pumpGearPage(
+      tester,
+      locale: _en,
+      size: _wide,
+      settingsNotifier: settingsWith(
+        without({
+          EquipmentDetailSectionId.serviceClocks,
+          EquipmentDetailSectionId.location,
+          EquipmentDetailSectionId.passport,
+          EquipmentDetailSectionId.firmware,
+          EquipmentDetailSectionId.exposure,
+        }),
+      ),
+    );
+
+    expect(cardOf(tester, details).width, 760);
+  });
+
+  testWidgets('a card brought in from the strip joins its own column', (
+    tester,
+  ) async {
+    await pumpGearPage(
+      tester,
+      locale: _en,
+      size: _wide,
+      settingsNotifier: settingsWith(
+        without({EquipmentDetailSectionId.location}),
+      ),
+    );
+    await tester.tap(find.byIcon(Icons.lock_outline));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(of: find.byType(AddStrip), matching: find.text(location)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getTopLeft(find.text(location).first).dx,
+      greaterThan(cardOf(tester, details).right),
+    );
+  });
+
+  testWidgets('a card keeps its element across the breakpoint', (tester) async {
+    await pumpGearPage(tester, locale: _en, size: _wide);
+    final before = tester.element(find.byType(ExposureCard));
+
+    tester.view.physicalSize = _narrow;
+    await tester.pumpAndSettle();
+
+    expect(tester.element(find.byType(ExposureCard)), same(before));
+    expect(
+      tester.getRect(find.byType(EquipmentLocationCard)).left,
+      cardOf(tester, details).left,
+    );
+  });
+
+  testWidgets('the rail is on the trailing side in a right-to-left locale', (
+    tester,
+  ) async {
+    await pumpGearPage(tester, locale: const Locale('ar'), size: _wide);
+
+    final detailsCard = cardOf(
+      tester,
+      AppLocalizationsAr().equipment_detail_detailsTitle,
+    );
+    final locationCard = tester.getRect(find.byType(EquipmentLocationCard));
+    expect(locationCard.right, lessThan(detailsCard.left));
+    expect(locationCard.left, 16);
+  });
+}

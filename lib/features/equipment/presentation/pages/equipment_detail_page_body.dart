@@ -4,13 +4,14 @@ part of 'equipment_detail_page.dart';
 const _sectionGap = SizedBox(height: Spacing.s24);
 
 /// The page's body: the pinned header, then the sections the diver shows, in
-/// the diver's order (issue #4975).
+/// the diver's order (issue #4975), in one column or, on a wide page, a
+/// main column and a side rail (issue #6209).
 ///
 /// Every section brings its own top gap. The cards that hide themselves
 /// after loading (a dive computer's controls, the condition findings and
 /// trends, the linked files) keep theirs inside, so a hidden or empty card
-/// leaves no gap behind. In the default order this is the layout the page
-/// always had.
+/// leaves no gap behind. In the default order a narrow page is the layout
+/// the page always had.
 extension _EquipmentDetailBody on _EquipmentDetailContent {
   Widget _body(
     BuildContext context,
@@ -24,8 +25,14 @@ extension _EquipmentDetailBody on _EquipmentDetailContent {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         header,
-        for (final id in _shownSections(ref))
-          ..._section(context, ref, id, units),
+        // Built here, in the page's own build, and only arranged by width
+        // below: a section reads its providers in an ordinary build pass.
+        EquipmentDetailColumns(
+          sections: [
+            for (final id in _shownSections(ref))
+              (id: id, widgets: _section(context, ref, id, units)),
+          ],
+        ),
       ],
     ),
   );

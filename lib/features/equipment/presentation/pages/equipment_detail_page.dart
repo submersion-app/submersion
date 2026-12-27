@@ -85,6 +85,7 @@ import 'package:submersion/features/equipment/presentation/widgets/condition_tre
 import 'package:submersion/features/equipment/presentation/widgets/equipment_avatar.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_bulk_transfer.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_delete_dialog.dart';
+import 'package:submersion/features/equipment/presentation/widgets/equipment_detail_columns.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_dive_time_row.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_documents_section.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_header_status.dart';
