@@ -222,6 +222,7 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage>
       sites: sites,
       features: features,
       highlightedSiteId: _pickedSiteId ?? focusSiteId,
+      pickedSiteId: _pickedSiteId,
     );
     final feet = ref.watch(
       settingsProvider.select((s) => s.depthUnit == DepthUnit.feet),

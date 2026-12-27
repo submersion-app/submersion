@@ -15,13 +15,15 @@ import 'package:submersion/features/site_scape/presentation/site_feature_glyph.d
 import 'package:submersion/features/site_scape/presentation/site_feature_info_sheet.dart';
 
 /// The markers a lake view draws with the overlays in [visible]: the points
-/// set along [paths], the dive sites and a site's features.
+/// set along [paths], the dive sites and a site's features. The site
+/// [pickedSiteId] is there with the markers off too: the diver asked for it.
 List<LakeMarker> lakeSceneMarkers({
   required Set<SceneOverlay> visible,
   required List<LakeOverlayPath> paths,
   required List<DiveSite> sites,
   required List<SiteFeature> features,
   required String? highlightedSiteId,
+  String? pickedSiteId,
 }) => [
   // First, so a name or a glyph is never hidden behind a dot.
   if (visible.contains(SceneOverlay.markers))
@@ -35,8 +37,8 @@ List<LakeMarker> lakeSceneMarkers({
           depthMeters: marker.point.depthMeters,
           kind: LakeMarkerKind.pathMarker,
         ),
-  if (visible.contains(SceneOverlay.markers))
-    for (final site in sites)
+  for (final site in sites)
+    if (visible.contains(SceneOverlay.markers) || site.id == pickedSiteId)
       if (site.location case final location?)
         LakeMarker(
           id: site.id,

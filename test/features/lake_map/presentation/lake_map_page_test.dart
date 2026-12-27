@@ -294,6 +294,22 @@ void main() {
       expect(view(tester).markers.single.highlighted, isTrue);
     });
 
+    testWidgets('a picked site is marked with the markers switched off too', (
+      tester,
+    ) async {
+      await pumpPage(tester);
+      view(tester).onStatus!(LakeViewStatus.ready);
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilterChip, 'Markers'));
+      await settle(tester);
+      expect(view(tester).markers, isEmpty);
+      await tester.tap(find.byIcon(Icons.place_outlined));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Steilwand'));
+      await tester.pumpAndSettle();
+      expect(view(tester).markers.single.highlighted, isTrue);
+    });
+
     testWidgets('the site list waits for a drawn lake', (tester) async {
       await pumpPage(tester);
       expect(button(tester, Icons.place_outlined).onPressed, isNull);
