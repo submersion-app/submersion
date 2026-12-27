@@ -26824,6 +26824,7 @@
   "maps_myLocation_tooltip": "Show my location",
   "maps_heatMap_hide": "Hide Heat Map",
   "maps_heatMap_overlayOff": "Heat map overlay is off",
+  "maps_credits_tooltip": "Map credits",
   "maps_layers_tooltip": "Map layers",
   "maps_layers_basemap": "Basemap",
   "maps_layers_chartOverlays": "Chart overlays",
