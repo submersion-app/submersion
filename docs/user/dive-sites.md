@@ -188,6 +188,8 @@ A downloaded region saves the basemap (Nautical saves its labels too), NOAA char
 
 The buttons below a 3D seascape show or hide the **Dive paths**, **Markers**, **Contours**, **Steep walls** and **Features**. Everything but the steep walls is on at first. Your choice is remembered for your diver profile and applies to every 3D seascape, whether you open it from a site, a dive or an underwater track.
 
+The sliders button opens the **3D view settings** in every 3D terrain view: the terrain's appearance, and under **Controls** three switches that reverse the drag directions, also for the 3D lake map.
+
 ## 3D lake map
 
 For lakes in the app's lake data (the Swiss lakes from swisstopo's swissBATHY3D, and a few more), the **3D lake map** lets you fly freely over the lake bed and its shore. The web version does not have it.
@@ -206,7 +208,7 @@ For lakes in the app's lake data (the Swiss lakes from swisstopo's swissBATHY3D,
 - The lake map itself, if you reach it another way, says "This device cannot draw the 3D lake map."
 - Lakes downloaded under **Offline maps** still serve the 3D seascape and the depth contours.
 
-**Moving around:** one finger looks around, a pinch zooms towards the fingers, two fingers drag the map and turning two fingers turns it. With a mouse, the left button looks around, the wheel zooms towards the pointer and the middle button drags the map; W, A, S, D, Q and E fly, Shift flies faster. The **Controls** button explains this and can reverse the drag directions. The home button goes back to the start view.
+**Moving around:** one finger looks around, a pinch zooms towards the fingers, two fingers drag the map and turning two fingers turns it. With a mouse, the left button looks around, the wheel zooms towards the pointer and the middle button drags the map; W, A, S, D, Q and E fly, Shift flies faster. The sliders button opens the 3D view settings, which explain this under **Controls** and can reverse the drag directions. The home button goes back to the start view.
 
 **Your dive sites** in the lake are shown as markers; tap one to open the site. The place button in the toolbar lists them by name, and picking one flies the camera there.
 
