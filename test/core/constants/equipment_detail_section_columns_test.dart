@@ -37,6 +37,29 @@ void main() {
     });
   });
 
+  test('the cards that always draw something', () {
+    final always = {
+      for (final id in EquipmentDetailSectionId.values)
+        if (id.alwaysDraws) id,
+    };
+    expect(always, {
+      // Main column.
+      EquipmentDetailSectionId.details,
+      EquipmentDetailSectionId.photos,
+      EquipmentDetailSectionId.divePhotos,
+      EquipmentDetailSectionId.observations,
+      EquipmentDetailSectionId.components,
+      EquipmentDetailSectionId.unitConfigurations,
+      EquipmentDetailSectionId.serviceHistory,
+      // Rail.
+      EquipmentDetailSectionId.serviceClocks,
+      EquipmentDetailSectionId.location,
+      EquipmentDetailSectionId.passport,
+      EquipmentDetailSectionId.firmware,
+      EquipmentDetailSectionId.exposure,
+    });
+  });
+
   group('equipmentDetailRailWidth', () {
     test('there is no rail below 760', () {
       expect(equipmentDetailRailWidth(759), isNull);
@@ -54,6 +77,7 @@ void main() {
 
   group('splitEquipmentDetailSections', () {
     test('keeps the saved order in each column', () {
+      // Notes can draw nothing, and rides in the column Details holds open.
       final split = splitEquipmentDetailSections(const [
         EquipmentDetailSectionId.location,
         EquipmentDetailSectionId.details,
@@ -84,6 +108,19 @@ void main() {
 
     test('with nothing for the main column there is no rail', () {
       const shown = [
+        EquipmentDetailSectionId.location,
+        EquipmentDetailSectionId.serviceClocks,
+      ];
+      final split = splitEquipmentDetailSections(shown);
+      expect(split.main, shown);
+      expect(split.rail, isEmpty);
+    });
+
+    test('a main column of cards that can draw nothing gets no rail', () {
+      const shown = [
+        EquipmentDetailSectionId.notes,
+        EquipmentDetailSectionId.condition,
+        EquipmentDetailSectionId.linkedFiles,
         EquipmentDetailSectionId.location,
         EquipmentDetailSectionId.serviceClocks,
       ];

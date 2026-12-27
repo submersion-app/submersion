@@ -3,11 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/locale_number_symbols.dart';
-import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
 import 'package:submersion/features/dive_log/presentation/navigation/open_dive_list.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
+import 'package:submersion/features/equipment/presentation/utils/equipment_dive_hours.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_owned_for.dart';
 import 'package:submersion/features/trips/presentation/navigation/open_trip_list.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
@@ -124,11 +124,8 @@ class EquipmentHeaderFigures extends ConsumerWidget {
     return _FigureTile(
       key: const ValueKey('equipment-figure-diveTime'),
       label: context.l10n.equipment_detail_diveTimeLabel,
-      // The Exposure card's hours format, so ordinary gear reads the same
-      // in both.
-      value: context.l10n.equipmentCondition_exposure_hours(
-        formatFixedForDisplay(seconds / Duration.secondsPerHour, 1),
-      ),
+      // Grouped as the count beside it and the Exposure card's hours are.
+      value: equipmentDiveHoursText(context.l10n, seconds),
     );
   }
 

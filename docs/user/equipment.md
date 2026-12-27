@@ -257,12 +257,24 @@ service clocks start from the purchase date.
 Open an item to see everything about it. The page shows only the cards that
 apply to the item's type.
 
-- **Details:** status, the number of **Dives** and **Trips** the item was used
-  on (tap either to see them), purchase details, when a retired, sold or lost item
-  left you, and how long you owned it.
-  Neither counts planned dives, and those lists leave them out too. Trips
-  counts the trips its list shows, so a dive on a side trip counts both the
-  side trip and its parent, and trips you have hidden are left out.
+At the top, with the item's name, are its figures: the number of **Dives** and
+**Trips** it was used on (tap either to see them), the **Dive Time** of those
+dives, and how long you have owned it (**Owned For**). Neither count includes
+planned dives, and those lists leave them out too. Trips counts the trips its
+list shows, so a dive on a side trip counts both the side trip and its parent,
+and trips you have hidden are left out.
+
+On a wide window the cards sit in two columns: the longer ones on one side and
+the shorter ones (**Location**, the passport, **Service clocks**, **Exposure**
+and the like) in a narrower column beside them. A narrower window, and a phone,
+show them in one column. To reorder or hide cards, open
+**Settings > Appearance > Equipment > Section Order & Visibility**; on a wide
+window that order applies within each column.
+
+- **Details:** what the item is, in up to three groups. **About** has its
+  status, brand, model and serial number, and when a retired, sold or lost item
+  left you. **Specification** has its measurements and any fields of your own.
+  **Purchase** has when you bought it, what it cost and who sold it.
 - **Location:** where the item is now. **Move** sends it somewhere else.
 - **Cylinder passport:** for a cylinder. See [Cylinder Passports](cylinder-passports.md).
 - **Gear passport:** for any other item. See [Gear Tags](gear-tags.md).

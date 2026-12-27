@@ -228,14 +228,32 @@ void main() {
       );
     });
 
-    testWidgets('draws no tile for a zero total, a failed read or a read in '
-        'flight', (tester) async {
+    testWidgets('groups a large total as the dive count is grouped', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        diveCount: (ref) async => 15000,
+        seconds: (ref) async => 40500000,
+      );
+
+      expect(inTile(dives, '15,000'), findsOneWidget);
+      expect(inTile(diveTime, '11,250.0 hours'), findsOneWidget);
+    });
+
+    testWidgets('draws no tile for a zero total', (tester) async {
       await pump(tester);
       expect(find.byKey(diveTime), findsNothing);
+    });
 
+    // Its own pump: a scope pumped again keeps the first read's state.
+    testWidgets('draws no tile for a failed read', (tester) async {
       await pump(tester, seconds: (ref) async => throw StateError('gone'));
+
       expect(find.byKey(diveTime), findsNothing);
       expect(find.textContaining('gone'), findsNothing);
+      // The other figures are still there.
+      expect(find.byKey(dives), findsOneWidget);
     });
 
     testWidgets('appears once its read lands', (tester) async {

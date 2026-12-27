@@ -51,11 +51,20 @@ extension EquipmentDetailSectionColumn on EquipmentDetailSectionId {
     EquipmentDetailSectionId.documents => EquipmentDetailColumn.main,
   };
 
-  /// Whether this card, shown, is reason enough for a rail: a rail card
-  /// that always draws something. The manufacturer's pages, a twin set and
-  /// a transmitter's card can each draw nothing, and a rail holding only
-  /// those would be a blank column.
-  bool get opensRail => switch (this) {
+  /// Whether this card, shown, always draws something, and so is reason
+  /// enough for its column to be there. The others can draw nothing: the
+  /// manufacturer's pages, a twin set and a transmitter's card in the rail;
+  /// in the main column the notes of an item with none, and the cards that
+  /// wait on a read or hide when they have nothing to say. A column of only
+  /// those could be blank.
+  bool get alwaysDraws => switch (this) {
+    EquipmentDetailSectionId.details ||
+    EquipmentDetailSectionId.photos ||
+    EquipmentDetailSectionId.divePhotos ||
+    EquipmentDetailSectionId.observations ||
+    EquipmentDetailSectionId.components ||
+    EquipmentDetailSectionId.unitConfigurations ||
+    EquipmentDetailSectionId.serviceHistory ||
     EquipmentDetailSectionId.serviceClocks ||
     EquipmentDetailSectionId.location ||
     EquipmentDetailSectionId.passport ||
@@ -65,21 +74,18 @@ extension EquipmentDetailSectionColumn on EquipmentDetailSectionId {
     EquipmentDetailSectionId.transmitter ||
     EquipmentDetailSectionId.twinSet ||
     EquipmentDetailSectionId.diveComputer ||
-    EquipmentDetailSectionId.details ||
     EquipmentDetailSectionId.fills ||
     EquipmentDetailSectionId.condition ||
     EquipmentDetailSectionId.childItems ||
-    EquipmentDetailSectionId.photos ||
-    EquipmentDetailSectionId.divePhotos ||
-    EquipmentDetailSectionId.observations ||
-    EquipmentDetailSectionId.components ||
-    EquipmentDetailSectionId.unitConfigurations ||
     EquipmentDetailSectionId.linkedFiles ||
     EquipmentDetailSectionId.sharingHistory ||
-    EquipmentDetailSectionId.serviceHistory ||
     EquipmentDetailSectionId.notes ||
     EquipmentDetailSectionId.documents => false,
   };
+
+  /// Whether this card, shown, is reason enough for a rail: a rail card
+  /// that always draws.
+  bool get opensRail => column == EquipmentDetailColumn.rail && alwaysDraws;
 }
 
 /// The rail's width on a page whose content is [contentWidth] wide, or null
@@ -92,20 +98,23 @@ double? equipmentDetailRailWidth(double contentWidth) =>
           .toDouble();
 
 /// The [shown] sections split into the two columns of a wide page, each in
-/// the order given. With no card that [opensRail] among them, or with
-/// nothing left for the main column, there is no rail: every section stays
-/// in the main column, in its place.
+/// the order given. Each column needs a card that always draws
+/// ([EquipmentDetailSectionColumn.alwaysDraws]): without one in the rail,
+/// or without one beside it in the main column, there is no rail and every
+/// section stays in the main column, in its place.
 ({List<EquipmentDetailSectionId> main, List<EquipmentDetailSectionId> rail})
 splitEquipmentDetailSections(List<EquipmentDetailSectionId> shown) {
-  final main = [
-    for (final id in shown)
-      if (id.column == EquipmentDetailColumn.main) id,
-  ];
-  if (main.isEmpty || !shown.any((id) => id.opensRail)) {
+  bool holds(EquipmentDetailColumn column) =>
+      shown.any((id) => id.column == column && id.alwaysDraws);
+  if (!holds(EquipmentDetailColumn.main) ||
+      !holds(EquipmentDetailColumn.rail)) {
     return (main: shown, rail: const []);
   }
   return (
-    main: main,
+    main: [
+      for (final id in shown)
+        if (id.column == EquipmentDetailColumn.main) id,
+    ],
     rail: [
       for (final id in shown)
         if (id.column == EquipmentDetailColumn.rail) id,

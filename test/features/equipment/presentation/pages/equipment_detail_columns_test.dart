@@ -1,11 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/equipment_detail_sections.dart';
 import 'package:submersion/core/services/sync/sync_coordinator.dart';
+import 'package:submersion/features/equipment/domain/entities/service_clock_status.dart';
+import 'package:submersion/features/equipment/domain/entities/service_kind.dart';
+import 'package:submersion/features/equipment/domain/entities/service_schedule.dart';
+import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
+import 'package:submersion/features/equipment/presentation/providers/service_clock_snapshot_provider.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_header_figures.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_location_card.dart';
 import 'package:submersion/features/equipment/presentation/widgets/exposure_card.dart';
+import 'package:submersion/features/gear_passports/presentation/widgets/gear_passport_entry_card.dart';
+import 'package:submersion/features/equipment/presentation/widgets/service_clocks_card.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations_ar.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
@@ -220,6 +228,97 @@ void main() {
       );
     });
   }
+
+  testWidgets('in the narrowest rail the passport card puts its button under '
+      'its text', (tester) async {
+    await pumpGearPage(tester, locale: _en, size: _wide);
+
+    final title = tester.getRect(find.text(l.gearPassport_title));
+    final button = tester.getRect(find.text(l.passport_open));
+    // The title has the row beside the code to itself: one line, where a
+    // button beside it left it a few pixels and a letter to a line.
+    expect(title.height, lessThan(30));
+    expect(button.top, greaterThanOrEqualTo(title.bottom));
+    expect(
+      button.right,
+      lessThanOrEqualTo(
+        tester.getRect(find.byType(GearPassportEntryCard)).right,
+      ),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('service clocks with verdicts fit the narrowest rail', (
+    tester,
+  ) async {
+    final t0 = DateTime(2025);
+    ServiceKind kind(String id, String name) => ServiceKind(
+      id: id,
+      name: name,
+      applicableTypes: const [EquipmentType.regulator],
+      defaultIntervalDays: 365,
+      autoAttach: true,
+      isBuiltIn: true,
+      createdAt: t0,
+      updatedAt: t0,
+    );
+    final kinds = [
+      kind('annual', 'Annual service and first stage overhaul'),
+      kind('ip', 'Intermediate pressure check'),
+    ];
+    ServiceSchedule sched(String kindId) => ServiceSchedule(
+      id: 's-$kindId',
+      equipmentId: apex.id,
+      serviceKindId: kindId,
+      createdAt: t0,
+      updatedAt: t0,
+    );
+    ServiceClockStatus status(
+      ServiceKind kind,
+      ServiceClockSeverity severity,
+      DateTime due,
+    ) => ServiceClockStatus(
+      schedule: sched(kind.id),
+      kind: kind,
+      anchor: t0,
+      dueDate: due,
+      severity: severity,
+      now: DateTime(2026, 7, 16),
+    );
+
+    await pumpGearPage(
+      tester,
+      locale: _en,
+      size: _wide,
+      extraOverrides: [
+        allServiceKindsByIdProvider.overrideWith(
+          (ref) async => {for (final k in kinds) k.id: k},
+        ),
+        serviceKindsProvider.overrideWith((ref) async => kinds),
+        serviceClockSnapshotProvider(apex.id).overrideWith(
+          (ref) async => ServiceClockSnapshot(
+            schedules: [sched('annual'), sched('ip')],
+            records: const [],
+            evaluate: (_, _) => [
+              status(kinds[0], ServiceClockSeverity.overdue, DateTime(2026)),
+              status(kinds[1], ServiceClockSeverity.ok, DateTime(2027, 5)),
+            ],
+          ),
+        ),
+      ],
+    );
+
+    expect(tester.takeException(), isNull);
+    final clocks = tester.getRect(find.byType(ServiceClocksCard));
+    expect(clocks.width, 320);
+    expect(
+      find.descendant(
+        of: find.byType(ServiceClocksCard),
+        matching: find.textContaining('Annual service'),
+      ),
+      findsWidgets,
+    );
+  });
 
   testWidgets('the rail is on the trailing side in a right-to-left locale', (
     tester,

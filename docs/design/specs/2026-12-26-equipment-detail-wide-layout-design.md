@@ -137,8 +137,12 @@ Rules:
   alone: with only such cards, the page stays one column and they keep
   their place in the saved order. This is decided from the item and the
   settings at build time, never from what a card loaded.
-- The rail also needs something beside it: with every main column card
-  hidden, the page stays one column and the rail cards keep their place.
+- The main column follows the same rule. Its cards that always draw are
+  details, photos, in-dive photos, check-ins, components, unit
+  configurations and service history; the others can draw nothing (empty
+  notes, a card still loading, one with nothing to say). With none of the
+  first kind shown, the page stays one column and the rail cards keep their
+  place, so a rail never sits beside a blank main column.
 - A new unsaved item, whose sections are a short fixed list, follows the
   same rules.
 - The rail is on the trailing side: right in left-to-right locales, left
@@ -237,7 +241,9 @@ column.
   770 and 1058 px, a standalone page at 1280 px and wider; short and long
   values; light and dark.
 - A rail card's editor opens at as little as 320 px, the width of the
-  smallest phones; check each rail card and its editor at that width.
+  smallest phones; check each rail card and its editor at that width. The
+  passport cards put their Open passport button under their text below
+  300 px of card width, which is the rail at its narrowest.
 
 ## Testing
 
