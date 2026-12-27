@@ -169,6 +169,8 @@ void main() {
     await pumpGearPage(tester, locale: _en, size: _wide);
     final before = tester.element(find.byType(ExposureCard));
 
+    // The harness resets the view too; this file's own resize does as well.
+    addTearDown(tester.view.reset);
     tester.view.physicalSize = _narrow;
     await tester.pumpAndSettle();
 
