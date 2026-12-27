@@ -32,6 +32,13 @@
 4. An item whose only shown rail cards can draw nothing: one column (Task 1 test, Task 2 test "no rail for self-hiding cards alone").
 5. A hidden rail card brought in from the add strip during a sitting lands in the rail, not the main column (Task 2 test "a card brought in from the strip joins its own column").
 
+## Deviations during the build
+
+- Task 3 does not delete `equipment_dive_time_row.dart` or its test: the Details editor's read-only calculated rows use the row, and the spec leaves the card editors alone. `pumpGearPage` gained no count parameters; the figure tests override the count providers themselves.
+- The figures may take 60% of the header beside the name, not a fixed share the spec named, so four ordinary figures fit on one line at 770 px of content.
+- A rail also needs something in the main column: with every main card hidden the page stays one column.
+- The Unit configurations card's title row overflowed in the narrower main column and now wraps (found by the rebreather page test).
+
 ---
 
 ### Task 1: Column membership and the width rule

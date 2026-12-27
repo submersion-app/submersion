@@ -170,9 +170,13 @@ class _FigureTile extends StatelessWidget {
     );
 
     // One height for every tile, a button's: a figure that opens a list
-    // and one that does not sit on the same lines.
+    // and one that does not sit on the same lines. A button is as wide as a
+    // finger too, however short its number.
     final body = ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: Spacing.s48),
+      constraints: BoxConstraints(
+        minHeight: Spacing.s48,
+        minWidth: onTap == null ? 0 : Spacing.s48,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
@@ -184,7 +188,14 @@ class _FigureTile extends StatelessWidget {
               Flexible(child: Text(value, style: valueStyle)),
               if (onTap != null) ...[
                 const SizedBox(width: Spacing.s4),
-                Icon(Icons.chevron_right, size: 18, color: colors.primary),
+                Icon(
+                  // Onward, whichever way the text runs.
+                  Directionality.of(context) == TextDirection.rtl
+                      ? Icons.chevron_left
+                      : Icons.chevron_right,
+                  size: 18,
+                  color: colors.primary,
+                ),
               ],
             ],
           ),
@@ -198,7 +209,8 @@ class _FigureTile extends StatelessWidget {
       ),
     );
 
-    if (onTap == null) return body;
+    // One node either way: a value is read with its label.
+    if (onTap == null) return MergeSemantics(child: body);
     // One node: the ink well's tap, under the label and count in words.
     return MergeSemantics(
       child: InkWell(

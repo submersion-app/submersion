@@ -92,16 +92,20 @@ double? equipmentDetailRailWidth(double contentWidth) =>
           .toDouble();
 
 /// The [shown] sections split into the two columns of a wide page, each in
-/// the order given. With no card that [opensRail] among them there is no
-/// rail: every section stays in the main column, in its place.
+/// the order given. With no card that [opensRail] among them, or with
+/// nothing left for the main column, there is no rail: every section stays
+/// in the main column, in its place.
 ({List<EquipmentDetailSectionId> main, List<EquipmentDetailSectionId> rail})
 splitEquipmentDetailSections(List<EquipmentDetailSectionId> shown) {
-  if (!shown.any((id) => id.opensRail)) return (main: shown, rail: const []);
+  final main = [
+    for (final id in shown)
+      if (id.column == EquipmentDetailColumn.main) id,
+  ];
+  if (main.isEmpty || !shown.any((id) => id.opensRail)) {
+    return (main: shown, rail: const []);
+  }
   return (
-    main: [
-      for (final id in shown)
-        if (id.column == EquipmentDetailColumn.main) id,
-    ],
+    main: main,
     rail: [
       for (final id in shown)
         if (id.column == EquipmentDetailColumn.rail) id,

@@ -82,6 +82,16 @@ void main() {
       expect(split.rail, isEmpty);
     });
 
+    test('with nothing for the main column there is no rail', () {
+      const shown = [
+        EquipmentDetailSectionId.location,
+        EquipmentDetailSectionId.serviceClocks,
+      ];
+      final split = splitEquipmentDetailSections(shown);
+      expect(split.main, shown);
+      expect(split.rail, isEmpty);
+    });
+
     test('a self-hiding card rides in a rail another card opened', () {
       final split = splitEquipmentDetailSections(const [
         EquipmentDetailSectionId.manufacturer,

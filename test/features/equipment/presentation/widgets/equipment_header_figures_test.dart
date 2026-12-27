@@ -111,6 +111,40 @@ void main() {
       ),
     );
     expect(tester.getSize(find.byKey(dives)).height, greaterThanOrEqualTo(48));
+    // A single digit and a chevron are narrower than a finger, and the test
+    // font's wide label hides that: the tile's own floor is what holds.
+    final floor = tester.widget<ConstrainedBox>(
+      find
+          .descendant(
+            of: find.byKey(dives),
+            matching: find.byType(ConstrainedBox),
+          )
+          .first,
+    );
+    expect(floor.constraints.minWidth, 48);
+    expect(floor.constraints.minHeight, 48);
+  });
+
+  testWidgets('the chevron points onward in a right-to-left locale', (
+    tester,
+  ) async {
+    await pump(tester, diveCount: (ref) async => 3, locale: const Locale('ar'));
+
+    Finder icon(IconData data) =>
+        find.descendant(of: find.byKey(dives), matching: find.byIcon(data));
+    expect(icon(Icons.chevron_left), findsOneWidget);
+    expect(icon(Icons.chevron_right), findsNothing);
+  });
+
+  testWidgets('a figure that opens nothing reads as one value and label', (
+    tester,
+  ) async {
+    await pump(tester, seconds: (ref) async => 113040);
+
+    expect(
+      tester.getSemantics(find.byKey(diveTime)),
+      matchesSemantics(label: '31.4 hours\nDive Time'),
+    );
   });
 
   testWidgets('a zero count shows and opens nothing', (tester) async {

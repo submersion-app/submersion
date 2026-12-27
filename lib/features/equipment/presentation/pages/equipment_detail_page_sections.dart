@@ -60,11 +60,19 @@ extension _EquipmentDetailSections on _EquipmentDetailContent {
         ? null
         : EquipmentHeaderFigures(
             equipment: equipment,
-            // Worked out from the dives: faded while unlocked.
-            frame: _calculated,
+            // Worked out from the dives: faded while unlocked, with room
+            // inside the fade for its word, which straddles the top edge.
+            frame: (tiles) => _calculated(
+              Padding(
+                padding: beside
+                    ? const EdgeInsets.symmetric(vertical: Spacing.s8)
+                    : const EdgeInsets.only(top: Spacing.s8),
+                child: tiles,
+              ),
+            ),
             padding: beside
                 ? const EdgeInsetsDirectional.only(start: Spacing.s24)
-                : const EdgeInsets.only(top: Spacing.s16),
+                : const EdgeInsets.only(top: Spacing.s8),
           );
     return Column(
       children: [

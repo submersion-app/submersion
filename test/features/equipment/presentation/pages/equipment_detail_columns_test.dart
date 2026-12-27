@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/constants/equipment_detail_sections.dart';
 import 'package:submersion/core/services/sync/sync_coordinator.dart';
+import 'package:submersion/features/equipment/presentation/widgets/equipment_header_figures.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_location_card.dart';
 import 'package:submersion/features/equipment/presentation/widgets/exposure_card.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -180,6 +181,30 @@ void main() {
       cardOf(tester, details).left,
     );
   });
+
+  // Unlocked, the page marks what it calculates with a word on the block's
+  // top edge: it must not lie over the figures it marks.
+  for (final size in [_wide, const Size(600, 2400)]) {
+    testWidgets('the Calculated word clears the header figures at '
+        '${size.width.round()}', (tester) async {
+      await pumpGearPage(tester, locale: _en, size: size, openUnlocked: true);
+
+      final figures = find.byType(EquipmentHeaderFigures);
+      final word = tester.getRect(
+        find.descendant(
+          of: figures,
+          matching: find.text(l.recordEdit_calculated),
+        ),
+      );
+      final value = tester.getRect(
+        find.descendant(
+          of: find.byKey(const ValueKey('equipment-figure-dives')),
+          matching: find.text('0'),
+        ),
+      );
+      expect(word.bottom, lessThanOrEqualTo(value.top));
+    });
+  }
 
   testWidgets('the rail is on the trailing side in a right-to-left locale', (
     tester,

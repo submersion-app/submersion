@@ -22,6 +22,10 @@ extension _EquipmentDetailDetails on _EquipmentDetailContent {
     final installedIn = parentId == null
         ? null
         : ref.watch(equipmentItemProvider(parentId)).value;
+    // Built here, in the page's own build: the seller row watches the
+    // buddies and dive centres.
+    final about = _aboutRows(context, equipment, units, installedIn);
+    final purchase = _purchaseRows(context, ref, equipment, units);
 
     return Card(
       child: Padding(
@@ -58,12 +62,11 @@ extension _EquipmentDetailDetails on _EquipmentDetailContent {
                     installedIn,
                   ),
                 );
-                final purchase = _purchaseRows(context, ref, equipment, units);
                 return DetailGroupColumns(
                   groups: [
                     DetailGroup(
                       title: l10n.equipment_detail_groupAbout,
-                      rows: _aboutRows(context, equipment, units, installedIn),
+                      rows: about,
                     ),
                     if (specification.isNotEmpty)
                       DetailGroup(
