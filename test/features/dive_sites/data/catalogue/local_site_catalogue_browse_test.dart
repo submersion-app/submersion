@@ -290,6 +290,31 @@ void main() {
     });
   });
 
+  test('each browse entity copies itself with a change', () {
+    const country = CatalogueCountryCount(code: 'US', name: 'USA', count: 2);
+    const region = CatalogueRegionCount(region: 'Florida', count: 2);
+    const scope = CatalogueBrowseScope(
+      kind: CatalogueKind.register,
+      country: 'US',
+    );
+    const record = CatalogueBrowseRecord(
+      id: 'a',
+      name: 'A',
+      kind: CatalogueKind.site,
+    );
+
+    expect(country.copyWith(), country);
+    expect(country.copyWith(count: 3).count, 3);
+    expect(
+      region.copyWith(count: 5),
+      const CatalogueRegionCount(region: 'Florida', count: 5),
+    );
+    expect(scope.copyWith(region: 'Florida').region, 'Florida');
+    expect(scope.copyWith(region: 'Florida').country, 'US');
+    expect(record.copyWith(maxDepth: 30).maxDepth, 30);
+    expect(record.copyWith(maxDepth: 30).id, 'a');
+  });
+
   test('a section knows the kind of record it lists', () {
     expect(CatalogueSection.sites.kind, CatalogueKind.site);
     expect(CatalogueSection.wrecks.kind, CatalogueKind.register);

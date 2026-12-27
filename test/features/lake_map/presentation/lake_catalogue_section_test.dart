@@ -8,6 +8,7 @@ import 'package:submersion/features/lake_map/application/lake_offline_providers.
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_catalogue_section.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_offline_tile.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -34,6 +35,7 @@ Future<List<String>> _pump(
   List<Override> overrides, {
   Size size = const Size(390, 844),
   bool settle = true,
+  bool usable = true,
 }) async {
   tester.view.devicePixelRatio = 1.0;
   tester.view.physicalSize = size;
@@ -57,7 +59,12 @@ Future<List<String>> _pump(
   addTearDown(router.dispose);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [...await getBaseOverrides(), ...overrides],
+      overrides: [
+        ...await getBaseOverrides(),
+        // A device that can draw the lake map, unless a test says not.
+        lakeMapUsableProvider.overrideWithValue(usable),
+        ...overrides,
+      ],
       child: MaterialApp.router(
         routerConfig: router,
         locale: const Locale('en'),
@@ -241,6 +248,30 @@ void main() {
       await tester.pumpAndSettle();
       expect(opened, ['ch-alpha']);
       expect(find.text('lake map ch-alpha'), findsOneWidget);
+    });
+
+    testWidgets('on a device that cannot draw the lake map a lake still '
+        'downloads, and its row opens nothing', (tester) async {
+      final downloads = RecordingLakeDownloads();
+      final opened = await _pump(
+        tester,
+        const LakeCatalogueLakes(country: 'CH', place: 'Switzerland'),
+        lakeListOverrides(
+          lakeManifest(waters: _waters()),
+          downloads: downloads,
+        ),
+        usable: false,
+      );
+
+      await tester.tap(find.text('Alphasee'));
+      await tester.pumpAndSettle();
+      expect(opened, isEmpty);
+
+      await tester.tap(
+        find.byKey(const ValueKey('lakeOfflineDownload_ch-alpha')),
+      );
+      await tester.pumpAndSettle();
+      expect(downloads.calls, ['download ch-alpha']);
     });
 
     testWidgets('a lake the diver has sites in says how many', (tester) async {

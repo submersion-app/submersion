@@ -129,7 +129,7 @@ class _CatalogueBrowserTopLevelState
                       ).location,
                     ),
                   )
-                : CatalogueCountryList(address: address, kind: kind),
+                : CatalogueCountryList(section: section, kind: kind),
           ),
         ],
       ],
@@ -156,7 +156,7 @@ class CatalogueSectionChips extends ConsumerWidget {
     final sections = [
       CatalogueSection.sites,
       CatalogueSection.wrecks,
-      if (ref.watch(lakeMapUsableProvider)) CatalogueSection.lakes,
+      if (ref.watch(lakeMapOfferedProvider)) CatalogueSection.lakes,
     ];
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: Spacing.s16),
@@ -209,11 +209,12 @@ class CatalogueSectionChips extends ConsumerWidget {
 class CatalogueCountryList extends ConsumerWidget {
   const CatalogueCountryList({
     super.key,
-    required this.address,
+    required this.section,
     required this.kind,
   });
 
-  final SiteCatalogueAddress address;
+  /// The section on screen, which a country opens in.
+  final CatalogueSection section;
   final CatalogueKind kind;
 
   @override
@@ -239,7 +240,7 @@ class CatalogueCountryList extends ConsumerWidget {
           count: country.count,
           onTap: () => context.push(
             SiteCatalogueAddress(
-              section: address.section,
+              section: section,
               country: country.code,
             ).location,
           ),

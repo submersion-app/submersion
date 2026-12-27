@@ -32,7 +32,7 @@ Future<void> _type(WidgetTester tester, String words) async {
 }
 
 void main() {
-  testWidgets('where the lake map cannot be drawn, the lakes address shows '
+  testWidgets('in a build without the lake map, the lakes address shows '
       'the dive sites and offers no lakes', (tester) async {
     await pumpBrowser(
       tester,
@@ -203,7 +203,7 @@ void main() {
     expect(find.text('Bergsee 50', skipOffstage: false), findsNothing);
   });
 
-  testWidgets('where the lake map cannot be drawn a search lists no lakes', (
+  testWidgets('in a build without the lake map a search lists no lakes', (
     tester,
   ) async {
     await pumpBrowser(tester, records: [_site], lakePack: _pack());
@@ -213,5 +213,101 @@ void main() {
     expect(find.text('Dive sites (1)'), findsOneWidget);
     expect(find.textContaining('Lakes ('), findsNothing);
     expect(find.byType(LakeOfflineTile), findsNothing);
+  });
+
+  testWidgets('a region in a lakes address is ignored: lakes have none', (
+    tester,
+  ) async {
+    await pumpBrowser(
+      tester,
+      location: '/sites/catalogue?section=lakes&country=CH&region=Florida',
+      lakesUsable: true,
+      lakePack: _pack(),
+    );
+
+    expect(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.text('Switzerland'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Search in Switzerland'), findsOneWidget);
+    expect(find.byType(LakeOfflineTile), findsNWidgets(2));
+  });
+
+  testWidgets('a wide window asks to choose a site beside dive sites, and '
+      'not beside lakes, which open as pages of their own', (tester) async {
+    await pumpBrowser(
+      tester,
+      location: '/sites/catalogue?section=lakes',
+      size: kBrowserDesktop,
+      lakesUsable: true,
+      lakePack: _pack(),
+    );
+    expect(find.text('Choose a site to see its details.'), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('catalogueSection_sites')));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose a site to see its details.'), findsOneWidget);
+  });
+
+  group('on a device that cannot draw the lake map', () {
+    // Its lakes still serve the 3D seascape and the depth contours offline,
+    // so they must stay downloadable.
+    testWidgets('the lakes are still listed, to download them', (tester) async {
+      await pumpBrowser(
+        tester,
+        location: '/sites/catalogue?section=lakes',
+        lakesOffered: true,
+        lakePack: _pack(),
+      );
+
+      expect(
+        tester
+            .widget<ChoiceChip>(
+              find.byKey(const ValueKey('catalogueSection_lakes')),
+            )
+            .selected,
+        isTrue,
+      );
+      expect(
+        find.byKey(const ValueKey('lakeCatalogueCountry_CH')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a lake downloads from its row, and the row opens no map', (
+      tester,
+    ) async {
+      await pumpBrowser(
+        tester,
+        location: '/sites/catalogue?section=lakes&country=CH',
+        lakesOffered: true,
+        lakePack: _pack(),
+      );
+
+      expect(
+        find.byKey(const ValueKey('lakeOfflineDownload_ch-alpha')),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Alphasee'));
+      await tester.pumpAndSettle();
+      expect(find.text('lake map ch-alpha'), findsNothing);
+      expect(find.byType(LakeOfflineTile), findsNWidgets(2));
+    });
+
+    testWidgets('a search lists the matching lakes', (tester) async {
+      await pumpBrowser(
+        tester,
+        records: [_site],
+        lakesOffered: true,
+        lakePack: _pack(),
+      );
+
+      await _type(tester, 'testsee');
+
+      expect(find.text('Lakes (1)'), findsOneWidget);
+    });
   });
 }

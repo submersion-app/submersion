@@ -68,6 +68,9 @@ Future<BrowserHarness> pumpBrowser(
   List<CatalogueSite> records = const [],
   List<DiveSite> mine = const [],
   bool lakesUsable = false,
+  // Whether the build has the lake map at all; by default as [lakesUsable].
+  // True with [lakesUsable] false is a device that cannot draw it.
+  bool? lakesOffered,
   // The lake pack on the device; none unless given.
   LakePackManifest? lakePack,
   bool importing = false,
@@ -124,11 +127,14 @@ Future<BrowserHarness> pumpBrowser(
           settingsNotifier: settings == null
               ? null
               : MockSettingsNotifier(settings),
+          // The coverage this device already knows.
+          lakePack: lakePack,
         ),
         siteCatalogueBrowseProvider.overrideWithValue(browse),
         siteCatalogueProvider.overrideWithValue(catalogue),
         siteCatalogueImportingProvider.overrideWith((ref) => importing),
         lakeMapUsableProvider.overrideWithValue(lakesUsable),
+        lakeMapOfferedProvider.overrideWithValue(lakesOffered ?? lakesUsable),
         ...lakeListOverrides(lakePack),
         sitesWithCountsProvider.overrideWith(
           (ref) async => [

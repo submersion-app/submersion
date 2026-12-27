@@ -37,6 +37,13 @@ class CatalogueCountryCount extends Equatable {
   final String? name;
   final int count;
 
+  CatalogueCountryCount copyWith({String? code, String? name, int? count}) =>
+      CatalogueCountryCount(
+        code: code ?? this.code,
+        name: name ?? this.name,
+        count: count ?? this.count,
+      );
+
   @override
   List<Object?> get props => [code, name, count];
 }
@@ -48,6 +55,12 @@ class CatalogueRegionCount extends Equatable {
   /// Null for the records that name no region.
   final String? region;
   final int count;
+
+  CatalogueRegionCount copyWith({String? region, int? count}) =>
+      CatalogueRegionCount(
+        region: region ?? this.region,
+        count: count ?? this.count,
+      );
 
   @override
   List<Object?> get props => [region, count];
@@ -69,6 +82,16 @@ class CatalogueBrowseScope extends Equatable {
   /// A region's name, [kCatalogueOther] for the records with no region, or
   /// null for the whole country.
   final String? region;
+
+  CatalogueBrowseScope copyWith({
+    CatalogueKind? kind,
+    String? country,
+    String? region,
+  }) => CatalogueBrowseScope(
+    kind: kind ?? this.kind,
+    country: country ?? this.country,
+    region: region ?? this.region,
+  );
 
   @override
   List<Object?> get props => [kind, country, region];
@@ -117,6 +140,22 @@ class CatalogueBrowseRecord extends Equatable {
 
   /// Built-in site type ids (`wreck`, `reef`).
   final List<String> typeIds;
+
+  CatalogueBrowseRecord copyWith({
+    String? id,
+    String? name,
+    String? place,
+    double? maxDepth,
+    CatalogueKind? kind,
+    List<String>? typeIds,
+  }) => CatalogueBrowseRecord(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    place: place ?? this.place,
+    maxDepth: maxDepth ?? this.maxDepth,
+    kind: kind ?? this.kind,
+    typeIds: typeIds ?? this.typeIds,
+  );
 
   @override
   List<Object?> get props => [id, name, place, maxDepth, kind, typeIds];

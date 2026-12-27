@@ -226,7 +226,13 @@ class _CatalogueRecordLevelState extends ConsumerState<CatalogueRecordLevel> {
           child: records == null
               ? const Center(child: CircularProgressIndicator())
               : records.isEmpty
-              ? CatalogueBrowserMessage(l10n.siteCatalogue_noMatch(_words))
+              // Nothing to say with no words: an empty list, not a search
+              // that found nothing.
+              ? _words.isEmpty
+                    ? const SizedBox.shrink()
+                    : CatalogueBrowserMessage(
+                        l10n.siteCatalogue_noMatch(_words),
+                      )
               : ListView.builder(
                   itemCount: records.length,
                   itemBuilder: (context, index) {

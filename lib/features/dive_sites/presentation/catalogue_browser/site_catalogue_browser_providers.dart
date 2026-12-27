@@ -32,13 +32,17 @@ final catalogueCountriesProvider = FutureProvider.autoDispose
     });
 
 /// The section the browser shows for [address]: the one it names, except
-/// that the lakes are the dive sites where the lake map cannot be drawn.
+/// that the lakes are the dive sites in a build without the lake map.
+///
+/// A device that has the lake map but cannot draw it still lists the
+/// lakes: their downloads serve its 3D seascape and depth contours, and
+/// this is where a lake is downloaded.
 CatalogueSection catalogueShownSection(
   WidgetRef ref,
   SiteCatalogueAddress address,
 ) =>
     address.section == CatalogueSection.lakes &&
-        !ref.watch(lakeMapUsableProvider)
+        !ref.watch(lakeMapOfferedProvider)
     ? CatalogueSection.sites
     : address.section;
 

@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/lake_map/application/lake_offline_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
@@ -242,23 +241,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(taps, 1);
       expect(find.text('Remove Testsee?'), findsOneWidget);
-    });
-
-    testWidgets('starts where it is told to, a step in from a header by '
-        'default', (tester) async {
-      await pumpTile(tester, LakeOfflineTile(water: lakeWater()));
-      final stepped = tester.getTopLeft(
-        find.byIcon(Icons.offline_pin_outlined),
-      );
-
-      await pumpTile(
-        tester,
-        LakeOfflineTile(water: lakeWater(), indent: Spacing.s16),
-      );
-      final flush = tester.getTopLeft(find.byIcon(Icons.offline_pin_outlined));
-
-      expect(stepped.dx, Spacing.s32);
-      expect(flush.dx, Spacing.s16);
     });
   });
 

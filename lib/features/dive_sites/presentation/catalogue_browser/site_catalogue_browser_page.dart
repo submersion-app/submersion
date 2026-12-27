@@ -42,6 +42,11 @@ class _SiteCatalogueBrowserPageState
   /// The record a wide window shows beside the list.
   String? _selectedId;
 
+  /// Keeps the list levels' state (what was typed, where it was scrolled)
+  /// when the window crosses the wide breakpoint, which moves them in the
+  /// tree.
+  final _levelsKey = GlobalKey();
+
   SiteCatalogueAddress get _address => widget.address;
 
   /// The name of the level the address opens: the region, else the
@@ -51,10 +56,11 @@ class _SiteCatalogueBrowserPageState
     final country = _address.country;
     if (country == null) return l10n.siteCatalogue_title;
     final region = _address.region;
-    if (region != null) {
+    final kind = section.kind;
+    // Lakes have no regions: one in the address is ignored.
+    if (region != null && kind != null) {
       return region == kCatalogueOther ? l10n.siteCatalogue_other : region;
     }
-    final kind = section.kind;
     final named = kind == null
         ? null
         : ref
@@ -94,7 +100,7 @@ class _SiteCatalogueBrowserPageState
     void open(CatalogueBrowseRecord record, String? own) =>
         _open(record, own, wide: wide);
 
-    final Widget levels = country == null
+    final Widget content = country == null
         ? CatalogueBrowserTopLevel(
             address: _address,
             onOpen: open,
@@ -114,6 +120,7 @@ class _SiteCatalogueBrowserPageState
             onOpen: open,
             selectedId: selectedId,
           );
+    final levels = KeyedSubtree(key: _levelsKey, child: content);
     return Scaffold(
       appBar: AppBar(title: Text(title)),
       body: !wide
@@ -124,9 +131,13 @@ class _SiteCatalogueBrowserPageState
                 const VerticalDivider(width: 1),
                 Expanded(
                   child: selectedId == null
-                      ? CatalogueBrowserMessage(
-                          context.l10n.siteCatalogue_choosePrompt,
-                        )
+                      // A lake opens its map as a page of its own: nothing
+                      // to choose for this pane there.
+                      ? kind == null
+                            ? const SizedBox.shrink()
+                            : CatalogueBrowserMessage(
+                                context.l10n.siteCatalogue_choosePrompt,
+                              )
                       : CatalogueSitePage(
                           key: ValueKey('catalogue-pane-$selectedId'),
                           catalogueId: selectedId,

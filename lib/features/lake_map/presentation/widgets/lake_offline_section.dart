@@ -173,7 +173,6 @@ class _LakesOnDevice extends ConsumerWidget {
         itemBuilder: (context, index) => LakeOfflineTile(
           key: ValueKey('lakeOffline_${here[index].id}'),
           water: here[index],
-          indent: Spacing.s16,
         ),
       ),
     );

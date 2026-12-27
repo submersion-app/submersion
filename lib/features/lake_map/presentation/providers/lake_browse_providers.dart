@@ -9,10 +9,14 @@ import 'package:submersion/features/lake_map/domain/services/lake_country_groups
 import 'package:submersion/features/lake_map/presentation/lake_country_name.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 
-/// How many lakes the lake pack holds, for the site catalogue browser's
-/// lakes section; null until the pack is known, and with none.
+/// How many lakes the lake pack holds, for the chip of the site catalogue
+/// browser's lakes section; null until the pack is known, and with none.
+///
+/// From the coverage this device already knows, and nothing else: the chip
+/// shows on every section, and a diver browsing dive sites has not asked
+/// for the lakes. The lakes section itself fetches the pack.
 final lakeCatalogueCountProvider = Provider.autoDispose<int?>((ref) {
-  final waters = ref.watch(lakeScreenManifestProvider).value?.waters;
+  final waters = ref.watch(lakeLocatorProvider).value?.manifest.waters;
   return waters == null || waters.isEmpty ? null : waters.length;
 });
 

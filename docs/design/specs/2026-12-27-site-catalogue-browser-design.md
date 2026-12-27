@@ -223,8 +223,14 @@ in the equipment browser. A lake opens its lake map as a full page.
 **States.**
 
 - Catalogue still importing on first launch: a loading message in the list.
-- Lakes where `lakeMapUsableProvider` is false: no "Lakes" chip, and
-  `section=lakes` shows dive sites.
+- Lakes in a build without the lake map (`lakeMapOfferedProvider` false, the
+  web included): no "Lakes" chip, and `section=lakes` shows dive sites.
+- Lakes on a device that has the lake map but cannot draw it
+  (`lakeMapUsableProvider` false): the section is listed all the same, and a
+  lake's row downloads but opens nothing. Its downloads serve the 3D seascape
+  and the depth contours there, and Offline maps no longer lists the lakes to
+  download. (Changed in review: the first build hid the section on these
+  devices, which left them no way to download a lake.)
 - Lake pack loading, failed or absent: the lakes section shows the existing
   pending, retry and "no lake data" messages. Offline with downloaded lakes,
   it lists those (`lakeScreenManifestProvider` already falls back to them).

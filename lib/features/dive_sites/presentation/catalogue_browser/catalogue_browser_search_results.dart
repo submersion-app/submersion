@@ -75,7 +75,7 @@ class _CatalogueSearchResultsState
       return const Center(child: CircularProgressIndicator());
     }
     // The lakes are in memory, so they are there as soon as the pack is.
-    final lakes = !ref.watch(lakeMapUsableProvider)
+    final lakes = !ref.watch(lakeMapOfferedProvider)
         ? const <LakeWater>[]
         : ref.watch(
             lakeCatalogueMatchesProvider((

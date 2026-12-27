@@ -197,7 +197,7 @@ A site in such a lake draws its own 3D seascape from the same data.
 
 **On a device whose graphics cannot draw it** (an Intel Mac, for example):
 
-- The site catalogue has no **Lakes** section, and the dive sites map shows no lake outlines.
+- The site catalogue still lists the lakes, so you can download them, but a lake does not open a map. The dive sites map shows no lake outlines.
 - A site in such a lake keeps the 3D seascape.
 - The lake map itself, if you reach it another way, says "This device cannot draw the lake map."
 - Lakes downloaded under **Offline maps** still serve the 3D seascape and the depth contours.
@@ -244,7 +244,7 @@ Use the sort icon to order by name, rating, difficulty, max depth, dive count, o
 
 The site catalogue is everything built into the app, to look through without a map: about 4,000 dive sites, 17,000 charted wrecks and reefs, and the lakes that have a [lake map](#lake-map). Open it with **Site catalogue** in the overflow menu on the Sites list, from the same button on an empty Sites list or the Sites overview, or from the last row of the built-in layers menu on the dive sites map.
 
-It has three sections, each with its number of entries: **Dive sites**, **Wrecks and reefs** and **Lakes**. Lakes are offered only on a device that can draw the lake map.
+It has three sections, each with its number of entries: **Dive sites**, **Wrecks and reefs** and **Lakes**. The web version has no **Lakes** section.
 
 **Browsing:** choose a section to list its countries, each with its count. A country with more than 50 entries lists its regions first (the states of the United States, for example); a smaller one lists its entries straight away. Entries with no country, and those of a country with no region, are under **Other**. In a list of entries, the field at the top narrows it as you type.
 

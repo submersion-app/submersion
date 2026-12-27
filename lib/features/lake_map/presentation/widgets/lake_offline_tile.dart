@@ -18,7 +18,6 @@ class LakeOfflineTile extends ConsumerWidget {
     required this.water,
     this.onTap,
     this.note,
-    this.indent = Spacing.s32,
   });
 
   final LakeWater water;
@@ -29,10 +28,6 @@ class LakeOfflineTile extends ConsumerWidget {
   /// A line above the size or state, such as how many of the diver's
   /// sites lie in the lake.
   final String? note;
-
-  /// Where the row starts: by default a step in from a country's header
-  /// above it.
-  final double indent;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -129,10 +124,7 @@ class LakeOfflineTile extends ConsumerWidget {
     return Material(
       type: MaterialType.transparency,
       child: ListTile(
-        contentPadding: EdgeInsetsDirectional.only(
-          start: indent,
-          end: Spacing.s16,
-        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: Spacing.s16),
         leading: Icon(
           offline == null ? Icons.water : Icons.offline_pin_outlined,
         ),

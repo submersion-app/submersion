@@ -7,6 +7,7 @@ import 'package:submersion/features/lake_map/application/lake_pack_providers.dar
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_browse_providers.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 
 import 'lake_map_fixtures.dart';
 
@@ -32,6 +33,51 @@ const _inLake = GeoPoint(47.05, 9.05);
 const _atSea = GeoPoint(10, 10);
 
 void main() {
+  group('lakeCatalogueCountProvider', () {
+    test('counts the lakes of the coverage this device knows, and asks for '
+        'no lake pack', () async {
+      var asked = 0;
+      final container = ProviderContainer(
+        overrides: [
+          lakeLocatorProvider.overrideWith(
+            () => FixedLakeCoverage(lakeLocator(lakeManifest())),
+          ),
+          lakeScreenManifestProvider.overrideWith((ref) async {
+            asked++;
+            return lakeManifest();
+          }),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.listen(lakeCatalogueCountProvider, (_, _) {});
+      await container.read(lakeLocatorProvider.future);
+      await container.pump();
+
+      expect(container.read(lakeCatalogueCountProvider), 2);
+      expect(asked, 0);
+    });
+
+    test('is unknown while the device knows no coverage', () async {
+      var asked = 0;
+      final container = ProviderContainer(
+        overrides: [
+          lakeLocatorProvider.overrideWith(() => FixedLakeCoverage(null)),
+          lakeScreenManifestProvider.overrideWith((ref) async {
+            asked++;
+            return lakeManifest();
+          }),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.listen(lakeCatalogueCountProvider, (_, _) {});
+      await container.read(lakeLocatorProvider.future);
+      await container.pump();
+
+      expect(container.read(lakeCatalogueCountProvider), isNull);
+      expect(asked, 0);
+    });
+  });
+
   group('lakeSiteCountsProvider', () {
     Future<Map<String, int>> counts(
       List<DiveSite> sites, {

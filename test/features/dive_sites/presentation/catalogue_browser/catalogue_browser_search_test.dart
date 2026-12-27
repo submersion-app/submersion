@@ -185,4 +185,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('own site mine'), findsOneWidget);
   });
+
+  testWidgets('a window made wide, or narrow again, keeps the search and '
+      'its results', (tester) async {
+    await pumpBrowser(tester, records: [_blueHole, _blueHoleWreck, _other]);
+    await _type(tester, 'blue');
+    expect(find.byType(CatalogueBrowserRecordRow), findsNWidgets(2));
+
+    tester.view.physicalSize = kBrowserDesktop;
+    await tester.pumpAndSettle();
+
+    expect(find.text('Choose a site to see its details.'), findsOneWidget);
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const ValueKey('catalogueSearch')))
+          .controller!
+          .text,
+      'blue',
+    );
+    expect(find.byType(CatalogueBrowserRecordRow), findsNWidgets(2));
+
+    tester.view.physicalSize = kBrowserPhone;
+    await tester.pumpAndSettle();
+    expect(find.byType(CatalogueBrowserRecordRow), findsNWidgets(2));
+  });
 }

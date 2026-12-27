@@ -6,6 +6,7 @@ import 'package:submersion/core/text/fuzzy_match.dart' show normalize;
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_country_groups.dart';
+import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_browse_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_message.dart';
@@ -63,9 +64,10 @@ class LakeCatalogueCountries extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final language = Localizations.localeOf(context).languageCode;
+    // Watched here, in this widget's own build, not in the gate's.
+    final groups = ref.watch(lakeCountryGroupsProvider(language));
     return _LakePackGate(
       builder: (context, _) {
-        final groups = ref.watch(lakeCountryGroupsProvider(language));
         return ListView.builder(
           itemCount: groups.length,
           itemBuilder: (context, index) => _CountryRow(
@@ -152,12 +154,13 @@ class _LakeCatalogueLakesState extends ConsumerState<LakeCatalogueLakes> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final language = Localizations.localeOf(context).languageCode;
+    // Watched here, in this widget's own build, not in the gate's.
+    final group = ref
+        .watch(lakeCountryGroupsProvider(language))
+        .where((group) => group.code == widget.country)
+        .firstOrNull;
     return _LakePackGate(
       builder: (context, _) {
-        final group = ref
-            .watch(lakeCountryGroupsProvider(language))
-            .where((group) => group.code == widget.country)
-            .firstOrNull;
         if (group == null) {
           _tellMissing();
           return const SizedBox.shrink();
@@ -212,6 +215,10 @@ class _LakeCatalogueLakesState extends ConsumerState<LakeCatalogueLakes> {
 
 /// One lake in the browser: it opens its lake map, says how many of the
 /// diver's sites lie in it, and carries its offline download.
+///
+/// On a device that cannot draw the lake map the row opens nothing: it is
+/// there for the download, which still serves the 3D seascape and the
+/// depth contours.
 class LakeCatalogueLakeRow extends ConsumerWidget {
   const LakeCatalogueLakeRow({super.key, required this.water});
 
@@ -224,9 +231,10 @@ class LakeCatalogueLakeRow extends ConsumerWidget {
     );
     return LakeOfflineTile(
       water: water,
-      indent: Spacing.s16,
       note: sites > 0 ? context.l10n.siteCatalogue_lake_yourSites(sites) : null,
-      onTap: () => context.push('/sites/lakes/${water.id}'),
+      onTap: ref.watch(lakeMapUsableProvider)
+          ? () => context.push('/sites/lakes/${water.id}')
+          : null,
     );
   }
 }

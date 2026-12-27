@@ -406,8 +406,8 @@ class _SiteMapPageState extends ConsumerState<SiteMapPage>
         ),
 
         // Map style switcher, Show my location (here rather than in the app
-        // bar, which a phone has no room left in, #4808), on a phone the 3D
-        // lake map for the same reason, and reset-to-north compass (hidden until the map is rotated), tucked under the
+        // bar, which a phone has no room left in, #4808) and reset-to-north
+        // compass (hidden until the map is rotated), tucked under the
         // controls card as on the master-detail map.
         Positioned(
           top: 64,
