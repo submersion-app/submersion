@@ -26,17 +26,27 @@ import '../../../../helpers/mock_providers.dart';
 /// the count through a dependency, as a dive write does.
 final _dependency = StateProvider<int>((ref) => 0);
 
-/// The item page's count rows describe the lists they open (issue #4016).
+/// The item page's counts describe the lists they open (issue #4016), from
+/// the figures in its header (issue #6209).
 void main() {
+  const divesTile = ValueKey('equipment-figure-dives');
+  const tripsTile = ValueKey('equipment-figure-trips');
+
+  Finder inTile(Key tile, String text) =>
+      find.descendant(of: find.byKey(tile), matching: find.text(text));
+
   const equipment = EquipmentItem(
     id: 'equip-trips',
     name: 'First stage',
     type: EquipmentType.regulator,
   );
 
-  Future<ProviderContainer> pumpPage(WidgetTester tester) async {
+  Future<ProviderContainer> pumpPage(
+    WidgetTester tester, {
+    Size size = const Size(1400, 1600),
+  }) async {
     tester.view.devicePixelRatio = 1.0;
-    tester.view.physicalSize = const Size(1400, 1600);
+    tester.view.physicalSize = size;
     addTearDown(() {
       tester.view.resetPhysicalSize();
       tester.view.resetDevicePixelRatio();
@@ -126,10 +136,10 @@ void main() {
     );
   }
 
-  testWidgets('the Dives row opens the dives it counts', (tester) async {
+  testWidgets('the Dives figure opens the dives it counts', (tester) async {
     final container = await pumpPage(tester);
 
-    await tester.tap(find.text('3 dives'));
+    await tester.tap(find.byKey(divesTile));
     await tester.pumpAndSettle();
 
     expect(find.text('DIVE_LIST'), findsOneWidget);
@@ -139,21 +149,52 @@ void main() {
     );
   });
 
-  // The row refreshes through the trip filter it counts, so every dive write
-  // reloads it.
-  testWidgets('the Trips row keeps its figure through a reload', (
+  // The count refreshes through the trip filter it counts, so every dive
+  // write reloads it.
+  testWidgets('the Trips figure keeps its number through a reload', (
     tester,
   ) async {
     final container = await pumpPage(tester);
-    expect(find.text('1 trip'), findsOneWidget);
+    expect(inTile(tripsTile, '1'), findsOneWidget);
 
     container.read(_dependency.notifier).state++;
     await tester.pump();
 
-    expect(find.text('1 trip'), findsOneWidget);
+    expect(inTile(tripsTile, '1'), findsOneWidget);
 
     await tester.pumpAndSettle();
-    expect(find.text('1 trip'), findsOneWidget);
+    expect(inTile(tripsTile, '1'), findsOneWidget);
+  });
+
+  testWidgets('the counts are in the header, not in Details', (tester) async {
+    await pumpPage(tester);
+
+    expect(inTile(divesTile, '3'), findsOneWidget);
+    expect(find.text('3 dives'), findsNothing);
+    expect(find.text('1 trip'), findsNothing);
+    expect(find.text('Dives'), findsOneWidget);
+    expect(find.text('Trips'), findsOneWidget);
+  });
+
+  testWidgets('the figures sit beside the name on a wide header', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+
+    final type = tester.getRect(find.text('Regulator'));
+    final tile = tester.getRect(find.byKey(divesTile));
+    expect(tile.left, greaterThan(type.right));
+    expect(tile.top, lessThan(type.bottom));
+  });
+
+  testWidgets('the figures sit under the name on a narrow header', (
+    tester,
+  ) async {
+    await pumpPage(tester, size: const Size(600, 2400));
+
+    final type = tester.getRect(find.text('Regulator'));
+    final tile = tester.getRect(find.byKey(divesTile));
+    expect(tile.top, greaterThanOrEqualTo(type.bottom));
   });
 }
 

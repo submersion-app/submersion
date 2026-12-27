@@ -42,8 +42,6 @@ import 'package:submersion/features/cylinder_configs/presentation/widgets/unit_c
 import 'package:submersion/features/cylinder_passports/presentation/widgets/passport_entry_card.dart';
 import 'package:submersion/features/cylinder_passports/presentation/widgets/twin_set_card.dart';
 import 'package:submersion/features/dive_computer/presentation/widgets/dive_computer_section.dart';
-import 'package:submersion/features/dive_log/presentation/navigation/open_dive_list.dart';
-import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/documents/presentation/widgets/documents_section.dart';
@@ -74,7 +72,6 @@ import 'package:submersion/features/equipment/presentation/utils/equipment_attri
 import 'package:submersion/features/equipment/presentation/utils/equipment_color_names.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_ownership_end_label.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
-import 'package:submersion/features/equipment/presentation/utils/equipment_owned_for.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_transfer_gate.dart';
 import 'package:submersion/features/equipment/presentation/utils/service_severity_colors.dart';
 import 'package:submersion/features/equipment/presentation/widgets/gear_manufacturer_card.dart';
@@ -86,8 +83,8 @@ import 'package:submersion/features/equipment/presentation/widgets/equipment_ava
 import 'package:submersion/features/equipment/presentation/widgets/equipment_bulk_transfer.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_delete_dialog.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_detail_columns.dart';
-import 'package:submersion/features/equipment/presentation/widgets/equipment_dive_time_row.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_documents_section.dart';
+import 'package:submersion/features/equipment/presentation/widgets/equipment_header_figures.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_header_status.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_history_card.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_location_card.dart';
@@ -106,8 +103,6 @@ import 'package:submersion/features/media/presentation/helpers/document_open_hel
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart';
 import 'package:submersion/features/transmitters/presentation/widgets/transmitter_section.dart';
-import 'package:submersion/features/trips/presentation/navigation/open_trip_list.dart';
-import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/selection/bulk_action.dart';
 import 'package:submersion/shared/widgets/detail_row/detail_row.dart';

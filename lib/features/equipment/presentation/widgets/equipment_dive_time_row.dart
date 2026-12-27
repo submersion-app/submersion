@@ -6,8 +6,9 @@ import 'package:submersion/features/equipment/presentation/providers/equipment_p
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/detail_row/detail_row.dart';
 
-/// The details row with the total time of the dives in the Dives row above
-/// it (issue #3550), in the Exposure card's hours format so ordinary gear
+/// The Details editor's row with the total time of the dives in the Dives
+/// row above it (issue #3550); the item's page shows the same figure in its
+/// header (`EquipmentHeaderFigures`), in the Exposure card's hours format so ordinary gear
 /// reads the same in both. Nothing is drawn until there is a time to show:
 /// no dives, dives with no recorded length, a failed read, or a read still
 /// in flight, which would otherwise flash a row that may never fill in.

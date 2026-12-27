@@ -1,0 +1,216 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/utils/locale_number_symbols.dart';
+import 'package:submersion/core/utils/number_display.dart';
+import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
+import 'package:submersion/features/dive_log/presentation/navigation/open_dive_list.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
+import 'package:submersion/features/equipment/presentation/utils/equipment_owned_for.dart';
+import 'package:submersion/features/trips/presentation/navigation/open_trip_list.dart';
+import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
+
+/// What a count shows while it is being read.
+const _loading = '...';
+
+/// How much a gear item has been used, in its header (issue #6209): its
+/// dives and trips, each opening the list it counts (issue #4016), the time
+/// of those dives (issue #3550) and how long the item has been owned.
+///
+/// A fill card is on no dive's gear list (issue #6093) and has no dive
+/// figures. Dive time waits for a time to show: no dives, dives with no
+/// recorded length, a failed read or a read in flight draw no tile, which
+/// would otherwise flash one that may never fill in. With nothing to show
+/// the widget takes no room, [padding] included.
+class EquipmentHeaderFigures extends ConsumerWidget {
+  const EquipmentHeaderFigures({
+    super.key,
+    required this.equipment,
+    this.padding = EdgeInsets.zero,
+    this.frame,
+  });
+
+  final EquipmentItem equipment;
+
+  /// Around the tiles, when there are any.
+  final EdgeInsetsGeometry padding;
+
+  /// Wraps the tiles, when there are any: the page's fade for what it
+  /// calculates, whose word would otherwise sit on an empty block.
+  final Widget Function(Widget child)? frame;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final id = equipment.id;
+    final tiles = <Widget>[];
+
+    if (!equipment.isFillCard) {
+      final dives = ref.watch(equipmentDiveCountProvider(id));
+      if (!dives.hasError || dives.hasValue) {
+        final count = dives.value;
+        tiles.add(
+          _FigureTile(
+            key: const ValueKey('equipment-figure-dives'),
+            label: l10n.equipment_detail_divesLabel,
+            value: count == null ? _loading : _count(count),
+            semanticsLabel: l10n.equipment_detail_divesSemanticLabel,
+            semanticsValue: count == null
+                ? null
+                : count == 1
+                ? l10n.equipment_detail_divesCountSingular(count)
+                : l10n.equipment_detail_divesCountPlural(count),
+            onTap: count == null || count <= 0
+                ? null
+                : () => openDiveList(context, ref, DiveFilterState.itemUse(id)),
+          ),
+        );
+      }
+
+      final seconds = ref
+          .watch(equipmentDiveTimeProvider(id))
+          .maybeWhen(data: (value) => value, orElse: () => 0);
+      if (seconds > 0) {
+        tiles.add(
+          _FigureTile(
+            key: const ValueKey('equipment-figure-diveTime'),
+            label: l10n.equipment_detail_diveTimeLabel,
+            // The Exposure card's hours format, so ordinary gear reads the
+            // same in both.
+            value: l10n.equipmentCondition_exposure_hours(
+              formatFixedForDisplay(seconds / Duration.secondsPerHour, 1),
+            ),
+          ),
+        );
+      }
+
+      // The count follows the trip filter, so every dive write reloads it:
+      // the tile keeps its figure meanwhile.
+      final trips = ref.watch(equipmentTripCountProvider(id));
+      if (!trips.hasError || trips.hasValue) {
+        final count = trips.value;
+        tiles.add(
+          _FigureTile(
+            key: const ValueKey('equipment-figure-trips'),
+            label: l10n.equipment_detail_tripsLabel,
+            value: count == null ? _loading : _count(count),
+            semanticsLabel: l10n.equipment_detail_tripsSemanticLabel,
+            semanticsValue: count == null
+                ? null
+                : count == 1
+                ? l10n.equipment_detail_tripsCountSingular(count)
+                : l10n.equipment_detail_tripsCountPlural(count),
+            onTap: count == null || count <= 0
+                ? null
+                : () => openTripList(
+                    context,
+                    ref,
+                    TripFilterState(equipmentId: id),
+                  ),
+          ),
+        );
+      }
+    }
+
+    // Null for gear the diver does not own (#3326) and without a purchase
+    // date.
+    if (equipment.ownershipDuration case final owned?) {
+      tiles.add(
+        _FigureTile(
+          key: const ValueKey('equipment-figure-ownedFor'),
+          label: l10n.equipment_detail_ownedForLabel,
+          value: equipmentOwnedForText(l10n, owned),
+        ),
+      );
+    }
+
+    if (tiles.isEmpty) return const SizedBox.shrink();
+    final wrap = Wrap(
+      spacing: Spacing.s24,
+      runSpacing: Spacing.s8,
+      children: tiles,
+    );
+    return Padding(padding: padding, child: frame?.call(wrap) ?? wrap);
+  }
+
+  /// A count with the locale's grouping: 15,000 dives.
+  static String _count(int count) => localeNumberFormat().format(count);
+}
+
+/// One figure: its value over its label. With [onTap] it is a button that
+/// opens what it counts.
+class _FigureTile extends StatelessWidget {
+  const _FigureTile({
+    super.key,
+    required this.label,
+    required this.value,
+    this.semanticsLabel,
+    this.semanticsValue,
+    this.onTap,
+  });
+
+  final String label;
+  final String value;
+
+  /// What a tappable tile says it opens, and the count in words.
+  final String? semanticsLabel;
+  final String? semanticsValue;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final onTap = this.onTap;
+    final valueStyle = theme.textTheme.titleMedium?.copyWith(
+      color: onTap == null ? null : colors.primary,
+    );
+
+    final body = Column(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(child: Text(value, style: valueStyle)),
+            if (onTap != null) ...[
+              const SizedBox(width: Spacing.s4),
+              Icon(Icons.chevron_right, size: 18, color: colors.primary),
+            ],
+          ],
+        ),
+        Text(
+          label,
+          style: theme.textTheme.labelMedium?.copyWith(
+            color: colors.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+
+    if (onTap == null) return body;
+    // One node: the ink well's tap, under the label and count in words.
+    return MergeSemantics(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(Radii.r8),
+        child: Semantics(
+          button: true,
+          label: semanticsLabel,
+          value: semanticsValue,
+          child: ExcludeSemantics(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: Spacing.s48),
+              child: body,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
