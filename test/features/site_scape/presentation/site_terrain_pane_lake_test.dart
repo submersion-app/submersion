@@ -371,7 +371,9 @@ void main() {
     expect(find.byKey(const ValueKey('seascapeHomeButton')), findsNothing);
   });
 
-  testWidgets('chart mode in a lake shows the seascape chart', (tester) async {
+  testWidgets('chart mode in a lake keeps the lake view, seen from above', (
+    tester,
+  ) async {
     // A renderer still preparing: the lake map is offered until it is
     // known not to draw.
     withRendererLoading();
@@ -384,15 +386,24 @@ void main() {
     );
     await tester.pump();
     await tester.pump();
+    LakeTerrainView view() =>
+        tester.widget<LakeTerrainView>(find.byType(LakeTerrainView));
+    expect(view().chart, isFalse);
+    expect(view().showWater, isTrue);
+    final state = tester.state(find.byType(LakeTerrainView));
     await tester.tap(find.byKey(const ValueKey('seascapeChartToggle')));
     await tester.pump();
     await tester.pump();
-    final viewport = tester.widget<Dive3dInteractiveViewport>(
-      find.byType(Dive3dInteractiveViewport),
+    expect(find.byType(Dive3dInteractiveViewport), findsNothing);
+    expect(view().chart, isTrue);
+    expect(view().showWater, isFalse);
+    expect(
+      tester.state(find.byType(LakeTerrainView)),
+      same(state),
+      reason: 'the loaded terrain is kept',
     );
-    expect(viewport.chartMode, isTrue);
-    // The seascape chart has no camera to send home.
-    expect(find.byKey(const ValueKey('seascapeHomeButton')), findsNothing);
+    // The home button centres the chart again.
+    expect(find.byKey(const ValueKey('seascapeHomeButton')), findsOneWidget);
   });
 
   /// With the renderer still loading the pane keeps the lake view.

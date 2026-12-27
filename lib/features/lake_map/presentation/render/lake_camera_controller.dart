@@ -105,6 +105,36 @@ class LakeCameraController extends FlyCameraController {
     onInput?.call();
   }
 
+  /// Where the terrain's detail is measured from.
+  vm.Vector3 get detailEye => position;
+
+  /// The ground in the middle of the view, or the water there where no ground
+  /// is drawn; the spot below the camera when it looks at the sky.
+  vm.Vector3 get lookedAt {
+    final hit = _hit(forward);
+    if (hit != null) return hit;
+    final p = position, f = forward;
+    if (p.y > 0 && f.y < -0.01) return p + f * (p.y / -f.y);
+    return vm.Vector3(p.x, groundAt?.call(p.x, p.z) ?? 0, p.z);
+  }
+
+  /// Moves the camera [distance] metres back from [target], looking at it
+  /// along the current heading, at least a little from above.
+  void lookAtFrom(vm.Vector3 target, double distance) {
+    stopFlight();
+    final pitch = math.min(_turnPitch, -0.3);
+    look(Offset(0, (_turnPitch - pitch) / lookSensitivity));
+    final flat = math.cos(pitch);
+    position =
+        target -
+        vm.Vector3(
+              -math.sin(_turnYaw) * flat,
+              math.sin(pitch),
+              -math.cos(_turnYaw) * flat,
+            ) *
+            distance;
+  }
+
   /// Moves the camera along the flight by [dt] seconds; call once per frame
   /// before [update]. False when no flight is under way.
   bool advanceFlight(double dt) {

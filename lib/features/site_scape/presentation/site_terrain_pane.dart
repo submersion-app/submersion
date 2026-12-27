@@ -229,7 +229,7 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
       if (lake != null && ref.watch(lakeTerrainUnavailableProvider(lake.id))) {
         lake = null;
       }
-      if (lake != null && !_chartMode) {
+      if (lake != null) {
         return _docked(
           SiteLakePaneBody(
             subject: LakeSiteSubject(widget.siteId, path: _activePathRequest),
@@ -243,6 +243,7 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
             dock: _dock,
             playbackContext: widget.playbackContext,
             insideScrollingPage: widget.insideScrollingPage,
+            chartMode: _chartMode,
             player: _player,
             onNoPath: () => _player?.stop(),
             homeRequests: _home,
@@ -276,14 +277,9 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
     // inject the way back to 2D through leadingActions, and a site whose
     // seascape comes back empty would otherwise be a dead end. The pane's
     // own actions still need a scene, so they appear only when ready.
-    // In a lake the actions stay without a seascape: chart mode there may
-    // have no data, and the toggle is the way back to the lake.
-    final ownActions =
-        stateAsync.valueOrNull is SiteSeascapeReady || lake != null;
     return _docked(
       _paneBody(stateAsync, appearance, depthUnit),
-      ownActions: ownActions,
-      lake: lake,
+      ownActions: stateAsync.valueOrNull is SiteSeascapeReady,
     );
   }
 
@@ -310,14 +306,14 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
                 context,
                 siteId: widget.siteId,
                 isolatePaths: _isolatePaths,
-                lakeRenderer: lake != null && !_chartMode,
+                lakeRenderer: lake != null,
                 // The lake renderer draws true to scale unless the diver
                 // overrides it.
-                automaticExaggeration: lake != null && !_chartMode ? 1.0 : null,
+                automaticExaggeration: lake != null ? 1.0 : null,
               ),
               onToggleChart: () => setState(() => _chartMode = !_chartMode),
               // The seascape has a recentre button of its own.
-              onHome: lake != null && !_chartMode ? _home.goHome : null,
+              onHome: lake != null ? _home.goHome : null,
             ),
           ),
       ],

@@ -39,6 +39,7 @@ class SiteLakePaneBody extends ConsumerWidget {
     this.onNoPath,
     this.homeRequests,
     this.insideScrollingPage = false,
+    this.chartMode = false,
   });
 
   final LakeSceneSubject subject;
@@ -62,6 +63,9 @@ class SiteLakePaneBody extends ConsumerWidget {
   /// The pane's way back to the start view.
   final Listenable? homeRequests;
   final bool insideScrollingPage;
+
+  /// Straight from above instead of in 3D (issue #6205).
+  final bool chartMode;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -88,6 +92,7 @@ class SiteLakePaneBody extends ConsumerWidget {
                 scrub: scrub,
                 homeRequests: homeRequests,
                 insideScrollingPage: insideScrollingPage,
+                chart: chartMode,
                 onStatus: (status, drawn) {
                   if (status == LakeViewStatus.unsupported) {
                     ref.read(lakeRendererUnsupportedProvider.notifier).state =

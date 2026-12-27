@@ -73,7 +73,7 @@ class LakePositionPage extends ConsumerWidget {
 
 /// One dive's or route's path in the lake around [position]: what
 /// `SiteTerrainPane` shows for a site in a lake, without what only a site
-/// has (features, its own exaggeration, a chart).
+/// has (features, its own exaggeration).
 class LakePositionPane extends ConsumerStatefulWidget {
   const LakePositionPane({
     super.key,
@@ -95,6 +95,7 @@ class _LakePositionPaneState extends ConsumerState<LakePositionPane>
   final ValueNotifier<double> _scrub = ValueNotifier(0);
   final ValueNotifier<SiteTerrainDockSize?> _dock = ValueNotifier(null);
   final LakeHomeRequests _home = LakeHomeRequests();
+  bool _chartMode = false;
   late final ScenePlayer _player = ScenePlayer(
     vsync: this,
     duration: const Duration(seconds: 45),
@@ -138,6 +139,7 @@ class _LakePositionPaneState extends ConsumerState<LakePositionPane>
           ),
           scrub: _scrub,
           dock: _dock,
+          chartMode: _chartMode,
           playbackContext: playbackContext,
           player: _player,
           onNoPath: _player.stop,
@@ -154,7 +156,7 @@ class _LakePositionPaneState extends ConsumerState<LakePositionPane>
           child: SiteTerrainDock(
             leadingActions: const [],
             ownActions: true,
-            chartMode: false,
+            chartMode: _chartMode,
             onSize: (size) => _dock.value = (size: size, withOwnActions: true),
             onAppearance: () => showTerrainAppearanceSheet(
               context,
@@ -162,7 +164,7 @@ class _LakePositionPaneState extends ConsumerState<LakePositionPane>
               lakeRenderer: true,
               automaticExaggeration: 1.0,
             ),
-            onToggleChart: null,
+            onToggleChart: () => setState(() => _chartMode = !_chartMode),
             onHome: _home.goHome,
           ),
         ),

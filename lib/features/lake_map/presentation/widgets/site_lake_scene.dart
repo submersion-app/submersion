@@ -19,6 +19,7 @@ import 'package:submersion/features/lake_map/presentation/render/lake_terrain_vi
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_legend.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_message.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_scale_bar.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_scene_markers.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_tile_activity.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/settled_exaggeration.dart';
@@ -44,6 +45,7 @@ class SiteLakeScene extends ConsumerStatefulWidget {
     this.onStatus,
     this.homeRequests,
     this.insideScrollingPage = false,
+    this.chart = false,
   });
 
   final LakeSceneSubject subject;
@@ -61,6 +63,9 @@ class SiteLakeScene extends ConsumerStatefulWidget {
   /// See [LakeTerrainView.insideScrollingPage].
   final bool insideScrollingPage;
 
+  /// See [LakeTerrainView.chart].
+  final bool chart;
+
   @override
   ConsumerState<SiteLakeScene> createState() => _SiteLakeSceneState();
 }
@@ -75,9 +80,12 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene>
   /// Whether the view is still bringing in tiles (issue #6036).
   final ValueNotifier<bool> _tilesLoading = ValueNotifier(false);
 
+  final ValueNotifier<double?> _chartScale = ValueNotifier(null);
+
   @override
   void dispose() {
     _tilesLoading.dispose();
+    _chartScale.dispose();
     super.dispose();
   }
 
@@ -196,7 +204,10 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene>
               imagery: imagery == null
                   ? null
                   : (read: imagery.tile, maxZoom: imagery.maxZoom),
-              showWater: true,
+              // The chart shows the bed's colours as the legend has them.
+              showWater: !widget.chart,
+              chart: widget.chart,
+              chartScale: _chartScale,
               paths: paths,
               showPaths:
                   widget.visible.contains(SceneOverlay.paths) || active != null,
@@ -251,16 +262,16 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene>
                 children: [
                   IgnorePointer(
                     child: Row(
-                      mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
+                        if (widget.chart)
+                          LakeScaleBar(metersPerPixel: _chartScale),
+                        const Spacer(),
                         LakeTileActivity(loading: _tilesLoading),
                         const SizedBox(width: Spacing.s8),
-                        Flexible(
-                          child: LakeMapLegend(
-                            deepestMeters: look.legendDeepestMeters,
-                            bands: look.rampBands,
-                          ),
+                        LakeMapLegend(
+                          deepestMeters: look.legendDeepestMeters,
+                          bands: look.rampBands,
                         ),
                       ],
                     ),

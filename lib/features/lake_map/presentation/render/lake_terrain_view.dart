@@ -21,6 +21,7 @@ import 'package:submersion/features/lake_map/presentation/providers/lake_map_pro
 import 'package:submersion/features/lake_map/presentation/render/archive_tile_decoder.dart';
 import 'package:submersion/features/lake_map/presentation/render/frame_demand.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_camera_controller.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_chart_camera.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_marker_layer.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_path_layer.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_pointer_input.dart';
@@ -96,6 +97,8 @@ class LakeTerrainView extends StatefulWidget {
     this.imagery,
     this.focus,
     this.insideScrollingPage = false,
+    this.chart = false,
+    this.chartScale,
   });
 
   final LakeWater water;
@@ -143,6 +146,14 @@ class LakeTerrainView extends StatefulWidget {
   /// See [LakePointerInput.insideScrollingPage].
   final bool insideScrollingPage;
 
+  /// Draws the lake as a chart: straight from above, north up, without
+  /// perspective (issue #6205). Changes in place, on the loaded terrain and
+  /// at the spot looked at.
+  final bool chart;
+
+  /// Set to the chart's metres per pixel, for a scale bar.
+  final ValueNotifier<double?>? chartScale;
+
   @override
   State<LakeTerrainView> createState() => _LakeTerrainViewState();
 }
@@ -159,8 +170,15 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
   );
   late final LocalFrame _frame;
 
-  /// Set once the view has a size, which the start pose depends on.
-  LakeCameraController? _camera;
+  /// The camera in use: the flying one, or the chart's. Set once the view
+  /// has a size, which the start pose depends on.
+  LakeCameraController? get _camera => widget.chart ? _chart : _flight;
+  LakeCameraController? _flight;
+  LakeChartCameraController? _chart;
+
+  /// Where the chart was when it took over from the flying camera, whose
+  /// pose is kept unless the chart was moved.
+  vm.Vector3? _chartFrom;
   late final TileBudget _budget;
 
   /// Memory iOS still allows the app, for [_budget]; read only on iOS.
@@ -229,10 +247,42 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
   }
 
   void _applyControls() {
-    _camera
-      ?..invertX = widget.controls.invertX
-      ..invertY = widget.controls.invertY
-      ..invertGrab = widget.controls.invertGrab;
+    for (final camera in [_flight, _chart]) {
+      camera
+        ?..invertX = widget.controls.invertX
+        ..invertY = widget.controls.invertY
+        ..invertGrab = widget.controls.invertGrab;
+    }
+  }
+
+  /// Hands the spot looked at from one camera to the other.
+  void _switchCamera() {
+    final flight = _flight, chart = _chart;
+    if (flight == null || chart == null) return;
+    chart.viewportSize = flight.viewportSize = _viewport;
+    if (widget.chart) {
+      flight.stopFlight();
+      final spot = flight.lookedAt;
+      chart
+        ..stopFlight()
+        ..position = vm.Vector3(spot.x, (spot - flight.position).length, spot.z)
+        ..constrain();
+      _chartFrom = chart.position;
+    } else if (chart.position != _chartFrom) {
+      final at = chart.position;
+      flight.lookAtFrom(
+        vm.Vector3(at.x, flight.groundAt?.call(at.x, at.z) ?? 0, at.z),
+        at.y,
+      );
+    }
+    _applyView();
+  }
+
+  void _applyView() {
+    _cameraComponent?.projection = widget.chart
+        ? _chart!.projection
+        : _projection;
+    _paths?.lift = widget.chart ? LakeChartCameraController.pathLift : 0;
   }
 
   void _placeMarkers() {
@@ -305,18 +355,28 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
       focus: widget.focus,
       exaggeration: widget.exaggeration,
     );
-    _camera = camera..onInput = _wake;
+    _flight = camera..onInput = _wake;
+    final chart = lakeChartCamera(
+      _frame,
+      widget.water.bbox,
+      aspect: _startAspect,
+      focus: widget.focus,
+    );
+    _chart = chart..onInput = _wake;
+    _chartFrom = null;
     _applyControls();
     // Driven by _onTick, not by the scene, which would move it only after
     // the tiles and the markers of the frame were placed.
     camera.enabled = false;
+    chart.enabled = false;
     final cameraComponent = CameraComponent(
       projection: _projection,
       activateOnMount: true,
     );
     final node = Node(name: 'camera')
       ..addComponent(cameraComponent)
-      ..addComponent(camera);
+      ..addComponent(camera)
+      ..addComponent(chart);
     scene.add(node);
     final water = widget.water;
     final b = water.bbox;
@@ -348,6 +408,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
           ..visible = widget.showPaths
           ..set(widget.paths);
     camera.groundAt = terrain.groundAt;
+    chart.groundAt = terrain.groundAt;
     _budget.vsyncMs = TileBudget.periodFor(
       View.of(context).display.refreshRate,
     );
@@ -359,6 +420,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
       _paths = paths;
       _cameraComponent = cameraComponent;
     });
+    _applyView();
   }
 
   /// Width over height of the view. It fills its place in the page from the
@@ -406,6 +468,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
     // only once a frame applied it. The build that follows starts drawing.
     _resume();
     _applyControls();
+    if (old.chart != widget.chart) _switchCamera();
     if (!identical(old.markers, widget.markers)) _placeMarkers();
     _terrain
       ?..look = widget.look
@@ -428,7 +491,8 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _retry?.cancel();
-    _camera?.onInput = null;
+    _flight?.onInput = null;
+    _chart?.onInput = null;
     _available.stop();
     widget.homeRequests?.removeListener(_goHome);
     widget.flyRequests?.removeListener(_fly);
@@ -444,14 +508,14 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
     final t = _terrain;
     final camera = _camera;
     if (t == null || camera == null) return;
-    _refitStart(camera);
+    if (!widget.chart) _refitStart(camera);
     // The camera first, so the tiles, the markers and the drawn frame all
     // use the same pose.
     camera
       ..advanceFlight(dt)
       ..update(dt);
     t.update(
-      eye: camera.position,
+      eye: camera.detailEye,
       viewportHeight: _viewport.height,
       fovY: _projection.fovRadiansY,
     );
@@ -478,6 +542,9 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
           break;
       }
     }
+    widget.chartScale?.value = camera is LakeChartCameraController
+        ? camera.metersPerPixel
+        : null;
     final pose = (camera.position, camera.forward);
     final moved = pose != _lastPose || camera.flying;
     _lastPose = pose;

@@ -171,7 +171,7 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('offers no features and no chart, which belong to a site', (
+  testWidgets('offers no features, which belong to a site, but a chart', (
     tester,
   ) async {
     await pumpDive(tester);
@@ -179,7 +179,12 @@ void main() {
       expect(find.widgetWithText(FilterChip, label), findsOneWidget);
     }
     expect(find.widgetWithText(FilterChip, 'Features'), findsNothing);
-    expect(find.byKey(const ValueKey('seascapeChartToggle')), findsNothing);
+    LakeTerrainView view() =>
+        tester.widget<LakeTerrainView>(find.byType(LakeTerrainView));
+    expect(view().chart, isFalse);
+    await tester.tap(find.byKey(const ValueKey('seascapeChartToggle')));
+    await tester.pump();
+    expect(view().chart, isTrue);
     expect(find.byKey(const ValueKey('seascapeHomeButton')), findsOneWidget);
     await close(tester);
   });
