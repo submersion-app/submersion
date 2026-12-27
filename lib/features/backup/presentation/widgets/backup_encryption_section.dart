@@ -105,9 +105,18 @@ class BackupEncryptionSection extends ConsumerWidget {
       ),
     );
     if (run != true || !context.mounted) return;
-    final result = await ref
-        .read(backupServiceProvider)
-        .reencryptExistingBackups();
+    // The section can be scrolled away, and its ref with it, meanwhile.
+    final container = ProviderScope.containerOf(context, listen: false);
+    final ({int reencrypted, int skipped, int failed}) result;
+    try {
+      result = await container
+          .read(backupServiceProvider)
+          .reencryptExistingBackups();
+    } finally {
+      // Each rewritten backup has a new file, and the open Backups page
+      // holds the history that names the old one (issue #6194).
+      container.invalidate(backupHistoryProvider);
+    }
     if (!context.mounted) return;
     // When some backups could not be encrypted, say so explicitly (with a
     // warning color) so the user does not assume everything is now protected.
