@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/deco/deco_model.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -241,6 +242,7 @@ Future<List<int>> _build(
     gfLow: plan.gfLow ?? 50,
     gfHigh: plan.gfHigh ?? 85,
     profile: profile,
+    schedule: computed.schedule,
     settings: settings,
     format: format,
   );
@@ -506,7 +508,85 @@ void main() {
     );
 
     expect(line, contains('RT $table min'));
+    expect(line, contains('TTS '));
   });
+
+  test('CCR role labels can show localized diluent and bailout together', () {
+    final de = planSlateLabels(AppLocalizationsDe());
+    final role = planSlateTankRoleName(TankRole.diluent, de, true);
+
+    expect(role, contains('Diluent'));
+    expect(role, contains('Bailout'));
+    expect(
+      planSlateTankRoleName(TankRole.diluent, null, true),
+      'Diluent / Bailout',
+    );
+  });
+
+  test('planner settings localize custom and effective values', () {
+    final plan = _plan().copyWith(altitude: 100, clearTurnPressureRule: true);
+    final rows = planSlateSettings(
+      plan,
+      const PlanEngineConfig(
+        gasModel: GasModel.ideal,
+        turnPressureRule: domain.TurnPressureRule.custom,
+        turnPressureFraction: 0.25,
+      ),
+      const UnitFormatter(AppSettings()),
+      planSlateLabels(AppLocalizationsEn()),
+    );
+
+    expect(rows.any((row) => row.value == 'Ideal gas'), isTrue);
+    expect(rows.any((row) => row.value == 'Custom (25%)'), isTrue);
+    expect(rows.any((row) => row.label.startsWith('Altitude')), isTrue);
+  });
+
+  test(
+    'CCR trimix slate renders the resolved dual diluent/bailout role',
+    () async {
+      final plan = _plan(mode: domain.PlanMode.ccr).copyWith(
+        tanks: [
+          _airTank.copyWith(
+            gasMix: const GasMix(o2: 18, he: 45),
+            diluentAlsoBailout: true,
+          ),
+          _bailoutTank,
+        ],
+      );
+      final bytes = await _build(
+        plan,
+        labels: planSlateLabels(AppLocalizationsDe()),
+        format: PlanSlatePdfFormat.graphic,
+      );
+
+      expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+    },
+  );
+
+  test(
+    'empty CCR gas-limit columns are omitted but missing-input notes remain',
+    () {
+      final empty = planSlateGasTableColumns(const [
+        PlanTankUsage(tankId: 'diluent', litersUsed: 100, percentUsed: 10),
+      ]);
+      expect(empty.problemSolving, isFalse);
+      expect(empty.turn, isFalse);
+      expect(empty.minGas, isFalse);
+
+      final noted = planSlateGasTableColumns(const [
+        PlanTankUsage(
+          tankId: 'back',
+          litersUsed: 100,
+          percentUsed: 10,
+          turnPressureGap: PlanGasLimitGap.noStartPressure,
+          minGasGap: PlanGasLimitGap.noVolume,
+        ),
+      ]);
+      expect(noted.problemSolving, isFalse);
+      expect(noted.turn, isTrue);
+      expect(noted.minGas, isTrue);
+    },
+  );
 
   test("the bailout line's TTS matches its table", () {
     const worst = BailoutPoint(

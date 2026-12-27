@@ -16,6 +16,7 @@ import 'package:submersion/features/planner/domain/services/contingency_service.
 import 'package:submersion/features/planner/domain/services/range_table_service.dart';
 import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
 import 'package:submersion/features/planner/domain/services/schedule_minutes.dart';
+import 'package:submersion/features/planner/domain/services/tank_role_resolver.dart';
 
 /// Localized strings the slate needs (assembled from context.l10n at the
 /// call site so the service stays context-free).
@@ -57,6 +58,8 @@ class PlanSlateLabels {
 
   /// A duration in whole minutes, such as "12 min" (#2252).
   final String Function(String minutes) minutes;
+  final String Function(String minutes) tts;
+  final String rangeTableTts;
 
   /// The short "max" in front of the plan's deepest point in the header.
   final String maxPrefix;
@@ -76,6 +79,8 @@ class PlanSlateLabels {
   /// A gas's name in the slate's language (issue #5744): air translates,
   /// mix designations do not. Defaults to the English [GasMix.name].
   final String Function(GasMix gas) gasName;
+  final String Function(TankRole role, bool alsoBailout) tankRoleName;
+  final Map<String, String> settingLabels;
 
   /// Reading labels matching the planner's per-cylinder gas rows.
   final String Function(String reading) usedReading;
@@ -116,6 +121,8 @@ class PlanSlateLabels {
     required this.notes,
     required this.note,
     required this.minutes,
+    this.tts = _planSlateEnglishTts,
+    this.rangeTableTts = 'Range table (TTS, min)',
     required this.maxPrefix,
     required this.noEligibleBailoutGas,
     this.profile = 'Profile',
@@ -123,6 +130,8 @@ class PlanSlateLabels {
     this.plannerSettings = 'Planner settings',
     this.overhead,
     this.gasName = planSlateEnglishGasName,
+    this.tankRoleName = _planSlateEnglishTankRoleName,
+    this.settingLabels = const {},
     this.usedReading = _planSlateEnglishUsedReading,
     this.endReading = _planSlateEnglishEndReading,
     this.problemSolvingReading = _planSlateEnglishProblemSolvingReading,
@@ -151,6 +160,30 @@ class PlanSlateSetting {
   const PlanSlateSetting(this.label, this.value);
 }
 
+class PlanSlateGasTableColumns {
+  final bool problemSolving;
+  final bool turn;
+  final bool minGas;
+
+  const PlanSlateGasTableColumns({
+    required this.problemSolving,
+    required this.turn,
+    required this.minGas,
+  });
+}
+
+PlanSlateGasTableColumns planSlateGasTableColumns(
+  Iterable<PlanTankUsage> usages,
+) => PlanSlateGasTableColumns(
+  problemSolving: usages.any((usage) => usage.problemSolvingLiters > 0),
+  turn: usages.any(
+    (usage) => usage.turnPressureBar != null || usage.turnPressureGap != null,
+  ),
+  minGas: usages.any(
+    (usage) => usage.minGasBar != null || usage.minGasGap != null,
+  ),
+);
+
 /// Visual treatment of the planner's PDF export.
 enum PlanSlatePdfFormat { printable, graphic }
 
@@ -172,6 +205,13 @@ String _planSlateEnglishEndReading(String reading) => 'end: $reading';
 String _planSlateEnglishProblemSolvingReading(String reading) =>
     'problem solving: $reading';
 
+String _planSlateEnglishTts(String minutes) => 'TTS $minutes';
+
+String _planSlateEnglishTankRoleName(TankRole role, bool alsoBailout) {
+  final name = role == TankRole.oxygenSupply ? 'O2 Supply' : role.displayName;
+  return alsoBailout ? '$name / Bailout' : name;
+}
+
 String _planSlateEnglishBailoutWorstCase(String minutes, String depth) =>
     'Worst case at $minutes · $depth';
 
@@ -189,8 +229,14 @@ String planSlatePdfSafeMinuteMarks(String value) => value.replaceAll('′', "'")
 /// The embedded PDF fonts do not consistently contain the Unicode subscript
 /// used by the app's localized oxygen role, so keep this one safety-critical
 /// cylinder label ASCII-readable in exported slates.
-String planSlateTankRoleName(TankRole role) =>
-    role == TankRole.oxygenSupply ? 'O2 Supply' : role.displayName;
+String planSlateTankRoleName(
+  TankRole role, [
+  PlanSlateLabels? labels,
+  bool alsoBailout = false,
+]) => (labels?.tankRoleName ?? _planSlateEnglishTankRoleName)(
+  role,
+  alsoBailout,
+).replaceAll('₂', '2');
 
 /// One Turn or Min gas cell of the slate's gas table: the figure where the
 /// engine computed it, the missing input on a back gas it could not compute
@@ -263,6 +309,7 @@ String planSlateHeaderLine(
     'GF $gfLow/$gfHigh   '
     '${labels.maxPrefix} ${units.formatDepth(outcome.maxDepth)}   '
     'RT ${labels.minutes('${planScheduleMinutes(outcome).runtime}')}   '
+    '${labels.tts(labels.minutes('${planScheduleMinutes(outcome).tts}'))}   '
     'CNS ${outcome.cnsEnd.toStringAsFixed(0)}%';
 
 /// One line of the slate's runtime table, in column order: depth, duration,
@@ -312,6 +359,7 @@ class PlanSlatePdfService {
     required int gfLow,
     required int gfHigh,
     List<PlanSlateProfilePoint> profile = const [],
+    List<PlanScheduleRow> schedule = const [],
     List<PlanSlateSetting> settings = const [],
     PlanSlatePdfFormat format = PlanSlatePdfFormat.printable,
     PdfLocalization? localization,
@@ -346,6 +394,7 @@ class PlanSlatePdfService {
               gfLow: gfLow,
               gfHigh: gfHigh,
               profile: profile,
+              schedule: schedule,
               settings: settings,
             ),
           if (graphic) ...[
@@ -359,21 +408,21 @@ class PlanSlatePdfService {
               graphic: graphic,
             ),
             pw.SizedBox(height: 10),
-            if (profile.length > 1)
-              section(labels.profile, _profileChart(profile, units)),
-            pw.SizedBox(height: 10),
-            section(
+            if (profile.length > 1) ...[
+              section(labels.profile, _profileChart(profile, units, schedule)),
+              pw.SizedBox(height: 6),
+            ],
+            _graphicSectionPair(
               labels.cylinders,
               _graphicCylinderCards(plan, outcome, units, labels),
+              labels.gasPlan,
+              _graphicGasConsumption(plan, outcome, units, labels),
             ),
-            pw.SizedBox(height: 10),
-            section(
-              labels.runtimeTable,
-              _runtimeTable(outcome, units, labels, graphic: graphic),
-            ),
-            if (plan.annotations.isNotEmpty) ...[
-              pw.SizedBox(height: 10),
-              section(
+            pw.SizedBox(height: 6),
+            if (plan.annotations.isNotEmpty)
+              _graphicSectionPair(
+                labels.runtimeTable,
+                _runtimeTable(outcome, units, labels, graphic: graphic),
                 labels.notes,
                 _annotationTable(
                   plan.annotations,
@@ -381,17 +430,15 @@ class PlanSlatePdfService {
                   labels,
                   graphic: graphic,
                 ),
+              )
+            else
+              section(
+                labels.runtimeTable,
+                _runtimeTable(outcome, units, labels, graphic: graphic),
               ),
-            ],
-            pw.SizedBox(height: 10),
-            pw.NewPage(freeSpace: 210),
-            section(
-              labels.gasPlan,
-              _graphicGasConsumption(plan, outcome, units, labels),
-            ),
             if (outcome.overhead case final overhead?)
               if (labels.overhead case final overheadLabels?) ...[
-                pw.SizedBox(height: 10),
+                pw.SizedBox(height: 6),
                 section(
                   overheadLabels.team,
                   pw.Column(
@@ -406,15 +453,14 @@ class PlanSlatePdfService {
                 ),
               ],
             if (bailout != null) ...[
-              pw.SizedBox(height: 10),
+              pw.SizedBox(height: 6),
               section(
                 labels.bailout,
                 _graphicBailoutSection(bailout, units, labels),
               ),
             ],
             if (deviations.isNotEmpty || lostGas.isNotEmpty) ...[
-              pw.SizedBox(height: 10),
-              pw.NewPage(freeSpace: 500),
+              pw.SizedBox(height: 6),
               section(
                 labels.contingencies,
                 _graphicContingencies(
@@ -432,7 +478,7 @@ class PlanSlatePdfService {
                 settings.isNotEmpty) ...[
               pw.SizedBox(height: 10),
               _graphicSectionPair(
-                labels.rangeTable,
+                labels.rangeTableTts,
                 _rangeGrid(rangeTable, units, labels, graphic: graphic),
                 labels.plannerSettings,
                 _settingsTable(settings, graphic: graphic),
@@ -440,7 +486,7 @@ class PlanSlatePdfService {
             ] else if (rangeTable != null && !rangeTable.isEmpty) ...[
               pw.SizedBox(height: 10),
               section(
-                labels.rangeTable,
+                labels.rangeTableTts,
                 _rangeGrid(rangeTable, units, labels, graphic: graphic),
               ),
             ] else if (settings.isNotEmpty) ...[
@@ -472,6 +518,7 @@ class PlanSlatePdfService {
     required int gfLow,
     required int gfHigh,
     required List<PlanSlateProfilePoint> profile,
+    required List<PlanScheduleRow> schedule,
     required List<PlanSlateSetting> settings,
   }) {
     final contingencySections = <pw.Widget>[
@@ -488,7 +535,8 @@ class PlanSlatePdfService {
         ),
       for (final lost in lostGas)
         _printableSection(
-          labels.lostGasLabel(labels.gasName(lost.tank.gasMix)),
+          '${labels.lostGasLabel(labels.gasName(lost.tank.gasMix))} · '
+          '${labels.tts(labels.minutes('${planScheduleMinutes(lost.outcome).tts}'))}',
           _runtimeTable(lost.outcome, units, labels, graphic: false),
         ),
     ];
@@ -510,7 +558,7 @@ class PlanSlatePdfService {
       pw.SizedBox(height: 10),
       if (profile.length > 1) ...[
         _sectionTitle(labels.profile),
-        _profileChart(profile, units),
+        _profileChart(profile, units, schedule),
         pw.SizedBox(height: 10),
       ],
       if (bailout != null) ...[
@@ -567,7 +615,7 @@ class PlanSlatePdfService {
         pw.SizedBox(height: 10),
         _printablePair(
           _printableSection(
-            labels.rangeTable,
+            labels.rangeTableTts,
             _rangeGrid(rangeTable, units, labels, graphic: false),
           ),
           _printableSection(
@@ -577,7 +625,7 @@ class PlanSlatePdfService {
         ),
       ] else if (rangeTable != null && !rangeTable.isEmpty) ...[
         pw.SizedBox(height: 10),
-        _sectionTitle(labels.rangeTable),
+        _sectionTitle(labels.rangeTableTts),
         _rangeGrid(rangeTable, units, labels, graphic: false),
       ],
       if (settings.isNotEmpty &&
@@ -613,6 +661,7 @@ class PlanSlatePdfService {
     UnitFormatter units,
     PlanSlateLabels labels,
   ) {
+    final roles = const TankRoleResolver().rolesFor(plan);
     final usageByTank = {
       for (final usage in outcome.tankUsages) usage.tankId: usage,
     };
@@ -648,7 +697,8 @@ class PlanSlatePdfService {
                       ),
                       pw.SizedBox(height: 2),
                       pw.Text(
-                        '${planSlateTankRoleName(tank.role)} · ${labels.gasName(tank.gasMix)}',
+                        '${planSlateTankRoleName(roles[tank.id] ?? tank.role, labels, isBailoutDiluentOn(plan, tank))} · '
+                        '${labels.gasName(tank.gasMix)}',
                         style: const pw.TextStyle(
                           fontSize: 8,
                           color: PdfColors.grey700,
@@ -786,7 +836,8 @@ class PlanSlatePdfService {
         ),
       for (final lost in lostGas)
         _graphicContingency(
-          labels.lostGasLabel(labels.gasName(lost.tank.gasMix)),
+          '${labels.lostGasLabel(labels.gasName(lost.tank.gasMix))} · '
+          '${labels.tts(labels.minutes('${planScheduleMinutes(lost.outcome).tts}'))}',
           lost.outcome,
           units,
           labels,
@@ -1138,11 +1189,12 @@ class PlanSlatePdfService {
   ) {
     final depth = '+${units.formatDepth(deviationDepthDelta, decimals: 0)}';
     final time = '+${labels.minutes('$deviationTimeMinutes')}';
-    return switch (deviation.key) {
+    final change = switch (deviation.key) {
       'deeper' => depth,
       'longer' => time,
       _ => '$depth $time',
     };
+    return '$change · ${labels.tts(labels.minutes('${planScheduleMinutes(deviation.outcome).tts}'))}';
   }
 
   pw.Widget _header(
@@ -1290,6 +1342,7 @@ class PlanSlatePdfService {
     UnitFormatter units,
     PlanSlateLabels labels,
   ) {
+    final roles = const TankRoleResolver().rolesFor(plan);
     final usageByTank = {
       for (final usage in outcome.tankUsages) usage.tankId: usage,
     };
@@ -1324,7 +1377,13 @@ class PlanSlatePdfService {
           pw.TableRow(
             children: [
               cell(tank.name ?? labels.gasName(tank.gasMix)),
-              cell(planSlateTankRoleName(tank.role)),
+              cell(
+                planSlateTankRoleName(
+                  roles[tank.id] ?? tank.role,
+                  labels,
+                  isBailoutDiluentOn(plan, tank),
+                ),
+              ),
               cell(labels.gasName(tank.gasMix)),
               cell(units.formatTankVolume(tank.volume, tank.workingPressure)),
               cell(units.formatPressure(tank.startPressure)),
@@ -1349,6 +1408,7 @@ class PlanSlatePdfService {
   pw.Widget _profileChart(
     List<PlanSlateProfilePoint> profile,
     UnitFormatter units,
+    List<PlanScheduleRow> schedule,
   ) {
     const width = 510.0;
     const height = 170.0;
@@ -1511,6 +1571,32 @@ class PlanSlatePdfService {
                 style: textStyle,
               ),
             ),
+          for (final line in scheduleLines(
+            schedule,
+          ).where((line) => line.row.kind == PlanScheduleRowKind.stop))
+            pw.Positioned(
+              left: (x(line.row.runtimeSeconds.toDouble()) - 22.0)
+                  .clamp(left, plotRight - 44.0)
+                  .toDouble(),
+              top: (plotY(line.row.depthMeters) - 18.0)
+                  .clamp(top, plotBottom - 16.0)
+                  .toDouble(),
+              child: pw.Container(
+                padding: const pw.EdgeInsets.symmetric(
+                  horizontal: 2,
+                  vertical: 1,
+                ),
+                color: PdfColors.white,
+                child: pw.Text(
+                  '${units.formatDepth(line.row.depthMeters, decimals: 0)} · '
+                  '${line.durationLabel("'")}',
+                  style: const pw.TextStyle(
+                    fontSize: 6,
+                    color: PdfColors.grey700,
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -1658,6 +1744,8 @@ class PlanSlatePdfService {
     UnitFormatter units,
     PlanSlateLabels labels,
   ) {
+    final columns = planSlateGasTableColumns(outcome.tankUsages);
+
     String tankLabel(String tankId) {
       final tank = plan.tanks.where((t) => t.id == tankId).firstOrNull;
       if (tank == null) return '--';
@@ -1684,12 +1772,13 @@ class PlanSlatePdfService {
             cell(labels.gas, header: true),
             cell(units.volumeSymbol, header: true),
             cell('%', header: true),
-            cell(
-              '${labels.problemSolving} (${units.volumeSymbol})',
-              header: true,
-            ),
-            cell(labels.turnAt, header: true),
-            cell(labels.minGas, header: true),
+            if (columns.problemSolving)
+              cell(
+                '${labels.problemSolving} (${units.volumeSymbol})',
+                header: true,
+              ),
+            if (columns.turn) cell(labels.turnAt, header: true),
+            if (columns.minGas) cell(labels.minGas, header: true),
           ],
         ),
         for (final usage in outcome.tankUsages)
@@ -1698,25 +1787,31 @@ class PlanSlatePdfService {
               cell(tankLabel(usage.tankId)),
               cell(units.convertVolume(usage.litersUsed).toStringAsFixed(0)),
               cell('${usage.percentUsed.toStringAsFixed(0)}%'),
-              cell(
-                planSlateProblemSolvingCell(usage.problemSolvingLiters, units),
-              ),
-              cell(
-                planSlateGasLimitCell(
-                  usage.turnPressureBar,
-                  usage.turnPressureGap,
-                  units,
-                  labels,
+              if (columns.problemSolving)
+                cell(
+                  planSlateProblemSolvingCell(
+                    usage.problemSolvingLiters,
+                    units,
+                  ),
                 ),
-              ),
-              cell(
-                planSlateGasLimitCell(
-                  usage.minGasBar,
-                  usage.minGasGap,
-                  units,
-                  labels,
+              if (columns.turn)
+                cell(
+                  planSlateGasLimitCell(
+                    usage.turnPressureBar,
+                    usage.turnPressureGap,
+                    units,
+                    labels,
+                  ),
                 ),
-              ),
+              if (columns.minGas)
+                cell(
+                  planSlateGasLimitCell(
+                    usage.minGasBar,
+                    usage.minGasGap,
+                    units,
+                    labels,
+                  ),
+                ),
             ],
           ),
       ],

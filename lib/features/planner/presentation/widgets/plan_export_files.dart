@@ -1,11 +1,14 @@
 import 'dart:convert';
 
+import 'package:submersion/core/constants/app_enums.dart';
 import 'package:submersion/core/constants/gas_mix_display.dart';
+import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/features/planner/domain/entities/stored_series.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/pdf_templates/pdf_localization.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/tank_enum_display.dart';
 import 'package:submersion/features/planner/data/services/plan_file_codec.dart';
 import 'package:submersion/features/planner/data/services/plan_file_names.dart';
 import 'package:submersion/features/planner/data/services/plan_slate_overhead.dart';
@@ -61,11 +64,77 @@ PlanExportFile planFileExport(WidgetRef ref) {
 /// back into a context across that gap.
 PlanSlateLabels planSlateLabels(AppLocalizations l10n) => PlanSlateLabels(
   gasName: (gas) => gas.localizedName(l10n),
+  tankRoleName: (role, alsoBailout) => [
+    role.localizedName(l10n),
+    if (alsoBailout) l10n.enum_tankRole_bailout,
+  ].join(' / '),
+  settingLabels: {
+    'gfLow': l10n.divePlanner_label_gfLow,
+    'gfHigh': l10n.divePlanner_label_gfHigh,
+    'workingPpO2': l10n.divePlanner_gasOptions_ppO2Bottom,
+    'decoPpO2': l10n.divePlanner_gasOptions_ppO2Deco,
+    'descentRate': l10n.plannerCanvas_rates_descent,
+    'ascentRate': l10n.plannerCanvas_rates_ascent,
+    'intermediateAscentRate': l10n.plannerCanvas_rates_intermediateAscent,
+    'shallowAscentRate': l10n.plannerCanvas_rates_shallowAscent,
+    'finalAscentRate': l10n.settings_decompression_rates_finalAscent,
+    'lastStop': l10n.plannerCanvas_rates_lastStop,
+    'gasSwitchStop': l10n.divePlanner_gasOptions_gasSwitchStopSeconds,
+    'bottomRmv': l10n.divePlanner_gasOptions_sacBottom,
+    'decoRmv': l10n.divePlanner_gasOptions_sacDeco,
+    'stressedRmv': l10n.divePlanner_gasOptions_sacStressed,
+    'stressedRmvFactor': l10n.divePlanner_gasOptions_sacStressedFactor,
+    'problemSolving': l10n.divePlanner_gasOptions_problemSolvingMinutes,
+    'deviationDepth': l10n.plannerCanvas_contingency_depthDelta,
+    'deviationTime': l10n.plannerCanvas_contingency_timeDelta,
+    'reservePressure': l10n.settings_conflict_field_reservePressure,
+    'buddyFactor': l10n.diveLab_sheet_buddyFactor,
+    'turnPressureRule': l10n.plannerCanvas_contingency_turnRule,
+    'airBreaks': l10n.divePlanner_label_airBreaks,
+    'airBreakO2': l10n.divePlanner_label_airBreaksOnO2,
+    'airBreakBreak': l10n.divePlanner_label_airBreaksBreak,
+    'gasModel': l10n.settings_units_gasModel,
+    'cnsWarning': l10n.settings_conflict_field_cnsWarningThreshold,
+    'o2Narcotic': l10n.divePlanner_gasOptions_o2Narcotic,
+    'endLimit': l10n.settings_decompression_endLimit,
+    'bestMixEnd': l10n.divePlanner_gasOptions_bestMixEnd,
+    'water': l10n.settings_units_waterType,
+    'salinity': l10n.divePlanner_label_salinity,
+    'altitude': l10n.divePlanner_label_altitude,
+    'decoPpO2Bands': l10n.divePlanner_gasOptions_ppO2Deco,
+    'o2Mod': l10n.divePlanner_gasOptions_maxO2DepthMeters,
+    'ccrDiluentModPpO2': l10n.settings_conflict_field_ccrDiluentModPpO2,
+    'ccrSetpointLow': l10n.plannerCanvas_ccr_setpointLow,
+    'ccrSetpointHigh': l10n.plannerCanvas_ccr_setpointHigh,
+    'ccrSetpointSwitch': l10n.plannerCanvas_ccr_switchDepth,
+    'scrInjection': l10n.plannerCanvas_scr_injectionRate,
+    'scrVo2': l10n.plannerCanvas_scr_vo2,
+    'pscrVo2': l10n.plannerCanvas_pscr_vo2,
+    'pscrRatio': l10n.plannerCanvas_pscr_ratio,
+    'off': l10n.divePlanner_label_off,
+    'on': l10n.divePlanner_label_on,
+    'yes': l10n.common_action_yes,
+    'no': l10n.common_action_no,
+    'gasModelIdeal': l10n.settings_units_gasModel_ideal,
+    'gasModelReal': l10n.settings_units_gasModel_real,
+    'saltWater': l10n.enum_waterType_salt,
+    'freshWater': l10n.enum_waterType_fresh,
+    'seaLevel': l10n.enum_altitudeGroup_seaLevel,
+    'brackishWater': l10n.enum_waterType_brackish,
+    'turnRuleOff': l10n.plannerCanvas_turnRule_none,
+    'turnRuleAllUsable': l10n.plannerCanvas_turnRule_allUsable,
+    'turnRuleHalves': l10n.plannerCanvas_turnRule_halves,
+    'turnRuleThirds': l10n.plannerCanvas_turnRule_thirds,
+    'turnRuleCustom': l10n.plannerCanvas_turnRule_custom,
+  },
   runtimeTable: l10n.divePlanner_label_decoSchedule,
   gasPlan: l10n.divePlanner_label_gasConsumption,
   contingencies: l10n.plannerCanvas_contingency_title,
   lostGasLabel: l10n.plannerCanvas_contingency_lostGas,
   rangeTable: l10n.plannerCanvas_range_title,
+  rangeTableTts:
+      '${l10n.plannerCanvas_range_title} (${l10n.divePlanner_label_tts}, '
+      '${l10n.divePlanner_label_minutesUnit})',
   bailout: l10n.plannerCanvas_bailout_title,
   duration: l10n.plannerCanvas_table_duration,
   depth: l10n.plannerCanvas_table_depth,
@@ -82,6 +151,8 @@ PlanSlateLabels planSlateLabels(AppLocalizations l10n) => PlanSlateLabels(
   notes: l10n.planAnnotation_slate_title,
   note: l10n.planAnnotation_slate_note,
   minutes: l10n.pdf_minutes,
+  tts: (minutes) =>
+      '${l10n.divePlanner_label_tts} $minutes ${l10n.divePlanner_label_minutesUnit}',
   maxPrefix: l10n.pdf_slateMax,
   noEligibleBailoutGas: l10n.plannerCanvas_issue_noEligibleBailoutGas,
   usedReading: l10n.plannerCanvas_gas_usedReading,
@@ -167,7 +238,8 @@ Future<PlanExportFile?> planSlateExport(
       for (final point in series.profile)
         PlanSlateProfilePoint(point.timeSeconds, point.depth),
     ],
-    settings: _planSlateSettings(plan, resolved, units),
+    schedule: results.outcome.schedule,
+    settings: planSlateSettings(plan, resolved, units, labels),
     format: format,
   );
   return (
@@ -177,122 +249,189 @@ Future<PlanExportFile?> planSlateExport(
   );
 }
 
-List<PlanSlateSetting> _planSlateSettings(
+List<PlanSlateSetting> planSlateSettings(
   DivePlan plan,
   PlanEngineConfig config,
   UnitFormatter units,
+  PlanSlateLabels labels,
 ) {
   String minutes(int seconds) => '${(seconds / 60).round()} min';
+  String setting(String key, String fallback) =>
+      labels.settingLabels[key] ?? fallback;
   final airBreaks = config.airBreaksFor(plan);
   final turnRule = config.turnPressureRuleFor(plan);
-  final turn = turnRule == null
-      ? 'Off'
-      : turnRule == TurnPressureRule.custom
-      ? 'Custom (${((config.turnPressureFractionFor(plan) ?? 1 / 3) * 100).round()}%)'
-      : turnRule.name;
+  final turn = switch (turnRule) {
+    null => setting('off', 'Off'),
+    TurnPressureRule.custom =>
+      '${setting('turnRuleCustom', 'Custom')} '
+          '(${((config.turnPressureFractionFor(plan) ?? 1 / 3) * 100).round()}%)',
+    TurnPressureRule.off => setting('turnRuleOff', 'None'),
+    TurnPressureRule.allUsable => setting('turnRuleAllUsable', 'All usable'),
+    TurnPressureRule.halves => setting('turnRuleHalves', 'Halves'),
+    TurnPressureRule.thirds => setting('turnRuleThirds', 'Thirds'),
+  };
 
   final rows = <PlanSlateSetting>[
-    PlanSlateSetting('GF low / high', '${config.gfLow} / ${config.gfHigh}'),
     PlanSlateSetting(
-      'Working ppO2',
+      '${setting('gfLow', 'GF low')} / ${setting('gfHigh', 'GF high')}',
+      '${config.gfLow} / ${config.gfHigh}',
+    ),
+    PlanSlateSetting(
+      setting('workingPpO2', 'Working ppO2'),
       '${config.ppO2Working.toStringAsFixed(2)} bar',
     ),
-    PlanSlateSetting('Deco ppO2', '${config.ppO2Deco.toStringAsFixed(2)} bar'),
-    PlanSlateSetting('Descent rate', units.formatDepthRate(config.descentRate)),
-    PlanSlateSetting('Ascent rate', units.formatDepthRate(config.ascentRate)),
     PlanSlateSetting(
-      'Intermediate ascent rate',
+      setting('decoPpO2', 'Deco ppO2'),
+      '${config.ppO2Deco.toStringAsFixed(2)} bar',
+    ),
+    PlanSlateSetting(
+      setting('descentRate', 'Descent rate'),
+      units.formatDepthRate(config.descentRate),
+    ),
+    PlanSlateSetting(
+      setting('ascentRate', 'Ascent rate'),
+      units.formatDepthRate(config.ascentRate),
+    ),
+    PlanSlateSetting(
+      setting('intermediateAscentRate', 'Intermediate ascent rate'),
       units.formatDepthRate(config.intermediateAscentRate),
     ),
     PlanSlateSetting(
-      'Shallow ascent rate',
+      setting('shallowAscentRate', 'Shallow ascent rate'),
       units.formatDepthRate(config.shallowAscentRate),
     ),
     PlanSlateSetting(
-      'Final ascent rate',
+      setting('finalAscentRate', 'Final ascent rate'),
       units.formatDepthRate(config.finalAscentRate),
     ),
-    PlanSlateSetting('Last stop', units.formatDepth(config.lastStopDepth)),
-    PlanSlateSetting('Gas-switch stop', minutes(config.gasSwitchStopSeconds)),
-    PlanSlateSetting('Bottom RMV', units.formatRmv(config.sacBottom)),
-    PlanSlateSetting('Deco RMV', units.formatRmv(config.sacDeco)),
     PlanSlateSetting(
-      'Stressed RMV',
+      setting('lastStop', 'Last stop'),
+      units.formatDepth(config.lastStopDepth),
+    ),
+    PlanSlateSetting(
+      setting('gasSwitchStop', 'Gas-switch stop'),
+      minutes(config.gasSwitchStopSeconds),
+    ),
+    PlanSlateSetting(
+      setting('bottomRmv', 'Bottom RMV'),
+      units.formatRmv(config.sacBottom),
+    ),
+    PlanSlateSetting(
+      setting('decoRmv', 'Deco RMV'),
+      units.formatRmv(config.sacDeco),
+    ),
+    PlanSlateSetting(
+      setting('stressedRmv', 'Stressed RMV'),
       units.formatRmv(config.sacStressedFor(plan)),
     ),
     PlanSlateSetting(
-      'Stressed RMV factor',
+      setting('stressedRmvFactor', 'Stressed RMV factor'),
       '${config.sacStressedFactor.toStringAsFixed(1)}x',
     ),
-    PlanSlateSetting('Problem solving', '${config.problemSolvingMinutes} min'),
     PlanSlateSetting(
-      'Deviation depth',
+      setting('problemSolving', 'Problem solving'),
+      '${config.problemSolvingMinutes} min',
+    ),
+    PlanSlateSetting(
+      setting('deviationDepth', 'Deviation depth'),
       units.formatDepth(config.deviationDepthDelta),
     ),
-    PlanSlateSetting('Deviation time', '${config.deviationTimeMinutes} min'),
     PlanSlateSetting(
-      'Reserve pressure',
+      setting('deviationTime', 'Deviation time'),
+      '${config.deviationTimeMinutes} min',
+    ),
+    PlanSlateSetting(
+      setting('reservePressure', 'Reserve pressure'),
       units.formatPressure(config.reservePressure),
     ),
-    PlanSlateSetting('Buddy factor', config.buddyFactor.toStringAsFixed(1)),
-    PlanSlateSetting('Turn-pressure rule', turn),
     PlanSlateSetting(
-      'Air breaks',
-      airBreaks == null
-          ? 'Off'
-          : '${minutes(airBreaks.o2Seconds)} O2 / ${minutes(airBreaks.breakSeconds)} break',
+      setting('buddyFactor', 'Buddy factor'),
+      config.buddyFactor.toStringAsFixed(1),
     ),
-    PlanSlateSetting('Gas model', config.gasModel.name),
-    PlanSlateSetting('CNS warning', '${config.cnsWarningThreshold}%'),
-    PlanSlateSetting('O2 narcotic', config.o2Narcotic ? 'Yes' : 'No'),
-    PlanSlateSetting('END limit', units.formatDepth(config.endLimitMeters)),
+    PlanSlateSetting(setting('turnPressureRule', 'Turn-pressure rule'), turn),
     PlanSlateSetting(
-      'Best-mix END',
+      setting('airBreaks', 'Air breaks'),
+      airBreaks == null
+          ? setting('off', 'Off')
+          : '${minutes(airBreaks.o2Seconds)} '
+                '${setting('airBreakO2', 'O2')} / '
+                '${minutes(airBreaks.breakSeconds)} '
+                '${setting('airBreakBreak', 'break')}',
+    ),
+    PlanSlateSetting(
+      setting('gasModel', 'Gas model'),
+      config.gasModel == GasModel.ideal
+          ? setting('gasModelIdeal', 'Ideal gas')
+          : setting('gasModelReal', 'Real gas'),
+    ),
+    PlanSlateSetting(
+      setting('cnsWarning', 'CNS warning'),
+      '${config.cnsWarningThreshold}%',
+    ),
+    PlanSlateSetting(
+      setting('o2Narcotic', 'O2 narcotic'),
+      config.o2Narcotic ? setting('yes', 'Yes') : setting('no', 'No'),
+    ),
+    PlanSlateSetting(
+      setting('endLimit', 'END limit'),
+      units.formatDepth(config.endLimitMeters),
+    ),
+    PlanSlateSetting(
+      setting('bestMixEnd', 'Best-mix END'),
       units.formatDepth(config.bestMixEndMeters),
     ),
-    PlanSlateSetting('Water', plan.waterType?.displayName ?? 'Salt Water'),
+    PlanSlateSetting(setting('water', 'Water'), switch (plan.waterType) {
+      WaterType.fresh => setting('freshWater', 'Fresh Water'),
+      WaterType.brackish => setting('brackishWater', 'Brackish'),
+      _ => setting('saltWater', 'Salt Water'),
+    }),
     if (plan.salinityPpt != null)
       PlanSlateSetting(
-        'Salinity',
+        setting('salinity', 'Salinity'),
         '${plan.salinityPpt!.toStringAsFixed(1)} ppt',
       ),
     PlanSlateSetting(
-      'Altitude',
-      plan.altitude == null ? 'Sea level' : units.formatDepth(plan.altitude),
+      setting('altitude', 'Altitude'),
+      plan.altitude == null
+          ? setting('seaLevel', 'Sea level')
+          : units.formatDepth(plan.altitude),
     ),
   ];
 
   if (config.ppO2DecoBandsEnabled) {
     rows.add(
       PlanSlateSetting(
-        'Deco ppO2 bands',
+        setting('decoPpO2Bands', 'Deco ppO2 bands'),
         '${config.ppO2DecoBand1.toStringAsFixed(2)} / '
-            '${config.ppO2DecoBand2.toStringAsFixed(2)} / '
-            '${config.ppO2DecoBand3.toStringAsFixed(2)} bar',
+        '${config.ppO2DecoBand2.toStringAsFixed(2)} / '
+        '${config.ppO2DecoBand3.toStringAsFixed(2)} bar',
       ),
     );
   }
   if (config.maxO2DepthEnabled) {
     rows.add(
-      PlanSlateSetting('O2 MOD', units.formatDepth(config.maxO2DepthMeters)),
+      PlanSlateSetting(
+        setting('o2Mod', 'O2 MOD'),
+        units.formatDepth(config.maxO2DepthMeters),
+      ),
     );
   }
   if (plan.mode == PlanMode.ccr) {
     rows.addAll([
       PlanSlateSetting(
-        'CCR diluent MOD ppO2',
+        setting('ccrDiluentModPpO2', 'CCR diluent MOD ppO2'),
         '${config.ccrDiluentModPpO2.toStringAsFixed(2)} bar',
       ),
       PlanSlateSetting(
-        'CCR setpoint low',
+        setting('ccrSetpointLow', 'CCR setpoint low'),
         '${config.setpointLowFor(plan).toStringAsFixed(2)} bar',
       ),
       PlanSlateSetting(
-        'CCR setpoint high',
+        setting('ccrSetpointHigh', 'CCR setpoint high'),
         '${config.setpointHighFor(plan).toStringAsFixed(2)} bar',
       ),
       PlanSlateSetting(
-        'CCR setpoint switch',
+        setting('ccrSetpointSwitch', 'CCR setpoint switch'),
         units.formatDepth(config.setpointSwitchDepthFor(plan)),
       ),
     ]);
@@ -300,12 +439,21 @@ List<PlanSlateSetting> _planSlateSettings(
   if (plan.mode == PlanMode.scr || plan.mode == PlanMode.pscr) {
     rows.addAll([
       PlanSlateSetting(
-        'SCR injection',
+        setting('scrInjection', 'SCR injection'),
         units.formatRmv(config.scrInjectionRateLpm),
       ),
-      PlanSlateSetting('SCR VO2', units.formatRmv(config.scrVo2Lpm)),
-      PlanSlateSetting('pSCR VO2', units.formatRmv(config.pscrVo2Lpm)),
-      PlanSlateSetting('pSCR ratio', '${config.pscrRatio.toStringAsFixed(0)}%'),
+      PlanSlateSetting(
+        setting('scrVo2', 'SCR VO2'),
+        units.formatRmv(config.scrVo2Lpm),
+      ),
+      PlanSlateSetting(
+        setting('pscrVo2', 'pSCR VO2'),
+        units.formatRmv(config.pscrVo2Lpm),
+      ),
+      PlanSlateSetting(
+        setting('pscrRatio', 'pSCR ratio'),
+        '${config.pscrRatio.toStringAsFixed(0)}%',
+      ),
     ]);
   }
   return rows;
