@@ -8,12 +8,31 @@ import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/utils/byte_format.dart';
 
-/// One lake of the Offline Maps page: its size or download state, and the
-/// buttons to download, stop, resume, update or remove it.
+/// One lake with its offline copy: its size or download state, and the
+/// buttons to download, stop, resume, update or remove it. The Offline
+/// Maps page lists lakes with it, and so does the site catalogue browser,
+/// where a tap on the row opens the lake.
 class LakeOfflineTile extends ConsumerWidget {
-  const LakeOfflineTile({super.key, required this.water});
+  const LakeOfflineTile({
+    super.key,
+    required this.water,
+    this.onTap,
+    this.note,
+    this.indent = Spacing.s32,
+  });
 
   final LakeWater water;
+
+  /// The row's own tap, apart from its buttons; none by default.
+  final VoidCallback? onTap;
+
+  /// A line above the size or state, such as how many of the diver's
+  /// sites lie in the lake.
+  final String? note;
+
+  /// Where the row starts: by default a step in from a country's header
+  /// above it.
+  final double indent;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -110,17 +129,23 @@ class LakeOfflineTile extends ConsumerWidget {
     return Material(
       type: MaterialType.transparency,
       child: ListTile(
-        // A step in from the country's header above it.
-        contentPadding: const EdgeInsetsDirectional.only(
-          start: Spacing.s32,
+        contentPadding: EdgeInsetsDirectional.only(
+          start: indent,
           end: Spacing.s16,
         ),
         leading: Icon(
           offline == null ? Icons.water : Icons.offline_pin_outlined,
         ),
         title: Text(water.name),
-        subtitle: subtitle,
+        subtitle: note == null
+            ? subtitle
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [Text(note!), subtitle],
+              ),
         trailing: trailing,
+        onTap: onTap,
       ),
     );
   }

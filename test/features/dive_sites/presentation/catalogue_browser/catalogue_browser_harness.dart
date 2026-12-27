@@ -9,6 +9,7 @@ import 'package:submersion/features/dive_sites/presentation/catalogue_browser/si
 import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_browser_page.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -16,6 +17,7 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 import '../../../../helpers/fake_site_catalogue.dart';
 import '../../../../helpers/fake_site_catalogue_browse.dart';
 import '../../../../helpers/mock_providers.dart';
+import '../../../lake_map/presentation/lake_map_fixtures.dart';
 
 /// A built-in record for the browser's tests: a wreck in the United
 /// States unless told otherwise.
@@ -64,6 +66,8 @@ Future<BrowserHarness> pumpBrowser(
   List<CatalogueSite> records = const [],
   List<DiveSite> mine = const [],
   bool lakesUsable = false,
+  // The lake pack on the device; none unless given.
+  LakePackManifest? lakePack,
   bool importing = false,
   Size size = kBrowserPhone,
   AppSettings? settings,
@@ -123,6 +127,7 @@ Future<BrowserHarness> pumpBrowser(
         siteCatalogueProvider.overrideWithValue(catalogue),
         siteCatalogueImportingProvider.overrideWith((ref) => importing),
         lakeMapUsableProvider.overrideWithValue(lakesUsable),
+        ...lakeListOverrides(lakePack),
         sitesWithCountsProvider.overrideWith(
           (ref) async => [
             for (final site in mine)

@@ -120005,6 +120005,12 @@ abstract class AppLocalizations {
   /// **'Clear search'**
   String get siteCatalogue_searchClear;
 
+  /// Site catalogue browser, lakes section: how many of the diver's own dive sites lie in a lake, on that lake's row. Shown only for 1 or more
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 of your sites} other{{count} of your sites}}'**
+  String siteCatalogue_lake_yourSites(int count);
+
   /// Buddies list grouping option: no grouping
   ///
   /// In en, this message translates to:

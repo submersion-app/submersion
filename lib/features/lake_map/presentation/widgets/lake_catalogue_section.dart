@@ -1,0 +1,232 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:submersion/core/text/fuzzy_match.dart' show normalize;
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_country_groups.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_browse_providers.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_map_message.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_offline_tile.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_pack_pending_message.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/group_count_row.dart';
+
+/// The lakes section of the site catalogue browser (issue #6219): the lake
+/// pack's lakes by country, each opening its lake map and offering its
+/// download for offline use.
+
+/// [builder] over the lake pack's lakes, or what stands in for them: a
+/// note while the pack is on its way, a retry when it could not be
+/// reached, and "no lake data" when it holds no lake.
+class _LakePackGate extends ConsumerWidget {
+  const _LakePackGate({required this.builder});
+
+  final Widget Function(BuildContext context, List<LakeWater> waters) builder;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final manifest = ref.watch(lakeScreenManifestProvider);
+    // The list stays while the background check reloads it.
+    if (manifest.hasValue) {
+      final waters = manifest.value?.waters ?? const <LakeWater>[];
+      return waters.isEmpty
+          ? LakeMapMessage(text: l10n.lakeMap_error_noPack)
+          : builder(context, waters);
+    }
+    if (manifest.isLoading) {
+      // The list waits for the lake pack on a first start (issue #6036).
+      return const LakePackPendingMessage(
+        // A failed load shows as this section's own error, with its retry.
+        offerRetry: false,
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+    return LakeMapMessage(
+      text: l10n.lakeMap_error_load,
+      onRetry: () => ref.invalidate(lakeScreenManifestProvider),
+    );
+  }
+}
+
+/// The countries that have lakes in the lake pack, by name, each with how
+/// many it has and how many of them are on the device.
+class LakeCatalogueCountries extends ConsumerWidget {
+  const LakeCatalogueCountries({super.key, required this.onCountry});
+
+  /// Opens a country's lakes, by its code.
+  final ValueChanged<String> onCountry;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final language = Localizations.localeOf(context).languageCode;
+    return _LakePackGate(
+      builder: (context, _) {
+        final groups = ref.watch(lakeCountryGroupsProvider(language));
+        return ListView.builder(
+          itemCount: groups.length,
+          itemBuilder: (context, index) => _CountryRow(
+            key: ValueKey('lakeCatalogueCountry_${groups[index].code}'),
+            group: groups[index],
+            onTap: () => onCountry(groups[index].code),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// A widget of its own, so a download's progress rebuilds no more than
+/// the row it changes.
+class _CountryRow extends ConsumerWidget {
+  const _CountryRow({super.key, required this.group, required this.onTap});
+
+  final LakeCountryGroup group;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final (:offline, :unfinished) = ref.watch(
+      lakeCountryOfflineProvider(group.code),
+    );
+    final onDevice = [
+      if (offline > 0) l10n.lakeMap_offline_savedCount(offline),
+      if (unfinished > 0) l10n.lakeMap_offline_unfinishedCount(unfinished),
+    ];
+    return GroupCountRow(
+      flagCode: group.code,
+      label: group.name,
+      count: group.waters.length,
+      summary: onDevice.isEmpty ? null : onDevice.join(' · '),
+      onTap: onTap,
+    );
+  }
+}
+
+/// The lakes of one country, by name, with a field that narrows them.
+class LakeCatalogueLakes extends ConsumerStatefulWidget {
+  const LakeCatalogueLakes({
+    super.key,
+    required this.country,
+    required this.place,
+    this.onMissing,
+  });
+
+  /// The country's code.
+  final String country;
+
+  /// The country's name, as the page's title gives it.
+  final String place;
+
+  /// Called when the lake pack is known and has no lake in [country]: a
+  /// hand-typed address, or a country a newer pack dropped.
+  final VoidCallback? onMissing;
+
+  @override
+  ConsumerState<LakeCatalogueLakes> createState() => _LakeCatalogueLakesState();
+}
+
+class _LakeCatalogueLakesState extends ConsumerState<LakeCatalogueLakes> {
+  final _search = TextEditingController();
+  bool _toldMissing = false;
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  void _tellMissing() {
+    if (_toldMissing) return;
+    _toldMissing = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) widget.onMissing?.call();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final language = Localizations.localeOf(context).languageCode;
+    return _LakePackGate(
+      builder: (context, _) {
+        final group = ref
+            .watch(lakeCountryGroupsProvider(language))
+            .where((group) => group.code == widget.country)
+            .firstOrNull;
+        if (group == null) {
+          _tellMissing();
+          return const SizedBox.shrink();
+        }
+        final needle = normalize(_search.text);
+        final waters = needle.isEmpty
+            ? group.waters
+            : [
+                for (final water in group.waters)
+                  if (normalize(water.name).contains(needle)) water,
+              ];
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                Spacing.s16,
+                Spacing.s8,
+                Spacing.s16,
+                Spacing.s8,
+              ),
+              child: TextField(
+                key: const ValueKey('lakeCatalogueNarrow'),
+                controller: _search,
+                decoration: InputDecoration(
+                  hintText: l10n.siteCatalogue_searchIn(widget.place),
+                  prefixIcon: const Icon(Icons.search),
+                ),
+                // The lakes are in memory: narrowed as the diver types.
+                onChanged: (_) => setState(() {}),
+              ),
+            ),
+            Expanded(
+              child: waters.isEmpty
+                  ? LakeMapMessage(
+                      text: l10n.siteCatalogue_noMatch(_search.text.trim()),
+                    )
+                  : ListView.builder(
+                      itemCount: waters.length,
+                      itemBuilder: (context, index) => LakeCatalogueLakeRow(
+                        key: ValueKey('lakeCatalogueLake_${waters[index].id}'),
+                        water: waters[index],
+                      ),
+                    ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// One lake in the browser: it opens its lake map, says how many of the
+/// diver's sites lie in it, and carries its offline download.
+class LakeCatalogueLakeRow extends ConsumerWidget {
+  const LakeCatalogueLakeRow({super.key, required this.water});
+
+  final LakeWater water;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final sites = ref.watch(
+      lakeSiteCountsProvider.select((counts) => counts.value?[water.id] ?? 0),
+    );
+    return LakeOfflineTile(
+      water: water,
+      indent: Spacing.s16,
+      note: sites > 0 ? context.l10n.siteCatalogue_lake_yourSites(sites) : null,
+      onTap: () => context.push('/sites/lakes/${water.id}'),
+    );
+  }
+}

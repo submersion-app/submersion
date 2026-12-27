@@ -14,6 +14,8 @@ import 'package:submersion/features/dive_sites/presentation/catalogue_browser/si
 import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_browser_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_providers.dart';
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_browse_providers.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_catalogue_section.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/group_count_row.dart';
 
@@ -119,7 +121,14 @@ class _CatalogueBrowserTopLevelState
           CatalogueSectionChips(address: address, selected: section),
           Expanded(
             child: kind == null
-                ? const SizedBox.shrink()
+                ? LakeCatalogueCountries(
+                    onCountry: (code) => context.push(
+                      SiteCatalogueAddress(
+                        section: CatalogueSection.lakes,
+                        country: code,
+                      ).location,
+                    ),
+                  )
                 : CatalogueCountryList(address: address, kind: kind),
           ),
         ],
@@ -187,7 +196,7 @@ class CatalogueSectionChips extends ConsumerWidget {
   ) {
     final kind = section.kind;
     final count = kind == null
-        ? null
+        ? ref.watch(lakeCatalogueCountProvider)
         : ref.watch(catalogueSectionCountProvider(kind)).value;
     return count == null
         ? name

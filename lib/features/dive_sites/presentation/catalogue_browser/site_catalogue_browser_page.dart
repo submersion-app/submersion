@@ -9,6 +9,7 @@ import 'package:submersion/features/dive_sites/presentation/catalogue_browser/ca
 import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_address.dart';
 import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_browser_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/catalogue_site_display.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_catalogue_section.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The site catalogue browser (issue #6219): the built-in dive sites,
@@ -53,12 +54,20 @@ class SiteCatalogueBrowserPage extends ConsumerWidget {
     final section = catalogueShownSection(ref, address);
     final kind = section.kind;
     final title = _title(context, ref, section);
+    final country = address.country;
     return Scaffold(
       appBar: AppBar(title: Text(title)),
-      body: address.country == null || kind == null
+      body: country == null
           ? CatalogueBrowserTopLevel(
               address: address,
               onOpen: (record, own) => _open(context, record, own),
+            )
+          : kind == null
+          // Lakes have no regions: a country lists its lakes.
+          ? LakeCatalogueLakes(
+              country: country,
+              place: title,
+              onMissing: () => context.replace(address.parent.location),
             )
           : CatalogueCountryLevel(
               address: address,

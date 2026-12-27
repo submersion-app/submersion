@@ -77583,6 +77583,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get siteCatalogue_searchClear => 'Clear search';
 
   @override
+  String siteCatalogue_lake_yourSites(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count of your sites',
+      one: '1 of your sites',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get buddies_list_groupBy_none => 'Aucun';
 
   @override

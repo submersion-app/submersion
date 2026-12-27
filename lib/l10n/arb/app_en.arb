@@ -44552,6 +44552,8 @@
   "@siteCatalogue_resultsCut": {"description": "Site catalogue browser: under a section's search results when it has more matches than are listed", "placeholders": {"count": {"type": "int"}}},
   "siteCatalogue_searchClear": "Clear search",
   "@siteCatalogue_searchClear": {"description": "Site catalogue browser: tooltip of the button that empties a search field"},
+  "siteCatalogue_lake_yourSites": "{count, plural, =1{1 of your sites} other{{count} of your sites}}",
+  "@siteCatalogue_lake_yourSites": {"description": "Site catalogue browser, lakes section: how many of the diver's own dive sites lie in a lake, on that lake's row. Shown only for 1 or more", "placeholders": {"count": {"type": "int"}}},
   "buddies_list_groupBy_none": "None",
   "@buddies_list_groupBy_none": {"description": "Buddies list grouping option: no grouping"},
   "buddies_list_groupBy_group": "Buddy group",

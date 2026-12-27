@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/lake_map/application/lake_offline_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
@@ -9,6 +10,7 @@ import 'package:submersion/features/lake_map/data/tiles/lake_offline_store.dart'
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_list_folds_provider.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_offline_section.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_offline_tile.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 import '../../../helpers/test_app.dart';
@@ -61,6 +63,76 @@ void main() {
     final test = tester.getTopLeft(find.text('Testsee'));
     expect(alpha.dy, lessThan(test.dy), reason: 'sorted by name');
     expect(find.byKey(const ValueKey('lakeOfflineDownload_ch-test')), findsOne);
+  });
+
+  group('a lake row used outside this page', () {
+    Future<void> pumpTile(WidgetTester tester, Widget tile) async {
+      await tester.pumpWidget(
+        testApp(
+          locale: english,
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            ...overrides(offline: {'ch-test': LakeOfflineState.current}),
+          ],
+          child: ListView(children: [tile]),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('shows a note above its state', (tester) async {
+      await pumpTile(
+        tester,
+        LakeOfflineTile(water: lakeWater(), note: '3 of your sites'),
+      );
+
+      final note = tester.getRect(find.text('3 of your sites'));
+      final state = tester.getRect(find.text('Offline · 1 B'));
+      expect(note.bottom, lessThanOrEqualTo(state.top));
+    });
+
+    testWidgets('has no note, and takes no tap, unless given them', (
+      tester,
+    ) async {
+      await pumpTile(tester, LakeOfflineTile(water: lakeWater()));
+
+      expect(tester.widget<ListTile>(find.byType(ListTile)).onTap, isNull);
+      expect(find.text('Offline · 1 B'), findsOneWidget);
+    });
+
+    testWidgets('a tap on the row is its own, apart from its buttons', (
+      tester,
+    ) async {
+      var taps = 0;
+      await pumpTile(
+        tester,
+        LakeOfflineTile(water: lakeWater(), onTap: () => taps++),
+      );
+
+      await tester.tap(find.text('Testsee'));
+      expect(taps, 1);
+      await tester.tap(find.byKey(const ValueKey('lakeOfflineRemove_ch-test')));
+      await tester.pumpAndSettle();
+      expect(taps, 1);
+      expect(find.text('Remove Testsee?'), findsOneWidget);
+    });
+
+    testWidgets('starts where it is told to, a step in from a header by '
+        'default', (tester) async {
+      await pumpTile(tester, LakeOfflineTile(water: lakeWater()));
+      final stepped = tester.getTopLeft(
+        find.byIcon(Icons.offline_pin_outlined),
+      );
+
+      await pumpTile(
+        tester,
+        LakeOfflineTile(water: lakeWater(), indent: Spacing.s16),
+      );
+      final flush = tester.getTopLeft(find.byIcon(Icons.offline_pin_outlined));
+
+      expect(stepped.dx, Spacing.s32);
+      expect(flush.dx, Spacing.s16);
+    });
   });
 
   testWidgets('an offline lake offers removal behind a confirmation', (

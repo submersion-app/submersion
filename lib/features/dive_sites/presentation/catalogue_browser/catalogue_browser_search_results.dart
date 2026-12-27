@@ -8,6 +8,10 @@ import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.da
 import 'package:submersion/features/dive_sites/presentation/catalogue_browser/catalogue_browser_parts.dart';
 import 'package:submersion/features/dive_sites/presentation/catalogue_browser/catalogue_browser_record_row.dart';
 import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_browser_providers.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_browse_providers.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_catalogue_section.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// One row of the results: a section's heading, one of its records, or
@@ -27,12 +31,17 @@ class _Record extends _Row {
   final CatalogueSite site;
 }
 
+class _Lake extends _Row {
+  const _Lake(this.water);
+  final LakeWater water;
+}
+
 class _Cut extends _Row {
   const _Cut();
 }
 
 /// What a search of the whole catalogue found, under a heading per
-/// section: dive sites, then wrecks and reefs.
+/// section: dive sites, then wrecks and reefs, then lakes.
 class CatalogueSearchResults extends ConsumerStatefulWidget {
   const CatalogueSearchResults({
     super.key,
@@ -65,9 +74,26 @@ class _CatalogueSearchResultsState
     if (found == null) {
       return const Center(child: CircularProgressIndicator());
     }
+    // The lakes are in memory, so they are there as soon as the pack is.
+    final lakes = !ref.watch(lakeMapUsableProvider)
+        ? const <LakeWater>[]
+        : ref.watch(
+            lakeCatalogueMatchesProvider((
+              words: widget.words,
+              language: Localizations.localeOf(context).languageCode,
+            )),
+          );
     final rows = <_Row>[
       ..._group(CatalogueSection.sites, found.sites, found.sitesCut),
       ..._group(CatalogueSection.wrecks, found.wrecks, found.wrecksCut),
+      if (lakes.isNotEmpty) ...[
+        _Heading(
+          CatalogueSection.lakes,
+          lakes.length.clamp(0, kCatalogueSearchGroupCap),
+        ),
+        for (final water in lakes.take(kCatalogueSearchGroupCap)) _Lake(water),
+        if (lakes.length > kCatalogueSearchGroupCap) const _Cut(),
+      ],
     ];
     if (rows.isEmpty) {
       return CatalogueBrowserMessage(
@@ -91,6 +117,10 @@ class _CatalogueSearchResultsState
             CatalogueBrowseRecord.fromSite(site),
             owned[site.id],
           ),
+        ),
+        _Lake(:final water) => LakeCatalogueLakeRow(
+          key: ValueKey('lakeCatalogueLake_${water.id}'),
+          water: water,
         ),
         _Cut() => const _CutRow(),
       },
