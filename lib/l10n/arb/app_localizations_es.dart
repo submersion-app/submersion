@@ -44637,6 +44637,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'La capa de mapa de calor está desactivada';
 
   @override
+  String get maps_credits_tooltip => 'Créditos del mapa';
+
+  @override
   String get maps_layers_tooltip => 'Capas del mapa';
 
   @override

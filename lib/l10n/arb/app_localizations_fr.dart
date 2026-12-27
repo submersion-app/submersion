@@ -44728,6 +44728,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get maps_heatMap_overlayOff => 'La carte de chaleur est désactivée';
 
   @override
+  String get maps_credits_tooltip => 'Crédits de la carte';
+
+  @override
   String get maps_layers_tooltip => 'Calques de la carte';
 
   @override

@@ -44520,6 +44520,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get maps_heatMap_overlayOff => 'Heatmap-Overlay ist aus';
 
   @override
+  String get maps_credits_tooltip => 'Kartenquellen';
+
+  @override
   String get maps_layers_tooltip => 'Kartenebenen';
 
   @override

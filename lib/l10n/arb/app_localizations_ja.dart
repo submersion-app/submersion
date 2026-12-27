@@ -42626,6 +42626,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get maps_heatMap_overlayOff => 'ヒートマップのオーバーレイはオフです';
 
   @override
+  String get maps_credits_tooltip => '地図のクレジット';
+
+  @override
   String get maps_layers_tooltip => '地図レイヤー';
 
   @override

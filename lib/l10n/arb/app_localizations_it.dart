@@ -44638,6 +44638,9 @@ class AppLocalizationsIt extends AppLocalizations {
       'Sovrapposizione mappa termica disattivata';
 
   @override
+  String get maps_credits_tooltip => 'Crediti della mappa';
+
+  @override
   String get maps_layers_tooltip => 'Livelli della mappa';
 
   @override

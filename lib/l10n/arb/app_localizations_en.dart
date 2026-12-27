@@ -43898,6 +43898,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get maps_heatMap_overlayOff => 'Heat map overlay is off';
 
   @override
+  String get maps_credits_tooltip => 'Map credits';
+
+  @override
   String get maps_layers_tooltip => 'Map layers';
 
   @override

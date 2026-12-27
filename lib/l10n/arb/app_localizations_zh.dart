@@ -41904,6 +41904,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get maps_heatMap_overlayOff => '热力图叠加层已关闭';
 
   @override
+  String get maps_credits_tooltip => '地图版权信息';
+
+  @override
   String get maps_layers_tooltip => '地图图层';
 
   @override
