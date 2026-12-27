@@ -191,6 +191,9 @@ class _NavTrackSeascapeStandaloneState
         ],
       ),
       body: sceneAsync.when(
+        // The settings rebuild the scene: the view stays, and with it where
+        // the diver looks from.
+        skipLoadingOnReload: true,
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) =>
             Center(child: Text(l10n.navTrack_seascape_trackNoScene)),
