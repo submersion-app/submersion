@@ -206,6 +206,21 @@ void main() {
     });
   }
 
+  // A new item's cards are open editors: the location and service clock
+  // editors work at the rail's narrowest and widest.
+  for (final size in [_wide, const Size(1280, 2400)]) {
+    testWidgets('a new item lays out in two columns at '
+        '${size.width.round()}', (tester) async {
+      await pumpNewGearItemPage(tester, size: size);
+
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getTopLeft(find.text(location).first).dx,
+        greaterThan(cardOf(tester, details).right),
+      );
+    });
+  }
+
   testWidgets('the rail is on the trailing side in a right-to-left locale', (
     tester,
   ) async {

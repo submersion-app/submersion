@@ -137,6 +137,8 @@ Rules:
   alone: with only such cards, the page stays one column and they keep
   their place in the saved order. This is decided from the item and the
   settings at build time, never from what a card loaded.
+- The rail also needs something beside it: with every main column card
+  hidden, the page stays one column and the rail cards keep their place.
 - A new unsaved item, whose sections are a short fixed list, follows the
   same rules.
 - The rail is on the trailing side: right in left-to-right locales, left
@@ -169,8 +171,11 @@ as an ownership duration may wrap to two lines.
 Placement: when the header card is at least 720 px wide the tiles sit to
 the right of the name block, in the same row; narrower, they sit in a
 wrapping row under the name block. The service banner stays last in the
-card. The figures are calculated, so they fade with the rest of the
-calculated content while the page is unlocked for editing.
+card. Beside the name the tiles take at most 60% of the header's width,
+which holds four ordinary figures on one line at the narrowest such header
+and leaves a long name its room. The figures are calculated, so they fade
+with the rest of the calculated content while the page is unlocked for
+editing.
 
 ### Details card
 

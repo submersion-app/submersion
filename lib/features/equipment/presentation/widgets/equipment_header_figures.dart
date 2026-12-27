@@ -46,86 +46,42 @@ class EquipmentHeaderFigures extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final id = equipment.id;
-    final tiles = <Widget>[];
-
-    if (!equipment.isFillCard) {
-      final dives = ref.watch(equipmentDiveCountProvider(id));
-      if (!dives.hasError || dives.hasValue) {
-        final count = dives.value;
-        tiles.add(
-          _FigureTile(
-            key: const ValueKey('equipment-figure-dives'),
-            label: l10n.equipment_detail_divesLabel,
-            value: count == null ? _loading : _count(count),
-            semanticsLabel: l10n.equipment_detail_divesSemanticLabel,
-            semanticsValue: count == null
-                ? null
-                : count == 1
-                ? l10n.equipment_detail_divesCountSingular(count)
-                : l10n.equipment_detail_divesCountPlural(count),
-            onTap: count == null || count <= 0
-                ? null
-                : () => openDiveList(context, ref, DiveFilterState.itemUse(id)),
-          ),
-        );
-      }
-
-      final seconds = ref
-          .watch(equipmentDiveTimeProvider(id))
-          .maybeWhen(data: (value) => value, orElse: () => 0);
-      if (seconds > 0) {
-        tiles.add(
-          _FigureTile(
-            key: const ValueKey('equipment-figure-diveTime'),
-            label: l10n.equipment_detail_diveTimeLabel,
-            // The Exposure card's hours format, so ordinary gear reads the
-            // same in both.
-            value: l10n.equipmentCondition_exposure_hours(
-              formatFixedForDisplay(seconds / Duration.secondsPerHour, 1),
-            ),
-          ),
-        );
-      }
-
-      // The count follows the trip filter, so every dive write reloads it:
-      // the tile keeps its figure meanwhile.
-      final trips = ref.watch(equipmentTripCountProvider(id));
-      if (!trips.hasError || trips.hasValue) {
-        final count = trips.value;
-        tiles.add(
-          _FigureTile(
-            key: const ValueKey('equipment-figure-trips'),
-            label: l10n.equipment_detail_tripsLabel,
-            value: count == null ? _loading : _count(count),
-            semanticsLabel: l10n.equipment_detail_tripsSemanticLabel,
-            semanticsValue: count == null
-                ? null
-                : count == 1
-                ? l10n.equipment_detail_tripsCountSingular(count)
-                : l10n.equipment_detail_tripsCountPlural(count),
-            onTap: count == null || count <= 0
-                ? null
-                : () => openTripList(
-                    context,
-                    ref,
-                    TripFilterState(equipmentId: id),
-                  ),
-          ),
-        );
-      }
-    }
-
-    // Null for gear the diver does not own (#3326) and without a purchase
-    // date.
-    if (equipment.ownershipDuration case final owned?) {
-      tiles.add(
+    final tiles = [
+      if (!equipment.isFillCard) ...[
+        ?_countTile(
+          key: const ValueKey('equipment-figure-dives'),
+          read: ref.watch(equipmentDiveCountProvider(id)),
+          label: l10n.equipment_detail_divesLabel,
+          semanticsLabel: l10n.equipment_detail_divesSemanticLabel,
+          inWords: (count) => count == 1
+              ? l10n.equipment_detail_divesCountSingular(count)
+              : l10n.equipment_detail_divesCountPlural(count),
+          open: () => openDiveList(context, ref, DiveFilterState.itemUse(id)),
+        ),
+        ?_diveTimeTile(context, ref),
+        // The count follows the trip filter, so every dive write reloads
+        // it: the tile keeps its figure meanwhile.
+        ?_countTile(
+          key: const ValueKey('equipment-figure-trips'),
+          read: ref.watch(equipmentTripCountProvider(id)),
+          label: l10n.equipment_detail_tripsLabel,
+          semanticsLabel: l10n.equipment_detail_tripsSemanticLabel,
+          inWords: (count) => count == 1
+              ? l10n.equipment_detail_tripsCountSingular(count)
+              : l10n.equipment_detail_tripsCountPlural(count),
+          open: () =>
+              openTripList(context, ref, TripFilterState(equipmentId: id)),
+        ),
+      ],
+      // Null for gear the diver does not own (#3326) and without a purchase
+      // date.
+      if (equipment.ownershipDuration case final owned?)
         _FigureTile(
           key: const ValueKey('equipment-figure-ownedFor'),
           label: l10n.equipment_detail_ownedForLabel,
           value: equipmentOwnedForText(l10n, owned),
         ),
-      );
-    }
+    ];
 
     if (tiles.isEmpty) return const SizedBox.shrink();
     final wrap = Wrap(
@@ -134,6 +90,46 @@ class EquipmentHeaderFigures extends ConsumerWidget {
       children: tiles,
     );
     return Padding(padding: padding, child: frame?.call(wrap) ?? wrap);
+  }
+
+  /// A count that opens the list it counts when it is above zero: dots
+  /// while it is first read, and no tile for a read that failed with
+  /// nothing to show.
+  Widget? _countTile({
+    required Key key,
+    required AsyncValue<int> read,
+    required String label,
+    required String semanticsLabel,
+    required String Function(int count) inWords,
+    required VoidCallback open,
+  }) {
+    if (read.hasError && !read.hasValue) return null;
+    final count = read.value;
+    return _FigureTile(
+      key: key,
+      label: label,
+      value: count == null ? _loading : _count(count),
+      semanticsLabel: semanticsLabel,
+      semanticsValue: count == null ? null : inWords(count),
+      onTap: count == null || count <= 0 ? null : open,
+    );
+  }
+
+  /// The time of the dives the Dives tile counts, once there is any.
+  Widget? _diveTimeTile(BuildContext context, WidgetRef ref) {
+    final seconds = ref
+        .watch(equipmentDiveTimeProvider(equipment.id))
+        .maybeWhen(data: (value) => value, orElse: () => 0);
+    if (seconds <= 0) return null;
+    return _FigureTile(
+      key: const ValueKey('equipment-figure-diveTime'),
+      label: context.l10n.equipment_detail_diveTimeLabel,
+      // The Exposure card's hours format, so ordinary gear reads the same
+      // in both.
+      value: context.l10n.equipmentCondition_exposure_hours(
+        formatFixedForDisplay(seconds / Duration.secondsPerHour, 1),
+      ),
+    );
   }
 
   /// A count with the locale's grouping: 15,000 dives.
