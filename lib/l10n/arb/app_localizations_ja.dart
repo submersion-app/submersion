@@ -45132,6 +45132,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dive3d_seascape_overlay_paths => 'ダイブの経路';
 
   @override
+  String get dive3d_overlayBar_hide => '表示切り替えボタンを隠す';
+
+  @override
+  String get dive3d_overlayBar_show => '表示切り替えボタンを表示';
+
+  @override
   String get dive3d_seascape_overlay_contours => '等深線';
 
   @override
@@ -45148,6 +45154,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dive3d_seascape_appearance => '地形の外観';
+
+  @override
+  String get dive3d_seascape_viewSettings => '3Dビューの設定';
+
+  @override
+  String get dive3d_seascape_controls_help =>
+      '1本指でビューを回転、ピンチでズーム、2本指でドラッグします。マウスでは左ボタンで回転、ホイールでズームし、トラックパッドでは2本指でドラッグします。';
 
   @override
   String get dive3d_seascape_chartView => 'チャート表示';
@@ -74064,9 +74077,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get lakeMap_action_openFull => '3D湖沼マップで開く';
-
-  @override
   String lakeMap_offline_outdated(String size) {
     return '古いオフラインコピー · 更新: $size';
   }
@@ -74090,6 +74100,73 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get lakeMap_action_sites => 'ダイビングサイトへ移動';
+
+  @override
+  String lakeMap_spot_aboveWater(String height) {
+    return '水面から$height上';
+  }
+
+  @override
+  String get lakeMap_spot_close => '水深表示を閉じる';
+
+  @override
+  String get lakeMap_measure_fromHere => 'ここから測定';
+
+  @override
+  String get lakeMap_measure_first => '地形をタップして最初の点を設定';
+
+  @override
+  String get lakeMap_measure_next => '地形をタップして次の点を設定';
+
+  @override
+  String lakeMap_measure_deepest(String depth) {
+    return '最大水深: $depth';
+  }
+
+  @override
+  String get lakeMap_measure_undo => '最後の点を削除';
+
+  @override
+  String lakeMap_measure_removePoint(int number) {
+    return '点 $number を削除';
+  }
+
+  @override
+  String get lakeMap_measure_clear => 'すべての点を削除';
+
+  @override
+  String get lakeMap_measure_section => '水深断面図';
+
+  @override
+  String get lakeMap_measure_showSection => '断面図を表示';
+
+  @override
+  String get lakeMap_measure_hideSection => '断面図を隠す';
+
+  @override
+  String lakeMap_measure_level(String distance) {
+    return '水平距離: $distance';
+  }
+
+  @override
+  String lakeMap_measure_bed(String distance) {
+    return '水底に沿った距離: $distance';
+  }
+
+  @override
+  String lakeMap_measure_straight(String distance) {
+    return '直線距離: $distance';
+  }
+
+  @override
+  String lakeMap_measure_difference(String depth) {
+    return '水深差: $depth';
+  }
+
+  @override
+  String lakeMap_measure_sectionBed(String distance, String bed) {
+    return '$distance（水底沿い $bed）';
+  }
 
   @override
   String get lakeMap_sources_title => 'データソース';

@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/dive_3d/presentation/widgets/terrain_controls_section.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
@@ -15,7 +16,6 @@ import 'package:submersion/features/lake_map/presentation/providers/lake_list_fo
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_button.dart';
-import 'package:submersion/features/lake_map/presentation/widgets/lake_map_controls_sheet.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_legend.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_site_marker.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -159,14 +159,16 @@ void main() {
     expect(find.text('© Imagery Co'), findsOneWidget);
   });
 
-  testWidgets('the controls sheet stores a reversed direction', (tester) async {
+  testWidgets('the controls section stores a reversed direction', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     await tester.pumpWidget(
       testApp(
         locale: english,
         overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
-        child: const LakeMapControlsSheet(),
+        child: const TerrainControlsSection(lakeRenderer: true),
       ),
     );
     await tester.tap(find.byKey(const ValueKey('lakeMapInvertGrab')));

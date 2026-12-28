@@ -71,6 +71,20 @@ class LakePathLayer {
     }
   }
 
+  /// How far above their place the lines are drawn. Seen straight from above
+  /// that moves nothing on screen, but no ground hides them.
+  double get lift => _lift;
+  double _lift = 0;
+  set lift(double value) {
+    if (value == _lift) return;
+    _lift = value;
+    for (final (node, _) in _lines) {
+      node.localTransform = _lifted;
+    }
+  }
+
+  vm.Matrix4 get _lifted => vm.Matrix4.translationValues(0, _lift, 0);
+
   (Node, PolylineGeometry)? _line(LakeOverlayPath path) {
     final all = <vm.Vector3>[];
     for (final p in path.points) {
@@ -101,7 +115,8 @@ class LakePathLayer {
     );
     final material = UnlitMaterial()..vertexColorWeight = 1;
     final node = Node(name: 'path_${path.id}', mesh: Mesh(geometry, material))
-      ..visible = _visible;
+      ..visible = _visible
+      ..localTransform = _lifted;
     scene.add(node);
     return (node, geometry);
   }

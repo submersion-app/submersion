@@ -238,7 +238,7 @@ final siteSeascapeProvider = FutureProvider.autoDispose
       // levels, ramp colors, wall threshold), so the scene rebuilds when the
       // diver changes either.
       final appearance = ref.watch(
-        settingsProvider.select((s) => s.seascapeAppearance),
+        settingsProvider.select((s) => s.seascapeAppearance.forGeometry),
       );
       final depthUnit = ref.watch(settingsProvider.select((s) => s.depthUnit));
 
@@ -497,7 +497,7 @@ final siteSeascapePatchLayerProvider = FutureProvider.autoDispose
       if (patchGrid == null) return null;
 
       final appearance = ref.watch(
-        settingsProvider.select((s) => s.seascapeAppearance),
+        settingsProvider.select((s) => s.seascapeAppearance.forGeometry),
       );
       final depthUnit = ref.watch(settingsProvider.select((s) => s.depthUnit));
       // Carries the base scene's own vertical exaggeration (see #2141 and
@@ -557,6 +557,10 @@ typedef SiteActivePathOverlayRequest = ({
   bool isolatePaths,
 });
 
+/// One dive's or route's path, whatever it is drawn over: [pathId] is a dive
+/// or a route, as [source] says.
+typedef ActivePathRef = ({String pathId, PathOverlaySource source});
+
 /// The one dive's or route's own path and where it starts, plus whether the
 /// dive has a linked route to switch to: the part of the played-back path
 /// that does not depend on how a renderer projects it. Shared by
@@ -569,7 +573,7 @@ typedef SiteActivePathOverlayRequest = ({
 final siteActivePathSourceProvider = FutureProvider.autoDispose
     .family<
       ({ReckonedPath path, GeoPoint? anchorPoint, bool hasLinkedRoute})?,
-      SiteActivePathOverlayRequest
+      ActivePathRef
     >((ref, request) async {
       ReckonedPath? path;
       GeoPoint? anchorPoint;
@@ -619,6 +623,21 @@ final siteActivePathSourceProvider = FutureProvider.autoDispose
       );
     });
 
+/// Where a dive without a site to place it at starts (issue #6203): the
+/// start of the path shown, which is the linked route's own while that is
+/// drawn, and the dive's GPS entry otherwise. Null without either.
+final divePositionProvider = FutureProvider.autoDispose
+    .family<GeoPoint?, String>((ref, diveId) async {
+      final path = await ref.watch(spatialReckonedPathProvider(diveId).future);
+      if (path?.provenance == PathProvenance.measured) {
+        final route = await ref.watch(
+          primaryNavTrackForDiveProvider(diveId).future,
+        );
+        if (route?.anchor case final start?) return start;
+      }
+      return (await ref.watch(diveProvider(diveId).future))?.entryLocation;
+    });
+
 /// The one dive's or route's path that `SiteTerrainPane` is playing back on
 /// top of the site scene, placed with the SAME projection as the site's own
 /// terrain (reconstructed from [SiteSeascapeReady.axisInputs], exactly how
@@ -648,7 +667,10 @@ final siteActivePathOverlayProvider = FutureProvider.autoDispose
       if (center == null) return null;
 
       final source = await ref.watch(
-        siteActivePathSourceProvider(request).future,
+        siteActivePathSourceProvider((
+          pathId: request.pathId,
+          source: request.source,
+        )).future,
       );
       if (source == null) return null;
 

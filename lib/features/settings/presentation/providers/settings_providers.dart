@@ -3858,6 +3858,15 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
   Future<void> setSeascapeAppearance(SeascapeAppearance appearance) =>
       _update((s) => s.copyWith(seascapeAppearance: appearance));
 
+  /// Changes one part of the seascape appearance. [change] runs on the
+  /// diver's loaded settings, so a tap while they still load cannot write
+  /// the previous diver's appearance over them.
+  Future<void> updateSeascapeAppearance(
+    SeascapeAppearance Function(SeascapeAppearance current) change,
+  ) => _update(
+    (s) => s.copyWith(seascapeAppearance: change(s.seascapeAppearance)),
+  );
+
   /// Sets or clears this site's manual vertical-exaggeration override
   /// (issue #2141 follow-up). [factor] null removes the entry, reverting
   /// the site to the automatically computed value.

@@ -12,6 +12,7 @@ import 'package:submersion/features/dive_3d/domain/scene_geometry_service.dart';
 import 'package:submersion/features/dive_3d/domain/tissue/subsurface_tissue_builder.dart';
 import 'package:submersion/features/dive_3d/domain/tissue/tissue_surface_picker.dart';
 import 'package:submersion/features/dive_3d/domain/geometry/dive_axes.dart';
+import 'package:submersion/features/dive_3d/domain/viewport_drag.dart';
 import 'package:submersion/features/dive_3d/presentation/renderer/camera_pose.dart';
 import 'package:submersion/features/dive_3d/presentation/renderer/hover_picker.dart';
 import 'package:submersion/features/dive_3d/presentation/renderer/preview_painter.dart';
@@ -81,6 +82,7 @@ void main() {
     SceneChromeMode chromeMode = SceneChromeMode.none,
     bool showPosePresets = false,
     ValueChanged<double>? onZoomSettled,
+    ViewportDrag drag = const ViewportDrag(),
   }) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -99,6 +101,7 @@ void main() {
             chromeMode: chromeMode,
             showPosePresets: showPosePresets,
             onZoomSettled: onZoomSettled,
+            drag: drag,
           ),
         ),
       ),
@@ -277,6 +280,86 @@ void main() {
   // Issue #1188: on a touchscreen there are no pan/zoom pointers at all, so
   // the trackpad path below can never fire. Two fingers must pinch-zoom and
   // pan, while one finger keeps orbiting.
+  for (final (drag, yaw, pitch) in const [
+    (ViewportDrag(reverseX: true), -1, 1),
+    (ViewportDrag(reverseY: true), 1, -1),
+    (ViewportDrag(reversePan: true), 1, 1),
+  ]) {
+    testWidgets('a reversed direction turns the other way alone: $yaw $pitch', (
+      tester,
+    ) async {
+      await pumpViewport(tester, scene: buildScene(), drag: drag);
+      await tester.drag(
+        find.byType(Dive3dInteractiveViewport),
+        const Offset(50, 25),
+      );
+      await tester.pump(const Duration(milliseconds: 500));
+      final painter = scenePainterOf(tester);
+      expect((painter.yawDegrees + 32).sign, yaw);
+      expect((painter.pitchDegrees - 22).sign, pitch);
+    });
+  }
+
+  testWidgets('reversed panning mirrors the touch, chart and trackpad pan', (
+    tester,
+  ) async {
+    Offset pan() {
+      final t = tester
+          .widget<Transform>(find.byKey(const ValueKey('dive3dViewportPan')))
+          .transform
+          .getTranslation();
+      return Offset(t.x, t.y);
+    }
+
+    const reversed = ViewportDrag(reversePan: true);
+    final viewport = find.byType(Dive3dInteractiveViewport);
+    Future<Offset> twoFingers(ViewportDrag drag) async {
+      await pumpViewport(tester, scene: buildScene(), drag: drag);
+      final center = tester.getCenter(viewport);
+      final f1 = await tester.startGesture(center - const Offset(20, 0));
+      final f2 = await tester.startGesture(center + const Offset(20, 0));
+      for (var i = 0; i < 3; i++) {
+        await f1.moveBy(const Offset(10, 6));
+        await f2.moveBy(const Offset(10, 6));
+        await tester.pump();
+      }
+      await f1.up();
+      await f2.up();
+      await tester.pump(const Duration(milliseconds: 500));
+      final result = pan();
+      await tester.pumpWidget(const SizedBox.shrink());
+      return result;
+    }
+
+    final follows = await twoFingers(const ViewportDrag());
+    final mirrored = await twoFingers(reversed);
+    expect(follows.dx, greaterThan(0));
+    expect(follows.dy, greaterThan(0));
+    expect(mirrored.dx, lessThan(0));
+    expect(mirrored.dy, lessThan(0));
+
+    await pumpViewport(tester, scene: buildScene(), drag: reversed);
+    final center = tester.getCenter(viewport);
+    final g = await tester.createGesture(kind: PointerDeviceKind.trackpad);
+    await g.panZoomStart(center);
+    await g.panZoomUpdate(center, pan: const Offset(40, 20));
+    await tester.pump();
+    expect(pan(), const Offset(-40, -20));
+    await g.panZoomEnd();
+    await tester.pumpWidget(const SizedBox.shrink());
+
+    await pumpViewport(
+      tester,
+      scene: buildScene(),
+      chartMode: true,
+      drag: reversed,
+    );
+    await tester.drag(viewport, const Offset(60, 40));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(pan().dx, lessThan(0));
+    expect(pan().dy, lessThan(0));
+  });
+
   testWidgets('two-finger pinch zooms about the focal point', (tester) async {
     await pumpViewport(tester, scene: buildScene());
     expect(scenePainterOf(tester).zoom, 1.0);
