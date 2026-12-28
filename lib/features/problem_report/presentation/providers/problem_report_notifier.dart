@@ -62,6 +62,14 @@ class ProblemReportState {
   /// because a browser's Back button ends the page that knew it.
   final SendTarget target;
 
+  /// The reports that got no answer, so that nobody knows whether they are
+  /// public. The draft is one of them after such a send, but not during the
+  /// next: that one may still be answered.
+  List<UnsettledReport> get unanswered => [
+    if (phase != SendPhase.sending) ?data.draft?.unanswered,
+    ...data.unsettled,
+  ];
+
   /// The same phase with other [data] or another outcome of saving it.
   ProblemReportState copyWith({ProblemReportData? data, bool? saveFailed}) =>
       ProblemReportState(
@@ -287,16 +295,18 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
   /// report 30 days after its issue is closed, so a sent one it no longer
   /// knows counts as closed.
   ///
-  /// An unsettled one it does not know stays as it is, because the relay may
-  /// still be publishing it. The diver can [remove] it.
+  /// An unanswered one it does not know stays as it is, because the relay may
+  /// still be publishing it. The diver can [remove] it, or [discard] it with
+  /// its draft.
   Future<bool> refreshStatuses() async {
-    final ProblemReportData(:sent, :unsettled) = state.requireValue.data;
-    if (sent.isEmpty && unsettled.isEmpty) return true;
+    final sent = state.requireValue.data.sent;
+    final unanswered = state.requireValue.unanswered;
+    if (sent.isEmpty && unanswered.isEmpty) return true;
     final Map<String, SentReportState> known;
     try {
       known = await ref.read(reportRelayClientProvider).status([
         for (final report in sent) report.token,
-        for (final report in unsettled) report.token,
+        for (final report in unanswered) report.token,
       ]);
     } on RelayException {
       return false;
@@ -314,7 +324,7 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
           report.copyWith(state: states[report.token]),
       ]);
     }
-    for (final report in unsettled) {
+    for (final report in unanswered) {
       final reportState = known[report.token];
       if (reportState == null) continue;
       if (!await _settle(report, reportState)) return false;
@@ -322,39 +332,32 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
     return true;
   }
 
-  /// Lists [report], which turned out to be public. False when the relay could
+  /// Lists [asked], which turned out to be public. False when the relay could
   /// not be asked where.
   Future<bool> _settle(
-    UnsettledReport report,
+    UnsettledReport asked,
     SentReportState reportState,
   ) async {
     final SendPublished? found;
     try {
       if (!ref.mounted) return false;
-      found = await ref.read(reportRelayClientProvider).find(report.token);
+      found = await ref.read(reportRelayClientProvider).find(asked.token);
     } on RelayException {
       return false;
     }
     if (!ref.mounted) return false;
     final current = state.requireValue;
-    final data = current.data;
-    // The diver may have removed it meanwhile.
-    final isPending = data.unsettled.any((r) => r.reportId == report.reportId);
-    if (found == null || !isPending) return true;
+    // The diver may have removed it meanwhile, or be sending it again.
+    final report = current.unanswered
+        .where((report) => report.reportId == asked.reportId)
+        .firstOrNull;
+    if (found == null || report == null) return true;
+    final (:data, entry: _) = _withPublished(report, found, reportState);
     state = AsyncData(
-      current.copyWith(
-        data: data.copyWith(
-          sent: [
-            if (!data.sent.any((r) => r.reportId == report.reportId))
-              _sentReport(report, found).copyWith(state: reportState),
-            ...data.sent,
-          ],
-          unsettled: [
-            for (final other in data.unsettled)
-              if (other.reportId != report.reportId) other,
-          ],
-        ),
-      ),
+      current.data.draft?.reportId == report.reportId
+          // An error or a choice left by its last send is settled as well.
+          ? ProblemReportState(data: data, saveFailed: current.saveFailed)
+          : current.copyWith(data: data),
     );
     await flush();
     return true;
@@ -408,44 +411,70 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
     return isSaved ? RemoveResult.removed : RemoveResult.notSaved;
   }
 
-  /// Records what became public. That is the text of one of [sends], or one
-  /// that another browser tab sent. If [draft] says something else by now, it
-  /// stays as a report of its own.
+  /// The data once [report] is known to be public, and its entry in the list.
+  /// What became public is the text of one of its sends, or one that another
+  /// browser tab sent. If the draft says something else by now, it stays as a
+  /// report of its own.
   ///
   /// The report is listed already if that other tab sent it before this one
   /// loaded the list. Its entry then stays: it has the title that is public.
+  ({ProblemReportData data, SentReport entry}) _withPublished(
+    UnsettledReport report,
+    SendPublished result, [
+    SentReportState reportState = SentReportState.open,
+  ]) {
+    final data = state.requireValue.data;
+    final listed = data.sent
+        .where((other) => other.reportId == report.reportId)
+        .firstOrNull;
+    final entry =
+        listed ?? _sentReport(report, result).copyWith(state: reportState);
+    final text = report.sends
+        .where((send) => send.textHash == result.textHash)
+        .firstOrNull;
+    final draft = data.draft;
+    final ProblemReportDraft? left;
+    if (draft == null || draft.reportId != report.reportId) {
+      left = draft;
+    } else {
+      left = text?.fingerprint == draftFingerprint(draft)
+          ? null
+          : draft.asNewReport();
+    }
+    return (
+      data: data
+          .withDraft(left)
+          .copyWith(
+            sent: [if (listed == null) entry, ...data.sent],
+            unsettled: [
+              for (final other in data.unsettled)
+                if (other.reportId != report.reportId) other,
+            ],
+          ),
+      entry: entry,
+    );
+  }
+
+  /// Ends a send of [draft] whose report is public.
   Future<void> _published(
     ProblemReportDraft draft,
     SendPublished result,
     List<UnconfirmedSend> sends,
   ) {
-    final fingerprint = draftFingerprint(draft);
-    final sent = sends
-        .where((send) => send.textHash == result.textHash)
-        .firstOrNull;
-    final isCurrent = sent?.fingerprint == fingerprint;
-    final data = state.requireValue.data;
-    final listed = data.sent
-        .where((report) => report.reportId == draft.reportId)
-        .firstOrNull;
-    final report =
-        listed ??
-        _sentReport(
-          UnsettledReport(
-            reportId: draft.reportId,
-            token: draft.token,
-            sends: sends,
-          ),
-          result,
-        );
+    final (:data, :entry) = _withPublished(
+      UnsettledReport(
+        reportId: draft.reportId,
+        token: draft.token,
+        sends: sends,
+      ),
+      result,
+    );
     state = AsyncData(
       ProblemReportState(
-        data: data
-            .withDraft(isCurrent ? null : draft.asNewReport())
-            .copyWith(sent: [if (listed == null) report, ...data.sent]),
+        data: data,
         saveFailed: state.requireValue.saveFailed,
         phase: SendPhase.published,
-        published: report,
+        published: entry,
       ),
     );
     return flush();

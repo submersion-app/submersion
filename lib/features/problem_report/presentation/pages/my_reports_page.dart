@@ -1,14 +1,15 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
-import 'package:submersion/features/problem_report/data/problem_report_store.dart';
 import 'package:submersion/features/problem_report/domain/problem_report_draft.dart';
 import 'package:submersion/features/problem_report/domain/sent_report.dart';
 import 'package:submersion/features/problem_report/presentation/problem_report_links.dart';
+import 'package:submersion/features/problem_report/presentation/problem_report_paths.dart';
 import 'package:submersion/features/problem_report/presentation/providers/problem_report_notifier.dart';
 import 'package:submersion/features/problem_report/presentation/providers/problem_report_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -98,13 +99,19 @@ class _MyReportsPageState extends ConsumerState<MyReportsPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final data = ref.watch(problemReportNotifierProvider).value?.data;
+    final state = ref.watch(problemReportNotifierProvider).value;
+    final sent = state?.data.sent ?? const [];
+    final unanswered = state?.unanswered ?? const [];
     final units = ref.watch(unitFormatterProvider);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.problemReport_myReports)),
-      body: switch (data) {
+      body: switch (state) {
         null => const Center(child: CircularProgressIndicator()),
-        ProblemReportData(sent: [], unsettled: []) => Center(
+        // One on its way is listed once its answer is in.
+        ProblemReportState(phase: SendPhase.sending)
+            when sent.isEmpty && unanswered.isEmpty =>
+          const Center(child: CircularProgressIndicator()),
+        _ when sent.isEmpty && unanswered.isEmpty => Center(
           child: Padding(
             padding: const EdgeInsets.all(Spacing.s24),
             child: Text(
@@ -113,7 +120,7 @@ class _MyReportsPageState extends ConsumerState<MyReportsPage> {
             ),
           ),
         ),
-        ProblemReportData(:final sent, :final unsettled) => Column(
+        ProblemReportState(:final data) => Column(
           children: [
             if (_stale)
               Padding(
@@ -128,10 +135,14 @@ class _MyReportsPageState extends ConsumerState<MyReportsPage> {
               ),
             Expanded(
               child: ListView.builder(
-                itemCount: unsettled.length + sent.length,
-                itemBuilder: (context, index) => index < unsettled.length
-                    ? _unsettledTile(unsettled[index])
-                    : _sentTile(sent[index - unsettled.length], units),
+                itemCount: unanswered.length + sent.length,
+                itemBuilder: (context, index) => index < unanswered.length
+                    ? _unansweredTile(
+                        unanswered[index],
+                        isDraft:
+                            unanswered[index].reportId == data.draft?.reportId,
+                      )
+                    : _sentTile(sent[index - unanswered.length], units),
               ),
             ),
           ],
@@ -140,17 +151,28 @@ class _MyReportsPageState extends ConsumerState<MyReportsPage> {
     );
   }
 
-  /// Has no link: nobody knows yet whether there is an issue.
-  Widget _unsettledTile(UnsettledReport report) => ListTile(
-    title: _title(report.title),
-    subtitle: const _UnconfirmedNote(),
-    trailing: _removeButton(
-      report.reportId,
-      warning: context.l10n.problemReport_removeUnconfirmedBody(
-        privacyContactEmail,
-      ),
-    ),
-  );
+  /// Has no link: nobody knows yet whether there is an issue. One that is
+  /// still a draft leads to the form, which can send it again or discard it.
+  Widget _unansweredTile(UnsettledReport report, {required bool isDraft}) {
+    void openForm() => unawaited(context.push(ProblemReportPaths.form));
+    return ListTile(
+      title: _title(report.title),
+      subtitle: const _UnconfirmedNote(),
+      trailing: isDraft
+          ? IconButton(
+              icon: const Icon(Icons.edit_outlined),
+              tooltip: context.l10n.common_action_edit,
+              onPressed: openForm,
+            )
+          : _removeButton(
+              report.reportId,
+              warning: context.l10n.problemReport_removeUnconfirmedBody(
+                privacyContactEmail,
+              ),
+            ),
+      onTap: isDraft ? openForm : null,
+    );
+  }
 
   Widget _sentTile(SentReport report, UnitFormatter units) => ListTile(
     title: _title(report.title),

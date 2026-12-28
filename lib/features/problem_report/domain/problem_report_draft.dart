@@ -45,8 +45,8 @@ List<Map<String, dynamic>> _sendsToJson(List<UnconfirmedSend> sends) => [
     },
 ];
 
-/// What is left of a draft that gave way to another one while a send of it was
-/// unconfirmed. If that send did arrive, only this can find the report.
+/// A report that got no answer. If one of its sends did arrive, only this can
+/// find it, also once its draft has given way to another one.
 class UnsettledReport {
   const UnsettledReport({
     required this.reportId,
@@ -87,6 +87,7 @@ class ProblemReportDraft {
   const ProblemReportDraft({
     required this.reportId,
     required this.token,
+    String? draftId,
     this.kind = ReportKind.bug,
     this.title = '',
     this.description = '',
@@ -94,7 +95,7 @@ class ProblemReportDraft {
     this.expected = '',
     this.githubUsername = '',
     this.unconfirmed = const [],
-  });
+  }) : draftId = draftId ?? reportId;
 
   factory ProblemReportDraft.create({Random? random}) {
     final source = random ?? Random.secure();
@@ -111,6 +112,7 @@ class ProblemReportDraft {
       ProblemReportDraft(
         reportId: json['reportId'] as String,
         token: json['token'] as String,
+        draftId: json['draftId'] as String?,
         kind: ReportKind.values.byName(json['kind'] as String),
         title: json['title'] as String,
         description: json['description'] as String,
@@ -125,6 +127,10 @@ class ProblemReportDraft {
   /// Proves to the relay that a status or delete request comes from the
   /// device that sent the report.
   final String token;
+
+  /// Which draft this is on this device. It stays when the text goes on under
+  /// a new [reportId], so that another browser tab still knows the draft.
+  final String draftId;
   final ReportKind kind;
   final String title;
   final String description;
@@ -155,6 +161,7 @@ class ProblemReportDraft {
   }) => ProblemReportDraft(
     reportId: reportId,
     token: token,
+    draftId: draftId,
     kind: kind ?? this.kind,
     title: title ?? this.title,
     description: description ?? this.description,
@@ -177,6 +184,11 @@ class ProblemReportDraft {
     return _with(reportId: fresh.reportId, token: fresh.token);
   }
 
+  /// The report as it stands without an answer; null while none is missing.
+  UnsettledReport? get unanswered => unconfirmed.isEmpty
+      ? null
+      : UnsettledReport(reportId: reportId, token: token, sends: unconfirmed);
+
   /// Whether [other] holds the same words in the same fields.
   bool hasSameText(ProblemReportDraft other) =>
       kind == other.kind &&
@@ -193,6 +205,7 @@ class ProblemReportDraft {
   }) => ProblemReportDraft(
     reportId: reportId,
     token: token,
+    draftId: draftId,
     kind: kind,
     title: title,
     description: description,
@@ -205,6 +218,7 @@ class ProblemReportDraft {
   Map<String, dynamic> toJson() => {
     'reportId': reportId,
     'token': token,
+    'draftId': draftId,
     'kind': kind.name,
     'title': title,
     'description': description,

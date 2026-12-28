@@ -66,7 +66,6 @@ class ProblemReportData {
       ...before.keys,
       for (final report in stored.sent) report.reportId,
     };
-    final draft = _rebasedDraft(stored.draft, from.draft);
     final pending = _rebasedPending(stored, from);
     final merged = List<SentReport>.unmodifiable([
       for (final report in sent)
@@ -78,6 +77,9 @@ class ProblemReportData {
           identical(mine, before[report.reportId]) ? report : mine,
     ]);
     final settled = {for (final report in merged) report.reportId};
+    var draft = _rebasedDraft(stored.draft, from.draft);
+    // Its report is public, so what was written since is another one.
+    if (settled.contains(draft?.reportId)) draft = draft?.asNewReport();
     return ProblemReportData(
       installationId: stored.installationId,
       draft: draft?.withUnconfirmed(pending[draft.reportId]?.sends ?? const []),
@@ -94,13 +96,8 @@ class ProblemReportData {
   /// The unconfirmed sends by report ID, whether or not the draft is still
   /// there.
   Map<String, UnsettledReport> get _pending => {
-    for (final report in unsettled) report.reportId: report,
-    if (draft case final draft? when draft.unconfirmed.isNotEmpty)
-      draft.reportId: UnsettledReport(
-        reportId: draft.reportId,
-        token: draft.token,
-        sends: draft.unconfirmed,
-      ),
+    for (final report in [...unsettled, ?draft?.unanswered])
+      report.reportId: report,
   };
 
   /// [_pending] with what was noted and settled on both sides. It is merged
@@ -150,7 +147,8 @@ class ProblemReportData {
   ///
   /// A send changes the draft without editing it: it notes what is on its way
   /// and ends the draft once that is public. Neither may cost the text another
-  /// tab wrote meanwhile. [_rebasedPending] sees to the notes.
+  /// tab wrote meanwhile, which then goes on under a new report ID.
+  /// [_rebasedPending] sees to the notes.
   ProblemReportDraft? _rebasedDraft(
     ProblemReportDraft? stored,
     ProblemReportDraft? from,
@@ -158,13 +156,13 @@ class ProblemReportData {
     final draft = this.draft;
     if (identical(draft, from)) return stored;
     if (stored == null || from == null) return draft ?? stored;
-    if (stored.reportId != from.reportId) {
+    if (stored.draftId != from.draftId) {
       return draft == null || draft.hasSameText(from) ? stored : draft;
     }
     if (sent.any((report) => report.reportId == from.reportId)) {
-      return stored.hasSameText(from) ? draft : stored.asNewReport();
+      return stored.hasSameText(from) ? draft : stored;
     }
-    if (draft == null || draft.reportId != from.reportId) return draft;
+    if (draft == null || draft.draftId != from.draftId) return draft;
     return draft.hasSameText(from) ? stored : draft;
   }
 

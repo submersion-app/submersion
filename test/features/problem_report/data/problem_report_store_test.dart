@@ -329,6 +329,49 @@ void main() {
       expect((await open().load()).draft?.title, 'Next');
     });
 
+    group('when the draft was published there and edited here', () {
+      setUp(() async {
+        await here.save(start.withDraft(edited));
+        await there.save(
+          theirs
+              .withDraft(null)
+              .copyWith(sent: [publishedDraft, ...theirs.sent]),
+        );
+        final back = await open().load();
+        expect(back.draft?.title, 'Edited here');
+        expect(back.draft?.reportId, isNot(draft.reportId));
+      });
+
+      // The text goes on under a report ID that this tab does not know.
+      test('discarding the edit forgets it', () async {
+        await here.save(start.withDraft(null));
+
+        final back = await open().load();
+        expect(back.draft, isNull);
+        expect(back.sent.first.reportId, draft.reportId);
+      });
+
+      test('a new draft begun there outlives the discard', () async {
+        final next = ProblemReportDraft.create().copyWith(title: 'Next');
+        await there.save((await there.load()).withDraft(next));
+
+        await here.save(start.withDraft(null));
+
+        expect((await open().load()).draft?.title, 'Next');
+      });
+
+      test('a later edit does not take the published ID back', () async {
+        await here.save(
+          start.withDraft(edited.copyWith(title: 'Edited again')),
+        );
+
+        final back = await open().load();
+        expect(back.draft?.title, 'Edited again');
+        expect(back.draft?.reportId, isNot(draft.reportId));
+        expect(back.sent.first.reportId, draft.reportId);
+      });
+    });
+
     group('while a send is under way here', () {
       const pending = (title: 'Draft', fingerprint: 'abc', textHash: 'def');
       const theirPending = (title: 'x', fingerprint: 'x', textHash: 'x');

@@ -128,12 +128,12 @@ The confirmation shows the issue link with Open and Copy. "My reports" lists
 title, date, issue number and Open/Closed, newest first, stored on the device
 with each report's token. Opening the list refreshes the status in one request;
 offline it shows the last known status, and a report the relay no longer knows
-counts as Closed. A report whose answer was lost and whose draft gave way to
-another tab's comes first, as "Not confirmed", until the relay knows it.
-"Remove" (with confirmation) deletes the
-entry and its token at once. It says the public issue stays, with the contact
-address for removing its text, and that the relay keeps the link between issue
-and installation for up to 30 more days to stop abuse.
+counts as Closed. A report whose answer was lost comes first, as "Not
+confirmed", until the relay knows it; nothing is sent to find out. While its
+draft is still there, the entry opens the form. "Remove" (with confirmation)
+deletes the entry and its token at once. It says the public issue stays, with
+the contact address for removing its text, and that the relay keeps the link
+between issue and installation for up to 30 more days to stop abuse.
 
 ### Version and OS
 

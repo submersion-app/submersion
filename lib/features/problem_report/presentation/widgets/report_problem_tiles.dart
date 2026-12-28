@@ -23,9 +23,8 @@ class ReportProblemTiles extends ConsumerWidget {
     final state = ref.watch(reportRelayUriProvider) == null
         ? null
         : ref.watch(problemReportNotifierProvider).value;
-    final data = state?.data;
     final hasDraft =
-        !(data?.draft?.isEmpty ?? true) && !(state?.saveFailed ?? false);
+        !(state?.data.draft?.isEmpty ?? true) && !(state?.saveFailed ?? false);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -35,9 +34,9 @@ class ReportProblemTiles extends ConsumerWidget {
           subtitle: hasDraft ? Text(l10n.problemReport_draftExists) : null,
           onTap: () => openProblemReport(context, ref, launch: launch),
         ),
-        // The page looks up what became of the unsettled ones.
-        if (data != null &&
-            (data.sent.isNotEmpty || data.unsettled.isNotEmpty)) ...[
+        // The page looks up what became of the unanswered ones.
+        if (state != null &&
+            (state.data.sent.isNotEmpty || state.unanswered.isNotEmpty)) ...[
           const Divider(height: 1),
           ListTile(
             leading: const Icon(Icons.forum_outlined),

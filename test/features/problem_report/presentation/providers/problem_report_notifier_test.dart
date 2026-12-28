@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -167,6 +168,31 @@ void main() {
     final back = await stored();
     expect(back.sent.single.title, draft.title);
     expect(back.draft?.title, 'Edited in the second tab');
+  });
+
+  test('a discard also ends text that another tab gave a new ID', () async {
+    notifier().edit(draft);
+    await notifier().flush();
+    final second = ProviderContainer(
+      overrides: [
+        problemReportStoreProvider.overrideWithValue(
+          ProblemReportStore(directory: root.path),
+        ),
+      ],
+    );
+    addTearDown(second.dispose);
+    await second.read(problemReportNotifierProvider.future);
+    final tab = second.read(problemReportNotifierProvider.notifier)
+      ..edit(draft.copyWith(title: 'Edited in the second tab'));
+    await tab.flush();
+    await notifier().send(const TargetUndecided());
+    expect((await stored()).draft?.title, 'Edited in the second tab');
+
+    expect(await tab.discard(), isTrue);
+
+    final back = await stored();
+    expect(back.draft, isNull);
+    expect(back.sent.single.title, draft.title);
   });
 
   // The second tab's draft takes the only place there is while the first tab
@@ -472,9 +498,12 @@ void main() {
       expect(state().data.draft, isNull);
     });
 
-    void expectEditedTextKept() {
-      expect(state().phase, SendPhase.published);
-      expect(state().published?.title, 'Chart is empty');
+    void expectEditedTextKept({bool afterSending = true}) {
+      if (afterSending) {
+        expect(state().phase, SendPhase.published);
+        expect(state().published?.title, 'Chart is empty');
+      }
+      expect(state().data.sent.single.title, 'Chart is empty');
       expect(state().data.sent.single.token, draft.token);
       final kept = state().data.draft!;
       expect(kept.title, 'Edited since');
@@ -559,6 +588,90 @@ void main() {
       await notifier().send(const TargetUndecided());
 
       expectEditedTextKept();
+    });
+
+    group('My reports', () {
+      setUp(() {
+        relay
+          ..found = fakePublished(6071, text: draft)
+          ..states = {draft.token: SentReportState.closed};
+      });
+
+      test('finds the report without sending anything', () async {
+        notifier().edit(state().data.draft!.copyWith(title: draft.title));
+
+        expect(await notifier().refreshStatuses(), isTrue);
+
+        expect(relay.sends, isEmpty);
+        final report = state().data.sent.single;
+        expect(report.issueNumber, 6071);
+        expect(report.state, SentReportState.closed);
+        expect(state().phase, SendPhase.idle);
+        expect(state().error, isNull);
+        expect(state().unanswered, isEmpty);
+        final back = await stored();
+        expect(back.draft, isNull);
+        expect(back.sent.single.token, draft.token);
+      });
+
+      test('leaves text edited since as a report of its own', () async {
+        expect(await notifier().refreshStatuses(), isTrue);
+
+        expect(relay.sends, isEmpty);
+        expectEditedTextKept(afterSending: false);
+        expect((await stored()).draft?.title, 'Edited since');
+      });
+
+      test('keeps the draft as it is while nobody knows the report', () async {
+        relay
+          ..found = null
+          ..states = {};
+
+        expect(await notifier().refreshStatuses(), isTrue);
+
+        expect(relay.statusTokens, [draft.token]);
+        expect(state().data.sent, isEmpty);
+        expect(state().data.draft?.title, 'Edited since');
+        expect(state().unanswered.single.title, 'Chart is empty');
+      });
+
+      test('leaves a send on its way alone', () async {
+        relay
+          ..found = null
+          ..onSend = (text) async {
+            relay.statusTokens = const [];
+            expect(state().unanswered, isEmpty);
+            expect(await notifier().refreshStatuses(), isTrue);
+            expect(relay.statusTokens, isEmpty);
+            return fakePublished(6072, text: text);
+          };
+
+        await notifier().send(const TargetUndecided());
+
+        expect(state().phase, SendPhase.published);
+        expect(state().data.sent.single.issueNumber, 6072);
+      });
+
+      test('does not interfere with a send begun meanwhile', () async {
+        final answer = Completer<SendResult>();
+        relay
+          ..found = null
+          ..onSend = (_) => answer.future;
+        late Future<void> send;
+        relay.onStatus = () async {
+          send = notifier().send(const TargetUndecided());
+          await pumpEventQueue();
+          relay.found = fakePublished(6071, text: draft);
+        };
+
+        expect(await notifier().refreshStatuses(), isTrue);
+        expect(state().phase, SendPhase.sending);
+        expect(state().data.sent, isEmpty);
+
+        answer.complete(fakePublished(6071, text: draft));
+        await send;
+        expectEditedTextKept();
+      });
     });
 
     test('a report that did not arrive is sent', () async {

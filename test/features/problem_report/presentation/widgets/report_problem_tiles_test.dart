@@ -167,6 +167,22 @@ void main() {
     expect(find.text('My reports'), findsOneWidget);
   });
 
+  testWidgets('My reports appears for a draft whose send got no answer', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      store: MemoryReportStore(
+        draft: draft.withUnconfirmed(const [
+          (title: 'Lost', fingerprint: 'a', textHash: 'b'),
+        ]),
+      ),
+    );
+
+    expect(find.text('Draft saved'), findsOneWidget);
+    expect(find.text('My reports'), findsOneWidget);
+  });
+
   testWidgets('the report addresses lead to Settings without a relay', (
     tester,
   ) async {

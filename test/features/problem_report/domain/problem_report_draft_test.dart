@@ -59,6 +59,18 @@ void main() {
     });
   });
 
+  // Another browser tab knows the draft by this (issue #5979).
+  test('a draft keeps its identity under a new report ID', () {
+    final draft = ProblemReportDraft.create().copyWith(title: 'Chart');
+    final next = draft.asNewReport().copyWith(title: 'Chart is empty');
+
+    expect(next.reportId, isNot(draft.reportId));
+    expect(next.token, isNot(draft.token));
+    expect(next.draftId, draft.draftId);
+    expect(ProblemReportDraft.fromJson(next.toJson()).draftId, draft.draftId);
+    expect(ProblemReportDraft.create().draftId, isNot(draft.draftId));
+  });
+
   group('validateDraft', () {
     test('accepts a title and a description alone', () {
       expect(validateDraft(valid), isEmpty);
