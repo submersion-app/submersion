@@ -3,6 +3,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/deco/deco_model.dart';
+import 'package:submersion/core/deco/entities/setpoint_stage.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
@@ -22,6 +23,7 @@ import 'package:submersion/features/planner/domain/services/schedule_lines.dart'
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_export_files.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/arb/app_localizations_de.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
 
@@ -615,6 +617,197 @@ void main() {
       'Diluent / Bailout',
     );
   });
+
+  test(
+    'localized slate settings follow the calculated mode and switch seconds',
+    () {
+      const units = UnitFormatter(AppSettings());
+      for (final locale in AppLocalizations.supportedLocales) {
+        final l = lookupAppLocalizations(locale);
+        for (final mode in domain.PlanMode.values) {
+          final oc = mode == domain.PlanMode.oc;
+          final seconds = oc ? 20 : 30;
+          final plan = _plan(
+            mode: mode,
+          ).copyWith(gasSwitchStopSeconds: seconds);
+          final config = const PlanEngineConfig(
+            hypercapniaEnabled: true,
+            hypercapniaMinutes: 3,
+            ccrAscentSetpointStages: [
+              SetpointStage(depthMeters: 6, setpointBar: 1.5),
+            ],
+          ).resolvedFor(plan);
+          final rows = planSlateSettings(
+            plan,
+            config,
+            units,
+            planSlateLabels(l),
+          );
+          final keys = rows.map((r) => r.label);
+          String value(String key) =>
+              rows.firstWhere((r) => r.label == key).value;
+          expect(
+            value(l.divePlanner_gasOptions_gasSwitchStopSeconds),
+            '$seconds ${l.divePlanner_label_secondsUnit}',
+          );
+          expect(keys.contains(l.diveLab_sheet_buddyFactor), oc);
+          expect(keys.contains(l.plannerCanvas_contingency_turnRule), oc);
+          expect(keys, isNot(contains(l.divePlanner_gasOptions_bestMixEnd)));
+          expect(keys, contains(l.settings_decompression_endLimit));
+          expect(
+            keys.contains(l.ccrAscentStages_title),
+            mode == domain.PlanMode.ccr,
+          );
+          expect(keys.contains(l.divePlanner_gasOptions_hypercapniaAmv), !oc);
+          if (!oc) {
+            expect(
+              value(l.divePlanner_gasOptions_hypercapniaAmv),
+              units.formatRmv(config.sacBottom * config.hypercapniaFactor),
+            );
+            expect(
+              value(
+                '${l.plannerCanvas_rmvPhase_hypercapnia} - ${l.divePlanner_gasOptions_hypercapniaMinutes}',
+              ),
+              '3 ${l.divePlanner_label_minutesUnit}',
+            );
+          }
+          expect(
+            keys.contains(l.plannerCanvas_scr_injectionRate),
+            mode == domain.PlanMode.scr,
+          );
+          expect(
+            keys.contains(l.plannerCanvas_scr_vo2),
+            mode == domain.PlanMode.scr,
+          );
+          expect(
+            keys.contains(l.plannerCanvas_pscr_vo2),
+            mode == domain.PlanMode.pscr,
+          );
+          expect(
+            keys.contains(l.plannerCanvas_pscr_ratio),
+            mode == domain.PlanMode.pscr,
+          );
+        }
+      }
+    },
+  );
+
+  test('loop flows retain editor precision and the raw pSCR ratio', () {
+    const units = UnitFormatter(AppSettings(volumeUnit: VolumeUnit.cubicFeet));
+    final l = AppLocalizationsEn();
+    Map<String, String> values(domain.PlanMode mode) {
+      final plan = _plan(
+        mode: mode,
+      ).copyWith(scrInjectionRate: 7.5, scrVo2: 1.3, pscrVo2: 0.72);
+      final config = const PlanEngineConfig(pscrRatio: 125).resolvedFor(plan);
+      return {
+        for (final r in planSlateSettings(
+          plan,
+          config,
+          units,
+          planSlateLabels(l),
+        ))
+          r.label: r.value,
+      };
+    }
+
+    final scr = values(domain.PlanMode.scr);
+    final pscr = values(domain.PlanMode.pscr);
+    expect(
+      scr[l.plannerCanvas_scr_injectionRate],
+      units.formatRmv(7.5, decimals: 3),
+    );
+    expect(scr[l.plannerCanvas_scr_vo2], units.formatRmv(1.3, decimals: 3));
+    expect(pscr[l.plannerCanvas_pscr_vo2], units.formatRmv(0.72, decimals: 3));
+    expect(pscr[l.plannerCanvas_pscr_ratio], '125');
+  });
+
+  test(
+    'CCR slate uses effective phases and normalized ascent switches in both formats',
+    () async {
+      const units = UnitFormatter(
+        AppSettings(
+          depthUnit: DepthUnit.feet,
+          volumeUnit: VolumeUnit.cubicFeet,
+        ),
+      );
+      final l = AppLocalizationsEn();
+      final labels = planSlateLabels(l);
+      const config = PlanEngineConfig(
+        hypercapniaEnabled: true,
+        ccrAscentSetpointStages: [
+          SetpointStage(depthMeters: 9, setpointBar: 1.2),
+        ],
+      );
+      final plan = _plan(mode: domain.PlanMode.ccr).copyWith(
+        hypercapniaMinutes: 2,
+        hypercapniaAmv: 55,
+        gasSwitchStopSeconds: 20,
+        ascentSetpointStages: const [
+          SetpointStage(depthMeters: 6, setpointBar: 1.4),
+          SetpointStage(depthMeters: 12, setpointBar: 1.3),
+          SetpointStage(depthMeters: 6, setpointBar: 1.5),
+        ],
+      );
+      List<PlanSlateSetting> settings(domain.DivePlan p) =>
+          planSlateSettings(p, config.resolvedFor(p), units, labels);
+      final rows = settings(plan);
+      expect(
+        rows
+            .where((r) => r.label == l.ccrAscentStages_title)
+            .map((r) => r.value),
+        [
+          '${units.formatDepth(12)} / 1.30 bar',
+          '${units.formatDepth(6)} / 1.50 bar',
+        ],
+      );
+      expect(
+        rows
+            .singleWhere(
+              (r) => r.label == l.divePlanner_gasOptions_hypercapniaAmv,
+            )
+            .value,
+        units.formatRmv(55),
+      );
+      final off = settings(
+        plan.copyWith(
+          hypercapniaExplicitlyOff: true,
+          ascentSetpointStages: const [],
+          setpointSwitchOff: true,
+        ),
+      );
+      expect(
+        off
+            .singleWhere((r) => r.label == l.plannerCanvas_ccr_switchDepth)
+            .value,
+        l.divePlanner_label_off,
+      );
+      expect(off.map((r) => r.label), isNot(contains(l.ccrAscentStages_title)));
+      expect(
+        off.map((r) => r.label),
+        isNot(contains(l.divePlanner_gasOptions_hypercapniaAmv)),
+      );
+      expect(
+        settings(plan.copyWith(hypercapniaMinutes: 0)).map((r) => r.label),
+        isNot(contains(l.divePlanner_gasOptions_hypercapniaAmv)),
+      );
+      for (final format in PlanSlatePdfFormat.values) {
+        final text = pdfVisibleText(
+          await _build(
+            plan,
+            settings: rows,
+            labels: labels,
+            units: units,
+            format: format,
+          ),
+        );
+        expect(text, contains('20 s'));
+        expect(text, contains('Hypercapnia RMV'));
+        expect(text, contains('1.50 bar'));
+        expect(text, isNot(contains('Buddy factor')));
+      }
+    },
+  );
 
   test('planner settings localize custom and effective values', () {
     final plan = _plan().copyWith(altitude: 100, clearTurnPressureRule: true);

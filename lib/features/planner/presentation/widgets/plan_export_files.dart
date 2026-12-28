@@ -97,7 +97,12 @@ PlanSlateLabels planSlateLabels(AppLocalizations l10n) => PlanSlateLabels(
     'cnsWarning': l10n.settings_conflict_field_cnsWarningThreshold,
     'o2Narcotic': l10n.divePlanner_gasOptions_o2Narcotic,
     'endLimit': l10n.settings_decompression_endLimit,
-    'bestMixEnd': l10n.divePlanner_gasOptions_bestMixEnd,
+    'seconds': l10n.divePlanner_label_secondsUnit,
+    'minutes': l10n.divePlanner_label_minutesUnit,
+    'hypercapniaRmv': l10n.divePlanner_gasOptions_hypercapniaAmv,
+    'hypercapnia': l10n.plannerCanvas_rmvPhase_hypercapnia,
+    'duration': l10n.divePlanner_gasOptions_hypercapniaMinutes,
+    'ascentStages': l10n.ccrAscentStages_title,
     'water': l10n.settings_units_waterType,
     'salinity': l10n.divePlanner_label_salinity,
     'altitude': l10n.divePlanner_label_altitude,
@@ -265,6 +270,9 @@ List<PlanSlateSetting> planSlateSettings(
   String minutes(int seconds) => '${(seconds / 60).round()} min';
   String setting(String key, String fallback) =>
       labels.settingLabels[key] ?? fallback;
+  String loopFlow(double rate) =>
+      units.formatRmv(rate, decimals: units.loopFlowDecimals);
+  final hypercapniaSeconds = config.hypercapniaSecondsFor(plan) ?? 0;
   final airBreaks = config.airBreaksFor(plan);
   final turnRule = config.turnPressureRuleFor(plan);
   final turn = switch (turnRule) {
@@ -317,7 +325,7 @@ List<PlanSlateSetting> planSlateSettings(
     ),
     PlanSlateSetting(
       setting('gasSwitchStop', 'Gas-switch stop'),
-      minutes(config.gasSwitchStopSeconds),
+      '${config.gasSwitchStopSeconds} ${setting('seconds', 's')}',
     ),
     PlanSlateSetting(
       setting('bottomRmv', 'Bottom RMV'),
@@ -351,11 +359,22 @@ List<PlanSlateSetting> planSlateSettings(
       setting('reservePressure', 'Reserve pressure'),
       units.formatPressure(config.reservePressure),
     ),
-    PlanSlateSetting(
-      setting('buddyFactor', 'Buddy factor'),
-      config.buddyFactor.toStringAsFixed(1),
-    ),
-    PlanSlateSetting(setting('turnPressureRule', 'Turn-pressure rule'), turn),
+    if (plan.mode == PlanMode.oc) ...[
+      PlanSlateSetting(
+        setting('buddyFactor', 'Buddy factor'),
+        config.buddyFactor.toStringAsFixed(1),
+      ),
+      PlanSlateSetting(setting('turnPressureRule', 'Turn-pressure rule'), turn),
+    ] else if (hypercapniaSeconds > 0) ...[
+      PlanSlateSetting(
+        setting('hypercapniaRmv', 'Hypercapnia RMV'),
+        units.formatRmv(config.hypercapniaAmvFor(plan)!),
+      ),
+      PlanSlateSetting(
+        "${setting('hypercapnia', 'Hypercapnia')} - ${setting('duration', 'Duration')}",
+        "${hypercapniaSeconds ~/ 60} ${setting('minutes', 'min')}",
+      ),
+    ],
     PlanSlateSetting(
       setting('airBreaks', 'Air breaks'),
       airBreaks == null
@@ -382,10 +401,6 @@ List<PlanSlateSetting> planSlateSettings(
     PlanSlateSetting(
       setting('endLimit', 'END limit'),
       units.formatDepth(config.endLimitMeters),
-    ),
-    PlanSlateSetting(
-      setting('bestMixEnd', 'Best-mix END'),
-      units.formatDepth(config.bestMixEndMeters),
     ),
     PlanSlateSetting(setting('water', 'Water'), switch (plan.waterType) {
       WaterType.fresh => setting('freshWater', 'Fresh Water'),
@@ -439,27 +454,37 @@ List<PlanSlateSetting> planSlateSettings(
       ),
       PlanSlateSetting(
         setting('ccrSetpointSwitch', 'CCR setpoint switch'),
-        units.formatDepth(config.setpointSwitchDepthFor(plan)),
+        plan.setpointSwitchOff
+            ? setting('off', 'Off')
+            : units.formatDepth(config.setpointSwitchDepthFor(plan)),
       ),
+      for (final stage in config.ascentSetpointStagesFor(plan))
+        PlanSlateSetting(
+          setting('ascentStages', 'Ascent setpoint switches'),
+          '${units.formatDepth(stage.depthMeters)} / ${stage.setpointBar.toStringAsFixed(2)} bar',
+        ),
     ]);
   }
-  if (plan.mode == PlanMode.scr || plan.mode == PlanMode.pscr) {
+  if (plan.mode == PlanMode.scr) {
     rows.addAll([
       PlanSlateSetting(
         setting('scrInjection', 'SCR injection'),
-        units.formatRmv(config.scrInjectionRateLpm),
+        loopFlow(config.scrInjectionRateLpm),
       ),
       PlanSlateSetting(
         setting('scrVo2', 'SCR VO2'),
-        units.formatRmv(config.scrVo2Lpm),
+        loopFlow(config.scrVo2Lpm),
       ),
+    ]);
+  } else if (plan.mode == PlanMode.pscr) {
+    rows.addAll([
       PlanSlateSetting(
         setting('pscrVo2', 'pSCR VO2'),
-        units.formatRmv(config.pscrVo2Lpm),
+        loopFlow(config.pscrVo2Lpm),
       ),
       PlanSlateSetting(
         setting('pscrRatio', 'pSCR ratio'),
-        '${config.pscrRatio.toStringAsFixed(0)}%',
+        config.pscrRatio.toStringAsFixed(0),
       ),
     ]);
   }
