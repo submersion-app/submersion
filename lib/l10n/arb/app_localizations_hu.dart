@@ -16588,6 +16588,26 @@ class AppLocalizationsHu extends AppLocalizations {
   String get equipment_bulkTags_action => 'Címkék szerkesztése';
 
   @override
+  String get equipment_bulkType_action => 'Típus módosítása';
+
+  @override
+  String equipment_bulkType_locked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count csatlakoztatott búvárcomputer vagy jeladó megtartja a típusát',
+      one: '1 csatlakoztatott búvárcomputer vagy jeladó megtartja a típusát',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_bulkType_unchanged(String type) {
+    return 'Már $type típusú';
+  }
+
+  @override
   String equipment_bulkTags_adding(int total) {
     return 'hozzáadás mind a $total felszereléshez';
   }

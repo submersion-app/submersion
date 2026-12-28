@@ -26302,6 +26302,24 @@ abstract class AppLocalizations {
   /// **'Edit tags'**
   String get equipment_bulkTags_action;
 
+  /// No description provided for @equipment_bulkType_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Change type'**
+  String get equipment_bulkType_action;
+
+  /// No description provided for @equipment_bulkType_locked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 connected dive computer or transmitter kept its type} other{{count} connected dive computers or transmitters kept their type}}'**
+  String equipment_bulkType_locked(int count);
+
+  /// No description provided for @equipment_bulkType_unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Already of type {type}'**
+  String equipment_bulkType_unchanged(String type);
+
   /// No description provided for @equipment_bulkTags_adding.
   ///
   /// In en, this message translates to:

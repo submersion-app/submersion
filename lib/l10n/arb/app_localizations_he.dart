@@ -16282,6 +16282,25 @@ class AppLocalizationsHe extends AppLocalizations {
   String get equipment_bulkTags_action => 'עריכת תגיות';
 
   @override
+  String get equipment_bulkType_action => 'שינוי סוג';
+
+  @override
+  String equipment_bulkType_locked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count מחשבי צלילה או משדרים מחוברים שומרים על הסוג שלהם',
+      one: 'מחשב צלילה או משדר מחובר אחד שומר על הסוג שלו',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_bulkType_unchanged(String type) {
+    return 'כבר מסוג $type';
+  }
+
+  @override
   String equipment_bulkTags_adding(int total) {
     return 'מוסיף לכל $total';
   }

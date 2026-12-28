@@ -584,8 +584,13 @@ active items, items with service due, the total value of your gear and of your
 wanted gear, and your most recent items.
 
 Select several items to act on them together: **Retire Equipment** or
-**Reactivate**, **Edit tags**, **Move to location**, **Print labels** (tag
-labels for any gear you own), or **Delete**.
+**Reactivate**, **Edit tags**, **Change type**, **Move to location**, **Print
+labels** (tag labels for any gear you own), or **Delete**.
+
+**Change type** gives every selected item the type you pick, for example after
+an import that left your gear as **Other**. Details the new type does not have
+are removed, as when you change the type of a single item, and **Undo** brings
+everything back. A connected dive computer or transmitter keeps its type.
 
 ### Sharing gear between diver profiles
 

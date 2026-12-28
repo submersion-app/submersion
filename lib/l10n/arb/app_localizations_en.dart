@@ -16394,6 +16394,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get equipment_bulkTags_action => 'Edit tags';
 
   @override
+  String get equipment_bulkType_action => 'Change type';
+
+  @override
+  String equipment_bulkType_locked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count connected dive computers or transmitters kept their type',
+      one: '1 connected dive computer or transmitter kept its type',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_bulkType_unchanged(String type) {
+    return 'Already of type $type';
+  }
+
+  @override
   String equipment_bulkTags_adding(int total) {
     return 'adding to all $total';
   }

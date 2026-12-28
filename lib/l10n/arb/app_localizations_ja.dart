@@ -16029,6 +16029,25 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipment_bulkTags_action => 'タグを編集';
 
   @override
+  String get equipment_bulkType_action => '種類を変更';
+
+  @override
+  String equipment_bulkType_locked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '接続済みのダイブコンピューターまたはトランスミッター$count件の種類は変更されません',
+      one: '接続済みのダイブコンピューターまたはトランスミッター1件の種類は変更されません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_bulkType_unchanged(String type) {
+    return 'すでに$typeです';
+  }
+
+  @override
   String equipment_bulkTags_adding(int total) {
     return '全$total件に追加';
   }

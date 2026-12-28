@@ -16919,6 +16919,28 @@ class AppLocalizationsAr extends AppLocalizations {
   String get equipment_bulkTags_action => 'تعديل الوسوم';
 
   @override
+  String get equipment_bulkType_action => 'تغيير النوع';
+
+  @override
+  String equipment_bulkType_locked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'يحتفظ $count حاسوب غوص أو جهاز إرسال متصل بنوعه',
+      many: 'يحتفظ $count حاسوب غوص أو جهاز إرسال متصل بنوعه',
+      few: 'تحتفظ $count حواسيب غوص أو أجهزة إرسال متصلة بنوعها',
+      two: 'يحتفظ حاسوبا غوص أو جهازا إرسال متصلان بنوعهما',
+      one: 'يحتفظ حاسوب غوص أو جهاز إرسال متصل واحد بنوعه',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_bulkType_unchanged(String type) {
+    return 'من النوع $type بالفعل';
+  }
+
+  @override
   String equipment_bulkTags_adding(int total) {
     return 'إضافة إلى كل الـ $total';
   }
