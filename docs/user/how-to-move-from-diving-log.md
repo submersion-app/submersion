@@ -71,6 +71,8 @@ Tap **Import Selected**.
 
 When **Successfully Imported** appears, the summary counts each kind of record, and **Import notes** explains anything that needs your attention. Tap **View Dives** and open a few dives to check their site, buddies and gear.
 
+Whoever stood in Diving Log's **Divemaster** field has the **Divemaster** role on the dive. Next to a leaner gas, a cylinder with 41 % oxygen or more comes in as a deco cylinder, since Diving Log does not record what a cylinder was for; change its role in the dive if yours was something else.
+
 ## If something goes wrong
 
 **The file is detected as Diving Log XML and Next stays greyed out.** You chose an XML export. Go back to step 1 and choose the database file instead.
