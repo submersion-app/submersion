@@ -170,6 +170,7 @@ PlanSlateLabels planSlateLabels(AppLocalizations l10n) => PlanSlateLabels(
   bailoutInsufficient: l10n.plannerCanvas_bailout_insufficient,
   bailoutSchedule: l10n.plannerCanvas_bailout_schedule,
   decoZoneFrom: l10n.plannerCanvas_results_decoZoneFrom,
+  issueText: (issue, units) => planIssueText(l10n, issue, units),
   setpointFlag: (value) => setpointFlagLabel(l10n, value),
   ppO2: l10n.diveLog_legend_label_ppO2,
   end: l10n.plannerCanvas_table_end,

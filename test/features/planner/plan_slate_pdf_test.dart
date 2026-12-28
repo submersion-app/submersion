@@ -222,6 +222,7 @@ Future<List<int>> _build(
   List<PlanSlateSetting> settings = const [],
   PlanSlatePdfFormat format = PlanSlatePdfFormat.printable,
   RangeTable? rangeTable,
+  List<DeviationOutcome>? deviations,
   BailoutOutcome? bailout,
   PlanOutcome? outcome,
   PlanSlateLabels? labels,
@@ -234,7 +235,7 @@ Future<List<int>> _build(
   return const PlanSlatePdfService().buildSlate(
     plan: plan,
     outcome: computed,
-    deviations: contingency.deviations(plan),
+    deviations: deviations ?? contingency.deviations(plan),
     lostGas: contingency.lostGas(plan),
     rangeTable: rangeTable ?? rangeService.compute(plan),
     bailout: bailout ?? const BailoutSolver().solve(plan),
@@ -258,6 +259,50 @@ void main() {
   setUp(() {
     serveFakeHost('fonts.gstatic.com');
   });
+
+  test(
+    'critical reasons stay with their variant and time, including overflow',
+    () async {
+      final plan = _plan();
+      final base = const PlanEngine().compute(plan).copyWith(issues: []);
+      final variant = base.withIssues([
+        for (final name in ['A', 'B', 'C', 'D', 'A'])
+          PlanIssue(
+            type: PlanIssueType.gasOut,
+            severity: PlanIssueSeverity.critical,
+            message: 'Empty cylinder $name',
+          ),
+        const PlanIssue(
+          type: PlanIssueType.gasDensityHigh,
+          severity: PlanIssueSeverity.warning,
+          message: 'Advisory only',
+        ),
+      ]);
+      final bytes = await _build(
+        plan,
+        deviations: [
+          DeviationOutcome(key: 'longer', plan: plan, outcome: variant),
+        ],
+        rangeTable: RangeTable(
+          depthDeltas: [0],
+          timeDeltas: [-5, 0, 5],
+          cells: [
+            [
+              null,
+              RangeCell(depthDelta: 0, timeDelta: 0, outcome: base),
+              RangeCell(depthDelta: 0, timeDelta: 5, outcome: variant),
+            ],
+          ],
+        ),
+      );
+      final text = pdfVisibleText(bytes);
+      for (final name in ['A', 'B', 'C', 'D']) {
+        expect('Empty cylinder $name'.allMatches(text), hasLength(2));
+        expect(text, contains('! Base (+5 min) · Empty cylinder $name'));
+      }
+      expect(text, isNot(contains('Advisory only')));
+    },
+  );
 
   test(
     'short OC plan fits one graphic page with settings and profile',

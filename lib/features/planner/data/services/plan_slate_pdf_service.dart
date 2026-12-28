@@ -93,6 +93,7 @@ class PlanSlateLabels {
   final String bailoutInsufficient;
   final String bailoutSchedule;
   final String Function(String depth) decoZoneFrom;
+  final String Function(PlanIssue, UnitFormatter)? issueText;
   final String Function(double)? setpointFlag;
   final String ppO2;
   final String end;
@@ -141,6 +142,7 @@ class PlanSlateLabels {
     this.bailoutInsufficient = 'Bailout gas insufficient for the worst case',
     this.bailoutSchedule = 'Schedule from the worst case',
     this.decoZoneFrom = _planSlateEnglishDecoZoneFrom,
+    this.issueText,
     this.setpointFlag,
     this.ppO2 = 'ppO2',
     this.end = 'END',

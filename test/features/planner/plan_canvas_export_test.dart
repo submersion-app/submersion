@@ -240,6 +240,20 @@ void main() {
         expect(text, contains('45m 20 22 Air 1.16 45m'));
         expect(text, contains('40m 25 27 Air 1.05 40m'));
         expect(text, contains('45m 25 27 Air 1.16 45m'));
+        expect(
+          text,
+          contains('0m 3 64 Air 0.27 3m ! Gas density 6.6 g/L over hard limit'),
+        );
+        expect(
+          text,
+          contains('0m 3 87 Air 0.27 3m ! Gas density 6.6 g/L over hard limit'),
+        );
+        expect(
+          'Gas density 6.6 g/L over hard limit'.allMatches(text),
+          hasLength(2),
+        );
+        expect(text, contains('! +3m · Gas density 6.4 g/L over hard limit'));
+        expect(text, contains('! +6m · Gas density 6.7 g/L over hard limit'));
       },
     );
 
@@ -284,6 +298,7 @@ void main() {
           '6m 3 52 Air 1.30 6m',
           '0m 6 58 Air 1.30 SP 0.7 6m',
           'MEAN 25.3m',
+          '! +3m · Gas density 6.4 g/L over hard limit',
           'Setpoint switch depth 5.0m',
         ]) {
           expect(text, contains(reading));

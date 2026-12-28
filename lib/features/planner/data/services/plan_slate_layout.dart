@@ -640,35 +640,61 @@ class _SlateLayout {
     }
   }
 
-  pw.Widget grid(RangeTable r) => column([
+  // Explain exactly the issues that make the engine mark this variant
+  // undiveable, once per distinct user-facing message.
+  Set<String> reasons(PlanOutcome outcome) => {
+    for (final issue in outcome.issues)
+      if (issue.severity == PlanIssueSeverity.critical)
+        l.issueText?.call(issue, units) ?? issue.message,
+  };
+
+  String depthDelta(double d) => d == 0
+      ? l.base
+      : '${d > 0 ? "+" : "-"}${units.formatDepth(d.abs(), decimals: 0)}';
+  String timeDelta(int t) =>
+      t == 0 ? l.base : '${t > 0 ? "+" : "-"}${l.minutes("${t.abs()}")}';
+
+  // Only omit the time labels when every computed cell at this depth
+  // shares the issue. A missing variant is never a warning.
+  Iterable<String> rangeWarnings(RangeTable range) sync* {
+    for (final (i, row) in range.cells.indexed) {
+      final times = <String, List<int>>{};
+      for (final cell in row.nonNulls) {
+        for (final reason in reasons(cell.outcome)) {
+          (times[reason] ??= []).add(cell.timeDelta);
+        }
+      }
+      for (final entry in times.entries) {
+        final when = entry.value.length == row.nonNulls.length
+            ? ''
+            : ' (${entry.value.map(timeDelta).join(", ")})';
+        yield '! ${depthDelta(range.depthDeltas[i])}$when · ${entry.key}';
+      }
+    }
+  }
+
+  pw.Widget grid(RangeTable r, List<String> notes) => column([
     title(l.rangeTableTts),
     table(
       [for (var i = 0; i <= r.timeDeltas.length; i++) 1],
       [
-        headings([
-          l.depth,
-          for (final t in r.timeDeltas)
-            t == 0 ? l.base : '${t > 0 ? "+" : "-"}${l.minutes("${t.abs()}")}',
-        ]),
+        headings([l.depth, ...r.timeDeltas.map(timeDelta)]),
         for (final (i, d) in r.depthDeltas.indexed)
           row([
-            text(
-              d == 0
-                  ? l.base
-                  : '${d > 0 ? "+" : "-"}${units.formatDepth(d.abs(), decimals: 0)}',
-            ),
+            text(depthDelta(d)),
             for (final cell in r.cells[i])
               if (cell == null)
                 text('--')
               else
                 text(
-                  '${printable && !cell.outcome.isDiveable ? "! " : ""}${planScheduleMinutes(cell.outcome).tts}',
+                  '${!cell.outcome.isDiveable ? "! " : ""}${planScheduleMinutes(cell.outcome).tts}',
                   bold: !cell.outcome.isDiveable,
                   color: cell.outcome.isDiveable ? ink : PdfColors.red900,
                 ),
           ], i),
       ],
     ),
+    for (final note in notes.take(3)) text(note, color: PdfColors.red900),
   ]);
   pw.Widget configuration(List<PlanSlateSetting> values) => column([
     title(l.plannerSettings),
@@ -706,6 +732,10 @@ class _SlateLayout {
         ),
     ];
     final hasGrid = range != null && !range.isEmpty;
+    final notes = hasGrid ? rangeWarnings(range).toList() : <String>[];
+    final extra = <String>[
+      for (final note in notes.skip(3)) '${l.rangeTableTts} · $note',
+    ];
     // With three short variants, give each one its own column and
     // put the range grid above the shortest settings column.
     final across =
@@ -714,6 +744,10 @@ class _SlateLayout {
         cases.every((c) => c.$2.schedule.length <= chunk);
     final blocks = <pw.Widget>[];
     for (final (label, o) in cases) {
+      final warnings = reasons(o);
+      for (final reason in warnings.skip(3)) {
+        extra.add('! $label · $reason');
+      }
       final lines = scheduleLines(o.schedule);
       final switches = setpointChangesByRow(o.schedule, o.setpointChanges);
       for (var i = 0; i == 0 || i < lines.length; i += chunk) {
@@ -735,7 +769,7 @@ class _SlateLayout {
               )
             else
               text(
-                '${o.isDiveable ? "" : "! ${l.warning} · "}$label',
+                '${o.isDiveable ? "" : "! "}$label',
                 color: o.isDiveable ? blue : PdfColors.red900,
                 bold: true,
                 size: 9,
@@ -746,6 +780,11 @@ class _SlateLayout {
               switches: switches,
               offset: i,
             ),
+            if (i + chunk >= lines.length && warnings.isNotEmpty) ...[
+              pw.SizedBox(height: 2),
+              for (final reason in warnings.take(3))
+                text('! $reason', color: PdfColors.red900),
+            ],
           ]),
         );
       }
@@ -769,47 +808,49 @@ class _SlateLayout {
         yield three([
           for (var i = 0; i < 3; i++)
             column([
-              if (i == 2 && hasGrid) grid(range),
+              if (i == 2 && hasGrid) grid(range, notes),
               if (i * count < settings.length)
                 configuration(settings.skip(i * count).take(count).toList()),
             ]),
         ]);
       }
-      return;
+    } else {
+      // Balance the two columns by the space taken by the first scenario
+      // and grid. Bound each block so long settings can flow to another page.
+      final leftRows = cases.isEmpty
+          ? 0
+          : cases.first.$2.schedule.length.clamp(0, chunk) + 4;
+      final rightRows = hasGrid ? range.depthDeltas.length + 3 : 0;
+      final n = ((settings.length + rightRows - leftRows - 2) / 2)
+          .round()
+          .clamp(0, settings.length);
+      final left = [
+        for (final s in settings.take(n).toList().slices(24)) configuration(s),
+      ];
+      final right = [
+        if (hasGrid) grid(range, notes),
+        for (final s in settings.skip(n).toList().slices(24)) configuration(s),
+      ];
+      if (blocks.isNotEmpty) left.insert(0, blocks.removeAt(0));
+      if (left.isNotEmpty || right.isNotEmpty) {
+        yield pair(
+          column(left.take(2).toList()),
+          column(right.take(hasGrid ? 2 : 1).toList()),
+        );
+      }
+      for (final values in [
+        ...left.skip(2),
+        ...right.skip(hasGrid ? 2 : 1),
+        ...blocks,
+      ].slices(2)) {
+        yield pair(
+          values.first,
+          values.length == 2 ? values.last : pw.SizedBox(),
+        );
+      }
     }
-    // Balance the two columns by the space taken by the first scenario
-    // and grid. Bound each block so long settings can flow to another page.
-    final leftRows = cases.isEmpty
-        ? 0
-        : cases.first.$2.schedule.length.clamp(0, chunk) + 4;
-    final rightRows = hasGrid ? range.depthDeltas.length + 3 : 0;
-    final n = ((settings.length + rightRows - leftRows - 2) / 2).round().clamp(
-      0,
-      settings.length,
-    );
-    final left = [
-      for (final s in settings.take(n).toList().slices(24)) configuration(s),
-    ];
-    final right = [
-      if (hasGrid) grid(range),
-      for (final s in settings.skip(n).toList().slices(24)) configuration(s),
-    ];
-    if (blocks.isNotEmpty) left.insert(0, blocks.removeAt(0));
-    if (left.isNotEmpty || right.isNotEmpty) {
-      yield pair(
-        column(left.take(2).toList()),
-        column(right.take(hasGrid ? 2 : 1).toList()),
-      );
-    }
-    for (final values in [
-      ...left.skip(2),
-      ...right.skip(hasGrid ? 2 : 1),
-      ...blocks,
-    ].slices(2)) {
-      yield pair(
-        values.first,
-        values.length == 2 ? values.last : pw.SizedBox(),
-      );
+    for (final note in extra) {
+      yield text(note, color: PdfColors.red900);
     }
   }
 }
