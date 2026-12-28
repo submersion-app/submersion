@@ -229,6 +229,48 @@ void main() {
     );
   });
 
+  testWidgets('a region the catalogue does not hold yet is waited for '
+      'while the catalogue is being imported and read again, and not '
+      'left for the country', (tester) async {
+    // An update whose catalogue adds a region: until its import lands,
+    // the country's regions are the old catalogue's.
+    final slow = SlowSiteCatalogueBrowse(_wrecks(51, inFlorida: 30));
+    await pumpBrowser(
+      tester,
+      importing: true,
+      browseWith: slow,
+      location: '/sites/catalogue?section=wrecks&country=US&region=Texas',
+      settle: false,
+    );
+    const region = SiteCatalogueAddress(
+      section: CatalogueSection.wrecks,
+      country: 'US',
+      region: 'Texas',
+    );
+    expect(shownAddress(tester), region);
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(SiteCatalogueBrowserPage)),
+    );
+    slow
+      ..gate = Completer<void>()
+      ..sites = [
+        ..._wrecks(51, inFlorida: 30),
+        browseRecord('tx', 'Texas Tower', region: 'Texas'),
+      ];
+    container.read(siteCatalogueRevisionProvider.notifier).state++;
+    container.read(siteCatalogueImportingProvider.notifier).state = false;
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(shownAddress(tester), region, reason: 'still being read');
+
+    slow.gate!.complete();
+    await tester.pumpAndSettle();
+
+    expect(shownAddress(tester), region);
+    expect(find.text('Texas Tower'), findsOneWidget);
+  });
+
   testWidgets('a region of thousands builds only the rows on screen', (
     tester,
   ) async {
@@ -382,8 +424,10 @@ void main() {
   });
 
   testWidgets('a country that vanishes from the catalogue while another '
-      'page is open over it leaves that page alone, and goes up a level '
-      'once it is on top again', (tester) async {
+      'page is open over it leaves that page alone, also when the window '
+      'changes size, and goes up a level once it is on top again', (
+    tester,
+  ) async {
     final harness = await pumpBrowser(
       tester,
       records: _wrecks(3),
@@ -404,6 +448,15 @@ void main() {
     ];
     container.read(siteCatalogueRevisionProvider.notifier).state++;
     await tester.pumpAndSettle();
+
+    // A covered page is not told when a provider changes, but it is still
+    // rebuilt when the window changes size or the phone is turned, and it
+    // then reads what there is now.
+    addTearDown(tester.view.reset);
+    for (final width in [500.0, 420.0, 460.0]) {
+      tester.view.physicalSize = Size(width, 844);
+      await tester.pumpAndSettle();
+    }
 
     expect(
       find.text('own site mine'),

@@ -146,11 +146,28 @@ class _LakeCatalogueLakesState extends ConsumerState<LakeCatalogueLakes> {
     super.dispose();
   }
 
+  /// Whether the page this list is on is the one on top. A page the diver
+  /// has gone on from is still built (when the window changes size, say),
+  /// and then reads the lake pack as it is now.
+  bool get _isOnTop => ModalRoute.of(context)?.isCurrent ?? true;
+
+  /// Tells the host the country has no lake, once.
+  ///
+  /// Only while the page is on top: the host answers by putting another
+  /// page in its place, and the router replaces whichever page is on top,
+  /// which under a lake's map would be the map. A covered list waits, and
+  /// tells when the diver comes back to it.
   void _tellMissing() {
-    if (_toldMissing) return;
+    if (_toldMissing || !_isOnTop) return;
     _toldMissing = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) widget.onMissing?.call();
+      if (!mounted) return;
+      if (!_isOnTop) {
+        // Covered in the frame between: try again when it is back on top.
+        setState(() => _toldMissing = false);
+        return;
+      }
+      widget.onMissing?.call();
     });
   }
 
@@ -158,6 +175,9 @@ class _LakeCatalogueLakesState extends ConsumerState<LakeCatalogueLakes> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final language = Localizations.localeOf(context).languageCode;
+    // Read here, in this widget's own build, so that coming back on top
+    // builds it again: a country found missing while covered is told then.
+    final onTop = _isOnTop;
     // Watched here, in this widget's own build, not in the gate's.
     final group = ref
         .watch(lakeCountryGroupsProvider(language))
@@ -166,7 +186,7 @@ class _LakeCatalogueLakesState extends ConsumerState<LakeCatalogueLakes> {
     return _LakePackGate(
       builder: (context, _) {
         if (group == null) {
-          _tellMissing();
+          if (onTop) _tellMissing();
           return const SizedBox.shrink();
         }
         final needle = normalize(_search.text);

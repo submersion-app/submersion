@@ -272,7 +272,9 @@ empty.
 
 ### Settings > Data > Offline maps
 
-The lake section, where the lake map is usable, becomes:
+The lake section, where the build has the lake map (also on a device that
+cannot draw it, whose downloaded lakes are updated and removed here),
+becomes:
 
 - heading "Lake maps" and the hint "Download a lake to view it without a
   connection.";

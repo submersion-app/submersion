@@ -53,11 +53,28 @@ class CatalogueCountryLevel extends ConsumerStatefulWidget {
 class _CatalogueCountryLevelState extends ConsumerState<CatalogueCountryLevel> {
   bool _leaving = false;
 
+  /// Whether this page is the one on top. A page the diver has gone on
+  /// from is still built (when the window changes size, say), and then
+  /// reads what the catalogue holds now.
+  bool get _isOnTop => ModalRoute.of(context)?.isCurrent ?? true;
+
+  /// Puts the level above in this page's place.
+  ///
+  /// Only while this page is on top: the router replaces whichever page
+  /// is, and the diver's own site, or a record's page, opened from here is
+  /// not this page's to replace. A covered page waits, and leaves when the
+  /// diver comes back to it.
   void _showParent() {
-    if (_leaving) return;
+    if (_leaving || !_isOnTop) return;
     _leaving = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) context.replace(widget.address.parent.location);
+      if (!mounted) return;
+      if (!_isOnTop) {
+        // Covered in the frame between: try again when it is back on top.
+        setState(() => _leaving = false);
+        return;
+      }
+      context.replace(widget.address.parent.location);
     });
   }
 
@@ -72,13 +89,13 @@ class _CatalogueCountryLevelState extends ConsumerState<CatalogueCountryLevel> {
     if (regions == null) {
       return const Center(child: CircularProgressIndicator());
     }
+    // While the bundled catalogue is being imported a country or a region
+    // may only not be there yet. Nor is it known to be missing while the
+    // read is under way: when an import lands, the read made again still
+    // holds its old answer, and the import is no longer running.
+    final settled =
+        !read.isLoading && !ref.watch(siteCatalogueImportingProvider);
     if (regions.isEmpty) {
-      // While the bundled catalogue is being imported the country may only
-      // not be there yet. Nor is it known to be missing while the read is
-      // under way: when an import lands, the read made again still holds
-      // its old, empty answer, and the import is no longer running.
-      final settled =
-          !read.isLoading && !ref.watch(siteCatalogueImportingProvider);
       if (settled) _showParent();
       return const Center(child: CircularProgressIndicator());
     }
@@ -88,8 +105,8 @@ class _CatalogueCountryLevelState extends ConsumerState<CatalogueCountryLevel> {
     if (region != null) {
       final held = regions.any((r) => (r.region ?? kCatalogueOther) == region);
       if (!held) {
-        _showParent();
-        return const SizedBox.shrink();
+        if (settled) _showParent();
+        return const Center(child: CircularProgressIndicator());
       }
     } else if (catalogueShowsRegions(total, regions)) {
       return _RegionList(address: address, regions: regions, total: total);

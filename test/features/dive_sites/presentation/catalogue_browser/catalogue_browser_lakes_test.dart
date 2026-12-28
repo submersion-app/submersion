@@ -289,8 +289,8 @@ void main() {
   });
 
   testWidgets('a country whose lakes leave the lake pack while one of its '
-      'lake maps is open leaves the map alone, and goes up once it is on '
-      'top again', (tester) async {
+      'lake maps is open leaves the map alone, also when the window '
+      'changes size, and goes up once it is on top again', (tester) async {
     var pack = _pack();
     final harness = await pumpBrowser(
       tester,
@@ -311,6 +311,15 @@ void main() {
       tester.element(find.text('lake map ch-alpha')),
     ).invalidate(lakeScreenManifestProvider);
     await tester.pumpAndSettle();
+
+    // A covered page is not told when a provider changes, but it is still
+    // rebuilt when the window changes size or the phone is turned, and it
+    // then reads what there is now.
+    addTearDown(tester.view.reset);
+    for (final width in [500.0, 420.0, 460.0]) {
+      tester.view.physicalSize = Size(width, 844);
+      await tester.pumpAndSettle();
+    }
 
     expect(find.text('lake map ch-alpha'), findsOneWidget);
 
