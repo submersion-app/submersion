@@ -234,26 +234,27 @@ implementer:
   anyone with the Maintain role can create a release or replace a file with
   `gh`.
 
-  **Open, Eric's to decide** (amended after pull request C). As written,
-  this cannot be switched on. A ruleset's bypass list takes repository
-  roles, teams and GitHub Apps; pull request C's author found no entry in
-  GitHub's documentation for a workflow's own token, so "Restrict
-  creations" would stop the release workflow as well. Confirm that in the
-  ruleset form before choosing. The choices:
+  **Decided by Eric, 2026-12-28** (amended after pull request C): the
+  ruleset restricts updates and deletions only, on the patterns `20*`,
+  `store-*` and `v0*`. It needs no bypass. A published tag can be neither
+  moved nor removed; creating one stays open to anyone with the Maintain
+  role, so "no release from a laptop" remains a convention for new tags,
+  kept by the docs and by the two maintainers.
 
-  1. **Restrict updates and deletions only**, on the patterns `20*`,
-     `store-*` and `v0*`. Needs no bypass. A published tag can then be
-     neither moved nor removed, but anyone with the Maintain role can still
-     create a new one from a laptop. This is what the release steps in the
-     pack's `docs/releases.md` set up first.
-  2. **Also restrict creations, with a GitHub App** on the bypass list, and
-     the workflows creating tags with that App's token. This is the rule as
-     first written. It costs an App to register and a private key kept as a
-     repository secret.
-  3. **Also restrict creations, with the admin role** on the bypass list.
-     No App, but the workflows cannot create tags either: Eric would create
-     each tag by hand, and the release script would have to be changed to
-     publish onto a tag that already exists.
+  The rule as first written cannot be switched on. A ruleset's bypass list
+  takes repository roles, teams and GitHub Apps; pull request C's author
+  found no entry in GitHub's documentation for a workflow's own token, so
+  "Restrict creations" would stop the release workflow as well. Two ways
+  around that were set aside, and either can be added later without
+  changing anything already published:
+
+  - A GitHub App on the bypass list, with the workflows creating tags with
+    that App's token. It costs an App to register and a private key kept as
+    a repository secret.
+  - The admin role on the bypass list. No App, but the workflows cannot
+    create tags either: Eric would create each tag by hand, and the release
+    script would have to be changed to publish onto a tag that already
+    exists.
 - Optionally, GitHub's immutable releases. The design does not depend on it.
   Before switching it on, confirm that releases published earlier stay
   editable, or switch the `v0` mirror off first: the mirror is the one step
@@ -323,8 +324,8 @@ starting a build are Eric's to trigger.
 - Every upload is a store of its own, written once; the three existing
   stores take no more files.
 - GitHub's immutable releases are optional hardening, not a requirement.
-- A tag ruleset is recommended to Eric; no audit job checks for releases
-  made around the workflow. How far it can go is open: see Protection.
+- No audit job checks for releases made around the workflow. (The tag
+  ruleset itself is Eric's decision: see Protection.)
 - The edition watch uses an archive's upload date where a lake has no build
   record.
 - The first dated release makes each device download the outlines once
