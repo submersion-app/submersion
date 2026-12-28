@@ -930,8 +930,10 @@ opening or a move, so the first labels come soon, then 10 seconds:
    issue #6256), three on a Mac and two on iPhone and iPad. A lane decodes a
    frame once and crops every animal in it, and hands over only the crops:
    `AVAssetImageGenerator` does not return its next frame while the last one
-   is held. `packages/submersion_vision/tool/check_pipeline.sh` checks the
-   lanes, and the reading of padded model outputs, in the Build iOS job.
+   is held. A frame that fails is read once more after the others, since a
+   decoder interrupted for a moment fails what every lane was reading.
+   `packages/submersion_vision/tool/check_pipeline.sh` checks the lanes, and
+   the reading of padded model outputs, in the Build iOS job.
 4. **Naming, Dart.** A track is named from the average of its moments'
    embeddings, with the same rules as a photo crop. Whether it is confident
    and whether it looks specific enough for a dot are stored with it.

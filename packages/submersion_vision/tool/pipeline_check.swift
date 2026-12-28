@@ -142,21 +142,29 @@ struct PipelineCheck {
     check("no moments make no frames", DecodeLanes.byFrame([]).isEmpty)
   }
 
-  /// The moments at [times] named on one lane, the frames in [unread] not
-  /// readable, with the app in the foreground for the first [active] times
-  /// it is asked: the replies, `-` for a missing one, or a failure's code.
-  static func named(_ times: [Int?], unread: Set<Int> = [], active: Int = .max) -> String {
+  /// The moments at [times] named on [lanes], the frames in [unread] not
+  /// readable and those in [once] not readable the first time, with the
+  /// app in the foreground for the first [active] times it is asked: the
+  /// replies, `-` for a missing one, or a failure's code.
+  static func named(
+    _ times: [Int?], unread: Set<Int> = [], once: Set<Int> = [], active: Int = .max, lanes: Int = 1
+  ) -> String {
     let lock = NSLock()
     var asked = 0
+    var failing = once
     do {
       let replies = try DecodeLanes.nameMoments(
-        at: times, lanes: 1,
+        at: times, lanes: lanes,
         stillWanted: {
           lock.lock(); defer { lock.unlock() }
           asked += 1
           return asked <= active
         },
-        makeWorker: { { ms, moments in unread.contains(ms) ? nil : moments.map { $0 * 10 } } },
+        makeWorker: { { (ms: Int, moments: [Int]) -> [Int?]? in
+          lock.lock(); defer { lock.unlock() }
+          if unread.contains(ms) || failing.remove(ms) != nil { return nil }
+          return moments.map { $0 * 10 }
+        } },
         name: { "\($0)" })
       return replies.map { $0 ?? "-" }.joined(separator: " ")
     } catch { return (error as? VisionError)?.code ?? "\(error)" }
@@ -173,7 +181,16 @@ struct PipelineCheck {
           named([0], unread: [0], active: 1) == "not_foreground")
     check("a frame lost just before the app was marked inactive is the same",
           named([0], unread: [0], active: 2) == "not_foreground")
-    for active in 1...4 {
+    // A decoder interrupted for a moment fails the frames under way on
+    // every lane: they are read again, or their animals would be lost.
+    check("frames that fail once are read again",
+          named([500, 0, 250, 0], once: [0, 250, 500], lanes: 3) == "0 10 20 30")
+    check("one that fails again is left out", named([0, 250], unread: [250], once: [0]) == "0 -")
+    check("leaving before a frame is read again is not_foreground",
+          named([0], once: [0], active: 2) == "not_foreground")
+    check("leaving as it fails again is not_foreground",
+          named([0], unread: [0], active: 3) == "not_foreground")
+    for active in 1...5 {
       check("leaving with a frame named and one lost is not a whole chunk (\(active))",
             named([0, 250], unread: [250], active: active) == "not_foreground")
     }

@@ -21,6 +21,11 @@ enum DecodeLanes {
   /// one too small to read, or nil when the frame cannot be read; [name]
   /// runs on the calling thread. Throws `notForeground` once [stillWanted]
   /// is false, and `decodeFailed` when no frame at all could be read.
+  ///
+  /// A frame that fails is tried once more after the others, on its own: a
+  /// decoder interrupted for a moment, as when the system suspends the app,
+  /// fails what every lane was reading, and an animal with no crop is left
+  /// out of the video for good.
   static func nameMoments<Crop, Reply>(
     at times: [Int?], lanes: Int, stillWanted: @escaping () -> Bool,
     makeWorker: @escaping () -> (_ ms: Int, _ moments: [Int]) throws -> [Crop?]?,
@@ -28,20 +33,7 @@ enum DecodeLanes {
   ) throws -> [Reply?] {
     let frames = byFrame(times)
     var replies = [Reply?](repeating: nil, count: times.count)
-    var unread = 0
-    try run(count: frames.count, lanes: lanes, makeWorker: {
-      let work = makeWorker()
-      return { index -> [Crop?]? in
-        if !stillWanted() { throw VisionError.notForeground }
-        return try work(frames[index].ms, frames[index].moments)
-      }
-    }) { index, crops in
-      guard let crops = crops else {
-        // Lost because the app left, not because the file is bad.
-        if !stillWanted() { throw VisionError.notForeground }
-        unread += frames[index].moments.count
-        return
-      }
+    func nameAll(_ index: Int, _ crops: [Crop?]) throws {
       for (moment, crop) in zip(frames[index].moments, crops) {
         if !stillWanted() { throw VisionError.notForeground }
         // None for a crop too small to read: that fish is simply not named.
@@ -49,12 +41,38 @@ enum DecodeLanes {
         replies[moment] = try autoreleasepool { try name(crop) }
       }
     }
+
+    var lost: [Int] = []
+    try run(count: frames.count, lanes: lanes, makeWorker: {
+      let work = makeWorker()
+      return { index -> [Crop?]? in
+        if !stillWanted() { throw VisionError.notForeground }
+        return try work(frames[index].ms, frames[index].moments)
+      }
+    }) { index, crops in
+      if let crops = crops { return try nameAll(index, crops) }
+      // Lost because the app left, not because the file is bad.
+      if !stillWanted() { throw VisionError.notForeground }
+      lost.append(index)
+    }
+    guard !lost.isEmpty else { return replies }
+
+    // A new worker: the lanes' own may be what was interrupted.
+    let work = makeWorker()
+    var unread = 0
+    for index in lost.sorted() {
+      if !stillWanted() { throw VisionError.notForeground }
+      let crops = try autoreleasepool { try work(frames[index].ms, frames[index].moments) }
+      if let crops = crops {
+        try nameAll(index, crops)
+      } else {
+        unread += frames[index].moments.count
+      }
+    }
     // The decoder can stop just before the app is marked inactive, so a
     // lost frame is asked about once more before the rest counts as whole.
     if unread > 0, !stillWanted() { throw VisionError.notForeground }
-    if !times.isEmpty, unread == times.count {
-      throw VisionError.decodeFailed("no frame could be read")
-    }
+    if unread == times.count { throw VisionError.decodeFailed("no frame could be read") }
     return replies
   }
 
