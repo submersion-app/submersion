@@ -30,8 +30,8 @@ rebreathers, and every item of equipment has a service schedule.
 
 ### [Your data stays yours](#your-data)
 
-Submersion has no accounts or servers. Sync uses your own storage, and all data
-exports to open formats.
+Submersion has no accounts, and your dive log is never sent to a Submersion
+server. Sync uses your own storage, and all data exports to open formats.
 
 ## Logbook
 
