@@ -131,6 +131,44 @@ class SourceWatchTest(unittest.TestCase):
                     with self.assertRaisesRegex(RuntimeError, "cannot be read"):
                         watch.load_previous_body(path)
 
+    def test_a_saved_state_of_the_wrong_shape_is_refused(self):
+        # Valid JSON is not enough: without a length to compare with, the
+        # short-page guard would accept an outage page.
+        def state(**changes):
+            source = dict(self.snapshot["sources"][0], **changes)
+            return {"sources": [{k: v for k, v in source.items() if v != "gone"}]}
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "issue.md"
+
+            def save(saved):
+                path.write_text(
+                    f"<!-- source-watch-state: {json.dumps(saved)} -->", encoding="utf-8"
+                )
+
+            for broken in (
+                {},
+                {"source": self.snapshot["sources"]},
+                {"sources": None},
+                {"sources": []},
+                {"sources": ["opencaves"]},
+                state(key="gone"),
+                state(sha256="gone"),
+                state(sha256=None),
+                state(visible_chars="gone"),
+                state(visible_chars=None),
+                state(visible_chars="499"),
+                state(visible_chars=True),
+            ):
+                with self.subTest(state=broken):
+                    save(broken)
+                    with self.assertRaisesRegex(RuntimeError, "cannot be read"):
+                        watch.load_previous_body(path)
+
+            # The way out the short-page error gives.
+            save(state(visible_chars=0))
+            self.assertEqual(watch.load_previous_body(path), state(visible_chars=0))
+
     def test_cli_writes_nothing_when_the_saved_state_cannot_be_read(self):
         with tempfile.TemporaryDirectory() as directory:
             directory = Path(directory)
@@ -265,6 +303,15 @@ class SourceWatchTest(unittest.TestCase):
         text = workflow.read_text(encoding="utf-8")
         self.assertIn("watch_issue(", text)
         self.assertNotIn("--limit 1 ", text)
+
+    def test_the_workflow_notifies_before_it_saves_the_new_state(self):
+        # Saved first, a comment that then fails is an alert nobody gets: the
+        # next run finds no change.
+        workflow = Path(watch.__file__).parents[3].joinpath(
+            ".github", "workflows", "site-catalogue-source-watch.yml"
+        )
+        text = workflow.read_text(encoding="utf-8")
+        self.assertLess(text.index("gh issue comment"), text.index("gh issue edit"))
 
     def test_script_entrypoint_runs_the_real_cli_with_mocked_network(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -89,8 +89,11 @@ jobs:
           REPORT: ${{ runner.temp }}/site-catalogue-source-watch-report.md
         run: |
           if [ "$ISSUE_STATE" = "OPEN" ] && [ -n "$ISSUE_NUMBER" ]; then
-            gh issue edit "$ISSUE_NUMBER" --body-file "$REPORT"
+            # The comment is what notifies people, and the body holds the
+            # saved state. Comment first: if either call fails, the next run
+            # still finds the change.
             gh issue comment "$ISSUE_NUMBER" --body "The monitored source fingerprint changed again; the issue body contains the current state."
+            gh issue edit "$ISSUE_NUMBER" --body-file "$REPORT"
           else
             gh issue create \
               --title "Review OpenCaves catalogue changes" \

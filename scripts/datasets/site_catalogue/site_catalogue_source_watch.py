@@ -121,11 +121,28 @@ def watch_issue(issues: Iterable[dict[str, object]]) -> dict[str, object] | None
     )
 
 
+def _require_state_shape(state: object) -> None:
+    """Raise ValueError unless every saved source has a key, a hash and a length.
+
+    A length of 0 is allowed: it is how a maintainer accepts a shorter page.
+    """
+    sources = state.get("sources") if isinstance(state, dict) else None
+    if not isinstance(sources, list) or not sources:
+        raise ValueError("it lists no sources")
+    for source in sources:
+        if not isinstance(source, dict):
+            raise ValueError("a source is not an object")
+        for field, kind in (("key", str), ("sha256", str), ("visible_chars", int)):
+            # type() and not isinstance(): True is an int.
+            if type(source.get(field)) is not kind:
+                raise ValueError(f"a source has no valid {field}")
+
+
 def load_previous_body(path: Path | None) -> dict[str, object] | None:
     """Return the state saved in an issue body, or None when it holds none.
 
-    A state that is there but cannot be read raises: taken for a first run, it
-    would switch off the check on the page's length.
+    A state that is there but cannot be read, or lacks a field, raises: taken
+    for a first run, it would switch off the check on the page's length.
     """
     if path is None or not path.exists():
         return None
@@ -134,13 +151,15 @@ def load_previous_body(path: Path | None) -> dict[str, object] | None:
         return None
     match = re.search(_STATE_START.pattern + r"\s*(\{.*?\})\s*-->", body)
     try:
-        return json.loads(match.group(1) if match else "")
-    except json.JSONDecodeError as error:
+        state = json.loads(match.group(1) if match else "")
+        _require_state_shape(state)
+    except ValueError as error:  # JSONDecodeError is one too.
         raise RuntimeError(
             f"the state saved in the watch issue cannot be read ({error}); keeping it as "
             "it is. Correct the hidden comment at the top of the issue (its edit history "
             "has the last good one), or delete the comment to start again."
         ) from error
+    return state
 
 
 def require_plausible(previous: dict[str, object] | None, current: dict[str, object]) -> None:
