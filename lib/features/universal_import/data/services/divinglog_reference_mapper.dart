@@ -1,4 +1,5 @@
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
+import 'package:submersion/features/dive_types/query/built_in_dive_type_names.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_place_values.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_raw_types.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_row_values.dart';
@@ -323,7 +324,9 @@ class DivingLogReferenceMapper {
     final name = book.diveTypesById[id]?.name?.trim();
     if (name == null || name.isEmpty) return null;
     final slug = DiveTypeEntity.generateSlug(name);
-    return slug.isEmpty ? null : slug;
+    // A name in a script the slug keeps nothing of can still be one the app
+    // shows a built-in type under (#6232).
+    return slug.isEmpty ? builtInDiveTypeIdNamed(name) : slug;
   }
 
   /// The `diveTypeIds` for [dive]: slugs, matching [diveTypes].

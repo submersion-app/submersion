@@ -467,6 +467,22 @@ void main() {
       expect(type['isBuiltIn'], isFalse);
     });
 
+    test('a built-in name in a script without a slug keeps its type '
+        '(#6232)', () {
+      final book = logbook(
+        diveTypes: {
+          1: const DivingLogRawDiveType(id: 1, name: '\u30ca\u30a4\u30c8'),
+        },
+        dives: [
+          const DivingLogRawDive(id: 1, diveTypeIds: [1]),
+        ],
+      );
+      expect(DivingLogReferenceMapper.diveTypes(book).keys, ['night']);
+      expect(DivingLogReferenceMapper.diveTypeIdsFor(book, book.dives.single), [
+        'night',
+      ]);
+    });
+
     test('counts a dive type whose name yields no slug as unresolved', () {
       // generateSlug strips everything outside [a-z0-9 -], so a name can be
       // non-blank and still produce nothing. Both diveTypes and

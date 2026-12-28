@@ -12,6 +12,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/import_wizard/domain/models/entity_match_result.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/universal_import/data/csv/extractors/gear_extractor.dart';
@@ -600,6 +601,71 @@ void main() {
       );
 
       expect(result.duplicates[ImportEntityType.diveTypes], {0});
+    });
+  });
+
+  group('Dive types under a translated built-in name (#6232)', () {
+    DiveTypeEntity type(String id, String name, {bool isBuiltIn = true}) =>
+        DiveTypeEntity(
+          id: id,
+          name: name,
+          isBuiltIn: isBuiltIn,
+          createdAt: now,
+          updatedAt: now,
+        );
+
+    EntityMatchResult? match(
+      Map<String, dynamic> incoming,
+      List<DiveTypeEntity> existing,
+    ) => checkWith(
+      payload: ImportPayload(
+        entities: {
+          ImportEntityType.diveTypes: [incoming],
+        },
+      ),
+      diveTypes: existing,
+    ).entityMatches[ImportEntityType.diveTypes]?[0];
+
+    test('match the built-in type, in any app language', () {
+      final builtIns = [type('night', 'Night'), type('wreck', 'Wreck')];
+      for (final (name, id) in [
+        ('Nachttauchen', 'night'),
+        ('wracktauchen', 'wreck'),
+        ('\u00c9pave', 'wreck'),
+      ]) {
+        expect(
+          match({'name': name, 'id': 'from_file'}, builtIns)?.existingId,
+          id,
+          reason: name,
+        );
+      }
+    });
+
+    test('match the diver\'s own type of that name first', () {
+      final result = match(
+        {'name': 'Nachttauchen', 'id': 'nachttauchen'},
+        [
+          type('night', 'Night'),
+          type('nachttauchen', 'Nachttauchen', isBuiltIn: false),
+        ],
+      );
+      expect(result?.existingId, 'nachttauchen');
+    });
+
+    test('do not match the diver\'s own row on a built-in id', () {
+      final result = match(
+        {'name': 'Nachttauchen', 'id': 'nachttauchen'},
+        [type('night', 'Mondschein', isBuiltIn: false)],
+      );
+      expect(result, isNull);
+    });
+
+    test('stay new when the name only resembles a translation', () {
+      final result = match(
+        {'name': 'Nachttauchgang', 'id': 'nachttauchgang'},
+        [type('night', 'Night')],
+      );
+      expect(result, isNull);
     });
   });
 

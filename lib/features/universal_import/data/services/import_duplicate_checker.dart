@@ -11,6 +11,7 @@ import 'package:submersion/features/dive_import/domain/services/dive_matcher.dar
 import 'package:submersion/features/dive_import/domain/services/dive_start_time_index.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
+import 'package:submersion/features/dive_types/query/built_in_dive_type_names.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/import_wizard/domain/models/entity_match_result.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -715,6 +716,14 @@ class ImportDuplicateChecker {
       }
       if (existing == null && id != null) {
         existing = existingById[id.toLowerCase()];
+      }
+      // Built-in types are stored with English names and shown translated, so
+      // a name the diver reads in the app matches neither of the above (issue
+      // #6232). The diver's own row on a built-in id keeps its own label, so
+      // it is not matched by a translation.
+      if (existing == null && name != null) {
+        final builtIn = existingById[builtInDiveTypeIdNamed(name)];
+        if (builtIn != null && builtIn.isBuiltIn) existing = builtIn;
       }
 
       if (existing != null) {
