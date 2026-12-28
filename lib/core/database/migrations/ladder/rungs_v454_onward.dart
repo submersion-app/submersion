@@ -227,11 +227,11 @@ extension RungsFromV454 on AppDatabase {
     if (from < 700) await _assertAutoSiteAssignmentColumns();
     if (from < 700) await reportProgress();
 
-    // v720 (issue #5786): diver_health_measurements, the provenance retained
+    // v702 (issue #5786): diver_health_measurements, the provenance retained
     // for body measurements imported from Apple Health. The table is additive
     // and local to a diver; the compatibility floor is already 690 because
-    // v690 changed the synced dive-tank schema. #6048 is reserved for v710.
-    if (from < 720) await _assertDiverHealthMeasurementsTable();
-    if (from < 720) await reportProgress();
+    // v690 changed the synced dive-tank schema. #6048 is reserved for v701.
+    if (from < 702) await _assertDiverHealthMeasurementsTable();
+    if (from < 702) await reportProgress();
   }
 }
