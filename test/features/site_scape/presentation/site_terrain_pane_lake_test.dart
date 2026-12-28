@@ -94,6 +94,10 @@ void main() {
       findsOneWidget,
       reason: 'the way back to the start view',
     );
+    // The site's own view shows the lake: it carries no link to the lake
+    // map, which the site catalogue lists (issue #6219).
+    expect(find.byKey(const ValueKey('seascapeOpenLakeMap')), findsNothing);
+    expect(find.byIcon(Icons.open_in_full), findsNothing);
 
     // The test device has no Flutter GPU: the lake view reports it and the
     // pane keeps the seascape from then on.

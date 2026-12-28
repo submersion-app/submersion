@@ -6,6 +6,8 @@ import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
+import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_address.dart';
+import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_browser_routes.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -476,12 +478,12 @@ class SiteSummaryWidget extends ConsumerWidget {
               icon: const Icon(Icons.map),
               label: Text(context.l10n.diveSites_summary_action_viewMap),
             ),
-            if (offersLogbookChanges)
-              OutlinedButton.icon(
-                onPressed: () => context.push('/sites/import'),
-                icon: const Icon(Icons.travel_explore),
-                label: Text(context.l10n.diveSites_summary_action_import),
-              ),
+            // Open to a view-only browser too: the catalogue only shows.
+            OutlinedButton.icon(
+              onPressed: () => context.push(kSiteCatalogueBrowserPath),
+              icon: const Icon(kSiteCatalogueIcon),
+              label: Text(context.l10n.siteCatalogue_title),
+            ),
           ],
         ),
       ],
