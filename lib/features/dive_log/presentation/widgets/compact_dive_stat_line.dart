@@ -21,6 +21,15 @@ class CompactDiveStat {
   });
 }
 
+/// Tells the list above how many of its [CompactDiveStatLine.optionalStats] a
+/// row shows, once the row is laid out and whenever that changes. A list only
+/// has to load the values of stats that are on screen.
+class CompactOptionalStatsShown extends Notification {
+  final int count;
+
+  const CompactOptionalStatsShown(this.count);
+}
+
 /// Line 2 of a compact dive card: the stats, then the dive-type badges at
 /// the end.
 ///
@@ -32,7 +41,7 @@ class CompactDiveStat {
 /// one line high, and the last of them goes first. How many fit is worked
 /// out from sample values, never from this dive's, so all rows of a list,
 /// which share one width, show the same number.
-class CompactDiveStatLine extends StatelessWidget {
+class CompactDiveStatLine extends StatefulWidget {
   /// Always shown.
   final List<CompactDiveStat> stats;
 
@@ -55,6 +64,22 @@ class CompactDiveStatLine extends StatelessWidget {
     required this.accentColor,
     required this.dimColor,
   });
+
+  @override
+  State<CompactDiveStatLine> createState() => _CompactDiveStatLineState();
+}
+
+class _CompactDiveStatLineState extends State<CompactDiveStatLine> {
+  int _reported = 0;
+
+  /// Runs during layout, so the notification waits for the frame's end.
+  void _reportShown(int count) {
+    if (count == _reported) return;
+    _reported = count;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) CompactOptionalStatsShown(_reported).dispatch(context);
+    });
+  }
 
   static const double _iconSize = 13;
   static const double _iconGap = 4;
@@ -103,20 +128,20 @@ class CompactDiveStatLine extends StatelessWidget {
     double maxWidth,
     TextStyle? style,
   ) {
-    if (optionalStats.isEmpty) return const [];
+    if (widget.optionalStats.isEmpty) return const [];
     double sampleWidth(CompactDiveStat stat) => _naturalWidth(
       context,
       stat.field,
-      stat.field.formatValue(compactStatSampleValue(stat.field), units),
+      stat.field.formatValue(compactStatSampleValue(stat.field), widget.units),
       style,
     );
 
     var used = _badgeReserve(context, _sampleBadges);
-    for (final (index, stat) in stats.indexed) {
+    for (final (index, stat) in widget.stats.indexed) {
       used += (index == 0 ? 0 : _statGap) + sampleWidth(stat);
     }
     final fitting = <CompactDiveStat>[];
-    for (final stat in optionalStats) {
+    for (final stat in widget.optionalStats) {
       used += _statGap + sampleWidth(stat);
       if (used > maxWidth) break;
       fitting.add(stat);
@@ -126,6 +151,7 @@ class CompactDiveStatLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final CompactDiveStatLine(:stats, :diveTypeLabels) = widget;
     final style = Theme.of(
       context,
     ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600);
@@ -134,6 +160,7 @@ class CompactDiveStatLine extends StatelessWidget {
       builder: (context, constraints) {
         final maxWidth = constraints.maxWidth;
         final optional = _fittingOptionalStats(context, maxWidth, style);
+        _reportShown(optional.length);
         final shown = [...stats, ...optional];
         final naturals = [
           for (final stat in shown)
@@ -187,7 +214,7 @@ class CompactDiveStatLine extends StatelessWidget {
     double width, {
     required bool fixedHeight,
   }) {
-    final color = stat.hasValue ? accentColor : dimColor;
+    final color = stat.hasValue ? widget.accentColor : widget.dimColor;
     final text = Text(
       _slotText(context, stat.field, stat.text),
       style: style?.copyWith(color: color),

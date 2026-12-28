@@ -161,4 +161,59 @@ void main() {
     expect(find.byType(CompactDiveListTile), findsOneWidget);
     expect(find.textContaining('Blue Marlin'), findsOneWidget);
   });
+
+  // Loading every dive is dear in a big log, so an optional stat only asks
+  // for it once a row has room to show it (issue #6240).
+  testWidgets('full dives load for an optional stat only where it shows', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 800);
+    addTearDown(tester.view.reset);
+    var loads = 0;
+    final compact = CardViewConfig.defaultCompact();
+    await tester.pumpWidget(
+      testApp(
+        overrides: [
+          ...await getBaseOverrides(),
+          diveListViewModeProvider.overrideWith((ref) => ListViewMode.compact),
+          highlightedDiveIdProvider.overrideWith((ref) => null),
+          paginatedDiveListProvider.overrideWith(
+            (ref) => _PaginatedNotifier([DiveSummary.fromDive(dive)]),
+          ),
+          allDivesForTableProvider.overrideWith((ref) {
+            loads++;
+            return AsyncValue.data([dive]);
+          }),
+          compactCardConfigProvider.overrideWith(
+            (ref) => _CompactConfigNotifier(
+              compact.copyWith(
+                slots: [
+                  ...compact.slots,
+                  const CardSlotConfig(
+                    slotId: CardViewConfig.stat3SlotId,
+                    field: DiveField.boatName,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+        locale: const Locale('en'),
+        child: const DiveListContent(showAppBar: false),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(CompactDiveListTile), findsOneWidget);
+    expect(loads, 0);
+
+    tester.view.physicalSize = const Size(1000, 800);
+    await tester.pumpAndSettle();
+    expect(loads, 1);
+    expect(find.textContaining('Blue Marlin'), findsOneWidget);
+
+    tester.view.physicalSize = const Size(320, 800);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Blue Marlin'), findsNothing);
+  });
 }

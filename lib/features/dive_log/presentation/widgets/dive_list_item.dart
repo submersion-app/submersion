@@ -29,6 +29,11 @@ class DiveListItem extends ConsumerWidget {
   /// buddy, weights). Enables the detailed card's configurable extra fields.
   final Dive? fullDive;
 
+  /// Whether this list hands over a [fullDive] when a card shows a field
+  /// [DiveSummary] lacks. A list that never does leaves out the optional
+  /// compact stats it would only ever show empty (issue #6240).
+  final bool loadsFullDives;
+
   /// Display number for the leading badge (caller resolves any fallback).
   final int diveNumber;
 
@@ -91,6 +96,7 @@ class DiveListItem extends ConsumerWidget {
     required this.diveTypeListVisibilityPredicate,
     required this.diveTypeIdOrder,
     this.fullDive,
+    this.loadsFullDives = true,
     this.colorValue,
     this.minValueInList,
     this.maxValueInList,
@@ -113,6 +119,15 @@ class DiveListItem extends ConsumerWidget {
       if (slot.slotId == slotId) return slot.field;
     }
     return defaultField;
+  }
+
+  /// The field of an optional compact slot, or null when it is empty or this
+  /// list cannot read it.
+  DiveField? _optionalField(CardViewConfig config, String slotId) {
+    final field = config.fieldOf(slotId);
+    return loadsFullDives || DiveField.summaryFields.contains(field)
+        ? field
+        : null;
   }
 
   /// [fullDive] carrying the surface interval the dive page shows, when the
@@ -170,8 +185,8 @@ class DiveListItem extends ConsumerWidget {
           dateField: _slotField(slots, 'date', DiveField.dateTime),
           stat1Field: _slotField(slots, 'stat1', DiveField.maxDepth),
           stat2Field: _slotField(slots, 'stat2', DiveField.runtime),
-          stat3Field: config.fieldOf(CardViewConfig.stat3SlotId),
-          stat4Field: config.fieldOf(CardViewConfig.stat4SlotId),
+          stat3Field: _optionalField(config, CardViewConfig.stat3SlotId),
+          stat4Field: _optionalField(config, CardViewConfig.stat4SlotId),
           diveTypeLabelResolver: diveTypeLabelResolver,
           diveTypeShortLabelResolver: diveTypeShortLabelResolver,
           diveTypeListVisibilityPredicate: diveTypeListVisibilityPredicate,

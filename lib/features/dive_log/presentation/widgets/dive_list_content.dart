@@ -9,6 +9,7 @@ import 'package:submersion/features/rules/presentation/run_rules_flow.dart';
 import 'package:submersion/features/rules/domain/rule_subject.dart';
 import 'package:submersion/core/router/section_navigation.dart';
 import 'package:submersion/core/router/pushed_route.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/compact_dive_stat_line.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/deco_analysis_progress.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/search/dive_search_action.dart';
 import 'package:submersion/core/services/export/csv/codec/csv_export_units.dart';
@@ -211,6 +212,19 @@ class DiveListContent extends ConsumerStatefulWidget {
 }
 
 class _DiveListContentState extends ConsumerState<DiveListContent> {
+  /// The most optional compact stats this list has had room for. Those
+  /// beyond stay hidden, and loading every dive for them would be wasted
+  /// (issue #6240). Never lowered, so turning a phone back and forth does
+  /// not load again.
+  int _optionalStatsShown = 0;
+
+  bool _onOptionalStatsShown(CompactOptionalStatsShown notification) {
+    if (notification.count > _optionalStatsShown) {
+      setState(() => _optionalStatsShown = notification.count);
+    }
+    return true;
+  }
+
   /// Moved when opening a row was refused (issue #4527), so the keyboard
   /// cursor goes back to the dive that stayed open.
   final _refusedOpen = ValueNotifier<int>(0);
@@ -2398,7 +2412,9 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
           : detailedCardConfigProvider,
     );
     final needsFullDive = [
-      for (final slot in cardConfig.slots) slot.field,
+      for (final slot in cardConfig.slots)
+        if (!CardViewConfig.optionalSlotIds.contains(slot.slotId)) slot.field,
+      ...cardConfig.optionalFields.take(_optionalStatsShown),
       ...cardConfig.extraFields,
     ].any((f) => !DiveField.summaryFields.contains(f));
     final Map<String, Dive> fullDiveLookup;
@@ -2541,46 +2557,49 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
                 busy: _restLoads > 0,
                 selectedDiveId:
                     widget.selectedId ?? ref.watch(highlightedDiveIdProvider),
-                child: CustomScrollView(
-                  controller: _scrollController,
-                  // Lets rows that all fit still be pulled to refresh.
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  slivers: [
-                    if (ref.watch(diveListGroupingPausedBySortProvider))
+                child: NotificationListener<CompactOptionalStatsShown>(
+                  onNotification: _onOptionalStatsShown,
+                  child: CustomScrollView(
+                    controller: _scrollController,
+                    // Lets rows that all fit still be pulled to refresh.
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    slivers: [
+                      if (ref.watch(diveListGroupingPausedBySortProvider))
+                        SliverToBoxAdapter(
+                          child: _buildGroupingPausedNotice(context),
+                        ),
+                      for (final (index, section) in sections.indexed)
+                        if (section is TripSection)
+                          _buildTripSectionSliver(
+                            context,
+                            section,
+                            sliverForEntries,
+                            diveListTripHeaderKey(index, section.tripId),
+                          )
+                        else
+                          sliverForEntries(section.entries),
+                      // Its own consumer, so a page load starting or finishing
+                      // rebuilds this row alone rather than every card (#3506).
                       SliverToBoxAdapter(
-                        child: _buildGroupingPausedNotice(context),
+                        child: Consumer(
+                          builder: (context, ref, _) {
+                            final latest = ref
+                                .watch(paginatedDiveListProvider)
+                                .value;
+                            if (latest == null ||
+                                !(latest.hasMore || latest.isLoadingMore)) {
+                              return const SizedBox.shrink();
+                            }
+                            return _buildTrailingRow(context, latest);
+                          },
+                        ),
                       ),
-                    for (final (index, section) in sections.indexed)
-                      if (section is TripSection)
-                        _buildTripSectionSliver(
-                          context,
-                          section,
-                          sliverForEntries,
-                          diveListTripHeaderKey(index, section.tripId),
-                        )
-                      else
-                        sliverForEntries(section.entries),
-                    // Its own consumer, so a page load starting or finishing
-                    // rebuilds this row alone rather than every card (#3506).
-                    SliverToBoxAdapter(
-                      child: Consumer(
-                        builder: (context, ref, _) {
-                          final latest = ref
-                              .watch(paginatedDiveListProvider)
-                              .value;
-                          if (latest == null ||
-                              !(latest.hasMore || latest.isLoadingMore)) {
-                            return const SizedBox.shrink();
-                          }
-                          return _buildTrailingRow(context, latest);
-                        },
+                      // Clears the FAB, matching the old list's bottom padding.
+                      const SliverToBoxAdapter(
+                        child: SizedBox(height: _kListBottomSpacer),
                       ),
-                    ),
-                    // Clears the FAB, matching the old list's bottom padding.
-                    const SliverToBoxAdapter(
-                      child: SizedBox(height: _kListBottomSpacer),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

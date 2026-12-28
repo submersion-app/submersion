@@ -187,6 +187,11 @@ class CardViewConfig extends Equatable {
     return null;
   }
 
+  /// The fields of the filled optional slots, in the order they show.
+  List<DiveField> get optionalFields => [
+    for (final slotId in optionalSlotIds) ?fieldOf(slotId),
+  ];
+
   /// Default configuration for the compact card view with 4 named slots.
   factory CardViewConfig.defaultCompact() {
     return const CardViewConfig(

@@ -25,6 +25,12 @@ of the view is to show as many dives as possible at once.
   compact view, each a field or "Empty", with a line that says the stats only
   appear where there is room.
 
+- **Loading**: a field `DiveSummary` lacks (RMV, buddy) needs the full dives.
+  A row tells the list how many optional stats it shows
+  (`CompactOptionalStatsShown`), and the list loads the dives only once such a
+  stat is on screen. The global search never loads them, so its rows leave
+  those stats out (`DiveListItem.loadsFullDives`).
+
 ## Decisions
 
 1. **Sample values, not the widest value in the list.** The list loads in
