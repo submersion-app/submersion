@@ -169,6 +169,10 @@ List<Override> lakeListOverrides(
   Map<String, LakeOfflineState> offline = const {},
   Map<String, int> partial = const {},
   Map<String, int> siteCounts = const {},
+  // What a row that starts no check of the lake pack reads; as [offline]
+  // and [partial] when not given.
+  Map<String, LakeOfflineState>? knownOffline,
+  Map<String, int>? knownPartial,
   RecordingLakeDownloads? downloads,
   // What the lake screens read, when it is not simply [manifest]: a load
   // that never ends, or one that fails.
@@ -180,6 +184,12 @@ List<Override> lakeListOverrides(
   lakePackManifestProvider.overrideWith((ref) async => manifest),
   lakeOfflineLakesProvider.overrideWith((ref) async => offline),
   lakePartialDownloadsProvider.overrideWith((ref) async => partial),
+  lakeKnownOfflineLakesProvider.overrideWith(
+    (ref) async => knownOffline ?? offline,
+  ),
+  lakeKnownPartialDownloadsProvider.overrideWith(
+    (ref) async => knownPartial ?? partial,
+  ),
   lakeSiteCountsProvider.overrideWith((ref) async => siteCounts),
   lakeDownloadsProvider.overrideWith(
     () => downloads ?? RecordingLakeDownloads(),

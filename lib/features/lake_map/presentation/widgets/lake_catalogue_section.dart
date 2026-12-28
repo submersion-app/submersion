@@ -256,9 +256,18 @@ class _LakeCatalogueLakesState extends ConsumerState<LakeCatalogueLakes> {
 /// there for the download, which still serves the 3D seascape and the
 /// depth contours.
 class LakeCatalogueLakeRow extends ConsumerWidget {
-  const LakeCatalogueLakeRow({super.key, required this.water});
+  const LakeCatalogueLakeRow({
+    super.key,
+    required this.water,
+    this.knownOnly = false,
+  });
 
   final LakeWater water;
+
+  /// Whether the row starts no check of the published lake pack
+  /// (`LakeOfflineTile.knownOnly`): set where the diver has not asked for
+  /// the lakes, in a search of the whole site catalogue.
+  final bool knownOnly;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -267,6 +276,7 @@ class LakeCatalogueLakeRow extends ConsumerWidget {
     );
     return LakeOfflineTile(
       water: water,
+      knownOnly: knownOnly,
       note: sites > 0 ? context.l10n.siteCatalogue_lake_yourSites(sites) : null,
       onTap: ref.watch(lakeMapUsableProvider)
           ? () => context.push('/sites/lakes/${water.id}')

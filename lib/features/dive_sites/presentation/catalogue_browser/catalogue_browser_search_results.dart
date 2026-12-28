@@ -121,6 +121,9 @@ class _CatalogueSearchResultsState
         _Lake(:final water) => LakeCatalogueLakeRow(
           key: ValueKey('lakeCatalogueLake_${water.id}'),
           water: water,
+          // Found among the lakes the device knows, and shown as the
+          // device knows it: a search asks nothing of the lake pack.
+          knownOnly: true,
         ),
         _Cut() => const _CutRow(),
       },

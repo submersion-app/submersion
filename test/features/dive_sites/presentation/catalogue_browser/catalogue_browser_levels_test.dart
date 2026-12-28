@@ -474,4 +474,73 @@ void main() {
     );
     expect(find.byKey(const ValueKey('catalogueCountry_EG')), findsOneWidget);
   });
+
+  group('search words in the address of a country that lists its regions', () {
+    final records = [
+      ..._wrecks(51, inFlorida: 30, inJersey: 15),
+      browseRecord('r1', 'Molasses Reef', region: 'Florida'),
+      browseRecord('r2', 'Shark River Reef', region: 'New Jersey'),
+      browseRecord('r3', 'Lost Reef'),
+    ];
+
+    testWidgets('open on the matching records of the whole country, not on '
+        'its regions', (tester) async {
+      await pumpBrowser(
+        tester,
+        records: records,
+        location: '/sites/catalogue?section=wrecks&country=US&q=reef',
+      );
+
+      expect(
+        find.byKey(const ValueKey('catalogueRegion_Florida')),
+        findsNothing,
+      );
+      expect(find.byType(CatalogueBrowserRecordRow), findsNWidgets(3));
+      expect(find.text('Molasses Reef'), findsOneWidget);
+      expect(find.text('Shark River Reef'), findsOneWidget);
+      expect(find.text('Lost Reef'), findsOneWidget);
+      expect(find.text('Wrecks and reefs · 3'), findsOneWidget);
+      final field = tester.widget<TextField>(find.byType(TextField));
+      expect(field.controller!.text, 'reef');
+      expect(field.decoration!.hintText, 'Search in United States');
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.text('United States'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('that match nothing in the country say so, and do not fall '
+        'back to its regions', (tester) async {
+      await pumpBrowser(
+        tester,
+        records: records,
+        location: '/sites/catalogue?section=wrecks&country=US&q=zzz',
+      );
+
+      expect(
+        find.byKey(const ValueKey('catalogueRegion_Florida')),
+        findsNothing,
+      );
+      expect(find.text('Nothing here matches "zzz".'), findsOneWidget);
+    });
+
+    testWidgets('that are blank leave the country to its regions', (
+      tester,
+    ) async {
+      await pumpBrowser(
+        tester,
+        records: records,
+        location: '/sites/catalogue?section=wrecks&country=US&q=%20%20',
+      );
+
+      expect(
+        find.byKey(const ValueKey('catalogueRegion_Florida')),
+        findsOneWidget,
+      );
+      expect(find.byType(CatalogueBrowserRecordRow), findsNothing);
+    });
+  });
 }

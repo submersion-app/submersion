@@ -18,6 +18,7 @@ class LakeOfflineTile extends ConsumerWidget {
     required this.water,
     this.onTap,
     this.note,
+    this.knownOnly = false,
   });
 
   final LakeWater water;
@@ -29,14 +30,31 @@ class LakeOfflineTile extends ConsumerWidget {
   /// sites lie in the lake.
   final String? note;
 
+  /// Whether the row reads what is on the device against the coverage the
+  /// device already knows, and so starts no check of the published lake
+  /// pack: for a row in a list the diver did not open to see lakes (a
+  /// search of the whole site catalogue). Its buttons act as everywhere,
+  /// and a download or a removal still checks.
+  final bool knownOnly;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final progress = ref.watch(
       lakeDownloadsProvider.select((s) => s[water.id]),
     );
-    final offline = ref.watch(lakeOfflineLakesProvider).value?[water.id];
-    final partial = ref.watch(lakePartialDownloadsProvider).value?[water.id];
+    final offline = ref
+        .watch(
+          knownOnly ? lakeKnownOfflineLakesProvider : lakeOfflineLakesProvider,
+        )
+        .value?[water.id];
+    final partial = ref
+        .watch(
+          knownOnly
+              ? lakeKnownPartialDownloadsProvider
+              : lakePartialDownloadsProvider,
+        )
+        .value?[water.id];
     final size = formatBytes(water.asset.size);
     final Widget subtitle;
     final Widget trailing;

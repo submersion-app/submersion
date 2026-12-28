@@ -216,6 +216,18 @@ does today. Inside a country or
 region, `q` narrows that list only. No results shows a plain message naming
 the words.
 
+An address that names a country and carries `q` lists that country's
+matching records, from all its regions, also where the country would list
+its regions first: a list of regions has nothing the words could narrow.
+(Added in review.)
+
+A search asks nothing of the lake pack. The lakes it lists are the ones the
+device already knows, and each row shows its offline copy as the device
+knows it (`LakeOfflineTile.knownOnly`), so a diver looking for a dive site
+starts no check of the published release. A download or a removal from
+such a row still checks. (Added in review: the row's own reads of what is
+on the device went through the pack's manifest, which starts a due check.)
+
 **Wide windows.** The list levels sit in a left pane at the width of the
 app's other list panes; the chosen record's page shows on the right, as the
 equipment browser shows a model. With nothing chosen the right side shows a

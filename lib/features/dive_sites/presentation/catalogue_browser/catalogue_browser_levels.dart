@@ -20,6 +20,9 @@ const _typingPause = Duration(milliseconds: 250);
 
 /// A country of a section, or one of its regions: the regions when the
 /// country has enough records to be worth dividing, else its records.
+/// Search words in the address always ask for records: a country that
+/// would list its regions lists its matching records instead, from all of
+/// them.
 ///
 /// An address naming a country or a region the catalogue does not hold
 /// (a hand-typed one, or one a newer catalogue dropped) is replaced by the
@@ -108,7 +111,10 @@ class _CatalogueCountryLevelState extends ConsumerState<CatalogueCountryLevel> {
         if (settled) _showParent();
         return const Center(child: CircularProgressIndicator());
       }
-    } else if (catalogueShowsRegions(total, regions)) {
+    } else if (address.words.trim().isEmpty &&
+        catalogueShowsRegions(total, regions)) {
+      // With words in the address the regions are passed over: a list of
+      // regions has nothing they could narrow.
       return _RegionList(address: address, regions: regions, total: total);
     }
     return CatalogueRecordLevel(

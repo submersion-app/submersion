@@ -4,7 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_browse.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
 import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_address.dart';
+import 'package:submersion/features/lake_map/application/lake_offline_providers.dart';
+import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
+import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_browse_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_offline_tile.dart';
 
@@ -389,6 +393,82 @@ void main() {
       await _type(tester, 'testsee');
 
       expect(find.text('Lakes (1)'), findsOneWidget);
+    });
+  });
+
+  group('a lake listed by a search of the whole catalogue', () {
+    testWidgets('is read from the device, and the lake pack is not asked '
+        'for', (tester) async {
+      var asked = 0;
+      await pumpBrowser(
+        tester,
+        records: [_site],
+        lakesUsable: true,
+        lakePack: _pack(),
+        // The real reads of what is on the device, over a lake pack that
+        // counts who asks for it: asking is what starts a check of the
+        // published release.
+        lakeOverridesWith: [
+          lakePackManifestProvider.overrideWith((ref) async {
+            asked++;
+            return _pack();
+          }),
+          lakeOfflineStoreProvider.overrideWith((ref) async => null),
+          lakeSiteCountsProvider.overrideWith((ref) async => const {}),
+          lakeDownloadsProvider.overrideWith(RecordingLakeDownloads.new),
+        ],
+      );
+
+      await _type(tester, 'testsee');
+
+      expect(find.byType(LakeOfflineTile), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('lakeOfflineDownload_ch-test')),
+        findsOneWidget,
+      );
+      expect(asked, 0);
+    });
+
+    testWidgets('shows its offline copy as the device knows it', (
+      tester,
+    ) async {
+      await pumpBrowser(
+        tester,
+        records: [_site],
+        lakesUsable: true,
+        lakePack: _pack(),
+        lakeOverridesWith: lakeListOverrides(
+          _pack(),
+          // What the lakes section would read differs, to show which is.
+          offline: const {},
+          knownOffline: {'ch-test': LakeOfflineState.current},
+        ),
+      );
+
+      await _type(tester, 'testsee');
+
+      expect(find.text('Offline · 1 B'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('lakeOfflineRemove_ch-test')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('in the lakes section itself reads the lake pack as '
+        'before', (tester) async {
+      await pumpBrowser(
+        tester,
+        location: '/sites/catalogue?section=lakes&country=CH',
+        lakesUsable: true,
+        lakePack: _pack(),
+        lakeOverridesWith: lakeListOverrides(
+          _pack(),
+          offline: {'ch-test': LakeOfflineState.current},
+          knownOffline: const {},
+        ),
+      );
+
+      expect(find.text('Offline · 1 B'), findsOneWidget);
     });
   });
 }

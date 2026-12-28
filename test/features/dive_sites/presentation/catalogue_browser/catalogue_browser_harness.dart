@@ -131,6 +131,9 @@ Future<BrowserHarness> pumpBrowser(
   // What the lake screens read, for a test that changes the pack while the
   // browser is open; [lakePack] itself when not given.
   Future<LakePackManifest?> Function()? lakeScreen,
+  // The lake providers' overrides, for a test that needs the real ones to
+  // run; the fixtures' own for [lakePack] when not given.
+  List<Override>? lakeOverridesWith,
   bool importing = false,
   // The catalogue the browser reads, for a test that needs one of its own
   // (a read that takes its time); a fake holding [records] when not given.
@@ -199,7 +202,9 @@ Future<BrowserHarness> pumpBrowser(
         siteCatalogueImportingProvider.overrideWith((ref) => importing),
         lakeMapUsableProvider.overrideWithValue(lakesUsable),
         lakeMapOfferedProvider.overrideWithValue(lakesOffered ?? lakesUsable),
-        ...lakeListOverrides(lakePack, screen: lakeScreen),
+        ...?lakeOverridesWith,
+        if (lakeOverridesWith == null)
+          ...lakeListOverrides(lakePack, screen: lakeScreen),
         sitesWithCountsProvider.overrideWith(
           (ref) async => [
             for (final site in mine)
