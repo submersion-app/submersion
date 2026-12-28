@@ -189,7 +189,10 @@ class _SiteMapPageState extends ConsumerState<SiteMapPage>
           : (selectedSite != null
                 ? _buildMapInfoCard(context, selectedSite)
                 : null),
-      floatingActionButton: !offersLogbookChanges
+      // For the same reason: it would hide the grip that folds the terrain's
+      // switches and the credit of its data.
+      floatingActionButton:
+          !offersLogbookChanges || _scapeMode == SiteScapeMode.terrain3d
           ? null
           : FloatingActionButton.extended(
               onPressed: () => openNewSite(context),

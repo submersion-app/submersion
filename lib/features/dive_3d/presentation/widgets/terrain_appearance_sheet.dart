@@ -9,12 +9,15 @@ import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/vertical_exaggeration.dart';
+import 'package:submersion/features/dive_3d/presentation/widgets/terrain_controls_section.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
 
-/// Opens the terrain-appearance editor for the seascape views. [siteId],
+/// Opens the settings of the 3D terrain views (issue #6207): the terrain's
+/// appearance, and the controls. [lakeRenderer] says which renderer the view
+/// draws with, for the gestures explained there. [siteId],
 /// when given, shows the per-site vertical-exaggeration section (issue
 /// #2141 follow-up) -- omitted for views with no persistent site (e.g. the
 /// single-dive spatial page), where exaggeration does not apply.
@@ -39,6 +42,7 @@ void showTerrainAppearanceSheet(
   BuildContext context, {
   String? siteId,
   required bool isolatePaths,
+  required bool lakeRenderer,
   double? automaticExaggeration,
 }) {
   showModalBottomSheet<void>(
@@ -83,6 +87,7 @@ void showTerrainAppearanceSheet(
                 child: TerrainAppearanceSheet(
                   siteId: siteId,
                   isolatePaths: isolatePaths,
+                  lakeRenderer: lakeRenderer,
                   automaticExaggeration: automaticExaggeration,
                 ),
               ),
@@ -112,7 +117,7 @@ class _SheetHeader extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              context.l10n.dive3d_seascape_appearance,
+              context.l10n.dive3d_seascape_viewSettings,
               style: Theme.of(context).textTheme.titleMedium,
             ),
           ),
@@ -141,12 +146,16 @@ class TerrainAppearanceSheet extends ConsumerWidget {
   final bool isolatePaths;
 
   /// See [showTerrainAppearanceSheet]'s doc comment.
+  final bool lakeRenderer;
+
+  /// See [showTerrainAppearanceSheet]'s doc comment.
   final double? automaticExaggeration;
 
   const TerrainAppearanceSheet({
     super.key,
     this.siteId,
     required this.isolatePaths,
+    required this.lakeRenderer,
     this.automaticExaggeration,
   });
 
@@ -195,6 +204,11 @@ class TerrainAppearanceSheet extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Text(
+            l10n.dive3d_seascape_appearance,
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+          _labelGap,
           Text(l10n.dive3d_seascape_appearance_surface),
           _labelGap,
           SegmentedButton<SeascapeSurfaceMode>(
@@ -336,6 +350,8 @@ class TerrainAppearanceSheet extends ConsumerWidget {
               isolatePaths: isolatePaths,
               automaticExaggeration: automaticExaggeration,
             ),
+          _sectionRule,
+          TerrainControlsSection(lakeRenderer: lakeRenderer),
         ],
       ),
     );

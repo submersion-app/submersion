@@ -678,7 +678,10 @@ class TerrainStreamer {
 
   /// Terrain height (local y) under local point (x, z) on the terrain drawn
   /// there, or null when none is.
-  double? groundAt(double x, double z) => drawnGroundAt(
+  double? groundAt(double x, double z) => drawnGroundOf(x, z)?.height;
+
+  /// [groundAt] with the zoom the terrain is drawn at there.
+  DrawnGround? drawnGroundOf(double x, double z) => drawnGround(
     frame: frame,
     x: x,
     z: z,
