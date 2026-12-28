@@ -57,6 +57,12 @@ class AppColors {
   /// The Insights weather conditions card: fog, haze, storm (#5578).
   static const Color chartWeatherConditions = Color(0xFF78909C);
 
+  /// A measured line along a lake's bed, over the terrain and in its
+  /// cross-section. Apart from the straight ways beside it, which take the
+  /// scheme's accent, and always drawn with a dark edge.
+  static const Color measuredBed = Color(0xFFFFB300);
+  static const Color measuredBedEdge = Color(0xFF3E2723);
+
   // Debug log viewer category tags
   static const Color logCategoryApp = Color(0xFF607D8B);
   static const Color logCategoryBluetooth = Color(0xFF3F51B5);

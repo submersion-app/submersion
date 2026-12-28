@@ -46831,6 +46831,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get dive3d_seascape_overlay_paths => 'Merülési útvonalak';
 
   @override
+  String get dive3d_overlayBar_hide => 'A rétegek gombjainak elrejtése';
+
+  @override
+  String get dive3d_overlayBar_show => 'A rétegek gombjainak megjelenítése';
+
+  @override
   String get dive3d_seascape_overlay_contours => 'Mélységvonalak';
 
   @override
@@ -46848,6 +46854,13 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get dive3d_seascape_appearance => 'Terep megjelenése';
+
+  @override
+  String get dive3d_seascape_viewSettings => 'A 3D nézet beállításai';
+
+  @override
+  String get dive3d_seascape_controls_help =>
+      'Egy ujj forgatja a nézetet, a csippentés nagyít, két ujj pedig húzza. Egérrel a bal gomb forgatja a nézetet, a görgő nagyít; érintőpárnán két ujj húzza.';
 
   @override
   String get dive3d_seascape_chartView => 'Térképnézet';
@@ -70206,7 +70219,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_setUpDevice_account_note =>
-      'A merülései csak az Ön által választott fiókban tárolódnak. A Submersionnek nincs saját szervere.';
+      'A merülései csak az Ön által választott fiókban tárolódnak. Soha nem kerülnek a Submersion szerverére.';
 
   @override
   String get settings_setUpDevice_account_backupFile =>
@@ -76714,6 +76727,75 @@ class AppLocalizationsHu extends AppLocalizations {
   String get lakeMap_action_sites => 'Ugrás egy merülőhelyre';
 
   @override
+  String lakeMap_spot_aboveWater(String height) {
+    return '$height a víz felett';
+  }
+
+  @override
+  String get lakeMap_spot_close => 'Mélységkijelzés bezárása';
+
+  @override
+  String get lakeMap_measure_fromHere => 'Mérés innen';
+
+  @override
+  String get lakeMap_measure_first =>
+      'Koppints a terepre az első pont elhelyezéséhez';
+
+  @override
+  String get lakeMap_measure_next =>
+      'Koppints a terepre a következő pont elhelyezéséhez';
+
+  @override
+  String lakeMap_measure_deepest(String depth) {
+    return 'Legnagyobb mélység: $depth';
+  }
+
+  @override
+  String get lakeMap_measure_undo => 'Utolsó pont eltávolítása';
+
+  @override
+  String lakeMap_measure_removePoint(int number) {
+    return '$number. pont eltávolítása';
+  }
+
+  @override
+  String get lakeMap_measure_clear => 'Összes pont eltávolítása';
+
+  @override
+  String get lakeMap_measure_section => 'Mélységi keresztmetszet';
+
+  @override
+  String get lakeMap_measure_showSection => 'Keresztmetszet megjelenítése';
+
+  @override
+  String get lakeMap_measure_hideSection => 'Keresztmetszet elrejtése';
+
+  @override
+  String lakeMap_measure_level(String distance) {
+    return 'Vízszintesen: $distance';
+  }
+
+  @override
+  String lakeMap_measure_bed(String distance) {
+    return 'A fenék mentén: $distance';
+  }
+
+  @override
+  String lakeMap_measure_straight(String distance) {
+    return 'Egyenes vonalban: $distance';
+  }
+
+  @override
+  String lakeMap_measure_difference(String depth) {
+    return 'Mélységkülönbség: $depth';
+  }
+
+  @override
+  String lakeMap_measure_sectionBed(String distance, String bed) {
+    return '$distance (a fenék mentén $bed)';
+  }
+
+  @override
   String get lakeMap_sources_title => 'Adatforrások';
 
   @override
@@ -77519,4 +77601,257 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settings_conflict_field_ascentSetpointStages =>
       'Setpoint-váltások feljövetelkor';
+
+  @override
+  String get problemReport_title => 'Probléma bejelentése';
+
+  @override
+  String get problemReport_kindBug => 'Hiba';
+
+  @override
+  String get problemReport_kindChange => 'Módosítási kérés';
+
+  @override
+  String get problemReport_fieldTitle => 'Cím';
+
+  @override
+  String get problemReport_hintTitle =>
+      'Példa: A mélységgrafikon importálás után üres';
+
+  @override
+  String get problemReport_fieldWhatHappened => 'Mi történt';
+
+  @override
+  String get problemReport_fieldWhatWanted => 'Mit szeretne';
+
+  @override
+  String get problemReport_hintDescription =>
+      'Írjon a saját nyelvén. A szövege változtatás nélkül jelenik meg.';
+
+  @override
+  String get problemReport_stepsTitle => 'A hiba előidézésének lépései';
+
+  @override
+  String problemReport_stepLabel(int number) {
+    return '$number. lépés';
+  }
+
+  @override
+  String get problemReport_stepAdd => 'Lépés hozzáadása';
+
+  @override
+  String problemReport_stepRemove(int number) {
+    return '$number. lépés eltávolítása';
+  }
+
+  @override
+  String get problemReport_fieldExpected => 'Mire számított';
+
+  @override
+  String get problemReport_fieldGithub =>
+      'GitHub-felhasználónév (nem kötelező)';
+
+  @override
+  String get problemReport_helpGithub =>
+      'Megjelenik a bejelentésben, így a GitHub értesíti a válaszokról.';
+
+  @override
+  String get problemReport_errorRequired => 'Töltse ki ezt a mezőt';
+
+  @override
+  String problemReport_errorTooLong(int limit) {
+    return 'Túl hosszú. A korlát $limit karakter.';
+  }
+
+  @override
+  String get problemReport_errorUsername =>
+      'A GitHub-felhasználónév csak betűket, számokat és kötőjelet tartalmaz';
+
+  @override
+  String get problemReport_errorUsernameUnknown =>
+      'A GitHubon nincs ilyen nevű felhasználó. Lépjen vissza, és javítsa ki, vagy hagyja üresen.';
+
+  @override
+  String get problemReport_draftSaved => 'Piszkozat mentve ezen az eszközön';
+
+  @override
+  String get problemReport_draftExists => 'Mentett piszkozat';
+
+  @override
+  String get problemReport_useGithub => 'Inkább a GitHub megnyitása';
+
+  @override
+  String get problemReport_discard => 'Piszkozat elvetése';
+
+  @override
+  String get problemReport_discardTitle => 'Elveti ezt a piszkozatot?';
+
+  @override
+  String get problemReport_discardBody => 'Az eddig leírtak törlődnek.';
+
+  @override
+  String get problemReport_preview => 'Előnézet';
+
+  @override
+  String get problemReport_publicTitle => 'Nyilvános a GitHubon';
+
+  @override
+  String get problemReport_publicNote =>
+      'Bárki elolvashatja. Új bejegyzés lesz belőle, vagy hozzászólás, ha egy meglévőt választ.';
+
+  @override
+  String get problemReport_privateTitle => 'Nem nyilvános';
+
+  @override
+  String get problemReport_privateNote =>
+      'A telepítés véletlenszerű azonosítója és az IP-cím felismerhetetlen formája a visszaélések korlátozására. Az IP-cím 24 órán belül törlődik.';
+
+  @override
+  String get problemReport_privacyPolicy => 'Adatvédelmi szabályzat';
+
+  @override
+  String get problemReport_ageNote =>
+      'Ha még nincs 16 éves, szülői hozzájárulásra lehet szüksége a küldéshez. A korhatár országonként eltér.';
+
+  @override
+  String get problemReport_consent =>
+      'Hozzájárulok a bejelentés közzétételéhez';
+
+  @override
+  String get problemReport_consentNeeded =>
+      'Küldés előtt jelölje be ezt a négyzetet';
+
+  @override
+  String get problemReport_send => 'Bejelentés küldése';
+
+  @override
+  String get problemReport_sending => 'Bejelentés küldése folyamatban';
+
+  @override
+  String get problemReport_similarTitle => 'Már bejelentették?';
+
+  @override
+  String get problemReport_similarNote =>
+      'Még semmi sem jelent meg. Ha ezek egyike az Ön problémája, a bejelentése hozzászólásként kerül oda.';
+
+  @override
+  String get problemReport_similarOpen => 'Megnyitás';
+
+  @override
+  String get problemReport_similarMine => 'Ez az én problémám';
+
+  @override
+  String get problemReport_sendAsNew => 'Küldés új bejelentésként';
+
+  @override
+  String get problemReport_failInvalid =>
+      'A bejelentést nem fogadtuk el. Lépjen vissza, és ellenőrizze a szöveget.';
+
+  @override
+  String get problemReport_failRateLimited =>
+      'Mára túl sok a bejelentés. A piszkozata megmarad, holnap elküldheti.';
+
+  @override
+  String get problemReport_failBlocked =>
+      'Erről a telepítésről már nem fogadunk bejelentéseket.';
+
+  @override
+  String get problemReport_failTextMismatch =>
+      'Az alkalmazásnak ez a verziója már nem tud bejelentést küldeni. Frissítse, és próbálja újra. A piszkozata megmarad.';
+
+  @override
+  String get problemReport_failTargetClosed =>
+      'Ezt a bejegyzést időközben lezárták. Válasszon másikat, vagy küldjön új bejelentést.';
+
+  @override
+  String get problemReport_failGithub =>
+      'A GitHub most nem érhető el, ezért nem tudni, hogy a bejelentés elment-e. Próbálja újra néhány perc múlva. A piszkozata megmarad.';
+
+  @override
+  String get problemReport_failNotSaved =>
+      'A bejelentés nem lett elküldve, mert nem sikerült menteni ezen az eszközön. Szabadítson fel tárhelyet, majd próbálja újra.';
+
+  @override
+  String get problemReport_failOffline =>
+      'Nem érkezett válasz, ezért nem tudni, hogy a bejelentés elment-e. Ellenőrizze a kapcsolatot, és próbálja újra. A piszkozata megmarad.';
+
+  @override
+  String get problemReport_failUnexpected =>
+      'Hiba történt küldés közben, ezért nem tudni, hogy a bejelentés elment-e. Próbálja újra néhány perc múlva. A piszkozata megmarad.';
+
+  @override
+  String get problemReport_sentTitle => 'Bejelentés elküldve';
+
+  @override
+  String problemReport_sentNew(int number) {
+    return 'A GitHubon nyilvános, száma: $number. Később a Bejelentéseim között találja meg.';
+  }
+
+  @override
+  String problemReport_sentComment(int number) {
+    return 'A GitHubon a(z) $number számú bejegyzéshez került. Később a Bejelentéseim között találja meg.';
+  }
+
+  @override
+  String get problemReport_openOnGithub => 'Megnyitás a GitHubon';
+
+  @override
+  String get problemReport_linkCopied => 'Hivatkozás másolva';
+
+  @override
+  String get problemReport_done => 'Kész';
+
+  @override
+  String get problemReport_myReports => 'Bejelentéseim';
+
+  @override
+  String get problemReport_myReportsEmpty =>
+      'Erről az eszközről még nem küldött bejelentést.';
+
+  @override
+  String get problemReport_stateOpen => 'Nyitott';
+
+  @override
+  String get problemReport_stateClosed => 'Lezárt';
+
+  @override
+  String get problemReport_stateUnconfirmed =>
+      'Nincs megerősítve. Nem érkezett válasz, ezért nem tudni, hogy nyilvános-e.';
+
+  @override
+  String get problemReport_statusStale =>
+      'Az aktuális állapot nem tölthető be. Ez az utolsó ismert.';
+
+  @override
+  String get problemReport_removeTitle => 'Eltávolítja ezt a bejelentést?';
+
+  @override
+  String problemReport_removeBody(String email) {
+    return 'Eltűnik a listájáról, és itt többé nem követheti az állapotát. A nyilvános szöveg a GitHubon marad; eltávolításához írjon ide: $email. A visszaélések megelőzésére a bejegyzés és a telepítés kapcsolatát legfeljebb további 30 napig megőrizzük.';
+  }
+
+  @override
+  String problemReport_removeUnconfirmedBody(String email) {
+    return 'Erre a bejelentésre nem érkezett válasz, ezért már nyilvános lehet. Eltűnik a listájáról, és itt többé nem követheti. Nyilvános szöveg eltávolításához írjon ide: $email.';
+  }
+
+  @override
+  String get problemReport_removeFailed =>
+      'A bejelentést nem sikerült eltávolítani. Próbálja újra, ha van internetkapcsolata.';
+
+  @override
+  String get problemReport_deletionNotSaved =>
+      'A törlés nem sikerült, mert a módosítást nem lehetett menteni ezen az eszközön. Szabadítson fel tárhelyet, majd próbálja újra.';
+
+  @override
+  String get problemReport_earlierTitle => 'A korábbi változat már nyilvános';
+
+  @override
+  String problemReport_earlierNote(int number) {
+    return 'Az első küldés mégis megérkezett, és a GitHubon nyilvános, száma: $number. Az azóta végzett módosításokat nem küldtük el. Új piszkozatként megmaradnak.';
+  }
+
+  @override
+  String get problemReport_discardUnconfirmed =>
+      'Az utolsó küldésre nem érkezett válasz, ezért a bejelentés már nyilvános lehet. Ha elveti, itt többé nem követheti és nem távolíthatja el.';
 }

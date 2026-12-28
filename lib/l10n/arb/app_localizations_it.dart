@@ -47129,6 +47129,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dive3d_seascape_overlay_paths => 'Percorsi delle immersioni';
 
   @override
+  String get dive3d_overlayBar_hide => 'Nascondi i pulsanti dei livelli';
+
+  @override
+  String get dive3d_overlayBar_show => 'Mostra i pulsanti dei livelli';
+
+  @override
   String get dive3d_seascape_overlay_contours => 'Isobate';
 
   @override
@@ -47145,6 +47151,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get dive3d_seascape_appearance => 'Aspetto del terreno';
+
+  @override
+  String get dive3d_seascape_viewSettings => 'Impostazioni della vista 3D';
+
+  @override
+  String get dive3d_seascape_controls_help =>
+      'Un dito ruota la vista, il pizzico ingrandisce e due dita la trascinano. Con il mouse, il pulsante sinistro ruota la vista e la rotellina ingrandisce; sul trackpad, due dita la trascinano.';
 
   @override
   String get dive3d_seascape_chartView => 'Vista carta';
@@ -70626,7 +70639,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settings_setUpDevice_account_note =>
-      'Le tue immersioni sono salvate solo nell\'account che scegli. Submersion non ha un server proprio.';
+      'Le tue immersioni sono salvate solo nell\'account che scegli. Non vengono mai inviate a un server di Submersion.';
 
   @override
   String get settings_setUpDevice_account_backupFile =>
@@ -77223,6 +77236,75 @@ class AppLocalizationsIt extends AppLocalizations {
   String get lakeMap_action_sites => 'Vai a un sito di immersione';
 
   @override
+  String lakeMap_spot_aboveWater(String height) {
+    return '$height sopra l’acqua';
+  }
+
+  @override
+  String get lakeMap_spot_close => 'Chiudi l’indicazione della profondità';
+
+  @override
+  String get lakeMap_measure_fromHere => 'Misura da qui';
+
+  @override
+  String get lakeMap_measure_first =>
+      'Tocca il terreno per impostare il primo punto';
+
+  @override
+  String get lakeMap_measure_next =>
+      'Tocca il terreno per impostare il punto successivo';
+
+  @override
+  String lakeMap_measure_deepest(String depth) {
+    return 'Profondità massima: $depth';
+  }
+
+  @override
+  String get lakeMap_measure_undo => 'Rimuovi l’ultimo punto';
+
+  @override
+  String lakeMap_measure_removePoint(int number) {
+    return 'Rimuovi il punto $number';
+  }
+
+  @override
+  String get lakeMap_measure_clear => 'Rimuovi tutti i punti';
+
+  @override
+  String get lakeMap_measure_section => 'Sezione delle profondità';
+
+  @override
+  String get lakeMap_measure_showSection => 'Mostra la sezione';
+
+  @override
+  String get lakeMap_measure_hideSection => 'Nascondi la sezione';
+
+  @override
+  String lakeMap_measure_level(String distance) {
+    return 'Orizzontale: $distance';
+  }
+
+  @override
+  String lakeMap_measure_bed(String distance) {
+    return 'Lungo il fondale: $distance';
+  }
+
+  @override
+  String lakeMap_measure_straight(String distance) {
+    return 'Linea retta: $distance';
+  }
+
+  @override
+  String lakeMap_measure_difference(String depth) {
+    return 'Differenza di profondità: $depth';
+  }
+
+  @override
+  String lakeMap_measure_sectionBed(String distance, String bed) {
+    return '$distance ($bed lungo il fondale)';
+  }
+
+  @override
   String get lakeMap_sources_title => 'Fonti dei dati';
 
   @override
@@ -78029,4 +78111,257 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get settings_conflict_field_ascentSetpointStages =>
       'Cambi di setpoint in risalita';
+
+  @override
+  String get problemReport_title => 'Segnala un problema';
+
+  @override
+  String get problemReport_kindBug => 'Errore';
+
+  @override
+  String get problemReport_kindChange => 'Richiesta di modifica';
+
+  @override
+  String get problemReport_fieldTitle => 'Titolo';
+
+  @override
+  String get problemReport_hintTitle =>
+      'Esempio: il grafico della profondità è vuoto dopo un\'importazione';
+
+  @override
+  String get problemReport_fieldWhatHappened => 'Che cosa è successo';
+
+  @override
+  String get problemReport_fieldWhatWanted => 'Che cosa vorresti';
+
+  @override
+  String get problemReport_hintDescription =>
+      'Scrivi nella tua lingua. Il testo viene pubblicato così come lo scrivi.';
+
+  @override
+  String get problemReport_stepsTitle => 'Passaggi per riprodurlo';
+
+  @override
+  String problemReport_stepLabel(int number) {
+    return 'Passaggio $number';
+  }
+
+  @override
+  String get problemReport_stepAdd => 'Aggiungi passaggio';
+
+  @override
+  String problemReport_stepRemove(int number) {
+    return 'Rimuovi il passaggio $number';
+  }
+
+  @override
+  String get problemReport_fieldExpected => 'Che cosa ti aspettavi';
+
+  @override
+  String get problemReport_fieldGithub => 'Nome utente GitHub (facoltativo)';
+
+  @override
+  String get problemReport_helpGithub =>
+      'Compare nella segnalazione, così GitHub ti avvisa delle risposte.';
+
+  @override
+  String get problemReport_errorRequired => 'Compila questo campo';
+
+  @override
+  String problemReport_errorTooLong(int limit) {
+    return 'Troppo lungo. Il limite è di $limit caratteri.';
+  }
+
+  @override
+  String get problemReport_errorUsername =>
+      'I nomi utente GitHub contengono solo lettere, cifre e trattini';
+
+  @override
+  String get problemReport_errorUsernameUnknown =>
+      'Su GitHub non esiste un utente con questo nome. Torna indietro per correggerlo o lascialo vuoto.';
+
+  @override
+  String get problemReport_draftSaved => 'Bozza salvata su questo dispositivo';
+
+  @override
+  String get problemReport_draftExists => 'Bozza salvata';
+
+  @override
+  String get problemReport_useGithub => 'Apri invece GitHub';
+
+  @override
+  String get problemReport_discard => 'Elimina bozza';
+
+  @override
+  String get problemReport_discardTitle => 'Eliminare questa bozza?';
+
+  @override
+  String get problemReport_discardBody =>
+      'Quello che hai scritto verrà eliminato.';
+
+  @override
+  String get problemReport_preview => 'Anteprima';
+
+  @override
+  String get problemReport_publicTitle => 'Pubblico su GitHub';
+
+  @override
+  String get problemReport_publicNote =>
+      'Chiunque può leggerlo. Diventa una nuova segnalazione, o un commento se ne scegli una esistente.';
+
+  @override
+  String get problemReport_privateTitle => 'Non pubblico';
+
+  @override
+  String get problemReport_privateNote =>
+      'Un ID casuale di questa installazione e una forma offuscata del tuo indirizzo IP, per limitare gli abusi. L\'indirizzo IP viene eliminato entro 24 ore.';
+
+  @override
+  String get problemReport_privacyPolicy => 'Informativa sulla privacy';
+
+  @override
+  String get problemReport_ageNote =>
+      'Se hai meno di 16 anni, per l\'invio potrebbe servire il consenso di un genitore. L\'età dipende dal tuo paese.';
+
+  @override
+  String get problemReport_consent =>
+      'Accetto la pubblicazione di questa segnalazione';
+
+  @override
+  String get problemReport_consentNeeded =>
+      'Spunta questa casella prima di inviare';
+
+  @override
+  String get problemReport_send => 'Invia segnalazione';
+
+  @override
+  String get problemReport_sending => 'Invio della segnalazione in corso';
+
+  @override
+  String get problemReport_similarTitle => 'Già segnalato?';
+
+  @override
+  String get problemReport_similarNote =>
+      'Non è ancora stato pubblicato nulla. Se uno di questi è il tuo problema, la segnalazione viene aggiunta come commento.';
+
+  @override
+  String get problemReport_similarOpen => 'Apri';
+
+  @override
+  String get problemReport_similarMine => 'È il mio problema';
+
+  @override
+  String get problemReport_sendAsNew => 'Invia come nuova segnalazione';
+
+  @override
+  String get problemReport_failInvalid =>
+      'La segnalazione non è stata accettata. Torna indietro e controlla il testo.';
+
+  @override
+  String get problemReport_failRateLimited =>
+      'Troppe segnalazioni per oggi. La bozza resta salvata e puoi inviarla domani.';
+
+  @override
+  String get problemReport_failBlocked =>
+      'Le segnalazioni da questa installazione non sono più accettate.';
+
+  @override
+  String get problemReport_failTextMismatch =>
+      'Questa versione dell\'app non può più inviare segnalazioni. Aggiorna l\'app e riprova. La bozza resta salvata.';
+
+  @override
+  String get problemReport_failTargetClosed =>
+      'Quella segnalazione è stata chiusa nel frattempo. Scegline un\'altra o inviane una nuova.';
+
+  @override
+  String get problemReport_failGithub =>
+      'GitHub non è raggiungibile al momento, quindi la segnalazione potrebbe essere stata inviata oppure no. Riprova tra qualche minuto. La bozza resta salvata.';
+
+  @override
+  String get problemReport_failNotSaved =>
+      'La segnalazione non è stata inviata perché non è stato possibile salvarla su questo dispositivo. Libera un po\' di spazio di archiviazione e riprova.';
+
+  @override
+  String get problemReport_failOffline =>
+      'Non è arrivata risposta, quindi la segnalazione potrebbe essere stata inviata oppure no. Controlla la connessione e riprova. La bozza resta salvata.';
+
+  @override
+  String get problemReport_failUnexpected =>
+      'Qualcosa è andato storto durante l\'invio, quindi la segnalazione potrebbe essere stata inviata oppure no. Riprova tra qualche minuto. La bozza resta salvata.';
+
+  @override
+  String get problemReport_sentTitle => 'Segnalazione inviata';
+
+  @override
+  String problemReport_sentNew(int number) {
+    return 'È pubblica su GitHub con il numero $number. La ritrovi in Le mie segnalazioni.';
+  }
+
+  @override
+  String problemReport_sentComment(int number) {
+    return 'È stata aggiunta alla segnalazione numero $number su GitHub. La ritrovi in Le mie segnalazioni.';
+  }
+
+  @override
+  String get problemReport_openOnGithub => 'Apri su GitHub';
+
+  @override
+  String get problemReport_linkCopied => 'Link copiato';
+
+  @override
+  String get problemReport_done => 'Fine';
+
+  @override
+  String get problemReport_myReports => 'Le mie segnalazioni';
+
+  @override
+  String get problemReport_myReportsEmpty =>
+      'Non hai ancora inviato segnalazioni da questo dispositivo.';
+
+  @override
+  String get problemReport_stateOpen => 'Aperta';
+
+  @override
+  String get problemReport_stateClosed => 'Chiusa';
+
+  @override
+  String get problemReport_stateUnconfirmed =>
+      'Non confermata. Non è arrivata risposta, quindi potrebbe essere pubblica oppure no.';
+
+  @override
+  String get problemReport_statusStale =>
+      'Impossibile caricare lo stato attuale. Questo è l\'ultimo noto.';
+
+  @override
+  String get problemReport_removeTitle => 'Rimuovere questa segnalazione?';
+
+  @override
+  String problemReport_removeBody(String email) {
+    return 'Scompare dal tuo elenco e non potrai più vederne lo stato qui. Il testo pubblico resta su GitHub; per farlo rimuovere, scrivi a $email. Per evitare abusi, il legame tra la segnalazione e questa installazione viene conservato fino ad altri 30 giorni.';
+  }
+
+  @override
+  String problemReport_removeUnconfirmedBody(String email) {
+    return 'Questa segnalazione non ha avuto risposta, quindi potrebbe essere già pubblica. Scompare dal tuo elenco e non potrai più seguirla qui. Per far rimuovere un testo pubblico, scrivi a $email.';
+  }
+
+  @override
+  String get problemReport_removeFailed =>
+      'Impossibile rimuovere la segnalazione. Riprova quando sei online.';
+
+  @override
+  String get problemReport_deletionNotSaved =>
+      'Impossibile eliminare, perché non è stato possibile salvare la modifica su questo dispositivo. Libera un po\' di spazio di archiviazione e riprova.';
+
+  @override
+  String get problemReport_earlierTitle => 'Versione precedente già pubblica';
+
+  @override
+  String problemReport_earlierNote(int number) {
+    return 'Il primo invio è arrivato ed è pubblico su GitHub con il numero $number. Le modifiche fatte in seguito non sono state inviate. Restano salvate come nuova bozza.';
+  }
+
+  @override
+  String get problemReport_discardUnconfirmed =>
+      'L\'ultimo invio non ha avuto risposta, quindi questa segnalazione potrebbe essere già pubblica. Se la elimini, non potrai più seguirla o rimuoverla da qui.';
 }

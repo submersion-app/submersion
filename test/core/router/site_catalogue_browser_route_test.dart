@@ -160,11 +160,10 @@ void main() {
     );
   });
 
-  testWidgets('a lake\'s address builds its map, focused on the site the '
-      'address names', (tester) async {
+  testWidgets('a lake\'s address builds its map', (tester) async {
     final context = await aContext(tester);
     final route = _named(router.configuration.routes, 'lakeMap')!;
-    const location = '/sites/lakes/ch-rotsee?site=s1';
+    const location = '/sites/lakes/ch-rotsee';
     final state = GoRouterState(
       router.configuration,
       uri: Uri.parse(location),
@@ -178,7 +177,6 @@ void main() {
     expect(route.redirect!(context, state), isNull);
     final page = route.builder!(context, state) as LakeMapPage;
     expect(page.waterId, 'ch-rotsee');
-    expect(page.focusSiteId, 's1');
   });
 
   test('the lake list address and a lake\'s map come before a site id', () {

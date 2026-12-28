@@ -284,4 +284,43 @@ void main() {
     await finger.up();
     expect(tapped, ['b']);
   });
+
+  test('a finger on a glyph or its name means the marker', () {
+    const markers = [
+      LakeMarker(id: 'a', label: 'A', longitude: 9, latitude: 47),
+      LakeMarker(id: 'b', label: 'B', longitude: 9, latitude: 47),
+      LakeMarker(id: 'c', label: 'C', longitude: 9, latitude: 47),
+    ];
+    const at = [Offset(100, 100), Offset(130, 100), null];
+    String? id(Offset p) => LakeMarkerLayer.markerAt(p, markers, at)?.id;
+    expect(id(const Offset(100, 100)), 'a');
+    expect(id(const Offset(98, 70)), 'a');
+    expect(id(const Offset(125, 80)), 'b', reason: 'the nearer one');
+    expect(id(const Offset(100, 120)), isNull);
+    expect(id(const Offset(100, 30)), isNull);
+    expect(id(const Offset(200, 100)), isNull);
+  });
+
+  test('a finger means a dot only right on it, and a long name all along', () {
+    LakeMarker marker(LakeMarkerKind kind, String label) => LakeMarker(
+      id: 'm',
+      label: label,
+      longitude: 9,
+      latitude: 47,
+      kind: kind,
+    );
+    bool hit(LakeMarker m, Offset d) =>
+        LakeMarkerLayer.markerAt(d, [m], const [Offset.zero]) != null;
+    for (final kind in [LakeMarkerKind.pathMarker, LakeMarkerKind.diver]) {
+      expect(hit(marker(kind, 'Turn'), const Offset(6, 6)), isTrue);
+      expect(hit(marker(kind, 'Turn'), const Offset(0, -40)), isFalse);
+    }
+    final wreck = marker(LakeMarkerKind.feature, 'Wreck');
+    expect(hit(wreck, const Offset(0, -10)), isTrue);
+    expect(hit(wreck, const Offset(0, -40)), isFalse);
+    final site = marker(LakeMarkerKind.site, 'The old boat house');
+    expect(hit(site, const Offset(60, -34)), isTrue);
+    expect(hit(site, const Offset(60, -10)), isFalse, reason: 'by the pin');
+    expect(hit(site, const Offset(100, -34)), isFalse);
+  });
 }

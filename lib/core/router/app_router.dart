@@ -24,6 +24,7 @@ import 'package:submersion/features/gear_passports/presentation/pages/gear_passp
 import 'package:submersion/features/gear_passports/presentation/utils/gear_routes.dart';
 import 'package:submersion/features/import_wizard/data/adapters/healthkit_adapter.dart';
 import 'package:submersion/features/import_wizard/presentation/pages/unified_import_wizard.dart';
+import 'package:submersion/features/problem_report/presentation/problem_report_routes.dart';
 import 'package:submersion/features/setup_wizard/domain/setup_wizard_models.dart';
 import 'package:submersion/features/setup_wizard/presentation/pages/setup_wizard_page.dart';
 import 'package:submersion/features/buddies/presentation/pages/buddy_detail_page.dart';
@@ -370,6 +371,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) =>
             const SetupWizardPage(mode: SetupWizardMode.firstRun),
       ),
+      ...problemReportRoutes(),
       // The no-fly page a tap on the iOS widget opens (issue #5255). It can
       // come over any page, and pushing the tabs' own 'noFly' over one that
       // covers the tabs would put the shell in the tree twice.
@@ -812,10 +814,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 name: 'lakeMap',
                 redirect: (context, state) =>
                     lakeMapOffered ? null : '/sites/map',
-                builder: (context, state) => LakeMapPage(
-                  waterId: state.pathParameters['waterId']!,
-                  focusSiteId: state.uri.queryParameters['site'],
-                ),
+                builder: (context, state) =>
+                    LakeMapPage(waterId: state.pathParameters['waterId']!),
               ),
               GoRoute(
                 path: ':siteId',

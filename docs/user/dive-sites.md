@@ -184,6 +184,14 @@ Map tiles are cached locally after the first load, so the map remains usable in 
 
 A downloaded region saves the basemap (Nautical saves its labels too), NOAA charts when that overlay is on, and depth contours when that switch is on. Depth for a region is kept until you delete the region, up to 400 squares (about 160 by 160 km); for a larger region it covers the middle, and the download dialog says so. The depth is saved after the tiles, and the download card shows how many squares are done. Seamarks are never downloaded: OpenSeaMap allows no bulk downloads, so they are shown only where you have browsed with a connection.
 
+## 3D seascape overlays
+
+The buttons below a 3D seascape show or hide the **Dive paths**, **Markers**, **Contours**, **Steep walls** and **Features**. Everything but the steep walls is on at first. Your choice is remembered for your diver profile and applies to every 3D seascape, whether you open it from a site, a dive or an underwater track, and to the lake map, which has no dive paths or features to switch.
+
+The grip above the buttons folds them away, so the terrain gets their room: tap it, or swipe it down. Tap it again or swipe it up to bring them back; in the card on a site's page only the tap works, since a swipe scrolls the page. On a phone they start folded. Each device remembers this on its own.
+
+The sliders button opens the **3D view settings** in every 3D terrain view: the terrain's appearance, and under **Controls** three switches that reverse the drag directions, also for the lake map.
+
 ## Lake map
 
 For lakes in the app's lake data (the Swiss lakes from swisstopo's swissBATHY3D, and many more), the **lake map** lets you fly freely over the lake bed and its shore. The web version does not have it.
@@ -192,8 +200,8 @@ For lakes in the app's lake data (the Swiss lakes from swisstopo's swissBATHY3D,
 
 - In the [site catalogue](#site-catalogue), choose **Lakes**, then a country, then a lake.
 - From zoom 10, each lake on the dive sites map is outlined. Tap the water to get a **Lake map of <lake>** button. The info button in the lower corner of the map names the surveys the lakes in view come from.
-
-A site in such a lake draws its own 3D seascape from the same data.
+- On a site in such a lake, the site's 3D seascape is drawn from the same data. You can fly over the whole lake from there, and the home button, **Back to the start view**, brings you back to the site.
+- A dive without a site opens its **3D Seascape** in the lake map too, when its GPS entry point, or the start of its linked underwater track, lies in such a lake. An underwater track without a site does the same from its start point.
 
 **On a device whose graphics cannot draw it** (an Intel Mac, for example):
 
@@ -202,7 +210,15 @@ A site in such a lake draws its own 3D seascape from the same data.
 - The lake map itself, if you reach it another way, says "This device cannot draw the lake map."
 - Lakes downloaded from the site catalogue still serve the 3D seascape and the depth contours.
 
-**Moving around:** one finger looks around, a pinch zooms towards the fingers, two fingers drag the map and turning two fingers turns it. With a mouse, the left button looks around, the wheel zooms towards the pointer and the middle button drags the map; W, A, S, D, Q and E fly, Shift flies faster. The **Controls** button explains this and can reverse the drag directions. The home button goes back to the start view.
+**Moving around:** one finger looks around, a pinch zooms towards the fingers, two fingers drag the map and turning two fingers turns it. With a mouse, the left button looks around, the wheel zooms towards the pointer and the middle button drags the map; W, A, S, D, Q and E fly, Shift flies faster. The sliders button opens the 3D view settings, which explain this under **Controls** and can reverse the drag directions. The home button goes back to the start view.
+
+**Chart view:** where a site, a dive or an underwater track is drawn from the lake data, the grid button shows the same terrain straight from above, with north up. A drag moves the map, a pinch or the mouse wheel zooms it around the fingers or the pointer, and a scale bar shows distances in your unit. The mountain button goes back to the 3D view, at the spot you were looking at. On a device that cannot draw the lake, the chart is the simple one used at sea.
+
+**Depth at a spot:** tap the terrain to see the depth and the coordinates there, in your units and coordinate format; on land it is the height above the water. A dot marks the spot, and the display stays with it while you move the view. Tap another spot to move it, or the cross to close it. With a mouse, the depth also shows under the pointer. From far away the terrain is drawn coarsely, so the depth becomes more exact as you zoom in.
+
+**Measuring:** in the depth display, tap **Measure from here** to start at that spot. Every further tap on the terrain adds a point, as many as you like; a tap on a marker measures to it instead of opening it. Moving and turning the view adds none. Drag a point to move it, also by the small ring at the height of the triangle's upper edge. Below the terrain you see the horizontal distance and the distance along the bottom, both also for each section, the greatest depth, the straight line between the points and a cross-section. For two points the cross-section draws the triangle of horizontal distance, depth difference and straight line; for more points it draws the straight line from each point to the next, and a dashed line from the level one down to each point. The same lines stand on the terrain. Each section carries its horizontal distance on the level line, its straight distance on the slanted one, and how much deeper (↓) or shallower (↑) the point is than the one before it; a number that has no room is left out. The way along the bottom is drawn in amber. In the cross-section, height and width have different scales; move along the cross-section to see that spot on the terrain. To take out a single point, tap its number above the cross-section and choose **Remove point**; where points are so close together that not every number fits, the number shown offers the hidden ones as well. The buttons beside the distances fold the cross-section away, remove the last point or all of them, and **Done** ends measuring. A gap in the cross-section means there is no depth data there. Measurements are not saved.
+
+**Compass:** the rose in the lower corner lies level like the water, so it turns and tilts with the view; the red point is north. Tap it to turn the view to the north; the spot in the middle of the view stays where it is. In the chart view north is always up.
 
 **Your dive sites** in the lake are shown as markers; tap one to open the site. The place button in the toolbar lists them by name, and picking one flies the camera there.
 

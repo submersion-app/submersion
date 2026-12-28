@@ -295,7 +295,9 @@ itself and read the records a page at a time.)
 - **Settings > Data > Offline maps**: "Find lakes to download" opens
   `/sites/catalogue?section=lakes`.
 - **Dive site 3D view**: the lake map link (`seascapeOpenLakeMap` in
-  `SiteTerrainDock`) is removed. The lake map page keeps accepting `?site=`.
+  `SiteTerrainDock`) is removed. The lake map page no longer reads `?site=`:
+  main dropped the page's site focus (#6223) while this was in review, since
+  a site's own 3D view now draws the whole lake.
 
 ### Settings > Data > Offline maps
 
@@ -406,7 +408,7 @@ adds.
   replace them.
 - `lakeMap_overlay_open` becomes "Lake map of {lake}".
 - The offline section's heading is "Lake maps" (plural).
-- The lake map page keeps its `?site=` parameter.
+- The lake map page's `?site=` parameter is gone, with #6223 on main.
 - This is built on main as it is now, not on the six open lake pull
   requests, and no test fails on "3D" in a lake label: such a test could
   turn main red when a pull request that passed CI earlier merges.
