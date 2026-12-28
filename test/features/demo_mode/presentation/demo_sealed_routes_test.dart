@@ -101,6 +101,10 @@ void main() {
     // A shortcut to an unsealed page, and an id the catalog does not know.
     expect(demoSealedFeatureFor('/shortcut/records'), isNull);
     expect(demoSealedFeatureFor('/shortcut/no-such-page'), isNull);
+    // The site catalogue browser reads a bundled file, and the old Import
+    // page's address leads to it.
+    expect(demoSealedFeatureFor('/sites/catalogue?q=reef'), isNull);
+    expect(demoSealedFeatureFor('/sites/import?q=reef'), isNull);
 
     DemoModeGate.instance.debugActive = true;
     expect(

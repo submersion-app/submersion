@@ -53,6 +53,28 @@ void main() {
 
       expect(catalogueDepthRange(site, metric), isNull);
     });
+
+    test('a depth that would round to zero keeps a decimal', () {
+      // A wreck charted at 0.3 m is not at "0m".
+      const awash = CatalogueSite(
+        id: 'a',
+        name: 'A',
+        maxDepth: 0.3,
+        source: 'x',
+      );
+      const shallows = CatalogueSite(
+        id: 'a',
+        name: 'A',
+        minDepth: 0.2,
+        maxDepth: 4,
+        source: 'x',
+      );
+
+      expect(catalogueDepthRange(awash, metric), '0.3m');
+      // 0.98 ft rounds to a whole foot.
+      expect(catalogueDepthRange(awash, imperial), '1ft');
+      expect(catalogueDepthRange(shallows, metric), '0.2m–4m');
+    });
   });
 
   group('cataloguePlace', () {

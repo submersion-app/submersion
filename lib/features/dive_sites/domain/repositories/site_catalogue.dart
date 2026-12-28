@@ -56,11 +56,15 @@ abstract interface class SiteCatalogue {
   /// With [areaFirst], matches within [areaRadiusMeters] of it come first;
   /// the rest follow by name. Among matches that are otherwise equal, dive
   /// sites come before register records. A blank query matches nothing.
+  ///
+  /// With [kind], only records of that kind, and [limit] counts those
+  /// alone: the catalogue browser caps each kind's results apart.
   Future<List<CatalogueSite>> search(
     String query, {
     GeoPoint? areaFirst,
     double areaRadiusMeters = 50000,
     int limit = 50,
+    CatalogueKind? kind,
   });
 
   Future<CatalogueSite?> byId(String id);

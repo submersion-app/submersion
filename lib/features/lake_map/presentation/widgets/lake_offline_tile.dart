@@ -8,12 +8,34 @@ import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/utils/byte_format.dart';
 
-/// One lake of the Offline Maps page: its size or download state, and the
-/// buttons to download, stop, resume, update or remove it.
+/// One lake with its offline copy: its size or download state, and the
+/// buttons to download, stop, resume, update or remove it. The Offline
+/// Maps page lists lakes with it, and so does the site catalogue browser,
+/// where a tap on the row opens the lake.
 class LakeOfflineTile extends ConsumerWidget {
-  const LakeOfflineTile({super.key, required this.water});
+  const LakeOfflineTile({
+    super.key,
+    required this.water,
+    this.onTap,
+    this.note,
+    this.knownOnly = false,
+  });
 
   final LakeWater water;
+
+  /// The row's own tap, apart from its buttons; none by default.
+  final VoidCallback? onTap;
+
+  /// A line above the size or state, such as how many of the diver's
+  /// sites lie in the lake.
+  final String? note;
+
+  /// Whether the row reads what is on the device against the coverage the
+  /// device already knows, and so starts no check of the published lake
+  /// pack: for a row in a list the diver did not open to see lakes (a
+  /// search of the whole site catalogue). Its buttons act as everywhere,
+  /// and a download or a removal still checks.
+  final bool knownOnly;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -21,8 +43,18 @@ class LakeOfflineTile extends ConsumerWidget {
     final progress = ref.watch(
       lakeDownloadsProvider.select((s) => s[water.id]),
     );
-    final offline = ref.watch(lakeOfflineLakesProvider).value?[water.id];
-    final partial = ref.watch(lakePartialDownloadsProvider).value?[water.id];
+    final offline = ref
+        .watch(
+          knownOnly ? lakeKnownOfflineLakesProvider : lakeOfflineLakesProvider,
+        )
+        .value?[water.id];
+    final partial = ref
+        .watch(
+          knownOnly
+              ? lakeKnownPartialDownloadsProvider
+              : lakePartialDownloadsProvider,
+        )
+        .value?[water.id];
     final size = formatBytes(water.asset.size);
     final Widget subtitle;
     final Widget trailing;
@@ -110,17 +142,20 @@ class LakeOfflineTile extends ConsumerWidget {
     return Material(
       type: MaterialType.transparency,
       child: ListTile(
-        // A step in from the country's header above it.
-        contentPadding: const EdgeInsetsDirectional.only(
-          start: Spacing.s32,
-          end: Spacing.s16,
-        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: Spacing.s16),
         leading: Icon(
           offline == null ? Icons.water : Icons.offline_pin_outlined,
         ),
         title: Text(water.name),
-        subtitle: subtitle,
+        subtitle: note == null
+            ? subtitle
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [Text(note!), subtitle],
+              ),
         trailing: trailing,
+        onTap: onTap,
       ),
     );
   }
