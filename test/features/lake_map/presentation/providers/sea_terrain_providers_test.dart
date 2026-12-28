@@ -1,13 +1,18 @@
 import 'dart:async';
 
+import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/core/database/app_sql_functions.dart';
+import 'package:submersion/core/database/local_cache_database.dart';
 import 'package:submersion/core/services/media_store/network_status_service.dart';
 import 'package:submersion/features/bathymetry/application/bathymetry_providers.dart';
 import 'package:submersion/features/bathymetry/data/bathymetry_repository.dart';
+import 'package:submersion/features/bathymetry/data/bathymetry_resolver.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
+import 'package:submersion/features/bathymetry/domain/bathymetry_source.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/lake_map/data/sea_terrain.dart';
@@ -214,9 +219,76 @@ void main() {
     expect(LakeGround(water), LakeGround(water));
   });
 
+  test('with a repository the loaders read through it, and a square the '
+      'grid provider holds is used as it is', () async {
+    final db = LocalCacheDatabase(
+      NativeDatabase.memory(setup: registerAppSqlFunctions),
+    );
+    addTearDown(db.close);
+    final spans = <double>[];
+    final held = grid(south: 10, west: 20, depth: (_, _) => 5);
+    final c = container([
+      bathymetryRepositoryProvider.overrideWith(
+        (ref) => BathymetryRepository(
+          db: db,
+          resolver: BathymetryResolver(
+            sources: [
+              _Source((span) {
+                spans.add(span);
+                return grid(south: 10, west: 20, depth: (_, _) => 9);
+              }),
+            ],
+          ),
+        ),
+      ),
+      gridOf(() => held),
+    ]);
+    final cell = BathymetryRepository.quantize(place);
+    final load = c.read(seaSquareLoaderProvider)!;
+    // Nobody has read the square yet: the repository is asked for it.
+    final fetched = await load(cell);
+    expect(fetched.grid, isNotNull);
+    expect(fetched.settled, isTrue);
+    expect(spans, [BathymetryResolver.defaultSpanMeters]);
+
+    // Whoever chose the sea terrain has read it since: no second request.
+    await c.read(bathymetryGridProvider(cell).future);
+    expect((await load(cell)).grid, same(held));
+    expect(spans, hasLength(1));
+
+    // A patch is asked for at the place, for its stage's span.
+    final stage = seaPatchStages().last;
+    final patch = await c.read(seaPatchLoaderProvider)!(place, stage);
+    expect(patch.grid, isNotNull);
+    expect(spans.last, stage.spanMeters);
+  });
+
   test('the loaders are null without a repository', () {
     final c = container([bathymetryRepositoryProvider.overrideWithValue(null)]);
     expect(c.read(seaSquareLoaderProvider), isNull);
     expect(c.read(seaPatchLoaderProvider), isNull);
   });
+}
+
+/// A bathymetry source that answers every request from [answer], given the
+/// span asked for.
+class _Source implements BathymetrySource {
+  _Source(this.answer);
+
+  final BathymetryGrid Function(double spanMeters) answer;
+
+  @override
+  String get id => 'test';
+  @override
+  bool get global => true;
+  @override
+  double get minKnownFraction => 0.60;
+  @override
+  Future<SourceCapability?> probe(GeoPoint center) async =>
+      const SourceCapability(cellSizeMeters: 100, detail: 'fake');
+  @override
+  Future<BathymetryGrid> fetch(
+    GeoPoint c, {
+    required double spanMeters,
+  }) async => answer(spanMeters);
 }
