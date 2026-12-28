@@ -37,13 +37,14 @@ Future<EquipmentItem> applySellerRules(
   if (name == _trimmed(stored.retailer)) {
     return current == null || current == name
         ? next
-        : _withRetailer(next, current);
+        : withRetailer(next, current);
   }
   if (name != null && name == current) return next;
   return next.copyWith(clearSellerLinks: true);
 }
 
-EquipmentItem _withRetailer(EquipmentItem item, String name) => item.copyWith(
+/// [item] with [name] as its retailer.
+EquipmentItem withRetailer(EquipmentItem item, String name) => item.copyWith(
   attributes: [
     for (final a in item.attributes)
       if (a.isCustom || a.key != EquipmentAttrKeys.retailer) a,

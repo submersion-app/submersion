@@ -115,4 +115,19 @@ void main() {
     expect(outcome, BulkActionOutcome.cancelled);
     expect(await typeOf('e1'), EquipmentType.other);
   });
+
+  testWidgets('keeps the selection when nothing could be written', (
+    tester,
+  ) async {
+    await db.customStatement(
+      'CREATE TRIGGER refuse BEFORE UPDATE ON equipment '
+      "BEGIN SELECT RAISE(ABORT, 'refused'); END",
+    );
+    await open(tester, ['e1', 'e2']);
+    await pick(tester, EquipmentType.fins);
+
+    expect(outcome, BulkActionOutcome.failed);
+    expect(await typeOf('e1'), EquipmentType.other);
+    expect(find.byType(SnackBarAction), findsNothing);
+  });
 }

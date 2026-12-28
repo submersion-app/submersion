@@ -553,8 +553,14 @@ class EquipmentRepository {
     if (notify) SyncEventBus.notifyLocalChange();
   }
 
-  /// Update equipment. [notify] as for [createEquipment].
-  Future<void> updateEquipment(EquipmentItem item, {bool notify = true}) async {
+  /// Update equipment. [notify] as for [createEquipment]. Without
+  /// [moveClocks] an inspection date the save brings or drops leaves the
+  /// service clocks alone, for an undo that puts them back itself.
+  Future<void> updateEquipment(
+    EquipmentItem item, {
+    bool notify = true,
+    bool moveClocks = true,
+  }) async {
     try {
       _log.info('Updating equipment: ${item.id}');
       final now = DateTime.now().millisecondsSinceEpoch;
@@ -613,18 +619,20 @@ class EquipmentRepository {
         );
         // Only a date entered, changed or cleared here moves a clock
         // (issue #3662).
-        await ServiceScheduleRepository().applyBaselines(
-          equipment.id,
-          attributeServiceBaselines(
-            current: equipment.attributes,
-            previous: previous,
-          ),
-          cleared: clearedServiceBaselines(
-            current: equipment.attributes,
-            previous: previous,
-          ),
-          notify: false,
-        );
+        if (moveClocks) {
+          await ServiceScheduleRepository().applyBaselines(
+            equipment.id,
+            attributeServiceBaselines(
+              current: equipment.attributes,
+              previous: previous,
+            ),
+            cleared: clearedServiceBaselines(
+              current: equipment.attributes,
+              previous: previous,
+            ),
+            notify: false,
+          );
+        }
         // Inside the save: the device's name and notes move with the item's
         // (issue #3676).
         await _mirrorNameToDevices(equipment, now);

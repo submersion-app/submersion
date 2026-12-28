@@ -54,7 +54,10 @@ Future<BulkActionOutcome> changeEquipmentTypes(
         .apply(
           ids: [for (final item in items) item.id],
           type: type,
-          retyped: (item) => gearItemRetyped(item, type, hosts),
+          retyped: (item, retyping) => gearItemRetyped(item, type, [
+            for (final host in hosts)
+              retyping.contains(host.id) ? host.copyWith(type: type) : host,
+          ]),
         );
   } catch (e, stackTrace) {
     _log.error(
@@ -84,5 +87,7 @@ Future<BulkActionOutcome> changeEquipmentTypes(
       ],
     );
   }
-  return BulkActionOutcome.completed;
+  // Nothing was written: the selection stays for another try.
+  final allFailed = change.receipt.failed > 0 && change.receipt.retyped.isEmpty;
+  return allFailed ? BulkActionOutcome.failed : BulkActionOutcome.completed;
 }

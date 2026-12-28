@@ -1,14 +1,20 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/constants/enums.dart';
-import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/database/database.dart'
+    hide DiveCenter, ServiceSchedule;
+import 'package:submersion/core/services/sync/sync_event_bus.dart';
+import 'package:submersion/features/dive_centers/data/repositories/dive_center_repository.dart';
+import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
+import 'package:submersion/features/equipment/data/repositories/service_schedule_repository.dart';
 import 'package:submersion/features/equipment/data/services/bulk_equipment_type_service.dart';
 import 'package:submersion/features/equipment/data/services/other_gear_retype_service.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/equipment/domain/entities/bulk_equipment_type_change.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/domain/entities/service_schedule.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
 
 import '../../../../helpers/test_database.dart';
@@ -67,7 +73,10 @@ void main() {
   }) => service.apply(
     ids: [for (final item in items) item.id],
     type: type,
-    retyped: (item) => gearItemRetyped(item, type, active),
+    retyped: (item, retyping) => gearItemRetyped(item, type, [
+      for (final host in active)
+        retyping.contains(host.id) ? host.copyWith(type: type) : host,
+    ]),
   );
 
   Future<EquipmentItem> stored(EquipmentItem item) async =>
@@ -149,6 +158,113 @@ void main() {
     await change([battery], EquipmentType.fins, active: [light]);
 
     expect((await stored(battery)).parentEquipmentId, isNull);
+  });
+
+  test('takes a cell off a host retyped with it', () async {
+    final light = await add('Torch', type: EquipmentType.light);
+    final battery = await add(
+      'Cell pack',
+      type: EquipmentType.battery,
+      parentId: light.id,
+    );
+
+    await change([light, battery], EquipmentType.fins, active: [light]);
+
+    expect((await stored(battery)).parentEquipmentId, isNull);
+  });
+
+  group('service clocks', () {
+    final inspected = DateTime(2024, 1, 15);
+    final schedules = ServiceScheduleRepository();
+
+    Future<EquipmentItem> addTank() => add(
+      'Tank',
+      type: EquipmentType.tank,
+      attributes: [
+        EquipmentAttribute.curated(
+          equipmentId: '',
+          key: EquipmentAttrKeys.lastVisualInspection,
+          valueNum: inspected.millisecondsSinceEpoch.toDouble(),
+        ),
+      ],
+    );
+
+    Future<ServiceSchedule> vip(EquipmentItem tank) async =>
+        (await schedules.getSchedulesForEquipment(
+          tank.id,
+        )).firstWhere((s) => s.serviceKindId == 'vip');
+
+    test('get back the baseline the change took, as it was', () async {
+      final tank = await addTank();
+      final before = await vip(tank);
+      expect(before.anchorDate, inspected);
+
+      final result = await change([tank], EquipmentType.other);
+      expect((await vip(tank)).anchorDate, isNull);
+
+      await OtherGearRetypeService(repo).undo(result.receipt);
+      final after = await vip(tank);
+      expect(after.anchorDate, before.anchorDate);
+      expect(after.anchorSetAt, before.anchorSetAt);
+    });
+
+    test('keep a baseline the diver had moved', () async {
+      final tank = await addTank();
+      final moved = DateTime(2026, 6, 1);
+      await schedules.updateSchedule(
+        (await vip(tank)).withBaseline(moved, now: moved, picked: true),
+      );
+
+      final result = await change([tank], EquipmentType.other);
+      await OtherGearRetypeService(repo).undo(result.receipt);
+
+      expect((await vip(tank)).anchorDate, moved);
+    });
+  });
+
+  test('Undo keeps the link to a seller renamed since', () async {
+    final now = DateTime(2026);
+    final shop = await DiveCenterRepository().createDiveCenter(
+      DiveCenter(id: '', name: 'Blue Reef', createdAt: now, updatedAt: now),
+    );
+    final item = await repo.createEquipment(
+      EquipmentItem(
+        id: '',
+        name: 'Regulator',
+        type: EquipmentType.other,
+        sellerDiveCenterId: shop.id,
+        attributes: [
+          EquipmentAttribute.curated(
+            equipmentId: '',
+            key: EquipmentAttrKeys.retailer,
+            valueText: 'Blue Reef',
+          ),
+        ],
+      ),
+    );
+    await DiveCenterRepository().updateDiveCenter(
+      shop.copyWith(name: 'Blue Reef Diving'),
+    );
+
+    final result = await change([item], EquipmentType.regulator);
+    final undone = await OtherGearRetypeService(repo).undo(result.receipt);
+
+    expect(undone.restored, 1);
+    final back = await stored(item);
+    expect(back.type, EquipmentType.other);
+    expect(back.sellerDiveCenterId, shop.id);
+    expect(back.retailer, 'Blue Reef Diving');
+  });
+
+  test('tells sync once, after everything is written', () async {
+    final a = await add('A');
+    final b = await add('B');
+    var notices = 0;
+    final listening = SyncEventBus.changes.listen((_) => notices++);
+    await change([a, b], EquipmentType.fins);
+    await pumpEventQueue();
+    await listening.cancel();
+    expect(notices, 1);
   });
 
   test('one failure is rolled back whole and does not stop the rest', () async {

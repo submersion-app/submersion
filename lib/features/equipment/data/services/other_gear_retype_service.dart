@@ -1,7 +1,11 @@
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/services/change_log/change_log_scope.dart';
+import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
+import 'package:submersion/features/equipment/data/repositories/equipment_seller_rules.dart';
+import 'package:submersion/features/equipment/data/repositories/service_schedule_repository.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
@@ -106,9 +110,16 @@ class OtherGearRetypeService {
   /// Puts back each item in [receipt] that is still exactly as the retype
   /// left it. An item edited, retyped again or deleted since, on this device
   /// or by a sync, is skipped rather than overwritten: Undo reverses only
-  /// its own change. Each item is written in its own transaction, as in
-  /// [apply].
-  Future<RetypeUndoResult> undo(RetypeReceipt receipt) async {
+  /// its own change, and so with the service clocks a retype cleared. Each
+  /// item is written in its own transaction, as in [apply]; History shows
+  /// them as one change.
+  Future<RetypeUndoResult> undo(RetypeReceipt receipt) => ChangeLogScope.bulk(
+    DatabaseService.instance.databaseOrNull,
+    label: ChangeLogLabels.bulkEdit,
+    body: () => _undo(receipt),
+  );
+
+  Future<RetypeUndoResult> _undo(RetypeReceipt receipt) async {
     var restored = 0;
     var skipped = 0;
     var failed = 0;
@@ -117,7 +128,11 @@ class OtherGearRetypeService {
         final undone = await _repository.transaction(() async {
           final current = await _repository.getEquipmentById(change.id);
           if (current != change.after) return false;
-          await _repository.updateEquipment(change.before);
+          await _repository.updateEquipment(
+            _restorable(change),
+            moveClocks: false,
+          );
+          await _restoreClocks(change);
           return true;
         });
         if (undone) {
@@ -139,6 +154,31 @@ class OtherGearRetypeService {
       skipped: skipped,
       failed: failed,
     );
+  }
+
+  /// [change]'s item as it was. The name of a linked seller stays as the
+  /// retype refreshed it: the old one would read as a seller typed by hand
+  /// and drop the link (issue #5140).
+  static EquipmentItem _restorable(RetypedItem change) {
+    final RetypedItem(:before, :after) = change;
+    final linked =
+        before.sellerBuddyId != null || before.sellerDiveCenterId != null;
+    final seller = after.retailer;
+    return linked && seller != null ? withRetailer(before, seller) : before;
+  }
+
+  /// Puts back each clock the retype cleared that nothing moved since.
+  Future<void> _restoreClocks(RetypedItem change) async {
+    if (change.clearedClocks.isEmpty) return;
+    final schedules = ServiceScheduleRepository();
+    final current = {
+      for (final clock in await schedules.getSchedulesForEquipment(change.id))
+        clock.id: clock,
+    };
+    for (final cleared in change.clearedClocks) {
+      if (current[cleared.after.id] != cleared.after) continue;
+      await schedules.updateSchedule(cleared.before);
+    }
   }
 
   static bool _takesThickness(EquipmentType type) =>
