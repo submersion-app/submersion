@@ -47,6 +47,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'photo_back_path': 'Back of cert card (deprecated, kept for migration)',
     'photo_front': 'Front of cert card (BLOB)',
     'photo_front_path': 'Front of cert card (deprecated, kept for migration)',
+    'show_in_passport': 'whether the diver\'s passport shows this card',
   },
   'checklist_template_items': {
     'due_offset_days': 'Days before trip start the item is due (14 = "two weeks out")',

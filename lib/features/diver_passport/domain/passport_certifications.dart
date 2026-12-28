@@ -14,14 +14,25 @@ class PassportCertifications {
   /// Cards for a known level off the ladder, such as nitrox, newest first.
   final List<Certification> specialties;
 
+  /// The level id that ranks first among [levels], which on a card with
+  /// several credentials need not be its primary one. Null when no card is
+  /// on a ladder.
+  final String? highestLevel;
+
+  /// How many active cards the diver left out of the passport.
+  final int hidden;
+
   const PassportCertifications({
     required this.levels,
     required this.specialties,
+    this.highestLevel,
+    this.hidden = 0,
   });
 
   bool get isEmpty => levels.isEmpty && specialties.isEmpty;
 
-  /// Splits [certifications], leaving out archived and superseded cards.
+  /// Splits [certifications], leaving out archived and superseded cards, and
+  /// those the diver switched off for the passport.
   /// Expired cards stay: the passport marks them instead.
   ///
   /// A card that grants several credentials is ranked by its best one, so it
@@ -53,7 +64,13 @@ class PassportCertifications {
       );
     }
 
-    final active = activeCertifications(certifications);
+    // Superseded first: hiding a renewal must not bring back the card it
+    // replaced.
+    final current = activeCertifications(certifications);
+    final active = [
+      for (final c in current)
+        if (c.showInPassport) c,
+    ];
     final levels = [
       for (final c in active)
         if (rank(c) >= 0 || isUnnamedLevel(c)) c,
@@ -62,13 +79,21 @@ class PassportCertifications {
       for (final c in active)
         if (rank(c) < 0 && !isUnnamedLevel(c)) c,
     ];
+    levels.sort((a, b) {
+      final byRank = rank(b).compareTo(rank(a));
+      return byRank != 0 ? byRank : byDateThenTitle(a, b);
+    });
+    final top = levels.where((c) => rank(c) >= 0).firstOrNull;
     return PassportCertifications(
-      levels: List.unmodifiable(
-        levels..sort((a, b) {
-          final byRank = rank(b).compareTo(rank(a));
-          return byRank != 0 ? byRank : byDateThenTitle(a, b);
-        }),
-      ),
+      highestLevel: top?.credentials
+          .firstWhere(
+            (credential) =>
+                catalog.rankOf(credential.agency, credential.level) ==
+                rank(top),
+          )
+          .level,
+      levels: List.unmodifiable(levels),
+      hidden: current.length - active.length,
       specialties: List.unmodifiable(specialties..sort(byDateThenTitle)),
     );
   }

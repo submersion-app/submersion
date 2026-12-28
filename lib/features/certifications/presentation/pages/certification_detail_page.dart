@@ -17,6 +17,7 @@ import 'package:submersion/features/buddies/presentation/providers/buddy_provide
 import 'package:submersion/features/certifications/domain/certification_title.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
 import 'package:submersion/features/certifications/presentation/providers/certification_providers.dart';
+import 'package:submersion/features/certifications/presentation/widgets/certification_passport_section.dart';
 import 'package:submersion/features/certifications/presentation/widgets/certification_inactive_badge.dart';
 import 'package:submersion/features/certifications/domain/services/certification_supersession.dart';
 import 'package:submersion/features/courses/presentation/providers/course_providers.dart';
@@ -277,6 +278,14 @@ class _CertificationDetailContent extends ConsumerWidget {
             _buildDatesSection(context, ref, units),
           ),
           const SizedBox(height: 16),
+          // Only the diver's own cards reach their passport.
+          if (certification.buddyId == null) ...[
+            _framed(
+              CertificationCardId.passport,
+              CertificationPassportSection(shown: certification.showInPassport),
+            ),
+            const SizedBox(height: 16),
+          ],
           // Refresher and renewal currency (issue #2267). Carries its own
           // bottom gap, so an absent section leaves no extra space.
           if (_creating)

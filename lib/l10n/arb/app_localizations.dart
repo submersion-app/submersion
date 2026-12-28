@@ -6603,6 +6603,18 @@ abstract class AppLocalizations {
   /// **'Certifications'**
   String get certifications_appBar_title;
 
+  /// No description provided for @certifications_detail_sectionTitle_passport.
+  ///
+  /// In en, this message translates to:
+  /// **'Passport'**
+  String get certifications_detail_sectionTitle_passport;
+
+  /// No description provided for @certifications_detail_toggle_showInPassport.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in the passport'**
+  String get certifications_detail_toggle_showInPassport;
+
   /// List entry count under the title when no filter is active.
   ///
   /// In en, this message translates to:
@@ -76070,6 +76082,12 @@ abstract class AppLocalizations {
   /// **'Emergency card'**
   String get dashboard_quickAction_emergency;
 
+  /// No description provided for @diverPassport_allHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'All your certifications are hidden from the passport'**
+  String get diverPassport_allHidden;
+
   /// No description provided for @diverPassport_title.
   ///
   /// In en, this message translates to:
@@ -76081,6 +76099,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No. {number}'**
   String diverPassport_cardNumber(String number);
+
+  /// No description provided for @diverPassport_highestLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest level'**
+  String get diverPassport_highestLevel;
+
+  /// No description provided for @diverPassport_showAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all {count}'**
+  String diverPassport_showAll(int count);
 
   /// No description provided for @diverPassport_noDiver.
   ///

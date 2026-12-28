@@ -11,6 +11,7 @@ Certification _cert(
   DateTime? issued,
   DateTime? expires,
   bool archived = false,
+  bool shown = true,
   List<CertificationCredential> extra = const [],
 }) => Certification(
   id: id,
@@ -20,6 +21,7 @@ Certification _cert(
   issueDate: issued,
   expiryDate: expires,
   isArchived: archived,
+  showInPassport: shown,
   additionalCredentials: extra,
   createdAt: DateTime(2020),
   updatedAt: DateTime(2020),
@@ -79,6 +81,27 @@ void main() {
     expect(_ids(result.specialties), ['renewed']);
   });
 
+  test('a card switched off for the passport is nowhere in it', () {
+    final result = _split([
+      _cert('dm', level: 'diveMaster', shown: false),
+      _cert('ow', level: 'openWater'),
+      _cert('nx', level: 'nitrox', shown: false),
+    ]);
+    expect(_ids(result.levels), ['ow']);
+    expect(result.specialties, isEmpty);
+    expect(result.highestLevel, 'openWater');
+    expect(result.hidden, 2);
+  });
+
+  test('hiding a renewal does not bring back the card it replaced', () {
+    final result = _split([
+      _cert('old', level: 'nitrox', issued: DateTime(2010)),
+      _cert('new', level: 'nitrox', issued: DateTime(2020), shown: false),
+    ]);
+    expect(result.isEmpty, isTrue);
+    expect(result.hidden, 1);
+  });
+
   test('undated cards come last, by title', () {
     final result = _split([
       _cert('wreck', level: 'wreck'),
@@ -89,5 +112,48 @@ void main() {
     expect(result.specialties, hasLength(3));
     expect(result.isEmpty, isFalse);
     expect(_split(const []).isEmpty, isTrue);
+  });
+
+  test('the highest level is the one highest on its ladder', () {
+    final result = _split([
+      _cert('ow', level: 'openWater'),
+      _cert('r', level: 'rescue'),
+    ]);
+    expect(result.highestLevel, 'rescue');
+  });
+
+  test('a further credential that ranks a card also names the level', () {
+    final result = _split([
+      _cert(
+        'dual',
+        level: 'openWater',
+        extra: const [
+          CertificationCredential(agency: 'padi', level: 'diveMaster'),
+        ],
+      ),
+      _cert('r', level: 'rescue'),
+    ]);
+    expect(result.highestLevel, 'diveMaster');
+  });
+
+  test('a card ranked only by a further credential names that level', () {
+    final result = _split([
+      _cert(
+        'dual',
+        level: 'nitrox',
+        extra: const [CertificationCredential(agency: 'padi', level: 'rescue')],
+      ),
+    ]);
+    expect(result.highestLevel, 'rescue');
+  });
+
+  test('cards without a ladder level name no highest level', () {
+    expect(_split(const []).highestLevel, isNull);
+    final result = _split([
+      _cert('none'),
+      _cert('other', level: 'other'),
+      _cert('nx', level: 'nitrox'),
+    ]);
+    expect(result.highestLevel, isNull);
   });
 }

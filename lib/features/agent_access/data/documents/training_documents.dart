@@ -73,6 +73,7 @@ Map<String, Object?> certificationDocument(Certification c) => {
   'card_id': c.cardId,
   'notes': c.notes,
   'is_archived': c.isArchived,
+  'show_in_passport': c.showInPassport,
 };
 
 Map<String, Object?> currencyRuleDocument(CurrencyRule r) => {

@@ -54,6 +54,9 @@ extension BeforeOpenChildColumns on AppDatabase {
     // read selects the whole row, for the same reason as the tank columns.
     await _assertCertificationArchiveColumn();
 
+    // v521: certifications.show_in_passport, for the same reason.
+    await _assertCertificationPassportColumn();
+
     // v404: divers.emergency_tag_share (issue #5060).
     await _assertEmergencyTagColumn();
 

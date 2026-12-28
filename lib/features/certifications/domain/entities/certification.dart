@@ -91,6 +91,9 @@ class Certification extends Equatable {
   /// Set by the diver when the card no longer plays an active role (issue
   /// #5601): it is kept as a record, never warns and never counts.
   final bool isArchived;
+
+  /// Whether the diver passport shows this card.
+  final bool showInPassport;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -116,6 +119,7 @@ class Certification extends Equatable {
     this.cardImagesLoaded = true,
     this.notes = '',
     this.isArchived = false,
+    this.showInPassport = true,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -212,6 +216,7 @@ class Certification extends Equatable {
     bool? cardImagesLoaded,
     String? notes,
     bool? isArchived,
+    bool? showInPassport,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -239,6 +244,7 @@ class Certification extends Equatable {
       cardImagesLoaded: cardImagesLoaded ?? this.cardImagesLoaded,
       notes: notes ?? this.notes,
       isArchived: isArchived ?? this.isArchived,
+      showInPassport: showInPassport ?? this.showInPassport,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -268,6 +274,7 @@ class Certification extends Equatable {
       cardImagesLoaded: cardImagesLoaded,
       notes: notes,
       isArchived: isArchived,
+      showInPassport: showInPassport,
       createdAt: createdAt,
       updatedAt: updatedAt,
     );
@@ -308,6 +315,7 @@ class Certification extends Equatable {
     cardImagesLoaded,
     notes,
     isArchived,
+    showInPassport,
     createdAt,
     updatedAt,
   ];

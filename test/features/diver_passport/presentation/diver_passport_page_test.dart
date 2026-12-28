@@ -2,7 +2,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:submersion/core/presentation/widgets/ocean_background.dart';
+import 'package:submersion/core/theme/app_theme_registry.dart';
 import 'package:submersion/features/certification_agencies/domain/certification_catalog.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_providers.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
@@ -13,6 +13,8 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/diver_passport/data/services/diver_edit_save_service.dart';
 import 'package:submersion/features/diver_passport/presentation/pages/diver_passport_page.dart';
+import 'package:submersion/features/diver_passport/presentation/widgets/passport_stamps.dart';
+import 'package:submersion/features/diver_passport/presentation/widgets/passport_surface.dart';
 import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -94,6 +96,7 @@ Future<void> _pump(
   bool fails = false,
   DateTime? lastDive,
   _FakeSave? save,
+  ThemeData? theme,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -108,7 +111,9 @@ Future<void> _pump(
             // The banner's bubbles never settle.
             disableAnimations: true,
           ),
-          child: const DiverPassportPage(),
+          child: theme == null
+              ? const DiverPassportPage()
+              : Theme(data: theme, child: const DiverPassportPage()),
         ),
       ),
       GoRoute(
@@ -174,26 +179,100 @@ void main() {
     expect(find.text('2h 30m'), findsOneWidget);
     expect(find.text('3'), findsOneWidget);
     expect(find.textContaining('prior'), findsNothing);
-    expect(find.text('Certifications'), findsOneWidget);
-    expect(find.text('Specialties'), findsOneWidget);
+    expect(find.text('CERTIFICATIONS'), findsOneWidget);
+    expect(find.text('SPECIALTIES'), findsOneWidget);
     expect(find.text('No. 12345'), findsOneWidget);
     expect(find.text('Expired'), findsOneWidget);
     expect(find.byIcon(Icons.event_busy), findsOneWidget);
   });
 
-  testWidgets('the header is the ocean banner, totals beside the name on a '
-      'desktop and below it on a phone', (tester) async {
-    for (final (size, beside) in [
+  testWidgets('a desktop shows two facing pages, a phone one', (tester) async {
+    final certs = [_cert('ow', 'openWater')];
+    for (final (size, booklet) in [
       (const Size(1280, 800), true),
       (const Size(390, 844), false),
     ]) {
-      await _pump(tester, diver: _diver(), size: size);
-      expect(find.byType(OceanBackground), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      await _pump(tester, diver: _diver(), certs: certs, size: size);
       final name = tester.getRect(find.text('Sam Reef'));
-      final dives = tester.getRect(find.text('DIVES'));
-      expect(dives.left > name.right, beside);
-      if (!beside) expect(dives.top, greaterThan(name.bottom));
+      final stamps = tester.getRect(find.byType(PassportStampSection));
+      expect(stamps.left > name.right, booklet);
+      if (!booklet) expect(stamps.top, greaterThan(name.bottom));
     }
+  });
+
+  for (final preset in ['submersion', 'minimalist', 'deep']) {
+    for (final brightness in Brightness.values) {
+      testWidgets('takes its colours from $preset ${brightness.name}', (
+        tester,
+      ) async {
+        final theme = AppThemeRegistry.resolveTheme(
+          AppThemeRegistry.findById(preset),
+          brightness,
+        );
+        await _pump(tester, diver: _diver(), theme: theme);
+        final cover = tester.widget<ColoredBox>(
+          find.byKey(PassportCover.bandKey),
+        );
+        expect(cover.color, theme.colorScheme.primary);
+        final paper = tester.widget<Material>(
+          find.byKey(PassportSurface.paperKey),
+        );
+        expect(paper.color, theme.colorScheme.surfaceContainerLow);
+      });
+    }
+  }
+
+  testWidgets('the header holds only the logo, the title and the app name', (
+    tester,
+  ) async {
+    await _pump(tester, diver: _diver());
+    final band = find.byKey(PassportCover.bandKey);
+    Finder inBand(Finder matching) =>
+        find.descendant(of: band, matching: matching);
+    expect(inBand(find.byType(Image)), findsOneWidget);
+    expect(
+      tester.widgetList<Text>(inBand(find.byType(Text))).map((t) => t.data),
+      ['DIVER PASSPORT', 'SUBMERSION'],
+    );
+  });
+
+  testWidgets('names the highest level on the data page', (tester) async {
+    await _pump(
+      tester,
+      diver: _diver(),
+      certs: [_cert('ow', 'openWater'), _cert('dm', 'diveMaster')],
+    );
+    expect(find.text('HIGHEST LEVEL'), findsOneWidget);
+    expect(find.text('Divemaster'), findsNWidgets(2));
+  });
+
+  testWidgets('a phone shows four stamps until asked for all', (tester) async {
+    await _pump(
+      tester,
+      diver: _diver(),
+      certs: [
+        for (var i = 0; i < 9; i++)
+          _cert('c$i', 'openWater', name: 'Card $i', number: '$i'),
+      ],
+    );
+    expect(find.textContaining('No. '), findsNWidgets(4));
+    await tester.ensureVisible(find.text('Show all 9'));
+    await tester.tap(find.text('Show all 9'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('No. '), findsNWidgets(9));
+  });
+
+  testWidgets('the foot strip is decoration, not read aloud', (tester) async {
+    await _pump(tester, diver: _diver(name: 'Zoë de Vries'));
+    expect(find.textContaining('D<<ZOE<DE<VRIES'), findsOneWidget);
+    expect(
+      find.ancestor(
+        of: find.textContaining('D<<ZOE'),
+        matching: find.byType(ExcludeSemantics),
+      ),
+      findsWidgets,
+    );
   });
 
   testWidgets('counts dives from before Submersion and says so', (
@@ -215,7 +294,7 @@ void main() {
       await withClock(Clock.fixed(DateTime(2026, 12, 24, 18)), () async {
         await _pump(tester, diver: _diver(), lastDive: date);
       });
-      expect(find.text('Last dive'), findsOneWidget);
+      expect(find.text('LAST DIVE'), findsOneWidget);
       expect(find.textContaining('${date.year}'), findsOneWidget);
       expect(find.textContaining(' · $ago'), findsOneWidget);
     });
@@ -223,7 +302,7 @@ void main() {
 
   testWidgets('with no logged dive there is no last dive line', (tester) async {
     await _pump(tester, diver: _diver(priorDives: 200));
-    expect(find.text('Last dive'), findsNothing);
+    expect(find.text('LAST DIVE'), findsNothing);
   });
 
   testWidgets('lists the contact details that are filled in', (tester) async {
@@ -368,7 +447,7 @@ void main() {
 
   testWidgets('tapping a card opens it', (tester) async {
     await _pump(tester, diver: _diver(), certs: [_cert('ow', 'openWater')]);
-    await tester.tap(find.text('Open Water'));
+    await tester.tap(find.text('Open Water').last);
     await tester.pumpAndSettle();
     expect(find.text('CERT ow'), findsOneWidget);
   });
@@ -381,6 +460,19 @@ void main() {
     expect(find.text('NEW-CERT'), findsOneWidget);
   });
 
+  testWidgets('with every card switched off it says so', (tester) async {
+    await _pump(
+      tester,
+      diver: _diver(),
+      certs: [_cert('ow', 'openWater').copyWith(showInPassport: false)],
+    );
+    expect(
+      find.text('All your certifications are hidden from the passport'),
+      findsOneWidget,
+    );
+    expect(find.byType(PassportStampSection), findsNothing);
+  });
+
   testWidgets('no diver profile and a failed read each say so', (tester) async {
     await _pump(tester);
     expect(find.textContaining('Add a diver profile'), findsOneWidget);
@@ -388,21 +480,6 @@ void main() {
     await _pump(tester, diver: _diver(), fails: true);
     expect(find.textContaining('Something went wrong'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
-  });
-
-  testWidgets('the lists sit side by side on a desktop only', (tester) async {
-    final certs = [_cert('ow', 'openWater'), _cert('nx', 'nitrox')];
-    double top(String title) => tester.getTopLeft(find.text(title)).dy;
-    await _pump(
-      tester,
-      diver: _diver(),
-      certs: certs,
-      size: const Size(1280, 800),
-    );
-    expect(top('Certifications'), top('Specialties'));
-    await tester.pumpWidget(const SizedBox());
-    await _pump(tester, diver: _diver(), certs: certs);
-    expect(top('Certifications'), lessThan(top('Specialties')));
   });
 
   for (final (size, scale) in [

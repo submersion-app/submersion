@@ -4290,6 +4290,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get certifications_appBar_title => 'הסמכות';
 
   @override
+  String get certifications_detail_sectionTitle_passport => 'דרכון';
+
+  @override
+  String get certifications_detail_toggle_showInPassport => 'הצג בדרכון';
+
+  @override
   String certifications_list_count(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -47603,11 +47609,22 @@ class AppLocalizationsHe extends AppLocalizations {
   String get dashboard_quickAction_emergency => 'כרטיס חירום';
 
   @override
+  String get diverPassport_allHidden => 'כל ההסמכות שלך מוסתרות מהדרכון';
+
+  @override
   String get diverPassport_title => 'דרכון צולל';
 
   @override
   String diverPassport_cardNumber(String number) {
     return 'מס\' $number';
+  }
+
+  @override
+  String get diverPassport_highestLevel => 'הרמה הגבוהה ביותר';
+
+  @override
+  String diverPassport_showAll(int count) {
+    return 'הצג הכול ($count)';
   }
 
   @override

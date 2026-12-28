@@ -136,5 +136,11 @@ extension RungsFromV454 on AppDatabase {
     // The floor does not move. Renumbered from 493 as main passed it.
     if (from < 520) await _assertTripCoursesTable();
     if (from < 520) await reportProgress();
+
+    // v521: certifications.show_in_passport, whether the diver passport shows
+    // a card. Not null, default true, re-asserted in beforeOpen; the floor
+    // does not move.
+    if (from < 521) await _assertCertificationPassportColumn();
+    if (from < 521) await reportProgress();
   }
 }

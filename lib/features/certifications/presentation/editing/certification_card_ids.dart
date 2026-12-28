@@ -12,6 +12,7 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 enum CertificationCardId {
   details,
   dates,
+  passport,
   currency,
   instructor,
   cardPhotos,
@@ -26,6 +27,8 @@ extension CertificationCardIdNames on CertificationCardId {
   String localizedDisplayName(AppLocalizations l) => switch (this) {
     CertificationCardId.details => l.certifications_detail_sectionTitle_details,
     CertificationCardId.dates => l.certifications_detail_sectionTitle_dates,
+    CertificationCardId.passport =>
+      l.certifications_detail_sectionTitle_passport,
     CertificationCardId.currency =>
       l.certifications_detail_sectionTitle_currency,
     CertificationCardId.instructor =>

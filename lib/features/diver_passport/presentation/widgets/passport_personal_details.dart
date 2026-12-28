@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/diver_passport/presentation/widgets/passport_label.dart';
 import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
@@ -19,30 +20,19 @@ class PassportPersonalDetails extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final details = [
-      (Icons.email_outlined, l10n.divers_edit_emailLabel, diver.email),
-      (Icons.phone_outlined, l10n.divers_edit_phoneLabel, diver.phone),
-      (Icons.alternate_email, l10n.buddyShare_social, diver.socialHandle),
-    ].where((d) => (d.$3 ?? '').trim().isNotEmpty);
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(Spacing.s16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            RecordCardHeader(title: l10n.settings_profileHub_personalInfo),
-            const SizedBox(height: Spacing.s8),
-            if (details.isEmpty) Text(l10n.common_placeholder_notSet),
-            for (final (icon, label, value) in details)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Icon(icon),
-                title: Text(value!.trim()),
-                subtitle: Text(label),
-              ),
-          ],
-        ),
-      ),
+      (passportLabel(context, (l) => l.divers_edit_emailLabel), diver.email),
+      (passportLabel(context, (l) => l.divers_edit_phoneLabel), diver.phone),
+      (passportLabel(context, (l) => l.buddyShare_social), diver.socialHandle),
+    ].where((d) => (d.$2 ?? '').trim().isNotEmpty);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Spacing.s8,
+      children: [
+        RecordCardHeader(title: l10n.settings_profileHub_personalInfo),
+        if (details.isEmpty) Text(l10n.common_placeholder_notSet),
+        for (final (label, value) in details)
+          PassportField(label: label, value: value!.trim()),
+      ],
     );
   }
 }

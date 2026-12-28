@@ -46,6 +46,7 @@ class CertificationWrites extends WritableEntry {
       'or a level. buddy_id makes it a buddy\'s card. instructor_id, a buddy, '
       'fills instructor_name and instructor_number from them. is_archived '
       'keeps a card as a record that no longer warns or counts. '
+      'show_in_passport false leaves a card out of the diver passport. '
       'credential_card_numbers holds the card numbers of the extra '
       'credentials, by agency id, such as {"cmas": "GER/F00-123456"}; it '
       'replaces them all, and each key must be the agency of one of the '
@@ -66,6 +67,7 @@ class CertificationWrites extends WritableEntry {
     'instructor_number': _nullableText,
     'notes': const FieldCodec.text(allowBlank: true, trim: true),
     'is_archived': const FieldCodec.flag(),
+    'show_in_passport': const FieldCodec.flag(),
   };
 
   @override
@@ -300,6 +302,7 @@ class CertificationWrites extends WritableEntry {
       cardImagesLoaded: false,
       notes: kept('notes', card.notes)!,
       isArchived: kept('is_archived', card.isArchived)!,
+      showInPassport: kept('show_in_passport', card.showInPassport)!,
       createdAt: card.createdAt,
       updatedAt: card.updatedAt,
     );

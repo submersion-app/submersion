@@ -4205,6 +4205,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get certifications_appBar_title => '認定';
 
   @override
+  String get certifications_detail_sectionTitle_passport => 'パスポート';
+
+  @override
+  String get certifications_detail_toggle_showInPassport => 'パスポートに表示';
+
+  @override
   String certifications_list_count(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -46635,11 +46641,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dashboard_quickAction_emergency => '緊急カード';
 
   @override
+  String get diverPassport_allHidden => 'すべての認定がパスポートで非表示になっています';
+
+  @override
   String get diverPassport_title => 'ダイバーパスポート';
 
   @override
   String diverPassport_cardNumber(String number) {
     return '番号 $number';
+  }
+
+  @override
+  String get diverPassport_highestLevel => '最高レベル';
+
+  @override
+  String diverPassport_showAll(int count) {
+    return 'すべて表示（$count件）';
   }
 
   @override

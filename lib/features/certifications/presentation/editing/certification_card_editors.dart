@@ -370,6 +370,25 @@ class CertificationDatesCardEditor extends StatelessWidget {
   }
 }
 
+/// Passport: whether the diver passport shows the card.
+class CertificationPassportCardEditor extends StatelessWidget {
+  const CertificationPassportCardEditor({super.key, required this.session});
+
+  final EditSession<Certification> session;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: session,
+    builder: (context, _) => SwitchListTile(
+      contentPadding: EdgeInsets.zero,
+      title: Text(context.l10n.certifications_detail_toggle_showInPassport),
+      value: session.valueOf(certificationShowInPassportField),
+      onChanged: (value) =>
+          session.set(certificationShowInPassportField, value),
+    ),
+  );
+}
+
 /// Instructor: a buddy picked, and the name and number on the card.
 class CertificationInstructorCardEditor extends StatelessWidget {
   const CertificationInstructorCardEditor({super.key, required this.session});

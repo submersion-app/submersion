@@ -4372,6 +4372,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get certifications_appBar_title => 'Zertifizierungen';
 
   @override
+  String get certifications_detail_sectionTitle_passport => 'Pass';
+
+  @override
+  String get certifications_detail_toggle_showInPassport =>
+      'Im Tauchpass anzeigen';
+
+  @override
   String certifications_list_count(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -48659,11 +48666,23 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dashboard_quickAction_emergency => 'Notfallkarte';
 
   @override
+  String get diverPassport_allHidden =>
+      'Alle Brevets sind im Tauchpass ausgeblendet';
+
+  @override
   String get diverPassport_title => 'Taucherpass';
 
   @override
   String diverPassport_cardNumber(String number) {
     return 'Nr. $number';
+  }
+
+  @override
+  String get diverPassport_highestLevel => 'Höchste Stufe';
+
+  @override
+  String diverPassport_showAll(int count) {
+    return 'Alle $count anzeigen';
   }
 
   @override

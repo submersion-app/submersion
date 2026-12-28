@@ -2545,6 +2545,8 @@
   "buddies_instructorPicker_label": "Instructor from buddies",
   "buddies_instructorPicker_none": "None (manual entry)",
   "certifications_appBar_title": "Certifications",
+  "certifications_detail_sectionTitle_passport": "Passport",
+  "certifications_detail_toggle_showInPassport": "Show in the passport",
   "certifications_list_count": "{count, plural, =1{{count} certification} other{{count} certifications}}",
   "@certifications_list_count": {
     "description": "List entry count under the title when no filter is active.",
@@ -29664,12 +29666,22 @@
   "safetyHub_emergencyCardLink": "Emergency card",
   "safetyHub_emergencyCardLink_subtitle": "Offline: hotline, EMS, chambers, your medical and insurance details",
   "dashboard_quickAction_emergency": "Emergency card",
+  "diverPassport_allHidden": "All your certifications are hidden from the passport",
   "diverPassport_title": "Diver passport",
   "diverPassport_cardNumber": "No. {number}",
   "@diverPassport_cardNumber": {
     "placeholders": {
       "number": {
         "type": "String"
+      }
+    }
+  },
+  "diverPassport_highestLevel": "Highest level",
+  "diverPassport_showAll": "Show all {count}",
+  "@diverPassport_showAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   },

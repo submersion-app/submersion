@@ -4383,6 +4383,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get certifications_appBar_title => 'Certifications';
 
   @override
+  String get certifications_detail_sectionTitle_passport => 'Passeport';
+
+  @override
+  String get certifications_detail_toggle_showInPassport =>
+      'Afficher dans le passeport';
+
+  @override
   String certifications_list_count(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -48882,11 +48889,23 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dashboard_quickAction_emergency => 'Carte d\'urgence';
 
   @override
+  String get diverPassport_allHidden =>
+      'Toutes vos certifications sont masquées du passeport';
+
+  @override
   String get diverPassport_title => 'Passeport de plongeur';
 
   @override
   String diverPassport_cardNumber(String number) {
     return 'N° $number';
+  }
+
+  @override
+  String get diverPassport_highestLevel => 'Niveau le plus élevé';
+
+  @override
+  String diverPassport_showAll(int count) {
+    return 'Tout afficher ($count)';
   }
 
   @override

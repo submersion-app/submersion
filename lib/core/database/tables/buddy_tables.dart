@@ -164,6 +164,10 @@ class Certifications extends Table {
   /// warns or counts (issue #5601).
   BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
 
+  /// v521: whether the diver's passport shows this card. On by default.
+  BoolColumn get showInPassport =>
+      boolean().withDefault(const Constant(true))();
+
   @override
   Set<Column> get primaryKey => {id};
 }

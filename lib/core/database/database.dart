@@ -393,7 +393,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 520;
+  static const int currentSchemaVersion = 521;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2257,6 +2257,9 @@ class AppDatabase extends _$AppDatabase {
     // Renumbered from 493 as main passed it (#6014); numbered 520: PRs
     // that main has passed will take the numbers before it.
     520,
+    // v521: certifications.show_in_passport, whether the diver passport shows
+    // a card. Not null, default true; the floor does not move.
+    521,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

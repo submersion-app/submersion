@@ -329,6 +329,11 @@ final Map<String, ConflictField> peoplePlanningFields = {
     (l) => l.settings_conflict_field_isArchived,
     FieldKind.boolean,
   ),
+  // Whether the diver passport shows a certification.
+  'showInPassport': ConflictField(
+    (l) => l.certifications_detail_toggle_showInPassport,
+    FieldKind.boolean,
+  ),
   // A custom certification level's group (issue #690): a ranked
   // progression rung rather than a specialty.
   'isProgression': ConflictField(

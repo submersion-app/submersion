@@ -2,14 +2,18 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/certification_agencies/presentation/certification_entry_display.dart';
+import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_providers.dart';
 import 'package:submersion/features/certifications/presentation/pages/certification_edit_routes.dart';
 import 'package:submersion/features/diver_passport/data/services/diver_edit_save_service.dart';
 import 'package:submersion/features/diver_passport/presentation/editing/passport_card_ids.dart';
 import 'package:submersion/features/diver_passport/presentation/editing/passport_edit_cards.dart';
 import 'package:submersion/features/diver_passport/presentation/providers/diver_passport_providers.dart';
-import 'package:submersion/features/diver_passport/presentation/widgets/passport_certification_list.dart';
-import 'package:submersion/features/diver_passport/presentation/widgets/passport_header.dart';
+import 'package:submersion/features/diver_passport/presentation/widgets/passport_identity.dart';
+import 'package:submersion/features/diver_passport/presentation/widgets/passport_machine_strip.dart';
 import 'package:submersion/features/diver_passport/presentation/widgets/passport_personal_details.dart';
+import 'package:submersion/features/diver_passport/presentation/widgets/passport_stamps.dart';
+import 'package:submersion/features/diver_passport/presentation/widgets/passport_surface.dart';
 import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -145,66 +149,121 @@ class _Message extends StatelessWidget {
   );
 }
 
-class _PassportBody extends StatelessWidget {
+/// The passport: one page on a phone, two facing pages on a desktop, the
+/// diver's data first and the certification stamps after.
+class _PassportBody extends ConsumerWidget {
   final DiverPassport passport;
 
   const _PassportBody({required this.passport});
 
-  /// The page stops widening here, so rows stay readable on a desktop.
-  static const double _maxWidth = 960;
+  /// The passport stops widening here.
+  static const double _maxWidth = 1100;
 
-  /// From this width the two lists sit side by side.
-  static const double _twoColumnWidth = 720;
+  /// From this width the two pages sit side by side.
+  static const double _bookletWidth = 880;
+
+  /// Stamps per section before a single page asks to show the rest.
+  static const int _stampLimit = 4;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final catalog = ref.watch(certificationCatalogSyncProvider);
     final cards = passport.certifications;
-    final lists = [
-      if (cards.levels.isNotEmpty)
-        PassportCertificationList(
-          title: l10n.nav_certifications,
-          certifications: cards.levels,
+    final top = cards.highestLevel;
+    final highest = top == null ? null : catalog.level(top).localizedName(l10n);
+
+    final data = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Spacing.s16,
+      children: [
+        RecordCardFrame<Diver>(
+          card: passportEditCards[PassportCardId.header]!,
+          child: PassportIdentity(passport: passport, highestLevel: highest),
         ),
-      if (cards.specialties.isNotEmpty)
-        PassportCertificationList(
-          title: l10n.certifications_edit_group_specialties,
-          certifications: cards.specialties,
+        RecordCardFrame<Diver>(
+          card: passportEditCards[PassportCardId.personalInfo]!,
+          child: PassportPersonalDetails(diver: passport.diver),
         ),
-    ];
+        PassportMachineStrip(
+          name: passport.diver.name,
+          level: highest,
+          dives: passport.totals.combinedDives,
+          sites: passport.siteCount,
+        ),
+      ],
+    );
+
+    Widget stamps(int? limit) => cards.isEmpty
+        ? _NoCertifications(allHidden: cards.hidden > 0)
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Spacing.s16,
+            children: [
+              if (cards.levels.isNotEmpty)
+                PassportStampSection(
+                  title: l10n.nav_certifications,
+                  certifications: cards.levels,
+                  limit: limit,
+                ),
+              if (cards.specialties.isNotEmpty)
+                PassportStampSection(
+                  title: l10n.certifications_edit_group_specialties,
+                  certifications: cards.specialties,
+                  limit: limit,
+                ),
+            ],
+          );
+
+    const padding = EdgeInsets.all(Spacing.s20);
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(Spacing.s16),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: _maxWidth),
-            child: LayoutBuilder(
-              builder: (context, constraints) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: Spacing.s16,
-                children: [
-                  RecordCardFrame<Diver>(
-                    card: passportEditCards[PassportCardId.header]!,
-                    child: PassportHeader(passport: passport),
-                  ),
-                  RecordCardFrame<Diver>(
-                    card: passportEditCards[PassportCardId.personalInfo]!,
-                    child: PassportPersonalDetails(diver: passport.diver),
-                  ),
-                  if (cards.isEmpty)
-                    const _NoCertifications()
-                  else if (lists.length == 2 &&
-                      constraints.maxWidth >= _twoColumnWidth)
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: Spacing.s16,
-                      children: [
-                        for (final list in lists) Expanded(child: list),
-                      ],
-                    )
-                  else
-                    ...lists,
-                ],
+            child: PassportSurface(
+              child: LayoutBuilder(
+                builder: (context, constraints) =>
+                    constraints.maxWidth >= _bookletWidth
+                    ? Stack(
+                        children: [
+                          // The fold, down the middle whichever page is
+                          // the taller.
+                          Positioned.fill(
+                            child: Center(
+                              child: VerticalDivider(
+                                width: 1,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.outlineVariant,
+                              ),
+                            ),
+                          ),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: Padding(padding: padding, child: data),
+                              ),
+                              Expanded(
+                                child: Padding(
+                                  padding: padding,
+                                  child: stamps(null),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      )
+                    : Padding(
+                        padding: padding,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: Spacing.s24,
+                          children: [data, stamps(_stampLimit)],
+                        ),
+                      ),
               ),
             ),
           ),
@@ -215,29 +274,31 @@ class _PassportBody extends StatelessWidget {
 }
 
 class _NoCertifications extends StatelessWidget {
-  const _NoCertifications();
+  /// The diver has cards, but switched every one off for the passport.
+  final bool allHidden;
+
+  const _NoCertifications({required this.allHidden});
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(Spacing.s24),
-        child: Column(
-          spacing: Spacing.s16,
-          children: [
-            Text(
-              l10n.certifications_list_empty_title,
-              textAlign: TextAlign.center,
-            ),
-            FilledButton.icon(
-              onPressed: () => openNewCertification(context),
-              icon: const Icon(Icons.add),
-              label: Text(l10n.certifications_list_fab_addCertification),
-            ),
-          ],
-        ),
+    return Padding(
+      padding: const EdgeInsets.all(Spacing.s24),
+      child: Column(
+        spacing: Spacing.s16,
+        children: [
+          Text(
+            allHidden
+                ? l10n.diverPassport_allHidden
+                : l10n.certifications_list_empty_title,
+            textAlign: TextAlign.center,
+          ),
+          FilledButton.icon(
+            onPressed: () => openNewCertification(context),
+            icon: const Icon(Icons.add),
+            label: Text(l10n.certifications_list_fab_addCertification),
+          ),
+        ],
       ),
     );
   }

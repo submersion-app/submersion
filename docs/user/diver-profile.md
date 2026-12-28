@@ -33,16 +33,20 @@ chambers, and your medical and insurance details. See [Safety](safety.md).
 
 ### Diver passport
 
-One page to show when you check in at a dive center: your photo and name, your
-total dives and bottom time (dives from before Submersion included), the number
-of sites you have logged, the date of your last logged dive and how long ago it
-was, your email, phone and social handle, and your certifications and
-specialties. An expired
-card is marked; archived and superseded cards are left out. Tap a card to open
-and edit it, or **+** to add one. Tap the lock to edit the rest in place: your
-photo, name, earlier dives and contact details. The other totals come from your
-logbook. Open the passport with **Diver passport** in the Dashboard's
-[quick actions](dashboard.md).
+A page laid out like a passport, to show when you check in at a dive center:
+your photo and name, your highest level, the date of your last logged dive and
+how long ago it was, your total dives and bottom time (dives from before
+Submersion included), the number of sites you have logged, and your email,
+phone and social handle. Your certifications and specialties follow as stamps,
+shaped by the agency (the larger agencies have their own, the rest share one);
+a wide window shows them on a facing page. On a narrow one, each group shows
+four stamps until you ask for the rest. An expired card is marked; archived and
+superseded cards are left out, and so is any card whose **Show in the passport**
+switch you turned off; it then does not count for your highest level either. Tap a stamp to open and edit it, or **+** to add
+one. Tap the lock to edit the rest in place: your photo, name, earlier dives
+and contact details. The other totals come from your logbook. The passport
+takes its colours from your theme. Open it with **Diver passport** in the
+Dashboard's [quick actions](dashboard.md).
 
 ### Medical Information
 

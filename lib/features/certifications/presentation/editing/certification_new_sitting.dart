@@ -22,5 +22,6 @@ Future<Certification> newCertificationSeed(
 final List<String> newCertificationLaidOut = List.unmodifiable([
   CertificationCardId.details.name,
   CertificationCardId.dates.name,
+  CertificationCardId.passport.name,
   CertificationCardId.cardPhotos.name,
 ]);
