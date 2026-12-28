@@ -66,7 +66,7 @@ class LakeProfile extends Equatable {
   ];
 
   /// The whole line along the terrain; null with a gap in it.
-  double? get bedLength => _sum(bedSections);
+  double? get bedLength => sumOf(bedSections);
 
   /// How much deeper the end of each section is than its start, metres; below
   /// zero where it is shallower.
@@ -87,12 +87,13 @@ class LakeProfile extends Equatable {
     ];
   }
 
-  double? get straightLength => _sum(straightSections);
+  double? get straightLength => sumOf(straightSections);
 
   static double _slope(double level, double rise) =>
       math.sqrt(level * level + rise * rise);
 
-  static double? _sum(List<double?> parts) {
+  /// All [parts] together; null with an unknown one among them.
+  static double? sumOf(List<double?> parts) {
     var sum = 0.0;
     for (final part in parts) {
       if (part == null) return null;
@@ -107,8 +108,8 @@ class LakeProfile extends Equatable {
   double? _bedBetween(double from, double to) {
     var length = 0.0;
     LakeProfileSample? before;
-    for (final s in samples) {
-      if (s.distance < from - _near) continue;
+    for (var i = _firstFrom(from - _near); i < samples.length; i++) {
+      final s = samples[i];
       if (s.distance > to + _near) break;
       final e = s.elevation;
       if (e == null) return null;
@@ -118,6 +119,20 @@ class LakeProfile extends Equatable {
       before = s;
     }
     return before == null ? null : length;
+  }
+
+  /// The first of [samples] at [distance] or farther along.
+  int _firstFrom(double distance) {
+    var lo = 0, hi = samples.length;
+    while (lo < hi) {
+      final mid = (lo + hi) ~/ 2;
+      if (samples[mid].distance < distance) {
+        lo = mid + 1;
+      } else {
+        hi = mid;
+      }
+    }
+    return lo;
   }
 
   /// The greatest depth along the line, metres; null where none of it is

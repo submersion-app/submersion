@@ -138,7 +138,10 @@ class LakeMeasureFigure {
         // The line down to the deeper of two points may be the first one's.
         final first = points.length == 2 ? (levels[0], points[0]) : null;
         final (from, to) = switch (first) {
-          (final la?, final a?) when level == point => (la, a),
+          (final la?, final a?) when _corner(a, point, la, level) == la => (
+            la,
+            a,
+          ),
           _ => (level, point),
         };
         write(drop, from, to, i);

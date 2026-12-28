@@ -22,10 +22,12 @@ void main() {
   const size = Size(400, 600);
   final frame = LocalFrame(9.05, 47.05);
   late ValueNotifier<LakeSpot?> spot;
+  late LakeSpotReading reading;
   DrawnGround? ground;
 
   setUp(() {
     spot = ValueNotifier(null);
+    reading = LakeSpotReading();
     ground = (height: -80, zoom: 12);
   });
   tearDown(() => spot.dispose());
@@ -36,6 +38,7 @@ void main() {
       exaggeration: exaggeration,
       groundOf: (_, _) => ground,
       spot: spot,
+      reading: reading,
     );
     addTearDown(t.dispose);
     return t;
@@ -154,6 +157,33 @@ void main() {
     final before = spot.value;
     t.update(camera);
     expect(spot.value, same(before));
+  });
+
+  test('a view that starts over keeps the finer depth it was given', () {
+    final camera = flight();
+    ground = (height: -83.5, zoom: 15);
+    tracker().touch(camera, const Offset(200, 300));
+    // Rebuilt twice as steep, and first with a coarse tile again.
+    ground = (height: -160, zoom: 12);
+    final again = tracker(exaggeration: 2)..update(camera);
+    expect(spot.value!.elevationMeters, closeTo(-83.5, 1e-6));
+    // Equally fine terrain counts: it may be another release's.
+    ground = (height: -168, zoom: 15);
+    again.update(camera);
+    expect(spot.value!.elevationMeters, closeTo(-84, 1e-6));
+    ground = (height: -160, zoom: 12);
+    tracker(exaggeration: 2)
+      ..update(camera)
+      ..update(camera);
+    expect(spot.value!.elevationMeters, closeTo(-84, 1e-6));
+    // Another spot has nothing to keep.
+    spot.value = LakeSpot(
+      longitude: spot.value!.longitude,
+      latitude: spot.value!.latitude + 1e-5,
+      elevationMeters: -1,
+    );
+    tracker(exaggeration: 2).update(camera);
+    expect(spot.value!.elevationMeters, closeTo(-80, 1e-6));
   });
 
   test('a spot out of view is not drawn, and comes back', () {

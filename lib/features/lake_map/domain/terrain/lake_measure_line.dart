@@ -1,35 +1,33 @@
 import 'dart:math' as math;
 
 import 'package:submersion/features/lake_map/domain/entities/lake_measure.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_spot.dart';
 import 'package:submersion/features/lake_map/domain/terrain/ground_height.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_geometry.dart';
 
 /// The two ends of a section, local.
 typedef _Ends = ((double, double), (double, double));
 
-/// The heights read along a section, evenly spaced, and how fine the terrain
-/// under each was.
-class _Reading {
-  const _Reading(this.elevation, this.zoom);
-
-  final List<double?> elevation;
-  final List<int> zoom;
-
-  int get steps => zoom.length - 1;
-  double get fineness => zoom.reduce((a, b) => a + b) / zoom.length;
-}
+/// The first and the last sample of a section.
+typedef _Span = ({int first, int last});
 
 /// A measured line laid over the drawn terrain (issue #6221): its samples in
 /// the lake's local frame, each at the finest terrain seen there so far.
 /// [exaggeration] is the one the terrain is drawn with. Sections it shares
-/// with the line [before] the last change keep the heights known there: the
-/// diver has moved on, and the terrain they were read from is coarser now.
+/// with the line [before] the last change keep the heights known there, and
+/// so does every point that stays: the diver has moved on, and the terrain
+/// they were read from is coarser now.
+/// One a view [startsOver] with keeps them until it sees equally fine
+/// terrain, which may be another release's. The [known] spot is one read
+/// before, at a tile's zoom: a point there starts with its height.
 class LakeMeasureLine {
   LakeMeasureLine(
     LakeMeasure measure, {
     required LocalFrame frame,
     required this.exaggeration,
     LakeMeasureLine? before,
+    bool startsOver = false,
+    ({LakeSpot spot, int zoom})? known,
   }) : _corners = [
          for (final p in measure.points) frame.toLocal(p.longitude, p.latitude),
        ] {
@@ -41,12 +39,20 @@ class LakeMeasureLine {
       }
       stops.add(along);
     }
-    _place();
-    if (before != null) _takeOver(before);
+    final kept = before?._sections() ?? const {};
+    _place(kept);
+    if (before != null) _takeOver(before, kept, readAgain: startsOver);
+    if (known case (:final spot, :final zoom)) {
+      final at = frame.toLocal(spot.longitude, spot.latitude);
+      for (final (i, corner) in _corners.indexed) {
+        if (corner == at) _know(_cornerAt[i], spot.elevationMeters, zoom);
+      }
+    }
   }
 
-  /// Samples of a whole line: about one for every two pixels of its
-  /// cross-section on a phone. Every corner has one of its own besides.
+  /// Samples of a new line: about one for every two pixels of its
+  /// cross-section on a phone. Every corner has one of its own besides, and a
+  /// section that stays has no fewer than it was read with.
   static const int sampleCount = 200;
 
   final double exaggeration;
@@ -67,83 +73,113 @@ class LakeMeasureLine {
 
   /// Where the samples of each section are in [_at]: from the one at its
   /// start to the one at its end. Null for one without a length.
-  final List<({int first, int last})?> _spans = [];
+  final List<_Span?> _spans = [];
 
-  /// What was once read along each section, by its ends. Heights carried over
-  /// come from here and not from ones already carried over, so a line that
-  /// changes with every step of a drag does not wear them down.
-  final Map<_Ends, _Reading> _readings = {};
+  /// The sample at each corner. Corners on the same spot share one.
+  final List<int> _cornerAt = [];
 
-  /// Which heights lie between carried ones instead of being read there.
+  /// Which heights lie between known ones instead of being read there, or
+  /// are to be read again.
   late final List<bool> _between = List.filled(_at.length, false);
 
   _Ends _endsOf(int section) => (_corners[section], _corners[section + 1]);
 
-  /// The best known reading of [section]: the one it was carried over from,
-  /// unless its own samples are about as many and from finer terrain.
-  _Reading? _readingOf(int section) {
-    final span = _spans[section];
-    if (span == null) return null;
-    final (:first, :last) = span;
-    final own = _Reading(
-      _elevation.sublist(first, last + 1),
-      _zoom.sublist(first, last + 1),
-    );
-    final carried = _readings[_endsOf(section)];
-    if (carried == null) return own;
-    final asMany = own.steps >= carried.steps;
-    if (asMany && !_between.sublist(first, last + 1).contains(true)) return own;
-    return own.steps * 2 >= carried.steps && own.fineness > carried.fineness
-        ? own
-        : carried;
-  }
-
-  void _takeOver(LakeMeasureLine before) {
-    final old = {
-      for (var i = 0; i < before._spans.length; i++)
-        before._endsOf(i): ?before._readingOf(i),
-    };
+  /// Where the samples of the sections are, by their ends; of one measured
+  /// twice, where it has more.
+  Map<_Ends, _Span> _sections() {
+    final sections = <_Ends, _Span>{};
     for (final (i, span) in _spans.indexed) {
-      final from = span == null ? null : old[_endsOf(i)];
-      if (span == null || from == null) continue;
-      _readings[_endsOf(i)] = from;
-      final steps = span.last - span.first;
-      for (var s = 0; s <= steps; s++) {
-        final at = s * from.steps / steps;
-        final a = at.floor(), b = at.ceil();
-        final ea = from.elevation[a], eb = from.elevation[b];
-        if (ea == null || eb == null) continue;
-        _elevation[span.first + s] = ea + (eb - ea) * (at - a);
-        _zoom[span.first + s] = math.min(from.zoom[a], from.zoom[b]);
-        _between[span.first + s] = a != b;
+      if (span == null) continue;
+      final other = sections[_endsOf(i)];
+      if (other == null || _stepsOf(span) > _stepsOf(other)) {
+        sections[_endsOf(i)] = span;
       }
     }
+    return sections;
   }
 
-  void _place() {
+  static int _stepsOf(_Span span) => span.last - span.first;
+
+  /// Lays the samples out. A section that was in the line before, where it is
+  /// in [kept], has one at every spot it had one, and more between them where
+  /// it is a larger part of the line now: whatever was read stays as it was.
+  void _place(Map<_Ends, _Span> kept) {
     if (_corners.isEmpty) return;
-    void put(double x, double z, double distance) =>
-        _at.add((x: x, z: z, distance: distance));
     final (startX, startZ) = _corners.first;
-    put(startX, startZ, 0);
-    final length = stops.last;
-    if (length <= 0) return;
+    _at.add((x: startX, z: startZ, distance: 0));
+    _cornerAt.add(0);
     for (var i = 1; i < _corners.length; i++) {
       final from = stops[i - 1], section = stops[i] - from;
       if (section <= 0) {
         _spans.add(null);
+        _cornerAt.add(_at.length - 1);
         continue;
       }
       final (ax, az) = _corners[i - 1];
       final (bx, bz) = _corners[i];
       final first = _at.length - 1;
-      final steps = math.max(1, (section / length * sampleCount).round());
+      var steps = math.max(1, (section / stops.last * sampleCount).round());
+      if (kept[_endsOf(i - 1)] case final span?) {
+        steps = _stepsOf(span) * (steps / _stepsOf(span)).ceil();
+      }
       for (var s = 1; s <= steps; s++) {
         final t = s / steps;
-        put(ax + (bx - ax) * t, az + (bz - az) * t, from + section * t);
+        _at.add((
+          x: ax + (bx - ax) * t,
+          z: az + (bz - az) * t,
+          distance: from + section * t,
+        ));
       }
       _spans.add((first: first, last: _at.length - 1));
+      _cornerAt.add(_at.length - 1);
     }
+  }
+
+  /// Takes over what the line [before] knows: along the sections [kept] from
+  /// it, and at every point that stays, also one no section beside it stays
+  /// with.
+  void _takeOver(
+    LakeMeasureLine before,
+    Map<_Ends, _Span> kept, {
+    required bool readAgain,
+  }) {
+    for (final (i, span) in _spans.indexed) {
+      final from = span == null ? null : kept[_endsOf(i)];
+      if (span == null || from == null) continue;
+      final each = _stepsOf(span) ~/ _stepsOf(from);
+      for (var s = 0; s <= _stepsOf(span); s++) {
+        final a = from.first + s ~/ each, past = s % each;
+        final b = past == 0 ? a : a + 1;
+        final ea = before._elevation[a], eb = before._elevation[b];
+        if (ea == null || eb == null) continue;
+        final at = span.first + s;
+        _elevation[at] = ea + (eb - ea) * past / each;
+        _zoom[at] = math.min(before._zoom[a], before._zoom[b]);
+        _between[at] = readAgain || past > 0 || before._between[a];
+      }
+    }
+    for (final (i, corner) in before._corners.indexed) {
+      final from = before._cornerAt[i];
+      final elevation = before._elevation[from];
+      if (elevation == null) continue;
+      for (final (j, other) in _corners.indexed) {
+        if (other != corner) continue;
+        _know(
+          _cornerAt[j],
+          elevation,
+          before._zoom[from],
+          readAgain: readAgain || before._between[from],
+        );
+      }
+    }
+  }
+
+  /// Gives sample [at] a height read before, unless it has a finer one.
+  void _know(int at, double elevation, int zoom, {bool readAgain = true}) {
+    if (zoom < _zoom[at]) return;
+    _elevation[at] = elevation;
+    _zoom[at] = zoom;
+    _between[at] = readAgain;
   }
 
   /// Reads the terrain drawn now. Returns whether a height became known or

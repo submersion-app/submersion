@@ -143,6 +143,91 @@ void main() {
     expect(back.profile.greatestDepth, closeTo(7, 1e-6));
   });
 
+  test('a point keeps its height though no section beside it stays', () {
+    LakeMeasureLine after(List<LakeSpot> points, LakeMeasureLine before) =>
+        LakeMeasureLine(
+          LakeMeasure(points),
+          frame: frame,
+          exaggeration: 1,
+          before: before,
+        );
+    final a = spot(0, 0), b = spot(100, 0), c = spot(200, 0);
+    final one = line([a])..read((_, _) => (height: -83.5, zoom: 15));
+    // Its tile is gone when the second point is set, or a coarse one is there.
+    final gap = after([a, b], one)
+      ..read((x, _) => x < 50 ? null : (height: -20, zoom: 15));
+    expect(gap.profile.stopElevations, [-83.5, -20]);
+    expect(gap.profile.straightLength, isNotNull);
+    final coarse = after([a, b], one)..read((_, _) => (height: -80, zoom: 10));
+    expect(coarse.profile.stopElevations, [-83.5, -80]);
+    // Of three points the middle one is dragged, then taken out.
+    final three = after([a, b, c], one)
+      ..read((_, _) => (height: -50, zoom: 14));
+    final moved = after([a, spot(100, 60), c], three)
+      ..read((_, _) => (height: -1, zoom: 9));
+    expect(moved.profile.stopElevations, [-83.5, -1, -50]);
+    final out = after([a, c], moved)..read((_, _) => (height: -1, zoom: 9));
+    expect(out.profile.stopElevations, [-83.5, -50]);
+    // Finer terrain still wins.
+    out.read((_, _) => (height: -84, zoom: 16));
+    expect(out.profile.stopElevations, [-84, -84]);
+  });
+
+  test('points on the same spot can be added to', () {
+    final a = spot(0, 0), b = spot(100, 0);
+    var l = line([a])..read((_, _) => (height: -30, zoom: 15));
+    for (final points in [
+      [a, a],
+      [a, a, a],
+      [a, a, b],
+      [a, a, b, b],
+      [a, a],
+    ]) {
+      l = LakeMeasureLine(
+        LakeMeasure(points),
+        frame: frame,
+        exaggeration: 1,
+        before: l,
+      )..read((_, _) => (height: -1, zoom: 9));
+      expect(l.profile.stops, hasLength(points.length));
+      expect(l.profile.stopElevations, [
+        for (final p in points) p == a ? -30 : -1,
+      ]);
+    }
+  });
+
+  test('a far point takes no detail from the sections before it', () {
+    LakeMeasureLine after(List<LakeSpot> points, LakeMeasureLine before) =>
+        LakeMeasureLine(
+          LakeMeasure(points),
+          frame: frame,
+          exaggeration: 1,
+          before: before,
+        );
+    // A hole 3 m wide, 40 m deep, in terrain that is loaded no more later.
+    double bed(double x) => (x - 101).abs() < 1.5 ? -40 : -10;
+    final a = spot(0, 0), b = spot(200, 0);
+    final near = line([a, b])..read((x, _) => (height: bed(x), zoom: 15));
+    final bottom = near.profile.bedLength!;
+    var l = near;
+    for (final far in [20000.0, 900.0, 5000.0]) {
+      l = after([a, b, spot(far, 0)], l)..read((_, _) => (height: -5, zoom: 9));
+      expect(l.profile.greatestDepth, closeTo(40, 1e-6), reason: '$far');
+      expect(l.profile.bedSections.first, closeTo(bottom, 1e-3));
+      expect(l.samples.length, lessThan(LakeMeasureLine.sampleCount * 2.5));
+    }
+    // A section with more room than it was read with keeps its spots as well.
+    final coarse = line([a, b, spot(1200, 0)])
+      ..read((x, _) => (height: bed(x), zoom: 12));
+    final held = coarse.profile.greatestDepth;
+    final alone = after([a, b], coarse)..read((_, _) => (height: -1, zoom: 9));
+    expect(alone.profile.greatestDepth, held);
+    expect(alone.samples.length, greaterThan(LakeMeasureLine.sampleCount));
+    // What lies between them gives way to equally fine terrain.
+    expect(alone.read((x, _) => (height: -12, zoom: 12)), isTrue);
+    expect(alone.profile.samples.map((s) => s.elevation), contains(-12));
+  });
+
   test('a point beside a gap keeps its own height', () {
     final l = line([spot(0, 0), spot(100, 0), spot(200, 0)])
       ..read((x, _) => x > 100.5 && x < 150 ? null : (height: -x, zoom: 1));

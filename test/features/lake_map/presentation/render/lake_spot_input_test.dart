@@ -3,6 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/features/lake_map/presentation/render/lake_spot_input.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_source_sheet.dart';
+
+import '../../../../helpers/test_app.dart';
+import '../lake_map_fixtures.dart';
 
 void main() {
   late List<Offset> taps;
@@ -127,6 +132,50 @@ void main() {
     await tester.tapAt(const Offset(20, 20));
     expect(opened, 1);
     expect(taps, isEmpty);
+  });
+
+  testWidgets('a tap on the credit is no tap on the terrain, a drag from it '
+      'still reaches the camera', (tester) async {
+    taps = [];
+    presses = [];
+    hovers = [];
+    var dragged = Offset.zero;
+    await tester.pumpWidget(
+      testApp(
+        child: GestureDetector(
+          onPanUpdate: (d) => dragged += d.delta,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              LakeSpotInput(
+                onPress: presses.add,
+                onTap: () => taps.add(presses.last),
+                onHover: hovers.add,
+                child: const SizedBox.expand(),
+              ),
+              Align(
+                alignment: Alignment.bottomLeft,
+                child: LakeMapAttribution(
+                  sources: [lakeSource('a', 'Survey A')],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    final credit = find.byKey(const ValueKey('lakeMapAttribution'));
+    final at = tester.getCenter(credit);
+    await tester.dragFrom(at, const Offset(0, -80));
+    expect(dragged.dy, lessThan(0));
+    expect(presses, isEmpty);
+    // Beside it the terrain is tapped as ever.
+    await tester.tapAt(const Offset(300, 100));
+    expect(taps, const [Offset(300, 100)]);
+    await tester.tapAt(at);
+    await tester.pumpAndSettle();
+    expect(find.byType(LakeSourceSheet), findsOneWidget);
+    expect(taps, hasLength(1));
   });
 
   testWidgets('the mouse pointer is followed until it is pressed or leaves', (

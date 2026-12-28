@@ -5,6 +5,7 @@ import 'package:flutter/painting.dart';
 import 'package:vector_math/vector_math.dart' as vm;
 
 import 'package:submersion/features/lake_map/domain/entities/lake_measure.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_spot.dart';
 import 'package:submersion/features/lake_map/domain/terrain/ground_height.dart';
 import 'package:submersion/features/lake_map/domain/terrain/lake_measure_line.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_geometry.dart';
@@ -65,7 +66,7 @@ class LakeMeasureTracker {
     required this.tools,
   }) {
     tools.measure.addListener(_measureChanged);
-    _measureChanged();
+    _measureChanged(startsOver: true);
   }
 
   final LocalFrame frame;
@@ -105,19 +106,33 @@ class LakeMeasureTracker {
 
   LakeMeasureLine? _line;
 
+  /// The spot whose depth was shown last, as finely as it was read: measuring
+  /// starts there, and must not begin with another depth.
+  ({LakeSpot spot, int zoom})? get _tapped {
+    final reading = tools.spotReading;
+    final spot = reading.spot;
+    return spot == null || reading.zoom < 0
+        ? null
+        : (spot: spot, zoom: reading.zoom);
+  }
+
   /// Reads a changed measurement at once rather than with the next frame,
-  /// so its points and its profile always belong together.
-  void _measureChanged() {
+  /// so its points and its profile always belong together. A view that
+  /// [startsOver] takes on the heights an earlier one read.
+  void _measureChanged({bool startsOver = false}) {
     final measure = tools.measure.value;
-    if (identical(measure, _measure)) return;
+    if (!startsOver && identical(measure, _measure)) return;
     _measure = measure;
-    final line = _line = measure == null
+    final before = startsOver ? tools.line : _line;
+    final line = _line = tools.line = measure == null
         ? null
         : LakeMeasureLine(
             measure,
             frame: frame,
             exaggeration: exaggeration,
-            before: _line,
+            before: before,
+            startsOver: startsOver,
+            known: before == null ? _tapped : null,
           );
     line?.read(groundOf);
     tools.profile.value = line?.profile ?? LakeProfile.empty;

@@ -497,6 +497,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
         exaggeration: widget.exaggeration,
         groundOf: terrain.drawnGroundOf,
         spot: tools.spot,
+        reading: tools.spotReading,
       );
       _measure = LakeMeasureTracker(
         frame: _frame,

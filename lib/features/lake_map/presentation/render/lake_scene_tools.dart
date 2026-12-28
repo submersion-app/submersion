@@ -2,7 +2,9 @@ import 'package:flutter/foundation.dart';
 
 import 'package:submersion/features/lake_map/domain/entities/lake_measure.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_spot.dart';
+import 'package:submersion/features/lake_map/domain/terrain/lake_measure_line.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_heading.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_spot_tracker.dart';
 
 /// Asks a lake view to turn its camera to the north.
 class LakeNorthRequests extends ChangeNotifier {
@@ -22,8 +24,15 @@ class LakeSceneTools {
   /// The spot of the terrain the diver tapped.
   final ValueNotifier<LakeSpot?> spot = ValueNotifier(null);
 
+  /// How [spot] was last read; kept by the view.
+  final LakeSpotReading spotReading = LakeSpotReading();
+
   /// The measurement under way; null while a tap shows the depth instead.
   final ValueNotifier<LakeMeasure?> measure = ValueNotifier(null);
+
+  /// [measure] laid over the terrain with the heights read so far; kept by
+  /// the view.
+  LakeMeasureLine? line;
 
   /// The terrain along [measure], read by the view.
   final ValueNotifier<LakeProfile> profile = ValueNotifier(LakeProfile.empty);

@@ -65,6 +65,19 @@ void main() {
     });
   });
 
+  test('taking over from an almost level view, the chart stays near', () {
+    final f = LakeCameraController(
+      position: vm.Vector3(0, 500, 0),
+      yaw: math.pi,
+      pitch: -math.pi / 180,
+    );
+    final c = chart()..takeOver(f);
+    expect(c.position.x, closeTo(0, 1));
+    expect(c.position.z, greaterThan(0));
+    expect(c.position.z, lessThanOrEqualTo(5001));
+    expect(c.position.y, lessThan(5100));
+  });
+
   test('a drag moves the map with the finger, the reversed grab against', () {
     final c = chart();
     final before = spot(c, const Offset(200, 300));

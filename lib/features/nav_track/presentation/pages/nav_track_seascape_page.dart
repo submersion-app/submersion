@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/providers/async_value_extensions.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
 import 'package:submersion/features/dive_3d/application/terrain_drag_provider.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_playback_context.dart';
@@ -16,7 +17,10 @@ import 'package:submersion/features/lake_map/presentation/providers/sea_terrain_
 import 'package:submersion/features/nav_track/application/nav_track_scene_providers.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_preview_provider.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/site_scape/presentation/folding_overlay_bar.dart';
 import 'package:submersion/features/site_scape/presentation/lake_position_pane.dart';
+import 'package:submersion/features/site_scape/presentation/site_terrain_overlay_chips.dart';
 import 'package:submersion/features/site_scape/presentation/site_terrain_pane.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -188,7 +192,16 @@ class _NavTrackSeascapeStandaloneState
   @override
   Widget build(BuildContext context) {
     final sceneAsync = ref.watch(navTrackSceneProvider(widget.trackId));
+    final chosen = ref.watch(
+      settingsProvider.select((s) => s.seascapeAppearance.visibleOverlays),
+    );
     final l10n = context.l10n;
+    // The overlays with a switch here; nothing else follows the shared
+    // choice, as in the dive's standalone view.
+    final switches = {
+      SceneOverlay.contours: l10n.dive3d_seascape_overlay_contours,
+      SceneOverlay.steepWalls: l10n.dive3d_seascape_overlay_walls,
+    };
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.navTrack_seascape_trackTitle),
@@ -214,9 +227,10 @@ class _NavTrackSeascapeStandaloneState
             Center(child: Text(l10n.navTrack_seascape_trackNoScene)),
         data: (result) {
           final scene = result?.scene;
-          if (scene == null || scene.layers.isEmpty) {
+          if (result == null || scene == null || scene.layers.isEmpty) {
             return Center(child: Text(l10n.navTrack_seascape_trackNoScene));
           }
+          final imagery = result.imagery;
           return Column(
             children: [
               Expanded(
@@ -224,14 +238,49 @@ class _NavTrackSeascapeStandaloneState
                   scene: scene,
                   scrubPosition: _position,
                   drag: ref.watch(terrainDragProvider),
-                  visibleOverlays: const {
+                  visibleOverlays: {
                     SceneOverlay.markers,
                     SceneOverlay.water,
+                    ...switches.keys.where(chosen.contains),
                   },
-                  contourLabels: result!.contourLabels,
+                  contourLabels: result.contourLabels,
+                  terrainImagery: imagery?.image,
+                  imageryWhiteTexel: imagery == null
+                      ? null
+                      : (u: imagery.frame.whiteU, v: imagery.frame.whiteV),
                 ),
               ),
-              SafeArea(top: false, child: ScenePlayerBar(player: _player)),
+              SafeArea(
+                top: false,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Both need a measured seafloor.
+                    if (result.grid != null)
+                      FoldingOverlayBar(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: Spacing.s8,
+                          ),
+                          child: Wrap(
+                            spacing: Spacing.s8,
+                            children: [
+                              for (final MapEntry(key: overlay, value: label)
+                                  in switches.entries)
+                                FilterChip(
+                                  label: Text(label),
+                                  selected: chosen.contains(overlay),
+                                  onSelected: (on) =>
+                                      setTerrainOverlay(ref, overlay, on: on),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ScenePlayerBar(player: _player),
+                  ],
+                ),
+              ),
             ],
           );
         },
