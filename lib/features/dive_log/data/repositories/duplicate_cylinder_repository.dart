@@ -4,8 +4,10 @@ import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_child_row_repository.dart';
+import 'package:submersion/features/dive_log/data/repositories/fill_card_links.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
 import 'package:submersion/features/dive_log/domain/entities/tank_shared_computers.dart';
+import 'package:submersion/features/dive_log/domain/services/fill_card_rules.dart';
 
 /// Merges a dive's duplicate rows of one cylinder into the row that stays
 /// (issue #4393). Modelled on TankRoleRepairRepository.useAsBailout, which
@@ -78,7 +80,14 @@ class DuplicateCylinderRepository {
       ],
     }..remove(survivor.computerId);
 
+    // The rows are one cylinder, so its fill counts once (issue #6093).
+    final card = duplicates
+        .map(fillCardLinkOf)
+        .fold(fillCardLinkOf(survivor), foldFillCardLinks);
+
     var update = DiveTanksCompanion(
+      fillCardId: Value(card.cardId),
+      fillCardFills: Value(card.fills),
       volume: Value(firstOf(survivor.volume, (d) => d.volume)),
       workingPressure: Value(
         firstOf(survivor.workingPressure, (d) => d.workingPressure),

@@ -624,4 +624,22 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('Primary computer'), findsOneWidget);
   });
+
+  testWidgets('gear not owned is neither offered nor pre-filled (#3326)', (
+    tester,
+  ) async {
+    // The template remembers g1, since set to Not owned.
+    final rental = primaryComputer.copyWith(
+      status: EquipmentStatus.rental,
+      isActive: false,
+    );
+    await pumpSheet(tester, gear: [rental, backupComputer]);
+    await chooseComputerCheck(tester);
+
+    expect(find.text('Primary computer'), findsNothing);
+    await tester.tap(find.text('None'));
+    await tester.pumpAndSettle();
+    expect(find.text('Backup computer'), findsWidgets);
+    expect(find.text('Primary computer'), findsNothing);
+  });
 }

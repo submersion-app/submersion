@@ -14,7 +14,8 @@ String _outingDivesSelect(String where) =>
           s.longitude AS site_longitude,
           d.max_depth AS max_depth,
           (SELECT group_concat(DISTINCT g.species_id)
-             FROM sightings g WHERE g.dive_id = d.id) AS species
+             FROM sightings g WHERE g.dive_id = d.id
+               AND ${notGroupSql('g.species_id')}) AS species
         FROM dives d
         LEFT JOIN trips t ON t.id = d.trip_id
         LEFT JOIN dive_sites s ON s.id = d.site_id
@@ -42,7 +43,8 @@ OutingDive _outingDiveFromRow(QueryRow row) => OutingDive(
 /// every other Home number does, and take no filter.
 extension InsightsRepositoryOutings on InsightsRepository {
   /// Fires when anything an outing shows can have changed: the dives
-  /// themselves, a trip's or a site's name, or the species seen. Narrower
+  /// themselves, a trip's or a site's name, the species seen, or whether an
+  /// entry is a species or a group (issue #5692). Narrower
   /// than [InsightsRepository.watchInsightsChanges], which also follows
   /// profiles, cylinders and equipment that no outing reads.
   Stream<void> watchOutingChanges() => _db
@@ -52,6 +54,7 @@ extension InsightsRepositoryOutings on InsightsRepository {
           TableUpdateQuery.onTable(_db.trips),
           TableUpdateQuery.onTable(_db.diveSites),
           TableUpdateQuery.onTable(_db.sightings),
+          TableUpdateQuery.onTable(_db.species),
         ]),
       )
       .debounce(DiveRepository.changeTickDebounce);

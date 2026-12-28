@@ -13,7 +13,6 @@ class QueryErrorHighlightController extends TextEditingController {
   int? _length;
 
   int? get errorOffset => _offset;
-  int? get errorLength => _length;
 
   void setError({int? offset, int? length}) {
     if (_offset == offset && _length == length) return;

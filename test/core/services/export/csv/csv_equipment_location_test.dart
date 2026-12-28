@@ -39,8 +39,8 @@ void main() {
       'place', () {
     final table = rows(csvOf(const {'reg': 'Garage bin 2'}));
     final at = table.first.indexOf('Location');
-    // Only the later purchase columns follow it.
-    expect(at, table.first.length - 3);
+    // Only the later purchase and status columns follow it.
+    expect(at, table.first.length - 4);
     expect(table.first[at - 1], 'Notes');
     expect(table[1][at], 'Garage bin 2');
     expect(table[2][at], '', reason: 'no location gets an empty cell');

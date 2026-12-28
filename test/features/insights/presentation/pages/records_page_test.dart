@@ -1,3 +1,4 @@
+import 'package:submersion/core/deco/entities/setpoint_stage.dart';
 import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric.dart';
 import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric_color_overrides.dart';
@@ -178,6 +179,10 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
   Future<void> setDefaultShowAscentRateLine(bool value) async =>
       state = state.copyWith(defaultShowAscentRateLine: value);
   @override
+  Future<void> updateChartDefaults(
+    AppSettings Function(AppSettings current) change,
+  ) async => state = change(state);
+  @override
   Future<void> setDefaultShowPhotoMarkers(bool value) async =>
       state = state.copyWith(defaultShowPhotoMarkers: value);
   @override
@@ -341,6 +346,9 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
     ccrSetpointSwitchDepth: setpointSwitchDepth,
     ccrDiluentModPpO2: diluentModPpO2,
   );
+  @override
+  Future<void> setCcrAscentSetpointStages(List<SetpointStage> stages) async =>
+      state = state.copyWith(ccrAscentSetpointStages: stages);
   @override
   Future<void> setCnsWarningThreshold(int value) async =>
       state = state.copyWith(cnsWarningThreshold: value);
@@ -652,6 +660,12 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
   @override
   Future<void> setSiteMatchSensitivity(SiteMatchSensitivity value) async =>
       state = state.copyWith(siteMatchSensitivity: value);
+  @override
+  Future<void> setAutoAssignSiteOnDownload(bool value) async =>
+      state = state.copyWith(autoAssignSiteOnDownload: value);
+  @override
+  Future<void> setUsePhoneLocationForSite(bool value) async =>
+      state = state.copyWith(usePhoneLocationForSite: value);
   @override
   Future<void> setTrimTankPressureAtSurfacing(bool value) async =>
       state = state.copyWith(trimTankPressureAtSurfacing: value);

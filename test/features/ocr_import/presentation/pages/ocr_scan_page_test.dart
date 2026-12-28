@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:path/path.dart' as p;
 import 'package:submersion/features/dive_log/domain/entities/dive_prefill.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/ocr_import/domain/models/ocr_result.dart';
@@ -44,7 +45,7 @@ void main() {
 
   setUp(() async {
     tmpDir = await Directory.systemTemp.createTemp('ocr_scan_test');
-    final file = File('${tmpDir.path}/page.jpg');
+    final file = File(p.join(tmpDir.path, 'page.jpg'));
     await file.writeAsBytes([0xFF, 0xD8, 0xFF, 0xE0]);
     photoPath = file.path;
 

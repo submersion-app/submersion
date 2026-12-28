@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/marine_life/domain/entities/species.dart';
 import 'package:submersion/features/trips/domain/entities/itinerary_day.dart';
 import 'package:submersion/features/trips/domain/entities/trip_story_day.dart';
 import 'package:submersion/features/trips/presentation/widgets/itinerary/itinerary_day_card.dart';
@@ -92,6 +93,44 @@ void main() {
     );
     await tester.pump();
     expect(find.text('1 photo'), findsOneWidget);
+  });
+
+  testWidgets('names species and groups, each counted once a day '
+      '(issue #5692)', (tester) async {
+    Sighting seen(String dive, String id, {bool isGroup = false}) => Sighting(
+      id: '$dive-$id',
+      diveId: dive,
+      speciesId: id,
+      speciesName: id,
+      isGroup: isGroup,
+    );
+    final overrides = await getBaseOverrides();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: overrides,
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: ItineraryDayCard(
+              day: _day,
+              dives: const [],
+              isLiveaboard: false,
+              kind: TripStoryDayKind.past,
+              photoCount: 2,
+              sightings: [
+                seen('d1', 'grouper'),
+                seen('d1', 'turtle', isGroup: true),
+                seen('d2', 'turtle', isGroup: true),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('2 photos · 1 species, 1 group'), findsOneWidget);
   });
 
   testWidgets('every day type renders its own badge', (tester) async {

@@ -79,6 +79,68 @@ void main() {
     }
   }
 
+  // Issue #5967: a download links sites on its own, from what it read of the
+  // dive a moment before.
+  group('setSiteIfUnchanged', () {
+    Future<String?> siteOf(String id) async => (await (db.select(
+      db.dives,
+    )..where((t) => t.id.equals(id))).getSingle()).siteId;
+
+    Future<int> pendingDives() async => (await (db.select(
+      db.syncRecords,
+    )..where((t) => t.entityType.equals('dives'))).get()).length;
+
+    setUp(() async {
+      await insertDive('d1', waterType: 'fresh');
+      await insertSite('s1', waterType: 'salt');
+      await insertSite('s2', waterType: 'brackish');
+    });
+
+    test('links a dive still without a site, as setSite does', () async {
+      expect(
+        await repo.setSiteIfUnchanged('d1', 's1', expectedSiteId: null),
+        isTrue,
+      );
+      final dive = (await repo.getDiveById('d1'))!;
+      expect(dive.site?.id, 's1');
+      expect(dive.effectiveWaterType, WaterType.salt);
+      expect(await pendingDives(), 1);
+    });
+
+    test('leaves a dive given a site since, and marks nothing', () async {
+      await db.customStatement("UPDATE dives SET site_id = 's2'");
+
+      expect(
+        await repo.setSiteIfUnchanged('d1', 's1', expectedSiteId: null),
+        isFalse,
+      );
+      expect(await siteOf('d1'), 's2');
+      expect(await pendingDives(), 0);
+    });
+
+    test('unlinks only from the site it was told', () async {
+      await repo.setSite('d1', 's2');
+      expect(
+        await repo.setSiteIfUnchanged('d1', null, expectedSiteId: 's1'),
+        isFalse,
+      );
+      expect(await siteOf('d1'), 's2');
+
+      expect(
+        await repo.setSiteIfUnchanged('d1', null, expectedSiteId: 's2'),
+        isTrue,
+      );
+      expect(await siteOf('d1'), isNull);
+    });
+
+    test('says so when the dive is gone', () async {
+      expect(
+        await repo.setSiteIfUnchanged('gone', 's1', expectedSiteId: null),
+        isFalse,
+      );
+    });
+  });
+
   // Issue #5040: a site's water type is read through, not copied.
   group('water type', () {
     test('reads the site water type without copying it', () async {

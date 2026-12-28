@@ -10,6 +10,7 @@ import 'package:submersion/features/agent_access/data/writes/families/center_pri
 import 'package:submersion/features/agent_access/data/writes/families/center_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/families/certification_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/families/checklist_template_writes.dart';
+import 'package:submersion/features/agent_access/data/writes/families/course_instructor_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/families/course_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/families/currency_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/families/custom_certification_writes.dart';
@@ -49,6 +50,7 @@ import 'package:submersion/features/agent_access/data/writes/families/site_featu
 import 'package:submersion/features/agent_access/data/writes/families/site_type_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/families/site_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/families/smart_album_writes.dart';
+import 'package:submersion/features/agent_access/data/writes/families/species_cover_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/families/species_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/families/tag_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/families/tank_writes.dart';
@@ -74,6 +76,8 @@ class WriteCatalog {
   /// to its clocks or history, as the service dialogs do. [followOf] reads
   /// the logged dive a new series follows, and the dived dives a saved plan
   /// is computed with before its planned dives are written.
+  /// [queueCoverUpload] copies a photo to the cloud when being a species'
+  /// cover makes it need that.
   WriteCatalog(
     RecordRepositories repositories, {
     LibraryEditStamper? stamper,
@@ -82,6 +86,7 @@ class WriteCatalog {
     DocumentRearm? rearmDocuments,
     AppStrings? strings,
     SeriesFollowReader? followOf,
+    CoverUploadQueue? queueCoverUpload,
   }) : all = _entries(
          repositories,
          stamper,
@@ -90,6 +95,7 @@ class WriteCatalog {
          rearmDocuments,
          strings,
          followOf,
+         queueCoverUpload,
        );
 
   /// A catalog of exactly [entries], for a test that swaps one writer.
@@ -106,6 +112,7 @@ class WriteCatalog {
     DocumentRearm? rearmDocuments,
     AppStrings? strings,
     SeriesFollowReader? followOf,
+    CoverUploadQueue? queueCoverUpload,
   ) {
     final rows = DiveChildRowRepository();
     return List.unmodifiable(<WritableEntry>[
@@ -125,6 +132,7 @@ class WriteCatalog {
       DiveRoleWrites(repositories),
       SiteTypeWrites(repositories),
       SpeciesWrites(repositories),
+      SpeciesCoverWrites(repositories, queueUpload: queueCoverUpload),
       CenterWrites(repositories),
       CenterGearNoteWrites(repositories),
       CenterPriceWrites(repositories),
@@ -166,6 +174,7 @@ class WriteCatalog {
       CurrencyPrefWrites(repositories),
       CurrencyEventWrites(repositories),
       CourseWrites(repositories),
+      CourseInstructorWrites(repositories),
       CourseRequirementWrites(repositories),
       ChecklistTemplateWrites(repositories),
       PreDiveTemplateWrites(repositories),

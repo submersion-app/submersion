@@ -42,15 +42,4 @@ class OverlayLayout {
       h,
     );
   }
-
-  /// The fraction whose [place] puts a layer [logicalSize]'s top-left
-  /// corner at [topLeft] (output pixels), clamped to the range.
-  Offset fractionOf(Offset topLeft, Size logicalSize) {
-    final pad = inset * scale;
-    final rangeX = frame.width - 2 * pad - logicalSize.width * scale;
-    final rangeY = frame.height - 2 * pad - logicalSize.height * scale;
-    double along(double at, double range) =>
-        range <= 0 ? 0 : ((at - pad) / range).clamp(0.0, 1.0);
-    return Offset(along(topLeft.dx, rangeX), along(topLeft.dy, rangeY));
-  }
 }

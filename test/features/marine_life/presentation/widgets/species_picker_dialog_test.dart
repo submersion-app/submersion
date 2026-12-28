@@ -102,6 +102,36 @@ void main() {
       expect(top('Walhai'), lessThan(top('Weißer Hai')));
     });
 
+    testWidgets('badges a group and lists it first (issue #5692)', (
+      tester,
+    ) async {
+      _useLargeScreen(tester);
+      await tester.pumpWidget(
+        _buildDialog(
+          locale: const Locale('en'),
+          overrides: [
+            allSpeciesProvider.overrideWith(
+              (ref) async => [
+                ..._testSpecies,
+                const Species(
+                  id: 'any-turtle',
+                  commonName: 'Sea turtle',
+                  category: SpeciesCategory.turtle,
+                  isGroup: true,
+                ),
+              ],
+            ),
+            speciesSearchProvider.overrideWith((ref, q) async => []),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      double top(String text) => tester.getTopLeft(find.text(text)).dy;
+      expect(top('Sea turtle'), lessThan(top('Green Turtle')));
+      expect(find.text('Group'), findsOneWidget);
+    });
+
     // #5811: in French the title and the footer's selection count are both
     // too long for a phone; each must shrink to fit rather than overflow.
     // 400 wide rather than 360: the test font draws every glyph a full em

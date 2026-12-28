@@ -3,14 +3,17 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/pages/lake_map_page.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
@@ -20,6 +23,8 @@ import 'package:submersion/features/lake_map/presentation/widgets/lake_map_contr
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_legend.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_message.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_site_marker.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_source_sheet.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_tile_activity.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 import '../../../helpers/mock_providers.dart';
@@ -35,6 +40,11 @@ class _Surface extends MockSettingsNotifier {
   }
 }
 
+/// What the page shares with the other lake views about the renderer.
+bool rendererUnsupported(WidgetTester tester) => ProviderScope.containerOf(
+  tester.element(find.byType(LakeMapPage)),
+).read(lakeRendererUnsupportedProvider);
+
 void main() {
   // No Flutter GPU, at once and in every run, bundled ones included.
   setUp(withoutFlutterGpu);
@@ -47,15 +57,19 @@ void main() {
     Future<LakeTileRepository> Function()? repository,
     Future<LakePackManifest?> Function()? copy,
     bool ownSettings = false,
+    bool ownManifest = false,
+    bool canDraw = false,
   }) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     return [
       sharedPreferencesProvider.overrideWithValue(prefs),
-      lakeScreenManifestProvider.overrideWith(
-        (ref) async => pack ? manifest ?? lakeManifest() : null,
-      ),
+      if (!ownManifest)
+        lakeScreenManifestProvider.overrideWith(
+          (ref) async => pack ? manifest ?? lakeManifest() : null,
+        ),
       lakeCoverage(null),
+      lakeRendererAvailableProvider.overrideWithValue(canDraw),
       lakeTileRepositoryProvider.overrideWith(
         (ref) =>
             repository?.call() ??
@@ -101,6 +115,9 @@ void main() {
       find.text('This device cannot draw the 3D lake map.'),
       findsOneWidget,
     );
+    // The site, dive and track views read this and keep their seascape
+    // instead of starting the lake renderer again (issue #6005).
+    expect(rendererUnsupported(tester), isTrue);
   });
 
   /// With the renderer still loading the page keeps its terrain view, and
@@ -128,6 +145,7 @@ void main() {
       SeascapeSurfaceMode surface = SeascapeSurfaceMode.depth,
       Future<LakeTileRepository> Function()? repository,
       Future<LakePackManifest?> Function()? copy,
+      LakePackManifest Function()? manifest,
     }) async {
       final router = GoRouter(
         routes: [
@@ -153,7 +171,12 @@ void main() {
               repository: repository,
               copy: copy,
               ownSettings: true,
+              ownManifest: manifest != null,
             ),
+            if (manifest != null)
+              lakeScreenManifestProvider.overrideWith(
+                (ref) async => manifest(),
+              ),
             settingsProvider.overrideWith((ref) => _Surface(surface)),
             lakeSitesProvider.overrideWith((ref, id) async => sites),
             lakeSiteOverlayProvider.overrideWith(
@@ -173,6 +196,32 @@ void main() {
 
     LakeTerrainView view(WidgetTester tester) =>
         tester.widget<LakeTerrainView>(find.byType(LakeTerrainView));
+
+    testWidgets('a corrected level of an unchanged archive is drawn, not the '
+        'one kept with the offline copy', (tester) async {
+      final kept = lakeWater(shoreSourceId: 'shore').copyWith(waterLevelM: 399);
+      await pumpPage(tester, copy: () async => lakeCopy(kept));
+      expect(view(tester).water.waterLevelM, 400);
+    });
+
+    testWidgets('an open view starts over when the level is corrected', (
+      tester,
+    ) async {
+      var level = 399.0;
+      await pumpPage(
+        tester,
+        manifest: () =>
+            lakeManifest(waters: [lakeWater().copyWith(waterLevelM: level)]),
+      );
+      final before = view(tester).key;
+      level = 400;
+      ProviderScope.containerOf(
+        tester.element(find.byType(LakeTerrainView)),
+      ).invalidate(lakeScreenManifestProvider);
+      await settle(tester);
+      expect(view(tester).water.waterLevelM, 400);
+      expect(view(tester).key, isNot(before));
+    });
 
     testWidgets('an outdated offline copy is drawn with its own data', (
       tester,
@@ -196,7 +245,7 @@ void main() {
       answer.complete(lakeCopy(copy, attribution: 'Old survey'));
       await settle(tester);
       expect(view(tester).water, copy);
-      expect('${view(tester).key}', contains('b' * 64));
+      expect('${view(tester).key}', contains('b' * 12));
       // Its licence asks for its own credit, not the published release's.
       view(tester).onStatus!(LakeViewStatus.ready);
       await tester.pump();
@@ -320,8 +369,12 @@ void main() {
 
     /// The page with its terrain view; there is no Flutter GPU here, so the
     /// test reports what the view would on a device.
-    Future<void> show(WidgetTester tester, {LakePackManifest? manifest}) async {
-      final base = await overrides(manifest: manifest);
+    Future<void> show(
+      WidgetTester tester, {
+      LakePackManifest? manifest,
+      bool canDraw = false,
+    }) async {
+      final base = await overrides(manifest: manifest, canDraw: canDraw);
       final router = GoRouter(
         routes: [
           GoRoute(
@@ -360,6 +413,25 @@ void main() {
       expect(find.byType(LakeMapMessage), findsNothing);
     });
 
+    testWidgets('tiles on their way show a small spinner beside the legend', (
+      tester,
+    ) async {
+      await show(tester);
+      view(tester).onStatus!(LakeViewStatus.ready);
+      await tester.pump();
+      Finder spinner() => find.descendant(
+        of: find.byType(LakeTileActivity),
+        matching: find.byType(CircularProgressIndicator),
+      );
+      expect(spinner(), findsNothing);
+      view(tester).tilesLoading!.value = true;
+      await tester.pump();
+      expect(spinner(), findsOneWidget);
+      view(tester).tilesLoading!.value = false;
+      await tester.pump(const Duration(seconds: 1));
+      expect(spinner(), findsNothing);
+    });
+
     testWidgets('a long credit wraps on a narrow phone', (tester) async {
       tester.view
         ..physicalSize = const Size(360, 760)
@@ -389,25 +461,20 @@ void main() {
       expect(credit.bottom, lessThanOrEqualTo(760));
     });
 
-    testWidgets('the legend and the credit let touches through', (
-      tester,
-    ) async {
+    testWidgets('the legend lets touches through, the credit opens its '
+        'sources', (tester) async {
       await show(tester);
       view(tester).onStatus!(LakeViewStatus.ready);
       await tester.pump();
-      for (final key in ['lakeMapLegend', 'lakeMapAttribution']) {
-        final overlay = find.byKey(ValueKey(key));
-        final hits = tester
-            .hitTestOnBinding(tester.getCenter(overlay))
-            .path
-            .map((entry) => entry.target);
-        expect(
-          hits,
-          isNot(contains(tester.renderObject(overlay))),
-          reason: key,
-        );
-      }
-      expect(find.text('Depth data: Survey A, Survey B'), findsOneWidget);
+      final legend = find.byKey(const ValueKey('lakeMapLegend'));
+      final hits = tester
+          .hitTestOnBinding(tester.getCenter(legend))
+          .path
+          .map((entry) => entry.target);
+      expect(hits, isNot(contains(tester.renderObject(legend))));
+      await tester.tap(find.text('Depth data: Survey A, Survey B'));
+      await settle(tester);
+      expect(find.byType(LakeSourceSheet), findsOneWidget);
     });
 
     testWidgets('a short credit is no wider than its text', (tester) async {
@@ -450,6 +517,49 @@ void main() {
       await tester.pump();
       await tester.tap(home());
       expect(asked, 1);
+    });
+
+    testWidgets('a lake with nothing to draw says so, without a retry', (
+      tester,
+    ) async {
+      await show(tester);
+      view(tester).onStatus!(LakeViewStatus.empty);
+      await tester.pump();
+      expect(find.text('No lake data is available.'), findsOneWidget);
+      expect(find.text('Retry'), findsNothing);
+      expect(find.byType(LakeMapLegend), findsNothing);
+      // The view stays underneath: terrain that turns up takes over.
+      view(tester).onStatus!(LakeViewStatus.ready);
+      await tester.pump();
+      expect(find.text('No lake data is available.'), findsNothing);
+    });
+
+    testWidgets('only a missing renderer counts as unsupported', (
+      tester,
+    ) async {
+      await show(tester);
+      for (final status in LakeViewStatus.values) {
+        if (status == LakeViewStatus.unsupported) continue;
+        view(tester).onStatus!(status);
+        await tester.pump();
+        expect(rendererUnsupported(tester), isFalse, reason: status.name);
+      }
+      view(tester).onStatus!(LakeViewStatus.unsupported);
+      await tester.pump();
+      expect(rendererUnsupported(tester), isTrue);
+    });
+
+    testWidgets('a renderer that failed on a device with Flutter GPU is not '
+        'remembered', (tester) async {
+      await show(tester, canDraw: true);
+      view(tester).onStatus!(LakeViewStatus.unsupported);
+      await tester.pump();
+      expect(
+        find.text('This device cannot draw the 3D lake map.'),
+        findsOneWidget,
+      );
+      // The load may work the next time, so the lakes stay on offer.
+      expect(rendererUnsupported(tester), isFalse);
     });
 
     testWidgets('an unreachable archive offers a retry with a new view', (
@@ -531,6 +641,27 @@ void main() {
     expect(manifests, greaterThan(1));
     expect(repositories, greaterThan(1));
     expect(find.byType(LakeTerrainView), findsOneWidget);
+  });
+
+  testWidgets('while the lake pack loads the page says so', (tester) async {
+    // Without the manifest the shared overrides set.
+    final base = [...await overrides()]..removeAt(1);
+    await tester.pumpWidget(
+      testApp(
+        locale: english,
+        overrides: [
+          ...base,
+          lakeScreenManifestProvider.overrideWith(
+            (ref) => Completer<LakePackManifest?>().future,
+          ),
+          lakePackPendingProvider.overrideWithValue(LakePackCheck.running),
+        ],
+        child: const LakeMapPage(waterId: 'ch-test'),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('Loading lake data…'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
   });
 
   testWidgets('retry shows that it is trying', (tester) async {

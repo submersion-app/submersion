@@ -4,6 +4,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:uuid/uuid.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_feature.dart';
 import 'package:submersion/core/utils/number_display.dart';
@@ -71,6 +72,7 @@ import 'package:submersion/features/tides/presentation/widgets/tide_section.dart
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_button.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_units.dart';
+import 'package:submersion/shared/widgets/logbook_menu.dart';
 import 'package:submersion/shared/widgets/master_detail/detail_scroll_retainer.dart';
 import 'package:submersion/shared/widgets/section_properties_menu.dart';
 import 'package:submersion/shared/widgets/shared_items/shared_by_banner.dart';
@@ -757,7 +759,9 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
     final access = _libraryAccess(ref, site);
     // A connected library site needs none: an editor unlocks it, and a
     // reader suggests changes through the same control (plan 5).
-    if (!access.isLibrary || access.connected) return const [];
+    if (!access.isLibrary || access.connected || !offersLogbookChanges) {
+      return const [];
+    }
     return [
       TextButton.icon(
         icon: const Icon(Icons.link, size: 18),

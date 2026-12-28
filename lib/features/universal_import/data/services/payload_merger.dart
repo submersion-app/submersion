@@ -1,9 +1,11 @@
+import 'package:submersion/core/services/export/uddf/uddf_certification_union.dart';
 import 'package:submersion/features/universal_import/data/models/import_enums.dart';
 import 'package:submersion/features/universal_import/data/models/import_payload.dart';
 import 'package:submersion/features/universal_import/data/models/import_tag_scopes.dart';
 import 'package:submersion/features/universal_import/data/models/import_warning.dart';
 import 'package:submersion/features/universal_import/data/models/source_diver.dart';
 import 'package:submersion/features/universal_import/data/services/import_site_location.dart';
+import 'package:submersion/features/universal_import/data/services/merged_currency_rows.dart';
 import 'package:submersion/features/universal_import/data/services/payload_ref_keys.dart';
 
 /// One parsed file's payload plus its batch identity.
@@ -294,6 +296,7 @@ class PayloadMerger {
     }
 
     _rewriteAliases(entities, aliases);
+    String survivorOf(String ref) => aliases[ref] ?? ref;
 
     return ImportPayload(
       entities: entities,
@@ -313,9 +316,17 @@ class PayloadMerger {
         if (currencyRules.isNotEmpty)
           ImportPayload.currencyRulesKey: currencyRules.values.toList(),
         if (currencyPrefs.isNotEmpty)
-          ImportPayload.currencyPrefsKey: currencyPrefs,
+          ImportPayload.currencyPrefsKey: currencyRowsOfSurvivors(
+            currencyPrefs,
+            identityField: 'ruleId',
+            resolve: survivorOf,
+          ),
         if (currencyEvents.isNotEmpty)
-          ImportPayload.currencyEventsKey: currencyEvents,
+          ImportPayload.currencyEventsKey: currencyRowsOfSurvivors(
+            currencyEvents,
+            identityField: 'id',
+            resolve: survivorOf,
+          ),
         if (species.isNotEmpty) ImportPayload.speciesKey: species,
         ImportPayload.diverProfileKey: ?diverProfile,
       },
@@ -479,6 +490,7 @@ class PayloadMerger {
         if (first != null) {
           _unionTagScopes(type, first, item);
           _unionRefLists(type, first, item);
+          _unionBuddyCards(type, first, item);
           _enrich(first, item);
           continue;
         }
@@ -540,6 +552,7 @@ class PayloadMerger {
       }
       _unionTagScopes(type, survivor.item, item);
       _unionRefLists(type, survivor.item, item);
+      _unionBuddyCards(type, survivor.item, item);
       _enrich(survivor.item, item);
       if (sourceId != null) survivor.sourceIds.add(sourceId);
       // A dive names its types by id (the slug), not by uddfId (#1834).
@@ -551,6 +564,11 @@ class PayloadMerger {
           : survivor.item['uddfId'];
       if (foldedId is String && survivorId is String) {
         aliases[foldedId] = survivorId;
+      } else if (type == ImportEntityType.certifications &&
+          foldedId is String) {
+        // A card from the standard UDDF place has no id. It takes the folded
+        // one's, which that file's courses and currency rows name (#6150).
+        survivor.item['uddfId'] = foldedId;
       }
     }
   }
@@ -621,6 +639,22 @@ class PayloadMerger {
     }
   }
 
+  /// Gives a folded buddy the cards of both files (issue #6150). [_enrich]
+  /// only fills a missing field, so it would keep the first file's alone.
+  static void _unionBuddyCards(
+    ImportEntityType type,
+    Map<String, dynamic> survivor,
+    Map<String, dynamic> item,
+  ) {
+    if (type != ImportEntityType.buddies) return;
+    List<Map<String, dynamic>> cardsOf(Map<String, dynamic> buddy) => [
+      if (buddy['certifications'] case final List<dynamic> cards)
+        ...cards.whereType<Map<String, dynamic>>(),
+    ];
+    final cards = unionCertificationCards(cardsOf(survivor), cardsOf(item));
+    if (cards.isNotEmpty) survivor['certifications'] = cards;
+  }
+
   /// Fills [survivor]'s missing or empty fields from [item], leaving its
   /// identity and file attribution alone.
   static void _enrich(
@@ -675,10 +709,7 @@ class PayloadMerger {
             : typeValue?.toString().toLowerCase() ?? 'other';
         return '$name|$typeStr';
       case ImportEntityType.certifications:
-        final agency = item['agency'];
-        final agencyStr = agency is String
-            ? agency.toLowerCase()
-            : agency?.toString().toLowerCase() ?? '';
+        final agencyStr = certificationAgencyKey(item['agency']);
         // A card belongs to one diver (#1893): two divers holding the same
         // card keep one each, while one diver's card in two files folds.
         final diver = item[SourceDiver.mapKey];

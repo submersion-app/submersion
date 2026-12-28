@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/agent_access/data/writes/families/equipment_item_rules.dart';
+import 'package:submersion/features/agent_access/data/writes/writable_entity.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 
 /// An agent's status change to Rental (issue #5838): gear the diver dives
@@ -26,41 +27,80 @@ void main() {
     },
   );
 
-  // A retired rental keeps Rental underneath, so reactivating it brings
-  // Rental back and not owned gear.
-  group('a rental that is retired', () {
-    const rental = EquipmentItem(
-      id: 'e2',
-      name: 'Rental BCD',
-      type: EquipmentType.bcd,
+  const apart = EquipmentItem(
+    id: 'e2',
+    name: 'Demo BCD',
+    type: EquipmentType.bcd,
+    status: EquipmentStatus.rental,
+    isActive: false,
+  );
+
+  test('an item kept out of the kit stays out through any other write', () {
+    expect(nextItem(apart, {'name': 'Demo wing'}).isActive, isFalse);
+    expect(nextItem(apart, {'status': 'rental'}).isActive, isFalse);
+    expect(nextItem(apart, {'name': 'Demo wing'}).status, apart.status);
+  });
+
+  test('the diver\'s own gear marked as not owned stays in the kit', () {
+    final own = apart.copyWith(status: EquipmentStatus.active, isActive: true);
+
+    expect(nextItem(own, {'status': 'rental'}).isActive, isTrue);
+  });
+
+  test('gear not owned that the diver now has is dated today', () {
+    final now = DateTime.now();
+    final next = nextItem(apart, {'status': 'active'});
+
+    expect(next.isActive, isTrue);
+    expect(next.purchaseDate, DateTime(now.year, now.month, now.day));
+    expect(nextItem(apart, {'status': 'sold'}).purchaseDate, isNull);
+  });
+
+  group('a part fitted to gear kept out of the kit', () {
+    const unit = EquipmentItem(
+      id: 'ccr',
+      name: 'Club unit',
+      type: EquipmentType.rebreather,
       status: EquipmentStatus.rental,
+      isActive: false,
+    );
+    const cell = EquipmentItem(
+      id: 'cell',
+      name: 'My oxygen cell',
+      type: EquipmentType.o2Cell,
+      parentEquipmentId: 'ccr',
     );
 
-    test('reads Retired and stays a rental underneath', () {
-      final next = nextItem(rental, {'status': 'retired'});
-
-      expect(next.isActive, isFalse);
-      expect(next.effectiveStatus, EquipmentStatus.retired);
-      expect(next.status, EquipmentStatus.rental);
+    test('stays fitted through any other write', () {
+      final next = nextItem(cell, {'notes': 'Serviced'}, parent: unit);
+      expect(next.parentEquipmentId, 'ccr');
     });
 
-    test('keeps that through a write that leaves the status out', () {
-      final retired = nextItem(rental, {'status': 'retired'});
-      final next = nextItem(retired, {'notes': 'Returned to the shop'});
-
-      expect(next.status, EquipmentStatus.rental);
-      expect(next.isActive, isFalse);
+    test('is not newly fitted to it', () {
+      final loose = cell.copyWith(clearParentEquipmentId: true);
+      final next = nextItem(loose, {
+        'parent_equipment_id': 'ccr',
+      }, parent: unit);
+      expect(next.parentEquipmentId, isNull);
+      // The same write onto one kept in the kit is allowed.
+      final kept = nextItem(loose, {
+        'parent_equipment_id': 'ccr',
+      }, parent: unit.copyWith(isActive: true));
+      expect(kept.parentEquipmentId, 'ccr');
     });
+  });
 
-    test('takes any other status the agent writes', () {
-      final retired = nextItem(rental, {'status': 'retired'});
+  test('a change earlier in the set leaves the switch as it is stored', () {
+    const soFar = SetSoFar(
+      values: {
+        ('equipment', 'e2'): {'status': 'rental'},
+      },
+    );
+    bool inKit(EquipmentStatus stored) =>
+        inKitSoFar(soFar, 'e2', stored: false, storedStatus: stored.name);
 
-      expect(
-        nextItem(retired, {'status': 'active'}).status,
-        EquipmentStatus.active,
-      );
-      expect(nextItem(retired, {'status': 'rental'}).isActive, isTrue);
-    });
+    expect(inKit(EquipmentStatus.rental), isFalse);
+    expect(inKit(EquipmentStatus.wanted), isTrue);
   });
 
   test('a wishlist item that is bought is still dated today', () {

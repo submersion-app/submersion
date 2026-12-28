@@ -120,7 +120,14 @@ Future<void> _addNow(
   bool alive() =>
       !session.isDisposed && !session.isFrozen && (stillWanted?.call() ?? true);
   if (items.isEmpty || !alive()) return;
-  var toAdd = items;
+  // A set brings the diver's own kit, never gear wanted (#2025) or not
+  // owned (#3326), even when no diver is known to ask about below.
+  var toAdd = viaSetId == null
+      ? items
+      : [
+          for (final item in items)
+            if (!item.isOutsideKit) item,
+        ];
   String? diverId = session.stored.diverId;
   if (diverId == null) {
     // An unreadable diver adds unscoped, as before sharing, rather than
@@ -135,9 +142,9 @@ Future<void> _addNow(
   if (viaSetId != null && diverId != null) {
     try {
       final usable = await EquipmentRepository().usableSetMemberIds([
-        for (final item in items) item.id,
+        for (final item in toAdd) item.id,
       ], diverId);
-      toAdd = usableSetItems(items, usable.toSet());
+      toAdd = usableSetItems(toAdd, usable.toSet());
     } catch (error, stackTrace) {
       _log.warning(
         'Reading which set members the diver may use failed',

@@ -46,6 +46,9 @@ extension _HoseRow on _TankEditorState {
     roleSource: _role == widget.tank.role ? widget.tank.roleSource : null,
     order: widget.tank.order,
     tripCylinderId: widget.tank.tripCylinderId,
+    // Carried so switching back restores it; saving a hose clears it too.
+    fillCardId: widget.tank.fillCardId,
+    fillCardFills: widget.tank.fillCardFills,
     computerId: widget.tank.computerId,
     sourceId: widget.tank.sourceId,
     sourceTankIndex: widget.tank.sourceTankIndex,

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/query/domain/query_node.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/demo_mode/presentation/providers/demo_mode_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -16,7 +17,8 @@ const kSearchBuiltInSitesRowKey = ValueKey('search-built-in-sites-row');
 /// name of a site they do not have yet (a wreck to read about before a
 /// trip) finds nothing there, and this is the way on.
 ///
-/// Absent in demo mode, where the Import page is sealed.
+/// Absent in demo mode and in a view-only browser, where the Import page is
+/// sealed.
 class SearchBuiltInSitesRow extends ConsumerWidget {
   const SearchBuiltInSitesRow({super.key, required this.text});
 
@@ -24,7 +26,9 @@ class SearchBuiltInSitesRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (ref.watch(demoModeActiveProvider)) return const SizedBox.shrink();
+    if (!offersLogbookChanges || ref.watch(demoModeActiveProvider)) {
+      return const SizedBox.shrink();
+    }
     final query = text.trim();
     return ListTile(
       key: kSearchBuiltInSitesRowKey,

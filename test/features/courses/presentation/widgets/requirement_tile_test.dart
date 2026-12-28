@@ -1,20 +1,25 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/query/domain/query_json.dart';
 import 'package:submersion/core/query/domain/query_node.dart';
+import 'package:submersion/features/courses/data/repositories/course_requirement_repository.dart';
 import 'package:submersion/features/courses/domain/entities/course_progress.dart';
 import 'package:submersion/features/courses/domain/entities/course_requirement.dart';
 import 'package:submersion/features/courses/presentation/editing/course_requirements_sitting.dart';
 import 'package:submersion/features/courses/presentation/providers/course_requirement_providers.dart';
 import 'package:submersion/features/courses/presentation/widgets/credit_dive_picker_sheet.dart';
 import 'package:submersion/features/courses/presentation/widgets/requirement_tile.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/presentation/navigation/open_dive_list.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 
 import '../../../../helpers/test_app.dart';
+import '../../../../helpers/test_database.dart';
 
 /// Records the dives the tile credits; the picker opens as the sitting's
 /// actions open it ([HeldRequirementActions.credit]).
@@ -193,7 +198,6 @@ void main() {
       CourseRequirementProgress progress, {
       Locale locale = const Locale('en'),
       RequirementActions? actions,
-      String? diverId,
     }) async {
       await tester.pumpWidget(
         testApp(
@@ -202,7 +206,6 @@ void main() {
             progress: progress,
             suggestions: const [],
             actions: actions,
-            diverId: diverId,
           ),
         ),
       );
@@ -303,15 +306,121 @@ void main() {
       expect(find.text('course-owner'), findsOneWidget);
     });
 
-    test('CCR links require positive measured runtime', () {
-      final progress = derived(
-        RequirementKind.ccrHours,
-        targetCount: 1,
-        derivedAmount: 1,
+    for (final hours in [false, true]) {
+      testWidgets(
+        'tapping ${hours ? "unit hours" : "dive count"} lists only contributing dives',
+        (tester) async {
+          final item = await tester.runAsync(() async {
+            final db = await setUpTestDatabase();
+            addTearDown(tearDownTestDatabase);
+            await db.customStatement(
+              "INSERT INTO divers (id,name,created_at,updated_at) VALUES ('d','D',1,1),('other','Other',1,1)",
+            );
+            await db.customStatement(
+              "INSERT INTO courses (id,diver_id,name,agency,start_date,created_at,updated_at) VALUES ('c','d','Course','padi',1,1,1)",
+            );
+            await db.customStatement(
+              "INSERT INTO equipment (id,name,type,created_at,updated_at) VALUES ('unit','Unit','rebreather',1,1)",
+            );
+            for (final id in [
+              'hit',
+              'planned',
+              'draft',
+              'other',
+              'oc',
+              'different',
+              'bottom',
+            ]) {
+              await db.customStatement(
+                'INSERT INTO dives (id,diver_id,dive_date_time,dive_mode,max_depth,is_planned,is_draft,runtime,bottom_time,created_at,updated_at) '
+                'VALUES (?,?,1000,?,?,?,?,?,7200,1,1)',
+                [
+                  id,
+                  id == 'other' ? 'other' : 'd',
+                  id == 'oc' ? 'oc' : 'ccr',
+                  ['oc', 'different', 'bottom'].contains(id) ? 10 : 40,
+                  id == 'planned' ? 1 : 0,
+                  id == 'draft' ? 1 : 0,
+                  id == 'bottom' ? null : 5400,
+                ],
+              );
+              if (id != 'different') {
+                await db.customStatement(
+                  "INSERT INTO dive_equipment (dive_id,equipment_id) VALUES (?,'unit')",
+                  [id],
+                );
+              }
+            }
+            final repo = CourseRequirementRepository();
+            await repo.createRequirement(
+              courseId: 'c',
+              name: 'Prerequisite',
+              kind: hours
+                  ? RequirementKind.ccrHours
+                  : RequirementKind.diveQuery,
+              equipmentId: hours ? 'unit' : null,
+              targetCount: 2,
+              queryJson: hours
+                  ? null
+                  : jsonEncode(
+                      queryNodeToJson(
+                        ConditionNode(
+                          FieldPath(['depth']),
+                          QueryOp.gt,
+                          const NumberValue(30, QueryUnit.m),
+                        ),
+                      ),
+                    ),
+            );
+            return (await repo.getCourseProgress('c')).requirements.single;
+          });
+          expect(item!.derivedAmount, hours ? 90 : 1);
+          final router = GoRouter(
+            routes: [
+              GoRoute(
+                path: '/',
+                builder: (_, _) => Scaffold(
+                  body: RequirementTile(progress: item, suggestions: const []),
+                ),
+              ),
+              GoRoute(
+                path: '/dives',
+                builder: (_, _) => const Scaffold(body: Text('Filtered dives')),
+              ),
+            ],
+          );
+          addTearDown(router.dispose);
+          await tester.pumpWidget(
+            testAppRouter(router: router, locale: const Locale('en')),
+          );
+          await tester.pumpAndSettle();
+          await tester.tap(
+            find.text(hours ? '1.5 of 2 hours' : '1 of 2 matching dives'),
+          );
+          await tester.pumpAndSettle();
+          final filter = ProviderScope.containerOf(
+            tester.element(find.text('Filtered dives')),
+          ).read(diveFilterProvider);
+          final dives = await tester.runAsync(
+            () =>
+                DiveRepository().getDiveSummaries(diverId: 'd', filter: filter),
+          );
+          expect(dives!.map((d) => d.id), ['hit']);
+        },
       );
-      final filter = diveFilterForCourseRequirement(progress.requirement);
+    }
 
-      expect(filter?.query.toString(), contains('runtimeSeconds'));
+    test('a checklist has no dive-list filter', () {
+      expect(
+        diveFilterForCourseRequirement(
+          derived(
+            RequirementKind.checklist,
+            targetCount: 1,
+            derivedAmount: 0,
+          ).requirement,
+        ),
+        isNull,
+      );
     });
 
     testWidgets('the menu appears only while the card is being edited', (

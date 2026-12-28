@@ -1,9 +1,10 @@
 import 'package:drift/drift.dart';
 
-import 'package:submersion/core/data/visibility/visibility_filter.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/dive_stats_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/features/marine_life/data/species_group_sql.dart';
+import 'package:submersion/features/marine_life/data/species_photo_scope_sql.dart';
 import 'package:submersion/features/marine_life/domain/entities/species_crop.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
 
@@ -14,7 +15,7 @@ import 'package:submersion/features/species_id/domain/entities/media_identificat
 /// species and the media still carries the species' tag. Each media item
 /// gives one crop per species, its largest box. Media follow the library's
 /// rule (the diver's dives, or no dive at all); the practice pool is further
-/// limited to species on the diver's life list.
+/// limited to species on the diver's life list, never a group (issue #5692).
 class SpeciesGalleryRepository {
   AppDatabase get _db => DatabaseService.instance.database;
 
@@ -102,8 +103,7 @@ class SpeciesGalleryRepository {
       WHERE sc.diver_id = ?
         AND sc.identification_id IS NULL
         AND sc.media_id IS NOT NULL
-        AND $_onNoDiveOrDivers
-        AND ${VisibilityFilter.tripMediaVisibleSql('m', '?')}
+        AND $speciesPhotoInScopeSql
     ''',
           variables: [
             Variable.withString(diverId),
@@ -126,10 +126,7 @@ class SpeciesGalleryRepository {
     bool lifeListOnly = false,
     String? coverOf,
   }) async {
-    final diverClause = diverId == null
-        ? ''
-        : 'AND $_onNoDiveOrDivers '
-              'AND ${VisibilityFilter.tripMediaVisibleSql('m', '?')}';
+    final diverClause = diverId == null ? '' : 'AND $speciesPhotoInScopeSql';
     final speciesClause = speciesId == null
         ? ''
         : 'AND mi.decided_species_id = ?';
@@ -138,6 +135,7 @@ class SpeciesGalleryRepository {
         : '';
     final lifeListClause = lifeListOnly
         ? '''
+          AND ${notGroupSql('mi.decided_species_id')}
           AND EXISTS (
             SELECT 1 FROM sightings s
             JOIN dives ld ON ld.id = s.dive_id
@@ -221,11 +219,3 @@ class SpeciesGalleryRepository {
     );
   }
 }
-
-/// The media row `m` is on no dive, or on a dive of the diver bound to the
-/// `?` (issue #5272: a photo names its dives in owner links).
-const _onNoDiveOrDivers =
-    '(NOT EXISTS (SELECT 1 FROM media_owner_links dl WHERE dl.media_id = m.id '
-    'AND dl.dive_id IS NOT NULL) OR EXISTS (SELECT 1 FROM media_owner_links dl '
-    'JOIN dives dd ON dd.id = dl.dive_id WHERE dl.media_id = m.id '
-    'AND dd.diver_id = ?))';

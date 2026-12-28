@@ -48,14 +48,5 @@ void main() {
       expect(rect.left, closeTo(inset, 1e-9));
       expect(rect.top, closeTo(inset, 1e-9));
     });
-
-    test('fractionOf undoes place', () {
-      final layout = OverlayLayout(const Size(1920, 1080), OverlaySize.small);
-      const fraction = Offset(0.25, 0.8);
-      final rect = layout.place(fraction, const Size(300, 100));
-      final back = layout.fractionOf(rect.topLeft, const Size(300, 100));
-      expect(back.dx, closeTo(fraction.dx, 1e-9));
-      expect(back.dy, closeTo(fraction.dy, 1e-9));
-    });
   });
 }

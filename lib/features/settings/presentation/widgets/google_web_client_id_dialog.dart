@@ -7,6 +7,7 @@ import 'package:submersion/core/services/cloud_storage/google_drive/google_web_c
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/utils/browser_launch.dart';
+import 'package:submersion_google_sign_in_web/deferred_google_sign_in.dart';
 
 /// The user guide's walkthrough of creating the client in Google Cloud.
 final Uri kGoogleWebClientIdGuide = Uri.parse(
@@ -40,6 +41,14 @@ class _GoogleWebClientIdDialogState
   late final _controller = TextEditingController(text: widget.currentId);
   String? _errorText;
   bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Loaded while the id is typed: the sign-in that follows opens a popup,
+    // which a browser allows only shortly after a tap (issue #4168).
+    warmUpGoogleSignIn();
+  }
 
   @override
   void dispose() {

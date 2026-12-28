@@ -370,6 +370,12 @@ const _gates = <(String, String, String, _Kind)>[
     'notifications',
     _Kind.quiet,
   ),
+  (
+    'lib/features/notifications/data/services/notification_scheduler.dart',
+    'Future<void> updateFillCardReminders(',
+    'notifications',
+    _Kind.quiet,
+  ),
   // Operations on the database file itself.
   (
     'lib/core/services/database_migration_service.dart',

@@ -83,6 +83,18 @@ List<GasSwitchEvent> resolveGasSwitches(pigeon.ParsedDive parsed) {
   ];
 }
 
+/// The indexes [resolveParsedTanks] gives the cylinders of the gases the
+/// diver breathed, the starting gas included.
+Set<int> breathedTankIndexes(pigeon.ParsedDive parsed) {
+  final tankIndexOf = _resolveCylinders(
+    parsed,
+    trimAtSurfacing: false,
+  ).gasIndexToTankIndex;
+  return {
+    for (final g in breathedGasSequence(parsed)) ?tankIndexOf[g.gasIndex],
+  };
+}
+
 /// One entry of [breathedGasSequence]: the sample at which the diver started
 /// breathing the gas mix at position [gasIndex] in `ParsedDive.gasMixes`.
 typedef BreathedGas = ({int timeSeconds, double depthMeters, int gasIndex});

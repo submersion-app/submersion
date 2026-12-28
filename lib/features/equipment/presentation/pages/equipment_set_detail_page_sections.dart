@@ -555,36 +555,39 @@ mixin _EquipmentSetDetailPageSections
     final controller = editController;
     return PopupMenuButton<String>(
       onSelected: (value) => _handleMenuAction(context, value, set),
-      itemBuilder: (context) => [
-        changeLogHistoryMenuItem(
-          context,
-          rootTable: 'equipment_sets',
-          rootId: set.id,
-        ),
-        // Clone (issue #2156), just above Delete. It creates another set,
-        // so it works locked.
-        PopupMenuItem(
-          value: _EquipmentSetDetailPageState._cloneAction,
-          child: ListTile(
-            leading: const Icon(Icons.copy),
-            title: Text(context.l10n.equipment_menu_clone),
-            contentPadding: EdgeInsets.zero,
+      itemBuilder: (context) => logbookMenuEntries(
+        [
+          changeLogHistoryMenuItem(
+            context,
+            rootTable: 'equipment_sets',
+            rootId: set.id,
           ),
-        ),
-        ...recordOperationMenuCaption<String>(context, controller),
-        PopupMenuItem(
-          value: 'delete',
-          enabled: recordOperationsAvailable(controller),
-          child: ListTile(
-            leading: const Icon(Icons.delete, color: Colors.red),
-            title: Text(
-              context.l10n.equipment_setDetail_deleteMenuItem,
-              style: const TextStyle(color: Colors.red),
+          // Clone (issue #2156), just above Delete. It creates another set,
+          // so it works locked.
+          PopupMenuItem(
+            value: _EquipmentSetDetailPageState._cloneAction,
+            child: ListTile(
+              leading: const Icon(Icons.copy),
+              title: Text(context.l10n.equipment_menu_clone),
+              contentPadding: EdgeInsets.zero,
             ),
-            contentPadding: EdgeInsets.zero,
           ),
-        ),
-      ],
+          ...recordOperationMenuCaption<String>(context, controller),
+          PopupMenuItem(
+            value: 'delete',
+            enabled: recordOperationsAvailable(controller),
+            child: ListTile(
+              leading: const Icon(Icons.delete, color: Colors.red),
+              title: Text(
+                context.l10n.equipment_setDetail_deleteMenuItem,
+                style: const TextStyle(color: Colors.red),
+              ),
+              contentPadding: EdgeInsets.zero,
+            ),
+          ),
+        ],
+        changing: const {_EquipmentSetDetailPageState._cloneAction},
+      ),
     );
   }
 

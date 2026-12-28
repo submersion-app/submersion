@@ -37,6 +37,7 @@ Future<void> restoreSpeciesCatalogue(
         category: category is SpeciesCategory ? category : null,
         taxonomyClass: text(entry['taxonomyClass']),
         description: text(entry['description']),
+        isGroup: entry['isGroup'] is bool ? entry['isGroup'] as bool : null,
       );
     } catch (e) {
       _log.warning('Could not restore the species "$name": $e');

@@ -127,7 +127,6 @@ class CertificationCatalog {
   final Map<String, CustomCertificationLevel> _levels;
 
   CustomCertificationAgency? customAgency(String id) => _agencies[id];
-  CustomCertificationLevel? customLevel(String id) => _levels[id];
 
   bool _agencyVisible(CustomCertificationAgency a) =>
       a.isShared || a.diverId == viewerDiverId;
@@ -310,12 +309,6 @@ class CertificationCatalog {
 
   /// The text an export writes for level [id], by the same rules.
   String levelExportText(String id) => _levels[id]?.name ?? id;
-
-  /// The viewer's own custom levels of [agencyId], for the editor.
-  List<CustomCertificationLevel> ownCustomLevelsOf(String agencyId) => _levels
-      .values
-      .where((l) => l.agencyId == agencyId && l.diverId == viewerDiverId)
-      .toList();
 
   bool _isCustomAgency(String? agencyId) =>
       agencyId != null &&

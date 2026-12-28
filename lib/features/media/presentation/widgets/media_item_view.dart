@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/media/data/services/media_tile_resolver.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/services/media_orphan_reconciler.dart';
@@ -395,7 +396,10 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
   /// `MediaRepository` write calls `markRecordPending`, and a write per
   /// visible tile would queue one pending sync row per thumbnail scrolled
   /// past.
+  ///
+  /// A view-only browser writes nothing down (issue #4165).
   void _reconcileOrphanState(UnavailableKind? nativeFailure) {
+    if (!offersLogbookChanges) return;
     final desired = reconciledOrphanFlag(
       currentlyOrphaned: widget.item.isOrphaned,
       failure: nativeFailure,

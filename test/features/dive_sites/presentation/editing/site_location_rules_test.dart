@@ -175,6 +175,80 @@ void main() {
     });
   });
 
+  group('the altitude a move found, when the move is taken back', () {
+    const there = GeoPoint(46.5, 8.2);
+
+    /// A sitting moved to [there], its altitude found as 1800.
+    Future<EditSession<DiveSite>> moved() async {
+      final session = sitting();
+      moveSiteTo(session, there);
+      scheduleAltitudeAfterMove(
+        session,
+        (_) async => 1800,
+        delay: Duration.zero,
+      );
+      await session.settled();
+      expect(session.valueOf(siteAltitudeField), 1800);
+      return session;
+    }
+
+    test('goes with it', () async {
+      final session = await moved();
+
+      takeBackAltitudeFoundAt(session, there, since: 0);
+
+      expect(session.valueOf(siteAltitudeField), isNull);
+    });
+
+    test('stays when the diver has changed it', () async {
+      final session = await moved();
+      session.set(siteAltitudeField, 1750.0);
+
+      takeBackAltitudeFoundAt(session, there, since: 0);
+
+      expect(session.valueOf(siteAltitudeField), 1750);
+    });
+
+    test('stays when it was typed back to what was found', () async {
+      final session = await moved();
+      session
+        ..set(siteAltitudeField, 5.0)
+        ..set(siteAltitudeField, 1800.0);
+
+      takeBackAltitudeFoundAt(session, there, since: 0);
+
+      expect(session.valueOf(siteAltitudeField), 1800);
+    });
+
+    test('stays when it was found for another position', () async {
+      final session = await moved();
+
+      takeBackAltitudeFoundAt(session, const GeoPoint(1, 2), since: 0);
+
+      expect(session.valueOf(siteAltitudeField), 1800);
+    });
+
+    test('stays when it was found before the move being taken back', () async {
+      final session = await moved();
+      final since = session.fieldRevisionOf(siteAltitudeField.id);
+
+      takeBackAltitudeFoundAt(session, there, since: since);
+
+      expect(session.valueOf(siteAltitudeField), 1800);
+    });
+
+    test('does nothing when no move found one', () {
+      final session = sitting(
+        const DiveSite(id: 's1', name: 'Hole', altitude: 30),
+      );
+
+      takeBackAltitudeFoundAt(session, there, since: 0);
+
+      expect(session.valueOf(siteAltitudeField), 30);
+      expect(session.isDirty, isFalse);
+    });
+  });
+
   group('the found altitude', () {
     test('changes nothing and is asked once', () async {
       final session = sitting(

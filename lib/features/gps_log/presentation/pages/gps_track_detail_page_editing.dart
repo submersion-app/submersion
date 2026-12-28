@@ -217,7 +217,7 @@ mixin _GpsTrackDetailPageEditing
     final block = _operationBlock;
     final reason = recordOperationReason(l10n, block, plural: true);
     final available = block == null || block == RecordOperationBlock.none;
-    return [
+    return logbookMenuEntries([
       if (reason != null) recordOperationCaption<_TrackAction>(context, reason),
       PopupMenuItem(
         value: _TrackAction.split,
@@ -230,7 +230,7 @@ mixin _GpsTrackDetailPageEditing
         enabled: available,
         child: Text(l10n.common_action_delete),
       ),
-    ];
+    ]);
   }
 
   /// Runs [operation] through the sitting, as every whole-record operation

@@ -75,6 +75,8 @@ const _foldedTables = {
 const _unexposedTables = {
   // A host's own connection details, device-local by design.
   'dive_computer_connections',
+  // Which lines the dive profile chart draws (issue #5504): screen state.
+  'chart_presets',
   // A history the app writes; a diver does not edit it.
   'equipment_ownership_events',
   // Layout presets for the app's own lists.
@@ -86,8 +88,7 @@ const _unexposedTables = {
   // Which found divers a diver asked not to be asked about (issue #5887):
   // the state of marks the app derives on a device, screen state.
   'media_diver_dismissals',
-  // A diver's cover crop and ID practice boxes per species: screen state.
-  'species_covers',
+  // A diver's ID practice boxes per species: screen state.
   'species_practice',
   // Personal notes on a shared library site, keyed by a device-synced id.
   'library_site_notes',

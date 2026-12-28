@@ -87,7 +87,7 @@ void holdGearCatalogueReview(
         gearAnswersSeeing(
           answers.withDeclined(record.id, [
             for (final row in offer.rows)
-              if (row.startTicked && !row.isUpdate) row.fieldName,
+              if (row.isDeclinable) row.fieldName,
           ]),
           offer,
         ),
@@ -138,9 +138,7 @@ void holdGearCatalogueReview(
       }
       final declined = [
         for (final row in offer.rows)
-          if (row.startTicked &&
-              !row.isUpdate &&
-              !ticked.contains(row.fieldName))
+          if (row.isDeclinable && !ticked.contains(row.fieldName))
             row.fieldName,
       ];
       // A ticked update the sitting no longer holds the shown value for was

@@ -9,6 +9,7 @@ import 'package:submersion/core/services/shared_library/shared_library_models.da
 import 'package:submersion/features/backup/presentation/providers/backup_copy_providers.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_providers.dart';
 import 'package:submersion/features/media/data/repositories/manifest_subscription_repository.dart';
+import 'package:submersion/features/media/data/synology/synology_share_link.dart';
 import 'package:submersion/features/media/data/synology/synology_album_source.dart';
 import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media/presentation/providers/lightroom_providers.dart';
@@ -191,7 +192,12 @@ final sharedLibrariesHealthProvider = Provider.autoDispose<FeatureHealth>((
 /// photos must not fail with it.
 final mediaSubscriptionHealthProvider =
     FutureProvider.autoDispose<
-      ({int count, String? needingPassword, String? failing})
+      ({
+        int count,
+        String? needingPassword,
+        String? failing,
+        String? synologyFailing,
+      })
     >((ref) async {
       try {
         final repo = ref.watch(manifestSubscriptionRepositoryProvider);
@@ -199,11 +205,16 @@ final mediaSubscriptionHealthProvider =
         final subs = await repo.listAllActive();
         String? needingPassword;
         String? failing;
+        String? synologyFailing;
         for (final s in subs) {
           final error = s.lastError;
           if (error == null || error.isEmpty) continue;
           if (synologyNeedsPassword(error)) {
             needingPassword ??= s.label;
+          } else if (SynologyShareLink.tryParseShareUrl(s.manifestUrl) !=
+              null) {
+            // Shown on its own page, not under Network sources (#5984).
+            synologyFailing ??= s.label;
           } else {
             failing ??= s.label;
           }
@@ -212,9 +223,15 @@ final mediaSubscriptionHealthProvider =
           count: subs.length,
           needingPassword: needingPassword,
           failing: failing,
+          synologyFailing: synologyFailing,
         );
       } on Object {
-        return (count: 0, needingPassword: null, failing: null);
+        return (
+          count: 0,
+          needingPassword: null,
+          failing: null,
+          synologyFailing: null,
+        );
       }
     });
 
@@ -271,6 +288,7 @@ final mediaHealthInputsProvider = FutureProvider.autoDispose<MediaHealthInputs>(
       subscriptionCount: subscriptions.count,
       subscriptionNeedingPassword: subscriptions.needingPassword,
       subscriptionFailing: subscriptions.failing,
+      synologyFailing: subscriptions.synologyFailing,
       storeAttachedHere: attached,
       storeAnnounced: store != null,
       photoServiceConnected:

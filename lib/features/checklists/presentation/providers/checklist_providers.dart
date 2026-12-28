@@ -4,8 +4,6 @@ import 'package:submersion/features/checklists/data/repositories/trip_checklist_
 import 'package:submersion/features/checklists/data/repositories/trip_checklists_repository.dart';
 import 'package:submersion/features/checklists/domain/entities/checklist_template.dart'
     as domain;
-import 'package:submersion/features/checklists/domain/entities/checklist_template_section.dart'
-    as domain;
 import 'package:submersion/features/checklists/domain/entities/trip_checklist.dart'
     as domain;
 import 'package:submersion/features/checklists/domain/entities/trip_checklist_item.dart'
@@ -56,17 +54,6 @@ final checklistTemplateItemsProvider =
       final repository = ref.watch(checklistTemplateRepositoryProvider);
       ref.invalidateSelfWhen(repository.watchTemplatesChanges());
       return repository.getItemsForTemplate(templateId);
-    });
-
-/// Sections of a template, ordered by sortOrder.
-final checklistTemplateSectionsProvider =
-    FutureProvider.family<List<domain.ChecklistTemplateSection>, String>((
-      ref,
-      templateId,
-    ) async {
-      final repository = ref.watch(checklistTemplateRepositoryProvider);
-      ref.invalidateSelfWhen(repository.watchTemplatesChanges());
-      return repository.getSectionsForTemplate(templateId);
     });
 
 /// A trip's checklists, ordered by sortOrder (issue #3356). Self-invalidates

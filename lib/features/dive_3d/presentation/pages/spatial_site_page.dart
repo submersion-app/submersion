@@ -6,7 +6,6 @@ import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/async_value_extensions.dart';
 import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
-import 'package:submersion/features/bathymetry/presentation/bathymetry_labels.dart';
 import 'package:submersion/features/dive_3d/application/spatial_providers.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.dart';
@@ -30,6 +29,7 @@ import 'package:submersion/features/nav_track/presentation/providers/nav_track_p
 import 'package:submersion/features/site_scape/presentation/path_provenance_chip.dart';
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_source_sheet.dart';
 import 'package:submersion/features/site_scape/presentation/site_terrain_pane.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -406,12 +406,13 @@ class _DiveSeascapeStandaloneState
   }
 
   Widget _captions(SpatialSceneResult result) {
-    Widget chip(String text) => Container(
-      margin: const EdgeInsets.only(right: 6, bottom: 6),
+    // A lake pack seafloor caption opens its source sheet (issue #6003).
+    final radius = BorderRadius.circular(6);
+    Widget body(String text) => Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.8),
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: radius,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -422,6 +423,12 @@ class _DiveSeascapeStandaloneState
         ],
       ),
     );
+    Widget padded(Widget child) => Padding(
+      padding: const EdgeInsets.only(right: 6, bottom: 6),
+      child: child,
+    );
+    Widget chip(String text) => padded(body(text));
+
     // The path caption states provenance: a linked measured route reads as
     // a recorded route, while dead reckoning and the straight-line
     // fallback keep the existing honest "estimated" label. The seafloor
@@ -438,10 +445,16 @@ class _DiveSeascapeStandaloneState
       children: [
         chip(pathLabel),
         if (sourceId != null && resolution != null)
-          chip(
-            context.l10n.dive3d_seascape_seafloorSource(
-              bathymetrySourceDisplayName(sourceId),
-              resolution.round().toString(),
+          padded(
+            LakeSourceCaptionTap(
+              gridId: sourceId,
+              borderRadius: radius,
+              builder: (context, sourceName) => body(
+                context.l10n.dive3d_seascape_seafloorSource(
+                  sourceName,
+                  resolution.round().toString(),
+                ),
+              ),
             ),
           )
         else

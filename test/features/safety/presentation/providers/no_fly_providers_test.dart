@@ -16,7 +16,7 @@ import '../../../../helpers/mock_providers.dart';
 /// prove the provider short-circuits before touching the database.
 class _NoQueryDiveRepository extends Fake implements DiveRepository {
   @override
-  Stream<void> watchDivesChanges() => const Stream.empty();
+  Stream<void> watchNoFlyInputChanges() => const Stream.empty();
 
   @override
   Stream<void> watchDiveListChanges() => const Stream.empty();
@@ -36,11 +36,12 @@ class _NoQueryDiveRepository extends Fake implements DiveRepository {
 class _StubDiveRepository extends Fake implements DiveRepository {
   final List<NoFlyDiveInput> inputs;
   String? queriedDiverId;
+  DateTime? queriedSince;
 
   _StubDiveRepository(this.inputs);
 
   @override
-  Stream<void> watchDivesChanges() => const Stream.empty();
+  Stream<void> watchNoFlyInputChanges() => const Stream.empty();
 
   @override
   Future<List<NoFlyDiveInput>> getNoFlyDiveInputs({
@@ -49,6 +50,7 @@ class _StubDiveRepository extends Fake implements DiveRepository {
     DateTime? now,
   }) async {
     queriedDiverId = diverId;
+    queriedSince = since;
     return inputs;
   }
 }
@@ -165,5 +167,79 @@ void main() {
     );
     expect(status, isNotNull);
     expect(status!.until, surfaced.toUtc().add(const Duration(hours: 12)));
+  });
+
+  group('after a flight', () {
+    // Surfaced at 14:20 in American Samoa (UTC-11), 01:20 UTC the next day.
+    // No phone reads those digits as a later instant, so the expectations
+    // hold in whatever zone the suite runs: the one the phone has flown to.
+    final dive = NoFlyDiveInput(
+      endTime: DateTime.utc(2026, 12, 23, 14, 20),
+      hadDecoObligation: true,
+      latitude: -14.28,
+      longitude: -170.70,
+    );
+
+    test('the deadline stays where it was', () async {
+      final container = containerFor(_StubDiveRepository([dive]));
+
+      final status = await withClock(
+        Clock.fixed(DateTime.utc(2026, 12, 24, 14)),
+        () => container.read(noFlyStatusProvider.future),
+      );
+
+      expect(status!.until, DateTime.utc(2026, 12, 25, 1, 20));
+    });
+
+    test('a dive minutes ago is not taken for one in the future', () async {
+      final container = containerFor(_StubDiveRepository([dive]));
+
+      final status = await withClock(
+        Clock.fixed(DateTime.utc(2026, 12, 24, 1, 25)),
+        () => container.read(noFlyStatusProvider.future),
+      );
+
+      expect(status!.until, DateTime.utc(2026, 12, 25, 1, 20));
+    });
+
+    test('a phone behind the site gives the later end', () async {
+      // Kiritimati (UTC+14): every phone zone reads the digits as the same
+      // instant or a later one.
+      final surfaced = DateTime.utc(2026, 12, 23, 14, 20);
+      final onPhone = fromWallClockUtc(surfaced).toUtc();
+      final container = containerFor(
+        _StubDiveRepository([
+          NoFlyDiveInput(
+            endTime: surfaced,
+            hadDecoObligation: true,
+            latitude: 1.87,
+            longitude: -157.43,
+          ),
+        ]),
+      );
+
+      final status = await withClock(
+        Clock.fixed(onPhone.add(const Duration(minutes: 5))),
+        () => container.read(noFlyStatusProvider.future),
+      );
+
+      expect(status!.until, onPhone.add(const Duration(hours: 24)));
+    });
+
+    test('the query reaches back across any two zones', () async {
+      // Stored digits and the phone's can sit 26 h apart (UTC-12, UTC+14),
+      // on top of the 48 h lookback.
+      final repo = _StubDiveRepository([dive]);
+      final now = DateTime(2026, 12, 24, 8);
+      await withClock(
+        Clock.fixed(now),
+        () => containerFor(repo).read(noFlyStatusProvider.future),
+      );
+
+      expect(
+        asWallClockUtc(now).difference(repo.queriedSince!),
+        greaterThanOrEqualTo(const Duration(hours: 48 + 26)),
+      );
+    });
   });
 }

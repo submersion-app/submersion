@@ -1,12 +1,9 @@
-import 'package:uuid/uuid.dart';
-
+import 'package:submersion/core/database/trip_site_wish_identity.dart';
 import 'package:submersion/features/agent_access/data/records/record_repositories.dart';
 import 'package:submersion/features/agent_access/data/writes/field_codec.dart';
 import 'package:submersion/features/agent_access/data/writes/writable_entity.dart';
 import 'package:submersion/features/agent_access/domain/agent_tool_error.dart';
 import 'package:submersion/features/trips/domain/entities/trip_site_wish.dart';
-
-const _uuid = Uuid();
 
 /// A trip's site wish list, one site at a time, through the repository the
 /// trip page saves it with. Planned and dived are read from the trip's dives
@@ -59,7 +56,7 @@ class TripSiteWishWrites extends WritableEntry {
     if (existing != null) return existing.id;
     final now = DateTime.now();
     final wish = TripSiteWish(
-      id: _uuid.v4(),
+      id: tripSiteWishId(tripId, siteId),
       tripId: tripId,
       siteId: siteId,
       checkedOffAt: values['checked_off'] == true ? now : null,

@@ -106,7 +106,7 @@ void main() {
       expect(find.text(en.transfer_section_importSubtitle), findsOneWidget);
     });
 
-    testWidgets('in a browser names only files', (tester) async {
+    testWidgets('names them in a browser too', (tester) async {
       await tester.pumpWidget(
         testApp(
           locale: const Locale('en'),
@@ -120,8 +120,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text(en.transfer_section_importSubtitleWeb), findsOneWidget);
-      expect(find.text(en.transfer_section_importSubtitle), findsNothing);
+      expect(find.text(en.transfer_section_importSubtitle), findsOneWidget);
     });
   });
 }

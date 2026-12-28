@@ -9,6 +9,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/sort_options.dart';
 import 'package:submersion/core/models/sort_state.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/certification_agencies/domain/certification_catalog.dart';
 import 'package:submersion/features/certification_agencies/domain/entities/custom_certification_agency.dart';
 import 'package:submersion/features/certification_agencies/domain/entities/custom_certification_level.dart';
@@ -27,6 +28,7 @@ import 'package:submersion/features/divers/presentation/providers/diver_provider
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../../../helpers/global_test_defaults.dart';
 import '../../../../helpers/mock_providers.dart';
 
 /// Serves the wallet's read with no database and no ticks.
@@ -270,6 +272,20 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('unlocked-cert-1'), findsOneWidget);
+    });
+
+    testWidgets('in a view-only browser the options sheet has no edit '
+        '(issue #4165)', (tester) async {
+      ViewOnlyMode.instance.debugActive = true;
+      addTearDown(applyGlobalTestDefaults);
+      await tester.pumpWidget(_buildTestWidget(overrides: baseOverrides()));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('More options'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('View Details'), findsOneWidget);
+      expect(find.text('Edit'), findsNothing);
     });
 
     testWidgets('long-pressing a card opens the same options sheet', (

@@ -20,6 +20,7 @@ import 'package:submersion/features/equipment/presentation/providers/equipment_a
 import 'package:submersion/features/equipment/presentation/providers/equipment_component_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_set_providers.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_group_header.dart';
+import 'package:submersion/features/equipment/presentation/widgets/service_status_indicator.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -90,6 +91,7 @@ void main() {
     void Function(EquipmentItem)? onTap,
     Locale locale = const Locale('en'),
     bool showServiceStatus = false,
+    double? textScale,
   }) => ProviderScope(
     overrides: [
       allDiversProvider.overrideWith((ref) async => divers),
@@ -104,6 +106,12 @@ void main() {
       locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(
+          textScaler: textScale == null ? null : TextScaler.linear(textScale),
+        ),
+        child: child!,
+      ),
       home: Scaffold(
         body: SingleChildScrollView(
           child: DiveGearTreeView(
@@ -834,6 +842,101 @@ void main() {
       final tile = tester.getRect(row('reg'));
       expect(label.right, lessThanOrEqualTo(tile.left));
     });
+  });
+
+  group('gear not owned (issue #3326)', () {
+    List<GearLink> rented({
+      String name = 'Avanti',
+      String from = 'Reef Divers',
+      EquipmentStatus status = EquipmentStatus.rental,
+    }) => gearLinksFor([
+      EquipmentItem(
+        id: 'r1',
+        name: name,
+        type: EquipmentType.fins,
+        status: status,
+        isActive: status == EquipmentStatus.active,
+        attributes: [
+          if (from.isNotEmpty)
+            EquipmentAttribute.curated(
+              equipmentId: 'r1',
+              key: EquipmentAttrKeys.borrowedFrom,
+              valueText: from,
+            ),
+        ],
+      ),
+    ], const []);
+
+    ServiceStatusIndicatorFor service(WidgetTester tester) =>
+        tester.widget(find.byType(ServiceStatusIndicatorFor));
+
+    testWidgets('it says so, and where it is from', (tester) async {
+      await tester.pumpWidget(
+        build(
+          arrangement: flat,
+          gear: rented(),
+          showServiceStatus: true,
+          rowTrailing: (_) => const Icon(Icons.verified),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Not owned'), findsOneWidget);
+      expect(find.text('From Reef Divers'), findsOneWidget);
+      expect(find.byIcon(Icons.verified), findsOneWidget);
+      expect(service(tester).enabled, isFalse);
+    });
+
+    testWidgets('with no From only the badge shows', (tester) async {
+      await tester.pumpWidget(
+        build(
+          arrangement: flat,
+          gear: rented(from: ''),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Not owned'), findsOneWidget);
+      expect(find.textContaining('From'), findsNothing);
+    });
+
+    testWidgets('bought since, it reads like any other', (tester) async {
+      await tester.pumpWidget(
+        build(
+          arrangement: flat,
+          gear: rented(status: EquipmentStatus.active),
+          showServiceStatus: true,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Avanti'), findsOneWidget);
+      expect(find.text('Not owned'), findsNothing);
+      expect(find.textContaining('From'), findsNothing);
+      expect(service(tester).enabled, isTrue);
+    });
+
+    for (final arrangement in [flat, EquipmentArrangement.defaults]) {
+      testWidgets('a long one fits a small phone with large text '
+          '(grouped: ${arrangement.groupByType})', (tester) async {
+        tester.view.physicalSize = const Size(320, 800);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          build(
+            arrangement: arrangement,
+            gear: rented(
+              name: 'Aqualung Pro HD with integrated weights, size XL',
+              from: 'Blue Hole Dive Center and Technical Training Facility',
+            ),
+            onTap: (_) {},
+            rowTrailing: (_) => const SizedBox.square(dimension: 48),
+            textScale: 2,
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(find.text('Not owned'), findsOneWidget);
+      });
+    }
   });
 
   testWidgets('rows are compact', (tester) async {

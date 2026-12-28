@@ -107,6 +107,10 @@ void main() {
       sql: "UPDATE dive_centers SET phone = '+20 1'",
       kept: (c) => c.phone == '+20 1',
     ),
+    'WhatsApp number': (
+      sql: "UPDATE dive_centers SET whatsapp = '+20 2'",
+      kept: (c) => c.whatsapp == '+20 2',
+    ),
     'email': (
       sql: "UPDATE dive_centers SET email = 'hi@reef.example'",
       kept: (c) => c.email == 'hi@reef.example',
@@ -126,6 +130,12 @@ void main() {
     'fill hours': (
       sql: 'UPDATE dive_centers SET fill_opens_at = 480, fill_closes_at = 1020',
       kept: (c) => c.fillOpensAt == 480 && c.fillClosesAt == 1020,
+    ),
+    'opening hours': (
+      sql:
+          'UPDATE dive_centers SET opening_hours = '
+          '\'{"v":1,"alwaysOpen":true}\'',
+      kept: (c) => c.openingHours?.alwaysOpen ?? false,
     ),
     'closed': (
       sql: 'UPDATE dive_centers SET is_permanently_closed = 1',

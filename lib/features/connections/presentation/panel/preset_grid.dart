@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/connections/domain/entities/connection_kind.dart';
 import 'package:submersion/features/connections/domain/entities/saved_connection_map.dart';
 import 'package:submersion/features/connections/domain/views/connection_presets.dart';
@@ -74,7 +75,7 @@ class PresetGrid extends ConsumerWidget {
           edited: false,
           saved: true,
           onTap: () => notifier.update((s) => s.applySavedMap(m.id, m.spec)),
-          menu: _SavedMapMenu(map: m),
+          menu: offersLogbookChanges ? _SavedMapMenu(map: m) : null,
         ),
     ];
     final theme = Theme.of(context);

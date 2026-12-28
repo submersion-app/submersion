@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:math';
 
 import 'package:flutter/services.dart' show rootBundle;
 
@@ -109,24 +108,6 @@ class DiveCenterApiService {
     return _searchBundledCenters(query);
   }
 
-  /// Search for dive centers near coordinates.
-  Future<DiveCenterSearchResult> searchNearby({
-    required double latitude,
-    required double longitude,
-    double radiusKm = 50,
-  }) async {
-    return _searchNearbyBundled(
-      latitude: latitude,
-      longitude: longitude,
-      radiusKm: radiusKm,
-    );
-  }
-
-  /// Search for dive centers by country.
-  Future<DiveCenterSearchResult> searchByCountry(String country) async {
-    return _searchBundledCenters(country);
-  }
-
   /// Load bundled dive centers from assets.
   Future<List<ExternalDiveCenter>> _loadBundledCenters() async {
     if (_bundledCenters != null) return _bundledCenters!;
@@ -211,75 +192,6 @@ class DiveCenterApiService {
       totalResults: matchedCenters.length,
     );
   }
-
-  /// Search bundled centers by proximity to coordinates.
-  Future<DiveCenterSearchResult> _searchNearbyBundled({
-    required double latitude,
-    required double longitude,
-    double radiusKm = 100,
-  }) async {
-    final centers = await _loadBundledCenters();
-    if (centers.isEmpty) {
-      return const DiveCenterSearchResult(centers: []);
-    }
-
-    final nearbyCenters = centers.where((center) {
-      if (!center.hasCoordinates) return false;
-      final distance = _haversineDistance(
-        latitude,
-        longitude,
-        center.latitude!,
-        center.longitude!,
-      );
-      return distance <= radiusKm;
-    }).toList();
-
-    // Sort by distance
-    nearbyCenters.sort((a, b) {
-      final distA = _haversineDistance(
-        latitude,
-        longitude,
-        a.latitude!,
-        a.longitude!,
-      );
-      final distB = _haversineDistance(
-        latitude,
-        longitude,
-        b.latitude!,
-        b.longitude!,
-      );
-      return distA.compareTo(distB);
-    });
-
-    return DiveCenterSearchResult(
-      centers: nearbyCenters,
-      totalResults: nearbyCenters.length,
-    );
-  }
-
-  /// Calculate distance between two points using Haversine formula.
-  double _haversineDistance(
-    double lat1,
-    double lon1,
-    double lat2,
-    double lon2,
-  ) {
-    const earthRadiusKm = 6371.0;
-    final dLat = _degreesToRadians(lat2 - lat1);
-    final dLon = _degreesToRadians(lon2 - lon1);
-
-    final a =
-        sin(dLat / 2) * sin(dLat / 2) +
-        cos(_degreesToRadians(lat1)) *
-            cos(_degreesToRadians(lat2)) *
-            sin(dLon / 2) *
-            sin(dLon / 2);
-    final c = 2 * atan2(sqrt(a), sqrt(1 - a));
-
-    return earthRadiusKm * c;
-  }
-
-  double _degreesToRadians(double degrees) => degrees * pi / 180;
 
   double? _parseDouble(dynamic value) {
     if (value == null) return null;

@@ -27,6 +27,12 @@ class _ContentState extends State<_Content> {
         child: const Text('toast'),
       ),
       TextButton(
+        onPressed: () => SheetMessengerScope.pageMessengerOf(
+          context,
+        )!.showSnackBar(const SnackBar(content: Text('Done'))),
+        child: const Text('toast page'),
+      ),
+      TextButton(
         onPressed: () => setState(() => _height += 100),
         child: const Text('grow'),
       ),
@@ -141,5 +147,19 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Saved'), findsNothing);
+  });
+
+  testWidgets('a snackbar raised on the page outlives the sheet', (
+    tester,
+  ) async {
+    await openSheet(tester, shrinkWrap: true);
+
+    await tester.tap(find.text('toast page'));
+    Navigator.of(tester.element(find.byKey(const Key('content')))).pop();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.byType(SheetMessengerScope), findsNothing);
+    expect(find.text('Done').hitTestable(), findsOneWidget);
   });
 }

@@ -8,6 +8,7 @@ import 'package:submersion/features/data_quality/presentation/pages/data_quality
 import 'package:submersion/features/maps/presentation/pages/offline_maps_page.dart';
 import 'package:submersion/features/media/presentation/pages/media_sources_page.dart';
 import 'package:submersion/features/media/presentation/pages/network_sources_page.dart';
+import 'package:submersion/features/media/presentation/pages/synology_albums_page.dart';
 import 'package:submersion/features/media_store/presentation/pages/photos_videos_page.dart';
 import 'package:submersion/features/media_store/presentation/pages/offline_copies_page.dart';
 import 'package:submersion/features/media_store/presentation/pages/transfers_page.dart';
@@ -91,6 +92,7 @@ Widget? dataPanePage(Uri location) {
     ['photos-media', 'offline'] => const OfflineCopiesPage(),
     ['media-sources'] => const MediaSourcesPage(),
     ['media-sources', 'network-sources'] => const NetworkSourcesPage(),
+    ['media-sources', 'synology'] => const SynologyAlbumsPage(),
     ['marine-life-identification'] => const MarineLifeIdentificationPage(),
     // Hidden pending Adobe review; while it is, the route redirects to Media
     // Sources, so a push is left to the router.

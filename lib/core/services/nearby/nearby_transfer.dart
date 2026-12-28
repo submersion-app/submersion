@@ -19,9 +19,13 @@ class NearbyOutgoing {
     required this.kind,
     required this.file,
     required this.byteLength,
+    this.madeAt,
   });
 
   final String id;
+
+  /// When a full copy kept from an earlier session was made.
+  final DateTime? madeAt;
 
   /// `delta` (a JSON payload) or `full` (a streamed base).
   final String kind;
@@ -99,6 +103,7 @@ class NearbyTransferFiles {
         kind: 'full',
         file: file,
         byteLength: await file.length(),
+        madeAt: createdAt,
       );
     } on Object {
       await discardOutgoing(peerId);

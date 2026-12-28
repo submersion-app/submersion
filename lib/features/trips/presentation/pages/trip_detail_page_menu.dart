@@ -58,7 +58,7 @@ extension _TripDetailMenu on _TripDetailContent {
           );
         }
       },
-      itemBuilder: (context) => [
+      itemBuilder: (context) => logbookMenuEntries([
         changeLogHistoryMenuItem(context, rootTable: 'trips', rootId: trip.id),
         openInConnectionsMenuItem(context),
         PopupMenuItem(
@@ -130,7 +130,7 @@ extension _TripDetailMenu on _TripDetailContent {
               ],
             ),
           ),
-      ],
+      ]),
     );
   }
 

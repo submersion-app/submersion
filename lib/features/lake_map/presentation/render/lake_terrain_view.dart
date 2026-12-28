@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io' show ProcessInfo;
 
 import 'package:flutter/foundation.dart' show listEquals;
@@ -18,6 +19,7 @@ import 'package:submersion/features/lake_map/domain/terrain/tile_geometry.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_mesh_pool.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/render/archive_tile_decoder.dart';
+import 'package:submersion/features/lake_map/presentation/render/frame_demand.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_camera_controller.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_marker_layer.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_path_layer.dart';
@@ -41,10 +43,11 @@ class LakeFlyRequests extends ChangeNotifier {
 }
 
 /// Where the view stands: still starting (until the first terrain shows),
-/// drawing, stuck because its first tiles keep failing (the archive out of
-/// reach; the view keeps retrying and moves on to [ready] if they arrive),
-/// or unable to draw at all.
-enum LakeViewStatus { starting, ready, failed, unsupported }
+/// drawing, without any terrain to draw where the camera looks, stuck because
+/// its first tiles keep failing (the archive out of reach; the view keeps
+/// retrying), or unable to draw at all. From [empty] and [failed] it moves on
+/// to [ready] if terrain turns up.
+enum LakeViewStatus { starting, ready, empty, failed, unsupported }
 
 /// Free flight over one lake of the lake pack (issue #5327).
 ///
@@ -77,6 +80,7 @@ class LakeTerrainView extends StatefulWidget {
     required this.markerBuilder,
     this.onFeatureTap,
     this.onStatus,
+    this.tilesLoading,
     this.homeRequests,
     this.flyRequests,
     this.paths = const [],
@@ -105,6 +109,10 @@ class LakeTerrainView extends StatefulWidget {
   /// See [LakeMarkerLayer.onFeatureTap].
   final ValueChanged<LakeMarker>? onFeatureTap;
   final ValueChanged<LakeViewStatus>? onStatus;
+
+  /// Set to whether tiles are on their way, every frame it changes; a host
+  /// shows it with a LakeTileActivity.
+  final ValueNotifier<bool>? tilesLoading;
 
   /// Each notification puts the camera back on its start pose.
   final Listenable? homeRequests;
@@ -158,6 +166,23 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
   CameraComponent? _cameraComponent;
   LakeViewStatus _status = LakeViewStatus.starting;
   Size _viewport = Size.zero;
+
+  /// Whether the scene is drawn on every display frame. Off while nothing
+  /// in it changes (see [FrameDemand]); it then keeps its last picture, and
+  /// [_wake] starts it again.
+  bool _drawing = true;
+  final FrameDemand _demand = FrameDemand();
+
+  /// Where the camera stood in the last frame.
+  (vm.Vector3, vm.Vector3)? _lastPose;
+
+  /// Wakes a resting view when tiles it could not fetch are due again.
+  Timer? _retry;
+
+  /// The shortest rest before such a retry. Out of reach, a view's many
+  /// tiles come due one shortly after the other: woken for each, it would
+  /// hardly rest at all.
+  static const Duration _shortestRest = Duration(seconds: 8);
 
   /// Shape of the view the start pose was made for.
   double _startAspect = 1;
@@ -213,6 +238,28 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
     );
   }
 
+  /// Draws every frame again, until nothing has changed for a while.
+  void _wake() {
+    _demand.wake();
+    if (_drawing || !mounted) return;
+    setState(_resume);
+  }
+
+  void _resume() {
+    _retry?.cancel();
+    _demand.wake();
+    _drawing = true;
+  }
+
+  /// Stops drawing until something changes.
+  void _rest(TerrainStreamer terrain) {
+    setState(() => _drawing = false);
+    final due = terrain.nextRetry;
+    if (due == null) return;
+    final wait = due.difference(DateTime.now());
+    _retry = Timer(wait < _shortestRest ? _shortestRest : wait, _wake);
+  }
+
   void _goHome() => _camera?.flyHome();
 
   void _fly() {
@@ -253,7 +300,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
       focus: widget.focus,
       exaggeration: widget.exaggeration,
     );
-    _camera = camera;
+    _camera = camera..onInput = _wake;
     _applyControls();
     // Driven by _onTick, not by the scene, which would move it only after
     // the tiles and the markers of the frame were placed.
@@ -338,6 +385,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
     _terrain
       ?..selector.maxLive = _budget.value
       ..releaseKept();
+    _wake();
   }
 
   void _setStatus(LakeViewStatus status) {
@@ -349,6 +397,9 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
   @override
   void didUpdateWidget(LakeTerrainView old) {
     super.didUpdateWidget(old);
+    // Whatever changed (a playback's position, the look, the paths) shows
+    // only once a frame applied it. The build that follows starts drawing.
+    _resume();
     _applyControls();
     if (!identical(old.markers, widget.markers)) _placeMarkers();
     _terrain
@@ -371,6 +422,8 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _retry?.cancel();
+    _camera?.onInput = null;
     _available.stop();
     widget.homeRequests?.removeListener(_goHome);
     widget.flyRequests?.removeListener(_fly);
@@ -400,6 +453,10 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
     t.applyReady();
     // The update may have changed which tiles are drawn.
     camera.constrain();
+    final tilesLoading = widget.tilesLoading;
+    if (tilesLoading != null && tilesLoading.value != t.busy) {
+      tilesLoading.value = t.busy;
+    }
     final cameraComponent = _cameraComponent;
     if (cameraComponent != null) {
       _paths?.update(cameraComponent.toCamera(), _viewport);
@@ -408,20 +465,25 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
       switch (t.firstView) {
         case FirstViewState.drawn:
           _setStatus(LakeViewStatus.ready);
+        case FirstViewState.empty:
+          _setStatus(LakeViewStatus.empty);
         case FirstViewState.stalled:
           _setStatus(LakeViewStatus.failed);
         case FirstViewState.loading:
           break;
       }
     }
-    if (_budget.frame(
+    final pose = (camera.position, camera.forward);
+    final moved = pose != _lastPose || camera.flying;
+    _lastPose = pose;
+    final budgetChanged = _budget.frame(
       dt * 1000,
       rssBytes: ProcessInfo.currentRss,
       limiting: t.limiting,
+      moved: moved,
       availableBytes: _available.bytes,
-    )) {
-      t.selector.maxLive = _budget.value;
-    }
+    );
+    if (budgetChanged) t.selector.maxLive = _budget.value;
     if (!_markerPlacement.isEmpty) {
       final positions = LakeMarkerLayer.onScreen(
         _markerPlacement.project(camera.project, groundAt: t.groundAt),
@@ -431,6 +493,12 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
       if (!listEquals(positions, _markerPositions.value)) {
         _markerPositions.value = positions;
       }
+    }
+    if (!_demand.frame(
+      dt,
+      changed: moved || t.busy || budgetChanged || !_budget.judged,
+    )) {
+      _rest(t);
     }
   }
 
@@ -446,7 +514,10 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
     }
     return LayoutBuilder(
       builder: (context, constraints) {
-        _viewport = constraints.biggest;
+        if (constraints.biggest != _viewport) {
+          _viewport = constraints.biggest;
+          _resume(); // a turned or resized view fits its start pose anew
+        }
         // The markers inside the input: the wheel, a drag or a pinch that
         // starts on one still moves the camera, and a tap opens the site.
         return LakePointerInput(
@@ -455,7 +526,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
           child: Stack(
             fit: StackFit.expand,
             children: [
-              SceneView(scene, onTick: _onTick),
+              SceneView(scene, autoTick: _drawing, onTick: _onTick),
               if (widget.markers.isNotEmpty)
                 LakeMarkerLayer(
                   markers: widget.markers,

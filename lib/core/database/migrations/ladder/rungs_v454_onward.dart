@@ -78,7 +78,7 @@ extension RungsFromV454 on AppDatabase {
     // v465 (issue #6053): the device-local open_check table, what launch
     // remembers about the last full check. Never synced; re-asserted in
     // beforeOpen. The floor does not move. Numbered 465: open #6014, #6043,
-    // #6045 and #6048 claim 463 and #6018 464.
+    // #6045 and #6048 were still queued when main took this rung.
     if (from < 465) await _assertOpenCheckSchema();
     if (from < 465) await reportProgress();
 
@@ -144,5 +144,87 @@ extension RungsFromV454 on AppDatabase {
     // database past a rung never runs it.
     if (from < 533) await _assertTransmitterRentalCylindersColumn();
     if (from < 533) await reportProgress();
+
+    // v540 (issue #5692): species.is_group, whether an entry stands for a
+    // kind of animal rather than one species. Not null, default false, no
+    // backfill, re-asserted in beforeOpen. The floor moves to 540: an older
+    // reader would drop the flag and later publish it as false. Numbered
+    // 540: main is at 533, and open PRs it has passed took lower numbers.
+    if (from < 540) await _assertSpeciesGroupColumn();
+    if (from < 540) await reportProgress();
+
+    // v570 (issue #4667): dive_centers.opening_hours, when a center is open.
+    // Nullable, no backfill, re-asserted in beforeOpen. The floor does not
+    // move. Renumbered from 474 as main passed it.
+    if (from < 570) await _assertDiveCenterOpeningHoursColumn();
+    if (from < 570) await reportProgress();
+
+    // v590 (issue #5661): dive_centers.affiliation_numbers, the number each
+    // agency gives a center. Nullable, no backfill, re-asserted in
+    // beforeOpen. The floor moves to 590: an older reader would drop the
+    // numbers and later publish them as null. Renumbered from 550 when #6087
+    // passed it.
+    if (from < 590) await _assertAffiliationNumbersColumn();
+    if (from < 590) await reportProgress();
+
+    // v610 (issue #5728): course_instructors, everyone who taught a course.
+    // A new synced table, seeded with each course's single instructor under
+    // a deterministic id (courseInstructorLegacyId), so every device makes
+    // the same row. The schema is re-asserted in beforeOpen; the seed runs
+    // here only. The floor does not move. Renumbered from 476, 478, 540 and
+    // then 580 as main passed them: a database past a rung never runs it.
+    // Numbered 610: main holds 590, and an open PR claims 600.
+    if (from < 610) {
+      await _assertCourseInstructorSchema();
+      await _seedCourseInstructorsFromLegacy();
+    }
+    if (from < 610) await reportProgress();
+
+    // v620 (issue #5504): chart_presets, a diver's named dive profile chart
+    // presets. A new synced table, re-asserted in beforeOpen. The floor
+    // does not move. Renumbered from 477, 494, 560 and then 600 as main
+    // passed them.
+    if (from < 620) await _assertChartPresetSchema();
+    if (from < 620) await reportProgress();
+
+    // v640 (issue #5677): a course may be planned before its start date is
+    // known. Existing dates are kept; the nullable column is re-asserted in
+    // beforeOpen. The floor moves to 640: an older reader still requires the
+    // date. Renumbered from 541 as main passed it.
+    if (from < 640) await _assertUndatedCoursesSchema();
+    if (from < 640) await reportProgress();
+
+    // v650 (issue #5660): dive_centers.whatsapp, a center's WhatsApp number.
+    // Nullable, no backfill, re-asserted in beforeOpen. The floor moves to
+    // 650: an older reader would drop the number and later publish it as
+    // null. Numbered 650: main is at 640, and open #5975 claims 630.
+    if (from < 650) await _assertDiveCenterWhatsappColumn();
+    if (from < 650) await reportProgress();
+
+    // v670 (issue #5923): diver_settings.ccr_ascent_setpoint_stages and
+    // dive_plans.ascent_setpoint_stages, the setpoints a CCR ascent rises
+    // to, as JSON. Nullable, no backfill, re-asserted in beforeOpen. The
+    // floor does not move. Renumbered from 464 as main passed it: a database
+    // past a rung never runs it.
+    if (from < 670) await _assertCcrAscentSetpointStageColumns();
+    if (from < 670) await reportProgress();
+
+    // v690 (issue #6093): dive_tanks.fill_card_id and fill_card_fills, the
+    // prepaid fill card a tank was filled from and how many fills it took.
+    // Nullable, no backfill, re-asserted in beforeOpen. The floor moves to
+    // 690: an older reader would drop the link and later publish it as
+    // null. Numbered 690: main holds 670, and open #6045 claims 680.
+    if (from < 690) await _assertFillCardLinkSchema();
+    if (from < 690) await reportProgress();
+
+    // v700 (issue #5967): diver_settings.auto_assign_site_on_download and
+    // use_phone_location_for_site, whether a dive computer download links
+    // each new dive to the nearest own site and may use the phone's
+    // position for it. Both defaulted on, no backfill; re-asserted in
+    // beforeOpen. The floor does not move. Renumbered from 461, 496, 551,
+    // 630 and then 670 as main passed them: a database past a rung never
+    // runs it.
+    if (from < 700) await _assertAutoSiteAssignmentColumns();
+    if (from < 700) await reportProgress();
   }
 }

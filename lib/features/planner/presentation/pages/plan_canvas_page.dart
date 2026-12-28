@@ -7,6 +7,7 @@ import 'package:submersion/core/router/pushed_back_button.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/share_anchor.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
@@ -61,6 +62,7 @@ import 'package:submersion/features/planner/presentation/widgets/saved_plans_she
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/core/utils/log_failure.dart';
 import 'package:submersion/shared/haptics/app_haptics.dart';
+import 'package:submersion/shared/widgets/logbook_menu.dart';
 
 part 'plan_canvas_layouts.dart';
 part 'plan_canvas_log_flows.dart';
@@ -350,11 +352,12 @@ class _PlanCanvasPageState extends ConsumerState<PlanCanvasPage>
             ],
           ),
           actions: [
-            IconButton(
-              icon: Icon(isDirty ? Icons.save : Icons.save_outlined),
-              tooltip: context.l10n.divePlanner_action_savePlan,
-              onPressed: isDirty ? _savePlan : null,
-            ),
+            if (offersLogbookChanges)
+              IconButton(
+                icon: Icon(isDirty ? Icons.save : Icons.save_outlined),
+                tooltip: context.l10n.divePlanner_action_savePlan,
+                onPressed: isDirty ? _savePlan : null,
+              ),
             // A Builder so the share anchor resolves to the overflow button
             // rather than the whole app bar: it contributes no render object, so
             // findRenderObject descends to the PopupMenuButton below it. The
@@ -366,70 +369,80 @@ class _PlanCanvasPageState extends ConsumerState<PlanCanvasPage>
                 tooltip: context.l10n.divePlanner_action_moreOptions,
                 onSelected: (value) =>
                     _onMenu(value, shareAnchorFrom(menuContext)),
-                itemBuilder: (context) => [
-                  _menuItem(
-                    'quickPlan',
-                    Icons.auto_awesome,
-                    context.l10n.divePlanner_action_quickPlan,
-                    enabled: !locked,
-                  ),
-                  _menuItem(
-                    'saved',
-                    Icons.folder_open,
-                    context.l10n.plannerCanvas_saved_title,
-                  ),
-                  _menuItem(
-                    'follow',
-                    Icons.history,
-                    context.l10n.plannerCanvas_follow_title,
-                    enabled: followAllowed,
-                    tooltip: followAllowed
-                        ? null
-                        : context.l10n.plannerSeries_followUnavailableInReplan,
-                  ),
-                  _menuItem(
-                    'settings',
-                    Icons.tune,
-                    context.l10n.divePlanner_label_planSettings,
-                  ),
-                  // A single plan whose dive has been dived has nothing to
-                  // write: its plan is locked, and Duplicate in Saved plans
-                  // gives an editable copy. A series still writes its other
-                  // dives.
-                  if (isSeries || !locked)
+                itemBuilder: (context) => logbookMenuEntries(
+                  [
                     _menuItem(
-                      'convert',
-                      Icons.scuba_diving,
-                      _PlanCanvasLogFlows._plannedDivesLabel(
-                        context.l10n,
-                        exist: logState.entriesExist,
-                        isSeries: isSeries,
-                      ),
-                      // Nothing to write while the log matches the plan.
-                      enabled: logState.outOfDate,
+                      'quickPlan',
+                      Icons.auto_awesome,
+                      context.l10n.divePlanner_action_quickPlan,
+                      enabled: !locked,
                     ),
-                  ..._linkMenuItems(context),
-                  _menuItem(
-                    'slate',
-                    Icons.picture_as_pdf,
-                    context.l10n.plannerCanvas_slate_menu,
-                    // The slate prints the computed schedule, and a plan with
-                    // no segments has none: it would be a header over empty
-                    // tables (#3795).
-                    enabled: planState.segments.isNotEmpty,
-                  ),
-                  _menuItem(
-                    'share',
-                    Icons.upload_file,
-                    context.l10n.plannerCanvas_share_menu,
-                  ),
-                  _menuItem(
-                    'reset',
-                    Icons.refresh,
-                    context.l10n.divePlanner_action_resetPlan,
-                  ),
-                  if (canDelete) _deleteMenuItem(context),
-                ],
+                    _menuItem(
+                      'saved',
+                      Icons.folder_open,
+                      context.l10n.plannerCanvas_saved_title,
+                    ),
+                    _menuItem(
+                      'follow',
+                      Icons.history,
+                      context.l10n.plannerCanvas_follow_title,
+                      enabled: followAllowed,
+                      tooltip: followAllowed
+                          ? null
+                          : context
+                                .l10n
+                                .plannerSeries_followUnavailableInReplan,
+                    ),
+                    _menuItem(
+                      'settings',
+                      Icons.tune,
+                      context.l10n.divePlanner_label_planSettings,
+                    ),
+                    // A single plan whose dive has been dived has nothing to
+                    // write: its plan is locked, and Duplicate in Saved plans
+                    // gives an editable copy. A series still writes its other
+                    // dives.
+                    if (isSeries || !locked)
+                      _menuItem(
+                        'convert',
+                        Icons.scuba_diving,
+                        _PlanCanvasLogFlows._plannedDivesLabel(
+                          context.l10n,
+                          exist: logState.entriesExist,
+                          isSeries: isSeries,
+                        ),
+                        // Nothing to write while the log matches the plan.
+                        enabled: logState.outOfDate,
+                      ),
+                    ..._linkMenuItems(context),
+                    _menuItem(
+                      'slate',
+                      Icons.picture_as_pdf,
+                      context.l10n.plannerCanvas_slate_menu,
+                      // The slate prints the computed schedule, and a plan with
+                      // no segments has none: it would be a header over empty
+                      // tables (#3795).
+                      enabled: planState.segments.isNotEmpty,
+                    ),
+                    _menuItem(
+                      'share',
+                      Icons.upload_file,
+                      context.l10n.plannerCanvas_share_menu,
+                    ),
+                    _menuItem(
+                      'reset',
+                      Icons.refresh,
+                      context.l10n.divePlanner_action_resetPlan,
+                    ),
+                    if (canDelete) _deleteMenuItem(context),
+                  ],
+                  changing: const {
+                    'convert',
+                    'linkDive',
+                    'unlinkDive',
+                    'delete',
+                  },
+                ),
               ),
             ),
           ],

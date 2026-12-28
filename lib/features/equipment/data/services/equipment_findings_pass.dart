@@ -97,7 +97,7 @@ class EquipmentFindingsPass {
   /// the diver's to maintain, so no rule is run over it.
   Future<List<EquipmentItem>> activeItems({String? diverId}) async => [
     for (final item in await _equipment.getActiveEquipment(diverId: diverId))
-      if (!item.isRental) item,
+      if (!item.isRental && !item.isFillCard) item,
   ];
 
   /// The items named by [ids] that still exist, for a pass over just
@@ -116,7 +116,7 @@ class EquipmentFindingsPass {
       for (final id in ids)
         if (visible == null || visible.contains(id))
           if (await _equipment.getEquipmentById(id) case final item?
-              when !item.isRental)
+              when !item.isRental && !item.isFillCard)
             item,
     ];
   }

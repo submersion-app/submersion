@@ -205,43 +205,6 @@ void main() {
     });
   });
 
-  group('hasSameCellsAs', () {
-    test('holds across width, row height and shapes', () {
-      final table = _table(_twoSections);
-
-      expect(
-        table.hasSameCellsAs(
-          _table(_twoSections, paneWidth: 500, targetHeight: 90),
-        ),
-        isTrue,
-      );
-      expect(
-        table.hasSameCellsAs(
-          _table(const [
-            JustifiedSection(headerExtents: [40], ratios: [1, 1, 1, 1, 1, 1]),
-            JustifiedSection(headerExtents: [48, 30], ratios: _three),
-          ]),
-        ),
-        isTrue,
-      );
-    });
-
-    test('fails when the cells differ', () {
-      final table = _table(_twoSections);
-
-      expect(
-        table.hasSameCellsAs(
-          _table(const [
-            JustifiedSection(headerExtents: [40], ratios: [..._six, 1]),
-            JustifiedSection(headerExtents: [48, 30], ratios: _three),
-          ]),
-        ),
-        isFalse,
-      );
-      expect(table.hasSameCellsAs(_table(_twoSections.sublist(0, 1))), isFalse);
-    });
-  });
-
   group('sharesCellsThrough', () {
     test('holds up to a cell when only later groups grew', () {
       final table = _table(_twoSections);

@@ -9,6 +9,7 @@ import 'package:submersion/features/media/data/repositories/media_repository.dar
 import 'package:submersion/features/media/data/resolvers/media_store_resolver.dart';
 import 'package:submersion/features/media_store/data/media_cache_store.dart';
 import 'package:submersion/core/services/media_store/media_object_store.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/features/media/data/services/media_source_resolver_registry.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
@@ -21,6 +22,7 @@ import 'package:submersion/features/media/presentation/providers/media_resolver_
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../../../helpers/global_test_defaults.dart';
 import '../support/capturing_media_repository.dart';
 
 /// A 1x1 transparent PNG, so Image.memory has something it can decode.
@@ -324,6 +326,22 @@ void main() {
     await _pump(
       tester,
       data: const UnavailableData(kind: UnavailableKind.notFound),
+      repository: repository,
+      isOrphaned: true,
+    );
+
+    expect(repository.writes, isEmpty);
+  });
+
+  testWidgets('a view-only browser writes down nothing it finds (issue '
+      '#4165)', (tester) async {
+    ViewOnlyMode.instance.debugActive = true;
+    addTearDown(applyGlobalTestDefaults);
+    final repository = CapturingMediaRepository();
+
+    await _pump(
+      tester,
+      data: BytesData(bytes: _png, servedFrom: ServedFrom.platformGallery),
       repository: repository,
       isOrphaned: true,
     );

@@ -14,6 +14,7 @@ import 'package:submersion/features/settings/data/repositories/dive_incidents_sh
 import 'package:submersion/features/settings/data/repositories/list_arrangement_columns.dart';
 import 'package:submersion/features/settings/data/repositories/profile_metric_color_columns.dart';
 import 'package:submersion/core/built_ins/hidden_built_ins_codec.dart';
+import 'package:submersion/core/deco/entities/setpoint_stage.dart';
 import 'package:submersion/core/constants/place_name_language.dart';
 import 'package:submersion/features/safety/domain/services/no_fly_service.dart';
 import 'package:uuid/uuid.dart';
@@ -452,6 +453,9 @@ class DiverSettingsRepository {
                 ccrSetpointLow: Value(s.ccrSetpointLow),
                 ccrSetpointHigh: Value(s.ccrSetpointHigh),
                 ccrSetpointSwitchDepth: Value(s.ccrSetpointSwitchDepth),
+                ccrAscentSetpointStages: Value(
+                  _ascentStagesColumn(s.ccrAscentSetpointStages),
+                ),
                 ccrDiluentModPpO2: Value(s.ccrDiluentModPpO2),
                 cnsWarningThreshold: Value(s.cnsWarningThreshold),
                 ascentRateWarning: Value(s.ascentRateWarning),
@@ -523,6 +527,8 @@ class DiverSettingsRepository {
                 mapSeamarks: Value(s.mapSeamarks),
                 mapNoaaCharts: Value(s.mapNoaaCharts),
                 siteMatchSensitivity: Value(s.siteMatchSensitivity.name),
+                autoAssignSiteOnDownload: Value(s.autoAssignSiteOnDownload),
+                usePhoneLocationForSite: Value(s.usePhoneLocationForSite),
                 trimTankPressureAtSurfacing: Value(
                   s.trimTankPressureAtSurfacing,
                 ),
@@ -985,6 +991,9 @@ class DiverSettingsRepository {
       ccrSetpointLow: Value(settings.ccrSetpointLow),
       ccrSetpointHigh: Value(settings.ccrSetpointHigh),
       ccrSetpointSwitchDepth: Value(settings.ccrSetpointSwitchDepth),
+      ccrAscentSetpointStages: Value(
+        _ascentStagesColumn(settings.ccrAscentSetpointStages),
+      ),
       ccrDiluentModPpO2: Value(settings.ccrDiluentModPpO2),
       cnsWarningThreshold: Value(settings.cnsWarningThreshold),
       ascentRateWarning: Value(settings.ascentRateWarning),
@@ -1056,6 +1065,8 @@ class DiverSettingsRepository {
       mapSeamarks: Value(settings.mapSeamarks),
       mapNoaaCharts: Value(settings.mapNoaaCharts),
       siteMatchSensitivity: Value(settings.siteMatchSensitivity.name),
+      autoAssignSiteOnDownload: Value(settings.autoAssignSiteOnDownload),
+      usePhoneLocationForSite: Value(settings.usePhoneLocationForSite),
       trimTankPressureAtSurfacing: Value(settings.trimTankPressureAtSurfacing),
       cardColorGradientPreset: Value(settings.cardColorGradientPreset),
       cardColorGradientStart: Value(settings.cardColorGradientStart),
@@ -1336,6 +1347,8 @@ class DiverSettingsRepository {
       ccrSetpointLow: row.ccrSetpointLow,
       ccrSetpointHigh: row.ccrSetpointHigh,
       ccrSetpointSwitchDepth: row.ccrSetpointSwitchDepth,
+      ccrAscentSetpointStages:
+          SetpointStage.listFromJson(row.ccrAscentSetpointStages) ?? const [],
       ccrDiluentModPpO2: row.ccrDiluentModPpO2,
       cnsWarningThreshold: row.cnsWarningThreshold,
       ascentRateWarning: row.ascentRateWarning,
@@ -1414,6 +1427,8 @@ class DiverSettingsRepository {
       siteMatchSensitivity: SiteMatchSensitivity.fromName(
         row.siteMatchSensitivity,
       ),
+      autoAssignSiteOnDownload: row.autoAssignSiteOnDownload,
+      usePhoneLocationForSite: row.usePhoneLocationForSite,
       trimTankPressureAtSurfacing: row.trimTankPressureAtSurfacing,
       cardColorGradientPreset: row.cardColorGradientPreset,
       cardColorGradientStart: row.cardColorGradientStart,
@@ -1710,6 +1725,11 @@ class DiverSettingsRepository {
   }
 
   static String _formatReminderDays(List<int> days) => '[${days.join(', ')}]';
+
+  /// The diver's ascent setpoint stages as stored: null for none, so a
+  /// diver who never set any keeps the column a pre-v670 peer leaves.
+  static String? _ascentStagesColumn(List<SetpointStage> stages) =>
+      stages.isEmpty ? null : SetpointStage.listToJson(stages);
 
   static String _formatReminderTime(TimeOfDay time) =>
       '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';

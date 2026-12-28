@@ -36,6 +36,7 @@ void main() {
       status: EquipmentStatus.sold,
     ),
     item('wish', buddy: 'b1', status: EquipmentStatus.wanted),
+    item('rent', buddy: 'b1', status: EquipmentStatus.rental),
   ];
 
   // Issue #5838: a rental's seller is from before it was one.
@@ -65,11 +66,10 @@ void main() {
     ]);
   });
 
-  test('a wishlist item is not bought yet', () {
-    expect(
-      gearBoughtFrom(items, buddyId: 'b1').map((i) => i.id),
-      isNot(contains('wish')),
-    );
+  test('gear wanted or not owned was not bought', () {
+    final ids = gearBoughtFrom(items, buddyId: 'b1').map((i) => i.id);
+    expect(ids, isNot(contains('wish')));
+    expect(ids, isNot(contains('rent')));
   });
 
   test('a dive centre lists what was bought there', () {

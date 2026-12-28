@@ -15,6 +15,7 @@ import 'package:submersion_transcoder/submersion_transcoder.dart';
 
 import '../../../../helpers/global_test_defaults.dart';
 import '../../../../helpers/mock_file_picker_platform.dart';
+import '../../../../helpers/pump_until.dart';
 
 class _FakeSharePlatform extends SharePlatform {
   final List<ShareParams> calls = [];
@@ -350,15 +351,11 @@ void main() {
     List<String> saved() =>
         target.listSync().map((e) => p.basename(e.path)).toList()..sort();
 
-    /// Copying is real IO, so each slice of real time is followed by a pump
-    /// that delivers what completed in it.
+    /// Copying is real IO, which a loaded CI runner can hold up for seconds:
+    /// the wait ends as soon as [done] holds, and fails by name if it never
+    /// does.
     Future<void> settle(WidgetTester tester, bool Function() done) async {
-      for (var i = 0; i < 100 && !done(); i++) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 10)),
-        );
-        await tester.pump();
-      }
+      await pumpUntilRealAsync(tester, done, maxRounds: 1000);
       await tester.pumpAndSettle();
     }
 

@@ -104,6 +104,10 @@ dependencies:
   google_sign_in_platform_interface: ^3.1.0
   googleapis: ^16.0.0
   extension_google_sign_in_as_googleapis_auth: ^3.0.0
+  # Takes the place of google_sign_in_web, which contacts Google on every page
+  # load (issue #4168).
+  submersion_google_sign_in_web:
+    path: packages/submersion_google_sign_in_web
   googleapis_auth: ^2.0.0
 
   # Platform Integration

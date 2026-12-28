@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/species_id/domain/entities/species_review.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_review_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -16,7 +17,7 @@ class SpeciesReviewBanner extends ConsumerWidget {
     final count =
         ref.watch(speciesReviewCountProvider(const LogReviewScope())).value ??
         0;
-    if (count == 0) return const SizedBox.shrink();
+    if (count == 0 || !offersLogbookChanges) return const SizedBox.shrink();
     final scheme = Theme.of(context).colorScheme;
     return Material(
       color: scheme.secondaryContainer,

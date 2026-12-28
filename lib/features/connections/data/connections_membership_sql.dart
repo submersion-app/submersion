@@ -1,11 +1,13 @@
 import 'package:submersion/features/connections/domain/entities/connection_kind.dart';
+import 'package:submersion/features/marine_life/data/species_group_sql.dart';
 
 /// `(dive_id, entity_id)` rows for [kind]. Each fragment is a complete
 /// SELECT so it can be embedded as `JOIN (...) alias`.
 ///
 /// Column kinds (site, trip, center) read the link straight off
 /// `dives`; junction kinds read their many-to-many table. A nullable link
-/// column is filtered to NOT NULL, so no row has a NULL entity id.
+/// column is filtered to NOT NULL, so no row has a NULL entity id. A group
+/// of animals is no species, so it is no node either (issue #5692).
 // stats-scope-exempt: a bare membership fragment carries no aggregate; the
 // edge and node builders that embed it apply DiveStatsScope on `dives d`.
 String membershipSql(ConnectionKind kind) => switch (kind) {
@@ -23,7 +25,8 @@ String membershipSql(ConnectionKind kind) => switch (kind) {
   ConnectionKind.equipment =>
     'SELECT dive_id, equipment_id AS entity_id FROM dive_equipment',
   ConnectionKind.species =>
-    'SELECT dive_id, species_id AS entity_id FROM sightings',
+    'SELECT dive_id, species_id AS entity_id FROM sightings '
+        'WHERE ${notGroupSql('species_id')}',
   ConnectionKind.tag => 'SELECT dive_id, tag_id AS entity_id FROM dive_tags',
   ConnectionKind.diveType =>
     'SELECT dive_id, dive_type_id AS entity_id FROM dive_dive_types',

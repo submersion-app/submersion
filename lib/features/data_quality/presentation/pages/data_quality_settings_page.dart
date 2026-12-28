@@ -5,6 +5,7 @@ import 'package:submersion/features/data_quality/domain/detectors/quality_detect
 import 'package:submersion/features/data_quality/presentation/providers/quality_detector_toggles.dart';
 import 'package:submersion/features/data_quality/presentation/widgets/quality_finding_message.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/view_only_lock.dart';
 
 class DataQualitySettingsPage extends ConsumerWidget {
   const DataQualitySettingsPage({super.key});
@@ -19,21 +20,24 @@ class DataQualitySettingsPage extends ConsumerWidget {
       appBar: AppBar(title: Text(l10n.dataQuality_settings_title)),
       body: ListView(
         children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text(
-              l10n.dataQuality_settings_subtitle,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+          const ViewOnlySettingsNote(),
+          ...viewOnlyLocked([
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(
+                l10n.dataQuality_settings_subtitle,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
-          ),
-          for (final d in kQualityDetectors)
-            SwitchListTile(
-              title: Text(detectorTitle(l10n, d.id)),
-              value: !disabled.contains(d.id),
-              onChanged: (v) => notifier.setEnabled(d.id, v),
-            ),
+            for (final d in kQualityDetectors)
+              SwitchListTile(
+                title: Text(detectorTitle(l10n, d.id)),
+                value: !disabled.contains(d.id),
+                onChanged: (v) => notifier.setEnabled(d.id, v),
+              ),
+          ]),
         ],
       ),
     );

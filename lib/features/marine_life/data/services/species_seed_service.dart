@@ -29,6 +29,7 @@ class SpeciesSeedService {
         taxonomyClass: map['taxonomyClass'] as String?,
         description: map['description'] as String?,
         isBuiltIn: true,
+        isGroup: map['isGroup'] == true,
       );
     }).toList();
     final retired = data['retired'] is Map

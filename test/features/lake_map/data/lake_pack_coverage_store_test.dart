@@ -113,6 +113,33 @@ void main() {
     expect(kept.outlines.single.waterId, 'ch-see');
   });
 
+  test('the last answer is when it was saved, or confirmed since', () async {
+    expect(await store.answeredAt(), isNull, reason: 'nothing kept');
+    final before = DateTime.now().subtract(const Duration(seconds: 2));
+    await store.save(_release());
+    expect((await store.answeredAt())!.isAfter(before), isTrue);
+    final later = DateTime(2030, 5, 4, 3, 2, 1);
+    await store.confirm(later);
+    expect(await store.answeredAt(), later);
+    expect(await store.load(), isNotNull, reason: 'the copy is untouched');
+    await store.clear();
+    expect(await store.answeredAt(), isNull);
+  });
+
+  test('a release that names the kept outlines leaves the file', () async {
+    final release = _release();
+    await store.save(release);
+    await store.save(
+      LakePackRelease(
+        manifest: release.manifest,
+        outlines: release.outlines,
+        manifestSource: release.manifestSource,
+        outlinesSource: null,
+      ),
+    );
+    expect((await store.load())!.outlines, hasLength(1));
+  });
+
   test('a release without outlines reads back', () async {
     await store.save(_release(withOutlines: false));
     final kept = await store.load();

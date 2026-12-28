@@ -229,6 +229,8 @@
 	<string>Submersion saves the dives you choose to Apple Health as Underwater Diving workouts, with their depth, water temperature and heart rate.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Submersion accesses your photo library to attach images to dive logs.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>

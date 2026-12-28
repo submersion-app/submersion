@@ -44,10 +44,4 @@ void main() {
     ).writeAsStringSync('  deb  \n\n');
     expect(readerIn(tempDir).read(), LinuxInstallMethod.deb);
   });
-
-  test('a packaged install reports isPackaged, a tarball does not', () {
-    expect(LinuxInstallMethod.deb.isPackaged, isTrue);
-    expect(LinuxInstallMethod.rpm.isPackaged, isTrue);
-    expect(LinuxInstallMethod.tarball.isPackaged, isFalse);
-  });
 }

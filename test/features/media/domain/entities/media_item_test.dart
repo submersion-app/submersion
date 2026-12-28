@@ -325,21 +325,6 @@ void main() {
       },
     );
 
-    test('durationString formats seconds correctly', () {
-      final video30s = baseItem.copyWith(durationSeconds: 30);
-      expect(video30s.durationString, '0:30');
-
-      final video90s = baseItem.copyWith(durationSeconds: 90);
-      expect(video90s.durationString, '1:30');
-
-      final video3600s = baseItem.copyWith(durationSeconds: 3661);
-      expect(video3600s.durationString, '61:01');
-    });
-
-    test('durationString returns null when no duration', () {
-      expect(baseItem.durationString, isNull);
-    });
-
     test('equality works correctly', () {
       final item1 = MediaItem(
         id: 'media-1',

@@ -20,6 +20,8 @@ SpeciesRarity? rarityFor(
   required DateTime now,
   int? practiceBox,
 }) {
+  // A group of animals is no species to be new or mastered (issue #5692).
+  if (entry.species.isGroup) return null;
   final today = wallClock(now);
   if (today.difference(wallClock(entry.firstSeen)) <= kNewSpeciesWindow) {
     return SpeciesRarity.newSpecies;

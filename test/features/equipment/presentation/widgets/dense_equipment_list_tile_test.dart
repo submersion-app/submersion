@@ -368,4 +368,65 @@ void main() {
       expect(find.byKey(icon), findsNothing);
     });
   });
+
+  testWidgets('gear not owned shows no finding left on it (#3326)', (
+    tester,
+  ) async {
+    Future<Set<String>> texts(EquipmentStatus status) async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(
+        testApp(
+          overrides: [
+            conditionBadgeProvider.overrideWith(
+              (ref) async => {
+                'test-id': (
+                  severity: ConditionSeverity.significant,
+                  rule: ConditionRuleId.values.first,
+                ),
+              },
+            ),
+          ],
+          child: DenseEquipmentListTile(
+            item: _makeItem(status: status),
+            onTap: () {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return {
+        for (final t in tester.widgetList<Text>(find.byType(Text))) ?t.data,
+      };
+    }
+
+    final owned = await texts(EquipmentStatus.active);
+    final rental = await texts(EquipmentStatus.rental);
+    // The finding's label is the one text the two rows do not share.
+    expect(owned.difference(rental), hasLength(1));
+  });
+
+  testWidgets('gear not owned says so over a due part, kept or not (#3326)', (
+    tester,
+  ) async {
+    for (final isActive in [false, true]) {
+      final item = _makeItem(
+        status: EquipmentStatus.rental,
+      ).copyWith(isActive: isActive);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(
+        testApp(
+          overrides: [
+            equipmentRollupClockProvider.overrideWith(
+              (ref) async => {
+                item.id: _clock(item, ServiceClockSeverity.overdue),
+              },
+            ),
+          ],
+          locale: const Locale('en'),
+          child: DenseEquipmentListTile(item: item, onTap: () {}),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Not owned'), findsOneWidget, reason: '$isActive');
+    }
+  });
 }

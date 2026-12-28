@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
 
 import 'package:submersion/core/geography/country_code.dart';
+import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/providers/location_service_provider.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -11,6 +12,7 @@ import 'package:submersion/features/dive_sites/domain/services/site_suggestions.
 import 'package:submersion/features/dive_sites/presentation/editing/site_coordinate_rows.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_location_rules.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_plain_fields.dart';
+import 'package:submersion/features/dive_sites/presentation/editing/site_ssi_fill_button.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/place_name_replace_dialog.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_text_binding.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_types_rows.dart';
@@ -25,9 +27,9 @@ import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/field_text_binding.dart';
 
 /// The Location card's editor: the position, with Use my location, Pick
-/// from map and Look up from coordinates, the five place names, each
-/// keeping the form's rules (issue #4527, phase 2), and the site's types and
-/// the dive types it adds (issue #5693).
+/// from map, From SSI (issue #5659) and Look up from coordinates, the five
+/// place names, each keeping the form's rules (issue #4527, phase 2), and
+/// the site's types and the dive types it adds (issue #5693).
 class SiteLocationCardEditor extends ConsumerStatefulWidget {
   const SiteLocationCardEditor({
     super.key,
@@ -136,10 +138,20 @@ class _SiteLocationCardEditorState
     super.dispose();
   }
 
-  Future<double?> _elevation(GeoPoint point) => fetchSiteElevation(
-    ProviderScope.containerOf(context, listen: false),
-    point,
-  );
+  /// Where the elevation is asked. Kept from the start: a move's altitude is
+  /// looked up a second after the move, and the move may be one a sheet
+  /// handed back after this card had closed (From SSI), when the card has no
+  /// context left to find it by.
+  late final ProviderContainer _container;
+
+  @override
+  void initState() {
+    super.initState();
+    _container = ProviderScope.containerOf(context, listen: false);
+  }
+
+  Future<double?> _elevation(GeoPoint point) =>
+      fetchSiteElevation(_container, point);
 
   /// The diver moved the site: an empty altitude follows a second later.
   void _moved(GeoPoint point) =>
@@ -274,6 +286,10 @@ class _SiteLocationCardEditorState
     final l10n = context.l10n;
     final allSites = ref.watch(sitesProvider).value ?? const <DiveSite>[];
     final language = ref.watch(placeNameLanguageProvider);
+    // Not in a browser, which may not read SSI's pages.
+    final offersSsiFill = ref.watch(
+      deviceCapabilitiesProvider.select((device) => device.ssiSiteFill),
+    );
     // Only what depends on other values is rebuilt as they change: the
     // suggestion lists follow the country and region rows, and the lookup
     // follows the position.
@@ -331,6 +347,13 @@ class _SiteLocationCardEditorState
                     icon: const Icon(Icons.map, size: 16),
                     label: Text(l10n.diveSites_edit_gps_pickFromMap),
                   ),
+                  if (offersSsiFill)
+                    SiteSsiFillButton(
+                      session: _session,
+                      // As Pick from map: not on top of a position on its way.
+                      enabled: !_busy,
+                      onMoved: _moved,
+                    ),
                 ],
               ),
             ),

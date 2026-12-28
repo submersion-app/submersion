@@ -14,11 +14,14 @@ import 'package:submersion/features/lake_map/presentation/render/lake_terrain_vi
 LakeWater lakeWater({
   String id = 'ch-test',
   String name = 'Testsee',
+  String country = 'CH',
+  List<String> otherCountries = const [],
   String? shoreSourceId,
 }) => LakeWater(
   id: id,
   name: name,
-  country: 'CH',
+  country: country,
+  otherCountries: otherCountries,
   sourceId: 'bathy',
   shoreSourceId: shoreSourceId,
   bbox: const LakeBbox(west: 9.0, south: 47.0, east: 9.1, north: 47.1),

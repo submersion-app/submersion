@@ -17,9 +17,12 @@ class ManifestRekeyPlan {
 /// The item a manifest URL shows, independent of the entry key, or null
 /// when the URL does not name one.
 ///
-/// Only a Synology Photos share names its items: share and item id. The URL
+/// Only a Synology Photos share names its items: NAS and item id. The URL
 /// also carries the item's cache key, which changes whenever the file is
-/// rewritten (a corrected capture time does that), while the id stays.
+/// rewritten (a corrected capture time does that), while the id stays, and
+/// the album's share code. The code is left out: an item has the same id in
+/// every album of its NAS, and a row can show its photo through another
+/// album's URL (issue #5983), which must still match its own album's entry.
 ///
 /// Any other feed's URL is no identity. A feed without ids keys an entry on
 /// URL and capture time, so a new key at the same URL is a corrected time
@@ -33,7 +36,7 @@ String? manifestItemIdentity(String url) {
   if (uri == null) return null;
   final id = SynologyShareLink.itemIdOf(uri);
   final link = id == null ? null : SynologyShareLink.tryParseApiUri(uri);
-  return link == null ? null : 'synology|${link.key}|$id';
+  return link == null ? null : 'synology|${link.nasKey}|$id';
 }
 
 /// The items [entries] name, as [manifestItemIdentity] gives them.
