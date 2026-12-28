@@ -59666,6 +59666,19 @@ class AppLocalizationsIt extends AppLocalizations {
   String get columnConfig_slot_stat2 => 'Statistica 2';
 
   @override
+  String get columnConfig_slot_stat3 => 'Statistica 3 (facoltativa)';
+
+  @override
+  String get columnConfig_slot_stat4 => 'Statistica 4 (facoltativa)';
+
+  @override
+  String get columnConfig_slot_empty => 'Vuoto';
+
+  @override
+  String get columnConfig_optionalStats_description =>
+      'Le statistiche facoltative compaiono solo se l\'elenco è abbastanza largo, la 4 per ultima. L\'altezza delle righe non cambia.';
+
+  @override
   String get columnConfig_slot_subtitle => 'Sottotitolo';
 
   @override

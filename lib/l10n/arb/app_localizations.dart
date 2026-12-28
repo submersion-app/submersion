@@ -93358,6 +93358,30 @@ abstract class AppLocalizations {
   /// **'Stat 2'**
   String get columnConfig_slot_stat2;
 
+  /// No description provided for @columnConfig_slot_stat3.
+  ///
+  /// In en, this message translates to:
+  /// **'Stat 3 (optional)'**
+  String get columnConfig_slot_stat3;
+
+  /// No description provided for @columnConfig_slot_stat4.
+  ///
+  /// In en, this message translates to:
+  /// **'Stat 4 (optional)'**
+  String get columnConfig_slot_stat4;
+
+  /// No description provided for @columnConfig_slot_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty'**
+  String get columnConfig_slot_empty;
+
+  /// No description provided for @columnConfig_optionalStats_description.
+  ///
+  /// In en, this message translates to:
+  /// **'The optional stats appear only where the list is wide enough, stat 4 last. The rows keep their height.'**
+  String get columnConfig_optionalStats_description;
+
   /// No description provided for @columnConfig_slot_subtitle.
   ///
   /// In en, this message translates to:

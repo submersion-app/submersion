@@ -255,6 +255,30 @@ void main() {
   });
 
   group('CardViewConfig', () {
+    test('an optional compact slot survives JSON, a missing one is empty', () {
+      final config = CardViewConfig.defaultCompact();
+      expect(
+        CardViewConfig.fromJson(
+          config.toJson(),
+        ).fieldOf(CardViewConfig.stat3SlotId),
+        isNull,
+      );
+
+      final filled = config.copyWith(
+        slots: [
+          ...config.slots,
+          const CardSlotConfig(
+            slotId: CardViewConfig.stat3SlotId,
+            field: DiveField.rmv,
+          ),
+        ],
+      );
+      final restored = CardViewConfig.fromJson(filled.toJson());
+      expect(restored, filled);
+      expect(restored.fieldOf(CardViewConfig.stat3SlotId), DiveField.rmv);
+      expect(restored.fieldOf(CardViewConfig.stat4SlotId), isNull);
+    });
+
     test('defaultCompactConfig has 4 slots', () {
       final config = CardViewConfig.defaultCompact();
       expect(config.slots.length, equals(4));

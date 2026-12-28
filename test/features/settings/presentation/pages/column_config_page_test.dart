@@ -684,6 +684,39 @@ void main() {
       expect(find.text('SLOT ASSIGNMENTS'), findsOneWidget);
     });
 
+    testWidgets('compact mode offers two optional stats, empty at first', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_buildColumnConfigPage());
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Table').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Compact').last);
+      await tester.pumpAndSettle();
+
+      final stat4 = find.byKey(const ValueKey('compact-optional-stat4'));
+      await tester.scrollUntilVisible(
+        find.textContaining('only where the list is wide enough'),
+        100,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(find.text('Stat 3 (optional)'), findsOneWidget);
+      expect(find.text('Stat 4 (optional)'), findsOneWidget);
+      DropdownButton<DiveField?> dropdown() =>
+          tester.widget<DropdownButton<DiveField?>>(stat4);
+      expect(dropdown().value, isNull);
+
+      dropdown().onChanged!(DiveField.rmv);
+      await tester.pumpAndSettle();
+      expect(dropdown().value, DiveField.rmv);
+
+      dropdown().onChanged!(null);
+      await tester.pumpAndSettle();
+      expect(dropdown().value, isNull);
+      // The save the last change scheduled.
+      await tester.pump(const Duration(seconds: 1));
+    });
+
     testWidgets('compact mode shows Reset to Default button', (tester) async {
       await tester.pumpWidget(_buildColumnConfigPage());
       await tester.pump();

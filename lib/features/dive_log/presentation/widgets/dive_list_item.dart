@@ -142,7 +142,8 @@ class DiveListItem extends ConsumerWidget {
 
     switch (viewMode) {
       case ListViewMode.compact:
-        final slots = ref.watch(compactCardConfigProvider).slots;
+        final config = ref.watch(compactCardConfigProvider);
+        final slots = config.slots;
         final cardDive = _withSurfaceInterval(ref, [
           for (final slot in slots) slot.field,
         ]);
@@ -169,6 +170,8 @@ class DiveListItem extends ConsumerWidget {
           dateField: _slotField(slots, 'date', DiveField.dateTime),
           stat1Field: _slotField(slots, 'stat1', DiveField.maxDepth),
           stat2Field: _slotField(slots, 'stat2', DiveField.runtime),
+          stat3Field: config.fieldOf(CardViewConfig.stat3SlotId),
+          stat4Field: config.fieldOf(CardViewConfig.stat4SlotId),
           diveTypeLabelResolver: diveTypeLabelResolver,
           diveTypeShortLabelResolver: diveTypeShortLabelResolver,
           diveTypeListVisibilityPredicate: diveTypeListVisibilityPredicate,

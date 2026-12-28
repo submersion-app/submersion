@@ -58781,6 +58781,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get columnConfig_slot_stat2 => 'Stat 2';
 
   @override
+  String get columnConfig_slot_stat3 => 'Stat 3 (optional)';
+
+  @override
+  String get columnConfig_slot_stat4 => 'Stat 4 (optional)';
+
+  @override
+  String get columnConfig_slot_empty => 'Empty';
+
+  @override
+  String get columnConfig_optionalStats_description =>
+      'The optional stats appear only where the list is wide enough, stat 4 last. The rows keep their height.';
+
+  @override
   String get columnConfig_slot_subtitle => 'Subtitle';
 
   @override

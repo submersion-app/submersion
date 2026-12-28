@@ -59628,6 +59628,19 @@ class AppLocalizationsPt extends AppLocalizations {
   String get columnConfig_slot_stat2 => 'Estatística 2';
 
   @override
+  String get columnConfig_slot_stat3 => 'Estatística 3 (opcional)';
+
+  @override
+  String get columnConfig_slot_stat4 => 'Estatística 4 (opcional)';
+
+  @override
+  String get columnConfig_slot_empty => 'Vazio';
+
+  @override
+  String get columnConfig_optionalStats_description =>
+      'As estatísticas opcionais só aparecem quando a lista é larga o suficiente, a 4 por último. A altura das linhas não muda.';
+
+  @override
   String get columnConfig_slot_subtitle => 'Subtítulo';
 
   @override

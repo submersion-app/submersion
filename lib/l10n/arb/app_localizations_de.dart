@@ -59518,6 +59518,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get columnConfig_slot_stat2 => 'Kennzahl 2';
 
   @override
+  String get columnConfig_slot_stat3 => 'Kennzahl 3 (optional)';
+
+  @override
+  String get columnConfig_slot_stat4 => 'Kennzahl 4 (optional)';
+
+  @override
+  String get columnConfig_slot_empty => 'Leer';
+
+  @override
+  String get columnConfig_optionalStats_description =>
+      'Die optionalen Kennzahlen erscheinen nur, wenn die Liste breit genug ist, Kennzahl 4 zuletzt. Die Zeilenhöhe bleibt gleich.';
+
+  @override
   String get columnConfig_slot_subtitle => 'Untertitel';
 
   @override

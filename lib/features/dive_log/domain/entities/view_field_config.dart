@@ -172,6 +172,21 @@ class CardViewConfig extends Equatable {
     this.showTags = true,
   });
 
+  /// The compact view's third and fourth stat (issue #6240). Optional: an
+  /// empty one is simply missing from [slots], as in every layout saved
+  /// before they existed.
+  static const String stat3SlotId = 'stat3';
+  static const String stat4SlotId = 'stat4';
+  static const List<String> optionalSlotIds = [stat3SlotId, stat4SlotId];
+
+  /// The field in [slotId], or null when the slot is empty.
+  DiveField? fieldOf(String slotId) {
+    for (final slot in slots) {
+      if (slot.slotId == slotId) return slot.field;
+    }
+    return null;
+  }
+
   /// Default configuration for the compact card view with 4 named slots.
   factory CardViewConfig.defaultCompact() {
     return const CardViewConfig(

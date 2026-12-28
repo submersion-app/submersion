@@ -238,6 +238,19 @@ class CardViewConfigNotifier extends StateNotifier<domain.CardViewConfig> {
     _save();
   }
 
+  /// Put [field] in the optional slot [slotId], or empty it with null.
+  void setOptionalSlot(String slotId, DiveField? field) {
+    assert(domain.CardViewConfig.optionalSlotIds.contains(slotId));
+    state = state.copyWith(
+      slots: [
+        for (final slot in state.slots)
+          if (slot.slotId != slotId) slot,
+        if (field != null) domain.CardSlotConfig(slotId: slotId, field: field),
+      ],
+    );
+    _save();
+  }
+
   /// Replace the extra fields list entirely.
   void setExtraFields(List<DiveField> fields) {
     state = state.copyWith(extraFields: List.unmodifiable(fields));
