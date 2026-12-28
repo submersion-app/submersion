@@ -224,7 +224,9 @@ in the equipment browser. A lake opens its lake map as a full page.
 
 **States.**
 
-- Catalogue still importing on first launch: a loading message in the list.
+- Catalogue still importing on first launch: a spinner in place of the
+  list, and the section chips without their counts. (Changed while
+  building: a spinner, not a message.)
 - Lakes in a build without the lake map (`lakeMapOfferedProvider` false, the
   web included): no "Lakes" chip, and `section=lakes` shows dive sites.
 - Lakes on a device that has the lake map but cannot draw it
@@ -237,20 +239,33 @@ in the equipment browser. A lake opens its lake map as a full page.
   pending, retry and "no lake data" messages. Offline with downloaded lakes,
   it lists those (`lakeScreenManifestProvider` already falls back to them).
 - An unknown `country` or `region` in the address: the level above it.
+- A window too short for a level's field and chips (a phone held sideways
+  with the keyboard up, large text): the level keeps a least height, which
+  grows with the diver's text size, and scrolls as a whole. A note in place
+  of a list (loading, could not be loaded, nothing matches) scrolls when it
+  is taller than its room. (Added in review.)
 
 ### New catalogue reads
 
-`SiteCatalogue` gains reads for browsing, each by `CatalogueKind`:
+The reads for browsing are in an interface of their own,
+`SiteCatalogueBrowse`, beside `SiteCatalogue`, each by `CatalogueKind`:
 
 - the countries of a kind with record counts;
 - the regions of a country with counts, with the no-region count apart;
-- a page of records of a country, or of one region, or of the no-region
-  group, optionally narrowed by search words, by name;
-- the total count of a kind;
-- `search` gains an optional kind, so each results group has its own cap.
+- the records of a country, or of one region, or of the no-region group,
+  optionally narrowed by search words, by name. The whole list is read,
+  with only the columns a row shows, and its rows are built as they scroll
+  into view;
+- the total count of a kind.
+
+`SiteCatalogue.search` gains an optional kind, so each results group has
+its own cap.
 
 Like the existing reads they never throw; an unloaded catalogue answers as
 empty.
+
+(Changed while building: the first draft put these reads on `SiteCatalogue`
+itself and read the records a page at a time.)
 
 ### Ways in
 
@@ -304,6 +319,10 @@ with the folding lists, and so do strings that no longer have a user.
 | `lakeMap_action_open`, `lakeMap_lakes_title`, `lakeMap_action_openFull` | | removed with their widgets |
 
 The same change in all 12 languages; the string descriptions lose "3D" too.
+In German the lake map is the "Seenkarte", not the "Seekarte" that dropping
+"3D" from "3D-Seekarte" leaves: a Seekarte is a nautical chart, and it is
+what the app calls its nautical map style
+(`test/l10n/german_lake_map_name_test.dart`). (Added in review.)
 The `diveSites_import_*` strings that only the Import page used are removed.
 New browser strings use a `siteCatalogue_` prefix. The 2D and 3D toggle on a
 dive site's terrain view is a view mode, not a lake map label, and stays.

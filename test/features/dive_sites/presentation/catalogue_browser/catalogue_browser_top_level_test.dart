@@ -46,6 +46,25 @@ void main() {
     expect(find.text('Search the catalogue'), findsOneWidget);
   });
 
+  testWidgets('while the bundled catalogue is being imported for the first '
+      'time the chips name their sections without a count of none', (
+    tester,
+  ) async {
+    await pumpBrowser(tester, importing: true, settle: false);
+
+    expect(find.text('Dive sites'), findsOneWidget);
+    expect(find.text('Wrecks and reefs'), findsOneWidget);
+    expect(find.textContaining('· 0'), findsNothing);
+  });
+
+  testWidgets('a catalogue that holds nothing, with no import under way, '
+      'says so on its chips too', (tester) async {
+    await pumpBrowser(tester);
+
+    expect(find.text('Dive sites · 0'), findsOneWidget);
+    expect(find.text('Wrecks and reefs · 0'), findsOneWidget);
+  });
+
   testWidgets('offers the lakes only where the lake map can be drawn', (
     tester,
   ) async {

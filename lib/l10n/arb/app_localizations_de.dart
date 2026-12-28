@@ -76908,7 +76908,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveIncidents_lessonsLearned => 'Was beim nächsten Mal hilft';
 
   @override
-  String get lakeMap_title => 'Seekarte';
+  String get lakeMap_title => 'Seenkarte';
 
   @override
   String get lakeMap_action_home => 'Zurück zur Startansicht';
@@ -76956,10 +76956,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get lakeMap_error_unsupported =>
-      'Dieses Gerät kann die Seekarte nicht darstellen.';
+      'Dieses Gerät kann die Seenkarte nicht darstellen.';
 
   @override
-  String get lakeMap_offline_section => 'Seekarten';
+  String get lakeMap_offline_section => 'Seenkarten';
 
   @override
   String get lakeMap_offline_cache_title => 'Angesehene Seekacheln';
@@ -77036,16 +77036,16 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get lakeMap_offline_cache_clearFailed =>
-      'Einige Seekacheln sind in Gebrauch und wurden nicht gelöscht. Schließe die Seekarte und versuche es erneut.';
+      'Einige Seekacheln sind in Gebrauch und wurden nicht gelöscht. Schließe die Seenkarte und versuche es erneut.';
 
   @override
   String lakeMap_offline_removeFailed(String lake) {
-    return '$lake ist in Gebrauch und konnte nicht ganz entfernt werden. Schließe die Seekarte und versuche es erneut.';
+    return '$lake ist in Gebrauch und konnte nicht ganz entfernt werden. Schließe die Seenkarte und versuche es erneut.';
   }
 
   @override
   String lakeMap_overlay_open(String lake) {
-    return '$lake auf der Seekarte ansehen';
+    return '$lake auf der Seenkarte ansehen';
   }
 
   @override

@@ -5,6 +5,7 @@ import 'package:submersion/core/utils/locale_number_symbols.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_browse.dart';
 import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_browser_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/scroll_when_short.dart';
 
 /// Opens a record from a browse list. [ownSiteId] is the diver's site
 /// that stands for it, when they have one.
@@ -46,32 +47,38 @@ class CatalogueCountLine extends StatelessWidget {
   }
 }
 
-/// A short message in place of a list.
+/// A short message in place of a list. It scrolls where the room left
+/// under a field and chips is shorter than its words: large text, or
+/// words the diver typed that run to several lines.
 class CatalogueBrowserMessage extends StatelessWidget {
   const CatalogueBrowserMessage(this.text, {super.key});
 
   final String text;
 
   @override
-  Widget build(BuildContext context) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(Spacing.s24),
-      child: Text(text, textAlign: TextAlign.center),
+  Widget build(BuildContext context) => ScrollWhenShort(
+    child: Center(
+      child: Padding(
+        padding: const EdgeInsets.all(Spacing.s24),
+        child: Text(text, textAlign: TextAlign.center),
+      ),
     ),
   );
 }
 
-/// The least height a level of the browser is laid out in: its field, its
-/// chips on two lines, and a couple of rows.
+/// The least height a level of the browser is laid out in at the standard
+/// text size: its field, its chips on two lines, and a couple of rows. All
+/// of those grow with the diver's text size, and the height with them.
 const double kCatalogueLevelMinHeight = 280;
 
 /// A level of the browser (a field, and chips or a count line, over a
 /// list) in a window that may be too short for it: a phone held sideways
 /// with the keyboard up, or a window dragged very short.
 ///
-/// With less than [kCatalogueLevelMinHeight] the level keeps that height
-/// and scrolls as a whole, so the list under the field can still be
-/// reached. With more it fills the window and only its list scrolls.
+/// With less than [kCatalogueLevelMinHeight], scaled to the diver's text
+/// size, the level keeps that height and scrolls as a whole, so the list
+/// under the field can still be reached. With more it fills the window and
+/// only its list scrolls.
 class CatalogueShortWindow extends StatelessWidget {
   const CatalogueShortWindow({super.key, required this.child});
 
@@ -82,17 +89,19 @@ class CatalogueShortWindow extends StatelessWidget {
     builder: (context, constraints) {
       final room = constraints.maxHeight;
       if (!room.isFinite) return child;
-      final short = room < kCatalogueLevelMinHeight;
+      // At three times the text size the field and chips alone are taller
+      // than a phone held sideways.
+      final least = MediaQuery.textScalerOf(
+        context,
+      ).scale(kCatalogueLevelMinHeight);
+      final short = room < least;
       // One tree either way, so the level keeps its state (what was typed,
       // where its list was scrolled) when the keyboard comes and goes.
       return SingleChildScrollView(
         // The level's own list is the page's primary scrollable.
         primary: false,
         physics: short ? null : const NeverScrollableScrollPhysics(),
-        child: SizedBox(
-          height: short ? kCatalogueLevelMinHeight : room,
-          child: child,
-        ),
+        child: SizedBox(height: short ? least : room, child: child),
       );
     },
   );

@@ -14,6 +14,7 @@ import 'package:submersion/features/lake_map/presentation/widgets/lake_offline_t
 import 'package:submersion/features/lake_map/presentation/widgets/lake_pack_pending_message.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/group_count_row.dart';
+import 'package:submersion/shared/widgets/scroll_when_short.dart';
 
 /// The lakes section of the site catalogue browser (issue #6219): the lake
 /// pack's lakes by country, each opening its lake map and offering its
@@ -22,6 +23,9 @@ import 'package:submersion/shared/widgets/group_count_row.dart';
 /// [builder] over the lake pack's lakes, or what stands in for them: a
 /// note while the pack is on its way, a retry when it could not be
 /// reached, and "no lake data" when it holds no lake.
+///
+/// Each note scrolls where the room is too short for it (a phone held
+/// sideways, large text), so its words and its retry can still be reached.
 class _LakePackGate extends ConsumerWidget {
   const _LakePackGate({required this.builder});
 
@@ -35,20 +39,26 @@ class _LakePackGate extends ConsumerWidget {
     if (manifest.hasValue) {
       final waters = manifest.value?.waters ?? const <LakeWater>[];
       return waters.isEmpty
-          ? LakeMapMessage(text: l10n.lakeMap_error_noPack)
+          ? ScrollWhenShort(
+              child: LakeMapMessage(text: l10n.lakeMap_error_noPack),
+            )
           : builder(context, waters);
     }
     if (manifest.isLoading) {
       // The list waits for the lake pack on a first start (issue #6036).
-      return const LakePackPendingMessage(
-        // A failed load shows as this section's own error, with its retry.
-        offerRetry: false,
-        child: Center(child: CircularProgressIndicator()),
+      return const ScrollWhenShort(
+        child: LakePackPendingMessage(
+          // A failed load shows as this section's own error, with its retry.
+          offerRetry: false,
+          child: Center(child: CircularProgressIndicator()),
+        ),
       );
     }
-    return LakeMapMessage(
-      text: l10n.lakeMap_error_load,
-      onRetry: () => ref.invalidate(lakeScreenManifestProvider),
+    return ScrollWhenShort(
+      child: LakeMapMessage(
+        text: l10n.lakeMap_error_load,
+        onRetry: () => ref.invalidate(lakeScreenManifestProvider),
+      ),
     );
   }
 }
@@ -219,8 +229,10 @@ class _LakeCatalogueLakesState extends ConsumerState<LakeCatalogueLakes> {
             ),
             Expanded(
               child: waters.isEmpty
-                  ? LakeMapMessage(
-                      text: l10n.siteCatalogue_noMatch(_search.text.trim()),
+                  ? ScrollWhenShort(
+                      child: LakeMapMessage(
+                        text: l10n.siteCatalogue_noMatch(_search.text.trim()),
+                      ),
                     )
                   : ListView.builder(
                       itemCount: waters.length,

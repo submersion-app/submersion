@@ -193,7 +193,11 @@ class CatalogueSectionChips extends ConsumerWidget {
     final count = kind == null
         ? ref.watch(lakeCatalogueCountProvider)
         : ref.watch(catalogueSectionCountProvider(kind)).value;
-    return count == null
+    // None while the bundled catalogue is being imported is not a count:
+    // the records are on their way, as the spinner under the chips says.
+    final awaited =
+        kind != null && count == 0 && ref.watch(siteCatalogueImportingProvider);
+    return count == null || awaited
         ? name
         : withCount(name, localeNumberFormat().format(count));
   }
