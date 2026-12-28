@@ -134,6 +134,28 @@ void main() {
     expect(spot.value!.elevationMeters, closeTo(-83.5, 1e-6));
   });
 
+  test('a pinned spot follows the terrain when its tile is built again', () {
+    // At sea a tile is cut anew when a neighbouring depth grid arrives: the
+    // same zoom, another height. A lake's tiles never change.
+    final t = tracker(), camera = flight();
+    ground = (height: -10, zoom: 15);
+    t.touch(camera, size.center(Offset.zero));
+    expect(spot.value!.elevationMeters, -10);
+    ground = (height: -12, zoom: 15);
+    t.update(camera);
+    expect(spot.value!.elevationMeters, -12);
+    // The camera moved away and a coarser tile stands in: the depth read
+    // from the finer one stays.
+    ground = (height: -8, zoom: 13);
+    t.update(camera);
+    expect(spot.value!.elevationMeters, -12);
+    // Back at the same zoom with the height it has: nothing to change.
+    ground = (height: -12, zoom: 15);
+    final before = spot.value;
+    t.update(camera);
+    expect(spot.value, same(before));
+  });
+
   test('a spot out of view is not drawn, and comes back', () {
     final camera = flight();
     final t = tracker()
