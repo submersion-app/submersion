@@ -30,7 +30,11 @@ import '../../../lake_map/presentation/lake_map_fixtures.dart';
 import '../../../site_scape/presentation/site_terrain_pane_test_support.dart'
     show noLake, readyState;
 
-const _site = DiveSite(id: 'site-1', name: 'Salt Pier');
+const _site = DiveSite(
+  id: 'site-1',
+  name: 'Salt Pier',
+  location: GeoPoint(12.15, -68.3),
+);
 
 void main() {
   testWidgets(

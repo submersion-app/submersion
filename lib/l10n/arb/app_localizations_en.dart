@@ -46468,6 +46468,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dive3d_seascape_overlay_paths => 'Dive paths';
 
   @override
+  String get dive3d_overlayBar_hide => 'Hide the overlay buttons';
+
+  @override
+  String get dive3d_overlayBar_show => 'Show the overlay buttons';
+
+  @override
   String get dive3d_seascape_overlay_contours => 'Contours';
 
   @override
@@ -46484,6 +46490,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dive3d_seascape_appearance => 'Terrain appearance';
+
+  @override
+  String get dive3d_seascape_viewSettings => '3D view settings';
+
+  @override
+  String get dive3d_seascape_controls_help =>
+      'One finger turns the view, a pinch zooms and two fingers drag it. With a mouse, the left button turns the view and the wheel zooms; on a trackpad, two fingers drag it.';
 
   @override
   String get dive3d_seascape_chartView => 'Chart view';
@@ -76174,9 +76187,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get lakeMap_action_openFull => 'Open in the 3D lake map';
-
-  @override
   String lakeMap_offline_outdated(String size) {
     return 'Older offline copy · update: $size';
   }
@@ -76200,6 +76210,73 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lakeMap_action_sites => 'Go to a dive site';
+
+  @override
+  String lakeMap_spot_aboveWater(String height) {
+    return '$height above the water';
+  }
+
+  @override
+  String get lakeMap_spot_close => 'Close the depth display';
+
+  @override
+  String get lakeMap_measure_fromHere => 'Measure from here';
+
+  @override
+  String get lakeMap_measure_first => 'Tap the terrain to set the first point';
+
+  @override
+  String get lakeMap_measure_next => 'Tap the terrain to set the next point';
+
+  @override
+  String lakeMap_measure_deepest(String depth) {
+    return 'Greatest depth: $depth';
+  }
+
+  @override
+  String get lakeMap_measure_undo => 'Remove the last point';
+
+  @override
+  String lakeMap_measure_removePoint(int number) {
+    return 'Remove point $number';
+  }
+
+  @override
+  String get lakeMap_measure_clear => 'Remove all points';
+
+  @override
+  String get lakeMap_measure_section => 'Depth cross-section';
+
+  @override
+  String get lakeMap_measure_showSection => 'Show the cross-section';
+
+  @override
+  String get lakeMap_measure_hideSection => 'Hide the cross-section';
+
+  @override
+  String lakeMap_measure_level(String distance) {
+    return 'Horizontal: $distance';
+  }
+
+  @override
+  String lakeMap_measure_bed(String distance) {
+    return 'Along the bottom: $distance';
+  }
+
+  @override
+  String lakeMap_measure_straight(String distance) {
+    return 'Straight line: $distance';
+  }
+
+  @override
+  String lakeMap_measure_difference(String depth) {
+    return 'Depth difference: $depth';
+  }
+
+  @override
+  String lakeMap_measure_sectionBed(String distance, String bed) {
+    return '$distance ($bed along the bottom)';
+  }
 
   @override
   String get lakeMap_sources_title => 'Data sources';

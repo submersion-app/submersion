@@ -199,6 +199,26 @@ void main() {
     expect(find.byType(SiteTerrainPane), findsOneWidget);
   });
 
+  testWidgets('the add button leaves the 3D view its bottom edge', (
+    tester,
+  ) async {
+    await _pumpPage(tester, const SiteMapPage(initialSiteId: 'site-1'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(FloatingActionButton), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('siteScape3dButton')));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(SiteTerrainPane), findsOneWidget);
+    expect(find.byType(FloatingActionButton), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('siteScape2dButton')));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(FloatingActionButton), findsOneWidget);
+  });
+
   testWidgets('plain site deep link stays in 2D with the site selected', (
     tester,
   ) async {
