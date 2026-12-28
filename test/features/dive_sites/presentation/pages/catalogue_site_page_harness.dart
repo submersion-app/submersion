@@ -160,6 +160,9 @@ Future<ProviderContainer> pumpCataloguePage(
   Object? sitesError,
   bool? tideData,
   bool importing = false,
+  // The catalogue the page reads, for a test that needs one of its own (a
+  // read that takes its time); a fake holding [records] when not given.
+  FakeSiteCatalogue? catalogue,
   bool settled = true,
 }) async {
   tester.view.physicalSize = size;
@@ -211,7 +214,7 @@ Future<ProviderContainer> pumpCataloguePage(
       overrides: [
         ...base,
         siteCatalogueProvider.overrideWithValue(
-          FakeSiteCatalogue(records, pageSources),
+          catalogue ?? FakeSiteCatalogue(records, pageSources),
         ),
         mineProvider.overrideWith((ref) => mine),
         sitesWithCountsProvider.overrideWith((ref) async {

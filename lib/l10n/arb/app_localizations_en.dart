@@ -13638,119 +13638,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveSites_filter_title => 'Filter Sites';
 
   @override
-  String get diveSites_import_appBar_title => 'Import Dive Site';
-
-  @override
-  String get diveSites_import_badge_imported => 'Imported';
-
-  @override
-  String get diveSites_import_badge_saved => 'Saved';
-
-  @override
-  String get diveSites_import_button_import => 'Import';
-
-  @override
   String diveSites_import_detail_source(Object source) {
     return 'Source: $source';
   }
 
   @override
-  String get diveSites_import_empty_description =>
-      'Search for dive sites from our database of popular dive destinations around the world.';
-
-  @override
-  String get diveSites_import_empty_hint =>
-      'Try searching by site name, country, or region.';
-
-  @override
-  String get diveSites_import_empty_title => 'Search Dive Sites';
-
-  @override
-  String get diveSites_import_error_retry => 'Retry';
-
-  @override
-  String get diveSites_import_error_title => 'Search Error';
-
-  @override
-  String get diveSites_import_error_unknown => 'Unknown error';
-
-  @override
-  String get diveSites_import_label_gps => 'GPS';
-
-  @override
-  String get diveSites_import_localSite_locationNotSet => 'Location not set';
-
-  @override
-  String diveSites_import_noResults_description(Object query) {
-    return 'No dive sites found for \"$query\". Try a different search term.';
-  }
-
-  @override
-  String get diveSites_import_noResults_title => 'No Results';
-
-  @override
-  String get diveSites_import_quickSearch_caribbean => 'Caribbean';
-
-  @override
   String get diveSites_import_quickSearch_indonesia => 'Indonesia';
 
   @override
-  String get diveSites_import_quickSearch_maldives => 'Maldives';
-
-  @override
-  String get diveSites_import_quickSearch_mediterranean => 'Mediterranean';
-
-  @override
-  String get diveSites_import_quickSearch_philippines => 'Philippines';
-
-  @override
-  String get diveSites_import_quickSearch_redSea => 'Red Sea';
-
-  @override
   String get diveSites_import_quickSearch_thailand => 'Thailand';
-
-  @override
-  String get diveSites_import_search_clearTooltip => 'Clear search';
-
-  @override
-  String get diveSites_import_search_hint =>
-      'Search dive sites (e.g., \"Blue Hole\", \"Thailand\")';
-
-  @override
-  String diveSites_import_section_importFromDatabase(Object count) {
-    return 'Import from Database ($count)';
-  }
-
-  @override
-  String diveSites_import_section_mySites(Object count) {
-    return 'My Sites ($count)';
-  }
-
-  @override
-  String diveSites_import_section_truncated(Object count) {
-    return 'Showing the first $count sites. Search for something more specific to see the rest.';
-  }
-
-  @override
-  String diveSites_import_semantics_viewDetails(Object name) {
-    return 'View details for $name';
-  }
-
-  @override
-  String diveSites_import_semantics_viewSavedSite(Object name) {
-    return 'View saved site $name';
-  }
-
-  @override
-  String get diveSites_import_snackbar_failed => 'Failed to import site';
-
-  @override
-  String diveSites_import_snackbar_imported(Object name) {
-    return 'Imported \"$name\"';
-  }
-
-  @override
-  String get diveSites_import_snackbar_viewAction => 'View';
 
   @override
   String get diveSites_list_activeFilter_clear => 'Clear';
@@ -13900,9 +13796,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveSites_list_empty_addFirstSite => 'Add Your First Site';
 
   @override
-  String get diveSites_list_empty_import => 'Import';
-
-  @override
   String get diveSites_list_empty_subtitle =>
       'Add dive sites to track your favorite locations';
 
@@ -13916,9 +13809,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveSites_list_error_retry => 'Retry';
-
-  @override
-  String get diveSites_list_menu_import => 'Import';
 
   @override
   String get diveSites_list_menu_fillLocationDetails =>
@@ -14634,11 +14524,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'This built-in site is no longer available';
 
   @override
-  String diveSites_search_builtIn(String text) {
-    return 'Search built-in sites for \"$text\"';
-  }
-
-  @override
   String get diveSites_map_empty_description =>
       'Add coordinates to your dive sites to see them on the map';
 
@@ -14682,9 +14567,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveSites_summary_action_addSite => 'Add Site';
-
-  @override
-  String get diveSites_summary_action_import => 'Import';
 
   @override
   String get diveSites_summary_action_viewMap => 'View Map';
@@ -76047,24 +75929,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveIncidents_lessonsLearned => 'What would help next time';
 
   @override
-  String get lakeMap_title => '3D lake map';
-
-  @override
-  String get lakeMap_action_open => '3D lake map';
-
-  @override
-  String get lakeMap_lakes_title => 'Lakes in 3D';
-
-  @override
-  String lakeMap_lakes_count(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count lakes',
-      one: '1 lake',
-    );
-    return '$_temp0';
-  }
+  String get lakeMap_title => 'Lake map';
 
   @override
   String get lakeMap_action_home => 'Back to the start view';
@@ -76111,10 +75976,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lakeMap_error_unsupported =>
-      'This device cannot draw the 3D lake map.';
+      'This device cannot draw the lake map.';
 
   @override
-  String get lakeMap_offline_section => '3D lake map';
+  String get lakeMap_offline_section => 'Lake maps';
 
   @override
   String get lakeMap_offline_cache_title => 'Viewed lake tiles';
@@ -76132,13 +75997,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lakeMap_offline_hint =>
-      'Download a lake to view it in 3D without a connection.';
+      'Download a lake to view it without a connection.';
 
   @override
-  String get lakeMap_offline_searchHint => 'Search by lake or country';
-
-  @override
-  String get lakeMap_offline_noMatch => 'No lakes match your search';
+  String get lakeMap_offline_find => 'Find lakes to download';
 
   @override
   String lakeMap_offline_savedCount(int count) {
@@ -76202,7 +76064,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String lakeMap_overlay_open(String lake) {
-    return '$lake in 3D';
+    return 'Lake map of $lake';
   }
 
   @override
@@ -76291,6 +76153,84 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lakeMap_sources_linkFailed => 'The link could not be opened.';
+
+  @override
+  String get siteCatalogue_title => 'Site catalogue';
+
+  @override
+  String get siteCatalogue_searchHint => 'Search the catalogue';
+
+  @override
+  String get siteCatalogue_section_sites => 'Dive sites';
+
+  @override
+  String get siteCatalogue_section_wrecks => 'Wrecks and reefs';
+
+  @override
+  String get siteCatalogue_section_lakes => 'Lakes';
+
+  @override
+  String siteCatalogue_sectionCount(String label, String count) {
+    return '$label · $count';
+  }
+
+  @override
+  String get siteCatalogue_other => 'Other';
+
+  @override
+  String siteCatalogue_searchIn(String place) {
+    return 'Search in $place';
+  }
+
+  @override
+  String get siteCatalogue_inMySites => 'In my sites';
+
+  @override
+  String siteCatalogue_noMatch(String words) {
+    return 'Nothing here matches \"$words\".';
+  }
+
+  @override
+  String siteCatalogue_row_maxDepth(String depth) {
+    return 'Max $depth';
+  }
+
+  @override
+  String siteCatalogue_row_placeDepth(String place, String depth) {
+    return '$place · $depth';
+  }
+
+  @override
+  String siteCatalogue_resultsHeading(String section, String count) {
+    return '$section ($count)';
+  }
+
+  @override
+  String siteCatalogue_resultsCut(int count) {
+    return 'Showing the first $count. Search for something more specific to see the rest.';
+  }
+
+  @override
+  String siteCatalogue_lake_yourSites(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count of your sites',
+      one: '1 of your sites',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get siteCatalogue_choosePrompt => 'Choose a site to see its details.';
+
+  @override
+  String get siteCatalogue_empty => 'No catalogue data available.';
+
+  @override
+  String siteCatalogue_searchFor(String text) {
+    return 'Search the site catalogue for \"$text\"';
+  }
 
   @override
   String get buddies_list_groupBy_none => 'None';

@@ -534,6 +534,106 @@ void main() {
       isFalse,
     );
   });
+
+  group('what is on the device, read against the coverage it already '
+      'knows', () {
+    late int asked;
+
+    /// A container whose lake pack counts who asks for it.
+    ProviderContainer counting({bool coverage = true}) {
+      asked = 0;
+      final manifest = lakeManifest(waters: [_water()]);
+      final known = ProviderContainer(
+        overrides: [
+          bathymetryRepositoryProvider.overrideWithValue(grids),
+          lakePackManifestProvider.overrideWith((ref) async {
+            asked++;
+            return manifest;
+          }),
+          lakeCoverage(coverage ? manifest : null),
+          lakeOfflineStoreProvider.overrideWith((ref) async => store),
+          lakeTileCacheProvider.overrideWith((ref) async => cache),
+          lakeTileRepositoryProvider.overrideWith(
+            (ref) async => LakeTileRepository(cache: cache, offline: store),
+          ),
+        ],
+      );
+      addTearDown(known.dispose);
+      return known;
+    }
+
+    test('says which lakes are kept offline, without asking for the lake '
+        'pack', () async {
+      final water = _water();
+      await store.download(water, manifest: lakeManifest(waters: [water]));
+      final known = counting();
+
+      expect(await known.read(lakeKnownOfflineLakesProvider.future), {
+        water.id: LakeOfflineState.current,
+      });
+      expect(
+        await known.read(lakeKnownPartialDownloadsProvider.future),
+        isEmpty,
+      );
+      expect(asked, 0);
+    });
+
+    test('says which downloads stopped part way, without asking for the '
+        'lake pack', () async {
+      final water = _water();
+      var chunks = 0;
+      await expectLater(
+        store.download(
+          water,
+          manifest: lakeManifest(waters: [water]),
+          onProgress: (_, _) => chunks++,
+          cancelled: () => chunks > 0,
+        ),
+        throwsA(isA<LakeDownloadException>()),
+      );
+      final known = counting();
+
+      final partial = await known.read(
+        lakeKnownPartialDownloadsProvider.future,
+      );
+      expect(partial.keys, [water.id]);
+      expect(partial[water.id], greaterThan(0));
+      expect(await known.read(lakeKnownOfflineLakesProvider.future), isEmpty);
+      expect(asked, 0);
+    });
+
+    test('says nothing while no coverage is known, and still does not '
+        'ask', () async {
+      final water = _water();
+      await store.download(water, manifest: lakeManifest(waters: [water]));
+      final known = counting(coverage: false);
+
+      expect(await known.read(lakeKnownOfflineLakesProvider.future), isEmpty);
+      expect(
+        await known.read(lakeKnownPartialDownloadsProvider.future),
+        isEmpty,
+      );
+      expect(asked, 0);
+    });
+
+    test('is read again when a download or a removal ends', () async {
+      final water = _water();
+      final known = counting();
+      // Watched, as a row on screen watches it.
+      final sub = known.listen(lakeKnownOfflineLakesProvider, (_, _) {});
+      addTearDown(sub.close);
+      expect(await known.read(lakeKnownOfflineLakesProvider.future), isEmpty);
+      final downloads = known.read(lakeDownloadsProvider.notifier);
+
+      expect(await downloads.download(water), isNull);
+      expect(await known.read(lakeKnownOfflineLakesProvider.future), {
+        water.id: LakeOfflineState.current,
+      });
+
+      expect(await downloads.remove(water), isTrue);
+      expect(await known.read(lakeKnownOfflineLakesProvider.future), isEmpty);
+    });
+  });
 }
 
 /// A store whose files are held open by another program.
