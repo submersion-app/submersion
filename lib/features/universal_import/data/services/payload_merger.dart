@@ -664,6 +664,7 @@ class PayloadMerger {
   ) {
     // Read before filling: an amount taken from [item] brings its currency.
     final before = {...survivor};
+    currenciesReplacedBy(before, item).forEach(survivor.remove);
     for (final entry in item.entries) {
       if (entry.key == 'uddfId' ||
           entry.key == '_sourceFile' ||

@@ -37,3 +37,17 @@ bool splitsPriceFromCurrency(Map<String, dynamic> survivor, String key) =>
     _priceFields.values.any(
       (fields) => fields.$2 == key && survivor[fields.$1] != null,
     );
+
+/// The currencies [survivor] names without an amount where [item], another
+/// file's record of the same item, brings one. Alone they say nothing, and
+/// kept they would label the other file's amount.
+Set<String> currenciesReplacedBy(
+  Map<String, dynamic> survivor,
+  Map<String, dynamic> item,
+) => {
+  for (final (amountKey, currencyKey) in _priceFields.values)
+    if (survivor[amountKey] == null &&
+        item[amountKey] != null &&
+        survivor[currencyKey] != null)
+      currencyKey,
+};

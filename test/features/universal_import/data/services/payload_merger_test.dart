@@ -59,6 +59,15 @@ void main() {
       final filled = merge({}, gbp);
       expect(filled['purchasePrice'], 180.0);
       expect(filled['purchaseCurrency'], 'GBP');
+
+      const loneEur = {'purchaseCurrency': 'EUR'};
+      final open = merge(loneEur, {'purchasePrice': 200.0});
+      expect(open['purchasePrice'], 200.0);
+      expect(open['purchaseCurrency'], isNull);
+
+      final replaced = merge(loneEur, gbp);
+      expect(replaced['purchasePrice'], 180.0);
+      expect(replaced['purchaseCurrency'], 'GBP');
     });
 
     test('namespaces colliding uddfIds across files', () {
