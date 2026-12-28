@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:submersion/features/import_wizard/domain/services/import_price_currency.dart';
 import 'package:submersion/features/universal_import/data/models/import_enums.dart';
 import 'package:submersion/features/universal_import/data/models/import_payload.dart';
+import 'package:submersion/features/universal_import/data/services/import_price_currency.dart';
 
 void main() {
   bool asks(ImportEntityType type, Map<String, dynamic> item) =>
@@ -67,5 +67,15 @@ void main() {
       ),
       isTrue,
     );
+  });
+
+  test('a currency is only filled in together with its amount', () {
+    expect(
+      splitsPriceFromCurrency({'purchasePrice': 200.0}, 'purchaseCurrency'),
+      isTrue,
+    );
+    expect(splitsPriceFromCurrency({'cost': 80.0}, 'costCurrency'), isTrue);
+    expect(splitsPriceFromCurrency({'name': 'Fins'}, 'purchaseCurrency'), false);
+    expect(splitsPriceFromCurrency({'purchasePrice': 200.0}, 'brand'), false);
   });
 }

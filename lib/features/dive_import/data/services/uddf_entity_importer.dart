@@ -135,6 +135,7 @@ import 'package:submersion/features/certification_agencies/data/services/certifi
 import 'package:submersion/features/dive_sites/domain/entry_method_list.dart';
 import 'package:submersion/features/dive_sites/domain/services/site_country_code.dart';
 import 'package:submersion/features/equipment/data/services/dive_set_bundle_applier.dart';
+import 'package:submersion/features/universal_import/data/services/import_price_currency.dart';
 
 /// Bundles all repositories needed for UDDF import.
 class ImportRepositories {
@@ -430,8 +431,8 @@ class UddfEntityImporter {
   final bool _applyDefaultTankToImports;
   final String _defaultPurchaseCurrency;
 
-  /// Written to a course that has a cost but names no currency; null leaves
-  /// it following the diver's default currency.
+  /// Written to a course that has a cost but names no currency. Null leaves
+  /// it following the default currency of the profile it lands in.
   final String? _courseCostCurrency;
 
   /// ISO 639-1 code for reverse-geocoded country/region (issue #1187).
@@ -1197,7 +1198,7 @@ class UddfEntityImporter {
         serviceTimeMinutes: recordData['serviceTimeMinutes'] as int?,
         provider: recordData['provider'] as String?,
         cost: asDoubleOrNull(recordData['cost']),
-        currency: recordData['currency'] as String? ?? _defaultPurchaseCurrency,
+        currency: statedCurrency(recordData['currency']) ?? _defaultPurchaseCurrency,
         nextServiceDue: recordData['nextServiceDue'] as DateTime?,
         notes: recordData['notes'] as String? ?? '',
         firmwareVersion: recordData['firmwareVersion'] as String?,
@@ -1272,7 +1273,7 @@ class UddfEntityImporter {
         purchaseDate: equipData['purchaseDate'] as DateTime?,
         purchasePrice: equipData['purchasePrice'] as double?,
         purchaseCurrency:
-            equipData['purchaseCurrency'] as String? ??
+            statedCurrency(equipData['purchaseCurrency']) ??
             _defaultPurchaseCurrency,
         lastServiceDate: equipData['lastServiceDate'] as DateTime?,
         serviceIntervalDays: equipData['serviceIntervalDays'] as int?,
@@ -2749,7 +2750,7 @@ class UddfEntityImporter {
         location: courseData['location'] as String?,
         cost: asDoubleOrNull(courseData['cost']),
         costCurrency:
-            courseData['costCurrency'] as String? ??
+            statedCurrency(courseData['costCurrency']) ??
             (courseData['cost'] == null ? null : _courseCostCurrency),
         notes: courseData['notes'] as String? ?? '',
         createdAt: now,

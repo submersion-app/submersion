@@ -170,7 +170,7 @@ void main() {
     const courseSql =
         'SELECT name, cost AS amount, cost_currency AS code FROM courses';
 
-    testWidgets('takes the default, and a course keeps following it', (
+    testWidgets('takes the default for gear, service and courses', (
       tester,
     ) async {
       ImportBundle? reviewed;
@@ -185,7 +185,7 @@ void main() {
       expect(reviewed!.priceCurrency, 'EUR');
       expect(await rows(tester, equipmentSql), [('Regulator', 200.0, 'EUR')]);
       expect(await rows(tester, serviceSql), [('Regulator', 80.0, 'EUR')]);
-      expect(await rows(tester, courseSql), [('Nitrox', 150.0, null)]);
+      expect(await rows(tester, courseSql), [('Nitrox', 150.0, 'EUR')]);
     });
 
     testWidgets('takes the picked one for gear, service and courses', (

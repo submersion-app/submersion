@@ -62,7 +62,6 @@ import 'package:submersion/features/import_wizard/domain/models/import_bundle.da
     as wizard
     show ImportEntityType;
 import 'package:submersion/features/import_wizard/domain/models/unified_import_result.dart';
-import 'package:submersion/features/import_wizard/domain/services/import_price_currency.dart';
 import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
 import 'package:submersion/shared/widgets/wizard/wizard_step_def.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -105,6 +104,7 @@ import 'package:submersion/features/universal_import/presentation/widgets/file_s
 import 'package:submersion/features/universal_import/presentation/widgets/file_triage_step.dart';
 import 'package:submersion/features/import_wizard/data/adapters/import_refresh.dart';
 import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
+import 'package:submersion/features/universal_import/data/services/import_price_currency.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -607,9 +607,20 @@ class UniversalAdapter implements ImportSourceAdapter, LocalizedImportTitle {
           : groups,
       nextDiveNumberByTarget: await _nextDiveNumbers(targets.keys),
       priceCurrency: hasPricesWithoutCurrency(payload)
-          ? readProvider(settingsProvider).defaultCurrency
+          ? await _defaultCurrency()
           : null,
     );
+  }
+
+  /// The active diver's default currency, once their settings have loaded: a
+  /// file opened right after launch would otherwise offer the built-in one.
+  Future<String> _defaultCurrency() async {
+    try {
+      await readProvider(settingsProvider.notifier).settingsLoaded;
+    } catch (_) {
+      // Already logged by the notifier; the defaults are the fallback.
+    }
+    return readProvider(settingsProvider).defaultCurrency;
   }
 
   /// What the Review step shows about where this import came from (issue
@@ -969,11 +980,7 @@ class UniversalAdapter implements ImportSourceAdapter, LocalizedImportTitle {
       defaultStartPressure: settings.defaultStartPressure,
       applyDefaultTankToImports: settings.applyDefaultTankToImports,
       defaultPurchaseCurrency: priceCurrency ?? settings.defaultCurrency,
-      // A course without a currency follows the default one, so only another
-      // choice needs writing.
-      courseCostCurrency: priceCurrency == settings.defaultCurrency
-          ? null
-          : priceCurrency,
+      courseCostCurrency: priceCurrency,
       placeNameLanguage: settings.placeNameLanguage,
       shareCustomAgenciesByDefault: await readProvider(
         shareByDefaultProvider.future,

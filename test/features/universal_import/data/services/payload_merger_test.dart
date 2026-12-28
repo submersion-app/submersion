@@ -25,6 +25,42 @@ void main() {
   const merger = PayloadMerger();
 
   group('PayloadMerger', () {
+    test('never pairs one file\'s price with another\'s currency (#6235)', () {
+      Map<String, dynamic> regulator(Map<String, dynamic> price) => {
+        'uddfId': 'g1',
+        'name': 'Regulator',
+        'type': 'regulator',
+        ...price,
+      };
+      Map<String, dynamic> merge(
+        Map<String, dynamic> first,
+        Map<String, dynamic> second,
+      ) => merger
+          .merge([
+            for (final (i, price) in [first, second].indexed)
+              FilePayload(
+                fileId: 'f$i',
+                fileName: '$i.uddf',
+                payload: ImportPayload(
+                  entities: {
+                    ImportEntityType.equipment: [regulator(price)],
+                  },
+                ),
+              ),
+          ])
+          .entitiesOf(ImportEntityType.equipment)
+          .single;
+
+      const gbp = {'purchasePrice': 180.0, 'purchaseCurrency': 'GBP'};
+      final kept = merge({'purchasePrice': 200.0}, gbp);
+      expect(kept['purchasePrice'], 200.0);
+      expect(kept['purchaseCurrency'], isNull);
+
+      final filled = merge({}, gbp);
+      expect(filled['purchasePrice'], 180.0);
+      expect(filled['purchaseCurrency'], 'GBP');
+    });
+
     test('namespaces colliding uddfIds across files', () {
       final a = payloadWith(
         sites: [
