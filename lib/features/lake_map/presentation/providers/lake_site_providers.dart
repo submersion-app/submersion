@@ -55,8 +55,11 @@ class LakeSiteOverlay {
     required this.features,
   });
 
-  /// The pack lake the place lies in; null at sea, where [sites] are the
-  /// ones nearby.
+  /// The pack lake the place lies in, whose sites [sites] then are; null
+  /// outside every pack lake, where they are the ones nearby. It says where
+  /// the place is, not what the scene stands on: a site in a lake whose
+  /// terrain would not load is drawn on its sea terrain, among the lake's
+  /// sites.
   final LakeWater? water;
 
   /// The site's own position, or the bare one the scene was opened at, where

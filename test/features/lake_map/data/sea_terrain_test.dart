@@ -51,6 +51,9 @@ void main() {
       closeTo(60000, 1),
     );
     expect(kSeaRoamMeters, 30000);
+    // And no higher than a lake's camera at the least: from further up the
+    // squares held around the look point would be a speck.
+    expect(terrain.ceilingM, 15000);
     // The roots still lie under the own square, not under all that room.
     final tiles = terrain.openTiles();
     expect(tiles.roots.length, lessThanOrEqualTo(9));

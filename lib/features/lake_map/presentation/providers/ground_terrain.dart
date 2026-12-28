@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import 'package:submersion/core/providers/provider.dart';
@@ -91,12 +93,31 @@ AsyncValue<GroundTerrain> _seaTerrain(Ref ref, GeoPoint place) {
   final credit = ValueNotifier<List<LakeSource>>(const []);
   // Two views of one place (the card on the site page and the full screen)
   // hold grids of their own: the credit names what either draws.
+  //
+  // Kept with this resolution of the ground. Were the loaders ever built
+  // again under a running view, its tiles would go on reporting to the
+  // resolution they were opened from, and the new credit would stay empty
+  // until that view opened tiles anew. Nothing rebuilds them today.
   final sourcesByView = <Object, Set<String>>{};
   var disposed = false;
   ref.onDispose(() {
     disposed = true;
     credit.dispose();
   });
+  // An outdated offline copy of a pack lake is credited from the entry
+  // kept with it, as the seascape's caption credits it.
+  LakePackManifest? offlineCopy(String waterId) =>
+      ref.read(offlineLakeCopyProvider(waterId)).value;
+  var writing = false;
+  void write() {
+    writing = false;
+    if (disposed) return;
+    final now = seaCreditOf({
+      for (final ids in sourcesByView.values) ...ids,
+    }, offlineCopy: offlineCopy);
+    if (!listEquals(now, credit.value)) credit.value = now;
+  }
+
   return AsyncData(
     GroundTerrain(
       world: seaTerrainOf(
@@ -111,10 +132,12 @@ AsyncValue<GroundTerrain> _seaTerrain(Ref ref, GeoPoint place) {
           } else {
             sourcesByView[view] = sourceIds;
           }
-          final now = seaCreditOf({
-            for (final ids in sourcesByView.values) ...ids,
-          });
-          if (!listEquals(now, credit.value)) credit.value = now;
+          // Not at once: a view closes its tiles from its own dispose,
+          // while the widget tree is locked, and another scene of the same
+          // place may be showing this credit.
+          if (writing) return;
+          writing = true;
+          scheduleMicrotask(write);
         },
       ),
       credit: credit,

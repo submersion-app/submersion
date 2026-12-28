@@ -241,6 +241,27 @@ void main() {
     });
   });
 
+  test('every answer is news, a grid or not: a view shows that it is no '
+      'longer loading', () {
+    fakeAsync((async) {
+      final fake = FakeSquares();
+      var changes = 0;
+      final s = squares(fake, count: 2, onChanged: () => changes++);
+      fake.answer(home, cached(home));
+      async.flushMicrotasks();
+      grow(s, async);
+      final before = changes;
+      fake.answer(square(0), failure);
+      async.flushMicrotasks();
+      expect(changes, before + 1);
+      fake.answer(square(1), dry);
+      async.flushMicrotasks();
+      expect(changes, before + 2);
+      expect(s.loading, isFalse);
+      s.close();
+    });
+  });
+
   test('while the own square is being asked for, there is an answer to '
       'wait for', () {
     fakeAsync((async) {

@@ -214,14 +214,14 @@ class TerrainStreamer {
   /// Tiles or their imagery are being fetched, built or uploaded: parts of
   /// the view may still be missing.
   bool get busy => streamerBusy(
-    terrain:
-        _inFlight.isNotEmpty ||
-        _waiting.isNotEmpty ||
-        _ready.isNotEmpty ||
-        _tiles.loading,
+    terrain: _inFlight.isNotEmpty || _waiting.isNotEmpty || _ready.isNotEmpty,
     imagery: _imageryInFlight.isNotEmpty,
     wantsImagery: _wantsImagery,
   );
+
+  /// The terrain itself still waits for data that will change tiles. No
+  /// reason to draw: what arrives wakes the view (see [onChanged]).
+  bool get sourceLoading => _tiles.loading;
 
   /// When a tile of the view, or its imagery, that could not be fetched is
   /// to be asked for again; null when none waits. A view that stopped

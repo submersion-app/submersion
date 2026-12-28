@@ -137,7 +137,7 @@ void main() {
     await settle();
     expect(overlay.hasError, isTrue);
     failing = false;
-    subject.retry(page, waterId: 'ch-test');
+    subject.retry(page);
     await settle();
     expect(overlay.hasError, isFalse, reason: '${overlay.error}');
     expect(overlay.value, isNotNull);

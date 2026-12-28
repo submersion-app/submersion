@@ -3,6 +3,9 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/bathymetry/application/bathymetry_providers.dart';
+import 'package:submersion/core/services/media_store/network_status_service.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
 import 'package:submersion/features/dive_3d/application/spatial_providers.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/reckoned_path.dart';
@@ -232,6 +235,71 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
     expect(find.byType(SiteTerrainPane), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('a dive whose sea view fails goes to the standalone view and '
+      'stays there', (tester) async {
+    withRendererLoading();
+    final overrides = await getBaseOverrides();
+    await tester.pumpWidget(
+      testApp(
+        overrides: [
+          ...overrides,
+          diveProvider('d1').overrideWith(
+            (ref) async => Dive(
+              id: 'd1',
+              dateTime: DateTime.utc(2026, 7, 28),
+              site: _site,
+            ),
+          ),
+          lakeMapOfferedProvider.overrideWithValue(true),
+          siteLakeProvider.overrideWith((ref, id) async => null),
+          seaTerrainOfferedProvider.overrideWithValue(true),
+          // The real question: the site, and its own depth square.
+          siteProvider.overrideWith((ref, id) async => _site),
+          bathymetryGridProvider.overrideWith(
+            (ref, cell) async =>
+                grid(south: cell.lat, west: cell.lon, depth: (_, _) => 20),
+          ),
+          lakeNetworkProvider.overrideWith(
+            (ref) => Stream.value(NetworkKind.unmetered),
+          ),
+          seaSquareLoaderProvider.overrideWithValue((cell) async => dry),
+          seaPatchLoaderProvider.overrideWithValue((_, _) async => dry),
+          lakeSiteOverlayProvider.overrideWith(
+            (ref, request) async => LakeSiteOverlay(
+              center: _site.location!,
+              paths: const [],
+              sites: const [],
+              features: const [],
+            ),
+          ),
+          lakeActivePathProvider.overrideWith((ref, request) async => null),
+          lakeMeshPoolProvider.overrideWith((ref) async => null),
+          siteSeascapeProvider((
+            siteId: 'site-1',
+            isolatePaths: true,
+          )).overrideWith((ref) async => const SiteSeascapeNoData()),
+          siteFeaturesProvider('site-1').overrideWith((ref) async => []),
+          spatialReckonedPathProvider('d1').overrideWith((ref) async => null),
+        ],
+        child: const SpatialSitePage(diveId: 'd1'),
+      ),
+    );
+    for (var i = 0; i < 6; i++) {
+      await tester.pump();
+    }
+    expect(find.byType(SiteTerrainPane), findsOneWidget);
+
+    tester.widget<LakeTerrainView>(find.byType(LakeTerrainView)).onStatus!(
+      LakeViewStatus.failed,
+    );
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      if (i > 2) expect(find.byType(SiteTerrainPane), findsNothing);
+    }
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));
   });

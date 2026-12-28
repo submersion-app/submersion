@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/bathymetry/application/bathymetry_providers.dart';
+import 'package:submersion/core/services/media_store/network_status_service.dart';
 import 'package:submersion/features/dive_3d/application/spatial_providers.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/reckoned_path.dart';
 import 'package:submersion/features/dive_3d/presentation/pages/spatial_site_page.dart';
@@ -11,6 +13,7 @@ import 'package:submersion/features/dive_3d/presentation/widgets/scene_player_ba
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
@@ -80,6 +83,8 @@ void main() {
     bool hasPath = true,
     bool seaOffered = false,
     bool seaGround = false,
+    // With the real question behind it: the position's own depth square.
+    bool realSeaGround = false,
     GeoPoint? routeStart,
     bool routeShown = false,
     Size? surface,
@@ -119,11 +124,22 @@ void main() {
             (ref, point) async => inLake ? water : null,
           ),
           lakeSitesProvider.overrideWith((ref, id) async => const [_located]),
+          // At sea the overlay lists the diver's sites nearby.
+          sitesProvider.overrideWith((ref) async => const [_located]),
           siteLakeProvider.overrideWith((ref, id) async => null),
           seaTerrainOfferedProvider.overrideWithValue(seaOffered),
-          seaGroundAtProvider.overrideWith(
-            (ref, position) async => seaGround ? SeaGround(position) : null,
-          ),
+          if (realSeaGround) ...[
+            bathymetryGridProvider.overrideWith(
+              (ref, cell) async =>
+                  grid(south: cell.lat, west: cell.lon, depth: (_, _) => 20),
+            ),
+            lakeNetworkProvider.overrideWith(
+              (ref) => Stream.value(NetworkKind.unmetered),
+            ),
+          ] else
+            seaGroundAtProvider.overrideWith(
+              (ref, position) async => seaGround ? SeaGround(position) : null,
+            ),
           seaSquareLoaderProvider.overrideWithValue((cell) async => dry),
           seaPatchLoaderProvider.overrideWithValue((_, _) async => dry),
           lakePositionPathProvider.overrideWith(
@@ -199,6 +215,25 @@ void main() {
     await close(tester);
     await pumpDive(tester, inLake: false, seaOffered: true);
     expect(find.byType(LakePositionPane), findsNothing);
+    await close(tester);
+  });
+
+  testWidgets('a sea view that fails gives way to the standalone view and '
+      'stays there', (tester) async {
+    await pumpDive(
+      tester,
+      inLake: false,
+      seaOffered: true,
+      realSeaGround: true,
+    );
+    expect(find.byType(LakePositionPane), findsOneWidget);
+    tester.widget<LakeTerrainView>(find.byType(LakeTerrainView)).onStatus!(
+      LakeViewStatus.failed,
+    );
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      if (i > 2) expect(find.byType(LakePositionPane), findsNothing);
+    }
     await close(tester);
   });
 

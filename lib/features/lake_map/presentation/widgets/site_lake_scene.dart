@@ -7,8 +7,8 @@ import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_3d/presentation/scene_overlay.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
 import 'package:submersion/features/lake_map/domain/terrain/lake_terrain_look.dart';
-import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/ground_terrain.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_scene_subject.dart';
 import 'package:submersion/features/lake_map/presentation/providers/scene_ground.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_marker_layer.dart';
@@ -125,15 +125,7 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene>
       return LakeMapMessage(
         text: l10n.lakeMap_error_load,
         onRetry: () {
-          if (overlayAsync.hasError) {
-            subject.retry(
-              ref,
-              waterId: switch (widget.ground) {
-                LakeGround(:final water) => water.id,
-                SeaGround() => null,
-              },
-            );
-          }
+          if (overlayAsync.hasError) subject.retry(ref);
           if (groundAsync.hasError) retryGroundTerrain(ref, widget.ground);
         },
       );

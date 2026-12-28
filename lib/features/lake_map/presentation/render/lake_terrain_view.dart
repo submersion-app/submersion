@@ -434,6 +434,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
       aspect: _startAspect,
       focus: widget.focus,
       exaggeration: widget.exaggeration,
+      ceiling: widget.terrain.ceilingM,
     );
     _flight = camera..onInput = _onInput;
     final chart = lakeChartCamera(
@@ -441,6 +442,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
       widget.terrain.bounds,
       aspect: _startAspect,
       focus: widget.focus,
+      ceiling: widget.terrain.ceilingM,
     );
     _chart = chart..onInput = _onInput;
     _chartFrom = null;
@@ -544,6 +546,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
       widget.terrain.bounds,
       aspect: _startAspect,
       atFocus: widget.focus != null,
+      ceiling: widget.terrain.ceilingM,
     );
   }
 
@@ -631,9 +634,10 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
     t.applyReady();
     // The update may have changed which tiles are drawn.
     camera.constrain();
-    final tilesLoading = widget.tilesLoading;
-    if (tilesLoading != null && tilesLoading.value != t.busy) {
-      tilesLoading.value = t.busy;
+    final tilesLoading = widget.tilesLoading,
+        loading = t.busy || t.sourceLoading;
+    if (tilesLoading != null && tilesLoading.value != loading) {
+      tilesLoading.value = loading;
     }
     final cameraComponent = _cameraComponent;
     if (cameraComponent != null) {

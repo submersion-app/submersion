@@ -14,6 +14,7 @@ import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dar
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_pack_coverage.dart';
 import 'package:submersion/features/lake_map/domain/terrain/sea/sea_squares.dart';
+import 'package:submersion/features/lake_map/domain/terrain/terrain_tile_source.dart';
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/providers/ground_terrain.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
@@ -169,8 +170,13 @@ void main() {
       await pumpEventQueue();
       expect(terrain.credit.value.map((s) => s.id), ['gmrt']);
       a.close();
+      await pumpEventQueue();
       expect(terrain.credit.value.map((s) => s.id), ['gmrt']);
       b.close();
+      // Not from inside the close: a view closes its tiles while the widget
+      // tree is being taken down.
+      expect(terrain.credit.value.map((s) => s.id), ['gmrt']);
+      await pumpEventQueue();
       expect(terrain.credit.value, isEmpty);
     });
 
@@ -183,6 +189,70 @@ void main() {
       expect(failed.hasError, isTrue);
       expect(failed.error, isStateError);
     });
+  });
+
+  testWidgets('a view that closes while another scene shows the credit '
+      'leaves that scene in order', (tester) async {
+    // The card on the site page shows the credit; the full screen view of
+    // the same place holds a square from another source, and is closed.
+    const ground = SeaGround(place);
+    var asks = 0;
+    final showSecond = ValueNotifier(true);
+    addTearDown(showSecond.dispose);
+    TerrainTileSource? first, second;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          seaSquareLoaderProvider.overrideWithValue(
+            (cell) async => SeaSquareAnswer(
+              grid(
+                south: cell.lat,
+                west: cell.lon,
+                depth: (_, _) => 12,
+                sourceId: asks++ == 0 ? 'gmrt' : 'emodnet',
+              ),
+              settled: true,
+            ),
+          ),
+          seaPatchLoaderProvider.overrideWithValue((_, _) async => dry),
+        ],
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: Consumer(
+            builder: (context, ref, _) {
+              final terrain = ref.watch(groundTerrainProvider(ground)).value!;
+              first ??= terrain.world.openTiles();
+              second ??= terrain.world.openTiles();
+              return Column(
+                children: [
+                  ValueListenableBuilder(
+                    valueListenable: terrain.credit,
+                    builder: (context, sources, _) =>
+                        Text(sources.map((s) => s.id).join(',')),
+                  ),
+                  ValueListenableBuilder(
+                    valueListenable: showSecond,
+                    builder: (context, show, _) =>
+                        show ? _ClosesItsTiles(second!) : const SizedBox(),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('gmrt,emodnet'), findsOneWidget);
+
+    showSecond.value = false;
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    await tester.pump();
+    expect(find.text('gmrt'), findsOneWidget);
+    first!.close();
+    await tester.pump();
   });
 
   group('reportGroundStatus', () {
@@ -243,4 +313,26 @@ void main() {
       expect(container.read(lakeRendererUnsupportedProvider), isTrue);
     });
   });
+}
+
+/// Plays a lake view: it closes its tiles when it is disposed, as the
+/// streamer does from the view's own dispose.
+class _ClosesItsTiles extends StatefulWidget {
+  const _ClosesItsTiles(this.tiles);
+
+  final TerrainTileSource tiles;
+
+  @override
+  State<_ClosesItsTiles> createState() => _ClosesItsTilesState();
+}
+
+class _ClosesItsTilesState extends State<_ClosesItsTiles> {
+  @override
+  void dispose() {
+    widget.tiles.close();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox();
 }

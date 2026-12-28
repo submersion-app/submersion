@@ -182,7 +182,9 @@ void main() {
       async.flushMicrotasks();
       expect(p.held, isEmpty);
       expect(p.takeChanged(), isEmpty);
-      expect(changes, 0);
+      // The answer itself is news: the view is no longer loading.
+      expect(changes, 1);
+      expect(p.loading, isFalse);
       for (var i = 0; i < 5; i++) {
         steer(p, async, range: 300);
         async.elapse(const Duration(minutes: 1));

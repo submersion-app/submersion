@@ -128,20 +128,18 @@ final sitesNearProvider = FutureProvider.autoDispose
     .family<List<DiveSite>, GeoPoint>((ref, place) async {
       final sites = await ref.watch(sitesProvider.future);
       final east = kMetersPerDegree * math.cos(place.latitude * math.pi / 180);
+      bool near(GeoPoint site) {
+        final north = (site.latitude - place.latitude) * kMetersPerDegree;
+        // The short way round: a place just east of the antimeridian is
+        // near one just west of it.
+        var turn = (site.longitude - place.longitude).abs();
+        if (turn > 180) turn = 360 - turn;
+        return north * north + turn * east * turn * east <=
+            kSeaRoamMeters * kSeaRoamMeters;
+      }
+
       return [
         for (final site in sites)
-          if (site.location case final location?)
-            if (math.sqrt(
-                  math.pow(
-                        (location.latitude - place.latitude) * kMetersPerDegree,
-                        2,
-                      ) +
-                      math.pow(
-                        (location.longitude - place.longitude) * east,
-                        2,
-                      ),
-                ) <=
-                kSeaRoamMeters)
-              site,
+          if (site.location case final location? when near(location)) site,
       ];
     });

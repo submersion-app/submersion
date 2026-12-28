@@ -89,8 +89,8 @@ class SeaSquares {
   final int maxInFlight;
   final double regrowMeters;
 
-  /// Called after a grid came or went (see [takeChanged]), and after every
-  /// answer for [home], which changes [homeState].
+  /// Called after a grid came or went (see [takeChanged]) and after every
+  /// answer, which may end [loading] and, for [home], changes [homeState].
   final void Function()? onChanged;
 
   /// The squares to hold, [home] first.
@@ -220,24 +220,25 @@ class SeaSquares {
     }
     _inFlight.remove(cell);
     if (_closed) return;
-    final changed = _take(cell, answer);
+    _take(cell, answer);
     if (asking != null) {
       _homeAsking = null;
       asking.complete();
       if (!_homeAnswered.isCompleted) _homeAnswered.complete();
     }
     _pump();
-    if (changed || cell == home) onChanged?.call();
+    // Every answer is news, a grid or not: the view may be at rest, showing
+    // that it is loading.
+    onChanged?.call();
   }
 
-  /// Records [answer]; true when a grid to draw came of it.
-  bool _take(SeaCell cell, SeaSquareAnswer answer) {
+  void _take(SeaCell cell, SeaSquareAnswer answer) {
     final grid = answer.grid;
     if (grid == null) {
       if (answer.settled) {
         _failed.remove(cell);
         _dry.add(cell);
-        return false;
+        return;
       }
       final count = (_failed[cell]?.count ?? 0) + 1;
       final seconds = math.min(60, 1 << math.min(count - 1, 6));
@@ -245,7 +246,7 @@ class SeaSquares {
         count: count,
         retryAt: clock.now().add(Duration(seconds: seconds)),
       );
-      return false;
+      return;
     }
     _failed.remove(cell);
     final sea = SeaGrid(
@@ -253,10 +254,9 @@ class SeaSquares {
       cell == home ? SeaGridKind.place : SeaGridKind.lattice,
     );
     // The camera may have left the square while it loaded.
-    if (!_wanted.contains(cell)) return false;
+    if (!_wanted.contains(cell)) return;
     _held[cell] = sea;
     _changed.add(sea.footprint);
-    return true;
   }
 
   /// Ends the view's loading: nothing is asked for, held or reported from

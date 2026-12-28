@@ -27,9 +27,8 @@ sealed class LakeSceneSubject extends Equatable {
   /// The path played back; null when the scene plays none.
   FutureProvider<LakeActivePath?>? get activePath;
 
-  /// Loads a failed [overlay] again; [waterId] names the lake of a scene in
-  /// one, and is null at sea.
-  void retry(WidgetRef ref, {String? waterId});
+  /// Loads a failed [overlay] again.
+  void retry(WidgetRef ref);
 }
 
 class LakeSiteSubject extends LakeSceneSubject {
@@ -56,8 +55,7 @@ class LakeSiteSubject extends LakeSceneSubject {
   };
 
   @override
-  void retry(WidgetRef ref, {String? waterId}) =>
-      retryLakeSiteOverlay(ref, _request, waterId: waterId);
+  void retry(WidgetRef ref) => retryLakeSiteOverlay(ref, _request);
 
   @override
   List<Object?> get props => [siteId, path];
@@ -84,11 +82,14 @@ class LakePositionSubject extends LakeSceneSubject {
       lakePositionPathProvider((position: position, path: path));
 
   @override
-  void retry(WidgetRef ref, {String? waterId}) {
-    // Down to the source: a provider keeps the error it ended in.
+  void retry(WidgetRef ref) {
+    // Down to the source: a provider keeps the error it ended in. The lake
+    // is the one the overlay took its sites from.
+    final lake = positionLakeProvider(position);
+    final water = ref.exists(lake) ? ref.read(lake).value : null;
     for (final source in [
       sitesProvider,
-      if (waterId != null) lakeSitesProvider(waterId),
+      if (water != null) lakeSitesProvider(water.id),
     ]) {
       if (ref.exists(source) && ref.read(source).hasError) {
         ref.invalidate(source);

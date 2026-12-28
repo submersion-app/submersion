@@ -196,6 +196,15 @@ void main() {
     final frame = LocalFrame(9.05, 47.05);
     const box = LakeBbox(west: 9, south: 47, east: 9.1, north: 47.1);
 
+    test('a ceiling of its own limits how far the chart zooms out', () {
+      final free = lakeChartCamera(frame, box, aspect: 1);
+      final capped = lakeChartCamera(frame, box, aspect: 1, ceiling: 3000);
+      expect(free.bounds!.maxY, greaterThan(3000));
+      expect(capped.bounds!.maxY, 3000);
+      // A start that would lie above it is brought down to it.
+      expect(capped.position.y, lessThanOrEqualTo(3000));
+    });
+
     test('starts over the site, or shows all of the lake', () {
       final site = lakeChartCamera(
         frame,

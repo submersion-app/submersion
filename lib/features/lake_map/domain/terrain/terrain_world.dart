@@ -20,6 +20,7 @@ class TerrainWorld {
     required this.rootZoom,
     required this.maxZoom,
     this.fineLevels = 2,
+    this.ceilingM,
     required this.openTiles,
   }) {
     if (rootZoom > maxZoom) {
@@ -62,6 +63,13 @@ class TerrainWorld {
 
   /// Virtual levels below [maxZoom], cut from its tiles.
   final int fineLevels;
+
+  /// The highest the camera may go, metres above the water; null leaves it
+  /// to [bounds], as for a lake, whose box is all there is to see. A
+  /// terrain that follows the camera has no whole to show: its box is only
+  /// the camera's room, and from as high as that box would allow, what is
+  /// loaded around the look point would be a speck.
+  final double? ceilingM;
 
   /// Opens the tiles for one view, which keeps what it decoded to itself
   /// and closes them when it goes.

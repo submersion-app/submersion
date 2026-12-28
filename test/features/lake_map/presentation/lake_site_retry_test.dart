@@ -106,7 +106,7 @@ void main() {
       final before = {...reads};
 
       failing = false;
-      retryLakeSiteOverlay(page, request, waterId: 'ch-test');
+      retryLakeSiteOverlay(page, request);
       await settle();
       expect(overlay.hasError, isFalse, reason: '${overlay.error}');
       expect(overlay.value?.sites, [here]);

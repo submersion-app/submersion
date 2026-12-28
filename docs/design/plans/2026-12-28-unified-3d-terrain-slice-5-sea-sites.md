@@ -334,3 +334,71 @@ Run: the command of Step 2. Then `dart format .` (0 changed), `flutter analyze` 
 git add lib/features/lake_map test/features/lake_map
 git commit -m "fix(lake-map): a pinned depth follows a terrain tile that is built again"
 ```
+
+---
+
+## After the review
+
+One fresh review of the whole slice found nothing critical. It compared the
+moved pack lake logic with the old scene line by line and found it
+equivalent, and traced a build with the flag off as reading no sea provider
+at all. Its one important finding and its minor ones were fixed in one commit
+after Task 5, except three it named as matters for later, listed last.
+
+Departures from this plan:
+
+- **The resolver is not a future.** `groundTerrainProvider` is a plain
+  provider of an `AsyncValue`, combined from what it waits for as that
+  stands. As a future the view came a frame later than today and blanked for
+  a frame when a lake's archive changed, which the pack lake tests caught.
+- **The camera has a ceiling at sea, so camera code did change.** The plan
+  gave a sea terrain a box 30 km around the place and no more. With that
+  box alone the chart could zoom out to 99 km (198 km on an upright phone)
+  over some 30 km of loaded terrain. `TerrainWorld.ceilingM` is 15 km at
+  sea, the least a lake camera has, and `lakeStartCamera`, `refitLakeStart`
+  and `lakeChartCamera` take it as an optional `ceiling`. A lake gives none.
+  The room is 30 km north, east and west and about 50 km south, where the
+  start pose of a box stands.
+- **The sea credit is written a moment after the grids change**, not in the
+  same call. A view closes its tiles from its own dispose, while the widget
+  tree is locked, and a second scene of the same place may be showing that
+  credit: written at once, the framework refused it.
+- **Loading is shown, not drawn.** The tile activity mark follows the
+  terrain's own loading, but that is no reason for the view to draw every
+  frame while a slow service answers. In return every answer, a grid or
+  not, wakes the view, so the mark does not stay on over a view at rest.
+- **A retry finds the lake itself.** `LakeSceneSubject.retry` takes no lake
+  id: the overlay lists the sites of the lake its place lies in, whatever
+  the scene stands on, and that is the lake a retry reloads.
+- **The credit entries name who holds each source**, as the app's licence
+  page does; a lake pack grid read from an outdated offline copy is
+  credited from the entry kept with it; a source without an entry is named
+  once and the sources sheet offers no dataset link for it. A test reads
+  the source ids from the bathymetry sources' own files, so a new source
+  cannot be drawn without an entry.
+- **Sites near a place count across the antimeridian.**
+- Three existing tests changed meaning by design: an overlay outside a pack
+  lake now exists, with the diver's sites nearby, and the test that a new
+  description keeps the view now has the lake resolved anew to get one.
+
+Rulings on what the reviewer set aside, none of which changes this slice:
+the position pane against the standalone views for dives and tracks at sea,
+a few hundred site markers within reach, map imagery requests along a
+coast, and a device known to lack Flutter GPU trying once a session are all
+questions for the slice that turns the default on; the behaviours of slices
+2 and 4 now on screen were reviewed there.
+
+Carried into slice 6, before the default turns on:
+
+- **A neutral message.** "The lake could not be loaded" is what a sea scene
+  says when its overlay fails. With the flag off nobody reads it; a string
+  of its own comes with the user documentation, in all twelve languages.
+- **The order of choice is written in four places**, in two spellings of
+  "settled". One provider for a site and one for a position would hold it
+  in one. It rewrites code the open pull request chain owns, so it waits
+  for that chain to land.
+- **A view opened without a focus** would start above the ceiling at sea.
+  Every host passes one today.
+- What only a running renderer shows: the depth ramp, legend and contours
+  at sea, the camera's room and ceiling in the hand, tile cuts on a phone,
+  and the screenshots a pull request for this slice needs.

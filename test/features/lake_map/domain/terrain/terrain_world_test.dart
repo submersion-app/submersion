@@ -24,6 +24,21 @@ void main() {
     expect(world().revision, 'r1');
   });
 
+  test('it has no ceiling of its own unless it is given one', () {
+    expect(world().ceilingM, isNull);
+    final capped = TerrainWorld(
+      id: 'sea',
+      revision: 'r',
+      bounds: const LakeBbox(west: 8.4, south: 47.2, east: 8.9, north: 47.4),
+      waterLevelM: 0,
+      rootZoom: 13,
+      maxZoom: 18,
+      ceilingM: 15000,
+      openTiles: () => throw UnimplementedError(),
+    );
+    expect(capped.ceilingM, 15000);
+  });
+
   test('a finest zoom below the root zoom is refused', () {
     expect(() => world(rootZoom: 12, maxZoom: 11), throwsArgumentError);
   });

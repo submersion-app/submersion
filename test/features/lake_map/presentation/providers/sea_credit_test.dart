@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 
 import 'package:submersion/features/bathymetry/presentation/bathymetry_labels.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_pack_coverage.dart';
@@ -20,6 +23,7 @@ void main() {
       expect(source.id, id);
       expect(source.attribution, bathymetrySourceDisplayName(id));
       expect(source.name, isNot(id), reason: 'a name a diver can read');
+      expect(source.name, contains(','), reason: 'the dataset and its holder');
       expect(LakeSourceLicence.parse(source.license).name, isNotEmpty);
       expect(source.url.scheme, 'https', reason: id);
       expect(source.url.host, isNotEmpty);
@@ -42,16 +46,52 @@ void main() {
     expect(seaCreditOf(const <String>[]), isEmpty);
   });
 
-  test('an unknown source is still named', () {
+  test('each names who holds it, as the licence page does', () {
+    String name(String id) => seaCreditOf({id}).single.name;
+    expect(name('gmrt'), contains('Lamont-Doherty Earth Observatory'));
+    expect(name('emodnet'), contains('European Marine Observation'));
+    expect(name('etopo2022'), contains('National Centers for Environmental'));
+    expect(name('noaa_dem'), contains('National Centers for Environmental'));
+    expect(name('swissbathy3d'), contains('Federal Office of Topography'));
+  });
+
+  test('every bathymetry source in the app has an entry of its own', () {
+    // A source added later must not be drawn with a bare id for a credit.
+    final declared = RegExp(r"static const String sourceId = '([^']+)'");
+    final sources = Directory(
+      p.join('lib', 'features', 'bathymetry', 'data', 'sources'),
+    );
+    final ids = {
+      for (final file in sources.listSync().whereType<File>())
+        for (final match in declared.allMatches(file.readAsStringSync()))
+          match.group(1)!,
+    };
+    expect(ids, containsAll(['gmrt', 'emodnet', 'noaa_dem']));
+    for (final id in ids) {
+      expect(seaCreditOf({id}).single.url.hasScheme, isTrue, reason: id);
+    }
+  });
+
+  test('an unknown source is still named, once', () {
     final source = seaCreditOf({'future_source'}).single;
     expect(source.attribution, 'future_source');
     expect(source.name, 'future_source');
+    expect(source.url.hasScheme, isFalse, reason: 'no link to offer');
+    // Two grids of one survey the coverage does not name are one credit.
+    expect(
+      seaCreditOf({
+        'lakepack:survey-x:lake-a:r1',
+        'lakepack:survey-x:lake-b:r2',
+      }),
+      hasLength(1),
+    );
   });
 
   test('a lake pack grid is credited with the sources of its lake', () {
     final manifest = lakeManifest();
+    final previous = LakePackCoverage.locator;
     LakePackCoverage.locator = lakeLocator(manifest);
-    addTearDown(() => LakePackCoverage.locator = null);
+    addTearDown(() => LakePackCoverage.locator = previous);
     final credit = seaCreditOf({'lakepack:bathy:ch-test:abc', 'gmrt'});
     expect(credit.map((s) => s.attribution), ['GMRT', 'Survey A', 'Survey B']);
     // Before the coverage is known the grid is still named.

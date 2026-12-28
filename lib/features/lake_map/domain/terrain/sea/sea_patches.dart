@@ -82,7 +82,8 @@ class SeaPatches {
   /// patch is requested, and of a patch's before it is held.
   final bool Function(String sourceId) _sharpens;
 
-  /// Called after a patch came (see [takeChanged]).
+  /// Called after a patch came (see [takeChanged]) and after every other
+  /// answer, which ends [loading].
   final void Function()? onChanged;
 
   final Map<int, SeaGrid> _held = {};
@@ -186,11 +187,13 @@ class SeaPatches {
     }
     _asking = false;
     if (_closed) return;
-    final changed = _take(stage, answer, own);
+    _take(stage, answer, own);
     // Another stage may have come due while this one loaded. A camera that
     // is still moving is weighed when it rests.
     if (_settle == null) _weigh();
-    if (changed) onChanged?.call();
+    // Every answer is news, a patch or not: the view may be at rest,
+    // showing that it is loading.
+    onChanged?.call();
   }
 
   /// The place's own grid has arrived, or gone. If the diver steered and
@@ -200,8 +203,7 @@ class SeaPatches {
     if (_settle == null) _weigh();
   }
 
-  /// Records [answer]; true when a patch to draw came of it.
-  bool _take(int stage, SeaSquareAnswer answer, SeaGrid own) {
+  void _take(int stage, SeaSquareAnswer answer, SeaGrid own) {
     final grid = answer.grid;
     if (grid == null && !answer.settled) {
       final count = (_failed[stage]?.count ?? 0) + 1;
@@ -210,7 +212,7 @@ class SeaPatches {
         count: count,
         retryAt: clock.now().add(Duration(seconds: seconds)),
       );
-      return false;
+      return;
     }
     _failed.remove(stage);
     final patch = grid == null
@@ -220,11 +222,10 @@ class SeaPatches {
         !_sharpens(patch.sourceId) ||
         patch.cellMeters >= own.cellMeters) {
       _done.add(stage);
-      return false;
+      return;
     }
     _held[stage] = patch;
     _changed.add(patch.footprint);
-    return true;
   }
 
   /// Ends the loading: nothing is asked for, held or reported from here on,

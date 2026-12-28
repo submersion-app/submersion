@@ -161,6 +161,24 @@ void main() {
     expect(near.map((s) => s.id), ['near', 'edge']);
   });
 
+  test('the sites near a place count across the antimeridian', () async {
+    // Taveuni straddles it.
+    const east = GeoPoint(-16.8, 179.95), west = GeoPoint(-16.8, -179.95);
+    final c = container([
+      sitesProvider.overrideWith(
+        (ref) async => const [
+          DiveSite(id: 'east', name: 'east', location: east),
+          DiveSite(id: 'west', name: 'west', location: west),
+        ],
+      ),
+    ]);
+    for (final place in [east, west]) {
+      c.listen(sitesNearProvider(place), (_, _) {});
+      final near = await c.read(sitesNearProvider(place).future);
+      expect(near.map((s) => s.id), ['east', 'west'], reason: '$place');
+    }
+  });
+
   test('a ground names its terrain', () {
     Future<SeaSquareAnswer> noWater(SeaCell _) async => dry;
     expect(

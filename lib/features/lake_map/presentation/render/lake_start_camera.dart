@@ -29,13 +29,15 @@ const double _focusDistance = 320;
 /// as wide as it is tall.
 ///
 /// With a [focus] it starts just south of that point, looking at it, in
-/// terrain drawn [exaggeration] times as deep.
+/// terrain drawn [exaggeration] times as deep. A [ceiling] keeps it lower
+/// than the box alone would.
 LakeCameraController lakeStartCamera(
   LocalFrame frame,
   LakeBbox b, {
   required double aspect,
   LakeOverlayPoint? focus,
   double exaggeration = 1,
+  double? ceiling,
 }) {
   final lake = _startPose(frame, b, aspect);
   final start = focus == null ? lake : _focusPose(frame, focus, exaggeration);
@@ -51,8 +53,21 @@ LakeCameraController lakeStartCamera(
     ..home = start.at
     ..homeYaw = _startYaw
     ..homePitch = start.pitch
-    ..bounds = lake.bounds;
+    ..bounds = _under(lake.bounds, ceiling);
 }
+
+/// [bounds] no higher than [ceiling], for a terrain with a ceiling of its
+/// own (see `TerrainWorld.ceilingM`).
+_Bounds _under(_Bounds bounds, double? ceiling) =>
+    ceiling == null || bounds.maxY <= ceiling
+    ? bounds
+    : (
+        minX: bounds.minX,
+        maxX: bounds.maxX,
+        minZ: bounds.minZ,
+        maxZ: bounds.maxZ,
+        maxY: ceiling,
+      );
 
 ({vm.Vector3 at, double pitch, _Bounds? bounds}) _focusPose(
   LocalFrame frame,
@@ -89,17 +104,18 @@ void refitLakeStart(
   LakeBbox b, {
   required double aspect,
   bool atFocus = false,
+  double? ceiling,
 }) {
   final start = _startPose(frame, b, aspect);
   final moves = camera.atHome;
   final old = camera.bounds ?? start.bounds;
-  camera.bounds = (
+  camera.bounds = _under((
     minX: start.bounds.minX,
     maxX: start.bounds.maxX,
     minZ: math.min(old.minZ, start.bounds.minZ),
     maxZ: start.bounds.maxZ,
     maxY: math.max(old.maxY, start.bounds.maxY),
-  );
+  ), ceiling);
   if (atFocus) return;
   camera
     ..home = start.at

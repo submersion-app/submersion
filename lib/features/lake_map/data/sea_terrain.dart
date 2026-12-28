@@ -43,9 +43,16 @@ int seaRootZoomAt(double latitude) {
 
 const int _coarsestRootZoom = 8;
 
-/// How far from its place the camera of a sea view may travel, and how far
-/// around it the diver's other sites are shown.
+/// How far from its place the camera of a sea view may travel north, east
+/// and west, and how far around it the diver's other sites are shown. To
+/// the south the camera has more room: the start pose of a box stands
+/// south of it, and the room reaches there.
 const double kSeaRoamMeters = 30000;
+
+/// The highest the camera of a sea view may go: a lake camera's least
+/// ceiling. From there a chart shows 17 km from top to bottom, within the
+/// squares held around the point looked at.
+const double kSeaCeilingMeters = 15000;
 
 /// The id of the sea terrain of [place]: the place, not its cache cell.
 /// Two sites in one cell share the square but each has patches of its own.
@@ -168,6 +175,7 @@ TerrainWorld seaTerrainOf(
     // the place (its host gives it as the focus) and may fly a coast from
     // there. The terrain itself follows the camera.
     bounds: _boxAround(place, kSeaRoamMeters),
+    ceilingM: kSeaCeilingMeters,
     waterLevelM: 0,
     rootZoom: rootZoom,
     maxZoom: rootZoom + kSeaDetailLevels,
