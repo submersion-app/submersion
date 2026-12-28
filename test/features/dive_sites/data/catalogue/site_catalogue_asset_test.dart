@@ -34,6 +34,7 @@ class _FileBundle extends AssetBundle {
 }
 
 /// The sources that ship on their own terms, outside the ODbL database.
+// Add 'opencaves' here in the first intake that ships its records.
 const _ownTermsSources = {'njdep', 'hi_dar', 'tpwd', 'nc_dmf'};
 
 // Floors under the shipped catalogue's size. Each catalogue release
@@ -414,7 +415,7 @@ void main() {
     expect(parsed.sites, hasLength(sites.length));
     expect(
       parsed.sources.map((s) => s.key),
-      containsAll(['osm', 'curated']),
+      containsAll(['osm', 'curated', ..._ownTermsSources]),
     );
     expect(
       parsed.sites.where((s) => s.kind == CatalogueKind.register),
