@@ -4,6 +4,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_browse.dart';
+import 'package:submersion/features/dive_sites/presentation/catalogue_site_display.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/catalogue_kind_glyph.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -34,11 +35,10 @@ class CatalogueBrowserRecordRow extends ConsumerWidget {
     final l10n = context.l10n;
     final units = ref.watch(unitFormatterProvider);
     final place = record.place;
-    final depth = record.maxDepth == null
+    final maxDepth = record.maxDepth;
+    final depth = maxDepth == null
         ? null
-        : l10n.siteCatalogue_row_maxDepth(
-            units.formatDepth(record.maxDepth, decimals: 0),
-          );
+        : l10n.siteCatalogue_row_maxDepth(catalogueDepth(units, maxDepth));
     final where = place != null && depth != null
         ? l10n.siteCatalogue_row_placeDepth(place, depth)
         : place ?? depth;

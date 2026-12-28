@@ -53,6 +53,20 @@ void main() {
     expect(find.text('Key Largo · Max 98ft'), findsOneWidget);
   });
 
+  testWidgets('a wreck charted shallower than half a metre does not show '
+      'as "Max 0m"', (tester) async {
+    await pumpBrowser(
+      tester,
+      records: [browseRecord('awash', 'Awash', maxDepth: 0.3)],
+      location: _wrecksOfUs,
+    );
+
+    expect(
+      find.descendant(of: _rowOf('awash'), matching: find.text('Max 0.3m')),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('a record with only a place, only a depth, or neither shows '
       'what it has', (tester) async {
     await pumpBrowser(

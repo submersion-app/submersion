@@ -419,6 +419,36 @@ void main() {
       expect(find.text('Nothing here matches "zzz".'), findsOneWidget);
     });
 
+    testWidgets('words narrow the lakes in any order, with other words '
+        'between them in the name', (tester) async {
+      await _pump(
+        tester,
+        const LakeCatalogueLakes(country: 'FR', place: 'France'),
+        lakeListOverrides(
+          lakeManifest(
+            waters: [
+              lakeWater(
+                id: 'fr-gerardmer',
+                name: 'Lac de Gérardmer',
+                country: 'FR',
+              ),
+              lakeWater(id: 'fr-annecy', name: "Lac d'Annecy", country: 'FR'),
+            ],
+          ),
+        ),
+      );
+
+      await tester.enterText(find.byType(TextField), 'lac gerardmer');
+      await tester.pumpAndSettle();
+      expect(find.text('Lac de Gérardmer'), findsOneWidget);
+      expect(find.text("Lac d'Annecy"), findsNothing);
+
+      await tester.enterText(find.byType(TextField), 'annecy lac');
+      await tester.pumpAndSettle();
+      expect(find.text("Lac d'Annecy"), findsOneWidget);
+      expect(find.text('Lac de Gérardmer'), findsNothing);
+    });
+
     testWidgets('a very long lake name stays inside its row on a narrow '
         'phone', (tester) async {
       final name = 'Lake ${'Very ' * 12}Long Name';

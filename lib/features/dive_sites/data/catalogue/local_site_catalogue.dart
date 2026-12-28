@@ -306,22 +306,11 @@ class LocalSiteCatalogue implements SiteCatalogue {
 }
 
 /// Whether every word of a search is in the site's own name, not only in
-/// its place or its sea: the search text holds the folded name up to
-/// [kCatalogueNameEnd], and a word never contains that mark, so a word is
-/// in the name exactly when it first appears before the mark.
-Expression<bool> _inName($SiteCatalogueEntriesTable t, List<String> words) {
-  Expression<int> at(String text) => FunctionCallExpression<int>('instr', [
-    t.searchText,
-    Variable.withString(text),
-  ]);
-  final nameEnd = at(kCatalogueNameEnd);
-  return words
-      .map<Expression<bool>>(
-        (word) =>
-            at(word).isBiggerThanValue(0) & at(word).isSmallerThan(nameEnd),
-      )
-      .reduce((a, b) => a & b);
-}
+/// its place or its sea.
+Expression<bool> _inName($SiteCatalogueEntriesTable t, List<String> words) =>
+    words
+        .map<Expression<bool>>((word) => catalogueNameHasWord(t, word))
+        .reduce((a, b) => a & b);
 
 /// [_inName] for a row already read. The two must agree: the query's order
 /// decides which rows survive its limit, this decides where they are shown.

@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
@@ -22,9 +25,13 @@ class _CountingLocator extends LakeLocator {
 
   int calls = 0;
 
+  /// Called at each ask, for a test that watches when the asks are made.
+  void Function()? onAsk;
+
   @override
   LakeWater? waterAt(GeoPoint point, {double? toleranceMeters}) {
     calls++;
+    onAsk?.call();
     return super.waterAt(point, toleranceMeters: toleranceMeters);
   }
 }
@@ -121,6 +128,14 @@ void main() {
       expect(found('alpha'), ['ch-alpha']);
       expect(found('austria'), ['at-zeller']);
       expect(found('switzerland'), ['ch-alpha', 'ch-test']);
+      // A country named in another language than the app's, as a search
+      // of the catalogue's records reads it.
+      expect(found('Schweiz'), ['ch-alpha', 'ch-test']);
+      expect(found('alphasee switzerland'), ['ch-alpha']);
+      // Not by its code, which is only the start of a lake's name being
+      // typed: "che" is Switzerland's, and the start of no lake here.
+      expect(found('che'), isEmpty);
+      expect(found('ch'), isEmpty);
       await container.pump();
       expect(asked, 0);
     });
@@ -165,6 +180,28 @@ void main() {
 
       expect(await counts(sites, locator: locator), {'ch-test': 1200});
       expect(locator.calls, 2000);
+    });
+
+    test('a long pass over the sites stops for the app to draw: no more '
+        'than a batch of sites is asked about in one go', () async {
+      // The turns of the event loop, which is where a frame is drawn.
+      var turn = 0;
+      final ticker = Timer.periodic(Duration.zero, (_) => turn++);
+      addTearDown(ticker.cancel);
+      final asksByTurn = <int, int>{};
+      final locator = _CountingLocator(lakeManifest())
+        ..onAsk = () => asksByTurn[turn] = (asksByTurn[turn] ?? 0) + 1;
+      final sites = [
+        for (var i = 0; i < 3 * kLakeSiteCountBatch + 10; i++)
+          DiveSite(id: 'out$i', name: 'Out $i', location: _atSea),
+      ];
+
+      expect(await counts(sites, locator: locator), isEmpty);
+      expect(locator.calls, sites.length);
+      expect(
+        asksByTurn.values.reduce(math.max),
+        lessThanOrEqualTo(kLakeSiteCountBatch),
+      );
     });
 
     test('a site with no location is in no lake', () async {

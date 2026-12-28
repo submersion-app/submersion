@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:submersion/core/geography/country_code.dart';
 import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_offline_providers.dart';
@@ -48,9 +49,23 @@ final _knownLakeCountryGroupsProvider = Provider.autoDispose
       );
     });
 
-/// The lakes a search of the site catalogue finds, by name: every lake of
-/// a country whose name matches, else the lakes whose own name does, each
-/// once however many countries it lies in.
+/// The shortest text read as a country's name: anything shorter is a
+/// country code at most ("ch", "che"), and far more often the start of a
+/// lake's name being typed.
+const int _minCountryNameLength = 4;
+
+/// The country a search names in any language, as the search of the
+/// catalogue's records beside this one reads it ("Schweiz", "Suisse"): the
+/// lake groups are named in the app's language only.
+Set<String> _countriesNamed(String words) =>
+    words.trim().length < _minCountryNameLength
+    ? const {}
+    : {?countryCodeFor(words)};
+
+/// The lakes a search of the site catalogue finds, by name: the lakes that
+/// hold every word in their name or their country's name, and every lake
+/// of a country the words name in any language, each once however many
+/// countries it lies in.
 ///
 /// Among the lakes this device already knows, and nothing more: a diver
 /// searching for a dive site has not asked for the lake pack, and a search
@@ -60,6 +75,7 @@ final lakeCatalogueMatchesProvider = Provider.autoDispose
       final found = searchLakeGroups(
         ref.watch(_knownLakeCountryGroupsProvider(key.language)),
         key.words,
+        countryCodes: _countriesNamed(key.words),
       );
       final byId = <String, LakeWater>{
         for (final group in found)
@@ -68,6 +84,10 @@ final lakeCatalogueMatchesProvider = Provider.autoDispose
       return byId.values.toList()
         ..sort((a, b) => compareTextForSort(a.name, b.name));
     });
+
+/// How many sites [lakeSiteCountsProvider] asks the lake pack about before
+/// it lets the app draw a frame.
+const int kLakeSiteCountBatch = 250;
 
 /// How many of the diver's located dive sites lie in each lake, by lake
 /// id; a lake with none is absent. One pass over the sites, each asked of
@@ -82,9 +102,17 @@ final lakeSiteCountsProvider = FutureProvider.autoDispose<Map<String, int>>((
   final locator = await located;
   if (locator == null) return const {};
   final counts = <String, int>{};
+  var asked = 0;
   for (final site in await listed) {
     final location = site.location;
     if (location == null) continue;
+    // Each ask walks every lake of the pack, and a diver can have
+    // thousands of sites: the pass stops between batches, so the list
+    // that waits for it keeps drawing.
+    if (asked > 0 && asked % kLakeSiteCountBatch == 0) {
+      await Future<void>.delayed(Duration.zero);
+    }
+    asked++;
     final water = locator.waterAt(location);
     if (water != null) counts[water.id] = (counts[water.id] ?? 0) + 1;
   }

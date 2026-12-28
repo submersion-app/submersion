@@ -130,7 +130,13 @@ class LocalSiteCatalogueBrowse implements SiteCatalogueBrowse {
                   t.kind.equals(scope.kind.name),
                   _inCountry(t, scope.country),
                   if (region != null) _inRegion(t, region),
-                  if (wanted.isNotEmpty) catalogueHasEveryWord(t, wanted),
+                  if (wanted.isNotEmpty)
+                    // A list that spans regions can be narrowed to one.
+                    catalogueListHasEveryWord(
+                      t,
+                      wanted,
+                      withRegion: region == null,
+                    ),
                 ].reduce((a, b) => a & b),
               )
               ..orderBy([for (final term in catalogueByName) term(t)]))

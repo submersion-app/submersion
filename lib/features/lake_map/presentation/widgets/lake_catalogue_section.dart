@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:submersion/core/text/fuzzy_match.dart' show normalize;
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_country_groups.dart';
@@ -199,12 +198,12 @@ class _LakeCatalogueLakesState extends ConsumerState<LakeCatalogueLakes> {
           if (onTop) _tellMissing();
           return const SizedBox.shrink();
         }
-        final needle = normalize(_search.text);
-        final waters = needle.isEmpty
+        final words = lakeSearchWords(_search.text);
+        final waters = words.isEmpty
             ? group.waters
             : [
                 for (final water in group.waters)
-                  if (normalize(water.name).contains(needle)) water,
+                  if (lakeNameHasWords(water, words)) water,
               ];
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

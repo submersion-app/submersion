@@ -23,7 +23,10 @@ abstract interface class SiteCatalogueBrowse {
   );
 
   /// Every record of [scope], by name. With [words], only the records
-  /// whose name or place holds every one of them.
+  /// that hold every one of them in their name, their locality, their
+  /// island or their body of water, or in their region when [scope] names
+  /// none. Never in what every record of the scope shares: its country,
+  /// and the region of a scope that names one.
   Future<List<CatalogueBrowseRecord>> records(
     CatalogueBrowseScope scope, {
     String words = '',

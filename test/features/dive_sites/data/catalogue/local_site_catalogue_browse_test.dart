@@ -248,6 +248,89 @@ void main() {
       expect(ids(await browse.records(florida, words: '%')), ['percent']);
       expect(ids(await browse.records(florida, words: '_s')), ['underscore']);
     });
+
+    test('the country and the region a list is for narrow nothing, since '
+        'every row has them', () async {
+      const florida = CatalogueBrowseScope(
+        kind: CatalogueKind.register,
+        country: 'US',
+        region: 'Florida',
+      );
+
+      // Both are in the search text of every record of the United States.
+      expect(await browse.records(florida, words: 'united'), isEmpty);
+      expect(await browse.records(florida, words: 'states'), isEmpty);
+      // The list's own region, which one record also has in its sea.
+      expect(ids(await browse.records(florida, words: 'flor')), ['pinnacle']);
+    });
+
+    test('words match a record\'s locality and its sea as well as its '
+        'name', () async {
+      const florida = CatalogueBrowseScope(
+        kind: CatalogueKind.register,
+        country: 'US',
+        region: 'Florida',
+      );
+
+      expect(ids(await browse.records(florida, words: 'largo')), ['pinnacle']);
+      expect(ids(await browse.records(florida, words: 'MÉXICO')), ['pinta']);
+      expect(ids(await browse.records(florida, words: 'pin gulf')), ['pinta']);
+    });
+
+    test('in a list of a whole country a region\'s name narrows to its '
+        'records, and the country\'s name to none', () async {
+      const unitedStates = CatalogueBrowseScope(
+        kind: CatalogueKind.register,
+        country: 'US',
+      );
+
+      expect(ids(await browse.records(unitedStates, words: 'jersey')), [
+        'doria',
+        'lower',
+      ]);
+      expect(await browse.records(unitedStates, words: 'united'), isEmpty);
+    });
+
+    test('words match a record\'s island', () async {
+      final islands = LocalCacheDatabase(
+        NativeDatabase.memory(setup: registerAppSqlFunctions),
+      );
+      addTearDown(islands.close);
+      await islands.batch(
+        (batch) => batch.insertAll(islands.siteCatalogueEntries, [
+          catalogueSiteToRow(
+            const CatalogueSite(
+              id: 'hilma',
+              name: 'Hilma Hooker',
+              kind: CatalogueKind.register,
+              countryCode: 'BQ',
+              country: 'Caribbean Netherlands',
+              island: 'Bonaire',
+              source: 'osm',
+            ),
+          ),
+          catalogueSiteToRow(
+            const CatalogueSite(
+              id: 'charlie',
+              name: 'Charlie Brown',
+              kind: CatalogueKind.register,
+              countryCode: 'BQ',
+              country: 'Caribbean Netherlands',
+              island: 'Sint Eustatius',
+              source: 'osm',
+            ),
+          ),
+        ]),
+      );
+      const scope = CatalogueBrowseScope(
+        kind: CatalogueKind.register,
+        country: 'BQ',
+      );
+      final read = LocalSiteCatalogueBrowse(database: islands);
+
+      expect(ids(await read.records(scope, words: 'bonaire')), ['hilma']);
+      expect(await read.records(scope, words: 'caribbean'), isEmpty);
+    });
   });
 
   test(

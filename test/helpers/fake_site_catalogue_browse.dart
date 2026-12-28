@@ -97,7 +97,13 @@ class FakeSiteCatalogueBrowse implements SiteCatalogueBrowse {
               (region == kCatalogueOther
                   ? _text(site.region) == null
                   : _text(site.region) == region))
-            if (wanted.every(catalogueSearchText(site).contains)) site,
+            if (wanted.every(
+              (word) => _listText(
+                site,
+                withRegion: region == null,
+              ).any((text) => normalize(text).contains(word)),
+            ))
+              site,
     ]..sort(_byName);
     return [
       for (final site in found)
@@ -114,6 +120,17 @@ class FakeSiteCatalogueBrowse implements SiteCatalogueBrowse {
     ];
   }
 }
+
+/// What a browse list matches words against: the name, and the place one
+/// row can differ from the next by. Never the country, and the region only
+/// in a list that spans regions.
+List<String> _listText(CatalogueSite site, {required bool withRegion}) => [
+  site.name,
+  ?site.locality,
+  ?site.island,
+  ?site.bodyOfWater,
+  if (withRegion) ?site.region,
+];
 
 String _country(CatalogueSite site) =>
     _text(site.countryCode)?.toUpperCase() ?? kCatalogueOther;

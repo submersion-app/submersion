@@ -211,10 +211,25 @@ touches, as today.
 results grouped by section, each group capped (50, as the Import page caps
 today) with the existing "showing the first N" line when cut. Dive sites and
 wrecks match on name and place as `SiteCatalogue.search` does; lakes match on
-lake name and country name, ignoring case and accents, as `searchLakeGroups`
-does today. Inside a country or
+lake name and country name, ignoring case and accents. Inside a country or
 region, `q` narrows that list only. No results shows a plain message naming
 the words.
+
+A lake is found when every word is in its name or in its country's name, in
+any order, and a country named by the whole search in any language lists all
+of its lakes (from four characters on: shorter text is a country code at
+most, and more often the start of a lake's name). (Changed in review: the
+first build matched the typed text as one phrase, as `searchLakeGroups` did
+for the Offline maps list, so "lac gerardmer" found no "Lac de Gérardmer"
+beside dive sites that match word by word; and it read a country's name in
+the app's language only.)
+
+The field that narrows a country's or a region's list matches every word in
+a record's name, locality, island or body of water, and in its region when
+the list spans regions. It never matches the country, or the region of a
+list that is for one. (Changed in review: the first build matched the whole
+search text, which holds the country and the region every row of the list
+shares, so "king" kept all 312 wrecks of Kent, United Kingdom.)
 
 An address that names a country and carries `q` lists that country's
 matching records, from all its regions, also where the country would list
@@ -265,7 +280,8 @@ The reads for browsing are in an interface of their own,
 - the countries of a kind with record counts;
 - the regions of a country with counts, with the no-region count apart;
 - the records of a country, or of one region, or of the no-region group,
-  optionally narrowed by search words, by name. The whole list is read,
+  optionally narrowed by search words (see Search for what they match), by
+  name. The whole list is read,
   with only the columns a row shows, and its rows are built as they scroll
   into view;
 - the total count of a kind.
