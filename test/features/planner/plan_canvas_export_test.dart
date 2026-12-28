@@ -213,53 +213,73 @@ void main() {
     expect(sharePlatform.calls.single.sharePositionOrigin, overflowRect);
   });
 
-  testWidgets(
-    'graphic CCR share fits A4 with the full bailout and one real deviation',
-    (tester) async {
-      tester.view.physicalSize = const Size(1400, 1000);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      await tester.pumpWidget(harness());
-      await tester.pumpAndSettle();
-      final container = ProviderScope.containerOf(
-        tester.element(find.byType(PlanCanvasPage)),
-      );
-      final plan = subplanFromJson(
-        File('test/features/planner/multilevel_ccr.subplan').readAsStringSync(),
-        now: DateTime(2026, 12, 23),
-      );
-      loadPlan(container, plan);
-      container.read(contingenciesExpandedProvider.notifier).state = true;
-      await tester.pumpAndSettle();
-      await exportFromOverflow(tester, 'Export slate (PDF)', format: 'Graphic');
-      final bytes = File(
-        sharePlatform.calls.single.files!.single.path,
-      ).readAsBytesSync();
-      expect(pdfPageCount(bytes), 1);
-      final text = pdfVisibleText(bytes);
-      for (final reading in [
-        '150 bar 24 L / 9 bar 421 L / 141 bar',
-        '850 L / 84 bar 1293 L / 116 bar',
-        '781 L / 144 bar 312 L / 56 bar',
-        'RT 44 · TTS 2 min',
-        'TTS 18 min',
-        'Required 1631 L',
-        'Usable 2396 L (total 3236 L)',
-        '0m 6 45 EAN50 0.80 0m',
-        'RT 58 · TTS 11 min',
-        '0m 6 58 Air',
-        'Setpoint switch depth 5.0m',
-      ]) {
-        expect(text, contains(reading));
-      }
-      expect('CONTINGENCIES'.allMatches(text), hasLength(1));
-      expect(text, isNot(contains('+0m')));
-      expect('S80 Ar'.allMatches(text), hasLength(1));
-      expect(pdfTextTokens(bytes), isNot(contains(anyOf('v', '=', '^', '-'))));
-    },
-  );
-
+  for (final format in ['Graphic', 'Printable']) {
+    testWidgets(
+      '$format CCR share fits A4 with the full bailout and one real deviation',
+      (tester) async {
+        tester.view.physicalSize = const Size(1400, 1000);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        await tester.pumpWidget(harness());
+        await tester.pumpAndSettle();
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(PlanCanvasPage)),
+        );
+        final plan = subplanFromJson(
+          File(
+            'test/features/planner/multilevel_ccr.subplan',
+          ).readAsStringSync(),
+          now: DateTime(2026, 12, 23),
+        );
+        loadPlan(container, plan);
+        container.read(contingenciesExpandedProvider.notifier).state = true;
+        await tester.pumpAndSettle();
+        await exportFromOverflow(tester, 'Export slate (PDF)', format: format);
+        final bytes = File(
+          sharePlatform.calls.single.files!.single.path,
+        ).readAsBytesSync();
+        expect(pdfPageCount(bytes), 1);
+        final text = pdfVisibleText(bytes);
+        for (final reading in [
+          '150 bar 24 L / 9 bar 421 L / 141 bar',
+          '850 L / 84 bar 1293 L / 116 bar',
+          '781 L / 144 bar 312 L / 56 bar',
+          'RT 44 · TTS 2 min',
+          'TTS 18 min',
+          'Required 1631 L',
+          'Usable 2396 L (total 3236 L)',
+          '0m 6 45 EAN50 0.80 0m',
+          'RT 58 · TTS 11 min',
+          '0m 6 58 Air',
+          'Setpoint switch depth 5.0m',
+        ]) {
+          expect(text, contains(reading));
+        }
+        if (format == 'Printable') {
+          for (final item in [
+            '421 L / 141 bar 6%',
+            '302 L / 96 bar 13%',
+            '1293 L / 116 bar 42%',
+            '312 L / 56 bar 72%',
+            '! Warning',
+            '! 9',
+          ]) {
+            expect(text, contains(item));
+          }
+        } else {
+          expect(text, isNot(contains('141 bar 6%')));
+        }
+        expect('CONTINGENCIES'.allMatches(text), hasLength(1));
+        expect(text, isNot(contains('+0m')));
+        expect('S80 Ar'.allMatches(text), hasLength(1));
+        expect(
+          pdfTextTokens(bytes),
+          isNot(contains(anyOf('v', '=', '^', '-'))),
+        );
+      },
+    );
+  }
   testWidgets('slate export covers mode-specific planner settings', (
     tester,
   ) async {

@@ -19,7 +19,7 @@ import 'package:submersion/features/planner/domain/services/schedule_lines.dart'
 import 'package:submersion/features/planner/domain/services/schedule_minutes.dart';
 import 'package:submersion/features/planner/domain/services/tank_role_resolver.dart';
 
-part 'plan_slate_graphic.dart';
+part 'plan_slate_layout.dart';
 
 /// Localized strings the slate needs (assembled from context.l10n at the
 /// call site so the service stays context-free).
@@ -170,28 +170,14 @@ class PlanSlateSetting {
   const PlanSlateSetting(this.label, this.value);
 }
 
-class PlanSlateGasTableColumns {
-  final bool problemSolving;
-  final bool turn;
-  final bool minGas;
-
-  const PlanSlateGasTableColumns({
-    required this.problemSolving,
-    required this.turn,
-    required this.minGas,
-  });
-}
-
-PlanSlateGasTableColumns planSlateGasTableColumns(
-  Iterable<PlanTankUsage> usages,
-) => PlanSlateGasTableColumns(
-  problemSolving: usages.any((usage) => usage.problemSolvingLiters > 0),
-  turn: usages.any(
-    (usage) => usage.turnPressureBar != null || usage.turnPressureGap != null,
-  ),
-  minGas: usages.any(
-    (usage) => usage.minGasBar != null || usage.minGasGap != null,
-  ),
+/// Notes that apply to this cylinder in this scenario. Empty limits don't
+/// occupy a column, but a missing input is still an actionable note.
+({bool problemSolving, bool turn, bool minGas}) planSlateGasNotes(
+  PlanTankUsage u,
+) => (
+  problemSolving: u.problemSolvingLiters > 0,
+  turn: u.turnPressureBar != null || u.turnPressureGap != null,
+  minGas: u.minGasBar != null || u.minGasGap != null,
 );
 
 /// Visual treatment of the planner's PDF export.
@@ -266,14 +252,9 @@ String planSlateGasLimitCell(
 /// problem-solving time, in the diver's volume unit, and a dash on a
 /// cylinder that holds none (#4475).
 String planSlateProblemSolvingCell(double liters, UnitFormatter units) =>
-    liters > 0 ? units.convertVolume(liters).toStringAsFixed(0) : '--';
+    liters > 0 ? units.formatVolume(liters) : '--';
 
-/// The slate's bailout section: the worst case's time and gas, or, when no
-/// carried gas reaches the plan, that instead of an ascent nothing can make
-/// (#3961). The depth rounds up and the MOD down, as the app's own words do.
-///
-/// Top-level so tests can assert the rendered string directly, as
-/// [planSlateHeaderLine] explains.
+/// A gas gap takes precedence over any calculated ascent time.
 String planSlateBailoutLine(
   BailoutOutcome bailout,
   UnitFormatter units,
@@ -285,48 +266,40 @@ String planSlateBailoutLine(
       units.formatDepthFloor(gap.deepestModMeters, decimals: 0),
     );
   }
-  final worst = bailout.worstCase;
-  return 'TTS ${labels.minutes('${bailoutScheduleMinutes(bailout).tts}')} @ ${units.formatDepth(worst.depthMeters)} '
-      '(${units.formatVolume(worst.litersRequired)} / '
-      // Usable: what the reserve leaves to breathe (#5425).
-      '${units.formatVolume(bailout.usableLiters)})';
+  return labels.tts(labels.minutes('${bailoutScheduleMinutes(bailout).tts}'));
 }
 
-/// The slate's header line: plan date, mode, gradient factors, and the
-/// headline outcome numbers.
-///
-/// Top-level so tests can assert the rendered string directly. The slate
-/// embeds a TrueType font, so its glyph-indexed text cannot be read back out
-/// of the saved PDF the way the Helvetica-based logbook templates can.
-///
-/// GF, RT and CNS stay as they are in every language: they are the
+/// The date follows the diver's preference (#964). RT and CNS are the
 /// abbreviations printed on dive computers and deco tables.
-String planSlateHeaderLine(
+({String subtitle, List<(String, String)> metrics}) planSlateHeader(
   domain.DivePlan plan,
   PlanOutcome outcome,
   UnitFormatter units,
   PlanSlateLabels labels, {
   required int gfLow,
   required int gfHigh,
-}) =>
-    // The date follows the diver's DateFormatPreference: a slate is printed
-    // and read at the dive site, not parsed by another program (#964).
-    '${units.formatDate(plan.updatedAt)}   ${plan.mode.name.toUpperCase()}   '
-    'GF $gfLow/$gfHigh   '
-    '${labels.maxPrefix} ${units.formatDepth(outcome.maxDepth)}   '
-    'RT ${labels.minutes('${planScheduleMinutes(outcome).runtime}')}   '
-    '${labels.tts(labels.minutes('${planScheduleMinutes(outcome).tts}'))}   '
-    'CNS ${outcome.cnsEnd.toStringAsFixed(0)}%';
+}) {
+  final times = planScheduleMinutes(outcome);
+  return (
+    subtitle:
+        '${units.formatDate(plan.updatedAt)}  |  ${plan.mode.name.toUpperCase()}  |  GF $gfLow/$gfHigh',
+    metrics: [
+      (labels.maxPrefix, units.formatDepth(outcome.maxDepth)),
+      ('RT', labels.minutes('${times.runtime}')),
+      ('TTS', labels.minutes('${times.tts}')),
+      ('CNS', '${outcome.cnsEnd.toStringAsFixed(0)}%'),
+    ],
+  );
+}
 
 /// One line of the slate's runtime table, in column order: depth, duration,
-/// runtime, gas. Top-level for the reason [planSlateHeaderLine] gives.
+/// runtime, gas. Both styles draw the segment icon separately.
 List<String> planSlateRuntimeCells(
   ScheduleLine line,
   UnitFormatter units, {
   String Function(GasMix gas) gasName = planSlateEnglishGasName,
 }) => [
-  '${PlanSlatePdfService._pdfGlyph(line.row.kind)} '
-      '${units.formatDepth(line.row.depthMeters, decimals: 0)}',
+  units.formatDepth(line.row.depthMeters, decimals: 0),
   line.durationLabel(),
   '${line.runtimeMinutes}',
   gasName(GasMix(o2: line.row.gasFO2 * 100.0, he: line.row.gasFHe * 100.0)),
@@ -377,13 +350,11 @@ class PlanSlatePdfService {
     final theme = await PdfFonts.instance.themeFor(loc);
     final pdf = pw.Document(theme: theme);
     final graphic = format == PlanSlatePdfFormat.graphic;
-    final layout = _GraphicSlate(units, labels);
+    final layout = _SlateLayout(units, labels, printable: !graphic);
     pdf.addPage(
       pw.MultiPage(
         // The offline downloader returns regular Helvetica even for bold.
-        theme:
-            graphic &&
-                theme.defaultTextStyle.fontBold?.font == pw.Type1Fonts.helvetica
+        theme: theme.defaultTextStyle.fontBold?.font == pw.Type1Fonts.helvetica
             ? theme.copyWith(
                 defaultTextStyle: pw.TextStyle(
                   fontBold: pw.Font.helveticaBold(),
@@ -391,83 +362,61 @@ class PlanSlatePdfService {
               )
             : null,
         pageFormat: PdfPageFormat.a4,
-        margin: pw.EdgeInsets.all(graphic ? 22 : 28),
-        header: graphic
-            ? (context) => context.pageNumber == 1
-                  ? pw.SizedBox(height: 0)
-                  : layout.title(plan.name, detail: layout.totals(outcome))
-            : null,
-        footer: graphic ? (context) => layout.footer(context) : null,
+        margin: const pw.EdgeInsets.all(22),
+        header: (context) => context.pageNumber == 1
+            ? pw.SizedBox(height: 0)
+            : layout.title(plan.name, detail: layout.totals(outcome)),
+        footer: layout.footer,
         textDirection: loc.textDirection,
         build: (context) => [
-          if (!graphic)
-            ..._printableContent(
-              plan: plan,
-              outcome: outcome,
-              deviations: deviations,
-              lostGas: lostGas,
-              rangeTable: rangeTable,
-              bailout: bailout,
-              units: units,
-              labels: labels,
-              deviationDepthDelta: deviationDepthDelta,
-              deviationTimeMinutes: deviationTimeMinutes,
-              gfLow: gfLow,
-              gfHigh: gfHigh,
-              profile: profile,
-              schedule: schedule,
-              settings: settings,
+          layout.header(plan, outcome, gfLow, gfHigh),
+          if (profile.length > 1) ...[
+            layout.title(
+              labels.profile,
+              detail:
+                  '${labels.mean} ${units.formatDepth(_meanDepth(profile))}',
             ),
-          if (graphic) ...[
-            layout.header(plan, outcome, gfLow, gfHigh),
-            if (profile.length > 1) ...[
-              layout.title(
-                labels.profile,
-                detail:
-                    '${labels.mean} ${units.formatDepth(_meanDepth(profile))}',
-              ),
-              _profileChart(profile, units, schedule, labels, compact: true),
-            ],
-            if (plan.tanks.isNotEmpty) ...[
-              layout.title('${labels.cylinders} & ${labels.gasPlan}'),
-              layout.cylinders(plan, outcome, bailout),
-            ],
-            ...layout.schedules(outcome, bailout),
-            ...layout.alternatives(
-              deviations: graphicSlateDeviations(
-                plan,
-                outcome,
-                deviations,
-                deviationDepthDelta,
-                deviationTimeMinutes,
-              ),
-              lostGas: lostGas,
-              name: (d) => _deviationLabel(
-                d,
-                deviationDepthDelta,
-                deviationTimeMinutes,
-                units,
-                labels,
-                includeTts: false,
-              ),
-              range: rangeTable,
-              settings: settings,
-            ),
-            if (plan.annotations.isNotEmpty) ...[
-              layout.title(labels.notes),
-              _annotationTable(plan.annotations, units, labels, graphic: true),
-            ],
-            if (outcome.overhead case final overhead?)
-              if (labels.overhead case final strings?) ...[
-                layout.title(strings.team),
-                ...planSlateOverheadSection(
-                  overhead,
-                  units,
-                  strings,
-                  issues: outcome.issues,
-                ),
-              ],
+            _profileChart(profile, units, schedule, graphic: graphic),
           ],
+          if (plan.tanks.isNotEmpty) ...[
+            layout.title('${labels.cylinders} & ${labels.gasPlan}'),
+            layout.cylinders(plan, outcome, bailout),
+          ],
+          ...layout.schedules(outcome, bailout),
+          ...layout.alternatives(
+            deviations: slateDeviations(
+              plan,
+              outcome,
+              deviations,
+              deviationDepthDelta,
+              deviationTimeMinutes,
+            ),
+            lostGas: lostGas,
+            name: (d) => _deviationLabel(
+              d,
+              deviationDepthDelta,
+              deviationTimeMinutes,
+              units,
+              labels,
+            ),
+            range: rangeTable,
+            settings: settings,
+          ),
+          if (plan.annotations.isNotEmpty) ...[
+            layout.title(labels.notes),
+            _annotationTable(plan.annotations, units, labels, graphic: graphic),
+          ],
+          if (outcome.overhead case final overhead?)
+            if (labels.overhead case final strings?) ...[
+              layout.title(strings.team),
+              ...planSlateOverheadSection(
+                overhead,
+                units,
+                strings,
+                issues: outcome.issues,
+                monochrome: !graphic,
+              ),
+            ],
         ],
       ),
     );
@@ -475,319 +424,30 @@ class PlanSlatePdfService {
     return pdf.save();
   }
 
-  List<pw.Widget> _printableContent({
-    required domain.DivePlan plan,
-    required PlanOutcome outcome,
-    required List<DeviationOutcome> deviations,
-    required List<LostGasOutcome> lostGas,
-    required RangeTable? rangeTable,
-    required BailoutOutcome? bailout,
-    required UnitFormatter units,
-    required PlanSlateLabels labels,
-    required double deviationDepthDelta,
-    required int deviationTimeMinutes,
-    required int gfLow,
-    required int gfHigh,
-    required List<PlanSlateProfilePoint> profile,
-    required List<PlanScheduleRow> schedule,
-    required List<PlanSlateSetting> settings,
-  }) {
-    final contingencySections = <pw.Widget>[
-      for (final deviation in deviations)
-        _printableSection(
-          _deviationLabel(
-            deviation,
-            deviationDepthDelta,
-            deviationTimeMinutes,
-            units,
-            labels,
-          ),
-          _runtimeTable(deviation.outcome, units, labels),
-        ),
-      for (final lost in lostGas)
-        _printableSection(
-          '${labels.lostGasLabel(labels.gasName(lost.tank.gasMix))} · '
-          '${labels.tts(labels.minutes('${planScheduleMinutes(lost.outcome).tts}'))}',
-          _runtimeTable(lost.outcome, units, labels),
-        ),
-    ];
-    final contingencyRow = pw.Padding(
-      padding: const pw.EdgeInsets.only(bottom: 6),
-      child: _printableRow(contingencySections),
-    );
-
-    return [
-      _header(plan, outcome, units, labels, gfLow: gfLow, gfHigh: gfHigh),
-      pw.SizedBox(height: 5),
-      if (profile.length > 1) ...[
-        _sectionTitle(labels.profile),
-        _profileChart(profile, units, schedule, labels),
-        pw.SizedBox(height: 5),
-      ],
-      if (bailout != null) ...[
-        _printablePair(
-          _printableSection(
-            labels.cylinders,
-            _cylinderTable(plan, outcome, units, labels),
-          ),
-          _printableSection(
-            labels.bailout,
-            pw.Text(
-              planSlateBailoutLine(bailout, units, labels),
-              style: const pw.TextStyle(fontSize: 8),
-            ),
-          ),
-        ),
-      ] else ...[
-        _sectionTitle(labels.cylinders),
-        _cylinderTable(plan, outcome, units, labels),
-      ],
-      pw.SizedBox(height: 5),
-      pw.Row(
-        crossAxisAlignment: pw.CrossAxisAlignment.start,
-        children: [
-          pw.Expanded(
-            flex: bailout == null ? 3 : 4,
-            child: _printableSection(
-              labels.runtimeTable,
-              _runtimeTable(outcome, units, labels),
-            ),
-          ),
-          pw.Expanded(
-            flex: bailout == null ? 5 : 3,
-            child: _printableSection(
-              labels.gasPlan,
-              _gasTable(plan, outcome, units, labels),
-            ),
-          ),
-          if (rangeTable != null && !rangeTable.isEmpty)
-            pw.Expanded(
-              flex: 5,
-              child: _printableSection(
-                labels.rangeTableTts,
-                _rangeGrid(rangeTable, units, labels),
-              ),
-            ),
-        ],
-      ),
-      if (plan.annotations.isNotEmpty) ...[
-        pw.SizedBox(height: 5),
-        _sectionTitle(labels.notes),
-        _annotationTable(plan.annotations, units, labels, graphic: false),
-      ],
-      if (outcome.overhead case final overhead?)
-        if (labels.overhead case final overheadLabels?) ...[
-          pw.SizedBox(height: 5),
-          _sectionTitle(overheadLabels.team),
-          ...planSlateOverheadSection(
-            overhead,
-            units,
-            overheadLabels,
-            issues: outcome.issues,
-          ),
-        ],
-      if (contingencySections.isNotEmpty) ...[
-        pw.SizedBox(height: 5),
-        _sectionTitle(labels.contingencies),
-        contingencyRow,
-      ],
-      if (settings.isNotEmpty) ...[
-        pw.SizedBox(height: 6),
-        _sectionTitle(labels.plannerSettings),
-        _splitSettings(settings),
-      ],
-    ];
-  }
-
-  pw.Widget _printableSection(String title, pw.Widget body) => pw.Column(
-    crossAxisAlignment: pw.CrossAxisAlignment.start,
-    children: [_sectionTitle(title), body],
-  );
-
-  pw.Widget _printablePair(pw.Widget left, pw.Widget right) =>
-      _printableRow([left, right]);
-
-  pw.Widget _printableRow(List<pw.Widget> columns) => pw.Row(
-    crossAxisAlignment: pw.CrossAxisAlignment.start,
-    children: [
-      for (var i = 0; i < columns.length; i++) ...[
-        if (i > 0) pw.SizedBox(width: 12),
-        pw.Flexible(fit: pw.FlexFit.loose, child: columns[i]),
-      ],
-    ],
-  );
-
   String _deviationLabel(
     DeviationOutcome deviation,
     double deviationDepthDelta,
     int deviationTimeMinutes,
     UnitFormatter units,
-    PlanSlateLabels labels, {
-    bool includeTts = true,
-  }) {
+    PlanSlateLabels labels,
+  ) {
     final depth = '+${units.formatDepth(deviationDepthDelta, decimals: 0)}';
     final time = '+${labels.minutes('$deviationTimeMinutes')}';
-    final change = switch (deviation.key) {
+    return switch (deviation.key) {
       'deeper' => depth,
       'longer' => time,
       _ => '$depth $time',
     };
-    if (!includeTts) return change;
-    return '$change · ${labels.tts(labels.minutes('${planScheduleMinutes(deviation.outcome).tts}'))}';
-  }
-
-  pw.Widget _header(
-    domain.DivePlan plan,
-    PlanOutcome outcome,
-    UnitFormatter units,
-    PlanSlateLabels labels, {
-    required int gfLow,
-    required int gfHigh,
-  }) {
-    final headerLine = planSlateHeaderLine(
-      plan,
-      outcome,
-      units,
-      labels,
-      gfLow: gfLow,
-      gfHigh: gfHigh,
-    );
-    return pw.Column(
-      crossAxisAlignment: pw.CrossAxisAlignment.start,
-      children: [
-        pw.Text(
-          plan.name,
-          style: const pw.TextStyle(
-            fontSize: 20,
-            fontWeight: pw.FontWeight.bold,
-          ),
-        ),
-        pw.SizedBox(height: 2),
-        pw.Text(headerLine, style: const pw.TextStyle(fontSize: 10)),
-        pw.Divider(thickness: 1.2),
-      ],
-    );
-  }
-
-  pw.Widget _sectionTitle(String text) => pw.Padding(
-    padding: const pw.EdgeInsets.only(bottom: 3),
-    child: pw.Text(
-      text.toUpperCase(),
-      style: const pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold),
-    ),
-  );
-
-  pw.Widget _splitSettings(List<PlanSlateSetting> settings) {
-    final half = (settings.length + 1) ~/ 2;
-    return _printableRow([
-      _settingsTable(settings.take(half).toList()),
-      if (settings.length > 1) _settingsTable(settings.skip(half).toList()),
-    ]);
-  }
-
-  pw.Widget _settingsTable(List<PlanSlateSetting> settings) {
-    pw.Widget cell(String text) => pw.Container(
-      padding: const pw.EdgeInsets.symmetric(horizontal: 2, vertical: 1),
-      child: pw.Text(text, style: const pw.TextStyle(fontSize: 7.5)),
-    );
-
-    return pw.Table(
-      border: pw.TableBorder.all(width: 0.4),
-      tableWidth: pw.TableWidth.min,
-      children: [
-        for (final setting in settings)
-          pw.TableRow(
-            children: [
-              cell(setting.label.replaceAll('₂', '2')),
-              cell(setting.value.replaceAll('₂', '2')),
-            ],
-          ),
-      ],
-    );
-  }
-
-  pw.Widget _cylinderTable(
-    domain.DivePlan plan,
-    PlanOutcome outcome,
-    UnitFormatter units,
-    PlanSlateLabels labels,
-  ) {
-    final roles = const TankRoleResolver().rolesFor(plan);
-    final usageByTank = {
-      for (final usage in outcome.tankUsages) usage.tankId: usage,
-    };
-
-    pw.Widget cell(String text, {bool header = false}) => pw.Container(
-      padding: const pw.EdgeInsets.symmetric(horizontal: 2, vertical: 1),
-      child: pw.Text(
-        text,
-        style: pw.TextStyle(
-          fontSize: 7.2,
-          fontWeight: header ? pw.FontWeight.bold : null,
-        ),
-      ),
-    );
-
-    return pw.Table(
-      border: pw.TableBorder.all(width: 0.4),
-      tableWidth: pw.TableWidth.min,
-      children: [
-        pw.TableRow(
-          children: [
-            cell(labels.cylinderName, header: true),
-            cell(labels.cylinderRole, header: true),
-            cell(labels.gas, header: true),
-            cell(labels.cylinderSize, header: true),
-            cell(labels.cylinderStart, header: true),
-            cell(labels.cylinderUsed, header: true),
-            cell(labels.cylinderEnd, header: true),
-          ],
-        ),
-        for (final tank in plan.tanks)
-          pw.TableRow(
-            children: [
-              cell(tank.name ?? labels.gasName(tank.gasMix)),
-              cell(
-                planSlateTankRoleName(
-                  roles[tank.id] ?? tank.role,
-                  labels,
-                  isBailoutDiluentOn(plan, tank),
-                ),
-              ),
-              cell(labels.gasName(tank.gasMix)),
-              cell(units.formatTankVolume(tank.volume, tank.workingPressure)),
-              cell(units.formatPressure(tank.startPressure)),
-              cell(
-                usageByTank[tank.id] == null
-                    ? '--'
-                    : units.formatVolume(usageByTank[tank.id]!.litersUsed),
-              ),
-              cell(
-                usageByTank[tank.id] == null
-                    ? '--'
-                    : units.formatPressure(
-                        usageByTank[tank.id]!.remainingPressure,
-                      ),
-              ),
-            ],
-          ),
-      ],
-    );
   }
 
   pw.Widget _profileChart(
     List<PlanSlateProfilePoint> profile,
     UnitFormatter units,
-    List<PlanScheduleRow> schedule,
-    PlanSlateLabels labels, {
-    bool compact = false,
+    List<PlanScheduleRow> schedule, {
+    required bool graphic,
   }) {
-    final width = compact ? PdfPageFormat.a4.width - 44 : 510.0;
-    final height = compact ? 84.0 : 134.0;
-    final left = compact ? 31.0 : 44.0;
-    const right = 12.0;
-    final top = compact ? 5.0 : 12.0;
-    final bottom = compact ? 17.0 : 30.0;
+    final width = PdfPageFormat.a4.width - 44;
+    const height = 84.0, left = 31.0, right = 12.0, top = 5.0, bottom = 17.0;
     final maxTime = profile.fold<double>(
       0,
       (max, point) => point.timeSeconds > max ? point.timeSeconds : max,
@@ -799,7 +459,7 @@ class PlanSlatePdfService {
     final paddedMaxTime = maxTime > 0 ? maxTime * 1.05 : 600.0;
     final paddedMaxDepth = maxDepth > 0 ? maxDepth * 1.1 : 10.0;
     final chartWidth = width - left - right;
-    final chartHeight = height - top - bottom;
+    const chartHeight = height - top - bottom;
     final depthUnitScale = units.convertDepth(1);
     final depthStep =
         _niceInterval(paddedMaxDepth * depthUnitScale) / depthUnitScale;
@@ -813,7 +473,7 @@ class PlanSlatePdfService {
     double canvasY(double depth) => height - plotY(depth);
     final meanDepth = _meanDepth(profile);
     final plotRight = width - right;
-    final plotBottom = height - bottom;
+    const plotBottom = height - bottom;
     const textStyle = pw.TextStyle(fontSize: 7, color: PdfColors.grey700);
 
     // Keep adjacent short stops readable without covering the ascent line.
@@ -834,7 +494,8 @@ class PlanSlatePdfService {
                   2)
               .clamp(left, plotRight - 42)
               .toDouble();
-      var yPos = plotY(line.row.depthMeters) + (wideStop ? -12 : 2);
+      final y = plotY(line.row.depthMeters);
+      var yPos = y + (wideStop && (graphic || y >= top + 12) ? -12 : 2);
       for (final (_, priorX, priorY) in stopLabels) {
         if (xPos - priorX < 42 && (yPos - priorY).abs() < 10) {
           yPos = priorY + 10;
@@ -876,16 +537,18 @@ class PlanSlatePdfService {
                   ..strokePath();
               }
 
-              final fill = canvas
-                ..setFillColor(PdfColor.fromHex('#DDEBFF'))
-                ..moveTo(x(profile.first.timeSeconds), canvasY(0));
-              for (final point in profile) {
-                fill.lineTo(x(point.timeSeconds), canvasY(point.depthMeters));
+              if (graphic) {
+                final fill = canvas
+                  ..setFillColor(PdfColor.fromHex('#DDEBFF'))
+                  ..moveTo(x(profile.first.timeSeconds), canvasY(0));
+                for (final point in profile) {
+                  fill.lineTo(x(point.timeSeconds), canvasY(point.depthMeters));
+                }
+                fill
+                  ..lineTo(x(profile.last.timeSeconds), canvasY(0))
+                  ..closePath()
+                  ..fillPath();
               }
-              fill
-                ..lineTo(x(profile.last.timeSeconds), canvasY(0))
-                ..closePath()
-                ..fillPath();
 
               if (meanDepth > 0) {
                 canvas
@@ -899,8 +562,8 @@ class PlanSlatePdfService {
               }
 
               canvas
-                ..setStrokeColor(PdfColor.fromHex('#1565C0'))
-                ..setLineWidth(2.4)
+                ..setStrokeColor(graphic ? _SlateLayout.blue : PdfColors.black)
+                ..setLineWidth(graphic ? 2.4 : 1.2)
                 ..moveTo(
                   x(profile.first.timeSeconds),
                   canvasY(profile.first.depthMeters),
@@ -912,12 +575,9 @@ class PlanSlatePdfService {
             },
           ),
           pw.Positioned(
-            left: compact ? 14 : 0,
+            left: 14,
             top: top - 3,
-            child: pw.Text(
-              compact ? units.formatDepth(0, decimals: 0) : units.depthSymbol,
-              style: textStyle,
-            ),
+            child: pw.Text(units.formatDepth(0, decimals: 0), style: textStyle),
           ),
           for (
             var depth = depthStep;
@@ -963,15 +623,6 @@ class PlanSlatePdfService {
             top: plotBottom + 4,
             child: pw.Text('min', style: textStyle),
           ),
-          if (!compact && meanDepth > 0)
-            pw.Positioned(
-              right: 4,
-              top: plotY(meanDepth) - 11,
-              child: pw.Text(
-                '${labels.mean} ${units.formatDepth(meanDepth)}',
-                style: textStyle,
-              ),
-            ),
           for (final (line, xPos, yPos) in stopLabels)
             pw.Positioned(
               left: xPos,
@@ -981,13 +632,14 @@ class PlanSlatePdfService {
                   horizontal: 2,
                   vertical: 1,
                 ),
-                color: PdfColors.white,
+                color: graphic ? PdfColors.white : null,
                 child: pw.Text(
                   '${units.formatDepth(line.row.depthMeters, decimals: 0)} · '
                   '${line.durationLabel("'")}',
                   style: pw.TextStyle(
-                    fontSize: compact ? 7.5 : 6,
-                    color: PdfColors.grey700,
+                    fontSize: 7.5,
+                    fontWeight: graphic ? null : pw.FontWeight.bold,
+                    color: graphic ? PdfColors.grey700 : PdfColors.black,
                   ),
                 ),
               ),
@@ -1021,49 +673,6 @@ class PlanSlatePdfService {
       duration += segmentDuration;
     }
     return duration == 0 ? 0 : weightedDepth / duration;
-  }
-
-  pw.Widget _runtimeTable(
-    PlanOutcome outcome,
-    UnitFormatter units,
-    PlanSlateLabels labels,
-  ) {
-    pw.Widget cell(String text, {bool header = false}) => pw.Container(
-      padding: const pw.EdgeInsets.symmetric(horizontal: 2, vertical: 1),
-      child: pw.Text(
-        text,
-        style: pw.TextStyle(
-          fontSize: 7.5,
-          fontWeight: header ? pw.FontWeight.bold : null,
-        ),
-      ),
-    );
-
-    return pw.Table(
-      border: pw.TableBorder.all(width: 0.4),
-      tableWidth: pw.TableWidth.min,
-      children: [
-        pw.TableRow(
-          children: [
-            cell(labels.depth, header: true),
-            cell(labels.duration, header: true),
-            cell(labels.runtime, header: true),
-            cell(labels.gas, header: true),
-          ],
-        ),
-        for (final line in scheduleLines(outcome.schedule))
-          pw.TableRow(
-            children: [
-              for (final text in planSlateRuntimeCells(
-                line,
-                units,
-                gasName: labels.gasName,
-              ))
-                cell(text),
-            ],
-          ),
-      ],
-    );
   }
 
   pw.Widget _annotationTable(
@@ -1104,149 +713,6 @@ class PlanSlatePdfService {
             children: [
               for (final text in planSlateAnnotationCells(annotation, units))
                 cell(text),
-            ],
-          ),
-      ],
-    );
-  }
-
-  /// ASCII stand-ins for the on-screen arrows: the slate's built-in font has
-  /// no arrow glyphs, and a missing glyph prints as a box.
-  static String _pdfGlyph(PlanScheduleRowKind kind) => switch (kind) {
-    PlanScheduleRowKind.descent => 'v',
-    PlanScheduleRowKind.level => '=',
-    PlanScheduleRowKind.ascent => '^',
-    PlanScheduleRowKind.stop => '-',
-  };
-
-  pw.Widget _gasTable(
-    domain.DivePlan plan,
-    PlanOutcome outcome,
-    UnitFormatter units,
-    PlanSlateLabels labels,
-  ) {
-    final columns = planSlateGasTableColumns(outcome.tankUsages);
-
-    String tankLabel(String tankId) {
-      final tank = plan.tanks.where((t) => t.id == tankId).firstOrNull;
-      if (tank == null) return '--';
-      return tank.name ?? labels.gasName(tank.gasMix);
-    }
-
-    pw.Widget cell(String text, {bool header = false}) => pw.Container(
-      padding: const pw.EdgeInsets.symmetric(horizontal: 2, vertical: 1),
-      child: pw.Text(
-        text,
-        style: pw.TextStyle(
-          fontSize: 7.5,
-          fontWeight: header ? pw.FontWeight.bold : null,
-        ),
-      ),
-    );
-
-    return pw.Table(
-      border: pw.TableBorder.all(width: 0.4),
-      tableWidth: pw.TableWidth.min,
-      children: [
-        pw.TableRow(
-          children: [
-            cell(labels.gas, header: true),
-            cell(units.volumeSymbol, header: true),
-            cell('%', header: true),
-            if (columns.problemSolving)
-              cell(
-                '${labels.problemSolving} (${units.volumeSymbol})',
-                header: true,
-              ),
-            if (columns.turn) cell(labels.turnAt, header: true),
-            if (columns.minGas) cell(labels.minGas, header: true),
-          ],
-        ),
-        for (final usage in outcome.tankUsages)
-          pw.TableRow(
-            children: [
-              cell(tankLabel(usage.tankId)),
-              cell(units.convertVolume(usage.litersUsed).toStringAsFixed(0)),
-              cell('${usage.percentUsed.toStringAsFixed(0)}%'),
-              if (columns.problemSolving)
-                cell(
-                  planSlateProblemSolvingCell(
-                    usage.problemSolvingLiters,
-                    units,
-                  ),
-                ),
-              if (columns.turn)
-                cell(
-                  planSlateGasLimitCell(
-                    usage.turnPressureBar,
-                    usage.turnPressureGap,
-                    units,
-                    labels,
-                  ),
-                ),
-              if (columns.minGas)
-                cell(
-                  planSlateGasLimitCell(
-                    usage.minGasBar,
-                    usage.minGasGap,
-                    units,
-                    labels,
-                  ),
-                ),
-            ],
-          ),
-      ],
-    );
-  }
-
-  pw.Widget _rangeGrid(
-    RangeTable table,
-    UnitFormatter units,
-    PlanSlateLabels labels,
-  ) {
-    pw.Widget cell(String text, {bool header = false, bool flag = false}) =>
-        pw.Container(
-          padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-          child: pw.Text(
-            text,
-            style: pw.TextStyle(
-              fontSize: 9,
-              fontWeight: header || flag ? pw.FontWeight.bold : null,
-              color: flag ? PdfColors.red900 : null,
-            ),
-          ),
-        );
-
-    String depthLabel(double delta) => delta == 0
-        ? labels.base
-        : '${delta > 0 ? '+' : '-'}${units.formatDepth(delta.abs(), decimals: 0)}';
-    String timeLabel(int delta) => delta == 0
-        ? labels.base
-        : '${delta > 0 ? '+' : '-'}${labels.minutes('${delta.abs()}')}';
-
-    return pw.Table(
-      border: pw.TableBorder.all(width: 0.4),
-      tableWidth: pw.TableWidth.min,
-      children: [
-        pw.TableRow(
-          children: [
-            cell('', header: true),
-            for (final timeDelta in table.timeDeltas)
-              cell(timeLabel(timeDelta), header: true),
-          ],
-        ),
-        for (var d = 0; d < table.depthDeltas.length; d++)
-          pw.TableRow(
-            children: [
-              cell(depthLabel(table.depthDeltas[d]), header: true),
-              for (final rangeCell in table.cells[d])
-                if (rangeCell == null)
-                  cell('--')
-                else
-                  cell(
-                    '${planScheduleMinutes(rangeCell.outcome).tts}',
-                    flag: !rangeCell.outcome.isDiveable,
-                  ),
             ],
           ),
       ],

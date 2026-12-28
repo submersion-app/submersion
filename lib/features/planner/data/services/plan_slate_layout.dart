@@ -3,7 +3,7 @@ part of 'plan_slate_pdf_service.dart';
 /// Only a zero delta can make different scenario keys aliases. Compare the
 /// actual plan and unrounded solver outputs too, never the printed minutes.
 /// Lost cylinders are separate events even if their gases are identical.
-List<DeviationOutcome> graphicSlateDeviations(
+List<DeviationOutcome> slateDeviations(
   domain.DivePlan plan,
   PlanOutcome base,
   List<DeviationOutcome> deviations,
@@ -61,10 +61,20 @@ List<DeviationOutcome> graphicSlateDeviations(
   }).toList();
 }
 
-class _GraphicSlate {
+class _SlateLayout {
   final UnitFormatter units;
   final PlanSlateLabels l;
-  const _GraphicSlate(this.units, this.l);
+  final bool printable;
+  const _SlateLayout(this.units, this.l, {required this.printable});
+
+  pw.BoxDecoration rule({
+    double width = .55,
+    PdfColor color = PdfColors.black,
+  }) => pw.BoxDecoration(
+    border: pw.Border(
+      bottom: pw.BorderSide(width: width, color: color),
+    ),
+  );
 
   static const blue = PdfColor.fromInt(0xff1565c0);
   static const orange = PdfColor.fromInt(0xffa95200);
@@ -83,7 +93,7 @@ class _GraphicSlate {
     textAlign: right ? pw.TextAlign.right : null,
     style: pw.TextStyle(
       fontSize: size,
-      color: color,
+      color: printable ? PdfColors.black : color,
       fontWeight: bold ? pw.FontWeight.bold : null,
     ),
   );
@@ -107,28 +117,36 @@ class _GraphicSlate {
   pw.Widget footer(pw.Context c) => pw.Container(
     margin: const pw.EdgeInsets.only(top: 5),
     padding: const pw.EdgeInsets.only(top: 3),
-    decoration: const pw.BoxDecoration(
+    decoration: pw.BoxDecoration(
       border: pw.Border(
-        top: pw.BorderSide(width: 0.5, color: PdfColors.blueGrey300),
+        top: pw.BorderSide(
+          width: 0.5,
+          color: printable ? PdfColors.black : PdfColors.blueGrey300,
+        ),
       ),
     ),
     child: pw.Row(
       mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
       children: [
         text('${l.duration} / ${l.runtime} · min', size: 8),
+        if (printable) text('! ${l.warning}', size: 8),
         text('${c.pageNumber} / ${c.pagesCount}', size: 8, bold: true),
       ],
     ),
   );
 
   pw.Widget header(domain.DivePlan plan, PlanOutcome o, int low, int high) {
-    final times = planScheduleMinutes(o);
+    final data = planSlateHeader(plan, o, units, l, gfLow: low, gfHigh: high);
     return pw.Container(
-      decoration: pw.BoxDecoration(
-        color: blue,
-        borderRadius: pw.BorderRadius.circular(7),
-      ),
-      padding: const pw.EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: printable
+          ? rule(width: 1)
+          : pw.BoxDecoration(
+              color: blue,
+              borderRadius: pw.BorderRadius.circular(7),
+            ),
+      padding: printable
+          ? const pw.EdgeInsets.only(bottom: 5)
+          : const pw.EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       child: pw.Row(
         children: [
           pw.Expanded(
@@ -136,23 +154,19 @@ class _GraphicSlate {
             child: column([
               text(plan.name, size: 19, bold: true, color: PdfColors.white),
               pw.SizedBox(height: 2),
-              text(
-                '${units.formatDate(plan.updatedAt)}  |  ${plan.mode.name.toUpperCase()}  |  GF $low/$high',
-                size: 9,
-                color: PdfColors.white,
-              ),
+              text(data.subtitle, size: 9, color: PdfColors.white),
             ]),
           ),
-          for (final (label, value) in [
-            (l.maxPrefix.toUpperCase(), units.formatDepth(o.maxDepth)),
-            ('RT', l.minutes('${times.runtime}')),
-            ('TTS', l.minutes('${times.tts}')),
-            ('CNS', '${o.cnsEnd.toStringAsFixed(0)}%'),
-          ])
+          for (final (label, value) in data.metrics)
             pw.Expanded(
               child: pw.Column(
                 children: [
-                  text(label, size: 7.5, bold: true, color: PdfColors.white),
+                  text(
+                    label.toUpperCase(),
+                    size: 7.5,
+                    bold: true,
+                    color: PdfColors.white,
+                  ),
                   pw.SizedBox(height: 3),
                   text(value, size: 10, bold: true, color: PdfColors.white),
                 ],
@@ -166,15 +180,20 @@ class _GraphicSlate {
   pw.Widget title(String name, {String detail = '', bool emergency = false}) =>
       pw.Container(
         margin: const pw.EdgeInsets.only(top: 4, bottom: 2.5),
-        padding: const pw.EdgeInsets.symmetric(horizontal: 5, vertical: 2.5),
-        decoration: pw.BoxDecoration(
-          color: emergency ? warm : tint,
-          borderRadius: pw.BorderRadius.circular(4),
-          border: pw.Border.all(
-            width: .5,
-            color: emergency ? PdfColors.orange200 : PdfColors.blue100,
-          ),
+        padding: pw.EdgeInsets.symmetric(
+          horizontal: printable ? 0 : 5,
+          vertical: printable ? 1.8 : 2.5,
         ),
+        decoration: printable
+            ? rule()
+            : pw.BoxDecoration(
+                color: emergency ? warm : tint,
+                borderRadius: pw.BorderRadius.circular(4),
+                border: pw.Border.all(
+                  width: .5,
+                  color: emergency ? PdfColors.orange200 : PdfColors.blue100,
+                ),
+              ),
         child: pw.Row(
           children: [
             pw.Expanded(
@@ -198,13 +217,18 @@ class _GraphicSlate {
     double padding = .6,
   }) => pw.TableRow(
     repeat: index < 0,
-    decoration: pw.BoxDecoration(
-      color: index < 0
-          ? accent
-          : index.isEven
-          ? tint
-          : PdfColors.white,
-    ),
+    decoration: printable
+        ? rule(
+            width: index < 0 ? 0.45 : 0.25,
+            color: index < 0 ? PdfColors.grey700 : PdfColors.grey300,
+          )
+        : pw.BoxDecoration(
+            color: index < 0
+                ? accent
+                : index.isEven
+                ? tint
+                : PdfColors.white,
+          ),
     children: [
       for (final child in cells)
         pw.Padding(
@@ -233,30 +257,35 @@ class _GraphicSlate {
   String reading(double? volume, double? pressure) =>
       '${units.formatVolume(volume)} / ${units.formatPressure(pressure)}';
   List<String> limits(PlanTankUsage u) {
+    final notes = planSlateGasNotes(u);
     String limit(double? bar, PlanGasLimitGap? gap) =>
         planSlateGasLimitCell(bar, gap, units, l);
     return [
       if (u.reserveViolation) '! ${l.reserve}',
-      if (u.problemSolvingLiters > 0)
+      if (notes.problemSolving)
         l.problemSolvingReading(
-          reading(u.problemSolvingLiters, u.problemSolvingPressure),
+          '${planSlateProblemSolvingCell(u.problemSolvingLiters, units)} / ${units.formatPressure(u.problemSolvingPressure)}',
         ),
       if (u.turnPressureGap == PlanGasLimitGap.noStartPressure &&
           u.minGasGap == PlanGasLimitGap.noStartPressure)
         l.gasLimitsNoStartPressure
       else ...[
-        if (u.turnPressureBar != null || u.turnPressureGap != null)
+        if (notes.turn)
           '${l.turnAt}: ${limit(u.turnPressureBar, u.turnPressureGap)}',
-        if (u.minGasBar != null || u.minGasGap != null)
-          '${l.minGas}: ${limit(u.minGasBar, u.minGasGap)}',
+        if (notes.minGas) '${l.minGas}: ${limit(u.minGasBar, u.minGasGap)}',
       ],
     ];
   }
 
   pw.Widget gauge(PlanTankUsage u, bool emergency) {
     final start = u.startPressure;
-    final used = u.usedPressure;
-    if (start == null || start <= 0 || used == null) return text('--');
+    // The domain caps usedPressure at the cylinder's start. Only the
+    // drawn bar is bounded. A deficit must stay visible in the percentage.
+    final end = u.remainingPressure;
+    if (start == null || start <= 0 || end == null) return text('--');
+    final used = start - end;
+    if (printable) return text('${(100 * used / start).round()}%', bold: true);
+
     final fraction = (used / start).clamp(0.0, 1.0);
     return pw.LayoutBuilder(
       builder: (context, box) => pw.CustomPaint(
@@ -276,6 +305,8 @@ class _GraphicSlate {
       ),
     );
   }
+
+  List<int> get pressureWidths => printable ? [16, 17, 15] : [17, 18, 13];
 
   pw.Widget cylinders(
     domain.DivePlan plan,
@@ -309,12 +340,9 @@ class _GraphicSlate {
               l.cylinderStart,
             ])
               text(name, bold: true, size: 8.2, color: PdfColors.white),
-            table(
-              [17, 18, 13],
-              [
-                headings([l.cylinderUsed, l.cylinderEnd, l.pressure]),
-              ],
-            ),
+            table(pressureWidths, [
+              headings([l.cylinderUsed, l.cylinderEnd, l.pressure]),
+            ]),
           ],
           -1,
           padding: 0,
@@ -350,7 +378,7 @@ class _GraphicSlate {
               ),
             ],
             i,
-            padding: 3.5,
+            padding: printable ? 3 : 3.5,
           ),
       ],
     );
@@ -373,47 +401,44 @@ class _GraphicSlate {
     ];
     // Keep the three cells in the same nested row so a wrapped warning
     // or imperial value cannot displace one reading into the other scenario.
-    return table(
-      [17, 18, 13],
-      [
-        if (scenarios.isEmpty)
-          pw.TableRow(children: [text('--'), text('--'), text('--')]),
-        for (final (u, conditional) in scenarios)
-          pw.TableRow(
-            children: [
-              for (final value in [
-                reading(u.litersUsed, u.usedPressure),
-                reading(u.remainingLiters, u.remainingPressure),
-              ])
-                pw.Padding(
-                  padding: const pw.EdgeInsets.symmetric(horizontal: 3),
-                  child: column([
-                    if (dual)
-                      text(
-                        conditional
-                            ? l.tankRoleName(TankRole.bailout, false)
-                            : '${l.planLabel} A',
-                        bold: true,
-                        size: 8,
-                        color: conditional ? orange : blue,
-                      ),
-                    text(value, color: conditional ? orange : ink),
-                  ]),
+    return table(pressureWidths, [
+      if (scenarios.isEmpty)
+        pw.TableRow(children: [text('--'), text('--'), text('--')]),
+      for (final (u, conditional) in scenarios)
+        pw.TableRow(
+          children: [
+            for (final value in [
+              reading(u.litersUsed, u.usedPressure),
+              reading(u.remainingLiters, u.remainingPressure),
+            ])
+              pw.Padding(
+                padding: const pw.EdgeInsets.symmetric(horizontal: 3),
+                child: column([
+                  if (dual)
+                    text(
+                      conditional
+                          ? l.tankRoleName(TankRole.bailout, false)
+                          : '${l.planLabel} A',
+                      bold: true,
+                      size: 8,
+                      color: conditional ? orange : blue,
+                    ),
+                  text(value, color: conditional ? orange : ink),
+                ]),
+              ),
+            column([
+              gauge(u, conditional),
+              for (final warning in limits(u))
+                text(
+                  warning,
+                  size: 8,
+                  bold: true,
+                  color: u.reserveViolation ? PdfColors.red900 : ink,
                 ),
-              column([
-                gauge(u, conditional),
-                for (final warning in limits(u))
-                  text(
-                    warning,
-                    size: 8,
-                    bold: true,
-                    color: u.reserveViolation ? PdfColors.red900 : ink,
-                  ),
-              ]),
-            ],
-          ),
-      ],
-    );
+            ]),
+          ],
+        ),
+    ]);
   }
 
   // Draw in PDF coordinates. The offline fonts cannot supply arrow glyphs.
@@ -421,7 +446,7 @@ class _GraphicSlate {
     size: const PdfPoint(9, 9),
     painter: (c, size) {
       c
-        ..setStrokeColor(color)
+        ..setStrokeColor(printable ? PdfColors.black : color)
         ..setLineWidth(1.3);
       switch (kind) {
         case PlanScheduleRowKind.stop:
@@ -473,32 +498,32 @@ class _GraphicSlate {
           if (emergency) ...[l.ppO2, l.end],
         ], accent: accent),
         for (final (i, line) in lines.indexed)
-          row([
-            pw.Row(
-              children: [
-                mark(line.row.kind, accent),
-                pw.SizedBox(width: 3),
-                pw.Expanded(
-                  child: text(
-                    units.formatDepth(line.row.depthMeters, decimals: 0),
-                  ),
-                ),
-              ],
-            ),
-            text(line.durationLabel()),
-            text('${line.runtimeMinutes}'),
-            text(
-              l.gasName(
-                GasMix(o2: line.row.gasFO2 * 100, he: line.row.gasFHe * 100),
-              ),
-            ),
-            if (emergency) ...[
-              text(line.row.ppO2.toStringAsFixed(2)),
-              text(units.formatDepth(line.row.endMeters, decimals: 0)),
-            ],
-          ], i),
+          scheduleRow(line, i, emergency, accent),
       ],
     );
+  }
+
+  pw.TableRow scheduleRow(
+    ScheduleLine line,
+    int i,
+    bool emergency,
+    PdfColor accent,
+  ) {
+    final cells = planSlateRuntimeCells(line, units, gasName: l.gasName);
+    return row([
+      pw.Row(
+        children: [
+          mark(line.row.kind, accent),
+          pw.SizedBox(width: 3),
+          pw.Expanded(child: text(cells.first)),
+        ],
+      ),
+      for (final value in cells.skip(1)) text(value),
+      if (emergency) ...[
+        text(line.row.ppO2.toStringAsFixed(2)),
+        text(units.formatDepth(line.row.endMeters, decimals: 0)),
+      ],
+    ], i);
   }
 
   String totals(PlanOutcome o) {
@@ -507,13 +532,10 @@ class _GraphicSlate {
   }
 
   List<pw.Widget> summary(BailoutOutcome b) {
-    if (b.gasGap case final gap?) {
+    if (b.gasGap != null) {
       return [
         text(
-          l.noEligibleBailoutGas(
-            units.formatDepthCeil(gap.depthMeters, decimals: 0),
-            units.formatDepthFloor(gap.deepestModMeters, decimals: 0),
-          ),
+          planSlateBailoutLine(b, units, l),
           bold: true,
           color: PdfColors.red900,
         ),
@@ -574,7 +596,7 @@ class _GraphicSlate {
                 detail: b.gasGap != null
                     ? ''
                     : i == 0
-                    ? l.tts(l.minutes('${bailoutScheduleMinutes(b).tts}'))
+                    ? planSlateBailoutLine(b, units, l)
                     : l.bailoutTts('${bailoutScheduleMinutes(b).tts}'),
               ),
               if (i == 0) ...summary(b),
@@ -611,7 +633,7 @@ class _GraphicSlate {
                 text('--')
               else
                 text(
-                  '${planScheduleMinutes(cell.outcome).tts}',
+                  '${printable && !cell.outcome.isDiveable ? "! " : ""}${planScheduleMinutes(cell.outcome).tts}',
                   bold: !cell.outcome.isDiveable,
                   color: cell.outcome.isDiveable ? ink : PdfColors.red900,
                 ),
@@ -627,11 +649,11 @@ class _GraphicSlate {
         for (final (i, s) in values.indexed)
           row(
             [
-              text(s.label, bold: true, size: 8),
-              text(s.value, right: true, size: 8),
+              text(s.label, bold: !printable, size: 8),
+              text(s.value, bold: printable, right: true, size: 8),
             ],
             i,
-            padding: .4,
+            padding: printable ? 0.3 : 0.4,
           ),
       ],
     ),
@@ -655,24 +677,71 @@ class _GraphicSlate {
         ),
     ];
     final hasGrid = range != null && !range.isEmpty;
+    // With three short variants, give each one its own column and
+    // put the range grid above the shortest settings column.
+    final across =
+        printable &&
+        cases.length == 3 &&
+        settings.length <= 42 &&
+        cases.every((c) => c.$2.schedule.length <= chunk);
     final blocks = <pw.Widget>[];
     for (final (label, o) in cases) {
       final lines = scheduleLines(o.schedule);
       for (var i = 0; i == 0 || i < lines.length; i += chunk) {
         blocks.add(
           column([
-            title(l.contingencies, detail: totals(o)),
-            text(
-              '${o.isDiveable ? "" : "! ${l.warning} · "}$label',
-              color: o.isDiveable ? blue : PdfColors.red900,
-              bold: true,
-              size: 9,
-            ),
+            if (!across) title(l.contingencies, detail: totals(o)),
+            if (across)
+              pw.Row(
+                children: [
+                  pw.Expanded(
+                    child: text(
+                      '${o.isDiveable ? "" : "! "}$label',
+                      bold: true,
+                    ),
+                  ),
+                  text(totals(o), size: 8),
+                ],
+              )
+            else
+              text(
+                '${o.isDiveable ? "" : "! ${l.warning} · "}$label',
+                color: o.isDiveable ? blue : PdfColors.red900,
+                bold: true,
+                size: 9,
+              ),
             pw.SizedBox(height: 3),
             schedule(lines.skip(i).take(chunk).toList()),
           ]),
         );
       }
+    }
+    if (across) {
+      pw.Widget three(List<pw.Widget> columns) => pw.Row(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          for (final (index, child) in columns.indexed) ...[
+            if (index != 0) pw.SizedBox(width: 7),
+            pw.Expanded(child: child),
+          ],
+        ],
+      );
+      yield column([title(l.contingencies), three(blocks)]);
+      final count =
+          ((settings.length + (hasGrid ? range.depthDeltas.length + 5 : 0)) / 3)
+              .ceil()
+              .clamp(0, (settings.length + 1) ~/ 2);
+      if (hasGrid || settings.isNotEmpty) {
+        yield three([
+          for (var i = 0; i < 3; i++)
+            column([
+              if (i == 2 && hasGrid) grid(range),
+              if (i * count < settings.length)
+                configuration(settings.skip(i * count).take(count).toList()),
+            ]),
+        ]);
+      }
+      return;
     }
     // Balance the two columns by the space taken by the first scenario
     // and grid. Bound each block so long settings can flow to another page.

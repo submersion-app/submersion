@@ -428,6 +428,27 @@ void main() {
     },
   );
 
+  test(
+    'three deviations without a grid or settings keep each schedule',
+    () async {
+      final bytes = await _build(
+        _plan(mode: domain.PlanMode.ccr),
+        rangeTable: const RangeTable(
+          depthDeltas: [],
+          timeDeltas: [],
+          cells: [],
+        ),
+      );
+      final text = pdfVisibleText(bytes);
+      expect(text, isNot(contains(_labels.rangeTableTts.toUpperCase())));
+      expect(text, contains('+5m +5 min'));
+      expect(
+        'Depth Duration RT Gas'.allMatches(text).length,
+        greaterThanOrEqualTo(4),
+      );
+    },
+  );
+
   test('printable settings-only slate renders without a range table', () async {
     final bytes = await _build(
       _plan(),
@@ -570,7 +591,7 @@ void main() {
     final table = scheduleLines(outcome.schedule).last.runtimeMinutes;
     expect(outcome.runtimeSeconds % 60, inExclusiveRange(0, 30));
 
-    final line = planSlateHeaderLine(
+    final line = planSlateHeader(
       plan,
       outcome,
       const UnitFormatter(AppSettings()),
@@ -579,8 +600,8 @@ void main() {
       gfHigh: 85,
     );
 
-    expect(line, contains('RT $table min'));
-    expect(line, contains('TTS '));
+    expect(line.metrics, contains(('RT', '$table min')));
+    expect(line.metrics.map((entry) => entry.$1), contains('TTS'));
   });
 
   test('CCR role labels can show localized diluent and bailout together', () {
@@ -707,22 +728,26 @@ void main() {
   test(
     'empty CCR gas-limit columns are omitted but missing-input notes remain',
     () {
-      final empty = planSlateGasTableColumns(const [
-        PlanTankUsage(tankId: 'diluent', litersUsed: 100, percentUsed: 10),
-      ]);
+      final empty = planSlateGasNotes(
+        const PlanTankUsage(
+          tankId: 'diluent',
+          litersUsed: 100,
+          percentUsed: 10,
+        ),
+      );
       expect(empty.problemSolving, isFalse);
       expect(empty.turn, isFalse);
       expect(empty.minGas, isFalse);
 
-      final noted = planSlateGasTableColumns(const [
-        PlanTankUsage(
+      final noted = planSlateGasNotes(
+        const PlanTankUsage(
           tankId: 'back',
           litersUsed: 100,
           percentUsed: 10,
           turnPressureGap: PlanGasLimitGap.noStartPressure,
           minGasGap: PlanGasLimitGap.noVolume,
         ),
-      ]);
+      );
       expect(noted.problemSolving, isFalse);
       expect(noted.turn, isTrue);
       expect(noted.minGas, isTrue);
@@ -773,13 +798,13 @@ void main() {
       _labels,
     );
 
-    expect(line, startsWith('TTS 14 min @'));
+    expect(line, 'TTS 14 min');
   });
 
   test('the header dates the plan the way the diver reads it', () {
     const engine = PlanEngine();
     final plan = _plan();
-    final line = planSlateHeaderLine(
+    final line = planSlateHeader(
       plan,
       engine.compute(plan),
       const UnitFormatter(
@@ -790,14 +815,14 @@ void main() {
       gfHigh: plan.gfHigh!,
     );
 
-    expect(line, startsWith('05/07/2026'));
-    expect(line, isNot(contains('2026-07-05')));
+    expect(line.subtitle, startsWith('05/07/2026'));
+    expect(line.subtitle, isNot(contains('2026-07-05')));
   });
 
   test('the header prints minutes and max in the app language (#2252)', () {
     const engine = PlanEngine();
     final plan = _plan();
-    final line = planSlateHeaderLine(
+    final line = planSlateHeader(
       plan,
       engine.compute(plan),
       const UnitFormatter(AppSettings()),
@@ -829,9 +854,11 @@ void main() {
       gfHigh: plan.gfHigh!,
     );
 
-    expect(line, contains(' Min.'));
-    expect(line, contains('max. '));
-    expect(line, isNot(contains(' min ')));
+    expect(line.metrics.first.$1, 'max.');
+    for (final entry in line.metrics.skip(1).take(2)) {
+      expect(entry.$2, endsWith(' Min.'));
+      expect(entry.$2, isNot(contains(' min')));
+    }
   });
 
   group('runtime table cells', () {
@@ -852,7 +879,7 @@ void main() {
     );
 
     test('a stop prints its depth, minutes, runtime and gas', () {
-      expect(cells(), ['- 6m', '24', '24', 'O2']);
+      expect(cells(), ['6m', '24', '24', 'O2']);
     });
 
     test('a stop with an air break prints the break minutes (#3928)', () {
@@ -924,14 +951,14 @@ void main() {
     test('the gas held back prints in the diver\'s volume unit', () {
       expect(
         planSlateProblemSolvingCell(240.4, const UnitFormatter(AppSettings())),
-        '240',
+        '240 L',
       );
       expect(
         planSlateProblemSolvingCell(
           283.17,
           const UnitFormatter(AppSettings(volumeUnit: VolumeUnit.cubicFeet)),
         ),
-        '10',
+        '10 cuft',
       );
     });
 
@@ -990,21 +1017,27 @@ void main() {
           minGasBar: 80,
         ),
       ];
-      final bytes = await _build(
-        _plan(),
-        outcome: computed.copyWith(tankUsages: customUsages),
-        format: PlanSlatePdfFormat.graphic,
-      );
-      final text = pdfVisibleText(bytes);
-      // The engine caps consumed pressure at the available start pressure.
-      // Keep the full demand and negative remaining figures next to it.
-      expect(text, contains('2500 L / 200 bar'));
-      expect(text, contains('-500 L / -50 bar'));
-      expect(text, contains('! Reserve'));
-      expect(text, contains('problem solving: 100 L / 10 bar'));
-      expect(text, contains(_labels.gasLimitsNoStartPressure));
-      expect(text, contains(_labels.noVolume));
-      expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+      for (final format in PlanSlatePdfFormat.values) {
+        final bytes = await _build(
+          _plan(),
+          outcome: computed.copyWith(tankUsages: customUsages),
+          format: format,
+        );
+        final text = pdfVisibleText(bytes);
+        // The engine caps consumed pressure at the available start pressure.
+        // Keep the full demand and negative remaining figures next to it.
+        expect(text, contains('2500 L / 200 bar'));
+        expect(text, contains('-500 L / -50 bar'));
+        expect(text, contains('! Reserve'));
+        expect(text, contains('problem solving: 100 L / 10 bar'));
+        expect(text, contains(_labels.gasLimitsNoStartPressure));
+        expect(text, contains(_labels.noVolume));
+        expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+        if (format == PlanSlatePdfFormat.printable) {
+          expect(text, contains('-500 L / -50 bar 125%'));
+          expect(text, contains('10 L / -- -- / -- --'));
+        }
+      }
     },
   );
 
@@ -1029,33 +1062,15 @@ void main() {
     final differentGas = variant('both', base.copyWith(tankUsages: []));
     final longer = variant('longer', base);
     expect(
-      graphicSlateDeviations(
-        plan,
-        base,
-        [same, invalid, longer, differentGas],
-        0,
-        5,
-      ),
+      slateDeviations(plan, base, [same, invalid, longer, differentGas], 0, 5),
       [invalid, longer, differentGas],
     );
     expect(
-      graphicSlateDeviations(
-        plan,
-        base,
-        [same, longer, variant('both', base)],
-        3,
-        5,
-      ),
+      slateDeviations(plan, base, [same, longer, variant('both', base)], 3, 5),
       hasLength(3),
     );
     expect(
-      graphicSlateDeviations(
-        plan,
-        base,
-        [same, longer, variant('both', base)],
-        3,
-        0,
-      ),
+      slateDeviations(plan, base, [same, longer, variant('both', base)], 3, 0),
       [same],
     );
   });
@@ -1082,27 +1097,39 @@ void main() {
         (u) => u.tankId == _airTank.id,
       );
       expect(other.litersUsed, isNot(nominal.litersUsed));
-      final bytes = await _build(
-        plan,
-        units: units,
-        bailout: b,
-        format: PlanSlatePdfFormat.graphic,
-      );
-      final text = pdfVisibleText(bytes);
-      expect('Shared'.allMatches(text), hasLength(1));
-      for (final (name, u) in [('Plan A', nominal), ('Bailout', other)]) {
-        expect(
-          text,
-          contains(
-            '$name ${units.formatVolume(u.litersUsed)} / ${units.formatPressure(u.usedPressure)}',
-          ),
+      for (final format in PlanSlatePdfFormat.values) {
+        final bytes = await _build(
+          plan,
+          units: units,
+          bailout: b,
+          format: format,
         );
-        expect(
-          text,
-          contains(
-            '$name ${units.formatVolume(u.remainingLiters)} / ${units.formatPressure(u.remainingPressure)}',
-          ),
-        );
+        final text = pdfVisibleText(bytes);
+        expect('Shared'.allMatches(text), hasLength(1));
+        for (final (name, u) in [('Plan A', nominal), ('Bailout', other)]) {
+          expect(
+            text,
+            contains(
+              '$name ${units.formatVolume(u.litersUsed)} / ${units.formatPressure(u.usedPressure)}',
+            ),
+          );
+          if (format == PlanSlatePdfFormat.printable) {
+            final percentage =
+                (100 * (1 - u.remainingPressure! / u.startPressure!)).round();
+            expect(
+              text,
+              contains(
+                '${units.formatPressure(u.remainingPressure)} $percentage%',
+              ),
+            );
+          }
+          expect(
+            text,
+            contains(
+              '$name ${units.formatVolume(u.remainingLiters)} / ${units.formatPressure(u.remainingPressure)}',
+            ),
+          );
+        }
       }
     },
   );
