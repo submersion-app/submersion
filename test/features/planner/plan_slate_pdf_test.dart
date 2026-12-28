@@ -359,6 +359,55 @@ void main() {
     },
   );
 
+  test(
+    'dense settings stay ordered after the grid without losing a row',
+    () async {
+      final plan = _plan().copyWith(
+        tanks: [_airTank.copyWith(role: TankRole.backGas)],
+      );
+      final settings = [
+        for (var i = 1; i <= 42; i++)
+          PlanSlateSetting(
+            'Configured ascent rate for depth stage $i',
+            '$i m / 6.0 m/min',
+          ),
+      ];
+      final bytes = await _build(
+        plan,
+        rangeTable: RangeTable(
+          depthDeltas: [0],
+          timeDeltas: [0],
+          cells: [
+            [
+              RangeCell(
+                depthDelta: 0,
+                timeDelta: 0,
+                outcome: const PlanEngine().compute(plan),
+              ),
+            ],
+          ],
+        ),
+        format: PlanSlatePdfFormat.graphic,
+        profile: const [
+          PlanSlateProfilePoint(0, 0),
+          PlanSlateProfilePoint(1200, 45),
+          PlanSlateProfilePoint(2400, 0),
+        ],
+        settings: settings,
+      );
+      final text = pdfVisibleText(bytes);
+      expect(
+        'Configured ascent rate'.allMatches(text),
+        hasLength(settings.length),
+      );
+      expect(
+        text.indexOf('PLANNER SETTINGS'),
+        greaterThan(text.indexOf('RANGE TABLE')),
+      );
+      expect(text.indexOf('stage 42'), greaterThan(text.indexOf('stage 41')));
+    },
+  );
+
   test('OC slate renders a parseable PDF with all sections', () async {
     final bytes = await _build(_plan());
     expect(bytes, isNotEmpty);
@@ -415,6 +464,12 @@ void main() {
       settings: const [PlanSlateSetting('Bottom RMV', '15 L/min')],
     );
 
+    final text = pdfVisibleText(bytes);
+    expect(text, contains('Junction: Jump left'));
+    expect(
+      text.indexOf('Bottom RMV'),
+      greaterThan(text.indexOf('Junction: Jump left')),
+    );
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
   });
 
@@ -950,7 +1005,7 @@ void main() {
         'Flaschen /',
         'Druck',
         'Tx 18/45',
-        '3002 psi',
+        '77 cuft / 3002 psi',
         '147.6ft',
         'cuft',
         '! Reserve',
@@ -960,6 +1015,7 @@ void main() {
       }
       expect(pdfPageCount(translated), 1);
       expect('ppO2 END'.allMatches(text), hasLength(5));
+      expect('KONFIGURATION'.allMatches(text), hasLength(2));
       for (final format in PlanSlatePdfFormat.values) {
         final bytes = await _build(
           plan,
@@ -1292,7 +1348,7 @@ void main() {
         final text = pdfVisibleText(bytes);
         // The engine caps consumed pressure at the available start pressure.
         // Keep the full demand and negative remaining figures next to it.
-        expect(text, contains('2500 L / 200 bar'));
+        expect(text, contains('2000 L / 200 bar 2500 L / 200 bar'));
         expect(text, contains('-500 L / -50 bar'));
         expect(text, contains('! Reserve'));
         expect(text, contains('problem solving: 100 L / 10 bar'));

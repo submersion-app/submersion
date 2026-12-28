@@ -88,8 +88,6 @@ class PlanSlateLabels {
   final String Function(String reading) problemSolvingReading;
   final String Function(String minutes, String depth) bailoutWorstCase;
   final String Function(String minutes) bailoutTts;
-  final String Function(String liters) bailoutRequired;
-  final String Function(String usable, String total) bailoutUsableOfTotal;
   final String bailoutInsufficient;
   final String bailoutSchedule;
   final String Function(String depth) decoZoneFrom;
@@ -137,8 +135,6 @@ class PlanSlateLabels {
     this.problemSolvingReading = _planSlateEnglishProblemSolvingReading,
     this.bailoutWorstCase = _planSlateEnglishBailoutWorstCase,
     this.bailoutTts = _planSlateEnglishBailoutTts,
-    this.bailoutRequired = _planSlateEnglishBailoutRequired,
-    this.bailoutUsableOfTotal = _planSlateEnglishBailoutUsableOfTotal,
     this.bailoutInsufficient = 'Bailout gas insufficient for the worst case',
     this.bailoutSchedule = 'Schedule from the worst case',
     this.decoZoneFrom = _planSlateEnglishDecoZoneFrom,
@@ -209,11 +205,6 @@ String _planSlateEnglishBailoutWorstCase(String minutes, String depth) =>
     'Worst case at $minutes · $depth';
 
 String _planSlateEnglishBailoutTts(String minutes) => "Bailout TTS $minutes'";
-
-String _planSlateEnglishBailoutRequired(String liters) => 'Required $liters';
-
-String _planSlateEnglishBailoutUsableOfTotal(String usable, String total) =>
-    'Usable $usable (total $total)';
 
 String _planSlateEnglishDecoZoneFrom(String depth) => 'Deco zone from $depth';
 
@@ -353,82 +344,112 @@ class PlanSlatePdfService {
     final loc = localization ?? PdfLocalization.english();
     await PdfFonts.instance.initialize();
     final theme = await PdfFonts.instance.themeFor(loc);
-    final pdf = pw.Document(theme: theme);
-    final graphic = format == PlanSlatePdfFormat.graphic;
-    final layout = _SlateLayout(units, labels, printable: !graphic);
-    pdf.addPage(
-      pw.MultiPage(
-        // The offline downloader returns regular Helvetica even for bold.
-        theme: theme.defaultTextStyle.fontBold?.font == pw.Type1Fonts.helvetica
-            ? theme.copyWith(
-                defaultTextStyle: pw.TextStyle(
-                  fontBold: pw.Font.helveticaBold(),
-                ),
-              )
-            : null,
-        pageFormat: PdfPageFormat.a4,
-        margin: const pw.EdgeInsets.all(22),
-        header: (context) => context.pageNumber == 1
-            ? pw.SizedBox(height: 0)
-            : layout.title(plan.name, detail: layout.totals(outcome)),
-        footer: layout.footer,
-        textDirection: loc.textDirection,
-        build: (context) => [
-          layout.header(
-            plan,
-            outcome,
-            gfLow,
-            gfHigh,
-            profile.length > 1 ? _meanDepth(profile) : null,
-          ),
-          if (profile.length > 1) ...[
-            pw.SizedBox(height: 6),
-            _profileChart(profile, units, schedule, graphic: graphic),
-          ],
-          if (plan.tanks.isNotEmpty) ...[
-            pw.SizedBox(height: 5),
-            layout.cylinders(plan, outcome, bailout),
-          ],
-          ...layout.schedules(outcome, bailout),
-          ...layout.alternatives(
-            deviations: slateDeviations(
+    // Measure with the actual fonts, translated labels and all trailing
+    // sections. Only serialize the winner. On ties prefer fewer columns.
+    pw.Document render(int columns) {
+      final pdf = pw.Document(theme: theme);
+      final graphic = format == PlanSlatePdfFormat.graphic;
+      final layout = _SlateLayout(units, labels, printable: !graphic);
+      pdf.addPage(
+        pw.MultiPage(
+          // The offline downloader returns regular Helvetica even for bold.
+          theme:
+              theme.defaultTextStyle.fontBold?.font == pw.Type1Fonts.helvetica
+              ? theme.copyWith(
+                  defaultTextStyle: pw.TextStyle(
+                    fontBold: pw.Font.helveticaBold(),
+                  ),
+                )
+              : null,
+          pageFormat: PdfPageFormat.a4,
+          margin: const pw.EdgeInsets.all(22),
+          header: (context) => context.pageNumber == 1
+              ? pw.SizedBox(height: 0)
+              : layout.title(plan.name, detail: layout.totals(outcome)),
+          footer: layout.footer,
+          textDirection: loc.textDirection,
+          build: (context) => [
+            layout.header(
               plan,
               outcome,
-              deviations,
-              deviationDepthDelta,
-              deviationTimeMinutes,
+              gfLow,
+              gfHigh,
+              profile.length > 1 ? _meanDepth(profile) : null,
             ),
-            lostGas: lostGas,
-            name: (d) => _deviationLabel(
-              d,
-              deviationDepthDelta,
-              deviationTimeMinutes,
-              units,
-              labels,
-            ),
-            range: rangeTable,
-            settings: settings,
-          ),
-          if (plan.annotations.isNotEmpty) ...[
-            layout.title(labels.notes),
-            _annotationTable(plan.annotations, units, labels, graphic: graphic),
-          ],
-          if (outcome.overhead case final overhead?)
-            if (labels.overhead case final strings?) ...[
-              layout.title(strings.team),
-              ...planSlateOverheadSection(
-                overhead,
-                units,
-                strings,
-                issues: outcome.issues,
-                monochrome: !graphic,
-              ),
+            if (profile.length > 1) ...[
+              pw.SizedBox(height: 6),
+              _profileChart(profile, units, schedule, graphic: graphic),
             ],
-        ],
-      ),
-    );
+            if (plan.tanks.isNotEmpty) ...[
+              pw.SizedBox(height: 5),
+              layout.cylinders(plan, outcome, bailout),
+            ],
+            ...layout.schedules(outcome, bailout),
+            ...layout.alternatives(
+              columns: columns,
+              deviations: slateDeviations(
+                plan,
+                outcome,
+                deviations,
+                deviationDepthDelta,
+                deviationTimeMinutes,
+              ),
+              lostGas: lostGas,
+              name: (d) => _deviationLabel(
+                d,
+                deviationDepthDelta,
+                deviationTimeMinutes,
+                units,
+                labels,
+              ),
+              range: rangeTable,
+              settings: settings,
+              beforeSettings: [
+                if (plan.annotations.isNotEmpty) ...[
+                  layout.title(labels.notes),
+                  _annotationTable(
+                    plan.annotations,
+                    units,
+                    labels,
+                    graphic: graphic,
+                  ),
+                ],
+                if (outcome.overhead case final overhead?)
+                  if (labels.overhead case final strings?) ...[
+                    layout.title(strings.team),
+                    ...planSlateOverheadSection(
+                      overhead,
+                      units,
+                      strings,
+                      issues: outcome.issues,
+                      monochrome: !graphic,
+                    ),
+                  ],
+              ],
+            ),
+          ],
+        ),
+      );
 
-    return pdf.save();
+      return pdf;
+    }
+
+    // Very long configurations already flow in bounded chunks.
+    if (settings.isEmpty || settings.length > 42) return render(2).save();
+    if (settings.length == 1) return render(1).save();
+    var best = render(1);
+    for (
+      var columns = 2;
+      columns <= 3 && best.document.pdfPageList.pages.length > 1;
+      columns++
+    ) {
+      final candidate = render(columns);
+      if (candidate.document.pdfPageList.pages.length <
+          best.document.pdfPageList.pages.length) {
+        best = candidate;
+      }
+    }
+    return best.save();
   }
 
   String _deviationLabel(

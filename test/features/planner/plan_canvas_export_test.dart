@@ -236,6 +236,12 @@ void main() {
         expect(pdfPageCount(bytes), 1);
         final text = pdfVisibleText(bytes);
         expect('Depth Duration RT Gas ppO2 END'.allMatches(text), hasLength(4));
+        expect(text, contains('5269 L / 232 bar 2357 L / 111 bar'));
+        expect(
+          text.indexOf('CONFIGURATION'),
+          greaterThan(text.indexOf('! +6m · Gas density')),
+        );
+        expect('CONFIGURATION'.allMatches(text).length, inInclusiveRange(1, 2));
         expect(text, contains('40m 20 22 Air 1.05 40m'));
         expect(text, contains('45m 20 22 Air 1.16 45m'));
         expect(text, contains('40m 25 27 Air 1.05 40m'));
@@ -285,13 +291,13 @@ void main() {
         expect(pdfPageCount(bytes), 1);
         final text = pdfVisibleText(bytes);
         for (final reading in [
-          '150 bar 24 L / 9 bar 421 L / 141 bar',
+          '445 L / 150 bar 24 L / 9 bar 421 L / 141 bar',
           '850 L / 84 bar 1293 L / 116 bar',
           '781 L / 144 bar 312 L / 56 bar',
           'RT 44 · TTS 2 min',
           'TTS 18 min',
-          'Required 1631 L',
-          'Usable 2396 L (total 3236 L)',
+          '2143 L / 200 bar 850 L / 84 bar',
+          '1092 L / 200 bar 781 L / 144 bar',
           '0m 6 45 EAN50 0.80 0m',
           'RT 58 · TTS 11 min',
           '20m 13 42 Air 1.30 20m',
@@ -318,8 +324,16 @@ void main() {
           expect(text, isNot(contains('141 bar 6%')));
         }
         expect('SP 0.7'.allMatches(text), hasLength(2));
+        expect('CONFIGURATION'.allMatches(text), hasLength(1));
+        expect(
+          text.indexOf('CONFIGURATION'),
+          greaterThan(text.indexOf('! +6m · Gas density')),
+        );
+        expect(text, isNot(contains('Required 1631 L')));
+        expect(text, isNot(contains('Usable 2396 L')));
         expect('CONTINGENCIES'.allMatches(text), hasLength(1));
         expect('Depth Duration RT Gas ppO2 END'.allMatches(text), hasLength(3));
+        expect(text, isNot(contains('Duration / RT')));
         expect(text, isNot(contains('GENERATED PROFILE')));
         expect(text, isNot(contains('CYLINDERS & GAS CONSUMPTION')));
         expect(text, isNot(contains('+0m')));

@@ -121,10 +121,9 @@ class _SlateLayout {
       ),
     ),
     child: pw.Row(
-      mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
       children: [
-        text('${l.duration} / ${l.runtime} · min', size: 8),
         if (printable) text('! ${l.warning}', size: 8),
+        pw.Spacer(),
         text('${c.pageNumber} / ${c.pagesCount}', size: 8, bold: true),
       ],
     ),
@@ -347,7 +346,7 @@ class _SlateLayout {
       ...emergency.keys,
     };
     return table(
-      [24, 10, 9, 11, 48],
+      [21, 9, 8, 17, 48],
       [
         row(
           [
@@ -382,13 +381,19 @@ class _SlateLayout {
                 ),
                 text(l.gasName(tank.gasMix)),
                 text(units.formatTankVolume(tank.volume, tank.workingPressure)),
-                text(units.formatPressure(tank.startPressure)),
               ] else ...[
                 text(id),
                 text('--'),
                 text('--'),
-                text(units.formatPressure(nominal[id]?.startPressure)),
               ],
+              text(
+                reading(
+                  nominal[id]?.totalLiters ?? emergency[id]?.totalLiters,
+                  tanks[id]?.startPressure ??
+                      nominal[id]?.startPressure ??
+                      emergency[id]?.startPressure,
+                ),
+              ),
               readings(
                 nominal[id],
                 emergency[id],
@@ -580,10 +585,6 @@ class _SlateLayout {
         ].join('  |  '),
         bold: true,
       ),
-      pw.SizedBox(height: 3),
-      text(
-        '${l.bailoutRequired(units.formatVolume(w.litersRequired))}  |  ${l.bailoutUsableOfTotal(units.formatVolume(b.usableLiters), units.formatVolume(b.availableLiters))}',
-      ),
       if (!b.sufficient)
         text(l.bailoutInsufficient, bold: true, color: PdfColors.red900),
       pw.SizedBox(height: 5),
@@ -715,6 +716,8 @@ class _SlateLayout {
   ]);
 
   Iterable<pw.Widget> alternatives({
+    required int columns,
+    required List<pw.Widget> beforeSettings,
     required List<DeviationOutcome> deviations,
     required List<LostGasOutcome> lostGas,
     required String Function(DeviationOutcome) name,
@@ -737,7 +740,7 @@ class _SlateLayout {
       for (final note in notes.skip(3)) '${l.rangeTableTts} · $note',
     ];
     // With three short variants, give each one its own column and
-    // put the range grid above the shortest settings column.
+    // choose the configuration layout independently below them.
     final across =
         cases.length == 3 &&
         settings.length <= 42 &&
@@ -789,68 +792,86 @@ class _SlateLayout {
         );
       }
     }
-    if (across) {
-      pw.Widget three(List<pw.Widget> columns) => pw.Row(
-        crossAxisAlignment: pw.CrossAxisAlignment.start,
-        children: [
-          for (final (index, child) in columns.indexed) ...[
-            if (index != 0) pw.SizedBox(width: 7),
-            pw.Expanded(child: child),
-          ],
+    pw.Widget three(List<pw.Widget> columns) => pw.Row(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        for (final (index, child) in columns.indexed) ...[
+          if (index != 0) pw.SizedBox(width: 7),
+          pw.Expanded(child: child),
         ],
-      );
+      ],
+    );
+    // Finish the schedules in reading order. An unpaired final schedule
+    // can share the last row with the range grid or configuration.
+    final pending = <pw.Widget>[];
+    if (across) {
       yield column([title(l.contingencies), three(blocks)]);
-      final count =
-          ((settings.length + (hasGrid ? range.depthDeltas.length + 5 : 0)) / 3)
-              .ceil()
-              .clamp(0, (settings.length + 1) ~/ 2);
-      if (hasGrid || settings.isNotEmpty) {
-        yield three([
-          for (var i = 0; i < 3; i++)
-            column([
-              if (i == 2 && hasGrid) grid(range, notes),
-              if (i * count < settings.length)
-                configuration(settings.skip(i * count).take(count).toList()),
-            ]),
-        ]);
-      }
     } else {
-      // Balance the two columns by the space taken by the first scenario
-      // and grid. Bound each block so long settings can flow to another page.
-      final leftRows = cases.isEmpty
-          ? 0
-          : cases.first.$2.schedule.length.clamp(0, chunk) + 4;
-      final rightRows = hasGrid ? range.depthDeltas.length + 3 : 0;
-      final n = ((settings.length + rightRows - leftRows - 2) / 2)
-          .round()
-          .clamp(0, settings.length);
-      final left = [
-        for (final s in settings.take(n).toList().slices(24)) configuration(s),
-      ];
-      final right = [
-        if (hasGrid) grid(range, notes),
-        for (final s in settings.skip(n).toList().slices(24)) configuration(s),
-      ];
-      if (blocks.isNotEmpty) left.insert(0, blocks.removeAt(0));
-      if (left.isNotEmpty || right.isNotEmpty) {
-        yield pair(
-          column(left.take(2).toList()),
-          column(right.take(hasGrid ? 2 : 1).toList()),
-        );
-      }
-      for (final values in [
-        ...left.skip(2),
-        ...right.skip(hasGrid ? 2 : 1),
-        ...blocks,
-      ].slices(2)) {
-        yield pair(
-          values.first,
-          values.length == 2 ? values.last : pw.SizedBox(),
-        );
+      for (final group in blocks.slices(2)) {
+        if (group.length == 2) {
+          yield pair(group.first, group.last);
+        } else {
+          pending.add(group.first);
+        }
       }
     }
-    for (final note in extra) {
-      yield text(note, color: PdfColors.red900);
+    if (hasGrid) pending.add(grid(range, notes));
+    if (extra.isNotEmpty || beforeSettings.isNotEmpty || settings.isEmpty) {
+      if (pending.isNotEmpty) {
+        yield pair(pending.first, pending.elementAtOrNull(1) ?? pw.SizedBox());
+      }
+      pending.clear();
+      for (final note in extra) {
+        yield text(note, color: PdfColors.red900);
+      }
+      yield* beforeSettings;
+    }
+    if (settings.isEmpty) return;
+
+    // Keep the configuration last and rightmost, including on continuation
+    // pages. A long configuration is broken into bounded pairs of tables.
+    if (columns == 1) {
+      yield pair(column(pending), configuration(settings));
+      return;
+    }
+    if (pending.length == 2) yield pair(pending.first, pending.last);
+    final side = pending.length == 1 ? pending.single : null;
+    if (columns == 2 && side != null) {
+      final split = (settings.length + 1) ~/ 2;
+      yield three([
+        side,
+        configuration(settings.take(split).toList()),
+        configuration(settings.skip(split).toList()),
+      ]);
+      return;
+    }
+    if (columns == 3 && settings.length <= 42) {
+      // Leave room for the grid above the first settings column.
+      final headRows = side == null
+          ? 0
+          : notes.length + (range?.depthDeltas.length ?? 0) + 5;
+      final count = ((settings.length + headRows) / 3).ceil();
+      final first = (settings.length - 2 * count).clamp(0, settings.length);
+      final split = first + (settings.length - first) ~/ 2;
+      yield three([
+        column([
+          ?side,
+          if (first > 0) configuration(settings.take(first).toList()),
+        ]),
+        configuration(settings.sublist(first, split)),
+        configuration(settings.sublist(split)),
+      ]);
+      return;
+    }
+    for (final (i, rows) in settings.slices(48).indexed) {
+      final n = rows.length ~/ 2;
+      yield pair(
+        column([
+          if (i == 0) ?side,
+          if (n > 0) configuration(rows.take(n).toList()),
+        ]),
+        configuration(rows.skip(n).toList()),
+      );
     }
   }
 }
