@@ -5,8 +5,8 @@ import 'package:submersion/features/dive_log/domain/services/multi_cylinder_cons
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 
 /// The O2 share from which a cylinder is a deco gas rather than a bottom
-/// gas, as the download path infers roles (parsed_tank_resolver's
-/// _decoMinO2Percent).
+/// gas, as the download path infers roles (decoMinO2Percent in
+/// open_circuit_gas_role.dart).
 const double _decoMinO2Percent = 41.0;
 
 /// The roles of the gas a diver starts an open-circuit dive on.

@@ -1,4 +1,5 @@
 import 'package:submersion/core/constants/app_enums.dart';
+import 'package:submersion/features/dive_log/domain/services/open_circuit_gas_role.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_raw_types.dart';
 
 /// Dive Log's per-cylinder System selector (#5279).
@@ -13,6 +14,7 @@ import 'package:submersion/features/universal_import/data/services/divinglog_raw
 /// importer, so the Windows program shares the mapping. DiveMate gives
 /// `Tank.SupplyType` its own meaning and is read by `DiveMateValues` instead.
 abstract final class DivingLogCylinderSystems {
+  static const _openCircuit = 0;
   static const _scr = 1;
   static const _ccr = 2;
   static const _pscr = 3;
@@ -27,7 +29,9 @@ abstract final class DivingLogCylinderSystems {
   static const _oxygenSupplyMinO2Percent = 80.0;
 
   /// Sets [dive]'s mode and its cylinders' roles from their System codes,
-  /// and returns note lines for the codes no field can hold.
+  /// and returns note lines for the codes no field can hold. A cylinder
+  /// whose code names no role takes the one its gas suggests, see
+  /// [_applyGasRoles].
   ///
   /// The mode is set only when nothing else has: a computer that logged the
   /// dive in gauge mode keeps that. Bailout does not make a dive a
@@ -71,6 +75,7 @@ abstract final class DivingLogCylinderSystems {
       final unmapped = _unmapped(codes[i]);
       if (unmapped != null) notes.add('Cylinder ${i + 1} system$unmapped');
     }
+    _applyGasRoles(tanks, codes, raw.tanks, mode);
     if (!logbookOnTank) {
       // No cylinder carries this code, so a role it names has nowhere to go.
       final unmapped = switch (logbookCode) {
@@ -83,6 +88,52 @@ abstract final class DivingLogCylinderSystems {
     }
     return notes;
   }
+
+  /// Gives the open circuit cylinders, whose System names no role, the role
+  /// their gas suggests, as a dive computer download does (issue #6230).
+  ///
+  /// On an open circuit dive that is Deco for a rich gas, but only beside a
+  /// cylinder the dive can have been breathed from: a dive done on EAN50
+  /// alone keeps it as back gas. On a CCR dive with a known diluent every
+  /// open circuit cylinder is carried to bail out to (issue #5801). A
+  /// semi-closed dive, or a CCR dive without a diluent, says too little to
+  /// tell, so its cylinders keep the importer's default.
+  static void _applyGasRoles(
+    List<Map<String, dynamic>> tanks,
+    List<int?> codes,
+    List<DivingLogRawTank> raws,
+    DiveMode? mode,
+  ) {
+    final roles = [for (final tank in tanks) tank['role']];
+    final open = [
+      for (var i = 0; i < codes.length && i < tanks.length; i++)
+        if (roles[i] == null && (codes[i] ?? _openCircuit) == _openCircuit) i,
+    ];
+    if (mode == DiveMode.ccr && roles.contains(TankRole.diluent.name)) {
+      for (final i in open) {
+        tanks[i]['role'] = TankRole.bailout.name;
+      }
+      return;
+    }
+    if (mode != null) return;
+    final byGas = {
+      for (final i in open) i: openCircuitGasRole(raws[i].o2Percent ?? 21.0),
+    };
+    final hasBottomGas =
+        byGas.containsValue(TankRole.backGas.name) ||
+        roles.any(_bottomGasRoles.contains);
+    if (!hasBottomGas) return;
+    for (final MapEntry(key: i, value: role) in byGas.entries) {
+      if (role == TankRole.deco.name) tanks[i]['role'] = role;
+    }
+  }
+
+  /// The roles a System names for a cylinder that can carry the whole dive.
+  static final _bottomGasRoles = {
+    TankRole.sidemountLeft.name,
+    TankRole.sidemountRight.name,
+    TankRole.surfaceSupply.name,
+  };
 
   /// The role a code names, or null to keep the importer's default.
   ///

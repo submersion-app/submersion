@@ -1,0 +1,91 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/buddies/data/repositories/buddy_repository.dart';
+import 'package:submersion/features/dive_import/domain/services/dive_matcher.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_log/data/services/dive_consolidation_service.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
+import 'package:submersion/features/universal_import/data/services/import_duplicate_checker.dart';
+import 'package:submersion/features/universal_import/data/services/import_guide_role_keeper.dart';
+import 'package:submersion/features/universal_import/presentation/providers/import_consolidation_service.dart';
+
+import '../../../../helpers/test_database.dart';
+
+/// A dive imported while Diving Log's Divemaster field still became Dive
+/// Guide, imported again and folded into the stored one (issue #6231).
+void main() {
+  late BuddyRepository buddies;
+  late DiveRepository dives;
+
+  setUp(() async {
+    await setUpTestDatabase();
+    buddies = BuddyRepository();
+    dives = DiveRepository();
+  });
+
+  tearDown(tearDownTestDatabase);
+
+  Future<List<String>> rolesAfterFold({
+    required List<String> stored,
+    required List<String> imported,
+  }) async {
+    for (final id in ['stored', 'imported']) {
+      await dives.createDive(
+        Dive(
+          id: id,
+          dateTime: DateTime.utc(2024, 6, 1, 9),
+          maxDepth: 18,
+          runtime: const Duration(minutes: 40),
+        ),
+      );
+    }
+    final (:buddy, created: _) = await buddies.resolveByName('Carol');
+    await buddies.addBuddyToDiveWithRoles('stored', buddy.id, stored);
+    await buddies.addBuddyToDiveWithRoles('imported', buddy.id, imported);
+
+    final summary = await performConsolidations(
+      indices: {0},
+      diveIdByIndex: {0: 'imported'},
+      duplicateResult: const ImportDuplicateResult(
+        diveMatches: {
+          0: DiveMatchResult(diveId: 'stored', score: 1, timeDifferenceMs: 0),
+        },
+      ),
+      consolidationService: DiveConsolidationService(dives),
+      diveRepository: dives,
+      guideRoles: ImportGuideRoleKeeper(buddies),
+    );
+    expect(summary.consolidated, 1);
+    return (await buddies.getBuddiesForDive('stored')).single.roleIds;
+  }
+
+  test('a stored Dive Guide gains no second role', () async {
+    expect(
+      await rolesAfterFold(
+        stored: [DiveRole.diveGuideId],
+        imported: [DiveRole.diveMasterId],
+      ),
+      [DiveRole.diveGuideId],
+    );
+  });
+
+  test('a stored Buddy still becomes the Divemaster', () async {
+    expect(
+      await rolesAfterFold(
+        stored: [DiveRole.buddyId],
+        imported: [DiveRole.diveMasterId],
+      ),
+      contains(DiveRole.diveMasterId),
+    );
+  });
+
+  test('another imported role is still added', () async {
+    expect(
+      await rolesAfterFold(
+        stored: [DiveRole.diveGuideId],
+        imported: [DiveRole.instructorId],
+      ),
+      unorderedEquals([DiveRole.diveGuideId, DiveRole.instructorId]),
+    );
+  });
+}

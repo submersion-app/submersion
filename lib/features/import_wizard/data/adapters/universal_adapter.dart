@@ -91,6 +91,7 @@ import 'package:submersion/features/universal_import/domain/services/diver_profi
 import 'package:submersion/features/import_wizard/data/adapters/owner_media_attacher.dart';
 import 'package:submersion/features/universal_import/data/models/picked_import_file.dart';
 import 'package:submersion/features/universal_import/data/services/import_duplicate_checker.dart';
+import 'package:submersion/features/universal_import/data/services/import_guide_role_keeper.dart';
 import 'package:submersion/features/universal_import/presentation/providers/import_consolidation_service.dart'
     show performConsolidations;
 import 'package:submersion/features/import_wizard/presentation/widgets/diver_mapping_step.dart';
@@ -1269,6 +1270,7 @@ class UniversalAdapter implements ImportSourceAdapter, LocalizedImportTitle {
           payload,
           notifierState,
         ),
+        guideRoles: ImportGuideRoleKeeper(repos.buddyRepository),
       );
       consolidated = summary.consolidated;
       removedDiveIds = summary.removedDiveIds;

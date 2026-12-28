@@ -22,8 +22,8 @@ typedef TankLoggedBy = ({String tankId, String computerId});
 const double _gasTolerancePct = 0.5;
 
 /// The O2 share from which a cylinder is a deco gas rather than a bottom gas,
-/// as the download path infers roles (parsed_tank_resolver's
-/// _decoMinO2Percent).
+/// as the download path infers roles (decoMinO2Percent in
+/// open_circuit_gas_role.dart).
 const double _decoMinO2Percent = 41.0;
 
 /// The `tank_role` names of a cylinder the diver starts the dive on.

@@ -125,13 +125,101 @@ void main() {
     },
   );
 
-  test('open circuit cylinders keep the default mode and role', () async {
+  test('open circuit cylinders keep the default mode', () async {
     final dive = await _dive(
-      _logbook(primarySystem: '0', extras: [(o2: 50, system: 0)]),
+      _logbook(primarySystem: '0', extras: [(o2: 32, system: 0)]),
     );
     expect(dive['diveMode'], isNull);
     expect(_roles(dive), [null, null]);
     expect(dive['notes'], isNull);
+  });
+
+  group('a gas whose System names no role (#6230)', () {
+    test('is Deco from 41 % O2 beside a leaner cylinder', () async {
+      final dive = await _dive(
+        _logbook(
+          primarySystem: '0',
+          primaryO2: 21,
+          extras: [
+            (o2: 40.9, system: 0),
+            (o2: 41, system: null),
+            (o2: 100, system: 0),
+          ],
+        ),
+      );
+      expect(_roles(dive), [null, null, 'deco', 'deco']);
+      expect(dive['notes'], isNull);
+    });
+
+    test('is Deco without any System code in the file', () async {
+      final dive = await _dive(
+        _logbook(primaryO2: 21, extras: [(o2: 50, system: null)]),
+      );
+      expect(_roles(dive), [null, 'deco']);
+    });
+
+    test('stays back gas on the only cylinder', () async {
+      final dive = await _dive(_logbook(primarySystem: '0', primaryO2: 50));
+      expect(_roles(dive), [null]);
+    });
+
+    test('stays back gas when every cylinder is rich', () async {
+      final dive = await _dive(
+        _logbook(primaryO2: 50, extras: [(o2: 50, system: 0)]),
+      );
+      expect(_roles(dive), [null, null]);
+    });
+
+    test('stays back gas beside a bailout alone', () async {
+      final dive = await _dive(
+        _logbook(primaryO2: 50, extras: [(o2: 21, system: 6)]),
+      );
+      expect(_roles(dive), [null, 'bailout']);
+    });
+
+    test('is Deco beside sidemount cylinders, whose role stays', () async {
+      final dive = await _dive(
+        _logbook(
+          primarySystem: '4',
+          primaryO2: 50,
+          extras: [(o2: 32, system: 4), (o2: 80, system: 0)],
+        ),
+      );
+      expect(_roles(dive), ['sidemountLeft', 'sidemountRight', 'deco']);
+    });
+
+    test('is bailout on a CCR dive with a diluent', () async {
+      final dive = await _dive(
+        _logbook(
+          primarySystem: '2',
+          primaryO2: 21,
+          extras: [
+            (o2: 100, system: 2),
+            (o2: 50, system: 0),
+            (o2: 21, system: 0),
+          ],
+        ),
+      );
+      expect(_roles(dive), ['diluent', 'oxygenSupply', 'bailout', 'bailout']);
+    });
+
+    test('is left alone on a CCR dive without a diluent', () async {
+      final dive = await _dive(
+        _logbook(
+          primarySystem: '0',
+          primaryO2: 21,
+          extras: [(o2: 100, system: 2), (o2: 50, system: 0)],
+        ),
+      );
+      expect(_roles(dive), [null, 'oxygenSupply', null]);
+    });
+
+    test('is left alone on a semi-closed dive', () async {
+      final dive = await _dive(
+        _logbook(primarySystem: '1', extras: [(o2: 50, system: 0)]),
+      );
+      expect(_roles(dive), [null, null]);
+    });
   });
 
   test('an SCR cylinder imports as SCR without a note', () async {
