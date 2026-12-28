@@ -75,7 +75,10 @@ void main() {
       isTrue,
     );
     expect(splitsPriceFromCurrency({'cost': 80.0}, 'costCurrency'), isTrue);
-    expect(splitsPriceFromCurrency({'name': 'Fins'}, 'purchaseCurrency'), false);
+    expect(
+      splitsPriceFromCurrency({'name': 'Fins'}, 'purchaseCurrency'),
+      false,
+    );
     expect(splitsPriceFromCurrency({'purchasePrice': 200.0}, 'brand'), false);
   });
 }

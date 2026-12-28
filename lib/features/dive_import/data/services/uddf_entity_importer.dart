@@ -1198,7 +1198,8 @@ class UddfEntityImporter {
         serviceTimeMinutes: recordData['serviceTimeMinutes'] as int?,
         provider: recordData['provider'] as String?,
         cost: asDoubleOrNull(recordData['cost']),
-        currency: statedCurrency(recordData['currency']) ?? _defaultPurchaseCurrency,
+        currency:
+            statedCurrency(recordData['currency']) ?? _defaultPurchaseCurrency,
         nextServiceDue: recordData['nextServiceDue'] as DateTime?,
         notes: recordData['notes'] as String? ?? '',
         firmwareVersion: recordData['firmwareVersion'] as String?,
