@@ -1,0 +1,185 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:submersion/core/services/media_store/network_status_service.dart';
+import 'package:submersion/features/bathymetry/application/bathymetry_providers.dart';
+import 'package:submersion/features/bathymetry/data/bathymetry_repository.dart';
+import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
+import 'package:submersion/features/lake_map/data/sea_terrain.dart';
+import 'package:submersion/features/lake_map/domain/terrain/sea/sea_squares.dart';
+import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
+import 'package:submersion/features/lake_map/presentation/providers/scene_ground.dart';
+import 'package:submersion/features/lake_map/presentation/providers/sea_terrain_providers.dart';
+
+import '../../domain/terrain/sea/sea_fixtures.dart';
+import '../lake_map_fixtures.dart';
+
+const place = GeoPoint(10.013, 20.017);
+
+void main() {
+  /// A container with [overrides], whose sea ground for [place] stays
+  /// watched for the test.
+  ProviderContainer container(List<Override> overrides) {
+    final c = ProviderContainer(overrides: overrides);
+    addTearDown(c.dispose);
+    return c;
+  }
+
+  final gridReads = <({double lat, double lon})>[];
+  Override gridOf(BathymetryGrid? Function() answer) =>
+      bathymetryGridProvider.overrideWith((ref, cell) async {
+        gridReads.add(cell);
+        return answer();
+      });
+  final someGrid = grid(south: 10, west: 20, depth: (_, _) => 5);
+
+  setUp(gridReads.clear);
+
+  test('with the flag off no place is a sea ground, and its grid is never '
+      'read', () async {
+    final c = container([
+      seaTerrainOfferedProvider.overrideWithValue(false),
+      gridOf(() => someGrid),
+    ]);
+    c.listen(seaGroundAtProvider(place), (_, _) {});
+    expect(await c.read(seaGroundAtProvider(place).future), isNull);
+    expect(gridReads, isEmpty);
+  });
+
+  test('the flag is off unless the build turns it on, and needs the lake '
+      'renderer', () {
+    expect(seaTerrainFlag, isFalse);
+    expect(container(const []).read(seaTerrainOfferedProvider), isFalse);
+  });
+
+  test('a place whose own square has data is a sea ground', () async {
+    final c = container([
+      seaTerrainOfferedProvider.overrideWithValue(true),
+      gridOf(() => someGrid),
+      lakeNetworkProvider.overrideWith((ref) => const Stream.empty()),
+    ]);
+    c.listen(seaGroundAtProvider(place), (_, _) {});
+    expect(
+      await c.read(seaGroundAtProvider(place).future),
+      const SeaGround(place),
+    );
+    expect(gridReads, [BathymetryRepository.quantize(place)]);
+  });
+
+  test('a place without a grid is none', () async {
+    final c = container([
+      seaTerrainOfferedProvider.overrideWithValue(true),
+      gridOf(() => null),
+      lakeNetworkProvider.overrideWith((ref) => const Stream.empty()),
+    ]);
+    c.listen(seaGroundAtProvider(place), (_, _) {});
+    expect(await c.read(seaGroundAtProvider(place).future), isNull);
+  });
+
+  test('a sea terrain that failed is none until the network returns', () async {
+    final network = StreamController<NetworkKind>();
+    addTearDown(network.close);
+    final c = container([
+      seaTerrainOfferedProvider.overrideWithValue(true),
+      gridOf(() => someGrid),
+      lakeNetworkProvider.overrideWith((ref) => network.stream),
+    ]);
+    const ground = SeaGround(place);
+    c.listen(seaGroundAtProvider(place), (_, _) {});
+    Future<SeaGround?> now() async {
+      await pumpEventQueue();
+      return c.read(seaGroundAtProvider(place).future);
+    }
+
+    network.add(NetworkKind.offline);
+    expect(await now(), ground);
+    final miss = c.read(seaTerrainMissNotifierProvider(ground.id).notifier);
+
+    miss.report(blank: false);
+    expect(c.read(seaTerrainUnavailableProvider(ground.id)), isTrue);
+    expect(await now(), isNull);
+    network.add(NetworkKind.unmetered);
+    expect(await now(), ground, reason: 'in reach again');
+
+    // A terrain that answered, with nothing to draw, would answer the same.
+    miss.report(blank: true);
+    expect(await now(), isNull);
+    network
+      ..add(NetworkKind.offline)
+      ..add(NetworkKind.cellular);
+    expect(await now(), isNull);
+  });
+
+  test('a site is a sea ground through its location, and none without '
+      'one', () async {
+    final c = container([
+      seaTerrainOfferedProvider.overrideWithValue(true),
+      gridOf(() => someGrid),
+      lakeNetworkProvider.overrideWith((ref) => const Stream.empty()),
+      siteProvider.overrideWith(
+        (ref, id) async => switch (id) {
+          'here' => const DiveSite(id: 'here', name: 'Wall', location: place),
+          'nowhere' => const DiveSite(id: 'nowhere', name: 'No position'),
+          _ => null,
+        },
+      ),
+    ]);
+    for (final id in ['here', 'nowhere', 'gone']) {
+      c.listen(siteSeaGroundProvider(id), (_, _) {});
+    }
+    expect(
+      await c.read(siteSeaGroundProvider('here').future),
+      const SeaGround(place),
+    );
+    expect(await c.read(siteSeaGroundProvider('nowhere').future), isNull);
+    expect(await c.read(siteSeaGroundProvider('gone').future), isNull);
+  });
+
+  test('the sites near a place are the diver\'s within 30 km', () async {
+    DiveSite at(String id, double kmNorth) => DiveSite(
+      id: id,
+      name: id,
+      location: GeoPoint(place.latitude + kmNorth / 111.32, place.longitude),
+    );
+    final c = container([
+      sitesProvider.overrideWith(
+        (ref) async => [
+          at('near', 1),
+          at('edge', 29),
+          at('far', 31),
+          const DiveSite(id: 'nowhere', name: 'No position'),
+        ],
+      ),
+    ]);
+    c.listen(sitesNearProvider(place), (_, _) {});
+    final near = await c.read(sitesNearProvider(place).future);
+    expect(near.map((s) => s.id), ['near', 'edge']);
+  });
+
+  test('a ground names its terrain', () {
+    Future<SeaSquareAnswer> noWater(SeaCell _) async => dry;
+    expect(
+      const SeaGround(place).id,
+      seaTerrainOf(place, load: noWater, loadPatch: (_, _) async => dry).id,
+    );
+    expect(const SeaGround(place), const SeaGround(GeoPoint(10.013, 20.017)));
+    expect(
+      const SeaGround(place),
+      isNot(const SeaGround(GeoPoint(10.014, 20.017))),
+    );
+    final water = lakeWater();
+    expect(LakeGround(water).id, water.id);
+    expect(LakeGround(water), LakeGround(water));
+  });
+
+  test('the loaders are null without a repository', () {
+    final c = container([bathymetryRepositoryProvider.overrideWithValue(null)]);
+    expect(c.read(seaSquareLoaderProvider), isNull);
+    expect(c.read(seaPatchLoaderProvider), isNull);
+  });
+}

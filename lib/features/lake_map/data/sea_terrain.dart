@@ -43,6 +43,29 @@ int seaRootZoomAt(double latitude) {
 
 const int _coarsestRootZoom = 8;
 
+/// How far from its place the camera of a sea view may travel, and how far
+/// around it the diver's other sites are shown.
+const double kSeaRoamMeters = 30000;
+
+/// The id of the sea terrain of [place]: the place, not its cache cell.
+/// Two sites in one cell share the square but each has patches of its own.
+String seaTerrainIdOf(GeoPoint place) =>
+    'sea:${place.latitude.toStringAsFixed(5)},'
+    '${place.longitude.toStringAsFixed(5)}';
+
+/// The box [halfMeters] to every side of [centre].
+LakeBbox _boxAround(GeoPoint centre, double halfMeters) {
+  final halfLat = halfMeters / kMetersPerDegree;
+  final halfLon =
+      halfLat / math.max(0.01, math.cos(centre.latitude * math.pi / 180));
+  return LakeBbox(
+    west: centre.longitude - halfLon,
+    south: centre.latitude - halfLat,
+    east: centre.longitude + halfLon,
+    north: centre.latitude + halfLat,
+  );
+}
+
 /// How far below its roots a sea terrain can be drawn: as fine as a pack
 /// lake's finest virtual level (a mesh cell of 1.6 to 3.3 m), which is
 /// about what the sharpest sources resolve.
@@ -132,25 +155,16 @@ TerrainWorld seaTerrainOf(
   final cell = BathymetryRepository.quantize(place);
   final centre = BathymetryRepository.cellPoint(cell);
   final rootZoom = seaRootZoomAt(centre.latitude);
-  const halfLat = BathymetryResolver.defaultSpanMeters / 2 / kMetersPerDegree;
-  final halfLon =
-      halfLat / math.max(0.01, math.cos(centre.latitude * math.pi / 180));
-  final box = LakeBbox(
-    west: centre.longitude - halfLon,
-    south: centre.latitude - halfLat,
-    east: centre.longitude + halfLon,
-    north: centre.latitude + halfLat,
-  );
+  final box = _boxAround(centre, BathymetryResolver.defaultSpanMeters / 2);
   return TerrainWorld(
-    // The place, not its cell: two sites in one cell share the square but
-    // each has patches of its own.
-    id:
-        'sea:${place.latitude.toStringAsFixed(5)},'
-        '${place.longitude.toStringAsFixed(5)}',
+    id: seaTerrainIdOf(place),
     // The cache key of the own square: it names the sources' selection
     // rules, so a release that resolves a place differently starts over.
     revision: BathymetryRepository.keyFor(centre),
-    bounds: box,
+    // The room the camera has, not the terrain's extent: a view starts at
+    // the place (its host gives it as the focus) and may fly a coast from
+    // there. The terrain itself follows the camera.
+    bounds: _boxAround(place, kSeaRoamMeters),
     waterLevelM: 0,
     rootZoom: rootZoom,
     maxZoom: rootZoom + kSeaDetailLevels,
@@ -230,9 +244,14 @@ const int kSeaProvisionalKept = 32;
 /// grid provider keeps a site's for the session, and every view of the
 /// session reads them from here. A failure is not remembered: the view
 /// that asked backs off and asks again.
+///
+/// [held] gives a grid already in memory for a cell, if there is one: the
+/// place's own square, which whoever chose the sea terrain has just read.
+/// It is used in place of [getGrid], so opening a view asks for nothing.
 SeaSquareLoader seaSquareLoader({
   required Future<BathymetryGrid?> Function(GeoPoint center) getGrid,
   required Future<bool> Function(GeoPoint center) hasCachedAnswer,
+  BathymetryGrid? Function(SeaCell cell)? held,
 }) {
   // Insertion-ordered: the oldest goes first.
   final provisional = <SeaCell, BathymetryGrid>{};
@@ -240,7 +259,7 @@ SeaSquareLoader seaSquareLoader({
     final kept = provisional[cell];
     if (kept != null) return SeaSquareAnswer(kept, settled: false);
     final center = BathymetryRepository.cellPoint(cell);
-    final grid = await getGrid(center);
+    final grid = held?.call(cell) ?? await getGrid(center);
     final settled = await hasCachedAnswer(center);
     if (grid != null && !settled) {
       provisional[cell] = grid;

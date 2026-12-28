@@ -37,15 +37,45 @@ void main() {
     // level. How far a tile is really split is the grids' to say.
     expect(terrain.maxZoom, 18);
     expect(terrain.fineLevels, 0);
-    final b = terrain.bounds;
-    expect((b.south + b.north) / 2, closeTo(centre.latitude, 1e-9));
-    expect((b.west + b.east) / 2, closeTo(centre.longitude, 1e-9));
-    expect((b.north - b.south) * 111320, closeTo(8000, 1));
-    expect(
-      (b.east - b.west) * 111320 * cos(centre.latitude * pi / 180),
-      closeTo(8000, 1),
-    );
   });
+
+  test('the camera may roam 30 km from the place, around the place '
+      'itself', () {
+    final terrain = seaTerrainOf(place, load: noWater, loadPatch: noPatch);
+    final b = terrain.bounds;
+    expect((b.south + b.north) / 2, closeTo(place.latitude, 1e-9));
+    expect((b.west + b.east) / 2, closeTo(place.longitude, 1e-9));
+    expect((b.north - b.south) * 111320, closeTo(60000, 1));
+    expect(
+      (b.east - b.west) * 111320 * cos(place.latitude * pi / 180),
+      closeTo(60000, 1),
+    );
+    expect(kSeaRoamMeters, 30000);
+    // The roots still lie under the own square, not under all that room.
+    final tiles = terrain.openTiles();
+    expect(tiles.roots.length, lessThanOrEqualTo(9));
+    tiles.close();
+  });
+
+  test(
+    'a grid already held for a cell is used without asking for it',
+    () async {
+      final g = grid(south: 10, west: 20, depth: (_, _) => 3);
+      var asks = 0;
+      final load = seaSquareLoader(
+        getGrid: (_) async {
+          asks++;
+          return null;
+        },
+        hasCachedAnswer: (_) async => true,
+        held: (cell) => cell == (lat: 10.0, lon: 20.0) ? g : null,
+      );
+      expect((await load((lat: 10.0, lon: 20.0))).grid, same(g));
+      expect(asks, 0);
+      await load((lat: 10.06, lon: 20.0));
+      expect(asks, 1);
+    },
+  );
 
   test('the roots are as coarse as a step of the depth lattice allows', () {
     // A tile shrinks with the cosine of the latitude. Held at zoom 13
