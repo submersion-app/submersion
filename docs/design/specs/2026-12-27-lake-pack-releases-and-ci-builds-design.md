@@ -170,16 +170,35 @@ the question of which store is "current" and when it is full.
   updated and removed by country, new sources, totals), create the release
   as a draft holding `manifest.json` and `outlines.geojson`, then publish it
   as a full release marked Latest.
+- A release needs a change: a lake, an outline or a source. A corrected
+  outline alone is one, and the notes list it. With nothing changed the
+  workflow stops with "nothing to release". (Amended after pull request C:
+  the notes first compared lakes and sources only.)
 - Tags are `YYYY.MM.DD`, then `.2`, `.3` within a day.
 - Rolling back is marking the previous dated release Latest; the docs say
   so, and that a lake updated since then shows as outdated on devices that
-  downloaded the newer copy.
+  downloaded the newer copy. While the `v0` mirror is on, that is half of
+  it: `v0/manifest.json` has to go back too, or test builds keep the
+  release that was withdrawn. The workflow's `mirror_only` input rewrites
+  the mirror from the release marked Latest, without cutting a release.
+  (Amended after pull request C.)
 - While test builds that read `v0` are in use, each release also replaces
   `v0/manifest.json` with the same manifest in schema version 0 form (with
   `prototype` as today), so those builds keep working and keep receiving
   lakes. It must stay version 0: today's app accepts nothing else and
   forgets its lake coverage on any other version. A workflow input turns the
-  mirror off.
+  mirror off. The mirror's `release` field carries the dated tag, no longer
+  `v0`; the app only stores it with a downloaded lake.
+- The mirror is written after the dated release is published, and replacing
+  a release file leaves its address empty for a moment. So the step retries,
+  compares the uploaded file's SHA-256 with what it sent, and never repeats
+  an upload that is already right. A release whose mirror step failed is
+  repaired by running the workflow with `mirror_only`; the dated release
+  itself is sound and is not cut again. (Amended after pull request C: this
+  document had no answer for a mirror that fails after publishing.)
+- Two more inputs came with the workflow: `dry_run`, which runs every step
+  through a read-only wrapper and uploads the files it would publish, and
+  `mirror_only`, above. The script publishes only inside GitHub Actions.
 
 ### Adding or updating a lake by hand
 
@@ -193,6 +212,17 @@ The change then goes in as a pull request. This replaces the manifest and
 publish steps of `make_manifest.py` and `publish.py`, which are retired once
 it exists; their revision and credit rules move with it.
 
+Until that command exists (pull request D), a lake added after the first
+dated release has no command at all: the archive is published by hand as a
+new store with `gh`, and the catalogue files go in as a pull request. That
+is an upload from a laptop, which the anti-goals rule out for releases; it
+is accepted for this interval because a store names nothing until a
+catalogue pull request passes the checker with the network flag, which CI
+runs on every pull request and which compares the archive's digest with the
+checksum the catalogue states. (Amended after pull request
+C: this document gave no way to add a lake in that interval.) Landing D
+soon after the first release closes it.
+
 ### Protection
 
 These are repository settings, switched on by Eric and not by the
@@ -203,6 +233,27 @@ implementer:
   release tags. Without it, "no release from a laptop" is a convention:
   anyone with the Maintain role can create a release or replace a file with
   `gh`.
+
+  **Open, Eric's to decide** (amended after pull request C). As written,
+  this cannot be switched on. A ruleset's bypass list takes repository
+  roles, teams and GitHub Apps; pull request C's author found no entry in
+  GitHub's documentation for a workflow's own token, so "Restrict
+  creations" would stop the release workflow as well. Confirm that in the
+  ruleset form before choosing. The choices:
+
+  1. **Restrict updates and deletions only**, on the patterns `20*`,
+     `store-*` and `v0*`. Needs no bypass. A published tag can then be
+     neither moved nor removed, but anyone with the Maintain role can still
+     create a new one from a laptop. This is what the release steps in the
+     pack's `docs/releases.md` set up first.
+  2. **Also restrict creations, with a GitHub App** on the bypass list, and
+     the workflows creating tags with that App's token. This is the rule as
+     first written. It costs an App to register and a private key kept as a
+     repository secret.
+  3. **Also restrict creations, with the admin role** on the bypass list.
+     No App, but the workflows cannot create tags either: Eric would create
+     each tag by hand, and the release script would have to be changed to
+     publish onto a tag that already exists.
 - Optionally, GitHub's immutable releases. The design does not depend on it.
   Before switching it on, confirm that releases published earlier stay
   editable, or switch the `v0` mirror off first: the mirror is the one step
@@ -273,7 +324,7 @@ starting a build are Eric's to trigger.
   stores take no more files.
 - GitHub's immutable releases are optional hardening, not a requirement.
 - A tag ruleset is recommended to Eric; no audit job checks for releases
-  made around the workflow.
+  made around the workflow. How far it can go is open: see Protection.
 - The edition watch uses an archive's upload date where a lake has no build
   record.
 - The first dated release makes each device download the outlines once
@@ -281,6 +332,8 @@ starting a build are Eric's to trigger.
 - `make_manifest.py` and `publish.py` are retired in pull request D, not
   kept beside the new command.
 - An archive is uploaded before its catalogue pull request merges.
+- Between the first dated release and pull request D, an archive is
+  uploaded by hand (see Adding or updating a lake by hand).
 
 ## Left to the builder
 
@@ -308,4 +361,8 @@ starting a build are Eric's to trigger.
 - **Two maintainers, one new process.** Until pull request D lands, the old
   publish path still works and could overwrite `v0/manifest.json` from a
   local folder. Between the first dated release and D, lakes are added only
-  through the catalogue.
+  through the catalogue, with the archive uploaded by hand.
+- **The write path has not run.** Pull requests A to C were checked with a
+  dry run; creating the draft, publishing it and replacing the `v0` manifest
+  run for the first time in the first dated release. A dry run comes first,
+  and `mirror_only` repairs a mirror that fails.
