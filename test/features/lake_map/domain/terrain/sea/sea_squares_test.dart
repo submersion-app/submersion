@@ -360,6 +360,33 @@ void main() {
     });
   });
 
+  test('the next retry is the earliest of those waiting, whatever their '
+      'order', () {
+    fakeAsync((async) {
+      final fake = FakeSquares();
+      final s = squares(fake, count: 2);
+      fake.answer(home, cached(home));
+      async.flushMicrotasks();
+      grow(s, async);
+      // The further square fails first, the nearer half a second later:
+      // the one to ask again first is the later of the two in the list.
+      fake.answer(square(1), failure);
+      async.flushMicrotasks();
+      async.elapse(const Duration(milliseconds: 500));
+      fake.answer(square(0), failure);
+      async.flushMicrotasks();
+      async.elapse(const Duration(milliseconds: 499));
+      expect(fake.inFlight, 0);
+      async.elapse(const Duration(milliseconds: 1));
+      expect(fake.asked.last, square(1), reason: 'a second after it failed');
+      expect(fake.inFlight, 1);
+      async.elapse(const Duration(milliseconds: 500));
+      expect(fake.asked.last, square(0), reason: 'a second after it failed');
+      expect(fake.inFlight, 2);
+      s.close();
+    });
+  });
+
   test('a square that answers after failing starts its count afresh', () {
     fakeAsync((async) {
       final fake = FakeSquares();
