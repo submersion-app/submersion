@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/change_log/change_log_policy.dart';
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v702: local active-energy candidates and HealthKit export receipts.
+/// Schema v701: local active-energy candidates and HealthKit export receipts.
 /// Neither table syncs, so the compatibility floor remains at v690.
 void main() {
   Future<Set<String>> tables(AppDatabase db) async => {
@@ -18,9 +18,9 @@ void main() {
       row.read<String>('name'),
   };
 
-  test('v702 is in the migration ladder and leaves the v690 floor alone', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(702));
-    expect(AppDatabase.migrationVersions, contains(702));
+  test('v701 is in the migration ladder and leaves the v690 floor alone', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(701));
+    expect(AppDatabase.migrationVersions, contains(701));
     expect(AppDatabase.minimumCompatibleSchemaVersion, 690);
   });
 
@@ -58,7 +58,7 @@ void main() {
     final db = AppDatabase(
       NativeDatabase.memory(
         setup: (raw) {
-          raw.execute('PRAGMA user_version = 702');
+          raw.execute('PRAGMA user_version = 701');
           raw.execute('CREATE TABLE dives (id TEXT NOT NULL PRIMARY KEY)');
           raw.execute(
             'CREATE TABLE species (id TEXT NOT NULL PRIMARY KEY, '

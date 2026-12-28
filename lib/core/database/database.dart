@@ -404,7 +404,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 702;
+  static const int currentSchemaVersion = 701;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2366,10 +2366,10 @@ class AppDatabase extends _$AppDatabase {
     // and then 670 as main passed them; numbered 700: main holds 690, and
     // open #6048 claims it too.
     700,
-    // v702: local active-energy candidates and HealthKit export receipts.
+    // v701: local active-energy candidates and HealthKit export receipts.
     // These tables are local-only, so the compatibility floor remains 690.
-    // #6043 uses v640, #6045 takes v701, and #6048 takes v702.
-    702,
+    // #6043 uses v640, #6048 takes v701, and #6045 follows at v702.
+    701,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading
