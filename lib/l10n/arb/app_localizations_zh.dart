@@ -44360,6 +44360,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dive3d_seascape_overlay_paths => '潜水路径';
 
   @override
+  String get dive3d_overlayBar_hide => '隐藏图层按钮';
+
+  @override
+  String get dive3d_overlayBar_show => '显示图层按钮';
+
+  @override
   String get dive3d_seascape_overlay_contours => '等深线';
 
   @override
@@ -44376,6 +44382,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dive3d_seascape_appearance => '地形外观';
+
+  @override
+  String get dive3d_seascape_viewSettings => '3D 视图设置';
+
+  @override
+  String get dive3d_seascape_controls_help =>
+      '单指旋转视图，双指捏合缩放，双指拖动可移动视图。使用鼠标时，左键旋转视图，滚轮缩放；在触控板上，双指拖动可移动视图。';
 
   @override
   String get dive3d_seascape_chartView => '海图视图';
@@ -72461,9 +72474,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get lakeMap_action_openFull => '在 3D 湖泊地图中打开';
-
-  @override
   String lakeMap_offline_outdated(String size) {
     return '较旧的离线副本 · 更新：$size';
   }
@@ -72487,6 +72497,73 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get lakeMap_action_sites => '前往潜水点';
+
+  @override
+  String lakeMap_spot_aboveWater(String height) {
+    return '高出水面 $height';
+  }
+
+  @override
+  String get lakeMap_spot_close => '关闭深度显示';
+
+  @override
+  String get lakeMap_measure_fromHere => '从此处测量';
+
+  @override
+  String get lakeMap_measure_first => '点按地形以设置第一个点';
+
+  @override
+  String get lakeMap_measure_next => '点按地形以设置下一个点';
+
+  @override
+  String lakeMap_measure_deepest(String depth) {
+    return '最大深度：$depth';
+  }
+
+  @override
+  String get lakeMap_measure_undo => '移除最后一个点';
+
+  @override
+  String lakeMap_measure_removePoint(int number) {
+    return '移除点 $number';
+  }
+
+  @override
+  String get lakeMap_measure_clear => '移除所有点';
+
+  @override
+  String get lakeMap_measure_section => '深度剖面';
+
+  @override
+  String get lakeMap_measure_showSection => '显示剖面';
+
+  @override
+  String get lakeMap_measure_hideSection => '隐藏剖面';
+
+  @override
+  String lakeMap_measure_level(String distance) {
+    return '水平距离：$distance';
+  }
+
+  @override
+  String lakeMap_measure_bed(String distance) {
+    return '沿水底距离：$distance';
+  }
+
+  @override
+  String lakeMap_measure_straight(String distance) {
+    return '直线距离：$distance';
+  }
+
+  @override
+  String lakeMap_measure_difference(String depth) {
+    return '深度差：$depth';
+  }
+
+  @override
+  String lakeMap_measure_sectionBed(String distance, String bed) {
+    return '$distance（沿水底 $bed）';
+  }
 
   @override
   String get lakeMap_sources_title => '数据来源';

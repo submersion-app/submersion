@@ -48041,6 +48041,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dive3d_seascape_overlay_paths => 'مسارات الغوص';
 
   @override
+  String get dive3d_overlayBar_hide => 'إخفاء أزرار الطبقات';
+
+  @override
+  String get dive3d_overlayBar_show => 'إظهار أزرار الطبقات';
+
+  @override
   String get dive3d_seascape_overlay_contours => 'خطوط الأعماق';
 
   @override
@@ -48057,6 +48063,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dive3d_seascape_appearance => 'مظهر التضاريس';
+
+  @override
+  String get dive3d_seascape_viewSettings => 'إعدادات العرض ثلاثي الأبعاد';
+
+  @override
+  String get dive3d_seascape_controls_help =>
+      'إصبع واحد يدير العرض، والقرص يكبّر أو يصغّر، وإصبعان يسحبانه. بالفأرة يدير الزر الأيسر العرض وتكبّر العجلة أو تصغّر؛ وعلى لوحة اللمس يسحبه إصبعان.';
 
   @override
   String get dive3d_seascape_chartView => 'عرض الخريطة';
@@ -78648,9 +78661,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get lakeMap_action_openFull => 'فتح في خريطة البحيرات ثلاثية الأبعاد';
-
-  @override
   String lakeMap_offline_outdated(String size) {
     return 'نسخة دون اتصال أقدم · تحديث: $size';
   }
@@ -78674,6 +78684,73 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get lakeMap_action_sites => 'الانتقال إلى موقع غوص';
+
+  @override
+  String lakeMap_spot_aboveWater(String height) {
+    return '$height فوق سطح الماء';
+  }
+
+  @override
+  String get lakeMap_spot_close => 'إغلاق عرض العمق';
+
+  @override
+  String get lakeMap_measure_fromHere => 'القياس من هنا';
+
+  @override
+  String get lakeMap_measure_first => 'اضغط على التضاريس لتحديد النقطة الأولى';
+
+  @override
+  String get lakeMap_measure_next => 'اضغط على التضاريس لتحديد النقطة التالية';
+
+  @override
+  String lakeMap_measure_deepest(String depth) {
+    return 'أقصى عمق: $depth';
+  }
+
+  @override
+  String get lakeMap_measure_undo => 'إزالة النقطة الأخيرة';
+
+  @override
+  String lakeMap_measure_removePoint(int number) {
+    return 'إزالة النقطة $number';
+  }
+
+  @override
+  String get lakeMap_measure_clear => 'إزالة كل النقاط';
+
+  @override
+  String get lakeMap_measure_section => 'مقطع عرضي للعمق';
+
+  @override
+  String get lakeMap_measure_showSection => 'إظهار المقطع العرضي';
+
+  @override
+  String get lakeMap_measure_hideSection => 'إخفاء المقطع العرضي';
+
+  @override
+  String lakeMap_measure_level(String distance) {
+    return 'أفقيًا: $distance';
+  }
+
+  @override
+  String lakeMap_measure_bed(String distance) {
+    return 'على امتداد القاع: $distance';
+  }
+
+  @override
+  String lakeMap_measure_straight(String distance) {
+    return 'خط مستقيم: $distance';
+  }
+
+  @override
+  String lakeMap_measure_difference(String depth) {
+    return 'فرق العمق: $depth';
+  }
+
+  @override
+  String lakeMap_measure_sectionBed(String distance, String bed) {
+    return '$distance ($bed على امتداد القاع)';
+  }
 
   @override
   String get lakeMap_sources_title => 'مصادر البيانات';

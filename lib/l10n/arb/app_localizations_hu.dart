@@ -46968,6 +46968,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get dive3d_seascape_overlay_paths => 'Merülési útvonalak';
 
   @override
+  String get dive3d_overlayBar_hide => 'A rétegek gombjainak elrejtése';
+
+  @override
+  String get dive3d_overlayBar_show => 'A rétegek gombjainak megjelenítése';
+
+  @override
   String get dive3d_seascape_overlay_contours => 'Mélységvonalak';
 
   @override
@@ -46985,6 +46991,13 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get dive3d_seascape_appearance => 'Terep megjelenése';
+
+  @override
+  String get dive3d_seascape_viewSettings => 'A 3D nézet beállításai';
+
+  @override
+  String get dive3d_seascape_controls_help =>
+      'Egy ujj forgatja a nézetet, a csippentés nagyít, két ujj pedig húzza. Egérrel a bal gomb forgatja a nézetet, a görgő nagyít; érintőpárnán két ujj húzza.';
 
   @override
   String get dive3d_seascape_chartView => 'Térképnézet';
@@ -76846,9 +76859,6 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get lakeMap_action_openFull => 'Megnyitás a 3D tótérképen';
-
-  @override
   String lakeMap_offline_outdated(String size) {
     return 'Régebbi offline példány · frissítés: $size';
   }
@@ -76872,6 +76882,75 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get lakeMap_action_sites => 'Ugrás egy merülőhelyre';
+
+  @override
+  String lakeMap_spot_aboveWater(String height) {
+    return '$height a víz felett';
+  }
+
+  @override
+  String get lakeMap_spot_close => 'Mélységkijelzés bezárása';
+
+  @override
+  String get lakeMap_measure_fromHere => 'Mérés innen';
+
+  @override
+  String get lakeMap_measure_first =>
+      'Koppints a terepre az első pont elhelyezéséhez';
+
+  @override
+  String get lakeMap_measure_next =>
+      'Koppints a terepre a következő pont elhelyezéséhez';
+
+  @override
+  String lakeMap_measure_deepest(String depth) {
+    return 'Legnagyobb mélység: $depth';
+  }
+
+  @override
+  String get lakeMap_measure_undo => 'Utolsó pont eltávolítása';
+
+  @override
+  String lakeMap_measure_removePoint(int number) {
+    return '$number. pont eltávolítása';
+  }
+
+  @override
+  String get lakeMap_measure_clear => 'Összes pont eltávolítása';
+
+  @override
+  String get lakeMap_measure_section => 'Mélységi keresztmetszet';
+
+  @override
+  String get lakeMap_measure_showSection => 'Keresztmetszet megjelenítése';
+
+  @override
+  String get lakeMap_measure_hideSection => 'Keresztmetszet elrejtése';
+
+  @override
+  String lakeMap_measure_level(String distance) {
+    return 'Vízszintesen: $distance';
+  }
+
+  @override
+  String lakeMap_measure_bed(String distance) {
+    return 'A fenék mentén: $distance';
+  }
+
+  @override
+  String lakeMap_measure_straight(String distance) {
+    return 'Egyenes vonalban: $distance';
+  }
+
+  @override
+  String lakeMap_measure_difference(String depth) {
+    return 'Mélységkülönbség: $depth';
+  }
+
+  @override
+  String lakeMap_measure_sectionBed(String distance, String bed) {
+    return '$distance (a fenék mentén $bed)';
+  }
 
   @override
   String get lakeMap_sources_title => 'Adatforrások';

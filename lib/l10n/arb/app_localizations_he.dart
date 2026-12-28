@@ -46121,6 +46121,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get dive3d_seascape_overlay_paths => 'מסלולי צלילה';
 
   @override
+  String get dive3d_overlayBar_hide => 'הסתרת לחצני השכבות';
+
+  @override
+  String get dive3d_overlayBar_show => 'הצגת לחצני השכבות';
+
+  @override
   String get dive3d_seascape_overlay_contours => 'קווי עומק';
 
   @override
@@ -46137,6 +46143,13 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get dive3d_seascape_appearance => 'מראה פני השטח';
+
+  @override
+  String get dive3d_seascape_viewSettings => 'הגדרות התצוגה התלת־ממדית';
+
+  @override
+  String get dive3d_seascape_controls_help =>
+      'אצבע אחת מסובבת את התצוגה, צביטה משנה את הזום ושתי אצבעות גוררות אותה. בעכבר, הלחצן השמאלי מסובב את התצוגה והגלגלת משנה את הזום; במשטח מגע, שתי אצבעות גוררות אותה.';
 
   @override
   String get dive3d_seascape_chartView => 'תצוגת מפה';
@@ -75769,9 +75782,6 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get lakeMap_action_openFull => 'פתיחה במפת האגמים בתלת-ממד';
-
-  @override
   String lakeMap_offline_outdated(String size) {
     return 'עותק לא מקוון ישן · עדכון: $size';
   }
@@ -75795,6 +75805,75 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get lakeMap_action_sites => 'מעבר לאתר צלילה';
+
+  @override
+  String lakeMap_spot_aboveWater(String height) {
+    return '$height מעל המים';
+  }
+
+  @override
+  String get lakeMap_spot_close => 'סגירת תצוגת העומק';
+
+  @override
+  String get lakeMap_measure_fromHere => 'מדידה מכאן';
+
+  @override
+  String get lakeMap_measure_first =>
+      'יש להקיש על פני השטח כדי לקבוע את הנקודה הראשונה';
+
+  @override
+  String get lakeMap_measure_next =>
+      'יש להקיש על פני השטח כדי לקבוע את הנקודה הבאה';
+
+  @override
+  String lakeMap_measure_deepest(String depth) {
+    return 'עומק מרבי: $depth';
+  }
+
+  @override
+  String get lakeMap_measure_undo => 'הסרת הנקודה האחרונה';
+
+  @override
+  String lakeMap_measure_removePoint(int number) {
+    return 'הסרת נקודה $number';
+  }
+
+  @override
+  String get lakeMap_measure_clear => 'הסרת כל הנקודות';
+
+  @override
+  String get lakeMap_measure_section => 'חתך עומק';
+
+  @override
+  String get lakeMap_measure_showSection => 'הצגת החתך';
+
+  @override
+  String get lakeMap_measure_hideSection => 'הסתרת החתך';
+
+  @override
+  String lakeMap_measure_level(String distance) {
+    return 'אופקי: $distance';
+  }
+
+  @override
+  String lakeMap_measure_bed(String distance) {
+    return 'לאורך הקרקעית: $distance';
+  }
+
+  @override
+  String lakeMap_measure_straight(String distance) {
+    return 'קו ישר: $distance';
+  }
+
+  @override
+  String lakeMap_measure_difference(String depth) {
+    return 'הפרש עומק: $depth';
+  }
+
+  @override
+  String lakeMap_measure_sectionBed(String distance, String bed) {
+    return '$distance ($bed לאורך הקרקעית)';
+  }
 
   @override
   String get lakeMap_sources_title => 'מקורות הנתונים';

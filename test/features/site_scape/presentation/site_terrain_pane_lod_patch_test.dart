@@ -236,6 +236,7 @@ void main() {
           ProviderScope(
             overrides: [
               noLake,
+              defaultDrag,
               settingsProvider.overrideWith(
                 (ref) => TestSettingsNotifier(const AppSettings()),
               ),
