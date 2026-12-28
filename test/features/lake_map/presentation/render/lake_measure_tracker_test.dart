@@ -144,6 +144,42 @@ void main() {
     );
   });
 
+  test('measuring starts with the depth the tapped spot shows', () {
+    final pin = LakeSpot(
+      longitude: spot(0, 0).longitude,
+      latitude: spot(0, 0).latitude,
+      elevationMeters: -23.5,
+    );
+    // Read close up; the view draws coarse terrain by now.
+    tools
+      ..spotReading.spot = pin
+      ..spotReading.zoom = 15
+      ..startMeasuring(pin)
+      ..editMeasure((m) => m.add(spot(50, 0)));
+    tracker.update(chart());
+    expect(tools.profile.value.stopElevations, [-23.5, -20]);
+    // Another spot has nothing to take over.
+    tools
+      ..stopMeasuring()
+      ..startMeasuring(spot(10, 0));
+    expect(tools.profile.value.stopElevations, [-20]);
+    // A spot read from coarser terrain than is drawn now is read again.
+    tools
+      ..stopMeasuring()
+      ..spotReading.zoom = 9
+      ..startMeasuring(pin);
+    expect(tools.profile.value.stopElevations, [-20]);
+  });
+
+  test('a second tap on the same spot keeps the measurement going', () {
+    tools
+      ..startMeasuring(spot(0, 0))
+      ..editMeasure((m) => m.add(spot(0, 0)));
+    expect(tools.profile.value.stops, hasLength(2));
+    tools.editMeasure((m) => m.add(spot(50, 0)));
+    expect(tools.profile.value.stops, hasLength(3));
+  });
+
   test('a changed line and its profile belong together at once', () {
     tools.startMeasuring(spot(0, 0));
     for (var i = 1; i < 4; i++) {
