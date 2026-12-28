@@ -84,7 +84,8 @@ class ConsolidationSummary {
 /// fold.
 ///
 /// [guideRoles], when given, keeps a person stored as Dive Guide on the match
-/// from also becoming its Divemaster (issue #6231).
+/// from also becoming its Divemaster (issue #6231), for the dives it
+/// [ImportGuideRoleKeeper.appliesTo].
 Future<ConsolidationSummary> performConsolidations({
   required Set<int> indices,
   required Map<int, String> diveIdByIndex,
@@ -128,10 +129,12 @@ Future<ConsolidationSummary> performConsolidations({
         keptStandalone++;
         continue;
       }
-      final keptRoles = await guideRoles?.rolesToKeep(
-        targetDiveId: matchResult.diveId,
-        importedDiveId: newDiveId,
-      );
+      final keptRoles = guideRoles != null && guideRoles.appliesTo(index)
+          ? await guideRoles.rolesToKeep(
+              targetDiveId: matchResult.diveId,
+              importedDiveId: newDiveId,
+            )
+          : null;
       await consolidationService.apply(
         targetDiveId: matchResult.diveId,
         secondaryDiveIds: [newDiveId],

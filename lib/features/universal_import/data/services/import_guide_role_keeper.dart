@@ -1,5 +1,6 @@
 import 'package:submersion/features/buddies/data/repositories/buddy_repository.dart';
 import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
+import 'package:submersion/features/universal_import/data/models/import_enums.dart';
 import 'package:submersion/features/universal_import/data/models/import_payload.dart';
 
 /// Keeps a stored Dive Guide from gaining the Divemaster role when a dive is
@@ -9,16 +10,24 @@ import 'package:submersion/features/universal_import/data/models/import_payload.
 /// #6231. A fold adds up what a person holds on both copies, so everyone
 /// imported back then would hold both roles for the one field.
 class ImportGuideRoleKeeper {
-  const ImportGuideRoleKeeper(this._buddies);
+  const ImportGuideRoleKeeper(this._buddies, this._payload);
 
   final BuddyRepository _buddies;
+  final ImportPayload _payload;
 
-  /// Whether [payload] comes from a format whose Divemaster field used to be
-  /// imported as Dive Guide. Any other file means both roles it names.
-  static bool appliesTo(ImportPayload payload) => const {
-    'divinglog_sqlite',
-    'divemate_ddb',
-  }.contains(payload.metadata['source']);
+  /// Whether the payload's dive at [diveIndex] comes from a format whose
+  /// Divemaster field used to be imported as Dive Guide. Any other file means
+  /// both roles it names, so in a batch each dive goes by its own file.
+  bool appliesTo(int diveIndex) =>
+      const {'divinglog_sqlite', 'divemate_ddb'}.contains(_sourceOf(diveIndex));
+
+  Object? _sourceOf(int diveIndex) {
+    final byFile = _payload.metadata[ImportPayload.fileSourcesKey];
+    if (byFile is! Map) return _payload.metadata['source'];
+    final dives = _payload.entitiesOf(ImportEntityType.dives);
+    if (diveIndex < 0 || diveIndex >= dives.length) return null;
+    return byFile[dives[diveIndex]['_sourceFileId']];
+  }
 
   /// The people whose roles on [targetDiveId] have to be put back after
   /// [importedDiveId] was folded into it, with those roles: a Dive Guide

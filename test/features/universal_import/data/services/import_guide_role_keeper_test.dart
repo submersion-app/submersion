@@ -6,8 +6,10 @@ import 'package:submersion/features/dive_log/data/services/dive_consolidation_se
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/features/universal_import/data/services/import_duplicate_checker.dart';
+import 'package:submersion/features/universal_import/data/models/import_enums.dart';
 import 'package:submersion/features/universal_import/data/models/import_payload.dart';
 import 'package:submersion/features/universal_import/data/services/import_guide_role_keeper.dart';
+import 'package:submersion/features/universal_import/data/services/payload_merger.dart';
 import 'package:submersion/features/universal_import/presentation/providers/import_consolidation_service.dart';
 
 import '../../../../helpers/test_database.dart';
@@ -29,6 +31,7 @@ void main() {
   Future<List<String>> rolesAfterFold({
     required List<String> stored,
     required List<String> imported,
+    String source = 'divinglog_sqlite',
   }) async {
     for (final id in ['stored', 'imported']) {
       await dives.createDive(
@@ -54,7 +57,10 @@ void main() {
       ),
       consolidationService: DiveConsolidationService(dives),
       diveRepository: dives,
-      guideRoles: ImportGuideRoleKeeper(buddies),
+      guideRoles: ImportGuideRoleKeeper(
+        buddies,
+        ImportPayload(entities: const {}, metadata: {'source': source}),
+      ),
     );
     expect(summary.consolidated, 1);
     return (await buddies.getBuddiesForDive('stored')).single.roleIds;
@@ -91,15 +97,58 @@ void main() {
   });
 
   test('is for the formats that used to import a Dive Guide', () {
-    bool applies(String source) => ImportGuideRoleKeeper.appliesTo(
+    bool applies(String source) => ImportGuideRoleKeeper(
+      buddies,
       ImportPayload(entities: const {}, metadata: {'source': source}),
-    );
+    ).appliesTo(0);
     expect(applies('divinglog_sqlite'), isTrue);
     expect(applies('divemate_ddb'), isTrue);
     expect(applies('uddf'), isFalse);
     expect(
-      ImportGuideRoleKeeper.appliesTo(const ImportPayload(entities: {})),
+      ImportGuideRoleKeeper(
+        buddies,
+        const ImportPayload(entities: {}),
+      ).appliesTo(0),
       isFalse,
+    );
+  });
+
+  test('another format adds the Divemaster to a stored Dive Guide', () async {
+    expect(
+      await rolesAfterFold(
+        stored: [DiveRole.diveGuideId],
+        imported: [DiveRole.diveMasterId],
+        source: 'uddf',
+      ),
+      unorderedEquals([DiveRole.diveGuideId, DiveRole.diveMasterId]),
+    );
+  });
+
+  test('goes by the file of each dive when several are imported', () {
+    FilePayload file(String id, String? source) => FilePayload(
+      fileId: id,
+      fileName: 'log',
+      payload: ImportPayload(
+        entities: {
+          ImportEntityType.dives: [
+            {'dateTime': DateTime.utc(2024, 6, 1, 9)},
+          ],
+        },
+        metadata: {'source': ?source},
+      ),
+    );
+    final keeper = ImportGuideRoleKeeper(
+      buddies,
+      const PayloadMerger().merge([
+        file('f0', 'uddf'),
+        file('f1', 'divinglog_sqlite'),
+        file('f2', null),
+        file('f3', 'divemate_ddb'),
+      ]),
+    );
+    expect(
+      [for (var i = 0; i < 5; i++) keeper.appliesTo(i)],
+      [false, true, false, true, false],
     );
   });
 }

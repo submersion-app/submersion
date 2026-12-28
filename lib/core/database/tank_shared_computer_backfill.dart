@@ -21,9 +21,11 @@ typedef TankLoggedBy = ({String tankId, String computerId});
 /// (DiveConsolidationBuilder._gasTolerancePct).
 const double _gasTolerancePct = 0.5;
 
-/// The O2 share from which a cylinder is a deco gas rather than a bottom gas,
-/// as the download path infers roles (decoMinO2Percent in
-/// open_circuit_gas_role.dart).
+/// The O2 share from which a cylinder is a deco gas rather than a bottom gas.
+///
+/// Its own value on purpose, not decoMinO2Percent from
+/// open_circuit_gas_role.dart: a migration has to give every database the
+/// same result, whenever it runs, even if the app's rule changes later.
 const double _decoMinO2Percent = 41.0;
 
 /// The `tank_role` names of a cylinder the diver starts the dive on.
