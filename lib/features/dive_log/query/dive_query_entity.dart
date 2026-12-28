@@ -482,6 +482,13 @@ final QueryEntity diveQueryEntity = QueryEntity(
       dimension: FieldDimension.minutes,
       tables: _measuredRuntimeTables,
     ),
+    // Raw measured seconds for internal filters that must retain sub-minute
+    // runtimes. The user-facing runtime field remains whole minutes.
+    _num(
+      'runtimeSeconds',
+      measuredRuntimeSecondsSql('{r}'),
+      tables: _measuredRuntimeTables,
+    ),
     _num(
       'depth',
       '{r}.max_depth',

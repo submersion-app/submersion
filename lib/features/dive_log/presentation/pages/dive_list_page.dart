@@ -34,6 +34,7 @@ import 'package:submersion/features/dive_log/presentation/providers/card_photo_p
 import 'package:submersion/features/dive_log/presentation/providers/dive_list_count_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_profile_batcher.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_scrubber_providers.dart';
 import 'package:submersion/features/weather/presentation/widgets/fetch_conditions_menu_item.dart';
 import 'package:submersion/features/dive_log/presentation/providers/highlight_providers.dart';
@@ -167,8 +168,21 @@ class _DiveListPageState extends ConsumerState<DiveListPage>
   }
 
   @override
-  Widget build(BuildContext context) =>
-      ListReturnScope(returnTo: widget.returnTo, child: _buildPage(context));
+  Widget build(BuildContext context) {
+    final diverId = widget.returnTo?.diverId;
+    return ProviderScope(
+      overrides: [
+        if (diverId != null)
+          currentDiverIdProvider.overrideWith(
+            (ref) => CurrentDiverIdNotifier.fixed(diverId),
+          ),
+      ],
+      child: ListReturnScope(
+        returnTo: widget.returnTo,
+        child: _buildPage(context),
+      ),
+    );
+  }
 
   Widget _buildPage(BuildContext context) {
     // Clear mobile map selection when filters change to avoid stale state

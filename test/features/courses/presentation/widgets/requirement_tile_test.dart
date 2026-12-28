@@ -12,6 +12,7 @@ import 'package:submersion/features/courses/presentation/editing/course_requirem
 import 'package:submersion/features/courses/presentation/providers/course_requirement_providers.dart';
 import 'package:submersion/features/courses/presentation/widgets/credit_dive_picker_sheet.dart';
 import 'package:submersion/features/courses/presentation/widgets/requirement_tile.dart';
+import 'package:submersion/features/dive_log/presentation/navigation/open_dive_list.dart';
 
 import '../../../../helpers/test_app.dart';
 
@@ -192,6 +193,7 @@ void main() {
       CourseRequirementProgress progress, {
       Locale locale = const Locale('en'),
       RequirementActions? actions,
+      String? diverId,
     }) async {
       await tester.pumpWidget(
         testApp(
@@ -200,6 +202,7 @@ void main() {
             progress: progress,
             suggestions: const [],
             actions: actions,
+            diverId: diverId,
           ),
         ),
       );
@@ -275,13 +278,16 @@ void main() {
                   queryJson: jsonEncode(queryNodeToJson(query)),
                 ),
                 suggestions: const [],
+                diverId: 'course-owner',
               ),
             ),
           ),
           GoRoute(
             path: '/dives',
-            builder: (context, state) =>
-                const Scaffold(body: Text('Dive list')),
+            builder: (context, state) {
+              final returnTo = state.extra as DiveListReturn?;
+              return Scaffold(body: Text(returnTo?.diverId ?? 'no owner'));
+            },
           ),
         ],
       );
@@ -294,7 +300,18 @@ void main() {
       await tester.tap(find.text('1 of 1 matching dives'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Dive list'), findsOneWidget);
+      expect(find.text('course-owner'), findsOneWidget);
+    });
+
+    test('CCR links require positive measured runtime', () {
+      final progress = derived(
+        RequirementKind.ccrHours,
+        targetCount: 1,
+        derivedAmount: 1,
+      );
+      final filter = diveFilterForCourseRequirement(progress.requirement);
+
+      expect(filter?.query.toString(), contains('runtimeSeconds'));
     });
 
     testWidgets('the menu appears only while the card is being edited', (

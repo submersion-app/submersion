@@ -280,6 +280,7 @@ class _CourseDetailContent extends ConsumerWidget {
               CourseCardId.requirements,
               CourseRequirementsSection(
                 courseId: course.id,
+                diverId: course.diverId,
                 shown: host.maybeEditController?.session,
               ),
               topGap: 16,

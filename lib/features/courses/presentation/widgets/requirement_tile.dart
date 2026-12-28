@@ -30,6 +30,7 @@ class RequirementTile extends StatelessWidget {
     required this.progress,
     required this.suggestions,
     this.actions,
+    this.diverId,
   });
 
   final CourseRequirementProgress progress;
@@ -37,6 +38,9 @@ class RequirementTile extends StatelessWidget {
 
   /// Null where the tile offers no edit; a credited dive still opens.
   final RequirementActions? actions;
+
+  /// The course owner's profile, which may differ from the active profile.
+  final String? diverId;
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +65,11 @@ class RequirementTile extends StatelessWidget {
       );
     }
     if (requirement.kind.isDerived) {
-      return _DerivedRequirementTile(progress: progress, actions: actions);
+      return _DerivedRequirementTile(
+        progress: progress,
+        actions: actions,
+        diverId: diverId,
+      );
     }
     return _DiveRequirementTile(
       progress: progress,
@@ -96,6 +104,11 @@ DiveFilterState? diveFilterForCourseRequirement(CourseRequirement requirement) {
           QueryOp.eq,
           EnumValue(DiveMode.ccr.name),
         ),
+        ConditionNode(
+          FieldPath(['runtimeSeconds']),
+          QueryOp.gt,
+          const NumberValue(0, null),
+        ),
       ]),
     ),
     _ => null,
@@ -108,12 +121,14 @@ class _DerivedRequirementTile extends ConsumerWidget {
   const _DerivedRequirementTile({
     required this.progress,
     required this.actions,
+    this.diverId,
   });
 
   final CourseRequirementProgress progress;
 
   /// Null where the tile offers no action.
   final RequirementActions? actions;
+  final String? diverId;
 
   String _progressText(BuildContext context) {
     final l10n = context.l10n;
@@ -153,7 +168,9 @@ class _DerivedRequirementTile extends ConsumerWidget {
         button: canOpen,
         label: _progressText(context),
         child: InkWell(
-          onTap: canOpen ? () => openDiveList(context, ref, filter) : null,
+          onTap: canOpen
+              ? () => openDiveList(context, ref, filter, diverId: diverId)
+              : null,
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Row(

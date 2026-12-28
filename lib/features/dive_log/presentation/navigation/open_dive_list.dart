@@ -19,6 +19,7 @@ class DiveListReturn implements ListReturn {
     required this.filter,
     required this.highlightedDiveId,
     this.closedPaneDiveId,
+    this.diverId,
   });
 
   final DiveFilterState filter;
@@ -29,6 +30,10 @@ class DiveListReturn implements ListReturn {
   /// in the pushed list does not decide whether the tab reopens its pane when
   /// returned to (#3301).
   final String? closedPaneDiveId;
+
+  /// The profile whose dives the pushed list displayed, when it differs from
+  /// the active profile (for example, a course owned by another diver).
+  final String? diverId;
 
   @override
   VoidCallback bindRestore(WidgetRef ref) {
@@ -68,6 +73,7 @@ void openDiveList(
   WidgetRef ref,
   DiveFilterState filter, {
   bool map = false,
+  String? diverId,
 }) {
   final location = map ? '/dives?view=map' : '/dives';
   if (isPushedOnTop(context, location) &&
@@ -80,6 +86,7 @@ void openDiveList(
     closedPaneDiveId: ref.read(
       closedPaneRecordProvider,
     )[RecordListSection.dives],
+    diverId: diverId,
   );
   ref.read(diveFilterProvider.notifier).state = filter;
   context.push(location, extra: returnTo);

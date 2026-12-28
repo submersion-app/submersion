@@ -63,6 +63,7 @@ final Map<CourseCardId, EditCard<Course>> courseEditCards = {
     isEmpty: (_) => false,
     editorBuilder: (context, session) => CourseRequirementsSection(
       courseId: session.stored.id,
+      diverId: session.stored.diverId,
       editing: session,
     ),
   ),
