@@ -34,7 +34,7 @@ class _FileBundle extends AssetBundle {
 }
 
 /// The sources that ship on their own terms, outside the ODbL database.
-const _ownTermsSources = {'njdep', 'hi_dar', 'tpwd', 'nc_dmf', 'opencaves'};
+const _ownTermsSources = {'njdep', 'hi_dar', 'tpwd', 'nc_dmf'};
 
 // Floors under the shipped catalogue's size. Each catalogue release
 // reaches the app by an intake PR; these catch a release that lost a
@@ -84,7 +84,6 @@ void main() {
       'fknms',
       'nms_ie',
       'wikidata',
-      'opencaves',
       ..._ownTermsSources,
     });
     for (final source in sources.values.cast<Map<String, dynamic>>()) {
@@ -415,7 +414,7 @@ void main() {
     expect(parsed.sites, hasLength(sites.length));
     expect(
       parsed.sources.map((s) => s.key),
-      containsAll(['osm', 'curated', 'opencaves']),
+      containsAll(['osm', 'curated']),
     );
     expect(
       parsed.sites.where((s) => s.kind == CatalogueKind.register),
