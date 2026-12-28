@@ -97,18 +97,17 @@ class LakeCameraController extends FlyCameraController {
   static const double northYaw = math.pi;
 
   /// Turns the view to the north around the spot it looks at, which stays in
-  /// the middle, keeping its tilt.
+  /// the middle, keeping its tilt. Where that would take the camera out of
+  /// its [bounds], it turns on the spot.
   void turnNorth() {
     final now = _pose();
     final off = (northYaw - now.yaw) % (2 * math.pi);
     if (math.min(off, 2 * math.pi - off) < 1e-3) return;
-    final pivot = lookedAt;
+    var pivot = lookedAt;
+    var position = LakeFlight.circled(now.position, pivot, off);
+    if (!_inBounds(position)) pivot = position = now.position.clone();
     _fly(
-      (
-        position: LakeFlight.circled(now.position, pivot, off),
-        yaw: northYaw,
-        pitch: now.pitch,
-      ),
+      (position: position, yaw: northYaw, pitch: now.pitch),
       seconds: 0.8,
       pivot: pivot,
     );
@@ -133,13 +132,23 @@ class LakeCameraController extends FlyCameraController {
   /// Where the terrain's detail is measured from.
   vm.Vector3 get detailEye => position;
 
+  /// How far ahead [lookedAt] may be on the water, in heights of the camera
+  /// above it: an almost level view meets the water far behind the lake.
+  static const double _waterReach = 10;
+
   /// The ground in the middle of the view, or the water there where no ground
-  /// is drawn; the spot below the camera when it looks at the sky.
+  /// is drawn, no farther than [_waterReach]; the spot below the camera when
+  /// it looks at the sky.
   vm.Vector3 get lookedAt {
     final hit = _hit(forward);
     if (hit != null) return hit;
     final p = position, f = forward;
-    if (p.y > 0 && f.y < -0.01) return p + f * (p.y / -f.y);
+    if (p.y > 0 && f.y < -0.01) {
+      final ahead = vm.Vector3(f.x, 0, f.z) * (p.y / -f.y);
+      final reach = p.y * _waterReach;
+      if (ahead.length > reach) ahead.scale(reach / ahead.length);
+      return vm.Vector3(p.x + ahead.x, 0, p.z + ahead.z);
+    }
     return vm.Vector3(p.x, groundAt?.call(p.x, p.z) ?? 0, p.z);
   }
 
@@ -547,6 +556,12 @@ class LakeCameraController extends FlyCameraController {
 
   /// Allowed camera area (local x/z, metres) and ceiling; null = unbounded.
   ({double minX, double maxX, double minZ, double maxZ, double maxY})? bounds;
+
+  bool _inBounds(vm.Vector3 p) {
+    final b = bounds;
+    return b == null ||
+        p.x >= b.minX && p.x <= b.maxX && p.z >= b.minZ && p.z <= b.maxZ;
+  }
 
   /// Keeps the camera inside [bounds], so it never drifts off the data.
   void clampToBounds() {

@@ -10,6 +10,14 @@ import 'package:submersion/features/lake_map/presentation/render/lake_camera_con
 /// A spot of the terrain and where it shows on the screen.
 typedef LakeSpotOnScreen = ({LakeSpot spot, Offset at});
 
+/// The spot last read from the terrain, and the zoom of the tile it was read
+/// from. Kept outside the view, so one that starts over knows how fine the
+/// height is that it was given.
+class LakeSpotReading {
+  LakeSpot? spot;
+  int zoom = -1;
+}
+
 /// Reads the terrain a lake view draws where the diver taps it or holds the
 /// mouse pointer (issue #6220), and keeps the tapped [spot] on the screen as
 /// the camera moves. [exaggeration] is the one the terrain is drawn with: a
@@ -20,6 +28,7 @@ class LakeSpotTracker {
     required this.exaggeration,
     required this.groundOf,
     required this.spot,
+    required this.reading,
   });
 
   final LocalFrame frame;
@@ -31,6 +40,9 @@ class LakeSpotTracker {
   /// The tapped spot. The host's: it is not disposed here.
   final ValueNotifier<LakeSpot?> spot;
 
+  /// How [spot] was last read. The host's too.
+  final LakeSpotReading reading;
+
   /// [spot] on the screen; null without one and while it is out of view.
   final ValueNotifier<LakeSpotOnScreen?> pinned = ValueNotifier(null);
 
@@ -39,9 +51,9 @@ class LakeSpotTracker {
 
   Offset? _pointer;
 
-  /// The zoom [spot] was last read at, and the spot that reading gave.
-  int _readZoom = -1;
-  LakeSpot? _read;
+  /// Whether [reading] is from an earlier view, whose terrain may have been
+  /// of another release: equally fine terrain then replaces it.
+  late bool _inherited = reading.spot != null;
 
   /// What the last press touched; null for the sky.
   ({LakeSpot spot, int zoom})? _pressed;
@@ -57,9 +69,15 @@ class LakeSpotTracker {
   void tap() {
     final tapped = _pressed;
     if (tapped == null) return;
-    _read = tapped.spot;
-    _readZoom = tapped.zoom;
+    _remember(tapped.spot, tapped.zoom);
     spot.value = tapped.spot;
+  }
+
+  void _remember(LakeSpot read, int zoom) {
+    reading
+      ..spot = read
+      ..zoom = zoom;
+    _inherited = false;
   }
 
   /// The spot of the terrain at screen point [at], null where none is drawn.
@@ -93,15 +111,14 @@ class LakeSpotTracker {
     }
     final (x, z) = frame.toLocal(pin.longitude, pin.latitude);
     final ground = groundOf(x, z);
-    if (_read != pin) {
-      _read = pin;
-      _readZoom = -1;
-    }
+    if (reading.spot != pin) _remember(pin, -1);
     // Tapped from afar, the height is a coarse tile's: it sharpens as finer
     // ones come in, and stays when the camera moves away again.
-    if (ground != null && ground.zoom > _readZoom) {
-      _readZoom = ground.zoom;
-      pin = _read = _spot(x, ground.height, z, at: pin);
+    if (ground != null &&
+        (ground.zoom > reading.zoom ||
+            _inherited && ground.zoom == reading.zoom)) {
+      pin = _spot(x, ground.height, z, at: pin);
+      _remember(pin, ground.zoom);
       spot.value = pin;
     }
     // On the terrain as it is drawn now, or the dot would float over it.

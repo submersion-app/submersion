@@ -30,6 +30,7 @@ class LakeSpotLayer extends StatelessWidget {
           Spacing.s16 +
           MediaQuery.textScalerOf(context).scale(64),
     );
+    final direction = Directionality.of(context);
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -60,7 +61,7 @@ class LakeSpotLayer extends StatelessWidget {
                       ),
                     ),
                     CustomSingleChildLayout(
-                      delegate: _BesideSpot(pinned.at, corner),
+                      delegate: _BesideSpot(pinned.at, corner, direction),
                       child: builder(
                         context,
                         pinned.spot,
@@ -76,7 +77,7 @@ class LakeSpotLayer extends StatelessWidget {
             builder: (context, hovered, _) => hovered == null
                 ? const SizedBox.shrink()
                 : CustomSingleChildLayout(
-                    delegate: _BesideSpot(hovered.at, corner),
+                    delegate: _BesideSpot(hovered.at, corner, direction),
                     child: builder(context, hovered.spot, null),
                   ),
           ),
@@ -89,13 +90,14 @@ class LakeSpotLayer extends StatelessWidget {
 /// Puts a read-out over its spot, or under it where there is no room, and
 /// keeps it inside the view.
 class _BesideSpot extends SingleChildLayoutDelegate {
-  const _BesideSpot(this.spot, this.corner);
+  const _BesideSpot(this.spot, this.corner, this.direction);
 
   final Offset spot;
 
-  /// The part of the view at the bottom left the compass is in, which takes
-  /// taps meant for a read-out under it.
+  /// The part of the view the compass is in, at the bottom where a line of
+  /// text starts: it takes taps meant for a read-out under it.
   final Size corner;
+  final TextDirection direction;
 
   static const double _gap = Spacing.s16;
   static const double _margin = Spacing.s8;
@@ -121,13 +123,22 @@ class _BesideSpot extends SingleChildLayoutDelegate {
     );
     final y = within(top, size.height - child.height - _margin);
     final free = size.height - corner.height - child.height;
-    if (x >= corner.width || y <= free) return Offset(x, y);
+    // Where the read-out is just beside the compass.
+    final beside = switch (direction) {
+      TextDirection.ltr => corner.width,
+      TextDirection.rtl => size.width - corner.width - child.width,
+    };
+    final clear = switch (direction) {
+      TextDirection.ltr => x >= beside,
+      TextDirection.rtl => x <= beside,
+    };
+    if (clear || y <= free) return Offset(x, y);
     // Beside the compass, or above it where the view is too narrow.
     final fitsBeside = corner.width + child.width + _margin <= size.width;
-    return fitsBeside ? Offset(corner.width, y) : Offset(x, within(free, y));
+    return fitsBeside ? Offset(beside, y) : Offset(x, within(free, y));
   }
 
   @override
   bool shouldRelayout(_BesideSpot old) =>
-      old.spot != spot || old.corner != corner;
+      old.spot != spot || old.corner != corner || old.direction != direction;
 }

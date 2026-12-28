@@ -24,12 +24,15 @@ class _Reading {
 /// [exaggeration] is the one the terrain is drawn with. Sections it shares
 /// with the line [before] the last change keep the heights known there: the
 /// diver has moved on, and the terrain they were read from is coarser now.
+/// One a view [startsOver] with keeps them until it sees equally fine
+/// terrain, which may be another release's.
 class LakeMeasureLine {
   LakeMeasureLine(
     LakeMeasure measure, {
     required LocalFrame frame,
     required this.exaggeration,
     LakeMeasureLine? before,
+    bool startsOver = false,
   }) : _corners = [
          for (final p in measure.points) frame.toLocal(p.longitude, p.latitude),
        ] {
@@ -42,7 +45,7 @@ class LakeMeasureLine {
       stops.add(along);
     }
     _place();
-    if (before != null) _takeOver(before);
+    if (before != null) _takeOver(before, readAgain: startsOver);
   }
 
   /// Samples of a whole line: about one for every two pixels of its
@@ -74,7 +77,8 @@ class LakeMeasureLine {
   /// changes with every step of a drag does not wear them down.
   final Map<_Ends, _Reading> _readings = {};
 
-  /// Which heights lie between carried ones instead of being read there.
+  /// Which heights lie between carried ones instead of being read there, or
+  /// are to be read again.
   late final List<bool> _between = List.filled(_at.length, false);
 
   _Ends _endsOf(int section) => (_corners[section], _corners[section + 1]);
@@ -98,7 +102,7 @@ class LakeMeasureLine {
         : carried;
   }
 
-  void _takeOver(LakeMeasureLine before) {
+  void _takeOver(LakeMeasureLine before, {required bool readAgain}) {
     final old = {
       for (var i = 0; i < before._spans.length; i++)
         before._endsOf(i): ?before._readingOf(i),
@@ -115,7 +119,7 @@ class LakeMeasureLine {
         if (ea == null || eb == null) continue;
         _elevation[span.first + s] = ea + (eb - ea) * (at - a);
         _zoom[span.first + s] = math.min(from.zoom[a], from.zoom[b]);
-        _between[span.first + s] = a != b;
+        _between[span.first + s] = readAgain || a != b;
       }
     }
   }

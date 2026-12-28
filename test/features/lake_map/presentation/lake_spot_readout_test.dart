@@ -51,13 +51,19 @@ void main() {
     late ValueNotifier<LakeSpot?> spot;
     late LakeSpotTracker spots;
 
-    Future<void> pump(WidgetTester tester, {double textScale = 1}) async {
+    Future<void> pump(
+      WidgetTester tester, {
+      double textScale = 1,
+      TextDirection direction = TextDirection.ltr,
+      double width = 320,
+    }) async {
       spot = ValueNotifier(bed);
       spots = LakeSpotTracker(
         frame: LocalFrame(9.05, 47.05),
         exaggeration: 1,
         groundOf: (_, _) => null,
         spot: spot,
+        reading: LakeSpotReading(),
       );
       addTearDown(spot.dispose);
       addTearDown(spots.dispose);
@@ -67,12 +73,15 @@ void main() {
             data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
             child: Center(
               child: SizedBox(
-                width: 320,
+                width: width,
                 height: 400,
-                child: LakeSpotLayer(
-                  spots: spots,
-                  builder: (_, spot, onClose) =>
-                      LakeSpotReadout(spot: spot, onClose: onClose),
+                child: Directionality(
+                  textDirection: direction,
+                  child: LakeSpotLayer(
+                    spots: spots,
+                    builder: (_, spot, onClose) =>
+                        LakeSpotReadout(spot: spot, onClose: onClose),
+                  ),
                 ),
               ),
             ),
@@ -133,6 +142,40 @@ void main() {
           expect(box.overlaps(compass), isFalse, reason: '$at at $scale');
         }
       }
+    });
+
+    testWidgets('keeps clear of it where the text runs right to left', (
+      tester,
+    ) async {
+      for (final scale in [1.0, 2.0]) {
+        await pump(
+          tester,
+          textScale: scale,
+          direction: TextDirection.rtl,
+          width: 600,
+        );
+        final view = tester.getRect(find.byType(LakeSpotLayer));
+        for (final at in const [Offset(560, 370), Offset(590, 300)]) {
+          spots.pinned.value = (spot: bed, at: at);
+          await tester.pump();
+          final box = tester.getRect(find.byType(LakeSpotReadout));
+          final compass = Rect.fromLTWH(
+            view.right - 8 - LakeCompass.size,
+            view.bottom - 8 - 48 - 4 - LakeCompass.size,
+            LakeCompass.size,
+            LakeCompass.size,
+          );
+          expect(box.overlaps(compass), isFalse, reason: '$at at $scale');
+          expect(view.expandToInclude(box), view, reason: '$at at $scale');
+        }
+      }
+      // The bottom left is free there: nothing to move aside for.
+      await pump(tester, direction: TextDirection.rtl, width: 600);
+      spots.pinned.value = (spot: bed, at: const Offset(2, 398));
+      await tester.pump();
+      final view = tester.getRect(find.byType(LakeSpotLayer));
+      final box = tester.getRect(find.byType(LakeSpotReadout));
+      expect(box.left - view.left, 8);
     });
 
     testWidgets('the close button removes the spot', (tester) async {

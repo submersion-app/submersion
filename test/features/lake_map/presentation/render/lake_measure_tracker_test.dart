@@ -110,6 +110,40 @@ void main() {
     expect(shown.points, everyElement(isNotNull), reason: 'still to be moved');
   });
 
+  test('a view that starts over keeps the finer heights along the line', () {
+    tracker.dispose();
+    LakeMeasureTracker view(double height, int zoom, {double steep = 1}) =>
+        LakeMeasureTracker(
+          frame: frame,
+          exaggeration: steep,
+          groundOf: (_, _) => (height: height * steep, zoom: zoom),
+          tools: tools,
+        );
+    final close = view(-23.5, 15);
+    tools
+      ..startMeasuring(spot(0, 0))
+      ..editMeasure((m) => m.add(spot(50, 0)));
+    expect(tools.profile.value.greatestDepth, closeTo(23.5, 1e-6));
+    close.dispose();
+    final coarse = view(-20, 12, steep: 2)..update(chart());
+    expect(tools.profile.value.greatestDepth, closeTo(23.5, 1e-6));
+    coarse.dispose();
+    // Equally fine terrain counts: it may be another release's.
+    final renewed = view(-24, 15)..update(chart());
+    expect(tools.profile.value.greatestDepth, closeTo(24, 1e-6));
+    renewed.dispose();
+    tools.stopMeasuring();
+    tracker = view(-20, 12);
+    tools
+      ..startMeasuring(spot(0, 0))
+      ..editMeasure((m) => m.add(spot(50, 0)));
+    expect(
+      tools.profile.value.greatestDepth,
+      closeTo(20, 1e-6),
+      reason: 'a new measurement starts afresh',
+    );
+  });
+
   test('a changed line and its profile belong together at once', () {
     tools.startMeasuring(spot(0, 0));
     for (var i = 1; i < 4; i++) {

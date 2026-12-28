@@ -65,7 +65,7 @@ class LakeMeasureTracker {
     required this.tools,
   }) {
     tools.measure.addListener(_measureChanged);
-    _measureChanged();
+    _measureChanged(startsOver: true);
   }
 
   final LocalFrame frame;
@@ -106,18 +106,20 @@ class LakeMeasureTracker {
   LakeMeasureLine? _line;
 
   /// Reads a changed measurement at once rather than with the next frame,
-  /// so its points and its profile always belong together.
-  void _measureChanged() {
+  /// so its points and its profile always belong together. A view that
+  /// [startsOver] takes on the heights an earlier one read.
+  void _measureChanged({bool startsOver = false}) {
     final measure = tools.measure.value;
-    if (identical(measure, _measure)) return;
+    if (!startsOver && identical(measure, _measure)) return;
     _measure = measure;
-    final line = _line = measure == null
+    final line = _line = tools.line = measure == null
         ? null
         : LakeMeasureLine(
             measure,
             frame: frame,
             exaggeration: exaggeration,
-            before: _line,
+            before: startsOver ? tools.line : _line,
+            startsOver: startsOver,
           );
     line?.read(groundOf);
     tools.profile.value = line?.profile ?? LakeProfile.empty;

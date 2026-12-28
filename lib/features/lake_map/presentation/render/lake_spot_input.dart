@@ -1,5 +1,32 @@
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart' show RenderMetaData;
 import 'package:flutter/widgets.dart';
+
+/// Keeps a tap on [child] from being one on the terrain as well, where
+/// [child] lies over a [LakeSpotInput] and lets every touch through to it
+/// for the camera.
+class LakeTapKeeper extends StatelessWidget {
+  const LakeTapKeeper({super.key, required this.child});
+
+  final Widget child;
+
+  static const Object _mark = 'lakeTapKeeper';
+
+  /// Whether the press [e] is on a kept [child].
+  static bool _keeps(PointerDownEvent e) {
+    final hit = HitTestResult();
+    GestureBinding.instance.hitTestInView(hit, e.position, e.viewId);
+    return hit.path.any(
+      (entry) => switch (entry.target) {
+        RenderMetaData(:final metaData) => identical(metaData, _mark),
+        _ => false,
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => MetaData(metaData: _mark, child: child);
+}
 
 /// Tells a short tap and the mouse pointer over [child] (issue #6220).
 ///
@@ -66,7 +93,9 @@ class _LakeSpotInputState extends State<LakeSpotInput> {
   void _onDown(PointerDownEvent e) {
     widget.onHover(null);
     // A second finger makes it a gesture of the camera.
-    if (_down.isNotEmpty || e.buttons != kPrimaryButton) {
+    if (_down.isNotEmpty ||
+        e.buttons != kPrimaryButton ||
+        LakeTapKeeper._keeps(e)) {
       _press = null;
       return;
     }

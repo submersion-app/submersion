@@ -74,6 +74,41 @@ void main() {
       expect(math.asin(c.forward.y), closeTo(-0.5, 1e-3));
     });
 
+    test('looking almost level over water, the camera stays near', () {
+      final c = LakeCameraController(
+        position: vm.Vector3(0, 500, 0),
+        yaw: math.pi + 1.5,
+        pitch: -math.pi / 180,
+      );
+      final from = c.position;
+      c.turnNorth();
+      settle(c);
+      // The view meets the water some 29 km away.
+      expect((c.position - from).length, lessThan(8000));
+      expect(LakeHeading.of(c.forward).bearing, closeTo(0, 1e-3));
+    });
+
+    test('turns on the spot where circling would leave the lake', () {
+      final c =
+          LakeCameraController(
+              position: vm.Vector3(900, 100, 0),
+              yaw: math.pi + 1.5,
+              pitch: -0.05,
+            )
+            ..groundAt = ((x, _) => x.abs() > 5000 ? 3000 : -50)
+            ..bounds = (
+              minX: -1000,
+              maxX: 1000,
+              minZ: -1000,
+              maxZ: 1000,
+              maxY: 5000,
+            );
+      c.turnNorth();
+      settle(c);
+      expect((c.position - vm.Vector3(900, 100, 0)).length, lessThan(1));
+      expect(LakeHeading.of(c.forward).bearing, closeTo(0, 1e-3));
+    });
+
     test('does nothing when the view faces north already', () {
       final c = LakeCameraController(yaw: LakeCameraController.northYaw)
         ..turnNorth();

@@ -80,6 +80,23 @@ void main() {
     }
   });
 
+  test('the difference stays on the upright side when the terrain drawn is '
+      'coarser than the one read', () {
+    // The shallower second point is drawn a little off its level spot.
+    const figure = LakeMeasureFigure(
+      points: [Offset(20, 180), Offset(300, 62)],
+      levels: [Offset(20, 60), Offset(300, 60)],
+    );
+    final shown = plates(
+      (canvas) => figure.paintLabels(canvas, const [
+        (level: '333 m', straight: '337 m', drop: '↑ 20.0m'),
+      ], placer()),
+    );
+    expect(shown, hasLength(3));
+    expect(shown.last.center.dx, lessThan(60));
+    expect(shown.last.center.dy, closeTo(120, 15));
+  });
+
   test('from above each distance is on the outer side of its line', () {
     // A point, one far above it and back down to the left: a narrow angle.
     const spots = [Offset(220, 180), Offset(200, 60), Offset(160, 190)];
