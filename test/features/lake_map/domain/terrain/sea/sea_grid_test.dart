@@ -101,6 +101,8 @@ void main() {
     expect(seaZoomForCells(1e9, 0), 0);
     expect(seaZoomForCells(0, 0), greaterThan(20));
     expect(seaZoomForCells(50, 90), 0);
+    expect(seaZoomForCells(double.nan, 0), 0);
+    expect(seaZoomForCells(50, double.nan), 0);
   });
 
   test('a patch ranks above the own square, a finer patch above a '

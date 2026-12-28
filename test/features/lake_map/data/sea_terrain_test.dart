@@ -8,8 +8,10 @@ import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
 import 'package:submersion/features/bathymetry/domain/depth_lattice.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/lake_map/data/sea_terrain.dart';
+import 'package:submersion/features/lake_map/domain/terrain/sea/sea_grid.dart';
 import 'package:submersion/features/lake_map/domain/terrain/sea/sea_patches.dart';
 import 'package:submersion/features/lake_map/domain/terrain/sea/sea_squares.dart';
+import 'package:submersion/features/lake_map/domain/terrain/terrain_lod_selector.dart';
 import 'package:submersion/features/lake_map/domain/terrain/terrain_world.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_geometry.dart';
 
@@ -99,6 +101,38 @@ void main() {
       SeaPatchStage(spanMeters: 1000, maxCells: 600),
     ]);
     expect(kSeaSharperSources, {'noaa_dem', 'swissbathy3d'});
+  });
+
+  test('patches sharpen the fine sources and the lake pack, no other', () {
+    expect(seaSourceSharpens('noaa_dem'), isTrue);
+    expect(seaSourceSharpens('swissbathy3d'), isTrue);
+    // A place beside a pack lake, past its shore tolerance, has its square
+    // from the pack, which serves finer cells for a smaller span.
+    expect(seaSourceSharpens('lakepack:swisstopo:zurichsee:abc123'), isTrue);
+    for (final coarse in ['gmrt', 'emodnet', 'etopo2022', 'lakepack', '']) {
+      expect(seaSourceSharpens(coarse), isFalse, reason: coarse);
+    }
+  });
+
+  test('a base square is split one level at most, wherever it lies', () {
+    // 8 km over 120 cells: 66.7 m. The deep levels are a patch's alone.
+    for (var lat = -80.0; lat <= 80; lat += 2.5) {
+      final finest = seaZoomForCells(8000 / 120, lat);
+      expect(
+        finest,
+        inInclusiveRange(seaRootZoomAt(lat), seaRootZoomAt(lat) + 1),
+        reason: 'at $lat',
+      );
+    }
+  });
+
+  test('the mesh a grid\'s finest zoom is sized for is the selector\'s', () {
+    final selector = TerrainLodSelector(
+      frame: LocalFrame(20, 10),
+      roots: const [TileId(13, 0, 0)],
+      maxZoom: 18,
+    );
+    expect(selector.resolution, kSeaMeshQuads);
   });
 
   test('the patch loader asks at the place itself, with the stage\'s span '

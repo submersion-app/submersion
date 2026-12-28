@@ -41,7 +41,7 @@ SeaTerrainTiles tiles(
   FakeSquares fake, {
   SeaLattice? lattice,
   FakePatches? patches,
-  Set<String> sharperSources = const {'test'},
+  bool Function(String sourceId)? sharpens,
 }) => SeaTerrainTiles(
   home: home,
   homeBox: homeBox,
@@ -53,7 +53,7 @@ SeaTerrainTiles tiles(
   place: patchPlace,
   patchStages: patchStages,
   loadPatch: patches?.load ?? noPatches,
-  sharperSources: sharperSources,
+  sharpens: sharpens ?? (sourceId) => sourceId == 'test',
 );
 
 /// The diver steers, looks at the place from 300 m, and rests.
@@ -230,7 +230,7 @@ void main() {
       place: patchPlace,
       patchStages: const [],
       loadPatch: noPatches,
-      sharperSources: const {},
+      sharpens: (_) => false,
     );
     await source.decode(id); // the own square has answered
     var done = 0;
@@ -276,7 +276,7 @@ void main() {
         place: patchPlace,
         patchStages: const [],
         loadPatch: noPatches,
-        sharperSources: const {},
+        sharpens: (_) => false,
       );
       int border() {
         final tile = decode(source, id, async).tile!;
@@ -466,7 +466,7 @@ void main() {
         final source = tiles(
           fake,
           patches: patches,
-          sharperSources: const {'noaa_dem'},
+          sharpens: (sourceId) => sourceId == 'noaa_dem',
         );
         fake.answer(home, cached(home));
         async.flushMicrotasks();
@@ -477,7 +477,8 @@ void main() {
       });
     });
 
-    test('no patch is asked for before the own square has answered', () {
+    test('a patch waits for the own square, and is asked for when it '
+        'answers', () {
       fakeAsync((async) {
         final fake = FakeSquares(), patches = FakePatches();
         final source = tiles(fake, patches: patches);
@@ -485,7 +486,6 @@ void main() {
         expect(patches.asked, isEmpty);
         fake.answer(home, cached(home));
         async.flushMicrotasks();
-        lookClose(source, async);
         expect(patches.asked, [fineStage]);
         source.close();
       });

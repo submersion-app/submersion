@@ -418,3 +418,72 @@ Run: `dart format .` (expect 0 changed), `flutter analyze` (expect "No issues fo
 git add lib/features/lake_map test/features/lake_map
 git commit -m "feat(lake-map): sharper depth patches in the sea terrain"
 ```
+
+---
+
+## After the review
+
+One fresh review of the whole slice found nothing critical and traced a pack
+lake as selecting exactly the tiles it did before. Its three important
+findings and its minor ones were fixed in one commit after Task 4, except
+two decisions it asked to have confirmed, which are listed last.
+
+Departures from the spec:
+
+- **The lake pack counts as a source patches sharpen.** The spec names the
+  NOAA coastal DEM and swissBATHY3D only. A place beside a pack lake but
+  past its 150 m shore tolerance has its own square from the pack, which
+  serves finer cells for a smaller span, and the seascape gives such a site
+  its patches today. Left out, those sites would lose detail when sea sites
+  switch over. `seaSourceSharpens` therefore also accepts a `lakepack:`
+  grid.
+
+Departures from this plan:
+
+- **A patch must come from a source patches sharpen, not only have closer
+  cells.** The plan judged "finer" by cell size. Against the shapes the
+  real sources return that fails: a NOAA own square is 256 cells
+  block-averaged by three, 94 m a cell, while GMRT answers any span in its
+  native cells of 61 by 55 m. A GMRT patch, served because NOAA was down or
+  had too little at the edge of a DEM, was held over the NOAA square. Both
+  conditions now apply, and the test uses the real shapes.
+- **The ranks are walked from the top down**, stopping at the first that
+  holds a point with its full weight. Deep tiles lie inside a patch, where
+  only the patch decides, and sampling every grid below it made a cut cost
+  7 ms where 1.2 ms is enough.
+- **An answer that lands while the camera is moving asks for nothing.** The
+  next stage is weighed when the camera rests.
+- **The own square arriving re-weighs the last rested look**, so a diver
+  who steered before the square came does not have to move again.
+- `seaZoomForCells` gives 0 for a size or latitude that is no number. A
+  test ties `kSeaMeshQuads` to the selector's mesh. The doc comment on
+  `seaTerrainOf` no longer promises one level over every base square: one
+  whose cells are no finer than a root's mesh is not split.
+
+Rulings on what the reviewer set aside: the back-off that never gives up and
+is counted per stage stands, as the plan and slice 2 have it; a step around
+a patch's holes stands, since the holes show the own square; a NOAA patch
+resampled by its server can make the finest zoom a level or two deeper than
+the survey deserves, which costs tiles and shows nothing wrong.
+
+For the maintainer to confirm:
+
+- **The first touch asks for the 1 km patch.** A site view opens 358 m from
+  its site, inside that stage's range, so the first drag of any kind and a
+  250 ms rest ask for it. Opening itself asks for nothing. The seascape
+  asks only at zoom 6.5 of 8. The cost is one request per site, cached for
+  good, for sites on the three sharper sources only.
+- **At its finest zoom a tile has one to two mesh vertices to a grid
+  cell**, not aligned to the cells, as a pack lake has one to a pixel. A
+  feature one cell wide can be drawn below its full height. One level
+  deeper would guarantee two vertices at four times the tiles.
+
+Carried into slice 5:
+
+- The host builds one `seaPatchLoader` beside its one `seaSquareLoader`.
+- A test that a view opened on a focus asks for no patch before the diver
+  steers: the guard is the view's, and no test below the view can pin it.
+- The credit lists a patch's source with the squares', and the tile
+  activity mark shows while a patch loads.
+- Two sites in one cell are two terrains now, so a host's view key changes
+  when the pane moves from one to the other.

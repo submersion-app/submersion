@@ -28,7 +28,7 @@ class SeaTerrainTiles extends TerrainTileSource {
     required SeaCell place,
     required List<SeaPatchStage> patchStages,
     required SeaPatchLoader loadPatch,
-    required Set<String> sharperSources,
+    required bool Function(String sourceId) sharpens,
     this.pixels = kSeaTilePixels,
   }) {
     void changed() {
@@ -42,21 +42,19 @@ class SeaTerrainTiles extends TerrainTileSource {
       lattice: lattice,
       settle: settle,
       maxInFlight: maxInFlight,
-      onChanged: changed,
+      onChanged: () {
+        // The own square may be what a patch was waiting for.
+        _patches.ownGridChanged();
+        changed();
+      },
     );
     _patches = SeaPatches(
       place: place,
       stages: patchStages,
       load: loadPatch,
       settle: settle,
-      // Only a source with data finer than the square's cells has more to
-      // give close up; a patch from any other would be the same cells again.
-      ownGrid: () {
-        final own = _squares.ownGrid;
-        return own != null && sharperSources.contains(own.sourceId)
-            ? own
-            : null;
-      },
+      ownGrid: () => _squares.ownGrid,
+      sharpens: sharpens,
       onChanged: changed,
     );
   }

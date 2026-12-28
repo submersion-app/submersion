@@ -39,17 +39,25 @@ double seaDepthAt(
   double blendMeters = kSeaBlendMeters,
 }) => _depthAt(_byRank(grids), latitude, longitude, blendMeters);
 
+/// The highest rank first.
 List<SeaGrid> _byRank(List<SeaGrid> grids) =>
-    [...grids]..sort((a, b) => a.rank.compareTo(b.rank));
+    [...grids]..sort((a, b) => b.rank.compareTo(a.rank));
 
-/// [seaDepthAt] for grids already in the order of their rank.
+/// [seaDepthAt] for grids already in the order [_byRank] gives.
+///
+/// Walks the ranks from the top and stops at the first that holds the
+/// point with its full weight: deep inside a patch, where the finest tiles
+/// are cut, only the patch is sampled, not every grid below it.
 double _depthAt(
   List<SeaGrid> ranked,
   double latitude,
   double longitude,
   double blendMeters,
 ) {
-  var out = double.nan;
+  // What the ranks above have claimed, and the share still open below.
+  var claimed = 0.0, open = 1.0;
+  // The rank last seen, whose share depends on whether one lies below it.
+  var depth = double.nan, weight = 0.0;
   var i = 0;
   while (i < ranked.length) {
     final rank = ranked[i].rank;
@@ -57,24 +65,33 @@ double _depthAt(
     var count = 0;
     for (; i < ranked.length && ranked[i].rank == rank; i++) {
       final grid = ranked[i];
-      final depth = grid.depthAt(latitude, longitude);
-      if (depth.isNaN) continue;
+      final here = grid.depthAt(latitude, longitude);
+      if (here.isNaN) continue;
       final fade = grid.kind == SeaGridKind.patch
           ? math.min(blendMeters, grid.shortSideMeters / 8)
           : blendMeters;
       final inside = grid.insetMeters(latitude, longitude) / fade;
       final share = inside.clamp(_leastShare, 1.0);
       shares += share;
-      weighted += share * depth;
+      weighted += share * here;
       if (inside > top) top = inside;
-      only = depth;
+      only = here;
       count++;
     }
     if (count == 0) continue;
-    final depth = count == 1 ? only : weighted / shares;
-    out = out.isNaN || top >= 1 ? depth : out + (depth - out) * top;
+    if (!depth.isNaN) {
+      // A rank lies below the one last seen: that one keeps its weight.
+      claimed += open * weight * depth;
+      open *= 1 - weight;
+    }
+    depth = count == 1 ? only : weighted / shares;
+    if (top >= 1) break;
+    weight = top;
   }
-  return out;
+  // The lowest rank that measured the point takes whatever is still open:
+  // nothing lies below it to share with.
+  if (depth.isNaN) return double.nan;
+  return open == 1.0 ? depth : claimed + open * depth;
 }
 
 /// Terrain tile [id] cut from [grids]: Terrarium elevation, `-depth`

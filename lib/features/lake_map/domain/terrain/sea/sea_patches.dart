@@ -42,12 +42,15 @@ typedef SeaPatchLoader = Future<SeaSquareAnswer> Function(SeaPatchStage stage);
 /// fills the view and lies under it. One request at a time, and never on
 /// opening. Stages loaded stay for the life of the view.
 ///
-/// A grid that turns out no finer than the own square is not held: a
-/// lesser source answered for the one that is down, and drawn on top it
-/// would hide the better data. That stage is then left alone by this view,
-/// as is one the cache says does not exist: asking again would run the
-/// whole chain of sources again. Only a request without any answer is
-/// repeated, after 1, 2, 4 ... up to 60 seconds.
+/// A patch is held only if it comes from a source patches sharpen and its
+/// cells are closer than the own square's. Otherwise a lesser source
+/// answered, for one that is down or that had too little to give there,
+/// and drawn on top it would hide the better data. Its cells may well be
+/// the smaller ones: a coarse survey can be served on a close grid. That
+/// stage is then left alone by this view, as is one the cache says does
+/// not exist: asking again would run the whole chain of sources again.
+/// Only a request without any answer is repeated, after 1, 2, 4 ... up to
+/// 60 seconds.
 class SeaPatches {
   SeaPatches({
     required this.place,
@@ -55,9 +58,11 @@ class SeaPatches {
     required SeaPatchLoader load,
     required this.settle,
     required SeaGrid? Function() ownGrid,
+    required bool Function(String sourceId) sharpens,
     this.onChanged,
   }) : _load = load,
-       _ownGrid = ownGrid;
+       _ownGrid = ownGrid,
+       _sharpens = sharpens;
 
   /// The place the patches lie around.
   final SeaCell place;
@@ -69,9 +74,13 @@ class SeaPatches {
   /// How long the camera rests before a patch is asked for.
   final Duration settle;
 
-  /// The place's own grid, while it is held and comes from a source that
-  /// patches sharpen; null otherwise, and then no patch is asked for.
+  /// The place's own grid, while it is held; null otherwise.
   final SeaGrid? Function() _ownGrid;
+
+  /// Whether a source has data finer than a base square's cells, so that
+  /// a patch from it shows more. Asked of the own grid's source before a
+  /// patch is requested, and of a patch's before it is held.
+  final bool Function(String sourceId) _sharpens;
 
   /// Called after a patch came (see [takeChanged]).
   final void Function()? onChanged;
@@ -138,6 +147,7 @@ class SeaPatches {
     final own = _ownGrid();
     final stage = _stageFor(_look);
     if (own == null || stage == null || _asking) return;
+    if (!_sharpens(own.sourceId)) return;
     if (_held.containsKey(stage) || _done.contains(stage)) return;
     final retryAt = _failed[stage]?.retryAt, now = clock.now();
     if (retryAt != null && retryAt.isAfter(now)) {
@@ -174,9 +184,17 @@ class SeaPatches {
     _asking = false;
     if (_closed) return;
     final changed = _take(stage, answer, own);
-    // Another stage may have come due while this one loaded.
-    _weigh();
+    // Another stage may have come due while this one loaded. A camera that
+    // is still moving is weighed when it rests.
+    if (_settle == null) _weigh();
     if (changed) onChanged?.call();
+  }
+
+  /// The place's own grid has arrived, or gone. If the diver steered and
+  /// rested before it came, the patch that look called for is asked for
+  /// now.
+  void ownGridChanged() {
+    if (_settle == null) _weigh();
   }
 
   /// Records [answer]; true when a patch to draw came of it.
@@ -195,7 +213,9 @@ class SeaPatches {
     final patch = grid == null
         ? null
         : SeaGrid(grid, SeaGridKind.patch, level: stage);
-    if (patch == null || patch.cellMeters >= own.cellMeters) {
+    if (patch == null ||
+        !_sharpens(patch.sourceId) ||
+        patch.cellMeters >= own.cellMeters) {
       _done.add(stage);
       return false;
     }

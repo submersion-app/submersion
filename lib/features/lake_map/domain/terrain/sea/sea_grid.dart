@@ -25,14 +25,17 @@ enum SeaGridKind {
 const int kSeaMeshQuads = 64;
 
 /// The coarsest zoom at which a cell of a tile's mesh is no larger on the
-/// ground than [cellMeters], at [latitude]: finer tiles than that would
-/// show nothing a grid of such cells does not already give.
+/// ground than [cellMeters], at [latitude]: there the mesh has between one
+/// and two vertices to a grid cell, as a pack lake has one to a pixel at
+/// its finest level. One level more would double that at four times the
+/// tiles, which a 1 km patch at a 2 m cell cannot afford.
 int seaZoomForCells(double cellMeters, double latitude) {
   const finest = 30;
   if (cellMeters <= 0) return finest;
   final ground = 2 * kOrigin * math.cos(latitude * math.pi / 180);
   final tiles = ground / (kSeaMeshQuads * cellMeters);
-  if (tiles <= 1) return 0;
+  // A size or a latitude that is no number asks for nothing finer.
+  if (!tiles.isFinite || tiles <= 1) return 0;
   return (math.log(tiles) / math.ln2).ceil().clamp(0, finest);
 }
 
@@ -95,12 +98,16 @@ class SeaGrid {
   double get _metersPerDegreeEast =>
       kMetersPerDegree * math.cos(_middleLatitude * math.pi / 180);
 
-  /// The smaller side of a cell on the ground, metres.
-  double get cellMeters =>
-      math.min(_cellLat * kMetersPerDegree, _cellLon * _metersPerDegreeEast);
+  /// The smaller side of a cell on the ground, metres. How closely the
+  /// grid is spaced, which is not how fine its survey is: a coarse source
+  /// can answer in small cells.
+  late final double cellMeters = math.min(
+    _cellLat * kMetersPerDegree,
+    _cellLon * _metersPerDegreeEast,
+  );
 
   /// The shorter side of [footprint] on the ground, metres.
-  double get shortSideMeters => math.min(
+  late final double shortSideMeters = math.min(
     (footprint.north - footprint.south) * kMetersPerDegree,
     (footprint.east - footprint.west) * _metersPerDegreeEast,
   );

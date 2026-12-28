@@ -12,6 +12,7 @@ import 'package:submersion/features/bathymetry/domain/bathymetry_lod.dart';
 import 'package:submersion/features/bathymetry/domain/depth_lattice.dart';
 import 'package:submersion/features/bathymetry/domain/map_depth_square.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/lake_map/data/lake_pack_source.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/terrain/sea/sea_grid.dart';
 import 'package:submersion/features/lake_map/domain/terrain/sea/sea_patches.dart';
@@ -54,6 +55,15 @@ const Set<String> kSeaSharperSources = {
   NoaaDemSource.sourceId,
   SwissBathy3dSource.sourceId,
 };
+
+/// Whether a patch from the source [sourceId] names shows more than a base
+/// square does: one of [kSeaSharperSources], or the lake pack, which
+/// serves finer cells for a smaller span. A place beside a pack lake but
+/// past its shore tolerance has its square from the pack, and the seascape
+/// gives it patches today.
+bool seaSourceSharpens(String sourceId) =>
+    kSeaSharperSources.contains(sourceId) ||
+    sourceId.startsWith(LakePackSource.gridSourcePrefix);
 
 /// The patches a place can have, widest first: the seascape's stages, so
 /// both views read the same cache rows.
@@ -103,14 +113,16 @@ SeaPatchSource seaPatchLoader({
 /// water level is 0.
 ///
 /// Close to the place it also draws the sharper patches the seascape
-/// loads, where the own square comes from one of [kSeaSharperSources].
+/// loads, where the own square comes from a source [seaSourceSharpens]
+/// names.
 ///
 /// [load] asks for a square's grid and [loadPatch] for a patch; build them
 /// with [seaSquareLoader] and [seaPatchLoader], once for the session.
 ///
 /// The zoom range ends [kSeaDetailLevels] below the roots, but a tile is
 /// split only where a grid has cells finer than its mesh (see
-/// `SeaTerrainTiles.finerThan`): one level over a base square, further
+/// `SeaTerrainTiles.finerThan`): over a base square one level at most, and
+/// not at all where its cells are no finer than a root's mesh; further
 /// only inside a patch.
 TerrainWorld seaTerrainOf(
   GeoPoint place, {
@@ -156,7 +168,7 @@ TerrainWorld seaTerrainOf(
       place: (lat: place.latitude, lon: place.longitude),
       patchStages: seaPatchStages(),
       loadPatch: (stage) => loadPatch(place, stage),
-      sharperSources: kSeaSharperSources,
+      sharpens: seaSourceSharpens,
     ),
   );
 }

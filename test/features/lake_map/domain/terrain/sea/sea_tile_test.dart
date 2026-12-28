@@ -180,6 +180,46 @@ void main() {
       }
     });
 
+    test('three ranks, each partly through: every one has its share', () {
+      // A lattice square, the own square ending inside it, and a patch
+      // ending inside that: a point in both fade bands at once.
+      final lattice = SeaGrid(
+        grid(south: 9.9, west: 19.9, rows: 240, cols: 240, depth: (_, _) => 40),
+        SeaGridKind.lattice,
+      );
+      final own = SeaGrid(
+        grid(south: 10, west: 20, depth: (_, _) => 30),
+        SeaGridKind.place,
+      );
+      final patch = SeaGrid(
+        grid(
+          // Its northern edge lies 300 m short of the own square's.
+          south: 10.0395 - 300 / 111320 - 0.0195,
+          west: 20.01,
+          rows: 20,
+          cols: 20,
+          depth: (_, _) => 10,
+        ),
+        SeaGridKind.patch,
+      );
+      // 400 m inside the own square's northern edge (weight 0.4 of 1000 m)
+      // and 100 m inside the patch's (its fade is 274 m: weight 0.365).
+      const lat = 10.0395 - 400 / 111320;
+      final ownWeight = own.insetMeters(lat, 20.02) / 1000;
+      final patchWeight =
+          patch.insetMeters(lat, 20.02) / (patch.shortSideMeters / 8);
+      expect(ownWeight, closeTo(0.4, 0.01));
+      expect(patchWeight, inExclusiveRange(0.1, 0.9));
+      final below = 40 + (30 - 40) * ownWeight;
+      final expected = below + (10 - below) * patchWeight;
+      for (final grids in [
+        [lattice, own, patch],
+        [patch, lattice, own],
+      ]) {
+        expect(seaDepthAt(grids, lat, 20.02), closeTo(expected, 1e-6));
+      }
+    });
+
     test('where a patch has a hole the own square shows', () {
       final own = SeaGrid(
         grid(south: 10, west: 20, depth: (_, _) => 30),
