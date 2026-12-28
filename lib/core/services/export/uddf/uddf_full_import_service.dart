@@ -3461,13 +3461,14 @@ class UddfFullImportService {
         item['purchasePrice'] = double.tryParse(price);
       }
       // UDDF names it on the price itself; some programs write an element.
-      final currency =
-          purchase
-              .findElements('price')
-              .firstOrNull
-              ?.getAttribute('currency')
-              ?.trim() ??
-          UddfImportParsers.getElementText(purchase, 'currency');
+      final onPrice = purchase
+          .findElements('price')
+          .firstOrNull
+          ?.getAttribute('currency')
+          ?.trim();
+      final currency = onPrice != null && onPrice.isNotEmpty
+          ? onPrice
+          : UddfImportParsers.getElementText(purchase, 'currency');
       if (currency != null && currency.isNotEmpty) {
         item['purchaseCurrency'] = currency;
       }
