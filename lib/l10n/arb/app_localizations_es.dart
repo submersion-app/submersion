@@ -68052,6 +68052,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get query_dives_runtime => 'Duración total';
 
   @override
+  String get query_dives_runtimeSeconds => 'Duración total (s)';
+
+  @override
   String get query_dives_sightings => 'Avistamientos';
 
   @override

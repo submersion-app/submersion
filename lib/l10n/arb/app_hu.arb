@@ -19535,6 +19535,7 @@
   "query_dives_finalStopExcursion": "Eltérés az utolsó megállónál",
   "query_dives_finalStopDuration": "Az utolsó megálló hossza",
   "query_dives_runtime": "Teljes idő",
+  "query_dives_runtimeSeconds": "Teljes idő (s)",
   "query_dives_sightings": "Észlelések",
   "query_dives_site": "Merülőhely",
   "query_dives_surfaceConditions": "Felszíni körülmények",

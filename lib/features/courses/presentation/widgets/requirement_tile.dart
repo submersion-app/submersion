@@ -104,6 +104,8 @@ DiveFilterState? diveFilterForCourseRequirement(CourseRequirement requirement) {
           QueryOp.eq,
           EnumValue(DiveMode.ccr.name),
         ),
+        // The course sums measured seconds. A bottom time alone contributes
+        // nothing, but sub-minute dives still contribute to the total.
         ConditionNode(
           FieldPath(['runtimeSeconds']),
           QueryOp.gt,

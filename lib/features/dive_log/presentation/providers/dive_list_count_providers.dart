@@ -3,7 +3,6 @@ import 'package:flutter/widgets.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/query/dive_filter_query.dart';
-import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/models/list_entry_count.dart';
 import 'package:submersion/shared/models/subtitle_text.dart';
@@ -60,7 +59,7 @@ final diveTableCountProvider = Provider<ListEntryCount?>(
   (ref) => ref
       .watch(
         _diveTableCountsProvider((
-          diverId: ref.watch(currentDiverIdProvider),
+          diverId: ref.watch(diveListDiverIdProvider),
           filter: ref.watch(diveFilterProvider),
         )),
       )

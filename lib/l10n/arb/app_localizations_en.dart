@@ -66974,6 +66974,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get query_dives_runtime => 'Runtime';
 
   @override
+  String get query_dives_runtimeSeconds => 'Runtime (s)';
+
+  @override
   String get query_dives_sightings => 'Sightings';
 
   @override

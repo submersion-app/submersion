@@ -19535,6 +19535,7 @@
   "query_dives_finalStopExcursion": "Desvio na última parada",
   "query_dives_finalStopDuration": "Duração da última parada",
   "query_dives_runtime": "Duração total",
+  "query_dives_runtimeSeconds": "Duração total (s)",
   "query_dives_sightings": "Avistamentos",
   "query_dives_site": "Ponto de mergulho",
   "query_dives_surfaceConditions": "Condições na superfície",

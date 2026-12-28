@@ -19696,6 +19696,7 @@
   "query_dives_finalStopExcursion": "最終停止中の水深変動",
   "query_dives_finalStopDuration": "最終停止の長さ",
   "query_dives_runtime": "ランタイム",
+  "query_dives_runtimeSeconds": "ランタイム (s)",
   "query_dives_sightings": "観察記録",
   "query_dives_site": "サイト",
   "query_dives_surfaceConditions": "海況",

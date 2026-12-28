@@ -19535,6 +19535,7 @@
   "query_dives_finalStopExcursion": "Écart au dernier palier",
   "query_dives_finalStopDuration": "Durée du dernier palier",
   "query_dives_runtime": "Durée totale",
+  "query_dives_runtimeSeconds": "Durée totale (s)",
   "query_dives_sightings": "Observations",
   "query_dives_site": "Site",
   "query_dives_surfaceConditions": "Conditions en surface",

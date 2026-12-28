@@ -66594,6 +66594,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get query_dives_runtime => 'משך כולל';
 
   @override
+  String get query_dives_runtimeSeconds => 'משך כולל (s)';
+
+  @override
   String get query_dives_sightings => 'תצפיות';
 
   @override

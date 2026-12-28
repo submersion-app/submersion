@@ -20,6 +20,7 @@ class DiveListReturn implements ListReturn {
     required this.highlightedDiveId,
     this.closedPaneDiveId,
     this.diverId,
+    this.previousDiverId,
   });
 
   final DiveFilterState filter;
@@ -31,16 +32,20 @@ class DiveListReturn implements ListReturn {
   /// returned to (#3301).
   final String? closedPaneDiveId;
 
-  /// The profile whose dives the pushed list displayed, when it differs from
-  /// the active profile (for example, a course owned by another diver).
+  /// The owner requested by this link, independent of the active profile.
   final String? diverId;
+
+  /// The previous list's owner override, restored on Back.
+  final String? previousDiverId;
 
   @override
   VoidCallback bindRestore(WidgetRef ref) {
+    final owner = ref.read(pushedDiveOwnerProvider.notifier);
     final filterController = ref.read(diveFilterProvider.notifier);
     final highlightController = ref.read(highlightedDiveIdProvider.notifier);
     final closedPanesController = ref.read(closedPaneRecordProvider.notifier);
     return () {
+      if (owner.mounted) owner.state = previousDiverId;
       if (filterController.mounted) filterController.state = filter;
       if (highlightController.mounted) {
         highlightController.state = highlightedDiveId;
@@ -77,6 +82,7 @@ void openDiveList(
 }) {
   final location = map ? '/dives?view=map' : '/dives';
   if (isPushedOnTop(context, location) &&
+      ref.read(pushedDiveOwnerProvider) == diverId &&
       ref.read(diveFilterProvider) == filter) {
     return;
   }
@@ -87,7 +93,9 @@ void openDiveList(
       closedPaneRecordProvider,
     )[RecordListSection.dives],
     diverId: diverId,
+    previousDiverId: ref.read(pushedDiveOwnerProvider),
   );
+  ref.read(pushedDiveOwnerProvider.notifier).state = diverId;
   ref.read(diveFilterProvider.notifier).state = filter;
   context.push(location, extra: returnTo);
 }

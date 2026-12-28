@@ -19535,6 +19535,7 @@
   "query_dives_finalStopExcursion": "最后停留偏差",
   "query_dives_finalStopDuration": "最后停留时长",
   "query_dives_runtime": "总时长",
+  "query_dives_runtimeSeconds": "总时长 (s)",
   "query_dives_sightings": "观察记录",
   "query_dives_site": "潜点",
   "query_dives_surfaceConditions": "水面状况",

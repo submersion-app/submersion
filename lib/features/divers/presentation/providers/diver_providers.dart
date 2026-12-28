@@ -150,8 +150,8 @@ final currentDiverIdProvider =
     });
 
 class CurrentDiverIdNotifier extends StateNotifier<String?> {
-  late final SharedPreferences _prefs;
-  late final DiverRepository _repository;
+  final SharedPreferences _prefs;
+  final DiverRepository _repository;
   StreamSubscription<void>? _diversChangeSub;
 
   /// The stored active diver, read and never written or repaired: a
@@ -190,11 +190,6 @@ class CurrentDiverIdNotifier extends StateNotifier<String?> {
       );
     }
   }
-
-  /// A read-only scope used by a pushed list that is inspecting another
-  /// profile's records. It deliberately has no persistence dependencies: the
-  /// pushed page must not change the app-wide active profile.
-  CurrentDiverIdNotifier.fixed(super.diverId);
 
   @override
   void dispose() {

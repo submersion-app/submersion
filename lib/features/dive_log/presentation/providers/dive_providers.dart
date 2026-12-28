@@ -52,6 +52,14 @@ export 'package:submersion/features/dive_log/domain/models/dive_filter_state.dar
 // to avoid import cycles) so existing consumers can keep importing it from here.
 export 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
 
+/// Only the pushed logbook changes scope. Creating a dive and all other
+/// profile operations still use the active diver.
+final pushedDiveOwnerProvider = StateProvider<String?>((ref) => null);
+final diveListDiverIdProvider = Provider<String?>(
+  (ref) =>
+      ref.watch(pushedDiveOwnerProvider) ?? ref.watch(currentDiverIdProvider),
+);
+
 /// Dive filter state provider
 final diveFilterProvider = StateProvider<DiveFilterState>(
   (ref) => const DiveFilterState(),
@@ -96,7 +104,7 @@ final diveSortProvider = Provider<SortState<DiveSortField>>(
 final queryFilteredDiveIdsProvider = FutureProvider.autoDispose
     .family<Set<String>?, DiveFilterState>((ref, filter) async {
       if (!filter.hasActiveFilters) return null;
-      final diverId = ref.watch(currentDiverIdProvider);
+      final diverId = ref.watch(diveListDiverIdProvider);
       final repository = ref.watch(diveRepositoryProvider);
       // Compiled once: the same object names the tables to follow and is
       // the query the repository runs.
@@ -143,7 +151,7 @@ typedef DiveNeighbors = ({String? previousId, String? nextId});
 final orderedDiveIdsProvider = FutureProvider.autoDispose<List<String>>((
   ref,
 ) async {
-  final diverId = ref.watch(currentDiverIdProvider);
+  final diverId = ref.watch(diveListDiverIdProvider);
   final filter = ref.watch(diveFilterProvider);
   final sort = ref.watch(diveSortProvider);
   final repository = ref.watch(diveRepositoryProvider);
@@ -608,8 +616,8 @@ class DiveListNotifier extends StateNotifier<AsyncValue<List<domain.Dive>>> {
     _list = DiveListLoader(_repository);
     _ref.onDispose(_list.cancel);
     // Watch for changes to current diver
-    _currentDiverId = _ref.read(currentDiverIdProvider);
-    _ref.listen<String?>(currentDiverIdProvider, (previous, next) {
+    _currentDiverId = _ref.read(diveListDiverIdProvider);
+    _ref.listen<String?>(diveListDiverIdProvider, (previous, next) {
       if (previous != next) {
         _currentDiverId = next;
         _loadDives();
@@ -706,7 +714,7 @@ class DiveListNotifier extends StateNotifier<AsyncValue<List<domain.Dive>>> {
     // Read the diver once, at the call: a switch while the check below
     // awaits must not hand the dive to a diver nobody validated, or one the
     // caller never prepared it for (a site it may see, #2392).
-    final diverId = _currentDiverId;
+    final diverId = _ref.read(currentDiverIdProvider);
     var diveWithDiver = dive;
     if (dive.diverId == null && diverId != null) {
       // Verify the diver exists before assigning to avoid FK constraint errors
@@ -864,8 +872,8 @@ class PaginatedDiveListNotifier
 
   PaginatedDiveListNotifier(this._repository, this._ref)
     : super(const AsyncValue.loading()) {
-    _currentDiverId = _ref.read(currentDiverIdProvider);
-    _ref.listen<String?>(currentDiverIdProvider, (previous, next) {
+    _currentDiverId = _ref.read(diveListDiverIdProvider);
+    _ref.listen<String?>(diveListDiverIdProvider, (previous, next) {
       if (previous != next) {
         _currentDiverId = next;
         _diverSwitches++;
@@ -1378,7 +1386,7 @@ class PaginatedDiveListNotifier
 
   Future<domain.Dive> addDive(domain.Dive dive) async {
     // Read the diver once, at the call: see DiveListNotifier.addDive.
-    final diverId = _currentDiverId;
+    final diverId = _ref.read(currentDiverIdProvider);
     final diverSwitches = _diverSwitches;
     var diveWithDiver = dive;
     if (dive.diverId == null && diverId != null) {
@@ -1400,7 +1408,11 @@ class PaginatedDiveListNotifier
     // After a switch the loaded rows are another diver's (or the same
     // diver's, reloaded, after a switch back): reload rather than prepend a
     // dive that does not belong or is already in.
-    await _showCreated(newDive, reload: _diverSwitches != diverSwitches);
+    await _showCreated(
+      newDive,
+      reload:
+          _diverSwitches != diverSwitches || newDive.diverId != _currentDiverId,
+    );
     return newDive;
   }
 
