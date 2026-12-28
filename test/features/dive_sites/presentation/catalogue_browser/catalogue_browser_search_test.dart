@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -190,10 +192,14 @@ void main() {
   });
 
   testWidgets('a search made while the catalogue is still being imported '
-      'waits for it, and does not say that nothing matches', (tester) async {
-    final harness = await pumpBrowser(
+      'waits for it, and for the read the import starts, and does not say '
+      'that nothing matches', (tester) async {
+    // A search that takes longer than a frame, as a real one does.
+    final slow = SlowSiteCatalogue();
+    await pumpBrowser(
       tester,
       importing: true,
+      catalogueWith: slow,
       location: '/sites/catalogue?q=blue',
       settle: false,
     );
@@ -204,11 +210,43 @@ void main() {
     final container = ProviderScope.containerOf(
       tester.element(find.byType(SiteCatalogueBrowserPage)),
     );
-    harness.catalogue.sites = [_blueHole];
+    slow
+      ..gate = Completer<void>()
+      ..sites = [_blueHole];
     container.read(siteCatalogueRevisionProvider.notifier).state++;
     container.read(siteCatalogueImportingProvider.notifier).state = false;
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.textContaining('Nothing here matches'), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    slow.gate!.complete();
     await tester.pumpAndSettle();
 
+    expect(find.text('Dive sites (1)'), findsOneWidget);
+  });
+
+  testWidgets('words typed after words that matched nothing are not said '
+      'to match nothing before they are searched for', (tester) async {
+    final slow = SlowSiteCatalogue([_blueHole]);
+    await pumpBrowser(tester, records: [_blueHole], catalogueWith: slow);
+    await _type(tester, 'zzz');
+    expect(find.text('Nothing here matches "zzz".'), findsOneWidget);
+
+    slow.gate = Completer<void>();
+    await tester.enterText(
+      find.byKey(const ValueKey('catalogueSearch')),
+      'blue',
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump();
+
+    expect(find.textContaining('Nothing here matches'), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    slow.gate!.complete();
+    await tester.pumpAndSettle();
     expect(find.text('Dive sites (1)'), findsOneWidget);
   });
 

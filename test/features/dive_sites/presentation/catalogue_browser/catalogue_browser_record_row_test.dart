@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/dive_sites/domain/services/catalogue_site_visibility.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_catalogue_answers.dart';
 import 'package:submersion/features/dive_sites/presentation/catalogue_browser/catalogue_browser_record_row.dart';
 import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_browser_providers.dart';
@@ -186,6 +187,18 @@ void main() {
     ]);
 
     expect(owned, {'spiegel': 'adopted'});
+  });
+
+  test('of two sites adopted from the same record the first owns it, as '
+      'on the record\'s own page', () {
+    // Two devices that each added the record before they synced.
+    const sites = [
+      DiveSite(id: 'first', name: 'First', catalogueId: 'spiegel'),
+      DiveSite(id: 'second', name: 'Second', catalogueId: 'spiegel'),
+    ];
+
+    expect(catalogueOwnedRecords(sites), {'spiegel': 'first'});
+    expect(catalogueOwnerSiteId(sites, 'spiegel'), 'first');
   });
 
   testWidgets('the row type is the one the levels build', (tester) async {

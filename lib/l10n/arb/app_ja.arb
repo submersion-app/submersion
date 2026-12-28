@@ -22013,6 +22013,7 @@
   "siteCatalogue_resultsCut": "最初の{count}件を表示しています。残りを表示するには、より具体的に検索してください。",
   "siteCatalogue_lake_yourSites": "{count, plural, other{あなたのサイト{count}件}}",
   "siteCatalogue_choosePrompt": "サイトを選択すると詳細が表示されます。",
+  "siteCatalogue_empty": "利用できるカタログのデータがありません。",
   "siteCatalogue_searchFor": "サイトカタログで「{text}」を検索",
   "buddies_list_groupBy_none": "なし",
   "buddies_list_groupBy_group": "バディグループ",

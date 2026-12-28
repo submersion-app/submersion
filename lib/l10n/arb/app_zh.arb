@@ -22014,6 +22014,7 @@
   "siteCatalogue_resultsCut": "仅显示前 {count} 个。请缩小搜索范围以查看其余结果。",
   "siteCatalogue_lake_yourSites": "{count, plural, other{你的 {count} 个潜水点}}",
   "siteCatalogue_choosePrompt": "选择一个潜水点以查看详情。",
+  "siteCatalogue_empty": "没有可用的目录数据。",
   "siteCatalogue_searchFor": "在潜水点目录中搜索“{text}”",
   "buddies_list_groupBy_none": "无",
   "buddies_list_groupBy_group": "潜伴群组",

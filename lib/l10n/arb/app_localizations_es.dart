@@ -77330,6 +77330,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Elige un punto de buceo para ver sus detalles.';
 
   @override
+  String get siteCatalogue_empty => 'No hay datos del catálogo disponibles.';
+
+  @override
   String siteCatalogue_searchFor(String text) {
     return 'Buscar \"$text\" en el catálogo de puntos de buceo';
   }

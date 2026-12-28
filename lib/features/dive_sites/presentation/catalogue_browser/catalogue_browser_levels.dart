@@ -74,8 +74,12 @@ class _CatalogueCountryLevelState extends ConsumerState<CatalogueCountryLevel> {
     }
     if (regions.isEmpty) {
       // While the bundled catalogue is being imported the country may only
-      // not be there yet.
-      if (!ref.watch(siteCatalogueImportingProvider)) _showParent();
+      // not be there yet. Nor is it known to be missing while the read is
+      // under way: when an import lands, the read made again still holds
+      // its old, empty answer, and the import is no longer running.
+      final settled =
+          !read.isLoading && !ref.watch(siteCatalogueImportingProvider);
+      if (settled) _showParent();
       return const Center(child: CircularProgressIndicator());
     }
 
@@ -98,6 +102,7 @@ class _CatalogueCountryLevelState extends ConsumerState<CatalogueCountryLevel> {
       ),
       section: address.section,
       place: widget.place,
+      initialWords: address.words,
       onOpen: widget.onOpen,
       selectedId: widget.selectedId,
     );
@@ -153,12 +158,16 @@ class CatalogueRecordLevel extends ConsumerStatefulWidget {
     required this.section,
     required this.place,
     required this.onOpen,
+    this.initialWords = '',
     this.selectedId,
   });
 
   final CatalogueBrowseScope scope;
   final CatalogueSection section;
   final String place;
+
+  /// The words the list opens narrowed by: the address's.
+  final String initialWords;
   final CatalogueRecordOpener onOpen;
   final String? selectedId;
 
@@ -168,11 +177,11 @@ class CatalogueRecordLevel extends ConsumerStatefulWidget {
 }
 
 class _CatalogueRecordLevelState extends ConsumerState<CatalogueRecordLevel> {
-  final _search = TextEditingController();
+  late final _search = TextEditingController(text: widget.initialWords);
   Timer? _pause;
 
   /// The words the list is narrowed by: what was typed, once typing stops.
-  String _words = '';
+  late String _words = widget.initialWords.trim();
 
   /// The last list read, kept on screen while the next one is read.
   List<CatalogueBrowseRecord>? _shown;
@@ -199,6 +208,9 @@ class _CatalogueRecordLevelState extends ConsumerState<CatalogueRecordLevel> {
     );
     if (read.hasValue) _shown = read.value;
     final records = _shown;
+    // The list kept on screen is the last one read, which may be for other
+    // words: an empty one says nothing about words still being read for.
+    final waiting = records == null || (records.isEmpty && read.isLoading);
     final owned = ref.watch(catalogueOwnedRecordsProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -223,7 +235,7 @@ class _CatalogueRecordLevelState extends ConsumerState<CatalogueRecordLevel> {
         if (records != null && records.isNotEmpty)
           CatalogueCountLine(section: widget.section, count: records.length),
         Expanded(
-          child: records == null
+          child: waiting
               ? const Center(child: CircularProgressIndicator())
               : records.isEmpty
               // Nothing to say with no words: an empty list, not a search

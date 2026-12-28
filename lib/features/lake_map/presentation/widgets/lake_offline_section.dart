@@ -138,15 +138,26 @@ class LakeOfflineSection extends ConsumerWidget {
 /// The lakes of [waters] that are on this device, by name: kept offline
 /// (current or an older copy), downloading, or stopped part way. Nothing
 /// when there are none.
-class _LakesOnDevice extends ConsumerWidget {
+class _LakesOnDevice extends ConsumerStatefulWidget {
   const _LakesOnDevice({required this.waters});
 
   final List<LakeWater> waters;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final offline = ref.watch(lakeOfflineLakesProvider).value ?? const {};
-    final partial = ref.watch(lakePartialDownloadsProvider).value ?? const {};
+  ConsumerState<_LakesOnDevice> createState() => _LakesOnDeviceState();
+}
+
+class _LakesOnDeviceState extends ConsumerState<_LakesOnDevice> {
+  /// The lakes listed when both reads of what is on the device had last
+  /// answered.
+  Set<String> _listed = const {};
+
+  @override
+  Widget build(BuildContext context) {
+    final offlineRead = ref.watch(lakeOfflineLakesProvider);
+    final partialRead = ref.watch(lakePartialDownloadsProvider);
+    final offline = offlineRead.value ?? const {};
+    final partial = partialRead.value ?? const {};
     // Only which lakes are downloading, as one text, so a download's
     // progress rebuilds its own row and not the list.
     final running = ref
@@ -157,13 +168,20 @@ class _LakesOnDevice extends ConsumerWidget {
         )
         .split('\n')
         .toSet();
+    // When a download ends it is no longer running, and the two reads are
+    // made again, apart: one can drop the lake before the other gains it.
+    // Until both have answered, a lake that was listed stays.
+    final settling = offlineRead.isLoading || partialRead.isLoading;
+    bool isHere(String id) =>
+        offline.containsKey(id) ||
+        partial.containsKey(id) ||
+        running.contains(id) ||
+        (settling && _listed.contains(id));
     final here = [
-      for (final water in waters)
-        if (offline.containsKey(water.id) ||
-            partial.containsKey(water.id) ||
-            running.contains(water.id))
-          water,
+      for (final water in widget.waters)
+        if (isHere(water.id)) water,
     ]..sort((a, b) => compareTextForSort(a.name, b.name));
+    if (!settling) _listed = {for (final water in here) water.id};
     if (here.isEmpty) return const SliverToBoxAdapter(child: SizedBox.shrink());
     return SliverCard(
       margin: const EdgeInsets.symmetric(horizontal: Spacing.s16),

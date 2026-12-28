@@ -48,6 +48,40 @@ void main() {
     expect(find.byKey(const ValueKey('lakeCatalogueCountry_CH')), findsNothing);
   });
 
+  testWidgets('in a build without the lake map, a lakes address that '
+      'names a country lists its dive sites under their own name, not as '
+      'lakes', (tester) async {
+    await pumpBrowser(
+      tester,
+      records: [_site],
+      location: '/sites/catalogue?section=lakes&country=EG',
+      lakePack: _pack(),
+    );
+
+    expect(find.text('Dive sites · 1'), findsOneWidget);
+    expect(find.textContaining('Lakes'), findsNothing);
+  });
+
+  testWidgets('search words in a lake country\'s address narrow its lakes, '
+      'and show in its field', (tester) async {
+    await pumpBrowser(
+      tester,
+      location: '/sites/catalogue?section=lakes&country=CH&q=alpha',
+      lakesUsable: true,
+      lakePack: _pack(),
+    );
+
+    expect(find.text('Alphasee'), findsOneWidget);
+    expect(find.text('Testsee'), findsNothing);
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const ValueKey('lakeCatalogueNarrow')))
+          .controller!
+          .text,
+      'alpha',
+    );
+  });
+
   testWidgets('the lakes chip counts the lake pack\'s lakes, and its '
       'section lists their countries', (tester) async {
     await pumpBrowser(

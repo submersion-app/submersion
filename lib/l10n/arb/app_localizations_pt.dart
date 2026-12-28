@@ -77270,6 +77270,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'Escolha um ponto de mergulho para ver os detalhes.';
 
   @override
+  String get siteCatalogue_empty => 'Não há dados do catálogo disponíveis.';
+
+  @override
   String siteCatalogue_searchFor(String text) {
     return 'Pesquisar \"$text\" no catálogo de pontos de mergulho';
   }

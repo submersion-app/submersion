@@ -77452,6 +77452,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Choisissez un site pour voir ses détails.';
 
   @override
+  String get siteCatalogue_empty => 'Aucune donnée de catalogue disponible.';
+
+  @override
   String siteCatalogue_searchFor(String text) {
     return 'Rechercher « $text » dans le catalogue des sites';
   }

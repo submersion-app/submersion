@@ -115,6 +115,7 @@ class LakeCatalogueLakes extends ConsumerStatefulWidget {
     super.key,
     required this.country,
     required this.place,
+    this.initialWords = '',
     this.onMissing,
   });
 
@@ -123,6 +124,9 @@ class LakeCatalogueLakes extends ConsumerStatefulWidget {
 
   /// The country's name, as the page's title gives it.
   final String place;
+
+  /// The words the list opens narrowed by: the address's.
+  final String initialWords;
 
   /// Called when the lake pack is known and has no lake in [country]: a
   /// hand-typed address, or a country a newer pack dropped.
@@ -133,7 +137,7 @@ class LakeCatalogueLakes extends ConsumerStatefulWidget {
 }
 
 class _LakeCatalogueLakesState extends ConsumerState<LakeCatalogueLakes> {
-  final _search = TextEditingController();
+  late final _search = TextEditingController(text: widget.initialWords);
   bool _toldMissing = false;
 
   @override

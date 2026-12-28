@@ -22014,6 +22014,7 @@
   "siteCatalogue_resultsCut": "Mostrando os primeiros {count}. Refine a busca para ver os demais.",
   "siteCatalogue_lake_yourSites": "{count, plural, =1{{count} dos seus pontos de mergulho} other{{count} dos seus pontos de mergulho}}",
   "siteCatalogue_choosePrompt": "Escolha um ponto de mergulho para ver os detalhes.",
+  "siteCatalogue_empty": "Não há dados do catálogo disponíveis.",
   "siteCatalogue_searchFor": "Pesquisar \"{text}\" no catálogo de pontos de mergulho",
   "buddies_list_groupBy_none": "Nenhum",
   "buddies_list_groupBy_group": "Grupo de companheiros",

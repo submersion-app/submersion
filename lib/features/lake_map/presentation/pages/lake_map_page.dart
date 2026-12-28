@@ -32,8 +32,9 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// its bed and shore, the diver's own dive sites in it, the depth legend and
 /// the data credit, in the diver's seascape appearance.
 ///
-/// Opened from a dive site ([focusSiteId]), it starts at that site and adds
-/// the site's dive paths.
+/// With [focusSiteId], the `site` its address names, it starts at that site
+/// and adds the site's dive paths. No screen opens it so since the site's
+/// own view lost its link to it (issue #6219); the address still does.
 class LakeMapPage extends ConsumerStatefulWidget {
   const LakeMapPage({super.key, required this.waterId, this.focusSiteId});
 

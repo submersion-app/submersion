@@ -9,6 +9,7 @@ import 'package:submersion/features/lake_map/application/lake_pack_providers.dar
 import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_catalogue_section.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_offline_tile.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -126,6 +127,40 @@ void main() {
       expect(reads, 2);
     });
 
+    testWidgets('asked for again shows that it is trying, not the error '
+        'it still holds', (tester) async {
+      var reads = 0;
+      final second = Completer<LakePackManifest?>();
+      await _pump(
+        tester,
+        LakeCatalogueCountries(onCountry: (_) {}),
+        lakeListOverrides(
+          null,
+          screen: () {
+            if (reads++ == 0) {
+              throw const LakePackException(
+                LakePackFailure.network,
+                'no network',
+              );
+            }
+            return second.future;
+          },
+        ),
+      );
+
+      await tester.tap(find.text('Retry'));
+      await tester.pump();
+      expect(find.text('Retry'), findsNothing);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+      second.complete(lakeManifest(waters: _waters()));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('lakeCatalogueCountry_CH')),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('that holds no lake says there is no lake data', (
       tester,
     ) async {
@@ -223,6 +258,65 @@ void main() {
       );
       expect(find.text('Testsee'), findsNothing);
       expect(find.text('Search in Austria'), findsOneWidget);
+    });
+
+    testWidgets('stay, with their place and the typed words, while the '
+        'lake pack is read again', (tester) async {
+      // What the background check for a newer release does.
+      var reads = 0;
+      final pack = lakeManifest(
+        waters: [
+          for (var i = 10; i < 60; i++) lakeWater(id: 'ch-$i', name: 'See $i'),
+          lakeWater(id: 'ch-other', name: 'Rotsee'),
+        ],
+      );
+      await _pump(
+        tester,
+        const LakeCatalogueLakes(country: 'CH', place: 'Switzerland'),
+        lakeListOverrides(
+          pack,
+          screen: () => reads++ == 0
+              ? Future.value(pack)
+              : Completer<LakePackManifest?>().future,
+        ),
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('lakeCatalogueNarrow')),
+        'see',
+      );
+      await tester.pump();
+      await tester.drag(find.byType(ListView), const Offset(0, -900));
+      await tester.pumpAndSettle();
+      ScrollPosition position() => tester
+          .state<ScrollableState>(
+            find.descendant(
+              of: find.byType(ListView),
+              matching: find.byType(Scrollable),
+            ),
+          )
+          .position;
+      final before = position().pixels;
+      expect(before, greaterThan(0));
+
+      ProviderScope.containerOf(
+        tester.element(find.byType(LakeCatalogueLakes)),
+      ).invalidate(lakeScreenManifestProvider);
+      await tester.pump();
+      await tester.pump();
+
+      expect(reads, 2);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(position().pixels, before);
+      expect(
+        tester
+            .widget<TextField>(
+              find.byKey(const ValueKey('lakeCatalogueNarrow')),
+            )
+            .controller!
+            .text,
+        'see',
+      );
+      expect(find.text('Rotsee'), findsNothing);
     });
 
     testWidgets('a lake opens its map, and its download button downloads '

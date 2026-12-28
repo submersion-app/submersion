@@ -22014,6 +22014,7 @@
   "siteCatalogue_resultsCut": "Az első {count} látható. Pontosítsd a keresést a többi megjelenítéséhez.",
   "siteCatalogue_lake_yourSites": "{count, plural, =1{1 a merülőhelyeid közül} other{{count} a merülőhelyeid közül}}",
   "siteCatalogue_choosePrompt": "Válassz egy merülőhelyet a részletek megtekintéséhez.",
+  "siteCatalogue_empty": "Nincs elérhető katalógusadat.",
   "siteCatalogue_searchFor": "„{text}” keresése a merülőhely-katalógusban",
   "buddies_list_groupBy_none": "Nincs",
   "buddies_list_groupBy_group": "Búvártárs-csoport",

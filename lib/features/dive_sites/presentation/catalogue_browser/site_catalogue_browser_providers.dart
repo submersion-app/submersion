@@ -146,16 +146,17 @@ final catalogueOwnedRecordsProvider = Provider.autoDispose<Map<String, String>>(
 
 /// Every catalogue record [userSites] claim, with the claiming site's id,
 /// by `catalogueOwnerSiteId`'s rule: the site adopted from a record owns
-/// it before one that took it over in a merge.
+/// it before one that took it over in a merge, and of two sites of a kind
+/// the first does (two devices can each adopt a record before they sync).
 Map<String, String> catalogueOwnedRecords(Iterable<DiveSite> userSites) {
   final owned = <String, String>{};
+  for (final site in userSites) {
+    if (site.catalogueId case final id?) owned.putIfAbsent(id, () => site.id);
+  }
   for (final site in userSites) {
     for (final id in site.catalogueAnswers.also) {
       owned.putIfAbsent(id, () => site.id);
     }
-  }
-  for (final site in userSites) {
-    if (site.catalogueId case final id?) owned[id] = site.id;
   }
   return owned;
 }

@@ -22139,6 +22139,7 @@
   "siteCatalogue_resultsCut": "Die ersten {count} werden angezeigt. Suche genauer, um die übrigen zu sehen.",
   "siteCatalogue_lake_yourSites": "{count, plural, =1{1 deiner Tauchplätze} other{{count} deiner Tauchplätze}}",
   "siteCatalogue_choosePrompt": "Wähle einen Tauchplatz, um seine Details zu sehen.",
+  "siteCatalogue_empty": "Keine Katalogdaten verfügbar.",
   "siteCatalogue_searchFor": "Tauchplatzkatalog nach „{text}“ durchsuchen",
   "buddies_list_groupBy_none": "Keine",
   "buddies_list_groupBy_group": "Tauchpartner-Gruppe",

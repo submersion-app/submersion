@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/lake_map/application/lake_offline_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
@@ -278,6 +281,52 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('lakeOfflineRemove_ch-test')));
     await tester.pumpAndSettle();
     expect(find.text('Remove Testsee?'), findsOneWidget);
+  });
+
+  testWidgets('a lake whose resumed download just ended stays listed '
+      'while what is on the device is read again', (tester) async {
+    // The end of a download: it is no longer running, and the two reads
+    // of what is on the device are made again, apart. The unfinished one
+    // answers first here, without the lake; the offline one has not yet
+    // said that it now holds it.
+    final ended = StateProvider<int>((ref) => 0);
+    final offlineRead = Completer<Map<String, LakeOfflineState>>();
+    await tester.pumpWidget(
+      page([
+        lakePackManifestProvider.overrideWith((ref) async => lakeManifest()),
+        lakePartialDownloadsProvider.overrideWith(
+          (ref) async =>
+              ref.watch(ended) == 0 ? {'ch-test': 512} : <String, int>{},
+        ),
+        lakeOfflineLakesProvider.overrideWith(
+          (ref) => ref.watch(ended) == 0
+              ? Future.value(<String, LakeOfflineState>{})
+              : offlineRead.future,
+        ),
+        lakeStorageUsageProvider.overrideWith(
+          (ref) async => (cacheBytes: 0, offlineBytes: 0),
+        ),
+      ]),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(LakeOfflineTile), findsOneWidget);
+
+    ProviderScope.containerOf(
+      tester.element(find.byType(LakeOfflineSection)),
+    ).read(ended.notifier).state++;
+    await tester.pump();
+    await tester.pump();
+
+    expect(
+      find.byType(LakeOfflineTile),
+      findsOneWidget,
+      reason: 'not dropped between the two reads',
+    );
+
+    offlineRead.complete({'ch-test': LakeOfflineState.current});
+    await tester.pumpAndSettle();
+    expect(find.byType(LakeOfflineTile), findsOneWidget);
+    expect(find.byKey(const ValueKey('lakeOfflineRemove_ch-test')), findsOne);
   });
 
   testWidgets('hundreds of downloaded lakes build only the rows on '

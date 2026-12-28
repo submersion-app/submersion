@@ -78604,6 +78604,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get siteCatalogue_choosePrompt => 'اختر موقعًا لعرض تفاصيله.';
 
   @override
+  String get siteCatalogue_empty => 'لا تتوفر بيانات للكتالوج.';
+
+  @override
   String siteCatalogue_searchFor(String text) {
     return 'البحث عن \"$text\" في كتالوج المواقع';
   }

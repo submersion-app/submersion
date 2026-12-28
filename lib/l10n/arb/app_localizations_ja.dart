@@ -74039,6 +74039,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get siteCatalogue_choosePrompt => 'サイトを選択すると詳細が表示されます。';
 
   @override
+  String get siteCatalogue_empty => '利用できるカタログのデータがありません。';
+
+  @override
   String siteCatalogue_searchFor(String text) {
     return 'サイトカタログで「$text」を検索';
   }

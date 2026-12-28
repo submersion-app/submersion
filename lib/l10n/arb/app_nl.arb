@@ -22014,6 +22014,7 @@
   "siteCatalogue_resultsCut": "De eerste {count} worden getoond. Zoek specifieker om de rest te zien.",
   "siteCatalogue_lake_yourSites": "{count, plural, =1{1 van je stekken} other{{count} van je stekken}}",
   "siteCatalogue_choosePrompt": "Kies een stek om de details te zien.",
+  "siteCatalogue_empty": "Geen catalogusgegevens beschikbaar.",
   "siteCatalogue_searchFor": "Stekkencatalogus doorzoeken op \"{text}\"",
   "buddies_list_groupBy_none": "Geen",
   "buddies_list_groupBy_group": "Buddygroep",

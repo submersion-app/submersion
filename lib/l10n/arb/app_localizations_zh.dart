@@ -72422,6 +72422,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get siteCatalogue_choosePrompt => '选择一个潜水点以查看详情。';
 
   @override
+  String get siteCatalogue_empty => '没有可用的目录数据。';
+
+  @override
   String siteCatalogue_searchFor(String text) {
     return '在潜水点目录中搜索“$text”';
   }

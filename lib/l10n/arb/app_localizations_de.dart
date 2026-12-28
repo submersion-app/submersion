@@ -77141,6 +77141,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Wähle einen Tauchplatz, um seine Details zu sehen.';
 
   @override
+  String get siteCatalogue_empty => 'Keine Katalogdaten verfügbar.';
+
+  @override
   String siteCatalogue_searchFor(String text) {
     return 'Tauchplatzkatalog nach „$text“ durchsuchen';
   }

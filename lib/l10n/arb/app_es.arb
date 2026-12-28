@@ -22014,6 +22014,7 @@
   "siteCatalogue_resultsCut": "Se muestran los primeros {count}. Haz una búsqueda más específica para ver el resto.",
   "siteCatalogue_lake_yourSites": "{count, plural, =1{1 de tus puntos de buceo} other{{count} de tus puntos de buceo}}",
   "siteCatalogue_choosePrompt": "Elige un punto de buceo para ver sus detalles.",
+  "siteCatalogue_empty": "No hay datos del catálogo disponibles.",
   "siteCatalogue_searchFor": "Buscar \"{text}\" en el catálogo de puntos de buceo",
   "buddies_list_groupBy_none": "Ninguno",
   "buddies_list_groupBy_group": "Grupo de compañeros",

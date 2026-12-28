@@ -119783,6 +119783,12 @@ abstract class AppLocalizations {
   /// **'Choose a site to see its details.'**
   String get siteCatalogue_choosePrompt;
 
+  /// Site catalogue browser: shown in place of a section's list of countries when the built-in catalogue holds nothing (it could not be loaded on this device)
+  ///
+  /// In en, this message translates to:
+  /// **'No catalogue data available.'**
+  String get siteCatalogue_empty;
+
   /// Dive sites list: the row under its search field that takes the typed words to the site catalogue browser. text is what the diver typed
   ///
   /// In en, this message translates to:

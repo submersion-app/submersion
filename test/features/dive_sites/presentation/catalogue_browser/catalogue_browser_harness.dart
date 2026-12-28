@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
+import 'package:submersion/features/dive_sites/domain/entities/catalogue_browse.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_address.dart';
@@ -48,6 +51,58 @@ CatalogueSite browseRecord(
   source: 'osm',
 );
 
+/// A catalogue whose regions and records wait at [gate] while one is set.
+/// A real read takes longer than a frame, which a fake that answers at
+/// once hides: the page is built with the read still under way.
+class SlowSiteCatalogueBrowse extends FakeSiteCatalogueBrowse {
+  SlowSiteCatalogueBrowse([super.sites]);
+
+  Completer<void>? gate;
+
+  @override
+  Future<List<CatalogueRegionCount>> regions(
+    CatalogueKind kind,
+    String country,
+  ) async {
+    await gate?.future;
+    return super.regions(kind, country);
+  }
+
+  @override
+  Future<List<CatalogueBrowseRecord>> records(
+    CatalogueBrowseScope scope, {
+    String words = '',
+  }) async {
+    await gate?.future;
+    return super.records(scope, words: words);
+  }
+}
+
+/// A catalogue whose searches wait at [gate] while one is set.
+class SlowSiteCatalogue extends FakeSiteCatalogue {
+  SlowSiteCatalogue([super.sites]);
+
+  Completer<void>? gate;
+
+  @override
+  Future<List<CatalogueSite>> search(
+    String query, {
+    GeoPoint? areaFirst,
+    double areaRadiusMeters = 50000,
+    int limit = 50,
+    CatalogueKind? kind,
+  }) async {
+    await gate?.future;
+    return super.search(
+      query,
+      areaFirst: areaFirst,
+      areaRadiusMeters: areaRadiusMeters,
+      limit: limit,
+      kind: kind,
+    );
+  }
+}
+
 /// The browser as a test pumped it.
 class BrowserHarness {
   BrowserHarness(this.router, this.browse, this.catalogue);
@@ -77,6 +132,11 @@ Future<BrowserHarness> pumpBrowser(
   // browser is open; [lakePack] itself when not given.
   Future<LakePackManifest?> Function()? lakeScreen,
   bool importing = false,
+  // The catalogue the browser reads, for a test that needs one of its own
+  // (a read that takes its time); a fake holding [records] when not given.
+  FakeSiteCatalogueBrowse? browseWith,
+  // The same for what a search of the whole catalogue reads.
+  FakeSiteCatalogue? catalogueWith,
   Size size = kBrowserPhone,
   AppSettings? settings,
   List<Override> overrides = const [],
@@ -86,8 +146,8 @@ Future<BrowserHarness> pumpBrowser(
   tester.view.physicalSize = size;
   addTearDown(tester.view.reset);
 
-  final browse = FakeSiteCatalogueBrowse(records);
-  final catalogue = FakeSiteCatalogue(records);
+  final browse = browseWith ?? FakeSiteCatalogueBrowse(records);
+  final catalogue = catalogueWith ?? FakeSiteCatalogue(records);
   final router = GoRouter(
     routes: [
       GoRoute(

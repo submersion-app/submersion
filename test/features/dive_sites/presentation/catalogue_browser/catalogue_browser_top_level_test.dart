@@ -170,6 +170,14 @@ void main() {
     expect(find.text('start page'), findsOneWidget);
   });
 
+  testWidgets('a catalogue that holds nothing says so, and does not show '
+      'a blank page', (tester) async {
+    await pumpBrowser(tester);
+
+    expect(find.text('No catalogue data available.'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+  });
+
   testWidgets('a catalogue still being loaded shows that, then its '
       'countries', (tester) async {
     final harness = await pumpBrowserLoading(tester);

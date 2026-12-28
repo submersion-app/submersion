@@ -22014,6 +22014,7 @@
   "siteCatalogue_resultsCut": "Vengono mostrati i primi {count}. Restringi la ricerca per vedere gli altri.",
   "siteCatalogue_lake_yourSites": "{count, plural, =1{1 dei tuoi siti} other{{count} dei tuoi siti}}",
   "siteCatalogue_choosePrompt": "Scegli un sito per vederne i dettagli.",
+  "siteCatalogue_empty": "Nessun dato del catalogo disponibile.",
   "siteCatalogue_searchFor": "Cerca \"{text}\" nel catalogo dei siti",
   "buddies_list_groupBy_none": "Nessuno",
   "buddies_list_groupBy_group": "Gruppo di compagni",

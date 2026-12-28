@@ -76802,6 +76802,9 @@ class AppLocalizationsHu extends AppLocalizations {
       'Válassz egy merülőhelyet a részletek megtekintéséhez.';
 
   @override
+  String get siteCatalogue_empty => 'Nincs elérhető katalógusadat.';
+
+  @override
   String siteCatalogue_searchFor(String text) {
     return '„$text” keresése a merülőhely-katalógusban';
   }

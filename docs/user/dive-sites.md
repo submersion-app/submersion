@@ -200,7 +200,7 @@ A site in such a lake draws its own 3D seascape from the same data.
 - The site catalogue still lists the lakes, so you can download them, but a lake does not open a map. The dive sites map shows no lake outlines.
 - A site in such a lake keeps the 3D seascape.
 - The lake map itself, if you reach it another way, says "This device cannot draw the lake map."
-- Lakes downloaded under **Offline maps** still serve the 3D seascape and the depth contours.
+- Lakes downloaded from the site catalogue still serve the 3D seascape and the depth contours.
 
 **Moving around:** one finger looks around, a pinch zooms towards the fingers, two fingers drag the map and turning two fingers turns it. With a mouse, the left button looks around, the wheel zooms towards the pointer and the middle button drags the map; W, A, S, D, Q and E fly, Shift flies faster. The **Controls** button explains this and can reverse the drag directions. The home button goes back to the start view.
 

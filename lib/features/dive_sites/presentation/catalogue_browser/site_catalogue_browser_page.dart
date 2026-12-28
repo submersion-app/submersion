@@ -111,10 +111,14 @@ class _SiteCatalogueBrowserPageState
         ? LakeCatalogueLakes(
             country: country,
             place: title,
+            initialWords: _address.words,
             onMissing: () => context.replace(_address.parent.location),
           )
         : CatalogueCountryLevel(
-            address: _address,
+            // The section on screen, which is not the address's own in a
+            // build without the lake map: the level names it and opens its
+            // regions in it.
+            address: _address.copyWith(section: section),
             kind: kind,
             place: title,
             onOpen: open,

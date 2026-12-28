@@ -75725,6 +75725,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get siteCatalogue_choosePrompt => 'בחר אתר כדי לראות את פרטיו.';
 
   @override
+  String get siteCatalogue_empty => 'אין נתוני קטלוג זמינים.';
+
+  @override
   String siteCatalogue_searchFor(String text) {
     return 'חיפוש \"$text\" בקטלוג האתרים';
   }

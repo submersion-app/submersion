@@ -148,12 +148,14 @@ class _CatalogueSitePageState extends ConsumerState<CatalogueSitePage> {
     // Nothing of the record is drawn until it is known not to be the
     // diver's: their own page is on its way, and the built-in page must
     // not flash by first. A record already on screen stays while it is
-    // read again (an import that lands while the page is open).
+    // read again (an import that lands while the page is open). With none
+    // on screen the read is waited for, also one made again: when an
+    // import lands it still holds its old answer, which may be no record.
     if (owner != null ||
         _leaving ||
         !sitesSettled ||
         awaitingImport ||
-        (record.isLoading && !record.hasValue)) {
+        (record.isLoading && site == null)) {
       return Scaffold(
         appBar: AppBar(
           automaticallyImplyLeading: !widget._isPane,

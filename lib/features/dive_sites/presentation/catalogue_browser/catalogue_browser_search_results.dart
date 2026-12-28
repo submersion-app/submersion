@@ -99,7 +99,10 @@ class _CatalogueSearchResultsState
     if (rows.isEmpty) {
       // While the bundled catalogue is being imported, nothing found may
       // only mean it is not there yet: the search runs again when it lands.
-      if (ref.watch(siteCatalogueImportingProvider)) {
+      // And the results kept on screen are the last ones read, which may
+      // be for other words: empty ones say nothing about a search still
+      // under way.
+      if (read.isLoading || ref.watch(siteCatalogueImportingProvider)) {
         return const Center(child: CircularProgressIndicator());
       }
       return CatalogueBrowserMessage(

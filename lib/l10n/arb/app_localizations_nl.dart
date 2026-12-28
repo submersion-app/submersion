@@ -76844,6 +76844,9 @@ class AppLocalizationsNl extends AppLocalizations {
       'Kies een stek om de details te zien.';
 
   @override
+  String get siteCatalogue_empty => 'Geen catalogusgegevens beschikbaar.';
+
+  @override
   String siteCatalogue_searchFor(String text) {
     return 'Stekkencatalogus doorzoeken op \"$text\"';
   }

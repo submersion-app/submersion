@@ -222,6 +222,11 @@ class CatalogueCountryList extends ConsumerWidget {
         countries.isEmpty &&
         (read.isLoading || ref.watch(siteCatalogueImportingProvider));
     if (waiting) return const Center(child: CircularProgressIndicator());
+    // Nothing to list: the bundled catalogue could not be imported, or
+    // the local cache could not be read.
+    if (countries.isEmpty) {
+      return CatalogueBrowserMessage(context.l10n.siteCatalogue_empty);
+    }
 
     final byName = catalogueCountriesByName(context, countries);
     return ListView.builder(

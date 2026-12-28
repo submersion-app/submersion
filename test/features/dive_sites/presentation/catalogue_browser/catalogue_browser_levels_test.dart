@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -287,35 +289,96 @@ void main() {
   });
 
   testWidgets('a country opened while the catalogue is still being '
-      'imported waits for it, and does not leave for the level above', (
-    tester,
-  ) async {
-    final harness = await pumpBrowser(
+      'imported waits for it, and for the read the import starts, and does '
+      'not leave for the level above', (tester) async {
+    // A read that takes longer than a frame, as a real one does: when the
+    // import lands the page is built with the old, empty answer still in
+    // hand and the new read under way.
+    final slow = SlowSiteCatalogueBrowse();
+    await pumpBrowser(
       tester,
       importing: true,
+      browseWith: slow,
       location: '/sites/catalogue?section=wrecks&country=US',
       settle: false,
     );
-
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    expect(
-      shownAddress(tester),
-      const SiteCatalogueAddress(
-        section: CatalogueSection.wrecks,
-        country: 'US',
-      ),
+    const country = SiteCatalogueAddress(
+      section: CatalogueSection.wrecks,
+      country: 'US',
     );
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(shownAddress(tester), country);
 
     final container = ProviderScope.containerOf(
       tester.element(find.byType(SiteCatalogueBrowserPage)),
     );
-    harness.browse.sites = _wrecks(3);
+    slow
+      ..gate = Completer<void>()
+      ..sites = _wrecks(3);
     container.read(siteCatalogueRevisionProvider.notifier).state++;
     container.read(siteCatalogueImportingProvider.notifier).state = false;
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(shownAddress(tester), country, reason: 'still being read');
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    slow.gate!.complete();
     await tester.pumpAndSettle();
 
     expect(find.byType(CatalogueBrowserRecordRow), findsNWidgets(3));
     expect(browserPages(tester), hasLength(1));
+  });
+
+  testWidgets('words typed after words that matched nothing are not said '
+      'to match nothing before they are searched for', (tester) async {
+    final records = [
+      browseRecord('a', 'Pinnacle Wreck'),
+      browseRecord('b', 'Pinta'),
+    ];
+    final slow = SlowSiteCatalogueBrowse(records);
+    await pumpBrowser(
+      tester,
+      records: records,
+      browseWith: slow,
+      location: '/sites/catalogue?section=wrecks&country=US',
+    );
+    await tester.enterText(find.byType(TextField), 'zzz');
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    expect(find.text('Nothing here matches "zzz".'), findsOneWidget);
+
+    slow.gate = Completer<void>();
+    await tester.enterText(find.byType(TextField), 'pin');
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump();
+
+    expect(find.textContaining('Nothing here matches'), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    slow.gate!.complete();
+    await tester.pumpAndSettle();
+    expect(find.byType(CatalogueBrowserRecordRow), findsNWidgets(2));
+  });
+
+  testWidgets('search words in a country\'s address narrow its list, and '
+      'show in its field', (tester) async {
+    await pumpBrowser(
+      tester,
+      records: [
+        browseRecord('a', 'Pinnacle Wreck'),
+        browseRecord('b', 'Pinta'),
+        browseRecord('c', 'Spiegel Grove'),
+      ],
+      location: '/sites/catalogue?section=wrecks&country=US&q=pin',
+    );
+
+    expect(find.byType(CatalogueBrowserRecordRow), findsNWidgets(2));
+    expect(find.text('Spiegel Grove'), findsNothing);
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      'pin',
+    );
   });
 
   testWidgets('a country that vanishes from the catalogue while another '

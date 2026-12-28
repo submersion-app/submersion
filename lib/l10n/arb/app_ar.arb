@@ -22014,6 +22014,7 @@
   "siteCatalogue_resultsCut": "تُعرض أول {count} نتيجة. ابحث بعبارة أدق لرؤية البقية.",
   "siteCatalogue_lake_yourSites": "{count, plural, =0{لا شيء من مواقعك} =1{موقع واحد من مواقعك} =2{موقعان من مواقعك} few{{count} من مواقعك} many{{count} من مواقعك} other{{count} من مواقعك}}",
   "siteCatalogue_choosePrompt": "اختر موقعًا لعرض تفاصيله.",
+  "siteCatalogue_empty": "لا تتوفر بيانات للكتالوج.",
   "siteCatalogue_searchFor": "البحث عن \"{text}\" في كتالوج المواقع",
   "buddies_list_groupBy_none": "بلا",
   "buddies_list_groupBy_group": "مجموعة الرفاق",

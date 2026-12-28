@@ -22014,6 +22014,7 @@
   "siteCatalogue_resultsCut": "מוצגים {count} הראשונים. חפש משהו מדויק יותר כדי לראות את השאר.",
   "siteCatalogue_lake_yourSites": "{count, plural, =1{אחד מהאתרים שלך} other{{count} מהאתרים שלך}}",
   "siteCatalogue_choosePrompt": "בחר אתר כדי לראות את פרטיו.",
+  "siteCatalogue_empty": "אין נתוני קטלוג זמינים.",
   "siteCatalogue_searchFor": "חיפוש \"{text}\" בקטלוג האתרים",
   "buddies_list_groupBy_none": "ללא",
   "buddies_list_groupBy_group": "קבוצת חברי צוללים",
