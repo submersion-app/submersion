@@ -123,6 +123,81 @@ void main() {
       expect(across.toSet(), {10.0, 20.0});
       expect(across.where((d) => d == 20).length, inInclusiveRange(9, 11));
     });
+
+    test('a patch within a patch within the own square: the finest wins, '
+        'each gives way at its edge', () {
+      // Own square 0.08 degrees a side (8.9 km), depth 30. A patch 0.036
+      // degrees a side (4 km), depth 20. A patch 0.009 degrees a side
+      // (1 km), depth 10. All centred on 10.04, 20.04.
+      SeaGrid centred(
+        double side,
+        double depth,
+        SeaGridKind kind, [
+        int level = 0,
+      ]) {
+        final cells = (side / 0.0005).round();
+        return SeaGrid(
+          grid(
+            south: 10.04 - side / 2 + 0.00025,
+            west: 20.04 - side / 2 + 0.00025,
+            rows: cells,
+            cols: cells,
+            cell: 0.0005,
+            depth: (_, _) => depth,
+          ),
+          kind,
+          level: level,
+        );
+      }
+
+      final own = centred(0.08, 30, SeaGridKind.place);
+      final wide = centred(0.036, 20, SeaGridKind.patch);
+      final fine = centred(0.009, 10, SeaGridKind.patch, 1);
+      for (final grids in [
+        [own, wide, fine],
+        [fine, own, wide],
+      ]) {
+        double at(double lat) => seaDepthAt(grids, lat, 20.04);
+        expect(at(10.04), 10, reason: 'the centre of the 1 km patch');
+        // A 1 km patch fades over an eighth of its side: about 125 m.
+        expect(
+          at(10.04 + 0.0045 - 0.0001),
+          closeTo(20, 1.0),
+          reason: 'at its edge',
+        );
+        expect(at(10.04 + 0.0045 + 0.0005), 20, reason: 'just outside it');
+        expect(
+          at(10.04 + 0.018 - 0.0001),
+          closeTo(30, 1.0),
+          reason: 'at the edge of the 4 km patch',
+        );
+        expect(at(10.04 + 0.03), 30, reason: 'the own square alone');
+        final ramp = [for (var i = 0; i <= 40; i++) at(10.04 + i * 0.0005)];
+        for (var i = 1; i < ramp.length; i++) {
+          expect(ramp[i], greaterThanOrEqualTo(ramp[i - 1] - 1e-9));
+          expect(ramp[i] - ramp[i - 1], lessThan(6), reason: 'no step');
+        }
+      }
+    });
+
+    test('where a patch has a hole the own square shows', () {
+      final own = SeaGrid(
+        grid(south: 10, west: 20, depth: (_, _) => 30),
+        SeaGridKind.place,
+      );
+      final patch = SeaGrid(
+        grid(
+          south: 10.01,
+          west: 20.01,
+          rows: 20,
+          cols: 20,
+          depth: (r, c) => r == 10 && c == 10 ? null : 10,
+        ),
+        SeaGridKind.patch,
+      );
+      expect(seaDepthAt([own, patch], 10.02, 20.02), 30);
+      expect(seaDepthAt([own, patch], 10.02, 20.025), closeTo(10, 0.01));
+    });
   });
 
   group('seaTileFrom', () {

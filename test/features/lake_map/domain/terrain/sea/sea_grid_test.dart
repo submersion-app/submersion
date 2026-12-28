@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/features/lake_map/domain/terrain/sea/sea_grid.dart';
+import 'package:submersion/features/lake_map/domain/terrain/tile_geometry.dart';
 
 import 'sea_fixtures.dart';
 
@@ -65,5 +66,58 @@ void main() {
     );
     expect(g.insetMeters(10.0005, 20.0195), closeTo(111.32, 1));
     expect(g.insetMeters(9.99, 20.0195), lessThan(0));
+  });
+
+  test('a grid knows how fine its cells are and the zoom that shows them', () {
+    // 0.001 degrees: 111 m north to south, 110 m east to west at 10 degrees.
+    final g = SeaGrid(
+      grid(south: 10, west: 20, depth: (_, _) => 1),
+      SeaGridKind.place,
+    );
+    expect(g.cellMeters, closeTo(0.001 * 111320 * cos(10.02 * pi / 180), 0.5));
+    expect(
+      g.shortSideMeters,
+      closeTo(0.04 * 111320 * cos(10.02 * pi / 180), 5),
+    );
+    expect(g.finestZoom, seaZoomForCells(g.cellMeters, 10.0195));
+    expect(g.level, 0);
+  });
+
+  test('finer cells need a finer zoom, and a mesh cell there is no '
+      'larger', () {
+    expect(seaZoomForCells(66.7, 0), 14);
+    expect(seaZoomForCells(66.7, 60), 13);
+    expect(seaZoomForCells(1.67, 0), 19);
+    for (final cell in [1.67, 3.0, 33.3, 50.0, 66.7]) {
+      for (final lat in [0.0, 45.0, 70.0]) {
+        final z = seaZoomForCells(cell, lat);
+        final mesh =
+            2 * kOrigin * cos(lat * pi / 180) / (1 << z) / kSeaMeshQuads;
+        expect(mesh, lessThanOrEqualTo(cell));
+        expect(mesh * 2, greaterThan(cell));
+      }
+    }
+    // Cells as wide as the world, or no size at all, still give a zoom.
+    expect(seaZoomForCells(1e9, 0), 0);
+    expect(seaZoomForCells(0, 0), greaterThan(20));
+    expect(seaZoomForCells(50, 90), 0);
+  });
+
+  test('a patch ranks above the own square, a finer patch above a '
+      'coarser', () {
+    SeaGrid of(SeaGridKind kind, [int level = 0]) => SeaGrid(
+      grid(south: 10, west: 20, depth: (_, _) => 1),
+      kind,
+      level: level,
+    );
+    final ranks = [
+      of(SeaGridKind.lattice).rank,
+      of(SeaGridKind.place).rank,
+      of(SeaGridKind.patch).rank,
+      of(SeaGridKind.patch, 1).rank,
+      of(SeaGridKind.patch, 2).rank,
+    ];
+    expect(ranks, [...ranks]..sort());
+    expect(ranks.toSet().length, 5);
   });
 }

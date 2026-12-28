@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/domain/terrain/tile_geometry.dart';
 
 /// What a depth grid is to a sea terrain. Where grids overlap, a later
 /// kind is preferred over an earlier one.
@@ -13,6 +14,26 @@ enum SeaGridKind {
   /// The place's own square: the grid that decides whether the place has
   /// terrain at all, and the one a view opens on.
   place,
+
+  /// A sharper grid around the place itself, loaded once the camera is
+  /// close. A narrower one has a higher [SeaGrid.level].
+  patch,
+}
+
+/// Quads along the edge of a tile's mesh, as the level-of-detail selector
+/// builds it.
+const int kSeaMeshQuads = 64;
+
+/// The coarsest zoom at which a cell of a tile's mesh is no larger on the
+/// ground than [cellMeters], at [latitude]: finer tiles than that would
+/// show nothing a grid of such cells does not already give.
+int seaZoomForCells(double cellMeters, double latitude) {
+  const finest = 30;
+  if (cellMeters <= 0) return finest;
+  final ground = 2 * kOrigin * math.cos(latitude * math.pi / 180);
+  final tiles = ground / (kSeaMeshQuads * cellMeters);
+  if (tiles <= 1) return 0;
+  return (math.log(tiles) / math.ln2).ceil().clamp(0, finest);
 }
 
 /// Metres to a degree of latitude, as the depth lattice counts them.
@@ -24,7 +45,7 @@ const double kMetersPerDegree = 111320;
 /// Depths are metres below the water surface, negative above it, NaN where
 /// the source measured nothing.
 class SeaGrid {
-  SeaGrid(BathymetryGrid grid, this.kind)
+  SeaGrid(BathymetryGrid grid, this.kind, {this.level = 0})
     : sourceId = grid.sourceId,
       rows = grid.rows,
       cols = grid.cols,
@@ -49,6 +70,13 @@ class SeaGrid {
 
   final SeaGridKind kind;
 
+  /// Tells grids of one [kind] apart where one is to win over the other: a
+  /// narrower patch has the higher level.
+  final int level;
+
+  /// Where grids overlap, one of a higher rank is preferred.
+  int get rank => kind.index * 8 + level;
+
   /// The bathymetry source the grid came from, for the credit.
   final String sourceId;
   final int rows;
@@ -61,6 +89,25 @@ class SeaGrid {
 
   /// The box the grid's cells cover.
   final LakeBbox footprint;
+
+  double get _middleLatitude => (footprint.south + footprint.north) / 2;
+
+  double get _metersPerDegreeEast =>
+      kMetersPerDegree * math.cos(_middleLatitude * math.pi / 180);
+
+  /// The smaller side of a cell on the ground, metres.
+  double get cellMeters =>
+      math.min(_cellLat * kMetersPerDegree, _cellLon * _metersPerDegreeEast);
+
+  /// The shorter side of [footprint] on the ground, metres.
+  double get shortSideMeters => math.min(
+    (footprint.north - footprint.south) * kMetersPerDegree,
+    (footprint.east - footprint.west) * _metersPerDegreeEast,
+  );
+
+  /// The finest zoom at which a tile cut from this grid shows more than
+  /// the one above it (see [seaZoomForCells]).
+  late final int finestZoom = seaZoomForCells(cellMeters, _middleLatitude);
 
   /// The depth at a point: between four measured cells it is interpolated,
   /// beside an unmeasured one it is the nearest cell's own value, which is
