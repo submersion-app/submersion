@@ -22,6 +22,7 @@ import 'package:submersion/features/universal_import/data/models/import_payload.
 import 'package:submersion/features/universal_import/data/services/import_site_location.dart';
 import 'package:submersion/features/universal_import/data/services/within_file_dive_duplicates.dart';
 import 'package:submersion/features/certification_agencies/domain/certification_catalog.dart';
+import 'package:submersion/features/certifications/domain/entities/currency_scope.dart';
 
 /// Result of duplicate checking across all entity types in an import payload.
 class ImportDuplicateResult {
@@ -174,7 +175,11 @@ class ImportDuplicateChecker {
       entityMatches,
       ImportEntityType.diveTypes,
       payload,
-      (items) => _checkDiveTypeDuplicates(items, existingDiveTypes),
+      (items) => _checkDiveTypeDuplicates(
+        items,
+        existingDiveTypes,
+        _diveTypesCountedByRules(payload),
+      ),
     );
 
     final dives = payload.entitiesOf(ImportEntityType.dives);
@@ -692,9 +697,23 @@ class ImportDuplicateChecker {
 
   // ======================== Dive Type Matching ========================
 
+  /// The dive type ids the certification currency rows of a Submersion
+  /// backup in [payload] name.
+  static Set<String> _diveTypesCountedByRules(ImportPayload payload) => {
+    for (final key in const [
+      ImportPayload.currencyRulesKey,
+      ImportPayload.currencyPrefsKey,
+    ])
+      if (payload.metadata[key] case final List<dynamic> rows)
+        for (final row in rows)
+          if (row case {'countedDiveTypeIds': final String types})
+            ...CurrencyScopeCodec.decodeStrings(types),
+  };
+
   _EntityCheckResult _checkDiveTypeDuplicates(
     List<Map<String, dynamic>> importedTypes,
     List<DiveTypeEntity> existingTypes,
+    Set<String> countedByRules,
   ) {
     final existingByName = <String, DiveTypeEntity>{};
     final existingById = <String, DiveTypeEntity>{};
@@ -720,8 +739,9 @@ class ImportDuplicateChecker {
       // Built-in types are stored with English names and shown translated, so
       // a name the diver reads in the app matches neither of the above (issue
       // #6232). The diver's own row on a built-in id keeps its own label, so
-      // it is not matched by a translation.
-      if (existing == null && name != null) {
+      // it is not matched by a translation. Nor is a type a currency rule of
+      // the file counts by id, since the rule is restored as written.
+      if (existing == null && name != null && !countedByRules.contains(id)) {
         final builtIn = existingById[builtInDiveTypeIdNamed(name)];
         if (builtIn != null && builtIn.isBuiltIn) existing = builtIn;
       }

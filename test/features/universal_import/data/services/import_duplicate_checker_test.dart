@@ -660,6 +660,39 @@ void main() {
       expect(result, isNull);
     });
 
+    test('match under a script that leaves no slug', () {
+      const name = '\u30ca\u30a4\u30c8';
+      const incoming = {'name': name, 'id': name};
+      expect(match(incoming, [type('night', 'Night')])?.existingId, 'night');
+      expect(
+        match(incoming, [type('night', 'Mondschein', isBuiltIn: false)]),
+        isNull,
+      );
+    });
+
+    test('stay new when a currency rule of the file counts the type', () {
+      ImportDuplicateResult check(String counted) => checkWith(
+        payload: ImportPayload(
+          entities: const {
+            ImportEntityType.diveTypes: [
+              {'name': 'Nachttauchen', 'id': 'nachttauchen'},
+            ],
+          },
+          metadata: {
+            ImportPayload.currencyRulesKey: [
+              {'id': 'r1', 'countedDiveTypeIds': counted},
+            ],
+          },
+        ),
+        diveTypes: [type('night', 'Night')],
+      );
+      expect(
+        check('["nachttauchen"]').duplicates[ImportEntityType.diveTypes],
+        anyOf(isNull, isEmpty),
+      );
+      expect(check('["wreck"]').duplicates[ImportEntityType.diveTypes], {0});
+    });
+
     test('stay new when the name only resembles a translation', () {
       final result = match(
         {'name': 'Nachttauchgang', 'id': 'nachttauchgang'},

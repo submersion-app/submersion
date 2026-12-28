@@ -312,22 +312,28 @@ class DivingLogReferenceMapper {
     return out;
   }
 
-  /// The slug dive type [id] resolves to, or null when it reaches nothing
+  /// The key dive type [id] resolves to, its slug if it has one, or null when it reaches nothing
   /// importable.
   ///
   /// One predicate for the entity, the ref and the count. Two of those
   /// agreeing and a third testing something close but different is how a
   /// reference goes missing without anything reporting it: a name can be
-  /// non-blank and still slugify to nothing, since `generateSlug` strips
-  /// every character outside `[a-z0-9 -]`.
+  /// non-blank and still slugify to nothing readable, since `generateSlug`
+  /// strips every character outside `[a-z0-9 -]`.
   static String? _diveTypeSlug(DivingLogLogbook book, int id) {
     final name = book.diveTypesById[id]?.name?.trim();
     if (name == null || name.isEmpty) return null;
     final slug = DiveTypeEntity.generateSlug(name);
+    if (_slugCharacter.hasMatch(slug)) return slug;
     // A name in a script the slug keeps nothing of can still be one the app
-    // shows a built-in type under (#6232).
-    return slug.isEmpty ? builtInDiveTypeIdNamed(name) : slug;
+    // shows a built-in type under (#6232). It is keyed by the name itself:
+    // the duplicate check, which knows the diver's own types, links it.
+    return builtInDiveTypeIdNamed(name) == null ? null : name.toLowerCase();
   }
+
+  /// Two words in such a script leave only the underscore between them, which
+  /// says nothing about the type.
+  static final _slugCharacter = RegExp('[a-z0-9]');
 
   /// The `diveTypeIds` for [dive]: slugs, matching [diveTypes].
   static List<String> diveTypeIdsFor(

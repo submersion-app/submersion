@@ -1,8 +1,12 @@
+import 'dart:ui';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
+import 'package:submersion/features/dive_types/presentation/dive_type_display.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_raw_types.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_reference_mapper.dart';
 import 'package:submersion/features/universal_import/data/services/import_site_location.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 
 DivingLogLogbook logbook({
   Map<int, DivingLogRawBuddy> buddies = const {},
@@ -477,10 +481,39 @@ void main() {
           const DivingLogRawDive(id: 1, diveTypeIds: [1]),
         ],
       );
-      expect(DivingLogReferenceMapper.diveTypes(book).keys, ['night']);
-      expect(DivingLogReferenceMapper.diveTypeIdsFor(book, book.dives.single), [
-        'night',
+      expect(DivingLogReferenceMapper.diveTypes(book).keys, [
+        '\u30ca\u30a4\u30c8',
       ]);
+      expect(DivingLogReferenceMapper.diveTypeIdsFor(book, book.dives.single), [
+        '\u30ca\u30a4\u30c8',
+      ]);
+    });
+
+    test('two-word names in such a script stay two types (#6232)', () {
+      final l10n = lookupAppLocalizations(const Locale('ar'));
+      final names = [
+        builtInDiveTypeName(l10n, 'boat')!,
+        builtInDiveTypeName(l10n, 'shore')!,
+      ];
+      expect(names, everyElement(contains(' ')));
+      final book = logbook(
+        diveTypes: {
+          1: DivingLogRawDiveType(id: 1, name: names[0]),
+          2: DivingLogRawDiveType(id: 2, name: names[1]),
+          3: DivingLogRawDiveType(id: 3, name: '! ?'),
+        },
+        dives: [
+          const DivingLogRawDive(id: 1, diveTypeIds: [1, 2, 3]),
+        ],
+      );
+      final types = DivingLogReferenceMapper.diveTypes(book);
+      expect(types.values.map((t) => t['name']), names);
+      final dive = book.dives.single;
+      expect(
+        DivingLogReferenceMapper.diveTypeIdsFor(book, dive),
+        types.keys.toList(),
+      );
+      expect(DivingLogReferenceMapper.unresolvedDiveTypeCount(book, dive), 1);
     });
 
     test('counts a dive type whose name yields no slug as unresolved', () {
