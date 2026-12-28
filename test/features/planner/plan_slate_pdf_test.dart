@@ -722,6 +722,34 @@ void main() {
     expect(pscr[l.plannerCanvas_pscr_ratio], '125');
   });
 
+  test('both slates print the hypercapnia rate used for bailout', () async {
+    final labels = planSlateLabels(AppLocalizationsEn());
+    const units = UnitFormatter(AppSettings());
+    final base = _plan(
+      mode: domain.PlanMode.ccr,
+    ).copyWith(sacStressed: 46.5, hypercapniaMinutes: 2);
+    for (final (requested, expected) in [(40.0, '46.5'), (55.0, '55.0')]) {
+      final plan = base.copyWith(hypercapniaAmv: requested);
+      final settings = planSlateSettings(
+        plan,
+        const PlanEngineConfig().resolvedFor(plan),
+        units,
+        labels,
+      );
+      for (final format in PlanSlatePdfFormat.values) {
+        final text = pdfVisibleText(
+          await _build(
+            plan,
+            settings: settings,
+            labels: labels,
+            format: format,
+          ),
+        );
+        expect(text, contains('Hypercapnia RMV $expected L/min'));
+      }
+    }
+  });
+
   test(
     'CCR slate uses effective phases and normalized ascent switches in both formats',
     () async {

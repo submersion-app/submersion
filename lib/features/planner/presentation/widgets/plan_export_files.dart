@@ -368,7 +368,7 @@ List<PlanSlateSetting> planSlateSettings(
     ] else if (hypercapniaSeconds > 0) ...[
       PlanSlateSetting(
         setting('hypercapniaRmv', 'Hypercapnia RMV'),
-        units.formatRmv(config.hypercapniaAmvFor(plan)!),
+        units.formatRmv(config.bailoutHypercapniaAmvFor(plan)),
       ),
       PlanSlateSetting(
         "${setting('hypercapnia', 'Hypercapnia')} - ${setting('duration', 'Duration')}",
