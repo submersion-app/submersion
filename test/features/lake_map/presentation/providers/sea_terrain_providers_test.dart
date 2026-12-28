@@ -57,10 +57,17 @@ void main() {
     expect(gridReads, isEmpty);
   });
 
-  test('the flag is off unless the build turns it on, and needs the lake '
-      'renderer', () {
-    expect(seaTerrainFlag, isFalse);
-    expect(container(const []).read(seaTerrainOfferedProvider), isFalse);
+  test('the flag is on unless the build turns it off, and needs the lake '
+      'map and a device that can draw it', () {
+    expect(seaTerrainFlag, isTrue);
+    bool offered({bool lakeMap = true, bool canDraw = true}) => container([
+      lakeMapOfferedProvider.overrideWithValue(lakeMap),
+      lakeRendererAvailableProvider.overrideWithValue(canDraw),
+    ]).read(seaTerrainOfferedProvider);
+    expect(offered(), isTrue);
+    expect(offered(lakeMap: false), isFalse);
+    // Known before any view was tried: no view starts only to fail.
+    expect(offered(canDraw: false), isFalse);
   });
 
   test('a place whose own square has data is a sea ground', () async {
