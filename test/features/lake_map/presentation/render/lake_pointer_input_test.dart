@@ -10,6 +10,7 @@ import 'package:vector_math/vector_math.dart' as vm;
 import 'package:submersion/features/lake_map/presentation/render/lake_camera_controller.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_marker_layer.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_pointer_input.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_spot_input.dart';
 
 void main() {
   const centre = Offset(400, 300);
@@ -88,6 +89,36 @@ void main() {
     await b.up();
     expect(camera.rotating, isFalse);
     await a.up();
+  });
+
+  testWidgets('the tap input below leaves the turn and the pinch focus', (
+    tester,
+  ) async {
+    final camera = LakeCameraController(position: vm.Vector3(0, 100, 0));
+    Node(name: 'camera').addComponent(camera);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LakePointerInput(
+          camera: camera,
+          // As LakeTerrainView builds it.
+          child: LakeSpotInput(
+            onPress: (_) {},
+            onTap: () {},
+            onHover: (_) {},
+            child: const SizedBox.expand(),
+          ),
+        ),
+      ),
+    );
+    final a = await tester.startGesture(centre - const Offset(100, 0));
+    final b = await tester.startGesture(centre + const Offset(100, 0));
+    expect(camera.zoomFocus, centre);
+    for (var d = 10; d <= 60; d += 10) {
+      await b.moveTo(centre + Offset.fromDirection(d * math.pi / 180, 100));
+    }
+    expect(camera.rotating, isTrue);
+    await a.up();
+    await b.up();
   });
 
   group('over a dive site marker', () {

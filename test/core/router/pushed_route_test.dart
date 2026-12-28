@@ -43,6 +43,53 @@ void main() {
     return router;
   }
 
+  testWidgets('only a page opened over the shell without the router is above '
+      'it', (tester) async {
+    final shell = GlobalKey<NavigatorState>();
+    final inside = <String, bool>{};
+    Widget page(String name) => Builder(
+      builder: (context) {
+        inside[name] = isAboveShell(context);
+        return Text(name);
+      },
+    );
+    final root = GlobalKey<NavigatorState>();
+    final router = GoRouter(
+      navigatorKey: root,
+      initialLocation: '/list',
+      routes: [
+        ShellRoute(
+          navigatorKey: shell,
+          builder: (_, _, child) => Scaffold(body: child),
+          routes: [GoRoute(path: '/list', builder: (_, _) => page('list'))],
+        ),
+        GoRoute(path: '/align', builder: (_, _) => page('align')),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    unawaited(
+      shell.currentState!.push(
+        MaterialPageRoute<void>(builder: (_) => page('in the shell')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    unawaited(router.push('/align'));
+    await tester.pumpAndSettle();
+    unawaited(
+      root.currentState!.push(
+        MaterialPageRoute<void>(builder: (_) => page('over it')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(inside, {
+      'list': false,
+      'in the shell': false,
+      'align': false,
+      'over it': true,
+    });
+  });
+
   group('isPushedRoute', () {
     testWidgets('a root page is not pushed', (tester) async {
       bool? pushed;

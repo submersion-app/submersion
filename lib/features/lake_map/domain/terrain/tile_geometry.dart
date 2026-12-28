@@ -81,6 +81,15 @@ class LocalFrame {
   (double, double) toLocal(double lon, double lat) =>
       ((lonToMercX(lon) - mercX0) * scale, (latToMercY(lat) - mercY0) * scale);
 
+  /// The WGS84 longitude and latitude of a local point: [toLocal] reversed.
+  (double, double) toGeo(double x, double z) {
+    final mx = x / scale + mercX0, my = z / scale + mercY0;
+    return (
+      mx * 180 / kOrigin,
+      math.atan(math.exp(my * math.pi / kOrigin)) * 360 / math.pi - 90,
+    );
+  }
+
   /// Local (x, z) of a tile's centre.
   (double, double) tileCenter(TileId t) {
     final (x, z) = tileNorthWest(t);
