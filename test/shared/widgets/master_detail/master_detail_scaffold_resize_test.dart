@@ -2,11 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/master_detail/master_detail_scaffold.dart';
+import 'package:submersion/shared/widgets/master_detail/master_pane_width_provider.dart';
 
-/// Builds a [MasterDetailScaffold] at desktop width with a single item.
-Widget _app() {
+/// Builds a [MasterDetailScaffold] at desktop width with a single item. With
+/// [prefs] the list width is stored there, as in the app; a new [key] builds
+/// it from scratch, as a restart does.
+Widget _app({SharedPreferences? prefs, Key? key}) {
   final router = GoRouter(
     initialLocation: '/test',
     routes: [
@@ -24,6 +28,13 @@ Widget _app() {
   );
 
   return ProviderScope(
+    key: key,
+    overrides: [
+      if (prefs != null)
+        masterPaneWidthProvider.overrideWith(
+          (ref) => MasterPaneWidthNotifier(prefs),
+        ),
+    ],
     child: MaterialApp.router(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
@@ -80,8 +91,8 @@ double _masterPaneWidth(WidgetTester tester) {
 
 /// Sets a real 1200x800 desktop viewport (not just a MediaQuery override) so
 /// the master pane's LayoutBuilder sees the width this test expects.
-void _setDesktopViewport(WidgetTester tester) {
-  tester.view.physicalSize = const Size(1200, 800);
+void _setDesktopViewport(WidgetTester tester, {double width = 1200}) {
+  tester.view.physicalSize = Size(width, 800);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
@@ -102,7 +113,7 @@ void main() {
         find.byKey(const Key('master-detail-resize-handle')),
         const Offset(80, 0),
       );
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       // tester.drag() can split the movement into several update events with
       // touch-slop compensation that isn't pixel-exact, so allow a small
@@ -123,7 +134,7 @@ void main() {
         find.byKey(const Key('master-detail-resize-handle')),
         const Offset(-80, 0),
       );
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       expect(_masterPaneWidth(tester), closeTo(initialWidth - 80, 5));
     });
@@ -139,7 +150,7 @@ void main() {
         find.byKey(const Key('master-detail-resize-handle')),
         const Offset(-1000, 0),
       );
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       expect(_masterPaneWidth(tester), 280);
     });
@@ -155,7 +166,7 @@ void main() {
         find.byKey(const Key('master-detail-resize-handle')),
         const Offset(1000, 0),
       );
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       // Window is 1200 wide; max is min(700, 1200 - 400) = 700.
       expect(_masterPaneWidth(tester), 700);
@@ -173,7 +184,7 @@ void main() {
           find.byKey(const Key('master-detail-resize-handle')),
           const Offset(80, 0),
         );
-        await tester.pump();
+        await tester.pumpAndSettle();
         final resizedWidth = _masterPaneWidth(tester);
         expect(resizedWidth, isNot(kMasterPaneWidth));
 
@@ -184,5 +195,107 @@ void main() {
         expect(_masterPaneWidth(tester), resizedWidth);
       },
     );
+  });
+
+  group('MasterDetailScaffold remembered width', () {
+    final handle = find.byKey(const Key('master-detail-resize-handle'));
+
+    Future<SharedPreferences> storedWidth(double? width) {
+      SharedPreferences.setMockInitialValues({kMasterPaneWidthKey: ?width});
+      addTearDown(() => SharedPreferences.setMockInitialValues({}));
+      return SharedPreferences.getInstance();
+    }
+
+    testWidgets('a dragged width is there after a restart', (tester) async {
+      _setDesktopViewport(tester);
+      final prefs = await storedWidth(null);
+      await tester.pumpWidget(_app(prefs: prefs, key: UniqueKey()));
+      await tester.pumpAndSettle();
+
+      await tester.drag(handle, const Offset(120, 0));
+      await tester.pumpAndSettle();
+      final dragged = _masterPaneWidth(tester);
+      expect(dragged, greaterThan(kMasterPaneWidth));
+
+      await tester.pumpWidget(_app(prefs: prefs, key: UniqueKey()));
+      await tester.pumpAndSettle();
+
+      expect(_masterPaneWidth(tester), dragged);
+    });
+
+    testWidgets('is stored when the drag ends, not while it moves', (
+      tester,
+    ) async {
+      _setDesktopViewport(tester);
+      final prefs = await storedWidth(null);
+      await tester.pumpWidget(_app(prefs: prefs));
+      await tester.pumpAndSettle();
+
+      final gesture = await tester.startGesture(tester.getCenter(handle));
+      await gesture.moveBy(const Offset(40, 0));
+      await gesture.moveBy(const Offset(40, 0));
+      await tester.pump();
+      expect(_masterPaneWidth(tester), greaterThan(kMasterPaneWidth));
+      expect(prefs.get(kMasterPaneWidthKey), isNull);
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(prefs.get(kMasterPaneWidthKey), _masterPaneWidth(tester));
+    });
+
+    testWidgets('survives a window too small for it', (tester) async {
+      _setDesktopViewport(tester);
+      final prefs = await storedWidth(700);
+      await tester.pumpWidget(_app(prefs: prefs));
+      await tester.pumpAndSettle();
+      expect(_masterPaneWidth(tester), 700);
+
+      tester.view.physicalSize = const Size(1100, 800);
+      await tester.pumpAndSettle();
+      // 1100 less the detail pane's 400 and the divider's 8.
+      expect(_masterPaneWidth(tester), 692);
+
+      // Pulling at a divider that is already as far as it goes.
+      await tester.drag(handle, const Offset(60, 0));
+      await tester.pumpAndSettle();
+      expect(_masterPaneWidth(tester), 692);
+
+      tester.view.physicalSize = const Size(1200, 800);
+      await tester.pumpAndSettle();
+      expect(_masterPaneWidth(tester), 700);
+      expect(prefs.get(kMasterPaneWidthKey), 700);
+    });
+
+    testWidgets('a drag in a small window starts from the width shown', (
+      tester,
+    ) async {
+      _setDesktopViewport(tester, width: 1100);
+      final prefs = await storedWidth(700);
+      await tester.pumpWidget(_app(prefs: prefs));
+      await tester.pumpAndSettle();
+      expect(_masterPaneWidth(tester), 692);
+
+      await tester.drag(handle, const Offset(-80, 0));
+      await tester.pumpAndSettle();
+
+      expect(_masterPaneWidth(tester), closeTo(612, 5));
+      expect(prefs.get(kMasterPaneWidthKey), _masterPaneWidth(tester));
+    });
+
+    testWidgets('a double click puts the default back', (tester) async {
+      _setDesktopViewport(tester);
+      final prefs = await storedWidth(600);
+      await tester.pumpWidget(_app(prefs: prefs));
+      await tester.pumpAndSettle();
+      expect(_masterPaneWidth(tester), 600);
+
+      await tester.tap(handle);
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tap(handle);
+      await tester.pumpAndSettle();
+
+      expect(_masterPaneWidth(tester), kMasterPaneWidth);
+      expect(prefs.containsKey(kMasterPaneWidthKey), isFalse);
+    });
   });
 }

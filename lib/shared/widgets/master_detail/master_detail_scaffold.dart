@@ -1,7 +1,7 @@
+import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/legacy.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/app/app_exit_guard.dart';
@@ -13,21 +13,12 @@ import 'package:submersion/shared/widgets/master_detail/detail_scroll_retainer.d
 import 'package:submersion/shared/widgets/master_detail/master_detail_form_scope.dart';
 import 'package:submersion/shared/widgets/master_detail/master_detail_route_scope.dart';
 import 'package:submersion/shared/widgets/master_detail/master_detail_summary_scope.dart';
+import 'package:submersion/shared/widgets/master_detail/master_pane_width_provider.dart';
 import 'package:submersion/shared/widgets/master_detail/remembered_selection.dart';
 import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
 
-/// Width of the master (list) pane in a split view.
-///
-/// Exposed because it is the app's list-card width: anything rendering the
-/// same list rows outside a split view (the dashboard's recent dives, for
-/// one) has to match it or the same card appears at two different widths.
-const double kMasterPaneWidth = 440;
-
-/// Minimum width the master pane can be resized to.
-const double _kMasterPaneMinWidth = 280;
-
-/// Maximum width the master pane can be resized to.
-const double _kMasterPaneMaxWidth = 700;
+export 'package:submersion/shared/widgets/master_detail/master_pane_width_provider.dart'
+    show kMasterPaneWidth, masterPaneWidthProvider, MasterPaneWidthNotifier;
 
 /// Width of the space reserved for the detail pane, subtracted from the
 /// available width when computing the resize maximum so the detail pane
@@ -44,13 +35,6 @@ abstract interface class MasterDetailCreateFab implements Widget {
   /// This button, calling [onPressed] when pressed.
   Widget withOnPressed(VoidCallback onPressed);
 }
-
-/// Master pane width, user-resizable via the divider and shared across every
-/// [MasterDetailScaffold] instance for the lifetime of the app session (not
-/// persisted to disk, so it resets on restart).
-final masterPaneWidthProvider = StateProvider<double>(
-  (ref) => kMasterPaneWidth,
-);
 
 /// Mode for the detail pane in master-detail layout.
 enum DetailPaneMode {
@@ -493,10 +477,10 @@ class _MasterDetailScaffoldState extends ConsumerState<MasterDetailScaffold> {
               (constraints.maxWidth -
                       _kDetailPaneReservedWidth -
                       _kResizeHandleWidth)
-                  .clamp(_kMasterPaneMinWidth, _kMasterPaneMaxWidth);
+                  .clamp(kMasterPaneMinWidth, kMasterPaneMaxWidth);
           final width = ref
               .watch(masterPaneWidthProvider)
-              .clamp(_kMasterPaneMinWidth, maxWidth);
+              .clamp(kMasterPaneMinWidth, maxWidth);
 
           return Row(
             children: [
@@ -541,12 +525,21 @@ class _MasterDetailScaffoldState extends ConsumerState<MasterDetailScaffold> {
               // Draggable divider
               _ResizeHandle(
                 onDrag: (delta) {
-                  final notifier = ref.read(masterPaneWidthProvider.notifier);
-                  notifier.state = (notifier.state + delta).clamp(
-                    _kMasterPaneMinWidth,
+                  // From the width on screen, not the wanted one, which may
+                  // be wider than this window has room for. A drag that
+                  // cannot move the divider leaves the wanted width alone.
+                  final shown = ref
+                      .read(masterPaneWidthProvider)
+                      .clamp(kMasterPaneMinWidth, maxWidth);
+                  final next = (shown + delta).clamp(
+                    kMasterPaneMinWidth,
                     maxWidth,
                   );
+                  if (next == shown) return;
+                  ref.read(masterPaneWidthProvider.notifier).resize(next);
                 },
+                onDragEnd: ref.read(masterPaneWidthProvider.notifier).save,
+                onReset: ref.read(masterPaneWidthProvider.notifier).reset,
               ),
               // Detail pane (or map view)
               Expanded(
@@ -600,11 +593,18 @@ class _MasterDetailScaffoldState extends ConsumerState<MasterDetailScaffold> {
   }
 }
 
-/// Draggable divider between the master and detail panes.
+/// Draggable divider between the master and detail panes. A double click
+/// puts the default width back.
 class _ResizeHandle extends StatelessWidget {
   final ValueChanged<double> onDrag;
+  final VoidCallback onDragEnd;
+  final VoidCallback onReset;
 
-  const _ResizeHandle({required this.onDrag});
+  const _ResizeHandle({
+    required this.onDrag,
+    required this.onDragEnd,
+    required this.onReset,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -615,7 +615,12 @@ class _ResizeHandle extends StatelessWidget {
         child: GestureDetector(
           key: const Key('master-detail-resize-handle'),
           behavior: HitTestBehavior.opaque,
+          // The double click makes the drag wait for its slop; counting from
+          // the press keeps the divider under the pointer all the same.
+          dragStartBehavior: DragStartBehavior.down,
           onHorizontalDragUpdate: (details) => onDrag(details.delta.dx),
+          onHorizontalDragEnd: (_) => onDragEnd(),
+          onDoubleTap: onReset,
           child: const SizedBox(
             width: _kResizeHandleWidth,
             child: Center(child: VerticalDivider(width: 1, thickness: 1)),

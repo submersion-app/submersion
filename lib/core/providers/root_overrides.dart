@@ -16,6 +16,7 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/features/settings/presentation/providers/viewer_fullscreen_mode_provider.dart';
 import 'package:submersion/shared/services/incoming_share.dart';
 import 'package:submersion/shared/services/navigation_ready_gate.dart';
+import 'package:submersion/shared/widgets/master_detail/master_pane_width_provider.dart';
 import 'package:submersion/features/species_id/data/services/original_scan_record.dart';
 import 'package:submersion/features/species_id/presentation/providers/box_limit_provider.dart';
 import 'package:submersion/features/species_id/presentation/providers/label_providers.dart';
@@ -117,6 +118,11 @@ List<dynamic> rootProviderOverrides({
     // scans; here it gains persistence (issue #3361).
     autoConnectKnownComputersProvider.overrideWith(
       (ref) => AutoConnectKnownComputersNotifier(prefs),
+    ),
+    // Unstored by default so a split view in a container without prefs still
+    // builds; here the dragged list width survives a restart (issue #6241).
+    masterPaneWidthProvider.overrideWith(
+      (ref) => MasterPaneWidthNotifier(prefs),
     ),
   ];
 }
