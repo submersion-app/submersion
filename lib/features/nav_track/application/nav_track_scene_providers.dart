@@ -2,9 +2,12 @@ import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/bathymetry/application/bathymetry_providers.dart';
 import 'package:submersion/features/bathymetry/data/bathymetry_repository.dart';
+import 'package:submersion/features/bathymetry/data/terrain_imagery_service.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
+import 'package:submersion/features/bathymetry/presentation/terrain_imagery_providers.dart';
 import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
 import 'package:submersion/features/dive_3d/application/spatial_providers.dart';
+import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_data_retention.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/nav_track/domain/nav_track_path_adapter.dart';
@@ -56,6 +59,25 @@ final navTrackSceneProvider = FutureProvider.autoDispose
       );
       final depthUnit = ref.watch(settingsProvider.select((s) => s.depthUnit));
 
+      // Imagery drape, as in the dive scene: depth colors render while the
+      // mosaic loads and the scene rebuilds when it lands.
+      TerrainImagery? imagery;
+      if (appearance.surfaceMode != SeascapeSurfaceMode.depth &&
+          grid != null &&
+          anchor != null) {
+        final mapStyle = ref.watch(settingsProvider.select((s) => s.mapStyle));
+        final cell = BathymetryRepository.quantize(anchor);
+        imagery = ref
+            .watch(
+              terrainImageryProvider((
+                lat: cell.lat,
+                lon: cell.lon,
+                style: mapStyle,
+              )),
+            )
+            .valueOrNull;
+      }
+
       // Routes can run to kMaxNavTrackPointCount samples, so this goes
       // through the same off-isolate threshold as the dive scene.
       final built = await buildSpatialScene((
@@ -67,7 +89,7 @@ final navTrackSceneProvider = FutureProvider.autoDispose
         appearance: appearance,
         displayUnitInMeters: depthUnit == DepthUnit.feet ? 0.3048 : 1.0,
         depthSymbol: depthUnit.symbol,
-        imageryFrame: null,
+        imageryFrame: imagery?.frame,
       ));
 
       return SpatialSceneResult(
@@ -77,6 +99,7 @@ final navTrackSceneProvider = FutureProvider.autoDispose
         axisInputs: built.frame,
         grid: grid,
         contourLabels: built.contourLabels,
+        imagery: imagery,
         pathProvenance: path.provenance,
         pathSourceLabel: path.sourceLabel,
       );
