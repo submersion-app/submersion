@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:clock/clock.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,27 +13,6 @@ const SeaCell place = (lat: 10.02, lon: 20.02);
 const wide = SeaPatchStage(spanMeters: 6000, maxCells: 120);
 const mid = SeaPatchStage(spanMeters: 4000, maxCells: 120);
 const fine = SeaPatchStage(spanMeters: 1000, maxCells: 600);
-
-/// A patch loader whose answers a test gives by hand.
-class FakePatches {
-  final asked = <SeaPatchStage>[];
-  final askedAt = <DateTime>[];
-  final _open = <SeaPatchStage, Completer<SeaSquareAnswer>>{};
-
-  int get inFlight => _open.length;
-
-  Future<SeaSquareAnswer> load(SeaPatchStage stage) {
-    asked.add(stage);
-    askedAt.add(clock.now());
-    return (_open[stage] = Completer()).future;
-  }
-
-  void answer(SeaPatchStage stage, SeaSquareAnswer answer) =>
-      _open.remove(stage)!.complete(answer);
-
-  void fail(SeaPatchStage stage) =>
-      _open.remove(stage)!.completeError(StateError('x'));
-}
 
 /// The own square: cells of 0.001 degrees, about 110 m.
 final own = SeaGrid(

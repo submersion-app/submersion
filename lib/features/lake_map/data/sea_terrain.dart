@@ -5,12 +5,16 @@ import 'package:latlong2/latlong.dart';
 
 import 'package:submersion/features/bathymetry/data/bathymetry_repository.dart';
 import 'package:submersion/features/bathymetry/data/bathymetry_resolver.dart';
+import 'package:submersion/features/bathymetry/data/sources/noaa_dem_source.dart';
+import 'package:submersion/features/bathymetry/data/sources/swissbathy3d_source.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
+import 'package:submersion/features/bathymetry/domain/bathymetry_lod.dart';
 import 'package:submersion/features/bathymetry/domain/depth_lattice.dart';
 import 'package:submersion/features/bathymetry/domain/map_depth_square.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/terrain/sea/sea_grid.dart';
+import 'package:submersion/features/lake_map/domain/terrain/sea/sea_patches.dart';
 import 'package:submersion/features/lake_map/domain/terrain/sea/sea_squares.dart';
 import 'package:submersion/features/lake_map/domain/terrain/sea/sea_terrain_tiles.dart';
 import 'package:submersion/features/lake_map/domain/terrain/terrain_world.dart';
@@ -38,22 +42,80 @@ int seaRootZoomAt(double latitude) {
 
 const int _coarsestRootZoom = 8;
 
+/// How far below its roots a sea terrain can be drawn: as fine as a pack
+/// lake's finest virtual level (a mesh cell of 1.6 to 3.3 m), which is
+/// about what the sharpest sources resolve.
+const int kSeaDetailLevels = 5;
+
+/// The bathymetry sources whose data is finer than a base square's cells,
+/// so that a patch around a place shows more than the square does: the
+/// NOAA coastal DEM and swissBATHY3D. No other source gains from one.
+const Set<String> kSeaSharperSources = {
+  NoaaDemSource.sourceId,
+  SwissBathy3dSource.sourceId,
+};
+
+/// The patches a place can have, widest first: the seascape's stages, so
+/// both views read the same cache rows.
+List<SeaPatchStage> seaPatchStages() => [
+  for (final stage in BathymetryLodStage.values)
+    if (stage != BathymetryLodStage.overview)
+      SeaPatchStage(spanMeters: stage.spanMeters, maxCells: stage.maxGridDim),
+];
+
+/// Asks for the grid of [stage] around [place].
+typedef SeaPatchSource =
+    Future<SeaSquareAnswer> Function(GeoPoint place, SeaPatchStage stage);
+
+/// A [SeaPatchSource] over the bathymetry repository's two calls, the ones
+/// the seascape's patches use: the grid at the place's exact coordinate
+/// for the stage's span and cell cap, and whether the cache then holds a
+/// row for it.
+///
+/// Nothing is remembered here. A view asks for a stage once unless the
+/// request fails outright (see `SeaPatches`), and the seascape, too,
+/// resolves a provisional patch again each time it comes into use.
+SeaPatchSource seaPatchLoader({
+  required Future<BathymetryGrid?> Function(
+    GeoPoint center,
+    double spanMeters, {
+    int? maxDim,
+  })
+  getGridForSpan,
+  required Future<bool> Function(GeoPoint center, {double? spanMeters})
+  hasCachedAnswer,
+}) => (place, stage) async {
+  final grid = await getGridForSpan(
+    place,
+    stage.spanMeters,
+    maxDim: stage.maxCells,
+  );
+  return SeaSquareAnswer(
+    grid,
+    settled: await hasCachedAnswer(place, spanMeters: stage.spanMeters),
+  );
+};
+
 /// The terrain of a place at sea, or in a lake outside the lake pack: the
 /// depth grid of the place's own 8 km square, which a view opens on, and
 /// the squares of the map's depth lattice around where its camera then
 /// looks. Depth is measured from the water surface the grids use, so the
 /// water level is 0.
 ///
-/// [load] asks for a square's grid; build it with [seaSquareLoader], once
-/// for the session.
+/// Close to the place it also draws the sharper patches the seascape
+/// loads, where the own square comes from one of [kSeaSharperSources].
 ///
-/// The finest zoom is one below the roots unless [maxZoom] says otherwise:
-/// there a mesh cell (52 m at most) is finer than a base square's 67 m
-/// cells, so nothing finer would show more.
+/// [load] asks for a square's grid and [loadPatch] for a patch; build them
+/// with [seaSquareLoader] and [seaPatchLoader], once for the session.
+///
+/// The zoom range ends [kSeaDetailLevels] below the roots, but a tile is
+/// split only where a grid has cells finer than its mesh (see
+/// `SeaTerrainTiles.finerThan`): one level over a base square, further
+/// only inside a patch.
 TerrainWorld seaTerrainOf(
   GeoPoint place, {
   required SeaSquareLoader load,
-  int? maxZoom,
+  required SeaPatchSource loadPatch,
 }) {
   final cell = BathymetryRepository.quantize(place);
   final centre = BathymetryRepository.cellPoint(cell);
@@ -68,14 +130,18 @@ TerrainWorld seaTerrainOf(
     north: centre.latitude + halfLat,
   );
   return TerrainWorld(
-    id: 'sea:${cell.lat.toStringAsFixed(5)},${cell.lon.toStringAsFixed(5)}',
+    // The place, not its cell: two sites in one cell share the square but
+    // each has patches of its own.
+    id:
+        'sea:${place.latitude.toStringAsFixed(5)},'
+        '${place.longitude.toStringAsFixed(5)}',
     // The cache key of the own square: it names the sources' selection
     // rules, so a release that resolves a place differently starts over.
     revision: BathymetryRepository.keyFor(centre),
     bounds: box,
     waterLevelM: 0,
     rootZoom: rootZoom,
-    maxZoom: maxZoom ?? rootZoom + 1,
+    maxZoom: rootZoom + kSeaDetailLevels,
     // A sea tile is cut from the grids at whatever zoom is asked for, so
     // there is nothing to gain from cutting one tile out of another.
     fineLevels: 0,
@@ -87,6 +153,10 @@ TerrainWorld seaTerrainOf(
       lattice: seaLatticeAround,
       settle: kDepthSettleDelay,
       maxInFlight: kDepthMaxInFlight,
+      place: (lat: place.latitude, lon: place.longitude),
+      patchStages: seaPatchStages(),
+      loadPatch: (stage) => loadPatch(place, stage),
+      sharperSources: kSeaSharperSources,
     ),
   );
 }

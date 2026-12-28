@@ -119,6 +119,9 @@ class SeaSquares {
   /// nearest the last looked-at point first.
   List<SeaGrid> get held => [for (final cell in _wanted) ?_held[cell]];
 
+  /// The place's own grid, while it is held.
+  SeaGrid? get ownGrid => _held[home];
+
   SeaHomeState get homeState {
     if (_held.containsKey(home)) return SeaHomeState.held;
     if (_dry.contains(home)) return SeaHomeState.dry;

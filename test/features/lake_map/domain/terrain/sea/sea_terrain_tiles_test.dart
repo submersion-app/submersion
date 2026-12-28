@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/domain/terrain/sea/sea_grid.dart';
+import 'package:submersion/features/lake_map/domain/terrain/sea/sea_patches.dart';
 import 'package:submersion/features/lake_map/domain/terrain/sea/sea_squares.dart';
 import 'package:submersion/features/lake_map/domain/terrain/sea/sea_terrain_tiles.dart';
 import 'package:submersion/features/lake_map/domain/terrain/terrarium_decoder.dart';
@@ -24,16 +26,47 @@ final id = tileOver(10.02, 20.02);
 /// A tile only [square] 0 reaches.
 final east = tileOver(10.01, 20.09);
 
-SeaTerrainTiles tiles(FakeSquares fake, {SeaLattice? lattice}) =>
-    SeaTerrainTiles(
-      home: home,
-      homeBox: homeBox,
-      rootZoom: 13,
-      load: fake.load,
-      lattice: lattice ?? (_, _) => [square(0)],
-      settle: const Duration(milliseconds: 250),
-      maxInFlight: 4,
+/// The place the patches lie around, inside the own square.
+const SeaCell patchPlace = (lat: 10.02, lon: 20.02);
+const fineStage = SeaPatchStage(spanMeters: 1000, maxCells: 600);
+const patchStages = [
+  SeaPatchStage(spanMeters: 6000, maxCells: 120),
+  SeaPatchStage(spanMeters: 4000, maxCells: 120),
+  fineStage,
+];
+
+Future<SeaSquareAnswer> noPatches(SeaPatchStage _) async => dry;
+
+SeaTerrainTiles tiles(
+  FakeSquares fake, {
+  SeaLattice? lattice,
+  FakePatches? patches,
+  Set<String> sharperSources = const {'test'},
+}) => SeaTerrainTiles(
+  home: home,
+  homeBox: homeBox,
+  rootZoom: 13,
+  load: fake.load,
+  lattice: lattice ?? (_, _) => [square(0)],
+  settle: const Duration(milliseconds: 250),
+  maxInFlight: 4,
+  place: patchPlace,
+  patchStages: patchStages,
+  loadPatch: patches?.load ?? noPatches,
+  sharperSources: sharperSources,
+);
+
+/// The diver steers, looks at the place from 300 m, and rests.
+void lookClose(SeaTerrainTiles source, FakeAsync async) {
+  for (var i = 0; i < 2; i++) {
+    source.lookAt(
+      latitude: patchPlace.lat,
+      longitude: patchPlace.lon,
+      rangeMeters: 300,
     );
+  }
+  async.elapse(const Duration(milliseconds: 250));
+}
 
 /// What a decode came to: a tile, null, or an error.
 class Outcome {
@@ -194,6 +227,10 @@ void main() {
       lattice: (_, _) => const [],
       settle: const Duration(milliseconds: 250),
       maxInFlight: 4,
+      place: patchPlace,
+      patchStages: const [],
+      loadPatch: noPatches,
+      sharperSources: const {},
     );
     await source.decode(id); // the own square has answered
     var done = 0;
@@ -236,6 +273,10 @@ void main() {
         lattice: (_, _) => [square(0)],
         settle: const Duration(milliseconds: 250),
         maxInFlight: 4,
+        place: patchPlace,
+        patchStages: const [],
+        loadPatch: noPatches,
+        sharperSources: const {},
       );
       int border() {
         final tile = decode(source, id, async).tile!;
@@ -329,6 +370,150 @@ void main() {
       fake.answerAll(async, cached);
       async.elapse(const Duration(minutes: 5));
       expect(async.pendingTimers, isEmpty);
+    });
+  });
+
+  group('sharper patches', () {
+    test('a tile is split only as far as a held grid has cells for it', () {
+      fakeAsync((async) {
+        final fake = FakeSquares();
+        final source = tiles(fake);
+        final above = TileId(12, id.x >> 1, id.y >> 1);
+        expect(source.finerThan(above), isFalse, reason: 'nothing held yet');
+        fake.answer(home, cached(home));
+        async.flushMicrotasks();
+        // The own grid's cells are 110 m: a zoom 13 mesh cell is finer.
+        final finest = SeaGrid(gridAt(home), SeaGridKind.place).finestZoom;
+        expect(finest, 13);
+        expect(source.finerThan(above), isTrue);
+        expect(source.finerThan(id), isFalse);
+        expect(source.finerThan(id.children.first), isFalse);
+        expect(source.finerThan(TileId(12, above.x + 30, above.y)), isFalse);
+        source.close();
+      });
+    });
+
+    test('a patch that arrives is reported, drawn and lets finer tiles '
+        'in', () {
+      fakeAsync((async) {
+        final fake = FakeSquares(), patches = FakePatches();
+        final source = tiles(fake, patches: patches);
+        var woken = 0;
+        source.onChanged = () => woken++;
+        fake.answer(home, cached(home));
+        async.flushMicrotasks();
+        source.takeChanged();
+        expect(woken, 1);
+        // Zoom 17: a tile 300 m wide, well inside the 1 km patch.
+        final close = tilesCovering(20.02, 10.02, 20.02, 10.02, 17).single;
+        double middle() {
+          final tile = decode(source, close, async).tile!;
+          final o = (65 * tile.size + 65) * 4;
+          return terrariumElevation(
+            tile.rgba[o],
+            tile.rgba[o + 1],
+            tile.rgba[o + 2],
+          );
+        }
+
+        expect(middle(), closeTo(-12, 0.01), reason: 'the own square');
+        expect(source.finerThan(id), isFalse);
+
+        lookClose(source, async);
+        expect(patches.asked, [fineStage]);
+        final patch = gridAround(
+          patchPlace.lat,
+          patchPlace.lon,
+          cellMeters: 10,
+          cells: 100,
+          depth: 5,
+        );
+        patches.answer(fineStage, SeaSquareAnswer(patch, settled: true));
+        async.flushMicrotasks();
+        expect(woken, 2);
+        final changed = source.takeChanged();
+        expect(changed, hasLength(1));
+        final box = SeaGrid(patch, SeaGridKind.patch).footprint;
+        expect(changed.single.west, lessThan(box.west));
+        expect(changed.single.north, greaterThan(box.north));
+        expect(changed.single.north - box.north, lessThan(0.001));
+        expect(middle(), closeTo(-5, 0.01), reason: 'the patch');
+        // 10 m cells: tiles down to zoom 16 show more than the one above.
+        expect(source.finerThan(id), isTrue);
+        expect(
+          source.finerThan(
+            tilesCovering(20.02, 10.02, 20.02, 10.02, 15).single,
+          ),
+          isTrue,
+        );
+        expect(source.finerThan(close), isFalse);
+        // Outside the patch the own square's cells still set the limit.
+        expect(
+          source.finerThan(
+            tilesCovering(20.002, 10.002, 20.002, 10.002, 15).single,
+          ),
+          isFalse,
+        );
+        expect(source.roots, contains(id));
+        source.close();
+      });
+    });
+
+    test('no patch is asked for where the own square is from a coarse '
+        'source', () {
+      fakeAsync((async) {
+        final fake = FakeSquares(), patches = FakePatches();
+        final source = tiles(
+          fake,
+          patches: patches,
+          sharperSources: const {'noaa_dem'},
+        );
+        fake.answer(home, cached(home));
+        async.flushMicrotasks();
+        lookClose(source, async);
+        async.elapse(const Duration(minutes: 5));
+        expect(patches.asked, isEmpty);
+        source.close();
+      });
+    });
+
+    test('no patch is asked for before the own square has answered', () {
+      fakeAsync((async) {
+        final fake = FakeSquares(), patches = FakePatches();
+        final source = tiles(fake, patches: patches);
+        lookClose(source, async);
+        expect(patches.asked, isEmpty);
+        fake.answer(home, cached(home));
+        async.flushMicrotasks();
+        lookClose(source, async);
+        expect(patches.asked, [fineStage]);
+        source.close();
+      });
+    });
+
+    test('a closed source closes its patches', () {
+      fakeAsync((async) {
+        final fake = FakeSquares(), patches = FakePatches();
+        final source = tiles(fake, patches: patches);
+        fake.answer(home, cached(home));
+        async.flushMicrotasks();
+        lookClose(source, async);
+        var woken = 0;
+        source
+          ..onChanged = (() => woken++)
+          ..close();
+        patches.answer(
+          fineStage,
+          SeaSquareAnswer(
+            gridAround(10.02, 20.02, cellMeters: 10, cells: 100),
+            settled: true,
+          ),
+        );
+        async.elapse(const Duration(minutes: 5));
+        expect(woken, 0);
+        expect(source.takeChanged(), isEmpty);
+        expect(async.pendingTimers, isEmpty);
+      });
     });
   });
 }

@@ -1,5 +1,6 @@
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/terrain/sea/sea_grid.dart';
+import 'package:submersion/features/lake_map/domain/terrain/sea/sea_patches.dart';
 import 'package:submersion/features/lake_map/domain/terrain/sea/sea_squares.dart';
 import 'package:submersion/features/lake_map/domain/terrain/sea/sea_tile.dart';
 import 'package:submersion/features/lake_map/domain/terrain/terrain_tile_source.dart';
@@ -8,7 +9,9 @@ import 'package:submersion/features/lake_map/domain/terrain/tile_geometry.dart';
 
 /// The tiles of a place at sea, for one view: cut from the depth grids the
 /// view holds, which start with the place's own square and grow around
-/// where the camera looks (see [SeaSquares]).
+/// where the camera looks (see [SeaSquares]), and from the sharper patches
+/// around the place itself that load once the camera is close (see
+/// [SeaPatches]).
 ///
 /// A tile is cut from the grids held when it is asked for. A grid that
 /// arrives or goes later is reported through [takeChanged], and the tiles
@@ -22,18 +25,39 @@ class SeaTerrainTiles extends TerrainTileSource {
     required SeaLattice lattice,
     required Duration settle,
     required int maxInFlight,
+    required SeaCell place,
+    required List<SeaPatchStage> patchStages,
+    required SeaPatchLoader loadPatch,
+    required Set<String> sharperSources,
     this.pixels = kSeaTilePixels,
   }) {
+    void changed() {
+      _roots = null;
+      onChanged?.call();
+    }
+
     _squares = SeaSquares(
       home: home,
       load: load,
       lattice: lattice,
       settle: settle,
       maxInFlight: maxInFlight,
-      onChanged: () {
-        _roots = null;
-        onChanged?.call();
+      onChanged: changed,
+    );
+    _patches = SeaPatches(
+      place: place,
+      stages: patchStages,
+      load: loadPatch,
+      settle: settle,
+      // Only a source with data finer than the square's cells has more to
+      // give close up; a patch from any other would be the same cells again.
+      ownGrid: () {
+        final own = _squares.ownGrid;
+        return own != null && sharperSources.contains(own.sourceId)
+            ? own
+            : null;
       },
+      onChanged: changed,
     );
   }
 
@@ -45,6 +69,7 @@ class SeaTerrainTiles extends TerrainTileSource {
   /// Pixels along a tile's edge, its border not counted.
   final int pixels;
   late final SeaSquares _squares;
+  late final SeaPatches _patches;
   List<TileId>? _roots;
   bool _closed = false;
 
@@ -54,12 +79,15 @@ class SeaTerrainTiles extends TerrainTileSource {
   /// The last cut asked for, which the next one follows.
   Future<void> _lastCut = Future.value();
 
+  /// Every grid to draw: the squares, then the patches.
+  List<SeaGrid> get _held => [..._squares.held, ..._patches.held];
+
   /// The tiles under the place's own box and under every grid held, the
   /// place's first.
   @override
   List<TileId> get roots => _roots ??= List.unmodifiable(<TileId>{
     ..._tilesUnder(homeBox),
-    for (final grid in _squares.held) ..._tilesUnder(grid.footprint),
+    for (final grid in _held) ..._tilesUnder(grid.footprint),
   });
 
   List<TileId> _tilesUnder(LakeBbox box) =>
@@ -88,9 +116,18 @@ class SeaTerrainTiles extends TerrainTileSource {
     _homeReported = home;
     return [
       for (final box in _squares.takeChanged()) _reach(box),
+      for (final box in _patches.takeChanged()) _reach(box),
       if (heard) _reach(homeBox),
     ];
   }
+
+  /// A tile is worth splitting while a grid under it has cells finer than
+  /// the tile's mesh. So a place on coarse data never loads the deep levels
+  /// a patch would fill, however close the camera comes.
+  @override
+  bool finerThan(TileId id) => _held.any(
+    (grid) => grid.finestZoom > id.z && tileMeets(id, grid.footprint),
+  );
 
   /// Completes when it is this cut's turn: one turn of the event loop
   /// after the cut before it. A cut takes a few milliseconds on the UI
@@ -131,7 +168,7 @@ class SeaTerrainTiles extends TerrainTileSource {
   }
 
   List<SeaGrid> _gridsUnder(TileId id) => [
-    for (final grid in _squares.held)
+    for (final grid in _held)
       if (tileMeets(id, _reach(grid.footprint))) grid,
   ];
 
@@ -140,7 +177,14 @@ class SeaTerrainTiles extends TerrainTileSource {
     required double latitude,
     required double longitude,
     required double rangeMeters,
-  }) => _squares.lookAt(latitude: latitude, longitude: longitude);
+  }) {
+    _squares.lookAt(latitude: latitude, longitude: longitude);
+    _patches.lookAt(
+      latitude: latitude,
+      longitude: longitude,
+      rangeMeters: rangeMeters,
+    );
+  }
 
   /// Nothing to let go of: tiles are cut anew from the grids, not kept.
   @override
@@ -150,5 +194,6 @@ class SeaTerrainTiles extends TerrainTileSource {
   void close() {
     _closed = true;
     _squares.close();
+    _patches.close();
   }
 }

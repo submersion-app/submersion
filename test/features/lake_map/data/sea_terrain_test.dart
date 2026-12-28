@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/features/bathymetry/data/bathymetry_repository.dart';
@@ -7,6 +8,7 @@ import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
 import 'package:submersion/features/bathymetry/domain/depth_lattice.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/lake_map/data/sea_terrain.dart';
+import 'package:submersion/features/lake_map/domain/terrain/sea/sea_patches.dart';
 import 'package:submersion/features/lake_map/domain/terrain/sea/sea_squares.dart';
 import 'package:submersion/features/lake_map/domain/terrain/terrain_world.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_geometry.dart';
@@ -17,9 +19,11 @@ const place = GeoPoint(10.013, 20.017);
 
 Future<SeaSquareAnswer> noWater(SeaCell _) async => dry;
 
+Future<SeaSquareAnswer> noPatch(GeoPoint _, SeaPatchStage _) async => dry;
+
 void main() {
   test('a place at sea is a terrain around its own square', () {
-    final terrain = seaTerrainOf(place, load: noWater);
+    final terrain = seaTerrainOf(place, load: noWater, loadPatch: noPatch);
     final centre = BathymetryRepository.cellPoint(
       BathymetryRepository.quantize(place),
     );
@@ -27,10 +31,10 @@ void main() {
     expect(terrain.revision, BathymetryRepository.keyFor(centre));
     expect(terrain.waterLevelM, 0);
     expect(terrain.rootZoom, 13);
-    expect(terrain.maxZoom, 14);
+    // Five levels below the roots: as fine as a pack lake's finest virtual
+    // level. How far a tile is really split is the grids' to say.
+    expect(terrain.maxZoom, 18);
     expect(terrain.fineLevels, 0);
-    // The finest zoom can be raised (sharper patches will).
-    expect(seaTerrainOf(place, load: noWater, maxZoom: 16).maxZoom, 16);
     final b = terrain.bounds;
     expect((b.south + b.north) / 2, closeTo(centre.latitude, 1e-9));
     expect((b.west + b.east) / 2, closeTo(centre.longitude, 1e-9));
@@ -60,23 +64,120 @@ void main() {
       expect(ground, lessThanOrEqualTo(6680), reason: 'at $lat');
       expect(ground, greaterThan(3339), reason: 'at $lat');
     }
-    final north = seaTerrainOf(const GeoPoint(69.65, 18.95), load: noWater);
+    final north = seaTerrainOf(
+      const GeoPoint(69.65, 18.95),
+      load: noWater,
+      loadPatch: noPatch,
+    );
     expect(north.rootZoom, 12);
-    expect(north.maxZoom, 13);
+    expect(north.maxZoom, 17);
     final tiles = north.openTiles();
     expect(tiles.roots.length, lessThanOrEqualTo(16));
     expect(tiles.roots.every((id) => id.z == 12), isTrue);
     tiles.close();
   });
 
-  test('two places in one cell are one terrain, and another cell is '
-      'another', () {
-    TerrainWorld at(GeoPoint p) => seaTerrainOf(p, load: noWater);
-    const here = GeoPoint(10.011, 20.011);
-    expect(at(here).id, at(const GeoPoint(10.019, 20.019)).id);
-    expect(at(here).revision, at(const GeoPoint(10.019, 20.019)).revision);
-    expect(at(here).id, isNot(at(const GeoPoint(10.031, 20.011)).id));
-    expect(at(here).id, isNot(at(const GeoPoint(10.011, 20.031)).id));
+  test('a terrain is named by its place, since a patch is the place\'s '
+      'own', () {
+    TerrainWorld at(GeoPoint p) =>
+        seaTerrainOf(p, load: noWater, loadPatch: noPatch);
+    const here = GeoPoint(10.011, 20.011), near = GeoPoint(10.019, 20.019);
+    expect(at(here).id, isNot(at(near).id));
+    expect(at(here).id, at(here).id);
+    expect(at(here).id, startsWith('sea:'));
+    expect(
+      at(here).revision,
+      at(near).revision,
+      reason: 'one square under both',
+    );
+  });
+
+  test('the patch stages are the seascape\'s, widest first', () {
+    expect(seaPatchStages(), const [
+      SeaPatchStage(spanMeters: 6000, maxCells: 120),
+      SeaPatchStage(spanMeters: 4000, maxCells: 120),
+      SeaPatchStage(spanMeters: 1000, maxCells: 600),
+    ]);
+    expect(kSeaSharperSources, {'noaa_dem', 'swissbathy3d'});
+  });
+
+  test('the patch loader asks at the place itself, with the stage\'s span '
+      'and cell cap', () async {
+    final calls = <String>[];
+    final load = seaPatchLoader(
+      getGridForSpan: (c, span, {maxDim}) async {
+        calls.add('grid ${c.latitude},${c.longitude} $span $maxDim');
+        return null;
+      },
+      hasCachedAnswer: (c, {spanMeters}) async {
+        calls.add('row ${c.latitude},${c.longitude} $spanMeters');
+        return true;
+      },
+    );
+    final answer = await load(
+      place,
+      const SeaPatchStage(spanMeters: 1000, maxCells: 600),
+    );
+    expect(calls, [
+      'grid 10.013,20.017 1000.0 600',
+      'row 10.013,20.017 1000.0',
+    ]);
+    expect(answer.grid, isNull);
+    expect(answer.settled, isTrue);
+  });
+
+  test(
+    'the patch loader tells a cached patch from a provisional one',
+    () async {
+      final g = grid(south: 10, west: 20, depth: (_, _) => 3);
+      for (final row in [true, false]) {
+        final answer = await seaPatchLoader(
+          getGridForSpan: (c, span, {maxDim}) async => g,
+          hasCachedAnswer: (c, {spanMeters}) async => row,
+        )(place, const SeaPatchStage(spanMeters: 4000, maxCells: 120));
+        expect(answer.grid, same(g));
+        expect(answer.settled, row);
+      }
+    },
+  );
+
+  test('a view asks for a patch through the terrain\'s loader, at its '
+      'place', () {
+    fakeAsync((async) {
+      final asked = <(GeoPoint, SeaPatchStage)>[];
+      final terrain = seaTerrainOf(
+        place,
+        load: (cell) async => SeaSquareAnswer(
+          grid(
+            south: 9.98,
+            west: 19.98,
+            rows: 80,
+            cols: 80,
+            depth: (_, _) => 20,
+            sourceId: 'noaa_dem',
+          ),
+          settled: true,
+        ),
+        loadPatch: (p, stage) async {
+          asked.add((p, stage));
+          return dry;
+        },
+      );
+      final tiles = terrain.openTiles();
+      async.flushMicrotasks();
+      for (var i = 0; i < 2; i++) {
+        tiles.lookAt(
+          latitude: place.latitude,
+          longitude: place.longitude,
+          rangeMeters: 300,
+        );
+      }
+      async.elapse(const Duration(seconds: 1));
+      expect(asked, [
+        (place, const SeaPatchStage(spanMeters: 1000, maxCells: 600)),
+      ]);
+      tiles.close();
+    });
   });
 
   test('every view opens tiles of its own, asking for the own square', () {
@@ -87,6 +188,7 @@ void main() {
         asked.add(cell);
         return dry;
       },
+      loadPatch: noPatch,
     );
     final a = terrain.openTiles(), b = terrain.openTiles();
     expect(a, isNot(same(b)));

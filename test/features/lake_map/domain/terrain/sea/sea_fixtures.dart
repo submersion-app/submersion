@@ -6,6 +6,7 @@ import 'package:fake_async/fake_async.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/terrain/sea/sea_grid.dart';
+import 'package:submersion/features/lake_map/domain/terrain/sea/sea_patches.dart';
 import 'package:submersion/features/lake_map/domain/terrain/sea/sea_squares.dart';
 
 /// A grid whose south-west cell centre is at [south], [west], [rows] by
@@ -93,3 +94,45 @@ LakeBbox boxOf(SeaCell cell) =>
 /// A lattice with [square] 0 around latitude 10 and [square] 5 around 11.
 List<SeaCell> twoPlaces(double latitude, double longitude) =>
     latitude < 10.5 ? [square(0)] : [square(5)];
+
+/// A patch loader whose answers a test gives by hand.
+class FakePatches {
+  final asked = <SeaPatchStage>[];
+  final askedAt = <DateTime>[];
+  final _open = <SeaPatchStage, Completer<SeaSquareAnswer>>{};
+
+  int get inFlight => _open.length;
+
+  Future<SeaSquareAnswer> load(SeaPatchStage stage) {
+    asked.add(stage);
+    askedAt.add(clock.now());
+    return (_open[stage] = Completer()).future;
+  }
+
+  void answer(SeaPatchStage stage, SeaSquareAnswer answer) =>
+      _open.remove(stage)!.complete(answer);
+
+  void fail(SeaPatchStage stage) =>
+      _open.remove(stage)!.completeError(StateError('x'));
+}
+
+/// A grid centred on a point, [cells] a side, each [cellMeters] wide.
+BathymetryGrid gridAround(
+  double latitude,
+  double longitude, {
+  required double cellMeters,
+  required int cells,
+  double depth = 10,
+  String sourceId = 'test',
+}) {
+  final cell = cellMeters / 111320;
+  return grid(
+    south: latitude - cell * (cells - 1) / 2,
+    west: longitude - cell * (cells - 1) / 2,
+    rows: cells,
+    cols: cells,
+    cell: cell,
+    depth: (_, _) => depth,
+    sourceId: sourceId,
+  );
+}
