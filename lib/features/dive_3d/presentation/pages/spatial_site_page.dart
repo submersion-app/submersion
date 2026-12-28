@@ -51,10 +51,12 @@ import 'package:submersion/l10n/l10n_extension.dart';
 ///   seascape was one kilometres-wide grid, but the inner detail grid and
 ///   zoom now read it fine, and the standalone scene lacked the detail
 ///   levels, markers and features (#3219).
-///   A site in a lake of the lake pack (issue #5327) goes there directly:
-///   the pane draws it with the lake renderer, whatever the seascape has.
+///   A site in a lake of the lake pack (issue #5327), or one at sea with
+///   a sea terrain (issue #6236), goes there directly: the pane draws it
+///   with the lake renderer, whatever the seascape has.
 /// - no site, or one with no coordinates, but a start in a lake of the lake
-///   pack -> the lake renderer around that start (issue #6203).
+///   pack or on a sea terrain -> the lake renderer around that start (issue
+///   #6203).
 /// - otherwise no site, or one with no coordinates or bathymetry ->
 ///   [_DiveSeascapeStandalone], this page's original
 ///   self-contained implementation (own terrain fetch centered on the

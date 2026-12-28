@@ -402,9 +402,65 @@ void main() {
         archive: water.asset.sha256,
         blank: false,
       ));
+      // A device without Flutter GPU (a test run is one) is remembered for
+      // every view of the session.
       expect(container.read(lakeRendererUnsupportedProvider), isFalse);
       reportGroundStatus(ref, ground, sea, LakeViewStatus.unsupported);
       expect(container.read(lakeRendererUnsupportedProvider), isTrue);
+    });
+
+    testWidgets('on a device that can draw, a view that could not start is '
+        'that ground\'s miss, not the end of the lake renderer for the '
+        'session', (tester) async {
+      late WidgetRef ref;
+      const ground = SeaGround(place);
+      final water = lakeWater();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...lake(),
+            lakeRendererAvailableProvider.overrideWithValue(true),
+            seaSquareLoaderProvider.overrideWithValue((_) async => dry),
+            seaPatchLoaderProvider.overrideWithValue((_, _) async => dry),
+          ],
+          child: Consumer(
+            builder: (context, r, _) {
+              ref = r;
+              r.watch(seaTerrainMissNotifierProvider(ground.id));
+              r.watch(lakeTerrainMissNotifierProvider(water.id));
+              r.watch(lakeRendererUnsupportedProvider);
+              r.watch(groundTerrainProvider(ground));
+              r.watch(groundTerrainProvider(LakeGround(water)));
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(Consumer)),
+      );
+      await tester.pump();
+      final sea = container.read(groundTerrainProvider(ground)).value!;
+      final drawn = container
+          .read(groundTerrainProvider(LakeGround(water)))
+          .value!;
+
+      // Any other failed start may work the next time: the flag would hide
+      // every lake and every sea site until the app is started again.
+      reportGroundStatus(ref, ground, sea, LakeViewStatus.unsupported);
+      expect(container.read(lakeRendererUnsupportedProvider), isFalse);
+      expect(container.read(seaTerrainMissNotifierProvider(ground.id)), false);
+      reportGroundStatus(
+        ref,
+        LakeGround(water),
+        drawn,
+        LakeViewStatus.unsupported,
+      );
+      expect(container.read(lakeRendererUnsupportedProvider), isFalse);
+      expect(container.read(lakeTerrainMissNotifierProvider(water.id)), (
+        archive: water.asset.sha256,
+        blank: false,
+      ));
     });
   });
 }

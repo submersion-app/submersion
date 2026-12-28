@@ -31,7 +31,8 @@ import 'package:submersion/l10n/l10n_extension.dart';
 ///   the site-only view use, which gives the route the site's markers,
 ///   features and LOD it otherwise has no way to show.
 /// - no site, or one with no coordinates or bathymetry, but a start in a lake
-///   of the lake pack -> the lake renderer around that start (issue #6204).
+///   of the lake pack or on a sea terrain -> the lake renderer around that
+///   start (issues #6204 and #6236).
 /// - otherwise no site, or one with no coordinates or bathymetry ->
 ///   [_NavTrackSeascapeStandalone], this page's original
 ///   implementation: just the viewport and a scrub bar over

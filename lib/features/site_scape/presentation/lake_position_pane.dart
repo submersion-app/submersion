@@ -19,10 +19,11 @@ import 'package:submersion/features/site_scape/presentation/site_terrain_dock.da
 import 'package:submersion/features/site_scape/presentation/site_terrain_overlay_chips.dart';
 import 'package:submersion/features/site_scape/presentation/site_terrain_overlay_column.dart';
 
-/// The page of a path without a site to place it at (issue #6203): the 3D
-/// lake map when [position] lies in a lake of the lake pack, the build has
-/// the lake map, this device can draw it and the lake's terrain can be
-/// loaded; [fallback] otherwise.
+/// The page of a path without a site to place it at (issue #6203): the
+/// lake renderer when [position] lies in a lake of the lake pack or has a
+/// sea terrain (see `positionSceneGroundProvider`), the build has the lake
+/// map, this device can draw it and the terrain can be loaded; [fallback]
+/// otherwise.
 class LakePositionPage extends ConsumerWidget {
   const LakePositionPage({
     super.key,
@@ -51,7 +52,7 @@ class LakePositionPage extends ConsumerWidget {
     );
     final positionAsync = ref.watch(this.position);
     if (!positionAsync.hasSettled) return loading;
-    // The value kept through a reload, as for the lake below.
+    // The value kept through a reload, as the ground below is.
     final position = positionAsync.hasValue ? positionAsync.value : null;
     if (position == null) return fallback;
     // Its pack lake, or the sea terrain of the position (see

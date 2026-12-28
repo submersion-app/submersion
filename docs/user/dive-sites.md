@@ -253,13 +253,13 @@ A site with depth data that lies outside the app's lake data (at sea, or in a la
 - **Your dive sites** within about 30 km are shown as markers; tap one to open the site.
 - The credit below the terrain names the surveys of the depth data in view (GMRT, EMODnet, NOAA and others). Tap it for their licences.
 
-**Offline:** the depth data a view loaded stays on the device, and so does the depth of a downloaded map region, so a site you have opened before, or one inside a downloaded region, opens without a connection. A square that cannot be loaded is tried again later; the terrain you already have stays in place.
+**Offline:** the depth data a view loaded is kept on the device until the depth cache fills, so a site you have opened before opens without a connection. The depth of a downloaded map region serves the squares around such a site as you fly, but it does not by itself open a site you have never opened. A square that cannot be loaded is tried again later; the terrain you already have stays in place.
 
 **A site keeps the simpler 3D seascape** when:
 
 - it has no depth data, or its depth data could not be loaded;
-- the device's graphics cannot draw the lake map (an Intel Mac, for example);
-- it lies within about 70 km of the 180 degree meridian, or beyond 84 degrees of latitude.
+- the device's graphics cannot draw the lake map (an Intel Mac, for example), or the view could not start;
+- it lies within about 70 km of the 180 degree meridian, or beyond about 84 degrees of latitude.
 
 ## List, table, and filter views
 

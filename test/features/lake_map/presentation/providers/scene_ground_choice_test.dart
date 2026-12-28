@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
@@ -35,6 +36,9 @@ void main() {
         lakeMapOfferedProvider.overrideWithValue(lakeMap),
         seaTerrainOfferedProvider.overrideWithValue(seaTerrain),
         lakeNetworkProvider.overrideWith((ref) => const Stream.empty()),
+        // What a lake's miss is weighed against.
+        lakeCoverage(lakeManifest()),
+        offlineLakeCopyProvider.overrideWith((ref, id) async => null),
         siteLakeProvider.overrideWith((ref, id) {
           asked.add('lake of $id');
           return lakeAnswer?.call() ?? Future.value(lake);
@@ -111,8 +115,9 @@ void main() {
 
     test('where the build has no lake map, or the device cannot draw it, '
         'nothing is asked at all', () async {
-      final noMap = container(lake: water, lakeMap: false);
-      expect((await ofSite(noMap)).value, isNull);
+      final noMap = await ofSite(container(lake: water, lakeMap: false));
+      expect(noMap.hasValue, isTrue);
+      expect(noMap.value, isNull);
       final cannotDraw = container(lake: water);
       cannotDraw.read(lakeRendererUnsupportedProvider.notifier).state = true;
       final ground = await ofSite(cannotDraw);
@@ -148,9 +153,40 @@ void main() {
       again = Completer();
       c.invalidate(siteLakeProvider('s1'));
       await pumpEventQueue();
+      expect(asked, ['lake of s1', 'lake of s1'], reason: 'read again');
       expect(c.read(siteSceneGroundProvider('s1')).value, LakeGround(water));
       again.complete(water);
     });
+
+    test('keeps its sea ground while that is asked again', () async {
+      Completer<SeaGround?>? again;
+      final c = container(seaAnswer: () => again?.future ?? Future.value(sea));
+      expect((await ofSite(c)).value, sea);
+      again = Completer();
+      c.invalidate(siteSeaGroundProvider('s1'));
+      await pumpEventQueue();
+      expect(asked.where((q) => q == 'sea of s1'), hasLength(2));
+      expect(c.read(siteSceneGroundProvider('s1')).value, sea);
+      again.complete(sea);
+    });
+
+    test(
+      'stands on nothing, and waits for nothing, when a question fails',
+      () async {
+        // Neither question fails in the app; a failure must not leave a host
+        // on its spinner.
+        final noLake = await ofSite(
+          container(lakeAnswer: () => Future.error(StateError('lake'))),
+        );
+        expect(noLake.hasValue, isTrue);
+        expect(noLake.value, sea, reason: 'no lake known: the sea is asked');
+        final neither = await ofSite(
+          container(seaAnswer: () => Future.error(StateError('sea'))),
+        );
+        expect(neither.hasValue, isTrue);
+        expect(neither.value, isNull);
+      },
+    );
   });
 
   group('a position', () {
@@ -168,6 +204,9 @@ void main() {
       expect(ground.hasValue, isTrue);
       expect(ground.value, isNull);
       expect(asked, ['lake at a position']);
+      final none = await ofPosition(container(ground: null));
+      expect(none.hasValue, isTrue);
+      expect(none.value, isNull);
     });
 
     test('in a lake whose terrain could not be loaded stands on its sea '

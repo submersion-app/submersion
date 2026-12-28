@@ -121,3 +121,23 @@ Expected: PASS. A host test that relied on the old default is given `seaTerrainO
 
 - [ ] `dart format .` changes nothing; `flutter analyze` reports no issues.
 - [ ] The pre-push hook runs the affected tests. A test elsewhere that now meets the sea branch is fixed as Task 2, Step 4 says.
+
+---
+
+## After the review
+
+One fresh review of the whole slice read the old hosts against the new, hunk by hunk, and found the move into a provider behaviour-preserving: same gates, same spinner, same fallback, no frame gained or lost. What it found lay in what a default of "on" exposes. All of it is fixed in one commit after Task 3.
+
+Departures from this plan:
+
+- **Sea terrain is offered only where the device is known to draw the lake renderer.** The plan had `seaTerrainOfferedProvider` true in a plain container. Flipping the default alone sent every device without Flutter GPU through a view that starts only to fail, once a session, and ten seascape tests failed for the same reason: a test run is such a device. `seaTerrainOfferedProvider` now also reads `lakeRendererAvailableProvider`, the probe the lake map's own entries use, and those tests pass untouched. The site hosts' gate for a pack lake is as it was.
+- **So the suite would have kept running the old default.** Each host has at least one test that leaves the switch real and only says the device can draw, and the pane models a device without Flutter GPU as one where the probe says no.
+- **A view that could not start is no longer the end of the lake renderer for the session, unless the device has no Flutter GPU.** `reportGroundStatus` set the session flag on any failed start. With every site with depth data now able to trip it, that would hide the lakes on the map and in the catalogue too. It is this ground's miss, as on the lake map's own page.
+- **The lake pack's note shows while the pane waits to learn what a site stands on.** The sea terrain waits for the site's depth grid as the seascape does, and on a first start the pack loads beside it.
+- **The user documentation does not promise that a downloaded region opens a site that was never opened.** A region keeps the map's lattice squares, and a site's own square is another one.
+
+Rulings on what the reviewer could not judge:
+
+- A vertical exaggeration saved for a site under the older seascape now applies to the true-scale view. It is the diver's own setting for that site and one slider away; left as it is.
+- Whether the probe passes on Android, Windows and Linux is not known from here. Where it says no, the place keeps its seascape, which is the safe side.
+- The README still shows the older seascape for a sea site. It takes a picture from a real build, with the screenshots of this pull request.

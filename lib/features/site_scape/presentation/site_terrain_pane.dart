@@ -50,8 +50,10 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// A site in a lake of the lake pack is drawn by the lake renderer instead
 /// (issue #5327, where the build offers the lake map): the lake's own
 /// terrain with the same paths, markers, features and appearance, and a way
-/// into the full-screen lake map. Chart mode, and a device that cannot draw
-/// the lake, keep the seascape.
+/// into the full-screen lake map. So is a site at sea, on the sea terrain
+/// of its place (issue #6236; see `siteSceneGroundProvider`). A device
+/// that cannot draw the lake renderer, a site without either terrain, and
+/// one whose terrain could not be loaded keep the seascape.
 class SiteTerrainPane extends ConsumerStatefulWidget {
   final String siteId;
 
@@ -217,7 +219,13 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
     final groundAsync = ref.watch(siteSceneGroundProvider(widget.siteId));
     if (!groundAsync.hasValue) {
       return _docked(
-        const Center(child: CircularProgressIndicator()),
+        // The sea terrain waits for the site's depth grid, as the seascape
+        // does: on a first start the lake pack loads beside it, and its
+        // note shows here already (issue #6036).
+        const LakePackPendingMessage(
+          offerRetry: false,
+          child: Center(child: CircularProgressIndicator()),
+        ),
         ownActions: false,
       );
     }

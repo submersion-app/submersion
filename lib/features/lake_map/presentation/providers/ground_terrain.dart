@@ -192,17 +192,26 @@ void retryGroundTerrain(WidgetRef ref, SceneGround ground) {
 /// all, for every view from now on; a terrain that would not load or had
 /// nothing to draw, for this ground, so its host shows what it has without
 /// the lake renderer. [drawn] is what that view was given.
+///
+/// A view that could not start counts for every view only on a device
+/// without Flutter GPU, as on the lake map's own page (issue #6005). Any
+/// other failed start may work the next time, and the flag hides every
+/// lake and every sea site until the app is started again: it is this
+/// ground's miss.
 void reportGroundStatus(
   WidgetRef ref,
   SceneGround ground,
   GroundTerrain drawn,
   LakeViewStatus status,
 ) {
-  if (status == LakeViewStatus.unsupported) {
+  if (status == LakeViewStatus.unsupported &&
+      !ref.read(lakeRendererAvailableProvider)) {
     ref.read(lakeRendererUnsupportedProvider.notifier).state = true;
     return;
   }
-  if (status != LakeViewStatus.failed && status != LakeViewStatus.empty) {
+  if (status != LakeViewStatus.failed &&
+      status != LakeViewStatus.empty &&
+      status != LakeViewStatus.unsupported) {
     return;
   }
   final blank = status == LakeViewStatus.empty;
