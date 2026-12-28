@@ -97,6 +97,17 @@ void main() {
       ),
       findsOneWidget,
     );
+    expect(outcome, BulkActionOutcome.completed);
+  });
+
+  testWidgets('keeps the selection when only a connected computer was in it', (
+    tester,
+  ) async {
+    await open(tester, ['pc']);
+    await pick(tester, EquipmentType.fins);
+
+    expect(await typeOf('pc'), EquipmentType.computer);
+    expect(outcome, BulkActionOutcome.failed);
   });
 
   testWidgets('offers no Undo when every item had the type', (tester) async {
@@ -105,6 +116,7 @@ void main() {
 
     expect(find.text('Already of type Other'), findsOneWidget);
     expect(find.byType(SnackBarAction), findsNothing);
+    expect(outcome, BulkActionOutcome.failed);
   });
 
   testWidgets('closing the picker changes nothing', (tester) async {

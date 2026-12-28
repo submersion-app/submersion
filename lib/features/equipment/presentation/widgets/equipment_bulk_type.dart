@@ -87,7 +87,9 @@ Future<BulkActionOutcome> changeEquipmentTypes(
       ],
     );
   }
-  // Nothing was written: the selection stays for another try.
-  final allFailed = change.receipt.failed > 0 && change.receipt.retyped.isEmpty;
-  return allFailed ? BulkActionOutcome.failed : BulkActionOutcome.completed;
+  // Nothing was written, whether it failed, kept its type or had it already:
+  // the selection stays for another try.
+  return change.receipt.retyped.isEmpty
+      ? BulkActionOutcome.failed
+      : BulkActionOutcome.completed;
 }
