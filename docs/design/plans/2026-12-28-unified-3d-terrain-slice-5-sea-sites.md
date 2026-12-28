@@ -438,3 +438,7 @@ the first camera report). The third changes a choice of slice 2:
   let go and the square is read from the cache. A view opened after a
   reload that reached the better source draws that source's depths, under
   its own credit.
+- **A first move counts from where the view opens.** The squares took
+  their first report as where the view stood. They are now told where it
+  opens looking, its place, so one step that carries the camera far brings
+  the squares around the new point.

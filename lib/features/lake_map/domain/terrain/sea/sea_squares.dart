@@ -55,7 +55,10 @@ const double kSeaRegrowMeters = 500;
 /// A view opens on the place's own square ([home]) alone. Once the camera
 /// has looked somewhere else and rested for [settle], the squares [lattice]
 /// gives around that point are asked for, at most [maxInFlight] at a time,
-/// and those it no longer gives are let go. The free bathymetry services
+/// and those it no longer gives are let go. Somewhere else is counted from
+/// where the view opens looking: the `start` given, since a view reports
+/// its camera only once the diver has steered it, and one step can carry
+/// it far in a single frame. Without a `start` the first report stands in. The free bathymetry services
 /// ask clients to go easy on them, so a square is asked for once while its
 /// answer is held, and one without a definite answer only again after 1, 2,
 /// 4 ... up to 60 seconds, counted per square.
@@ -71,9 +74,11 @@ class SeaSquares {
     required this.settle,
     required this.maxInFlight,
     this.regrowMeters = kSeaRegrowMeters,
+    SeaCell? start,
     this.onChanged,
   }) : _load = load,
-       _lattice = lattice {
+       _lattice = lattice,
+       _first = start {
     _pump();
   }
 
@@ -116,7 +121,8 @@ class SeaSquares {
   Timer? _retry;
   bool _closed = false;
 
-  /// Where the view first looked, and where it looked when it last grew.
+  /// Where the view looks as it opens (the `start` it was given, or else
+  /// its first report), and where it looked when it last grew.
   SeaCell? _first;
   SeaCell? _grownAt;
 

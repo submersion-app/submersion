@@ -103,6 +103,36 @@ void grow(SeaTerrainTiles source, FakeAsync async) {
 }
 
 void main() {
+  test('one camera step far from the place brings the squares around '
+      'it', () {
+    // The view opens looking at the place, and reports only once the
+    // diver has steered: the first report is a move from there.
+    fakeAsync((async) {
+      final fake = FakeSquares();
+      final source = tiles(fake)
+        ..lookAt(longitude: 20.0, latitude: 10.01, rangeMeters: 20000);
+      async.elapse(const Duration(milliseconds: 250));
+      expect(fake.asked, [home, square(0)]);
+      source.close();
+    });
+  });
+
+  test('clearing lets go of nothing: tiles are cut from the grids '
+      'anew', () {
+    fakeAsync((async) {
+      final fake = FakeSquares();
+      final source = tiles(fake);
+      fake.answer(home, cached(home));
+      async.flushMicrotasks();
+      final before = decode(source, id, async);
+      source.clear();
+      final after = decode(source, id, async);
+      expect(before.tile, isNotNull);
+      expect(after.tile?.rgba, before.tile?.rgba);
+      source.close();
+    });
+  });
+
   test('the roots cover the place\'s own box before anything has '
       'answered', () {
     fakeAsync((async) {

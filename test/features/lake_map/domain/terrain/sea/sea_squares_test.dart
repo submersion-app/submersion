@@ -10,9 +10,11 @@ SeaSquares squares(
   FakeSquares fake, {
   int count = 16,
   SeaLattice? lattice,
+  SeaCell? start,
   void Function()? onChanged,
 }) => SeaSquares(
   home: home,
+  start: start,
   load: fake.load,
   lattice: lattice ?? (_, _) => [for (var i = 0; i < count; i++) square(i)],
   settle: const Duration(milliseconds: 250),
@@ -49,6 +51,23 @@ void main() {
         ..lookAt(latitude: 10.002, longitude: 20.0);
       async.elapse(const Duration(seconds: 10));
       expect(fake.asked, [home]);
+      s.close();
+    });
+  });
+
+  test('where the view opens is known: one report far from there is a '
+      'move, and one near it is none', () {
+    // A view reports only once the diver has steered, and one step can
+    // carry the camera a long way in a single frame.
+    fakeAsync((async) {
+      final fake = FakeSquares();
+      final s = squares(fake, count: 1, start: (lat: 10.0, lon: 20.0))
+        ..lookAt(latitude: 10.002, longitude: 20.0);
+      async.elapse(const Duration(seconds: 10));
+      expect(fake.asked, [home], reason: '220 m is no move');
+      s.lookAt(latitude: 10.01, longitude: 20.0);
+      async.elapse(const Duration(milliseconds: 250));
+      expect(fake.asked, [home, square(0)]);
       s.close();
     });
   });

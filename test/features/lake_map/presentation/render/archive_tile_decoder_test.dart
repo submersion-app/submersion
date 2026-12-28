@@ -47,6 +47,27 @@ void main() {
     }
   });
 
+  test('an archive never changes under a view: it is whole from the '
+      'start', () async {
+    final decoder = ArchiveTileDecoder(
+      readTile: (z, x, y) async => good,
+      rejectTile: (z, x, y) async {},
+      maxZoom: 17,
+      roots: const [TileId(10, 0, 0)],
+    );
+    expect(decoder.roots, const [TileId(10, 0, 0)]);
+    expect(decoder.loading, isFalse);
+    expect(decoder.takeChanged(), isEmpty);
+    expect(decoder.onChanged, isNull);
+    // Every tile may be split: the selector stops at the finest zoom.
+    expect(decoder.finerThan(const TileId(10, 0, 0)), isTrue);
+    // Where the camera looks is nothing to an archive.
+    decoder.lookAt(latitude: 47, longitude: 9, rangeMeters: 500);
+    expect(await decoder.decode(const TileId(17, 1, 0)), isNotNull);
+    decoder.close();
+    expect(await decoder.decode(const TileId(17, 1, 0)), isNotNull);
+  });
+
   test('bytes that decode are not rejected, nor is a missing tile', () async {
     var rejected = 0;
     final decoder = ArchiveTileDecoder(

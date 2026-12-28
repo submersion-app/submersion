@@ -44,6 +44,8 @@ class SeaTerrainTiles extends TerrainTileSource {
       lattice: lattice,
       settle: settle,
       maxInFlight: maxInFlight,
+      // A view opens looking at its place.
+      start: place,
       onChanged: () {
         // The own square may be what a patch was waiting for.
         _patches.ownGridChanged();
