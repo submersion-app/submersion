@@ -36,6 +36,10 @@ class SeaGround extends SceneGround {
   @override
   String get id => seaTerrainIdOf(place);
 
+  /// One terrain is one ground. A scene and its view are keyed by the id,
+  /// so a place that moved by less than the id tells apart (about a metre)
+  /// must resolve to the terrain the running view was opened from, or that
+  /// view would go on reporting to a terrain nobody listens to.
   @override
-  List<Object?> get props => [place];
+  List<Object?> get props => [id];
 }

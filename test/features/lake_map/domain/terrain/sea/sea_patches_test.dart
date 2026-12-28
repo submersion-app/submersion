@@ -100,6 +100,29 @@ void main() {
     });
   });
 
+  test('when the narrowest stage comes to nothing, the next wider one that '
+      'fits is drawn in its place', () {
+    // A diver who goes straight in close would otherwise get no sharper
+    // patch at all, where the seascape shows the wider one.
+    fakeAsync((async) {
+      final fake = FakePatches();
+      final p = patches(fake);
+      steer(p, async, range: 300);
+      expect(fake.asked, [fine]);
+      fake.answer(fine, dry);
+      async.flushMicrotasks();
+      expect(fake.asked, [fine, mid]);
+      fake.answer(mid, sharp(mid));
+      async.flushMicrotasks();
+      expect(p.held.single.level, 1);
+      // What is drawn there is enough: the widest is left alone.
+      steer(p, async, range: 300);
+      async.elapse(const Duration(minutes: 5));
+      expect(fake.asked, [fine, mid]);
+      p.close();
+    });
+  });
+
   test('a retry after a failure goes unannounced, so a view at rest is not '
       'woken for a patch that fails again', () {
     fakeAsync((async) {
@@ -225,14 +248,25 @@ void main() {
       async.flushMicrotasks();
       expect(p.held, isEmpty);
       expect(p.takeChanged(), isEmpty);
-      // The answer itself is news: the view is no longer loading.
+      // The answer itself is news, and the next wider stage that fits is
+      // tried in its place, once each.
       expect(changes, 1);
+      expect(fake.asked, [fine, mid]);
+      expect(p.loading, isTrue);
+      fake.answer(mid, SeaSquareAnswer(around(200, 30), settled: false));
+      async.flushMicrotasks();
+      expect(fake.asked, [fine, mid, wide]);
+      fake.answer(wide, dry);
+      async.flushMicrotasks();
+      // Nothing came of any of them: the view is no longer loading.
+      expect(changes, 3);
       expect(p.loading, isFalse);
       for (var i = 0; i < 5; i++) {
         steer(p, async, range: 300);
         async.elapse(const Duration(minutes: 1));
       }
-      expect(fake.asked, [fine]);
+      expect(fake.asked, [fine, mid, wide]);
+      expect(p.held, isEmpty);
       expect(async.pendingTimers, isEmpty);
       p.close();
     });
@@ -276,10 +310,11 @@ void main() {
         async.flushMicrotasks();
         expect(p.held.length, kept ? 1 : 0, reason: sourceId);
         // Either way the stage is not asked for again: each ask runs the
-        // whole chain of sources.
+        // whole chain of sources. One that was set aside leaves the next
+        // wider stage to try.
         steer(p, async, range: 300);
         async.elapse(const Duration(minutes: 5));
-        expect(fake.asked, [fine], reason: sourceId);
+        expect(fake.asked, kept ? [fine] : [fine, mid], reason: sourceId);
         p.close();
       }
     });
@@ -368,7 +403,7 @@ void main() {
       async.flushMicrotasks();
       steer(p, async, range: 300);
       async.elapse(const Duration(minutes: 5));
-      expect(fake.asked, [fine]);
+      expect(fake.asked.where((stage) => stage == fine), hasLength(1));
       expect(p.held, isEmpty);
       p.close();
     });

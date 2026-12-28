@@ -258,6 +258,22 @@ void main() {
       expect(terrain.credit.value.map((s) => s.attribution), ['Old survey']);
     });
 
+    test('a place a few centimetres off is the same ground, so a running '
+        'view keeps its terrain and its credit', () async {
+      final c = container(sea());
+      final terrain = (await resolve(c, ground))!;
+      final tiles = terrain.world.openTiles();
+      addTearDown(tiles.close);
+      await pumpEventQueue();
+      expect(terrain.credit.value.map((s) => s.id), ['gmrt']);
+
+      const moved = SeaGround(GeoPoint(10.0130001, 20.017));
+      expect(moved.id, ground.id);
+      final after = (await resolve(c, moved))!;
+      expect(after, same(terrain));
+      expect(after.credit.value.map((s) => s.id), ['gmrt']);
+    });
+
     test('without loaders is an error', () async {
       final c = container([
         seaSquareLoaderProvider.overrideWithValue(null),

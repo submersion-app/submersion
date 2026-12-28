@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/media_store/network_status_service.dart';
 import 'package:submersion/features/bathymetry/application/bathymetry_providers.dart';
+import 'package:submersion/features/bathymetry/application/bathymetry_reset_providers.dart';
 import 'package:submersion/features/bathymetry/data/bathymetry_repository.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
@@ -39,8 +40,13 @@ final seaSquareLoaderProvider = Provider<SeaSquareLoader?>((ref) {
     hasCachedAnswer: repository.hasCachedAnswer,
     held: (cell) {
       final grid = bathymetryGridProvider(cell);
-      return ref.exists(grid) ? ref.read(grid).value : null;
+      if (!ref.exists(grid)) return null;
+      final read = ref.read(grid);
+      // One being read again is not held: what it shows meanwhile is the
+      // answer from before, which a cleared cache no longer stands behind.
+      return read.isLoading ? null : read.value;
     },
+    generation: () => ref.read(bathymetryCacheGenerationProvider),
   );
 });
 

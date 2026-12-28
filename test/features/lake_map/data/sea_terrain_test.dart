@@ -153,8 +153,12 @@ void main() {
     // The lake renderer's tiles and its flat frame end at 180 degrees.
     expect(seaTerrainReaches(const GeoPoint(-16.8, 179.97)), isFalse);
     expect(seaTerrainReaches(const GeoPoint(-16.8, -179.97)), isFalse);
-    // 30 km is 0.28 degrees of longitude there.
-    expect(seaTerrainReaches(const GeoPoint(-16.8, 179.7)), isTrue);
+    // Nor may the lattice around a point looked at reach across: the room
+    // is 30 km, a look goes 6 km beyond it and the lattice 0.3 degrees
+    // around that, 0.65 degrees of longitude in all there.
+    expect(seaTerrainReaches(const GeoPoint(-16.8, 179.7)), isFalse);
+    expect(seaTerrainReaches(const GeoPoint(-16.8, -179.7)), isFalse);
+    expect(seaTerrainReaches(const GeoPoint(-16.8, 179.3)), isTrue);
     // Past 90 degrees Web Mercator is no number, and the lattice ends at 84.
     expect(seaTerrainReaches(const GeoPoint(90, 0)), isFalse);
     expect(seaTerrainReaches(const GeoPoint(-84, 10)), isFalse);
@@ -256,8 +260,12 @@ void main() {
         );
       }
       async.elapse(const Duration(seconds: 1));
+      // The narrowest first; nothing came of it, nor of the wider ones
+      // tried in its place.
       expect(asked, [
         (place, const SeaPatchStage(spanMeters: 1000, maxCells: 600)),
+        (place, const SeaPatchStage(spanMeters: 4000, maxCells: 120)),
+        (place, const SeaPatchStage(spanMeters: 6000, maxCells: 120)),
       ]);
       tiles.close();
     });
@@ -428,6 +436,33 @@ void main() {
     heldNow = null;
     expect((await load(cell)).grid, same(newer));
     expect(asks, 1, reason: 'resolved once, as before');
+  });
+
+  test('clearing the map data lets go of the remembered fallbacks', () async {
+    final fallback = grid(south: 10, west: 20, depth: (_, _) => 3);
+    final fresh = grid(south: 10, west: 20, depth: (_, _) => 7);
+    var answer = fallback;
+    var generation = 0;
+    var asks = 0;
+    final load = seaSquareLoader(
+      getGrid: (_) async {
+        asks++;
+        return answer;
+      },
+      // Cleared, so there is no row: only the loader's memory holds it.
+      hasCachedAnswer: (_) async => false,
+      generation: () => generation,
+    );
+    const cell = (lat: 10.0, lon: 20.0);
+    expect((await load(cell)).grid, same(fallback));
+    expect((await load(cell)).grid, same(fallback));
+    expect(asks, 1);
+    // The diver clears the cache to have it read again: the better source
+    // may answer now.
+    answer = fresh;
+    generation++;
+    expect((await load(cell)).grid, same(fresh));
+    expect(asks, 2);
   });
 
   test('the loader remembers neither a failure nor a cached answer', () async {

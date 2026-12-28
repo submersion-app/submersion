@@ -14,6 +14,7 @@ import 'package:submersion/features/bathymetry/domain/map_depth_square.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_source.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/domain/terrain/look_point.dart';
 import 'package:submersion/features/lake_map/domain/terrain/sea/sea_grid.dart';
 import 'package:submersion/features/lake_map/domain/terrain/sea/sea_patches.dart';
 import 'package:submersion/features/lake_map/domain/terrain/sea/sea_squares.dart';
@@ -62,14 +63,23 @@ const double kSeaMaxLatitude = 84;
 /// at the poles, and the depth lattice ends at [kSeaMaxLatitude]. A place
 /// whose camera room (see [kSeaRoamMeters]) crosses any of these keeps the
 /// seascape it has.
+///
+/// Towards the antimeridian the terrain reaches further than the camera:
+/// the point looked at lies up to [kLookReachMeters] beyond the room, and
+/// the lattice is searched [_latticeReachDeg] around that point. Squares
+/// from across the line would be loaded where nothing draws them, in
+/// place of ones on this side.
 bool seaTerrainReaches(GeoPoint place) {
   final room = _boxAround(place, kSeaRoamMeters);
+  final east = math.max(0.01, math.cos(place.latitude * math.pi / 180));
+  final beyond =
+      (kLookReachMeters / kMetersPerDegree + _latticeReachDeg) / east;
   // Each side stated as what holds, so a coordinate that is no number
   // fails.
   return room.south >= -kSeaMaxLatitude &&
       room.north <= kSeaMaxLatitude &&
-      room.west >= -180 &&
-      room.east <= 180;
+      room.west - beyond >= -180 &&
+      room.east + beyond <= 180;
 }
 
 /// The id of the sea terrain of [place]: the place, not its cache cell.
@@ -290,14 +300,26 @@ const int kSeaProvisionalKept = 32;
 /// [held] gives a grid already in memory for a cell, if there is one: the
 /// place's own square, which whoever chose the sea terrain has just read.
 /// It is used in place of [getGrid], so opening a view asks for nothing.
+///
+/// [generation] counts the times the cache was cleared. When it has moved
+/// on, every remembered grid is let go: the diver cleared the cache to
+/// have the data read again, and its rows, which would have shown that
+/// there is better, are gone with it.
 SeaSquareLoader seaSquareLoader({
   required Future<BathymetryGrid?> Function(GeoPoint center) getGrid,
   required Future<bool> Function(GeoPoint center) hasCachedAnswer,
   BathymetryGrid? Function(SeaCell cell)? held,
+  int Function()? generation,
 }) {
   // Insertion-ordered: the oldest goes first.
   final provisional = <SeaCell, BathymetryGrid>{};
+  var remembered = generation?.call();
   return (cell) async {
+    final now = generation?.call();
+    if (now != remembered) {
+      remembered = now;
+      provisional.clear();
+    }
     final center = BathymetryRepository.cellPoint(cell);
     final current = held?.call(cell);
     final kept = current == null ? provisional[cell] : null;

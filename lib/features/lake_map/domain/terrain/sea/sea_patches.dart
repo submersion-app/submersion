@@ -54,6 +54,7 @@ typedef SeaPatchLoader = Future<SeaSquareAnswer> Function(SeaPatchStage stage);
 /// the smaller ones: a coarse survey can be served on a close grid. That
 /// stage is then left alone by this view, as is one the cache says does
 /// not exist: asking again would run the whole chain of sources again.
+/// The next wider stage that fits is tried in its place, once.
 /// Only a request without any answer is repeated, after 1, 2, 4 ... up to
 /// 60 seconds.
 class SeaPatches {
@@ -165,7 +166,9 @@ class SeaPatches {
     unawaited(_ask(stage, own));
   }
 
-  /// The narrowest stage that fits [look]; null when none does.
+  /// The narrowest stage that fits [look] and has not come to nothing;
+  /// null when none does. A stage that is done with leaves the next wider
+  /// one to try, or a camera that stays close would get no patch at all.
   int? _stageFor(({double lat, double lon, double range})? look) {
     if (look == null) return null;
     final north = (look.lat - place.lat) * kMetersPerDegree;
@@ -176,6 +179,7 @@ class SeaPatches {
     final away = math.sqrt(north * north + east * east);
     for (var i = stages.length - 1; i >= 0; i--) {
       final span = stages[i].spanMeters;
+      if (_done.contains(i)) continue;
       if (look.range <= span && away <= span / 2) return i;
     }
     return null;

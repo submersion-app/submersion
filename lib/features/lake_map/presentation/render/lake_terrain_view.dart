@@ -13,6 +13,7 @@ import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
 import 'package:submersion/features/lake_map/domain/terrain/first_view.dart';
 import 'package:submersion/features/lake_map/domain/terrain/lake_terrain_look.dart';
 import 'package:submersion/features/lake_map/domain/terrain/terrain_lod_selector.dart';
+import 'package:submersion/features/lake_map/domain/terrain/terrain_tile_source.dart';
 import 'package:submersion/features/lake_map/domain/terrain/terrain_world.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_budget.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_geometry.dart';
@@ -214,6 +215,11 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
 
   /// Where the camera stood in the last frame.
   (vm.Vector3, vm.Vector3)? _lastPose;
+
+  /// The tiles a start has opened and not yet left to the streamer in
+  /// [_terrain]: closed with the view if that start did not finish, or a
+  /// terrain that loads on its own would go on doing so.
+  TerrainTileSource? _openedTiles;
 
   /// Whether the diver has steered the camera yet. Before that it moves
   /// too (the start pose is fitted, terrain loading under it lifts it), and
@@ -461,7 +467,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
       ..addComponent(chart);
     scene.add(node);
     final world = widget.terrain;
-    final tiles = world.openTiles();
+    final tiles = _openedTiles = world.openTiles();
     final selector = TerrainLodSelector(
       frame: _frame,
       roots: tiles.roots,
@@ -522,6 +528,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
       _paths = paths;
       _cameraComponent = cameraComponent;
     });
+    _openedTiles = null;
     _applyView();
   }
 
@@ -610,6 +617,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
     _spots?.dispose();
     _measure?.dispose();
     _paths?.dispose();
+    _openedTiles?.close();
     _terrain?.dispose();
     // The scene view below is gone by now, so nothing renders it any more.
     _scene?.dispose();

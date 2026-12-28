@@ -9,6 +9,7 @@ import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
 import 'package:submersion/core/services/media_store/network_status_service.dart';
 import 'package:submersion/features/bathymetry/application/bathymetry_providers.dart';
+import 'package:submersion/features/bathymetry/application/bathymetry_reset_providers.dart';
 import 'package:submersion/features/bathymetry/data/bathymetry_repository.dart';
 import 'package:submersion/features/bathymetry/data/bathymetry_resolver.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
@@ -210,6 +211,12 @@ void main() {
       seaTerrainOf(place, load: noWater, loadPatch: (_, _) async => dry).id,
     );
     expect(const SeaGround(place), const SeaGround(GeoPoint(10.013, 20.017)));
+    // One terrain is one ground: a place a few centimetres off, as a sync
+    // may bring it, is the same scene on the same terrain.
+    expect(
+      const SeaGround(place),
+      const SeaGround(GeoPoint(10.0130001, 20.017)),
+    );
     expect(
       const SeaGround(place),
       isNot(const SeaGround(GeoPoint(10.014, 20.017))),
@@ -263,6 +270,87 @@ void main() {
     expect(spans.last, stage.spanMeters);
   });
 
+  test('clearing the map data lets go of a fallback the loader '
+      'remembered', () async {
+    final db = LocalCacheDatabase(
+      NativeDatabase.memory(setup: registerAppSqlFunctions),
+    );
+    addTearDown(db.close);
+    var bestIsUp = false;
+    final asked = <String>[];
+    final c = container([
+      bathymetryRepositoryProvider.overrideWith(
+        (ref) => BathymetryRepository(
+          db: db,
+          resolver: BathymetryResolver(
+            sources: [
+              _Source((span) {
+                asked.add('best');
+                if (!bestIsUp) throw const BathymetryFetchException('down');
+                return grid(south: 10, west: 20, depth: (_, _) => 7);
+              }, id: 'best'),
+              _Source((span) {
+                asked.add('lesser');
+                return grid(south: 10, west: 20, depth: (_, _) => 3);
+              }, id: 'lesser'),
+            ],
+          ),
+        ),
+      ),
+    ]);
+    final cell = BathymetryRepository.quantize(place);
+    final load = c.read(seaSquareLoaderProvider)!;
+    expect((await load(cell)).settled, isFalse, reason: 'a fallback');
+    await load(cell);
+    expect(asked, ['best', 'lesser'], reason: 'remembered, not asked again');
+
+    bestIsUp = true;
+    c.read(bathymetryCacheGenerationProvider.notifier).state++;
+    expect((await load(cell)).settled, isTrue);
+    expect(asked.last, 'best');
+  });
+
+  test('a grid that is being read again is not taken as held', () async {
+    final db = LocalCacheDatabase(
+      NativeDatabase.memory(setup: registerAppSqlFunctions),
+    );
+    addTearDown(db.close);
+    final held = grid(south: 10, west: 20, depth: (_, _) => 5);
+    Completer<BathymetryGrid?>? reading;
+    final c = container([
+      bathymetryRepositoryProvider.overrideWith(
+        (ref) => BathymetryRepository(
+          db: db,
+          resolver: BathymetryResolver(
+            sources: [
+              _Source((_) => grid(south: 10, west: 20, depth: (_, _) => 9)),
+            ],
+          ),
+        ),
+      ),
+      bathymetryGridProvider.overrideWith(
+        (ref, cell) => reading?.future ?? Future.value(held),
+      ),
+    ]);
+    final cell = BathymetryRepository.quantize(place);
+    final load = c.read(seaSquareLoaderProvider)!;
+    c.listen(bathymetryGridProvider(cell), (_, _) {});
+    await c.read(bathymetryGridProvider(cell).future);
+    expect((await load(cell)).grid, same(held));
+
+    // The map data was cleared and the square is being read again, as the
+    // clear providers leave it: what the provider still shows meanwhile is
+    // what was cleared.
+    reading = Completer();
+    c.read(bathymetryCacheGenerationProvider.notifier).state++;
+    c.invalidate(bathymetryGridProvider(cell));
+    expect(c.read(bathymetryGridProvider(cell)).isLoading, isTrue);
+    final meanwhile = await load(cell);
+    expect(meanwhile.grid, isNotNull);
+    expect(meanwhile.grid, isNot(same(held)));
+    reading.complete(held);
+  });
+
   test('the loaders are null without a repository', () {
     final c = container([bathymetryRepositoryProvider.overrideWithValue(null)]);
     expect(c.read(seaSquareLoaderProvider), isNull);
@@ -273,12 +361,12 @@ void main() {
 /// A bathymetry source that answers every request from [answer], given the
 /// span asked for.
 class _Source implements BathymetrySource {
-  _Source(this.answer);
+  _Source(this.answer, {this.id = 'test'});
 
   final BathymetryGrid Function(double spanMeters) answer;
 
   @override
-  String get id => 'test';
+  final String id;
   @override
   bool get global => true;
   @override

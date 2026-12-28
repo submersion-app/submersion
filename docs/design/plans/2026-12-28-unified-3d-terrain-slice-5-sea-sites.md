@@ -442,3 +442,28 @@ the first camera report). The third changes a choice of slice 2:
   their first report as where the view stood. They are now told where it
   opens looking, its place, so one step that carries the camera far brings
   the squares around the new point.
+
+## After the second code review
+
+A second pass over the pull request, once it stood on `main` alone, found
+four more things, fixed in one commit:
+
+- **Clearing the map data reaches the sea loader.** Its remembered
+  fallbacks outlived a cleared cache, whose rows were what told it there
+  was better. The clear now counts a generation of the cache
+  (`bathymetryCacheGenerationProvider`), the loader lets go of everything
+  when that has moved on, and a grid that is being read again is not taken
+  as held.
+- **One terrain is one ground.** Two sea grounds with one id were not
+  equal, so a place that moved by a few centimetres resolved a second
+  terrain while the running view kept reporting to the first: the credit
+  went blank. A sea ground is now equal by its id.
+- **The next wider patch.** A stage that came to nothing leaves the next
+  wider one that fits to try, once, so a diver who goes straight in close
+  is not left without any patch where the seascape shows the wider one.
+- **A wider margin at the antimeridian.** The guard counted the camera's
+  room alone. The point looked at lies up to 6 km beyond it and the
+  lattice is searched 0.3 degrees around that, so the margin is now about
+  70 km on the ground.
+
+A view also closes the tiles of a start that did not finish.
