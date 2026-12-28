@@ -59,7 +59,6 @@ const _bailoutTank = DiveTank(
 
 final _labels = PlanSlateLabels(
   runtimeTable: 'Deco schedule',
-  gasPlan: 'Gas plan',
   contingencies: 'Contingencies',
   lostGasLabel: (gas) => 'Lost $gas',
   rangeTable: 'Range table',
@@ -84,7 +83,6 @@ final _labels = PlanSlateLabels(
 
 final _overheadLabels = PlanSlateLabels(
   runtimeTable: _labels.runtimeTable,
-  gasPlan: _labels.gasPlan,
   contingencies: _labels.contingencies,
   lostGasLabel: _labels.lostGasLabel,
   rangeTable: _labels.rangeTable,
@@ -445,7 +443,7 @@ void main() {
       expect(text, isNot(contains(_labels.rangeTableTts.toUpperCase())));
       expect(text, contains('+5m +5 min'));
       expect(
-        'Depth Duration RT Gas'.allMatches(text).length,
+        'Depth Duration RT Gas ppO2 END'.allMatches(text).length,
         greaterThanOrEqualTo(4),
       );
     },
@@ -904,7 +902,7 @@ void main() {
       );
       final text = pdfVisibleText(translated);
       for (final token in [
-        'FLASCHEN',
+        'Flaschen /',
         'Druck',
         'Tx 18/45',
         '3002 psi',
@@ -915,7 +913,8 @@ void main() {
       ]) {
         expect(text, contains(token));
       }
-      expect(pdfPageCount(translated), 2);
+      expect(pdfPageCount(translated), 1);
+      expect('ppO2 END'.allMatches(text), hasLength(5));
       for (final format in PlanSlatePdfFormat.values) {
         final bytes = await _build(
           plan,
@@ -1049,7 +1048,6 @@ void main() {
       const UnitFormatter(AppSettings()),
       PlanSlateLabels(
         runtimeTable: '',
-        gasPlan: '',
         contingencies: '',
         lostGasLabel: (gas) => gas,
         rangeTable: '',
@@ -1093,14 +1091,16 @@ void main() {
           runtimeSeconds: 1440,
           gasFO2: 1,
           gasFHe: 0,
+          ppO2: 1.6,
+          endMeters: 6,
           airBreakSeconds: airBreakSeconds,
         ),
       ]).single,
       units,
     );
 
-    test('a stop prints its depth, minutes, runtime and gas', () {
-      expect(cells(), ['6m', '24', '24', 'O2']);
+    test('a stop prints depth, minutes, runtime, gas, ppO2 and END', () {
+      expect(cells(), ['6m', '24', '24', 'O2', '1.60', '6m']);
     });
 
     test('a stop with an air break prints the break minutes (#3928)', () {
@@ -1125,8 +1125,8 @@ void main() {
 
     test('air prints in the slate language (issue #5744)', () {
       final de = planSlateLabels(AppLocalizationsDe());
-      expect(airCells(gasName: de.gasName).last, 'Luft');
-      expect(airCells().last, 'Air');
+      expect(airCells(gasName: de.gasName)[3], 'Luft');
+      expect(airCells()[3], 'Air');
     });
   });
 

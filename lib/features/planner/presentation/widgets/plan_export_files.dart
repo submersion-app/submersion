@@ -20,6 +20,7 @@ import 'package:submersion/features/planner/presentation/providers/plan_canvas_p
 import 'package:submersion/features/planner/presentation/providers/plan_results_providers.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_export_actions.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_issue_text.dart';
+import 'package:submersion/features/planner/presentation/widgets/setpoint_label.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -133,7 +134,6 @@ PlanSlateLabels planSlateLabels(AppLocalizations l10n) => PlanSlateLabels(
     'turnRuleCustom': l10n.plannerCanvas_turnRule_custom,
   },
   runtimeTable: l10n.divePlanner_label_decoSchedule,
-  gasPlan: l10n.divePlanner_label_gasConsumption,
   contingencies: l10n.plannerCanvas_contingency_title,
   lostGasLabel: l10n.plannerCanvas_contingency_lostGas,
   rangeTable: l10n.plannerCanvas_range_title,
@@ -170,7 +170,8 @@ PlanSlateLabels planSlateLabels(AppLocalizations l10n) => PlanSlateLabels(
   bailoutInsufficient: l10n.plannerCanvas_bailout_insufficient,
   bailoutSchedule: l10n.plannerCanvas_bailout_schedule,
   decoZoneFrom: l10n.plannerCanvas_results_decoZoneFrom,
-  ppO2: l10n.plannerCanvas_table_ppO2,
+  setpointFlag: (value) => setpointFlagLabel(l10n, value),
+  ppO2: l10n.diveLog_legend_label_ppO2,
   end: l10n.plannerCanvas_table_end,
   cylinders: l10n.divePlanner_label_tanks,
   planLabel: l10n.divePlanner_tab_plan,
@@ -185,7 +186,6 @@ PlanSlateLabels planSlateLabels(AppLocalizations l10n) => PlanSlateLabels(
   cylinderStart: l10n.diveLog_cylinders_figureStart('').trim(),
   cylinderUsed: l10n.diveLog_cylinders_figureUsed('').trim(),
   cylinderEnd: l10n.diveLog_cylinders_figureEnd('').trim(),
-  profile: l10n.plannerMission_profile_title,
   plannerSettings: l10n.insights_gas_tankConfig_configurationHeading,
   overhead: PlanSlateOverheadLabels(
     team: l10n.plannerOverhead_team_title,

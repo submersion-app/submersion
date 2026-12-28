@@ -101,17 +101,12 @@ class _SlateLayout {
     crossAxisAlignment: pw.CrossAxisAlignment.stretch,
     children: children,
   );
-  pw.Widget pair(
-    pw.Widget left,
-    pw.Widget right, {
-    int first = 1,
-    int second = 1,
-  }) => pw.Row(
+  pw.Widget pair(pw.Widget left, pw.Widget right) => pw.Row(
     crossAxisAlignment: pw.CrossAxisAlignment.start,
     children: [
-      pw.Expanded(flex: first, child: left),
+      pw.Expanded(child: left),
       pw.SizedBox(width: 9),
-      pw.Expanded(flex: second, child: right),
+      pw.Expanded(child: right),
     ],
   );
   pw.Widget footer(pw.Context c) => pw.Container(
@@ -135,8 +130,22 @@ class _SlateLayout {
     ),
   );
 
-  pw.Widget header(domain.DivePlan plan, PlanOutcome o, int low, int high) {
-    final data = planSlateHeader(plan, o, units, l, gfLow: low, gfHigh: high);
+  pw.Widget header(
+    domain.DivePlan plan,
+    PlanOutcome o,
+    int low,
+    int high,
+    double? meanDepth,
+  ) {
+    final data = planSlateHeader(
+      plan,
+      o,
+      units,
+      l,
+      gfLow: low,
+      gfHigh: high,
+      meanDepth: meanDepth,
+    );
     return pw.Container(
       decoration: printable
           ? rule(width: 1)
@@ -215,6 +224,7 @@ class _SlateLayout {
     int index, {
     PdfColor accent = blue,
     double padding = .6,
+    double inset = 3,
   }) => pw.TableRow(
     repeat: index < 0,
     decoration: printable
@@ -232,12 +242,19 @@ class _SlateLayout {
     children: [
       for (final child in cells)
         pw.Padding(
-          padding: pw.EdgeInsets.symmetric(horizontal: 3, vertical: padding),
+          padding: pw.EdgeInsets.symmetric(
+            horizontal: inset,
+            vertical: padding,
+          ),
           child: child,
         ),
     ],
   );
-  pw.TableRow headings(List<String> names, {PdfColor accent = blue}) => row(
+  pw.TableRow headings(
+    List<String> names, {
+    PdfColor accent = blue,
+    double inset = 3,
+  }) => row(
     [
       for (final name in names)
         text(name, bold: true, color: PdfColors.white, size: 8.2),
@@ -245,6 +262,7 @@ class _SlateLayout {
     -1,
     accent: accent,
     padding: 1.7,
+    inset: inset,
   );
   pw.Table table(List<int> widths, List<pw.TableRow> rows) => pw.Table(
     defaultVerticalAlignment: pw.TableCellVerticalAlignment.middle,
@@ -479,26 +497,23 @@ class _SlateLayout {
     },
   );
 
-  pw.Widget schedule(List<ScheduleLine> lines, {bool emergency = false}) {
+  pw.Widget schedule(
+    List<ScheduleLine> lines, {
+    bool emergency = false,
+    Map<int, double> switches = const {},
+    int offset = 0,
+  }) {
     final accent = emergency ? orange : blue;
     return table(
+      [34, 39, 17, 39, 25, 23],
       [
-        24,
-        22,
-        14,
-        22,
-        if (emergency) ...[16, 16],
-      ],
-      [
-        headings([
-          l.depth,
-          l.duration,
-          l.runtime,
-          l.gas,
-          if (emergency) ...[l.ppO2, l.end],
-        ], accent: accent),
+        headings(
+          [l.depth, l.duration, l.runtime, l.gas, l.ppO2, l.end],
+          accent: accent,
+          inset: 1.25,
+        ),
         for (final (i, line) in lines.indexed)
-          scheduleRow(line, i, emergency, accent),
+          scheduleRow(line, i, accent, switches[offset + i]),
       ],
     );
   }
@@ -506,24 +521,35 @@ class _SlateLayout {
   pw.TableRow scheduleRow(
     ScheduleLine line,
     int i,
-    bool emergency,
     PdfColor accent,
+    double? target,
   ) {
     final cells = planSlateRuntimeCells(line, units, gasName: l.gasName);
-    return row([
-      pw.Row(
-        children: [
-          mark(line.row.kind, accent),
-          pw.SizedBox(width: 3),
-          pw.Expanded(child: text(cells.first)),
-        ],
-      ),
-      for (final value in cells.skip(1)) text(value),
-      if (emergency) ...[
-        text(line.row.ppO2.toStringAsFixed(2)),
-        text(units.formatDepth(line.row.endMeters, decimals: 0)),
+    return row(
+      [
+        pw.Row(
+          children: [
+            mark(line.row.kind, accent),
+            pw.SizedBox(width: 3),
+            pw.Expanded(child: text(cells.first)),
+          ],
+        ),
+        for (final value in cells.getRange(1, 4)) text(value),
+        // As in the runtime table, the deeper-end reading on an ascent
+        // can differ from the target reached during that same row.
+        column([
+          text(cells[4], bold: target != null),
+          if (target != null && !ppO2ShowsSetpoint(line.row.ppO2, target))
+            text(
+              l.setpointFlag?.call(target) ?? 'SP ${target.toStringAsFixed(2)}',
+              bold: true,
+            ),
+        ]),
+        text(cells[5]),
       ],
-    ], i);
+      i,
+      inset: 1.25,
+    );
   }
 
   String totals(PlanOutcome o) {
@@ -569,6 +595,7 @@ class _SlateLayout {
   static const chunk = 16;
   Iterable<pw.Widget> schedules(PlanOutcome o, BailoutOutcome? b) sync* {
     final base = scheduleLines(o.schedule);
+    final switches = setpointChangesByRow(o.schedule, o.setpointChanges);
     final escape = scheduleLines(b?.worstCaseRows ?? []);
     for (
       var i = 0;
@@ -578,7 +605,11 @@ class _SlateLayout {
       final left = column([
         if (i == 0 || i < base.length) ...[
           title(l.runtimeTable, detail: totals(o)),
-          schedule(base.skip(i).take(chunk).toList()),
+          schedule(
+            base.skip(i).take(chunk).toList(),
+            switches: switches,
+            offset: i,
+          ),
         ],
       ]);
       if (b == null) {
@@ -604,8 +635,6 @@ class _SlateLayout {
                 schedule(escape.skip(i).take(chunk).toList(), emergency: true),
             ],
           ]),
-          first: 43,
-          second: 57,
         );
       }
     }
@@ -680,13 +709,13 @@ class _SlateLayout {
     // With three short variants, give each one its own column and
     // put the range grid above the shortest settings column.
     final across =
-        printable &&
         cases.length == 3 &&
         settings.length <= 42 &&
         cases.every((c) => c.$2.schedule.length <= chunk);
     final blocks = <pw.Widget>[];
     for (final (label, o) in cases) {
       final lines = scheduleLines(o.schedule);
+      final switches = setpointChangesByRow(o.schedule, o.setpointChanges);
       for (var i = 0; i == 0 || i < lines.length; i += chunk) {
         blocks.add(
           column([
@@ -697,6 +726,7 @@ class _SlateLayout {
                   pw.Expanded(
                     child: text(
                       '${o.isDiveable ? "" : "! "}$label',
+                      color: o.isDiveable ? blue : PdfColors.red900,
                       bold: true,
                     ),
                   ),
@@ -711,7 +741,11 @@ class _SlateLayout {
                 size: 9,
               ),
             pw.SizedBox(height: 3),
-            schedule(lines.skip(i).take(chunk).toList()),
+            schedule(
+              lines.skip(i).take(chunk).toList(),
+              switches: switches,
+              offset: i,
+            ),
           ]),
         );
       }

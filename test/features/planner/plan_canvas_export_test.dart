@@ -215,6 +215,35 @@ void main() {
 
   for (final format in ['Graphic', 'Printable']) {
     testWidgets(
+      '$format OC share includes gas readings in all three contingencies',
+      (tester) async {
+        tester.view.physicalSize = const Size(1400, 1000);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        await tester.pumpWidget(harness());
+        await tester.pumpAndSettle();
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(PlanCanvasPage)),
+        );
+        loadPlan(container, ordinaryOcPlan());
+        container.read(contingenciesExpandedProvider.notifier).state = true;
+        await tester.pumpAndSettle();
+        await exportFromOverflow(tester, 'Export slate (PDF)', format: format);
+        final bytes = File(
+          sharePlatform.calls.single.files!.single.path,
+        ).readAsBytesSync();
+        expect(pdfPageCount(bytes), 1);
+        final text = pdfVisibleText(bytes);
+        expect('Depth Duration RT Gas ppO2 END'.allMatches(text), hasLength(4));
+        expect(text, contains('40m 20 22 Air 1.05 40m'));
+        expect(text, contains('45m 20 22 Air 1.16 45m'));
+        expect(text, contains('40m 25 27 Air 1.05 40m'));
+        expect(text, contains('45m 25 27 Air 1.16 45m'));
+      },
+    );
+
+    testWidgets(
       '$format CCR share fits A4 with the full bailout and one real deviation',
       (tester) async {
         tester.view.physicalSize = const Size(1400, 1000);
@@ -251,7 +280,10 @@ void main() {
           'Usable 2396 L (total 3236 L)',
           '0m 6 45 EAN50 0.80 0m',
           'RT 58 · TTS 11 min',
-          '0m 6 58 Air',
+          '20m 13 42 Air 1.30 20m',
+          '6m 3 52 Air 1.30 6m',
+          '0m 6 58 Air 1.30 SP 0.7 6m',
+          'MEAN 25.3m',
           'Setpoint switch depth 5.0m',
         ]) {
           expect(text, contains(reading));
@@ -270,7 +302,11 @@ void main() {
         } else {
           expect(text, isNot(contains('141 bar 6%')));
         }
+        expect('SP 0.7'.allMatches(text), hasLength(2));
         expect('CONTINGENCIES'.allMatches(text), hasLength(1));
+        expect('Depth Duration RT Gas ppO2 END'.allMatches(text), hasLength(3));
+        expect(text, isNot(contains('GENERATED PROFILE')));
+        expect(text, isNot(contains('CYLINDERS & GAS CONSUMPTION')));
         expect(text, isNot(contains('+0m')));
         expect('S80 Ar'.allMatches(text), hasLength(1));
         expect(

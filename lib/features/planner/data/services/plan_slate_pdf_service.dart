@@ -14,6 +14,7 @@ import 'package:submersion/features/planner/domain/entities/plan_annotation.dart
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/services/bailout_solver.dart';
 import 'package:submersion/features/planner/domain/services/contingency_service.dart';
+import 'package:submersion/features/planner/domain/services/plan_setpoint_changes.dart';
 import 'package:submersion/features/planner/domain/services/range_table_service.dart';
 import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
 import 'package:submersion/features/planner/domain/services/schedule_minutes.dart';
@@ -25,7 +26,6 @@ part 'plan_slate_layout.dart';
 /// call site so the service stays context-free).
 class PlanSlateLabels {
   final String runtimeTable;
-  final String gasPlan;
   final String contingencies;
   final String Function(String gas) lostGasLabel;
   final String rangeTable;
@@ -75,7 +75,6 @@ class PlanSlateLabels {
   final PlanSlateOverheadLabels? overhead;
 
   /// Headings for the complete plan-context sections.
-  final String profile;
   final String cylinders;
   final String plannerSettings;
 
@@ -94,6 +93,7 @@ class PlanSlateLabels {
   final String bailoutInsufficient;
   final String bailoutSchedule;
   final String Function(String depth) decoZoneFrom;
+  final String Function(double)? setpointFlag;
   final String ppO2;
   final String end;
   final String cylinderName, cylinderRole, cylinderSize, mean;
@@ -104,7 +104,6 @@ class PlanSlateLabels {
 
   const PlanSlateLabels({
     required this.runtimeTable,
-    required this.gasPlan,
     required this.contingencies,
     required this.lostGasLabel,
     required this.rangeTable,
@@ -128,7 +127,6 @@ class PlanSlateLabels {
     this.rangeTableTts = 'Range table (TTS, min)',
     required this.maxPrefix,
     required this.noEligibleBailoutGas,
-    this.profile = 'Profile',
     this.cylinders = 'Cylinders',
     this.plannerSettings = 'Planner settings',
     this.overhead,
@@ -143,7 +141,8 @@ class PlanSlateLabels {
     this.bailoutInsufficient = 'Bailout gas insufficient for the worst case',
     this.bailoutSchedule = 'Schedule from the worst case',
     this.decoZoneFrom = _planSlateEnglishDecoZoneFrom,
-    this.ppO2 = 'PO2',
+    this.setpointFlag,
+    this.ppO2 = 'ppO2',
     this.end = 'END',
     this.cylinderName = 'Name',
     this.cylinderRole = 'Role',
@@ -278,6 +277,7 @@ String planSlateBailoutLine(
   PlanSlateLabels labels, {
   required int gfLow,
   required int gfHigh,
+  double? meanDepth,
 }) {
   final times = planScheduleMinutes(outcome);
   return (
@@ -285,6 +285,7 @@ String planSlateBailoutLine(
         '${units.formatDate(plan.updatedAt)}  |  ${plan.mode.name.toUpperCase()}  |  GF $gfLow/$gfHigh',
     metrics: [
       (labels.maxPrefix, units.formatDepth(outcome.maxDepth)),
+      if (meanDepth != null) (labels.mean, units.formatDepth(meanDepth)),
       ('RT', labels.minutes('${times.runtime}')),
       ('TTS', labels.minutes('${times.tts}')),
       ('CNS', '${outcome.cnsEnd.toStringAsFixed(0)}%'),
@@ -293,7 +294,7 @@ String planSlateBailoutLine(
 }
 
 /// One line of the slate's runtime table, in column order: depth, duration,
-/// runtime, gas. Both styles draw the segment icon separately.
+/// runtime, gas, inspired ppO2 and END. Both styles draw the segment icon separately.
 List<String> planSlateRuntimeCells(
   ScheduleLine line,
   UnitFormatter units, {
@@ -303,6 +304,8 @@ List<String> planSlateRuntimeCells(
   line.durationLabel(),
   '${line.runtimeMinutes}',
   gasName(GasMix(o2: line.row.gasFO2 * 100.0, he: line.row.gasFHe * 100.0)),
+  line.row.ppO2.toStringAsFixed(2),
+  units.formatDepth(line.row.endMeters, decimals: 0),
 ];
 
 /// One row of the slate's notes table (#3533), in column order: runtime,
@@ -369,17 +372,19 @@ class PlanSlatePdfService {
         footer: layout.footer,
         textDirection: loc.textDirection,
         build: (context) => [
-          layout.header(plan, outcome, gfLow, gfHigh),
+          layout.header(
+            plan,
+            outcome,
+            gfLow,
+            gfHigh,
+            profile.length > 1 ? _meanDepth(profile) : null,
+          ),
           if (profile.length > 1) ...[
-            layout.title(
-              labels.profile,
-              detail:
-                  '${labels.mean} ${units.formatDepth(_meanDepth(profile))}',
-            ),
+            pw.SizedBox(height: 6),
             _profileChart(profile, units, schedule, graphic: graphic),
           ],
           if (plan.tanks.isNotEmpty) ...[
-            layout.title('${labels.cylinders} & ${labels.gasPlan}'),
+            pw.SizedBox(height: 5),
             layout.cylinders(plan, outcome, bailout),
           ],
           ...layout.schedules(outcome, bailout),
