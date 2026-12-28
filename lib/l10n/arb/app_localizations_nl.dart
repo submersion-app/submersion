@@ -76783,6 +76783,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Het meer kon niet worden geladen. Controleer de verbinding en probeer het opnieuw.';
 
   @override
+  String get lakeMap_error_loadTerrain =>
+      'Het terrein kon niet worden geladen. Controleer de verbinding en probeer het opnieuw.';
+
+  @override
   String get lakeMap_error_noPack => 'Geen meergegevens beschikbaar.';
 
   @override

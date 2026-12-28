@@ -89,8 +89,9 @@ class SeaSquares {
   final int maxInFlight;
   final double regrowMeters;
 
-  /// Called after a grid came or went (see [takeChanged]) and after every
-  /// answer, which may end [loading] and, for [home], changes [homeState].
+  /// Called after a grid came or went (see [takeChanged]), after every
+  /// answer for [home], which changes [homeState], and when [loading] ends.
+  /// Not for a retry that fails again: a view at rest stays at rest.
   final void Function()? onChanged;
 
   /// The squares to hold, [home] first.
@@ -102,6 +103,10 @@ class SeaSquares {
 
   final Map<SeaCell, ({int count, DateTime retryAt})> _failed = {};
   final Set<SeaCell> _inFlight = {};
+
+  /// Of those in flight, the ones asked for the first time, not again
+  /// after a failure.
+  final Set<SeaCell> _fresh = {};
   final List<LakeBbox> _changed = [];
   final Completer<void> _homeAnswered = Completer();
 
@@ -119,8 +124,11 @@ class SeaSquares {
   /// nearest the last looked-at point first.
   List<SeaGrid> get held => [for (final cell in _wanted) ?_held[cell]];
 
-  /// Whether a square is being asked for.
-  bool get loading => !_closed && _inFlight.isNotEmpty;
+  /// Whether a square is being asked for the first time, which a view
+  /// shows as loading. The retry of one that failed is not shown: retries
+  /// go on for as long as the view is open, and each would wake a view at
+  /// rest only to say that nothing has changed.
+  bool get loading => !_closed && _fresh.isNotEmpty;
 
   /// The place's own grid, while it is held.
   SeaGrid? get ownGrid => _held[home];
@@ -211,6 +219,7 @@ class SeaSquares {
 
   Future<void> _ask(SeaCell cell) async {
     _inFlight.add(cell);
+    if (!_failed.containsKey(cell)) _fresh.add(cell);
     final asking = cell == home ? _homeAsking = Completer() : null;
     SeaSquareAnswer answer;
     try {
@@ -219,7 +228,9 @@ class SeaSquares {
       answer = const SeaSquareAnswer(null, settled: false);
     }
     _inFlight.remove(cell);
+    final fresh = _fresh.remove(cell);
     if (_closed) return;
+    final before = _changed.length;
     _take(cell, answer);
     if (asking != null) {
       _homeAsking = null;
@@ -227,9 +238,12 @@ class SeaSquares {
       if (!_homeAnswered.isCompleted) _homeAnswered.complete();
     }
     _pump();
-    // Every answer is news, a grid or not: the view may be at rest, showing
-    // that it is loading.
-    onChanged?.call();
+    // News when a grid came, for the place's own square whatever it heard,
+    // and when the last request a view shows as loading has ended: the
+    // view may be at rest, still showing it.
+    if (_changed.length > before || cell == home || (fresh && _fresh.isEmpty)) {
+      onChanged?.call();
+    }
   }
 
   void _take(SeaCell cell, SeaSquareAnswer answer) {

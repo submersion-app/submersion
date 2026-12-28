@@ -231,6 +231,14 @@ void main() {
     await pumpScene(tester, loaders: false);
     expect(find.byType(LakeMapMessage), findsOneWidget);
     expect(find.byType(LakeTerrainView), findsNothing);
+    // In its own words: there is no lake here.
+    expect(
+      find.text(
+        'The terrain could not be loaded. Check the connection and try '
+        'again.',
+      ),
+      findsOneWidget,
+    );
     // A retry while they are still missing ends where it began.
     await tester.tap(find.byType(TextButton));
     await tester.pump();

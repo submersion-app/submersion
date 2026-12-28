@@ -78544,6 +78544,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر تحميل البحيرة. تحقق من الاتصال وحاول مرة أخرى.';
 
   @override
+  String get lakeMap_error_loadTerrain =>
+      'تعذّر تحميل التضاريس. تحقق من الاتصال وحاول مرة أخرى.';
+
+  @override
   String get lakeMap_error_noPack => 'لا تتوفر بيانات للبحيرة.';
 
   @override

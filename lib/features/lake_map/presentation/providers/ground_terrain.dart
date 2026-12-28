@@ -6,6 +6,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
+import 'package:submersion/features/lake_map/data/lake_pack_source.dart';
 import 'package:submersion/features/lake_map/data/sea_terrain.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/terrain/terrain_world.dart';
@@ -104,19 +105,52 @@ AsyncValue<GroundTerrain> _seaTerrain(Ref ref, GeoPoint place) {
     disposed = true;
     credit.dispose();
   });
-  // An outdated offline copy of a pack lake is credited from the entry
-  // kept with it, as the seascape's caption credits it.
-  LakePackManifest? offlineCopy(String waterId) =>
-      ref.read(offlineLakeCopyProvider(waterId)).value;
   var writing = false;
-  void write() {
+  late final void Function() write;
+  // Not at once: a view closes its tiles from its own dispose, while the
+  // widget tree is locked, and another scene of the same place may be
+  // showing this credit.
+  void schedule() {
+    if (writing || disposed) return;
+    writing = true;
+    scheduleMicrotask(write);
+  }
+
+  // What a lake pack grid is credited with can be known only after the
+  // grid is drawn: the coverage, read after a cached grid, and the entry
+  // kept with an outdated offline copy, which is credited from there as
+  // the seascape's caption credits it. The credit is written again when
+  // either arrives.
+  var followsCoverage = false;
+  final copiesAwaited = <String>{};
+  LakePackManifest? offlineCopy(String waterId) {
+    final provider = offlineLakeCopyProvider(waterId);
+    final copy = ref.read(provider);
+    if (!copy.hasValue && !copy.hasError && copiesAwaited.add(waterId)) {
+      // A copy that cannot be read is no copy: what is published stands.
+      unawaited(
+        ref
+            .read(provider.future)
+            .then<void>((_) => schedule(), onError: (Object _) {}),
+      );
+    }
+    return copy.value;
+  }
+
+  write = () {
     writing = false;
     if (disposed) return;
-    final now = seaCreditOf({
-      for (final ids in sourcesByView.values) ...ids,
-    }, offlineCopy: offlineCopy);
+    final ids = {for (final ids in sourcesByView.values) ...ids};
+    if (!followsCoverage &&
+        ids.any((id) => id.startsWith(LakePackSource.gridSourcePrefix))) {
+      followsCoverage = true;
+      // Only once a lake pack grid is drawn: a view of the open sea has no
+      // use for the coverage.
+      ref.listen(lakeLocatorProvider, (_, _) => schedule());
+    }
+    final now = seaCreditOf(ids, offlineCopy: offlineCopy);
     if (!listEquals(now, credit.value)) credit.value = now;
-  }
+  };
 
   return AsyncData(
     GroundTerrain(
@@ -132,12 +166,7 @@ AsyncValue<GroundTerrain> _seaTerrain(Ref ref, GeoPoint place) {
           } else {
             sourcesByView[view] = sourceIds;
           }
-          // Not at once: a view closes its tiles from its own dispose,
-          // while the widget tree is locked, and another scene of the same
-          // place may be showing this credit.
-          if (writing) return;
-          writing = true;
-          scheduleMicrotask(write);
+          schedule();
         },
       ),
       credit: credit,

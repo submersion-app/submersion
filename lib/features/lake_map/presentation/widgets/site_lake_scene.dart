@@ -123,7 +123,10 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene>
     if ((overlay == null && overlayAsync.hasError) ||
         (ground == null && groundAsync.hasError)) {
       return LakeMapMessage(
-        text: l10n.lakeMap_error_load,
+        // In its own words at sea: there is no lake there.
+        text: widget.ground is SeaGround
+            ? l10n.lakeMap_error_loadTerrain
+            : l10n.lakeMap_error_load,
         onRetry: () {
           if (overlayAsync.hasError) subject.retry(ref);
           if (groundAsync.hasError) retryGroundTerrain(ref, widget.ground);

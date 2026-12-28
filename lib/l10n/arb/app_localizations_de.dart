@@ -77081,6 +77081,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der See konnte nicht geladen werden. Prüfe die Verbindung und versuche es erneut.';
 
   @override
+  String get lakeMap_error_loadTerrain =>
+      'Das Gelände konnte nicht geladen werden. Prüfe die Verbindung und versuche es erneut.';
+
+  @override
   String get lakeMap_error_noPack => 'Keine Seedaten verfügbar.';
 
   @override

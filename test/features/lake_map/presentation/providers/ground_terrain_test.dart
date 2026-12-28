@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/widgets.dart';
@@ -12,6 +13,7 @@ import 'package:submersion/features/lake_map/application/lake_tile_providers.dar
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_pack_coverage.dart';
 import 'package:submersion/features/lake_map/domain/terrain/sea/sea_squares.dart';
 import 'package:submersion/features/lake_map/domain/terrain/terrain_tile_source.dart';
@@ -180,6 +182,82 @@ void main() {
       expect(terrain.credit.value, isEmpty);
     });
 
+    SeaSquareLoader from(String sourceId) =>
+        (cell) async => SeaSquareAnswer(
+          grid(
+            south: cell.lat,
+            west: cell.lon,
+            depth: (_, _) => 12,
+            sourceId: sourceId,
+          ),
+          settled: true,
+        );
+
+    test('a lake pack grid is credited anew once the coverage is '
+        'known', () async {
+      final previous = LakePackCoverage.locator;
+      addTearDown(() => LakePackCoverage.locator = previous);
+      LakePackCoverage.locator = null;
+      final coverage = _LateCoverage();
+      final c = container([
+        seaSquareLoaderProvider.overrideWithValue(
+          from('lakepack:bathy:ch-test:1'),
+        ),
+        seaPatchLoaderProvider.overrideWithValue((_, _) async => dry),
+        lakeLocatorProvider.overrideWith(() => coverage),
+      ]);
+      await c.read(lakeLocatorProvider.future);
+      final terrain = (await resolve(c, ground))!;
+      final tiles = terrain.world.openTiles();
+      addTearDown(tiles.close);
+      await pumpEventQueue();
+      // A cached grid can be drawn before the coverage is read: named,
+      // and nothing more is known of it.
+      expect(terrain.credit.value.single.url.hasScheme, isFalse);
+
+      final locator = lakeLocator(lakeManifest());
+      LakePackCoverage.locator = locator;
+      coverage.arrive(locator);
+      await pumpEventQueue();
+      expect(terrain.credit.value.map((s) => s.attribution), [
+        'Survey A',
+        'Survey B',
+      ]);
+    });
+
+    test('a grid read from an offline copy is credited from the copy once '
+        'its entry is read', () async {
+      final previous = LakePackCoverage.locator;
+      addTearDown(() => LakePackCoverage.locator = previous);
+      LakePackCoverage.locator = lakeLocator(lakeManifest());
+      final current = lakeWater();
+      final copy = lakeCopy(
+        current.copyWith(asset: current.asset.copyWith(sha256: 'b' * 64)),
+        attribution: 'Old survey',
+      );
+      final entry = Completer<LakePackManifest?>();
+      final c = container([
+        seaSquareLoaderProvider.overrideWithValue(
+          from('lakepack:bathy:ch-test:${'b' * 12}-399.0'),
+        ),
+        seaPatchLoaderProvider.overrideWithValue((_, _) async => dry),
+        lakeCoverage(lakeManifest()),
+        offlineLakeCopyProvider.overrideWith((ref, id) => entry.future),
+      ]);
+      final terrain = (await resolve(c, ground))!;
+      final tiles = terrain.world.openTiles();
+      addTearDown(tiles.close);
+      await pumpEventQueue();
+      // Until the copy's entry is read, what is published stands in.
+      expect(terrain.credit.value.map((s) => s.attribution), [
+        'Survey A',
+        'Survey B',
+      ]);
+      entry.complete(copy);
+      await pumpEventQueue();
+      expect(terrain.credit.value.map((s) => s.attribution), ['Old survey']);
+    });
+
     test('without loaders is an error', () async {
       final c = container([
         seaSquareLoaderProvider.overrideWithValue(null),
@@ -335,4 +413,11 @@ class _ClosesItsTilesState extends State<_ClosesItsTiles> {
 
   @override
   Widget build(BuildContext context) => const SizedBox();
+}
+
+/// A coverage that is not known at first and arrives later.
+class _LateCoverage extends FixedLakeCoverage {
+  _LateCoverage() : super(null);
+
+  void arrive(LakeLocator locator) => state = AsyncData(locator);
 }

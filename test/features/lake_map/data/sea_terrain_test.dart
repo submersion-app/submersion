@@ -147,6 +147,22 @@ void main() {
     }
   });
 
+  test('a place whose room crosses the antimeridian or leaves the depth '
+      'lattice has no sea terrain', () {
+    expect(seaTerrainReaches(const GeoPoint(12.15, -68.3)), isTrue);
+    // The lake renderer's tiles and its flat frame end at 180 degrees.
+    expect(seaTerrainReaches(const GeoPoint(-16.8, 179.97)), isFalse);
+    expect(seaTerrainReaches(const GeoPoint(-16.8, -179.97)), isFalse);
+    // 30 km is 0.28 degrees of longitude there.
+    expect(seaTerrainReaches(const GeoPoint(-16.8, 179.7)), isTrue);
+    // Past 90 degrees Web Mercator is no number, and the lattice ends at 84.
+    expect(seaTerrainReaches(const GeoPoint(90, 0)), isFalse);
+    expect(seaTerrainReaches(const GeoPoint(-84, 10)), isFalse);
+    expect(seaTerrainReaches(const GeoPoint(83.5, 10)), isTrue);
+    expect(seaTerrainReaches(const GeoPoint(double.nan, 10)), isFalse);
+    expect(seaTerrainReaches(const GeoPoint(10, double.nan)), isFalse);
+  });
+
   test('a base square is split one level at most, wherever it lies', () {
     // 8 km over 120 cells: 66.7 m. The deep levels are a patch's alone.
     for (var lat = -80.0; lat <= 80; lat += 2.5) {

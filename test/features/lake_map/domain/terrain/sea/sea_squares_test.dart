@@ -241,8 +241,8 @@ void main() {
     });
   });
 
-  test('every answer is news, a grid or not: a view shows that it is no '
-      'longer loading', () {
+  test('an answer without a grid is news only once nothing a view shows as '
+      'loading is left', () {
     fakeAsync((async) {
       final fake = FakeSquares();
       var changes = 0;
@@ -250,14 +250,46 @@ void main() {
       fake.answer(home, cached(home));
       async.flushMicrotasks();
       grow(s, async);
+      expect(s.loading, isTrue);
       final before = changes;
       fake.answer(square(0), failure);
       async.flushMicrotasks();
-      expect(changes, before + 1);
+      // The other square is still on its way: the view goes on showing so.
+      expect(changes, before);
+      expect(s.loading, isTrue);
       fake.answer(square(1), dry);
       async.flushMicrotasks();
-      expect(changes, before + 2);
+      expect(changes, before + 1);
       expect(s.loading, isFalse);
+      s.close();
+    });
+  });
+
+  test('a retry after a failure goes unannounced, so a view at rest is not '
+      'woken for a square that fails again', () {
+    fakeAsync((async) {
+      final fake = FakeSquares();
+      var changes = 0;
+      final s = squares(fake, count: 1, onChanged: () => changes++);
+      fake.answer(home, cached(home));
+      async.flushMicrotasks();
+      grow(s, async);
+      fake.answer(square(0), failure);
+      async.flushMicrotasks();
+      final before = changes;
+      for (final wait in [1, 2, 4]) {
+        async.elapse(Duration(seconds: wait));
+        expect(fake.inFlight, 1, reason: 'asked again after $wait s');
+        expect(s.loading, isFalse, reason: 'a retry is not shown');
+        fake.answer(square(0), failure);
+        async.flushMicrotasks();
+        expect(changes, before, reason: 'no news after $wait s');
+      }
+      // The grid a retry brings in the end is news.
+      async.elapse(const Duration(seconds: 8));
+      fake.answer(square(0), cached(square(0)));
+      async.flushMicrotasks();
+      expect(changes, before + 1);
       s.close();
     });
   });

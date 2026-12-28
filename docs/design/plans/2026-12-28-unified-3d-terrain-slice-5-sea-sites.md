@@ -365,8 +365,8 @@ Departures from this plan:
   credit: written at once, the framework refused it.
 - **Loading is shown, not drawn.** The tile activity mark follows the
   terrain's own loading, but that is no reason for the view to draw every
-  frame while a slow service answers. In return every answer, a grid or
-  not, wakes the view, so the mark does not stay on over a view at rest.
+  frame while a slow service answers. An answer wakes the view when it
+  brings a grid or ends what the mark shows (see the code review below).
 - **A retry finds the lake itself.** `LakeSceneSubject.retry` takes no lake
   id: the overlay lists the sites of the lake its place lies in, whatever
   the scene stands on, and that is the lake a retry reloads.
@@ -390,9 +390,6 @@ questions for the slice that turns the default on; the behaviours of slices
 
 Carried into slice 6, before the default turns on:
 
-- **A neutral message.** "The lake could not be loaded" is what a sea scene
-  says when its overlay fails. With the flag off nobody reads it; a string
-  of its own comes with the user documentation, in all twelve languages.
 - **The order of choice is written in four places**, in two spellings of
   "settled". One provider for a site and one for a position would hold it
   in one. It rewrites code the open pull request chain owns, so it waits
@@ -402,3 +399,30 @@ Carried into slice 6, before the default turns on:
 - What only a running renderer shows: the depth ramp, legend and contours
   at sea, the camera's room and ceiling in the hand, tile cuts on a phone,
   and the screenshots a pull request for this slice needs.
+
+## After the code review
+
+A second review, of the pull request's own commits, found seven things,
+all fixed in one commit. The two about where the renderer cannot draw are
+one entry here:
+
+- **A retry is silent.** The first review's fix had every answer wake the
+  view, a failed retry included, so a view that was offline drew for two
+  seconds after each of up to sixteen retries a minute. `loading` now
+  counts first requests only, and an answer is news when a grid came, for
+  the place's own square, or when the last first request has ended.
+- **No sea terrain where the renderer cannot draw.** Its tiles and flat
+  frame end at the antimeridian and Web Mercator ends short of the poles.
+  `seaTerrainReaches` keeps a place whose camera room crosses 180 degrees,
+  or leaves the 84 degrees the depth lattice covers, on its seascape.
+- **The credit follows what arrives late.** A lake pack grid drawn before
+  the coverage is read, or read from an offline copy whose entry is still
+  loading, is credited again when either arrives.
+- **One credit an id.** Two sources that share a dataset name are two
+  entries.
+- **A message of its own.** A sea scene that cannot load says that the
+  terrain could not be loaded (`lakeMap_error_loadTerrain`, in every
+  language), no longer that a lake could not.
+- **The first report counts.** A view reports its camera only once the
+  diver has steered, so the patches no longer set the first report aside:
+  one step of the wheel is one report.

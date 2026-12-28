@@ -74,18 +74,15 @@ List<LakeSource> seaCreditOf(
     for (final source in _bathymetrySources)
       if (ids.remove(source.id)) source,
   ];
-  // By name as well: two grids of one survey no coverage names would
-  // otherwise be the same line twice.
-  final seen = {
-    for (final source in out) ...[source.id, source.name],
-  };
+  // One entry an id, which the sources sheet keys its entries by. Never by
+  // name: two surveys can share the name of their dataset and still have
+  // holders and licences of their own. An entry without an id of its own
+  // has its name for one (see [_unnamed]), so two grids of one survey no
+  // coverage names are one line.
+  final seen = {for (final source in out) source.id};
   for (final id in ids.toList()..sort()) {
     for (final source in _lakePackSources(id, offlineCopy)) {
-      if (seen.contains(source.id) || seen.contains(source.name)) continue;
-      seen
-        ..add(source.id)
-        ..add(source.name);
-      out.add(source);
+      if (seen.add(source.id)) out.add(source);
     }
   }
   return out;

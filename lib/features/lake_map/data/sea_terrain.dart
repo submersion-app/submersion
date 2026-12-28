@@ -54,6 +54,24 @@ const double kSeaRoamMeters = 30000;
 /// squares held around the point looked at.
 const double kSeaCeilingMeters = 15000;
 
+/// The latitude the depth lattice ends at, north and south.
+const double kSeaMaxLatitude = 84;
+
+/// Whether the lake renderer can draw the sea around [place]. Its tiles
+/// and its flat frame end at the antimeridian, Web Mercator is no number
+/// at the poles, and the depth lattice ends at [kSeaMaxLatitude]. A place
+/// whose camera room (see [kSeaRoamMeters]) crosses any of these keeps the
+/// seascape it has.
+bool seaTerrainReaches(GeoPoint place) {
+  final room = _boxAround(place, kSeaRoamMeters);
+  // Each side stated as what holds, so a coordinate that is no number
+  // fails.
+  return room.south >= -kSeaMaxLatitude &&
+      room.north <= kSeaMaxLatitude &&
+      room.west >= -180 &&
+      room.east <= 180;
+}
+
 /// The id of the sea terrain of [place]: the place, not its cache cell.
 /// Two sites in one cell share the square but each has patches of its own.
 String seaTerrainIdOf(GeoPoint place) =>
@@ -216,7 +234,7 @@ const double _latticeReachDeg = 0.3;
 ///
 /// Near the antimeridian the squares on its far side count as well.
 List<SeaCell> seaLatticeAround(double latitude, double longitude) {
-  final lat = latitude.clamp(-84.0, 84.0);
+  final lat = latitude.clamp(-kSeaMaxLatitude, kSeaMaxLatitude);
   final lon = longitude.clamp(-180.0, 180.0);
   final reach = _latticeReachDeg / math.cos(lat * math.pi / 180);
   final center = LatLng(lat, lon);

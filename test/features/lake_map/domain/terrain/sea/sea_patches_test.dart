@@ -60,8 +60,8 @@ void look(SeaPatches p, {double north = 0, required double range}) => p.lookAt(
   rangeMeters: range,
 );
 
-/// The diver steers (the first report only says where the view stood),
-/// looks at the place from [range] metres, and rests.
+/// The diver steers over two frames, looks at the place from [range]
+/// metres, and rests.
 void steer(
   SeaPatches p,
   FakeAsync async, {
@@ -74,16 +74,59 @@ void steer(
 }
 
 void main() {
-  test('nothing is asked for before the diver has steered and rested', () {
+  test('nothing is asked for before a report: opening costs nothing', () {
     fakeAsync((async) {
       final fake = FakePatches();
       final p = patches(fake);
       async.elapse(const Duration(minutes: 1));
       expect(fake.asked, isEmpty);
-      look(p, range: 300);
-      async.elapse(const Duration(minutes: 1));
-      expect(fake.asked, isEmpty);
       expect(async.pendingTimers, isEmpty);
+      p.close();
+    });
+  });
+
+  test('one camera step and a rest are enough: the first report counts', () {
+    // A view reports only once the diver has steered, and a wheel notch
+    // moves the camera in a single frame.
+    fakeAsync((async) {
+      final fake = FakePatches();
+      final p = patches(fake);
+      look(p, range: 300);
+      async.elapse(const Duration(milliseconds: 249));
+      expect(fake.asked, isEmpty);
+      async.elapse(const Duration(milliseconds: 1));
+      expect(fake.asked, [fine]);
+      p.close();
+    });
+  });
+
+  test('a retry after a failure goes unannounced, so a view at rest is not '
+      'woken for a patch that fails again', () {
+    fakeAsync((async) {
+      final fake = FakePatches();
+      var changes = 0;
+      final p = patches(fake, onChanged: () => changes++);
+      steer(p, async, range: 300);
+      expect(p.loading, isTrue);
+      fake.answer(fine, failure);
+      async.flushMicrotasks();
+      // The first answer ends what the view showed as loading.
+      expect(changes, 1);
+      expect(p.loading, isFalse);
+      for (final wait in [1, 2, 4]) {
+        async.elapse(Duration(seconds: wait));
+        expect(fake.inFlight, 1, reason: 'asked again after $wait s');
+        expect(p.loading, isFalse, reason: 'a retry is not shown');
+        fake.fail(fine);
+        async.flushMicrotasks();
+        expect(changes, 1, reason: 'no news after $wait s');
+      }
+      // The patch a retry brings in the end is news.
+      async.elapse(const Duration(seconds: 8));
+      fake.answer(fine, sharp(fine));
+      async.flushMicrotasks();
+      expect(changes, 2);
+      expect(p.held.single.level, 2);
       p.close();
     });
   });

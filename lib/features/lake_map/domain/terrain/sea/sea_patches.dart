@@ -35,12 +35,17 @@ typedef SeaPatchLoader = Future<SeaSquareAnswer> Function(SeaPatchStage stage);
 /// loading.
 ///
 /// A place whose own square comes from a source with data finer than the
-/// square's cells can show more close up. Once the diver has steered and
-/// the camera has rested for [settle], the narrowest stage that fits is
-/// asked for: the camera within the stage's span of the point it looks at,
-/// and that point within half the span of the place, so the patch about
-/// fills the view and lies under it. One request at a time, and never on
-/// opening. Stages loaded stay for the life of the view.
+/// square's cells can show more close up. Once the camera is reported and
+/// has rested for [settle], the narrowest stage that fits is asked for:
+/// the camera within the stage's span of the point it looks at, and that
+/// point within half the span of the place, so the patch about fills the
+/// view and lies under it. One request at a time. Stages loaded stay for
+/// the life of the view.
+///
+/// Nothing is asked for on opening, because nothing is reported then: a
+/// view reports its camera only once the diver has steered it (see
+/// `TerrainTileSource.lookAt`). So every report counts, the first as well,
+/// which may be the only one a single step of the wheel sends.
 ///
 /// A patch is held only if it comes from a source patches sharpen and its
 /// cells are closer than the own square's. Otherwise a lesser source
@@ -82,8 +87,8 @@ class SeaPatches {
   /// patch is requested, and of a patch's before it is held.
   final bool Function(String sourceId) _sharpens;
 
-  /// Called after a patch came (see [takeChanged]) and after every other
-  /// answer, which ends [loading].
+  /// Called after a patch came (see [takeChanged]) and when [loading]
+  /// ends. Not for a retry that fails again: a view at rest stays at rest.
   final void Function()? onChanged;
 
   final Map<int, SeaGrid> _held = {};
@@ -95,17 +100,20 @@ class SeaPatches {
 
   /// Whether a request is under way.
   bool _asking = false;
+
+  /// Whether that request is the first for its stage, not one made again
+  /// after a failure.
+  bool _fresh = false;
   Timer? _settle;
   Timer? _retry;
   bool _closed = false;
-
-  /// Whether the view has reported where it stands. Its first report is
-  /// that and nothing more: the diver has not moved it yet.
-  bool _seen = false;
   ({double lat, double lon, double range})? _look;
 
-  /// Whether a patch is being asked for.
-  bool get loading => !_closed && _asking;
+  /// Whether a patch is being asked for the first time, which a view shows
+  /// as loading. The retry of a request that failed is not shown: retries
+  /// go on while the camera stays, and each would wake a view at rest only
+  /// to say that nothing has changed.
+  bool get loading => !_closed && _asking && _fresh;
 
   /// The patches to draw, the widest first.
   List<SeaGrid> get held => [for (var i = 0; i < stages.length; i++) ?_held[i]];
@@ -128,10 +136,6 @@ class SeaPatches {
         !latitude.isFinite ||
         !longitude.isFinite ||
         !rangeMeters.isFinite) {
-      return;
-    }
-    if (!_seen) {
-      _seen = true;
       return;
     }
     _look = (lat: latitude, lon: longitude, range: rangeMeters);
@@ -179,6 +183,7 @@ class SeaPatches {
 
   Future<void> _ask(int stage, SeaGrid own) async {
     _asking = true;
+    final fresh = _fresh = !_failed.containsKey(stage);
     SeaSquareAnswer answer;
     try {
       answer = await _load(stages[stage]);
@@ -187,13 +192,14 @@ class SeaPatches {
     }
     _asking = false;
     if (_closed) return;
+    final before = _changed.length;
     _take(stage, answer, own);
     // Another stage may have come due while this one loaded. A camera that
     // is still moving is weighed when it rests.
     if (_settle == null) _weigh();
-    // Every answer is news, a patch or not: the view may be at rest,
-    // showing that it is loading.
-    onChanged?.call();
+    // News when a patch came, and when a request the view shows as loading
+    // has ended: the view may be at rest, still showing it.
+    if (_changed.length > before || fresh) onChanged?.call();
   }
 
   /// The place's own grid has arrived, or gone. If the diver steered and

@@ -94,8 +94,9 @@ final seaTerrainUnavailableProvider = Provider.autoDispose.family<bool, String>(
 );
 
 /// The sea ground at a position: there when this build offers sea sites in
-/// the lake renderer, the position's own depth square has data (the same
-/// grid that decides whether a site has terrain at all, see
+/// the lake renderer, the renderer can draw around the position (see
+/// [seaTerrainReaches]), the position's own depth square has data (the
+/// same grid that decides whether a site has terrain at all, see
 /// [bathymetryGridProvider]), and its sea terrain has not failed. Null
 /// otherwise, and then the place keeps what it shows today.
 final seaGroundAtProvider = FutureProvider.autoDispose
@@ -103,6 +104,7 @@ final seaGroundAtProvider = FutureProvider.autoDispose
       // Before anything else is read: with the flag off this must cost
       // nothing, not even a look at the grid.
       if (!ref.watch(seaTerrainOfferedProvider)) return null;
+      if (!seaTerrainReaches(position)) return null;
       final ground = SeaGround(position);
       if (ref.watch(seaTerrainUnavailableProvider(ground.id))) return null;
       final grid = await ref.watch(

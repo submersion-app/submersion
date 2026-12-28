@@ -71,6 +71,25 @@ void main() {
     expect(gridReads, [BathymetryRepository.quantize(place)]);
   });
 
+  test('a place the lake renderer cannot draw around is none, and its grid '
+      'is never read', () async {
+    final c = container([
+      seaTerrainOfferedProvider.overrideWithValue(true),
+      gridOf(() => someGrid),
+      lakeNetworkProvider.overrideWith((ref) => const Stream.empty()),
+    ]);
+    // Beside the antimeridian, and at the pole.
+    for (final far in const [GeoPoint(-16.8, 179.97), GeoPoint(90, 0)]) {
+      c.listen(seaGroundAtProvider(far), (_, _) {});
+      expect(
+        await c.read(seaGroundAtProvider(far).future),
+        isNull,
+        reason: '$far',
+      );
+    }
+    expect(gridReads, isEmpty);
+  });
+
   test('a place without a grid is none', () async {
     final c = container([
       seaTerrainOfferedProvider.overrideWithValue(true),

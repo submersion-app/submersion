@@ -324,7 +324,8 @@ class TerrainStreamer {
   }
 
   /// Tells the tile source where the camera looks on the water, and from
-  /// how far. Call in every frame the camera moved.
+  /// how far. Call in every frame the camera moved, once the diver has
+  /// steered it (see [TerrainTileSource.lookAt]).
   void cameraAt(vm.Vector3 position, vm.Vector3 forward) {
     if (_disposed) return;
     final at = waterLookPoint(

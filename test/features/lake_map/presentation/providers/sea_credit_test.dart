@@ -87,6 +87,25 @@ void main() {
     );
   });
 
+  test('two sources that share a name are both credited', () {
+    final previous = LakePackCoverage.locator;
+    addTearDown(() => LakePackCoverage.locator = previous);
+    LakePackCoverage.locator = lakeLocator(
+      lakeManifest().copyWith(
+        sources: [
+          lakeSource('bathy', 'Survey A').copyWith(name: 'Terrain model'),
+          lakeSource('other', 'Survey C').copyWith(name: 'Terrain model'),
+        ],
+      ),
+    );
+    final credit = seaCreditOf({
+      'lakepack:bathy:ch-alpha:1',
+      'lakepack:other:xx-unknown:1',
+    });
+    expect(credit.map((s) => s.id), ['bathy', 'other']);
+    expect(credit.map((s) => s.attribution), ['Survey A', 'Survey C']);
+  });
+
   test('a lake pack grid is credited with the sources of its lake', () {
     final manifest = lakeManifest();
     final previous = LakePackCoverage.locator;

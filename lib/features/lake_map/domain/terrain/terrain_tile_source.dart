@@ -40,7 +40,9 @@ abstract class TerrainTileSource {
   bool finerThan(TileId id) => true;
 
   /// Told where the camera looks on the water and how far it is from that
-  /// point ([rangeMeters]), in every frame it moved.
+  /// point ([rangeMeters]), in every frame it moved once the diver has
+  /// steered it. A source may load on any report, so the frames in which a
+  /// view fits its own start pose are not reported.
   void lookAt({
     required double latitude,
     required double longitude,
