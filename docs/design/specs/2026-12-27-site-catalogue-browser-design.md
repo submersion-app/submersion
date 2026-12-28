@@ -175,7 +175,9 @@ children and would send every lake map to the browser.
 2. *Country.* Title is the country. A line naming the section and count. Its
    regions with counts, by name, "Other" last for records with no region. A
    country with 50 records or fewer in the section, or with no regions at
-   all, skips this level and lists its records.
+   all, skips this level and lists its records. So does a country whose
+   records all share one region (Guernsey's wrecks are all in Sark): a list
+   of one region is no choice. (Added in review.)
 3. *Records.* Title is the region (or the country). A field that narrows this
    list ("Search in New Jersey"). Records by name, built lazily.
 

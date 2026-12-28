@@ -8,6 +8,7 @@ import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.da
 import 'package:submersion/features/dive_sites/presentation/catalogue_browser/catalogue_browser_parts.dart';
 import 'package:submersion/features/dive_sites/presentation/catalogue_browser/catalogue_browser_record_row.dart';
 import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_browser_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_providers.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_browse_providers.dart';
@@ -96,6 +97,11 @@ class _CatalogueSearchResultsState
       ],
     ];
     if (rows.isEmpty) {
+      // While the bundled catalogue is being imported, nothing found may
+      // only mean it is not there yet: the search runs again when it lands.
+      if (ref.watch(siteCatalogueImportingProvider)) {
+        return const Center(child: CircularProgressIndicator());
+      }
       return CatalogueBrowserMessage(
         context.l10n.siteCatalogue_noMatch(widget.words),
       );

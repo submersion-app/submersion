@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_browse.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
 import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_address.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_offline_tile.dart';
 
 import '../../../lake_map/presentation/lake_map_fixtures.dart';
@@ -250,6 +252,42 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('catalogueSection_sites')));
     await tester.pumpAndSettle();
     expect(find.text('Choose a site to see its details.'), findsOneWidget);
+  });
+
+  testWidgets('a country whose lakes leave the lake pack while one of its '
+      'lake maps is open leaves the map alone, and goes up once it is on '
+      'top again', (tester) async {
+    var pack = _pack();
+    final harness = await pumpBrowser(
+      tester,
+      location: '/sites/catalogue?section=lakes&country=CH',
+      lakesUsable: true,
+      lakePack: pack,
+      lakeScreen: () async => pack,
+    );
+    await tester.tap(find.text('Alphasee'));
+    await tester.pumpAndSettle();
+    expect(find.text('lake map ch-alpha'), findsOneWidget);
+
+    // A newer pack with no lake in Switzerland.
+    pack = lakeManifest(
+      waters: [lakeWater(id: 'at-zeller', name: 'Zeller See', country: 'AT')],
+    );
+    ProviderScope.containerOf(
+      tester.element(find.text('lake map ch-alpha')),
+    ).invalidate(lakeScreenManifestProvider);
+    await tester.pumpAndSettle();
+
+    expect(find.text('lake map ch-alpha'), findsOneWidget);
+
+    harness.router.pop();
+    await tester.pumpAndSettle();
+
+    expect(browserPages(tester), hasLength(1));
+    expect(
+      shownAddress(tester),
+      const SiteCatalogueAddress(section: CatalogueSection.lakes),
+    );
   });
 
   group('on a device that cannot draw the lake map', () {

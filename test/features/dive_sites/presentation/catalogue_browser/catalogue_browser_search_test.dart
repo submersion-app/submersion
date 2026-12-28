@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/catalogue_browser/catalogue_browser_record_row.dart';
+import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_browser_page.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_providers.dart';
 
 import 'catalogue_browser_harness.dart';
 
@@ -184,6 +187,29 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('catalogueRecord_wreck')));
     await tester.pumpAndSettle();
     expect(find.text('own site mine'), findsOneWidget);
+  });
+
+  testWidgets('a search made while the catalogue is still being imported '
+      'waits for it, and does not say that nothing matches', (tester) async {
+    final harness = await pumpBrowser(
+      tester,
+      importing: true,
+      location: '/sites/catalogue?q=blue',
+      settle: false,
+    );
+
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.textContaining('Nothing here matches'), findsNothing);
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(SiteCatalogueBrowserPage)),
+    );
+    harness.catalogue.sites = [_blueHole];
+    container.read(siteCatalogueRevisionProvider.notifier).state++;
+    container.read(siteCatalogueImportingProvider.notifier).state = false;
+    await tester.pumpAndSettle();
+
+    expect(find.text('Dive sites (1)'), findsOneWidget);
   });
 
   testWidgets('a window made wide, or narrow again, keeps the search and '

@@ -246,7 +246,7 @@ The site catalogue is everything built into the app, to look through without a m
 
 It has three sections, each with its number of entries: **Dive sites**, **Wrecks and reefs** and **Lakes**. The web version has no **Lakes** section.
 
-**Browsing:** choose a section to list its countries, each with its count. A country with more than 50 entries lists its regions first (the states of the United States, for example); a smaller one lists its entries straight away. Entries with no country, and those of a country with no region, are under **Other**. In a list of entries, the field at the top narrows it as you type.
+**Browsing:** choose a section to list its countries, each with its count. A country with more than 50 entries in more than one region lists its regions first (the states of the United States, for example); any other lists its entries straight away. Entries with no country, and those of a country with no region, are under **Other**. In a list of entries, the field at the top narrows it as you type.
 
 **Searching:** type in the field at the top of the catalogue to search all three sections at once. Dive sites and wrecks match on their name and their place (a country in any language, a region, an island or a sea); lakes match on their name or their country. Each section shows up to 50 results, with a note when it has more.
 

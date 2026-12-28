@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_browse.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/catalogue_browser/catalogue_browser_record_row.dart';
 import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_address.dart';
+import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_browser_page.dart';
 import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_browser_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_providers.dart';
 
 import 'catalogue_browser_harness.dart';
 
@@ -44,6 +48,16 @@ void main() {
 
     test('a country of 51 records with a named region lists its regions', () {
       expect(catalogueShowsRegions(51, const [florida, unnamed]), isTrue);
+    });
+
+    test('a country whose records all share one region lists them: a '
+        'list of one region is no choice', () {
+      expect(
+        catalogueShowsRegions(82, const [
+          CatalogueRegionCount(region: 'Sark', count: 82),
+        ]),
+        isFalse,
+      );
     });
 
     test('a country whose records name no region lists them, however '
@@ -257,5 +271,91 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(CatalogueBrowserRecordRow), findsNothing);
     expect(find.text('Nothing here matches "zzz".'), findsOneWidget);
+  });
+
+  testWidgets('a country whose records all share one region lists its '
+      'records, not a list of one region', (tester) async {
+    await pumpBrowser(
+      tester,
+      records: _wrecks(60, inFlorida: 60),
+      location: '/sites/catalogue?section=wrecks&country=US',
+    );
+
+    expect(find.byKey(const ValueKey('catalogueRegion_Florida')), findsNothing);
+    expect(find.text('Wreck 0000'), findsOneWidget);
+    expect(find.text('Wrecks and reefs · 60'), findsOneWidget);
+  });
+
+  testWidgets('a country opened while the catalogue is still being '
+      'imported waits for it, and does not leave for the level above', (
+    tester,
+  ) async {
+    final harness = await pumpBrowser(
+      tester,
+      importing: true,
+      location: '/sites/catalogue?section=wrecks&country=US',
+      settle: false,
+    );
+
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(
+      shownAddress(tester),
+      const SiteCatalogueAddress(
+        section: CatalogueSection.wrecks,
+        country: 'US',
+      ),
+    );
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(SiteCatalogueBrowserPage)),
+    );
+    harness.browse.sites = _wrecks(3);
+    container.read(siteCatalogueRevisionProvider.notifier).state++;
+    container.read(siteCatalogueImportingProvider.notifier).state = false;
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CatalogueBrowserRecordRow), findsNWidgets(3));
+    expect(browserPages(tester), hasLength(1));
+  });
+
+  testWidgets('a country that vanishes from the catalogue while another '
+      'page is open over it leaves that page alone, and goes up a level '
+      'once it is on top again', (tester) async {
+    final harness = await pumpBrowser(
+      tester,
+      records: _wrecks(3),
+      mine: const [DiveSite(id: 'mine', name: 'Mine', catalogueId: 'US0')],
+      location: '/sites/catalogue?section=wrecks&country=US',
+    );
+    await tester.tap(find.byKey(const ValueKey('catalogueRecord_US0')));
+    await tester.pumpAndSettle();
+    expect(find.text('own site mine'), findsOneWidget);
+
+    // The catalogue no longer holds the country: a newer catalogue, or a
+    // read that failed and answered as an empty one.
+    final container = ProviderScope.containerOf(
+      tester.element(find.text('own site mine')),
+    );
+    harness.browse.sites = [
+      browseRecord('eg', 'Thistlegorm', code: 'EG', country: 'Egypt'),
+    ];
+    container.read(siteCatalogueRevisionProvider.notifier).state++;
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('own site mine'),
+      findsOneWidget,
+      reason: 'the page on top is not the browser\'s to replace',
+    );
+
+    harness.router.pop();
+    await tester.pumpAndSettle();
+
+    expect(browserPages(tester), hasLength(1));
+    expect(
+      shownAddress(tester),
+      const SiteCatalogueAddress(section: CatalogueSection.wrecks),
+    );
+    expect(find.byKey(const ValueKey('catalogueCountry_EG')), findsOneWidget);
   });
 }

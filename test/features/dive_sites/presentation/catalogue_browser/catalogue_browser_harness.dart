@@ -73,6 +73,9 @@ Future<BrowserHarness> pumpBrowser(
   bool? lakesOffered,
   // The lake pack on the device; none unless given.
   LakePackManifest? lakePack,
+  // What the lake screens read, for a test that changes the pack while the
+  // browser is open; [lakePack] itself when not given.
+  Future<LakePackManifest?> Function()? lakeScreen,
   bool importing = false,
   Size size = kBrowserPhone,
   AppSettings? settings,
@@ -135,7 +138,7 @@ Future<BrowserHarness> pumpBrowser(
         siteCatalogueImportingProvider.overrideWith((ref) => importing),
         lakeMapUsableProvider.overrideWithValue(lakesUsable),
         lakeMapOfferedProvider.overrideWithValue(lakesOffered ?? lakesUsable),
-        ...lakeListOverrides(lakePack),
+        ...lakeListOverrides(lakePack, screen: lakeScreen),
         sitesWithCountsProvider.overrideWith(
           (ref) async => [
             for (final site in mine)

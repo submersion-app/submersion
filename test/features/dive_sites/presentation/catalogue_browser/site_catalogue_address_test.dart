@@ -130,6 +130,15 @@ void main() {
       expect(top.region, isNull);
     });
 
+    test('a new country drops the region, which belonged to the old one', () {
+      expect(florida.copyWith(country: 'FR').region, isNull);
+      expect(florida.copyWith(country: 'US').region, 'Florida');
+      expect(
+        florida.copyWith(country: 'FR', region: 'Bretagne').region,
+        'Bretagne',
+      );
+    });
+
     test('can clear the region alone', () {
       final country = florida.copyWith(clearRegion: true);
 

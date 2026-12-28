@@ -301,6 +301,13 @@ void main() {
     });
   }
 
+  testWidgets('a device that cannot draw the lake map shows no lake '
+      'outlines, whose tap would open a map it cannot draw', (tester) async {
+    await _pumpPage(tester, const SiteMapPage(), size: const Size(360, 780));
+
+    expect(find.byType(LakeOutlineLayer), findsNothing);
+  });
+
   testWidgets('on a phone the outlines\' credit has nothing over it', (
     tester,
   ) async {

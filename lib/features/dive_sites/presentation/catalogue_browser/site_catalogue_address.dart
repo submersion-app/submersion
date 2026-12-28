@@ -78,10 +78,12 @@ class SiteCatalogueAddress extends Equatable {
     bool clearRegion = false,
   }) {
     final newCountry = clearCountry ? null : country ?? this.country;
+    // A region belongs to its country: another country takes none with it.
+    final keptRegion = newCountry == this.country ? this.region : null;
     return SiteCatalogueAddress(
       section: section ?? this.section,
       country: newCountry,
-      region: clearRegion || newCountry == null ? null : region ?? this.region,
+      region: clearRegion || newCountry == null ? null : region ?? keptRegion,
       words: words ?? this.words,
     );
   }

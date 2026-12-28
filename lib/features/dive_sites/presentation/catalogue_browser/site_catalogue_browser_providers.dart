@@ -98,13 +98,12 @@ const kCatalogueRegionThreshold = 50;
 
 /// Whether a country of [countryCount] records shows its [regions] before
 /// its records: it has more than [kCatalogueRegionThreshold] of them, and
-/// at least one names a region.
+/// they fall into more than one group. A list of one region is no choice
+/// (Guernsey's wrecks are all in Sark), and neither is "Other" alone.
 bool catalogueShowsRegions(
   int countryCount,
   List<CatalogueRegionCount> regions,
-) =>
-    countryCount > kCatalogueRegionThreshold &&
-    regions.any((region) => region.region != null);
+) => countryCount > kCatalogueRegionThreshold && regions.length > 1;
 
 /// The regions of a country holding records of a kind.
 // no-tick: local cache data with no change tick; refetched through

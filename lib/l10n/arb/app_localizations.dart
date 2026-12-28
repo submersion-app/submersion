@@ -119513,7 +119513,7 @@ abstract class AppLocalizations {
   /// **'The lake data could not be loaded. Check the connection and try again.'**
   String get lakeMap_pack_loadFailed;
 
-  /// Lake map: the device lacks the graphics support the 3D map needs
+  /// Lake map: the device lacks the graphics support the lake map needs
   ///
   /// In en, this message translates to:
   /// **'This device cannot draw the lake map.'**
@@ -119549,7 +119549,7 @@ abstract class AppLocalizations {
   /// **'Viewed lake tiles deleted'**
   String get lakeMap_offline_cache_cleared;
 
-  /// Offline maps page, lake map section: explanation above the list of lakes to download
+  /// Offline maps page, lake map section: explanation above the list of lakes on this device; lakes are downloaded from the site catalogue browser, which the section's last row opens
   ///
   /// In en, this message translates to:
   /// **'Download a lake to view it without a connection.'**
@@ -119561,13 +119561,13 @@ abstract class AppLocalizations {
   /// **'Find lakes to download'**
   String get lakeMap_offline_find;
 
-  /// Offline maps page, lake map section: number of lakes of a folded country kept for offline use, below the country's name
+  /// Site catalogue browser, lakes section: number of a country's lakes kept for offline use, below the country's name
   ///
   /// In en, this message translates to:
   /// **'{count} offline'**
   String lakeMap_offline_savedCount(int count);
 
-  /// Offline maps page, lake map section: number of lakes of a folded country whose download is running or was stopped before its end, below the country's name, after the number kept offline
+  /// Site catalogue browser, lakes section: number of a country's lakes whose download is running or was stopped before its end, below the country's name, after the number kept offline
   ///
   /// In en, this message translates to:
   /// **'{count} unfinished'**
