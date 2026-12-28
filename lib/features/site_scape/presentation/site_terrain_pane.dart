@@ -19,6 +19,7 @@ import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_scene_subject.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
+import 'package:submersion/features/lake_map/presentation/providers/scene_ground.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_pack_pending_message.dart';
 import 'package:submersion/features/site_scape/presentation/site_lake_pane_body.dart';
@@ -233,7 +234,7 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
         return _docked(
           SiteLakePaneBody(
             subject: LakeSiteSubject(widget.siteId, path: _activePathRequest),
-            water: lake,
+            ground: LakeGround(lake),
             visible: ref.watch(
               settingsProvider.select(
                 (s) => s.seascapeAppearance.visibleOverlays,

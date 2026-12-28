@@ -55,10 +55,20 @@ void main() {
     ),
   ];
 
-  Future<GroundTerrain?> resolve(ProviderContainer c, SceneGround ground) {
+  /// What [ground] resolves to once everything it waits for has answered.
+  Future<AsyncValue<GroundTerrain>> settled(
+    ProviderContainer c,
+    SceneGround ground,
+  ) async {
     c.listen(groundTerrainProvider(ground), (_, _) {});
-    return c.read(groundTerrainProvider(ground).future);
+    await pumpEventQueue();
+    return c.read(groundTerrainProvider(ground));
   }
+
+  Future<GroundTerrain?> resolve(
+    ProviderContainer c,
+    SceneGround ground,
+  ) async => (await settled(c, ground)).value;
 
   group('a lake ground', () {
     final water = lakeWater(shoreSourceId: 'shore');
@@ -96,6 +106,17 @@ void main() {
       expect(terrain.credit.value.single.attribution, 'Old');
     });
 
+    test('whose parts are already known is resolved at once', () async {
+      final c = container(lake());
+      await settled(c, LakeGround(water));
+      // Another water of the same pack: the store is there, its copy known.
+      final other = lakeWater(id: 'ch-alpha', name: 'Alphasee');
+      c.listen(offlineLakeCopyProvider(other.id), (_, _) {});
+      await pumpEventQueue();
+      c.listen(groundTerrainProvider(LakeGround(other)), (_, _) {});
+      expect(c.read(groundTerrainProvider(LakeGround(other))).hasValue, isTrue);
+    });
+
     test('whose copy cannot be read draws the published archive', () async {
       final c = container(lake(copyFails: true));
       final terrain = (await resolve(c, LakeGround(water)))!;
@@ -104,16 +125,18 @@ void main() {
 
     test('without a tile repository yet is not ready, and with a failed '
         'one an error', () async {
-      expect(
-        await resolve(container(lake(noRepository: true)), LakeGround(water)),
-        isNull,
+      final waiting = await settled(
+        container(lake(noRepository: true)),
+        LakeGround(water),
       );
-      final c = container(lake(repositoryFails: true));
-      c.listen(groundTerrainProvider(LakeGround(water)), (_, _) {});
-      await expectLater(
-        c.read(groundTerrainProvider(LakeGround(water)).future),
-        throwsStateError,
+      expect(waiting.isLoading, isTrue);
+      expect(waiting.hasValue, isFalse);
+      final failed = await settled(
+        container(lake(repositoryFails: true)),
+        LakeGround(water),
       );
+      expect(failed.hasError, isTrue);
+      expect(failed.hasValue, isFalse);
     });
   });
 
@@ -156,11 +179,9 @@ void main() {
         seaSquareLoaderProvider.overrideWithValue(null),
         seaPatchLoaderProvider.overrideWithValue(null),
       ]);
-      c.listen(groundTerrainProvider(ground), (_, _) {});
-      await expectLater(
-        c.read(groundTerrainProvider(ground).future),
-        throwsStateError,
-      );
+      final failed = await settled(c, ground);
+      expect(failed.hasError, isTrue);
+      expect(failed.error, isStateError);
     });
   });
 
@@ -194,10 +215,11 @@ void main() {
       final container = ProviderScope.containerOf(
         tester.element(find.byType(Consumer)),
       );
-      final sea = (await container.read(groundTerrainProvider(ground).future))!;
-      final drawn = (await container.read(
-        groundTerrainProvider(LakeGround(water)).future,
-      ))!;
+      await tester.pump();
+      final sea = container.read(groundTerrainProvider(ground)).value!;
+      final drawn = container
+          .read(groundTerrainProvider(LakeGround(water)))
+          .value!;
 
       for (final quiet in [LakeViewStatus.starting, LakeViewStatus.ready]) {
         reportGroundStatus(ref, ground, sea, quiet);

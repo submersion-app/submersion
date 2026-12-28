@@ -11,14 +11,14 @@ import 'package:submersion/features/nav_track/domain/entities/nav_track.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_providers.dart';
 
 /// Loads a failed [lakeSiteOverlayProvider] of a site in lake [waterId]
-/// again, down to its source: a provider keeps the error it ended in, so
+/// (null at sea) again, down to its source: a provider keeps the error it ended in, so
 /// reloading the overlay alone would read the same error back.
 ///
 /// Only what failed is reloaded; the rest is shared with other screens.
 void retryLakeSiteOverlay(
   WidgetRef ref,
   SiteSeascapeRequest request, {
-  required String waterId,
+  String? waterId,
 }) {
   final siteId = request.siteId;
   // The played back variant draws no other dive, so it reads none.
@@ -32,7 +32,7 @@ void retryLakeSiteOverlay(
   _reloadFailed(ref, siteFeaturesProvider(siteId));
   _reloadFailed(ref, sitesProvider);
   _reloadFailed(ref, siteLakeProvider(siteId));
-  _reloadFailed(ref, lakeSitesProvider(waterId));
+  if (waterId != null) _reloadFailed(ref, lakeSitesProvider(waterId));
   ref.invalidate(lakeSiteOverlayProvider(request));
 }
 

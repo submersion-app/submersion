@@ -164,7 +164,7 @@ void main() {
     final scene = tester.widget<SiteLakeScene>(find.byType(SiteLakeScene));
     expect(scene.subject, isA<LakePositionSubject>());
     expect((scene.subject as LakePositionSubject).position, _entry);
-    expect(scene.water.id, 'ch-test');
+    expect(scene.ground.id, 'ch-test');
     expect(find.byType(ScenePlayerBar), findsOneWidget);
     expect(find.text('Estimated path (dead reckoning)'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -308,9 +308,9 @@ void main() {
       tester,
     ) async {
       await pumpDive(tester);
-      tester.widget<SiteLakeScene>(find.byType(SiteLakeScene)).onStatus!(
+      // As the view itself reports it, with the terrain it was given.
+      tester.widget<LakeTerrainView>(find.byType(LakeTerrainView)).onStatus!(
         status,
-        lakeWater(),
       );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));

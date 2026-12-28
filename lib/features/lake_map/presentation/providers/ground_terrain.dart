@@ -31,53 +31,62 @@ class GroundTerrain {
   final LakeWater? water;
 }
 
-/// Resolves [SceneGround] into what a scene draws on it. Null while a pack
-/// lake's tile store is not ready; an error where it cannot be read, or
-/// where the bathymetry cache a sea terrain reads is missing.
-final groundTerrainProvider = FutureProvider.autoDispose
-    .family<GroundTerrain?, SceneGround>(
+/// Resolves [SceneGround] into what a scene draws on it: loading while a
+/// pack lake's tile store or its offline copy are not known yet, an error
+/// where the store cannot be read, or where the bathymetry cache a sea
+/// terrain reads is missing.
+///
+/// Not a future: what it waits for is combined as it stands, so a scene
+/// has its terrain in the very frame the last of it arrives, and a ground
+/// whose parts are already known is resolved at once.
+final groundTerrainProvider = Provider.autoDispose
+    .family<AsyncValue<GroundTerrain>, SceneGround>(
       (ref, ground) => switch (ground) {
         LakeGround(:final water) => _lakeTerrain(ref, water),
         SeaGround(:final place) => _seaTerrain(ref, place),
       },
     );
 
-Future<GroundTerrain?> _lakeTerrain(Ref ref, LakeWater water) async {
-  // Everything is watched before the first wait: a provider that is built
-  // again meanwhile leaves this run with a ref it may no longer use.
-  final repositoryFuture = ref.watch(lakeTileRepositoryProvider.future);
+AsyncValue<GroundTerrain> _lakeTerrain(Ref ref, LakeWater water) {
+  final repositoryAsync = ref.watch(lakeTileRepositoryProvider);
   // A copy downloaded for offline use is read instead of the published
   // archive, whatever its revision (see [lakeToDraw]). Waited for: the view
   // would read over the network first, or start over and lose the camera
   // once the copy is known. One that cannot be read is no copy.
-  final copyFuture = ref
-      .watch(offlineLakeCopyProvider(water.id).future)
-      .then<LakePackManifest?>((copy) => copy, onError: (Object _) => null);
+  final copyAsync = ref.watch(offlineLakeCopyProvider(water.id));
   final published = ref.watch(lakePackManifestProvider).value;
-  final credit = ValueNotifier<List<LakeSource>>(const []);
-  ref.onDispose(credit.dispose);
-
-  final repository = await repositoryFuture;
-  final copy = await copyFuture;
-  if (repository == null || !ref.mounted) return null;
+  final repository = repositoryAsync.value;
+  if (repository == null && repositoryAsync.hasError) {
+    return AsyncError(repositoryAsync.error!, repositoryAsync.stackTrace!);
+  }
+  if (repository == null || !copyAsync.hasSettled) return const AsyncLoading();
+  final copy = copyAsync.value;
   final read = lakeToDraw(water, copy);
-  credit.value = lakeCreditOf(water, published: published, copy: copy);
-  return GroundTerrain(
-    world: lakeTerrainOf(
-      read,
-      readTile: (z, x, y) => repository.tile(read, z, x, y),
-      rejectTile: (z, x, y) => repository.forget(read, z, x, y),
+  final credit = ValueNotifier(
+    lakeCreditOf(water, published: published, copy: copy),
+  );
+  ref.onDispose(credit.dispose);
+  return AsyncData(
+    GroundTerrain(
+      world: lakeTerrainOf(
+        read,
+        readTile: (z, x, y) => repository.tile(read, z, x, y),
+        rejectTile: (z, x, y) => repository.forget(read, z, x, y),
+      ),
+      credit: credit,
+      water: read,
     ),
-    credit: credit,
-    water: read,
   );
 }
 
-Future<GroundTerrain?> _seaTerrain(Ref ref, GeoPoint place) async {
+AsyncValue<GroundTerrain> _seaTerrain(Ref ref, GeoPoint place) {
   final load = ref.watch(seaSquareLoaderProvider);
   final loadPatch = ref.watch(seaPatchLoaderProvider);
   if (load == null || loadPatch == null) {
-    throw StateError('the bathymetry cache is not ready');
+    return AsyncError(
+      StateError('the bathymetry cache is not ready'),
+      StackTrace.current,
+    );
   }
   final credit = ValueNotifier<List<LakeSource>>(const []);
   // Two views of one place (the card on the site page and the full screen)
@@ -88,26 +97,28 @@ Future<GroundTerrain?> _seaTerrain(Ref ref, GeoPoint place) async {
     disposed = true;
     credit.dispose();
   });
-  return GroundTerrain(
-    world: seaTerrainOf(
-      place,
-      load: load,
-      loadPatch: loadPatch,
-      onSources: (view, sourceIds) {
-        // A view can outlive the provider that built its terrain.
-        if (disposed) return;
-        if (sourceIds.isEmpty) {
-          sourcesByView.remove(view);
-        } else {
-          sourcesByView[view] = sourceIds;
-        }
-        final now = seaCreditOf({
-          for (final ids in sourcesByView.values) ...ids,
-        });
-        if (!listEquals(now, credit.value)) credit.value = now;
-      },
+  return AsyncData(
+    GroundTerrain(
+      world: seaTerrainOf(
+        place,
+        load: load,
+        loadPatch: loadPatch,
+        onSources: (view, sourceIds) {
+          // A view can outlive the provider that built its terrain.
+          if (disposed) return;
+          if (sourceIds.isEmpty) {
+            sourcesByView.remove(view);
+          } else {
+            sourcesByView[view] = sourceIds;
+          }
+          final now = seaCreditOf({
+            for (final ids in sourcesByView.values) ...ids,
+          });
+          if (!listEquals(now, credit.value)) credit.value = now;
+        },
+      ),
+      credit: credit,
     ),
-    credit: credit,
   );
 }
 

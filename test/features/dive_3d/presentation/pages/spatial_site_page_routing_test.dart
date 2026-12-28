@@ -214,7 +214,7 @@ void main() {
 
     tester.widget<SiteLakeScene>(find.byType(SiteLakeScene)).onStatus!(
       LakeViewStatus.failed,
-      water,
+      drawnLake(water),
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
