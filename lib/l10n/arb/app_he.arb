@@ -21032,6 +21032,8 @@
   "info_plannerSetup_scr_howToUse": "הזן את קצב ההזרקה של הנחיר שלך לגז האספקה הזה ואת ה-VO₂ הצפוי; שדה ריק עוקב אחר ההגדרות. השווה את החמצן המוצג בלולאה לתיעוד היחידה שלך.",
   "info_plannerSetup_contingencies_summary": "עד כמה מגיעות תוכניות החירום והכלל שלפיו תוכנית הגז חוזרת.",
   "info_plannerSetup_contingencies_howToUse": "קבעו בכמה עמוק וארוך יותר תוכניות החירום מגיעות, ואז בחרו כלל חזרה ושבר.",
+  "info_plannerSetup_contingenciesLoop_summary": "עד כמה מגיעות תוכניות החירום.",
+  "info_plannerSetup_contingenciesLoop_howToUse": "קבעו בכמה עמוק וארוך יותר תוכניות החירום מגיעות.",
   "info_plannerSetup_dpvTeam_summary": "הצוות, הסקוטרים והתנאים שמאחורי תוכנית המשימה.",
   "info_plannerSetup_dpvTeam_howToUse": "הזינו את הצוללים והסקוטרים, רזרבת הסוללה, הזרם ומהירות השחייה.",
   "info_plannerSetup_gear_summary": "הציוד והמשקולות בתוכנית, שמשמשים לחיזוי הציפה לאורך הצלילה.",

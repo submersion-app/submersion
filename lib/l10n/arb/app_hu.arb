@@ -21032,6 +21032,8 @@
   "info_plannerSetup_scr_howToUse": "Add meg a fúvókád adagolási sebességét ehhez a tápgázhoz és a várt VO₂-t; az üres mező a Beállításokat követi. Vesd össze a kijelzett hurokoxigént a készülék dokumentációjával.",
   "info_plannerSetup_contingencies_summary": "Meddig terjednek a vészhelyzeti tervek, és milyen szabály szerint fordul vissza a gázterv.",
   "info_plannerSetup_contingencies_howToUse": "Adja meg, mennyivel mélyebbre és hosszabbra mennek a vészhelyzeti tervek, majd válasszon visszafordulási szabályt és hányadot.",
+  "info_plannerSetup_contingenciesLoop_summary": "Meddig terjednek a vészhelyzeti tervek.",
+  "info_plannerSetup_contingenciesLoop_howToUse": "Adja meg, mennyivel mélyebbre és hosszabbra mennek a vészhelyzeti tervek.",
   "info_plannerSetup_dpvTeam_summary": "A küldetésterv mögötti csapat, robogók és körülmények.",
   "info_plannerSetup_dpvTeam_howToUse": "Adja meg a búvárokat és robogókat, az akkumulátortartalékot, az áramlást és az úszási sebességet.",
   "info_plannerSetup_gear_summary": "A terv felszerelése és súlyai, amelyekből a felhajtóerő előre jelezhető a merülés során.",

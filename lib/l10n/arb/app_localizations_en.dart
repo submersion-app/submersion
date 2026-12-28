@@ -72500,6 +72500,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Set how much deeper and longer the contingency plans go, then pick a turn rule and fraction.';
 
   @override
+  String get info_plannerSetup_contingenciesLoop_summary =>
+      'How far the contingency plans go.';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_howToUse =>
+      'Set how much deeper and longer the contingency plans go.';
+
+  @override
   String get info_plannerSetup_dpvTeam_summary =>
       'The team, scooters and conditions behind the mission plan.';
 

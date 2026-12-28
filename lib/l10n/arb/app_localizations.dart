@@ -114397,6 +114397,18 @@ abstract class AppLocalizations {
   /// **'Set how much deeper and longer the contingency plans go, then pick a turn rule and fraction.'**
   String get info_plannerSetup_contingencies_howToUse;
 
+  /// No description provided for @info_plannerSetup_contingenciesLoop_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'How far the contingency plans go.'**
+  String get info_plannerSetup_contingenciesLoop_summary;
+
+  /// No description provided for @info_plannerSetup_contingenciesLoop_howToUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Set how much deeper and longer the contingency plans go.'**
+  String get info_plannerSetup_contingenciesLoop_howToUse;
+
   /// No description provided for @info_plannerSetup_dpvTeam_summary.
   ///
   /// In en, this message translates to:

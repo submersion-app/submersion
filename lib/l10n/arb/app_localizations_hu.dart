@@ -73178,6 +73178,14 @@ class AppLocalizationsHu extends AppLocalizations {
       'Adja meg, mennyivel mélyebbre és hosszabbra mennek a vészhelyzeti tervek, majd válasszon visszafordulási szabályt és hányadot.';
 
   @override
+  String get info_plannerSetup_contingenciesLoop_summary =>
+      'Meddig terjednek a vészhelyzeti tervek.';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_howToUse =>
+      'Adja meg, mennyivel mélyebbre és hosszabbra mennek a vészhelyzeti tervek.';
+
+  @override
   String get info_plannerSetup_dpvTeam_summary =>
       'A küldetésterv mögötti csapat, robogók és körülmények.';
 

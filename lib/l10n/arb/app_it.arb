@@ -21032,6 +21032,8 @@
   "info_plannerSetup_scr_howToUse": "Inserisci la portata di iniezione del tuo ugello per questo gas di alimentazione e il VO₂ previsto; un campo vuoto segue le Impostazioni. Confronta l'ossigeno del circuito mostrato con la documentazione del tuo apparecchio.",
   "info_plannerSetup_contingencies_summary": "Fin dove arrivano i piani di contingenza e la regola di inversione del piano gas.",
   "info_plannerSetup_contingencies_howToUse": "Imposta di quanto i piani di contingenza vanno più a fondo e più a lungo, poi scegli regola e frazione di inversione.",
+  "info_plannerSetup_contingenciesLoop_summary": "Fin dove arrivano i piani di contingenza.",
+  "info_plannerSetup_contingenciesLoop_howToUse": "Imposta di quanto i piani di contingenza vanno più a fondo e più a lungo.",
   "info_plannerSetup_dpvTeam_summary": "La squadra, gli scooter e le condizioni dietro il piano di missione.",
   "info_plannerSetup_dpvTeam_howToUse": "Inserisci subacquei e scooter, riserva della batteria, corrente e velocità a nuoto.",
   "info_plannerSetup_gear_summary": "L'attrezzatura e la zavorra del piano, usate per prevedere la galleggiabilità durante l'immersione.",

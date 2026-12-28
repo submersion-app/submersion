@@ -70542,6 +70542,13 @@ class AppLocalizationsJa extends AppLocalizations {
       '緊急時プランでどれだけ深く・長くするかを設定し、ターンのルールと割合を選びます。';
 
   @override
+  String get info_plannerSetup_contingenciesLoop_summary => '緊急時プランの範囲です。';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_howToUse =>
+      '緊急時プランでどれだけ深く・長くするかを設定します。';
+
+  @override
   String get info_plannerSetup_dpvTeam_summary =>
       'ミッションプランの前提となるチーム、スクーター、条件です。';
 

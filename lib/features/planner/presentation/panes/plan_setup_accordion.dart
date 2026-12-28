@@ -166,6 +166,7 @@ class _PlanSetupAccordionState extends ConsumerState<PlanSetupAccordion> {
                         infoUnits(context),
                         key,
                         title: title,
+                        isLoop: mode != domain.PlanMode.oc,
                       ),
                     ),
                   ListenableBuilder(

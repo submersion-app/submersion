@@ -73169,6 +73169,14 @@ class AppLocalizationsNl extends AppLocalizations {
       'Stel in hoeveel dieper en langer de noodplannen gaan en kies daarna keerregel en keerfractie.';
 
   @override
+  String get info_plannerSetup_contingenciesLoop_summary =>
+      'Hoe ver de noodplannen gaan.';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_howToUse =>
+      'Stel in hoeveel dieper en langer de noodplannen gaan.';
+
+  @override
   String get info_plannerSetup_dpvTeam_summary =>
       'Het team, de scooters en de omstandigheden achter het missieplan.';
 

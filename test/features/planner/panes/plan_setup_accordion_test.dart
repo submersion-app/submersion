@@ -102,6 +102,32 @@ void main() {
     expect(find.text('SCR'), findsOneWidget);
   });
 
+  for (final mode in domain.PlanMode.values) {
+    testWidgets('the contingencies info sheet names the turn rule only on '
+        'open circuit: ${mode.name} (issue #6258)', (tester) async {
+      await tester.pumpWidget(_harness());
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(PlanSetupAccordion)),
+      );
+      container.read(divePlanNotifierProvider.notifier).updateMode(mode);
+      await tester.pumpAndSettle();
+
+      final info = find.descendant(
+        of: find.byKey(const ValueKey('planSetup_contingencies')),
+        matching: find.byType(HeaderInfoButton),
+      );
+      await tester.ensureVisible(info);
+      await tester.tap(info);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining('turn rule'),
+        mode == domain.PlanMode.oc ? findsWidgets : findsNothing,
+      );
+      expect(find.textContaining('deeper and longer'), findsOneWidget);
+    });
+  }
+
   testWidgets('setup focus expands the requested section and clears', (
     tester,
   ) async {

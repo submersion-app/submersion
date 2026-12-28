@@ -73646,6 +73646,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Fija cuánto más profundo y largo van los planes de contingencia, y elige la regla y la fracción de retorno.';
 
   @override
+  String get info_plannerSetup_contingenciesLoop_summary =>
+      'Hasta dónde llegan los planes de contingencia.';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_howToUse =>
+      'Fija cuánto más profundo y largo van los planes de contingencia.';
+
+  @override
   String get info_plannerSetup_dpvTeam_summary =>
       'El equipo, los scooters y las condiciones del plan de misión.';
 

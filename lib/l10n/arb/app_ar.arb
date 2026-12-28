@@ -21032,6 +21032,8 @@
   "info_plannerSetup_scr_howToUse": "أدخل معدل حقن فوهتك لغاز الإمداد هذا وقيمة VO₂ المتوقعة؛ يتبع الحقل الفارغ الإعدادات. قارن أكسجين الدائرة المعروض بوثائق جهازك.",
   "info_plannerSetup_contingencies_summary": "مدى خطط الطوارئ والقاعدة التي تلتف عندها خطة الغاز.",
   "info_plannerSetup_contingencies_howToUse": "حدد مدى العمق والطول الإضافيين لخطط الطوارئ، ثم اختر قاعدة الالتفاف ونسبته.",
+  "info_plannerSetup_contingenciesLoop_summary": "مدى خطط الطوارئ.",
+  "info_plannerSetup_contingenciesLoop_howToUse": "حدد مدى العمق والطول الإضافيين لخطط الطوارئ.",
   "info_plannerSetup_dpvTeam_summary": "الفريق والدراجات المائية والظروف التي تقوم عليها خطة المهمة.",
   "info_plannerSetup_dpvTeam_howToUse": "أدخل الغواصين والدراجات واحتياطي البطارية والتيار وسرعة السباحة.",
   "info_plannerSetup_gear_summary": "المعدات والأوزان في الخطة، وتُستخدم للتنبؤ بالطفو خلال الغطسة.",

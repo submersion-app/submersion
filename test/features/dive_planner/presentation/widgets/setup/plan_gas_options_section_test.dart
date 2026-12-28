@@ -168,6 +168,45 @@ void main() {
     expect(container.read(divePlanNotifierProvider).sacFactor, 3.0);
   });
 
+  for (final mode in PlanMode.values) {
+    testWidgets('the RMV factor shows only on open circuit: ${mode.name} '
+        '(issue #6258)', (tester) async {
+      await tester.pumpWidget(_harness());
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(PlanGasOptionsSection)),
+      );
+      container.read(divePlanNotifierProvider.notifier).updateMode(mode);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('RMV factor'),
+        mode == PlanMode.oc ? findsOneWidget : findsNothing,
+      );
+      // These feed the bailout, so every mode keeps them.
+      expect(find.text('Stressed RMV'), findsOneWidget);
+      expect(find.text('Problem solving time'), findsOneWidget);
+    });
+  }
+
+  testWidgets('the RMV factor comes back after a loop mode (issue #6258)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_harness());
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(PlanGasOptionsSection)),
+    );
+    final notifier = container.read(divePlanNotifierProvider.notifier);
+    notifier.updateGasOptions(sacFactor: 3);
+    notifier.updateMode(PlanMode.ccr);
+    await tester.pumpAndSettle();
+    expect(container.read(divePlanNotifierProvider).sacFactor, 3.0);
+
+    notifier.updateMode(PlanMode.oc);
+    await tester.pumpAndSettle();
+    final field = tester.widget<TextField>(find.byType(TextField).at(2));
+    expect(field.controller?.text, '3');
+  });
+
   testWidgets('stressed RMV is an absolute rate, hinted from Settings', (
     tester,
   ) async {

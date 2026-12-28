@@ -21032,6 +21032,8 @@
   "info_plannerSetup_scr_howToUse": "Introduza a taxa de injeção do seu bico para este gás de alimentação e o VO₂ que espera; um campo vazio segue as Definições. Compare o oxigénio do circuito mostrado com a documentação do seu equipamento.",
   "info_plannerSetup_contingencies_summary": "Até onde vão os planos de contingência e a regra de retorno do plano de gás.",
   "info_plannerSetup_contingencies_howToUse": "Defina quanto mais fundo e longo vão os planos de contingência e escolha a regra e a fração de retorno.",
+  "info_plannerSetup_contingenciesLoop_summary": "Até onde vão os planos de contingência.",
+  "info_plannerSetup_contingenciesLoop_howToUse": "Defina quanto mais fundo e longo vão os planos de contingência.",
   "info_plannerSetup_dpvTeam_summary": "A equipa, as scooters e as condições por trás do plano de missão.",
   "info_plannerSetup_dpvTeam_howToUse": "Introduza os mergulhadores e scooters, a reserva da bateria, a corrente e a velocidade a nado.",
   "info_plannerSetup_gear_summary": "O equipamento e o lastro do plano, usados para prever a flutuabilidade ao longo do mergulho.",

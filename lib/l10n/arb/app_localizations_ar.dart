@@ -74848,6 +74848,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'حدد مدى العمق والطول الإضافيين لخطط الطوارئ، ثم اختر قاعدة الالتفاف ونسبته.';
 
   @override
+  String get info_plannerSetup_contingenciesLoop_summary => 'مدى خطط الطوارئ.';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_howToUse =>
+      'حدد مدى العمق والطول الإضافيين لخطط الطوارئ.';
+
+  @override
   String get info_plannerSetup_dpvTeam_summary =>
       'الفريق والدراجات المائية والظروف التي تقوم عليها خطة المهمة.';
 

@@ -96,17 +96,21 @@ class PlanGasOptionsSection extends ConsumerWidget {
             clearSacStressed: value == null,
           ),
         ),
-        PlanNumberField(
-          label: context.l10n.divePlanner_gasOptions_sacFactor,
-          value: state.sacFactor,
-          hintValue: ref.watch(plannerBuddyFactorProvider),
-          suffixText: '×',
-          decimals: 1,
-          onChanged: (value) => notifier.updateGasOptions(
-            sacFactor: value,
-            clearSacFactor: value == null,
+        // Sharing gas with a buddy only counts on an open-circuit plan
+        // (PlanEngineConfig.problemSolvingLiters and the minimum gas), so a
+        // loop plan never shows it (issue #6258). Its value is kept.
+        if (state.mode == PlanMode.oc)
+          PlanNumberField(
+            label: context.l10n.divePlanner_gasOptions_sacFactor,
+            value: state.sacFactor,
+            hintValue: ref.watch(plannerBuddyFactorProvider),
+            suffixText: '×',
+            decimals: 1,
+            onChanged: (value) => notifier.updateGasOptions(
+              sacFactor: value,
+              clearSacFactor: value == null,
+            ),
           ),
-        ),
         PlanNumberField(
           label: context.l10n.divePlanner_gasOptions_problemSolvingMinutes,
           value: state.problemSolvingMinutes?.toDouble(),

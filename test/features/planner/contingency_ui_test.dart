@@ -7,6 +7,7 @@ import 'package:submersion/core/constants/map_style.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
+import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan_number_field.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/domain/entities/turn_rule_choice.dart';
@@ -682,5 +683,64 @@ void main() {
     await tester.enterText(fractionField, '0.4');
     await tester.pumpAndSettle();
     expect(container.read(divePlanNotifierProvider).turnPressureFraction, 0.4);
+  });
+
+  Widget settingsSection() => testApp(
+    overrides: _overrides(),
+    locale: const Locale('en'),
+    child: const SizedBox(
+      width: 500,
+      child: SingleChildScrollView(child: ContingencySettingsSection()),
+    ),
+  );
+
+  for (final mode in domain.PlanMode.values) {
+    testWidgets('the turn rule and its fraction show only on open circuit: '
+        '${mode.name} (issue #6258)', (tester) async {
+      await tester.pumpWidget(settingsSection());
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(ContingencySettingsSection)),
+      );
+      final notifier = container.read(divePlanNotifierProvider.notifier);
+      notifier.updateContingencies(
+        turnRule: domain.TurnPressureRule.custom,
+        turnFraction: 0.4,
+      );
+      notifier.updateMode(mode);
+      await tester.pumpAndSettle();
+
+      final shown = mode == domain.PlanMode.oc ? findsOneWidget : findsNothing;
+      expect(find.byType(DropdownButtonFormField<TurnRuleChoice?>), shown);
+      expect(find.byType(TextFormField), shown);
+      // The deviations apply to a loop plan too.
+      expect(find.byType(PlanNumberField), findsNWidgets(2));
+    });
+  }
+
+  testWidgets('the turn rule comes back after a loop mode (issue #6258)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(settingsSection());
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(ContingencySettingsSection)),
+    );
+    await tester.tap(find.byType(DropdownButtonFormField<TurnRuleChoice?>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Custom').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), '0.4');
+    await tester.pumpAndSettle();
+
+    final notifier = container.read(divePlanNotifierProvider.notifier);
+    notifier.updateMode(domain.PlanMode.ccr);
+    await tester.pumpAndSettle();
+    final onLoop = container.read(divePlanNotifierProvider);
+    expect(onLoop.turnPressureRule, domain.TurnPressureRule.custom);
+    expect(onLoop.turnPressureFraction, 0.4);
+
+    notifier.updateMode(domain.PlanMode.oc);
+    await tester.pumpAndSettle();
+    expect(find.text('Custom'), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, '0.4'), findsOneWidget);
   });
 }

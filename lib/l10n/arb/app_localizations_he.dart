@@ -72108,6 +72108,14 @@ class AppLocalizationsHe extends AppLocalizations {
       'קבעו בכמה עמוק וארוך יותר תוכניות החירום מגיעות, ואז בחרו כלל חזרה ושבר.';
 
   @override
+  String get info_plannerSetup_contingenciesLoop_summary =>
+      'עד כמה מגיעות תוכניות החירום.';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_howToUse =>
+      'קבעו בכמה עמוק וארוך יותר תוכניות החירום מגיעות.';
+
+  @override
   String get info_plannerSetup_dpvTeam_summary =>
       'הצוות, הסקוטרים והתנאים שמאחורי תוכנית המשימה.';
 

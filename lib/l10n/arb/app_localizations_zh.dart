@@ -69023,6 +69023,12 @@ class AppLocalizationsZh extends AppLocalizations {
       '设置应急计划再加深、加长多少，然后选择折返规则和比例。';
 
   @override
+  String get info_plannerSetup_contingenciesLoop_summary => '应急计划的范围。';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_howToUse => '设置应急计划再加深、加长多少。';
+
+  @override
   String get info_plannerSetup_dpvTeam_summary => '任务计划所依据的团队、推进器和条件。';
 
   @override

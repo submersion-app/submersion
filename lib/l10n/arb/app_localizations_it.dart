@@ -73621,6 +73621,14 @@ class AppLocalizationsIt extends AppLocalizations {
       'Imposta di quanto i piani di contingenza vanno più a fondo e più a lungo, poi scegli regola e frazione di inversione.';
 
   @override
+  String get info_plannerSetup_contingenciesLoop_summary =>
+      'Fin dove arrivano i piani di contingenza.';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_howToUse =>
+      'Imposta di quanto i piani di contingenza vanno più a fondo e più a lungo.';
+
+  @override
   String get info_plannerSetup_dpvTeam_summary =>
       'La squadra, gli scooter e le condizioni dietro il piano di missione.';
 

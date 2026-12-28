@@ -20,11 +20,15 @@ const planSetupSectionKeys = [
 
 /// The info sheet for the setup section [key] (one of
 /// [planSetupSectionKeys]), titled [title] as the accordion shows it.
+///
+/// [isLoop] describes the section as a loop plan shows it, without the turn
+/// rule (issue #6258).
 InfoContent planSetupSectionInfo(
   AppLocalizations l10n,
   UnitFormatter units,
   String key, {
   required String title,
+  bool isLoop = false,
 }) {
   final (summary, howToUse, terms) = switch (key) {
     'deco' => (
@@ -65,6 +69,11 @@ InfoContent planSetupSectionInfo(
       l10n.info_plannerSetup_pscr_summary,
       l10n.info_plannerSetup_pscr_howToUse,
       const [DiveTerm.pscrRatio, DiveTerm.vo2],
+    ),
+    'contingencies' when isLoop => (
+      l10n.info_plannerSetup_contingenciesLoop_summary,
+      l10n.info_plannerSetup_contingenciesLoop_howToUse,
+      const <DiveTerm>[],
     ),
     'contingencies' => (
       l10n.info_plannerSetup_contingencies_summary,

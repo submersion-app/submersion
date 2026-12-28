@@ -21032,6 +21032,8 @@
   "info_plannerSetup_scr_howToUse": "Vul het injectiedebiet van je nozzle voor dit toevoergas in en de VO₂ die je verwacht; een leeg veld volgt de Instellingen. Vergelijk de getoonde luszuurstof met de documentatie van je toestel.",
   "info_plannerSetup_contingencies_summary": "Hoe ver de noodplannen gaan en volgens welke regel het gasplan omkeert.",
   "info_plannerSetup_contingencies_howToUse": "Stel in hoeveel dieper en langer de noodplannen gaan en kies daarna keerregel en keerfractie.",
+  "info_plannerSetup_contingenciesLoop_summary": "Hoe ver de noodplannen gaan.",
+  "info_plannerSetup_contingenciesLoop_howToUse": "Stel in hoeveel dieper en langer de noodplannen gaan.",
   "info_plannerSetup_dpvTeam_summary": "Het team, de scooters en de omstandigheden achter het missieplan.",
   "info_plannerSetup_dpvTeam_howToUse": "Vul de duikers en scooters, de accureserve, de stroming en de zwemsnelheid in.",
   "info_plannerSetup_gear_summary": "De uitrusting en gewichten van het plan, waarmee het drijfvermogen tijdens de duik wordt voorspeld.",

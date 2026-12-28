@@ -73754,6 +73754,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Réglez de combien les plans de secours vont plus profond et plus longtemps, puis choisissez la règle et la fraction de demi-tour.';
 
   @override
+  String get info_plannerSetup_contingenciesLoop_summary =>
+      'Jusqu\'où vont les plans de secours.';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_howToUse =>
+      'Réglez de combien les plans de secours vont plus profond et plus longtemps.';
+
+  @override
   String get info_plannerSetup_dpvTeam_summary =>
       'L\'équipe, les scooters et les conditions du plan de mission.';
 
