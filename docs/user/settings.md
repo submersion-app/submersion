@@ -399,7 +399,8 @@ future imports but does not alter the diver's existing manual records.
 |------|--------------|
 | **About Submersion** | The app's version and description |
 | **Open Source Licenses** | Licences for the libraries Submersion uses |
-| **Report an Issue** | Opens the project's issue tracker |
+| **Report a problem** or **Report an Issue** | Opens the report form in versions that offer it, and the project's issue tracker in the others; see [Report a Problem](report-a-problem.md) |
+| **My reports** | The reports sent from this device and whether they are still open. Shown once you have sent one |
 | **Join the Beta** | On App Store and Google Play builds: get new features early through the beta program |
 | **Updates** | On builds that update themselves: **Check for Updates**, **Automatic updates**, and the **Update channel**; see [Update Channels](update-channels.md) |
 | **Diagnostics** | **View log**, **Copy diagnostics** (version, device and recent log lines for a bug report) and **Open log folder** |
