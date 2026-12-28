@@ -78275,6 +78275,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get problemReport_stateClosed => 'Chiusa';
 
   @override
+  String get problemReport_stateUnconfirmed =>
+      'Non confermata. Non è arrivata risposta, quindi potrebbe essere pubblica oppure no.';
+
+  @override
   String get problemReport_statusStale =>
       'Impossibile caricare lo stato attuale. Questo è l\'ultimo noto.';
 
@@ -78284,6 +78288,11 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String problemReport_removeBody(String email) {
     return 'Scompare dal tuo elenco e non potrai più vederne lo stato qui. Il testo pubblico resta su GitHub; per farlo rimuovere, scrivi a $email. Per evitare abusi, il legame tra la segnalazione e questa installazione viene conservato fino ad altri 30 giorni.';
+  }
+
+  @override
+  String problemReport_removeUnconfirmedBody(String email) {
+    return 'Questa segnalazione non ha avuto risposta, quindi potrebbe essere già pubblica. Scompare dal tuo elenco e non potrai più seguirla qui. Per far rimuovere un testo pubblico, scrivi a $email.';
   }
 
   @override

@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/problem_report/data/problem_report_store.dart';
+import 'package:submersion/features/problem_report/domain/problem_report_draft.dart';
 import 'package:submersion/features/problem_report/domain/sent_report.dart';
 import 'package:submersion/features/problem_report/presentation/problem_report_links.dart';
 import 'package:submersion/features/problem_report/presentation/providers/problem_report_notifier.dart';
@@ -13,7 +15,8 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/utils/browser_launch.dart';
 import 'package:submersion/shared/utils/link_open.dart';
 
-/// The reports sent from this device and where they stand.
+/// The reports sent from this device and where they stand, with those whose
+/// answer never came on top.
 class MyReportsPage extends ConsumerStatefulWidget {
   const MyReportsPage({super.key, this.launch = openInBrowser});
 
@@ -43,14 +46,14 @@ class _MyReportsPageState extends ConsumerState<MyReportsPage> {
     if (mounted) setState(() => _stale = !current);
   }
 
-  Future<void> _remove(SentReport report) async {
+  Future<void> _remove(String reportId, {required String warning}) async {
     final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         scrollable: true,
         title: Text(l10n.problemReport_removeTitle),
-        content: Text(l10n.problemReport_removeBody(privacyContactEmail)),
+        content: Text(warning),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -64,15 +67,15 @@ class _MyReportsPageState extends ConsumerState<MyReportsPage> {
       ),
     );
     if (confirmed != true || !mounted) return;
-    await _delete(report);
+    await _delete(reportId);
   }
 
-  Future<void> _delete(SentReport report) async {
+  Future<void> _delete(String reportId) async {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final result = await ref
         .read(problemReportNotifierProvider.notifier)
-        .remove(report.reportId);
+        .remove(reportId);
     if (result == RemoveResult.removed || !mounted) return;
     messenger.showSnackBar(
       SnackBar(
@@ -85,7 +88,7 @@ class _MyReportsPageState extends ConsumerState<MyReportsPage> {
         action: SnackBarAction(
           label: l10n.common_action_retry,
           onPressed: () {
-            if (mounted) unawaited(_delete(report));
+            if (mounted) unawaited(_delete(reportId));
           },
         ),
       ),
@@ -95,13 +98,13 @@ class _MyReportsPageState extends ConsumerState<MyReportsPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final sent = ref.watch(problemReportNotifierProvider).value?.data.sent;
+    final data = ref.watch(problemReportNotifierProvider).value?.data;
     final units = ref.watch(unitFormatterProvider);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.problemReport_myReports)),
-      body: switch (sent) {
+      body: switch (data) {
         null => const Center(child: CircularProgressIndicator()),
-        [] => Center(
+        ProblemReportData(sent: [], unsettled: []) => Center(
           child: Padding(
             padding: const EdgeInsets.all(Spacing.s24),
             child: Text(
@@ -110,7 +113,7 @@ class _MyReportsPageState extends ConsumerState<MyReportsPage> {
             ),
           ),
         ),
-        _ => Column(
+        ProblemReportData(:final sent, :final unsettled) => Column(
           children: [
             if (_stale)
               Padding(
@@ -125,31 +128,10 @@ class _MyReportsPageState extends ConsumerState<MyReportsPage> {
               ),
             Expanded(
               child: ListView.builder(
-                itemCount: sent.length,
-                itemBuilder: (context, index) {
-                  final report = sent[index];
-                  return ListTile(
-                    title: Text(
-                      report.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    subtitle: _ReportFacts(
-                      report: report,
-                      date: units.formatDate(report.sentAt.toLocal()),
-                    ),
-                    trailing: IconButton(
-                      icon: const Icon(Icons.delete_outline),
-                      tooltip: l10n.common_action_remove,
-                      onPressed: () => _remove(report),
-                    ),
-                    onTap: () => openLinkOrOfferCopy(
-                      context,
-                      report.issueUrl,
-                      launch: widget.launch,
-                    ),
-                  );
-                },
+                itemCount: unsettled.length + sent.length,
+                itemBuilder: (context, index) => index < unsettled.length
+                    ? _unsettledTile(unsettled[index])
+                    : _sentTile(sent[index - unsettled.length], units),
               ),
             ),
           ],
@@ -157,6 +139,61 @@ class _MyReportsPageState extends ConsumerState<MyReportsPage> {
       },
     );
   }
+
+  /// Has no link: nobody knows yet whether there is an issue.
+  Widget _unsettledTile(UnsettledReport report) => ListTile(
+    title: _title(report.title),
+    subtitle: const _UnconfirmedNote(),
+    trailing: _removeButton(
+      report.reportId,
+      warning: context.l10n.problemReport_removeUnconfirmedBody(
+        privacyContactEmail,
+      ),
+    ),
+  );
+
+  Widget _sentTile(SentReport report, UnitFormatter units) => ListTile(
+    title: _title(report.title),
+    subtitle: _ReportFacts(
+      report: report,
+      date: units.formatDate(report.sentAt.toLocal()),
+    ),
+    trailing: _removeButton(
+      report.reportId,
+      warning: context.l10n.problemReport_removeBody(privacyContactEmail),
+    ),
+    onTap: () =>
+        openLinkOrOfferCopy(context, report.issueUrl, launch: widget.launch),
+  );
+
+  Widget _title(String title) =>
+      Text(title, maxLines: 2, overflow: TextOverflow.ellipsis);
+
+  Widget _removeButton(String reportId, {required String warning}) =>
+      IconButton(
+        icon: const Icon(Icons.delete_outline),
+        tooltip: context.l10n.common_action_remove,
+        onPressed: () => _remove(reportId, warning: warning),
+      );
+}
+
+/// Says that a report may or may not be public.
+class _UnconfirmedNote extends StatelessWidget {
+  const _UnconfirmedNote();
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Icon(
+        Icons.help_outline,
+        size: 16,
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
+      ),
+      const SizedBox(width: Spacing.s4),
+      Expanded(child: Text(context.l10n.problemReport_stateUnconfirmed)),
+    ],
+  );
 }
 
 /// The state as an icon and a word, then the issue number and the date.

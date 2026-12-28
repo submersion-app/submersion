@@ -20,7 +20,7 @@ enum SendPhase {
   published,
 }
 
-/// What became of removing a sent report.
+/// What became of removing a report.
 enum RemoveResult {
   removed,
 
@@ -282,65 +282,81 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
     }
   }
 
-  /// Asks the relay where each sent report stands. False when it could not be
-  /// asked; the last known states then stay. The relay forgets a report 30 days
-  /// after its issue is closed, so one it no longer knows counts as closed.
+  /// Asks the relay where each report stands, in one request. False when it
+  /// could not be asked; the last known states then stay. The relay forgets a
+  /// report 30 days after its issue is closed, so a sent one it no longer
+  /// knows counts as closed.
+  ///
+  /// An unsettled one it does not know stays as it is, because the relay may
+  /// still be publishing it. The diver can [remove] it.
   Future<bool> refreshStatuses() async {
-    if (!await _settleReports()) return false;
-    final sent = state.requireValue.data.sent;
-    if (sent.isEmpty) return true;
-    final tokens = [for (final report in sent) report.token];
+    final ProblemReportData(:sent, :unsettled) = state.requireValue.data;
+    if (sent.isEmpty && unsettled.isEmpty) return true;
     final Map<String, SentReportState> known;
     try {
-      known = await ref.read(reportRelayClientProvider).status(tokens);
+      known = await ref.read(reportRelayClientProvider).status([
+        for (final report in sent) report.token,
+        for (final report in unsettled) report.token,
+      ]);
     } on RelayException {
       return false;
     }
-    // Only for reports that were asked about: one sent in the meantime is
-    // missing from the answer as well.
-    final states = {
-      for (final token in tokens) token: known[token] ?? SentReportState.closed,
-    };
-    await _replaceSent([
-      for (final report in state.requireValue.data.sent)
-        report.copyWith(state: states[report.token]),
-    ]);
+    if (!ref.mounted) return false;
+    if (sent.isNotEmpty) {
+      // Only for reports that were asked about: one sent in the meantime is
+      // missing from the answer as well.
+      final states = {
+        for (final report in sent)
+          report.token: known[report.token] ?? SentReportState.closed,
+      };
+      await _replaceSent([
+        for (final report in state.requireValue.data.sent)
+          report.copyWith(state: states[report.token]),
+      ]);
+    }
+    for (final report in unsettled) {
+      final reportState = known[report.token];
+      if (reportState == null) continue;
+      if (!await _settle(report, reportState)) return false;
+    }
     return true;
   }
 
-  /// Lists the reports without a draft that turn out to be public. One the
-  /// relay does not know stays on record, because it may still be publishing
-  /// it. False when the relay could not be asked.
-  Future<bool> _settleReports() async {
-    for (final report in state.requireValue.data.unsettled) {
-      final SendPublished? found;
-      try {
-        found = await ref.read(reportRelayClientProvider).find(report.token);
-      } on RelayException {
-        return false;
-      }
+  /// Lists [report], which turned out to be public. False when the relay could
+  /// not be asked where.
+  Future<bool> _settle(
+    UnsettledReport report,
+    SentReportState reportState,
+  ) async {
+    final SendPublished? found;
+    try {
       if (!ref.mounted) return false;
-      if (found == null) continue;
-      final current = state.requireValue;
-      final data = current.data;
-      state = AsyncData(
-        current.copyWith(
-          data: data.copyWith(
-            sent: [
-              if (!data.sent.any((r) => r.reportId == report.reportId))
-                _sentReport(report, found),
-              ...data.sent,
-            ],
-            unsettled: [
-              for (final other in data.unsettled)
-                if (other.reportId != report.reportId) other,
-            ],
-          ),
-        ),
-      );
-      await flush();
-      if (!ref.mounted) return false;
+      found = await ref.read(reportRelayClientProvider).find(report.token);
+    } on RelayException {
+      return false;
     }
+    if (!ref.mounted) return false;
+    final current = state.requireValue;
+    final data = current.data;
+    // The diver may have removed it meanwhile.
+    final isPending = data.unsettled.any((r) => r.reportId == report.reportId);
+    if (found == null || !isPending) return true;
+    state = AsyncData(
+      current.copyWith(
+        data: data.copyWith(
+          sent: [
+            if (!data.sent.any((r) => r.reportId == report.reportId))
+              _sentReport(report, found).copyWith(state: reportState),
+            ...data.sent,
+          ],
+          unsettled: [
+            for (final other in data.unsettled)
+              if (other.reportId != report.reportId) other,
+          ],
+        ),
+      ),
+    );
+    await flush();
     return true;
   }
 
@@ -361,15 +377,19 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
         isComment: result.isComment,
       );
 
-  /// Forgets a sent report, at the relay first: without its token the diver
-  /// could never ask for that again.
+  /// Forgets a sent or unsettled report, at the relay first: without its token
+  /// the diver could never ask for that again.
   Future<RemoveResult> remove(String reportId) async {
-    final report = state.requireValue.data.sent
-        .where((r) => r.reportId == reportId)
-        .firstOrNull;
-    if (report == null) return RemoveResult.removed;
+    final ProblemReportData(:sent, :unsettled) = state.requireValue.data;
+    final token = [
+      for (final report in sent)
+        if (report.reportId == reportId) report.token,
+      for (final report in unsettled)
+        if (report.reportId == reportId) report.token,
+    ].firstOrNull;
+    if (token == null) return RemoveResult.removed;
     try {
-      await ref.read(reportRelayClientProvider).delete(report.token);
+      await ref.read(reportRelayClientProvider).delete(token);
     } on RelayException {
       return RemoveResult.relayFailed;
     }
@@ -377,6 +397,10 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
       (data) => data.copyWith(
         sent: [
           for (final other in data.sent)
+            if (other.reportId != reportId) other,
+        ],
+        unsettled: [
+          for (final other in data.unsettled)
             if (other.reportId != reportId) other,
         ],
       ),

@@ -44,6 +44,9 @@ class FakeReportRelay implements ReportRelayClient {
   /// Runs while a status request is on its way.
   Future<void> Function()? onStatus;
   int statusCalls = 0;
+
+  /// The tokens of the last status request.
+  List<String> statusTokens = const [];
   bool offline = false;
 
   void _connect() {
@@ -78,6 +81,7 @@ class FakeReportRelay implements ReportRelayClient {
   @override
   Future<Map<String, SentReportState>> status(List<String> tokens) async {
     statusCalls++;
+    statusTokens = tokens;
     _connect();
     await onStatus?.call();
     return states;

@@ -121315,6 +121315,12 @@ abstract class AppLocalizations {
   /// **'Closed'**
   String get problemReport_stateClosed;
 
+  /// No description provided for @problemReport_stateUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not confirmed. No answer arrived, so it may or may not be public.'**
+  String get problemReport_stateUnconfirmed;
+
   /// No description provided for @problemReport_statusStale.
   ///
   /// In en, this message translates to:
@@ -121332,6 +121338,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'It disappears from your list and you can no longer check its status here. The public text stays on GitHub; to have it removed, write to {email}. To stop abuse, the link between the issue and this installation is kept for up to 30 more days.'**
   String problemReport_removeBody(String email);
+
+  /// No description provided for @problemReport_removeUnconfirmedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer arrived for this report, so it may already be public. It disappears from your list and you can no longer follow it here. To have a public text removed, write to {email}.'**
+  String problemReport_removeUnconfirmedBody(String email);
 
   /// No description provided for @problemReport_removeFailed.
   ///

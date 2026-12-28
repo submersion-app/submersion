@@ -77765,6 +77765,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get problemReport_stateClosed => 'Lezárt';
 
   @override
+  String get problemReport_stateUnconfirmed =>
+      'Nincs megerősítve. Nem érkezett válasz, ezért nem tudni, hogy nyilvános-e.';
+
+  @override
   String get problemReport_statusStale =>
       'Az aktuális állapot nem tölthető be. Ez az utolsó ismert.';
 
@@ -77774,6 +77778,11 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String problemReport_removeBody(String email) {
     return 'Eltűnik a listájáról, és itt többé nem követheti az állapotát. A nyilvános szöveg a GitHubon marad; eltávolításához írjon ide: $email. A visszaélések megelőzésére a bejegyzés és a telepítés kapcsolatát legfeljebb további 30 napig megőrizzük.';
+  }
+
+  @override
+  String problemReport_removeUnconfirmedBody(String email) {
+    return 'Erre a bejelentésre nem érkezett válasz, ezért már nyilvános lehet. Eltűnik a listájáról, és itt többé nem követheti. Nyilvános szöveg eltávolításához írjon ide: $email.';
   }
 
   @override

@@ -244,6 +244,34 @@ void main() {
 
       expect((await stored()).unsettled.single.token, draft.token);
     });
+
+    // Everyone behind one address shares the relay's daily requests.
+    test('is asked about together with the sent reports', () async {
+      final asked = <String>[];
+      relay.onFind = () => asked.add('find');
+
+      expect(await refresh(), isTrue);
+
+      expect(relay.statusCalls, 1);
+      expect(relay.statusTokens, [draft.token]);
+      expect(asked, isEmpty);
+    });
+
+    test('can be removed', () async {
+      final notifier = reopened.read(problemReportNotifierProvider.notifier);
+      relay.offline = true;
+      expect(await notifier.remove(draft.reportId), RemoveResult.relayFailed);
+      expect(data().unsettled, hasLength(1));
+
+      relay.offline = false;
+      expect(await notifier.remove(draft.reportId), RemoveResult.removed);
+
+      expect(relay.deleted, [draft.token]);
+      expect(data().unsettled, isEmpty);
+      final back = await stored();
+      expect(back.unsettled, isEmpty);
+      expect(back.draft?.title, 'Other draft');
+    });
   });
 
   // Another tab sent the draft, and this one stored its copy again and was

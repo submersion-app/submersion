@@ -76678,6 +76678,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get problemReport_stateClosed => 'סגור';
 
   @override
+  String get problemReport_stateUnconfirmed =>
+      'טרם אומת. לא התקבלה תשובה, ולכן ייתכן שהדיווח ציבורי וייתכן שלא.';
+
+  @override
   String get problemReport_statusStale =>
       'לא ניתן היה לטעון את המצב הנוכחי. זהו המצב האחרון הידוע.';
 
@@ -76687,6 +76691,11 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String problemReport_removeBody(String email) {
     return 'הוא ייעלם מהרשימה ולא יהיה אפשר לבדוק כאן את מצבו. הטקסט הציבורי נשאר ב-GitHub; כדי להסיר אותו יש לכתוב אל $email. למניעת שימוש לרעה, הקשר בין הפנייה להתקנה הזו נשמר עד 30 ימים נוספים.';
+  }
+
+  @override
+  String problemReport_removeUnconfirmedBody(String email) {
+    return 'לא התקבלה תשובה לדיווח הזה, ולכן ייתכן שהוא כבר גלוי לכולם. הוא ייעלם מהרשימה ולא יהיה אפשר לעקוב אחריו כאן. כדי להסיר טקסט ציבורי יש לכתוב אל $email.';
   }
 
   @override

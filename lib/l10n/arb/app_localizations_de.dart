@@ -78109,6 +78109,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get problemReport_stateClosed => 'Geschlossen';
 
   @override
+  String get problemReport_stateUnconfirmed =>
+      'Nicht bestätigt. Es kam keine Antwort, vielleicht ist der Bericht öffentlich, vielleicht auch nicht.';
+
+  @override
   String get problemReport_statusStale =>
       'Der aktuelle Stand konnte nicht geladen werden. Du siehst den letzten bekannten.';
 
@@ -78118,6 +78122,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String problemReport_removeBody(String email) {
     return 'Er verschwindet aus deiner Liste und du siehst seinen Stand hier nicht mehr. Der öffentliche Text bleibt auf GitHub; um ihn entfernen zu lassen, schreib an $email. Zum Schutz vor Missbrauch bleibt die Verbindung zwischen dem Eintrag und dieser Installation noch bis zu 30 Tage gespeichert.';
+  }
+
+  @override
+  String problemReport_removeUnconfirmedBody(String email) {
+    return 'Auf diesen Bericht kam keine Antwort, er ist also vielleicht schon öffentlich. Er verschwindet aus deiner Liste und du kannst ihn hier nicht mehr verfolgen. Um einen öffentlichen Text entfernen zu lassen, schreib an $email.';
   }
 
   @override

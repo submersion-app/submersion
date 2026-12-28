@@ -74956,6 +74956,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get problemReport_stateClosed => 'クローズ';
 
   @override
+  String get problemReport_stateUnconfirmed =>
+      '未確認。応答がなかったため、公開されているかどうかわかりません。';
+
+  @override
   String get problemReport_statusStale => '現在の状態を読み込めませんでした。最後に確認した状態を表示しています。';
 
   @override
@@ -74964,6 +74968,11 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String problemReport_removeBody(String email) {
     return '一覧から消え、ここで状態を確認できなくなります。公開された文章は GitHub に残ります。削除を希望する場合は $email までご連絡ください。不正利用を防ぐため、Issue とこのインストールの関連付けは最長 30 日間保持されます。';
+  }
+
+  @override
+  String problemReport_removeUnconfirmedBody(String email) {
+    return 'この報告には応答がなかったため、すでに公開されている可能性があります。一覧から消え、ここで状況を確認できなくなります。公開された文章の削除を希望する場合は $email までご連絡ください。';
   }
 
   @override

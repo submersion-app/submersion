@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/problem_report/domain/problem_report_draft.dart';
 import 'package:submersion/features/problem_report/domain/sent_report.dart';
 import 'package:submersion/features/problem_report/presentation/problem_report_paths.dart';
 
+import '../../support/fake_report_relay.dart';
 import '../../support/problem_report_harness.dart';
 
 void main() {
@@ -127,6 +129,84 @@ void main() {
 
     expect(harness.relay.deleted, isEmpty);
     expect(find.text('Report 3'), findsOneWidget);
+  });
+
+  // Another tab's draft took the place of a report whose answer was lost.
+  group('a report whose answer was lost', () {
+    late ProblemReportHarness harness;
+    setUp(() {
+      harness = ProblemReportHarness(
+        store: MemoryReportStore(
+          unsettled: const [
+            UnsettledReport(
+              reportId: 'lost',
+              token: 'lost-token',
+              sends: [
+                (title: 'First try', fingerprint: 'a', textHash: 'a'),
+                (title: 'Chart is empty', fingerprint: 'b', textHash: 'b'),
+              ],
+            ),
+          ],
+        ),
+      );
+    });
+
+    testWidgets('is listed while nobody knows it', (tester) async {
+      await open(tester, harness);
+
+      expect(find.text('Chart is empty'), findsOneWidget);
+      expect(find.textContaining('Not confirmed'), findsOneWidget);
+      expect(find.textContaining('have not sent a report'), findsNothing);
+      expect(find.textContaining('last known one'), findsNothing);
+    });
+
+    testWidgets('is listed offline, with a notice', (tester) async {
+      harness.relay.offline = true;
+      await open(tester, harness);
+
+      expect(find.textContaining('Not confirmed'), findsOneWidget);
+      expect(find.textContaining('have not sent a report'), findsNothing);
+      expect(find.textContaining('last known one'), findsOneWidget);
+    });
+
+    testWidgets('becomes a sent report once it is found', (tester) async {
+      harness.relay
+        ..found = fakePublished(6071)
+        ..states = {'lost-token': SentReportState.closed};
+      await open(tester, harness);
+
+      expect(find.textContaining('Not confirmed'), findsNothing);
+      expect(find.text('#6071'), findsOneWidget);
+      expect(find.text('Closed'), findsOneWidget);
+    });
+
+    testWidgets('can be removed', (tester) async {
+      await open(tester, harness);
+
+      await tester.tap(find.byTooltip('Remove'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('may already be public'), findsOneWidget);
+      expect(find.textContaining('privacy@submersion.app'), findsOneWidget);
+      await tester.tap(find.widgetWithText(TextButton, 'Remove'));
+      await tester.pumpAndSettle();
+
+      expect(harness.relay.deleted, ['lost-token']);
+      expect(harness.store.data.unsettled, isEmpty);
+      expect(find.textContaining('have not sent a report'), findsOneWidget);
+    });
+
+    testWidgets('fits a narrow phone with large text', (tester) async {
+      await harness.pump(
+        tester,
+        path: ProblemReportPaths.myReports,
+        size: const Size(320, 640),
+        textScale: 2,
+        locale: const Locale('de'),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Chart is empty'), findsOneWidget);
+    });
   });
 
   testWidgets('builds only what is on screen of 200 reports', (tester) async {

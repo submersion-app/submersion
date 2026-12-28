@@ -25,6 +25,8 @@ Your text is kept as a draft on your device while you write, also when you close
 
 After you have sent a report, **My reports** appears in **Settings**, **About**. It lists the reports sent from this device and whether each one is open or closed. Tap a report to read it and any replies on GitHub.
 
+**Not confirmed** marks a report that got no answer, for example because the connection dropped, so it may or may not be public. Open **My reports** again later while online: once the service knows the report, its number and status appear.
+
 **Remove** takes a report off the list. The public text stays on GitHub; to have it removed, write to privacy@submersion.app with the issue number. The [privacy policy](https://github.com/submersion-app/submersion/blob/main/PRIVACY.md#problem-reports) describes what is sent and how long it is kept.
 
 ## See also

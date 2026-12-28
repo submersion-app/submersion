@@ -62,7 +62,7 @@ the app PR merged, so that PR sets the address itself.
 Settings > About "Report an issue" becomes "Report a problem"; the planning
 disclaimer uses the same action. Both open `/report-problem`. If a draft exists,
 the About row's subtitle says "Draft saved". A second About row, "My reports",
-appears once a report has been sent. The form's menu offers "Open GitHub instead".
+appears once a report has been sent, also when its answer was lost. The form's menu offers "Open GitHub instead".
 
 ### Form (one page)
 
@@ -128,7 +128,9 @@ The confirmation shows the issue link with Open and Copy. "My reports" lists
 title, date, issue number and Open/Closed, newest first, stored on the device
 with each report's token. Opening the list refreshes the status in one request;
 offline it shows the last known status, and a report the relay no longer knows
-counts as Closed. "Remove" (with confirmation) deletes the
+counts as Closed. A report whose answer was lost and whose draft gave way to
+another tab's comes first, as "Not confirmed", until the relay knows it.
+"Remove" (with confirmation) deletes the
 entry and its token at once. It says the public issue stays, with the contact
 address for removing its text, and that the relay keeps the link between issue
 and installation for up to 30 more days to stop abuse.

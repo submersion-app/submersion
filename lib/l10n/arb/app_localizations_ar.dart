@@ -79583,6 +79583,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get problemReport_stateClosed => 'مغلق';
 
   @override
+  String get problemReport_stateUnconfirmed =>
+      'غير مؤكد. لم يصل رد، لذا ربما يكون البلاغ علنيًا وربما لا.';
+
+  @override
   String get problemReport_statusStale =>
       'تعذر تحميل الحالة الحالية. هذه آخر حالة معروفة.';
 
@@ -79592,6 +79596,11 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String problemReport_removeBody(String email) {
     return 'سيختفي من قائمتك ولن تتمكن من متابعة حالته هنا. يبقى النص العلني على GitHub؛ لإزالته راسل $email. للحد من إساءة الاستخدام، يُحتفظ بالصلة بين البلاغ وهذا التثبيت لمدة تصل إلى 30 يومًا إضافيًا.';
+  }
+
+  @override
+  String problemReport_removeUnconfirmedBody(String email) {
+    return 'لم يصل رد على هذا البلاغ، لذا قد يكون علنيًا بالفعل. سيختفي من قائمتك ولن تتمكن من متابعته هنا. لإزالة نص علني راسل $email.';
   }
 
   @override

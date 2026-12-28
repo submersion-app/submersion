@@ -77804,6 +77804,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get problemReport_stateClosed => 'Gesloten';
 
   @override
+  String get problemReport_stateUnconfirmed =>
+      'Niet bevestigd. Er kwam geen antwoord, dus misschien is de melding openbaar, misschien niet.';
+
+  @override
   String get problemReport_statusStale =>
       'De huidige status kon niet worden geladen. Dit is de laatst bekende.';
 
@@ -77813,6 +77817,11 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String problemReport_removeBody(String email) {
     return 'Hij verdwijnt uit je lijst en je kunt de status hier niet meer bekijken. De openbare tekst blijft op GitHub; schrijf naar $email om die te laten verwijderen. Om misbruik tegen te gaan, blijft de koppeling tussen de melding en deze installatie nog maximaal 30 dagen bewaard.';
+  }
+
+  @override
+  String problemReport_removeUnconfirmedBody(String email) {
+    return 'Op deze melding kwam geen antwoord, dus misschien is hij al openbaar. Hij verdwijnt uit je lijst en je kunt hem hier niet meer volgen. Schrijf naar $email om een openbare tekst te laten verwijderen.';
   }
 
   @override

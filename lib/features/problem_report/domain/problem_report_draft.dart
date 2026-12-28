@@ -67,6 +67,10 @@ class UnsettledReport {
   /// Never empty; oldest first.
   final List<UnconfirmedSend> sends;
 
+  /// What the diver called it last. Which of [sends] became public, if any,
+  /// is not known.
+  String get title => sends.last.title;
+
   Map<String, dynamic> toJson() => {
     'reportId': reportId,
     'token': token,

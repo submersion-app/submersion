@@ -73321,6 +73321,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get problemReport_stateClosed => '已关闭';
 
   @override
+  String get problemReport_stateUnconfirmed => '未确认。没有收到回复，因此无法确定是否已公开。';
+
+  @override
   String get problemReport_statusStale => '无法加载当前状态。这是最后已知的状态。';
 
   @override
@@ -73329,6 +73332,11 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String problemReport_removeBody(String email) {
     return '它将从您的列表中消失，您也无法再在此查看其状态。公开文字仍保留在 GitHub 上；如需删除，请写信至 $email。为防止滥用，该问题与此安装之间的关联最多再保留 30 天。';
+  }
+
+  @override
+  String problemReport_removeUnconfirmedBody(String email) {
+    return '该报告没有收到回复，因此可能已经公开。它将从您的列表中消失，您也无法再在此跟踪。如需删除公开文字，请写信至 $email。';
   }
 
   @override
