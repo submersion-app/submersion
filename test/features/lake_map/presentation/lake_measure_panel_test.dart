@@ -210,6 +210,45 @@ void main() {
     expect(tools.measure.value, LakeMeasure([at(1), at(3)]));
   });
 
+  testWidgets('a number offers the points hidden behind it as well', (
+    tester,
+  ) async {
+    await pump(tester, size: const Size(344, 640));
+    // 320 pixels for 500 m: the second and third number have no room.
+    measure([0, 10, 20, 500]);
+    await tester.pump();
+    final at = tester.getRect(chart);
+    expect(LakeProfilePainter.badges(tools.profile.value, at.width), [
+      (0, 8.0),
+      (3, at.width - 8),
+    ]);
+    await tester.tapAt(at.topLeft + const Offset(8, 8));
+    await tester.pumpAndSettle();
+    for (final n in [1, 2, 3]) {
+      expect(find.text('Remove point $n'), findsOneWidget);
+    }
+    expect(find.text('Remove point 4'), findsNothing);
+    final points = [
+      for (final e in [1.0, 2.0, 3.0, 4.0])
+        LakeSpot(longitude: 9, latitude: 47, elevationMeters: e),
+    ];
+    tools.measure.value = LakeMeasure(points);
+    await tester.tap(find.text('Remove point 2'));
+    await tester.pumpAndSettle();
+    expect(tools.measure.value!.points, [points[0], points[2], points[3]]);
+  });
+
+  testWidgets('works out the ways along the bottom once per build', (
+    tester,
+  ) async {
+    await pump(tester);
+    final profile = _CountingProfile(slope([0, 100, 200, 300, 400]));
+    measure(profile.stops, profile: profile);
+    await tester.pump();
+    expect(find.textContaining('4–5: '), findsOneWidget);
+    expect(profile.asked, 1);
+  });
+
   testWidgets('draws a filled triangle for two points, dashes for more', (
     tester,
   ) async {
@@ -387,4 +426,19 @@ void main() {
     await tester.tap(find.text('Measure from here'));
     expect(started, 1);
   });
+}
+
+/// Counts how often the ways along the bottom are worked out.
+// ignore: must_be_immutable
+class _CountingProfile extends LakeProfile {
+  _CountingProfile(LakeProfile profile)
+    : super(stops: profile.stops, samples: profile.samples);
+
+  int asked = 0;
+
+  @override
+  List<double?> get bedSections {
+    asked++;
+    return super.bedSections;
+  }
 }

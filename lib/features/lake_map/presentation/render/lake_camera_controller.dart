@@ -98,18 +98,60 @@ class LakeCameraController extends FlyCameraController {
 
   /// Turns the view to the north around the spot it looks at, which stays in
   /// the middle, keeping its tilt. Where that would take the camera out of
-  /// its [bounds], it turns on the spot.
+  /// its [bounds], it comes nearer to the spot and looks down on it more; it
+  /// turns on the spot where the bounds or the reach of the view leave none.
   void turnNorth() {
     final now = _pose();
     final off = (northYaw - now.yaw) % (2 * math.pi);
     if (math.min(off, 2 * math.pi - off) < 1e-3) return;
     var pivot = lookedAt;
-    var position = LakeFlight.circled(now.position, pivot, off);
-    if (!_inBounds(position)) pivot = position = now.position.clone();
+    final position = LakeFlight.circled(now.position, pivot, off);
+    if (!_inBounds(position) && !(_inBounds(pivot) && _inTheMiddle(pivot))) {
+      pivot = now.position.clone();
+    }
     _fly(
-      (position: position, yaw: northYaw, pitch: now.pitch),
+      (
+        position: LakeFlight.circled(now.position, pivot, off),
+        yaw: northYaw,
+        pitch: now.pitch,
+      ),
       seconds: 0.8,
       pivot: pivot,
+    );
+  }
+
+  /// Whether the view is centred on [spot]: [lookedAt] is not where it looks
+  /// at the sky, or at water too far away.
+  bool _inTheMiddle(vm.Vector3 spot) {
+    final to = spot - position;
+    return to.length > 0 && to.normalized().dot(forward) > 1 - 1e-6;
+  }
+
+  /// [pose] on its way around [pivot], brought nearer to it at the same
+  /// height where it would leave the [bounds], and tilted by as much as the
+  /// spot moves down in the view.
+  LakePose _keptAround(vm.Vector3 pivot, LakePose pose) {
+    final b = bounds, p = pose.position;
+    if (b == null || _inBounds(p) || !_inBounds(pivot)) return pose;
+    double room(double from, double to, double min, double max) =>
+        to > max || to < min
+        ? ((to > max ? max : min) - from) / (to - from)
+        : 1;
+    final share = math.min(
+      room(pivot.x, p.x, b.minX, b.maxX),
+      room(pivot.z, p.z, b.minZ, b.maxZ),
+    );
+    final away = vm.Vector3(p.x - pivot.x, 0, p.z - pivot.z);
+    final near = away * share, up = p.y - pivot.y;
+    return (
+      position: vm.Vector3(pivot.x + near.x, p.y, pivot.z + near.z),
+      yaw: pose.yaw,
+      // No farther than [look] goes, or the way back would not add up.
+      pitch:
+          (pose.pitch +
+                  math.atan2(up, away.length) -
+                  math.atan2(up, near.length))
+              .clamp(-pitchLimit, pitchLimit),
     );
   }
 
@@ -201,7 +243,8 @@ class LakeCameraController extends FlyCameraController {
     final flight = _flight;
     final last = _flightPose;
     if (flight == null || last == null) return false;
-    final pose = flight.step(dt);
+    var pose = flight.step(dt);
+    if (flight.pivot case final pivot?) pose = _keptAround(pivot, pose);
     position = pose.position;
     look(
       Offset(

@@ -22,8 +22,9 @@ class _Reading {
 /// A measured line laid over the drawn terrain (issue #6221): its samples in
 /// the lake's local frame, each at the finest terrain seen there so far.
 /// [exaggeration] is the one the terrain is drawn with. Sections it shares
-/// with the line [before] the last change keep the heights known there: the
-/// diver has moved on, and the terrain they were read from is coarser now.
+/// with the line [before] the last change keep the heights known there, and
+/// so does every point that stays: the diver has moved on, and the terrain
+/// they were read from is coarser now.
 /// One a view [startsOver] with keeps them until it sees equally fine
 /// terrain, which may be another release's.
 class LakeMeasureLine {
@@ -81,6 +82,19 @@ class LakeMeasureLine {
   /// are to be read again.
   late final List<bool> _between = List.filled(_at.length, false);
 
+  /// The sample at each corner; one of its own, however near the next is.
+  late final List<int> _cornerAt = [
+    if (_at.isNotEmpty) 0,
+    for (final (i, span) in _spans.indexed) span?.last ?? _lastBefore(i),
+  ];
+
+  int _lastBefore(int section) {
+    for (var i = section - 1; i >= 0; i--) {
+      if (_spans[i] case final span?) return span.last;
+    }
+    return 0;
+  }
+
   _Ends _endsOf(int section) => (_corners[section], _corners[section + 1]);
 
   /// The best known reading of [section]: the one it was carried over from,
@@ -121,6 +135,26 @@ class LakeMeasureLine {
         _zoom[span.first + s] = math.min(from.zoom[a], from.zoom[b]);
         _between[span.first + s] = readAgain || a != b;
       }
+    }
+    _takeOverCorners(before, readAgain: readAgain);
+  }
+
+  /// Keeps the height of every point that stays: also of one no section
+  /// beside it stays with, as the first point has none yet.
+  void _takeOverCorners(LakeMeasureLine before, {required bool readAgain}) {
+    final old = <(double, double), int>{};
+    for (final (i, corner) in before._corners.indexed) {
+      final at = before._cornerAt[i], known = old[corner];
+      if (known == null || before._zoom[at] > before._zoom[known]) {
+        old[corner] = at;
+      }
+    }
+    for (final (i, corner) in _corners.indexed) {
+      final from = old[corner], at = _cornerAt[i];
+      if (from == null || before._zoom[from] < _zoom[at]) continue;
+      _elevation[at] = before._elevation[from];
+      _zoom[at] = before._zoom[from];
+      _between[at] = readAgain;
     }
   }
 

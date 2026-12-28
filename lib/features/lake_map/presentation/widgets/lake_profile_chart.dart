@@ -28,7 +28,7 @@ class LakeProfileChart extends ConsumerWidget {
   final ValueNotifier<double?> cursor;
 
   /// Told the index of a point to take out of the line: a tap on its number
-  /// offers that.
+  /// offers that, for the points hidden behind it as well.
   final ValueChanged<int> onRemovePoint;
 
   /// How far beside a number a finger still means it.
@@ -48,39 +48,47 @@ class LakeProfileChart extends ConsumerWidget {
     return nearest;
   }
 
+  /// [shown] and the points whose number it hides in a chart [width] wide.
+  List<int> _behind(int shown, double width) {
+    final next = [
+      for (final (i, _) in LakeProfilePainter.badges(profile, width))
+        if (i > shown) i,
+    ].firstOrNull;
+    return [for (var i = shown; i < (next ?? profile.stops.length); i++) i];
+  }
+
   Future<void> _offerRemoval(
     BuildContext context,
-    int index,
+    List<int> points,
     Offset global,
   ) async {
     final overlay = Overlay.of(context).context.findRenderObject();
     if (overlay is! RenderBox) return;
     final at = overlay.globalToLocal(global);
-    final remove = await showMenu<bool>(
+    final remove = await showMenu<int>(
       context: context,
       position: RelativeRect.fromRect(
         at & Size.zero,
         Offset.zero & overlay.size,
       ),
       items: [
-        PopupMenuItem(
-          value: true,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.delete_outline),
-              const SizedBox(width: Spacing.s8),
-              Flexible(
-                child: Text(
-                  context.l10n.lakeMap_measure_removePoint(index + 1),
+        for (final i in points)
+          PopupMenuItem(
+            value: i,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.delete_outline),
+                const SizedBox(width: Spacing.s8),
+                Flexible(
+                  child: Text(context.l10n.lakeMap_measure_removePoint(i + 1)),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
       ],
     );
-    if (remove ?? false) onRemovePoint(index);
+    if (remove != null) onRemovePoint(remove);
   }
 
   static const double height = 140;
@@ -151,7 +159,11 @@ class LakeProfileChart extends ConsumerWidget {
                           constraints.maxWidth,
                         );
                         if (point != null) {
-                          _offerRemoval(context, point, d.globalPosition);
+                          _offerRemoval(
+                            context,
+                            _behind(point, constraints.maxWidth),
+                            d.globalPosition,
+                          );
                         }
                       },
                       onHorizontalDragStart: (d) => lookUp(d.localPosition),
@@ -311,7 +323,7 @@ class LakeProfilePainter extends CustomPainter {
   static const double _badge = 8;
 
   /// The points whose number is drawn in a chart [width] wide, and where. One
-  /// that would hide the number before it is left out.
+  /// that would hide the number before it is left out; that one stands for it.
   static List<(int index, double x)> badges(LakeProfile profile, double width) {
     final length = profile.length;
     final shown = <(int, double)>[];

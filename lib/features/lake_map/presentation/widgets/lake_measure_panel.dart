@@ -89,7 +89,9 @@ class _LakeMeasurePanelState extends ConsumerState<LakeMeasurePanel> {
     // Until a view has read the terrain there is nothing to show.
     final measured = points > 1 && profile.stops.length == points;
     final open = _open ?? !widget.startsFolded;
-    final bed = profile.bedLength;
+    // Worked out from every sample: once, for the header and the details.
+    final bedSections = profile.bedSections;
+    final bed = LakeProfile.sumOf(bedSections);
     return Material(
       key: const ValueKey('lakeMeasurePanel'),
       color: theme.colorScheme.surface,
@@ -172,7 +174,11 @@ class _LakeMeasurePanelState extends ConsumerState<LakeMeasurePanel> {
                   ],
                 ),
                 if (measured && open) ...[
-                  _Details(profile: profile, units: units),
+                  _Details(
+                    profile: profile,
+                    bedSections: bedSections,
+                    units: units,
+                  ),
                   LakeProfileChart(
                     profile: profile,
                     cursor: _tools.cursor,
@@ -244,9 +250,16 @@ class _Header extends StatelessWidget {
 /// than one section, how long each is along the bottom. In one line that
 /// scrolls: a long measurement must not push the terrain off the screen.
 class _Details extends StatelessWidget {
-  const _Details({required this.profile, required this.units});
+  const _Details({
+    required this.profile,
+    required this.bedSections,
+    required this.units,
+  });
 
   final LakeProfile profile;
+
+  /// How long each section of [profile] is along the bottom.
+  final List<double?> bedSections;
   final UnitFormatter units;
 
   @override
@@ -258,7 +271,7 @@ class _Details extends StatelessWidget {
         context.l10n.lakeMap_measure_deepest(units.formatDepth(deepest)),
       if (sections.length > 1)
         for (final (i, meters) in sections.indexed)
-          _section(context, i, meters, profile.bedSections[i]),
+          _section(context, i, meters, bedSections[i]),
     ];
     return Padding(
       padding: const EdgeInsets.only(bottom: Spacing.s4),
