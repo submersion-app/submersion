@@ -1205,8 +1205,11 @@ class UddfImportParsers {
       item['purchasePrice'] = double.tryParse(purchasePrice);
     }
 
-    item['purchaseCurrency'] =
-        getElementText(itemElement, 'purchasecurrency') ?? 'USD';
+    // Left out when the file names none, so the import can ask (#6235).
+    final purchaseCurrency = getElementText(itemElement, 'purchasecurrency');
+    if (purchaseCurrency != null && purchaseCurrency.isNotEmpty) {
+      item['purchaseCurrency'] = purchaseCurrency;
+    }
 
     final lastServiceDate = getElementText(itemElement, 'lastservicedate');
     if (lastServiceDate != null) {
@@ -1483,7 +1486,8 @@ class UddfImportParsers {
       record['cost'] = double.tryParse(cost);
     }
 
-    record['currency'] = getElementText(recordElement, 'currency') ?? 'USD';
+    final currency = getElementText(recordElement, 'currency');
+    if (currency != null && currency.isNotEmpty) record['currency'] = currency;
 
     final nextDue = getElementText(recordElement, 'nextservicedue');
     if (nextDue != null) {

@@ -9,6 +9,7 @@ import 'package:submersion/features/import_wizard/presentation/providers/import_
 import 'package:submersion/features/import_wizard/presentation/providers/import_wizard_providers.dart';
 import 'package:submersion/features/import_wizard/presentation/widgets/computer_owner_notice.dart';
 import 'package:submersion/features/import_wizard/presentation/widgets/entity_review_list.dart';
+import 'package:submersion/features/import_wizard/presentation/widgets/import_currency_notice.dart';
 import 'package:submersion/features/import_wizard/presentation/widgets/import_source_card.dart';
 import 'package:submersion/features/import_wizard/presentation/widgets/planned_dive_picker_sheet.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -295,6 +296,11 @@ class _MultiTypeLayoutState extends State<_MultiTypeLayout> {
                 choice: choice,
                 onChanged: widget.notifier.changeTargetDiver,
                 busy: widget.state.isRetargeting,
+              ),
+            if (widget.bundle.priceCurrency case final currency?)
+              ImportCurrencyNotice(
+                currency: currency,
+                onChanged: widget.notifier.setPriceCurrency,
               ),
             Builder(
               builder: (context) {

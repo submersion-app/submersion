@@ -43554,6 +43554,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get universalImport_computerOwner_profileLabel => '潜水员档案';
 
   @override
+  String universalImport_priceCurrency_notice(String currency) {
+    return '此文件未注明价格的货币。价格将以 $currency 导入。';
+  }
+
+  @override
+  String get universalImport_priceCurrency_change => '更改';
+
+  @override
+  String get universalImport_priceCurrency_pickerTitle => '价格的货币';
+
+  @override
   String get universalImport_label_options => '选项';
 
   @override

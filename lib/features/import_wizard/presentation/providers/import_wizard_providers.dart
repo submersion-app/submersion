@@ -784,6 +784,14 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
     state = state.copyWith(retainSourceDiveNumbers: value);
   }
 
+  /// Reads the file's prices in [code] for this import (issue #6235). Does
+  /// nothing when the review step has no currency to ask about.
+  void setPriceCurrency(String code) {
+    final bundle = state.bundle;
+    if (bundle?.priceCurrency == null) return;
+    state = state.copyWith(bundle: bundle!.copyWith(priceCurrency: code));
+  }
+
   /// Change the dive review list's sort field.
   ///
   /// Tapping the field that is already active flips the sort direction

@@ -287,22 +287,31 @@ class ImportBundle {
   /// computer belongs to a profile other than the active one (issue #2050).
   final ImportTargetChoice? targetChoice;
 
+  /// The ISO 4217 code used for prices the file gives without a currency,
+  /// which the diver can change in the review step (issue #6235). Null when
+  /// there are none, so there is nothing to ask.
+  final String? priceCurrency;
+
   const ImportBundle({
     required this.source,
     required this.groups,
     this.nextDiveNumberByTarget = const {},
     this.targetChoice,
+    this.priceCurrency,
   });
 
   /// A copy with the given fields replaced. Rewrites of a bundle go through
   /// this so a field added later, such as [targetChoice], is never dropped.
-  ImportBundle copyWith({Map<ImportEntityType, EntityGroup>? groups}) =>
-      ImportBundle(
-        source: source,
-        groups: groups ?? this.groups,
-        nextDiveNumberByTarget: nextDiveNumberByTarget,
-        targetChoice: targetChoice,
-      );
+  ImportBundle copyWith({
+    Map<ImportEntityType, EntityGroup>? groups,
+    String? priceCurrency,
+  }) => ImportBundle(
+    source: source,
+    groups: groups ?? this.groups,
+    nextDiveNumberByTarget: nextDiveNumberByTarget,
+    targetChoice: targetChoice,
+    priceCurrency: priceCurrency ?? this.priceCurrency,
+  );
 
   /// Returns the [ImportEntityType]s that have at least one group in this bundle.
   List<ImportEntityType> get availableTypes => List.unmodifiable(groups.keys);

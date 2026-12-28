@@ -46480,6 +46480,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get universalImport_computerOwner_profileLabel => 'Profil';
 
   @override
+  String universalImport_priceCurrency_notice(String currency) {
+    return 'Ce fichier n\'indique pas la devise de ses prix. Ils seront importés en $currency.';
+  }
+
+  @override
+  String get universalImport_priceCurrency_change => 'Modifier';
+
+  @override
+  String get universalImport_priceCurrency_pickerTitle => 'Devise des prix';
+
+  @override
   String get universalImport_label_options => 'Options';
 
   @override

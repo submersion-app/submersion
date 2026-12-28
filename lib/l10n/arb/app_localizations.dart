@@ -71865,6 +71865,24 @@ abstract class AppLocalizations {
   /// **'Profile'**
   String get universalImport_computerOwner_profileLabel;
 
+  /// Import review step: shown when the file has prices but no currency; the currency the import assumes
+  ///
+  /// In en, this message translates to:
+  /// **'This file does not say which currency its prices are in. They will be imported as {currency}.'**
+  String universalImport_priceCurrency_notice(String currency);
+
+  /// Button beside the assumed currency that opens the currency picker
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get universalImport_priceCurrency_change;
+
+  /// Title of the picker for the currency of the prices in an imported file
+  ///
+  /// In en, this message translates to:
+  /// **'Currency of the prices'**
+  String get universalImport_priceCurrency_pickerTitle;
+
   /// Label for the import options button
   ///
   /// In en, this message translates to:

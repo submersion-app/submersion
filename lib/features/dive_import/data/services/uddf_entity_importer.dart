@@ -430,6 +430,10 @@ class UddfEntityImporter {
   final bool _applyDefaultTankToImports;
   final String _defaultPurchaseCurrency;
 
+  /// Written to a course that has a cost but names no currency; null leaves
+  /// it following the diver's default currency.
+  final String? _courseCostCurrency;
+
   /// ISO 639-1 code for reverse-geocoded country/region (issue #1187).
   final String _placeNameLanguage;
 
@@ -448,6 +452,7 @@ class UddfEntityImporter {
     double defaultStartPressure = 200.0,
     bool applyDefaultTankToImports = false,
     String defaultPurchaseCurrency = 'USD',
+    String? courseCostCurrency,
     String placeNameLanguage = LocationService.defaultLanguageCode,
     ImportedFileRepository? importedFiles,
     CustomCertificationRepository? customCertifications,
@@ -459,6 +464,7 @@ class UddfEntityImporter {
        _defaultStartPressure = defaultStartPressure,
        _applyDefaultTankToImports = applyDefaultTankToImports,
        _defaultPurchaseCurrency = defaultPurchaseCurrency,
+       _courseCostCurrency = courseCostCurrency,
        _placeNameLanguage = placeNameLanguage,
        _importedFiles = importedFiles ?? ImportedFileRepository();
 
@@ -1191,7 +1197,7 @@ class UddfEntityImporter {
         serviceTimeMinutes: recordData['serviceTimeMinutes'] as int?,
         provider: recordData['provider'] as String?,
         cost: asDoubleOrNull(recordData['cost']),
-        currency: recordData['currency'] as String? ?? 'USD',
+        currency: recordData['currency'] as String? ?? _defaultPurchaseCurrency,
         nextServiceDue: recordData['nextServiceDue'] as DateTime?,
         notes: recordData['notes'] as String? ?? '',
         firmwareVersion: recordData['firmwareVersion'] as String?,
@@ -2742,7 +2748,9 @@ class UddfEntityImporter {
         ),
         location: courseData['location'] as String?,
         cost: asDoubleOrNull(courseData['cost']),
-        costCurrency: courseData['costCurrency'] as String?,
+        costCurrency:
+            courseData['costCurrency'] as String? ??
+            (courseData['cost'] == null ? null : _courseCostCurrency),
         notes: courseData['notes'] as String? ?? '',
         createdAt: now,
         updatedAt: now,
