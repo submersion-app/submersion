@@ -234,7 +234,7 @@ implementer:
   anyone with the Maintain role can create a release or replace a file with
   `gh`.
 
-  **Decided by Eric, 2026-12-28** (amended after pull request C): the
+  **Decided by Eric, 2026-12-27** (amended after pull request C): the
   ruleset restricts updates and deletions only, on the patterns `20*`,
   `store-*` and `v0*`. It needs no bypass. A published tag can be neither
   moved nor removed; creating one stays open to anyone with the Maintain
