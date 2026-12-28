@@ -1,4 +1,4 @@
-import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/constants/app_enums.dart';
 
 /// The O2 percentage at or above which a gas with no reported usage is a deco
 /// gas. The dive computer download and the Diving Log import (issue #6230)
