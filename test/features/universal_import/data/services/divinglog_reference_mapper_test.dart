@@ -500,7 +500,7 @@ void main() {
         diveTypes: {
           1: DivingLogRawDiveType(id: 1, name: names[0]),
           2: DivingLogRawDiveType(id: 2, name: names[1]),
-          3: DivingLogRawDiveType(id: 3, name: '! ?'),
+          3: const DivingLogRawDiveType(id: 3, name: '! ?'),
         },
         dives: [
           const DivingLogRawDive(id: 1, diveTypeIds: [1, 2, 3]),
