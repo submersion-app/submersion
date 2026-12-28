@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:submersion/features/lake_map/presentation/widgets/lake_spot_readout.dart';
 import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/reckoned_path.dart';
 import 'package:submersion/features/dive_3d/presentation/scene_overlay.dart';
@@ -18,13 +19,18 @@ import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_spot.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_scene_subject.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_heading.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_marker_layer.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_compass.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_site_marker.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_source_sheet.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_tile_activity.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/settled_exaggeration.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/site_lake_scene.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
@@ -91,6 +97,7 @@ void main() {
     Future<LakeTileCache?> Function()? openCache,
     LakePackManifest? copy,
     bool insideScrollingPage = false,
+    bool chart = false,
     ValueNotifier<LakeWater>? water,
   }) async {
     SharedPreferences.setMockInitialValues({});
@@ -109,13 +116,13 @@ void main() {
             body: ValueListenableBuilder(
               valueListenable: drawn,
               builder: (_, water, _) => SiteLakeScene(
-                siteId: 'here',
+                subject: LakeSiteSubject('here', path: activePath),
                 water: water,
                 visible: visible,
                 scrub: position,
-                activePath: activePath,
                 onStatus: (status, _) => reported.add(status),
                 insideScrollingPage: insideScrollingPage,
+                chart: chart,
               ),
             ),
           ),
@@ -367,6 +374,79 @@ void main() {
     expect(spinner(), findsNothing);
   });
 
+  testWidgets('the compass turns the view north, but not the chart', (
+    tester,
+  ) async {
+    for (final chart in [false, true]) {
+      await pumpScene(tester, chart: chart, insideScrollingPage: chart);
+      final view = tester.widget<LakeTerrainView>(find.byType(LakeTerrainView));
+      expect(find.byType(LakeCompass), findsNothing);
+      view.onStatus!(LakeViewStatus.ready);
+      view.tools!.heading.value = const LakeHeading(bearing: 1, tilt: 0.5);
+      await tester.pump();
+      var asked = 0;
+      view.tools!.north.addListener(() => asked++);
+      await tester.tap(find.byType(LakeCompass), warnIfMissed: false);
+      expect(asked, chart ? 0 : 1);
+    }
+  });
+
+  testWidgets('the tapped spot outlives a view that starts over', (
+    tester,
+  ) async {
+    const spot = LakeSpot(
+      longitude: 9.05,
+      latitude: 47.05,
+      elevationMeters: -20,
+    );
+    final scene = await pumpScene(tester);
+    LakeTerrainView view() =>
+        tester.widget<LakeTerrainView>(find.byType(LakeTerrainView));
+    final key = view().key;
+    view().tools!.spot.value = spot;
+    scene.settings.exaggerate(2);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
+    expect(view().key, isNot(key));
+    expect(view().tools!.spot.value, spot);
+  });
+
+  testWidgets('measuring keeps the terrain view and shows its result', (
+    tester,
+  ) async {
+    const spot = LakeSpot(
+      longitude: 9.05,
+      latitude: 47.05,
+      elevationMeters: -20,
+    );
+    await pumpScene(tester);
+    final before = tester.state(find.byType(LakeTerrainView));
+    final tools = view(tester).tools!;
+    final readout =
+        view(tester).spotBuilder!(
+              tester.element(find.byType(LakeTerrainView)),
+              spot,
+              () {},
+            )
+            as LakeSpotReadout;
+    readout.onMeasure!();
+    await tester.pump();
+    expect(find.byKey(const ValueKey('lakeMeasurePanel')), findsOneWidget);
+    expect(tester.state(find.byType(LakeTerrainView)), same(before));
+    tools.stopMeasuring();
+    await tester.pump();
+    expect(find.byKey(const ValueKey('lakeMeasurePanel')), findsNothing);
+    // The one under the mouse pointer offers nothing to press.
+    final hovered =
+        view(tester).spotBuilder!(
+              tester.element(find.byType(LakeTerrainView)),
+              spot,
+              null,
+            )
+            as LakeSpotReadout;
+    expect(hovered.onMeasure, isNull);
+  });
+
   testWidgets('switched off overlays leave their markers out', (tester) async {
     await pumpScene(tester, visible: const {});
     expect(view(tester).markers, isEmpty);
@@ -479,14 +559,14 @@ void main() {
 
     scene.settings.exaggerate(before + 0.5);
     await tester.pump();
-    await tester.pump(SiteLakeScene.exaggerationSettle * 0.5);
+    await tester.pump(SettledExaggeration.settle * 0.5);
     // A further tick restarts the wait.
     scene.settings.exaggerate(before + 1);
     await tester.pump();
-    await tester.pump(SiteLakeScene.exaggerationSettle * 0.75);
+    await tester.pump(SettledExaggeration.settle * 0.75);
     expect(view(tester).exaggeration, before);
 
-    await tester.pump(SiteLakeScene.exaggerationSettle);
+    await tester.pump(SettledExaggeration.settle);
     expect(view(tester).exaggeration, before + 1);
     // The new view starts over: no legend until it has drawn.
     expect(find.byKey(const ValueKey('lakeMapLegend')), findsNothing);

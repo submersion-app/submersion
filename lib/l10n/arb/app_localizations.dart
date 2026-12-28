@@ -73013,6 +73013,18 @@ abstract class AppLocalizations {
   /// **'Dive paths'**
   String get dive3d_seascape_overlay_paths;
 
+  /// No description provided for @dive3d_overlayBar_hide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the overlay buttons'**
+  String get dive3d_overlayBar_hide;
+
+  /// No description provided for @dive3d_overlayBar_show.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the overlay buttons'**
+  String get dive3d_overlayBar_show;
+
   /// No description provided for @dive3d_seascape_overlay_contours.
   ///
   /// In en, this message translates to:
@@ -73048,6 +73060,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Terrain appearance'**
   String get dive3d_seascape_appearance;
+
+  /// No description provided for @dive3d_seascape_viewSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'3D view settings'**
+  String get dive3d_seascape_viewSettings;
+
+  /// No description provided for @dive3d_seascape_controls_help.
+  ///
+  /// In en, this message translates to:
+  /// **'One finger turns the view, a pinch zooms and two fingers drag it. With a mouse, the left button turns the view and the wheel zooms; on a trackpad, two fingers drag it.'**
+  String get dive3d_seascape_controls_help;
 
   /// No description provided for @dive3d_seascape_chartView.
   ///
@@ -119843,12 +119867,6 @@ abstract class AppLocalizations {
   /// **'{lake} could not be downloaded. Check the connection and the free space and try again.'**
   String lakeMap_offline_failed(String lake);
 
-  /// Dive site 3D view of a site in a pack lake: tooltip of the button opening the full-screen 3D lake map at the site
-  ///
-  /// In en, this message translates to:
-  /// **'Open in the 3D lake map'**
-  String get lakeMap_action_openFull;
-
   /// Offline maps page, 3D lake map section: subtitle of a lake whose offline copy is an older release; it still works offline and the newer release has the given size
   ///
   /// In en, this message translates to:
@@ -119884,6 +119902,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Go to a dive site'**
   String get lakeMap_action_sites;
+
+  /// Height of a tapped spot on the shore above the lake's water level
+  ///
+  /// In en, this message translates to:
+  /// **'{height} above the water'**
+  String lakeMap_spot_aboveWater(String height);
+
+  /// No description provided for @lakeMap_spot_close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close the depth display'**
+  String get lakeMap_spot_close;
+
+  /// No description provided for @lakeMap_measure_fromHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Measure from here'**
+  String get lakeMap_measure_fromHere;
+
+  /// No description provided for @lakeMap_measure_first.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the terrain to set the first point'**
+  String get lakeMap_measure_first;
+
+  /// No description provided for @lakeMap_measure_next.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the terrain to set the next point'**
+  String get lakeMap_measure_next;
+
+  /// No description provided for @lakeMap_measure_deepest.
+  ///
+  /// In en, this message translates to:
+  /// **'Greatest depth: {depth}'**
+  String lakeMap_measure_deepest(String depth);
+
+  /// No description provided for @lakeMap_measure_undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the last point'**
+  String get lakeMap_measure_undo;
+
+  /// No description provided for @lakeMap_measure_removePoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove point {number}'**
+  String lakeMap_measure_removePoint(int number);
+
+  /// No description provided for @lakeMap_measure_clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove all points'**
+  String get lakeMap_measure_clear;
+
+  /// No description provided for @lakeMap_measure_section.
+  ///
+  /// In en, this message translates to:
+  /// **'Depth cross-section'**
+  String get lakeMap_measure_section;
+
+  /// No description provided for @lakeMap_measure_showSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the cross-section'**
+  String get lakeMap_measure_showSection;
+
+  /// No description provided for @lakeMap_measure_hideSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the cross-section'**
+  String get lakeMap_measure_hideSection;
+
+  /// No description provided for @lakeMap_measure_level.
+  ///
+  /// In en, this message translates to:
+  /// **'Horizontal: {distance}'**
+  String lakeMap_measure_level(String distance);
+
+  /// No description provided for @lakeMap_measure_bed.
+  ///
+  /// In en, this message translates to:
+  /// **'Along the bottom: {distance}'**
+  String lakeMap_measure_bed(String distance);
+
+  /// No description provided for @lakeMap_measure_straight.
+  ///
+  /// In en, this message translates to:
+  /// **'Straight line: {distance}'**
+  String lakeMap_measure_straight(String distance);
+
+  /// No description provided for @lakeMap_measure_difference.
+  ///
+  /// In en, this message translates to:
+  /// **'Depth difference: {depth}'**
+  String lakeMap_measure_difference(String depth);
+
+  /// No description provided for @lakeMap_measure_sectionBed.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} ({bed} along the bottom)'**
+  String lakeMap_measure_sectionBed(String distance, String bed);
 
   /// 3D lake map: title of the sheet listing the sources of the depth data on screen
   ///
