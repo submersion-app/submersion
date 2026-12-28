@@ -2,8 +2,8 @@ import Foundation
 
 /// Work on a video's frames done side by side: each lane decodes one frame
 /// at a time while the caller names what the lanes have ready, so neither
-/// waits for the other. Needs only Foundation, so tool/check_pipeline.sh
-/// can build it on its own.
+/// waits for the other. Uses no model and no video itself, so
+/// tool/check_pipeline.sh can check it.
 enum DecodeLanes {
   /// The moments of [times] by the frame they are in, in the video's order:
   /// a frame several animals are in is decoded once. Nil times are left out.
@@ -13,6 +13,49 @@ enum DecodeLanes {
       if let ms = ms { frames[ms, default: []].append(moment) }
     }
     return frames.keys.sorted().map { ($0, frames[$0] ?? []) }
+  }
+
+  /// Names the animals of a video at [times], one reply per moment, nil
+  /// for one that could not be read. A worker of [makeWorker] decodes the
+  /// frame at a time and returns the crop of each moment asked for, nil for
+  /// one too small to read, or nil when the frame cannot be read; [name]
+  /// runs on the calling thread. Throws `notForeground` once [stillWanted]
+  /// is false, and `decodeFailed` when no frame at all could be read.
+  static func nameMoments<Crop, Reply>(
+    at times: [Int?], lanes: Int, stillWanted: @escaping () -> Bool,
+    makeWorker: @escaping () -> (_ ms: Int, _ moments: [Int]) throws -> [Crop?]?,
+    name: (Crop) throws -> Reply
+  ) throws -> [Reply?] {
+    let frames = byFrame(times)
+    var replies = [Reply?](repeating: nil, count: times.count)
+    var unread = 0
+    try run(count: frames.count, lanes: lanes, makeWorker: {
+      let work = makeWorker()
+      return { index -> [Crop?]? in
+        if !stillWanted() { throw VisionError.notForeground }
+        return try work(frames[index].ms, frames[index].moments)
+      }
+    }) { index, crops in
+      guard let crops = crops else {
+        // Lost because the app left, not because the file is bad.
+        if !stillWanted() { throw VisionError.notForeground }
+        unread += frames[index].moments.count
+        return
+      }
+      for (moment, crop) in zip(frames[index].moments, crops) {
+        if !stillWanted() { throw VisionError.notForeground }
+        // None for a crop too small to read: that fish is simply not named.
+        guard let crop = crop else { continue }
+        replies[moment] = try autoreleasepool { try name(crop) }
+      }
+    }
+    // The decoder can stop just before the app is marked inactive, so a
+    // lost frame is asked about once more before the rest counts as whole.
+    if unread > 0, !stillWanted() { throw VisionError.notForeground }
+    if !times.isEmpty, unread == times.count {
+      throw VisionError.decodeFailed("no frame could be read")
+    }
+    return replies
   }
 
   /// Runs the items 0 to [count] - 1 through at most [lanes] workers, each

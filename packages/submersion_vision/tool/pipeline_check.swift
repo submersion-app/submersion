@@ -142,10 +142,49 @@ struct PipelineCheck {
     check("no moments make no frames", DecodeLanes.byFrame([]).isEmpty)
   }
 
+  /// The moments at [times] named on one lane, the frames in [unread] not
+  /// readable, with the app in the foreground for the first [active] times
+  /// it is asked: the replies, `-` for a missing one, or a failure's code.
+  static func named(_ times: [Int?], unread: Set<Int> = [], active: Int = .max) -> String {
+    let lock = NSLock()
+    var asked = 0
+    do {
+      let replies = try DecodeLanes.nameMoments(
+        at: times, lanes: 1,
+        stillWanted: {
+          lock.lock(); defer { lock.unlock() }
+          asked += 1
+          return asked <= active
+        },
+        makeWorker: { { ms, moments in unread.contains(ms) ? nil : moments.map { $0 * 10 } } },
+        name: { "\($0)" })
+      return replies.map { $0 ?? "-" }.joined(separator: " ")
+    } catch { return (error as? VisionError)?.code ?? "\(error)" }
+  }
+
+  static func checkMoments() {
+    check("each moment gets its own reply", named([500, 250, nil, 500]) == "0 10 - 30")
+    check("a frame that cannot be read leaves its moments out", named([0, 250], unread: [250]) == "0 -")
+    check("no frame read at all is a failure", named([0, 250], unread: [0, 250]) == "decode_failed")
+    check("a scan stopped at once is not_foreground", named([0], active: 0) == "not_foreground")
+    // The app left while the frame was decoded, which is why it failed:
+    // the chunk must not count as scanned (review of PR #6257).
+    check("a frame lost as the app left is not_foreground, not decode_failed",
+          named([0], unread: [0], active: 1) == "not_foreground")
+    check("a frame lost just before the app was marked inactive is the same",
+          named([0], unread: [0], active: 2) == "not_foreground")
+    for active in 1...4 {
+      check("leaving with a frame named and one lost is not a whole chunk (\(active))",
+            named([0, 250], unread: [250], active: active) == "not_foreground")
+    }
+    check("leaving after every frame was read and named keeps them", named([0], active: 2) == "0")
+  }
+
   static func main() throws {
     try checkFloats()
     try checkLanes()
     checkFrames()
+    checkMoments()
     if failures > 0 {
       print("pipeline: \(failures) failed")
       exit(1)

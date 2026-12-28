@@ -178,42 +178,28 @@ final class VideoScanner {
     }
     let settings = try pipeline.loadedSettings()
     let moments = raw.map(Moment.init)
-    let frames = DecodeLanes.byFrame(moments.map { $0?.ms })
-    var replies = [Any](repeating: NSNull(), count: moments.count)
-    var unread = 0
-    try DecodeLanes.run(count: frames.count, lanes: Self.embedLanes, makeWorker: {
-      let generator = Self.frameGenerator(path: path)
-      // The frame's crops, each nil when too small to read; nil when the
-      // frame cannot be read.
-      return { index -> [VisionPipeline.PreparedCrop?]? in
-        if !stillWanted() { throw VisionError.notForeground }
-        let frame = frames[index]
-        guard let image = try? generator.copyCGImage(
-          at: CMTime(value: CMTimeValue(frame.ms), timescale: 1000), actualTime: nil) else {
-          return nil
+    let replies = try DecodeLanes.nameMoments(
+      at: moments.map { $0?.ms }, lanes: Self.embedLanes, stillWanted: stillWanted,
+      makeWorker: {
+        let generator = Self.frameGenerator(path: path)
+        return { ms, asked -> [VisionPipeline.PreparedCrop?]? in
+          guard let image = try? generator.copyCGImage(
+            at: CMTime(value: CMTimeValue(ms), timescale: 1000), actualTime: nil) else {
+            return nil
+          }
+          return try asked.map { k in
+            guard let m = moments[k] else { return nil }
+            return try VisionPipeline.prepareCrop(
+              image, x: m.x, y: m.y, w: m.w, h: m.h, moment: true, settings: settings)
+          }
         }
-        return try frame.moments.map { k in
-          guard let m = moments[k] else { return nil }
-          return try VisionPipeline.prepareCrop(
-            image, x: m.x, y: m.y, w: m.w, h: m.h, moment: true, settings: settings)
-        }
-      }
-    }) { index, crops in
-      guard let crops = crops else {
-        unread += frames[index].moments.count
-        return
-      }
-      for (k, crop) in zip(frames[index].moments, crops) {
-        if !stillWanted() { throw VisionError.notForeground }
-        // None for a crop too small to read: that fish is simply not named.
-        guard let crop = crop else { continue }
-        replies[k] = try autoreleasepool { try pipeline.embed(crop) }
-      }
+      },
+      name: { try pipeline.embed($0) })
+    // Typed, so a missing reply is an NSNull and not a wrapped optional.
+    return replies.map { reply -> Any in
+      if let reply = reply { return reply }
+      return NSNull()
     }
-    if !moments.isEmpty, unread == moments.count {
-      throw VisionError.decodeFailed("no frame could be read")
-    }
-    return replies
   }
 
   private static func frameGenerator(path: String) -> AVAssetImageGenerator {
