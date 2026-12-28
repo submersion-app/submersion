@@ -6,6 +6,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan_choice_wrap.dart';
 import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan_gas_options_section.dart';
+import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan_number_field.dart';
 import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan_ppo2_bands_control.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     show PlanMode;
@@ -205,6 +206,66 @@ void main() {
     await tester.pumpAndSettle();
     final field = tester.widget<TextField>(find.byType(TextField).at(2));
     expect(field.controller?.text, '3');
+  });
+
+  // The label of the row whose box has focus, or null when none has.
+  String? focusedRow(WidgetTester tester) {
+    for (final element in find.byType(PlanNumberField).evaluate()) {
+      final box = find.descendant(
+        of: find.byWidget(element.widget),
+        matching: find.byType(EditableText),
+      );
+      if (tester.widget<EditableText>(box).focusNode.hasFocus) {
+        return (element.widget as PlanNumberField).label;
+      }
+    }
+    return null;
+  }
+
+  for (final label in ['Problem solving time', 'Gas switch stop']) {
+    testWidgets('a mode change leaves the focus in $label (issue #6258)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_harness());
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(PlanGasOptionsSection)),
+      );
+      final notifier = container.read(divePlanNotifierProvider.notifier);
+      final row = find.widgetWithText(PlanNumberField, label);
+      await tester.showKeyboard(
+        find.descendant(of: row, matching: find.byType(TextField)),
+      );
+      await tester.pumpAndSettle();
+      expect(focusedRow(tester), label);
+
+      notifier.updateMode(PlanMode.ccr);
+      await tester.pumpAndSettle();
+      expect(focusedRow(tester), label);
+
+      notifier.updateMode(PlanMode.oc);
+      await tester.pumpAndSettle();
+      expect(focusedRow(tester), label);
+    });
+  }
+
+  testWidgets('hiding a focused RMV factor moves neither focus nor text into '
+      'the next setting (issue #6258)', (tester) async {
+    await tester.pumpWidget(_harness());
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(PlanGasOptionsSection)),
+    );
+    final factor = find.widgetWithText(PlanNumberField, 'RMV factor');
+    await tester.enterText(
+      find.descendant(of: factor, matching: find.byType(TextField)),
+      '1.2.3',
+    );
+    await tester.pumpAndSettle();
+    expect(focusedRow(tester), 'RMV factor');
+
+    container.read(divePlanNotifierProvider.notifier).updateMode(PlanMode.ccr);
+    await tester.pumpAndSettle();
+    expect(focusedRow(tester), isNull);
+    expect(find.text('1.2.3'), findsNothing);
   });
 
   testWidgets('stressed RMV is an absolute rate, hinted from Settings', (
