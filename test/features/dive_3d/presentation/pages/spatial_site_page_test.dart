@@ -1,16 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
+import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
 import 'package:submersion/features/dive_3d/application/spatial_providers.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/dead_reckoning_service.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/reckoned_path.dart';
+import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/spatial_geometry_service.dart';
 import 'package:submersion/features/dive_3d/presentation/pages/spatial_site_page.dart';
+import 'package:submersion/features/dive_3d/presentation/renderer/tissue_chrome_painters.dart';
 import 'package:submersion/features/dive_3d/presentation/scene_overlay.dart';
 import 'package:submersion/features/dive_3d/presentation/widgets/dive_3d_interactive_viewport.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/nav_track/domain/entities/nav_track.dart';
 import 'package:submersion/features/nav_track/domain/entities/nav_track_point.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/site_scape/presentation/overlay_bar_handle.dart';
+import 'package:submersion/features/site_scape/presentation/overlay_bar_provider.dart';
 
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
@@ -25,9 +32,15 @@ ReckonedPath reckoned() {
   );
 }
 
+/// Placed nowhere: these are about the standalone view.
+Future<List<Override>> _overrides({NavTrack? primaryNavTrack}) async => [
+  ...await getBaseOverrides(primaryNavTrack: primaryNavTrack),
+  divePositionProvider.overrideWith((ref, id) => null),
+];
+
 void main() {
   Future<void> pumpStandalone(WidgetTester tester) async {
-    final overrides = await getBaseOverrides();
+    final overrides = await _overrides();
     final path = reckoned();
     final scene = const SpatialGeometryService().build(path, siteMaxDepth: 30);
     await tester.pumpWidget(
@@ -47,7 +60,7 @@ void main() {
   }
 
   testWidgets('renders the seascape and the honesty captions', (tester) async {
-    final overrides = await getBaseOverrides();
+    final overrides = await _overrides();
     final path = reckoned();
     final scene = const SpatialGeometryService().build(path, siteMaxDepth: 30);
     await tester.pumpWidget(
@@ -77,7 +90,7 @@ void main() {
   testWidgets('real-terrain scene shows chips and legend, contours on', (
     tester,
   ) async {
-    final overrides = await getBaseOverrides();
+    final overrides = await _overrides();
     final path = reckoned();
     // Sloping 5 -> 45 m grid: contours and a labeled 25 m major exist.
     final grid = BathymetryGrid(
@@ -128,11 +141,51 @@ void main() {
     expect(viewport.contourLabels, isNotEmpty);
     expect(find.text('Contours'), findsOneWidget);
     expect(find.text('Steep walls'), findsOneWidget);
+
+    // The same remembered choice as the site's view (issue #6202).
+    await tester.tap(find.text('Steep walls'));
+    await tester.pump();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(SpatialSitePage)),
+    );
+    Set<SceneOverlay> saved() =>
+        container.read(settingsProvider).seascapeAppearance.visibleOverlays;
+    Set<SceneOverlay> shown() => tester
+        .widget<Dive3dInteractiveViewport>(
+          find.byType(Dive3dInteractiveViewport),
+        )
+        .visibleOverlays;
+    expect(saved(), contains(SceneOverlay.steepWalls));
+    expect(shown(), contains(SceneOverlay.steepWalls));
+    await tester.tap(find.text('Contours'));
+    await tester.pump();
+    expect(saved(), isNot(contains(SceneOverlay.contours)));
+    expect(shown(), isNot(contains(SceneOverlay.contours)));
+    // The depth labels go with their lines.
+    final chrome = tester
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
+        .expand((p) => [p.painter, p.foregroundPainter])
+        .whereType<AxisChromePainter>();
+    expect(chrome, isNotEmpty);
+    expect(chrome.every((p) => p.contourLabels == null), isTrue);
+
+    // Markers have no switch here, so hiding them elsewhere leaves them on.
+    await container
+        .read(settingsProvider.notifier)
+        .setSeascapeAppearance(const SeascapeAppearance(visibleOverlays: {}));
+    await tester.pump();
+    expect(shown(), {SceneOverlay.markers, SceneOverlay.water});
     expect(find.byKey(const ValueKey('seascapeDepthLegend')), findsOneWidget);
     expect(
       find.byKey(const ValueKey('seascapeAppearanceButton')),
       findsOneWidget,
     );
+
+    // The switches fold away here as in every other terrain view.
+    await tester.tap(find.byType(OverlayBarHandle));
+    await tester.pump();
+    expect(find.byType(FilterChip), findsNothing);
+    expect(container.read(overlayBarOpenProvider), isFalse);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));
@@ -185,7 +238,7 @@ void main() {
   });
 
   testWidgets('synthesized scene hides chips and legend', (tester) async {
-    final overrides = await getBaseOverrides();
+    final overrides = await _overrides();
     final path = reckoned();
     final scene = const SpatialGeometryService().build(path, siteMaxDepth: 30);
     await tester.pumpWidget(
@@ -228,7 +281,7 @@ void main() {
         createdAt: DateTime(2026, 9, 10),
         updatedAt: DateTime(2026, 9, 10),
       );
-      final overrides = await getBaseOverrides(primaryNavTrack: route);
+      final overrides = await _overrides(primaryNavTrack: route);
       final measuredScene = const SpatialGeometryService().build(
         reckoned(),
         siteMaxDepth: 30,
@@ -276,7 +329,7 @@ void main() {
   testWidgets(
     'the "Show underwater track" toggle is absent with no track linked',
     (tester) async {
-      final overrides = await getBaseOverrides();
+      final overrides = await _overrides();
       final path = reckoned();
       final scene = const SpatialGeometryService().build(
         path,
@@ -310,7 +363,7 @@ void main() {
   testWidgets('shows a message when the path cannot be reconstructed', (
     tester,
   ) async {
-    final overrides = await getBaseOverrides();
+    final overrides = await _overrides();
     await tester.pumpWidget(
       testApp(
         overrides: [

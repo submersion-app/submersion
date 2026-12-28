@@ -12,10 +12,10 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 export 'package:submersion/features/bathymetry/domain/map_depth_square.dart';
 
 /// The parts of the diver's seascape appearance the map's depth picture
-/// uses. Selected as one value so the toggle itself, the wall threshold and
-/// the surface mode never re-render a square.
+/// uses. Selected as one value so the toggle itself, the wall threshold, the
+/// surface mode and the 3D overlays never re-render a square.
 SeascapeAppearance _mapAppearance(AppSettings s) =>
-    s.seascapeAppearance.copyWith(
+    s.seascapeAppearance.forGeometry.copyWith(
       mapDepthOverlay: false,
       wallAngleDeg: 0,
       surfaceMode: SeascapeSurfaceMode.depth,
