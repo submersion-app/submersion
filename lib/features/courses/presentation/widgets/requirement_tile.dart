@@ -3,12 +3,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/query/domain/query_node.dart';
 import 'package:submersion/core/utils/log_failure.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/features/courses/data/repositories/course_requirement_repository.dart';
 import 'package:submersion/features/courses/domain/entities/course_progress.dart';
 import 'package:submersion/features/courses/domain/entities/course_requirement.dart';
 import 'package:submersion/features/courses/presentation/editing/course_requirements_sitting.dart';
+import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
+import 'package:submersion/features/dive_log/presentation/navigation/open_dive_list.dart';
 
 /// One requirement row: a checkbox for checklist items, a progress count
 /// plus expandable credited-dive list for dive requirements. Unsatisfied
@@ -66,9 +71,40 @@ class RequirementTile extends StatelessWidget {
   }
 }
 
+/// The dive-list filter that shows the rows counted by a derived requirement.
+/// Returns null for an invalid or missing saved query.
+DiveFilterState? diveFilterForCourseRequirement(CourseRequirement requirement) {
+  final equipmentId = requirement.equipmentId;
+  final loggedDive = AndNode([
+    ConditionNode(FieldPath(['planned']), QueryOp.eq, const BoolValue(false)),
+    ConditionNode(FieldPath(['draft']), QueryOp.eq, const BoolValue(false)),
+  ]);
+  return switch (requirement.kind) {
+    RequirementKind.diveQuery => switch (courseRequirementQuery(
+      requirement.queryJson,
+    )) {
+      final query? => DiveFilterState(query: AndNode([loggedDive, query])),
+      null => null,
+    },
+    RequirementKind.ccrHours => DiveFilterState(
+      equipmentIds: equipmentId == null ? const [] : [equipmentId],
+      equipmentUsedOnly: equipmentId != null,
+      query: AndNode([
+        loggedDive,
+        ConditionNode(
+          FieldPath(['diveMode']),
+          QueryOp.eq,
+          EnumValue(DiveMode.ccr.name),
+        ),
+      ]),
+    ),
+    _ => null,
+  };
+}
+
 /// A requirement counted from the logbook (hours on a CCR, or dives matching
 /// a query): progress only, with nothing to credit or tick.
-class _DerivedRequirementTile extends StatelessWidget {
+class _DerivedRequirementTile extends ConsumerWidget {
   const _DerivedRequirementTile({
     required this.progress,
     required this.actions,
@@ -99,10 +135,12 @@ class _DerivedRequirementTile extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final requirement = progress.requirement;
     final theme = Theme.of(context);
     final actions = this.actions;
+    final filter = diveFilterForCourseRequirement(requirement);
+    final canOpen = filter != null && progress.derivedAmount > 0;
     return ListTile(
       leading: progress.isSatisfied
           ? Icon(Icons.check_circle, color: theme.colorScheme.primary)
@@ -111,7 +149,37 @@ class _DerivedRequirementTile extends StatelessWidget {
               color: theme.colorScheme.outline,
             ),
       title: Text(requirement.name),
-      subtitle: Text(_progressText(context), style: theme.textTheme.bodySmall),
+      subtitle: Semantics(
+        button: canOpen,
+        label: _progressText(context),
+        child: InkWell(
+          onTap: canOpen ? () => openDiveList(context, ref, filter) : null,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: Text(
+                    _progressText(context),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: canOpen ? theme.colorScheme.primary : null,
+                    ),
+                  ),
+                ),
+                if (canOpen) ...[
+                  const SizedBox(width: 4),
+                  Icon(
+                    Icons.chevron_right,
+                    size: 18,
+                    color: theme.colorScheme.primary,
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
       trailing: actions == null
           ? null
           : RequirementMenuButton(requirement: requirement, actions: actions),

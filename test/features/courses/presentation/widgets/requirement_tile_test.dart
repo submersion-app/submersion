@@ -1,7 +1,11 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/core/query/domain/query_json.dart';
+import 'package:submersion/core/query/domain/query_node.dart';
 import 'package:submersion/features/courses/domain/entities/course_progress.dart';
 import 'package:submersion/features/courses/domain/entities/course_requirement.dart';
 import 'package:submersion/features/courses/presentation/editing/course_requirements_sitting.dart';
@@ -164,6 +168,7 @@ void main() {
       RequirementKind kind, {
       required int targetCount,
       required int derivedAmount,
+      String? queryJson,
     }) {
       final now = DateTime(2026);
       return CourseRequirementProgress(
@@ -173,6 +178,7 @@ void main() {
           name: 'Logbook requirement',
           kind: kind,
           targetCount: targetCount,
+          queryJson: queryJson,
           createdAt: now,
           updatedAt: now,
         ),
@@ -246,6 +252,49 @@ void main() {
       // Nothing to credit or tick on a logbook-counted requirement.
       expect(find.text('Choose dive'), findsNothing);
       expect(find.byType(Checkbox), findsNothing);
+    });
+
+    testWidgets('a positive derived count opens the matching dive list', (
+      tester,
+    ) async {
+      final query = ConditionNode(
+        FieldPath(['depth']),
+        QueryOp.gt,
+        const NumberValue(30, null),
+      );
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (context, state) => Scaffold(
+              body: RequirementTile(
+                progress: derived(
+                  RequirementKind.diveQuery,
+                  targetCount: 1,
+                  derivedAmount: 1,
+                  queryJson: jsonEncode(queryNodeToJson(query)),
+                ),
+                suggestions: const [],
+              ),
+            ),
+          ),
+          GoRoute(
+            path: '/dives',
+            builder: (context, state) =>
+                const Scaffold(body: Text('Dive list')),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(
+        testAppRouter(router: router, locale: const Locale('en')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('1 of 1 matching dives'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Dive list'), findsOneWidget);
     });
 
     testWidgets('the menu appears only while the card is being edited', (
