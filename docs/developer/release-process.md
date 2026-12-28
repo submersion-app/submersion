@@ -72,9 +72,11 @@ commit on `main`), tags `main` and publishes the stable GitHub release with
 the copied artifacts and an `appcast.xml` entry built from the Sparkle
 signature stored at beta-build time, promotes the identical AAB from the
 Play testing track to production, submits the existing TestFlight builds
-for App Review, and opens the version-bump PR (auto-merges on green CI).
+for App Review, opens the version-bump PR (auto-merges on green CI),
+deploys the web app, and publishes its
+[container image](web-site-setup.md#the-container-image).
 
-The five jobs are independent: a partial failure opens a tracking issue
+The jobs are independent: a partial failure opens a tracking issue
 (`notify-failures`) and only the failed leg needs re-running.
 
 ### After promoting

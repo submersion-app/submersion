@@ -1,4 +1,5 @@
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 
 /// Decides when the one-time catch-up of what the diver saw of catalogue
 /// records may run (issue #5218), for the gear and the site catalogues.
@@ -64,6 +65,8 @@ class CatalogueSeenCatchUpGate<C> {
   }
 
   bool get _mayRun {
+    // What the diver saw is part of the logbook (issue #4165).
+    if (ViewOnlyMode.instance.isActive) return false;
     final identity = _identity;
     if (_catalogue == null || identity == null) return false;
     return identity.isEmpty || _pulledFor == identity;

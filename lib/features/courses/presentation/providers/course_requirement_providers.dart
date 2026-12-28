@@ -1,5 +1,6 @@
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/courses/data/repositories/course_requirement_repository.dart';
+import 'package:submersion/features/courses/domain/course_order.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
 import 'package:submersion/features/courses/domain/entities/course_progress.dart';
 import 'package:submersion/features/courses/domain/entities/course_requirement.dart';
@@ -104,10 +105,13 @@ typedef ActiveCourseProgress = ({Course course, CourseProgress progress});
 
 /// All in-progress courses of the current diver with their progress, for
 /// the dashboard card. Courses without requirements are included; the card
-/// filters totalCount == 0 (nothing meaningful to show).
+/// filters totalCount == 0 (nothing meaningful to show). Courses not dated
+/// yet come last: the dashboard shows only the first ones (issue #5677).
 final activeCoursesProgressProvider =
     FutureProvider<List<ActiveCourseProgress>>((ref) async {
-      final courses = await ref.watch(inProgressCoursesProvider.future);
+      final courses = undatedCoursesLast(
+        await ref.watch(inProgressCoursesProvider.future),
+      );
       final progresses = await Future.wait([
         for (final course in courses)
           ref.watch(courseProgressProvider(course.id).future),

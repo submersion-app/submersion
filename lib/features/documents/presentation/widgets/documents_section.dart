@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/documents/presentation/providers/document_library_providers.dart';
 import 'package:submersion/features/documents/presentation/providers/document_providers.dart';
@@ -78,7 +79,8 @@ class DocumentsSection<T> extends ConsumerWidget {
     // page (a site, trip, buddy, course, certification, dive centre or gear
     // item) has no dive lock, and Add there files a document at once, so
     // that path stays (issue #4673).
-    final readOnly = scope != null && editing == null;
+    final readOnly =
+        (scope != null && editing == null) || !offersLogbookChanges;
     final docs = session == null
         ? stored
         : stored.whenData((list) => documentsInSitting(session, list));

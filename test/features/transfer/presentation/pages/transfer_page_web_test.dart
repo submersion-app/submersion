@@ -54,4 +54,18 @@ void main() {
     expect(find.text('File Import'), findsOneWidget);
     expect(find.text('Dive Computers'), findsNothing);
   });
+
+  testWidgets('a browser names the logbook databases it imports', (
+    tester,
+  ) async {
+    await pumpList(tester, browser: true);
+    await tester.tap(find.text('File Import'));
+    await tester.pumpAndSettle();
+
+    // The row's line and the note under it, as in an installed app.
+    expect(
+      find.textContaining('MacDive, Diving Log, DiveMate and Shearwater Cloud'),
+      findsNWidgets(2),
+    );
+  });
 }

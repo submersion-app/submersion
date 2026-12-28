@@ -112,6 +112,9 @@ void main() {
     expect(find.text('Saved hosts'), findsOneWidget);
     expect(find.text('Manifest subscriptions'), findsOneWidget);
     expect(find.text('Cache management'), findsOneWidget);
+    // Below the fold at the test's window size once the cache card explains
+    // itself (issue #6008).
+    await tester.scrollUntilVisible(find.text('Scan all network media'), 200);
     expect(find.text('Scan all network media'), findsOneWidget);
   });
 
@@ -161,9 +164,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(
-      find.widgetWithText(FilledButton, 'Scan all network media'),
-    );
+    final scan = find.widgetWithText(FilledButton, 'Scan all network media');
+    await tester.scrollUntilVisible(scan, 200);
+    await tester.tap(scan);
     await tester.pumpAndSettle();
 
     // The dialog title is "Scan all network media" — same text as the

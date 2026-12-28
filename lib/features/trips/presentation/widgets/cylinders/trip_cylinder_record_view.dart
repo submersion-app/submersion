@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/core/utils/gas_percent.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_data_source.dart';
 import 'package:submersion/features/dive_log/domain/services/source_name_resolver.dart';
 import 'package:submersion/features/dive_log/presentation/helpers/source_name_labels.dart';
@@ -249,10 +250,12 @@ Future<void> showUnlinkedTanksSheet(
                         tank: t,
                         units: units,
                         showDivers: showDivers,
-                        onTap: () {
-                          Navigator.of(sheetContext).pop();
-                          context.push('/dives/${t.diveId}/edit');
-                        },
+                        onTap: offersLogbookChanges
+                            ? () {
+                                Navigator.of(sheetContext).pop();
+                                context.push('/dives/${t.diveId}/edit');
+                              }
+                            : null,
                       );
                     },
                   );
@@ -282,7 +285,9 @@ class _UnlinkedTankTile extends ConsumerWidget {
   final TripUnlinkedTank tank;
   final UnitFormatter units;
   final bool showDivers;
-  final VoidCallback onTap;
+
+  /// Null in a view-only browser, which has no editor to open.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

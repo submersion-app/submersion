@@ -23,6 +23,33 @@ class SharePasswordSaveException implements Exception {
   String toString() => '$cause';
 }
 
+/// The subscription whose share password opens [url], a shared album's photo
+/// that belongs to [ownSubscriptionId].
+///
+/// Mostly its own. A photo that album dropped can be shown through another
+/// album's link while it stays its own album's (issue #5983), and then only
+/// the other album's password opens it. A link no album here has falls back
+/// to the photo's own album.
+Future<String> subscriptionOpening(
+  WidgetRef ref,
+  Uri url, {
+  required String ownSubscriptionId,
+}) async {
+  final share = SynologyShareLink.tryParseApiUri(url);
+  if (share == null) return ownSubscriptionId;
+  final opening = [
+    for (final sub
+        in await ref.read(manifestSubscriptionRepositoryProvider).listAll())
+      if (SynologyShareLink.tryParseShareUrl(sub.manifestUrl) case final link?)
+        if (link.nasKey == share.nasKey && link.code == share.code) sub,
+  ];
+  if (opening.isEmpty || opening.any((s) => s.id == ownSubscriptionId)) {
+    return ownSubscriptionId;
+  }
+  // One that polls first: a paused album's photos are not kept up to date.
+  return (opening.where((s) => s.isActive).firstOrNull ?? opening.first).id;
+}
+
 /// Asks for a shared album's password while its subscription's last poll
 /// says it wants one, saves each answer for that share and polls again,
 /// until the poll gets past the password or the user cancels.

@@ -2,9 +2,11 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
 import 'package:submersion/features/marine_life/domain/entities/species_crop.dart';
 import 'package:submersion/features/marine_life/presentation/species_display.dart';
+import 'package:submersion/features/marine_life/presentation/widgets/species_group_badge.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_picture_view.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
@@ -126,7 +128,12 @@ class _SpeciesHeroState extends State<SpeciesHero> {
                     color: Colors.white,
                   ),
                 ),
-                if (scientific != null && scientific.isNotEmpty)
+                if (species.isGroup)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: Spacing.s4),
+                    child: SpeciesGroupBadge(),
+                  )
+                else if (scientific != null && scientific.isNotEmpty)
                   Text(
                     scientific,
                     maxLines: 1,

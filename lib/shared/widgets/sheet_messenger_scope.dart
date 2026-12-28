@@ -26,6 +26,14 @@ class SheetMessengerScope extends StatefulWidget {
   /// Size the scope to [child] instead of to the space the sheet allows.
   final bool shrinkWrap;
 
+  /// The messenger of the page under the sheet [context] is in, or the
+  /// nearest one when it is in no scope. For a message that must outlive the
+  /// sheet: the sheet's own messenger goes when the sheet closes.
+  static ScaffoldMessengerState? pageMessengerOf(BuildContext context) {
+    final scope = context.findAncestorStateOfType<_SheetMessengerScopeState>();
+    return ScaffoldMessenger.maybeOf(scope?.context ?? context);
+  }
+
   @override
   State<SheetMessengerScope> createState() => _SheetMessengerScopeState();
 }

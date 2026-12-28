@@ -48,9 +48,18 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'photo_front': 'Front of cert card (BLOB)',
     'photo_front_path': 'Front of cert card (deprecated, kept for migration)',
   },
+  'chart_presets': {
+    'sort_order': 'The preset\'s place in the diver\'s list, which is also the order rules are tried in',
+  },
   'checklist_template_items': {
     'due_offset_days': 'Days before trip start the item is due (14 = "two weeks out")',
     'section_id': 'The section this item is grouped under, if any',
+  },
+  'course_instructors': {
+    'buddy_id': 'The buddy picked',
+    'name': 'The name written down, the snapshot that survives a buddy delete',
+    'number': 'The instructor\'s certification number',
+    'role': 'A CourseInstructorRole name: instructor, assistantInstructor or diveMaster',
   },
   'course_requirements': {
     'completed_at': 'Unix ms, checklist',
@@ -67,7 +76,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'instructor_number': 'Instructor cert number',
     'location': 'Dive center/shop',
     'name': 'e.g., "Advanced Open Water Diver"',
-    'start_date': 'Unix timestamp',
+    'start_date': 'Null until the diver knows when the course will happen',
   },
   'custom_certification_agencies': {
     'color_argb': 'Primary e-card colour (ARGB)',
@@ -108,14 +117,17 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'unit': 'What amount is charged per, by `PriceUnit` name: perDive, perDay, perFill or each',
   },
   'dive_centers': {
+    'affiliation_numbers': 'the number each agency gives the center, a JSON object from a name in affiliations to its number',
     'affiliations': 'PADI, SSI, etc. comma-separated',
     'fill_opens_at': 'fill hours for the trip fill forecast, minutes after local midnight',
     'is_permanently_closed': 'the center is out of business',
     'logo': 'logo, a 512x512 square JPEG produced by `lib/core/services/images/profile_photo_codec.dart`',
+    'opening_hours': 'when the center is open, as versioned JSON (OpeningHours, issue #4667)',
     'prices_as_of': 'when the diver last checked the centre\'s price list, epoch ms',
     'stamp_svg': 'the center\'s stamp, a one-colour SVG document written by the stamp vectorizer, at most 64 KB',
     'state_province': 'State, province, or region',
     'street': 'Street address',
+    'whatsapp': 'the center\'s WhatsApp number or link, as typed',
   },
   'dive_computer_connections': {
     'address': 'Device-local: this device\'s BLE identifier or USB port',
@@ -214,6 +226,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'air_breaks_explicitly_off': 'True = no air breaks for this plan regardless of the diver\'s Settings default',
     'annotations_json': 'Notes pinned to points of the profile',
     'ascent_rate': 'Null = use the diver\'s Settings default',
+    'ascent_setpoint_stages': 'The setpoints the loop rises to on the ascent, each from its own depth up: a JSON list of `{"depthM", "setpointBar"}`',
     'descent_rate': 'Null = use the diver\'s Settings default',
     'deviation_depth_delta': 'Contingency config (Phase 5 UI)',
     'dive_name': 'The dive\'s own name within its series ("Dive 2", "Night dive")',
@@ -316,6 +329,8 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'end_pressure': 'bar',
     'equipment_id': 'The cylinder\'s gear item, written by the transmitter registry',
     'extra_regulator_ids': 'the regulators on this cylinder after the first, a JSON array of equipment ids (tank_extra_regulators.dart)',
+    'fill_card_fills': 'how many fills the tank took from fillCardId, one or more',
+    'fill_card_id': 'the prepaid fill card this tank was filled from, an equipment row of type fillCard',
     'hand_set_fields': 'the cylinder values the diver set by hand, kept on re-parse',
     'passport_id': 'the passport id of the tagged cylinder this tank was filled from, set when the diver scanned a tag or picked a cylinder that has one',
     'preset_name': 'preset name (e.g., \'al80\', \'hp100\')',
@@ -353,6 +368,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
   },
   'diver_settings': {
     'accent_nav_icons': 'Color accents (optional per-surface icon tinting',
+    'auto_assign_site_on_download': 'a dive computer download links its new dives to the nearest own site',
     'auto_color_correction': 'the automatic underwater colour correction',
     'auto_tag_imports': 'Pre-populate every import with a "{source} Import {date}" tag',
     'auto_trip_cover': 'Whether a trip with no chosen cover shows one of its own photos at the top of its page',
@@ -361,6 +377,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'card_color_attribute': 'Card coloring settings',
     'card_photo_overlay_dark': 'Opacity (0..1) of the black overlay over a dive card\'s photo on the dark theme',
     'card_photo_overlay_light': 'Opacity (0..1) of the white overlay over a dive card\'s photo on the light theme',
+    'ccr_ascent_setpoint_stages': 'The setpoints a CCR plan\'s loop rises to on the ascent, each from its own depth up: a JSON list of `{"depthM", "setpointBar"}`',
     'ccr_setpoint_low': 'CCR ppO2 limits: the diver\'s default setpoints and the ppO2 a diluent may reach on a flush, which sets its MOD',
     'ccr_setpoint_switch_depth': 'The depth (m) a CCR plan switches from the low to the high setpoint, unless the plan sets its own depth or switches it off',
     'certification_list_view_mode': 'the certification and course list view modes, which were in-memory only and reset on every restart',
@@ -461,6 +478,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'trend_gap_collapse_months': 'calendar months a stretch with no dives must exceed before the trend charts collapse it into a break',
     'trim_tank_pressure_at_surfacing': 'Read cylinder end pressure at surfacing rather than at the end of the recording',
     'trip_service_lead_days': 'days before a trip to nag about gear due before trip end',
+    'use_phone_location_for_site': 'the automatic site link may use the phone\'s position',
     'visibility_scale_brackish_excellent_m': 'Custom brackish water threshold for Excellent, in meters, used only when visibilityScaleBrackishPreset is \'custom\'',
     'visibility_scale_brackish_good_m': 'Custom brackish water threshold for Good, in meters',
     'visibility_scale_brackish_moderate_m': 'Custom brackish water threshold for Moderate, in meters',
@@ -846,6 +864,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
   },
   'species': {
     'category': 'fish, coral, mammal, etc.',
+    'is_group': 'the entry stands for a kind of animal ("Turtle") rather than one species',
     'taxonomy_class': 'e.g. Actinopterygii',
   },
   'tags': {

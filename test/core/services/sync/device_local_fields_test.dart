@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/database/trip_site_wish_identity.dart';
 import 'package:submersion/core/services/sync/device_local_fields.dart';
 import 'package:submersion/core/services/sync/held_references.dart';
 import 'package:submersion/features/media/presentation/providers/media_thumbnail_scale_provider.dart';
@@ -44,6 +45,10 @@ void main() {
       deviceLocalSettingsKeys,
       containsAll([heldLinksSettingsKey, heldOrphansSettingsKey]),
     );
+  });
+
+  test('the replaced wish ids stay on each device', () {
+    expect(deviceLocalSettingsKeys, contains(replacedWishIdsSettingsKey));
   });
 
   test('the notification settings and theme mode are device-local', () {

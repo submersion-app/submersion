@@ -17,12 +17,6 @@ final mapTileMaxZoomProvider = Provider<double>((ref) {
   return MapTileConfig.maxZoom(mapStyle).toDouble();
 });
 
-/// Provides the attribution string for the selected map style.
-final mapTileAttributionProvider = Provider<String>((ref) {
-  final mapStyle = ref.watch(settingsProvider.select((s) => s.mapStyle));
-  return MapTileConfig.attribution(mapStyle);
-});
-
 /// The credits a map shows: its basemap's, then one per chart overlay that
 /// is switched on and that [scope] lets the map draw. Depth contours add
 /// none; their sources are credited where the seascape shows them.

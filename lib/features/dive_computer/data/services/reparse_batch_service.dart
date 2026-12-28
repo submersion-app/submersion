@@ -10,8 +10,8 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/data_quality/data/services/quality_scan_service.dart';
 import 'package:submersion/features/transmitters/data/services/transmitter_auto_registrar.dart';
-import 'package:submersion/features/dive_computer/data/services/reparse_empty_parse.dart';
 import 'package:submersion/features/dive_computer/data/services/reparse_service.dart';
+import 'package:submersion/features/dive_computer/data/services/reparse_source_log.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
@@ -349,7 +349,7 @@ class ReparseBatchService {
     final parsed = await _parseSources(diveId, parseFn, null);
     if (parsed.stop != null) return const [];
     return [
-      for (final (source, dive) in parsed.sources)
+      for (final (source, dive, _) in parsed.sources)
         ...await _reparse.previewHandSetChanges(
           diveId: diveId,
           sourceRowId: source.id,
@@ -398,7 +398,7 @@ class ReparseBatchService {
                 ))
                   row.id: row,
               };
-              for (final (source, dive) in parsed) {
+              for (final (source, dive, model) in parsed) {
                 final latest = current[source.id];
                 if (latest == null ||
                     latest.descriptorVendor != source.descriptorVendor ||
@@ -416,7 +416,7 @@ class ReparseBatchService {
                   parsed: dive,
                   descriptorVendor: source.descriptorVendor,
                   descriptorProduct: source.descriptorProduct,
-                  descriptorModel: source.descriptorModel,
+                  descriptorModel: model,
                   libdivecomputerVersion:
                       libdcVersion ?? source.libdivecomputerVersion,
                   replaceHandSet: replaceHandSet,
@@ -469,12 +469,12 @@ class ReparseBatchService {
   }
 
   /// Every source of [diveId] (only [computerId]'s, when given) with its
-  /// parse, or the outcome that stops the dive before anything is written:
+  /// parse and the computer model that read it, or the outcome that stops the dive before anything is written:
   /// skipped when none has raw data, failed when any cannot be parsed.
   Future<
     ({
       _DiveOutcome? stop,
-      List<(DiveDataSourcesData, pigeon.ParsedDive)> sources,
+      List<(DiveDataSourcesData, pigeon.ParsedDive, int model)> sources,
     })
   >
   _parseSources(
@@ -484,7 +484,7 @@ class ReparseBatchService {
   ) async {
     ({
       _DiveOutcome? stop,
-      List<(DiveDataSourcesData, pigeon.ParsedDive)> sources,
+      List<(DiveDataSourcesData, pigeon.ParsedDive, int model)> sources,
     })
     stopWith(_DiveOutcome outcome) => (stop: outcome, sources: const []);
 
@@ -506,7 +506,7 @@ class ReparseBatchService {
     }
     if (sources.isEmpty) return stopWith(const _Skipped());
 
-    final parsed = <(DiveDataSourcesData, pigeon.ParsedDive)>[];
+    final parsed = <(DiveDataSourcesData, pigeon.ParsedDive, int)>[];
     for (final source in sources) {
       final vendor = source.descriptorVendor;
       final product = source.descriptorProduct;
@@ -515,11 +515,14 @@ class ReparseBatchService {
         return stopWith(const _Failed(missingDescriptorsError));
       }
       try {
-        final dive = await parseFn(vendor, product, model, source.rawData!);
-        if (isEmptyParse(dive)) {
-          return stopWith(_Failed(const EmptyParseException().toString()));
-        }
-        parsed.add((source, dive));
+        final log = await decodeSourceLog(
+          source,
+          vendor: vendor,
+          product: product,
+          model: model,
+          parseFn: parseFn,
+        );
+        parsed.add((source, log.dive, log.model));
       } catch (e) {
         return stopWith(_Failed(reparseErrorText(e)));
       }

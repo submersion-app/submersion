@@ -4,6 +4,7 @@ import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/number_display.dart';
@@ -18,10 +19,10 @@ import 'package:submersion/features/dive_sites/presentation/widgets/built_in_lay
 import 'package:submersion/features/dive_sites/presentation/widgets/built_in_map_selection.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_list_content.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/site_edit_routes.dart';
+import 'package:submersion/features/dive_sites/presentation/widgets/sites_map_attribution.dart';
 import 'package:submersion/features/maps/presentation/providers/heat_map_providers.dart';
 import 'package:submersion/features/maps/presentation/widgets/heat_map_controls.dart';
 import 'package:submersion/features/maps/presentation/widgets/heat_map_layer.dart';
-import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_camera_animator.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
@@ -188,15 +189,17 @@ class _SiteMapPageState extends ConsumerState<SiteMapPage>
           : (selectedSite != null
                 ? _buildMapInfoCard(context, selectedSite)
                 : null),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => openNewSite(context),
-        icon: const Icon(Icons.add_location),
-        label: Text(context.l10n.diveSites_fab_label),
-      ),
+      floatingActionButton: !offersLogbookChanges
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: () => openNewSite(context),
+              icon: const Icon(Icons.add_location),
+              label: Text(context.l10n.diveSites_fab_label),
+            ),
       actions: [
         const BuiltInLayersButton(),
         const HeatMapToggleButton(),
-        const LakeMapButton(),
+        if (!_lakesOnMap(context)) const LakeMapButton(),
         IconButton(
           icon: const Icon(Icons.list),
           tooltip: context.l10n.diveSites_map_tooltip_listView,
@@ -212,6 +215,13 @@ class _SiteMapPageState extends ConsumerState<SiteMapPage>
       ],
     );
   }
+
+  /// Whether the 3D lake map opens from a button on the map and not from the
+  /// app bar: a phone held upright has no room for it there beside the
+  /// title. A phone on its side has, and none for one more button below
+  /// the others.
+  static bool _lakesOnMap(BuildContext context) =>
+      MediaQuery.sizeOf(context).width < 600;
 
   Widget _buildMapInfoCard(BuildContext context, DiveSite site) {
     final colorScheme = Theme.of(context).colorScheme;
@@ -302,7 +312,7 @@ class _SiteMapPageState extends ConsumerState<SiteMapPage>
             children: [
               const SubmersionMapLayers(overlays: MapOverlayScope.all),
               // The lakes of the 3D lake map, below the site markers.
-              if (lakeMapOffered) const LakeOutlineLayer(),
+              if (ref.watch(lakeMapUsableProvider)) const LakeOutlineLayer(),
               // Depth overlay for the selected site: same layer the
               // master-detail map and site detail render, so the app-bar
               // toggle actually shows something on this page too.
@@ -380,7 +390,7 @@ class _SiteMapPageState extends ConsumerState<SiteMapPage>
                 ),
               // The device, once Show my location has found it (#4808).
               const MyLocationLayer(),
-              const MapAttribution(),
+              const SitesMapAttribution(),
             ],
           ),
         ),
@@ -405,8 +415,8 @@ class _SiteMapPageState extends ConsumerState<SiteMapPage>
         ),
 
         // Map style switcher, Show my location (here rather than in the app
-        // bar, which a phone has no room left in, #4808) and reset-to-north
-        // compass (hidden until the map is rotated), tucked under the
+        // bar, which a phone has no room left in, #4808), on a phone the 3D
+        // lake map for the same reason, and reset-to-north compass (hidden until the map is rotated), tucked under the
         // controls card as on the master-detail map.
         Positioned(
           top: 64,
@@ -414,6 +424,9 @@ class _SiteMapPageState extends ConsumerState<SiteMapPage>
           child: MapCornerControls(
             controller: _mapController,
             onLocated: _camera.animateTo,
+            moreButton: _lakesOnMap(context) && ref.watch(lakeMapUsableProvider)
+                ? const LakeMapButton(iconSize: 22)
+                : null,
           ),
         ),
         const BuiltInOverlayCaptionSlot(),

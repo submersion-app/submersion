@@ -861,12 +861,16 @@ class PdfTemplateDetailed extends PdfTemplateBuilder {
       _sectionTitle(l10n.pdf_sectionMarineLife),
       pw.SizedBox(height: 6),
       // By the names printed (issue #656). A dive's sightings carry no
-      // category here, and the list shows none, so one alphabetical run.
-      ...inSpeciesNameOrder(
-        dive.sightings,
-        l10n,
-        idOf: (s) => s.speciesId,
-        nameOf: (s) => s.speciesName,
+      // category here, and the list shows none, so one alphabetical run of
+      // species, then one of groups (issue #5692).
+      ...groupsLast(
+        inSpeciesNameOrder(
+          dive.sightings,
+          l10n,
+          idOf: (s) => s.speciesId,
+          nameOf: (s) => s.speciesName,
+        ),
+        isGroup: (s) => s.isGroup,
       ).expand((s) => _sightingLines(s, l10n)),
       pw.SizedBox(height: 14),
     ];

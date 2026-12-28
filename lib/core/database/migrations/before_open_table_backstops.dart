@@ -67,6 +67,10 @@ extension TableBackstopsFromV217 on AppDatabase {
     // v312 backstop: dive_tanks.extra_regulator_ids (idempotent; #3375).
     await _assertTankExtraRegulatorIds();
 
+    // v690 backstop: dive_tanks.fill_card_id and fill_card_fills
+    // (idempotent; #6093).
+    await _assertFillCardLinkSchema();
+
     // v297 backstop: trip_checklist_sections, trip_checklist_items.section_id
     // and the category backfill+drop (idempotent; issue #3360).
     await _assertAndBackfillTripChecklistSections();
@@ -152,6 +156,10 @@ extension TableBackstopsFromV217 on AppDatabase {
     // v462 backstop: found divers not to be asked about (synced,
     // idempotent, issue #5887).
     await _assertMediaDiverDismissalVideoPosition();
+
+    // v620 backstop: named dive profile chart presets (synced, idempotent,
+    // issue #5504).
+    await _assertChartPresetSchema();
 
     // v336 backstop: trip_checklists and the checklist_id backfill+drop of
     // trip_id on trip_checklist_sections/trip_checklist_items (idempotent;

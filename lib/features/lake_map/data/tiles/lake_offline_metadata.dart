@@ -33,12 +33,14 @@ Map<String, Object?> _source(LakeSource source) => {
   'attribution': source.attribution,
   'license': source.license,
   'url': source.url.toString(),
+  'licenseUrl': ?source.licenseUrl?.toString(),
 };
 
 Map<String, Object?> _water(LakeWater water) => {
   'id': water.id,
   'name': water.name,
   'country': water.country,
+  if (water.otherCountries.isNotEmpty) 'countries': water.countries,
   'sourceId': water.sourceId,
   'shoreSourceId': ?water.shoreSourceId,
   'bbox': [

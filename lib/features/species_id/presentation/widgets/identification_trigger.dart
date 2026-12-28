@@ -7,9 +7,16 @@ import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/presentation/providers/network_video_providers.dart';
 import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
+import 'package:submersion/features/media/presentation/providers/video_version_providers.dart';
 import 'package:submersion/features/species_id/data/services/media_identification_service.dart';
+import 'package:submersion/features/species_id/data/services/original_scan_lane.dart';
+import 'package:submersion/features/species_id/domain/entities/original_scan_state.dart';
+import 'package:submersion/features/species_id/presentation/providers/original_scan_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
+import 'package:submersion/features/species_id/presentation/widgets/analysis_notices.dart';
+import 'package:submersion/shared/widgets/keeps_screen_on.dart';
 
 /// Asks for the photo or video on screen to be analysed for marine life
 /// (issues #4668, #4675), once it has been shown a moment. Draws nothing.
@@ -69,11 +76,33 @@ class _IdentificationTriggerState extends ConsumerState<IdentificationTrigger>
           (widget.item.mediaType == MediaType.video &&
               visionVideoRuns(defaultTargetPlatform)));
 
+  /// The lane told that a video is on screen, and that video (issue
+  /// #6158).
+  (OriginalScanLane, String)? _reported;
+
+  /// Tells the lane which video is on screen, so an original that arrives
+  /// for it is scanned here rather than in the background.
+  void _report() {
+    final item = widget.item;
+    final id = _showing && _applies && mayHaveVersions(item) ? item.id : null;
+    if (id == _reported?.$2) return;
+    _unreport();
+    if (id == null) return;
+    final lane = ref.read(originalScanLaneProvider.notifier)..shown(id);
+    _reported = (lane, id);
+  }
+
+  void _unreport() {
+    if (_reported case (final lane, final id)) lane.hidden(id);
+    _reported = null;
+  }
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _schedule();
+    _report();
   }
 
   @override
@@ -83,6 +112,7 @@ class _IdentificationTriggerState extends ConsumerState<IdentificationTrigger>
     final showing = TickerMode.valuesOf(context).enabled;
     if (showing == _showing) return;
     _showing = showing;
+    _report();
     final item = widget.item;
     if (!showing) {
       _timer?.cancel();
@@ -118,6 +148,7 @@ class _IdentificationTriggerState extends ConsumerState<IdentificationTrigger>
   @override
   void didUpdateWidget(IdentificationTrigger oldWidget) {
     super.didUpdateWidget(oldWidget);
+    _report();
     final item = widget.item;
     if (oldWidget.item.id == item.id) {
       final location = widget.location;
@@ -145,6 +176,7 @@ class _IdentificationTriggerState extends ConsumerState<IdentificationTrigger>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
+    _unreport();
     _service?.cancelPending(widget.item.id);
     super.dispose();
   }
@@ -169,13 +201,48 @@ class _IdentificationTriggerState extends ConsumerState<IdentificationTrigger>
 
   @override
   Widget build(BuildContext context) {
+    var downloading = false;
     if (_applies) {
       final id = widget.item.id;
       ref.listen(mediaTagChipsProvider(id), (previous, next) {
         if (previous?.value == next.value || !next.hasValue) return;
         unawaited(ref.read(mediaIdentificationServiceProvider).reconcile(id));
       });
+      // An original that could not be downloaded or read is said here, where
+      // its video is on screen; the labels menu says it later (issue #6158).
+      if (mayHaveVersions(widget.item)) {
+        final item = widget.item;
+        ref.listen(originalScanLaneProvider.select((lane) => lane[id]), (
+          previous,
+          next,
+        ) {
+          if (next is! OriginalScanFailed || !_showing) return;
+          AnalysisNotices.of(
+            context,
+            item,
+            widget.location,
+            showing: () => mounted && _showing && widget.item.id == item.id,
+          ).originalFailed(unreadable: next.unreadable);
+        });
+        downloading = ref.watch(
+          originalScanLaneProvider.select(
+            (lane) => lane[id] is OriginalScanDownloading,
+          ),
+        );
+      }
+      // A shared album's video is scanned from the file its player opens. A
+      // request made while the player still downloads an original finds none,
+      // so it is made again once there is one (issue #6158).
+      if (hasPlayableOriginal(widget.item)) {
+        ref.listen(openVideoVersionProvider(id), (_, open) {
+          if (open == null || !_showing || !_requested.contains(id)) return;
+          _ask(widget.item);
+        });
+      }
     }
-    return const SizedBox.shrink();
+    // A phone that locks suspends the app, and the download with it.
+    return downloading
+        ? const KeepsScreenOn(child: SizedBox.shrink())
+        : const SizedBox.shrink();
   }
 }

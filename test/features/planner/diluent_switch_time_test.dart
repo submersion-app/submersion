@@ -41,6 +41,7 @@ PlanSegment _seg(
   int order = 0,
   int durationSeconds = 600,
   domain.PlanMode? diveModeOverride,
+  double? setpointBar,
 }) => PlanSegment(
   id: id,
   targetDepth: targetDepth,
@@ -49,6 +50,7 @@ PlanSegment _seg(
   gasMix: mix,
   order: order,
   diveModeOverride: diveModeOverride,
+  setpointBar: setpointBar,
 );
 
 domain.DivePlan _plan({
@@ -128,6 +130,18 @@ void main() {
     final result = _withSwitchTime(segments, _plan(segments: segments));
     expect(result[1].tankId, 'dilB');
     expect(result[1].gasMix, _dilB);
+  });
+
+  test('the stop holds the setpoint of the segment it leads into', () {
+    // #6021 review: left unset, the stop fell back to the plan's setpoint
+    // between two legs that both set 1.1 bar.
+    final segments = [
+      _seg('s1', 'dilA', _dilA, order: 0, setpointBar: 1.1),
+      _seg('s2', 'dilB', _dilB, order: 1, setpointBar: 1.1),
+      _seg('s3', 'dilA', _dilA, order: 2),
+    ];
+    final result = _withSwitchTime(segments, _plan(segments: segments));
+    expect(result.map((s) => s.setpointBar), [1.1, 1.1, 1.1, null, null]);
   });
 
   test('staying on the same diluent adds nothing', () {

@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/constants/site_detail_sections.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/haptics/app_haptics.dart';
+import 'package:submersion/shared/widgets/view_only_lock.dart';
 
 /// Settings for which Site Details cards show, and in what order.
 ///
@@ -24,26 +26,28 @@ class SiteDetailSectionsPage extends ConsumerWidget {
       appBar: AppBar(
         title: Text(context.l10n.settings_siteDetailSections_title),
         actions: [
-          PopupMenuButton<String>(
-            onSelected: (value) {
-              if (value == 'reset') {
-                ref.read(settingsProvider.notifier).resetSiteDetailSections();
-              }
-            },
-            itemBuilder: (context) => [
-              PopupMenuItem(
-                value: 'reset',
-                child: Text(
-                  context.l10n.settings_diveDetailSections_resetToDefault,
+          if (offersLogbookChanges)
+            PopupMenuButton<String>(
+              onSelected: (value) {
+                if (value == 'reset') {
+                  ref.read(settingsProvider.notifier).resetSiteDetailSections();
+                }
+              },
+              itemBuilder: (context) => [
+                PopupMenuItem(
+                  value: 'reset',
+                  child: Text(
+                    context.l10n.settings_diveDetailSections_resetToDefault,
+                  ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
         ],
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          const ViewOnlySettingsNote(),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: Text(
@@ -74,19 +78,21 @@ class SiteDetailSectionsPage extends ConsumerWidget {
                   ),
               itemBuilder: (context, index) {
                 final section = sections[index];
-                return _SectionTile(
+                return ViewOnlyLock(
                   key: ValueKey(section.id),
-                  section: section,
-                  index: index,
-                  onToggle: (visible) => ref
-                      .read(settingsProvider.notifier)
-                      .setSiteDetailSections([
-                        for (final s in sections)
-                          if (s.id == section.id)
-                            s.copyWith(visible: visible)
-                          else
-                            s,
-                      ]),
+                  child: _SectionTile(
+                    section: section,
+                    index: index,
+                    onToggle: (visible) => ref
+                        .read(settingsProvider.notifier)
+                        .setSiteDetailSections([
+                          for (final s in sections)
+                            if (s.id == section.id)
+                              s.copyWith(visible: visible)
+                            else
+                              s,
+                        ]),
+                  ),
                 );
               },
             ),
@@ -99,7 +105,6 @@ class SiteDetailSectionsPage extends ConsumerWidget {
 
 class _SectionTile extends StatelessWidget {
   const _SectionTile({
-    super.key,
     required this.section,
     required this.index,
     required this.onToggle,

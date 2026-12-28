@@ -155,6 +155,8 @@ IconData equipmentTypeIcon(EquipmentType type) {
       return Icons.sensors;
     case EquipmentType.battery:
       return Icons.battery_full;
+    case EquipmentType.fillCard:
+      return Icons.confirmation_number_outlined;
     // A wrench until #1518, when Tool became a type of its own and the two
     // would have read as the same idea. The catch-all now says catch-all.
     case EquipmentType.other:

@@ -4,7 +4,10 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:submersion/core/constants/app_enums.dart';
+import 'package:submersion/core/text/fuzzy_match.dart' show foldForSearch;
 import 'package:submersion/features/marine_life/data/services/species_seed_service.dart';
+import 'package:submersion/features/marine_life/domain/entities/species.dart';
+import 'package:submersion/features/marine_life/presentation/species_description_lookup.dart';
 import 'package:submersion/features/marine_life/presentation/species_name_lookup.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -85,6 +88,93 @@ void main() {
       ),
       'Raie-guitare à nez rond',
     );
+  });
+
+  group('animal groups (issue #5692), added in catalog version 6', () {
+    late List<Species> all;
+    late List<Species> groups;
+
+    setUpAll(() async {
+      final catalog = SpeciesSeedService.parseCatalog(
+        await File(_assetPath).readAsString(),
+      );
+      expect(catalog.version, greaterThanOrEqualTo(6));
+      all = catalog.species;
+      groups = [
+        for (final s in all)
+          if (s.isGroup) s,
+      ];
+    });
+
+    test('the catalogue carries the 40 groups', () {
+      expect(groups, hasLength(40));
+      for (final group in groups) {
+        expect(group.id, startsWith('sp_group_'));
+        expect(group.scientificName, isNull, reason: group.id);
+        expect(group.taxonomyClass, isNull, reason: group.id);
+        expect(group.description!.trim(), isNotEmpty, reason: group.id);
+      }
+      expect(
+        all.where((s) => s.id.startsWith('sp_group_') && !s.isGroup),
+        isEmpty,
+      );
+    });
+
+    test('group counts per category match the design', () {
+      final counts = <SpeciesCategory, int>{};
+      for (final group in groups) {
+        counts.update(group.category, (n) => n + 1, ifAbsent: () => 1);
+      }
+      expect(counts, {
+        SpeciesCategory.fish: 15,
+        SpeciesCategory.shark: 1,
+        SpeciesCategory.ray: 3,
+        SpeciesCategory.turtle: 1,
+        SpeciesCategory.mammal: 3,
+        SpeciesCategory.invertebrate: 12,
+        SpeciesCategory.coral: 2,
+        SpeciesCategory.plant: 2,
+        SpeciesCategory.other: 1,
+      });
+    });
+
+    // A diver searching in Spanish must not see "Pez león" twice, once as a
+    // group and once as the common lionfish.
+    test("no group repeats another entry's name in any language", () {
+      for (final locale in AppLocalizations.supportedLocales) {
+        final l10n = lookupAppLocalizations(locale);
+        final owners = <String, List<String>>{};
+        for (final species in all) {
+          final name = builtInSpeciesName(l10n, species.id);
+          expect(name, isNotNull, reason: '${species.id} in $locale');
+          expect(name!.trim(), isNotEmpty, reason: '${species.id} in $locale');
+          owners.putIfAbsent(foldForSearch(name), () => []).add(species.id);
+        }
+        for (final group in groups) {
+          final name = foldForSearch(builtInSpeciesName(l10n, group.id)!);
+          expect(owners[name], [group.id], reason: '$name in $locale');
+        }
+      }
+    });
+
+    test('every group is described in every language', () {
+      final texts = <String>{};
+      for (final locale in AppLocalizations.supportedLocales) {
+        final l10n = lookupAppLocalizations(locale);
+        for (final group in groups) {
+          texts.add(builtInSpeciesDescription(l10n, group.id)!);
+        }
+      }
+      // No language fell back to another's text.
+      expect(texts, hasLength(40 * AppLocalizations.supportedLocales.length));
+      expect(
+        builtInSpeciesName(
+          lookupAppLocalizations(const Locale('de')),
+          'sp_group_turtle',
+        ),
+        'Meeresschildkröte',
+      );
+    });
   });
 
   test('a catalog without a retired map retires nothing', () {

@@ -68,6 +68,8 @@ Selected buddies appear as chips on the **Buddies** card, each showing the perso
 > [!TIP]
 > Set your role to **Solo** when you dive without a buddy. This keeps the field accurate for your statistics rather than leaving it blank.
 
+**Solo vs Buddy Dives** in Insights counts a dive as solo when nobody on it was your buddy and someone on it is recorded as **Solo**: you, or, when you have no role of your own, a person you added with the Solo role. So if you log your solo dives with a placeholder companion, give that companion the **Solo** role and the dive counts as solo, while the companion still shows up in your buddy rankings. A person with any other role makes it a buddy dive, and an **Other Diver** is no buddy. A dive with nobody on it and no role of your own counts as **Not recorded**, since nothing says whether you dived alone or just never filled the buddy in.
+
 ### Buddy statistics
 
 The buddy detail page shows a **Dive Statistics** card with the number of dives you have done together, the date of your first and last shared dive, and your most-visited site together. Under **Shared Dives**, **View All** opens the dive list filtered to just those dives.
@@ -135,12 +137,22 @@ Tap **+** (or **Add Center** on desktop). The new center opens on its own page, 
 | **Country** | Optional. When it names a country the app recognises (in any of the app's languages), the list rows and the detail page show its flag before the location; **Settings > Appearance > Dive Centers > Country flags** turns them off. |
 | **Latitude / Longitude** | Optional coordinates, used to pin the center on the map. |
 | **Phone** | Optional. |
+| **WhatsApp** | Optional. The center's WhatsApp number with its country code, such as +62 812 3456 7890, or its WhatsApp link. **Same as phone** copies the phone number. Tapping it on the detail page opens a chat; a number without a country code is kept, but cannot open one. |
 | **Email** | Optional. |
 | **Website** | Optional. |
-| **Affiliations** | Choose from PADI, SSI, NAUI, SDI/TDI, GUE, RAID, BSAC, CMAS, FFESSM, IANTD and PSAI; shown as chips on the detail page. |
+| **Affiliations** | Tap the agencies the center works with; **More agencies** lists every agency the app knows and your custom ones. Each chosen agency has an optional field for the number it gives the center. The detail page shows them as chips, such as **SSI #810100**. |
 | **Rating** | One to five stars. Map markers are color-coded by rating (dark green from 4.5, green from 4.0, blue from 3.0, orange from 2.0, red below). |
 | **Fill hours** | When the station fills cylinders (**Opens** and **Closes**). The trip fill forecast uses the closing time. |
+| **Opening hours** | When the center is open, day by day: closed, open 24 hours, or one or more time ranges. Add a schedule for each season if the hours change through the year, or switch on **Open 24/7**. The note holds what a schedule cannot say, such as gases filled only on certain days. The detail page shows whether the center is open now, in the center's own time zone when it has coordinates. Kept apart from **Fill hours**. |
 | **Notes** | Free text. |
+
+### Filling in a center's details from its name
+
+Type the center's name and tap **Search for details** under it. The app looks the name up on OpenStreetMap, together with the city and country if you have filled them in, and lists what it finds, with dive businesses first. Tap the right one to fill in its address, coordinates, phone, WhatsApp, email, website and opening hours, where OpenStreetMap has them. Opening hours that do not fit a plain week, such as different hours by season, go in the opening hours note as OpenStreetMap has them.
+
+Only empty fields are filled, so nothing you typed is replaced; coordinates the app looked up from the address are the exception, because the match is more exact. The message that says how many details were filled has an **Undo**, and nothing is stored until you tap **Save**.
+
+If the center is not in the list, add its town or shorten the name and search again. The search needs an internet connection and sends the text in the search box to OpenStreetMap; it does not search while you type.
 
 ### A dive center's stamp
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/favorite_tap.dart';
@@ -46,15 +47,20 @@ class _BuddyFavoriteButtonState extends ConsumerState<BuddyFavoriteButton>
         favorite ? Icons.star : Icons.star_border,
         color: favorite ? Theme.of(context).colorScheme.primary : null,
       ),
-      tooltip: favorite
+      tooltip: !offersLogbookChanges
+          ? null
+          : favorite
           ? l10n.diveLog_detail_tooltip_removeFromFavorites
           : l10n.diveLog_detail_tooltip_addToFavorites,
-      onPressed: () => tapFavorite(
-        (next) => ref
-            .read(buddyListNotifierProvider.notifier)
-            .setFavorite(widget.buddyId, next),
-        BuddyFavoriteButton,
-      ),
+      // A view-only browser shows it and does not change it.
+      onPressed: !offersLogbookChanges
+          ? null
+          : () => tapFavorite(
+              (next) => ref
+                  .read(buddyListNotifierProvider.notifier)
+                  .setFavorite(widget.buddyId, next),
+              BuddyFavoriteButton,
+            ),
     );
   }
 }

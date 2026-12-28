@@ -70,8 +70,7 @@ EquipmentItem gearItemWithCatalogueApplied(
 
   final declined = [
     for (final row in offer.rows)
-      if (row.startTicked && !row.isUpdate && !ticked.contains(row.fieldName))
-        row.fieldName,
+      if (row.isDeclinable && !ticked.contains(row.fieldName)) row.fieldName,
   ];
   Object? now(CatalogueOfferRow row) => switch (row.kind) {
     CatalogueOfferFieldKind.brand => catalogueComparableText(brand),

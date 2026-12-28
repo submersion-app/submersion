@@ -330,6 +330,7 @@ extension _BulkDiveEditCollections on _BulkDiveEditPageState {
           hideSpare: true,
           hideAssemblyParts: true,
           offerLeftKit: true,
+          offerNotOwned: true,
           onEquipmentConfirmed: (items) {
             _update(() => _bulkGear = withBulkGear(_bulkGear, items));
             Navigator.of(context).pop();

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/elapsed_duration_format.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/certifications/presentation/certification_attention_navigation.dart';
 import 'package:submersion/features/dashboard/presentation/providers/gauge_providers.dart';
 import 'package:submersion/features/demo_mode/presentation/providers/demo_mode_providers.dart';
@@ -153,7 +154,7 @@ List<HomeStatusLight> buildHomeStatusLights(
   // hidden that light. What they say when they are not red stays hideable.
   final gearShown = shown(HomeChipType.gear);
   if (!g.hasGear) {
-    if (gearShown) {
+    if (gearShown && offersLogbookChanges) {
       lights.add(
         HomeStatusLight(
           type: HomeChipType.gear,
@@ -425,7 +426,9 @@ List<HomeStatusLight> buildHomeStatusLights(
     );
   }
 
-  if (shown(HomeChipType.uploads) && g.uploadsPending > 0) {
+  if (shown(HomeChipType.uploads) &&
+      offersLogbookChanges &&
+      g.uploadsPending > 0) {
     lights.add(
       HomeStatusLight(
         type: HomeChipType.uploads,
@@ -437,9 +440,11 @@ List<HomeStatusLight> buildHomeStatusLights(
     );
   }
 
-  // Backups are sealed in demo mode (#3708), so the light would only point
-  // at a page that cannot be used.
-  if (shown(HomeChipType.backup) && !ref.watch(demoModeActiveProvider)) {
+  // Backups are sealed in demo mode (#3708) and in a view-only browser
+  // (#4165), so the light would only point at a page that cannot be used.
+  if (shown(HomeChipType.backup) &&
+      offersLogbookChanges &&
+      !ref.watch(demoModeActiveProvider)) {
     final lastBackup = g.lastBackupTime;
     final age = lastBackup == null
         ? null
@@ -465,7 +470,8 @@ List<HomeStatusLight> buildHomeStatusLights(
     );
   }
 
-  if (shown(HomeChipType.sync) && g.syncEnabled) {
+  // The view-only bar says this at the top of every page (#4165).
+  if (shown(HomeChipType.sync) && offersLogbookChanges && g.syncEnabled) {
     final syncing = ref.watch(isSyncingProvider);
     lights.add(
       HomeStatusLight(
@@ -508,7 +514,9 @@ List<HomeStatusLight> buildHomeStatusLights(
     );
   }
 
-  if (shown(HomeChipType.dataQuality) && g.dataQualityFindings > 0) {
+  if (shown(HomeChipType.dataQuality) &&
+      offersLogbookChanges &&
+      g.dataQualityFindings > 0) {
     lights.add(
       HomeStatusLight(
         type: HomeChipType.dataQuality,

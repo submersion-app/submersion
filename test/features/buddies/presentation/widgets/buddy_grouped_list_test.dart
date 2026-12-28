@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy_group.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy_with_dive_count.dart';
@@ -13,6 +14,7 @@ import 'package:submersion/features/tags/domain/entities/tag.dart';
 import 'package:submersion/features/tags/presentation/providers/tag_link_providers.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
 
+import '../../../../helpers/global_test_defaults.dart';
 import '../../../../helpers/keyboard_navigation_contract.dart';
 import '../../../../helpers/test_app.dart';
 
@@ -177,6 +179,17 @@ void main() {
     expect(find.byType(BuddyGroupEmptyHint), findsOneWidget);
     expect(find.text('Manage groups'), findsOneWidget);
     expect(find.text('No group'), findsOneWidget);
+  });
+
+  testWidgets('a view-only browser offers no groups to manage (issue #4165)', (
+    tester,
+  ) async {
+    ViewOnlyMode.instance.debugActive = true;
+    addTearDown(applyGlobalTestDefaults);
+    await pump(tester);
+    expect(find.text('No group'), findsOneWidget);
+    expect(find.byType(BuddyGroupEmptyHint), findsNothing);
+    expect(find.text('Manage groups'), findsNothing);
   });
 
   testWidgets('the keyboard walks past a buddy shown in two groups', (

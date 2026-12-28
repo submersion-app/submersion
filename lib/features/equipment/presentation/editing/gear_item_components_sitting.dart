@@ -118,17 +118,44 @@ gearAssemblyRewrites(
   );
 }
 
+/// The id each row of [loaded] has in [stored], by the one it was loaded
+/// under, where that is another: a sync that meets two rows of one part keeps
+/// one of them, and not always the one shown here.
+Map<String, String> _movedRows(
+  List<EquipmentComponent> loaded,
+  List<EquipmentComponent> stored,
+) {
+  final loadedIds = {for (final c in loaded) c.id};
+  final storedIds = {for (final c in stored) c.id};
+  final newByPart = {
+    for (final c in stored)
+      if (!loadedIds.contains(c.id)) c.componentEquipmentId: c.id,
+  };
+  return {
+    for (final c in loaded)
+      if (!storedIds.contains(c.id)) c.id: ?newByPart[c.componentEquipmentId],
+  };
+}
+
 /// Writes the parts at Save: removals, new rows under the ids the sitting
 /// gave them, swapped parts, roles, then the order, then the dives the change
 /// reaches (planned always, logged as the diver answered). A part the
 /// database refuses as a cycle fails the whole Save.
 Future<Object?> writeGearItemComponents(
   EditSession<EquipmentItem> session,
-  List<EquipmentComponent> loaded,
-  List<EquipmentComponent> current,
+  List<EquipmentComponent> loadedParts,
+  List<EquipmentComponent> currentParts,
 ) async {
   final repository = _repository(session);
   final assemblyId = session.stored.id;
+  final moved = _movedRows(
+    loadedParts,
+    await repository.getComponents(assemblyId),
+  );
+  EquipmentComponent asStored(EquipmentComponent c) =>
+      c.copyWith(id: moved[c.id]);
+  final loaded = [for (final c in loadedParts) asStored(c)];
+  final current = [for (final c in currentParts) asStored(c)];
   final before = {for (final c in loaded) c.id: c};
   final kept = {for (final c in current) c.id};
   // A new row's id as stored, where another device's row took its place.

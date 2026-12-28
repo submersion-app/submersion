@@ -217,7 +217,7 @@ extension _BuddyDetailMenus on _BuddyDetailContent {
           _requestDelete(context, ref);
         }
       },
-      itemBuilder: (context) => [
+      itemBuilder: (context) => logbookMenuEntries([
         changeLogHistoryMenuItem(
           context,
           rootTable: 'buddies',
@@ -250,7 +250,7 @@ extension _BuddyDetailMenus on _BuddyDetailContent {
             ],
           ),
         ),
-      ],
+      ]),
     );
   }
 

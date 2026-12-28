@@ -263,14 +263,14 @@ mixin _SpeciesDetailPageEditing
     final l10n = context.l10n;
     final block = _speciesOperationBlock;
     final reason = recordOperationReason(l10n, block, plural: true);
-    return [
+    return logbookMenuEntries([
       if (reason != null) recordOperationCaption<String>(context, reason),
       PopupMenuItem<String>(
         value: 'delete',
         enabled: block == null || block == RecordOperationBlock.none,
         child: Text(l10n.marineLife_speciesManage_deleteButton),
       ),
-    ];
+    ]);
   }
 
   /// Runs [operation] through the sitting, as every whole-record operation

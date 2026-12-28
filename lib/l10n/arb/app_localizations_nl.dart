@@ -6609,6 +6609,11 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String courses_card_instructorMore(Object name, int count) {
+    return 'Instructeur: $name +$count';
+  }
+
+  @override
   String courses_card_started(Object date) {
     return 'Gestart $date';
   }
@@ -6675,6 +6680,28 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get courses_field_instructorNumber => 'Instructeurnummer';
+
+  @override
+  String get courses_section_instructors => 'Instructeurs';
+
+  @override
+  String get courses_action_addInstructor => 'Instructeur toevoegen';
+
+  @override
+  String get courses_action_removeInstructor => 'Instructeur verwijderen';
+
+  @override
+  String get courses_field_instructorRole => 'Rol';
+
+  @override
+  String get courses_instructorRole_instructor => 'Instructeur';
+
+  @override
+  String get courses_instructorRole_assistantInstructor =>
+      'Assistent-instructeur';
+
+  @override
+  String get courses_instructorRole_diveMaster => 'Divemaster';
 
   @override
   String get courses_field_linkCertificationsHint =>
@@ -7268,107 +7295,13 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get decoCalculator_addToPlanner => 'Toevoegen aan planner';
-
-  @override
-  String decoCalculator_bottomTimeSemantics(Object time) {
-    return 'Bodemtijd: $time minuten';
-  }
-
-  @override
-  String get decoCalculator_createPlanTooltip =>
-      'Maak een duikplan aan met huidige parameters';
-
-  @override
-  String decoCalculator_createdPlanSnackbar(
-    Object depth,
-    Object depthSymbol,
-    Object time,
-    Object gasMixName,
-  ) {
-    return 'Plan aangemaakt: $depth$depthSymbol voor ${time}min op $gasMixName';
-  }
-
-  @override
-  String get decoCalculator_customMixTrimix => 'Aangepast mengsel (Trimix)';
-
-  @override
-  String decoCalculator_depthSemantics(Object depth, Object depthSymbol) {
-    return 'Diepte: $depth $depthSymbol';
-  }
-
-  @override
   String get decoCalculator_diveParameters => 'Duikparameters';
-
-  @override
-  String get decoCalculator_endCaution => 'Let op';
-
-  @override
-  String get decoCalculator_endDanger => 'Gevaar';
-
-  @override
-  String get decoCalculator_endSafe => 'Veilig';
-
-  @override
-  String get decoCalculator_field_bottomTime => 'Bodemtijd';
-
-  @override
-  String get decoCalculator_field_depth => 'Diepte';
-
-  @override
-  String get decoCalculator_field_gasMix => 'Gasmengsel';
-
-  @override
-  String get decoCalculator_gasSafety => 'Gasveiligheid';
-
-  @override
-  String get decoCalculator_hideCustomMix => 'Aangepast mengsel verbergen';
-
-  @override
-  String get decoCalculator_hideCustomMixSemantics =>
-      'Aangepast gasmengsel verbergen';
-
-  @override
-  String get decoCalculator_modExceeded => 'MOD overschreden';
-
-  @override
-  String get decoCalculator_modSafe => 'MOD veilig';
-
-  @override
-  String get decoCalculator_ppO2Caution => 'ppO2 let op';
-
-  @override
-  String get decoCalculator_ppO2Danger => 'ppO2 gevaar';
-
-  @override
-  String get decoCalculator_ppO2Hypoxic => 'ppO2 hypoxisch';
-
-  @override
-  String get decoCalculator_ppO2Safe => 'ppO2 veilig';
-
-  @override
-  String get decoCalculator_resetToDefaults => 'Standaardwaarden herstellen';
-
-  @override
-  String get decoCalculator_showCustomMixSemantics =>
-      'Aangepast gasmengsel tonen';
-
-  @override
-  String decoCalculator_timeValueMin(Object time) {
-    return '$time min';
-  }
-
-  @override
-  String get decoCalculator_title => 'Decocalculator';
 
   @override
   String get decoCalculator_waterType => 'Watertype';
 
   @override
   String get decoCalculator_waterType_custom => 'Aangepast';
-
-  @override
-  String get decoCalculator_waterType_standard => 'Standaard';
 
   @override
   String diveCenters_accessibility_markerLabel(Object name) {
@@ -7398,6 +7331,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveCenters_action_addCenter => 'Centrum toevoegen';
+
+  @override
+  String get diveCenters_action_moreAgencies => 'Meer organisaties';
 
   @override
   String get diveCenters_action_clearRating => 'Wissen';
@@ -7546,6 +7482,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveCenters_field_longitude => 'Lengtegraad';
 
   @override
+  String diveCenters_field_affiliationNumber(String agency) {
+    return 'Centrumnummer bij $agency';
+  }
+
+  @override
   String get diveCenters_field_nameRequired => 'Naam *';
 
   @override
@@ -7651,6 +7592,51 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveCenters_import_searchTitle => 'Zoek duikcentra';
 
   @override
+  String get diveCenters_search_title => 'Gegevens zoeken';
+
+  @override
+  String get diveCenters_search_field => 'Naam en plaats';
+
+  @override
+  String get diveCenters_search_submit => 'Zoeken';
+
+  @override
+  String get diveCenters_search_searching => 'Zoeken in OpenStreetMap';
+
+  @override
+  String get diveCenters_search_diveBusinesses => 'Duikbedrijven';
+
+  @override
+  String get diveCenters_search_otherPlaces => 'Andere plaatsen';
+
+  @override
+  String get diveCenters_search_noMatches => 'Geen treffers';
+
+  @override
+  String get diveCenters_search_noMatchesHint =>
+      'Voeg een plaats toe of probeer een kortere naam.';
+
+  @override
+  String get diveCenters_search_failed => 'OpenStreetMap is niet bereikbaar';
+
+  @override
+  String diveCenters_search_filled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gegevens ingevuld',
+      one: '1 gegeven ingevuld',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveCenters_search_nothingToFill => 'Niets nieuws om in te vullen';
+
+  @override
+  String get diveCenters_search_undo => 'Ongedaan maken';
+
+  @override
   String get diveCenters_label_alreadyImported => 'Al geïmporteerd';
 
   @override
@@ -7689,6 +7675,19 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveCenters_label_website => 'Website';
+
+  @override
+  String get diveCenters_label_whatsapp => 'WhatsApp';
+
+  @override
+  String get diveCenters_whatsapp_hint => 'Met landcode, bijvoorbeeld +62';
+
+  @override
+  String get diveCenters_whatsapp_sameAsPhone => 'Zelfde als telefoon';
+
+  @override
+  String get diveCenters_whatsapp_needsCountryCode =>
+      'WhatsApp heeft het volledige nummer met landcode nodig, bijvoorbeeld +62 812 3456 7890';
 
   @override
   String get diveCenters_label_permanentlyClosed => 'Permanent gesloten';
@@ -7806,6 +7805,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveCenters_section_contact => 'Contact';
+
+  @override
+  String get diveCenters_section_openingHours => 'Openingstijden';
 
   @override
   String get diveCenters_section_fillHours => 'Vultijden';
@@ -8420,14 +8422,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveLog_deco_tissueSlow => 'Langzaam';
 
   @override
-  String get diveLog_deco_title => 'Decostatus';
-
-  @override
-  String diveLog_deco_totalDecoTime(Object time) {
-    return 'Totaal: $time';
-  }
-
-  @override
   String get diveLog_deco_withheld_ccr =>
       'Voor deze rebreatherduik is geen setpoint of loop-ppO2 vastgelegd, dus de weefselbelading, NDL en decompressie kunnen niet worden berekend. Voeg het setpoint toe bij het bewerken van de duik om ze te berekenen.';
 
@@ -8838,11 +8832,6 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get diveLog_detail_soloDive =>
       'Soloduik of geen buddy\'s geregistreerd';
-
-  @override
-  String diveLog_detail_speciesCount(Object count) {
-    return '$count soorten';
-  }
 
   @override
   String get diveLog_detail_stat_bottomTime => 'Bodemtijd';
@@ -9336,6 +9325,17 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String diveLog_edit_saveAsSetDialog_leftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items die niet van jou zijn, worden weggelaten.',
+      one: '1 item dat niet van jou is, wordt weggelaten.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveLog_edit_saveAsSetDialog_setName => 'Setnaam';
 
   @override
@@ -9471,17 +9471,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveLog_edit_summary_notes => 'notities';
-
-  @override
-  String diveLog_edit_summary_species(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count soorten',
-      one: '1 soort',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get diveLog_edit_tankCard_done => 'Klaar';
@@ -12277,6 +12266,33 @@ class AppLocalizationsNl extends AppLocalizations {
       'Voorgesteld uit de volle flessen van de reis';
 
   @override
+  String get diveLog_tank_fillCardNone => 'Geen';
+
+  @override
+  String diveLog_tank_fillCardSuggest(String card, String fills) {
+    return '$card gebruiken? ($fills)';
+  }
+
+  @override
+  String diveLog_tank_fillCardLine(String card) {
+    return 'Vulkaart: $card';
+  }
+
+  @override
+  String get diveLog_detail_label_fillsFromCards => 'Vullingen van kaarten';
+
+  @override
+  String diveLog_fillCard_fillCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count vullingen',
+      one: '$count vulling',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveLog_tissue_title => 'Weefselbelasting';
 
   @override
@@ -13454,6 +13470,51 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveSites_edit_gps_pickFromMap => 'Kies op de kaart';
+
+  @override
+  String get diveSites_edit_gps_fromSsi => 'Van SSI';
+
+  @override
+  String get diveSites_ssiFill_title => 'Invullen vanuit SSI';
+
+  @override
+  String get diveSites_ssiFill_field => 'Link of duikstek-ID';
+
+  @override
+  String get diveSites_ssiFill_hint =>
+      'Plak een link naar de pagina van de duikstek op scubago.com, de duikstekzoeker van SSI, of het nummer aan het einde ervan.';
+
+  @override
+  String get diveSites_ssiFill_submit => 'Invullen';
+
+  @override
+  String get diveSites_ssiFill_reading => 'Pagina van SSI wordt gelezen';
+
+  @override
+  String get diveSites_ssiFill_notALink =>
+      'Dat is geen link naar of nummer van een SSI-duikstek';
+
+  @override
+  String get diveSites_ssiFill_notFound =>
+      'SSI heeft geen duikstek met dat nummer';
+
+  @override
+  String get diveSites_ssiFill_failed =>
+      'De pagina van SSI kon niet worden gelezen';
+
+  @override
+  String diveSites_ssiFill_filled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gegevens ingevuld',
+      one: '1 gegeven ingevuld',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_ssiFill_nothingToFill => 'Niets nieuws om in te vullen';
 
   @override
   String get diveSites_edit_gps_lookupFromCoordinates =>
@@ -15704,7 +15765,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get enum_equipmentStatus_spare => 'Reserve';
 
   @override
-  String get enum_equipmentStatus_rental => 'Gehuurd';
+  String get enum_equipmentStatus_rental => 'Niet van mij';
 
   @override
   String get enum_equipmentStatus_wanted => 'Gewenst';
@@ -15732,6 +15793,64 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get enum_equipmentType_battery => 'Batterij';
+
+  @override
+  String get enum_equipmentType_fillCard => 'Vulkaart';
+
+  @override
+  String equipment_fillCard_left(int left, int capacity) {
+    return 'Nog $left van $capacity';
+  }
+
+  @override
+  String equipment_fillCard_used(int count) {
+    return '$count gebruikt';
+  }
+
+  @override
+  String get equipment_fillCard_usedUp => 'Opgebruikt';
+
+  @override
+  String equipment_fillCard_usedUpOver(int count) {
+    return 'Opgebruikt, $count te veel';
+  }
+
+  @override
+  String equipment_fillCard_expired(String date) {
+    return 'Verlopen op $date';
+  }
+
+  @override
+  String get equipment_fillCard_addFill => 'Eén vulling meer';
+
+  @override
+  String get equipment_fillCard_removeFill => 'Eén vulling minder';
+
+  @override
+  String get equipment_fillCard_sectionTitle => 'Vullingen';
+
+  @override
+  String get equipment_fillCard_fillsLeft => 'Resterende vullingen';
+
+  @override
+  String get equipment_fillCard_usedOnDives => 'Gebruikt bij duiken';
+
+  @override
+  String get equipment_fillCard_pricePerFill => 'Prijs per vulling';
+
+  @override
+  String get equipment_fillCard_divesTitle => 'Duiken op deze kaart';
+
+  @override
+  String equipment_fillCard_otherProfiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count vullingen bij duiken van andere profielen',
+      one: '$count vulling bij duiken van andere profielen',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get enum_equipmentType_computer => 'Duikcomputer';
@@ -17007,6 +17126,11 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String gearPassport_scan_notOwned(String name) {
+    return '$name heeft de status Niet van mij';
+  }
+
+  @override
   String gearPassport_scan_retired(String name) {
     return '$name heeft de status Uit gebruik';
   }
@@ -17591,6 +17715,15 @@ class AppLocalizationsNl extends AppLocalizations {
   String get equipment_detail_detailsTitle => 'Details';
 
   @override
+  String get equipment_detail_groupAbout => 'Algemeen';
+
+  @override
+  String get equipment_detail_groupPurchase => 'Aankoop';
+
+  @override
+  String get equipment_detail_groupSpecification => 'Specificaties';
+
+  @override
   String get equipment_detail_diveTimeLabel => 'Duiktijd';
 
   @override
@@ -17717,6 +17850,28 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get equipment_detail_markPurchased => 'Markeren als gekocht';
+
+  @override
+  String get equipment_detail_ownItNow => 'Het is nu van mij';
+
+  @override
+  String equipment_notOwned_from(String name) {
+    return 'Van $name';
+  }
+
+  @override
+  String get equipment_notOwned_addTitle =>
+      'Uitrusting toevoegen die niet van jou is';
+
+  @override
+  String get equipment_notOwned_addToDive => 'Toevoegen aan duik';
+
+  @override
+  String get equipment_notOwned_addFailed =>
+      'De uitrusting kon niet worden toegevoegd. Probeer het opnieuw.';
+
+  @override
+  String get equipment_notOwned_typeValidation => 'Kies een type';
 
   @override
   String get equipment_detail_serialNumberLabel => 'Serienummer';
@@ -18338,7 +18493,14 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get equipment_edit_statusRentalHelper =>
-      'Uitrusting waarmee je duikt maar die niet van jou is. Geen serviceintervallen, locatie of aankoopgegevens.';
+      'Geen serviceintervallen, locatie of aankoopgegevens.';
+
+  @override
+  String get equipment_edit_keepWithMyGear => 'Bij mijn uitrusting houden';
+
+  @override
+  String get equipment_edit_keepWithMyGear_caption =>
+      'In je uitrustingslijst, sets en reizen. Als dit uit staat, wordt het alleen aangeboden wanneer je een duik logt.';
 
   @override
   String get equipment_edit_tagsLabel => 'Tags';
@@ -21322,6 +21484,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get marineLife_lookup_createWithout => 'Aanmaken zonder opzoeken';
 
   @override
+  String get marineLife_lookup_createGroup => 'Als groep aanmaken';
+
+  @override
   String get marineLife_lookup_attribution =>
       'Soortgegevens en foto\'s van iNaturalist';
 
@@ -21457,6 +21622,110 @@ class AppLocalizationsNl extends AppLocalizations {
   String get marineLife_speciesPage_manageCatalogTooltip => 'Catalogus beheren';
 
   @override
+  String get marineLife_coverFolder_title => 'Omslagen uit een map';
+
+  @override
+  String marineLife_coverFolder_ready(int count) {
+    return 'Klaar om in te stellen ($count)';
+  }
+
+  @override
+  String marineLife_coverFolder_covered(int count) {
+    return 'Hebben al een foto ($count)';
+  }
+
+  @override
+  String marineLife_coverFolder_unmatched(int count) {
+    return 'Geen soort gevonden ($count)';
+  }
+
+  @override
+  String marineLife_coverFolder_set(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count omslagen instellen',
+      one: '$count omslag instellen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marineLife_coverFolder_setting(int done, int total) {
+    return '$done van $total ingesteld';
+  }
+
+  @override
+  String marineLife_coverFolder_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count omslagen ingesteld',
+      one: '$count omslag ingesteld',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marineLife_coverFolder_failed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bestanden konden niet worden gebruikt',
+      one: '$count bestand kon niet worden gebruikt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get marineLife_coverFolder_missing =>
+      'Het bestand kon niet worden geopend';
+
+  @override
+  String get marineLife_coverFolder_refused =>
+      'De omslag kon niet worden ingesteld';
+
+  @override
+  String get marineLife_coverFolder_changed =>
+      'De omslag van de soort is gewijzigd sinds deze lijst is gemaakt. Kies de map opnieuw om deze te bekijken.';
+
+  @override
+  String get marineLife_coverFolder_noPhotos => 'Geen foto\'s in deze map';
+
+  @override
+  String get marineLife_coverFolder_unreadable =>
+      'Deze map kon niet worden gelezen';
+
+  @override
+  String marineLife_coverFolder_partial(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Alleen de eerste $countString foto\'s en video\'s zijn gelezen. Kies voor de rest een kleinere map.';
+  }
+
+  @override
+  String get marineLife_coverFolder_noMatch =>
+      'Geen bestandsnaam bevat de wetenschappelijke naam van een soort';
+
+  @override
+  String get marineLife_coverFolder_rule =>
+      'Zet de wetenschappelijke naam in de bestandsnaam, bijvoorbeeld Octopus vulgaris.jpg';
+
+  @override
+  String get marineLife_coverFolder_choose => 'Een map kiezen';
+
+  @override
+  String get marineLife_coverFolder_another => 'Een andere map kiezen';
+
+  @override
+  String get marineLife_coverFolder_current => 'Huidige foto';
+
+  @override
+  String get marineLife_coverFolder_replacement => 'Nieuwe foto';
+
+  @override
   String get marineLife_speciesPage_sortTooltip => 'Sorteren';
 
   @override
@@ -21505,6 +21774,35 @@ class AppLocalizationsNl extends AppLocalizations {
       one: '1 soort',
     );
     return '$_temp0';
+  }
+
+  @override
+  String marineLife_groupsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count groepen',
+      one: '$count groep',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get marineLife_groupBadge => 'Groep';
+
+  @override
+  String get marineLife_speciesPage_groupsTitle => 'Groepen';
+
+  @override
+  String get marineLife_speciesPage_groupsNote => 'Niet geteld als soorten';
+
+  @override
+  String get marineLife_speciesEdit_isGroupLabel =>
+      'Dit is een groep, geen soort';
+
+  @override
+  String marineLife_speciesAndGroups(String species, String groups) {
+    return '$species, $groups';
   }
 
   @override
@@ -21790,17 +22088,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get speciesMap_card_openSite => 'Locatie openen';
 
   @override
-  String speciesMap_card_speciesCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count soorten',
-      one: '$count soort',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String speciesMap_card_sightingRow(String date, String number, int count) {
     return '$date, duik $number, ×$count';
   }
@@ -21841,14 +22128,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String get speciesMap_attribution => 'Waarnemingen: GBIF.org';
 
   @override
-  String speciesMap_semantics_sitePin(String site, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count soorten',
-      one: '$count soort',
-    );
-    return '$site, $_temp0';
+  String speciesMap_semantics_sitePin(String site, String tally) {
+    return '$site, $tally';
   }
 
   @override
@@ -23029,7 +23310,31 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get media_viewer_playOriginal => 'Origineel afspelen';
+  String get media_quality_auto => 'Automatisch';
+
+  @override
+  String get media_quality_autoHint => 'Kleinere kopie van de server';
+
+  @override
+  String get media_quality_original => 'Origineel';
+
+  @override
+  String get media_quality_tooltip => 'Videokwaliteit';
+
+  @override
+  String get media_quality_originalFailed =>
+      'Het origineel kon niet worden afgespeeld';
+
+  @override
+  String get media_quality_downloading => 'Origineel downloaden';
+
+  @override
+  String media_quality_downloadingPercent(String percent) {
+    return 'Origineel downloaden, $percent';
+  }
+
+  @override
+  String get media_quality_playSmaller => 'Kleinere kopie afspelen';
 
   @override
   String get media_viewer_playMotion => 'Beweging afspelen';
@@ -25250,13 +25555,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get planning_appBar_title => 'Planning';
 
   @override
-  String get planning_card_decoCalculator_subtitle =>
-      'Plan duiken met decompressiestops';
-
-  @override
-  String get planning_card_decoCalculator_title => 'Decocalculator';
-
-  @override
   String get planning_card_divePlanner_subtitle =>
       'Maak duikplannen met meerdere niveaus';
 
@@ -26761,6 +27059,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Secties van uitrustingsdetails';
 
   @override
+  String get settings_equipmentDetailSections_wideHint =>
+      'Op een brede pagina staan de kortere secties in een zijkolom. Deze volgorde geldt binnen elke kolom.';
+
+  @override
   String get settings_appearance_header_equipmentDetails =>
       'Uitrustingsdetails';
 
@@ -26810,6 +27112,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get equipmentDetailSection_twinSet_description =>
       'De fles waarmee deze gekoppeld is';
+
+  @override
+  String get equipmentDetailSection_fills_description =>
+      'Wat er nog op een vulkaart staat';
 
   @override
   String get equipmentDetailSection_serviceClocks_description =>
@@ -27029,11 +27335,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settings_appearance_metric_photoMarkers => 'Fotomarkeringen';
 
   @override
-  String settings_appearance_metricsEnabledCount(int count, int total) {
-    return '$count van $total ingeschakeld';
-  }
-
-  @override
   String get settings_appearance_pressureThresholdMarkers =>
       'Drukdrempelmarkeringen';
 
@@ -27077,8 +27378,163 @@ class AppLocalizationsNl extends AppLocalizations {
       'Decompressiemetrieken';
 
   @override
-  String get settings_appearance_subsection_defaultVisibleMetrics =>
-      'Standaard zichtbare metrieken';
+  String get settings_chartPresets_title => 'Grafiekvoorinstellingen';
+
+  @override
+  String get settings_chartPresets_countNone => 'Alleen standaard';
+
+  @override
+  String settings_chartPresets_countSubtitle(int count) {
+    return 'Standaard en nog $count';
+  }
+
+  @override
+  String get settings_chartPresets_help =>
+      'Een duik opent met de eerste voorinstelling hieronder waarvan de regel erbij past. Sleep om de volgorde te wijzigen.';
+
+  @override
+  String get settings_chartPresets_helpViewOnly =>
+      'Een duik opent met de eerste voorinstelling hieronder waarvan de regel erbij past.';
+
+  @override
+  String get settings_chartPresets_defaultName => 'Standaard';
+
+  @override
+  String get settings_chartPresets_defaultSubtitle =>
+      'Gebruikt als geen regel past';
+
+  @override
+  String get settings_chartPresets_add => 'Voorinstelling toevoegen';
+
+  @override
+  String get settings_chartPresets_addDialog_title => 'Nieuwe voorinstelling';
+
+  @override
+  String get settings_chartPresets_nameLabel => 'Naam';
+
+  @override
+  String get settings_chartPresets_nameRequired => 'Voer een naam in';
+
+  @override
+  String get settings_chartPresets_editTooltip => 'Voorinstelling bewerken';
+
+  @override
+  String get settings_chartPresets_deleteTooltip =>
+      'Voorinstelling verwijderen';
+
+  @override
+  String settings_chartPresets_dragHandle(String name) {
+    return '$name verplaatsen';
+  }
+
+  @override
+  String settings_chartPresets_deleted(String name) {
+    return '$name verwijderd';
+  }
+
+  @override
+  String settings_chartPresets_shownCount(int count) {
+    return 'Zichtbaar: $count';
+  }
+
+  @override
+  String get settings_chartPresets_listSeparator => ', ';
+
+  @override
+  String get settings_chartPresets_rule_byHand => 'Met de hand gekozen';
+
+  @override
+  String get settings_chartPresets_rule_unreadable =>
+      'Regel uit een nieuwere versie';
+
+  @override
+  String get settings_chartPresets_mode_oc => 'OC';
+
+  @override
+  String get settings_chartPresets_mode_ccr => 'CCR';
+
+  @override
+  String get settings_chartPresets_mode_scr => 'SCR';
+
+  @override
+  String get settings_chartPresets_mode_gauge => 'Gauge';
+
+  @override
+  String get settings_chartPresets_condition_any => 'Alle';
+
+  @override
+  String get settings_chartPresets_helium_with => 'Met helium';
+
+  @override
+  String get settings_chartPresets_helium_without => 'Zonder helium';
+
+  @override
+  String get settings_chartPresets_deco_deco => 'Decoduiken';
+
+  @override
+  String get settings_chartPresets_deco_noDeco => 'Nultijdduiken';
+
+  @override
+  String get settings_chartPresets_editor_useAutomatically =>
+      'Automatisch gebruiken';
+
+  @override
+  String get settings_chartPresets_editor_helium => 'Helium';
+
+  @override
+  String get settings_chartPresets_editor_deco => 'Decompressie';
+
+  @override
+  String get settings_chartPresets_editor_ruleNone =>
+      'Alleen gebruikt als je deze in een grafiek kiest.';
+
+  @override
+  String settings_chartPresets_editor_ruleSentence(String conditions) {
+    return 'Opent bij duiken die passen: $conditions.';
+  }
+
+  @override
+  String get settings_chartPresets_editor_ruleUnreadableNotice =>
+      'Deze regel is ingesteld in een nieuwere versie van Submersion en kan hier niet worden getoond. Als je hier een regel instelt, vervangt die de oude.';
+
+  @override
+  String get settings_chartPresets_editor_duplicate => 'Dupliceren';
+
+  @override
+  String settings_chartPresets_editor_copyName(String name) {
+    return '$name kopie';
+  }
+
+  @override
+  String get settings_chartPresets_editor_group_markers => 'Markeringen en as';
+
+  @override
+  String get settings_chartPresets_editor_notFound =>
+      'Deze voorinstelling bestaat niet meer.';
+
+  @override
+  String get settings_chartPresets_chart_edited => 'gewijzigd';
+
+  @override
+  String get settings_chartPresets_chart_rowTooltip => 'Grafiekvoorinstelling';
+
+  @override
+  String get settings_chartPresets_chart_choosing => 'Voorinstelling kiezen';
+
+  @override
+  String get settings_chartPresets_chart_saveCurrentView =>
+      'Huidige weergave opslaan';
+
+  @override
+  String get settings_chartPresets_chart_manage => 'Voorinstellingen beheren';
+
+  @override
+  String get settings_chartPresets_chart_saveAsNew =>
+      'Als nieuwe voorinstelling';
+
+  @override
+  String get settings_chartPresets_chart_saveReplace =>
+      'Voorinstelling vervangen';
 
   @override
   String get settings_appearance_metricColors => 'Kleuren van metrieken';
@@ -27254,9 +27710,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get navShortcut_offlineMaps => 'Offline kaarten';
-
-  @override
-  String get navShortcut_short_deco => 'Deco';
 
   @override
   String get navShortcut_short_gasCalculators => 'Gascalc.';
@@ -29832,6 +30285,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settings_conflict_field_isBuiltIn => 'Ingebouwd';
 
   @override
+  String get settings_conflict_field_isGroup => 'Is een groep';
+
+  @override
   String get settings_conflict_field_isCustom => 'Aangepast';
 
   @override
@@ -30671,6 +31127,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_conflict_field_extraRegulatorIds => 'Extra ademautomaten';
+
+  @override
+  String get settings_conflict_field_fillCardFills => 'Vullingen van de kaart';
 
   @override
   String get settings_conflict_field_shoreSwimM => 'Zwemmen naar de kant';
@@ -38757,6 +39216,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get importWizard_photos_skip => 'Foto\'s overslaan';
 
   @override
+  String get importWizard_photos_browserUnsupported =>
+      'Een browser kan geen fotomap op je schijf lezen. Voer deze import uit in de Submersion-app op een computer om de foto\'s mee te nemen. Duiken en duikstekken worden normaal geïmporteerd.';
+
+  @override
   String get importWizard_photos_mobileUnsupported =>
       'Voor het importeren van foto\'s is een map op de schijf van dit apparaat nodig. Voer deze import uit op een computer om ze mee te nemen. Duiken en duikstekken worden normaal geïmporteerd.';
 
@@ -39698,10 +40161,6 @@ class AppLocalizationsNl extends AppLocalizations {
       '\"Gegevens importeren\" herkent automatisch het bestandsformaat en de bronapp. Ondersteund worden onder meer CSV, UDDF, Subsurface XML en Garmin FIT, en de logboekdatabases van MacDive, Diving Log, DiveMate en Shearwater Cloud.';
 
   @override
-  String get transfer_import_aboutContentWeb =>
-      '\"Gegevens importeren\" herkent automatisch het bestandsformaat en de bronapp. Ondersteund worden onder meer CSV, UDDF, Subsurface XML en Garmin FIT.';
-
-  @override
   String get transfer_import_aboutTitle => 'Over importeren';
 
   @override
@@ -39711,10 +40170,6 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get transfer_import_fileImportSubtitle =>
       'CSV, UDDF, Subsurface XML, Garmin FIT en logboeken uit MacDive, Diving Log, DiveMate en Shearwater Cloud';
-
-  @override
-  String get transfer_import_fileImportSubtitleWeb =>
-      'CSV, UDDF, Subsurface XML, Garmin FIT';
 
   @override
   String get transfer_import_fileImportTitle => 'Gegevens importeren';
@@ -39812,9 +40267,6 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get transfer_section_importSubtitle =>
       'CSV, UDDF en logboeken uit andere apps';
-
-  @override
-  String get transfer_section_importSubtitleWeb => 'CSV, UDDF-bestanden';
 
   @override
   String get transfer_section_importTitle => 'Bestandsimport';
@@ -40307,6 +40759,17 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get trips_list_inProgress => 'Bezig';
+
+  @override
+  String trips_list_currentSection(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Huidige reizen',
+      one: 'Huidige reis',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get trips_list_pastSection => 'Afgelopen reizen';
@@ -41658,7 +42121,15 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get universalImport_summary_noticeProfileUndecodableOnPlatformBody =>
-      'Dit apparaat kon de duikcomputergegevens in het bestand niet decoderen, dus deze duiken zijn zonder diepteprofiel geïmporteerd.';
+      'Dit apparaat kon de duikcomputergegevens in het bestand niet decoderen, dus deze duiken zijn zonder diepteprofiel geïmporteerd. De gegevens zijn bewaard: open Instellingen > Gegevens > Gegevenshulpmiddelen > Duiken opnieuw verwerken in Submersion op een telefoon of computer om de profielen toe te voegen.';
+
+  @override
+  String get universalImport_summary_noticeMacdiveLogKeptTitle =>
+      'Meer duikcomputergegevens bewaard';
+
+  @override
+  String get universalImport_summary_noticeMacdiveLogKeptBody =>
+      'Deze duiken zijn geïmporteerd met de eigen diepteprofielen van MacDive. Het bestand bevat ook hun duikcomputergegevens, die dit apparaat niet kon decoderen en die meer kunnen bevatten, zoals gaswissels. De gegevens zijn bewaard: open Instellingen > Gegevens > Gegevenshulpmiddelen > Duiken opnieuw verwerken in Submersion op een telefoon of computer om de profielen van MacDive te vervangen door die van de duikcomputer.';
 
   @override
   String get universalImport_summary_noticeColumnsNotImportedTitle =>
@@ -41948,10 +42419,6 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get universalImport_description_supportedFormats =>
       'Selecteer een duiklogboekbestand om te importeren. Ondersteund worden onder meer CSV, UDDF, Subsurface XML en Garmin FIT, en de logboekdatabases van MacDive, Diving Log, DiveMate en Shearwater Cloud.';
-
-  @override
-  String get universalImport_description_supportedFormatsWeb =>
-      'Selecteer een duiklogboekbestand om te importeren. Ondersteund worden onder meer CSV, UDDF, Subsurface XML en Garmin FIT.';
 
   @override
   String get universalImport_error_unsupportedFormat =>
@@ -43853,6 +44320,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get maps_heatMap_overlayOff => 'Heatmap-overlay is uit';
 
   @override
+  String get maps_credits_tooltip => 'Kaartbronnen';
+
+  @override
   String get maps_layers_tooltip => 'Kaartlagen';
 
   @override
@@ -44341,6 +44811,57 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_siteMatch_relaxed => 'Soepel';
+
+  @override
+  String settings_siteMatch_levelWithDistance(String level, String distance) {
+    return '$level ($distance)';
+  }
+
+  @override
+  String get settings_siteMatch_autoAssign_title =>
+      'Duiklocatie automatisch toewijzen';
+
+  @override
+  String get settings_siteMatch_autoAssign_subtitle =>
+      'Koppel na een download van de duikcomputer elke nieuwe duik aan je dichtstbijzijnde eigen locatie binnen de koppelafstand';
+
+  @override
+  String get settings_siteMatch_usePhone_title =>
+      'Locatie van de telefoon gebruiken';
+
+  @override
+  String get settings_siteMatch_usePhone_subtitle =>
+      'Voor de nieuwste duik van een download, als die in de afgelopen 3 uur eindigde en de duikcomputer geen positie heeft vastgelegd';
+
+  @override
+  String get siteMatchReview_sourcePhone => 'op basis van telefoonlocatie';
+
+  @override
+  String importSummary_autoSites_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duiken automatisch aan locaties gekoppeld',
+      one: '1 duik automatisch aan een locatie gekoppeld',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importSummary_autoSites_entry(String site, String distance) {
+    return '$site ($distance)';
+  }
+
+  @override
+  String get importSummary_autoSites_undo => 'Ongedaan maken';
+
+  @override
+  String get importSummary_autoSites_undone =>
+      'Automatische locatiekoppelingen ongedaan gemaakt';
+
+  @override
+  String get importSummary_autoSites_undoFailed =>
+      'De locatiekoppelingen konden niet ongedaan worden gemaakt';
 
   @override
   String get settings_dataSources_header => 'Apple HealthKit-integratie';
@@ -46792,6 +47313,35 @@ class AppLocalizationsNl extends AppLocalizations {
       'Galerij, bestanden en importopties';
 
   @override
+  String get settings_playOriginals_title => 'Originelen afspelen';
+
+  @override
+  String get settings_playOriginals_description =>
+      'Voor video\'s uit Immich en gedeelde Synology-albums. Originelen kunnen meerdere GB groot zijn.';
+
+  @override
+  String get settings_playOriginals_never => 'Nooit';
+
+  @override
+  String get settings_playOriginals_onWifi => 'Op wifi';
+
+  @override
+  String get settings_playOriginals_always => 'Altijd';
+
+  @override
+  String get settings_scanQuality_title => 'Video\'s analyseren als';
+
+  @override
+  String get settings_scanQuality_description =>
+      'Voor video\'s uit Immich en gedeelde Synology-albums, wanneer je op Analyseren tikt. Automatische analyses gebruiken de kleinere kopie.';
+
+  @override
+  String get settings_scanQuality_smaller => 'Kleinere kopie';
+
+  @override
+  String get settings_scanQuality_original => 'Origineel';
+
+  @override
   String get settings_photosMedia_networkSources_title => 'Netwerkbronnen';
 
   @override
@@ -47383,7 +47933,22 @@ class AppLocalizationsNl extends AppLocalizations {
   String get attrLabel_ownership_end_date => 'Bezit beëindigd op';
 
   @override
+  String get attrLabel_borrowed_from => 'Van';
+
+  @override
   String get attrLabel_rechargeable => 'Oplaadbaar';
+
+  @override
+  String get attrLabel_fill_capacity => 'Vullingen';
+
+  @override
+  String get attrLabel_fill_gas_kind => 'Gas';
+
+  @override
+  String get attrLabel_other_fills_used => 'Andere gebruikte vullingen';
+
+  @override
+  String get attrLabel_expires_on => 'Geldig tot';
 
   @override
   String get attrLabel_battery_type => 'Accu';
@@ -48003,6 +48568,18 @@ class AppLocalizationsNl extends AppLocalizations {
       'Lithium (niet oplaadbaar)';
 
   @override
+  String get attrChoice_fill_gas_kind_air => 'Lucht';
+
+  @override
+  String get attrChoice_fill_gas_kind_nitrox => 'Nitrox';
+
+  @override
+  String get attrChoice_fill_gas_kind_trimix => 'Trimix';
+
+  @override
+  String get attrChoice_fill_gas_kind_any => 'Elk gas';
+
+  @override
   String get attrChoice_motor_type_brushless => 'Borstelloos';
 
   @override
@@ -48321,6 +48898,53 @@ class AppLocalizationsNl extends AppLocalizations {
   String safetyHub_noFly_category_deco(int hours) {
     return 'Na een decompressieduik: richtlijn van $hours u';
   }
+
+  @override
+  String get surfaceStatus_noFly => 'Vliegverbod';
+
+  @override
+  String get surfaceStatus_surfaceIntervalShort => 'OI';
+
+  @override
+  String surfaceStatus_since(String time) {
+    return 'Sinds $time';
+  }
+
+  @override
+  String surfaceStatus_guideline_single(int hours) {
+    return 'Richtlijn van $hours u, enkele duik';
+  }
+
+  @override
+  String surfaceStatus_guideline_repetitive(int hours) {
+    return 'Richtlijn van $hours u, herhalingsduiken';
+  }
+
+  @override
+  String surfaceStatus_guideline_deco(int hours) {
+    return 'Richtlijn van $hours u, decompressieduik';
+  }
+
+  @override
+  String get surfaceStatus_noRecentDives => 'Geen recente duiken';
+
+  @override
+  String get surfaceStatus_inWater => 'Duik bezig';
+
+  @override
+  String get surfaceStatus_didYouSurface =>
+      'Ben je boven gekomen? Open Submersion';
+
+  @override
+  String get surfaceStatus_switch_title => 'Live activiteit na een duik';
+
+  @override
+  String get surfaceStatus_switch_subtitle =>
+      'Oppervlakte-interval en vliegverbod op het toegangsscherm, in het Dynamic Island en op de Apple Watch';
+
+  @override
+  String get surfaceStatus_switch_offInSettings =>
+      'Live activiteiten staan uit voor Submersion in de iOS-instellingen';
 
   @override
   String get safetyHub_noFly_disclaimer =>
@@ -52697,6 +53321,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get enum_diveCenterField_phone => 'Telefoon';
 
   @override
+  String get enum_diveCenterField_whatsapp => 'WhatsApp';
+
+  @override
   String get enum_diveCenterField_email => 'E-mail';
 
   @override
@@ -52740,6 +53367,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get enum_diveCenterField_phone_short => 'Tel.';
+
+  @override
+  String get enum_diveCenterField_whatsapp_short => 'WhatsApp';
 
   @override
   String get enum_diveCenterField_email_short => 'E-mail';
@@ -57741,6 +58371,286 @@ class AppLocalizationsNl extends AppLocalizations {
       'Haaiachtige rog met een brede, ronde kop, stekelige kammen boven de ogen en over de rug en witte stippen op een grijze ondergrond, die op het zand bij riffen in de westelijke Indo-Pacific rust.';
 
   @override
+  String get species_group_angelfish_name => 'Engelvis';
+
+  @override
+  String get species_group_angelfish_desc =>
+      'Hoog gebouwde, vaak fel getekende rifvis met een kleine bek en een stekel op elke wang.';
+
+  @override
+  String get species_group_barracuda_name => 'Barracuda';
+
+  @override
+  String get species_group_barracuda_desc =>
+      'Lange, zilverkleurige roofvis met vooruitstekende onderkaak en grote tanden, alleen of in een school.';
+
+  @override
+  String get species_group_butterflyfish_name => 'Vlindervis';
+
+  @override
+  String get species_group_butterflyfish_desc =>
+      'Kleine, platte, schijfvormige rifvis met een spitse snuit, vaak in paren te zien.';
+
+  @override
+  String get species_group_clownfish_name => 'Anemoonvis';
+
+  @override
+  String get species_group_clownfish_desc =>
+      'Kleine, felgekleurde rifvis met lichte banden die tussen de tentakels van een anemoon leeft.';
+
+  @override
+  String get species_group_frogfish_name => 'Voelsprietvis';
+
+  @override
+  String get species_group_frogfish_desc =>
+      'Bultige, goed gecamoufleerde vis die op zijn vinnen loopt en prooi lokt met een kleine hengel op zijn kop.';
+
+  @override
+  String get species_group_goby_name => 'Grondel';
+
+  @override
+  String get species_group_goby_desc =>
+      'Kleine bodemvis die op zand, koraal of spons rust en bij nadering wegschiet.';
+
+  @override
+  String get species_group_grouper_name => 'Tandbaars';
+
+  @override
+  String get species_group_grouper_desc =>
+      'Stevige vis met grote bek die bij richels en grotten wacht en erg groot kan worden.';
+
+  @override
+  String get species_group_lionfish_name => 'Koraalduivel';
+
+  @override
+  String get species_group_lionfish_desc =>
+      'Gestreepte vis met lange, waaiervormige vinnen en giftige stekels, vaak zwevend bij richels.';
+
+  @override
+  String get species_group_moray_eel_name => 'Murene';
+
+  @override
+  String get species_group_moray_eel_desc =>
+      'Gespierde aal zonder zijvinnen, meestal met de kop uit een gat terwijl de bek open en dicht gaat.';
+
+  @override
+  String get species_group_parrotfish_name => 'Papegaaivis';
+
+  @override
+  String get species_group_parrotfish_desc =>
+      'Kleurrijke rifvis met een snavel die vaak hoorbaar algen van koraal en rots schraapt.';
+
+  @override
+  String get species_group_pufferfish_name => 'Kogelvis';
+
+  @override
+  String get species_group_pufferfish_desc =>
+      'Ronde, traag zwemmende vis met een snavelvormige bek die zich bij gevaar kan opblazen.';
+
+  @override
+  String get species_group_scorpionfish_name => 'Schorpioenvis';
+
+  @override
+  String get species_group_scorpionfish_desc =>
+      'Gevlekte bodemvis met giftige rugstekels die stil ligt en makkelijk over het hoofd wordt gezien.';
+
+  @override
+  String get species_group_seahorse_name => 'Zeepaardje';
+
+  @override
+  String get species_group_seahorse_desc =>
+      'Rechtop zwemmende vis met een paardachtige kop die zich met zijn staart vasthoudt aan gras, koraal of touw.';
+
+  @override
+  String get species_group_triggerfish_name => 'Trekkervis';
+
+  @override
+  String get species_group_triggerfish_desc =>
+      'Hoog gebouwde vis met een kleine, sterke bek en een rugstekel die hij rechtop kan vastzetten; sommige verdedigen hun nest.';
+
+  @override
+  String get species_group_wrasse_name => 'Lipvis';
+
+  @override
+  String get species_group_wrasse_desc =>
+      'Actieve, vaak kleurrijke rifvis die vooral met zijn zijvinnen zwemt; sommige poetsen andere vissen.';
+
+  @override
+  String get species_group_shark_name => 'Haai';
+
+  @override
+  String get species_group_shark_desc =>
+      'Gestroomlijnde vis met een skelet van kraakbeen, vijf of meer kieuwspleten aan elke kant en een krachtige staart.';
+
+  @override
+  String get species_group_ray_name => 'Rog';
+
+  @override
+  String get species_group_ray_desc =>
+      'Platte verwant van de haaien met brede, vleugelachtige vinnen, rustend op de bodem of er vlak boven glijdend.';
+
+  @override
+  String get species_group_stingray_name => 'Pijlstaartrog';
+
+  @override
+  String get species_group_stingray_desc =>
+      'Platte, schijfvormige rog met een zweepachtige staart en giftige stekel, vaak half ingegraven in het zand.';
+
+  @override
+  String get species_group_manta_ray_name => 'Mantarog';
+
+  @override
+  String get species_group_manta_ray_desc =>
+      'Zeer grote rog met spitse vleugels en twee kopvinnen die in open water plankton filtert.';
+
+  @override
+  String get species_group_turtle_name => 'Zeeschildpad';
+
+  @override
+  String get species_group_turtle_desc =>
+      'Luchtademend zeereptiel met een schild en peddelvormige vinnen, vaak etend of rustend op riffen.';
+
+  @override
+  String get species_group_dolphin_name => 'Dolfijn';
+
+  @override
+  String get species_group_dolphin_desc =>
+      'Snel, sociaal zeezoogdier met een snuit of ronde kop dat bovenkomt om te ademen.';
+
+  @override
+  String get species_group_whale_name => 'Walvis';
+
+  @override
+  String get species_group_whale_desc =>
+      'Zeer groot zeezoogdier dat bovenkomt met een zichtbare spuit en soms onder water te horen is.';
+
+  @override
+  String get species_group_seal_or_sea_lion_name => 'Zeehond of zeeleeuw';
+
+  @override
+  String get species_group_seal_or_sea_lion_desc =>
+      'Speels zeezoogdier met vinpoten en snorharen dat onder water jaagt en op de kust rust.';
+
+  @override
+  String get species_group_anemone_name => 'Zeeanemoon';
+
+  @override
+  String get species_group_anemone_desc =>
+      'Zacht, vastzittend dier met een krans van netelende tentakels, vaak een thuis voor visjes of garnalen.';
+
+  @override
+  String get species_group_crab_name => 'Krab';
+
+  @override
+  String get species_group_crab_desc =>
+      'Dier met een hard schild en tien poten, het voorste paar meestal scharen, dat vaak zijwaarts loopt.';
+
+  @override
+  String get species_group_cuttlefish_name => 'Zeekat';
+
+  @override
+  String get species_group_cuttlefish_desc =>
+      'Breed gebouwde verwant van de pijlinktvis met een vinzoom rondom, die in een oogwenk van kleur en patroon wisselt.';
+
+  @override
+  String get species_group_jellyfish_name => 'Kwal';
+
+  @override
+  String get species_group_jellyfish_desc =>
+      'Drijvend, klokvormig dier met slepende tentakels die kunnen steken.';
+
+  @override
+  String get species_group_lobster_name => 'Kreeft';
+
+  @override
+  String get species_group_lobster_desc =>
+      'Langgerekt dier met een hard pantser en lange antennes dat zich overdag in spleten verstopt.';
+
+  @override
+  String get species_group_nudibranch_name => 'Zeenaaktslak';
+
+  @override
+  String get species_group_nudibranch_desc =>
+      'Kleine, vaak felgekleurde zeeslak zonder schelp, met veerachtige kieuwen of vingervormige uitsteeksels op de rug.';
+
+  @override
+  String get species_group_octopus_name => 'Octopus';
+
+  @override
+  String get species_group_octopus_desc =>
+      'Week dier met acht armen vol zuignappen dat in holen leeft en van kleur verandert om zich te verbergen.';
+
+  @override
+  String get species_group_sea_cucumber_name => 'Zeekomkommer';
+
+  @override
+  String get species_group_sea_cucumber_desc =>
+      'Zacht, worstvormig dier dat over de bodem kruipt en eet wat het uit het zand zeeft.';
+
+  @override
+  String get species_group_sea_star_name => 'Zeester';
+
+  @override
+  String get species_group_sea_star_desc =>
+      'Stervormig dier, meestal met vijf armen, dat zich op vele kleine zuigvoetjes voortbeweegt.';
+
+  @override
+  String get species_group_sea_urchin_name => 'Zee-egel';
+
+  @override
+  String get species_group_sea_urchin_desc =>
+      'Rond dier vol beweeglijke stekels dat algen graast en in spleten schuilt.';
+
+  @override
+  String get species_group_shrimp_name => 'Garnaal';
+
+  @override
+  String get species_group_shrimp_desc =>
+      'Klein, langgerekt dier met tien poten en lange antennes, vaak in anemonen of bezig vissen te poetsen.';
+
+  @override
+  String get species_group_squid_name => 'Pijlinktvis';
+
+  @override
+  String get species_group_squid_desc =>
+      'Torpedovormige zwemmer met tien armen en grote ogen, vaak in kleine groepjes zwevend boven het rif.';
+
+  @override
+  String get species_group_hard_coral_name => 'Hard koraal';
+
+  @override
+  String get species_group_hard_coral_desc =>
+      'Koraal met een hard kalkskelet in tak-, plaat-, blok- of hersenvorm dat riffen bouwt.';
+
+  @override
+  String get species_group_soft_coral_name => 'Zacht koraal';
+
+  @override
+  String get species_group_soft_coral_desc =>
+      'Buigzaam koraal zonder hard skelet dat meebeweegt met de stroming, vaak boomvormig of leerachtig.';
+
+  @override
+  String get species_group_kelp_name => 'Kelp';
+
+  @override
+  String get species_group_kelp_desc =>
+      'Groot bruinwier dat in koel water hoge onderwaterbossen vormt.';
+
+  @override
+  String get species_group_seagrass_name => 'Zeegras';
+
+  @override
+  String get species_group_seagrass_desc =>
+      'Bloeiende plant met grasachtige bladeren die op zandbodems weiden vormt en jonge dieren beschutting geeft.';
+
+  @override
+  String get species_group_sea_snake_name => 'Zeeslang';
+
+  @override
+  String get species_group_sea_snake_desc =>
+      'Luchtademende slang met een afgeplatte peddelstaart; de meeste zijn giftig maar bijten zelden duikers.';
+
+  @override
   String get common_action_done => 'Gereed';
 
   @override
@@ -57870,6 +58780,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get media_cache_cardTitle => 'Cachebeheer';
+
+  @override
+  String get media_cache_cardDescription =>
+      'Afbeeldingen geladen vanaf URL\'s, manifestfeeds en Synology-shares. Oude items worden na verloop van tijd vanzelf verwijderd, daarom is hier geen grootte in te stellen.';
 
   @override
   String get media_cache_clearAction => 'Cache wissen';
@@ -59808,6 +60722,16 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String divePlanner_quickPlan_range(int min, int max, String unit) {
+    return '$min tot $max $unit';
+  }
+
+  @override
+  String divePlanner_quickPlan_outOfRange(int min, int max, String unit) {
+    return 'Snel plan accepteert $min tot $max $unit';
+  }
+
+  @override
   String get divePlanner_quickPlan_timeLabel => 'Tijd:';
 
   @override
@@ -59823,7 +60747,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewSemantics(Object depth, int minutes) {
-    return 'Planvoorbeeld: afdaling naar $depth, bodemtijd $minutes minuten inclusief afdaling, opstijging met veiligheidsstop';
+    return 'Planvoorbeeld: afdaling naar $depth, bodemtijd $minutes minuten inclusief afdaling, opstijging en stops berekend';
   }
 
   @override
@@ -59841,7 +60765,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get divePlanner_quickPlan_previewAscent =>
-      'Opstijging met veiligheidsstop';
+      'Opstijging en stops berekend';
 
   @override
   String get divePlanner_quickPlan_create => 'Maken';
@@ -61893,6 +62817,39 @@ class AppLocalizationsNl extends AppLocalizations {
       'De video kon niet worden gedownload om te analyseren';
 
   @override
+  String get media_labels_analyseOriginal => 'Origineel analyseren';
+
+  @override
+  String get media_labels_analyseSmaller => 'Kleinere kopie analyseren';
+
+  @override
+  String get media_labels_stopOriginal => 'Downloaden van origineel stoppen';
+
+  @override
+  String get media_labels_statusOriginalWaiting =>
+      'Wacht op downloaden van origineel';
+
+  @override
+  String get media_labels_originalFailed =>
+      'Het origineel kon niet worden gedownload';
+
+  @override
+  String get media_labels_originalUnreadable =>
+      'Het origineel kon niet worden geanalyseerd';
+
+  @override
+  String get media_labels_originalConfirmTitle => 'Origineel downloaden?';
+
+  @override
+  String media_labels_originalConfirmBody(String size) {
+    return 'Je bent niet verbonden met wifi. Het origineel is $size.';
+  }
+
+  @override
+  String get media_labels_originalConfirmBodyNoSize =>
+      'Je bent niet verbonden met wifi en de grootte van het origineel is niet bekend.';
+
+  @override
   String media_labels_statusFound(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -62976,14 +63933,14 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_mediaCache_memory_subtitle =>
-      'Gedecodeerde afbeeldingen die in het geheugen blijven voor de galerijen en de weergave op volledig scherm. Geldt direct, alleen op dit apparaat.';
+      'Gedecodeerde afbeeldingen die in het geheugen blijven voor de galerijen en de weergave op volledig scherm. Geldt direct, alleen op dit apparaat. Wordt geleegd wanneer de app sluit.';
 
   @override
   String get settings_mediaCache_disk_title => 'Schijfcache voor miniaturen';
 
   @override
   String get settings_mediaCache_disk_subtitle =>
-      'Miniaturen die op dit apparaat worden bewaard. Originelen en gecomprimeerde kopieën tellen niet mee.';
+      'Miniaturen die op dit apparaat worden bewaard. Originelen, gecomprimeerde kopieën en afbeeldingen uit netwerkbronnen zoals Synology tellen niet mee; netwerkafbeeldingen hebben een eigen cache onder Netwerkbronnen.';
 
   @override
   String get settings_mediaCache_disk_empty => 'Cache legen';
@@ -62994,6 +63951,28 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settings_mediaCache_disk_emptyFailed =>
       'De miniaturencache kon niet worden geleegd';
+
+  @override
+  String get settings_mediaCache_disk_partlyEmptied =>
+      'Sommige miniaturen zijn nog in gebruik en konden niet worden verwijderd. Probeer het later opnieuw.';
+
+  @override
+  String settings_mediaCache_inUse(String size) {
+    return 'In gebruik: $size';
+  }
+
+  @override
+  String settings_mediaCache_disk_emptiedFreed(String size) {
+    return 'Miniaturencache geleegd, $size vrijgemaakt';
+  }
+
+  @override
+  String get settings_mediaCache_storageUsage_title =>
+      'Volledig opslaggebruik tonen';
+
+  @override
+  String get settings_mediaCache_storageUsage_subtitle =>
+      'Originelen, gecomprimeerde kopieën, netwerkafbeeldingen en al het andere op dit apparaat';
 
   @override
   String get media_status_transferFailed => 'Uploaden mislukt';
@@ -67793,6 +68772,48 @@ class AppLocalizationsNl extends AppLocalizations {
   String get rules_picker_appendDescription => 'Toevoegen aan beschrijving';
 
   @override
+  String get rules_pickerGroup_lists => 'Lijsten';
+
+  @override
+  String get rules_pickerGroup_diveStats => 'Duik en statistieken';
+
+  @override
+  String get rules_pickerGroup_organization => 'Organisatie';
+
+  @override
+  String get rules_pickerGroup_waterConditions => 'Water en omstandigheden';
+
+  @override
+  String get rules_pickerGroup_weather => 'Weer';
+
+  @override
+  String get rules_pickerGroup_decoComputer => 'Deco en duikcomputer';
+
+  @override
+  String get rules_pickerGroup_rebreather => 'Duikmodus en rebreather';
+
+  @override
+  String get rules_pickerGroup_equipment => 'Uitrusting';
+
+  @override
+  String get rules_pickerGroup_notes => 'Notities';
+
+  @override
+  String get rules_pickerGroup_location => 'Locatie';
+
+  @override
+  String get rules_pickerGroup_site => 'Duikstek';
+
+  @override
+  String get rules_pickerGroup_accessSafety => 'Toegang en veiligheid';
+
+  @override
+  String get rules_pickerGroup_description => 'Beschrijving';
+
+  @override
+  String get rules_picker_noMatch => 'Geen actie gevonden';
+
+  @override
   String get rules_actionEditor_value => 'Waarde';
 
   @override
@@ -69650,6 +70671,76 @@ class AppLocalizationsNl extends AppLocalizations {
       'De demomodus houdt het voorbeeldlogboek gescheiden van je gegevens, dus er kan niets worden geïmporteerd, geëxporteerd, geback-upt of gesynchroniseerd.';
 
   @override
+  String get viewOnly_title => 'Alleen bekijken';
+
+  @override
+  String get viewOnly_page_body =>
+      'Deze browser toont je logboek en kan het niet wijzigen. Wil je hier bewerken, vergeet dit apparaat dan bij Instellingen en verbind het opnieuw.';
+
+  @override
+  String get viewOnly_refused =>
+      'In deze browser kun je alleen bekijken. Er is niets gewijzigd.';
+
+  @override
+  String viewOnly_bar_lastUpdated(String time) {
+    return 'Laatst bijgewerkt: $time';
+  }
+
+  @override
+  String get viewOnly_bar_never => 'Nog niet bijgewerkt';
+
+  @override
+  String get viewOnly_bar_updating => 'Bezig met bijwerken';
+
+  @override
+  String get viewOnly_bar_behind => 'Niet helemaal bijgewerkt';
+
+  @override
+  String get viewOnly_bar_refresh => 'Nu bijwerken';
+
+  @override
+  String get viewOnly_behind_incomplete =>
+      'Sommige wijzigingen van je andere apparaten konden niet worden gelezen en ontbreken misschien in je logboek. De volgende keer wordt het opnieuw geprobeerd.';
+
+  @override
+  String get viewOnly_behind_newer =>
+      'Je logboek is opgeslagen door een nieuwere versie van Submersion. Laad deze pagina opnieuw voor de nieuwste versie.';
+
+  @override
+  String get viewOnly_choice_question => 'Wat mag deze browser?';
+
+  @override
+  String get viewOnly_choice_edit => 'Bekijken en bewerken';
+
+  @override
+  String get viewOnly_choice_editDetail =>
+      'Duiken toevoegen en wijzigen. Ze worden gesynchroniseerd met je andere apparaten.';
+
+  @override
+  String get viewOnly_choice_viewDetail =>
+      'Leest je logboek. Wijzigt het nooit.';
+
+  @override
+  String get viewOnly_useViewOnly => 'Alleen bekijken gebruiken';
+
+  @override
+  String get viewOnly_cannotWrite =>
+      'Deze verbinding kan je bestanden lezen, maar niet wijzigen. Voor alleen bekijken is dat genoeg.';
+
+  @override
+  String get viewOnly_noLogbook =>
+      'Hier staat nog geen logboek, dus er valt niets te bekijken. Er is niets verbonden.';
+
+  @override
+  String viewOnly_moved(String deviceName, String destination) {
+    return '$deviceName heeft deze bibliotheek naar $destination verplaatst, dus nieuwe duiken komen hier mogelijk niet meer aan. Wil je de verplaatsing volgen, vergeet dit apparaat dan bij Instellingen en verbind het met $destination.';
+  }
+
+  @override
+  String get viewOnly_settings_note =>
+      'Eenheden, taal en thema gelden alleen voor deze browser. Alle andere instellingen volgen je logboek.';
+
+  @override
   String get web_unavailable_title => 'Niet beschikbaar in een browser';
 
   @override
@@ -70107,6 +71198,14 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get changeLog_label_visibilityReRate =>
       'Zicht opnieuw beoordeeld op de schaal van de reis';
+
+  @override
+  String get changeLog_label_autoSiteLink =>
+      'Gedownloade duiken aan de dichtstbijzijnde locatie gekoppeld';
+
+  @override
+  String get changeLog_label_undoAutoSiteLink =>
+      'Automatische locatiekoppelingen ongedaan gemaakt';
 
   @override
   String get changeLog_label_updatePlannedDives => 'Geplande duiken bijgewerkt';
@@ -72292,14 +73391,6 @@ class AppLocalizationsNl extends AppLocalizations {
       'Vul in wat al in de fles zit en het doelmengsel. De laatste stap van elke menging is het analyseren van het eindmengsel.';
 
   @override
-  String get info_decoCalculator_summary =>
-      'Een duik op één niveau door het Buhlmann-model ZHL-16C gerekend, met gasgrenzen, stops en weefselbelasting.';
-
-  @override
-  String get info_decoCalculator_howToUse =>
-      'Stel de diepte, de tijd, het gas en de wateromstandigheden in. Gasgrenzen, stops en weefselgrafiek werken bij elke wijziging bij. De tijd telt vanaf het verlaten van het oppervlak, dus de afdaling met de afdaalsnelheid van de planner hoort erbij.';
-
-  @override
   String get info_surfaceIntervalTool_summary =>
       'Of een tweede duik na een oppervlakte-interval binnen de nultijd past, op basis van de weefselbelasting uit de eerste duik.';
 
@@ -73100,6 +74191,11 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String equipment_catalogueReview_corrects(String fields) {
+    return 'Corrigeert: $fields';
+  }
+
+  @override
   String equipment_catalogueReview_adds(String fields) {
     return 'Voegt toe: $fields';
   }
@@ -73220,6 +74316,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String equipment_catalogueBrowser_header(String models, String date) {
     return '$models · catalogus van $date';
   }
+
+  @override
+  String get equipment_catalogueBrowser_closest =>
+      'Geen exacte overeenkomst. Meest gelijkende modellen:';
 
   @override
   String equipment_catalogueBrowser_noMatch(String type) {
@@ -73828,6 +74928,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get equipment_typePicker_anyType => 'Elk type';
+
+  @override
+  String get settings_conflict_field_affiliationNumbers =>
+      'Aansluitingsnummers';
 
   @override
   String get settings_conflict_field_pricesAsOf => 'Prijzen per';
@@ -75636,6 +76740,17 @@ class AppLocalizationsNl extends AppLocalizations {
   String get lakeMap_lakes_title => 'Meren in 3D';
 
   @override
+  String lakeMap_lakes_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count meren',
+      one: '1 meer',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lakeMap_action_home => 'Terug naar het startbeeld';
 
   @override
@@ -75674,6 +76789,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String get lakeMap_error_noPack => 'Geen meergegevens beschikbaar.';
 
   @override
+  String get lakeMap_pack_loading => 'Merengegevens worden geladen…';
+
+  @override
+  String get lakeMap_pack_loadFailed =>
+      'De merengegevens konden niet worden geladen. Controleer de verbinding en probeer het opnieuw.';
+
+  @override
   String get lakeMap_error_unsupported =>
       'Dit apparaat kan de 3D-meerkaart niet weergeven.';
 
@@ -75697,6 +76819,22 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get lakeMap_offline_hint =>
       'Download een meer om het zonder verbinding in 3D te bekijken.';
+
+  @override
+  String get lakeMap_offline_searchHint => 'Zoeken op meer of land';
+
+  @override
+  String get lakeMap_offline_noMatch => 'Geen meer gevonden';
+
+  @override
+  String lakeMap_offline_savedCount(int count) {
+    return '$count offline';
+  }
+
+  @override
+  String lakeMap_offline_unfinishedCount(int count) {
+    return '$count onvoltooid';
+  }
 
   @override
   String lakeMap_offline_saved(String size) {
@@ -75758,6 +76896,23 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get lakeMap_action_sites => 'Naar een duikstek gaan';
+
+  @override
+  String get lakeMap_sources_title => 'Gegevensbronnen';
+
+  @override
+  String get lakeMap_sources_show => 'Toont de gegevensbronnen';
+
+  @override
+  String lakeMap_sources_licence(String licence) {
+    return 'Licentie: $licence';
+  }
+
+  @override
+  String get lakeMap_sources_dataset => 'Dataset';
+
+  @override
+  String get lakeMap_sources_linkFailed => 'De link kon niet worden geopend.';
 
   @override
   String get buddies_list_groupBy_none => 'Geen';
@@ -76128,6 +77283,54 @@ class AppLocalizationsNl extends AppLocalizations {
   String get training_flags_beachPurple_where => 'VS';
 
   @override
+  String get settings_synology_title => 'Synology Photos';
+
+  @override
+  String get settings_synology_subtitle =>
+      'Koppel gedeelde albums van je Synology-NAS aan duiken';
+
+  @override
+  String get settings_synology_description =>
+      'Submersion koppelt de foto\'s en video\'s van gedeelde Synology Photos-albums die tijdens je duiken zijn gemaakt. De foto\'s blijven op je NAS. Een foto die in meerdere albums staat, verschijnt maar één keer.';
+
+  @override
+  String get settings_synology_howToTitle => 'Zo deel je een album';
+
+  @override
+  String get settings_synology_howToSteps =>
+      'Open in Synology Photos het album, kies Delen, zet de deellink aan en kopieer hem. Een wachtwoord is optioneel. Een album met een tagfilter, zoals \"Duiken\", neemt nieuwe foto\'s vanzelf op.';
+
+  @override
+  String get settings_synology_albumsTitle => 'Gedeelde albums';
+
+  @override
+  String get settings_synology_emptyTitle => 'Nog geen gedeeld album';
+
+  @override
+  String get settings_synology_emptySubtitle =>
+      'Voeg een album toe met zijn deellink.';
+
+  @override
+  String get settings_synology_addAlbum => 'Album toevoegen';
+
+  @override
+  String get media_synologyAdd_title => 'Gedeeld album toevoegen';
+
+  @override
+  String get media_synologyAdd_linkLabel => 'Deellink';
+
+  @override
+  String get media_synologyAdd_idle =>
+      'Plak de deellink van het album en lees hem in.';
+
+  @override
+  String get media_synologyAdd_read => 'Inlezen';
+
+  @override
+  String get media_synologyAdd_notAShare =>
+      'Dit is geen deellink van Synology Photos. Kopieer de link van het album via Delen in Synology Photos.';
+
+  @override
   String get diveDay_title => 'Duikdag';
 
   @override
@@ -76347,4 +77550,76 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get voiceActions_upgradePending =>
       'Open Submersion één keer om het bijwerken af te ronden en vraag het dan opnieuw.';
+
+  @override
+  String plannerCanvas_setpointFlag(String setpoint) {
+    return 'SP $setpoint';
+  }
+
+  @override
+  String divePlanner_segmentList_setpointChange(String setpoint) {
+    return 'Setpointwissel naar $setpoint bar';
+  }
+
+  @override
+  String get ccrAscentStages_title => 'Setpoint-wissels bij de opstijging';
+
+  @override
+  String get ccrAscentStages_setpoint => 'Setpoint';
+
+  @override
+  String get ccrAscentStages_depth => 'Diepte';
+
+  @override
+  String get ccrAscentStages_add => 'Wissel toevoegen';
+
+  @override
+  String get ccrAscentStages_remove => 'Wissel verwijderen';
+
+  @override
+  String get ccrAscentStages_duplicateDepth =>
+      'Niet gebruikt: een andere wissel heeft dezelfde diepte';
+
+  @override
+  String ccrAscentStages_item(String setpoint, String depth) {
+    return '$setpoint bar vanaf $depth';
+  }
+
+  @override
+  String get ccrAscentStages_none =>
+      'Geen: de opstijging houdt de setpoints hierboven';
+
+  @override
+  String get ccrAscentStages_offNote =>
+      'Geen setpoint-wissels bij de opstijging van dit plan';
+
+  @override
+  String get ccrAscentStages_info =>
+      'Verhoog het setpoint in stappen bij de opstijging: vanaf elke diepte omhoog houdt de loop dat setpoint tot de volgende wissel het overneemt. Een plan gebruikt deze tenzij het eigen wissels instelt.';
+
+  @override
+  String plannerCanvas_issue_setpointStageAboveReach(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return 'Setpoint $setpoint bar is onbereikbaar op $depth: de loop geeft daar hooguit $bound bar';
+  }
+
+  @override
+  String plannerCanvas_issue_setpointStageBelowDiluent(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return 'Setpoint $setpoint bar ligt onder de $bound bar die het diluent op $depth alleen geeft';
+  }
+
+  @override
+  String get settings_conflict_field_ccrAscentSetpointStages =>
+      'Setpoint-wissels bij de opstijging';
+
+  @override
+  String get settings_conflict_field_ascentSetpointStages =>
+      'Setpoint-wissels bij de opstijging';
 }

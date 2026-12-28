@@ -91,6 +91,9 @@ DiveFilterState? diveFilterForCourseRequirement(CourseRequirement requirement) {
       equipmentUsedOnly: equipmentId != null,
       query: AndNode([
         loggedDive,
+        // The course sums measured seconds. A bottom time alone contributes
+        // nothing, but sub-minute dives still contribute to the total.
+        ConditionNode(FieldPath(['runtime']), QueryOp.isSet, null),
         ConditionNode(
           FieldPath(['diveMode']),
           QueryOp.eq,

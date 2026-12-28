@@ -10,6 +10,8 @@ import 'package:submersion/core/network/proxy/system/system_proxy_resolver.dart'
 import 'package:submersion/core/network/proxy/system_proxy_result.dart';
 import 'package:submersion/core/providers/root_overrides.dart';
 import 'package:submersion/core/services/log_file_service.dart';
+import 'package:submersion/features/media/domain/value_objects/video_version.dart';
+import 'package:submersion/features/media/presentation/providers/video_quality_settings_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/auto_connect_settings_provider.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/clock_sync_providers.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
@@ -21,6 +23,7 @@ import 'package:submersion/features/settings/presentation/providers/network_prox
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/viewer_fullscreen_mode_provider.dart';
 import 'package:submersion/features/species_id/presentation/providers/box_limit_provider.dart';
+import 'package:submersion/features/species_id/presentation/providers/original_scan_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_download_prompt_providers.dart';
 import 'package:submersion/shared/services/incoming_share.dart';
 import 'package:submersion/shared/services/navigation_ready_gate.dart';
@@ -202,6 +205,37 @@ void main() {
     expect(container.read(boxLimitNotifierProvider), 16);
     await container.read(boxLimitNotifierProvider.notifier).setLimit(24);
     expect(prefs.getInt(SettingsKeys.speciesIdBoxLimit), 24);
+  });
+
+  test('backs the original quality defaults with SharedPreferences '
+      '(issue #6158)', () async {
+    SharedPreferences.setMockInitialValues({
+      SettingsKeys.playOriginals: 'always',
+      SettingsKeys.scanVideosAtOriginal: true,
+      'species_id_original_runs': ['r1'],
+    });
+    final prefs = await SharedPreferences.getInstance();
+    final logFileService = LogFileService(
+      logDirectory: p.join(Directory.systemTemp.path, 'submersion-test'),
+    );
+
+    final container = ProviderContainer(
+      overrides: rootProviderOverrides(
+        prefs: prefs,
+        logFileService: logFileService,
+      ).cast(),
+    );
+    addTearDown(container.dispose);
+
+    expect(container.read(playOriginalsProvider), PlayOriginals.always);
+    expect(container.read(scanAtOriginalProvider), isTrue);
+    expect(container.read(originalScanRecordProvider).contains('r1'), isTrue);
+    await container
+        .read(playOriginalsProvider.notifier)
+        .set(PlayOriginals.never);
+    await container.read(scanAtOriginalProvider.notifier).set(false);
+    expect(prefs.getString(SettingsKeys.playOriginals), 'never');
+    expect(prefs.getBool(SettingsKeys.scanVideosAtOriginal), isFalse);
   });
 
   test('backs the viewer fullscreen mode with SharedPreferences', () async {

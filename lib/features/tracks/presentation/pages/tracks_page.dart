@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/router/track_locations.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/gps_log/presentation/providers/gps_log_providers.dart';
 import 'package:submersion/features/gps_log/presentation/providers/gps_track_map_providers.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_providers.dart';
@@ -173,6 +174,7 @@ class _TracksPageState extends ConsumerState<TracksPage> {
   /// One action rather than two, so the many divers without a console see
   /// no Bluetooth button.
   Widget _importAction() {
+    if (!offersLogbookChanges) return const SizedBox.shrink();
     final l10n = context.l10n;
     if (!ref.watch(deviceCapabilitiesProvider).diveComputerDownload) {
       return IconButton(
@@ -231,7 +233,7 @@ class _TracksPageState extends ConsumerState<TracksPage> {
         selectedKey: selection.selectedId,
         onTap: _select,
         onMatch: _matching ? null : _matchNow,
-        onDelete: _delete,
+        onDelete: offersLogbookChanges ? _delete : null,
       ),
       mapPane: TracksMapPane(controller: _mapController),
       infoCard: TracksInfoCard(onOpen: _open),
@@ -256,7 +258,7 @@ class _TracksPageState extends ConsumerState<TracksPage> {
         selectedKey: null,
         onTap: _open,
         onMatch: _matching ? null : _matchNow,
-        onDelete: _delete,
+        onDelete: offersLogbookChanges ? _delete : null,
       ),
     );
   }

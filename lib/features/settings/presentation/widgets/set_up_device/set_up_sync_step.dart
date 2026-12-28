@@ -5,6 +5,7 @@ import 'package:submersion/core/services/accounts/account_group.dart';
 import 'package:submersion/core/services/sync/crypto/sync_encryption_service.dart';
 import 'package:submersion/core/services/sync/sync_service.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_providers.dart';
 import 'package:submersion/features/settings/presentation/pages/replace_join_page.dart';
 import 'package:submersion/features/settings/presentation/providers/account_group_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/set_up_flow_provider.dart';
@@ -47,6 +48,10 @@ class _SetUpSyncStepState extends ConsumerState<SetUpSyncStep> {
 
   bool get _connected => _connection == SetUpConnect.connected;
   bool _busy = false;
+
+  /// A view-only browser found no logbook here, and names no account for
+  /// sync again (issue #4165).
+  bool _noLogbook = false;
   bool _keepInStep = true;
   SetUpLibraryChoice _choice = SetUpLibraryChoice.combine;
 
@@ -70,7 +75,17 @@ class _SetUpSyncStepState extends ConsumerState<SetUpSyncStep> {
       ref.read(setUpFlowProvider) ??
       currentSyncGroup(await ref.read(accountGroupsProvider.future));
 
+  /// Leaves the account when it holds nothing a view-only browser can show:
+  /// it must not start a library, so there is nothing to stay connected to.
+  Future<void> _leaveWithoutLogbook() async {
+    if (_noLogbook) return;
+    setState(() => _noLogbook = true);
+    await widget.actions.disconnect(ref);
+    if (mounted) setState(() => _connection = null);
+  }
+
   Future<void> _connect() async {
+    if (_noLogbook) setState(() => _noLogbook = false);
     SetUpConnect connection;
     try {
       final account = await _account();
@@ -121,6 +136,8 @@ class _SetUpSyncStepState extends ConsumerState<SetUpSyncStep> {
         refreshSetUpLibrary(ref.invalidate);
       case SetUpFirstSync.failed:
         setState(() => _line = ref.read(syncStateProvider).message);
+      case SetUpFirstSync.noLogbook:
+        await _leaveWithoutLogbook();
     }
   });
 
@@ -255,7 +272,14 @@ class _SetUpSyncStepState extends ConsumerState<SetUpSyncStep> {
         children: [Text(l10n.settings_setUpDevice_sync_inStep(account.label))],
       );
     }
+    final viewOnly = ref.watch(viewOnlyProvider);
+    if (viewOnly && _connected && !_noLogbook) {
+      ref.listen(setUpLibraryProvider, (_, next) {
+        if (next.value is NoLibrary) _leaveWithoutLogbook();
+      });
+    }
     final library = switch (_connection) {
+      _ when _noLogbook => const NoLibrary(0),
       SetUpConnect.failed => const LibraryUnreachable(),
       SetUpConnect.connected => ref.watch(setUpLibraryProvider).value,
       _ => null,
@@ -264,6 +288,7 @@ class _SetUpSyncStepState extends ConsumerState<SetUpSyncStep> {
       l10n,
       account,
       library,
+      viewOnly: viewOnly,
     );
     final message = ref.watch(syncStateProvider.select((s) => s.message));
     return SetUpStepScaffold(
@@ -274,10 +299,13 @@ class _SetUpSyncStepState extends ConsumerState<SetUpSyncStep> {
       primaryLabel: primaryLabel,
       onPrimary: onPrimary,
       busy: _busy,
-      secondary: TextButton(
-        onPressed: _busy ? null : widget.navigation.onNotNow,
-        child: Text(l10n.settings_setUpDevice_notNow),
-      ),
+      // A view-only browser has nothing to go on to without a logbook.
+      secondary: viewOnly
+          ? null
+          : TextButton(
+              onPressed: _busy ? null : widget.navigation.onNotNow,
+              child: Text(l10n.settings_setUpDevice_notNow),
+            ),
       children: [
         ...children,
         if (_busy && message != null) ...[
@@ -304,12 +332,26 @@ class _SetUpSyncStepState extends ConsumerState<SetUpSyncStep> {
   (List<Widget>, String, VoidCallback?) _forLibrary(
     AppLocalizations l10n,
     AccountGroup account,
-    SetUpLibrary? library,
-  ) => switch (library) {
+    SetUpLibrary? library, {
+    required bool viewOnly,
+  }) => switch (library) {
     null => (
       const [Center(child: CircularProgressIndicator())],
       l10n.settings_setUpDevice_next,
       null,
+    ),
+    // View only never starts a library, and never sends anything up: what a
+    // library holds is downloaded, and kept up to date without asking
+    // (issue #4165).
+    NoLibrary() when viewOnly => (
+      [Text(l10n.viewOnly_noLogbook)],
+      l10n.setup_syncPull_incomplete_retry,
+      _checkAgain,
+    ),
+    LibraryFound() when viewOnly => (
+      [Text(setUpFoundSentence(l10n, account.label, library))],
+      l10n.settings_setUpDevice_sync_download,
+      () => _firstSync(realignDiver: true),
     ),
     // The wizard's existing-data path starts a new logbook instead.
     NoLibrary() when widget.navigation.onNoLibrary != null => (

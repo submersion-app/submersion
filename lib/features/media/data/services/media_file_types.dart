@@ -15,10 +15,10 @@ const linkableMediaExtensions = {
   '.png',
   '.webp',
   '.gif',
-  '.mp4',
-  '.mov',
-  '.m4v',
+  ..._linkableVideoExtensions,
 };
+
+const _linkableVideoExtensions = {'.mp4', '.mov', '.m4v'};
 
 /// Upper bound on the files one folder scan returns, to bound memory and the
 /// metadata read that follows.
@@ -28,8 +28,16 @@ const maxScannedMediaFiles = 5000;
 bool isLinkableMediaPath(String path) =>
     linkableMediaExtensions.contains(p.extension(path).toLowerCase());
 
+/// Whether [path] names a photo, not a video, the media importer can link.
+bool isLinkablePhotoPath(String path) =>
+    isLinkableMediaPath(path) &&
+    !_linkableVideoExtensions.contains(p.extension(path).toLowerCase());
+
 /// Recursively lists the photos and videos under [rootPath], sorted, up to
-/// [maxScannedMediaFiles]. A folder that does not exist yields nothing.
+/// [maxScannedMediaFiles]. A folder that does not exist yields nothing, and
+/// one that may not be opened throws a [FileSystemException]. A subfolder that
+/// may not be opened is skipped, such as the Photos library inside a Mac's
+/// Pictures.
 ///
 /// Hidden files and folders are skipped, the way the dive-log folder scan
 /// skips them. Camera cards formatted exFAT and read on macOS carry an
@@ -43,7 +51,13 @@ Future<List<String>> scanFolderForMediaFiles(String rootPath) async {
   final results = <String>[];
   final dir = Directory(rootPath);
   if (!dir.existsSync()) return results;
-  await for (final entity in dir.list(recursive: true, followLinks: false)) {
+  // Opened once by itself, which throws when it may not be. Below, an error's
+  // path cannot tell this folder from one inside it: Windows adds `\*` to it.
+  await dir.list(followLinks: false).isEmpty;
+  final entities = dir
+      .list(recursive: true, followLinks: false)
+      .handleError((Object _) {}, test: (e) => e is FileSystemException);
+  await for (final entity in entities) {
     if (entity is! File || !isLinkableMediaPath(entity.path)) continue;
     final relative = p.split(p.relative(entity.path, from: rootPath));
     if (relative.any((segment) => segment.startsWith('.'))) continue;

@@ -740,6 +740,7 @@ class DiveReimportService {
     if (!await hasCylinderHandSetMarks(db, diveId)) return const [];
     final fileData = _withImportPressureCleanUp(diveData);
     final tanksData = _tanksDataOf(fileData);
+    final reportedTanks = _tanksDataOf(diveData);
     // With the cylinders the diver removed, as [_carryOverTanks] pairs: they
     // decide whether gas tells the cylinders apart.
     final pairing = await pairResyncTanks(
@@ -753,7 +754,11 @@ class DiveReimportService {
       for (var i = 0; i < tanksData.length; i++)
         if (pairing.matched[i] case final row?)
           ...keepCylinderHandSetFields(
-            _fileCylinderValues(tanksData[i]),
+            _fileCylinderValues(
+              tanksData[i],
+              row: row,
+              reported: reportedTanks[i],
+            ),
             row,
             cylinderNumber: pairing.cylinderNumberOf(row),
           ).kept,
@@ -917,7 +922,8 @@ class DiveReimportService {
   /// cylinder the file names, or one a removed cylinder left unnamed may
   /// be, adds nothing. On a dive not yet checked against [sourceId], every
   /// file tank nothing pairs with is taken for one the diver removed and
-  /// recorded, unless the dive has no cylinder at all; the dive counts as
+  /// recorded, unless the dive has no cylinder at all or older imports
+  /// dropped that one ([droppedByOlderImportsKey]); the dive counts as
   /// checked only once no file tank is left that an unplaced cylinder may
   /// be.
   ///
@@ -939,6 +945,7 @@ class DiveReimportService {
     required Iterable<CylinderHandSetChange> replaceCylinders,
   }) async {
     final tanksData = _tanksDataOf(diveData);
+    final reportedTanks = _tanksDataOf(rawDiveData);
     final record = await RemovedCylinders.read(db, diveId);
     final accounted = record.isReconciled(sourceId);
     final pairing = await pairResyncTanks(
@@ -1019,7 +1026,7 @@ class DiveReimportService {
               parsedRoleSource: fileRoleSource,
             );
         final guarded = keepCylinderHandSetFields(
-          _fileCylinderValues(t),
+          _fileCylinderValues(t, row: row, reported: reportedTanks[i]),
           row,
           cylinderNumber: pairing.cylinderNumberOf(row),
           replace: replaceCylinders,
@@ -1085,9 +1092,13 @@ class DiveReimportService {
         // A cylinder the diver removed is left that may be this one.
         idsByIndex.add(null);
         undecided = true;
-      } else if (!accounted && pairing.hasStored) {
+      } else if (!accounted &&
+          pairing.hasStored &&
+          t[droppedByOlderImportsKey] != true) {
         // Nothing records what the diver removed before the record arrived,
         // so the gap is the only sign: take it for a removal, and keep it.
+        // A cylinder older imports dropped was never there to remove, so it
+        // is added below (issue #6188).
         idsByIndex.add(null);
         newlyRemoved.add(
           RemovedCylinder(
@@ -1182,11 +1193,21 @@ class DiveReimportService {
       (diveData['tanks'] as List?)?.cast<Map<String, dynamic>>() ??
       const <Map<String, dynamic>>[];
 
-  /// The values a stored cylinder takes from [tank], the file's: its
+  /// The values stored cylinder [row] takes from [tank], the file's: its
   /// pressures and gas mix, each left as stored where the file has none.
-  static DiveTanksCompanion _fileCylinderValues(Map<String, dynamic> tank) {
-    final startPressure = _asDouble(tank['startPressure']);
-    final endPressure = _asDouble(tank['endPressure']);
+  ///
+  /// [reported] is the same tank as parsed. A pressure it lacks was read from
+  /// the cylinder's readings (issue #6188), so it fills an empty one and
+  /// never replaces one the diver may have typed.
+  static DiveTanksCompanion _fileCylinderValues(
+    Map<String, dynamic> tank, {
+    required DiveTank row,
+    required Map<String, dynamic> reported,
+  }) {
+    double? pressure(String key, double? stored) =>
+        reported[key] == null && stored != null ? null : _asDouble(tank[key]);
+    final startPressure = pressure('startPressure', row.startPressure);
+    final endPressure = pressure('endPressure', row.endPressure);
     final gasMix = tank['gasMix'];
     return DiveTanksCompanion(
       startPressure: Value.absentIfNull(startPressure),

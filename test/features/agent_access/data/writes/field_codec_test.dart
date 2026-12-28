@@ -378,4 +378,32 @@ void main() {
     expect(() => codec.parse(<String>[]), _refused('at least 1'));
     expect(() => codec.parse('calm'), _refused('list'));
   });
+
+  group('referenceList', () {
+    const codec = FieldCodec.referenceList(
+      'dive_types',
+      maxItems: 2,
+      nullable: true,
+    );
+
+    test('keeps the order and compares with a document list', () {
+      final parsed = codec.parse(['wreck', 'deep']);
+      expect(codec.wire(parsed), ['wreck', 'deep']);
+      expect(parsed, codec.canonical(['wreck', 'deep']));
+    });
+
+    test('an empty list is a value of its own, not null', () {
+      final empty = codec.parse(<String>[]);
+      expect(empty, isNotNull);
+      expect(codec.wire(empty), isEmpty);
+      expect(codec.parse(null), isNull);
+    });
+
+    test('refuses a blank, a repeat, too many or no list', () {
+      expect(() => codec.parse(['wreck', ' ']), _refused('dive_types'));
+      expect(() => codec.parse(['wreck', 'wreck']), _refused('more than once'));
+      expect(() => codec.parse(['a', 'b', 'c']), _refused('2'));
+      expect(() => codec.parse('wreck'), _refused('list'));
+    });
+  });
 }

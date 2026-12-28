@@ -391,7 +391,7 @@ void main() {
                 diverId: diver,
                 name: id,
                 agency: 'padi',
-                startDate: t,
+                startDate: const Value(t),
                 createdAt: t,
                 updatedAt: t,
               ),

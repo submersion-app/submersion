@@ -226,7 +226,7 @@ class MapTestSeed {
   }
 
   /// A species named [name].
-  Future<String> species(String name) async {
+  Future<String> species(String name, {bool isGroup = false}) async {
     final id = _id('species');
     await db
         .into(db.species)
@@ -235,6 +235,7 @@ class MapTestSeed {
             id: Value(id),
             commonName: Value(name),
             category: const Value('fish'),
+            isGroup: Value(isGroup),
           ),
         );
     return id;

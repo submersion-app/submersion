@@ -8,9 +8,9 @@ import 'package:submersion/features/equipment/data/repositories/equipment_reposi
 
 import '../../../../helpers/test_database.dart';
 
-/// Retiring a rental and bringing it back (issue #5838): it reads Retired
-/// while it is out of the kit, and is a rental again when reactivated, not
-/// owned gear with its service clocks back on.
+/// Retiring gear the diver does not own and bringing it back (issues #5838,
+/// #3326): it stays Not owned while it is out of the kit, and never comes
+/// back as owned gear with its service clocks on.
 void main() {
   late AppDatabase db;
   late EquipmentRepository repo;
@@ -37,12 +37,12 @@ void main() {
   });
   tearDown(tearDownTestDatabase);
 
-  test('a retired rental reads Retired and leaves the kit', () async {
+  test('a retired rental leaves the kit and stays not owned', () async {
     await repo.retireEquipment('hire');
 
     final item = (await repo.getEquipmentById('hire'))!;
     expect(item.isActive, isFalse);
-    expect(item.effectiveStatus, EquipmentStatus.retired);
+    expect(item.effectiveStatus, EquipmentStatus.rental);
     expect((await repo.getActiveEquipment()).map((e) => e.id), ['own']);
   });
 

@@ -6,6 +6,12 @@ import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
 /// an authored segment; the travel half keeps the authored id itself.
 const rateSplitHoldIdSuffix = '__hold';
 
+/// The authored segment a leg of [expandRateSplitSegments] belongs to, by
+/// [legId]: the one a hold half was split off, or the leg's own.
+String rateSplitSegmentId(String legId) => legId.endsWith(rateSplitHoldIdSuffix)
+    ? legId.substring(0, legId.length - rateSplitHoldIdSuffix.length)
+    : legId;
+
 /// [segments] (already sorted) with every segment flagged
 /// [PlanSegment.splitAtConfiguredRate] -- and carrying an actual depth
 /// change -- expanded into two: travel at the plan's configured

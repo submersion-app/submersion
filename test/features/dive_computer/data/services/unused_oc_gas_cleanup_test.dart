@@ -77,6 +77,7 @@ void main() {
       String? extraRegulatorIds,
       String? tripCylinderId,
       String? passportId,
+      String? fillCardId,
     }) => DiveTank(
       id: 't3',
       diveId: 'd1',
@@ -97,6 +98,7 @@ void main() {
       extraRegulatorIds: extraRegulatorIds,
       tripCylinderId: tripCylinderId,
       passportId: passportId,
+      fillCardId: fillCardId,
     );
 
     test('a row the importer wrote is not edited', () {
@@ -112,6 +114,7 @@ void main() {
       'extra regulators': row(extraRegulatorIds: '["r2"]'),
       'a trip cylinder': row(tripCylinderId: 'c1'),
       'a passport': row(passportId: 'p1'),
+      'a fill card': row(fillCardId: 'c1'),
       'a different mix': row(o2: 32.0),
       'helium': row(he: 10.0),
       'a role the importer never gives it': row(role: 'stage'),

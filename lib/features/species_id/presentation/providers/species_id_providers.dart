@@ -14,6 +14,7 @@ import 'package:submersion/features/media/domain/entities/media_source_type.dart
 import 'package:submersion/features/marine_life/presentation/providers/species_providers.dart';
 import 'package:submersion/features/media/data/streaming/video_playback_plan.dart';
 import 'package:submersion/features/media/presentation/providers/media_bytes_providers.dart';
+import 'package:submersion/features/media/presentation/providers/network_video_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
@@ -54,6 +55,7 @@ import 'package:submersion/features/species_id/domain/services/identification_ru
 import 'package:submersion/features/species_id/domain/services/naming_levels.dart';
 import 'package:submersion/features/species_id/domain/services/vision_engine.dart';
 import 'package:submersion/features/species_id/domain/entities/pack_candidate.dart';
+import 'package:submersion/features/species_id/presentation/providers/original_scan_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/pack_names_providers.dart';
 import 'package:submersion/features/marine_life/presentation/species_display.dart';
 import 'package:submersion/features/species_id/presentation/providers/scan_video_download_providers.dart';
@@ -458,6 +460,10 @@ final Provider<MediaIdentificationService> mediaIdentificationServiceProvider =
         resolveVideo: (item) => ref.read(videoFileReaderProvider(item).future),
         // A scan the diver left carries on from a copy here (issue #5334).
         resolveStoredVideo: (item) => storedVideoFileOf(ref, item),
+        originalScans: ref.watch(originalScanRecordProvider),
+        originalPlayable: hasPlayableOriginal,
+        holdVideo: (item) =>
+            holdNetworkVideo(ref.read(networkVideoCacheProvider), item),
         holds: ref.watch(backgroundHoldsProvider),
         isForeground: appInForeground,
         taggedSpecies: identifications.taggedSpecies,
@@ -525,11 +531,19 @@ final videoFileReaderProvider =
         final resolving = ref.keepAlive();
         try {
           final access = ref.read(videoFileAccessProvider);
-          final playback = await ref.read(videoPlaybackProvider(held).future);
+          // Never waits for an original: the whole queue would wait with it.
+          final playback = await playbackUnlessDownloading(ref, held);
           if (playback is! FilePlayback) return null;
           final path = playback.path;
-          return <T>(Future<T> Function(String path) read) =>
-              access<T>(path: path, bookmarkRef: held.bookmarkRef, read: read);
+          return readerOfVersion(
+            held,
+            path,
+            <T>(Future<T> Function(String path) read) => access<T>(
+              path: path,
+              bookmarkRef: held.bookmarkRef,
+              read: read,
+            ),
+          );
         } finally {
           resolving.close();
         }

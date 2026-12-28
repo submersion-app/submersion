@@ -295,6 +295,7 @@ class ScratchKeeper {
         category: found.category,
         taxonomyClass: found.taxonomyClass,
         description: found.description,
+        isGroup: found.isGroup,
       );
     }
   }

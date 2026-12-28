@@ -235,7 +235,7 @@ GoRoute(
 | `/planning` | planning | PlanningPage |
 | `/planning/dive-planner` | divePlanner | DivePlannerPage |
 | `/planning/dive-planner/:planId` | editPlan | DivePlannerPage |
-| `/planning/deco-calculator` | decoCalculator | DecoCalculatorPage |
+| `/planning/deco-calculator` | (none) | Redirects to `/planning/dive-planner` (the Deco Calculator was removed, issue #6135) |
 | `/planning/gas-calculators` | gasCalculators | GasCalculatorsPage |
 | `/planning/weight-calculator` | weightCalculator | WeightCalculatorPage |
 | `/planning/surface-interval` | surfaceInterval | SurfaceIntervalToolPage |
@@ -276,7 +276,9 @@ GoRoute(
 | `/settings/cloud-sync` | cloudSync | CloudSyncPage |
 | `/settings/storage` | storageSettings | StorageSettingsPage |
 | `/settings/appearance` | appearance | AppearancePage |
-| `/settings/default-metrics` | defaultMetrics | DefaultVisibleMetricsPage |
+| `/settings/chart-presets` | chartPresets | ChartPresetsPage |
+| `/settings/chart-presets/:presetId` | chartPresetEditor | ChartPresetEditorPage (`default` is the Default preset) |
+| `/settings/default-metrics` | (redirect) | to `/settings/chart-presets` |
 | `/settings/themes` | themes | ThemeGalleryPage |
 | `/settings/language` | language | LanguageSettingsPage |
 | `/settings/offline-maps` | offlineMaps | OfflineMapsPage |

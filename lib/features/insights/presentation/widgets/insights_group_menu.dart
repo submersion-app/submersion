@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_search_providers.dart';
 import 'package:submersion/features/insights/presentation/insights_saved_group.dart';
@@ -81,20 +82,22 @@ class InsightsGroupMenu extends ConsumerWidget {
             problem: _problem(context, load, theme),
             onTap: () => _pick(context, ref, load),
           ),
-        const PopupMenuDivider(),
-        PopupMenuItem<VoidCallback>(
-          // Shown even with nothing to save, so a diver with no groups yet
-          // can tell that they exist.
-          enabled:
-              loaded && active == null && insightsFilterQuery(filter) != null,
-          value: () => _save(context, ref),
-          child: Text(l10n.insights_filterBar_saveCurrent),
-        ),
-        if (loads.isNotEmpty)
+        if (offersLogbookChanges) ...[
+          const PopupMenuDivider(),
           PopupMenuItem<VoidCallback>(
-            value: () => context.push('/saved-queries'),
-            child: Text(l10n.insights_filterBar_manageSaved),
+            // Shown even with nothing to save, so a diver with no groups yet
+            // can tell that they exist.
+            enabled:
+                loaded && active == null && insightsFilterQuery(filter) != null,
+            value: () => _save(context, ref),
+            child: Text(l10n.insights_filterBar_saveCurrent),
           ),
+          if (loads.isNotEmpty)
+            PopupMenuItem<VoidCallback>(
+              value: () => context.push('/saved-queries'),
+              child: Text(l10n.insights_filterBar_manageSaved),
+            ),
+        ],
       ],
       child: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 4, 8),

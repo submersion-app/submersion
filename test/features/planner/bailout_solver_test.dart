@@ -176,6 +176,53 @@ void main() {
     }
   });
 
+  test(
+    'a loop row ending on the switch depth reads as the main table does',
+    () {
+      // #6021 review: up to exactly the 10 m switch on 1.3 bar, then deeper
+      // again, so the worst case falls after that leg.
+      PlanSegment travel(String id, double from, double to, int order) =>
+          PlanSegment.travel(
+            id: id,
+            fromDepth: from,
+            targetDepth: to,
+            tankId: 'dil',
+            gasMix: _diluent,
+            order: order,
+            ratePerMinute: 9.0,
+          );
+      final plan = _plan().copyWith(
+        setpointLow: 0.7,
+        setpointHigh: 1.3,
+        setpointSwitchDepth: 10,
+        segments: [
+          travel('down', 0, 40, 0),
+          travel('up', 40, 10, 1),
+          travel('again', 10, 60, 2),
+          PlanSegment.hold(
+            id: 'bottom',
+            depth: 60,
+            durationMinutes: 25,
+            tankId: 'dil',
+            gasMix: _diluent,
+            order: 3,
+          ),
+        ],
+      );
+      final rows = solver.solve(plan)!.ccrRows;
+      expect(rows.map((r) => (r.depthMeters, r.ppO2)), [
+        (40.0, 1.3),
+        (10.0, 1.3),
+        (60.0, 1.3),
+        (60.0, 1.3),
+      ]);
+      expect(
+        rows.map((r) => r.ppO2),
+        const PlanEngine().compute(plan).schedule.take(4).map((r) => r.ppO2),
+      );
+    },
+  );
+
   test('worst case sits at (or near) the end of the bottom phase', () {
     final outcome = solver.solve(_plan())!;
     final lastPoint = outcome.points.last;

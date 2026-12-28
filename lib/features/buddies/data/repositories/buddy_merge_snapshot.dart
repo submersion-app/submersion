@@ -1,5 +1,6 @@
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/buddies/data/repositories/buddy_affiliation_merge.dart';
+import 'package:submersion/features/buddies/data/repositories/buddy_merge_course_instructors.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart'
     as domain;
 import 'package:submersion/features/media/data/repositories/media_people_buddy_merge.dart';
@@ -72,6 +73,7 @@ class BuddyMergeSnapshot {
     this.placeOriginalBuddyIds = const {},
     this.sellerOriginals = const {},
     this.affiliations = const BuddyAffiliationMergeSnapshot(),
+    this.courseInstructors = const CourseInstructorMergeSnapshot(),
   });
 
   /// Document id -> the buddy it was filed under before the merge
@@ -91,6 +93,10 @@ class BuddyMergeSnapshot {
   /// The duplicates' group memberships and tag links moved to the survivor
   /// (issue #5814).
   final BuddyAffiliationMergeSnapshot affiliations;
+
+  /// The duplicates' course instructor links moved to the survivor (issue
+  /// #5728).
+  final CourseInstructorMergeSnapshot courseInstructors;
 }
 
 /// Result from a buddy merge operation.

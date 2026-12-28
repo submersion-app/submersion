@@ -89,6 +89,72 @@ void main() {
     },
   );
 
+  test('gear not owned is dated once it is bought (#3326)', () async {
+    final now = DateTime.now();
+    final today =
+        '${now.year.toString().padLeft(4, '0')}-'
+        '${now.month.toString().padLeft(2, '0')}-'
+        '${now.day.toString().padLeft(2, '0')}';
+    Future<String> rental(String name, {String? purchased}) => created({
+      'name': name,
+      'type': 'bcd',
+      'status': 'rental',
+      'purchase_date': ?purchased,
+    });
+
+    final undated = await rental('Zeagle');
+    expect((await doc(undated))['is_active'], isTrue);
+    await h.apply(
+      await h.preview([
+        updateOp('equipment', undated, {'status': 'active'}),
+      ]),
+    );
+    expect((await doc(undated))['purchase_date'], today);
+    expect((await doc(undated))['is_active'], isTrue);
+
+    final dated = await rental('Aqualung', purchased: '2025-02-03');
+    await h.apply(
+      await h.preview([
+        updateOp('equipment', dated, {'status': 'spare'}),
+      ]),
+    );
+    expect((await doc(dated))['purchase_date'], '2025-02-03');
+
+    // Not one that says the diver has it.
+    for (final status in ['wanted', 'sold']) {
+      final other = await rental('Other $status');
+      await h.apply(
+        await h.preview([
+          updateOp('equipment', other, {'status': status}),
+        ]),
+      );
+      expect((await doc(other))['purchase_date'], isNull, reason: status);
+    }
+  });
+
+  // Retiring such gear turns its switch off, which only the diver does, and
+  // a plan must not name a status that would not be stored.
+  test('gear not owned is not retired by a write (#3326)', () async {
+    final id = await created({
+      'name': 'Club wing',
+      'type': 'wing',
+      'status': 'rental',
+    });
+
+    final plan = await h.preview([
+      updateOp('equipment', id, {'status': 'retired'}),
+    ]);
+
+    final block = plan.items.single.block!;
+    expect(block.reason, BlockReason.invalidValue);
+    expect(block.detail, contains('Keep with my gear'));
+    // Other writes to it still go through.
+    await h.run([
+      updateOp('equipment', id, {'notes': 'Returned'}),
+    ]);
+    expect((await doc(id))['status'], 'rental');
+  });
+
   test('a new item lists the currency it starts in', () async {
     final plan = await h.preview([
       createOp('equipment', {'name': 'Fins', 'type': 'fins'}),

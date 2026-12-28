@@ -29,6 +29,7 @@ void main() {
     int dives = 1,
     List<MapSpeciesCount> top = const [],
     int? speciesCount,
+    int groupCount = 0,
     String? name,
   }) => MapSightingSite(
     siteId: id,
@@ -38,6 +39,7 @@ void main() {
     dives: dives,
     top: top,
     speciesCount: speciesCount ?? top.length,
+    groupCount: groupCount,
   );
 
   final sighted = [
@@ -209,6 +211,31 @@ void main() {
     expect(find.text('and 3 more'), findsOneWidget);
     expect(find.text('View dives'), findsOneWidget);
     expect(find.text('Open site'), findsOneWidget);
+  });
+
+  testWidgets('the rest on the card includes the groups not listed', (
+    tester,
+  ) async {
+    final container = await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data([
+        site(
+          'a',
+          saltPier,
+          sightings: 9,
+          speciesCount: 5,
+          groupCount: 2,
+          top: [for (var i = 0; i < 5; i++) species('s$i', 'Fish $i', 1)],
+        ),
+      ]),
+      center: saltPier,
+      zoom: 10,
+    );
+    container.read(selectedMapItemProvider.notifier).state =
+        const InsightsMapSelection(kSightingsLayerId, 'a');
+    await settleMap(tester);
+    expect(find.text('and 2 more'), findsOneWidget);
   });
 
   testWidgets('with one species the card says how many dives saw it', (

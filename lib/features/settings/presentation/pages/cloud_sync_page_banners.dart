@@ -232,7 +232,8 @@ mixin _SyncBanners on ConsumerState<CloudSyncPage> {
   /// Advisory banner shown to a straggler still pointed at a backend another
   /// device moved away from. Informational and dismissible: the diver follows
   /// the move with Change on the Using row (a one-tap switch is not offered
-  /// because some destinations, e.g. S3, need signing in first).
+  /// because some destinations, e.g. S3, need signing in first). A view-only
+  /// browser has no Change: it follows by being connected again.
   Widget _buildMovedBanner(
     BuildContext context,
     WidgetRef ref,
@@ -257,10 +258,15 @@ mixin _SyncBanners on ConsumerState<CloudSyncPage> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      context.l10n.settings_cloudSync_moved_banner(
-                        marker.displayName,
-                        marker.toProviderDisplay,
-                      ),
+                      offersLogbookChanges
+                          ? context.l10n.settings_cloudSync_moved_banner(
+                              marker.displayName,
+                              marker.toProviderDisplay,
+                            )
+                          : context.l10n.viewOnly_moved(
+                              marker.displayName,
+                              marker.toProviderDisplay,
+                            ),
                       // Same secondaryContainer pairing as the peer-update
                       // banner above; kept in step so the two read alike.
                       style: theme.textTheme.bodyMedium?.copyWith(

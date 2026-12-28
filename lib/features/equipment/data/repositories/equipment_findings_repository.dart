@@ -5,6 +5,7 @@ import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
+import 'package:submersion/core/view_only/trusted_writes.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_finding.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_observation.dart';
 
@@ -133,7 +134,7 @@ class EquipmentFindingsRepository {
     Set<ConditionRuleId> keepIfNotEmitted = const {},
     bool recordMarker = true,
     required DateTime now,
-  }) async {
+  }) => trustedWrites(TrustedWriter.computedResult, () async {
     final nowMs = now.millisecondsSinceEpoch;
     // Only `equipment_findings` syncs; the review marker is device-local.
     // A review that writes and deletes nothing has changed nothing a peer
@@ -305,7 +306,7 @@ class EquipmentFindingsRepository {
       }
     });
     if (syncedRowsChanged) SyncEventBus.notifyLocalChange();
-  }
+  });
 
   Future<void> setDismissed({
     required String findingId,

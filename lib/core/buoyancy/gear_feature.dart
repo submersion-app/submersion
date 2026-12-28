@@ -359,6 +359,8 @@ class GearFeature extends Equatable {
     // it: a roller in a dive's gear list must not add the fallthrough's
     // 0.5 kg. A catch bag that does go down can still be given a weight.
     EquipmentType.bag => 0.0,
+    // A fill card (#6093) never goes in the water.
+    EquipmentType.fillCard => 0.0,
     _ => 0.5,
   };
 

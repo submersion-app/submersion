@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/deco/entities/setpoint_stage.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/deco/schedule_policy.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -209,6 +210,27 @@ void main() {
     expect(restored.setpointSwitchDepth, 12.0);
 
     expect(divePlanFromState(state()).setpointSwitchOff, isFalse);
+  });
+
+  test('ascent setpoint stages round-trip through the state (#5923)', () {
+    const stages = [SetpointStage(depthMeters: 6, setpointBar: 1.5)];
+    final plan = divePlanFromState(
+      state().copyWith(ascentSetpointStages: stages),
+    );
+    expect(plan.ascentSetpointStages, stages);
+    expect(stateFromDivePlan(plan).ascentSetpointStages, stages);
+
+    // Back to Default clears the plan's own list, Off keeps an empty one.
+    expect(
+      divePlanFromState(state(), existing: plan).ascentSetpointStages,
+      isNull,
+    );
+    expect(
+      divePlanFromState(
+        state().copyWith(ascentSetpointStages: const []),
+      ).ascentSetpointStages,
+      isEmpty,
+    );
   });
 
   test('null state fields clear stale values from the existing plan', () {

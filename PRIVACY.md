@@ -1,7 +1,7 @@
 # Privacy Policy
 
 **App:** Submersion
-**Last Updated:** 2026-12-22
+**Last Updated:** 2026-12-25
 
 ## Data Collection
 
@@ -169,6 +169,37 @@ If you would rather not contact them, do not open those features. Maps can
 also be used offline by downloading a region in advance, which avoids further
 tile requests for that area.
 
+### Searching for a dive center's details
+
+When you add or edit a dive center, **Search for details** looks it up by name
+on OpenStreetMap Nominatim. Tapping it sends the text in its search box: the
+center's name, with its city and country if you have filled them in, or
+whatever you type there instead. It also sends the language you want place
+names in. Nothing about you or your dives is sent, and nothing is sent while
+you type. OpenStreetMap sees that text and the IP address the request came
+from.
+
+### Filling a dive site from SSI
+
+When you add or edit a dive site, **From SSI** on its Location card asks
+scubago.com, SSI's dive site locator, for one dive site's public page. Each
+time you start a read, with Fill, Enter or Try again, it sends that site's
+number, taken from the link or number you entered, and nothing else: nothing
+about you or your dives, and nothing while you type. scubago.com sees that
+number and the IP address the request came from. If your site has no position
+yet, it takes the one SSI gives, and that position is then sent to
+OpenStreetMap Nominatim for its place names and to Open-Meteo for its
+altitude, as any position you give a site is. From SSI is not in the web app.
+
+### Where place lookups are sent
+
+Before it looks up a place or a dive center, Submersion asks GitHub which
+server to use, at most about once an hour. OpenStreetMap requires that we can
+move the app off its service without an update, and this is how we do it. Like
+the update check, it sends nothing about you or your diving; GitHub sees a
+request from your IP address. If the server ever changes, we will name the
+new one here.
+
 ### Downloading the marine life identification model
 
 On iPhone, iPad and Mac, opening Marine life identification in Settings asks
@@ -233,9 +264,9 @@ connect and control.
 Separately from that, the online features described above send coordinates to
 public map, weather, tide and marine data services in order to answer a
 question you asked. That is a real transfer and we would rather name it than
-hide it behind the word "never". It is limited to coordinates, it carries
-nothing that identifies you, and it happens only when you open the feature
-that needs it.
+hide it behind the word "never". It is limited to coordinates and to the text
+of a dive center search, it carries nothing that identifies you, and it
+happens only when you open the feature that needs it.
 
 ## Device Permissions
 

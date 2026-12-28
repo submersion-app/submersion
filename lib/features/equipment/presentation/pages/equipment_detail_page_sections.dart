@@ -1,5 +1,12 @@
 part of 'equipment_detail_page.dart';
 
+/// From this inner width the header card shows its usage figures beside the
+/// name (issue #6209); narrower, under it.
+const double _headerFiguresBesideMinWidth = 720;
+
+/// The most of the header's width the figures take beside the name.
+const double _headerFiguresMaxShare = 0.6;
+
 /// The gear item page's read sections, each a card that the editing host
 /// frames (issue #4527, phase 3, plan 6).
 extension _EquipmentDetailSections on _EquipmentDetailContent {
@@ -24,337 +31,121 @@ extension _EquipmentDetailSections on _EquipmentDetailContent {
   ) {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
+        padding: const EdgeInsets.all(Spacing.s16),
+        child: LayoutBuilder(
+          builder: (context, constraints) => _buildHeaderContent(
+            context,
+            equipment,
+            isServiceOverdue,
+            headerClock,
+            width: constraints.maxWidth,
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The header card's content at [width]: the usage figures (issue #6209)
+  /// beside the name where there is room, under it where there is not.
+  Widget _buildHeaderContent(
+    BuildContext context,
+    EquipmentItem equipment,
+    bool isServiceOverdue,
+    RollupClock? headerClock, {
+    required double width,
+  }) {
+    final beside = width >= _headerFiguresBesideMinWidth;
+    // An item not yet stored has been on no dive.
+    final figures = _creating
+        ? null
+        : EquipmentHeaderFigures(
+            equipment: equipment,
+            // Worked out from the dives: faded while unlocked, with room
+            // inside the fade for its word, which straddles the top edge.
+            frame: (tiles) => _calculated(
+              Padding(
+                padding: beside
+                    ? const EdgeInsets.symmetric(vertical: Spacing.s8)
+                    : const EdgeInsets.only(top: Spacing.s8),
+                child: tiles,
+              ),
+            ),
+            padding: beside
+                ? const EdgeInsetsDirectional.only(start: Spacing.s24)
+                : const EdgeInsets.only(top: Spacing.s8),
+          );
+    return Column(
+      children: [
+        Row(
           children: [
-            Row(
-              children: [
-                // The chosen cover photo, else the type icon (#3355).
-                EquipmentAvatar(
-                  item: equipment,
-                  radius: 32,
-                  iconSize: 32,
-                  backgroundColor: isServiceOverdue
-                      ? StatusColors.of(context).alert.container
-                      : Theme.of(context).colorScheme.tertiaryContainer,
-                  iconColor: isServiceOverdue
-                      ? StatusColors.of(context).alert.onContainer
-                      : Theme.of(context).colorScheme.onTertiaryContainer,
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+            // The chosen cover photo, else the type icon (#3355).
+            EquipmentAvatar(
+              item: equipment,
+              radius: 32,
+              iconSize: 32,
+              backgroundColor: isServiceOverdue
+                  ? StatusColors.of(context).alert.container
+                  : Theme.of(context).colorScheme.tertiaryContainer,
+              iconColor: isServiceOverdue
+                  ? StatusColors.of(context).alert.onContainer
+                  : Theme.of(context).colorScheme.onTertiaryContainer,
+            ),
+            const SizedBox(width: Spacing.s16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
                     children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              equipment.name,
-                              style: Theme.of(context).textTheme.titleLarge,
-                            ),
-                          ),
-                          RecordCardPencil(
-                            cardTitle: GearItemCardId.header
-                                .localizedDisplayName(context.l10n),
-                          ),
-                        ],
-                      ),
-                      Text(
-                        equipment.type.localizedName(context.l10n),
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      Expanded(
+                        child: Text(
+                          equipment.name,
+                          style: Theme.of(context).textTheme.titleLarge,
                         ),
                       ),
-                      // Why the item is out of the kit (#2025). The purchase
-                      // of wishlist gear is made in the header block's
-                      // editor.
-                      EquipmentHeaderStatus(item: equipment),
-                      // Tags (issue #1942), under the name and type: the
-                      // sitting's while unlocked.
-                      _headerTagChips(),
+                      RecordCardPencil(
+                        cardTitle: GearItemCardId.header.localizedDisplayName(
+                          context.l10n,
+                        ),
+                      ),
                     ],
                   ),
-                ),
-              ],
-            ),
-            if (headerClock case final clock?) ...[
-              const SizedBox(height: 16),
-              // Worked out from the clocks: faded while unlocked.
-              _calculated(
-                _ServiceBanner(clock: clock, subjectId: equipment.id),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDetailsSection(
-    BuildContext context,
-    WidgetRef ref,
-    EquipmentItem equipment,
-    UnitFormatter units,
-  ) {
-    final diveCountAsync = ref.watch(equipmentDiveCountProvider(equipmentId));
-    final tripCountAsync = ref.watch(equipmentTripCountProvider(equipmentId));
-    // The item this one is installed in. A parent id naming nothing (a
-    // parent row that never arrived) resolves to null and shows no row.
-    final parentId = equipment.parentEquipmentId;
-    final host = parentId == null
-        ? null
-        : ref.watch(equipmentItemProvider(parentId)).value;
-    final showsInstallAge = InstalledInRow.showsInstallAge(equipment, host);
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        // One label column for every row of the card (issue #3678).
-        child: DetailRowGroup(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      context.l10n.equipment_detail_detailsTitle,
-                      style: Theme.of(context).textTheme.titleMedium,
+                  Text(
+                    equipment.type.localizedName(context.l10n),
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
-                  RecordCardPencil(
-                    cardTitle: context.l10n.equipment_detail_detailsTitle,
-                  ),
+                  // Why the item is out of the kit (#2025). The purchase
+                  // of wishlist gear is made in the header block's
+                  // editor.
+                  EquipmentHeaderStatus(item: equipment),
+                  // Tags (issue #1942), under the name and type: the
+                  // sitting's while unlocked.
+                  _headerTagChips(),
                 ],
               ),
-              const Divider(),
-              _buildDetailRow(
-                context,
-                context.l10n.equipment_detail_statusLabel,
-                // As the repository counts it, so a legacy row retired by
-                // is_active alone agrees with the Retired on row below.
-                equipment.effectiveStatus.localizedName(context.l10n),
+            ),
+            // A share of the row at most, so a long name keeps its room:
+            // enough for four ordinary figures on one line where the header
+            // is at its narrowest for this.
+            if (beside)
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: width * _headerFiguresMaxShare,
+                ),
+                child: figures,
               ),
-              // When a retired, sold or lost item left (issue #5588).
-              if (equipment.hasEndedOwnership)
-                if (ownershipEndLabel(context.l10n, equipment.effectiveStatus)
-                    case final label?)
-                  if (equipment.ownershipEndDate case final end?)
-                    _buildDetailRow(context, label, units.formatDate(end)),
-              if (host != null)
-                InstalledInRow(part: equipment, host: host, units: units),
-              diveCountAsync.when(
-                data: (count) => _buildCountLinkRow(
-                  context,
-                  label: context.l10n.equipment_detail_divesLabel,
-                  semanticsLabel:
-                      context.l10n.equipment_detail_divesSemanticLabel,
-                  countText: count == 1
-                      ? context.l10n.equipment_detail_divesCountSingular(count)
-                      : context.l10n.equipment_detail_divesCountPlural(count),
-                  count: count,
-                  onTap: () => openDiveList(
-                    context,
-                    ref,
-                    DiveFilterState.itemUse(equipmentId),
-                  ),
-                ),
-                loading: () => _buildDetailRow(
-                  context,
-                  context.l10n.equipment_detail_divesLabel,
-                  '...',
-                ),
-                error: (e, s) => const SizedBox.shrink(),
-              ),
-              EquipmentDiveTimeRow(equipmentId: equipmentId),
-              // A reload, since the count follows the trip filter: every dive
-              // write runs one, and the row keeps its figure meanwhile.
-              tripCountAsync.when(
-                skipLoadingOnReload: true,
-                data: (count) => _buildCountLinkRow(
-                  context,
-                  label: context.l10n.equipment_detail_tripsLabel,
-                  semanticsLabel:
-                      context.l10n.equipment_detail_tripsSemanticLabel,
-                  countText: count == 1
-                      ? context.l10n.equipment_detail_tripsCountSingular(count)
-                      : context.l10n.equipment_detail_tripsCountPlural(count),
-                  count: count,
-                  onTap: () => openTripList(
-                    context,
-                    ref,
-                    TripFilterState(equipmentId: equipmentId),
-                  ),
-                ),
-                loading: () => _buildDetailRow(
-                  context,
-                  context.l10n.equipment_detail_tripsLabel,
-                  '...',
-                ),
-                error: (e, s) => const SizedBox.shrink(),
-              ),
-              // Sharing is chosen in the Details editor; closed, the card
-              // shows what the sitting holds.
-              EquipmentSharingRow(
-                equipment: equipment,
-                shown: this.host.maybeEditController?.session,
-              ),
-              if (equipment.brand != null)
-                _buildDetailRow(
-                  context,
-                  context.l10n.equipment_detail_brandLabel,
-                  equipment.brand!,
-                ),
-              if (equipment.model != null)
-                _buildDetailRow(
-                  context,
-                  context.l10n.equipment_detail_modelLabel,
-                  equipment.model!,
-                ),
-              if (equipment.serialNumber != null)
-                _buildDetailRow(
-                  context,
-                  context.l10n.equipment_detail_serialNumberLabel,
-                  equipment.serialNumber!,
-                  copyable: true,
-                ),
-              // The specification, a regulator set's first-stage values
-              // from its first stage (issue #5807).
-              FirstStagesBuilder(
-                item: equipment,
-                session: _session,
-                builder: (context, stages) => _buildSpecs(
-                  context,
-                  ref,
-                  equipment,
-                  units,
-                  stages: stages,
-                  showsInstallAge: showsInstallAge,
-                ),
-              ),
-              // The item's colour (issue #2326): its own row with a swatch,
-              // only when the stored value is a colour code and the type has
-              // a colour. On a type without one it shows as a custom field
-              // (issue #2520), the way the Details editor keeps it.
-              if (EquipmentAttributeCatalog.hasColor(equipment.type))
-                if (normalizeEquipmentColor(
-                      equipment.attrText(EquipmentAttrKeys.color),
-                    )
-                    case final code?)
-                  _buildColorRow(context, code),
-              // Where the diver moved it on the figure (issue #4493), while
-              // the item still has artwork for that spot.
-              if (figurePositionLabelOf(context.l10n, equipment)
-                  case final shown?)
-                _buildDetailRow(
-                  context,
-                  attributeLabel(
-                    context.l10n,
-                    EquipmentAttrKeys.figurePosition,
-                  ),
-                  shown,
-                ),
-              for (final attr
-                  in keepStrayColorAsCustom(
-                      equipment.type,
-                      equipment.attributes,
-                    ).where((a) => a.isCustom).toList()
-                    ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder)))
-                if (attr.hasValue)
-                  _buildDetailRow(context, attr.key, attr.valueText ?? ''),
-              // A rental (issue #5838) was never bought: purchase values
-              // stored before it became one are kept and not shown.
-              if (!equipment.isRental) ...[
-                if (equipment.purchaseDate != null)
-                  _buildDetailRow(
-                    context,
-                    context.l10n.equipment_detail_purchaseDateLabel,
-                    units.formatDate(equipment.purchaseDate),
-                  ),
-                if (equipment.purchasePrice != null)
-                  _buildDetailRow(
-                    context,
-                    // Wishlist gear (#2025) has a price to pay, not one paid.
-                    equipment.isWanted
-                        ? context.l10n.equipment_edit_expectedPriceLabel
-                        : context.l10n.equipment_detail_purchasePriceLabel,
-                    formatMoney(
-                      equipment.purchasePrice!,
-                      equipment.purchaseCurrency,
-                    ),
-                  ),
-                // Purchase record (issue #1517): the receipt trail, shown with
-                // the date and price rather than among the physical specs.
-                for (final def in EquipmentAttributeCatalog.purchase)
-                  // Who sold it: a buddy or centre to open, or a typed name
-                  // (issue #5140).
-                  if (def.key == EquipmentAttrKeys.retailer)
-                    ?_buildSellerRow(context, ref, equipment)
-                  else if (equipment.attributes.firstWhereOrNull(
-                        (a) => !a.isCustom && a.key == def.key,
-                      )
-                      case final attr? when attr.hasValue)
-                    _buildPurchaseAttributeRow(context, ref, def, attr, units),
-                if (equipment.ownershipDuration != null)
-                  _buildDetailRow(
-                    context,
-                    context.l10n.equipment_detail_ownedForLabel,
-                    equipmentOwnedForText(
-                      context.l10n,
-                      equipment.ownershipDuration!,
-                    ),
-                  ),
-              ],
-            ],
-          ),
+          ],
         ),
-      ),
-    );
-  }
-
-  /// A count that opens the matching list when it is above zero: the Dives
-  /// and Trips rows.
-  Widget _buildCountLinkRow(
-    BuildContext context, {
-    required String label,
-    required String semanticsLabel,
-    required String countText,
-    required int count,
-    required VoidCallback onTap,
-  }) {
-    final theme = Theme.of(context);
-    return Semantics(
-      button: count > 0,
-      label: semanticsLabel,
-      child: InkWell(
-        onTap: count > 0 ? onTap : null,
-        borderRadius: BorderRadius.circular(8),
-        child: DetailRow(
-          label: label,
-          value: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Flexible(
-                child: Text(
-                  countText,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: count > 0 ? theme.colorScheme.primary : null,
-                  ),
-                ),
-              ),
-              if (count > 0) ...[
-                const SizedBox(width: 4),
-                Icon(
-                  Icons.chevron_right,
-                  size: 18,
-                  color: theme.colorScheme.primary,
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
+        if (!beside && figures != null)
+          Align(alignment: AlignmentDirectional.centerStart, child: figures),
+        if (headerClock case final clock?) ...[
+          const SizedBox(height: Spacing.s16),
+          // Worked out from the clocks: faded while unlocked.
+          _calculated(_ServiceBanner(clock: clock, subjectId: equipment.id)),
+        ],
+      ],
     );
   }
 
@@ -534,49 +325,6 @@ extension _EquipmentDetailSections on _EquipmentDetailContent {
       ),
     );
   }
-
-  /// Curated specs in catalog order. The purchase group is held back to the
-  /// purchase block, and the install date to the installed-in row while it
-  /// shows one.
-  ///
-  /// [stages] are the first stages a regulator is assembled from, null
-  /// while they are being read. With any, the first-stage values are
-  /// theirs, in blocks after the item's own.
-  Widget _buildSpecs(
-    BuildContext context,
-    WidgetRef ref,
-    EquipmentItem equipment,
-    UnitFormatter units, {
-    required List<EquipmentItem>? stages,
-    required bool showsInstallAge,
-  }) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      for (final def
-          in EquipmentAttributeCatalog.attributesFor(equipment.type).where(
-            (d) =>
-                d.group == AttributeGroup.spec &&
-                !(showsInstallAge &&
-                    d.key == EquipmentAttrKeys.installedDate) &&
-                !((stages == null || stages.isNotEmpty) &&
-                    kFirstStageSpecKeys.contains(d.key)) &&
-                // A DIN thread only under a DIN connection (#5808).
-                attributeDependencyMet(d, equipment.attrText),
-          ))
-        if (equipment.attributes.firstWhereOrNull(
-              (a) => !a.isCustom && a.key == def.key,
-            )
-            case final attr? when attr.hasValue)
-          _buildSpecRow(context, ref, equipment, def, attr, units),
-      if (stages != null && stages.isNotEmpty)
-        FirstStageSpecsSection(
-          set: equipment,
-          stages: stages,
-          units: units,
-          onMove: () => _moveToFirstStage(context, stages),
-        ),
-    ],
-  );
 
   /// Moves the set's own first-stage values to [stages], once the diver has
   /// settled what to keep where the two differ: starts editing if the page

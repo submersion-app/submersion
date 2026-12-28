@@ -44,4 +44,12 @@ void main() {
   test('no species gives none', () {
     expect(newestSpecies(const []), isEmpty);
   });
+
+  test('a group is not a species added (issue #5692)', () {
+    final entries = [
+      seenEntry('turtle', first: DateTime.utc(2026), isGroup: true),
+      seenEntry('hawksbill', first: DateTime.utc(2025)),
+    ];
+    expect(newestSpecies(entries).map((e) => e.species.id), ['hawksbill']);
+  });
 }

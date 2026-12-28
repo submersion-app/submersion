@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/opening_hours/opening_hours.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 
 void main() {
@@ -48,6 +49,13 @@ void main() {
     });
   });
 
+  // Issue #5660.
+  test('a WhatsApp number copies and compares', () {
+    final center = buildCenter().copyWith(whatsapp: '+62 812');
+    expect(center.copyWith(name: 'x').whatsapp, '+62 812');
+    expect(center, isNot(buildCenter()));
+  });
+
   test('fill hours copy, clear and compare', () {
     final now = DateTime(2026);
     final center = DiveCenter(
@@ -61,6 +69,14 @@ void main() {
     expect(center.copyWith(name: 'x').fillClosesAt, 1020);
     expect(center.copyWith(fillOpensAt: null).fillOpensAt, isNull);
     expect(center.copyWith(fillClosesAt: 1080), isNot(center));
+  });
+
+  test('opening hours copy, clear and compare (#4667)', () {
+    final hours = OpeningHours(alwaysOpen: true);
+    final center = buildCenter().copyWith(openingHours: hours);
+    expect(center.copyWith(name: 'x').openingHours, hours);
+    expect(center.copyWith(openingHours: null).openingHours, isNull);
+    expect(center, isNot(buildCenter()));
   });
 
   group('isPermanentlyClosed (#3379)', () {

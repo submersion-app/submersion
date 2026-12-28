@@ -1,3 +1,4 @@
+import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/existing_row_ids.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
@@ -5,6 +6,7 @@ import 'package:submersion/features/change_log/data/repositories/change_log_repo
 import 'package:submersion/features/change_log/data/services/change_log_operation_undo.dart';
 import 'package:submersion/features/change_log/data/services/change_log_revert_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_log/data/repositories/fill_card_links.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     as domain;
 import 'package:submersion/features/documents/data/repositories/document_repository.dart';
@@ -127,6 +129,12 @@ class DiveBulkDeleteService {
       body: () async {
         for (final dive in missing) {
           await _dives.createDive(dive);
+          await restoreFillCardLinks(
+            db,
+            SyncRepository(database: db),
+            dive.tanks,
+            now: DateTime.now().millisecondsSinceEpoch,
+          );
         }
       },
     );

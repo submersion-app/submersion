@@ -101,10 +101,9 @@ void main() {
       expect(detectionDescription(de, result), isNot(contains('Unknown')));
     });
 
-    test('names a SQLite database this device cannot read in the '
+    test('names a SQLite database that is no known logbook in the '
         "diver's language", () {
-      // The web app leaves a logbook database as ImportFormat.sqlite, whose
-      // name is the English 'SQLite Database'.
+      // The format's own name is the English 'SQLite Database'.
       const result = DetectionResult(
         format: ImportFormat.sqlite,
         confidence: 0.6,

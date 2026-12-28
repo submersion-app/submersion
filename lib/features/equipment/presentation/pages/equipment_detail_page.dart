@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/features/divers/presentation/providers/new_record_diver.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
+import 'package:submersion/features/equipment/presentation/widgets/fill_card_fills_card.dart';
 import 'package:submersion/features/equipment/presentation/widgets/first_stage_move_sheet.dart';
 import 'package:submersion/features/equipment/presentation/widgets/first_stage_specs_section.dart';
 import 'package:submersion/features/equipment/presentation/widgets/first_stages_builder.dart';
@@ -20,6 +21,7 @@ import 'package:submersion/features/equipment/presentation/editing/gear_item_fir
 import 'package:submersion/features/equipment/presentation/editing/gear_item_new_sitting.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_clone_providers.dart';
 import 'package:submersion/features/media/presentation/editing/record_media_sitting.dart';
+import 'package:submersion/shared/widgets/logbook_menu.dart';
 import 'package:submersion/shared/widgets/record_editing/record_creating.dart';
 import 'package:submersion/shared/widgets/record_editing/record_operation_gate.dart';
 import 'package:submersion/features/equipment/presentation/pages/equipment_edit_routes.dart';
@@ -40,8 +42,6 @@ import 'package:submersion/features/cylinder_configs/presentation/widgets/unit_c
 import 'package:submersion/features/cylinder_passports/presentation/widgets/passport_entry_card.dart';
 import 'package:submersion/features/cylinder_passports/presentation/widgets/twin_set_card.dart';
 import 'package:submersion/features/dive_computer/presentation/widgets/dive_computer_section.dart';
-import 'package:submersion/features/dive_log/presentation/navigation/open_dive_list.dart';
-import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/documents/presentation/widgets/documents_section.dart';
@@ -72,7 +72,6 @@ import 'package:submersion/features/equipment/presentation/utils/equipment_attri
 import 'package:submersion/features/equipment/presentation/utils/equipment_color_names.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_ownership_end_label.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
-import 'package:submersion/features/equipment/presentation/utils/equipment_owned_for.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_transfer_gate.dart';
 import 'package:submersion/features/equipment/presentation/utils/service_severity_colors.dart';
 import 'package:submersion/features/equipment/presentation/widgets/gear_manufacturer_card.dart';
@@ -83,8 +82,10 @@ import 'package:submersion/features/equipment/presentation/widgets/condition_tre
 import 'package:submersion/features/equipment/presentation/widgets/equipment_avatar.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_bulk_transfer.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_delete_dialog.dart';
-import 'package:submersion/features/equipment/presentation/widgets/equipment_dive_time_row.dart';
+import 'package:submersion/features/equipment/presentation/widgets/detail_group_columns.dart';
+import 'package:submersion/features/equipment/presentation/widgets/equipment_detail_columns.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_documents_section.dart';
+import 'package:submersion/features/equipment/presentation/widgets/equipment_header_figures.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_header_status.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_history_card.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_location_card.dart';
@@ -103,12 +104,9 @@ import 'package:submersion/features/media/presentation/helpers/document_open_hel
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart';
 import 'package:submersion/features/transmitters/presentation/widgets/transmitter_section.dart';
-import 'package:submersion/features/trips/presentation/navigation/open_trip_list.dart';
-import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/selection/bulk_action.dart';
 import 'package:submersion/shared/widgets/detail_row/detail_row.dart';
-import 'package:submersion/shared/widgets/detail_row/detail_row_group.dart';
 import 'package:submersion/shared/widgets/markdown_notes/markdown_notes_view.dart';
 import 'package:submersion/shared/widgets/master_detail/detail_scroll_retainer.dart';
 import 'package:submersion/shared/widgets/record_editing/add_strip.dart';
@@ -126,6 +124,7 @@ import 'package:submersion/features/equipment/domain/entities/equipment_seller.d
 
 part 'equipment_detail_page_body.dart';
 part 'equipment_detail_page_creating.dart';
+part 'equipment_detail_page_details.dart';
 part 'equipment_detail_page_editing.dart';
 part 'equipment_detail_page_menu.dart';
 part 'equipment_detail_page_sections.dart';
@@ -348,10 +347,10 @@ class _EquipmentDetailContent extends ConsumerWidget {
       }
     }
 
-    // Wishlist gear (#2025) is out of service clocks: a schedule kept from
-    // when it was owned shows nothing until the item is bought again. An
+    // Gear that is not the diver's (#2025, #3326) is out of service clocks: a
+    // schedule it keeps shows nothing until the item is bought. An
     // item not yet created has no clock to show (plan 11).
-    if (!equipment.isWanted && !_creating) {
+    if (equipment.isOwnGear && !_creating) {
       consider(ref.watch(equipmentRollupClockProvider).value?[equipmentId]);
       // The same read as the Service clocks card, so the two never disagree
       // and the clocks are evaluated once (issue #5042).

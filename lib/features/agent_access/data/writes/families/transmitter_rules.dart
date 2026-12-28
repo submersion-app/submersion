@@ -63,7 +63,12 @@ Future<PlanBlock?> transmitterKeyProblem(
     final cylinder = await r.equipment.getEquipmentById(cylinderId);
     if (cylinder != null &&
         (cylinder.type != EquipmentType.tank ||
-            !inKitSoFar(check.soFar, cylinderId, stored: cylinder.isActive))) {
+            !inKitSoFar(
+              check.soFar,
+              cylinderId,
+              stored: cylinder.isActive,
+              storedStatus: cylinder.status.name,
+            ))) {
       return const PlanBlock(
         BlockReason.invalidValue,
         'equipment_id: the cylinder is a tank in the kit, as the picker offers.',

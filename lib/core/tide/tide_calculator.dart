@@ -307,44 +307,6 @@ class TideCalculator {
     return (time: refinedTime, height: refinedHeight);
   }
 
-  /// Create a calculator with only the major 8 constituents.
-  ///
-  /// Useful for quick approximations or when only major constituents
-  /// are available. Provides ~90% accuracy for most locations.
-  factory TideCalculator.majorConstituentsOnly({
-    required Map<String, TideConstituent> allConstituents,
-    double z0 = 0.0,
-  }) {
-    final major = <String, TideConstituent>{};
-    for (final name in majorConstituents) {
-      if (allConstituents.containsKey(name)) {
-        major[name] = allConstituents[name]!;
-      }
-    }
-    return TideCalculator(constituents: major, z0: z0);
-  }
-
-  /// Check if the calculator has enough constituents for reliable predictions.
-  ///
-  /// Returns true if at least the 4 major constituents (M2, S2, K1, O1) are present.
-  bool get hasMinimumConstituents {
-    const required = ['M2', 'S2', 'K1', 'O1'];
-    return required.every((name) => constituents.containsKey(name));
-  }
-
-  /// Get the dominant constituent (typically M2 for most locations).
-  TideConstituent? get dominantConstituent {
-    if (constituents.isEmpty) return null;
-
-    TideConstituent? dominant;
-    for (final constituent in constituents.values) {
-      if (dominant == null || constituent.amplitude > dominant.amplitude) {
-        dominant = constituent;
-      }
-    }
-    return dominant;
-  }
-
   /// Estimate tidal range based on constituent amplitudes.
   ///
   /// Returns approximate spring tide range (when all constituents align).

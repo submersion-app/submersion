@@ -61,6 +61,7 @@ Future<void> _pump(
   Future<List<Species>>? catalog,
   bool expectedFails = false,
   bool settle = true,
+  SiteSpeciesPin pin = _pin,
 }) async {
   await tester.pumpWidget(
     await speciesMapHarness(
@@ -91,7 +92,7 @@ Future<void> _pump(
           ),
         ),
       ],
-      child: SpeciesMapSiteCard(pin: _pin, onClose: () {}),
+      child: SpeciesMapSiteCard(pin: pin, onClose: () {}),
     ),
   );
   if (settle) {
@@ -128,6 +129,31 @@ void main() {
     final wrasse = tester.getTopLeft(find.textContaining('Napoleon Wrasse'));
     expect(shark.dy, wrasse.dy);
     expect(shark.dx, lessThan(wrasse.dx));
+  });
+
+  testWidgets('groups follow the species, and the line names both '
+      '(issue #5692)', (tester) async {
+    await _pump(
+      tester,
+      pin: _pin.copyWith(speciesCount: 1, groupCount: 1),
+      catalog: Future.value([
+        ..._catalog,
+        const Species(
+          id: 'any-ray',
+          commonName: 'Any ray',
+          category: SpeciesCategory.ray,
+          isGroup: true,
+        ),
+      ]),
+      logged: Future.value(const [
+        LoggedSpeciesAtSite(speciesId: 'any-ray', sightingCount: 30),
+        LoggedSpeciesAtSite(speciesId: 'shark', sightingCount: 3),
+      ]),
+    );
+    expect(find.text('1 species, 1 group'), findsOneWidget);
+    final shark = tester.getTopLeft(find.textContaining('Grey Reef Shark'));
+    final group = tester.getTopLeft(find.textContaining('Any ray'));
+    expect(shark.dy < group.dy || shark.dx < group.dx, isTrue);
   });
 
   testWidgets('lists expected species not yet logged, omitting logged ones', (

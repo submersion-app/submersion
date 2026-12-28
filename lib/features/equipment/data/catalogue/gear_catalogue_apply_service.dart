@@ -142,16 +142,14 @@ class GearCatalogueApplyService {
     );
     final stillOffered = {
       for (final row in now.rows)
-        if (row.startTicked && !row.isUpdate) row.fieldName,
+        if (row.isDeclinable) row.fieldName,
     };
     await _write(
       stored.copyWith(
         catalogueAnswers: gearAnswersSeeing(
           stored.catalogueAnswers.withDeclined(pair.record.id, [
             for (final row in pair.offer.rows)
-              if (row.startTicked &&
-                  !row.isUpdate &&
-                  stillOffered.contains(row.fieldName))
+              if (row.isDeclinable && stillOffered.contains(row.fieldName))
                 row.fieldName,
           ]),
           now,

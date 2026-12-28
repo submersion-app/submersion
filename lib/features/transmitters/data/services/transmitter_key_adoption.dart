@@ -77,29 +77,6 @@ bool isUnclaimedKeyFor(Transmitter entry, Transmitter holder) {
       item != target;
 }
 
-/// Saves [entry] over [unclaimed] and, when the download minted the item
-/// [unclaimed] was on, folds that placeholder into [entry]'s, so the diver
-/// sees one transmitter and keeps anything they put on it. An item the diver
-/// made, which the download only matched by its serial number, stays: only
-/// its key moves. Returns the saved key.
-///
-/// A placeholder that still has another key stays, as the fold refuses it.
-/// The fold is best-effort: the key is saved, and an item left over is only
-/// an empty entry the diver can delete.
-Future<Transmitter> adoptTransmitterKey(
-  Transmitter entry,
-  Transmitter unclaimed, {
-  required TransmitterRepository repository,
-  EquipmentItemFold? itemFold,
-}) async {
-  final saved = await repository.takeOverKey(entry, unclaimed);
-  await foldTakenOverPlaceholder((
-    saved: saved,
-    tookOver: saved.id == unclaimed.id ? unclaimed : null,
-  ), itemFold: itemFold);
-  return saved;
-}
-
 /// The fold that follows a takeover: when the download minted the item the
 /// taken-over key was on, that placeholder folds into the saved key's item,
 /// so the diver sees one transmitter and keeps anything they put on it. An

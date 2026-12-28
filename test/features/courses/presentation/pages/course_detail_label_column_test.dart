@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
+import 'package:submersion/features/courses/domain/entities/course_instructor.dart';
 import 'package:submersion/features/courses/domain/entities/course_progress.dart';
 import 'package:submersion/features/courses/presentation/pages/course_detail_page.dart';
 import 'package:submersion/features/courses/presentation/providers/course_providers.dart';
@@ -75,7 +76,21 @@ void main() {
     final calls = recordClipboardCalls();
     await pumpPage(
       tester,
-      course.copyWith(instructorName: 'Sam Rivera', instructorNumber: '484921'),
+      course.copyWith(
+        instructorName: 'Sam Rivera',
+        instructorNumber: '484921',
+        // As a repository read carries it (issue #5728).
+        instructors: [
+          CourseInstructor(
+            id: 'i1',
+            courseId: course.id,
+            name: 'Sam Rivera',
+            number: '484921',
+            createdAt: DateTime(2026),
+            updatedAt: DateTime(2026),
+          ),
+        ],
+      ),
     );
 
     expect(find.byTooltip('Copy'), findsOneWidget);

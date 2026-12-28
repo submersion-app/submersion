@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/services/storage/cache_location.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/media/data/repositories/manifest_subscription_repository.dart';
@@ -108,12 +109,15 @@ final Provider<GalleryDiskThumbnails> galleryDiskThumbnailsProvider =
 /// [whileLinked] writes it only while the row still points at the photo
 /// library asset [item] did: a Photos check runs after its copy was served,
 /// and the row may have been relinked since (issue #5332).
+///
+/// A view-only browser writes nothing down (issue #4165).
 Future<void> _writeOrphanVerdict(
   Ref ref,
   MediaItem item,
   VerifyResult verdict, {
   bool whileLinked = false,
 }) async {
+  if (!offersLogbookChanges) return;
   final desired = orphanFlagForVerdict(
     currentlyOrphaned: item.isOrphaned,
     verdict: verdict,
@@ -434,6 +438,33 @@ final manifestSubscriptionRepositoryProvider =
 /// pipeline (resolve, then insert already linked) and the dive matcher that
 /// decides which new entries earn a row.
 final subscriptionPollerProvider = Provider<SubscriptionPoller>((ref) {
+  // Built per merge, so it reads the providers as they are then.
+  ManifestDuplicateMerger merger() => ManifestDuplicateMerger(
+    // Inside each pair's transaction: a held delete, as a dive's sitting
+    // uses, since a final one waits for a running species analysis that
+    // writes outside the transaction. Drained once the merges commit.
+    unlink: (ids) async {
+      final unlink = ref.read(mediaUnlinkServiceProvider);
+      await (unlink.deleteMediaHeld ?? unlink.deleteMedia)(ids);
+      await ref.read(gearPhotoRepositoryProvider).clearCoversNaming(ids);
+    },
+    afterCommit: () async =>
+        ref.read(mediaUnlinkServiceProvider).drainDeletes?.call(),
+    // A dismissal carried over takes the app's tag as Species to review
+    // does, and the twin's crops named now sync (issue #4876).
+    rejectAppTag: (mediaId, speciesId) => ref
+        .read(speciesTaggingServiceProvider)
+        .rejectTag(mediaId: mediaId, speciesId: speciesId),
+    // A confirmed tag on the twin's dive links its sighting, as tagging
+    // by hand does.
+    sightingFor: (diveId, speciesId, newId) => ref
+        .read(speciesTaggingServiceProvider)
+        .sightingIdFor(diveId, speciesId, newId: newId),
+    speciesCovers: ref.read(speciesCoverRepositoryProvider),
+    gearPhotos: ref.read(gearPhotoRepositoryProvider),
+    promoteCrops: (mediaId, ids) =>
+        ref.read(identificationCropStoreProvider).promote(mediaId, ids),
+  );
   return SubscriptionPoller(
     subscriptions: ref.watch(manifestSubscriptionRepositoryProvider),
     mediaRepo: ref.watch(mediaRepositoryProvider),
@@ -448,32 +479,10 @@ final subscriptionPollerProvider = Provider<SubscriptionPoller>((ref) {
     activeDiverId: () => ref.read(currentDiverIdProvider),
     // Rows earlier polls duplicated are merged by the device that polls,
     // removed as Unlink removes them (issue #5404).
-    mergeDuplicates: (pairs) => ManifestDuplicateMerger(
-      // Inside each pair's transaction: a held delete, as a dive's sitting
-      // uses, since a final one waits for a running species analysis that
-      // writes outside the transaction. Drained once the merges commit.
-      unlink: (ids) async {
-        final unlink = ref.read(mediaUnlinkServiceProvider);
-        await (unlink.deleteMediaHeld ?? unlink.deleteMedia)(ids);
-        await ref.read(gearPhotoRepositoryProvider).clearCoversNaming(ids);
-      },
-      afterCommit: () async =>
-          ref.read(mediaUnlinkServiceProvider).drainDeletes?.call(),
-      // A dismissal carried over takes the app's tag as Species to review
-      // does, and the twin's crops named now sync (issue #4876).
-      rejectAppTag: (mediaId, speciesId) => ref
-          .read(speciesTaggingServiceProvider)
-          .rejectTag(mediaId: mediaId, speciesId: speciesId),
-      // A confirmed tag on the twin's dive links its sighting, as tagging
-      // by hand does.
-      sightingFor: (diveId, speciesId, newId) => ref
-          .read(speciesTaggingServiceProvider)
-          .sightingIdFor(diveId, speciesId, newId: newId),
-      speciesCovers: ref.read(speciesCoverRepositoryProvider),
-      gearPhotos: ref.read(gearPhotoRepositoryProvider),
-      promoteCrops: (mediaId, ids) =>
-          ref.read(identificationCropStoreProvider).promote(mediaId, ids),
-    ).merge(pairs),
+    mergeDuplicates: (pairs) => merger().merge(pairs),
+    // Copies of one photo that two albums of a Synology NAS hold, merged
+    // the same way (issue #5983).
+    mergeAcrossAlbums: (pairs) => merger().mergeAcrossAlbums(pairs),
   );
 });
 

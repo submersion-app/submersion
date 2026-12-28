@@ -1530,6 +1530,7 @@ class UniversalAdapter implements ImportSourceAdapter, LocalizedImportTitle {
               for (final outcome in diverOutcomes)
                 if (outcome.isActive) ...outcome.diveIds,
             ],
+      fromDeviceDownload: notifierState.isGarminDownload,
       importedSiteIds: diverOutcomes.isEmpty
           ? result.siteIds
           : [

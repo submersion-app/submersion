@@ -177,6 +177,16 @@ void main() {
       expect(ops.single['label'], 'record_edit:species:n1:description,header');
     });
 
+    test('creates a group as a group', () async {
+      final created = await service.create(
+        species: fresh().copyWith(isGroup: true),
+        changedCardIds: const ['header'],
+      );
+
+      expect(created.isGroup, isTrue);
+      expect((await species.getSpeciesById('n1'))?.isGroup, isTrue);
+    });
+
     test('held writes run after the row, in the same entry', () async {
       Species? seen;
       await service.create(

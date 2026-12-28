@@ -220,6 +220,19 @@ List<ComingDueItem> comingDueItems({
   return unique.length <= max ? unique : unique.sublist(0, max);
 }
 
+/// How many of the newest dives the runtime and depth bars show.
+const int homeRecentDiveCount = 12;
+
+/// How many days the last dive tile's strip covers.
+const int homeRecentDayCount = 30;
+
+/// Dives on each of the [homeRecentDayCount] days ending with [now]'s,
+/// oldest first, from [counts] by local midnight.
+List<int> homeRecentDays(Map<DateTime, int> counts, DateTime now) => [
+  for (var back = homeRecentDayCount - 1; back >= 0; back--)
+    counts[DateTime(now.year, now.month, now.day - back)] ?? 0,
+];
+
 double? averageOf(List<double> values) =>
     values.isEmpty ? null : values.reduce((a, b) => a + b) / values.length;
 
@@ -232,8 +245,17 @@ class HomeKeyNumbers {
   final int? divesThisYear;
   final int? timeThisYearSeconds;
 
-  /// Dives per month, the last twelve months, for the dives tile's line.
+  /// Dives per month, the last twelve months, for the dives tile's bars.
   final List<double> monthlySeries;
+
+  /// The newest dives' measured runtimes in seconds and maximum depths in
+  /// metres, oldest first, for the time and depth tiles' bars.
+  final List<double> runtimeSeries;
+  final List<double> depthSeries;
+
+  /// Dives per day over the last [homeRecentDayCount] days, oldest first,
+  /// for the last dive tile's strip. Empty when they could not be read.
+  final List<int> recentDays;
 
   final int? daysSinceLastDive;
   final String? lastDiveId;
@@ -275,6 +297,9 @@ class HomeKeyNumbers {
     this.divesThisYear,
     this.timeThisYearSeconds,
     this.monthlySeries = const [],
+    this.runtimeSeries = const [],
+    this.depthSeries = const [],
+    this.recentDays = const [],
     this.daysSinceLastDive,
     this.lastDiveId,
     this.lastDiveTitle,
@@ -297,6 +322,26 @@ class HomeKeyNumbers {
     this.species,
     this.newSpeciesThisYear,
   });
+
+  /// The share (0 to 1) of every species seen that was new this year, or
+  /// null when either count is missing.
+  double? get newSpeciesShare {
+    final all = species;
+    final fresh = newSpeciesThisYear;
+    if (all == null || all <= 0 || fresh == null) return null;
+    return (fresh / all).clamp(0.0, 1.0);
+  }
+
+  /// How far today is (0 to 1) from the last dive to the next trip's first
+  /// day, or null without both.
+  double? get tripProgress {
+    final since = daysSinceLastDive;
+    final trip = nextTrip;
+    if (since == null || trip == null) return null;
+    final behind = since < 0 ? 0 : since;
+    final span = behind + trip.daysUntilStart;
+    return span == 0 ? 1 : behind / span;
+  }
 
   bool has(HomeKeyNumber tile) => switch (tile) {
     HomeKeyNumber.dives || HomeKeyNumber.timeUnder => true,

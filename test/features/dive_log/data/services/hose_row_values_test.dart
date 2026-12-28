@@ -15,6 +15,8 @@ void main() {
     presetName: Value('hp100'),
     surfaceBreathingDuration: Value(300),
     tripCylinderId: Value('slot'),
+    fillCardId: Value('card'),
+    fillCardFills: Value(2),
     passportId: Value('pass'),
     twinPassportId: Value('twin'),
     equipmentId: Value('gear'),
@@ -32,6 +34,8 @@ void main() {
     expect(c.presetName, const Value<String?>(null));
     expect(c.surfaceBreathingDuration, const Value<int?>(null));
     expect(c.tripCylinderId, const Value<String?>(null));
+    expect(c.fillCardId, const Value<String?>(null));
+    expect(c.fillCardFills, const Value<int?>(null));
     expect(c.passportId, const Value<String?>(null));
     expect(c.twinPassportId, const Value<String?>(null));
     expect(c.equipmentId, const Value<String?>(null));

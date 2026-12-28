@@ -125,7 +125,15 @@ class _EquipmentSetMembersEditorState
           error: (error, _) => Center(
             child: Text(l10n.equipment_setEdit_errorMessage('$error')),
           ),
-          data: (equipment) => _buildList(context, equipment, ticked),
+          data: (equipment) => _buildList(context, [
+            for (final item in equipment)
+              // A fill card (issue #6093) is not worn on a dive. One that is
+              // a member, retyped since, is listed so it can come off.
+              if (!item.isFillCard ||
+                  ticked.contains(item.id) ||
+                  _touchedIds.contains(item.id))
+                item,
+          ], ticked),
         );
   }
 

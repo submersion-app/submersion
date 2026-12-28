@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:submersion/core/constants/feature_flags.dart';
+import 'package:submersion/features/media/presentation/providers/video_quality_settings_providers.dart';
 import 'package:submersion/features/media_store/presentation/pages/photos_videos_page.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
@@ -22,6 +23,7 @@ import 'package:submersion/features/species_id/presentation/providers/linux_ffmp
 import 'package:submersion/features/species_id/presentation/providers/species_download_prompt_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_pack_controller.dart';
+import 'package:submersion/features/species_id/presentation/widgets/scan_quality_section.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../helpers/mock_providers.dart';
@@ -134,6 +136,26 @@ void main() {
     }
     return controller;
   }
+
+  // Issue #6158.
+  testWidgets('offers which version of a server video to scan, only where '
+      'videos are scanned', (tester) async {
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    for (final (platform, offered) in [
+      (TargetPlatform.macOS, findsOneWidget),
+      (TargetPlatform.linux, findsNothing),
+    ]) {
+      debugDefaultTargetPlatformOverride = platform;
+      await pump(
+        tester,
+        const PackNotInstalled(bytes: 660000000, resumable: false),
+        extra: [serverVideosHereProvider.overrideWith((ref) async => true)],
+      );
+      expect(find.byType(ScanQualitySection), offered);
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+    debugDefaultTargetPlatformOverride = null;
+  });
 
   testWidgets('on Linux the page speaks of photos only', (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.linux;

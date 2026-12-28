@@ -20,7 +20,12 @@ class SpeciesCategoryChips extends StatelessWidget {
   /// [selected]: that one stays, so it can be cleared.
   final Map<SpeciesCategory, int>? counts;
 
-  /// How many species All would show; drawn only with [counts].
+  /// Categories drawn with no number although [counts] has none: they hold
+  /// groups of animals and no species (issue #5692).
+  final Set<SpeciesCategory> uncounted;
+
+  /// How many species All would show; drawn only with [counts], and left
+  /// out when null.
   final int? allCount;
 
   /// A chip of the caller's own, after the categories.
@@ -31,6 +36,7 @@ class SpeciesCategoryChips extends StatelessWidget {
     required this.selected,
     required this.onSelected,
     this.counts,
+    this.uncounted = const {},
     this.allCount,
     this.trailing,
   });
@@ -44,6 +50,7 @@ class SpeciesCategoryChips extends StatelessWidget {
       for (final category in SpeciesCategory.values)
         if (counts == null ||
             (counts[category] ?? 0) > 0 ||
+            uncounted.contains(category) ||
             category == selected)
           category,
     ];
@@ -57,7 +64,9 @@ class SpeciesCategoryChips extends StatelessWidget {
         children: [
           FilterChip(
             label: Text(
-              counts == null ? allLabel : '$allLabel ${allCount ?? 0}',
+              counts == null || allCount == null
+                  ? allLabel
+                  : '$allLabel $allCount',
             ),
             selected: selected == null,
             onSelected: (_) => onSelected(null),
@@ -67,7 +76,7 @@ class SpeciesCategoryChips extends StatelessWidget {
               padding: const EdgeInsetsDirectional.only(start: Spacing.s8),
               child: FilterChip(
                 label: Text(
-                  counts == null
+                  counts == null || uncounted.contains(category)
                       ? category.localizedName(l10n)
                       : '${category.localizedName(l10n)} '
                             '${counts[category] ?? 0}',
