@@ -30,8 +30,18 @@ abstract class TerrainTileSource {
   /// view which stopped drawing draws again.
   void Function()? onChanged;
 
-  /// Told where the camera looks on the water, in every frame it moved.
-  void lookAt({required double latitude, required double longitude}) {}
+  /// Whether tiles finer than [id] would show more than [id] does. A tile
+  /// this is false for is never split, however close the camera: a terrain
+  /// cut from grids has no more to show below the size of their cells.
+  bool finerThan(TileId id) => true;
+
+  /// Told where the camera looks on the water and how far it is from that
+  /// point ([rangeMeters]), in every frame it moved.
+  void lookAt({
+    required double latitude,
+    required double longitude,
+    required double rangeMeters,
+  }) {}
 
   /// Ends whatever the source has under way. Nothing is asked of it
   /// afterwards.

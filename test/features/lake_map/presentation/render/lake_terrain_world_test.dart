@@ -48,11 +48,13 @@ void main() {
     );
     expect(tiles.roots, isNotEmpty);
     expect(tiles.takeChanged(), isEmpty);
+    // An archive holds what its zoom range says: every tile may be split.
+    expect(tiles.finerThan(const TileId(12, 1, 2)), isTrue);
     var woken = 0;
     tiles
       ..onChanged = (() => woken++)
       // An archive has nothing to follow.
-      ..lookAt(longitude: b.west, latitude: b.south)
+      ..lookAt(longitude: b.west, latitude: b.south, rangeMeters: 100)
       ..close();
     expect(woken, 0);
     expect(tiles.takeChanged(), isEmpty);

@@ -349,4 +349,28 @@ void main() {
       throwsArgumentError,
     );
   });
+
+  test('a tile that would show no more when split is not split', () {
+    final s = selector();
+    final root = s.roots.first;
+    const eye = Vec3(0, 200, 0);
+    final open = s.select(
+      eye: eye,
+      viewportHeight: 1000,
+      fovY: 1.0,
+      stateOf: (_) => TileState.loaded,
+    );
+    expect(open.load.any((t) => t.z > root.z + 1), isTrue);
+    final held = s.select(
+      eye: eye,
+      viewportHeight: 1000,
+      fovY: 1.0,
+      stateOf: (_) => TileState.loaded,
+      refines: (id) => id.z < root.z + 1,
+    );
+    expect(held.load.every((t) => t.z <= root.z + 1), isTrue);
+    expect(held.load.any((t) => t.z == root.z + 1), isTrue);
+    expect(held.render, isNotEmpty);
+    expect(held.render.every((t) => t.z == root.z + 1), isTrue);
+  });
 }

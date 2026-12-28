@@ -265,6 +265,7 @@ class TerrainStreamer {
       fovY: fovY,
       stateOf: _stateOf,
       heightsOf: _heightsOf,
+      refines: _tiles.finerThan,
     );
     _limiting = selection.limiting;
     _wanted = selection.load;
@@ -318,16 +319,20 @@ class TerrainStreamer {
     _failed.removeWhere((id, _) => changed(id));
   }
 
-  /// Tells the tile source where the camera looks on the water. Call in
-  /// every frame the camera moved.
+  /// Tells the tile source where the camera looks on the water, and from
+  /// how far. Call in every frame the camera moved.
   void cameraAt(vm.Vector3 position, vm.Vector3 forward) {
     if (_disposed) return;
-    final (x, z) = waterLookPoint(
+    final at = waterLookPoint(
       Vec3(position.x, position.y, position.z),
       Vec3(forward.x, forward.y, forward.z),
     );
-    final (longitude, latitude) = frame.toGeo(x, z);
-    _tiles.lookAt(latitude: latitude, longitude: longitude);
+    final (longitude, latitude) = frame.toGeo(at.x, at.z);
+    _tiles.lookAt(
+      latitude: latitude,
+      longitude: longitude,
+      rangeMeters: at.range,
+    );
   }
 
   /// [_stateOf] for the fetch order: an out of date tile counts as absent.

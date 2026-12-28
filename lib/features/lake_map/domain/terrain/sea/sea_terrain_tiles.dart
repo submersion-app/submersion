@@ -136,8 +136,11 @@ class SeaTerrainTiles extends TerrainTileSource {
   ];
 
   @override
-  void lookAt({required double latitude, required double longitude}) =>
-      _squares.lookAt(latitude: latitude, longitude: longitude);
+  void lookAt({
+    required double latitude,
+    required double longitude,
+    required double rangeMeters,
+  }) => _squares.lookAt(latitude: latitude, longitude: longitude);
 
   /// Nothing to let go of: tiles are cut anew from the grids, not kept.
   @override

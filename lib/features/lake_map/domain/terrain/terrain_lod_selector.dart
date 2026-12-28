@@ -156,12 +156,16 @@ class TerrainLodSelector {
   ///
   /// [heightsOf] gives a loaded tile's height range in the frame's units
   /// (the mesh's minY and maxY); see [TileHeights].
+  ///
+  /// A tile [refines] answers false for is never split: its terrain has
+  /// nothing finer to show there. Null splits wherever the error asks.
   LodSelection select({
     required Vec3 eye,
     required double viewportHeight,
     required double fovY,
     required TileState Function(TileId) stateOf,
     TileHeights? Function(TileId)? heightsOf,
+    bool Function(TileId id)? refines,
   }) {
     final halfViewport = viewportHeight / 2;
     final tanHalf = math.tan(fovY / 2);
@@ -171,6 +175,7 @@ class TerrainLodSelector {
       tanHalf,
       stateOf,
       heightsOf,
+      refines,
     );
     final render = <TileId>[];
     for (final root in roots) {
@@ -231,6 +236,7 @@ class TerrainLodSelector {
     double tanHalf,
     TileState Function(TileId) stateOf,
     TileHeights? Function(TileId)? heightsOf,
+    bool Function(TileId id)? refines,
   ) {
     final load = <TileId>{...roots};
     final split = <TileId>{};
@@ -240,6 +246,7 @@ class TerrainLodSelector {
     void consider(TileId tile) {
       // An empty tile is covered: nothing to draw, no children.
       if (stateOf(tile) == TileState.empty) return;
+      if (refines != null && !refines(tile)) return;
       final error = _screenError(tile, eye, halfViewport, tanHalf, heightsOf);
       if (error > effectivePixelError) queue.add((tile, error));
     }

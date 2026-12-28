@@ -62,8 +62,8 @@ Outcome decode(SeaTerrainTiles source, TileId id, FakeAsync async) {
 /// takes the longitude first.
 void grow(SeaTerrainTiles source, FakeAsync async) {
   source
-    ..lookAt(longitude: 20.0, latitude: 10.0)
-    ..lookAt(longitude: 20.0, latitude: 10.01);
+    ..lookAt(longitude: 20.0, latitude: 10.0, rangeMeters: 20000)
+    ..lookAt(longitude: 20.0, latitude: 10.01, rangeMeters: 20000);
   async.elapse(const Duration(milliseconds: 250));
 }
 
@@ -306,7 +306,7 @@ void main() {
       source.takeChanged();
       expect(source.roots, contains(east));
 
-      source.lookAt(longitude: 20.0, latitude: 11.0);
+      source.lookAt(longitude: 20.0, latitude: 11.0, rangeMeters: 20000);
       async.elapse(const Duration(milliseconds: 250));
       expect(source.roots, isNot(contains(east)));
       expect(source.roots, contains(id));
