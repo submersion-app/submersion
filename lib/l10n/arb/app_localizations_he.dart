@@ -13545,119 +13545,15 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveSites_filter_title => 'סנן אתרים';
 
   @override
-  String get diveSites_import_appBar_title => 'ייבא אתר צלילה';
-
-  @override
-  String get diveSites_import_badge_imported => 'יובא';
-
-  @override
-  String get diveSites_import_badge_saved => 'נשמר';
-
-  @override
-  String get diveSites_import_button_import => 'ייבא';
-
-  @override
   String diveSites_import_detail_source(Object source) {
     return 'מקור: $source';
   }
 
   @override
-  String get diveSites_import_empty_description =>
-      'חפש אתרי צלילה ממאגר הנתונים שלנו\nשל יעדי צלילה פופולריים ברחבי העולם.';
-
-  @override
-  String get diveSites_import_empty_hint =>
-      'נסה לחפש לפי שם אתר, מדינה או אזור.';
-
-  @override
-  String get diveSites_import_empty_title => 'חפש אתרי צלילה';
-
-  @override
-  String get diveSites_import_error_retry => 'נסה שוב';
-
-  @override
-  String get diveSites_import_error_title => 'שגיאת חיפוש';
-
-  @override
-  String get diveSites_import_error_unknown => 'שגיאה לא ידועה';
-
-  @override
-  String get diveSites_import_label_gps => 'GPS';
-
-  @override
-  String get diveSites_import_localSite_locationNotSet => 'מיקום לא הוגדר';
-
-  @override
-  String diveSites_import_noResults_description(Object query) {
-    return 'לא נמצאו אתרי צלילה עבור \"$query\".\nנסה מונח חיפוש אחר.';
-  }
-
-  @override
-  String get diveSites_import_noResults_title => 'אין תוצאות';
-
-  @override
-  String get diveSites_import_quickSearch_caribbean => 'קריביים';
-
-  @override
   String get diveSites_import_quickSearch_indonesia => 'אינדונזיה';
 
   @override
-  String get diveSites_import_quickSearch_maldives => 'מלדיביים';
-
-  @override
-  String get diveSites_import_quickSearch_mediterranean => 'הים התיכון';
-
-  @override
-  String get diveSites_import_quickSearch_philippines => 'פיליפינים';
-
-  @override
-  String get diveSites_import_quickSearch_redSea => 'ים סוף';
-
-  @override
   String get diveSites_import_quickSearch_thailand => 'תאילנד';
-
-  @override
-  String get diveSites_import_search_clearTooltip => 'נקה חיפוש';
-
-  @override
-  String get diveSites_import_search_hint =>
-      'חפש אתרי צלילה (לדוגמה, \"Blue Hole\", \"תאילנד\")';
-
-  @override
-  String diveSites_import_section_importFromDatabase(Object count) {
-    return 'ייבא ממאגר נתונים ($count)';
-  }
-
-  @override
-  String diveSites_import_section_mySites(Object count) {
-    return 'האתרים שלי ($count)';
-  }
-
-  @override
-  String diveSites_import_section_truncated(Object count) {
-    return 'מוצגים $count האתרים הראשונים. חפש משהו מדויק יותר כדי לראות את השאר.';
-  }
-
-  @override
-  String diveSites_import_semantics_viewDetails(Object name) {
-    return 'צפה בפרטים עבור $name';
-  }
-
-  @override
-  String diveSites_import_semantics_viewSavedSite(Object name) {
-    return 'צפה באתר שמור $name';
-  }
-
-  @override
-  String get diveSites_import_snackbar_failed => 'ייבוא האתר נכשל';
-
-  @override
-  String diveSites_import_snackbar_imported(Object name) {
-    return 'יובא \"$name\"';
-  }
-
-  @override
-  String get diveSites_import_snackbar_viewAction => 'צפה';
 
   @override
   String get diveSites_list_activeFilter_clear => 'נקה';
@@ -13806,9 +13702,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveSites_list_empty_addFirstSite => 'הוסף את האתר הראשון שלך';
 
   @override
-  String get diveSites_list_empty_import => 'ייבא';
-
-  @override
   String get diveSites_list_empty_subtitle =>
       'הוסף אתרי צלילה כדי לעקוב אחר המיקומים האהובים עליך';
 
@@ -13822,9 +13715,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveSites_list_error_retry => 'נסה שוב';
-
-  @override
-  String get diveSites_list_menu_import => 'ייבא';
 
   @override
   String get diveSites_list_menu_fillLocationDetails =>
@@ -14529,11 +14419,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveSites_builtInPage_notFound => 'האתר המובנה הזה אינו זמין עוד';
 
   @override
-  String diveSites_search_builtIn(String text) {
-    return 'חיפוש \"$text\" באתרים המובנים';
-  }
-
-  @override
   String get diveSites_map_empty_description =>
       'הוסף קואורדינטות לאתרי הצלילה שלך כדי לראות אותם על המפה';
 
@@ -14577,9 +14462,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveSites_summary_action_addSite => 'הוסף אתר';
-
-  @override
-  String get diveSites_summary_action_import => 'ייבא';
 
   @override
   String get diveSites_summary_action_viewMap => 'הצג מפה';
@@ -75645,24 +75527,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveIncidents_lessonsLearned => 'מה יעזור בפעם הבאה';
 
   @override
-  String get lakeMap_title => 'מפת אגם בתלת־ממד';
-
-  @override
-  String get lakeMap_action_open => 'מפת אגם בתלת־ממד';
-
-  @override
-  String get lakeMap_lakes_title => 'אגמים בתלת־ממד';
-
-  @override
-  String lakeMap_lakes_count(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count אגמים',
-      one: 'אגם אחד',
-    );
-    return '$_temp0';
-  }
+  String get lakeMap_title => 'מפת אגם';
 
   @override
   String get lakeMap_action_home => 'חזרה לתצוגת הפתיחה';
@@ -75709,10 +75574,10 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get lakeMap_error_unsupported =>
-      'מכשיר זה אינו יכול להציג את מפת האגם בתלת־ממד.';
+      'מכשיר זה אינו יכול להציג את מפת האגם.';
 
   @override
-  String get lakeMap_offline_section => 'מפת אגמים בתלת-ממד';
+  String get lakeMap_offline_section => 'מפות אגמים';
 
   @override
   String get lakeMap_offline_cache_title => 'אריחי אגמים שנצפו';
@@ -75729,14 +75594,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get lakeMap_offline_cache_cleared => 'אריחי האגמים שנצפו נמחקו';
 
   @override
-  String get lakeMap_offline_hint =>
-      'הורד אגם כדי לצפות בו בתלת-ממד ללא חיבור.';
+  String get lakeMap_offline_hint => 'הורד אגם כדי לצפות בו ללא חיבור.';
 
   @override
-  String get lakeMap_offline_searchHint => 'חיפוש לפי אגם או מדינה';
-
-  @override
-  String get lakeMap_offline_noMatch => 'אין אגם תואם';
+  String get lakeMap_offline_find => 'חיפוש אגמים להורדה';
 
   @override
   String lakeMap_offline_savedCount(int count) {
@@ -75800,7 +75661,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String lakeMap_overlay_open(String lake) {
-    return '$lake בתלת-ממד';
+    return 'מפת האגם: $lake';
   }
 
   @override
@@ -75891,6 +75752,84 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get lakeMap_sources_linkFailed => 'לא ניתן היה לפתוח את הקישור.';
+
+  @override
+  String get siteCatalogue_title => 'קטלוג האתרים';
+
+  @override
+  String get siteCatalogue_searchHint => 'חיפוש בקטלוג';
+
+  @override
+  String get siteCatalogue_section_sites => 'אתרי צלילה';
+
+  @override
+  String get siteCatalogue_section_wrecks => 'ספינות טבועות ושוניות';
+
+  @override
+  String get siteCatalogue_section_lakes => 'אגמים';
+
+  @override
+  String siteCatalogue_sectionCount(String label, String count) {
+    return '$label · $count';
+  }
+
+  @override
+  String get siteCatalogue_other => 'אחר';
+
+  @override
+  String siteCatalogue_searchIn(String place) {
+    return 'חיפוש ב-$place';
+  }
+
+  @override
+  String get siteCatalogue_inMySites => 'באתרים שלי';
+
+  @override
+  String siteCatalogue_noMatch(String words) {
+    return 'שום דבר כאן לא תואם ל-\"$words\".';
+  }
+
+  @override
+  String siteCatalogue_row_maxDepth(String depth) {
+    return 'מקסימום $depth';
+  }
+
+  @override
+  String siteCatalogue_row_placeDepth(String place, String depth) {
+    return '$place · $depth';
+  }
+
+  @override
+  String siteCatalogue_resultsHeading(String section, String count) {
+    return '$section ($count)';
+  }
+
+  @override
+  String siteCatalogue_resultsCut(int count) {
+    return 'מוצגים $count הראשונים. חפש משהו מדויק יותר כדי לראות את השאר.';
+  }
+
+  @override
+  String siteCatalogue_lake_yourSites(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count מהאתרים שלך',
+      one: 'אחד מהאתרים שלך',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get siteCatalogue_choosePrompt => 'בחר אתר כדי לראות את פרטיו.';
+
+  @override
+  String get siteCatalogue_empty => 'אין נתוני קטלוג זמינים.';
+
+  @override
+  String siteCatalogue_searchFor(String text) {
+    return 'חיפוש \"$text\" בקטלוג האתרים';
+  }
 
   @override
   String get buddies_list_groupBy_none => 'ללא';

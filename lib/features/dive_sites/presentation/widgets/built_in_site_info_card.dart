@@ -11,8 +11,7 @@ import 'package:submersion/features/dive_sites/presentation/widgets/not_verified
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Everything the built-in catalogue knows about one site, with one action:
-/// "Add to my sites" on the map, "Use this site" in the site picker,
-/// "Import to My Sites" on the import page.
+/// "Add to my sites" on the map, "Use this site" in the site picker.
 ///
 /// Shows only what the record has: a site that is no more than a name and
 /// a position is a name and the action.

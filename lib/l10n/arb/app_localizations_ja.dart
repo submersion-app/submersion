@@ -13325,117 +13325,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveSites_filter_title => 'サイトを絞り込む';
 
   @override
-  String get diveSites_import_appBar_title => 'ダイブサイトをインポート';
-
-  @override
-  String get diveSites_import_badge_imported => 'インポート済み';
-
-  @override
-  String get diveSites_import_badge_saved => '保存済み';
-
-  @override
-  String get diveSites_import_button_import => 'インポート';
-
-  @override
   String diveSites_import_detail_source(Object source) {
     return '出典：$source';
   }
 
   @override
-  String get diveSites_import_empty_description =>
-      '世界中の人気ダイビングスポットのデータベースからダイブサイトを検索できます。';
-
-  @override
-  String get diveSites_import_empty_hint => 'サイト名、国、地域で検索してみてください。';
-
-  @override
-  String get diveSites_import_empty_title => 'ダイブサイトを検索';
-
-  @override
-  String get diveSites_import_error_retry => '再試行';
-
-  @override
-  String get diveSites_import_error_title => '検索エラー';
-
-  @override
-  String get diveSites_import_error_unknown => '不明なエラー';
-
-  @override
-  String get diveSites_import_label_gps => 'GPS';
-
-  @override
-  String get diveSites_import_localSite_locationNotSet => '場所が未設定';
-
-  @override
-  String diveSites_import_noResults_description(Object query) {
-    return '「$query」に一致するダイブサイトは見つかりませんでした。別の検索語をお試しください。';
-  }
-
-  @override
-  String get diveSites_import_noResults_title => '結果なし';
-
-  @override
-  String get diveSites_import_quickSearch_caribbean => 'カリブ海';
-
-  @override
   String get diveSites_import_quickSearch_indonesia => 'インドネシア';
 
   @override
-  String get diveSites_import_quickSearch_maldives => 'モルディブ';
-
-  @override
-  String get diveSites_import_quickSearch_mediterranean => '地中海';
-
-  @override
-  String get diveSites_import_quickSearch_philippines => 'フィリピン';
-
-  @override
-  String get diveSites_import_quickSearch_redSea => '紅海';
-
-  @override
   String get diveSites_import_quickSearch_thailand => 'タイ';
-
-  @override
-  String get diveSites_import_search_clearTooltip => '検索をクリア';
-
-  @override
-  String get diveSites_import_search_hint => 'ダイブサイトを検索（例：「ブルーホール」「タイ」）';
-
-  @override
-  String diveSites_import_section_importFromDatabase(Object count) {
-    return 'データベースからインポート（$count）';
-  }
-
-  @override
-  String diveSites_import_section_mySites(Object count) {
-    return 'マイサイト（$count）';
-  }
-
-  @override
-  String diveSites_import_section_truncated(Object count) {
-    return '最初の$count件のサイトを表示しています。残りを表示するには、より具体的に検索してください。';
-  }
-
-  @override
-  String diveSites_import_semantics_viewDetails(Object name) {
-    return '$nameの詳細を表示';
-  }
-
-  @override
-  String diveSites_import_semantics_viewSavedSite(Object name) {
-    return '保存済みサイト$nameを表示';
-  }
-
-  @override
-  String get diveSites_import_snackbar_failed => 'サイトをインポートできませんでした';
-
-  @override
-  String diveSites_import_snackbar_imported(Object name) {
-    return '「$name」をインポートしました';
-  }
-
-  @override
-  String get diveSites_import_snackbar_viewAction => '表示';
 
   @override
   String get diveSites_list_activeFilter_clear => 'クリア';
@@ -13583,9 +13481,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveSites_list_empty_addFirstSite => '最初のサイトを追加';
 
   @override
-  String get diveSites_list_empty_import => 'インポート';
-
-  @override
   String get diveSites_list_empty_subtitle => 'ダイブサイトを追加して、お気に入りの場所を記録しましょう';
 
   @override
@@ -13598,9 +13493,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveSites_list_error_retry => '再試行';
-
-  @override
-  String get diveSites_list_menu_import => 'インポート';
 
   @override
   String get diveSites_list_menu_fillLocationDetails => '不足している場所の詳細を補完';
@@ -14284,11 +14176,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveSites_builtInPage_notFound => 'この組み込みサイトはもう利用できません';
 
   @override
-  String diveSites_search_builtIn(String text) {
-    return '組み込みサイトで「$text」を検索';
-  }
-
-  @override
   String get diveSites_map_empty_description => 'ダイブサイトに座標を追加すると、地図上に表示されます';
 
   @override
@@ -14331,9 +14218,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveSites_summary_action_addSite => 'サイトを追加';
-
-  @override
-  String get diveSites_summary_action_import => 'インポート';
 
   @override
   String get diveSites_summary_action_viewMap => '地図を表示';
@@ -73960,24 +73844,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveIncidents_lessonsLearned => '次回に役立つこと';
 
   @override
-  String get lakeMap_title => '3D湖マップ';
-
-  @override
-  String get lakeMap_action_open => '3D湖マップ';
-
-  @override
-  String get lakeMap_lakes_title => '3Dで見る湖';
-
-  @override
-  String lakeMap_lakes_count(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$countか所の湖',
-      one: '1か所の湖',
-    );
-    return '$_temp0';
-  }
+  String get lakeMap_title => '湖マップ';
 
   @override
   String get lakeMap_action_home => '開始ビューに戻る';
@@ -74021,10 +73888,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get lakeMap_pack_loadFailed => '湖のデータを読み込めませんでした。接続を確認してもう一度お試しください。';
 
   @override
-  String get lakeMap_error_unsupported => 'このデバイスでは3D湖マップを表示できません。';
+  String get lakeMap_error_unsupported => 'このデバイスでは湖マップを表示できません。';
 
   @override
-  String get lakeMap_offline_section => '3D湖沼マップ';
+  String get lakeMap_offline_section => '湖沼マップ';
 
   @override
   String get lakeMap_offline_cache_title => '表示済みの湖タイル';
@@ -74041,13 +73908,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get lakeMap_offline_cache_cleared => '表示済みの湖タイルを削除しました';
 
   @override
-  String get lakeMap_offline_hint => '湖をダウンロードすると、接続なしで3D表示できます。';
+  String get lakeMap_offline_hint => '湖をダウンロードすると、接続なしで表示できます。';
 
   @override
-  String get lakeMap_offline_searchHint => '湖または国で検索';
-
-  @override
-  String get lakeMap_offline_noMatch => '一致する湖はありません';
+  String get lakeMap_offline_find => 'ダウンロードする湖を探す';
 
   @override
   String lakeMap_offline_savedCount(int count) {
@@ -74111,7 +73975,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String lakeMap_overlay_open(String lake) {
-    return '$lakeを3Dで';
+    return '$lakeの湖マップ';
   }
 
   @override
@@ -74200,6 +74064,83 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get lakeMap_sources_linkFailed => 'リンクを開けませんでした。';
+
+  @override
+  String get siteCatalogue_title => 'サイトカタログ';
+
+  @override
+  String get siteCatalogue_searchHint => 'カタログを検索';
+
+  @override
+  String get siteCatalogue_section_sites => 'ダイブサイト';
+
+  @override
+  String get siteCatalogue_section_wrecks => '沈船とリーフ';
+
+  @override
+  String get siteCatalogue_section_lakes => '湖';
+
+  @override
+  String siteCatalogue_sectionCount(String label, String count) {
+    return '$label · $count';
+  }
+
+  @override
+  String get siteCatalogue_other => 'その他';
+
+  @override
+  String siteCatalogue_searchIn(String place) {
+    return '$place内を検索';
+  }
+
+  @override
+  String get siteCatalogue_inMySites => 'マイサイトに追加済み';
+
+  @override
+  String siteCatalogue_noMatch(String words) {
+    return '「$words」に一致するものはここにありません。';
+  }
+
+  @override
+  String siteCatalogue_row_maxDepth(String depth) {
+    return '最大$depth';
+  }
+
+  @override
+  String siteCatalogue_row_placeDepth(String place, String depth) {
+    return '$place · $depth';
+  }
+
+  @override
+  String siteCatalogue_resultsHeading(String section, String count) {
+    return '$section ($count)';
+  }
+
+  @override
+  String siteCatalogue_resultsCut(int count) {
+    return '最初の$count件を表示しています。残りを表示するには、より具体的に検索してください。';
+  }
+
+  @override
+  String siteCatalogue_lake_yourSites(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'あなたのサイト$count件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get siteCatalogue_choosePrompt => 'サイトを選択すると詳細が表示されます。';
+
+  @override
+  String get siteCatalogue_empty => '利用できるカタログのデータがありません。';
+
+  @override
+  String siteCatalogue_searchFor(String text) {
+    return 'サイトカタログで「$text」を検索';
+  }
 
   @override
   String get buddies_list_groupBy_none => 'なし';
