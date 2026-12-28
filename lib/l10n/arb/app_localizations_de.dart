@@ -46262,7 +46262,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String universalImport_priceCurrency_notice(String currency) {
-    return 'Diese Datei nennt keine Währung für ihre Preise. Sie werden in $currency importiert.';
+    return 'Diese Datei nennt keine Währung für ihre Preise. Der Import übernimmt sie in $currency.';
   }
 
   @override
