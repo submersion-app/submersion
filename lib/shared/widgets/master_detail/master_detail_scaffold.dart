@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -610,6 +611,12 @@ class _ResizeHandle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       label: context.l10n.accessibility_label_resizeMasterPane,
+      // A double click is not something a screen reader can offer.
+      customSemanticsActions: {
+        CustomSemanticsAction(
+          label: context.l10n.accessibility_label_resetMasterPaneWidth,
+        ): onReset,
+      },
       child: MouseRegion(
         cursor: SystemMouseCursors.resizeColumn,
         child: GestureDetector(

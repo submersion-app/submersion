@@ -4367,6 +4367,12 @@ abstract class AppLocalizations {
   /// **'{title} map view'**
   String accessibility_label_mapViewTitle(Object title);
 
+  /// Screen reader action on the divider between the list and detail panes that puts the list back to its default width
+  ///
+  /// In en, this message translates to:
+  /// **'Reset list width'**
+  String get accessibility_label_resetMasterPaneWidth;
+
   /// Semantics label for the draggable divider between the master and detail panes in master-detail scaffold
   ///
   /// In en, this message translates to:

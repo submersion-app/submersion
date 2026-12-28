@@ -2888,6 +2888,10 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get accessibility_label_resetMasterPaneWidth =>
+      'Redefinir largura da lista';
+
+  @override
   String get accessibility_label_resizeMasterPane =>
       'Redimensionar painel principal';
 

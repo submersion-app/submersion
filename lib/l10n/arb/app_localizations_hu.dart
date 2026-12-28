@@ -2881,6 +2881,10 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get accessibility_label_resetMasterPaneWidth =>
+      'Lista szélességének visszaállítása';
+
+  @override
   String get accessibility_label_resizeMasterPane => 'Fő panel átméretezése';
 
   @override

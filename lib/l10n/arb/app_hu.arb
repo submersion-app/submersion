@@ -785,6 +785,7 @@
   "accessibility_label_listPane": "{title} lista panel",
   "accessibility_label_mapPane": "{title} térkép panel",
   "accessibility_label_mapViewTitle": "{title} térképi nézet",
+  "accessibility_label_resetMasterPaneWidth": "Lista szélességének visszaállítása",
   "accessibility_label_resizeMasterPane": "Fő panel átméretezése",
   "accessibility_label_showList": "Lista megjelenítése",
   "accessibility_label_showMapView": "Térképi nézet megjelenítése",

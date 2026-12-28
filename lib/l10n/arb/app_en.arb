@@ -1645,6 +1645,10 @@
   "accessibility_label_listPane": "{title} list pane",
   "accessibility_label_mapPane": "{title} map pane",
   "accessibility_label_mapViewTitle": "{title} map view",
+  "accessibility_label_resetMasterPaneWidth": "Reset list width",
+  "@accessibility_label_resetMasterPaneWidth": {
+    "description": "Screen reader action on the divider between the list and detail panes that puts the list back to its default width"
+  },
   "accessibility_label_resizeMasterPane": "Resize master pane",
   "@accessibility_label_resizeMasterPane": {
     "description": "Semantics label for the draggable divider between the master and detail panes in master-detail scaffold"

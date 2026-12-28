@@ -2893,6 +2893,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get accessibility_label_resetMasterPaneWidth =>
+      'Réinitialiser la largeur de la liste';
+
+  @override
   String get accessibility_label_resizeMasterPane =>
       'Redimensionner le panneau principal';
 

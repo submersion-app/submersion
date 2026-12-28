@@ -2886,6 +2886,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get accessibility_label_resetMasterPaneWidth =>
+      'Listenbreite zurücksetzen';
+
+  @override
   String get accessibility_label_resizeMasterPane =>
       'Hauptbereich in der Größe ändern';
 

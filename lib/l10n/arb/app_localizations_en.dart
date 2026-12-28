@@ -2856,6 +2856,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get accessibility_label_resetMasterPaneWidth => 'Reset list width';
+
+  @override
   String get accessibility_label_resizeMasterPane => 'Resize master pane';
 
   @override

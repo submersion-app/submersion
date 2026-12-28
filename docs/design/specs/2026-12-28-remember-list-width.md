@@ -24,7 +24,8 @@ is dragged to survives a restart.
 
 1. **A double click on the divider restores the default.** It removes the
    stored value rather than storing the default. Rejected: a button in the
-   settings, which is far from the thing it changes.
+   settings, which is far from the thing it changes. A screen reader gets the
+   same as a named action on the divider.
 2. **A drag starts from the width on screen.** With a wanted width of 700 in a
    window that shows 500, a pull to the left moves the divider at once. A pull
    to the right cannot move it and leaves the wanted width alone.

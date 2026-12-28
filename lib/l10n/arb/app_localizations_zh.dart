@@ -2731,6 +2731,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get accessibility_label_resetMasterPaneWidth => '重置列表宽度';
+
+  @override
   String get accessibility_label_resizeMasterPane => '调整主窗格大小';
 
   @override

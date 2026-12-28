@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -292,6 +293,23 @@ void main() {
       await tester.tap(handle);
       await tester.pump(const Duration(milliseconds: 100));
       await tester.tap(handle);
+      await tester.pumpAndSettle();
+
+      expect(_masterPaneWidth(tester), kMasterPaneWidth);
+      expect(prefs.containsKey(kMasterPaneWidthKey), isFalse);
+    });
+
+    testWidgets('a screen reader can put the default back', (tester) async {
+      _setDesktopViewport(tester);
+      final prefs = await storedWidth(600);
+      await tester.pumpWidget(_app(prefs: prefs));
+      await tester.pumpAndSettle();
+      expect(_masterPaneWidth(tester), 600);
+
+      tester.semantics.customAction(
+        find.semantics.byLabel('Resize master pane'),
+        const CustomSemanticsAction(label: 'Reset list width'),
+      );
       await tester.pumpAndSettle();
 
       expect(_masterPaneWidth(tester), kMasterPaneWidth);
