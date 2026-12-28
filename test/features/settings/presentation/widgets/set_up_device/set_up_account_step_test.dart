@@ -137,15 +137,15 @@ void main() {
     );
   }
 
-  testWidgets('asks where the data is kept, and says there is no server '
-      'of its own', (tester) async {
+  testWidgets('asks where the data is kept, and says it never goes to a '
+      'Submersion server', (tester) async {
     await pump(tester);
 
     expect(find.text('Where should Submersion keep your data?'), findsOne);
     expect(
       find.text(
-        'Your dives are stored only in the account you choose. Submersion '
-        'has no server of its own.',
+        'Your dives are stored only in the account you choose. They are '
+        'never sent to a Submersion server.',
       ),
       findsOneWidget,
     );
