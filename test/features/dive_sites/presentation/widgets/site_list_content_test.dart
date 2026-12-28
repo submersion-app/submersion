@@ -1841,13 +1841,17 @@ void main() {
   });
 
   group('the menu\'s way into the site catalogue', () {
-    Future<void> pumpList(WidgetTester tester) async {
+    // The list has the menu twice: in its own app bar, and in the compact
+    // bar it draws inside a page that has one already.
+    Future<void> pumpList(WidgetTester tester, {bool ownAppBar = true}) async {
       _setMobileTestSurfaceSize(tester);
       final router = GoRouter(
         routes: [
           GoRoute(
             path: '/',
-            builder: (_, _) => const SiteListContent(showAppBar: true),
+            builder: (_, _) => ownAppBar
+                ? const SiteListContent(showAppBar: true)
+                : const Scaffold(body: SiteListContent(showAppBar: false)),
           ),
           GoRoute(
             path: '/sites/catalogue',
@@ -1877,6 +1881,16 @@ void main() {
       await pumpList(tester);
 
       expect(find.text('Import'), findsNothing);
+      await tester.tap(find.text('Site catalogue'));
+      await tester.pumpAndSettle();
+      expect(find.text('the catalogue'), findsOneWidget);
+    });
+
+    testWidgets('opens the browser from the compact bar\'s menu too', (
+      tester,
+    ) async {
+      await pumpList(tester, ownAppBar: false);
+
       await tester.tap(find.text('Site catalogue'));
       await tester.pumpAndSettle();
       expect(find.text('the catalogue'), findsOneWidget);

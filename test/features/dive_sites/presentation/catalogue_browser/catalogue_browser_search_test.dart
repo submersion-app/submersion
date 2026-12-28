@@ -192,6 +192,8 @@ void main() {
     await _type(tester, 'blue');
     expect(find.byType(CatalogueBrowserRecordRow), findsNWidgets(2));
 
+    // The harness resets the view too; said here, where it is resized.
+    addTearDown(tester.view.reset);
     tester.view.physicalSize = kBrowserDesktop;
     await tester.pumpAndSettle();
 

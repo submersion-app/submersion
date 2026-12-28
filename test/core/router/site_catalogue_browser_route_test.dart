@@ -8,6 +8,7 @@ import 'package:submersion/features/dive_sites/domain/entities/catalogue_browse.
 import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_address.dart';
 import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_browser_page.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/lake_map/presentation/pages/lake_map_page.dart';
 
 /// Finds a [GoRoute] by name in a route tree recursively.
 GoRoute? _named(List<RouteBase> routes, String name) {
@@ -157,6 +158,27 @@ void main() {
           .pathParameters['waterId'],
       'ch-rotsee',
     );
+  });
+
+  testWidgets('a lake\'s address builds its map, focused on the site the '
+      'address names', (tester) async {
+    final context = await aContext(tester);
+    final route = _named(router.configuration.routes, 'lakeMap')!;
+    const location = '/sites/lakes/ch-rotsee?site=s1';
+    final state = GoRouterState(
+      router.configuration,
+      uri: Uri.parse(location),
+      matchedLocation: '/sites/lakes/ch-rotsee',
+      fullPath: '/sites/lakes/:waterId',
+      pathParameters: const {'waterId': 'ch-rotsee'},
+      pageKey: const ValueKey(location),
+    );
+
+    // A build with the lake map: no redirect away from it.
+    expect(route.redirect!(context, state), isNull);
+    final page = route.builder!(context, state) as LakeMapPage;
+    expect(page.waterId, 'ch-rotsee');
+    expect(page.focusSiteId, 's1');
   });
 
   test('the lake list address and a lake\'s map come before a site id', () {

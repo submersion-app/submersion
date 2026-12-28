@@ -1,4 +1,5 @@
 import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
@@ -6,6 +7,7 @@ import 'package:submersion/features/dive_sites/data/catalogue/local_site_catalog
 import 'package:submersion/features/dive_sites/data/catalogue/site_catalogue_row_mapper.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_browse.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_providers.dart';
 
 CatalogueSite _record(
   String id,
@@ -311,6 +313,16 @@ void main() {
     expect(scope.copyWith(region: 'Florida').country, 'US');
     expect(record.copyWith(maxDepth: 30).maxDepth, 30);
     expect(record.copyWith(maxDepth: 30).id, 'a');
+  });
+
+  test('the app reads the browser\'s lists from the local cache', () {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+
+    expect(
+      container.read(siteCatalogueBrowseProvider),
+      isA<LocalSiteCatalogueBrowse>(),
+    );
   });
 
   test('a section knows the kind of record it lists', () {
