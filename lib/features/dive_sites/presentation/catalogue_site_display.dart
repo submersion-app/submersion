@@ -18,17 +18,24 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 String catalogueSitePath(String catalogueId) =>
     '/sites/catalogue/${Uri.encodeComponent(catalogueId)}';
 
+/// A catalogue depth of [meters] in the diver's unit: whole, as a chart
+/// gives one, except a depth that would round to zero, which keeps a
+/// decimal. A wreck charted at 0.3 m is not at "0m".
+String catalogueDepth(UnitFormatter units, double meters) => units.formatDepth(
+  meters,
+  decimals: units.convertDepth(meters).abs() < 0.5 ? 1 : 0,
+);
+
 /// The site's depth in the diver's unit: a range when it has both ends, the
 /// one depth it has otherwise, null with none.
 String? catalogueDepthRange(CatalogueSite site, UnitFormatter units) {
   final min = site.minDepth;
   final max = site.maxDepth;
-  if (min == null && max == null) return null;
   if (min != null && max != null) {
-    return '${units.formatDepth(min, decimals: 0)}'
-        '–${units.formatDepth(max, decimals: 0)}';
+    return '${catalogueDepth(units, min)}–${catalogueDepth(units, max)}';
   }
-  return units.formatDepth(max ?? min, decimals: 0);
+  final only = max ?? min;
+  return only == null ? null : catalogueDepth(units, only);
 }
 
 /// The one place name that best says where the site is: its island, else

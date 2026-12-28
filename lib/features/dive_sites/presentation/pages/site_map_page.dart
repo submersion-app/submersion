@@ -28,7 +28,6 @@ import 'package:submersion/features/maps/presentation/widgets/map_corner_control
 import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
 import 'package:submersion/features/maps/presentation/widgets/trackpad_zoom_map.dart';
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
-import 'package:submersion/features/lake_map/presentation/widgets/lake_map_button.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_outline_layer.dart';
 import 'package:submersion/features/maps/presentation/widgets/world_copies.dart';
 import 'package:submersion/features/maps/presentation/widgets/my_location_layer.dart';
@@ -202,7 +201,6 @@ class _SiteMapPageState extends ConsumerState<SiteMapPage>
       actions: [
         const BuiltInLayersButton(),
         const HeatMapToggleButton(),
-        if (!_lakesOnMap(context)) const LakeMapButton(),
         IconButton(
           icon: const Icon(Icons.list),
           tooltip: context.l10n.diveSites_map_tooltip_listView,
@@ -218,13 +216,6 @@ class _SiteMapPageState extends ConsumerState<SiteMapPage>
       ],
     );
   }
-
-  /// Whether the 3D lake map opens from a button on the map and not from the
-  /// app bar: a phone held upright has no room for it there beside the
-  /// title. A phone on its side has, and none for one more button below
-  /// the others.
-  static bool _lakesOnMap(BuildContext context) =>
-      MediaQuery.sizeOf(context).width < 600;
 
   Widget _buildMapInfoCard(BuildContext context, DiveSite site) {
     final colorScheme = Theme.of(context).colorScheme;
@@ -418,8 +409,8 @@ class _SiteMapPageState extends ConsumerState<SiteMapPage>
         ),
 
         // Map style switcher, Show my location (here rather than in the app
-        // bar, which a phone has no room left in, #4808), on a phone the 3D
-        // lake map for the same reason, and reset-to-north compass (hidden until the map is rotated), tucked under the
+        // bar, which a phone has no room left in, #4808) and reset-to-north
+        // compass (hidden until the map is rotated), tucked under the
         // controls card as on the master-detail map.
         Positioned(
           top: 64,
@@ -427,9 +418,6 @@ class _SiteMapPageState extends ConsumerState<SiteMapPage>
           child: MapCornerControls(
             controller: _mapController,
             onLocated: _camera.animateTo,
-            moreButton: _lakesOnMap(context) && ref.watch(lakeMapUsableProvider)
-                ? const LakeMapButton(iconSize: 22)
-                : null,
           ),
         ),
         const BuiltInOverlayCaptionSlot(),

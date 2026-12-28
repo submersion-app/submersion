@@ -12,7 +12,7 @@ import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// Settings page for everything the app keeps for use without a connection:
 /// downloaded map tile regions, then cached 3D terrain (bathymetry) data,
-/// then the 3D lake map's offline lakes where the build offers it.
+/// then the lakes kept for the lake map where the build offers it.
 ///
 /// Each section owns its own actions and busy state; the page only stacks
 /// them. Pull-to-refresh re-reads the tile figures, the only numbers here
@@ -49,7 +49,8 @@ class OfflineMapsPage extends ConsumerWidget {
                 children: [OfflineMapTilesSection(), TerrainDataSection()],
               ),
             ),
-            // Lazy: a row for each of the pack's lakes, about two thousand.
+            // Lazy: a row for each lake on the device, which can be hundreds.
+            // Every lake is found and downloaded in the site catalogue.
             if (lakeMapOffered) const LakeOfflineSection(),
             const SliverPadding(padding: EdgeInsets.only(bottom: 32)),
           ],
