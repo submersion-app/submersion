@@ -11,9 +11,7 @@ import 'package:submersion/features/dive_3d/presentation/scene_player.dart';
 import 'package:submersion/features/dive_3d/presentation/widgets/dive_3d_interactive_viewport.dart';
 import 'package:submersion/features/dive_3d/presentation/widgets/scene_player_bar.dart';
 import 'package:submersion/features/dive_3d/presentation/widgets/terrain_appearance_sheet.dart';
-import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
-import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
-import 'package:submersion/features/lake_map/presentation/providers/sea_terrain_providers.dart';
+import 'package:submersion/features/lake_map/presentation/providers/scene_ground_choice.dart';
 import 'package:submersion/features/nav_track/application/nav_track_scene_providers.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_preview_provider.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_providers.dart';
@@ -93,44 +91,20 @@ class _NavTrackSeascapePageState extends ConsumerState<NavTrackSeascapePage> {
         playbackContext: NavTrackPlaybackContext(trackId),
       ),
     );
-    // A site in a lake of the lake pack (issue #5327) goes to the pane
-    // directly, as in the dive's 3D view: the pane draws it with the lake
-    // renderer, so the seascape below would be built only to be dropped.
-    // A device that cannot draw the lake, or a lake whose terrain could not
-    // be loaded, keeps the rule below.
-    if (ref.watch(lakeMapOfferedProvider) &&
-        !ref.watch(lakeRendererUnsupportedProvider)) {
-      final lakeAsync = ref.watch(siteLakeProvider(siteId));
-      if (!lakeAsync.hasSettled) {
-        return Scaffold(
-          appBar: AppBar(
-            title: Text(context.l10n.navTrack_seascape_trackTitle),
-          ),
-          body: const Center(child: CircularProgressIndicator()),
-        );
-      }
-      // The value kept through a reload (its site or the pack changed):
-      // valueOrNull is null then, and the lake would give way to the
-      // seascape until the reload ends.
-      final lake = lakeAsync.value;
-      if (lake != null && !ref.watch(lakeTerrainUnavailableProvider(lake.id))) {
-        return pane;
-      }
-      // Where the build offers sea sites in the lake renderer, a place
-      // with a sea terrain goes to the pane as well.
-      if (ref.watch(seaTerrainOfferedProvider)) {
-        final seaAsync = ref.watch(siteSeaGroundProvider(siteId));
-        if (!seaAsync.hasSettled) {
-          return Scaffold(
-            appBar: AppBar(
-              title: Text(context.l10n.navTrack_seascape_trackTitle),
-            ),
-            body: const Center(child: CircularProgressIndicator()),
-          );
-        }
-        if (seaAsync.value != null) return pane;
-      }
+    // A site the lake renderer draws (in a lake of the lake pack, issue
+    // #5327, or at sea on the terrain of its place; see
+    // [siteSceneGroundProvider]) goes to the pane directly, as in the dive's
+    // 3D view, so the seascape below would be built only to be dropped. A
+    // device that cannot draw it, or a terrain that could not be loaded,
+    // keeps the rule below.
+    final groundAsync = ref.watch(siteSceneGroundProvider(siteId));
+    if (!groundAsync.hasValue) {
+      return Scaffold(
+        appBar: AppBar(title: Text(context.l10n.navTrack_seascape_trackTitle)),
+        body: const Center(child: CircularProgressIndicator()),
+      );
     }
+    if (groundAsync.value != null) return pane;
     // A site that cannot render terrain (no coordinates, or no bathymetry
     // reachable) would leave SiteTerrainPane showing only a message, with
     // no path or timeline at all; the standalone view still shows the

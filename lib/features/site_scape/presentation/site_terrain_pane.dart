@@ -15,11 +15,8 @@ import 'package:submersion/features/dive_3d/domain/spatial/seascape_playback_con
 import 'package:submersion/features/dive_3d/domain/spatial/site_active_path_overlay_builder.dart';
 import 'package:submersion/features/dive_3d/presentation/scene_player.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_feature_providers.dart';
-import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_scene_subject.dart';
-import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
-import 'package:submersion/features/lake_map/presentation/providers/scene_ground.dart';
-import 'package:submersion/features/lake_map/presentation/providers/sea_terrain_providers.dart';
+import 'package:submersion/features/lake_map/presentation/providers/scene_ground_choice.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_pack_pending_message.dart';
 import 'package:submersion/features/site_scape/presentation/site_lake_pane_body.dart';
@@ -213,54 +210,42 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
 
   @override
   Widget build(BuildContext context) {
-    if (ref.watch(lakeMapOfferedProvider) &&
-        !ref.watch(lakeRendererUnsupportedProvider)) {
-      final waiting = _docked(
+    // What the lake renderer draws the site on: its pack lake, or the sea
+    // terrain of its place (see [siteSceneGroundProvider]). Waited for
+    // before building the seascape, which would be thrown away for a site
+    // the lake renderer draws. Without either the site keeps the seascape.
+    final groundAsync = ref.watch(siteSceneGroundProvider(widget.siteId));
+    if (!groundAsync.hasValue) {
+      return _docked(
         const Center(child: CircularProgressIndicator()),
         ownActions: false,
       );
-      final lakeAsync = ref.watch(siteLakeProvider(widget.siteId));
-      // Waiting for the lake before building the seascape: it would be
-      // thrown away for a site in a lake.
-      if (!lakeAsync.hasValue && !lakeAsync.hasError) return waiting;
-      final lake = lakeAsync.value;
-      // What the lake renderer draws the site on: its pack lake, unless
-      // that lake's terrain could not be loaded; else, where this build
-      // offers it, the sea terrain of its place. Without either the site
-      // keeps the seascape.
-      SceneGround? ground;
-      if (lake != null && !ref.watch(lakeTerrainUnavailableProvider(lake.id))) {
-        ground = LakeGround(lake);
-      } else if (ref.watch(seaTerrainOfferedProvider)) {
-        final seaAsync = ref.watch(siteSeaGroundProvider(widget.siteId));
-        if (!seaAsync.hasValue && !seaAsync.hasError) return waiting;
-        ground = seaAsync.value;
-      }
-      if (ground != null) {
-        return _docked(
-          SiteLakePaneBody(
-            subject: LakeSiteSubject(widget.siteId, path: _activePathRequest),
-            ground: ground,
-            visible: ref.watch(
-              settingsProvider.select(
-                (s) => s.seascapeAppearance.visibleOverlays,
-              ),
+    }
+    final ground = groundAsync.value;
+    if (ground != null) {
+      return _docked(
+        SiteLakePaneBody(
+          subject: LakeSiteSubject(widget.siteId, path: _activePathRequest),
+          ground: ground,
+          visible: ref.watch(
+            settingsProvider.select(
+              (s) => s.seascapeAppearance.visibleOverlays,
             ),
-            scrub: _scrub,
-            dock: _dock,
-            playbackContext: widget.playbackContext,
-            insideScrollingPage: widget.insideScrollingPage,
-            chartMode: _chartMode,
-            player: _player,
-            onNoPath: () => _player?.stop(),
-            homeRequests: _home,
-            chips: (hasLinkedRoute) =>
-                _overlayChips(widget.playbackContext, hasLinkedRoute),
           ),
-          ownActions: true,
-          lakeRenderer: true,
-        );
-      }
+          scrub: _scrub,
+          dock: _dock,
+          playbackContext: widget.playbackContext,
+          insideScrollingPage: widget.insideScrollingPage,
+          chartMode: _chartMode,
+          player: _player,
+          onNoPath: () => _player?.stop(),
+          homeRequests: _home,
+          chips: (hasLinkedRoute) =>
+              _overlayChips(widget.playbackContext, hasLinkedRoute),
+        ),
+        ownActions: true,
+        lakeRenderer: true,
+      );
     }
     final activePathRequest = _activePathRequest;
     if (activePathRequest != null) {
