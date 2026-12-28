@@ -1,8 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/constants/enums.dart';
-import 'package:submersion/core/database/database.dart'
-    hide DiveCenter, ServiceSchedule;
+import 'package:submersion/core/database/database.dart' hide DiveCenter;
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/dive_centers/data/repositories/dive_center_repository.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
