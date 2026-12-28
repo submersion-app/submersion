@@ -112,6 +112,39 @@ void main() {
     });
   });
 
+  test('a row without a name is a site per name its dives give it', () {
+    final book = _book(
+      [
+        _dive(1, place: 'Reef'),
+        _dive(2, place: 'reef', cityId: 1),
+        _dive(3, place: 'Wall'),
+        _dive(4),
+      ],
+      places: const [DivingLogRawPlace(id: 10, latitude: 12, longitude: 34)],
+    );
+    final sites = DivingLogReferenceMapper.sites(book);
+    expect(sites.values.map((s) => s['name']), ['Reef', 'Wall']);
+    expect(sites.values.map((s) => s['latitude']), [12, 12]);
+    final keys = DivingLogSiteKeys(book);
+    expect(keys.keyFor(book.dives[1]), keys.keyFor(book.dives[0]));
+    expect(keys.keyFor(book.dives[3]), keys.keyFor(book.dives[0]));
+  });
+
+  test('a dive that names only a city does not join a site elsewhere', () {
+    final book = _book(
+      [
+        _dive(1, cityId: 1, countryId: 1),
+        _dive(2, cityId: 1, countryId: 1),
+        _dive(3, cityId: 2, countryId: 1),
+        _dive(4, placeId: null, city: 'South', country: 'Oneland'),
+      ],
+      places: const [DivingLogRawPlace(id: 10, latitude: 12, longitude: 34)],
+    );
+    final own = DivingLogSiteKeys(book).locationOf(book.dives[3]);
+    expect(own.city, 'South');
+    expect(DivingLogReferenceMapper.sites(book), hasLength(2));
+  });
+
   test('two Place rows with the same names stay one site', () {
     final book = _book(
       [

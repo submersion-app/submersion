@@ -1,6 +1,7 @@
 import 'package:submersion/core/constants/app_enums.dart';
 import 'package:submersion/features/dive_log/domain/services/open_circuit_gas_role.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_raw_types.dart';
+import 'package:submersion/features/universal_import/data/services/divinglog_tank_slots.dart';
 
 /// Dive Log's per-cylinder System selector (#5279).
 ///
@@ -75,7 +76,7 @@ abstract final class DivingLogCylinderSystems {
       final unmapped = _unmapped(codes[i]);
       if (unmapped != null) notes.add('Cylinder ${i + 1} system$unmapped');
     }
-    _applyGasRoles(tanks, codes, raw.tanks, mode);
+    _applyGasRoles(tanks, codes, raw, mode);
     if (!logbookOnTank) {
       // No cylinder carries this code, so a role it names has nowhere to go.
       final unmapped = switch (logbookCode) {
@@ -93,15 +94,16 @@ abstract final class DivingLogCylinderSystems {
   /// their gas suggests, as a dive computer download does (issue #6230).
   ///
   /// On an open circuit dive that is Deco for a rich gas, but only beside a
-  /// cylinder the dive can have been breathed from: a dive done on EAN50
-  /// alone keeps it as back gas. On a CCR dive with a known diluent every
-  /// open circuit cylinder is carried to bail out to (issue #5801). A
-  /// semi-closed dive, or a CCR dive without a diluent, says too little to
+  /// cylinder the dive can have been breathed from, and never for the one the
+  /// dive starts on: a dive done on EAN50 keeps it as back gas, whatever
+  /// else was carried. On a CCR dive with a known diluent every open circuit
+  /// cylinder is carried to bail out to (issue #5801); one without a System
+  /// that holds oxygen may as well be the rebreather's own. A semi-closed dive, or a CCR dive without a diluent, says too little to
   /// tell, so its cylinders keep the importer's default.
   static void _applyGasRoles(
     List<Map<String, dynamic>> tanks,
     List<int?> codes,
-    List<DivingLogRawTank> raws,
+    DivingLogRawDive raw,
     DiveMode? mode,
   ) {
     final roles = [for (final tank in tanks) tank['role']];
@@ -111,22 +113,43 @@ abstract final class DivingLogCylinderSystems {
     ];
     if (mode == DiveMode.ccr && roles.contains(TankRole.diluent.name)) {
       for (final i in open) {
+        if (codes[i] == null && _isOxygen(raw.tanks[i].o2Percent)) continue;
         tanks[i]['role'] = TankRole.bailout.name;
       }
       return;
     }
     if (mode != null) return;
     final byGas = {
-      for (final i in open) i: openCircuitGasRole(raws[i].o2Percent ?? 21.0),
+      for (final i in open)
+        i: openCircuitGasRole(raw.tanks[i].o2Percent ?? 21.0),
     };
     final hasBottomGas =
         byGas.containsValue(TankRole.backGas.name) ||
         roles.any(_bottomGasRoles.contains);
     if (!hasBottomGas) return;
+    final first = _firstBreathed(raw.samples, tanks);
     for (final MapEntry(key: i, value: role) in byGas.entries) {
-      if (role == TankRole.deco.name) tanks[i]['role'] = role;
+      if (role == TankRole.deco.name && i != first) tanks[i]['role'] = role;
     }
   }
+
+  /// The position of the cylinder the dive starts on: the one its profile
+  /// names first, else the Logbook row's.
+  static int _firstBreathed(
+    List<DivingLogRawSample> samples,
+    List<Map<String, dynamic>> tanks,
+  ) {
+    for (final sample in samples) {
+      final tankId = sample.tankId;
+      if (tankId != null) {
+        return DivingLogTankSlots.position(tankId, tanks) ?? 0;
+      }
+    }
+    return 0;
+  }
+
+  static bool _isOxygen(double? o2Percent) =>
+      (o2Percent ?? 21.0) >= _oxygenSupplyMinO2Percent;
 
   /// The roles a System names for a cylinder that can carry the whole dive.
   static final _bottomGasRoles = {
@@ -149,10 +172,7 @@ abstract final class DivingLogCylinderSystems {
           sidemountIndex == 0
               ? TankRole.sidemountLeft
               : TankRole.sidemountRight,
-        _ccr =>
-          (o2Percent ?? 21.0) >= _oxygenSupplyMinO2Percent
-              ? TankRole.oxygenSupply
-              : TankRole.diluent,
+        _ccr => _isOxygen(o2Percent) ? TankRole.oxygenSupply : TankRole.diluent,
         _ => null,
       };
 

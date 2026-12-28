@@ -6,9 +6,11 @@ import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart';
 import 'package:submersion/features/universal_import/data/models/import_enums.dart';
 import 'package:submersion/features/universal_import/data/parsers/divinglog_sqlite_parser.dart';
+import 'package:submersion/features/universal_import/data/services/divinglog_cylinder_systems.dart';
+import 'package:submersion/features/universal_import/data/services/divinglog_raw_types.dart';
 
 /// One additional cylinder on the `Tank` table: its O2 and System code.
-typedef _ExtraTank = ({double o2, int? system});
+typedef _ExtraTank = ({double? o2, int? system});
 
 // Dive Log's System selector is stored as `SupplyType`: on Logbook for the
 // first cylinder and on each Tank row for the others (#5279). Synthetic data,
@@ -161,6 +163,48 @@ void main() {
     test('stays back gas on the only cylinder', () async {
       final dive = await _dive(_logbook(primarySystem: '0', primaryO2: 50));
       expect(_roles(dive), [null]);
+    });
+
+    test('stays back gas on the main cylinder beside a leaner one', () async {
+      final dive = await _dive(
+        _logbook(
+          primaryO2: 50,
+          extras: [(o2: 21, system: 0), (o2: null, system: 0)],
+        ),
+      );
+      expect(_roles(dive), [null, null, null]);
+    });
+
+    test('goes by the cylinder the profile starts on', () {
+      final dive = <String, dynamic>{
+        'tanks': <Map<String, dynamic>>[{}, {}],
+      };
+      DivingLogCylinderSystems.apply(
+        dive,
+        const DivingLogRawDive(
+          id: 1,
+          tanks: [
+            DivingLogRawTank(tankId: 0, o2Percent: 50),
+            DivingLogRawTank(tankId: 1, o2Percent: 21),
+          ],
+          samples: [
+            DivingLogRawSample(timeSeconds: 0, depthMeters: 0),
+            DivingLogRawSample(timeSeconds: 20, depthMeters: 9, tankId: 1),
+          ],
+        ),
+      );
+      expect(_roles(dive), ['deco', null]);
+    });
+
+    test('is left open for uncoded oxygen on a CCR dive', () async {
+      final dive = await _dive(
+        _logbook(
+          primarySystem: '2',
+          primaryO2: 21,
+          extras: [(o2: 100, system: null), (o2: 100, system: 0)],
+        ),
+      );
+      expect(_roles(dive), ['diluent', null, 'bailout']);
     });
 
     test('stays back gas when every cylinder is rich', () async {

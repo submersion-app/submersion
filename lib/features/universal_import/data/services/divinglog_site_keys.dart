@@ -18,7 +18,9 @@ class DivingLogSiteLocation {
 /// Dives at one usable `Place` row share one site, whatever city and country
 /// each dive carries itself (issue #6233): the site takes the country and
 /// city most of its dives name. A row is usable when it has a name or
-/// coordinates. Any other dive is placed by its own names.
+/// coordinates; one with coordinates alone is a site per name its dives give
+/// it, and a dive that gives none goes with most of the others. Any other
+/// dive is placed by its own names.
 ///
 /// The key is still the country, city and place names joined with a pipe and
 /// lowercased, skipping any that are missing. So two `Place` rows with the
@@ -34,39 +36,68 @@ class DivingLogSiteKeys {
     }
     for (final place in _book.placesById.values) {
       if (!_isUsable(place)) continue;
-      _byPlaceId[place.id] = _locationOf(place, [
-        ...?divesByPlace[place.id],
-        // A saved place no dive visited is named by its own row.
-        if (!divesByPlace.containsKey(place.id))
-          DivingLogRawDive(id: 0, placeId: place.id),
-      ]);
+      // A saved place no dive visited is named by its own row.
+      final dives =
+          divesByPlace[place.id] ??
+          [DivingLogRawDive(id: 0, placeId: place.id)];
+      final fallback = _mostNamed(dives.map((d) => d.place));
+      final byName = <String?, List<DivingLogRawDive>>{};
+      for (final dive in dives) {
+        final name = _nameAt(place, dive) ?? _nameAt(place, null, fallback);
+        (byName[name] ??= []).add(dive);
+      }
+      for (final MapEntry(key: name, value: group) in byName.entries) {
+        _byPlace[(place.id, name)] = _locationOf(place, group);
+      }
+      _byPlace.putIfAbsent((
+        place.id,
+        null,
+      ), () => _byPlace[(place.id, _nameAt(place, null, fallback))]!);
     }
     final shared = {
-      for (final location in _byPlaceId.values) ?location.key: location,
+      for (final location in _byPlace.values) ?location.key: location,
     };
     // A dive with only text can spell its place the way one of these dives
     // does rather than the way the shared site ended up being named.
-    for (final entry in divesByPlace.entries) {
-      for (final dive in entry.value) {
-        final own = _ownLocation(dive).key;
-        if (own == null || shared.containsKey(own)) continue;
-        _byOwnKey.putIfAbsent(own, () => _byPlaceId[entry.key]!);
-      }
+    // Only one that names the place: a city alone can hold any site.
+    for (final dive in divesByPlace.values.expand((dives) => dives)) {
+      final own = _ownLocation(dive);
+      if (own.place == null || shared.containsKey(own.key)) continue;
+      _byOwnKey.putIfAbsent(own.key!, () => _sharedLocation(dive)!);
     }
     _byOwnKey.addAll(shared);
   }
 
   final DivingLogLogbook _book;
-  final _byPlaceId = <int, DivingLogSiteLocation>{};
+
+  /// By `Place` row and, for a row without a name, the name its dives give it.
+  final _byPlace = <(int, String?), DivingLogSiteLocation>{};
   final _byOwnKey = <String, DivingLogSiteLocation>{};
 
   /// The site [dive] belongs to.
   DivingLogSiteLocation locationOf(DivingLogRawDive dive) {
-    final shared = _byPlaceId[_usablePlace(dive)?.id];
+    final shared = _sharedLocation(dive);
     if (shared != null) return shared;
     final own = _ownLocation(dive);
     return _byOwnKey[own.key] ?? own;
   }
+
+  DivingLogSiteLocation? _sharedLocation(DivingLogRawDive dive) {
+    final place = _usablePlace(dive);
+    if (place == null) return null;
+    return _byPlace[(place.id, _nameAt(place, dive))] ??
+        _byPlace[(place.id, null)];
+  }
+
+  /// What tells the sites at [place] apart: nothing when the row has a name,
+  /// else the name [dive] (or [fallback]) gives it.
+  static String? _nameAt(
+    DivingLogRawPlace place,
+    DivingLogRawDive? dive, [
+    String? fallback,
+  ]) => _text(place.place) != null
+      ? null
+      : _text(dive?.place ?? fallback)?.toLowerCase();
 
   /// The payload key of the site [dive] belongs to, or null without one.
   String? keyFor(DivingLogRawDive dive) => locationOf(dive).key;

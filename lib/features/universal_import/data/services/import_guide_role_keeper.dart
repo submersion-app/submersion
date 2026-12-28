@@ -1,5 +1,6 @@
 import 'package:submersion/features/buddies/data/repositories/buddy_repository.dart';
 import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
+import 'package:submersion/features/universal_import/data/models/import_payload.dart';
 
 /// Keeps a stored Dive Guide from gaining the Divemaster role when a dive is
 /// imported again and folded into the one already in the logbook.
@@ -11,6 +12,13 @@ class ImportGuideRoleKeeper {
   const ImportGuideRoleKeeper(this._buddies);
 
   final BuddyRepository _buddies;
+
+  /// Whether [payload] comes from a format whose Divemaster field used to be
+  /// imported as Dive Guide. Any other file means both roles it names.
+  static bool appliesTo(ImportPayload payload) => const {
+    'divinglog_sqlite',
+    'divemate_ddb',
+  }.contains(payload.metadata['source']);
 
   /// The people whose roles on [targetDiveId] have to be put back after
   /// [importedDiveId] was folded into it, with those roles: a Dive Guide

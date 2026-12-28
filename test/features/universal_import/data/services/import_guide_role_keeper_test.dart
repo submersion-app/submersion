@@ -6,6 +6,7 @@ import 'package:submersion/features/dive_log/data/services/dive_consolidation_se
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/features/universal_import/data/services/import_duplicate_checker.dart';
+import 'package:submersion/features/universal_import/data/models/import_payload.dart';
 import 'package:submersion/features/universal_import/data/services/import_guide_role_keeper.dart';
 import 'package:submersion/features/universal_import/presentation/providers/import_consolidation_service.dart';
 
@@ -86,6 +87,19 @@ void main() {
         imported: [DiveRole.instructorId],
       ),
       unorderedEquals([DiveRole.diveGuideId, DiveRole.instructorId]),
+    );
+  });
+
+  test('is for the formats that used to import a Dive Guide', () {
+    bool applies(String source) => ImportGuideRoleKeeper.appliesTo(
+      ImportPayload(entities: const {}, metadata: {'source': source}),
+    );
+    expect(applies('divinglog_sqlite'), isTrue);
+    expect(applies('divemate_ddb'), isTrue);
+    expect(applies('uddf'), isFalse);
+    expect(
+      ImportGuideRoleKeeper.appliesTo(const ImportPayload(entities: {})),
+      isFalse,
     );
   });
 }
