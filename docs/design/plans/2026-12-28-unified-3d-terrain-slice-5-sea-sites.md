@@ -426,3 +426,15 @@ one entry here:
 - **The first report counts.** A view reports its camera only once the
   diver has steered, so the patches no longer set the first report aside:
   one step of the wheel is one report.
+
+A review left on the pull request named three things. Two are among the
+seven above (the antimeridian, kept as a guard and not drawn across, and
+the first camera report). The third changes a choice of slice 2:
+
+- **A remembered fallback gives way to better data.** The loader kept a
+  provisional grid for the session, so that a struggling source is not
+  resolved again for every view. It still does, but a grid held now comes
+  before it, and once the cache holds a row for the square the fallback is
+  let go and the square is read from the cache. A view opened after a
+  reload that reached the better source draws that source's depths, under
+  its own credit.

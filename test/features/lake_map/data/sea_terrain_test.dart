@@ -374,6 +374,62 @@ void main() {
     },
   );
 
+  test('once the cache holds an answer, a remembered fallback gives way to '
+      'it', () async {
+    // The best source failed at first and a lesser one answered. A reload
+    // of the map data has since reached the better one and stored it.
+    final fallback = grid(south: 10, west: 20, depth: (_, _) => 3);
+    final fresh = grid(south: 10, west: 20, depth: (_, _) => 7);
+    var answer = fallback;
+    var row = false;
+    var asks = 0;
+    final load = seaSquareLoader(
+      getGrid: (_) async {
+        asks++;
+        return answer;
+      },
+      hasCachedAnswer: (_) async => row,
+    );
+    const cell = (lat: 10.0, lon: 20.0);
+    expect((await load(cell)).grid, same(fallback));
+    answer = fresh;
+    row = true;
+    final now = await load(cell);
+    expect(now.grid, same(fresh));
+    expect(now.settled, isTrue);
+    // And the fallback is gone for good, should the row go again.
+    row = false;
+    asks = 0;
+    expect((await load(cell)).grid, same(fresh));
+    expect(asks, 1);
+  });
+
+  test('a grid held now comes before a remembered fallback', () async {
+    // Whoever reads the cell's grid resolved it again, and still without
+    // a row: the newer answer is the one to draw, and to remember.
+    final fallback = grid(south: 10, west: 20, depth: (_, _) => 3);
+    final newer = grid(south: 10, west: 20, depth: (_, _) => 5);
+    BathymetryGrid? heldNow;
+    var asks = 0;
+    final load = seaSquareLoader(
+      getGrid: (_) async {
+        asks++;
+        return fallback;
+      },
+      hasCachedAnswer: (_) async => false,
+      held: (_) => heldNow,
+    );
+    const cell = (lat: 10.0, lon: 20.0);
+    expect((await load(cell)).grid, same(fallback));
+    heldNow = newer;
+    final now = await load(cell);
+    expect(now.grid, same(newer));
+    expect(now.settled, isFalse);
+    heldNow = null;
+    expect((await load(cell)).grid, same(newer));
+    expect(asks, 1, reason: 'resolved once, as before');
+  });
+
   test('the loader remembers neither a failure nor a cached answer', () async {
     final g = grid(south: 10, west: 20, depth: (_, _) => 3);
     var asks = 0;

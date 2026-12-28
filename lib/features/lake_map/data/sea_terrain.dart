@@ -276,10 +276,16 @@ const int kSeaProvisionalKept = 32;
 /// A provisional grid (the best source failed for the moment, a lesser one
 /// answered) has no row, so asking for it again would resolve it again, at
 /// the very time a source is struggling. The loader therefore remembers
-/// the last [kSeaProvisionalKept] of them for as long as it lives, as the
-/// grid provider keeps a site's for the session, and every view of the
-/// session reads them from here. A failure is not remembered: the view
-/// that asked backs off and asks again.
+/// the last [kSeaProvisionalKept] of them, as the grid provider keeps a
+/// site's for the session, and every view of the session reads them from
+/// here. A failure is not remembered: the view that asked backs off and
+/// asks again.
+///
+/// A remembered grid stands in only until there is something better. A
+/// grid [held] now comes before it, and once the cache holds a row for the
+/// square (a reload of the map data reached the better source) it is let
+/// go and the square is read from the cache: a view opened after that
+/// draws the better depths, under their own credit.
 ///
 /// [held] gives a grid already in memory for a cell, if there is one: the
 /// place's own square, which whoever chose the sea terrain has just read.
@@ -292,12 +298,19 @@ SeaSquareLoader seaSquareLoader({
   // Insertion-ordered: the oldest goes first.
   final provisional = <SeaCell, BathymetryGrid>{};
   return (cell) async {
-    final kept = provisional[cell];
-    if (kept != null) return SeaSquareAnswer(kept, settled: false);
     final center = BathymetryRepository.cellPoint(cell);
-    final grid = held?.call(cell) ?? await getGrid(center);
+    final current = held?.call(cell);
+    final kept = current == null ? provisional[cell] : null;
+    // Still the best there is: no newer grid is held and the cache has no
+    // answer of its own.
+    if (kept != null && !await hasCachedAnswer(center)) {
+      return SeaSquareAnswer(kept, settled: false);
+    }
+    final grid = current ?? await getGrid(center);
     final settled = await hasCachedAnswer(center);
-    if (grid != null && !settled) {
+    if (settled) {
+      provisional.remove(cell);
+    } else if (grid != null) {
       provisional[cell] = grid;
       while (provisional.length > kSeaProvisionalKept) {
         provisional.remove(provisional.keys.first);
