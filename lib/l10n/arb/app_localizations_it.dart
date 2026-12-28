@@ -13846,121 +13846,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get diveSites_filter_title => 'Filtra siti';
 
   @override
-  String get diveSites_import_appBar_title => 'Importa sito di immersione';
-
-  @override
-  String get diveSites_import_badge_imported => 'Importato';
-
-  @override
-  String get diveSites_import_badge_saved => 'Salvato';
-
-  @override
-  String get diveSites_import_button_import => 'Importa';
-
-  @override
   String diveSites_import_detail_source(Object source) {
     return 'Fonte: $source';
   }
 
   @override
-  String get diveSites_import_empty_description =>
-      'Cerca siti di immersione dal nostro database di\ndestinazioni subacquee famose in tutto il mondo.';
-
-  @override
-  String get diveSites_import_empty_hint =>
-      'Prova a cercare per nome del sito, paese o regione.';
-
-  @override
-  String get diveSites_import_empty_title => 'Cerca siti di immersione';
-
-  @override
-  String get diveSites_import_error_retry => 'Riprova';
-
-  @override
-  String get diveSites_import_error_title => 'Errore di ricerca';
-
-  @override
-  String get diveSites_import_error_unknown => 'Errore sconosciuto';
-
-  @override
-  String get diveSites_import_label_gps => 'GPS';
-
-  @override
-  String get diveSites_import_localSite_locationNotSet =>
-      'Posizione non impostata';
-
-  @override
-  String diveSites_import_noResults_description(Object query) {
-    return 'Nessun sito di immersione trovato per \"$query\".\nProva un termine di ricerca diverso.';
-  }
-
-  @override
-  String get diveSites_import_noResults_title => 'Nessun risultato';
-
-  @override
-  String get diveSites_import_quickSearch_caribbean => 'Caraibi';
-
-  @override
   String get diveSites_import_quickSearch_indonesia => 'Indonesia';
 
   @override
-  String get diveSites_import_quickSearch_maldives => 'Maldive';
-
-  @override
-  String get diveSites_import_quickSearch_mediterranean => 'Mediterraneo';
-
-  @override
-  String get diveSites_import_quickSearch_philippines => 'Filippine';
-
-  @override
-  String get diveSites_import_quickSearch_redSea => 'Mar Rosso';
-
-  @override
   String get diveSites_import_quickSearch_thailand => 'Thailandia';
-
-  @override
-  String get diveSites_import_search_clearTooltip => 'Cancella ricerca';
-
-  @override
-  String get diveSites_import_search_hint =>
-      'Cerca siti di immersione (es. \"Blue Hole\", \"Thailandia\")';
-
-  @override
-  String diveSites_import_section_importFromDatabase(Object count) {
-    return 'Importa dal database ($count)';
-  }
-
-  @override
-  String diveSites_import_section_mySites(Object count) {
-    return 'I miei siti ($count)';
-  }
-
-  @override
-  String diveSites_import_section_truncated(Object count) {
-    return 'Vengono mostrati i primi $count siti. Restringi la ricerca per vedere gli altri.';
-  }
-
-  @override
-  String diveSites_import_semantics_viewDetails(Object name) {
-    return 'Visualizza dettagli per $name';
-  }
-
-  @override
-  String diveSites_import_semantics_viewSavedSite(Object name) {
-    return 'Visualizza sito salvato $name';
-  }
-
-  @override
-  String get diveSites_import_snackbar_failed =>
-      'Importazione del sito fallita';
-
-  @override
-  String diveSites_import_snackbar_imported(Object name) {
-    return '\"$name\" importato';
-  }
-
-  @override
-  String get diveSites_import_snackbar_viewAction => 'Visualizza';
 
   @override
   String get diveSites_list_activeFilter_clear => 'Cancella';
@@ -14110,9 +14004,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get diveSites_list_empty_addFirstSite => 'Aggiungi il tuo primo sito';
 
   @override
-  String get diveSites_list_empty_import => 'Importa';
-
-  @override
   String get diveSites_list_empty_subtitle =>
       'Aggiungi siti di immersione per tenere traccia delle tue località preferite';
 
@@ -14126,9 +14017,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get diveSites_list_error_retry => 'Riprova';
-
-  @override
-  String get diveSites_list_menu_import => 'Importa';
 
   @override
   String get diveSites_list_menu_fillLocationDetails =>
@@ -14852,11 +14740,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'Questo sito predefinito non è più disponibile';
 
   @override
-  String diveSites_search_builtIn(String text) {
-    return 'Cerca \"$text\" nei siti predefiniti';
-  }
-
-  @override
   String get diveSites_map_empty_description =>
       'Aggiungi coordinate ai tuoi siti di immersione per vederli sulla mappa';
 
@@ -14900,9 +14783,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get diveSites_summary_action_addSite => 'Aggiungi sito';
-
-  @override
-  String get diveSites_summary_action_import => 'Importa';
 
   @override
   String get diveSites_summary_action_viewMap => 'Visualizza mappa';
@@ -77214,24 +77094,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Cosa aiuterebbe la prossima volta';
 
   @override
-  String get lakeMap_title => 'Mappa 3D del lago';
-
-  @override
-  String get lakeMap_action_open => 'Mappa 3D del lago';
-
-  @override
-  String get lakeMap_lakes_title => 'Laghi in 3D';
-
-  @override
-  String lakeMap_lakes_count(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count laghi',
-      one: '1 lago',
-    );
-    return '$_temp0';
-  }
+  String get lakeMap_title => 'Mappa del lago';
 
   @override
   String get lakeMap_action_home => 'Torna alla vista iniziale';
@@ -77279,10 +77142,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get lakeMap_error_unsupported =>
-      'Questo dispositivo non può mostrare la mappa 3D del lago.';
+      'Questo dispositivo non può mostrare la mappa del lago.';
 
   @override
-  String get lakeMap_offline_section => 'Mappa 3D dei laghi';
+  String get lakeMap_offline_section => 'Mappe dei laghi';
 
   @override
   String get lakeMap_offline_cache_title => 'Tessere dei laghi visualizzate';
@@ -77302,13 +77165,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get lakeMap_offline_hint =>
-      'Scarica un lago per vederlo in 3D senza connessione.';
+      'Scarica un lago per vederlo senza connessione.';
 
   @override
-  String get lakeMap_offline_searchHint => 'Cerca per lago o paese';
-
-  @override
-  String get lakeMap_offline_noMatch => 'Nessun lago corrisponde';
+  String get lakeMap_offline_find => 'Trova laghi da scaricare';
 
   @override
   String lakeMap_offline_savedCount(int count) {
@@ -77372,7 +77232,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String lakeMap_overlay_open(String lake) {
-    return 'Vedi $lake in 3D';
+    return 'Vedi $lake sulla mappa del lago';
   }
 
   @override
@@ -77463,6 +77323,85 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get lakeMap_sources_linkFailed => 'Impossibile aprire il link.';
+
+  @override
+  String get siteCatalogue_title => 'Catalogo dei siti';
+
+  @override
+  String get siteCatalogue_searchHint => 'Cerca nel catalogo';
+
+  @override
+  String get siteCatalogue_section_sites => 'Siti di immersione';
+
+  @override
+  String get siteCatalogue_section_wrecks => 'Relitti e reef';
+
+  @override
+  String get siteCatalogue_section_lakes => 'Laghi';
+
+  @override
+  String siteCatalogue_sectionCount(String label, String count) {
+    return '$label · $count';
+  }
+
+  @override
+  String get siteCatalogue_other => 'Altro';
+
+  @override
+  String siteCatalogue_searchIn(String place) {
+    return 'Cerca in $place';
+  }
+
+  @override
+  String get siteCatalogue_inMySites => 'Nei miei siti';
+
+  @override
+  String siteCatalogue_noMatch(String words) {
+    return 'Qui nulla corrisponde a \"$words\".';
+  }
+
+  @override
+  String siteCatalogue_row_maxDepth(String depth) {
+    return 'Max $depth';
+  }
+
+  @override
+  String siteCatalogue_row_placeDepth(String place, String depth) {
+    return '$place · $depth';
+  }
+
+  @override
+  String siteCatalogue_resultsHeading(String section, String count) {
+    return '$section ($count)';
+  }
+
+  @override
+  String siteCatalogue_resultsCut(int count) {
+    return 'Vengono mostrati i primi $count. Restringi la ricerca per vedere gli altri.';
+  }
+
+  @override
+  String siteCatalogue_lake_yourSites(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dei tuoi siti',
+      one: '1 dei tuoi siti',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get siteCatalogue_choosePrompt =>
+      'Scegli un sito per vederne i dettagli.';
+
+  @override
+  String get siteCatalogue_empty => 'Nessun dato del catalogo disponibile.';
+
+  @override
+  String siteCatalogue_searchFor(String text) {
+    return 'Cerca \"$text\" nel catalogo dei siti';
+  }
 
   @override
   String get buddies_list_groupBy_none => 'Nessuno';

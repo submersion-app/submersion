@@ -13814,121 +13814,15 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveSites_filter_title => 'Helyszínek szűrése';
 
   @override
-  String get diveSites_import_appBar_title => 'Merülőhely importálása';
-
-  @override
-  String get diveSites_import_badge_imported => 'Importált';
-
-  @override
-  String get diveSites_import_badge_saved => 'Mentett';
-
-  @override
-  String get diveSites_import_button_import => 'Importálás';
-
-  @override
   String diveSites_import_detail_source(Object source) {
     return 'Forrás: $source';
   }
 
   @override
-  String get diveSites_import_empty_description =>
-      'Keressen merülőhelyeket a népszerű\nmerülési célpontok adatbázisunkból világszerte.';
-
-  @override
-  String get diveSites_import_empty_hint =>
-      'Próbáljon keresni helyszínnév, ország vagy régió alapján.';
-
-  @override
-  String get diveSites_import_empty_title => 'Merülőhelyek keresése';
-
-  @override
-  String get diveSites_import_error_retry => 'Újra';
-
-  @override
-  String get diveSites_import_error_title => 'Keresési hiba';
-
-  @override
-  String get diveSites_import_error_unknown => 'Ismeretlen hiba';
-
-  @override
-  String get diveSites_import_label_gps => 'GPS';
-
-  @override
-  String get diveSites_import_localSite_locationNotSet =>
-      'Helyszín nincs megadva';
-
-  @override
-  String diveSites_import_noResults_description(Object query) {
-    return 'Nem található merülőhely \"$query\" keresési kifejezésre.\nPróbáljon más keresési kifejezést.';
-  }
-
-  @override
-  String get diveSites_import_noResults_title => 'Nincs találat';
-
-  @override
-  String get diveSites_import_quickSearch_caribbean => 'Karib-tenger';
-
-  @override
   String get diveSites_import_quickSearch_indonesia => 'Indonézia';
 
   @override
-  String get diveSites_import_quickSearch_maldives => 'Maldív-szigetek';
-
-  @override
-  String get diveSites_import_quickSearch_mediterranean => 'Földközi-tenger';
-
-  @override
-  String get diveSites_import_quickSearch_philippines => 'Fülöp-szigetek';
-
-  @override
-  String get diveSites_import_quickSearch_redSea => 'Vörös-tenger';
-
-  @override
   String get diveSites_import_quickSearch_thailand => 'Thaiföld';
-
-  @override
-  String get diveSites_import_search_clearTooltip => 'Keresés törlése';
-
-  @override
-  String get diveSites_import_search_hint =>
-      'Merülőhelyek keresése (pl. \"Blue Hole\", \"Thaiföld\")';
-
-  @override
-  String diveSites_import_section_importFromDatabase(Object count) {
-    return 'Importálás adatbázisból ($count)';
-  }
-
-  @override
-  String diveSites_import_section_mySites(Object count) {
-    return 'Helyszíneim ($count)';
-  }
-
-  @override
-  String diveSites_import_section_truncated(Object count) {
-    return 'Az első $count merülőhely látható. Pontosítsa a keresést a többi megjelenítéséhez.';
-  }
-
-  @override
-  String diveSites_import_semantics_viewDetails(Object name) {
-    return '$name részleteinek megtekintése';
-  }
-
-  @override
-  String diveSites_import_semantics_viewSavedSite(Object name) {
-    return 'Mentett helyszín megtekintése: $name';
-  }
-
-  @override
-  String get diveSites_import_snackbar_failed =>
-      'Nem sikerült a helyszín importálása';
-
-  @override
-  String diveSites_import_snackbar_imported(Object name) {
-    return '\"$name\" importálva';
-  }
-
-  @override
-  String get diveSites_import_snackbar_viewAction => 'Megtekintés';
 
   @override
   String get diveSites_list_activeFilter_clear => 'Törlés';
@@ -14078,9 +13972,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveSites_list_empty_addFirstSite => 'Első helyszín hozzáadása';
 
   @override
-  String get diveSites_list_empty_import => 'Importálás';
-
-  @override
   String get diveSites_list_empty_subtitle =>
       'Adjon hozzá merülőhelyeket kedvenc helyszínei köveTéséhez';
 
@@ -14094,9 +13985,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveSites_list_error_retry => 'Újra';
-
-  @override
-  String get diveSites_list_menu_import => 'Importálás';
 
   @override
   String get diveSites_list_menu_fillLocationDetails =>
@@ -14816,11 +14704,6 @@ class AppLocalizationsHu extends AppLocalizations {
       'Ez a beépített merülőhely már nem érhető el';
 
   @override
-  String diveSites_search_builtIn(String text) {
-    return '„$text” keresése a beépített merülőhelyek között';
-  }
-
-  @override
   String get diveSites_map_empty_description =>
       'Adjon hozzá koordinátákat a merülőhelyeihez, hogy lássa őket a térképen';
 
@@ -14865,9 +14748,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveSites_summary_action_addSite => 'Helyszín hozzáadása';
-
-  @override
-  String get diveSites_summary_action_import => 'Importálás';
 
   @override
   String get diveSites_summary_action_viewMap => 'Térkép megtekintése';
@@ -76707,24 +76587,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveIncidents_lessonsLearned => 'Mi segítene legközelebb';
 
   @override
-  String get lakeMap_title => '3D tótérkép';
-
-  @override
-  String get lakeMap_action_open => '3D tótérkép';
-
-  @override
-  String get lakeMap_lakes_title => 'Tavak 3D-ben';
-
-  @override
-  String lakeMap_lakes_count(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count tó',
-      one: '1 tó',
-    );
-    return '$_temp0';
-  }
+  String get lakeMap_title => 'Tótérkép';
 
   @override
   String get lakeMap_action_home => 'Vissza a kezdő nézethez';
@@ -76772,10 +76635,10 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get lakeMap_error_unsupported =>
-      'Ez az eszköz nem tudja megjeleníteni a 3D tótérképet.';
+      'Ez az eszköz nem tudja megjeleníteni a tótérképet.';
 
   @override
-  String get lakeMap_offline_section => '3D tótérkép';
+  String get lakeMap_offline_section => 'Tótérképek';
 
   @override
   String get lakeMap_offline_cache_title => 'Megtekintett tócsempék';
@@ -76793,13 +76656,10 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get lakeMap_offline_hint =>
-      'Tölts le egy tavat, hogy kapcsolat nélkül is megnézhesd 3D-ben.';
+      'Tölts le egy tavat, hogy kapcsolat nélkül is megnézhesd.';
 
   @override
-  String get lakeMap_offline_searchHint => 'Keresés tó vagy ország szerint';
-
-  @override
-  String get lakeMap_offline_noMatch => 'Nincs egyező tó';
+  String get lakeMap_offline_find => 'Letölthető tavak keresése';
 
   @override
   String lakeMap_offline_savedCount(int count) {
@@ -76863,7 +76723,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String lakeMap_overlay_open(String lake) {
-    return '$lake 3D-ben';
+    return '$lake tótérképe';
   }
 
   @override
@@ -76954,6 +76814,85 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get lakeMap_sources_linkFailed => 'A hivatkozás nem nyitható meg.';
+
+  @override
+  String get siteCatalogue_title => 'Merülőhely-katalógus';
+
+  @override
+  String get siteCatalogue_searchHint => 'Keresés a katalógusban';
+
+  @override
+  String get siteCatalogue_section_sites => 'Merülőhelyek';
+
+  @override
+  String get siteCatalogue_section_wrecks => 'Roncsok és zátonyok';
+
+  @override
+  String get siteCatalogue_section_lakes => 'Tavak';
+
+  @override
+  String siteCatalogue_sectionCount(String label, String count) {
+    return '$label · $count';
+  }
+
+  @override
+  String get siteCatalogue_other => 'Egyéb';
+
+  @override
+  String siteCatalogue_searchIn(String place) {
+    return 'Keresés itt: $place';
+  }
+
+  @override
+  String get siteCatalogue_inMySites => 'A merülőhelyeim között';
+
+  @override
+  String siteCatalogue_noMatch(String words) {
+    return 'Itt semmi sem felel meg ennek: „$words”.';
+  }
+
+  @override
+  String siteCatalogue_row_maxDepth(String depth) {
+    return 'Max. $depth';
+  }
+
+  @override
+  String siteCatalogue_row_placeDepth(String place, String depth) {
+    return '$place · $depth';
+  }
+
+  @override
+  String siteCatalogue_resultsHeading(String section, String count) {
+    return '$section ($count)';
+  }
+
+  @override
+  String siteCatalogue_resultsCut(int count) {
+    return 'Az első $count látható. Pontosítsd a keresést a többi megjelenítéséhez.';
+  }
+
+  @override
+  String siteCatalogue_lake_yourSites(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count a merülőhelyeid közül',
+      one: '1 a merülőhelyeid közül',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get siteCatalogue_choosePrompt =>
+      'Válassz egy merülőhelyet a részletek megtekintéséhez.';
+
+  @override
+  String get siteCatalogue_empty => 'Nincs elérhető katalógusadat.';
+
+  @override
+  String siteCatalogue_searchFor(String text) {
+    return '„$text” keresése a merülőhely-katalógusban';
+  }
 
   @override
   String get buddies_list_groupBy_none => 'Nincs';

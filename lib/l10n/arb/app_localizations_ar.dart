@@ -14062,119 +14062,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveSites_filter_title => 'تصفية المواقع';
 
   @override
-  String get diveSites_import_appBar_title => 'استيراد موقع غوص';
-
-  @override
-  String get diveSites_import_badge_imported => 'مستورد';
-
-  @override
-  String get diveSites_import_badge_saved => 'محفوظ';
-
-  @override
-  String get diveSites_import_button_import => 'استيراد';
-
-  @override
   String diveSites_import_detail_source(Object source) {
     return 'المصدر: $source';
   }
 
   @override
-  String get diveSites_import_empty_description =>
-      'ابحث عن مواقع الغوص من قاعدة بياناتنا لوجهات\nالغوص الشهيرة حول العالم.';
-
-  @override
-  String get diveSites_import_empty_hint =>
-      'جرّب البحث باسم الموقع أو الدولة أو المنطقة.';
-
-  @override
-  String get diveSites_import_empty_title => 'البحث عن مواقع الغوص';
-
-  @override
-  String get diveSites_import_error_retry => 'إعادة المحاولة';
-
-  @override
-  String get diveSites_import_error_title => 'خطأ في البحث';
-
-  @override
-  String get diveSites_import_error_unknown => 'خطأ غير معروف';
-
-  @override
-  String get diveSites_import_label_gps => 'GPS';
-
-  @override
-  String get diveSites_import_localSite_locationNotSet => 'الموقع غير محدد';
-
-  @override
-  String diveSites_import_noResults_description(Object query) {
-    return 'لم يتم العثور على مواقع غوص لـ \"$query\".\nجرّب مصطلح بحث مختلف.';
-  }
-
-  @override
-  String get diveSites_import_noResults_title => 'لا توجد نتائج';
-
-  @override
-  String get diveSites_import_quickSearch_caribbean => 'الكاريبي';
-
-  @override
   String get diveSites_import_quickSearch_indonesia => 'إندونيسيا';
 
   @override
-  String get diveSites_import_quickSearch_maldives => 'المالديف';
-
-  @override
-  String get diveSites_import_quickSearch_mediterranean => 'البحر المتوسط';
-
-  @override
-  String get diveSites_import_quickSearch_philippines => 'الفلبين';
-
-  @override
-  String get diveSites_import_quickSearch_redSea => 'البحر الأحمر';
-
-  @override
   String get diveSites_import_quickSearch_thailand => 'تايلاند';
-
-  @override
-  String get diveSites_import_search_clearTooltip => 'مسح البحث';
-
-  @override
-  String get diveSites_import_search_hint =>
-      'البحث عن مواقع الغوص (مثال: \"الحفرة الزرقاء\"، \"تايلاند\")';
-
-  @override
-  String diveSites_import_section_importFromDatabase(Object count) {
-    return 'استيراد من قاعدة البيانات ($count)';
-  }
-
-  @override
-  String diveSites_import_section_mySites(Object count) {
-    return 'مواقعي ($count)';
-  }
-
-  @override
-  String diveSites_import_section_truncated(Object count) {
-    return 'تُعرض أول $count مواقع. ابحث بعبارة أدق لرؤية البقية.';
-  }
-
-  @override
-  String diveSites_import_semantics_viewDetails(Object name) {
-    return 'عرض تفاصيل $name';
-  }
-
-  @override
-  String diveSites_import_semantics_viewSavedSite(Object name) {
-    return 'عرض الموقع المحفوظ $name';
-  }
-
-  @override
-  String get diveSites_import_snackbar_failed => 'فشل استيراد الموقع';
-
-  @override
-  String diveSites_import_snackbar_imported(Object name) {
-    return 'تم استيراد \"$name\"';
-  }
-
-  @override
-  String get diveSites_import_snackbar_viewAction => 'عرض';
 
   @override
   String get diveSites_list_activeFilter_clear => 'مسح';
@@ -14339,9 +14235,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveSites_list_empty_addFirstSite => 'أضف موقعك الأول';
 
   @override
-  String get diveSites_list_empty_import => 'استيراد';
-
-  @override
   String get diveSites_list_empty_subtitle =>
       'أضف مواقع الغوص لتتبع أماكنك المفضلة';
 
@@ -14355,9 +14248,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveSites_list_error_retry => 'إعادة المحاولة';
-
-  @override
-  String get diveSites_list_menu_import => 'استيراد';
 
   @override
   String get diveSites_list_menu_fillLocationDetails =>
@@ -15128,11 +15018,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'هذا الموقع المدمج لم يعد متاحًا';
 
   @override
-  String diveSites_search_builtIn(String text) {
-    return 'البحث عن \"$text\" في المواقع المدمجة';
-  }
-
-  @override
   String get diveSites_map_empty_description =>
       'أضف إحداثيات لمواقع الغوص لرؤيتها على الخريطة';
 
@@ -15179,9 +15064,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveSites_summary_action_addSite => 'إضافة موقع';
-
-  @override
-  String get diveSites_summary_action_import => 'استيراد';
 
   @override
   String get diveSites_summary_action_viewMap => 'عرض الخريطة';
@@ -78506,28 +78388,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveIncidents_lessonsLearned => 'ما الذي سيساعد في المرة القادمة';
 
   @override
-  String get lakeMap_title => 'خريطة البحيرة ثلاثية الأبعاد';
-
-  @override
-  String get lakeMap_action_open => 'خريطة البحيرة ثلاثية الأبعاد';
-
-  @override
-  String get lakeMap_lakes_title => 'البحيرات ثلاثية الأبعاد';
-
-  @override
-  String lakeMap_lakes_count(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count بحيرة',
-      many: '$count بحيرة',
-      few: '$count بحيرات',
-      two: 'بحيرتان',
-      one: 'بحيرة واحدة',
-      zero: 'لا بحيرات',
-    );
-    return '$_temp0';
-  }
+  String get lakeMap_title => 'خريطة البحيرة';
 
   @override
   String get lakeMap_action_home => 'العودة إلى العرض الأولي';
@@ -78574,10 +78435,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get lakeMap_error_unsupported =>
-      'لا يمكن لهذا الجهاز عرض خريطة البحيرة ثلاثية الأبعاد.';
+      'لا يمكن لهذا الجهاز عرض خريطة البحيرة.';
 
   @override
-  String get lakeMap_offline_section => 'خريطة البحيرات ثلاثية الأبعاد';
+  String get lakeMap_offline_section => 'خرائط البحيرات';
 
   @override
   String get lakeMap_offline_cache_title => 'مربعات البحيرات المعروضة';
@@ -78594,14 +78455,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lakeMap_offline_cache_cleared => 'تم حذف مربعات البحيرات المعروضة';
 
   @override
-  String get lakeMap_offline_hint =>
-      'نزّل بحيرة لعرضها ثلاثية الأبعاد دون اتصال.';
+  String get lakeMap_offline_hint => 'نزّل بحيرة لعرضها دون اتصال.';
 
   @override
-  String get lakeMap_offline_searchHint => 'ابحث بالبحيرة أو البلد';
-
-  @override
-  String get lakeMap_offline_noMatch => 'لا توجد بحيرة مطابقة';
+  String get lakeMap_offline_find => 'ابحث عن بحيرات لتنزيلها';
 
   @override
   String lakeMap_offline_savedCount(int count) {
@@ -78665,7 +78522,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String lakeMap_overlay_open(String lake) {
-    return '$lake ثلاثي الأبعاد';
+    return 'خريطة البحيرة: $lake';
   }
 
   @override
@@ -78754,6 +78611,88 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get lakeMap_sources_linkFailed => 'تعذّر فتح الرابط.';
+
+  @override
+  String get siteCatalogue_title => 'كتالوج المواقع';
+
+  @override
+  String get siteCatalogue_searchHint => 'ابحث في الكتالوج';
+
+  @override
+  String get siteCatalogue_section_sites => 'مواقع الغوص';
+
+  @override
+  String get siteCatalogue_section_wrecks => 'الحطام والشعاب';
+
+  @override
+  String get siteCatalogue_section_lakes => 'البحيرات';
+
+  @override
+  String siteCatalogue_sectionCount(String label, String count) {
+    return '$label · $count';
+  }
+
+  @override
+  String get siteCatalogue_other => 'أخرى';
+
+  @override
+  String siteCatalogue_searchIn(String place) {
+    return 'ابحث في $place';
+  }
+
+  @override
+  String get siteCatalogue_inMySites => 'ضمن مواقعي';
+
+  @override
+  String siteCatalogue_noMatch(String words) {
+    return 'لا شيء هنا يطابق \"$words\".';
+  }
+
+  @override
+  String siteCatalogue_row_maxDepth(String depth) {
+    return 'أقصى $depth';
+  }
+
+  @override
+  String siteCatalogue_row_placeDepth(String place, String depth) {
+    return '$place · $depth';
+  }
+
+  @override
+  String siteCatalogue_resultsHeading(String section, String count) {
+    return '$section ($count)';
+  }
+
+  @override
+  String siteCatalogue_resultsCut(int count) {
+    return 'تُعرض أول $count نتيجة. ابحث بعبارة أدق لرؤية البقية.';
+  }
+
+  @override
+  String siteCatalogue_lake_yourSites(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count من مواقعك',
+      many: '$count من مواقعك',
+      few: '$count من مواقعك',
+      two: 'موقعان من مواقعك',
+      one: 'موقع واحد من مواقعك',
+      zero: 'لا شيء من مواقعك',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get siteCatalogue_choosePrompt => 'اختر موقعًا لعرض تفاصيله.';
+
+  @override
+  String get siteCatalogue_empty => 'لا تتوفر بيانات للكتالوج.';
+
+  @override
+  String siteCatalogue_searchFor(String text) {
+    return 'البحث عن \"$text\" في كتالوج المواقع';
+  }
 
   @override
   String get buddies_list_groupBy_none => 'بلا';
