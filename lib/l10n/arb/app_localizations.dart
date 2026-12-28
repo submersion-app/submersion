@@ -21805,101 +21805,11 @@ abstract class AppLocalizations {
   /// **'Filter Sites'**
   String get diveSites_filter_title;
 
-  /// No description provided for @diveSites_import_appBar_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Import Dive Site'**
-  String get diveSites_import_appBar_title;
-
-  /// No description provided for @diveSites_import_badge_imported.
-  ///
-  /// In en, this message translates to:
-  /// **'Imported'**
-  String get diveSites_import_badge_imported;
-
-  /// No description provided for @diveSites_import_badge_saved.
-  ///
-  /// In en, this message translates to:
-  /// **'Saved'**
-  String get diveSites_import_badge_saved;
-
-  /// No description provided for @diveSites_import_button_import.
-  ///
-  /// In en, this message translates to:
-  /// **'Import'**
-  String get diveSites_import_button_import;
-
   /// No description provided for @diveSites_import_detail_source.
   ///
   /// In en, this message translates to:
   /// **'Source: {source}'**
   String diveSites_import_detail_source(Object source);
-
-  /// No description provided for @diveSites_import_empty_description.
-  ///
-  /// In en, this message translates to:
-  /// **'Search for dive sites from our database of popular dive destinations around the world.'**
-  String get diveSites_import_empty_description;
-
-  /// No description provided for @diveSites_import_empty_hint.
-  ///
-  /// In en, this message translates to:
-  /// **'Try searching by site name, country, or region.'**
-  String get diveSites_import_empty_hint;
-
-  /// No description provided for @diveSites_import_empty_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Search Dive Sites'**
-  String get diveSites_import_empty_title;
-
-  /// No description provided for @diveSites_import_error_retry.
-  ///
-  /// In en, this message translates to:
-  /// **'Retry'**
-  String get diveSites_import_error_retry;
-
-  /// No description provided for @diveSites_import_error_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Search Error'**
-  String get diveSites_import_error_title;
-
-  /// No description provided for @diveSites_import_error_unknown.
-  ///
-  /// In en, this message translates to:
-  /// **'Unknown error'**
-  String get diveSites_import_error_unknown;
-
-  /// No description provided for @diveSites_import_label_gps.
-  ///
-  /// In en, this message translates to:
-  /// **'GPS'**
-  String get diveSites_import_label_gps;
-
-  /// No description provided for @diveSites_import_localSite_locationNotSet.
-  ///
-  /// In en, this message translates to:
-  /// **'Location not set'**
-  String get diveSites_import_localSite_locationNotSet;
-
-  /// No description provided for @diveSites_import_noResults_description.
-  ///
-  /// In en, this message translates to:
-  /// **'No dive sites found for \"{query}\". Try a different search term.'**
-  String diveSites_import_noResults_description(Object query);
-
-  /// No description provided for @diveSites_import_noResults_title.
-  ///
-  /// In en, this message translates to:
-  /// **'No Results'**
-  String get diveSites_import_noResults_title;
-
-  /// No description provided for @diveSites_import_quickSearch_caribbean.
-  ///
-  /// In en, this message translates to:
-  /// **'Caribbean'**
-  String get diveSites_import_quickSearch_caribbean;
 
   /// No description provided for @diveSites_import_quickSearch_indonesia.
   ///
@@ -21907,95 +21817,11 @@ abstract class AppLocalizations {
   /// **'Indonesia'**
   String get diveSites_import_quickSearch_indonesia;
 
-  /// No description provided for @diveSites_import_quickSearch_maldives.
-  ///
-  /// In en, this message translates to:
-  /// **'Maldives'**
-  String get diveSites_import_quickSearch_maldives;
-
-  /// No description provided for @diveSites_import_quickSearch_mediterranean.
-  ///
-  /// In en, this message translates to:
-  /// **'Mediterranean'**
-  String get diveSites_import_quickSearch_mediterranean;
-
-  /// No description provided for @diveSites_import_quickSearch_philippines.
-  ///
-  /// In en, this message translates to:
-  /// **'Philippines'**
-  String get diveSites_import_quickSearch_philippines;
-
-  /// No description provided for @diveSites_import_quickSearch_redSea.
-  ///
-  /// In en, this message translates to:
-  /// **'Red Sea'**
-  String get diveSites_import_quickSearch_redSea;
-
   /// No description provided for @diveSites_import_quickSearch_thailand.
   ///
   /// In en, this message translates to:
   /// **'Thailand'**
   String get diveSites_import_quickSearch_thailand;
-
-  /// No description provided for @diveSites_import_search_clearTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear search'**
-  String get diveSites_import_search_clearTooltip;
-
-  /// No description provided for @diveSites_import_search_hint.
-  ///
-  /// In en, this message translates to:
-  /// **'Search dive sites (e.g., \"Blue Hole\", \"Thailand\")'**
-  String get diveSites_import_search_hint;
-
-  /// No description provided for @diveSites_import_section_importFromDatabase.
-  ///
-  /// In en, this message translates to:
-  /// **'Import from Database ({count})'**
-  String diveSites_import_section_importFromDatabase(Object count);
-
-  /// No description provided for @diveSites_import_section_mySites.
-  ///
-  /// In en, this message translates to:
-  /// **'My Sites ({count})'**
-  String diveSites_import_section_mySites(Object count);
-
-  /// No description provided for @diveSites_import_section_truncated.
-  ///
-  /// In en, this message translates to:
-  /// **'Showing the first {count} sites. Search for something more specific to see the rest.'**
-  String diveSites_import_section_truncated(Object count);
-
-  /// No description provided for @diveSites_import_semantics_viewDetails.
-  ///
-  /// In en, this message translates to:
-  /// **'View details for {name}'**
-  String diveSites_import_semantics_viewDetails(Object name);
-
-  /// No description provided for @diveSites_import_semantics_viewSavedSite.
-  ///
-  /// In en, this message translates to:
-  /// **'View saved site {name}'**
-  String diveSites_import_semantics_viewSavedSite(Object name);
-
-  /// No description provided for @diveSites_import_snackbar_failed.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to import site'**
-  String get diveSites_import_snackbar_failed;
-
-  /// No description provided for @diveSites_import_snackbar_imported.
-  ///
-  /// In en, this message translates to:
-  /// **'Imported \"{name}\"'**
-  String diveSites_import_snackbar_imported(Object name);
-
-  /// No description provided for @diveSites_import_snackbar_viewAction.
-  ///
-  /// In en, this message translates to:
-  /// **'View'**
-  String get diveSites_import_snackbar_viewAction;
 
   /// No description provided for @diveSites_list_activeFilter_clear.
   ///
@@ -22171,12 +21997,6 @@ abstract class AppLocalizations {
   /// **'Add Your First Site'**
   String get diveSites_list_empty_addFirstSite;
 
-  /// No description provided for @diveSites_list_empty_import.
-  ///
-  /// In en, this message translates to:
-  /// **'Import'**
-  String get diveSites_list_empty_import;
-
   /// No description provided for @diveSites_list_empty_subtitle.
   ///
   /// In en, this message translates to:
@@ -22200,12 +22020,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Retry'**
   String get diveSites_list_error_retry;
-
-  /// No description provided for @diveSites_list_menu_import.
-  ///
-  /// In en, this message translates to:
-  /// **'Import'**
-  String get diveSites_list_menu_import;
 
   /// No description provided for @diveSites_list_menu_fillLocationDetails.
   ///
@@ -23140,12 +22954,6 @@ abstract class AppLocalizations {
   /// **'This built-in site is no longer available'**
   String get diveSites_builtInPage_notFound;
 
-  /// Row under the Sites search field that searches the built-in catalogue for the typed text
-  ///
-  /// In en, this message translates to:
-  /// **'Search built-in sites for \"{text}\"'**
-  String diveSites_search_builtIn(String text);
-
   /// No description provided for @diveSites_map_empty_description.
   ///
   /// In en, this message translates to:
@@ -23205,12 +23013,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add Site'**
   String get diveSites_summary_action_addSite;
-
-  /// No description provided for @diveSites_summary_action_import.
-  ///
-  /// In en, this message translates to:
-  /// **'Import'**
-  String get diveSites_summary_action_import;
 
   /// No description provided for @diveSites_summary_action_viewMap.
   ///
@@ -119657,91 +119459,73 @@ abstract class AppLocalizations {
   /// **'What would help next time'**
   String get diveIncidents_lessonsLearned;
 
-  /// 3D lake map page: title while the lake's name is not known yet
+  /// Lake map page: title while the lake's name is not known yet
   ///
   /// In en, this message translates to:
-  /// **'3D lake map'**
+  /// **'Lake map'**
   String get lakeMap_title;
 
-  /// Dive sites map: tooltip of the button opening the list of lakes in the 3D lake map
-  ///
-  /// In en, this message translates to:
-  /// **'3D lake map'**
-  String get lakeMap_action_open;
-
-  /// Title of the list of lake pack lakes that open in the 3D lake map
-  ///
-  /// In en, this message translates to:
-  /// **'Lakes in 3D'**
-  String get lakeMap_lakes_title;
-
-  /// Lake list of the 3D lake map: number of lakes in a country group, shown at the end of its header
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 lake} other{{count} lakes}}'**
-  String lakeMap_lakes_count(int count);
-
-  /// 3D lake map: tooltip of the button returning the camera to its start pose
+  /// Lake map: tooltip of the button returning the camera to its start pose
   ///
   /// In en, this message translates to:
   /// **'Back to the start view'**
   String get lakeMap_action_home;
 
-  /// 3D lake map: title of the sheet explaining the gestures and reversing drag directions; also its button tooltip
+  /// Lake map: title of the sheet explaining the gestures and reversing drag directions; also its button tooltip
   ///
   /// In en, this message translates to:
   /// **'Controls'**
   String get lakeMap_controls_title;
 
-  /// 3D lake map controls sheet: how touch, mouse and keyboard move the view
+  /// Lake map controls sheet: how touch, mouse and keyboard move the view
   ///
   /// In en, this message translates to:
   /// **'One finger looks around, a pinch zooms towards the fingers, two fingers drag the map and turning two fingers turns it. With a mouse, the left button looks around, the wheel zooms and the middle button drags the map; W, A, S, D, Q and E fly.'**
   String get lakeMap_controls_help;
 
-  /// 3D lake map controls sheet: switch reversing the horizontal drag direction when looking around
+  /// Lake map controls sheet: switch reversing the horizontal drag direction when looking around
   ///
   /// In en, this message translates to:
   /// **'Reverse left and right when looking'**
   String get lakeMap_controls_invertX;
 
-  /// 3D lake map controls sheet: switch reversing the vertical drag direction when looking around
+  /// Lake map controls sheet: switch reversing the vertical drag direction when looking around
   ///
   /// In en, this message translates to:
   /// **'Reverse up and down when looking'**
   String get lakeMap_controls_invertY;
 
-  /// 3D lake map controls sheet: switch reversing the direction the map moves when dragged with two fingers or the middle mouse button
+  /// Lake map controls sheet: switch reversing the direction the map moves when dragged with two fingers or the middle mouse button
   ///
   /// In en, this message translates to:
   /// **'Reverse dragging the map'**
   String get lakeMap_controls_invertGrab;
 
-  /// 3D lake map legend: label of the deepest colour, the given depth and deeper
+  /// Lake map legend: label of the deepest colour, the given depth and deeper
   ///
   /// In en, this message translates to:
   /// **'{depth}+'**
   String lakeMap_legend_deeper(String depth);
 
-  /// 3D lake map: credit line naming the depth data's licence holders, a comma-separated list
+  /// Lake map: credit line naming the depth data's licence holders, a comma-separated list
   ///
   /// In en, this message translates to:
   /// **'Depth data: {sources}'**
   String lakeMap_attribution(String sources);
 
-  /// 3D lake map: the lake or the lake list could not be loaded
+  /// Lake map: the lake or the lake list could not be loaded
   ///
   /// In en, this message translates to:
   /// **'The lake could not be loaded. Check the connection and try again.'**
   String get lakeMap_error_load;
 
-  /// 3D site view on depth data outside the lake pack (a place at sea): the terrain, or what is drawn on it, could not be loaded
+  /// Site 3D view on depth data outside the lake pack (a place at sea): the terrain, or what is drawn on it, could not be loaded
   ///
   /// In en, this message translates to:
   /// **'The terrain could not be loaded. Check the connection and try again.'**
   String get lakeMap_error_loadTerrain;
 
-  /// 3D lake map: no lake data is published or the lake is not in it
+  /// Lake map: no lake data is published or the lake is not in it
   ///
   /// In en, this message translates to:
   /// **'No lake data is available.'**
@@ -119759,151 +119543,145 @@ abstract class AppLocalizations {
   /// **'The lake data could not be loaded. Check the connection and try again.'**
   String get lakeMap_pack_loadFailed;
 
-  /// 3D lake map: the device lacks the graphics support the 3D map needs
+  /// Lake map: the device lacks the graphics support the lake map needs
   ///
   /// In en, this message translates to:
-  /// **'This device cannot draw the 3D lake map.'**
+  /// **'This device cannot draw the lake map.'**
   String get lakeMap_error_unsupported;
 
-  /// Offline maps page: header of the 3D lake map section
+  /// Offline maps page: header of the lake map section
   ///
   /// In en, this message translates to:
-  /// **'3D lake map'**
+  /// **'Lake maps'**
   String get lakeMap_offline_section;
 
-  /// Offline maps page, 3D lake map section: title of the row for the lake tiles cached while viewing
+  /// Offline maps page, lake map section: title of the row for the lake tiles cached while viewing
   ///
   /// In en, this message translates to:
   /// **'Viewed lake tiles'**
   String get lakeMap_offline_cache_title;
 
-  /// Offline maps page, 3D lake map section: size of the cached lake tiles on this device
+  /// Offline maps page, lake map section: size of the cached lake tiles on this device
   ///
   /// In en, this message translates to:
   /// **'{size} on this device'**
   String lakeMap_offline_cache_subtitle(String size);
 
-  /// Offline maps page, 3D lake map section: tooltip of the button deleting the cached lake tiles
+  /// Offline maps page, lake map section: tooltip of the button deleting the cached lake tiles
   ///
   /// In en, this message translates to:
   /// **'Delete viewed lake tiles'**
   String get lakeMap_offline_cache_clear;
 
-  /// Offline maps page, 3D lake map section: confirmation after the cached lake tiles were deleted
+  /// Offline maps page, lake map section: confirmation after the cached lake tiles were deleted
   ///
   /// In en, this message translates to:
   /// **'Viewed lake tiles deleted'**
   String get lakeMap_offline_cache_cleared;
 
-  /// Offline maps page, 3D lake map section: explanation above the list of lakes to download
+  /// Offline maps page, lake map section: explanation above the list of lakes on this device; lakes are downloaded from the site catalogue browser, which the section's last row opens
   ///
   /// In en, this message translates to:
-  /// **'Download a lake to view it in 3D without a connection.'**
+  /// **'Download a lake to view it without a connection.'**
   String get lakeMap_offline_hint;
 
-  /// Offline maps page, 3D lake map section: hint in the search field above the lakes; it searches the names of lakes and countries
+  /// Settings > Offline maps, lake maps section: the last row, which opens the site catalogue browser's list of lakes
   ///
   /// In en, this message translates to:
-  /// **'Search by lake or country'**
-  String get lakeMap_offline_searchHint;
+  /// **'Find lakes to download'**
+  String get lakeMap_offline_find;
 
-  /// Offline maps page, 3D lake map section: shown when the search matches no lake
-  ///
-  /// In en, this message translates to:
-  /// **'No lakes match your search'**
-  String get lakeMap_offline_noMatch;
-
-  /// Offline maps page, 3D lake map section: number of lakes of a folded country kept for offline use, below the country's name
+  /// Site catalogue browser, lakes section: number of a country's lakes kept for offline use, below the country's name
   ///
   /// In en, this message translates to:
   /// **'{count} offline'**
   String lakeMap_offline_savedCount(int count);
 
-  /// Offline maps page, 3D lake map section: number of lakes of a folded country whose download is running or was stopped before its end, below the country's name, after the number kept offline
+  /// Site catalogue browser, lakes section: number of a country's lakes whose download is running or was stopped before its end, below the country's name, after the number kept offline
   ///
   /// In en, this message translates to:
   /// **'{count} unfinished'**
   String lakeMap_offline_unfinishedCount(int count);
 
-  /// Offline maps page, 3D lake map section: subtitle of a lake downloaded for offline use, with its size
+  /// Offline maps page, lake map section: subtitle of a lake downloaded for offline use, with its size
   ///
   /// In en, this message translates to:
   /// **'Offline · {size}'**
   String lakeMap_offline_saved(String size);
 
-  /// Offline maps page, 3D lake map section: progress of a running lake download
+  /// Offline maps page, lake map section: progress of a running lake download
   ///
   /// In en, this message translates to:
   /// **'{received} of {total}'**
   String lakeMap_offline_progress(String received, String total);
 
-  /// Offline maps page, 3D lake map section: tooltip of the button downloading a lake for offline use
+  /// Offline maps page, lake map section: tooltip of the button downloading a lake for offline use
   ///
   /// In en, this message translates to:
   /// **'Download for offline use'**
   String get lakeMap_offline_download;
 
-  /// Offline maps page, 3D lake map section: tooltip of the button stopping a running lake download
+  /// Offline maps page, lake map section: tooltip of the button stopping a running lake download
   ///
   /// In en, this message translates to:
   /// **'Stop download'**
   String get lakeMap_offline_cancel;
 
-  /// Offline maps page, 3D lake map section: tooltip and confirm button removing a lake's offline copy
+  /// Offline maps page, lake map section: tooltip and confirm button removing a lake's offline copy
   ///
   /// In en, this message translates to:
   /// **'Remove offline copy'**
   String get lakeMap_offline_remove;
 
-  /// Offline maps page, 3D lake map section: title of the dialog confirming the removal of a lake's offline copy
+  /// Offline maps page, lake map section: title of the dialog confirming the removal of a lake's offline copy
   ///
   /// In en, this message translates to:
   /// **'Remove {lake}?'**
   String lakeMap_offline_removeTitle(String lake);
 
-  /// Offline maps page, 3D lake map section: message of the dialog confirming the removal of a lake's offline copy
+  /// Offline maps page, lake map section: message of the dialog confirming the removal of a lake's offline copy
   ///
   /// In en, this message translates to:
   /// **'The offline copy is deleted. The lake loads over the network again.'**
   String get lakeMap_offline_removeMessage;
 
-  /// Offline maps page, 3D lake map section: a lake download failed
+  /// Offline maps page, lake map section: a lake download failed
   ///
   /// In en, this message translates to:
   /// **'{lake} could not be downloaded. Check the connection and the free space and try again.'**
   String lakeMap_offline_failed(String lake);
 
-  /// Offline maps page, 3D lake map section: subtitle of a lake whose offline copy is an older release; it still works offline and the newer release has the given size
+  /// Offline maps page, lake map section: subtitle of a lake whose offline copy is an older release; it still works offline and the newer release has the given size
   ///
   /// In en, this message translates to:
   /// **'Older offline copy · update: {size}'**
   String lakeMap_offline_outdated(String size);
 
-  /// Offline maps page, 3D lake map section: tooltip of the button downloading the newer release of a lake kept offline
+  /// Offline maps page, lake map section: tooltip of the button downloading the newer release of a lake kept offline
   ///
   /// In en, this message translates to:
   /// **'Update offline copy'**
   String get lakeMap_offline_update;
 
-  /// Offline maps page, 3D lake map section: some cached lake tiles could not be deleted because they are in use
+  /// Offline maps page, lake map section: some cached lake tiles could not be deleted because they are in use
   ///
   /// In en, this message translates to:
   /// **'Some lake tiles are in use and were not deleted. Close the lake map and try again.'**
   String get lakeMap_offline_cache_clearFailed;
 
-  /// Offline maps page, 3D lake map section: removing a lake's offline copy left files behind because one is in use
+  /// Offline maps page, lake map section: removing a lake's offline copy left files behind because one is in use
   ///
   /// In en, this message translates to:
   /// **'{lake} is in use and could not be fully removed. Close the lake map and try again.'**
   String lakeMap_offline_removeFailed(String lake);
 
-  /// Dive sites map: button shown after tapping a lake marked on the map, opening that lake in the 3D lake map
+  /// Dive sites map: button shown after tapping a lake marked on the map, opening that lake in the lake map
   ///
   /// In en, this message translates to:
-  /// **'{lake} in 3D'**
+  /// **'Lake map of {lake}'**
   String lakeMap_overlay_open(String lake);
 
-  /// 3D lake map: app bar button and sheet title; lists the diver's dive sites in the lake, picking one flies the camera there
+  /// Lake map: app bar button and sheet title; lists the diver's dive sites in the lake, picking one flies the camera there
   ///
   /// In en, this message translates to:
   /// **'Go to a dive site'**
@@ -120011,35 +119789,143 @@ abstract class AppLocalizations {
   /// **'{distance} ({bed} along the bottom)'**
   String lakeMap_measure_sectionBed(String distance, String bed);
 
-  /// 3D lake map: title of the sheet listing the sources of the depth data on screen
+  /// Lake map: title of the sheet listing the sources of the depth data on screen
   ///
   /// In en, this message translates to:
   /// **'Data sources'**
   String get lakeMap_sources_title;
 
-  /// 3D lake map: accessibility hint of the tappable depth data credit, which opens the data sources sheet
+  /// Lake map: accessibility hint of the tappable depth data credit, which opens the data sources sheet
   ///
   /// In en, this message translates to:
   /// **'Shows the data sources'**
   String get lakeMap_sources_show;
 
-  /// 3D lake map data sources sheet: a source's licence as the lake pack names it
+  /// Lake map data sources sheet: a source's licence as the lake pack names it
   ///
   /// In en, this message translates to:
   /// **'Licence: {licence}'**
   String lakeMap_sources_licence(String licence);
 
-  /// 3D lake map data sources sheet: row that opens the dataset's web page
+  /// Lake map data sources sheet: row that opens the dataset's web page
   ///
   /// In en, this message translates to:
   /// **'Dataset'**
   String get lakeMap_sources_dataset;
 
-  /// 3D lake map data sources sheet: no app could open a licence or dataset link
+  /// Lake map data sources sheet: no app could open a licence or dataset link
   ///
   /// In en, this message translates to:
   /// **'The link could not be opened.'**
   String get lakeMap_sources_linkFailed;
+
+  /// Site catalogue browser: page title, and the label of every entry that opens it
+  ///
+  /// In en, this message translates to:
+  /// **'Site catalogue'**
+  String get siteCatalogue_title;
+
+  /// Site catalogue browser: hint in the search field at its top level, which searches dive sites, wrecks and reefs, and lakes
+  ///
+  /// In en, this message translates to:
+  /// **'Search the catalogue'**
+  String get siteCatalogue_searchHint;
+
+  /// Site catalogue browser: the section of places people dive
+  ///
+  /// In en, this message translates to:
+  /// **'Dive sites'**
+  String get siteCatalogue_section_sites;
+
+  /// Site catalogue browser: the section of records from wreck registers and reef deployment lists
+  ///
+  /// In en, this message translates to:
+  /// **'Wrecks and reefs'**
+  String get siteCatalogue_section_wrecks;
+
+  /// Site catalogue browser: the section of lakes that have a lake map
+  ///
+  /// In en, this message translates to:
+  /// **'Lakes'**
+  String get siteCatalogue_section_lakes;
+
+  /// Site catalogue browser: a section's name followed by how many records it holds, on its chip and under a country's title. count is already formatted for the locale
+  ///
+  /// In en, this message translates to:
+  /// **'{label} · {count}'**
+  String siteCatalogue_sectionCount(String label, String count);
+
+  /// Site catalogue browser: the group of records with no country, or of a country's records with no region, listed last
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get siteCatalogue_other;
+
+  /// Site catalogue browser: hint in the field that narrows the records of one country or region. place is that country's or region's name, or the word for the group with none
+  ///
+  /// In en, this message translates to:
+  /// **'Search in {place}'**
+  String siteCatalogue_searchIn(String place);
+
+  /// Site catalogue browser: mark on a record that one of the diver's own sites was made from
+  ///
+  /// In en, this message translates to:
+  /// **'In my sites'**
+  String get siteCatalogue_inMySites;
+
+  /// Site catalogue browser: shown in place of a list when the typed words match no record. words is what the diver typed
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here matches \"{words}\".'**
+  String siteCatalogue_noMatch(String words);
+
+  /// Site catalogue browser: a record's maximum depth on its row. depth is a formatted depth with its unit, such as 30m
+  ///
+  /// In en, this message translates to:
+  /// **'Max {depth}'**
+  String siteCatalogue_row_maxDepth(String depth);
+
+  /// Site catalogue browser: second line of a record's row when it has both a place and a maximum depth. depth is the whole maximum depth text, such as Max 30m
+  ///
+  /// In en, this message translates to:
+  /// **'{place} · {depth}'**
+  String siteCatalogue_row_placeDepth(String place, String depth);
+
+  /// Site catalogue browser: heading over one section's search results. count is how many are listed, already formatted for the locale
+  ///
+  /// In en, this message translates to:
+  /// **'{section} ({count})'**
+  String siteCatalogue_resultsHeading(String section, String count);
+
+  /// Site catalogue browser: under a section's search results when it has more matches than are listed
+  ///
+  /// In en, this message translates to:
+  /// **'Showing the first {count}. Search for something more specific to see the rest.'**
+  String siteCatalogue_resultsCut(int count);
+
+  /// Site catalogue browser, lakes section: how many of the diver's own dive sites lie in a lake, on that lake's row. Shown only for 1 or more
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 of your sites} other{{count} of your sites}}'**
+  String siteCatalogue_lake_yourSites(int count);
+
+  /// Site catalogue browser on a wide window: shown beside the list while no record is chosen
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a site to see its details.'**
+  String get siteCatalogue_choosePrompt;
+
+  /// Site catalogue browser: shown in place of a section's list of countries when the built-in catalogue holds nothing (it could not be loaded on this device)
+  ///
+  /// In en, this message translates to:
+  /// **'No catalogue data available.'**
+  String get siteCatalogue_empty;
+
+  /// Dive sites list: the row under its search field that takes the typed words to the site catalogue browser. text is what the diver typed
+  ///
+  /// In en, this message translates to:
+  /// **'Search the site catalogue for \"{text}\"'**
+  String siteCatalogue_searchFor(String text);
 
   /// Buddies list grouping option: no grouping
   ///

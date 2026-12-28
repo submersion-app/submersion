@@ -13762,120 +13762,15 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveSites_filter_title => 'Stekken filteren';
 
   @override
-  String get diveSites_import_appBar_title => 'Duikstek importeren';
-
-  @override
-  String get diveSites_import_badge_imported => 'Geïmporteerd';
-
-  @override
-  String get diveSites_import_badge_saved => 'Opgeslagen';
-
-  @override
-  String get diveSites_import_button_import => 'Importeren';
-
-  @override
   String diveSites_import_detail_source(Object source) {
     return 'Bron: $source';
   }
 
   @override
-  String get diveSites_import_empty_description =>
-      'Zoek naar duikstekken uit onze database van populaire\nduikbestemmingen over de hele wereld.';
-
-  @override
-  String get diveSites_import_empty_hint =>
-      'Probeer te zoeken op steknaam, land of regio.';
-
-  @override
-  String get diveSites_import_empty_title => 'Zoek duikstekken';
-
-  @override
-  String get diveSites_import_error_retry => 'Opnieuw proberen';
-
-  @override
-  String get diveSites_import_error_title => 'Zoekfout';
-
-  @override
-  String get diveSites_import_error_unknown => 'Onbekende fout';
-
-  @override
-  String get diveSites_import_label_gps => 'GPS';
-
-  @override
-  String get diveSites_import_localSite_locationNotSet =>
-      'Locatie niet ingesteld';
-
-  @override
-  String diveSites_import_noResults_description(Object query) {
-    return 'Geen duikstekken gevonden voor \"$query\".\nProbeer een andere zoekterm.';
-  }
-
-  @override
-  String get diveSites_import_noResults_title => 'Geen resultaten';
-
-  @override
-  String get diveSites_import_quickSearch_caribbean => 'Caribisch gebied';
-
-  @override
   String get diveSites_import_quickSearch_indonesia => 'Indonesië';
 
   @override
-  String get diveSites_import_quickSearch_maldives => 'Malediven';
-
-  @override
-  String get diveSites_import_quickSearch_mediterranean => 'Middellandse Zee';
-
-  @override
-  String get diveSites_import_quickSearch_philippines => 'Filipijnen';
-
-  @override
-  String get diveSites_import_quickSearch_redSea => 'Rode Zee';
-
-  @override
   String get diveSites_import_quickSearch_thailand => 'Thailand';
-
-  @override
-  String get diveSites_import_search_clearTooltip => 'Zoekopdracht wissen';
-
-  @override
-  String get diveSites_import_search_hint =>
-      'Zoek duikstekken (bijv. \"Blue Hole\", \"Thailand\")';
-
-  @override
-  String diveSites_import_section_importFromDatabase(Object count) {
-    return 'Importeren uit database ($count)';
-  }
-
-  @override
-  String diveSites_import_section_mySites(Object count) {
-    return 'Mijn stekken ($count)';
-  }
-
-  @override
-  String diveSites_import_section_truncated(Object count) {
-    return 'De eerste $count stekken worden getoond. Zoek specifieker om de rest te zien.';
-  }
-
-  @override
-  String diveSites_import_semantics_viewDetails(Object name) {
-    return 'Details bekijken voor $name';
-  }
-
-  @override
-  String diveSites_import_semantics_viewSavedSite(Object name) {
-    return 'Opgeslagen stek $name bekijken';
-  }
-
-  @override
-  String get diveSites_import_snackbar_failed => 'Importeren van stek mislukt';
-
-  @override
-  String diveSites_import_snackbar_imported(Object name) {
-    return '\"$name\" geïmporteerd';
-  }
-
-  @override
-  String get diveSites_import_snackbar_viewAction => 'Bekijken';
 
   @override
   String get diveSites_list_activeFilter_clear => 'Wissen';
@@ -14025,9 +13920,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveSites_list_empty_addFirstSite => 'Voeg je eerste stek toe';
 
   @override
-  String get diveSites_list_empty_import => 'Importeren';
-
-  @override
   String get diveSites_list_empty_subtitle =>
       'Voeg duikstekken toe om je favoriete locaties bij te houden';
 
@@ -14041,9 +13933,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveSites_list_error_retry => 'Opnieuw proberen';
-
-  @override
-  String get diveSites_list_menu_import => 'Importeren';
 
   @override
   String get diveSites_list_menu_fillLocationDetails =>
@@ -14767,11 +14656,6 @@ class AppLocalizationsNl extends AppLocalizations {
       'Deze ingebouwde stek is niet meer beschikbaar';
 
   @override
-  String diveSites_search_builtIn(String text) {
-    return 'Ingebouwde stekken doorzoeken op \"$text\"';
-  }
-
-  @override
   String get diveSites_map_empty_description =>
       'Voeg coördinaten toe aan je duikstekken om ze op de kaart te zien';
 
@@ -14815,9 +14699,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveSites_summary_action_addSite => 'Stek toevoegen';
-
-  @override
-  String get diveSites_summary_action_import => 'Importeren';
 
   @override
   String get diveSites_summary_action_viewMap => 'Kaart bekijken';
@@ -76744,24 +76625,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveIncidents_lessonsLearned => 'Wat de volgende keer helpt';
 
   @override
-  String get lakeMap_title => '3D-meerkaart';
-
-  @override
-  String get lakeMap_action_open => '3D-meerkaart';
-
-  @override
-  String get lakeMap_lakes_title => 'Meren in 3D';
-
-  @override
-  String lakeMap_lakes_count(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count meren',
-      one: '1 meer',
-    );
-    return '$_temp0';
-  }
+  String get lakeMap_title => 'Meerkaart';
 
   @override
   String get lakeMap_action_home => 'Terug naar het startbeeld';
@@ -76814,10 +76678,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get lakeMap_error_unsupported =>
-      'Dit apparaat kan de 3D-meerkaart niet weergeven.';
+      'Dit apparaat kan de meerkaart niet weergeven.';
 
   @override
-  String get lakeMap_offline_section => '3D-merenkaart';
+  String get lakeMap_offline_section => 'Merenkaarten';
 
   @override
   String get lakeMap_offline_cache_title => 'Bekeken meertegels';
@@ -76835,13 +76699,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get lakeMap_offline_hint =>
-      'Download een meer om het zonder verbinding in 3D te bekijken.';
+      'Download een meer om het zonder verbinding te bekijken.';
 
   @override
-  String get lakeMap_offline_searchHint => 'Zoeken op meer of land';
-
-  @override
-  String get lakeMap_offline_noMatch => 'Geen meer gevonden';
+  String get lakeMap_offline_find => 'Meren zoeken om te downloaden';
 
   @override
   String lakeMap_offline_savedCount(int count) {
@@ -76905,7 +76766,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String lakeMap_overlay_open(String lake) {
-    return '$lake in 3D bekijken';
+    return 'Meerkaart van $lake';
   }
 
   @override
@@ -76996,6 +76857,85 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get lakeMap_sources_linkFailed => 'De link kon niet worden geopend.';
+
+  @override
+  String get siteCatalogue_title => 'Stekkencatalogus';
+
+  @override
+  String get siteCatalogue_searchHint => 'Catalogus doorzoeken';
+
+  @override
+  String get siteCatalogue_section_sites => 'Duikstekken';
+
+  @override
+  String get siteCatalogue_section_wrecks => 'Wrakken en riffen';
+
+  @override
+  String get siteCatalogue_section_lakes => 'Meren';
+
+  @override
+  String siteCatalogue_sectionCount(String label, String count) {
+    return '$label · $count';
+  }
+
+  @override
+  String get siteCatalogue_other => 'Overig';
+
+  @override
+  String siteCatalogue_searchIn(String place) {
+    return 'Zoeken in $place';
+  }
+
+  @override
+  String get siteCatalogue_inMySites => 'In mijn stekken';
+
+  @override
+  String siteCatalogue_noMatch(String words) {
+    return 'Niets hier komt overeen met \"$words\".';
+  }
+
+  @override
+  String siteCatalogue_row_maxDepth(String depth) {
+    return 'Max $depth';
+  }
+
+  @override
+  String siteCatalogue_row_placeDepth(String place, String depth) {
+    return '$place · $depth';
+  }
+
+  @override
+  String siteCatalogue_resultsHeading(String section, String count) {
+    return '$section ($count)';
+  }
+
+  @override
+  String siteCatalogue_resultsCut(int count) {
+    return 'De eerste $count worden getoond. Zoek specifieker om de rest te zien.';
+  }
+
+  @override
+  String siteCatalogue_lake_yourSites(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count van je stekken',
+      one: '1 van je stekken',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get siteCatalogue_choosePrompt =>
+      'Kies een stek om de details te zien.';
+
+  @override
+  String get siteCatalogue_empty => 'Geen catalogusgegevens beschikbaar.';
+
+  @override
+  String siteCatalogue_searchFor(String text) {
+    return 'Stekkencatalogus doorzoeken op \"$text\"';
+  }
 
   @override
   String get buddies_list_groupBy_none => 'Geen';

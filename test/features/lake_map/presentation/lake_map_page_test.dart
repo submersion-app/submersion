@@ -115,10 +115,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Testsee'), findsOneWidget);
-    expect(
-      find.text('This device cannot draw the 3D lake map.'),
-      findsOneWidget,
-    );
+    expect(find.text('This device cannot draw the lake map.'), findsOneWidget);
     // The site, dive and track views read this and keep their seascape
     // instead of starting the lake renderer again (issue #6005).
     expect(rendererUnsupported(tester), isTrue);
@@ -651,7 +648,7 @@ void main() {
       view(tester).onStatus!(LakeViewStatus.unsupported);
       await tester.pump();
       expect(
-        find.text('This device cannot draw the 3D lake map.'),
+        find.text('This device cannot draw the lake map.'),
         findsOneWidget,
       );
       // The load may work the next time, so the lakes stay on offer.
