@@ -1,15 +1,19 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/presentation/widgets/ocean_background.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
+import 'package:submersion/features/certifications/domain/entities/certification.dart';
+import 'package:submersion/features/certifications/presentation/providers/certification_providers.dart';
 import 'package:submersion/features/dashboard/presentation/home_panels.dart';
 import 'package:submersion/features/dashboard/presentation/home_presets.dart';
 import 'package:submersion/features/dashboard/presentation/panels/conditional_panels.dart';
 import 'package:submersion/features/dashboard/presentation/panels/first_dive_panel.dart';
 import 'package:submersion/features/dashboard/presentation/panels/key_numbers_panel.dart';
+import 'package:submersion/features/dashboard/presentation/panels/passport_panel.dart';
 import 'package:submersion/features/dashboard/presentation/panels/recent_dives_panel.dart';
 import 'package:submersion/features/dashboard/presentation/providers/gauge_providers.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_data.dart';
@@ -599,6 +603,59 @@ void main() {
       ),
     );
     expect(tester.takeException(), isNull);
+  });
+
+  group('the passport panel', () {
+    final on = AppSettings(
+      homeQuickActionsPlaced: true,
+      homePanelOrder: [for (final p in HomePanelType.values) p.name],
+      hiddenHomePanels: {
+        for (final p in HomePanelType.values)
+          if (p != HomePanelType.passport && p != HomePanelType.recentDives)
+            p.name,
+      },
+    );
+    Override cards(int count, {bool shown = true}) =>
+        certificationMetadataProvider.overrideWith(
+          (ref) async => [
+            for (var i = 0; i < count; i++)
+              Certification(
+                id: '$i',
+                name: 'Card $i',
+                agency: 'padi',
+                level: 'nitrox',
+                showInPassport: shown,
+                createdAt: DateTime(2020),
+                updatedAt: DateTime(2020),
+              ),
+          ],
+        );
+
+    testWidgets('spans the page and shows every card, on any width', (
+      tester,
+    ) async {
+      for (final width in [390.0, 800.0, 1280.0]) {
+        await pumpHome(tester, width: width, settings: on, extra: [cards(20)]);
+        final panel = tester.getRect(find.byType(PassportPanel));
+        expect(panel.width, closeTo(width - 24, 0.01));
+        for (var i = 0; i < 20; i++) {
+          final card = tester.getRect(find.text('Card $i'));
+          expect(card.bottom, lessThan(panel.bottom), reason: '$width: $i');
+        }
+        expect(tester.takeException(), isNull);
+      }
+    });
+
+    testWidgets('is left out without a card to show', (tester) async {
+      await pumpHome(tester, settings: on, extra: [cards(2, shown: false)]);
+      expect(find.byType(PassportPanel), findsNothing);
+      expect(find.byType(RecentDivesPanel), findsOneWidget);
+    });
+
+    testWidgets('is off until the diver turns it on', (tester) async {
+      await pumpHome(tester, extra: [cards(2)]);
+      expect(find.byType(PassportPanel, skipOffstage: false), findsNothing);
+    });
   });
 
   testWidgets('page order: banner, demo card, panels', (tester) async {

@@ -70,8 +70,9 @@ Tap any panel to open the full screen behind it.
 | **On this day** | A dive you made on today's date in an earlier year. |
 | **Checklists**, **Courses in progress**, **Waiting for download** | Your pre-dive and trip checklists, courses under way, and logged dives waiting for your dive computer. |
 | **Quick Actions** | Large buttons for **Log Dive**, **Dive Planner**, **Swap with a buddy** (not in a web browser), **Insights**, **Tracks**, the **Emergency card** and the **Diver passport**. On in every layout, at the top right; hide or move it under **Panels**. |
+| **Diver passport** | The certifications and specialties in your [diver passport](diver-profile.md#diver-passport), each with its agency's logo, card number and issue date, and its expiry date once it has passed or is within 90 days. Tap one to open it, or the title to open the passport. It grows to show every card. Off until you turn it on under **Panels**. |
 
-**Next trip**, **Species seen lately**, **Recent media**, **Recent sites**, **On this day**, **Checklists**, **Courses in progress** and **Waiting for download** appear only when they have something to show, so a layout never has empty boxes.
+**Next trip**, **Species seen lately**, **Recent media**, **Recent sites**, **On this day**, **Diver passport**, **Checklists**, **Courses in progress** and **Waiting for download** appear only when they have something to show, so a layout never has empty boxes.
 
 <!-- screenshot: images/dashboard/empty-state.png: first-run empty dashboard -->
 

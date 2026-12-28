@@ -20,6 +20,7 @@ import 'package:submersion/features/dashboard/presentation/panels/key_numbers_pa
 import 'package:submersion/features/dashboard/presentation/panels/latest_profile_panel.dart';
 import 'package:submersion/features/dashboard/presentation/panels/latest_vs_average_panel.dart';
 import 'package:submersion/features/dashboard/presentation/panels/next_trip_panel.dart';
+import 'package:submersion/features/dashboard/presentation/panels/passport_panel.dart';
 import 'package:submersion/features/dashboard/presentation/panels/ranking_panels.dart';
 import 'package:submersion/features/dashboard/presentation/panels/recent_outings_panel.dart';
 import 'package:submersion/features/dashboard/presentation/panels/recent_dives_panel.dart';
@@ -38,6 +39,7 @@ import 'package:submersion/features/dashboard/presentation/widgets/quick_actions
 import 'package:submersion/features/demo_mode/presentation/widgets/demo_exit_entries.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_draft_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
+import 'package:submersion/features/diver_passport/presentation/providers/diver_passport_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/career_totals_provider.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_providers.dart';
@@ -104,6 +106,10 @@ class DashboardPage extends ConsumerWidget {
       HomePanelType.speciesSeen,
       homeRecentSpeciesProvider,
     );
+    final passport = watchIfShown(
+      HomePanelType.passport,
+      passportCertificationsProvider,
+    );
     final gauges = ref.watch(dashboardGaugesProvider);
     final preDive =
         !layout.hidden.contains(HomePanelType.preDive) &&
@@ -130,6 +136,7 @@ class DashboardPage extends ConsumerWidget {
       HomePanelType.speciesSeen => show(species, (s) => s.isNotEmpty),
       HomePanelType.nextTrip => show(gauges, (g) => g.nextTrip != null),
       HomePanelType.preDive => preDive,
+      HomePanelType.passport => show(passport, (p) => !p.isEmpty),
       // With every tile off, or none with anything to say yet, the row would
       // be an empty box.
       HomePanelType.keyNumbers =>
@@ -157,6 +164,8 @@ class DashboardPage extends ConsumerWidget {
             tier,
             KeyNumbersPanel.visibleTileCount(keyNumbers, hiddenTiles),
           )
+        : homePanelSpec(row.panels.first).growsWithContent
+        ? double.infinity
         : homeRowHeight(row.height, context);
 
     return Scaffold(
@@ -300,6 +309,7 @@ class DashboardPage extends ConsumerWidget {
     HomePanelType.photoRibbon => const PhotosPanel(),
     HomePanelType.recentSitesMap => const RecentSitesPanel(),
     HomePanelType.onThisDay => const OnThisDayPanel(),
+    HomePanelType.passport => const PassportPanel(),
   };
 
   /// Everything Home reads, so a pull to refresh reloads all of it.
@@ -318,6 +328,8 @@ class DashboardPage extends ConsumerWidget {
     ref.invalidate(onThisDayProvider);
     ref.invalidate(recentSitesProvider);
     ref.invalidate(certificationListNotifierProvider);
+    // What the passport panel reads.
+    ref.invalidate(certificationMetadataProvider);
     // The service clocks derive from this; invalidating the base forces a
     // fresh evaluation of every clock.
     ref.invalidate(activeEquipmentClocksProvider);

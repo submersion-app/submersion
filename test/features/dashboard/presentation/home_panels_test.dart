@@ -25,11 +25,11 @@ void main() {
     );
   });
 
-  test('key numbers is the only full-width panel', () {
+  test('only key numbers and the passport are full width', () {
     final xl = HomePanelType.values.where(
       (t) => homePanelSpec(t).width == HomePanelWidth.xl,
     );
-    expect(xl, [HomePanelType.keyNumbers]);
+    expect(xl, [HomePanelType.keyNumbers, HomePanelType.passport]);
   });
 
   test('only the four chart panels are S chart', () {
@@ -64,7 +64,18 @@ void main() {
       HomePanelType.photoRibbon,
       HomePanelType.recentSitesMap,
       HomePanelType.onThisDay,
+      HomePanelType.passport,
     });
+  });
+
+  test('a panel that grows with its content has its row to itself', () {
+    final growing = HomePanelType.values.where(
+      (t) => homePanelSpec(t).growsWithContent,
+    );
+    expect(growing, [HomePanelType.passport]);
+    for (final type in growing) {
+      expect(homePanelSpec(type).width, HomePanelWidth.xl);
+    }
   });
 
   test('the deepest and average depth tiles are off by default', () {

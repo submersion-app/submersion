@@ -46,7 +46,8 @@ switch you turned off; it then does not count for your highest level either. Tap
 one. Tap the lock to edit the rest in place: your photo, name, earlier dives
 and contact details. The other totals come from your logbook. The passport
 takes its colours from your theme. Open it with **Diver passport** in the
-Dashboard's [quick actions](dashboard.md).
+Dashboard's [quick actions](dashboard.md). The same certifications can also
+show on the Dashboard itself, in the **Diver passport** [panel](dashboard.md#panels).
 
 ### Medical Information
 

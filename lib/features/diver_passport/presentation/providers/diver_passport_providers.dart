@@ -56,6 +56,17 @@ class DiverPassport {
   );
 }
 
+/// The active diver's cards as the passport shows them: on the passport
+/// itself and in its Home panel.
+final passportCertificationsProvider =
+    FutureProvider.autoDispose<PassportCertifications>((ref) async {
+      final catalog = ref.watch(certificationCatalogSyncProvider);
+      return PassportCertifications.from(
+        await ref.watch(certificationMetadataProvider.future),
+        catalog: catalog,
+      );
+    });
+
 /// The active diver's passport, or null when there is no diver profile.
 final diverPassportProvider = FutureProvider.autoDispose<DiverPassport?>((
   ref,
@@ -63,12 +74,11 @@ final diverPassportProvider = FutureProvider.autoDispose<DiverPassport?>((
   // Every watch comes before the first await, so the reads run in parallel.
   // "3 days ago" is one day more after midnight.
   ref.invalidateSelfWhen(localDayChanges());
-  final catalog = ref.watch(certificationCatalogSyncProvider);
   final results = await (
     ref.watch(currentDiverProvider.future),
     ref.watch(careerTotalsProvider.future),
     ref.watch(diveStatisticsProvider.future),
-    ref.watch(certificationMetadataProvider.future),
+    ref.watch(passportCertificationsProvider.future),
     ref.watch(recentDivesProvider.future),
   ).wait;
   final (diver, totals, statistics, certifications, recentDives) = results;
@@ -79,9 +89,6 @@ final diverPassportProvider = FutureProvider.autoDispose<DiverPassport?>((
     siteCount: statistics.totalSites,
     lastDive: recentDives.firstOrNull?.effectiveEntryTime,
     today: clock.now(),
-    certifications: PassportCertifications.from(
-      certifications,
-      catalog: catalog,
-    ),
+    certifications: certifications,
   );
 });

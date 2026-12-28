@@ -67,7 +67,8 @@ marks it.
 Your own certifications and specialties have a **Passport** card with a
 **Show in the passport** switch. It is on for a new card. Turn it off to leave
 that card out of your [diver passport](diver-profile.md#diver-passport): it then
-has no stamp there and does not count for your highest level. A buddy's card has
+has no stamp there, is not in the passport panel on the Dashboard, and does not
+count for your highest level. A buddy's card has
 no such switch.
 
 ### Currency: refreshers and renewals

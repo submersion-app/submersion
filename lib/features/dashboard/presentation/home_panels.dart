@@ -32,6 +32,9 @@ enum HomePanelType {
   photoRibbon,
   recentSitesMap,
   onThisDay,
+
+  /// The diver passport's certifications, off in every preset.
+  passport,
 }
 
 /// The tiles inside the key numbers panel, in the order they show. [name]
@@ -77,7 +80,16 @@ class HomePanelSpec {
   /// panels always form a row of their own (see `packHomeRows`).
   final bool conditional;
 
-  const HomePanelSpec(this.width, this.height, {this.conditional = false});
+  /// Takes the height of all its content instead of stopping at [height].
+  /// Only for a full-width panel: it would stretch any other beside it.
+  final bool growsWithContent;
+
+  const HomePanelSpec(
+    this.width,
+    this.height, {
+    this.conditional = false,
+    this.growsWithContent = false,
+  });
 }
 
 HomePanelSpec homePanelSpec(HomePanelType type) => switch (type) {
@@ -184,5 +196,11 @@ HomePanelSpec homePanelSpec(HomePanelType type) => switch (type) {
     HomePanelWidth.sList,
     HomePanelHeight.medium,
     conditional: true,
+  ),
+  HomePanelType.passport => const HomePanelSpec(
+    HomePanelWidth.xl,
+    HomePanelHeight.medium,
+    conditional: true,
+    growsWithContent: true,
   ),
 };
