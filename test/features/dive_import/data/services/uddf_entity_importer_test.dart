@@ -1399,6 +1399,57 @@ void main() {
         expect(importedDiveTypeIds(), ['existing']);
       });
 
+      group('a translated name on a built-in id (#6232)', () {
+        Future<void> importNight({required bool storedIsBuiltIn}) {
+          when(mockDiveTypeRepo.getDiveTypeById('night')).thenAnswer(
+            (_) async => DiveTypeEntity(
+              id: 'night',
+              name: 'Night',
+              isBuiltIn: storedIsBuiltIn,
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+          when(mockDiveTypeRepo.createDiveType(any)).thenAnswer(
+            (invocation) async =>
+                (invocation.positionalArguments[0] as DiveTypeEntity).copyWith(
+                  id: 'night_1a2b3c4d',
+                ),
+          );
+          return importer.import(
+            data: UddfImportResult(
+              customDiveTypes: const [
+                {'id': 'night', 'uddfId': 'night', 'name': 'Nachttauchen'},
+              ],
+              dives: [
+                {
+                  'dateTime': now,
+                  'maxDepth': 25.0,
+                  'diveTypeIds': ['night'],
+                },
+              ],
+            ),
+            selections: const UddfImportSelections(diveTypes: {0}, dives: {0}),
+            repositories: repos,
+            diverId: diverId,
+          );
+        }
+
+        test('is the built-in type', () async {
+          await importNight(storedIsBuiltIn: true);
+
+          verifyNever(mockDiveTypeRepo.createDiveType(any));
+          expect(importedDiveTypeIds(), ['night']);
+        });
+
+        test("is not a diver's own type of that id", () async {
+          await importNight(storedIsBuiltIn: false);
+
+          verify(mockDiveTypeRepo.createDiveType(any)).called(1);
+          expect(importedDiveTypeIds(), ['night_1a2b3c4d']);
+        });
+      });
+
       group('an incoming id the library already uses', () {
         UddfImportResult typedDive(String name) => UddfImportResult(
           customDiveTypes: [

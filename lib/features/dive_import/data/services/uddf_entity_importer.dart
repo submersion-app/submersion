@@ -89,6 +89,7 @@ import 'package:submersion/features/site_types/data/repositories/site_type_dive_
 import 'package:submersion/features/site_types/domain/entities/site_type_entity.dart';
 import 'package:submersion/features/dive_roles/data/repositories/dive_role_repository.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
+import 'package:submersion/features/dive_types/query/built_in_dive_type_names.dart';
 import 'package:submersion/features/dive_import/data/services/import_equipment_location_linker.dart';
 import 'package:submersion/features/dive_import/data/services/import_equipment_tag_linker.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_location_move_repository.dart';
@@ -1968,11 +1969,13 @@ class UddfEntityImporter {
   /// Whether an incoming type named [name] under [id] is the [existing] row
   /// on that id: the same name, ignoring case, or a name that is only the
   /// display form of the id, which is how exports before #1834 wrote every
-  /// type and so says nothing about the type beyond its id.
+  /// type and so says nothing about the type beyond its id. A built-in type
+  /// also goes by every name the app shows for it (issue #6232).
   static bool _isSameDiveType(DiveTypeEntity existing, String id, String name) {
     final incoming = name.trim().toLowerCase();
     return existing.name.trim().toLowerCase() == incoming ||
-        Dive.diveTypeDisplayName(id).toLowerCase() == incoming;
+        Dive.diveTypeDisplayName(id).toLowerCase() == incoming ||
+        (existing.isBuiltIn && builtInDiveTypeIdNamed(name) == existing.id);
   }
 
   /// Imports the selected custom types, recording in [idMapping] the id each
