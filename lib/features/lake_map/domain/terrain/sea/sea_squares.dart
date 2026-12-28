@@ -119,6 +119,9 @@ class SeaSquares {
   /// nearest the last looked-at point first.
   List<SeaGrid> get held => [for (final cell in _wanted) ?_held[cell]];
 
+  /// Whether a square is being asked for.
+  bool get loading => !_closed && _inFlight.isNotEmpty;
+
   /// The place's own grid, while it is held.
   SeaGrid? get ownGrid => _held[home];
 

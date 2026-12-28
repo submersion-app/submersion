@@ -141,6 +141,8 @@ SeaPatchSource seaPatchLoader({
 ///
 /// [load] asks for a square's grid and [loadPatch] for a patch; build them
 /// with [seaSquareLoader] and [seaPatchLoader], once for the session.
+/// [onSources] is told, for each view's tiles, which bathymetry sources
+/// the grids it holds come from, as that changes; none once it closes.
 ///
 /// The zoom range ends [kSeaDetailLevels] below the roots, but a tile is
 /// split only where a grid has cells finer than its mesh (see
@@ -151,6 +153,7 @@ TerrainWorld seaTerrainOf(
   GeoPoint place, {
   required SeaSquareLoader load,
   required SeaPatchSource loadPatch,
+  void Function(Object view, Set<String> sourceIds)? onSources,
 }) {
   final cell = BathymetryRepository.quantize(place);
   final centre = BathymetryRepository.cellPoint(cell);
@@ -171,19 +174,26 @@ TerrainWorld seaTerrainOf(
     // A sea tile is cut from the grids at whatever zoom is asked for, so
     // there is nothing to gain from cutting one tile out of another.
     fineLevels: 0,
-    openTiles: () => SeaTerrainTiles(
-      home: cell,
-      homeBox: box,
-      rootZoom: rootZoom,
-      load: load,
-      lattice: seaLatticeAround,
-      settle: kDepthSettleDelay,
-      maxInFlight: kDepthMaxInFlight,
-      place: (lat: place.latitude, lon: place.longitude),
-      patchStages: seaPatchStages(),
-      loadPatch: (stage) => loadPatch(place, stage),
-      sharpens: seaSourceSharpens,
-    ),
+    openTiles: () {
+      // Named before it exists: it reports itself as the view.
+      late final SeaTerrainTiles tiles;
+      return tiles = SeaTerrainTiles(
+        home: cell,
+        homeBox: box,
+        rootZoom: rootZoom,
+        load: load,
+        lattice: seaLatticeAround,
+        settle: kDepthSettleDelay,
+        maxInFlight: kDepthMaxInFlight,
+        place: (lat: place.latitude, lon: place.longitude),
+        patchStages: seaPatchStages(),
+        loadPatch: (stage) => loadPatch(place, stage),
+        sharpens: seaSourceSharpens,
+        onSources: onSources == null
+            ? null
+            : (sourceIds) => onSources(tiles, sourceIds),
+      );
+    },
   );
 }
 

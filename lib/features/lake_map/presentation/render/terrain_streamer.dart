@@ -214,7 +214,11 @@ class TerrainStreamer {
   /// Tiles or their imagery are being fetched, built or uploaded: parts of
   /// the view may still be missing.
   bool get busy => streamerBusy(
-    terrain: _inFlight.isNotEmpty || _waiting.isNotEmpty || _ready.isNotEmpty,
+    terrain:
+        _inFlight.isNotEmpty ||
+        _waiting.isNotEmpty ||
+        _ready.isNotEmpty ||
+        _tiles.loading,
     imagery: _imageryInFlight.isNotEmpty,
     wantsImagery: _wantsImagery,
   );

@@ -42,6 +42,7 @@ SeaTerrainTiles tiles(
   SeaLattice? lattice,
   FakePatches? patches,
   bool Function(String sourceId)? sharpens,
+  void Function(Set<String> sourceIds)? onSources,
 }) => SeaTerrainTiles(
   home: home,
   homeBox: homeBox,
@@ -54,6 +55,7 @@ SeaTerrainTiles tiles(
   patchStages: patchStages,
   loadPatch: patches?.load ?? noPatches,
   sharpens: sharpens ?? (sourceId) => sourceId == 'test',
+  onSources: onSources,
 );
 
 /// The diver steers, looks at the place from 300 m, and rests.
@@ -514,6 +516,66 @@ void main() {
         expect(source.takeChanged(), isEmpty);
         expect(async.pendingTimers, isEmpty);
       });
+    });
+  });
+
+  test('the source ids of the grids held are reported as they come and '
+      'go', () {
+    fakeAsync((async) {
+      final fake = FakeSquares();
+      final reports = <Set<String>>[];
+      final source = tiles(fake, lattice: twoPlaces, onSources: reports.add);
+      expect(reports, isEmpty);
+      fake.answer(home, cached(home));
+      async.flushMicrotasks();
+      expect(reports, [
+        {'test'},
+      ]);
+      grow(source, async);
+      fake.answer(
+        square(0),
+        SeaSquareAnswer(
+          grid(
+            south: square(0).lat,
+            west: square(0).lon,
+            depth: (_, _) => 12,
+            sourceId: 'gmrt',
+          ),
+          settled: true,
+        ),
+      );
+      async.flushMicrotasks();
+      expect(reports.last, {'test', 'gmrt'});
+      // The camera leaves that square.
+      source.lookAt(longitude: 20.0, latitude: 11.0, rangeMeters: 20000);
+      async.elapse(const Duration(milliseconds: 250));
+      expect(reports.last, {'test'});
+      final count = reports.length;
+      source.close();
+      expect(reports.length, count + 1);
+      expect(reports.last, isEmpty);
+    });
+  });
+
+  test('a source says it is loading while a square or a patch is on its '
+      'way', () {
+    fakeAsync((async) {
+      final fake = FakeSquares(), patches = FakePatches();
+      final source = tiles(fake, patches: patches);
+      expect(source.loading, isTrue);
+      fake.answer(home, cached(home));
+      async.flushMicrotasks();
+      expect(source.loading, isFalse);
+      grow(source, async);
+      expect(source.loading, isTrue, reason: 'a lattice square');
+      fake.answer(square(0), cached(square(0)));
+      async.flushMicrotasks();
+      expect(source.loading, isFalse);
+      lookClose(source, async);
+      expect(patches.asked, [fineStage]);
+      expect(source.loading, isTrue, reason: 'a patch');
+      source.close();
+      expect(source.loading, isFalse);
     });
   });
 }

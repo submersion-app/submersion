@@ -1,0 +1,224 @@
+import 'dart:io';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:submersion/core/services/media_store/network_status_service.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
+import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
+import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
+import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_pack_coverage.dart';
+import 'package:submersion/features/lake_map/domain/terrain/sea/sea_squares.dart';
+import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
+import 'package:submersion/features/lake_map/presentation/providers/ground_terrain.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
+import 'package:submersion/features/lake_map/presentation/providers/scene_ground.dart';
+import 'package:submersion/features/lake_map/presentation/providers/sea_terrain_providers.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
+
+import '../../domain/terrain/sea/sea_fixtures.dart';
+import '../lake_map_fixtures.dart';
+
+const place = GeoPoint(10.013, 20.017);
+
+void main() {
+  ProviderContainer container(List<Override> overrides) {
+    final c = ProviderContainer(overrides: overrides);
+    addTearDown(c.dispose);
+    return c;
+  }
+
+  List<Override> lake({
+    LakePackManifest? copy,
+    bool copyFails = false,
+    bool repositoryFails = false,
+    bool noRepository = false,
+  }) => [
+    lakeTileRepositoryProvider.overrideWith((ref) async {
+      if (repositoryFails) throw StateError('no cache');
+      return noRepository
+          ? null
+          : LakeTileRepository(cache: LakeTileCache(Directory.systemTemp));
+    }),
+    offlineLakeCopyProvider.overrideWith((ref, id) async {
+      if (copyFails) throw StateError('no store');
+      return copy;
+    }),
+    lakePackManifestProvider.overrideWith((ref) async => lakeManifest()),
+    lakeNetworkProvider.overrideWith(
+      (ref) => Stream.value(NetworkKind.unmetered),
+    ),
+  ];
+
+  Future<GroundTerrain?> resolve(ProviderContainer c, SceneGround ground) {
+    c.listen(groundTerrainProvider(ground), (_, _) {});
+    return c.read(groundTerrainProvider(ground).future);
+  }
+
+  group('a lake ground', () {
+    final water = lakeWater(shoreSourceId: 'shore');
+
+    test('resolves to the lake\'s terrain and credit', () async {
+      final c = container(lake());
+      await c.read(lakePackManifestProvider.future);
+      final terrain = (await resolve(c, LakeGround(water)))!;
+      expect(terrain.world.id, water.id);
+      expect(terrain.world.revision, LakePackCoverage.revisionOf(water));
+      expect(terrain.world.bounds, water.bbox);
+      expect(terrain.water, water);
+      expect(
+        terrain.credit.value,
+        lakeCreditOf(water, published: lakeManifest(), copy: null),
+      );
+      expect(terrain.credit.value.map((s) => s.attribution), [
+        'Survey A',
+        'Survey B',
+      ]);
+    });
+
+    test('draws an offline copy of another revision in place of the '
+        'published archive', () async {
+      final kept = water.copyWith(
+        asset: water.asset.copyWith(sha256: 'b' * 64),
+        minZoom: 11,
+      );
+      final c = container(lake(copy: lakeCopy(kept, attribution: 'Old')));
+      await c.read(lakePackManifestProvider.future);
+      final terrain = (await resolve(c, LakeGround(water)))!;
+      expect(terrain.water, kept);
+      expect(terrain.world.revision, LakePackCoverage.revisionOf(kept));
+      expect(terrain.world.rootZoom, 11);
+      expect(terrain.credit.value.single.attribution, 'Old');
+    });
+
+    test('whose copy cannot be read draws the published archive', () async {
+      final c = container(lake(copyFails: true));
+      final terrain = (await resolve(c, LakeGround(water)))!;
+      expect(terrain.water, water);
+    });
+
+    test('without a tile repository yet is not ready, and with a failed '
+        'one an error', () async {
+      expect(
+        await resolve(container(lake(noRepository: true)), LakeGround(water)),
+        isNull,
+      );
+      final c = container(lake(repositoryFails: true));
+      c.listen(groundTerrainProvider(LakeGround(water)), (_, _) {});
+      await expectLater(
+        c.read(groundTerrainProvider(LakeGround(water)).future),
+        throwsStateError,
+      );
+    });
+  });
+
+  group('a sea ground', () {
+    const ground = SeaGround(place);
+    Future<SeaSquareAnswer> fromGmrt(SeaCell cell) async => SeaSquareAnswer(
+      grid(
+        south: cell.lat,
+        west: cell.lon,
+        depth: (_, _) => 12,
+        sourceId: 'gmrt',
+      ),
+      settled: true,
+    );
+    List<Override> sea() => [
+      seaSquareLoaderProvider.overrideWithValue(fromGmrt),
+      seaPatchLoaderProvider.overrideWithValue((_, _) async => dry),
+    ];
+
+    test('resolves to the sea terrain, with a credit that follows its '
+        'views', () async {
+      final c = container(sea());
+      final terrain = (await resolve(c, ground))!;
+      expect(terrain.world.id, ground.id);
+      expect(terrain.world.waterLevelM, 0);
+      expect(terrain.water, isNull);
+      expect(terrain.credit.value, isEmpty);
+
+      final a = terrain.world.openTiles(), b = terrain.world.openTiles();
+      await pumpEventQueue();
+      expect(terrain.credit.value.map((s) => s.id), ['gmrt']);
+      a.close();
+      expect(terrain.credit.value.map((s) => s.id), ['gmrt']);
+      b.close();
+      expect(terrain.credit.value, isEmpty);
+    });
+
+    test('without loaders is an error', () async {
+      final c = container([
+        seaSquareLoaderProvider.overrideWithValue(null),
+        seaPatchLoaderProvider.overrideWithValue(null),
+      ]);
+      c.listen(groundTerrainProvider(ground), (_, _) {});
+      await expectLater(
+        c.read(groundTerrainProvider(ground).future),
+        throwsStateError,
+      );
+    });
+  });
+
+  group('reportGroundStatus', () {
+    testWidgets('a failed sea view is the sea terrain\'s miss, a failed '
+        'lake view the lake\'s', (tester) async {
+      late WidgetRef ref;
+      const ground = SeaGround(place);
+      final water = lakeWater();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...lake(),
+            seaSquareLoaderProvider.overrideWithValue((_) async => dry),
+            seaPatchLoaderProvider.overrideWithValue((_, _) async => dry),
+          ],
+          child: Consumer(
+            builder: (context, r, _) {
+              ref = r;
+              // Watched, as a chooser watches them.
+              r.watch(seaTerrainMissNotifierProvider(ground.id));
+              r.watch(lakeTerrainMissNotifierProvider(water.id));
+              r.watch(lakeRendererUnsupportedProvider);
+              r.watch(groundTerrainProvider(ground));
+              r.watch(groundTerrainProvider(LakeGround(water)));
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(Consumer)),
+      );
+      final sea = (await container.read(groundTerrainProvider(ground).future))!;
+      final drawn = (await container.read(
+        groundTerrainProvider(LakeGround(water)).future,
+      ))!;
+
+      for (final quiet in [LakeViewStatus.starting, LakeViewStatus.ready]) {
+        reportGroundStatus(ref, ground, sea, quiet);
+        reportGroundStatus(ref, LakeGround(water), drawn, quiet);
+      }
+      expect(container.read(seaTerrainMissNotifierProvider(ground.id)), isNull);
+      expect(container.read(lakeTerrainMissNotifierProvider(water.id)), isNull);
+
+      reportGroundStatus(ref, ground, sea, LakeViewStatus.failed);
+      expect(container.read(seaTerrainMissNotifierProvider(ground.id)), false);
+      reportGroundStatus(ref, ground, sea, LakeViewStatus.empty);
+      expect(container.read(seaTerrainMissNotifierProvider(ground.id)), true);
+
+      reportGroundStatus(ref, LakeGround(water), drawn, LakeViewStatus.failed);
+      expect(container.read(lakeTerrainMissNotifierProvider(water.id)), (
+        archive: water.asset.sha256,
+        blank: false,
+      ));
+      expect(container.read(lakeRendererUnsupportedProvider), isFalse);
+      reportGroundStatus(ref, ground, sea, LakeViewStatus.unsupported);
+      expect(container.read(lakeRendererUnsupportedProvider), isTrue);
+    });
+  });
+}

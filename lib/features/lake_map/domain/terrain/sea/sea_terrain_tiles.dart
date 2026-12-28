@@ -30,9 +30,11 @@ class SeaTerrainTiles extends TerrainTileSource {
     required SeaPatchLoader loadPatch,
     required bool Function(String sourceId) sharpens,
     this.pixels = kSeaTilePixels,
+    this.onSources,
   }) {
     void changed() {
       _roots = null;
+      _reportSources();
       onChanged?.call();
     }
 
@@ -66,6 +68,12 @@ class SeaTerrainTiles extends TerrainTileSource {
 
   /// Pixels along a tile's edge, its border not counted.
   final int pixels;
+
+  /// Told the bathymetry sources of the grids held whenever they change,
+  /// for the credit; and none once the source is closed.
+  final void Function(Set<String> sourceIds)? onSources;
+  Set<String> _sources = const {};
+
   late final SeaSquares _squares;
   late final SeaPatches _patches;
   List<TileId>? _roots;
@@ -79,6 +87,18 @@ class SeaTerrainTiles extends TerrainTileSource {
 
   /// Every grid to draw: the squares, then the patches.
   List<SeaGrid> get _held => [..._squares.held, ..._patches.held];
+
+  @override
+  bool get loading => _squares.loading || _patches.loading;
+
+  void _reportSources() {
+    final now = _closed
+        ? const <String>{}
+        : {for (final grid in _held) grid.sourceId};
+    if (now.length == _sources.length && now.containsAll(_sources)) return;
+    _sources = now;
+    onSources?.call(now);
+  }
 
   /// The tiles under the place's own box and under every grid held, the
   /// place's first.
@@ -193,5 +213,6 @@ class SeaTerrainTiles extends TerrainTileSource {
     _closed = true;
     _squares.close();
     _patches.close();
+    _reportSources();
   }
 }

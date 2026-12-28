@@ -30,6 +30,10 @@ abstract class TerrainTileSource {
   /// view which stopped drawing draws again.
   void Function()? onChanged;
 
+  /// Whether data is on its way that will change tiles (see
+  /// [takeChanged]): a view shows that it is still loading.
+  bool get loading => false;
+
   /// Whether tiles finer than [id] would show more than [id] does. A tile
   /// this is false for is never split, however close the camera: a terrain
   /// cut from grids has no more to show below the size of their cells.

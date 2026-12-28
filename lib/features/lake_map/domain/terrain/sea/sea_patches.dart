@@ -103,6 +103,9 @@ class SeaPatches {
   bool _seen = false;
   ({double lat, double lon, double range})? _look;
 
+  /// Whether a patch is being asked for.
+  bool get loading => !_closed && _asking;
+
   /// The patches to draw, the widest first.
   List<SeaGrid> get held => [for (var i = 0; i < stages.length; i++) ?_held[i]];
 
