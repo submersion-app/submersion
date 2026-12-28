@@ -189,7 +189,7 @@ void main() {
 
     final plain = await height(optional: false);
     expect(await height(optional: true), plain);
-    expect(await height(optional: true, temperature: '山田太郎 \u{1F420}'), plain);
+    expect(await height(optional: true, temperature: '山田太郎 ที่นี่ปู่'), plain);
     expect(await height(optional: true, temperature: 'two\nlines'), plain);
   });
 

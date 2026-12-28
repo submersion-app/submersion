@@ -171,6 +171,7 @@ void main() {
     tester.view.physicalSize = const Size(320, 800);
     addTearDown(tester.view.reset);
     var loads = 0;
+    final logChanged = StateProvider<int>((ref) => 0);
     final compact = CardViewConfig.defaultCompact();
     await tester.pumpWidget(
       testApp(
@@ -182,6 +183,7 @@ void main() {
             (ref) => _PaginatedNotifier([DiveSummary.fromDive(dive)]),
           ),
           allDivesForTableProvider.overrideWith((ref) {
+            ref.watch(logChanged);
             loads++;
             return AsyncValue.data([dive]);
           }),
@@ -215,5 +217,14 @@ void main() {
     tester.view.physicalSize = const Size(320, 800);
     await tester.pumpAndSettle();
     expect(find.textContaining('Blue Marlin'), findsNothing);
+
+    // Narrow again, the list lets go of the full dives: a change to the log
+    // does not load them once more.
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(DiveListContent)),
+    );
+    container.read(logChanged.notifier).state++;
+    await tester.pumpAndSettle();
+    expect(loads, 1);
   });
 }

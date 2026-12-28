@@ -249,7 +249,15 @@ class CardViewConfig extends Equatable {
   Map<String, dynamic> toJson() {
     return {
       'mode': mode.name,
-      'slots': slots.map((s) => s.toJson()).toList(),
+      'slots': [
+        for (final slot in slots)
+          if (!optionalSlotIds.contains(slot.slotId)) slot.toJson(),
+      ],
+      // Apart from the others: an app from before these slots lists every
+      // entry of 'slots' in its settings, but skips a key it does not know.
+      _optionalSlotsKey: {
+        for (final slotId in optionalSlotIds) slotId: ?fieldOf(slotId)?.name,
+      },
       'extraFields': extraFields.map((f) => f.name).toList(),
       'showTags': showTags,
     };
@@ -258,9 +266,11 @@ class CardViewConfig extends Equatable {
   factory CardViewConfig.fromJson(Map<String, dynamic> json) {
     return CardViewConfig(
       mode: ListViewMode.fromName(json['mode'] as String),
-      slots: (json['slots'] as List<dynamic>)
-          .map((s) => CardSlotConfig.fromJson(s as Map<String, dynamic>))
-          .toList(),
+      slots: [
+        for (final slot in json['slots'] as List<dynamic>)
+          CardSlotConfig.fromJson(slot as Map<String, dynamic>),
+        ..._optionalSlotsFrom(json[_optionalSlotsKey]),
+      ],
       extraFields:
           (json['extraFields'] as List<dynamic>?)
               ?.map((f) => diveFieldFromName(f as String))
@@ -269,6 +279,18 @@ class CardViewConfig extends Equatable {
           [],
       showTags: json['showTags'] as bool? ?? true,
     );
+  }
+
+  static const String _optionalSlotsKey = 'optionalSlots';
+
+  /// The filled optional slots. One this version cannot read is empty.
+  static Iterable<CardSlotConfig> _optionalSlotsFrom(Object? json) sync* {
+    if (json is! Map) return;
+    for (final slotId in optionalSlotIds) {
+      final name = json[slotId];
+      final field = name is String ? diveFieldFromName(name) : null;
+      if (field != null) yield CardSlotConfig(slotId: slotId, field: field);
+    }
   }
 
   @override

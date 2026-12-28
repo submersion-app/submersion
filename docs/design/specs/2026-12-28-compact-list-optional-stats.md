@@ -12,8 +12,9 @@ of the view is to show as many dives as possible at once.
 
 - **Config**: two optional slots, `stat3` and `stat4`, in the compact
   `CardViewConfig`. An empty slot is missing from `slots`, so a layout saved
-  earlier needs no migration, and an older app that reads a newer layout
-  ignores them.
+  earlier needs no migration. In JSON they are stored apart, under
+  `optionalSlots`: an older app lists every entry of `slots` in its settings,
+  but skips a key it does not know.
 - **Line 2** is a widget of its own, `CompactDiveStatLine`. It keeps the rules
   the tile had: the badges' "+N" width is reserved first, the stats share the
   rest and ellipsize only when it is too small.
@@ -27,7 +28,7 @@ of the view is to show as many dives as possible at once.
 
 - **Loading**: a field `DiveSummary` lacks (RMV, buddy) needs the full dives.
   A row tells the list how many optional stats it shows
-  (`CompactOptionalStatsShown`), and the list loads the dives only once such a
+  (`CompactOptionalStatsShown`), and the list loads the dives only while such a
   stat is on screen. The global search never loads them, so its rows leave
   those stats out (`DiveListItem.loadsFullDives`).
 

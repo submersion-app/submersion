@@ -70,14 +70,16 @@ class CompactDiveStatLine extends StatefulWidget {
 }
 
 class _CompactDiveStatLineState extends State<CompactDiveStatLine> {
-  int _reported = 0;
+  /// Null until the first layout, so a new row always reports: the list may
+  /// still hold the count of rows that are gone.
+  int? _reported;
 
   /// Runs during layout, so the notification waits for the frame's end.
   void _reportShown(int count) {
     if (count == _reported) return;
     _reported = count;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) CompactOptionalStatsShown(_reported).dispatch(context);
+      if (mounted) CompactOptionalStatsShown(count).dispatch(context);
     });
   }
 

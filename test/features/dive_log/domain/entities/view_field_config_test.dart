@@ -279,6 +279,41 @@ void main() {
       expect(restored.fieldOf(CardViewConfig.stat4SlotId), isNull);
     });
 
+    // An older app shows a control for every entry of 'slots', whatever its
+    // id, so the optional ones may not be among them.
+    test('optional slots are stored apart from the others', () {
+      final config = CardViewConfig.defaultCompact();
+      final json = config
+          .copyWith(
+            slots: [
+              ...config.slots,
+              const CardSlotConfig(
+                slotId: CardViewConfig.stat4SlotId,
+                field: DiveField.waterTemp,
+              ),
+            ],
+          )
+          .toJson();
+      expect(json['slots'], config.toJson()['slots']);
+      expect(json['optionalSlots'], {'stat4': 'waterTemp'});
+    });
+
+    test('an optional slot that cannot be read is empty', () {
+      final json = CardViewConfig.defaultCompact().toJson();
+      for (final broken in <Object?>[
+        null,
+        'stat3',
+        ['stat3'],
+        {'stat3': 7, 'stat4': 'aFieldFromTheFuture', 'stat9': 'rmv'},
+      ]) {
+        expect(
+          CardViewConfig.fromJson({...json, 'optionalSlots': broken}),
+          CardViewConfig.defaultCompact(),
+          reason: '$broken',
+        );
+      }
+    });
+
     test('defaultCompactConfig has 4 slots', () {
       final config = CardViewConfig.defaultCompact();
       expect(config.slots.length, equals(4));

@@ -212,14 +212,13 @@ class DiveListContent extends ConsumerStatefulWidget {
 }
 
 class _DiveListContentState extends ConsumerState<DiveListContent> {
-  /// The most optional compact stats this list has had room for. Those
-  /// beyond stay hidden, and loading every dive for them would be wasted
-  /// (issue #6240). Never lowered, so turning a phone back and forth does
-  /// not load again.
+  /// How many optional compact stats the rows show, the same on each. Those
+  /// beyond are hidden, and loading every dive for them would be wasted
+  /// (issue #6240).
   int _optionalStatsShown = 0;
 
   bool _onOptionalStatsShown(CompactOptionalStatsShown notification) {
-    if (notification.count > _optionalStatsShown) {
+    if (notification.count != _optionalStatsShown) {
       setState(() => _optionalStatsShown = notification.count);
     }
     return true;
