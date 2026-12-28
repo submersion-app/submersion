@@ -250,6 +250,28 @@ void main() {
     expect(find.text('Dive sites (1)'), findsOneWidget);
   });
 
+  testWidgets('a result names its country in the app\'s language, as the '
+      'list of countries does', (tester) async {
+    await pumpBrowser(
+      tester,
+      records: [
+        browseRecord(
+          'dahab',
+          'Blue Hole',
+          kind: CatalogueKind.site,
+          code: 'EG',
+          country: 'Egypt',
+          locality: 'Dahab',
+        ),
+      ],
+      location: '/sites/catalogue?q=blue',
+      locale: const Locale('de'),
+    );
+
+    expect(find.text('Dahab, Ägypten'), findsOneWidget);
+    expect(find.textContaining('Egypt'), findsNothing);
+  });
+
   testWidgets('a window made wide, or narrow again, keeps the search and '
       'its results', (tester) async {
     await pumpBrowser(tester, records: [_blueHole, _blueHoleWreck, _other]);

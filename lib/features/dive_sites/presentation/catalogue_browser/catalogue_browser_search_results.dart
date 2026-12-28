@@ -117,22 +117,38 @@ class _CatalogueSearchResultsState
           section: section,
           count: count,
         ),
-        _Record(:final site) => CatalogueBrowserRecordRow(
-          key: ValueKey('catalogueRecord_${site.id}'),
-          record: CatalogueBrowseRecord.fromSite(site),
-          isMine: owned.containsKey(site.id),
-          selected: site.id == widget.selectedId,
-          onTap: () => widget.onOpen(
-            CatalogueBrowseRecord.fromSite(site),
-            owned[site.id],
-          ),
-        ),
+        _Record(:final site) => _recordRow(context, site, owned),
         _Lake(:final water) => LakeCatalogueLakeRow(
           key: ValueKey('lakeCatalogueLake_${water.id}'),
           water: water,
         ),
         _Cut() => const _CutRow(),
       },
+    );
+  }
+
+  /// One result's row. Its country is named as the list of countries
+  /// names it, in the app's language, not in the catalogue's English.
+  Widget _recordRow(
+    BuildContext context,
+    CatalogueSite site,
+    Map<String, String> owned,
+  ) {
+    final code = site.countryCode?.trim().toUpperCase() ?? '';
+    final record = CatalogueBrowseRecord.fromSite(
+      site,
+      // A code the app has no name for falls back to the catalogue's text,
+      // and with none of that to nothing: never to the bare code.
+      country: code.isEmpty
+          ? null
+          : catalogueCountryName(context, code, fallback: site.country ?? ''),
+    );
+    return CatalogueBrowserRecordRow(
+      key: ValueKey('catalogueRecord_${site.id}'),
+      record: record,
+      isMine: owned.containsKey(site.id),
+      selected: site.id == widget.selectedId,
+      onTap: () => widget.onOpen(record, owned[site.id]),
     );
   }
 

@@ -108,14 +108,19 @@ class CatalogueBrowseRecord extends Equatable {
   });
 
   /// The row for a whole record, as a search returns it. A search spans
-  /// countries, so its place line names the country too.
-  factory CatalogueBrowseRecord.fromSite(CatalogueSite site) {
+  /// countries, so its place line names the country too: as [country]
+  /// when given (the name in the app's language), else as the catalogue
+  /// names it, which is in English.
+  factory CatalogueBrowseRecord.fromSite(
+    CatalogueSite site, {
+    String? country,
+  }) {
     final parts = [
       catalogueBrowsePlace(
         locality: site.locality,
         bodyOfWater: site.bodyOfWater,
       ),
-      _text(site.country),
+      _text(country ?? site.country),
     ].nonNulls;
     return CatalogueBrowseRecord(
       id: site.id,

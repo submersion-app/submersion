@@ -138,6 +138,7 @@ Future<BrowserHarness> pumpBrowser(
   // The same for what a search of the whole catalogue reads.
   FakeSiteCatalogue? catalogueWith,
   Size size = kBrowserPhone,
+  Locale locale = const Locale('en'),
   AppSettings? settings,
   List<Override> overrides = const [],
   bool settle = true,
@@ -209,7 +210,7 @@ Future<BrowserHarness> pumpBrowser(
       ],
       child: MaterialApp.router(
         routerConfig: router,
-        locale: const Locale('en'),
+        locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
       ),

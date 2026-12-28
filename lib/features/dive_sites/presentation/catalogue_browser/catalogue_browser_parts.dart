@@ -60,3 +60,40 @@ class CatalogueBrowserMessage extends StatelessWidget {
     ),
   );
 }
+
+/// The least height a level of the browser is laid out in: its field, its
+/// chips on two lines, and a couple of rows.
+const double kCatalogueLevelMinHeight = 280;
+
+/// A level of the browser (a field, and chips or a count line, over a
+/// list) in a window that may be too short for it: a phone held sideways
+/// with the keyboard up, or a window dragged very short.
+///
+/// With less than [kCatalogueLevelMinHeight] the level keeps that height
+/// and scrolls as a whole, so the list under the field can still be
+/// reached. With more it fills the window and only its list scrolls.
+class CatalogueShortWindow extends StatelessWidget {
+  const CatalogueShortWindow({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final room = constraints.maxHeight;
+      if (!room.isFinite) return child;
+      final short = room < kCatalogueLevelMinHeight;
+      // One tree either way, so the level keeps its state (what was typed,
+      // where its list was scrolled) when the keyboard comes and goes.
+      return SingleChildScrollView(
+        // The level's own list is the page's primary scrollable.
+        primary: false,
+        physics: short ? null : const NeverScrollableScrollPhysics(),
+        child: SizedBox(
+          height: short ? kCatalogueLevelMinHeight : room,
+          child: child,
+        ),
+      );
+    },
+  );
+}

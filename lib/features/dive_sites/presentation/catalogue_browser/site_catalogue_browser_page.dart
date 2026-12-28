@@ -124,7 +124,10 @@ class _SiteCatalogueBrowserPageState
             onOpen: open,
             selectedId: selectedId,
           );
-    final levels = KeyedSubtree(key: _levelsKey, child: content);
+    final levels = KeyedSubtree(
+      key: _levelsKey,
+      child: CatalogueShortWindow(child: content),
+    );
     return Scaffold(
       appBar: AppBar(title: Text(title)),
       body: !wide
