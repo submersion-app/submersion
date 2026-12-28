@@ -26,6 +26,7 @@ import 'package:submersion/l10n/arb/app_localizations_de.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
 
 import '../../helpers/fake_hosts.dart';
+import '../../helpers/pdf_text.dart';
 
 const _air = GasMix(o2: 21);
 const _ean50 = GasMix(o2: 50);
@@ -224,6 +225,7 @@ Future<List<int>> _build(
   BailoutOutcome? bailout,
   PlanOutcome? outcome,
   PlanSlateLabels? labels,
+  UnitFormatter units = const UnitFormatter(AppSettings()),
 }) {
   const engine = PlanEngine();
   const contingency = ContingencyService();
@@ -236,7 +238,7 @@ Future<List<int>> _build(
     lostGas: contingency.lostGas(plan),
     rangeTable: rangeTable ?? rangeService.compute(plan),
     bailout: bailout ?? const BailoutSolver().solve(plan),
-    units: const UnitFormatter(AppSettings()),
+    units: units,
     labels: labels ?? _labels,
     deviationDepthDelta: plan.deviationDepthDelta ?? 5.0,
     deviationTimeMinutes: plan.deviationTimeMinutes ?? 5,
@@ -357,6 +359,10 @@ void main() {
       plan,
       format: PlanSlatePdfFormat.graphic,
     );
+    final marked = pdfVisibleText(withoutSettings);
+    expect(marked, contains('Junction: Jump left'));
+    expect(marked, contains('Lost EAN50'));
+    expect(marked, contains('Lost Air'));
     expect(String.fromCharCodes(withoutSettings.take(5)), '%PDF-');
     final bytes = await _build(
       plan,
@@ -396,6 +402,7 @@ void main() {
         format: PlanSlatePdfFormat.graphic,
       );
       expect(String.fromCharCodes(gapBytes.take(5)), '%PDF-');
+      expect(pdfVisibleText(gapBytes), contains('No gas: 40m, 30m'));
 
       final insufficientBytes = await _build(
         _plan(mode: domain.PlanMode.ccr),
@@ -414,6 +421,10 @@ void main() {
         format: PlanSlatePdfFormat.graphic,
       );
       expect(String.fromCharCodes(insufficientBytes.take(5)), '%PDF-');
+      expect(
+        pdfVisibleText(insufficientBytes),
+        contains(_labels.bailoutInsufficient),
+      );
     },
   );
 
@@ -616,6 +627,13 @@ void main() {
           _bailoutTank.copyWith(role: TankRole.backGas),
         ],
       );
+      const imperial = UnitFormatter(
+        AppSettings(
+          pressureUnit: PressureUnit.psi,
+          volumeUnit: VolumeUnit.cubicFeet,
+          depthUnit: DepthUnit.feet,
+        ),
+      );
       final labels = planSlateLabels(AppLocalizationsDe());
       expect(labels.tts(labels.minutes('30')), 'TTS 30 Min.');
       expect(labels.cylinders, 'Flaschen');
@@ -626,6 +644,36 @@ void main() {
         outcome: outcome,
         config: config,
       );
+      final translated = await _build(
+        plan,
+        format: PlanSlatePdfFormat.graphic,
+        labels: labels,
+        units: imperial,
+        settings: planSlateSettings(
+          plan,
+          config.resolvedFor(plan),
+          imperial,
+          labels,
+        ),
+        profile: [
+          for (final p in series.profile)
+            PlanSlateProfilePoint(p.timeSeconds, p.depth),
+        ],
+      );
+      final text = pdfVisibleText(translated);
+      for (final token in [
+        'FLASCHEN',
+        'Druck',
+        'Tx 18/45',
+        '3002 psi',
+        '147.6ft',
+        'cuft',
+        '! Reserve',
+        labels.bailoutInsufficient,
+      ]) {
+        expect(text, contains(token));
+      }
+      expect(pdfPageCount(translated), 2);
       for (final format in PlanSlatePdfFormat.values) {
         final bytes = await _build(
           plan,
@@ -896,7 +944,7 @@ void main() {
   });
 
   test(
-    'graphic gas cards cover pressure limits and over-budget usage',
+    'graphic cylinder rows cover pressure limits and over-budget usage',
     () async {
       final computed = const PlanEngine().compute(_plan());
       final customUsages = [
@@ -947,7 +995,157 @@ void main() {
         outcome: computed.copyWith(tankUsages: customUsages),
         format: PlanSlatePdfFormat.graphic,
       );
+      final text = pdfVisibleText(bytes);
+      // The engine caps consumed pressure at the available start pressure.
+      // Keep the full demand and negative remaining figures next to it.
+      expect(text, contains('2500 L / 200 bar'));
+      expect(text, contains('-500 L / -50 bar'));
+      expect(text, contains('! Reserve'));
+      expect(text, contains('problem solving: 100 L / 10 bar'));
+      expect(text, contains(_labels.gasLimitsNoStartPressure));
+      expect(text, contains(_labels.noVolume));
       expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+    },
+  );
+
+  test('zero deltas only suppress identical scenarios and solver results', () {
+    final plan = _plan();
+    final base = const PlanEngine().compute(plan);
+    DeviationOutcome variant(String key, PlanOutcome outcome) =>
+        DeviationOutcome(key: key, plan: plan, outcome: outcome);
+    final same = variant('deeper', base);
+    final invalid = variant(
+      'deeper',
+      base.copyWith(
+        issues: const [
+          PlanIssue(
+            type: PlanIssueType.gasOut,
+            severity: PlanIssueSeverity.critical,
+            message: 'empty',
+          ),
+        ],
+      ),
+    );
+    final differentGas = variant('both', base.copyWith(tankUsages: []));
+    final longer = variant('longer', base);
+    expect(
+      graphicSlateDeviations(
+        plan,
+        base,
+        [same, invalid, longer, differentGas],
+        0,
+        5,
+      ),
+      [invalid, longer, differentGas],
+    );
+    expect(
+      graphicSlateDeviations(
+        plan,
+        base,
+        [same, longer, variant('both', base)],
+        3,
+        5,
+      ),
+      hasLength(3),
+    );
+    expect(
+      graphicSlateDeviations(
+        plan,
+        base,
+        [same, longer, variant('both', base)],
+        3,
+        0,
+      ),
+      [same],
+    );
+  });
+  test(
+    'imperial dual-use diluent keeps two independent readings in one row',
+    () async {
+      const units = UnitFormatter(
+        AppSettings(
+          pressureUnit: PressureUnit.psi,
+          volumeUnit: VolumeUnit.cubicFeet,
+          depthUnit: DepthUnit.feet,
+        ),
+      );
+      final plan = _plan(mode: domain.PlanMode.ccr).copyWith(
+        tanks: [
+          _airTank.copyWith(name: 'Shared', diluentAlsoBailout: true),
+          _bailoutTank,
+        ],
+      );
+      final o = const PlanEngine().compute(plan);
+      final b = const BailoutSolver().solve(plan)!;
+      final nominal = o.tankUsages.singleWhere((u) => u.tankId == _airTank.id);
+      final other = b.bailoutTankUsages.singleWhere(
+        (u) => u.tankId == _airTank.id,
+      );
+      expect(other.litersUsed, isNot(nominal.litersUsed));
+      final bytes = await _build(
+        plan,
+        units: units,
+        bailout: b,
+        format: PlanSlatePdfFormat.graphic,
+      );
+      final text = pdfVisibleText(bytes);
+      expect('Shared'.allMatches(text), hasLength(1));
+      for (final (name, u) in [('Plan A', nominal), ('Bailout', other)]) {
+        expect(
+          text,
+          contains(
+            '$name ${units.formatVolume(u.litersUsed)} / ${units.formatPressure(u.usedPressure)}',
+          ),
+        );
+        expect(
+          text,
+          contains(
+            '$name ${units.formatVolume(u.remainingLiters)} / ${units.formatPressure(u.remainingPressure)}',
+          ),
+        );
+      }
+    },
+  );
+
+  test(
+    'long CCR ascent repeats bailout headings and keeps the final row',
+    () async {
+      final base = _plan(mode: domain.PlanMode.ccr);
+      final plan = base.copyWith(
+        segments: [
+          for (final i in List.generate(20, (i) => i))
+            PlanSegment(
+              id: 'leg-$i',
+              targetDepth: i.isEven ? 33 : 36,
+              durationSeconds: 120,
+              tankId: 'tank-1',
+              gasMix: _air,
+              order: i,
+            ),
+        ],
+      );
+      final b = const BailoutSolver().solve(plan)!;
+      final lines = scheduleLines(b.worstCaseRows);
+      expect(lines.length, greaterThan(16));
+      final bytes = await _build(
+        plan,
+        bailout: b,
+        format: PlanSlatePdfFormat.graphic,
+      );
+      final text = pdfVisibleText(bytes);
+      expect(pdfPageCount(bytes), greaterThan(1));
+      expect(text, contains(_labels.bailoutSchedule.toUpperCase()));
+      expect(text, contains("Bailout TTS 29'"));
+      expect(
+        text,
+        contains(
+          "0m ${lines.last.durationLabel()} ${lines.last.runtimeMinutes} EAN50 0.65 0m",
+        ),
+      );
+      expect(
+        'SLATE TEST'.allMatches(text.toUpperCase()),
+        hasLength(pdfPageCount(bytes)),
+      );
     },
   );
 }

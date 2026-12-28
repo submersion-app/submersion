@@ -1,0 +1,712 @@
+part of 'plan_slate_pdf_service.dart';
+
+/// Only a zero delta can make different scenario keys aliases. Compare the
+/// actual plan and unrounded solver outputs too, never the printed minutes.
+/// Lost cylinders are separate events even if their gases are identical.
+List<DeviationOutcome> graphicSlateDeviations(
+  domain.DivePlan plan,
+  PlanOutcome base,
+  List<DeviationOutcome> deviations,
+  double depth,
+  int minutes,
+) {
+  bool matches(DeviationOutcome d, domain.DivePlan p, PlanOutcome other) {
+    final o = d.outcome;
+    const equal = DeepCollectionEquality();
+    // Background plan snapshots omit display metadata. It cannot change a
+    // scenario, unlike the cylinder selection, segment IDs or solver inputs.
+    final scenario = d.plan.copyWith(
+      name: p.name,
+      createdAt: p.createdAt,
+      updatedAt: p.updatedAt,
+    );
+    List<Object?> signature(PlanOutcome value) => [
+      value.schedule,
+      value.tankUsages,
+      value.issues,
+      value.stops,
+      value.segmentOutcomes,
+      value.runtimeSeconds,
+      value.ttsAtBottom,
+      value.ascentStartSeconds,
+      value.cnsEnd,
+      value.otuTotal,
+      value.esotTotal,
+      value.overhead,
+      value.setpointChanges,
+      value.authoredDecoSeconds,
+    ];
+    return scenario == p &&
+        o.isDiveable == other.isDiveable &&
+        equal.equals(signature(o), signature(other));
+  }
+
+  return deviations.where((d) {
+    final noChange = switch (d.key) {
+      'deeper' => depth == 0,
+      'longer' => minutes == 0,
+      _ => depth == 0 && minutes == 0,
+    };
+    if (noChange) {
+      return !matches(d, plan, base);
+    }
+    if (d.key == 'both' && (depth == 0 || minutes == 0)) {
+      return !deviations.any(
+        (v) =>
+            v.key == (depth == 0 ? 'longer' : 'deeper') &&
+            matches(d, v.plan, v.outcome),
+      );
+    }
+    return true;
+  }).toList();
+}
+
+class _GraphicSlate {
+  final UnitFormatter units;
+  final PlanSlateLabels l;
+  const _GraphicSlate(this.units, this.l);
+
+  static const blue = PdfColor.fromInt(0xff1565c0);
+  static const orange = PdfColor.fromInt(0xffa95200);
+  static const ink = PdfColor.fromInt(0xff192635);
+  static const tint = PdfColor.fromInt(0xfff2f6fb);
+  static const warm = PdfColor.fromInt(0xfffff2e5);
+
+  pw.Widget text(
+    String value, {
+    double size = 8.5,
+    bool bold = false,
+    PdfColor color = ink,
+    bool right = false,
+  }) => pw.Text(
+    value.replaceAll('₂', '2'),
+    textAlign: right ? pw.TextAlign.right : null,
+    style: pw.TextStyle(
+      fontSize: size,
+      color: color,
+      fontWeight: bold ? pw.FontWeight.bold : null,
+    ),
+  );
+  pw.Widget column(List<pw.Widget> children) => pw.Column(
+    crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+    children: children,
+  );
+  pw.Widget pair(
+    pw.Widget left,
+    pw.Widget right, {
+    int first = 1,
+    int second = 1,
+  }) => pw.Row(
+    crossAxisAlignment: pw.CrossAxisAlignment.start,
+    children: [
+      pw.Expanded(flex: first, child: left),
+      pw.SizedBox(width: 9),
+      pw.Expanded(flex: second, child: right),
+    ],
+  );
+  pw.Widget footer(pw.Context c) => pw.Container(
+    margin: const pw.EdgeInsets.only(top: 5),
+    padding: const pw.EdgeInsets.only(top: 3),
+    decoration: const pw.BoxDecoration(
+      border: pw.Border(
+        top: pw.BorderSide(width: 0.5, color: PdfColors.blueGrey300),
+      ),
+    ),
+    child: pw.Row(
+      mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+      children: [
+        text('${l.duration} / ${l.runtime} · min', size: 8),
+        text('${c.pageNumber} / ${c.pagesCount}', size: 8, bold: true),
+      ],
+    ),
+  );
+
+  pw.Widget header(domain.DivePlan plan, PlanOutcome o, int low, int high) {
+    final times = planScheduleMinutes(o);
+    return pw.Container(
+      decoration: pw.BoxDecoration(
+        color: blue,
+        borderRadius: pw.BorderRadius.circular(7),
+      ),
+      padding: const pw.EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      child: pw.Row(
+        children: [
+          pw.Expanded(
+            flex: 6,
+            child: column([
+              text(plan.name, size: 19, bold: true, color: PdfColors.white),
+              pw.SizedBox(height: 2),
+              text(
+                '${units.formatDate(plan.updatedAt)}  |  ${plan.mode.name.toUpperCase()}  |  GF $low/$high',
+                size: 9,
+                color: PdfColors.white,
+              ),
+            ]),
+          ),
+          for (final (label, value) in [
+            (l.maxPrefix.toUpperCase(), units.formatDepth(o.maxDepth)),
+            ('RT', l.minutes('${times.runtime}')),
+            ('TTS', l.minutes('${times.tts}')),
+            ('CNS', '${o.cnsEnd.toStringAsFixed(0)}%'),
+          ])
+            pw.Expanded(
+              child: pw.Column(
+                children: [
+                  text(label, size: 7.5, bold: true, color: PdfColors.white),
+                  pw.SizedBox(height: 3),
+                  text(value, size: 10, bold: true, color: PdfColors.white),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  pw.Widget title(String name, {String detail = '', bool emergency = false}) =>
+      pw.Container(
+        margin: const pw.EdgeInsets.only(top: 4, bottom: 2.5),
+        padding: const pw.EdgeInsets.symmetric(horizontal: 5, vertical: 2.5),
+        decoration: pw.BoxDecoration(
+          color: emergency ? warm : tint,
+          borderRadius: pw.BorderRadius.circular(4),
+          border: pw.Border.all(
+            width: .5,
+            color: emergency ? PdfColors.orange200 : PdfColors.blue100,
+          ),
+        ),
+        child: pw.Row(
+          children: [
+            pw.Expanded(
+              child: text(
+                name.toUpperCase(),
+                bold: true,
+                size: 9,
+                color: emergency ? orange : blue,
+              ),
+            ),
+            if (detail.isNotEmpty)
+              text(detail, size: 8, color: emergency ? orange : ink),
+          ],
+        ),
+      );
+
+  pw.TableRow row(
+    List<pw.Widget> cells,
+    int index, {
+    PdfColor accent = blue,
+    double padding = .6,
+  }) => pw.TableRow(
+    repeat: index < 0,
+    decoration: pw.BoxDecoration(
+      color: index < 0
+          ? accent
+          : index.isEven
+          ? tint
+          : PdfColors.white,
+    ),
+    children: [
+      for (final child in cells)
+        pw.Padding(
+          padding: pw.EdgeInsets.symmetric(horizontal: 3, vertical: padding),
+          child: child,
+        ),
+    ],
+  );
+  pw.TableRow headings(List<String> names, {PdfColor accent = blue}) => row(
+    [
+      for (final name in names)
+        text(name, bold: true, color: PdfColors.white, size: 8.2),
+    ],
+    -1,
+    accent: accent,
+    padding: 1.7,
+  );
+  pw.Table table(List<int> widths, List<pw.TableRow> rows) => pw.Table(
+    defaultVerticalAlignment: pw.TableCellVerticalAlignment.middle,
+    columnWidths: {
+      for (final (i, w) in widths.indexed) i: pw.FlexColumnWidth(w.toDouble()),
+    },
+    children: rows,
+  );
+
+  String reading(double? volume, double? pressure) =>
+      '${units.formatVolume(volume)} / ${units.formatPressure(pressure)}';
+  List<String> limits(PlanTankUsage u) {
+    String limit(double? bar, PlanGasLimitGap? gap) =>
+        planSlateGasLimitCell(bar, gap, units, l);
+    return [
+      if (u.reserveViolation) '! ${l.reserve}',
+      if (u.problemSolvingLiters > 0)
+        l.problemSolvingReading(
+          reading(u.problemSolvingLiters, u.problemSolvingPressure),
+        ),
+      if (u.turnPressureGap == PlanGasLimitGap.noStartPressure &&
+          u.minGasGap == PlanGasLimitGap.noStartPressure)
+        l.gasLimitsNoStartPressure
+      else ...[
+        if (u.turnPressureBar != null || u.turnPressureGap != null)
+          '${l.turnAt}: ${limit(u.turnPressureBar, u.turnPressureGap)}',
+        if (u.minGasBar != null || u.minGasGap != null)
+          '${l.minGas}: ${limit(u.minGasBar, u.minGasGap)}',
+      ],
+    ];
+  }
+
+  pw.Widget gauge(PlanTankUsage u, bool emergency) {
+    final start = u.startPressure;
+    final used = u.usedPressure;
+    if (start == null || start <= 0 || used == null) return text('--');
+    final fraction = (used / start).clamp(0.0, 1.0);
+    return pw.LayoutBuilder(
+      builder: (context, box) => pw.CustomPaint(
+        size: PdfPoint(box!.maxWidth, 5),
+        painter: (canvas, size) {
+          canvas
+            ..setFillColor(emergency ? PdfColors.orange100 : PdfColors.blue100)
+            ..drawRRect(0, 0, size.x, 5, 2, 2)
+            ..fillPath();
+          final width = size.x * fraction;
+          final radius = width < 4 ? width / 2 : 2.0;
+          canvas
+            ..setFillColor(emergency ? orange : blue)
+            ..drawRRect(0, 0, width, 5, radius, radius)
+            ..fillPath();
+        },
+      ),
+    );
+  }
+
+  pw.Widget cylinders(
+    domain.DivePlan plan,
+    PlanOutcome o,
+    BailoutOutcome? bailout,
+  ) {
+    final roles = const TankRoleResolver().rolesFor(plan);
+    final tanks = {
+      for (final t in [...?bailout?.bailoutTanks, ...plan.tanks]) t.id: t,
+    };
+    final nominal = {for (final u in o.tankUsages) u.tankId: u};
+    final emergency = {
+      for (final u in bailout?.bailoutTankUsages ?? <PlanTankUsage>[])
+        u.tankId: u,
+    };
+    final ids = {
+      for (final t in plan.tanks) t.id,
+      ...tanks.keys,
+      ...nominal.keys,
+      ...emergency.keys,
+    };
+    return table(
+      [24, 10, 9, 11, 48],
+      [
+        row(
+          [
+            for (final name in [
+              '${l.cylinders} / ${l.cylinderRole}',
+              l.gas,
+              l.cylinderSize,
+              l.cylinderStart,
+            ])
+              text(name, bold: true, size: 8.2, color: PdfColors.white),
+            table(
+              [17, 18, 13],
+              [
+                headings([l.cylinderUsed, l.cylinderEnd, l.pressure]),
+              ],
+            ),
+          ],
+          -1,
+          padding: 0,
+        ),
+        for (final (i, id) in ids.indexed)
+          row(
+            [
+              if (tanks[id] case final tank?) ...[
+                text(
+                  [
+                    ?tank.name,
+                    planSlateTankRoleName(
+                      roles[id] ?? tank.role,
+                      l,
+                      isBailoutDiluentOn(plan, tank),
+                    ),
+                  ].join(' · '),
+                  bold: true,
+                ),
+                text(l.gasName(tank.gasMix)),
+                text(units.formatTankVolume(tank.volume, tank.workingPressure)),
+                text(units.formatPressure(tank.startPressure)),
+              ] else ...[
+                text(id),
+                text('--'),
+                text('--'),
+                text(units.formatPressure(nominal[id]?.startPressure)),
+              ],
+              readings(
+                nominal[id],
+                emergency[id],
+                roles[id] == TankRole.bailout,
+              ),
+            ],
+            i,
+            padding: 3.5,
+          ),
+      ],
+    );
+  }
+
+  // A bailout reading already includes use before the fault. Keep both
+  // complete scenarios for shared bottles, ignoring idle bailout placeholders.
+  pw.Widget readings(
+    PlanTankUsage? base,
+    PlanTankUsage? bailout,
+    bool dedicated,
+  ) {
+    final showBase =
+        base != null &&
+        (!dedicated || base.litersUsed != 0 || limits(base).isNotEmpty);
+    final dual = showBase && bailout != null;
+    final scenarios = [
+      if (showBase) (base, false),
+      if (bailout != null) (bailout, true),
+    ];
+    // Keep the three cells in the same nested row so a wrapped warning
+    // or imperial value cannot displace one reading into the other scenario.
+    return table(
+      [17, 18, 13],
+      [
+        if (scenarios.isEmpty)
+          pw.TableRow(children: [text('--'), text('--'), text('--')]),
+        for (final (u, conditional) in scenarios)
+          pw.TableRow(
+            children: [
+              for (final value in [
+                reading(u.litersUsed, u.usedPressure),
+                reading(u.remainingLiters, u.remainingPressure),
+              ])
+                pw.Padding(
+                  padding: const pw.EdgeInsets.symmetric(horizontal: 3),
+                  child: column([
+                    if (dual)
+                      text(
+                        conditional
+                            ? l.tankRoleName(TankRole.bailout, false)
+                            : '${l.planLabel} A',
+                        bold: true,
+                        size: 8,
+                        color: conditional ? orange : blue,
+                      ),
+                    text(value, color: conditional ? orange : ink),
+                  ]),
+                ),
+              column([
+                gauge(u, conditional),
+                for (final warning in limits(u))
+                  text(
+                    warning,
+                    size: 8,
+                    bold: true,
+                    color: u.reserveViolation ? PdfColors.red900 : ink,
+                  ),
+              ]),
+            ],
+          ),
+      ],
+    );
+  }
+
+  // Draw in PDF coordinates. The offline fonts cannot supply arrow glyphs.
+  pw.Widget mark(PlanScheduleRowKind kind, PdfColor color) => pw.CustomPaint(
+    size: const PdfPoint(9, 9),
+    painter: (c, size) {
+      c
+        ..setStrokeColor(color)
+        ..setLineWidth(1.3);
+      switch (kind) {
+        case PlanScheduleRowKind.stop:
+          c
+            ..setLineWidth(2)
+            ..moveTo(2.5, 1)
+            ..lineTo(2.5, 8)
+            ..moveTo(6.5, 1)
+            ..lineTo(6.5, 8);
+        case PlanScheduleRowKind.level:
+          c
+            ..moveTo(.5, 4.5)
+            ..lineTo(8, 4.5)
+            ..moveTo(5, 7.5)
+            ..lineTo(8, 4.5)
+            ..lineTo(5, 1.5);
+        case PlanScheduleRowKind.descent:
+        case PlanScheduleRowKind.ascent:
+          final up = kind == PlanScheduleRowKind.ascent;
+          final tip = up ? 8.0 : 1.0;
+          final wing = up ? 5.0 : 4.0;
+          c
+            ..moveTo(4.5, 9 - tip)
+            ..lineTo(4.5, tip)
+            ..moveTo(1.5, wing)
+            ..lineTo(4.5, tip)
+            ..lineTo(7.5, wing);
+      }
+      c.strokePath();
+    },
+  );
+
+  pw.Widget schedule(List<ScheduleLine> lines, {bool emergency = false}) {
+    final accent = emergency ? orange : blue;
+    return table(
+      [
+        24,
+        22,
+        14,
+        22,
+        if (emergency) ...[16, 16],
+      ],
+      [
+        headings([
+          l.depth,
+          l.duration,
+          l.runtime,
+          l.gas,
+          if (emergency) ...[l.ppO2, l.end],
+        ], accent: accent),
+        for (final (i, line) in lines.indexed)
+          row([
+            pw.Row(
+              children: [
+                mark(line.row.kind, accent),
+                pw.SizedBox(width: 3),
+                pw.Expanded(
+                  child: text(
+                    units.formatDepth(line.row.depthMeters, decimals: 0),
+                  ),
+                ),
+              ],
+            ),
+            text(line.durationLabel()),
+            text('${line.runtimeMinutes}'),
+            text(
+              l.gasName(
+                GasMix(o2: line.row.gasFO2 * 100, he: line.row.gasFHe * 100),
+              ),
+            ),
+            if (emergency) ...[
+              text(line.row.ppO2.toStringAsFixed(2)),
+              text(units.formatDepth(line.row.endMeters, decimals: 0)),
+            ],
+          ], i),
+      ],
+    );
+  }
+
+  String totals(PlanOutcome o) {
+    final m = planScheduleMinutes(o);
+    return 'RT ${m.runtime} · ${l.tts(l.minutes('${m.tts}'))}';
+  }
+
+  List<pw.Widget> summary(BailoutOutcome b) {
+    if (b.gasGap case final gap?) {
+      return [
+        text(
+          l.noEligibleBailoutGas(
+            units.formatDepthCeil(gap.depthMeters, decimals: 0),
+            units.formatDepthFloor(gap.deepestModMeters, decimals: 0),
+          ),
+          bold: true,
+          color: PdfColors.red900,
+        ),
+      ];
+    }
+    final w = b.worstCase;
+    return [
+      text(
+        [
+          l.bailoutWorstCase(
+            '${bailoutScheduleMinutes(b).ascentStart}',
+            units.formatDepth(w.depthMeters, decimals: 0),
+          ),
+          if (b.decoZoneEntryMeters case final z?)
+            l.decoZoneFrom(units.formatDepth(z, decimals: 0)),
+        ].join('  |  '),
+        bold: true,
+      ),
+      pw.SizedBox(height: 3),
+      text(
+        '${l.bailoutRequired(units.formatVolume(w.litersRequired))}  |  ${l.bailoutUsableOfTotal(units.formatVolume(b.usableLiters), units.formatVolume(b.availableLiters))}',
+      ),
+      if (!b.sufficient)
+        text(l.bailoutInsufficient, bold: true, color: PdfColors.red900),
+      pw.SizedBox(height: 5),
+    ];
+  }
+
+  // Round the complete schedule before paginating. Break only between
+  // lines and repeat the scenario and column headings on continuation.
+  static const chunk = 16;
+  Iterable<pw.Widget> schedules(PlanOutcome o, BailoutOutcome? b) sync* {
+    final base = scheduleLines(o.schedule);
+    final escape = scheduleLines(b?.worstCaseRows ?? []);
+    for (
+      var i = 0;
+      i == 0 || i < base.length || i < escape.length;
+      i += chunk
+    ) {
+      final left = column([
+        if (i == 0 || i < base.length) ...[
+          title(l.runtimeTable, detail: totals(o)),
+          schedule(base.skip(i).take(chunk).toList()),
+        ],
+      ]);
+      if (b == null) {
+        yield left;
+      } else {
+        yield pair(
+          left,
+          column([
+            if (i == 0 || i < escape.length) ...[
+              title(
+                i == 0
+                    ? '${l.worstCase} · ${l.tankRoleName(TankRole.bailout, false)}'
+                    : l.bailoutSchedule,
+                emergency: true,
+                detail: b.gasGap != null
+                    ? ''
+                    : i == 0
+                    ? l.tts(l.minutes('${bailoutScheduleMinutes(b).tts}'))
+                    : l.bailoutTts('${bailoutScheduleMinutes(b).tts}'),
+              ),
+              if (i == 0) ...summary(b),
+              if (i < escape.length)
+                schedule(escape.skip(i).take(chunk).toList(), emergency: true),
+            ],
+          ]),
+          first: 43,
+          second: 57,
+        );
+      }
+    }
+  }
+
+  pw.Widget grid(RangeTable r) => column([
+    title(l.rangeTableTts),
+    table(
+      [for (var i = 0; i <= r.timeDeltas.length; i++) 1],
+      [
+        headings([
+          l.depth,
+          for (final t in r.timeDeltas)
+            t == 0 ? l.base : '${t > 0 ? "+" : "-"}${l.minutes("${t.abs()}")}',
+        ]),
+        for (final (i, d) in r.depthDeltas.indexed)
+          row([
+            text(
+              d == 0
+                  ? l.base
+                  : '${d > 0 ? "+" : "-"}${units.formatDepth(d.abs(), decimals: 0)}',
+            ),
+            for (final cell in r.cells[i])
+              if (cell == null)
+                text('--')
+              else
+                text(
+                  '${planScheduleMinutes(cell.outcome).tts}',
+                  bold: !cell.outcome.isDiveable,
+                  color: cell.outcome.isDiveable ? ink : PdfColors.red900,
+                ),
+          ], i),
+      ],
+    ),
+  ]);
+  pw.Widget configuration(List<PlanSlateSetting> values) => column([
+    title(l.plannerSettings),
+    table(
+      [63, 37],
+      [
+        for (final (i, s) in values.indexed)
+          row(
+            [
+              text(s.label, bold: true, size: 8),
+              text(s.value, right: true, size: 8),
+            ],
+            i,
+            padding: .4,
+          ),
+      ],
+    ),
+  ]);
+
+  Iterable<pw.Widget> alternatives({
+    required List<DeviationOutcome> deviations,
+    required List<LostGasOutcome> lostGas,
+    required String Function(DeviationOutcome) name,
+    required RangeTable? range,
+    required List<PlanSlateSetting> settings,
+  }) sync* {
+    final cases = [
+      for (final d in deviations) (name(d), d.outcome),
+      for (final lost in lostGas)
+        (
+          l.lostGasLabel(
+            [?lost.tank.name, l.gasName(lost.tank.gasMix)].join(' · '),
+          ),
+          lost.outcome,
+        ),
+    ];
+    final hasGrid = range != null && !range.isEmpty;
+    final blocks = <pw.Widget>[];
+    for (final (label, o) in cases) {
+      final lines = scheduleLines(o.schedule);
+      for (var i = 0; i == 0 || i < lines.length; i += chunk) {
+        blocks.add(
+          column([
+            title(l.contingencies, detail: totals(o)),
+            text(
+              '${o.isDiveable ? "" : "! ${l.warning} · "}$label',
+              color: o.isDiveable ? blue : PdfColors.red900,
+              bold: true,
+              size: 9,
+            ),
+            pw.SizedBox(height: 3),
+            schedule(lines.skip(i).take(chunk).toList()),
+          ]),
+        );
+      }
+    }
+    // Balance the two columns by the space taken by the first scenario
+    // and grid. Bound each block so long settings can flow to another page.
+    final leftRows = cases.isEmpty
+        ? 0
+        : cases.first.$2.schedule.length.clamp(0, chunk) + 4;
+    final rightRows = hasGrid ? range.depthDeltas.length + 3 : 0;
+    final n = ((settings.length + rightRows - leftRows - 2) / 2).round().clamp(
+      0,
+      settings.length,
+    );
+    final left = [
+      for (final s in settings.take(n).toList().slices(24)) configuration(s),
+    ];
+    final right = [
+      if (hasGrid) grid(range),
+      for (final s in settings.skip(n).toList().slices(24)) configuration(s),
+    ];
+    if (blocks.isNotEmpty) left.insert(0, blocks.removeAt(0));
+    if (left.isNotEmpty || right.isNotEmpty) {
+      yield pair(
+        column(left.take(2).toList()),
+        column(right.take(hasGrid ? 2 : 1).toList()),
+      );
+    }
+    for (final values in [
+      ...left.skip(2),
+      ...right.skip(hasGrid ? 2 : 1),
+      ...blocks,
+    ].slices(2)) {
+      yield pair(
+        values.first,
+        values.length == 2 ? values.last : pw.SizedBox(),
+      );
+    }
+  }
+}

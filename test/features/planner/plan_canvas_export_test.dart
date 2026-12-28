@@ -10,13 +10,16 @@ import 'package:submersion/core/constants/map_style.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
+import 'package:submersion/features/planner/data/services/plan_file_codec.dart';
 import 'package:submersion/features/planner/data/services/plan_file_names.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/presentation/pages/plan_canvas_page.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_background_results.dart';
+import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
+import '../../helpers/pdf_text.dart';
 import '../../helpers/planner_results.dart';
 import '../../helpers/fake_path_provider.dart';
 import '../../helpers/mock_file_picker_platform.dart';
@@ -209,6 +212,53 @@ void main() {
 
     expect(sharePlatform.calls.single.sharePositionOrigin, overflowRect);
   });
+
+  testWidgets(
+    'graphic CCR share fits A4 with the full bailout and one real deviation',
+    (tester) async {
+      tester.view.physicalSize = const Size(1400, 1000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(harness());
+      await tester.pumpAndSettle();
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(PlanCanvasPage)),
+      );
+      final plan = subplanFromJson(
+        File('test/features/planner/multilevel_ccr.subplan').readAsStringSync(),
+        now: DateTime(2026, 12, 23),
+      );
+      loadPlan(container, plan);
+      container.read(contingenciesExpandedProvider.notifier).state = true;
+      await tester.pumpAndSettle();
+      await exportFromOverflow(tester, 'Export slate (PDF)', format: 'Graphic');
+      final bytes = File(
+        sharePlatform.calls.single.files!.single.path,
+      ).readAsBytesSync();
+      expect(pdfPageCount(bytes), 1);
+      final text = pdfVisibleText(bytes);
+      for (final reading in [
+        '150 bar 24 L / 9 bar 421 L / 141 bar',
+        '850 L / 84 bar 1293 L / 116 bar',
+        '781 L / 144 bar 312 L / 56 bar',
+        'RT 44 · TTS 2 min',
+        'TTS 18 min',
+        'Required 1631 L',
+        'Usable 2396 L (total 3236 L)',
+        '0m 6 45 EAN50 0.80 0m',
+        'RT 58 · TTS 11 min',
+        '0m 6 58 Air',
+        'Setpoint switch depth 5.0m',
+      ]) {
+        expect(text, contains(reading));
+      }
+      expect('CONTINGENCIES'.allMatches(text), hasLength(1));
+      expect(text, isNot(contains('+0m')));
+      expect('S80 Ar'.allMatches(text), hasLength(1));
+      expect(pdfTextTokens(bytes), isNot(contains(anyOf('v', '=', '^', '-'))));
+    },
+  );
 
   testWidgets('slate export covers mode-specific planner settings', (
     tester,
