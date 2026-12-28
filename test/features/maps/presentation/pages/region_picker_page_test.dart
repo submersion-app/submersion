@@ -5,8 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/features/maps/presentation/pages/region_picker_page.dart';
-import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_layers_button.dart';
+import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/features/maps/presentation/widgets/world_copies.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -84,7 +84,7 @@ void main() {
   });
 
   MapCamera camera(WidgetTester tester) =>
-      MapCamera.of(tester.element(find.byType(MapAttribution)));
+      MapCamera.of(tester.element(find.byType(SubmersionMapLayers)));
 
   Future<void> typeKey(
     WidgetTester tester,

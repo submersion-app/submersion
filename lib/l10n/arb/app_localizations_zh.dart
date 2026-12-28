@@ -16968,6 +16968,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipment_detail_detailsTitle => '详情';
 
   @override
+  String get equipment_detail_groupAbout => '基本信息';
+
+  @override
+  String get equipment_detail_groupPurchase => '购买';
+
+  @override
+  String get equipment_detail_groupSpecification => '规格';
+
+  @override
   String get equipment_detail_diveTimeLabel => '潜水时间';
 
   @override
@@ -25781,6 +25790,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_equipmentDetailSections_title => '装备详情分区';
+
+  @override
+  String get settings_equipmentDetailSections_wideHint =>
+      '在较宽的页面上，较短的分区显示在侧栏中。此顺序在每一栏内生效。';
 
   @override
   String get settings_appearance_header_equipmentDetails => '装备详情';
@@ -41887,6 +41900,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get maps_heatMap_overlayOff => '热力图叠加层已关闭';
+
+  @override
+  String get maps_credits_tooltip => '地图版权信息';
 
   @override
   String get maps_layers_tooltip => '地图图层';
@@ -66385,7 +66401,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_setUpDevice_account_note =>
-      '你的潜水记录只保存在你选择的账户中。Submersion 没有自己的服务器。';
+      '你的潜水记录只保存在你选择的账户中。它们绝不会发送到 Submersion 的服务器。';
 
   @override
   String get settings_setUpDevice_account_backupFile => '我有备份文件';
@@ -72398,6 +72414,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lakeMap_offline_hint => '下载湖泊后即可离线查看其 3D 视图。';
 
   @override
+  String get lakeMap_offline_searchHint => '按湖泊或国家搜索';
+
+  @override
+  String get lakeMap_offline_noMatch => '没有匹配的湖泊';
+
+  @override
+  String lakeMap_offline_savedCount(int count) {
+    return '$count 离线';
+  }
+
+  @override
+  String lakeMap_offline_unfinishedCount(int count) {
+    return '$count 未完成';
+  }
+
+  @override
   String lakeMap_offline_saved(String size) {
     return '离线 · $size';
   }
@@ -73204,4 +73236,237 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_conflict_field_ascentSetpointStages => '上升时的设定点切换';
+
+  @override
+  String get problemReport_title => '报告问题';
+
+  @override
+  String get problemReport_kindBug => '错误';
+
+  @override
+  String get problemReport_kindChange => '更改请求';
+
+  @override
+  String get problemReport_fieldTitle => '标题';
+
+  @override
+  String get problemReport_hintTitle => '示例：导入后深度图表为空';
+
+  @override
+  String get problemReport_fieldWhatHappened => '发生了什么';
+
+  @override
+  String get problemReport_fieldWhatWanted => '您希望有什么改变';
+
+  @override
+  String get problemReport_hintDescription => '请用您自己的语言书写。文字将按原样发布。';
+
+  @override
+  String get problemReport_stepsTitle => '重现步骤';
+
+  @override
+  String problemReport_stepLabel(int number) {
+    return '步骤 $number';
+  }
+
+  @override
+  String get problemReport_stepAdd => '添加步骤';
+
+  @override
+  String problemReport_stepRemove(int number) {
+    return '移除步骤 $number';
+  }
+
+  @override
+  String get problemReport_fieldExpected => '您预期的结果';
+
+  @override
+  String get problemReport_fieldGithub => 'GitHub 用户名（可选）';
+
+  @override
+  String get problemReport_helpGithub => '会显示在报告中，以便 GitHub 通知您有回复。';
+
+  @override
+  String get problemReport_errorRequired => '请填写此字段';
+
+  @override
+  String problemReport_errorTooLong(int limit) {
+    return '内容过长。上限为 $limit 个字符。';
+  }
+
+  @override
+  String get problemReport_errorUsername => 'GitHub 用户名只能包含字母、数字和连字符';
+
+  @override
+  String get problemReport_errorUsernameUnknown => 'GitHub 上没有此用户。请返回修改或留空。';
+
+  @override
+  String get problemReport_draftSaved => '草稿已保存在此设备上';
+
+  @override
+  String get problemReport_draftExists => '已保存草稿';
+
+  @override
+  String get problemReport_useGithub => '改为打开 GitHub';
+
+  @override
+  String get problemReport_discard => '放弃草稿';
+
+  @override
+  String get problemReport_discardTitle => '要放弃此草稿吗？';
+
+  @override
+  String get problemReport_discardBody => '您写的内容将被删除。';
+
+  @override
+  String get problemReport_preview => '预览';
+
+  @override
+  String get problemReport_publicTitle => '在 GitHub 上公开';
+
+  @override
+  String get problemReport_publicNote => '任何人都可以阅读。它会成为新的问题；如果您选择已有问题，则成为评论。';
+
+  @override
+  String get problemReport_privateTitle => '不公开';
+
+  @override
+  String get problemReport_privateNote =>
+      '此安装的随机 ID 和经过混淆的 IP 地址，用于限制滥用。IP 地址会在 24 小时内删除。';
+
+  @override
+  String get problemReport_privacyPolicy => '隐私政策';
+
+  @override
+  String get problemReport_ageNote => '如果您未满 16 岁，发送前可能需要家长同意。具体年龄因国家或地区而异。';
+
+  @override
+  String get problemReport_consent => '我同意发布此报告';
+
+  @override
+  String get problemReport_consentNeeded => '发送前请勾选此框';
+
+  @override
+  String get problemReport_send => '发送报告';
+
+  @override
+  String get problemReport_sending => '正在发送报告';
+
+  @override
+  String get problemReport_similarTitle => '是否已有人报告？';
+
+  @override
+  String get problemReport_similarNote =>
+      '尚未发布任何内容。如果其中之一就是您的问题，您的报告会作为评论添加到其中。';
+
+  @override
+  String get problemReport_similarOpen => '打开';
+
+  @override
+  String get problemReport_similarMine => '这就是我的问题';
+
+  @override
+  String get problemReport_sendAsNew => '作为新报告发送';
+
+  @override
+  String get problemReport_failInvalid => '报告未被接受。请返回检查您的文字。';
+
+  @override
+  String get problemReport_failRateLimited => '今天的报告过多。草稿已保留，您可以明天发送。';
+
+  @override
+  String get problemReport_failBlocked => '不再接受来自此安装的报告。';
+
+  @override
+  String get problemReport_failTextMismatch => '此版本的应用已无法发送报告。请更新应用后重试。草稿已保留。';
+
+  @override
+  String get problemReport_failTargetClosed => '该问题已在此期间关闭。请选择其他问题或发送新报告。';
+
+  @override
+  String get problemReport_failGithub =>
+      '目前无法连接 GitHub，因此无法确定报告是否已发送。请几分钟后重试。草稿已保留。';
+
+  @override
+  String get problemReport_failNotSaved => '报告未发送，因为无法保存到此设备。请释放一些存储空间，然后重试。';
+
+  @override
+  String get problemReport_failOffline =>
+      '没有收到回复，因此无法确定报告是否已发送。请检查网络连接后重试。草稿已保留。';
+
+  @override
+  String get problemReport_failUnexpected =>
+      '发送时出错，因此无法确定报告是否已发送。请几分钟后重试。草稿已保留。';
+
+  @override
+  String get problemReport_sentTitle => '报告已发送';
+
+  @override
+  String problemReport_sentNew(int number) {
+    return '它已在 GitHub 上公开，编号为 #$number。您可以在“我的报告”中再次找到它。';
+  }
+
+  @override
+  String problemReport_sentComment(int number) {
+    return '它已添加到 GitHub 上的问题 #$number。您可以在“我的报告”中再次找到它。';
+  }
+
+  @override
+  String get problemReport_openOnGithub => '在 GitHub 上打开';
+
+  @override
+  String get problemReport_linkCopied => '链接已复制';
+
+  @override
+  String get problemReport_done => '完成';
+
+  @override
+  String get problemReport_myReports => '我的报告';
+
+  @override
+  String get problemReport_myReportsEmpty => '您尚未从此设备发送过报告。';
+
+  @override
+  String get problemReport_stateOpen => '未解决';
+
+  @override
+  String get problemReport_stateClosed => '已关闭';
+
+  @override
+  String get problemReport_stateUnconfirmed => '未确认。没有收到回复，因此无法确定是否已公开。';
+
+  @override
+  String get problemReport_statusStale => '无法加载当前状态。这是最后已知的状态。';
+
+  @override
+  String get problemReport_removeTitle => '要移除此报告吗？';
+
+  @override
+  String problemReport_removeBody(String email) {
+    return '它将从您的列表中消失，您也无法再在此查看其状态。公开文字仍保留在 GitHub 上；如需删除，请写信至 $email。为防止滥用，该问题与此安装之间的关联最多再保留 30 天。';
+  }
+
+  @override
+  String problemReport_removeUnconfirmedBody(String email) {
+    return '该报告没有收到回复，因此可能已经公开。它将从您的列表中消失，您也无法再在此跟踪。如需删除公开文字，请写信至 $email。';
+  }
+
+  @override
+  String get problemReport_removeFailed => '无法移除报告。请在联网后重试。';
+
+  @override
+  String get problemReport_deletionNotSaved =>
+      '无法删除，因为无法将更改保存到此设备。请释放一些存储空间，然后重试。';
+
+  @override
+  String get problemReport_earlierTitle => '较早的版本已公开';
+
+  @override
+  String problemReport_earlierNote(int number) {
+    return '您的首次发送已送达，并已在 GitHub 上公开，编号为 #$number。此后的更改未发送，已保留为新草稿。';
+  }
+
+  @override
+  String get problemReport_discardUnconfirmed =>
+      '上次发送没有收到回复，因此该报告可能已经公开。如果放弃，您将无法再在此跟踪或移除它。';
 }

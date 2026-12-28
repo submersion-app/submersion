@@ -287,6 +287,11 @@ const viewOnlyOpenRoutes = <String>{
   '/settings/cloud-sync/s3-config',
   '/settings/cloud-sync/webdav-config',
   '/settings/debug-logs',
+  // A report is kept on this device and sent to the relay (issue #5979); it
+  // never reaches the logbook.
+  '/report-problem',
+  '/report-problem/preview',
+  '/my-reports',
   '/settings/trimix-mixer',
   '/settings/diver-profile',
   '/settings/diver-profile/insurance',

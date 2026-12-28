@@ -36,11 +36,14 @@ class UnitConfigurationsCard extends ConsumerWidget {
                   color: Theme.of(context).colorScheme.primary,
                 ),
                 const SizedBox(width: 8),
-                Text(
-                  l10n.cylinderConfigs_sectionTitle,
-                  style: Theme.of(context).textTheme.titleMedium,
+                // Takes what the button leaves and wraps: beside a rail, or
+                // on a phone, the two do not fit on one line.
+                Expanded(
+                  child: Text(
+                    l10n.cylinderConfigs_sectionTitle,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                 ),
-                const Spacer(),
                 if (offersLogbookChanges)
                   TextButton.icon(
                     onPressed: () => context.push(
