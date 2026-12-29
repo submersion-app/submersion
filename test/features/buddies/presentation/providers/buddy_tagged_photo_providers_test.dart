@@ -35,6 +35,28 @@ class _NoCredentials implements NetworkCredentialsService {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+/// Tags that cannot be read.
+class _BrokenPeople extends MediaPeopleRepository {
+  @override
+  Future<List<MediaPersonTag>> getTagsForMedia(
+    String mediaId, {
+    required String? diverId,
+  }) async => throw StateError('no tags');
+}
+
+/// A photo still downloading when first asked for, and here the next time.
+class _SlowResolver extends FakeLocalFileResolver {
+  _SlowResolver(super.arrives);
+
+  @override
+  Future<MediaSourceData> resolve(MediaItem item) async {
+    final answer = await super.resolve(item);
+    return resolvedFullSize.length == 1
+        ? const UnavailableData(kind: UnavailableKind.stillFetching)
+        : answer;
+  }
+}
+
 MediaItem _item(String id, {MediaType type = MediaType.photo}) => MediaItem(
   id: id,
   mediaType: type,
@@ -171,5 +193,32 @@ void main() {
       isNull,
     );
     expect(downloads, isEmpty);
+  });
+
+  test('a photo that arrives while it is waited for is used', () async {
+    resolver = _SlowResolver(BytesData(bytes: jpeg));
+    final c = await container();
+
+    final photo = await c.read(buddyTaggedPhotoReaderProvider)(
+      'alex',
+      _item('p1'),
+    );
+
+    expect(photo?.bytes, jpeg);
+  });
+
+  test('a photo whose tags cannot be read comes without a frame', () async {
+    resolver.data = BytesData(bytes: jpeg);
+    final c = await container([
+      mediaPeopleRepositoryProvider.overrideWithValue(_BrokenPeople()),
+    ]);
+
+    final photo = await c.read(buddyTaggedPhotoReaderProvider)(
+      'alex',
+      _item('p1'),
+    );
+
+    expect(photo?.bytes, jpeg);
+    expect(photo?.startFrame, isNull);
   });
 }

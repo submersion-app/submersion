@@ -3,11 +3,14 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
 import 'package:submersion/features/buddies/presentation/providers/buddy_tagged_photo_providers.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_tagged_photo_sheet.dart';
 import 'package:submersion/features/media/data/services/media_source_resolver_registry.dart';
+import 'package:submersion/features/media/domain/color/color_adjustment.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -16,13 +19,14 @@ import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
 import '../../../media_store/support/fake_local_file_resolver.dart';
 
-MediaItem _photo(String id) => MediaItem(
+MediaItem _photo(String id, {ColorAdjustment? adjustment}) => MediaItem(
   id: id,
   mediaType: MediaType.photo,
   sourceType: MediaSourceType.localFile,
   takenAt: DateTime(2026),
   createdAt: DateTime(2026),
   updatedAt: DateTime(2026),
+  colorAdjustment: adjustment,
 );
 
 void main() {
@@ -46,7 +50,12 @@ void main() {
   TaggedPhoto photo(int byte) =>
       (bytes: Uint8List.fromList([byte]), startFrame: null);
 
-  Future<void> open(WidgetTester tester, List<MediaItem> items) async {
+  Future<void> open(
+    WidgetTester tester,
+    List<MediaItem> items, {
+    FakeLocalFileResolver? resolver,
+    bool settles = true,
+  }) async {
     final overrides = await getBaseOverrides();
     await tester.pumpWidget(
       testApp(
@@ -55,7 +64,7 @@ void main() {
           ...overrides,
           mediaSourceResolverRegistryProvider.overrideWithValue(
             MediaSourceResolverRegistry({
-              MediaSourceType.localFile: FakeLocalFileResolver(),
+              MediaSourceType.localFile: resolver ?? FakeLocalFileResolver(),
             }),
           ),
           mediaStoreRuntimeProvider.overrideWith((ref) async => null),
@@ -81,7 +90,12 @@ void main() {
       ),
     );
     await tester.tap(find.text('open'));
-    await tester.pumpAndSettle();
+    if (settles) {
+      await tester.pumpAndSettle();
+    } else {
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+    }
   }
 
   testWidgets('it is titled with the name and shows every photo', (
@@ -187,6 +201,85 @@ void main() {
 
     expect(results, [null]);
     expect(find.text('open'), findsOneWidget);
+  });
+
+  testWidgets('a photo that arrives under a dialog can be tapped again', (
+    tester,
+  ) async {
+    await open(tester, [_photo('p1')]);
+
+    await tester.tap(tile('p1'));
+    await tester.pump();
+    unawaited(
+      showDialog<void>(
+        context: tester.element(find.byType(BuddyTaggedPhotoSheet)),
+        builder: (_) => const AlertDialog(content: Text('cover')),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    reads['p1']!.complete(photo(1));
+    await tester.pump();
+    expect(find.text('cover'), findsOneWidget);
+    expect(spinnerOn('p1'), findsNothing);
+    expect(results, isEmpty);
+
+    Navigator.of(tester.element(find.text('cover'))).pop();
+    await tester.pumpAndSettle();
+    await tester.tap(tile('p1'));
+    await tester.pump();
+    final second = photo(2);
+    reads['p1']!.complete(second);
+    await tester.pumpAndSettle();
+
+    expect(results, [second]);
+  });
+
+  testWidgets('a photo whose thumbnail is slow to arrive can be picked', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      [_photo('p1')],
+      resolver: FakeLocalFileResolver(
+        const UnavailableData(kind: UnavailableKind.stillFetching),
+      ),
+      settles: false,
+    );
+
+    await tester.tap(tile('p1'));
+    await tester.pump();
+
+    expect(reads.keys, ['p1']);
+    expect(spinnerOn('p1'), findsOneWidget);
+  });
+
+  testWidgets('a colour corrected photo is handed over as it is shown', (
+    tester,
+  ) async {
+    final blue = Uint8List.fromList(
+      img.encodeJpg(
+        img.Image(width: 8, height: 8)..clear(img.ColorRgb8(60, 100, 160)),
+      ),
+    );
+    const frame = Rect.fromLTWH(0.1, 0.2, 0.3, 0.4);
+    await open(tester, [
+      _photo('p1', adjustment: const ColorAdjustment(warmth: 1)),
+    ]);
+
+    await tester.tap(tile('p1'));
+    await tester.pump();
+    reads['p1']!.complete((bytes: blue, startFrame: frame));
+    for (var i = 0; i < 100 && results.isEmpty; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+
+    int red(Uint8List bytes) => img.decodeJpg(bytes)!.getPixel(4, 4).r.toInt();
+    expect(red(results.single!.bytes), greaterThan(red(blue)));
+    expect(results.single!.startFrame, frame);
   });
 
   testWidgets('hundreds of photos are built as they scroll in', (tester) async {

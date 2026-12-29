@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/theme/foreground_on.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_tagged_photo_providers.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/presentation/helpers/share_color_matrix.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+
+const _log = LoggerService('BuddyTaggedPhotoSheet');
 
 /// The widest a tile grows before another column is added, as in the cover
 /// chooser.
@@ -62,25 +66,47 @@ class _BuddyTaggedPhotoSheetState extends ConsumerState<BuddyTaggedPhotoSheet> {
       _readingId = item.id;
       _unavailable = false;
     });
-    final photo = await ref.read(buddyTaggedPhotoReaderProvider)(
+    var photo = await ref.read(buddyTaggedPhotoReaderProvider)(
       widget.buddyId,
       item,
     );
-    // Another was tapped meanwhile, or the sheet is closed or closing: a pop
-    // would then take the page under it.
-    if (!mounted ||
-        _readingId != item.id ||
-        !(ModalRoute.of(context)?.isCurrent ?? false)) {
-      return;
-    }
-    if (photo != null) {
+    if (photo != null && _awaits(item)) photo = await _asShown(item, photo);
+    if (!mounted || !_awaits(item)) return;
+    // A pop takes the route on top, so under a dialog the photo is let go,
+    // to be tapped again.
+    if (photo != null && (ModalRoute.of(context)?.isCurrent ?? false)) {
       Navigator.of(context).pop(photo);
       return;
     }
     setState(() {
       _readingId = null;
-      _unavailable = true;
+      _unavailable = photo == null;
     });
+  }
+
+  /// Whether [item] is still what the sheet waits for: no other was tapped
+  /// meanwhile, and the sheet is neither closed nor closing.
+  bool _awaits(MediaItem item) =>
+      mounted &&
+      _readingId == item.id &&
+      (ModalRoute.of(context)?.isActive ?? false);
+
+  /// [photo] with the colour correction its tile is drawn with (issue
+  /// #3520), or as it is when it has none or the copy cannot be made.
+  Future<TaggedPhoto> _asShown(MediaItem item, TaggedPhoto photo) async {
+    try {
+      final corrected = await correctedShareCopy(ref, item, photo.bytes);
+      if (corrected == null) return photo;
+      return (bytes: corrected.bytes, startFrame: photo.startFrame);
+    } on Object catch (e, st) {
+      // Closing the sheet part way lands here too: its ref is gone.
+      _log.warning(
+        'Colours of tagged photo ${item.id} not corrected',
+        error: e,
+        stackTrace: st,
+      );
+      return photo;
+    }
   }
 
   @override
@@ -181,6 +207,8 @@ class _TaggedPhotoTile extends StatelessWidget {
                 item: item,
                 thumbnail: true,
                 targetSize: const Size(_tileExtent, _tileExtent),
+                // Its placeholder for a slow photo would take the tap.
+                waitsForSlowFetch: true,
               ),
               if (reading)
                 ColoredBox(

@@ -43,7 +43,7 @@ final buddyTaggedPhotoReaderProvider =
         try {
           final bytes =
               (await readMediaBytes(ref, item)).bytes ??
-              await _downloaded(ref, item);
+              await _askedAgain(ref, item);
           if (bytes == null) return null;
           return (
             bytes: bytes,
@@ -60,32 +60,43 @@ final buddyTaggedPhotoReaderProvider =
       },
     );
 
-/// A photo linked by web address, which [readMediaBytes] leaves alone.
-Future<Uint8List?> _downloaded(Ref ref, MediaItem item) async {
+/// What [readMediaBytes] came back without: a photo linked by web address,
+/// which it leaves alone, or one whose download outlasted its wait, which
+/// asking again joins.
+Future<Uint8List?> _askedAgain(Ref ref, MediaItem item) async {
   final source = await ref
       .read(mediaSourceResolverRegistryProvider)
       .resolverFor(item.sourceType)
       .resolve(item);
-  return source is NetworkData
-      ? await fetchInventoryPhoto(
-          ref.read(networkUrlResolverProvider),
-          source.url,
-        )
-      : null;
+  return switch (source) {
+    NetworkData(:final url) => await fetchInventoryPhoto(
+      ref.read(networkUrlResolverProvider),
+      url,
+    ),
+    BytesData(:final bytes) => bytes,
+    FileData(:final file) => await file.readAsBytes(),
+    UnavailableData() => null,
+  };
 }
 
+/// The box [buddyId] is tagged by in [mediaId]. Null when there is none, or
+/// it cannot be read: the photo is still theirs to crop.
 Future<Rect?> _boxOf(Ref ref, String buddyId, String mediaId) async {
-  final tags = await ref
-      .read(mediaPeopleRepositoryProvider)
-      .getTagsForMedia(
-        mediaId,
-        diverId: await ref.read(validatedCurrentDiverIdProvider.future),
-      );
-  for (final tag in tags) {
-    final box = tag.box;
-    if (tag.buddyId == buddyId && box != null) {
-      return Rect.fromLTWH(box.x, box.y, box.width, box.height);
+  try {
+    final tags = await ref
+        .read(mediaPeopleRepositoryProvider)
+        .getTagsForMedia(
+          mediaId,
+          diverId: await ref.read(validatedCurrentDiverIdProvider.future),
+        );
+    for (final tag in tags) {
+      final box = tag.box;
+      if (tag.buddyId == buddyId && box != null) {
+        return Rect.fromLTWH(box.x, box.y, box.width, box.height);
+      }
     }
+  } on Object catch (e, st) {
+    _log.warning('Tag on photo $mediaId not read', error: e, stackTrace: st);
   }
   return null;
 }
