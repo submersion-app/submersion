@@ -75951,6 +75951,22 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveLog_edit_siteWeatherReplace_replace => 'Ersetzen';
 
   @override
+  String get diveSites_moveWeather_title => 'Wetter aktualisieren?';
+
+  @override
+  String diveSites_moveWeather_body(int count, String site) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Tauchgänge bei $site haben Wetterdaten, die für die alte Position abgerufen wurden.',
+      one:
+          '1 Tauchgang bei $site hat Wetterdaten, die für die alte Position abgerufen wurden.',
+    );
+    return '$_temp0 Durch das Wetter an der neuen Position ersetzen? Lufttemperatur und Oberflächendruck bleiben erhalten.';
+  }
+
+  @override
   String get settings_conflict_field_linked => 'Verknüpft';
 
   @override

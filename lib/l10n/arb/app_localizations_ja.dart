@@ -72899,6 +72899,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_edit_siteWeatherReplace_replace => '置き換え';
 
   @override
+  String get diveSites_moveWeather_title => '天気を更新しますか？';
+
+  @override
+  String diveSites_moveWeather_body(int count, String site) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$siteのダイブ$count本に、以前の位置で取得した天気があります。',
+      one: '$siteのダイブ1本に、以前の位置で取得した天気があります。',
+    );
+    return '$_temp0新しい位置の天気に置き換えますか？気温と地表気圧はそのまま残ります。';
+  }
+
+  @override
   String get settings_conflict_field_linked => 'リンク';
 
   @override

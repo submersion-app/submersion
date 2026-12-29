@@ -21719,6 +21719,8 @@
   "diveLog_edit_siteWeatherReplace_body": "Questa immersione ha già dei dati meteo. Sostituirli con il meteo di {site}? Temperatura dell'aria e pressione in superficie vengono mantenute.",
   "diveLog_edit_siteWeatherReplace_keep": "Mantieni",
   "diveLog_edit_siteWeatherReplace_replace": "Sostituisci",
+  "diveSites_moveWeather_title": "Aggiornare il meteo?",
+  "diveSites_moveWeather_body": "{count, plural, =1{1 immersione a {site} ha il meteo recuperato per la vecchia posizione.} other{{count} immersioni a {site} hanno il meteo recuperato per la vecchia posizione.}} Sostituirlo con il meteo della nuova posizione? Temperatura dell'aria e pressione in superficie vengono mantenute.",
   "settings_conflict_field_linked": "Collegato",
   "settings_conflict_field_siteDiveTypeIds": "Tipi di immersione qui",
   "siteWeather_title": "Meteo",

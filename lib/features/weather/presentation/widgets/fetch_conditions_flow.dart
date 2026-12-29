@@ -120,7 +120,34 @@ Future<BulkActionOutcome> showFetchConditionsFlow({
     }
   }
 
-  final controller = FetchConditionsProgressController(total: candidates);
+  return showConditionsRun(
+    context: context,
+    total: candidates,
+    run: ({required onProgress, required isCancelled}) => service.run(
+      diverId: diverId,
+      diveIds: diveIds,
+      onProgress: onProgress,
+      isCancelled: isCancelled,
+    ),
+  );
+}
+
+/// One run over a set of dives, told how to report and when to stop.
+typedef ConditionsRun =
+    Future<BulkConditionsResult> Function({
+      required void Function(BulkConditionsProgress) onProgress,
+      required bool Function() isCancelled,
+    });
+
+/// Shows [run]'s progress over [total] dives, with Cancel, then its summary.
+/// An error is said in a snackbar.
+Future<BulkActionOutcome> showConditionsRun({
+  required BuildContext context,
+  required int total,
+  required ConditionsRun run,
+}) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final controller = FetchConditionsProgressController(total: total);
   final progressDialog = showDialog<void>(
     context: context,
     barrierDismissible: false,
@@ -130,9 +157,7 @@ Future<BulkActionOutcome> showFetchConditionsFlow({
   BulkConditionsResult? result;
   Object? failure;
   try {
-    result = await service.run(
-      diverId: diverId,
-      diveIds: diveIds,
+    result = await run(
       onProgress: controller.report,
       isCancelled: () => controller.cancelled,
     );

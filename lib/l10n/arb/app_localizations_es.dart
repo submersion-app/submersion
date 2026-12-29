@@ -76140,6 +76140,22 @@ class AppLocalizationsEs extends AppLocalizations {
   String get diveLog_edit_siteWeatherReplace_replace => 'Sustituir';
 
   @override
+  String get diveSites_moveWeather_title => '¿Actualizar el tiempo?';
+
+  @override
+  String diveSites_moveWeather_body(int count, String site) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count inmersiones en $site tienen el tiempo obtenido para la posición anterior.',
+      one:
+          '1 inmersión en $site tiene el tiempo obtenido para la posición anterior.',
+    );
+    return '$_temp0 ¿Sustituirlo por el tiempo en la nueva posición? Se conservan la temperatura del aire y la presión en superficie.';
+  }
+
+  @override
   String get settings_conflict_field_linked => 'Vinculado';
 
   @override

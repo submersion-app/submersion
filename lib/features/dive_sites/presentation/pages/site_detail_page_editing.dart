@@ -381,6 +381,7 @@ mixin _SiteDetailPageEditing
     final actingDiver = ref.read(validatedCurrentDiverIdProvider.future);
     final siteId = session.stored.id;
     final shownId = widget.siteId;
+    final moveWeather = SiteMoveWeatherFollowUp.of(context, ref);
     // The diver's after-edit rules (#4411), checked against the site as it
     // stands before the write. Never throws: a failed check runs no rules.
     final rulesAfterEdit = await captureRulesAfterEdit(
@@ -399,6 +400,14 @@ mixin _SiteDetailPageEditing
     // Before the refresh, so it reads what the rules wrote too.
     await rulesAfterEdit.runAndReport();
     await _refreshSiteList(sites, siteId);
+    // Not waited for: it may ask the diver, and the save is done.
+    unawaited(
+      moveWeather.run(
+        before: result.before,
+        after: result.after,
+        diverId: await actingDiver,
+      ),
+    );
   }
 
   /// The site list read again once a write on [siteId] has committed. A

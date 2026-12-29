@@ -71297,6 +71297,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_edit_siteWeatherReplace_replace => '替换';
 
   @override
+  String get diveSites_moveWeather_title => '更新天气？';
+
+  @override
+  String diveSites_moveWeather_body(int count, String site) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$site有 $count 次潜水的天气是按旧位置获取的。',
+      one: '$site有 1 次潜水的天气是按旧位置获取的。',
+    );
+    return '$_temp0要替换为新位置的天气吗？气温和地面气压将保留。';
+  }
+
+  @override
   String get settings_conflict_field_linked => '已关联';
 
   @override

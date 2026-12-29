@@ -75621,6 +75621,21 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveLog_edit_siteWeatherReplace_replace => 'Csere';
 
   @override
+  String get diveSites_moveWeather_title => 'Frissíted az időjárást?';
+
+  @override
+  String diveSites_moveWeather_body(int count, String site) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count merülés időjárása itt: $site a régi helyzethez lett lekérve.',
+      one: '1 merülés időjárása itt: $site a régi helyzethez lett lekérve.',
+    );
+    return '$_temp0 Lecseréled az új helyzet időjárására? A levegő hőmérséklete és a felszíni légnyomás megmarad.';
+  }
+
+  @override
   String get settings_conflict_field_linked => 'Összekapcsolva';
 
   @override

@@ -117977,6 +117977,18 @@ abstract class AppLocalizations {
   /// **'Replace'**
   String get diveLog_edit_siteWeatherReplace_replace;
 
+  /// Site page: title of the question asked after a site was moved far, when its dives hold weather fetched for the old position (issue #6273)
+  ///
+  /// In en, this message translates to:
+  /// **'Update the weather?'**
+  String get diveSites_moveWeather_title;
+
+  /// Site page: body of that question; count is the number of dives, site the site's name
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dive at {site} has weather that was fetched for the old position.} other{{count} dives at {site} have weather that was fetched for the old position.}} Replace it with the weather at the new position? Air temperature and surface pressure are kept.'**
+  String diveSites_moveWeather_body(int count, String site);
+
   /// No description provided for @settings_conflict_field_linked.
   ///
   /// In en, this message translates to:

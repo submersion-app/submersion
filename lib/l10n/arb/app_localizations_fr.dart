@@ -76258,6 +76258,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveLog_edit_siteWeatherReplace_replace => 'Remplacer';
 
   @override
+  String get diveSites_moveWeather_title => 'Mettre à jour la météo ?';
+
+  @override
+  String diveSites_moveWeather_body(int count, String site) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count plongées à $site ont une météo récupérée pour l\'ancienne position.',
+      one: '1 plongée à $site a une météo récupérée pour l\'ancienne position.',
+    );
+    return '$_temp0 La remplacer par la météo à la nouvelle position ? La température de l\'air et la pression en surface sont conservées.';
+  }
+
+  @override
   String get settings_conflict_field_linked => 'Lié';
 
   @override

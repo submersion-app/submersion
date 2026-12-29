@@ -21719,6 +21719,8 @@
   "diveLog_edit_siteWeatherReplace_body": "تحتوي هذه الغطسة على بيانات طقس بالفعل. هل تريد استبدالها بالطقس في {site}؟ يتم الاحتفاظ بدرجة حرارة الهواء والضغط السطحي.",
   "diveLog_edit_siteWeatherReplace_keep": "الاحتفاظ",
   "diveLog_edit_siteWeatherReplace_replace": "استبدال",
+  "diveSites_moveWeather_title": "تحديث الطقس؟",
+  "diveSites_moveWeather_body": "{count, plural, =1{غطسة واحدة في {site} لديها طقس تم جلبه للموقع القديم.} other{{count} غطسات في {site} لديها طقس تم جلبه للموقع القديم.}} هل تريد استبداله بالطقس في الموقع الجديد؟ يتم الاحتفاظ بدرجة حرارة الهواء والضغط السطحي.",
   "settings_conflict_field_linked": "مرتبط",
   "settings_conflict_field_siteDiveTypeIds": "أنواع الغوص هنا",
   "siteWeather_title": "الطقس",

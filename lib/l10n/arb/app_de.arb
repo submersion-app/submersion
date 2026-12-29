@@ -21844,6 +21844,8 @@
   "diveLog_edit_siteWeatherReplace_body": "Dieser Tauchgang hat bereits Wetterdaten. Durch das Wetter bei {site} ersetzen? Lufttemperatur und Oberflächendruck bleiben erhalten.",
   "diveLog_edit_siteWeatherReplace_keep": "Behalten",
   "diveLog_edit_siteWeatherReplace_replace": "Ersetzen",
+  "diveSites_moveWeather_title": "Wetter aktualisieren?",
+  "diveSites_moveWeather_body": "{count, plural, =1{1 Tauchgang bei {site} hat Wetterdaten, die für die alte Position abgerufen wurden.} other{{count} Tauchgänge bei {site} haben Wetterdaten, die für die alte Position abgerufen wurden.}} Durch das Wetter an der neuen Position ersetzen? Lufttemperatur und Oberflächendruck bleiben erhalten.",
   "settings_conflict_field_linked": "Verknüpft",
   "settings_conflict_field_siteDiveTypeIds": "Tauchgangsarten hier",
   "siteWeather_title": "Wetter",

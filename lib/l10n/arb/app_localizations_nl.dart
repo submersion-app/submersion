@@ -75661,6 +75661,21 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveLog_edit_siteWeatherReplace_replace => 'Vervangen';
 
   @override
+  String get diveSites_moveWeather_title => 'Weer bijwerken?';
+
+  @override
+  String diveSites_moveWeather_body(int count, String site) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count duiken bij $site hebben weer dat voor de oude positie is opgehaald.',
+      one: '1 duik bij $site heeft weer dat voor de oude positie is opgehaald.',
+    );
+    return '$_temp0 Vervangen door het weer op de nieuwe positie? Luchttemperatuur en luchtdruk aan het oppervlak blijven behouden.';
+  }
+
+  @override
   String get settings_conflict_field_linked => 'Gekoppeld';
 
   @override

@@ -21719,6 +21719,8 @@
   "diveLog_edit_siteWeatherReplace_body": "Este mergulho já tem dados meteorológicos. Substituí-los pelo tempo em {site}? A temperatura do ar e a pressão à superfície são mantidas.",
   "diveLog_edit_siteWeatherReplace_keep": "Manter",
   "diveLog_edit_siteWeatherReplace_replace": "Substituir",
+  "diveSites_moveWeather_title": "Atualizar o tempo?",
+  "diveSites_moveWeather_body": "{count, plural, =1{1 mergulho em {site} tem o tempo obtido para a posição antiga.} other{{count} mergulhos em {site} têm o tempo obtido para a posição antiga.}} Substituí-lo pelo tempo na nova posição? A temperatura do ar e a pressão à superfície são mantidas.",
   "settings_conflict_field_linked": "Vinculado",
   "settings_conflict_field_siteDiveTypeIds": "Tipos de mergulho aqui",
   "siteWeather_title": "Tempo",

@@ -74564,6 +74564,20 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_edit_siteWeatherReplace_replace => 'החלף';
 
   @override
+  String get diveSites_moveWeather_title => 'לעדכן את מזג האוויר?';
+
+  @override
+  String diveSites_moveWeather_body(int count, String site) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ל-$count צלילות ב-$site יש מזג אוויר שאוחזר עבור המיקום הישן.',
+      one: 'לצלילה אחת ב-$site יש מזג אוויר שאוחזר עבור המיקום הישן.',
+    );
+    return '$_temp0 להחליף אותו במזג האוויר במיקום החדש? טמפרטורת האוויר והלחץ על פני השטח יישמרו.';
+  }
+
+  @override
   String get settings_conflict_field_linked => 'מקושר';
 
   @override
