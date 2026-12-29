@@ -160,9 +160,6 @@ PlanSlateLabels planSlateLabels(AppLocalizations l10n) => PlanSlateLabels(
   maxPrefix: l10n.pdf_slateMax,
   noEligibleBailoutGas: l10n.plannerCanvas_issue_noEligibleBailoutGas,
   problemSolvingReading: l10n.plannerCanvas_gas_problemSolvingReading,
-  bailoutWorstCase: (minutes, depth) => planSlatePdfSafeMinuteMarks(
-    l10n.plannerCanvas_bailout_worstCase(minutes, depth),
-  ),
   bailoutTts: (minutes) =>
       planSlatePdfSafeMinuteMarks(l10n.plannerCanvas_bailout_tts(minutes)),
   bailoutInsufficient: l10n.plannerCanvas_bailout_insufficient,
@@ -176,7 +173,6 @@ PlanSlateLabels planSlateLabels(AppLocalizations l10n) => PlanSlateLabels(
   planLabel: l10n.divePlanner_tab_plan,
   pressure: l10n.pdf_pressureUsed(l10n.setup_units_pressure),
   reserve: l10n.divePlanner_label_reserve,
-  worstCase: l10n.plannerCanvas_chart_worstCase,
   warning: l10n.enum_eventSeverity_warning,
   cylinderName: l10n.diveLog_bulkEdit_tankFieldName,
   cylinderRole: l10n.diveLog_tank_label_role,

@@ -562,6 +562,17 @@ class _SlateLayout {
     return 'RT ${m.runtime} · ${l.tts(l.minutes('${m.tts}'))}';
   }
 
+  // Each ascent has its own tissue trace. No entry means no label.
+  pw.Widget zone(double depth) =>
+      text(l.decoZoneFrom(units.formatDepth(depth, decimals: 0)), bold: true);
+
+  String bailoutDetail(BailoutOutcome b) {
+    if (b.gasGap != null) return '';
+    final start = bailoutScheduleMinutes(b).ascentStart;
+    final depth = units.formatDepth(b.worstCase.depthMeters, decimals: 0);
+    return "$start' · $depth  |  ${planSlateBailoutLine(b, units, l)}";
+  }
+
   List<pw.Widget> summary(BailoutOutcome b) {
     if (b.gasGap != null) {
       return [
@@ -572,22 +583,13 @@ class _SlateLayout {
         ),
       ];
     }
-    final w = b.worstCase;
     return [
-      text(
-        [
-          l.bailoutWorstCase(
-            '${bailoutScheduleMinutes(b).ascentStart}',
-            units.formatDepth(w.depthMeters, decimals: 0),
-          ),
-          if (b.decoZoneEntryMeters case final z?)
-            l.decoZoneFrom(units.formatDepth(z, decimals: 0)),
-        ].join('  |  '),
-        bold: true,
-      ),
+      if (b.decoZoneEntryMeters case final z?) ...[
+        zone(z),
+        pw.SizedBox(height: 3),
+      ],
       if (!b.sufficient)
         text(l.bailoutInsufficient, bold: true, color: PdfColors.red900),
-      pw.SizedBox(height: 5),
     ];
   }
 
@@ -606,6 +608,10 @@ class _SlateLayout {
       final left = column([
         if (i == 0 || i < base.length) ...[
           title(l.runtimeTable, detail: totals(o)),
+          if (o.decoZoneEntryMeters case final z?) ...[
+            zone(z),
+            pw.SizedBox(height: 3),
+          ],
           schedule(
             base.skip(i).take(chunk).toList(),
             switches: switches,
@@ -622,13 +628,11 @@ class _SlateLayout {
             if (i == 0 || i < escape.length) ...[
               title(
                 i == 0
-                    ? '${l.worstCase} · ${l.tankRoleName(TankRole.bailout, false)}'
+                    ? l.tankRoleName(TankRole.bailout, false)
                     : l.bailoutSchedule,
                 emergency: true,
-                detail: b.gasGap != null
-                    ? ''
-                    : i == 0
-                    ? planSlateBailoutLine(b, units, l)
+                detail: i == 0
+                    ? bailoutDetail(b)
                     : l.bailoutTts('${bailoutScheduleMinutes(b).tts}'),
               ),
               if (i == 0) ...summary(b),
@@ -748,6 +752,7 @@ class _SlateLayout {
     final blocks = <pw.Widget>[];
     for (final (label, o) in cases) {
       final warnings = reasons(o);
+      final entry = o.decoZoneEntryMeters;
       for (final reason in warnings.skip(3)) {
         extra.add('! $label · $reason');
       }
@@ -757,26 +762,23 @@ class _SlateLayout {
         blocks.add(
           column([
             if (!across) title(l.contingencies, detail: totals(o)),
-            if (across)
-              pw.Row(
-                children: [
-                  pw.Expanded(
-                    child: text(
-                      '${o.isDiveable ? "" : "! "}$label',
-                      color: o.isDiveable ? blue : PdfColors.red900,
-                      bold: true,
-                    ),
+            pw.Row(
+              children: [
+                pw.Expanded(
+                  child: text(
+                    '${o.isDiveable ? "" : "! "}$label',
+                    color: o.isDiveable ? blue : PdfColors.red900,
+                    bold: true,
+                    size: across ? 8.5 : 9,
                   ),
-                  text(totals(o), size: 8),
-                ],
-              )
-            else
-              text(
-                '${o.isDiveable ? "" : "! "}$label',
-                color: o.isDiveable ? blue : PdfColors.red900,
-                bold: true,
-                size: 9,
-              ),
+                ),
+                if (across)
+                  text(totals(o), size: 8)
+                else if (entry != null)
+                  pw.Flexible(child: zone(entry)),
+              ],
+            ),
+            if (across && entry != null) zone(entry),
             pw.SizedBox(height: 3),
             schedule(
               lines.skip(i).take(chunk).toList(),

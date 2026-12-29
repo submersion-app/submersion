@@ -352,6 +352,11 @@ void main() {
           labels,
         ),
       );
+      expect(outcome.decoZoneEntryMeters, isNull);
+      expect(
+        pdfVisibleText(bytes).split('CONTINGENCIES').first,
+        isNot(contains('Deco zone from')),
+      );
       expect(
         RegExp(r'/Type\s*/Page\b').allMatches(String.fromCharCodes(bytes)),
         hasLength(1),
@@ -456,7 +461,8 @@ void main() {
     final marked = pdfVisibleText(withoutSettings);
     expect(marked, contains('Junction: Jump left'));
     expect(marked, contains('Lost EAN50'));
-    expect(marked, contains('Lost Air'));
+    expect(marked, contains('Lost Air Deco zone from 33m'));
+    expect(marked, contains('Lost EAN50 Deco zone from 33m'));
     expect(String.fromCharCodes(withoutSettings.take(5)), '%PDF-');
     final bytes = await _build(
       plan,
@@ -503,6 +509,7 @@ void main() {
       );
       expect(String.fromCharCodes(gapBytes.take(5)), '%PDF-');
       expect(pdfVisibleText(gapBytes), contains('No gas: 40m, 30m'));
+      expect(pdfVisibleText(gapBytes), isNot(contains("' · 40m | TTS")));
 
       final insufficientBytes = await _build(
         _plan(mode: domain.PlanMode.ccr),
@@ -581,7 +588,6 @@ void main() {
 
   test('localized PDF labels replace prime minute marks', () {
     final labels = planSlateLabels(AppLocalizationsEn());
-    expect(labels.bailoutWorstCase('14′', '40 m'), contains("14'"));
     expect(labels.bailoutTts('14′'), contains("14'"));
     expect(planSlatePdfSafeMinuteMarks('TTS 14′'), "TTS 14'");
   });
@@ -1005,6 +1011,9 @@ void main() {
         'Flaschen /',
         'Druck',
         'Tx 18/45',
+        'Dekozone ab 98ft',
+        'Dekozone ab 78ft',
+        "28' · 148ft | TTS 44 Min.",
         '77 cuft / 3002 psi',
         '147.6ft',
         'cuft',

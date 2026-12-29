@@ -86,7 +86,6 @@ class PlanSlateLabels {
 
   /// Reading labels matching the planner's per-cylinder gas rows.
   final String Function(String reading) problemSolvingReading;
-  final String Function(String minutes, String depth) bailoutWorstCase;
   final String Function(String minutes) bailoutTts;
   final String bailoutInsufficient;
   final String bailoutSchedule;
@@ -96,7 +95,7 @@ class PlanSlateLabels {
   final String ppO2;
   final String end;
   final String cylinderName, cylinderRole, cylinderSize, mean;
-  final String reserve, pressure, worstCase, warning, planLabel;
+  final String reserve, pressure, warning, planLabel;
   final String cylinderStart;
   final String cylinderUsed;
   final String cylinderEnd;
@@ -133,7 +132,6 @@ class PlanSlateLabels {
     this.tankRoleName = _planSlateEnglishTankRoleName,
     this.settingLabels = const {},
     this.problemSolvingReading = _planSlateEnglishProblemSolvingReading,
-    this.bailoutWorstCase = _planSlateEnglishBailoutWorstCase,
     this.bailoutTts = _planSlateEnglishBailoutTts,
     this.bailoutInsufficient = 'Bailout gas insufficient for the worst case',
     this.bailoutSchedule = 'Schedule from the worst case',
@@ -149,7 +147,6 @@ class PlanSlateLabels {
     this.planLabel = 'Plan',
     this.reserve = 'Reserve',
     this.pressure = 'Pressure used',
-    this.worstCase = 'Worst case',
     this.warning = 'Warning',
     this.cylinderStart = 'Start',
     this.cylinderUsed = 'Used',
@@ -200,9 +197,6 @@ String _planSlateEnglishTankRoleName(TankRole role, bool alsoBailout) {
   final name = role == TankRole.oxygenSupply ? 'O2 Supply' : role.displayName;
   return alsoBailout ? '$name / Bailout' : name;
 }
-
-String _planSlateEnglishBailoutWorstCase(String minutes, String depth) =>
-    'Worst case at $minutes · $depth';
 
 String _planSlateEnglishBailoutTts(String minutes) => "Bailout TTS $minutes'";
 

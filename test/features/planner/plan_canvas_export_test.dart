@@ -236,6 +236,10 @@ void main() {
         expect(pdfPageCount(bytes), 1);
         final text = pdfVisibleText(bytes);
         expect('Depth Duration RT Gas ppO2 END'.allMatches(text), hasLength(4));
+        expect(
+          RegExp(r'Deco zone from (\d+m)').allMatches(text).map((m) => m[1]),
+          ['29m', '32m', '29m', '33m'],
+        );
         expect(text, contains('5269 L / 232 bar 2357 L / 111 bar'));
         expect(
           text.indexOf('CONFIGURATION'),
@@ -295,7 +299,7 @@ void main() {
           '850 L / 84 bar 1293 L / 116 bar',
           '781 L / 144 bar 312 L / 56 bar',
           'RT 44 · TTS 2 min',
-          'TTS 18 min',
+          "BAILOUT 27' · 40m | TTS 18 min",
           '2143 L / 200 bar 850 L / 84 bar',
           '1092 L / 200 bar 781 L / 144 bar',
           '0m 6 45 EAN50 0.80 0m',
@@ -329,6 +333,11 @@ void main() {
           text.indexOf('CONFIGURATION'),
           greaterThan(text.indexOf('! +6m · Gas density')),
         );
+        expect(
+          RegExp(r'Deco zone from (\d+m)').allMatches(text).map((m) => m[1]),
+          ['11m', '26m', '13m'],
+        );
+        expect(text.toLowerCase(), isNot(contains('worst case')));
         expect(text, isNot(contains('Required 1631 L')));
         expect(text, isNot(contains('Usable 2396 L')));
         expect('CONTINGENCIES'.allMatches(text), hasLength(1));
