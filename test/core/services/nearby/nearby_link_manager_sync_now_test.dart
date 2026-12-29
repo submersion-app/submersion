@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/services/nearby/nearby_carrier.dart';
+import 'package:submersion/core/services/nearby/nearby_link_manager.dart';
 import 'package:submersion/core/services/nearby/nearby_sync_protocol.dart';
 
 import '../../../support/in_memory_nearby_carrier.dart';
@@ -14,6 +15,15 @@ void main() {
 
   Future<NearbyTestDevice> device(String id) => joinNearbyTestDevice(hub, id);
 
+  /// [a]'s session with [peer] ran to its end. It records its ack partway,
+  /// and a Sync now before the end gets that session instead of a new one.
+  Future<void> sessionOver(NearbyTestDevice a, String peer) => nearbyUntil(
+    () =>
+        a.engine.recordedAcks.any((r) => r.peer == peer) &&
+        a.manager.state != NearbyLinkState.syncing,
+    reason: 'the first session with $peer is over',
+  );
+
   test('Sync now right after a session dials its device at once, though '
       'the retry spacing has not passed', () async {
     final a = await device('A')
@@ -21,10 +31,7 @@ void main() {
     final b = await device('B');
     await pairNearbyTestDevices(a, b);
     await foregroundNearbyTestDevices([a, b]);
-    await nearbyUntil(
-      () => a.engine.recordedAcks.isNotEmpty,
-      reason: 'the first session with B',
-    );
+    await sessionOver(a, 'B');
     expect(a.engine.recordedAcks, hasLength(1));
 
     a.now = a.now.add(const Duration(seconds: 5));
@@ -44,10 +51,7 @@ void main() {
     await pairNearbyTestDevices(a, c);
     // A meets C first, so it knows C's address and C is inside its cooldown.
     await foregroundNearbyTestDevices([a, c]);
-    await nearbyUntil(
-      () => a.engine.recordedAcks.any((r) => r.peer == 'C'),
-      reason: 'the first session with C',
-    );
+    await sessionOver(a, 'C');
     expect(a.engine.recordedAcks.where((r) => r.peer == 'C'), hasLength(1));
 
     a.auto = false;
@@ -76,10 +80,7 @@ void main() {
     // C meets A by dialling it, so A never learns C's address.
     a.carrier.refuseConnects = true;
     await foregroundNearbyTestDevices([a, c]);
-    await nearbyUntil(
-      () => a.engine.recordedAcks.any((r) => r.peer == 'C'),
-      reason: 'the first session with C',
-    );
+    await sessionOver(a, 'C');
     expect(a.engine.recordedAcks.where((r) => r.peer == 'C'), hasLength(1));
 
     a.carrier.refuseConnects = false;
