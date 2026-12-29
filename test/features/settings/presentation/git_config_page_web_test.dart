@@ -112,6 +112,24 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('the rule replaces the last check\'s message', (tester) async {
+    git.failWith = GitException(
+      'no',
+      code: GitErrorCode.hostNotInBrowser,
+    );
+    await check(tester, 'https://bitbucket.org/you/r');
+    expect(find.byType(SnackBar), findsOne);
+    git.failWith = blocked('git.example.org');
+    await tester.enterText(
+      find.byKey(const Key('git-repo-url')),
+      'https://git.example.org/you/r',
+    );
+    await tester.tap(find.byKey(const Key('git-test')));
+    await tester.pumpAndSettle();
+    expect(find.byType(CorsHelpSheet), findsOne);
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
   testWidgets('a private address shows the certificate advice and the rule', (
     tester,
   ) async {

@@ -151,6 +151,7 @@ class _GitConfigPageState extends ConsumerState<GitConfigPage> {
           )
         : null;
     if (diagnosis != null) {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
       unawaited(showCorsHelpSheet(context, diagnosis));
       return;
     }
