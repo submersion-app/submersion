@@ -29,10 +29,17 @@ void main() {
   /// Any of the ways a reader waits for the caches its query reads.
   final waits = RegExp(
     r'\b(awaitQueryCachesIfRead|awaitAndFollowQueryCaches|'
-    r'awaitInsightsFilterCaches|'
+    r'awaitInsightsFilterCaches|await\s+prepareDiveListQuery(?=\s*\()|'
     r'prepareQueryCachesFor|_awaitQueryCaches|_keepAliveWithExpiry|'
     r'_awaitFilterCaches)\b',
   );
+
+  test('only an awaited dive list preparation counts as a cache wait', () {
+    const call = 'prepareDiveListQuery(ref, repository, owner, tables)';
+    expect(waits.hasMatch('final prepared = await $call;'), isTrue);
+    expect(waits.hasMatch('final pending = $call;'), isFalse);
+    expect(waits.hasMatch('unawaited($call);'), isFalse);
+  });
 
   /// Providers run the app's queries; widgets that watch a filter only show
   /// it, and the data layer that compiles a query cannot wait (its callers
