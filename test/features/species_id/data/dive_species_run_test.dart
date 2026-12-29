@@ -116,6 +116,30 @@ void main() {
       expect(upNext.first, 'p1 then p2 fresh');
     });
 
+    // Read ahead, it could be downloaded before the run noted what was here
+    // already, and would then be kept as the diver's own copy.
+    test('is not one the media store could supply when the run deletes its '
+        'downloads', () async {
+      media['d1'] = [
+        item('p1'),
+        item('p2').copyWith(remoteUploadedAt: DateTime.utc(2026)),
+        item('p3').copyWith(remoteCompressedUploadedAt: DateTime.utc(2026)),
+        item('p4'),
+      ];
+      await run.start('d1', discardDownloads: true);
+      expect(upNext.take(3), ['p1 then null', 'p2 then null', 'p3 then p4']);
+    });
+
+    test('is one in the media store too when the run keeps its '
+        'downloads', () async {
+      media['d1'] = [
+        item('p1'),
+        item('p2').copyWith(remoteUploadedAt: DateTime.utc(2026)),
+      ];
+      await run.start('d1');
+      expect(upNext.first, 'p1 then p2');
+    });
+
     test('is told again for a photo put back', () async {
       outcomes['p1'] = [RunItemOutcome.tooHot];
       final done = run.start('d1');

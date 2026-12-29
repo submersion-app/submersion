@@ -10,31 +10,47 @@ import Foundation
 /// thread.
 final class PhotoAhead<Photo> {
   /// One photo's place, from its start until it is claimed or let go.
-  /// Guarded by its own condition; `wanted` is read before it is prepared
-  /// and again when it is done.
+  /// Guarded by its own condition. `make` is there until the photo begins or
+  /// is no longer wanted, as it may hold the photo's file in memory; `wanted`
+  /// is read when the photo is done.
   final class Claim {
     fileprivate let ticket: Int
     private let condition = NSCondition()
+    private var make: (() throws -> Photo)?
     private var photo: Photo?
     private var done = false
     private var wanted = true
 
-    fileprivate init(ticket: Int) { self.ticket = ticket }
+    fileprivate init(ticket: Int, make: @escaping () throws -> Photo) {
+      self.ticket = ticket
+      self.make = make
+    }
 
     /// The photo once it is prepared, waited for, or nil when it could not
     /// be. Handed over once: nothing here keeps it in memory afterwards.
+    ///
+    /// One not begun gives nil at once and is never prepared: the lane is
+    /// then held by a photo already let go of, whose drive may have stopped
+    /// answering, and the claimer had better prepare this one itself.
     func wait() -> Photo? {
       condition.lock()
       defer { condition.unlock() }
+      if make != nil {
+        make = nil
+        done = true
+      }
       while !done { condition.wait() }
       defer { photo = nil }
       return photo
     }
 
-    fileprivate var isWanted: Bool {
+    /// What prepares it, handed to the lane as it begins, or nil when it is
+    /// no longer wanted.
+    fileprivate func begin() -> (() throws -> Photo)? {
       condition.lock()
       defer { condition.unlock() }
-      return wanted
+      defer { make = nil }
+      return make
     }
 
     fileprivate func finish(_ made: Photo?) {
@@ -49,6 +65,7 @@ final class PhotoAhead<Photo> {
       condition.lock()
       defer { condition.unlock() }
       wanted = false
+      make = nil
       photo = nil
     }
   }
@@ -63,10 +80,10 @@ final class PhotoAhead<Photo> {
   /// Prepares a photo with [make], to be claimed by [ticket], in place of
   /// one still waiting to be claimed.
   func start(_ ticket: Int, _ make: @escaping () throws -> Photo) {
-    let next = Claim(ticket: ticket)
+    let next = Claim(ticket: ticket, make: make)
     replace(with: next)
     lane.async { [weak self] in
-      guard next.isWanted else { return }
+      guard let make = next.begin() else { return }
       // A failure is not told: the photo is read again when it is claimed.
       next.finish(autoreleasepool { try? make() })
       self?.expireLater(next)

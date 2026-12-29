@@ -221,30 +221,38 @@ struct PipelineCheck {
     return condition()
   }
 
+  /// Starts [ticket] and returns once it is being prepared.
+  static func begin(_ ahead: PhotoAhead<Held>, _ ticket: Int, _ make: @escaping () throws -> Held) {
+    let begun = DispatchSemaphore(value: 0)
+    ahead.start(ticket) { begun.signal(); return try make() }
+    check("photo \(ticket) is begun", begun.wait(timeout: .now() + 5) == .success)
+  }
+
   static func checkAhead() {
     let ahead = PhotoAhead<Held>(keptFor: 30)
-    ahead.start(1) { Held(10) }
+    begin(ahead, 1) { Held(10) }
     check("a prepared photo is handed over by its ticket", ahead.claim(1)?.wait()?.value == 10)
     check("it is handed over once", ahead.claim(1) == nil)
     check("a ticket never started has nothing", ahead.claim(7) == nil)
 
     // Claimed as its analysis is asked for, while it is still prepared.
     let gate = DispatchSemaphore(value: 0)
-    ahead.start(2) { gate.wait(); return Held(20) }
+    begin(ahead, 2) { gate.wait(); return Held(20) }
     let early = ahead.claim(2)
     // The next may start at once: it does not take the claimed one's place.
     ahead.start(3) { Held(30) }
     gate.signal()
     check("one claimed early is waited for", early?.wait()?.value == 20)
-    check("the next one started meanwhile is kept", ahead.claim(3)?.wait()?.value == 30)
+    check("the next one started meanwhile is kept", soon { Held.count == 1 }
+          && ahead.claim(3)?.wait()?.value == 30)
 
-    ahead.start(4) { throw Stop(at: 4) }
+    begin(ahead, 4) { throw Stop(at: 4) }
     let failed = ahead.claim(4)
     check("one that failed gives nothing", failed != nil && failed?.wait() == nil)
 
     // Only one waits to be claimed, so photos never pile up in memory.
     ahead.start(5) { Held(50) }
-    ahead.start(6) { Held(60) }
+    begin(ahead, 6) { Held(60) }
     check("a newer one takes the place of one not claimed", ahead.claim(5) == nil)
     check("and is there itself", ahead.claim(6)?.wait()?.value == 60)
     check("what was used or replaced is freed", soon { Held.count == 0 })
@@ -257,7 +265,8 @@ struct PipelineCheck {
     ahead.start(10) { lock.lock(); made.append(10); lock.unlock(); return Held(100) }
     block.signal()
     check("one replaced before it began is never prepared",
-          ahead.claim(10)?.wait()?.value == 100 && made == [10])
+          soon { lock.lock(); defer { lock.unlock() }; return made == [10] }
+            && ahead.claim(10)?.wait()?.value == 100)
 
     ahead.start(11) { Held(110) }
     ahead.drop()
@@ -271,11 +280,32 @@ struct PipelineCheck {
     slow.signal()
     check("one dropped while prepared is freed", soon { Held.count == 0 } && ahead.claim(12) == nil)
 
+    // One let go of holds the lane, as when its drive stopped answering.
+    let stuck = DispatchSemaphore(value: 0)
+    begin(ahead, 13) { stuck.wait(); return Held(130) }
+    ahead.drop()
+    ahead.start(14) { lock.lock(); made.append(14); lock.unlock(); return Held(140) }
+    let behind = ahead.claim(14)
+    let answered = DispatchSemaphore(value: 0)
+    var given: Held?
+    DispatchQueue.global().async { given = behind?.wait(); answered.signal() }
+    let inTime = answered.wait(timeout: .now() + 2) == .success
+    check("one behind it is not waited for", behind != nil && inTime && given == nil)
+    if inTime { check("nor when asked again", behind?.wait() == nil) }
+    stuck.signal()
+    if !inTime { answered.wait() }
+    // Its claimer reads it instead, so the lane passes over it.
+    begin(ahead, 15) { Held(150) }
+    lock.lock()
+    check("nor prepared once the lane is free", made == [10])
+    lock.unlock()
+    check("and the next is prepared again", ahead.claim(15)?.wait()?.value == 150)
+
     let brief = PhotoAhead<Held>(keptFor: 0.05)
     brief.start(1) { Held(1) }
     check("one nobody claims is freed after a while",
           soon { Held.count == 1 } && soon { Held.count == 0 } && brief.claim(1) == nil)
-    brief.start(2) { Held(2) }
+    begin(brief, 2) { Held(2) }
     let kept = brief.claim(2)
     usleep(120_000)
     check("one claimed in time is not taken away", kept?.wait()?.value == 2)

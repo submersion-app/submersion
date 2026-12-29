@@ -836,11 +836,18 @@ Issue #4727, spec
   (`photoUpNext`, in `media_identification_ahead.dart`). As soon as the
   engine is asked for the first, the service starts on the second
   (`PhotoAheadEngine.prepareAhead`), and later asks for it by the ticket it
-  got. Only a photo that will be analysed and is on this device is prepared.
+  got. Only a photo that will be analysed and is on this device is prepared,
+  and in a run that deletes its downloads only one the media store holds no
+  copy of, as what such a photo has here already is noted at its turn.
   `PhotoAhead.swift` keeps one at a time, for ten seconds at most, and drops
   it on a memory warning or when the app leaves the foreground; a photo that
-  is not there is decoded in its turn. In the debug log's `timing` lines such
-  a photo has `ahead` in place of `resolve`. On an M5 Pro with 12 megapixel
+  is not there, or whose preparation has not begun when it is asked for, is
+  decoded in its turn. The service reads a photo again when it was read more
+  than ten seconds before its turn, since the diver may have edited or moved
+  it while the run was paused. A run's photos are read past
+  `mediaBytesProvider` (`readMediaBytes`), which would hold each file for half
+  a minute. In the debug log's `timing` lines a photo read ahead has `ahead`
+  in place of `resolve`. On an M5 Pro with 12 megapixel
   photos this took a bench of the pipeline from about 200 to 115 ms a photo
   (JPEG) and from 226 to 116 ms (HEIC), for 90 to 120 MB more memory at the
   peak.

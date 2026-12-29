@@ -7,6 +7,13 @@ part of 'media_identification_service.dart';
 /// analysed and is on this device. Whatever goes wrong, the photo is read
 /// when its turn comes, as it would have been.
 extension PhotoAheadLane on MediaIdentificationService {
+  /// How long a photo read ahead stands for the one its turn would read.
+  /// The run can pause between the two, for heat or while the app is in the
+  /// background, and the diver edit or move the photo meanwhile. As long as
+  /// the engine keeps what it made of it (`keptFor`, in
+  /// SubmersionVisionPlugin.swift).
+  static const _readStands = Duration(seconds: 10);
+
   /// A Find species run is about to ask for [asked], and for the photo
   /// [next] after it, or for no photo after it. Told with neither once the
   /// run is over, which lets go of what was prepared and never asked for.
@@ -53,6 +60,7 @@ extension PhotoAheadLane on MediaIdentificationService {
       if (image == null || !identical(_ahead, next)) return null;
       return (
         image: image,
+        readAt: _now(),
         ticket: engine.prepareAhead(path: image.path, bytes: image.bytes),
       );
     } on Object catch (e) {
@@ -80,8 +88,9 @@ extension PhotoAheadLane on MediaIdentificationService {
         RefreshAction.analyse;
   }
 
-  /// What was prepared for [job]'s photo, waited for, or null. Taken once,
-  /// and only by the run it was prepared for.
+  /// What was prepared for [job]'s photo, waited for, or null: also when it
+  /// was read too long ago ([_readStands]). Taken once, and only by the run
+  /// it was prepared for.
   Future<_AheadPhoto?> _takeAhead(_Job job) async {
     final ahead = _ahead;
     if (!job.fromRun ||
@@ -93,6 +102,9 @@ extension PhotoAheadLane on MediaIdentificationService {
     // Kept until it is there: letting go of it would stop it.
     final photo = await ahead.photo;
     if (identical(_ahead, ahead)) _ahead = null;
+    if (photo == null || _now().difference(photo.readAt) > _readStands) {
+      return null;
+    }
     return photo;
   }
 
@@ -113,9 +125,13 @@ extension PhotoAheadLane on MediaIdentificationService {
   }
 }
 
-/// A photo read ahead of its turn, and the ticket its preparation runs
-/// under.
-typedef _AheadPhoto = ({IdentificationImage image, int ticket});
+/// A photo read ahead of its turn, when it was, and the ticket its
+/// preparation runs under.
+typedef _AheadPhoto = ({
+  IdentificationImage image,
+  DateTime readAt,
+  int ticket,
+});
 
 /// The photo a run asks for after the one it asked for now.
 class _UpNext {

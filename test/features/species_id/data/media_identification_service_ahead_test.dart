@@ -26,6 +26,7 @@ void main() {
   late FakeEngine engine;
   late LoadedPack installed;
   late int generation;
+  late DateTime clock;
   late List<String> resolved;
   late Set<String> away;
   late Map<String, Object> resolveFailure;
@@ -51,7 +52,7 @@ void main() {
       taggedSpecies: (_) async => const [],
       enabled: () => true,
       databaseGeneration: () => generation,
-      now: () => DateTime.utc(2026, 12, 28),
+      now: () => clock,
       newId: () => 'id-${ids++}',
     );
   }
@@ -90,6 +91,7 @@ void main() {
     engine = FakeAheadEngine();
     installed = pack();
     generation = 0;
+    clock = DateTime.utc(2026, 12, 28);
     resolved = [];
     away = {};
     resolveFailure = {};
@@ -205,6 +207,27 @@ void main() {
 
     // The run's own turn at it, asked to look again.
     await ask('p2', fresh: true);
+    expect(engine.events, contains('ticket 1'));
+  });
+
+  test('one read too long before its turn is read again: the run was paused '
+      'meanwhile, or waited for the viewer', () async {
+    await ask('p1', next: 'p2');
+    await pumpEventQueue();
+    clock = clock.add(const Duration(seconds: 11));
+
+    expect(await ask('p2'), RunItemOutcome.done);
+    expect(resolved, ['p1', 'p2', 'p2']);
+    expect(engine.events, isNot(contains(startsWith('ticket'))));
+  });
+
+  test('one read a moment before its turn is not', () async {
+    await ask('p1', next: 'p2');
+    await pumpEventQueue();
+    clock = clock.add(const Duration(seconds: 9));
+
+    expect(await ask('p2'), RunItemOutcome.done);
+    expect(resolved, ['p1', 'p2']);
     expect(engine.events, contains('ticket 1'));
   });
 

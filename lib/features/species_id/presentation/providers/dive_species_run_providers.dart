@@ -178,6 +178,9 @@ final diveSpeciesRunProvider =
         libraryOriginalHere: ref.read(libraryOriginalHereProvider),
         cachedHere: ref.read(mediaCachedHereProvider),
       );
+      // Each photo once: held for the viewer, a run's photos would add up.
+      Future<IdentificationImage?> imageOf(MediaItem item) =>
+          identificationImageOf(ref, item, keepBytes: false);
       final run = DiveSpeciesRun(
         // A missing file is not looked at: its photo, listed again under a
         // new row, is (issue #5404). The dive page still shows it.
@@ -193,13 +196,13 @@ final diveSpeciesRunProvider =
         request: (item, location) => service.requestFromRun(
           item,
           location: location,
-          resolveImage: (i) => identificationImageOf(ref, i),
+          resolveImage: imageOf,
           resolveVideo: (i) => runVideoFileOf(ref, i),
         ),
         requestFresh: (item, location) => service.requestFromRun(
           item,
           location: location,
-          resolveImage: (i) => identificationImageOf(ref, i),
+          resolveImage: imageOf,
           resolveVideo: (i) => runVideoFileOf(ref, i),
           fresh: true,
         ),
@@ -210,7 +213,7 @@ final diveSpeciesRunProvider =
               next: next,
               fresh: fresh,
               onDevice: onDevice,
-              resolveImage: (i) => identificationImageOf(ref, i),
+              resolveImage: imageOf,
             ),
         applyAll: (items, generation) => ref
             .read(autoApplierProvider)
