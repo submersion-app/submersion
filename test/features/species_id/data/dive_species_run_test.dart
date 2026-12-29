@@ -24,6 +24,7 @@ void main() {
   late DiveSpeciesRun run;
   void Function()? onPlace;
   late List<int> appliedIn;
+  late List<String> upNext;
 
   MediaItem item(String id, {MediaType type = MediaType.photo}) => MediaItem(
     id: id,
@@ -52,6 +53,7 @@ void main() {
     listFailure = null;
     onPlace = null;
     appliedIn = [];
+    upNext = [];
     run = DiveSpeciesRun(
       mediaForDive: (diveId) async {
         if (listFailure != null && diveId == 'd1') throw listFailure!;
@@ -80,6 +82,8 @@ void main() {
             : queue.removeAt(0);
       },
       cancel: (mediaId) => cancelled.add(mediaId),
+      upNext: ({required asked, required next, required fresh}) =>
+          upNext.add('${asked?.id} then ${next?.id}${fresh ? ' fresh' : ''}'),
       applyAll: (items, generation) async {
         if (applyFailure != null) throw applyFailure!;
         appliedIn.add(generation);
@@ -93,6 +97,79 @@ void main() {
   tearDown(() => run.dispose());
 
   DiveSpeciesRunState state(String diveId) => run.stateOf(diveId)!;
+
+  group('the photo after the one asked for (issue #6264)', () {
+    test('is told before each item, never a video, and cleared at the '
+        'end', () async {
+      await run.start('d1');
+      expect(asked, ['p1', 'p2', 'v1']);
+      expect(upNext, [
+        'p1 then p2',
+        'p2 then null',
+        'v1 then null',
+        'null then null',
+      ]);
+    });
+
+    test('is told as fresh in a fresh run', () async {
+      await run.start('d1', fresh: true);
+      expect(upNext.first, 'p1 then p2 fresh');
+    });
+
+    test('is one in the media store too, whatever becomes of the run\'s '
+        'downloads', () async {
+      media['d1'] = [
+        item('p1'),
+        item('p2').copyWith(remoteUploadedAt: DateTime.utc(2026)),
+      ];
+      await run.start('d1');
+      await run.start('d1', discardDownloads: true);
+      expect(upNext.where((e) => e == 'p1 then p2'), hasLength(2));
+    });
+
+    test('is told again for a photo put back', () async {
+      outcomes['p1'] = [RunItemOutcome.tooHot];
+      final done = run.start('d1');
+      await pumpEventQueue();
+      expect(upNext, ['p1 then p2']);
+      run.resume('d1');
+      await done;
+      expect(upNext.take(3), ['p1 then p2', 'p1 then p2', 'p2 then null']);
+    });
+
+    // What was read of it would stay in memory for as long as the pause.
+    test('is cleared as the app leaves, and told again once it is '
+        'back', () async {
+      gate = Completer<void>();
+      final done = run.start('d1');
+      await pumpEventQueue();
+      run.appPaused();
+      expect(upNext, ['p1 then p2', 'null then null']);
+      gate!.complete();
+      gate = null;
+      await pumpEventQueue();
+      expect(state('d1').pauseReason, DiveRunPause.background);
+      run.appResumed();
+      await done;
+      expect(upNext[2], 'p2 then null');
+    });
+
+    test('is told of nothing as the app leaves without a run', () {
+      run.appPaused();
+      expect(upNext, isEmpty);
+    });
+
+    test('is cleared when the run is cancelled', () async {
+      gate = Completer<void>();
+      final done = run.start('d1');
+      await pumpEventQueue();
+      run.cancel('d1');
+      gate!.complete();
+      await done;
+      expect(asked, ['p1']);
+      expect(upNext, ['p1 then p2', 'null then null']);
+    });
+  });
 
   test(
     'disposed during a run, it ends without completing its run twice',

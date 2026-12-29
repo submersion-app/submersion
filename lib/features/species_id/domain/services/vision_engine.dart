@@ -87,6 +87,23 @@ abstract interface class HardwareEngineSource {
   Future<bool> fetchEngine();
 }
 
+/// An engine that can make a run's next photo ready while it analyses
+/// another (issue #6264): decoded and resized, up to where the models start.
+abstract interface class PhotoAheadEngine {
+  /// Starts on a photo and returns the ticket to ask for it with. Exactly
+  /// one of [path] and [bytes] is set. Best effort, so it never throws: only
+  /// the last photo started waits, and only for a while.
+  int prepareAhead({String? path, Uint8List? bytes});
+
+  /// [VisionEngine.analyze] of the photo [ticket] was given for, which is
+  /// passed again: it is read from here when it is not ready after all.
+  Future<VisionAnalysis> analyzeAhead(
+    int ticket, {
+    String? path,
+    Uint8List? bytes,
+  });
+}
+
 /// A failure the native engine reported.
 class VisionEngineException implements Exception {
   const VisionEngineException(this.code, [this.message]);
