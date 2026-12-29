@@ -1,0 +1,175 @@
+import 'dart:typed_data';
+import 'dart:ui' show Rect;
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/buddies/presentation/providers/buddy_tagged_photo_providers.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/media/data/repositories/media_people_repository.dart';
+import 'package:submersion/features/media/data/services/media_source_resolver_registry.dart';
+import 'package:submersion/features/media/data/services/network_credentials_service.dart';
+import 'package:submersion/features/media/data/services/network_url_resolver.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/media_person_tag.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
+import 'package:submersion/features/media/presentation/providers/media_people_providers.dart';
+import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
+import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
+import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+
+import '../../../../helpers/mock_providers.dart';
+import '../../../../helpers/test_database.dart';
+import '../../../media/data/repositories/species_photo_fixtures.dart';
+import '../../../media_store/support/fake_local_file_resolver.dart';
+
+class _NoCredentials implements NetworkCredentialsService {
+  @override
+  Future<Map<String, String>?> headersFor(Uri uri) async => null;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+MediaItem _item(String id, {MediaType type = MediaType.photo}) => MediaItem(
+  id: id,
+  mediaType: type,
+  sourceType: MediaSourceType.localFile,
+  takenAt: DateTime(2026),
+  createdAt: DateTime(2026),
+  updatedAt: DateTime(2026),
+);
+
+void main() {
+  final jpeg = Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3]);
+  late FakeLocalFileResolver resolver;
+  late List<Uri> downloads;
+
+  Future<ProviderContainer> container([
+    List<dynamic> overrides = const [],
+  ]) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final diver = MockCurrentDiverIdNotifier();
+    await diver.setCurrentDiver('A');
+    final c = ProviderContainer(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        currentDiverIdProvider.overrideWith((ref) => diver),
+        mediaSourceResolverRegistryProvider.overrideWithValue(
+          MediaSourceResolverRegistry({MediaSourceType.localFile: resolver}),
+        ),
+        mediaStoreRuntimeProvider.overrideWith((ref) async => null),
+        networkUrlResolverProvider.overrideWithValue(
+          NetworkUrlResolver(
+            client: MockClient((request) async {
+              downloads.add(request.url);
+              return http.Response.bytes(jpeg, 200);
+            }),
+            credentials: _NoCredentials(),
+          ),
+        ),
+        ...overrides.cast(),
+      ],
+    );
+    addTearDown(c.dispose);
+    return c;
+  }
+
+  setUp(() async {
+    resolver = FakeLocalFileResolver();
+    downloads = [];
+    await setUpTestDatabase();
+    await insertTestDiver('A');
+    await insertTestDive(id: 'd1', at: DateTime(2024, 1, 10), diverId: 'A');
+    await insertTestBuddy(id: 'alex', name: 'Alex', diverId: 'A');
+    await insertTestBuddy(id: 'bea', name: 'Bea', diverId: 'A');
+    await insertTestMedia(id: 'p1', diveId: 'd1');
+  });
+  tearDown(tearDownTestDatabase);
+
+  test('only photos are offered, in the order they are listed', () async {
+    final c = await container([
+      mediaForBuddyProvider('alex').overrideWith(
+        (ref) async => [
+          _item('newest'),
+          _item('clip', type: MediaType.video),
+          _item('scan', type: MediaType.document),
+          _item('oldest'),
+        ],
+      ),
+    ]);
+    final sub = c.listen(buddyTaggedPhotosProvider('alex'), (_, _) {});
+    addTearDown(sub.close);
+    await c.read(mediaForBuddyProvider('alex').future);
+
+    expect(sub.read().value!.map((m) => m.id), ['newest', 'oldest']);
+  });
+
+  test("a photo comes with the buddy's own box, not another's", () async {
+    resolver.data = BytesData(bytes: jpeg);
+    final people = MediaPeopleRepository();
+    await people.addTag(
+      mediaId: 'p1',
+      buddyId: 'bea',
+      box: const FaceBox(x: 0.1, y: 0.1, width: 0.2, height: 0.2),
+    );
+    await people.addTag(
+      mediaId: 'p1',
+      buddyId: 'alex',
+      box: const FaceBox(x: 0.5, y: 0.4, width: 0.2, height: 0.3),
+    );
+    final c = await container();
+
+    final photo = await c.read(buddyTaggedPhotoReaderProvider)(
+      'alex',
+      _item('p1'),
+    );
+
+    expect(photo!.bytes, jpeg);
+    expect(photo.startFrame, const Rect.fromLTWH(0.5, 0.4, 0.2, 0.3));
+  });
+
+  test('a tag without a box gives no frame', () async {
+    resolver.data = BytesData(bytes: jpeg);
+    await MediaPeopleRepository().addTag(mediaId: 'p1', buddyId: 'alex');
+    final c = await container();
+
+    final photo = await c.read(buddyTaggedPhotoReaderProvider)(
+      'alex',
+      _item('p1'),
+    );
+
+    expect(photo!.bytes, jpeg);
+    expect(photo.startFrame, isNull);
+  });
+
+  test('a photo linked by web address is downloaded', () async {
+    final url = Uri.parse('https://example.com/sam.jpg');
+    resolver.data = NetworkData(url: url);
+    final c = await container();
+
+    final photo = await c.read(buddyTaggedPhotoReaderProvider)(
+      'alex',
+      _item('p1'),
+    );
+
+    expect(photo!.bytes, jpeg);
+    expect(downloads, [url]);
+  });
+
+  test('a photo that is not here gives null, and nothing is fetched', () async {
+    resolver.data = const UnavailableData(kind: UnavailableKind.notFound);
+    final c = await container();
+
+    expect(
+      await c.read(buddyTaggedPhotoReaderProvider)('alex', _item('p1')),
+      isNull,
+    );
+    expect(downloads, isEmpty);
+  });
+}
