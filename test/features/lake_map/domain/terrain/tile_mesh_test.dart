@@ -278,6 +278,26 @@ void main() {
       expect(column(1), 0);
     });
 
+    test('a padded parent gives its real neighbours as the border', () {
+      // 6 x 6 with pad 1: the inner 4 x 4 is the tile. Red holds the column.
+      final parent = Uint8List(6 * 6 * 4);
+      for (var y = 0; y < 6; y++) {
+        for (var x = 0; x < 6; x++) {
+          parent[(y * 6 + x) * 4] = x;
+        }
+      }
+      final (west, edge) = cutTile(parent, 6, 1, 0, 0, pad: 1);
+      expect(edge, 4);
+      expect([for (var x = 0; x < 4; x++) west[x * 4]], [0, 1, 2, 3]);
+      final (east, _) = cutTile(parent, 6, 1, 1, 0, pad: 1);
+      expect([for (var x = 0; x < 4; x++) east[x * 4]], [2, 3, 4, 5]);
+      // The inner pixels, not the padded edge, must be enough to cut.
+      expect(
+        () => cutTile(Uint8List(3 * 3 * 4), 3, 1, 0, 0, pad: 1),
+        throwsArgumentError,
+      );
+    });
+
     test('rejects a cut outside the split or below one pixel', () {
       expect(() => cutTile(ramp(256), 256, 2, 4, 0), throwsRangeError);
       expect(() => cutTile(ramp(256), 256, 0, 0, 0), throwsArgumentError);

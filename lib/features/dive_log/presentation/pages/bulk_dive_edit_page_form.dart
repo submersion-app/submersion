@@ -462,6 +462,7 @@ extension _BulkDiveEditForm on _BulkDiveEditPageState {
           WeatherConditionsRow(
             label: context.l10n.diveLog_edit_label_weatherConditions,
             value: _weatherConditions,
+            currentValue: () => _weatherConditions,
             onChanged: (v) => _update(() => _weatherConditions = v),
           ),
         ),

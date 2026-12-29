@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
+import 'package:submersion/features/planner/presentation/widgets/ccr_ascent_stages_control.dart';
 import 'package:submersion/features/planner/presentation/widgets/ccr_setpoint_control.dart';
 import 'package:submersion/features/planner/presentation/widgets/ccr_switch_depth_control.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// Setpoint controls for a CCR plan: low and high setpoint (bar) and the
-/// depth below which the high setpoint is in force.
+/// Setpoint controls for a CCR plan: low and high setpoint (bar), the
+/// depth below which the high setpoint is in force, and the setpoints the
+/// loop rises to on the ascent (issue #5923).
 ///
 /// Each is a Default/Custom (switch depth: Default/Off/Custom) choice, like
 /// the other overridable Setup controls (issue #3793). Default follows the
@@ -28,6 +31,7 @@ class CcrSettingsSection extends ConsumerWidget {
     final settingsLow = ref.watch(ccrSetpointLowProvider);
     final settingsHigh = ref.watch(ccrSetpointHighProvider);
     final settingsDepth = ref.watch(ccrSetpointSwitchDepthProvider);
+    final settingsStages = ref.watch(ccrAscentSetpointStagesProvider);
 
     // Full width, so the controls start at the accordion's left edge rather
     // than being centred by a parent that shrink-wraps them on a phone.
@@ -66,6 +70,13 @@ class CcrSettingsSection extends ConsumerWidget {
             onOff: () => notifier.updateSetpoints(switchOff: true),
             onCustom: (meters) =>
                 notifier.updateSetpoints(switchDepth: meters, switchOff: false),
+          ),
+          const SizedBox(height: Spacing.s12),
+          CcrAscentStagesControl(
+            stages: state.ascentSetpointStages,
+            defaultStages: settingsStages,
+            units: units,
+            onChanged: notifier.updateAscentSetpointStages,
           ),
         ],
       ),

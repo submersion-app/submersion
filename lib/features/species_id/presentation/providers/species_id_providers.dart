@@ -14,6 +14,7 @@ import 'package:submersion/features/media/domain/entities/media_source_type.dart
 import 'package:submersion/features/marine_life/presentation/providers/species_providers.dart';
 import 'package:submersion/features/media/data/streaming/video_playback_plan.dart';
 import 'package:submersion/features/media/presentation/providers/media_bytes_providers.dart';
+import 'package:submersion/features/media/presentation/providers/network_video_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
@@ -54,6 +55,7 @@ import 'package:submersion/features/species_id/domain/services/identification_ru
 import 'package:submersion/features/species_id/domain/services/naming_levels.dart';
 import 'package:submersion/features/species_id/domain/services/vision_engine.dart';
 import 'package:submersion/features/species_id/domain/entities/pack_candidate.dart';
+import 'package:submersion/features/species_id/presentation/providers/original_scan_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/pack_names_providers.dart';
 import 'package:submersion/features/marine_life/presentation/species_display.dart';
 import 'package:submersion/features/species_id/presentation/providers/scan_video_download_providers.dart';
@@ -458,6 +460,10 @@ final Provider<MediaIdentificationService> mediaIdentificationServiceProvider =
         resolveVideo: (item) => ref.read(videoFileReaderProvider(item).future),
         // A scan the diver left carries on from a copy here (issue #5334).
         resolveStoredVideo: (item) => storedVideoFileOf(ref, item),
+        originalScans: ref.watch(originalScanRecordProvider),
+        originalPlayable: hasPlayableOriginal,
+        holdVideo: (item) =>
+            holdNetworkVideo(ref.read(networkVideoCacheProvider), item),
         holds: ref.watch(backgroundHoldsProvider),
         isForeground: appInForeground,
         taggedSpecies: identifications.taggedSpecies,
@@ -525,11 +531,19 @@ final videoFileReaderProvider =
         final resolving = ref.keepAlive();
         try {
           final access = ref.read(videoFileAccessProvider);
-          final playback = await ref.read(videoPlaybackProvider(held).future);
+          // Never waits for an original: the whole queue would wait with it.
+          final playback = await playbackUnlessDownloading(ref, held);
           if (playback is! FilePlayback) return null;
           final path = playback.path;
-          return <T>(Future<T> Function(String path) read) =>
-              access<T>(path: path, bookmarkRef: held.bookmarkRef, read: read);
+          return readerOfVersion(
+            held,
+            path,
+            <T>(Future<T> Function(String path) read) => access<T>(
+              path: path,
+              bookmarkRef: held.bookmarkRef,
+              read: read,
+            ),
+          );
         } finally {
           resolving.close();
         }
@@ -541,10 +555,14 @@ final videoFileReaderProvider =
 /// A readable file when the photo has one here; otherwise the bytes the
 /// viewer itself would show; for a photo on the network, the photo fetched
 /// from the URL it is shown from.
+///
+/// With [keepBytes] off, for a run over many photos, the bytes are not kept
+/// for the viewer to show next; those it holds already are still used.
 Future<IdentificationImage?> identificationImageOf(
   Ref ref,
-  MediaItem item,
-) async {
+  MediaItem item, {
+  bool keepBytes = true,
+}) async {
   final local = item.localPath;
   if (local != null && local.isNotEmpty) {
     try {
@@ -555,7 +573,10 @@ Future<IdentificationImage?> identificationImageOf(
       // Fall through to the resolved bytes.
     }
   }
-  final resolved = await ref.read(mediaBytesProvider(item).future);
+  final kept = mediaBytesProvider(item);
+  final resolved = keepBytes || ref.exists(kept)
+      ? await ref.read(kept.future)
+      : await readMediaBytes(ref, item);
   if (resolved.isAvailable) return IdentificationImage.bytes(resolved.bytes!);
   // A photo on the network (URL, manifest, Synology share) is fetched here
   // with the viewer's credentials, kept in memory only (issue #5147).

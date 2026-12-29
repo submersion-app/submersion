@@ -20,7 +20,6 @@ const _native = DeviceCapabilities(
   backgroundTasks: true,
   offlineMapTiles: true,
   backupRestore: true,
-  sqliteImport: true,
   demoMode: true,
   agentAccess: true,
   autoUpdate: true,
@@ -30,6 +29,7 @@ const _native = DeviceCapabilities(
   cloudICloud: true,
   cloudGit: true,
   cloudGoogleDrive: true,
+  ssiSiteFill: true,
   isBrowser: false,
 );
 

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/media/data/repositories/manifest_subscription_repository.dart';
+import 'package:submersion/features/media/data/synology/synology_share_link.dart';
+import 'package:submersion/features/media/presentation/pages/synology_albums_page.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
 import 'package:submersion/features/media/presentation/providers/network_sources_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/synology_password_dialog.dart';
@@ -57,8 +59,13 @@ class MediaSubscriptionErrorBanner extends ConsumerWidget {
                 ),
               ),
               TextButton(
-                onPressed: () =>
-                    context.pushSettingsPage(kNetworkSourcesLocation),
+                // A shared Synology album is listed on its own page
+                // (issue #5984), any other feed under Network sources.
+                onPressed: () => context.pushSettingsPage(
+                  SynologyShareLink.tryParseShareUrl(first.manifestUrl) != null
+                      ? kSynologyAlbumsLocation
+                      : kNetworkSourcesLocation,
+                ),
                 child: Text(l10n.media_subscriptionBanner_open),
               ),
             ],

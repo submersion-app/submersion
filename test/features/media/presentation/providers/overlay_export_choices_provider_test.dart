@@ -41,6 +41,16 @@ void main() {
     expect(OverlayExportChoicesNotifier(prefs).state, choices);
   });
 
+  test('diver names start off and are remembered once turned on', () async {
+    // Issue #5887: a buddy's name goes into an export only when chosen.
+    final prefs = await prefsWith({});
+    final notifier = OverlayExportChoicesNotifier(prefs);
+    expect(notifier.state.divers, isFalse);
+    await notifier.set(notifier.state.copyWith(divers: true));
+    expect(prefs.getBool(SettingsKeys.overlayExportDivers), isTrue);
+    expect(OverlayExportChoicesNotifier(prefs).state.divers, isTrue);
+  });
+
   test('the face starts where the viewer parked it, the first time', () async {
     final notifier = OverlayExportChoicesNotifier(
       await prefsWith({

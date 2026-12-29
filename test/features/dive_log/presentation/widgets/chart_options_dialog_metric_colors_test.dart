@@ -28,6 +28,7 @@ const _purple = Color(0xFFE040FB);
 Widget _app({
   ProfileLegendConfig config = const ProfileLegendConfig(hasPpO2Data: true),
   ProfileMetricColorOverrides? overrides,
+  List<DiveTank> tanks = const [],
 }) {
   final router = GoRouter(
     routes: [
@@ -41,7 +42,7 @@ Widget _app({
                 barrierColor: Colors.transparent,
                 builder: (_) => ChartOptionsDialog(
                   config: config,
-                  cylinderNamer: testCylinderNamer(),
+                  cylinderNamer: testCylinderNamer(tanks),
                   anchorOffset: const Offset(300, 0),
                   anchorSize: const Size(40, 40),
                 ),
@@ -111,12 +112,15 @@ Future<void> _open(
   WidgetTester tester, {
   ProfileLegendConfig? config,
   ProfileMetricColorOverrides? overrides,
+  List<DiveTank> tanks = const [],
 }) async {
   tester.view.physicalSize = const Size(800, 2400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    config == null ? _app() : _app(config: config, overrides: overrides),
+    config == null
+        ? _app()
+        : _app(config: config, overrides: overrides, tanks: tanks),
   );
   await tester.tap(find.text('open'));
   await tester.pumpAndSettle();
@@ -140,6 +144,33 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('colors page'), findsOneWidget);
     expect(find.byType(ChartOptionsDialog), findsNothing);
+  });
+
+  testWidgets('the cylinders are listed in gas order (issue #5806)', (
+    tester,
+  ) async {
+    const tanks = [
+      DiveTank(id: 'ean50', name: 'Deco', gasMix: GasMix(o2: 50)),
+      DiveTank(
+        id: 'tx',
+        name: 'Doubles',
+        gasMix: GasMix(o2: 18, he: 45),
+        order: 1,
+      ),
+    ];
+    await _open(
+      tester,
+      config: const ProfileLegendConfig(hasGasSwitches: true, tanks: tanks),
+      tanks: tanks,
+    );
+    if (find.textContaining('Doubles').evaluate().isEmpty) {
+      await tester.tap(find.text('Cylinders'));
+      await tester.pumpAndSettle();
+    }
+    expect(
+      tester.getTopLeft(find.textContaining('Doubles')).dy,
+      lessThan(tester.getTopLeft(find.textContaining('Deco')).dy),
+    );
   });
 
   testWidgets('every gas analysis swatch follows its chosen colour, and '

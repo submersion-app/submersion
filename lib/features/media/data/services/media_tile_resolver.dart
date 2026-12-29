@@ -100,14 +100,22 @@ class MediaTileResolver {
   /// native source and before the store: it needs no store and no network.
   final KeptFind? _kept;
 
+  /// [checksOrigin] false asks a resolver that looks at the original behind
+  /// a cached thumbnail not to ([UncheckedThumbnailResolver]).
   Future<TileResolution> resolve(
     MediaItem item, {
     required bool thumbnail,
     required Size thumbnailTarget,
+    bool checksOrigin = true,
   }) async {
     final resolver = _registry.resolverFor(item.sourceType);
     final native = switch (resolver) {
       _ when !thumbnail => await resolver.resolve(item),
+      final UncheckedThumbnailResolver unchecked when !checksOrigin =>
+        await unchecked.resolveThumbnailUnchecked(
+          item,
+          target: thumbnailTarget,
+        ),
       // A resolver that keeps its own tile thumbnails serves them here
       // (issue #5332); resolveThumbnail stays what the upload paths read.
       final TileThumbnailResolver tiles => await tiles.resolveTileThumbnail(

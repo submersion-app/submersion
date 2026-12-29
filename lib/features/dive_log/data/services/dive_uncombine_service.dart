@@ -569,6 +569,22 @@ class DiveUncombineService {
       if (!neededTankIds.contains(tank.id)) continue;
       final freshId = _uuid.v4();
       tankIdMap[tank.id] = freshId;
+      // One fill, so one dive keeps it (issue #6093): the first that
+      // breathed the cylinder. The kept dive holds every original row, so a
+      // cylinder only this segment used hands its card over.
+      final takesCard =
+          tank.fillCardId != null &&
+          !allPressures.any(
+            (s) =>
+                s.tankId == tank.id &&
+                s.samples.any((p) => p.timestamp < segment.startSeconds),
+          ) &&
+          !allEvents.any(
+            (e) => e.tankId == tank.id && e.timestamp < segment.startSeconds,
+          ) &&
+          !allSwitches.any(
+            (s) => s.tankId == tank.id && s.timestamp < segment.startSeconds,
+          );
       final ownSpan = sharedTankIds.contains(tank.id)
           ? pressureSpanOf(movingPressures.where((s) => s.tankId == tank.id))
           : null;
@@ -606,6 +622,8 @@ class DiveUncombineService {
                   // Surface breathing comes after the dive, so it stays with
                   // the last segment (#2930).
                   surfaceBreathingDuration: isLast ? null : const Value(null),
+                  fillCardId: takesCard ? null : const Value(null),
+                  fillCardFills: takesCard ? null : const Value(null),
                 ),
           );
       await _sync.markRecordPending(
@@ -613,13 +631,21 @@ class DiveUncombineService {
         recordId: freshId,
         localUpdatedAt: now,
       );
-      // The last segment's copy took the surface minutes, so the original,
-      // which stays on the kept first dive, lets go of them (#2930).
-      if (isLast && tank.surfaceBreathingDuration != null) {
+      // The last segment's copy took the surface minutes, and a copy may have
+      // taken the card, so the original, which stays on the kept first dive,
+      // lets go of them (#2930, #6093).
+      final givesMinutes = isLast && tank.surfaceBreathingDuration != null;
+      if (givesMinutes || takesCard) {
         await (_db.update(
           _db.diveTanks,
         )..where((t) => t.id.equals(tank.id))).write(
-          const DiveTanksCompanion(surfaceBreathingDuration: Value(null)),
+          DiveTanksCompanion(
+            surfaceBreathingDuration: givesMinutes
+                ? const Value(null)
+                : const Value.absent(),
+            fillCardId: takesCard ? const Value(null) : const Value.absent(),
+            fillCardFills: takesCard ? const Value(null) : const Value.absent(),
+          ),
         );
         await _sync.markRecordPending(
           entityType: 'diveTanks',

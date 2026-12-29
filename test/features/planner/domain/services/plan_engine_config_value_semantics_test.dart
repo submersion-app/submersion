@@ -11,10 +11,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/core/deco/entities/cns_calculation_method.dart';
+import 'package:submersion/core/deco/entities/setpoint_stage.dart';
 import 'package:submersion/core/deco/schedule_policy.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/domain/services/plan_engine.dart';
+
+const _stages = [SetpointStage(depthMeters: 6, setpointBar: 1.5)];
 
 /// One non-default AirBreakPolicy, shared by the fixture and its copyWith
 /// counterpart.
@@ -39,6 +42,7 @@ final Map<String, PlanEngineConfig> _oneFieldChanged = {
   'ccrSetpointLow': PlanEngineConfig(ccrSetpointLow: 0.6),
   'ccrSetpointHigh': PlanEngineConfig(ccrSetpointHigh: 1.2),
   'ccrSetpointSwitchDepth': PlanEngineConfig(ccrSetpointSwitchDepth: 6.0),
+  'ccrAscentSetpointStages': PlanEngineConfig(ccrAscentSetpointStages: _stages),
   'cnsWarningThreshold': PlanEngineConfig(cnsWarningThreshold: 70),
   'o2Narcotic': PlanEngineConfig(o2Narcotic: false),
   'endLimitMeters': PlanEngineConfig(endLimitMeters: 40),
@@ -96,6 +100,8 @@ final Map<String, PlanEngineConfig Function(PlanEngineConfig)> _copyOneField = {
   'ccrSetpointLow': (c) => c.copyWith(ccrSetpointLow: 0.6),
   'ccrSetpointHigh': (c) => c.copyWith(ccrSetpointHigh: 1.2),
   'ccrSetpointSwitchDepth': (c) => c.copyWith(ccrSetpointSwitchDepth: 6.0),
+  'ccrAscentSetpointStages': (c) =>
+      c.copyWith(ccrAscentSetpointStages: _stages),
   'cnsWarningThreshold': (c) => c.copyWith(cnsWarningThreshold: 70),
   'o2Narcotic': (c) => c.copyWith(o2Narcotic: false),
   'endLimitMeters': (c) => c.copyWith(endLimitMeters: 40),
@@ -170,6 +176,7 @@ PlanEngineConfig _everyFieldChanged({
   ccrSetpointLow: 0.6,
   ccrSetpointHigh: 1.2,
   ccrSetpointSwitchDepth: 6.0,
+  ccrAscentSetpointStages: _stages,
   cnsWarningThreshold: 70,
   o2Narcotic: o2Narcotic,
   endLimitMeters: 40,

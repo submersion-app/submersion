@@ -138,18 +138,6 @@ class ExportState {
       totalItems: totalItems ?? this.totalItems,
     );
   }
-
-  /// Reset progress tracking (call when starting a new operation)
-  ExportState resetProgress() {
-    return ExportState(
-      status: status,
-      message: message,
-      filePath: filePath,
-      importPhase: null,
-      currentItem: 0,
-      totalItems: 0,
-    );
-  }
 }
 
 /// Export notifier for managing export operations
@@ -772,6 +760,7 @@ class ExportNotifier extends StateNotifier<ExportState>
       profiles: profiles,
       diverPhoto: diverPhoto,
       includeVerificationAreas: exportOptions.includeVerificationAreas,
+      printCenterStamps: exportOptions.printCenterStamps,
       diveTypesById: await _diveTypesById(),
       // The diver's own roles print by name (#1221).
       diveRolesById: await diveRoleMapOrEmpty(

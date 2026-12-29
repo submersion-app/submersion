@@ -42,6 +42,18 @@ void main() {
     );
   });
 
+  test('an expected built-in group is named in the active language', () {
+    // Issue #5692: a group has no scientific name to confirm it by.
+    const groups = [
+      {'name': 'Turtle', 'scientificName': null, 'isGroup': true},
+      {'name': 'Turtle', 'scientificName': null},
+    ];
+    expect(
+      libraryFieldValue(de, units, 'species', groups),
+      'Meeresschildkröte, Turtle',
+    );
+  });
+
   test('other list fields are shown as stored', () {
     expect(
       libraryFieldValue(de, units, 'tags', const ['European Perch', 'Steg']),

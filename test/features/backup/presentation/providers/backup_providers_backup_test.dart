@@ -50,6 +50,9 @@ class _FakeBackupService extends BackupService {
   /// When set, a backup waits for it before it returns.
   Completer<void>? gate;
 
+  int backups = 0;
+  int finishes = 0;
+
   final BackupPreferences _prefs;
 
   _FakeBackupService(this._prefs)
@@ -66,6 +69,7 @@ class _FakeBackupService extends BackupService {
     String? note,
     bool pin = false,
   }) async {
+    backups++;
     lastNote = note;
     lastPin = pin;
     await gate?.future;
@@ -80,6 +84,12 @@ class _FakeBackupService extends BackupService {
       siteCount: 0,
       type: BackupType.manual,
     );
+  }
+
+  @override
+  Future<BackupRecord?> finishCopies() async {
+    finishes++;
+    return null;
   }
 
   @override
@@ -160,6 +170,40 @@ void main() {
         container.read(backupOperationProvider).status,
         BackupOperationStatus.idle,
       );
+    });
+
+    // Issue #6088: the app was closed while it uploaded the last backup.
+    test('finishes the copies of one the app was closed on', () async {
+      SharedPreferences.setMockInitialValues({
+        'backup_enabled': true,
+        'backup_last_time': DateTime.now().millisecondsSinceEpoch,
+        'backup_unfinished_copies_of': 'r1',
+      });
+      prefs = await SharedPreferences.getInstance();
+      service = _FakeBackupService(BackupPreferences(prefs));
+
+      await makeContainer()
+          .read(backupOperationProvider.notifier)
+          .checkDesktopBackup();
+
+      expect(service.finishes, 1);
+      expect(service.backups, 0);
+    });
+
+    test('does nothing when none is due and none is unfinished', () async {
+      SharedPreferences.setMockInitialValues({
+        'backup_enabled': true,
+        'backup_last_time': DateTime.now().millisecondsSinceEpoch,
+      });
+      prefs = await SharedPreferences.getInstance();
+      service = _FakeBackupService(BackupPreferences(prefs));
+
+      await makeContainer()
+          .read(backupOperationProvider.notifier)
+          .checkDesktopBackup();
+
+      expect(service.finishes, 0);
+      expect(service.backups, 0);
     });
 
     test('does not start while another operation runs', () async {

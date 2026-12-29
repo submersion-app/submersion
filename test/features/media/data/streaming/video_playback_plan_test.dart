@@ -227,4 +227,21 @@ void main() {
       expect(probed.remoteCompressedUploadedAt, isNull);
     });
   });
+
+  test('a store that offers both plays from its link', () async {
+    // Dropbox reads ranges too, for saving a video (issue #4169); playback
+    // must not start needing the stream worker for that.
+    final playback = planStoreVideo(_video(), store: _BothStore(), relay: null);
+    final candidate = (playback as StreamPlayback).candidates.single;
+    expect((await candidate.open()).host, 's3.test');
+  });
+}
+
+class _BothStore extends _LinkStore implements RangeReadStore {
+  @override
+  Future<Uint8List> readRange(
+    String key, {
+    required int start,
+    required int endInclusive,
+  }) async => Uint8List(0);
 }

@@ -26,7 +26,7 @@ void main() {
 
   (String, String?, String) texts(Course c) {
     final text = CourseStatusText(en, c, today: today);
-    return (text.status, text.timing, text.start('D'));
+    return (text.status, text.timing, text.date((_) => 'D'));
   }
 
   test('before the start', () {
@@ -67,13 +67,43 @@ void main() {
     ));
   });
 
+  test('an undated course has no invented timing', () {
+    final c = Course(
+      id: 'k1',
+      diverId: 'd1',
+      name: 'Rescue',
+      agency: 'padi',
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+    );
+    final text = CourseStatusText(en, c, today: today);
+    expect(text.status, 'Not Dated Yet');
+    expect(text.timing, isNull);
+    expect(text.date((_) => 'fake date'), 'Dates not set');
+  });
+
+  test('a completed course with no start names its completion date', () {
+    final c = Course(
+      id: 'k1',
+      diverId: 'd1',
+      name: 'Rescue',
+      agency: 'padi',
+      completionDate: DateTime(2026, 5, 20),
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+    );
+    final text = CourseStatusText(en, c, today: today);
+    expect(text.status, 'Completed');
+    expect(text.date((d) => 'day ${d.day}'), 'Completion Date: day 20');
+  });
+
   test('reads the day it is given, not the clock', () {
     final late = withClock(
       Clock.fixed(DateTime(2026, 5, 28, 8)),
       () => CourseStatusText(en, course(28), today: today),
     );
     expect(
-      (late.isUpcoming, late.status, late.timing, late.start('D')),
+      (late.isUpcoming, late.status, late.timing, late.date((_) => 'D')),
       (true, 'Upcoming', 'Starts tomorrow', 'Starts D'),
     );
   });

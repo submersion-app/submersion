@@ -111,4 +111,77 @@ void main() {
       expect(await pending('k1'), isFalse);
     });
   });
+
+  group('fill cards (#6093)', () {
+    late AppDatabase db;
+    const t = 1000;
+
+    setUp(() async {
+      db = await setUpTestDatabase();
+      for (final id in ['c1', 'c2']) {
+        await db
+            .into(db.equipment)
+            .insert(
+              EquipmentCompanion.insert(
+                id: id,
+                name: id,
+                type: 'fillCard',
+                createdAt: t,
+                updatedAt: t,
+              ),
+            );
+      }
+      for (final (dive, card, fills) in [
+        ('d1', 'c1', 2),
+        ('d2', 'c1', 1),
+        ('d3', 'c2', 1),
+      ]) {
+        await db
+            .into(db.dives)
+            .insert(
+              DivesCompanion.insert(
+                id: dive,
+                diveDateTime: t,
+                createdAt: t,
+                updatedAt: t,
+              ),
+            );
+        await db
+            .into(db.diveTanks)
+            .insert(
+              DiveTanksCompanion.insert(
+                id: 'tank-$dive',
+                diveId: dive,
+              ).copyWith(fillCardId: Value(card), fillCardFills: Value(fills)),
+            );
+      }
+    });
+
+    test('a deleted card leaves its tanks with no card and no count', () async {
+      await clearCylinderGearLinks(db, SyncRepository(), ['c1'], now: 1);
+
+      final tanks = {
+        for (final row in await db.select(db.diveTanks).get()) row.id: row,
+      };
+      final pending = [
+        for (final row
+            in await db
+                .customSelect(
+                  'SELECT record_id FROM sync_records '
+                  "WHERE entity_type = 'diveTanks'",
+                )
+                .get())
+          row.read<String>('record_id'),
+      ];
+      for (final id in ['tank-d1', 'tank-d2']) {
+        expect(tanks[id]!.fillCardId, isNull, reason: id);
+        expect(tanks[id]!.fillCardFills, isNull, reason: id);
+        expect(tanks[id]!.hlc, isNotNull, reason: id);
+      }
+      expect(pending, unorderedEquals(['tank-d1', 'tank-d2']));
+      expect(tanks['tank-d3']!.fillCardId, 'c2');
+      expect(tanks['tank-d3']!.fillCardFills, 1);
+      expect(tanks['tank-d3']!.hlc, isNull);
+    });
+  });
 }

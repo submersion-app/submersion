@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/forms/blank_row_placeholder.dart';
 import 'package:submersion/shared/widgets/forms/form_row.dart';
 import 'package:submersion/shared/widgets/forms/form_style.dart';
 
@@ -19,6 +20,7 @@ class EnumPickerRow<T> extends StatelessWidget {
     this.allowClear = true,
     this.placeholder,
     this.hint,
+    this.unlistedValue,
   });
 
   final String label;
@@ -32,7 +34,8 @@ class EnumPickerRow<T> extends StatelessWidget {
 
   /// What the resting row shows, and the sheet's clear option is called,
   /// while nothing is picked. Defaults to "Not set", as a blank text row
-  /// reads (issue #5936).
+  /// reads (issue #5936), and like it the resting row leaves the default out
+  /// under a [BlankRowCue] that says so.
   final String? placeholder;
 
   /// What the resting row shows instead of [placeholder] while nothing is
@@ -40,6 +43,11 @@ class EnumPickerRow<T> extends StatelessWidget {
   /// elsewhere. It is not a choice, so the sheet's clear option keeps
   /// [placeholder] as its name.
   final String? hint;
+
+  /// The text of a value that is set but is none of [values], such as a
+  /// measured height where the options are bands. While [value] is null the
+  /// row shows it as its value, and the sheet marks no option as picked.
+  final String? unlistedValue;
 
   Future<void> _openSheet(BuildContext context) async {
     final result = await showModalBottomSheet<_EnumChoice<T>>(
@@ -62,7 +70,7 @@ class EnumPickerRow<T> extends StatelessWidget {
               if (allowClear)
                 ListTile(
                   leading: Icon(
-                    value == null
+                    value == null && unlistedValue == null
                         ? Icons.radio_button_checked
                         : Icons.radio_button_off,
                   ),
@@ -94,9 +102,8 @@ class EnumPickerRow<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     return FormRow.picker(
       label: label,
-      value: value == null ? null : displayName(value as T),
-      placeholder:
-          hint ?? placeholder ?? context.l10n.common_placeholder_notSet,
+      value: value == null ? unlistedValue : displayName(value as T),
+      placeholder: hint ?? blankRowPlaceholder(context, placeholder),
       onTap: () => _openSheet(context),
     );
   }

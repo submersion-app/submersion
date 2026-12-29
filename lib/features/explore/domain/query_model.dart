@@ -244,38 +244,6 @@ class ParsedQuery {
     'time': time?.text,
     'unplaced': unplaced,
   };
-
-  ParsedQuery withoutClause(int index) => ParsedQuery(
-    schemaVersion: schemaVersion,
-    subject: subject,
-    clauses: [
-      for (var i = 0; i < clauses.length; i++)
-        if (i != index) clauses[i],
-    ],
-    mentions: mentions,
-    time: time,
-    unplaced: unplaced,
-  );
-
-  ParsedQuery withoutMention(int index) => ParsedQuery(
-    schemaVersion: schemaVersion,
-    subject: subject,
-    clauses: clauses,
-    mentions: [
-      for (var i = 0; i < mentions.length; i++)
-        if (i != index) mentions[i],
-    ],
-    time: time,
-    unplaced: unplaced,
-  );
-
-  ParsedQuery withoutTime() => ParsedQuery(
-    schemaVersion: schemaVersion,
-    subject: subject,
-    clauses: clauses,
-    mentions: mentions,
-    unplaced: unplaced,
-  );
 }
 
 /// Version 4 writes time as a string, "none" when the sentence names no

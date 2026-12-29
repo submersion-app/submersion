@@ -115,6 +115,28 @@ void main() {
     expect(history.saved, [_marker]);
   });
 
+  testWidgets('says whether the dives came from the watch (issue #5967)', (
+    tester,
+  ) async {
+    await setUpTestDatabase();
+    addTearDown(tearDownTestDatabase);
+    await tester.runAsync(() => DiverRepository().createDiver(_diver()));
+    final payload = (await tester.runAsync(parse))!;
+
+    Future<bool> fromDevice({required Set<String> garminPaths}) async =>
+        (await importThroughWizard(
+          tester,
+          payload: payload,
+          diver: _diver(),
+          selectNothing: true,
+          state: (state) =>
+              state.copyWith(files: const [file], garminDivePaths: garminPaths),
+        )).fromDeviceDownload;
+
+    expect(await fromDevice(garminPaths: {_path}), isTrue);
+    expect(await fromDevice(garminPaths: {}), isFalse);
+  });
+
   testWidgets('a file import saves no download position', (tester) async {
     await setUpTestDatabase();
     addTearDown(tearDownTestDatabase);

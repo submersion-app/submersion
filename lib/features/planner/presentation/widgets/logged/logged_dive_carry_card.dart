@@ -4,6 +4,7 @@ import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/cylinder_gas_order.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
 import 'package:submersion/features/planner/domain/entities/plan_series.dart';
@@ -117,7 +118,7 @@ class LoggedDiveCarryCard extends ConsumerWidget {
                       value: analysis.o2Exposure.otu.toStringAsFixed(0),
                     ),
                   ],
-                  for (final tank in tanks)
+                  for (final tank in tanks.inGasOrder)
                     _Fact(
                       label: tank.name?.isNotEmpty ?? false
                           ? tank.name!

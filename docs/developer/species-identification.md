@@ -382,6 +382,20 @@ to rerun it are in the pack repository's `testdata/people/`.
   diver model with the rest of its engine's files, so it never sees the
   offer.
 
+**Divers in exports (slice 5, spec
+`docs/design/specs/2026-12-23-divers-in-media-export-design.md`).** The
+Export with overlays sheet has its own Diver names switch
+(`OverlayExportChoices.divers`), off until the diver turns it on and then
+remembered (`overlay_export_divers`). `readExportedDivers` gathers an
+item's named divers from its saved people tags only, by the viewers' own
+rules: a video's tracks a tag names (`tagsNamingTracks`, name nearest in
+time), read only with a diver model installed, and a photo's marks a tag
+covers (`diverPillTags`), read whatever pack is installed, as the photo
+viewer draws them. `diverLabelRuns` keys each one every 100 ms on the
+species labels' geometry (`labelKeyFor`), and the export draws a person
+marker, a line and a pill, never faded, above the animals' names. Unnamed
+divers and tags that name no diver never leave the app.
+
 The pack repository's `vision_cli/check_merge.sh` checks the Swift merge
 against `boxes.py`'s cases on a Mac. This repository's CI runs it on macOS
 (`.github/workflows/vision-merge-check.yml`) whenever the vision plugin
@@ -816,6 +830,29 @@ Issue #4727, spec
   viewer, ignores the identify-on-open toggle, and resolves media the way
   playing it would (`runVideoFileOf`), so it may download. Each item returns
   a `RunItemOutcome`; `tooHot` and `notForeground` pause the run.
+- **One photo ahead** (issue #6264, Core ML only). While a photo is
+  analysed, named and saved, the next photo of the same dive is read, decoded
+  and drawn for the detectors. The run names the two photos
+  (`photoUpNext`, in `media_identification_ahead.dart`). As soon as the
+  engine is asked for the first, the service starts on the second
+  (`PhotoAheadEngine.prepareAhead`), and later asks for it by the ticket it
+  got. Only a photo that will be analysed is prepared, and it is read only
+  from this device (`identificationImageHere`): nothing is downloaded and
+  nothing cached is removed, as what a photo has here already is noted at its
+  turn. A copy that is missing, out of date or does not open, or a disk that
+  does not answer within two seconds, leaves the photo to its turn.
+  `PhotoAhead.swift` keeps one at a time, for ten seconds at most, and drops
+  it on a memory warning or when the app leaves the foreground; a photo that
+  is not there, or whose preparation has not begun when it is asked for, is
+  decoded in its turn. The service lets go of a photo it read more than ten
+  seconds ago, or as the app leaves, so a paused run holds no file in memory
+  and a photo edited or moved meanwhile is read again. A run's photos are read past
+  `mediaBytesProvider` (`readMediaBytes`), which would hold each file for half
+  a minute. In the debug log's `timing` lines a photo read ahead has `ahead`
+  in place of `resolve`. On an M5 Pro with 12 megapixel
+  photos this took a bench of the pipeline from about 200 to 115 ms a photo
+  (JPEG) and from 226 to 116 ms (HEIC), for 90 to 120 MB more memory at the
+  peak.
 - **Auto-apply** (`AutoApplier`) tags what `identificationsToApply` picks:
   undecided rows whose stored `confident` flag is set, on a video only once
   `run.scanComplete`. It runs from the service's `onItemSettled` hook for
@@ -912,6 +949,14 @@ opening or a move, so the first labels come soon, then 10 seconds:
 3. **Pass 2, native.** For the tracks to name, `embedMoments` seeks to each
    track's best moments (up to three, a second apart) at full size and crops
    and embeds them, exactly as a photo's boxes are.
+   On Core ML several lanes decode ahead of the classifier (`DecodeLanes`,
+   issue #6256), three on a Mac and two on iPhone and iPad. A lane decodes a
+   frame once and crops every animal in it, and hands over only the crops:
+   `AVAssetImageGenerator` does not return its next frame while the last one
+   is held. A frame that fails is read once more after the others, since a
+   decoder interrupted for a moment fails what every lane was reading.
+   `packages/submersion_vision/tool/check_pipeline.sh` checks the lanes, the
+   reading of padded model outputs and `PhotoAhead`, in the Build iOS job.
 4. **Naming, Dart.** A track is named from the average of its moments'
    embeddings, with the same rules as a photo crop. Whether it is confident
    and whether it looks specific enough for a dot are stored with it.

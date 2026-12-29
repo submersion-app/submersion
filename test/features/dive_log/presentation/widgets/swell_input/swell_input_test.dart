@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/swell_input/swell_entry.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/swell_input/swell_input.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/shared/widgets/forms/enum_picker_row.dart';
+import 'package:submersion/core/domain/swell/swell_band.dart';
 
 void main() {
   late TextEditingController controller;
@@ -59,7 +61,7 @@ void main() {
       await tester.tap(find.text('Precise'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(ChoiceChip), findsNothing);
+      expect(find.byType(EnumPickerRow<SwellBand>), findsNothing);
       expect(find.byType(EditableText), findsOneWidget);
       expect(fieldHasFocus(tester), isTrue);
     });

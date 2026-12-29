@@ -20,6 +20,7 @@ class ImageEncodeSpec {
     required this.jpegQuality,
     required this.square,
     this.contrastBacking = false,
+    this.interpolation = img.Interpolation.nearest,
   });
 
   /// Longest edge of the output, in pixels. A source already within this is
@@ -37,6 +38,9 @@ class ImageEncodeSpec {
   /// a white logo on a transparent background keeps its contrast (#5153).
   final bool contrastBacking;
 
+  /// How a source larger than [maxDimension] is scaled down.
+  final img.Interpolation interpolation;
+
   /// Profile photo for a diver or buddy: 512x512, roughly 50-80 KB. The
   /// largest avatar in the app draws at radius 50, so 300 physical pixels at
   /// 3x. 512 is deliberate headroom for a future enlarged view, since the
@@ -46,6 +50,20 @@ class ImageEncodeSpec {
     jpegQuality: 85,
     square: true,
     contrastBacking: true,
+  );
+
+  /// A dive center's stamp, before it is traced into an SVG (issue #6013):
+  /// larger and finer than the logo, so the stamp's small text keeps its
+  /// strokes, and scaled down by averaging, since picking single pixels
+  /// makes thin strokes ragged and carries the photo's grain into the trace.
+  /// Not forced square: a wide stamp is kept whole. No contrast backing: a
+  /// stamp is ink on paper, so any transparency is paper and stays white.
+  /// Never stored; the vectorizer keeps only the SVG.
+  static const stampSource = ImageEncodeSpec(
+    maxDimension: 1600,
+    jpegQuality: 92,
+    square: false,
+    interpolation: img.Interpolation.average,
   );
 
   /// Certification card face. Card text must stay readable, so the ceiling is
@@ -303,7 +321,7 @@ ImageEncodeResult runImageEncodeRequest(ImageEncodeRequest request) {
   // select the wrong region.
   final upright = img.bakeOrientation(decoded);
 
-  final cropped = _crop(upright, request);
+  final cropped = _fullColour(_crop(upright, request));
 
   final longest = cropped.width > cropped.height
       ? cropped.width
@@ -319,6 +337,7 @@ ImageEncodeResult runImageEncodeRequest(ImageEncodeRequest request) {
           height: cropped.height > cropped.width
               ? request.spec.maxDimension
               : null,
+          interpolation: request.spec.interpolation,
         )
       : cropped;
 
@@ -369,6 +388,24 @@ img.Image? decodeImageBySignature(Uint8List bytes, {img.ImageFormat? skip}) {
     }
   }
   return null;
+}
+
+/// [source] with red, green and blue in each pixel, 8 bits apiece.
+///
+/// package:image reads the missing green and blue of a greyscale image as 0,
+/// so its JPEG encoder turned a greyscale scan's paper red. It also never
+/// averages a palette image when scaling it down, and rounds the average of a
+/// black and white one back to black or white.
+img.Image _fullColour(img.Image source) {
+  final isPlain =
+      !source.hasPalette &&
+      source.numChannels >= 3 &&
+      source.format == img.Format.uint8;
+  if (isPlain) return source;
+  return source.convert(
+    format: img.Format.uint8,
+    numChannels: source.hasAlpha ? 4 : 3,
+  );
 }
 
 /// [source] blended over an opaque [backing], as a new RGB image.

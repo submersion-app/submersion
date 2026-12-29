@@ -70,6 +70,34 @@ void main() {
     expect(left('Atlantischer Ammenhai'), lessThan(left('Großer Hammerhai')));
   });
 
+  testWidgets('a group follows the species of its category (issue #5692)', (
+    tester,
+  ) async {
+    await pumpCard(
+      tester,
+      spotted: [
+        spottedSummary(
+          'any_shark',
+          'Any shark',
+          shark,
+          count: 9,
+          isGroup: true,
+        ),
+        spottedSummary('sp_whale_shark', 'Whale Shark', shark),
+      ],
+      expected: const [],
+    );
+    double left(String text) => tester
+        .getTopLeft(
+          find.descendant(
+            of: find.byType(SiteSpeciesChipGroups),
+            matching: find.textContaining(text),
+          ),
+        )
+        .dx;
+    expect(left('Whale Shark'), lessThan(left('Any shark')));
+  });
+
   testWidgets('the card has no pencil of its own for the expected species', (
     tester,
   ) async {

@@ -81,7 +81,7 @@ class TripUnlinkedTank extends Equatable {
     this.diverId,
     this.diverName,
     this.siteName,
-    this.tankOrder = 0,
+    this.tankNumber = 1,
     this.computerId,
     this.sourceId,
     this.sharedComputerIds,
@@ -93,7 +93,9 @@ class TripUnlinkedTank extends Equatable {
   final String? diverId;
   final String? diverName;
   final String? siteName;
-  final int tankOrder;
+
+  /// The cylinder's number on its dive's page, from 1 (issue #5806).
+  final int tankNumber;
 
   /// The computer the tank row came from; null is the dive's primary
   /// source. On a dive from two computers it tells their rows apart.
@@ -116,7 +118,7 @@ class TripUnlinkedTank extends Equatable {
     diverId,
     diverName,
     siteName,
-    tankOrder,
+    tankNumber,
     computerId,
     sourceId,
     sharedComputerIds,

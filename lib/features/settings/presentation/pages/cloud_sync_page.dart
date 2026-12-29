@@ -8,6 +8,7 @@ import 'package:submersion/core/data/repositories/sync_repository.dart'
     show CloudProviderType;
 import 'package:submersion/core/services/sync/library_moved.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/auto_update/presentation/providers/hosted_web_site_provider.dart';
 import 'package:submersion/features/auto_update/presentation/providers/update_providers.dart';
 import 'package:submersion/features/divers/data/repositories/diver_merge_repository.dart';
@@ -24,6 +25,7 @@ import 'package:submersion/features/settings/presentation/widgets/older_schema_p
 import 'package:submersion/features/settings/presentation/widgets/read_failed_peer_banner.dart';
 import 'package:submersion/features/settings/presentation/widgets/settings_pane_navigator.dart';
 import 'package:submersion/features/settings/presentation/widgets/skipped_peer_banner.dart';
+import 'package:submersion/features/settings/presentation/widgets/sync/sync_time_text.dart';
 import 'package:submersion/features/settings/presentation/widgets/sync_now_action.dart';
 import 'package:submersion/features/settings/presentation/widgets/sync/database_stopped_reload_button.dart';
 import 'package:submersion/features/settings/presentation/widgets/sync/sync_account_switch.dart';
@@ -92,13 +94,15 @@ class _CloudSyncPageState extends ConsumerState<CloudSyncPage>
               ref.watch(storagePlatformCapabilitiesProvider),
             ),
           // Surface apparent duplicate diver profiles created across devices.
-          _buildDuplicateDiversBanner(context, ref),
-          // The account sync uses, first, as on every feature page.
-          const SyncUsingRow(),
+          if (offersLogbookChanges) ...[
+            _buildDuplicateDiversBanner(context, ref),
+            // The account sync uses, first, as on every feature page.
+            const SyncUsingRow(),
+          ],
           _buildSyncStatusCard(context, ref, syncState),
           const Divider(),
           _buildSyncActions(context, ref, syncState, hasProvider),
-          if (syncState.conflicts > 0) ...[
+          if (syncState.conflicts > 0 && offersLogbookChanges) ...[
             const Divider(),
             _buildConflictsSection(context, ref, syncState),
           ],
@@ -131,7 +135,10 @@ class _CloudSyncPageState extends ConsumerState<CloudSyncPage>
             const NearbyDevicesSection(),
             const Divider(),
           ],
-          SyncAdvancedSection(hasProvider: hasProvider),
+          // Encryption, the library's devices and Troubleshoot all change
+          // what is in the store.
+          if (offersLogbookChanges)
+            SyncAdvancedSection(hasProvider: hasProvider),
         ],
       ),
     );
@@ -159,7 +166,8 @@ class _CloudSyncPageState extends ConsumerState<CloudSyncPage>
         ? l10n.settings_cloudSync_signInNeeded_message(signInGroup.label)
         : syncState.message;
     final opensTroubleshoot =
-        needsSignIn || syncState.status == SyncStatus.error;
+        offersLogbookChanges &&
+        (needsSignIn || syncState.status == SyncStatus.error);
 
     return Semantics(
       label: [
@@ -328,7 +336,7 @@ class _CloudSyncPageState extends ConsumerState<CloudSyncPage>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (syncState.replaceAwaitingAdoption)
+          if (syncState.replaceAwaitingAdoption && offersLogbookChanges)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Card(
@@ -540,21 +548,13 @@ class _CloudSyncPageState extends ConsumerState<CloudSyncPage>
   Future<void> _onSyncNowPressed(BuildContext context, WidgetRef ref) =>
       runSyncNow(context, ref);
 
-  String _formatDateTime(AppLocalizations l10n, DateTime dateTime) {
-    final difference = DateTime.now().difference(dateTime);
-
-    if (difference.inMinutes < 1) {
-      return l10n.settings_cloudSync_time_justNow;
-    } else if (difference.inHours < 1) {
-      return l10n.settings_cloudSync_time_minutesAgo(difference.inMinutes);
-    } else if (difference.inDays < 1) {
-      return l10n.settings_cloudSync_time_hoursAgo(difference.inHours);
-    } else if (difference.inDays < 7) {
-      return l10n.settings_cloudSync_time_daysAgo(difference.inDays);
-    } else {
-      // watch, not read: both callers render this into the widget tree, so a
-      // preference change while the page is open must repaint it.
-      return ref.watch(unitFormatterProvider).formatDate(dateTime);
-    }
-  }
+  // watch, not read: the callers render this into the widget tree, so a date
+  // format changed while the page is open must repaint it.
+  String _formatDateTime(AppLocalizations l10n, DateTime dateTime) =>
+      syncTimeText(
+        l10n,
+        ref.watch(unitFormatterProvider),
+        dateTime,
+        now: DateTime.now(),
+      );
 }

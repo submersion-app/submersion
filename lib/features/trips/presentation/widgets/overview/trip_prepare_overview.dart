@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/trips/presentation/widgets/maps/trip_plan_map_banner.dart';
 import 'package:submersion/features/trips/domain/entities/trip_story.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_card_ids.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_card_slots.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_header_card_editor.dart';
+import 'package:submersion/features/trips/presentation/widgets/courses/trip_courses_card.dart';
 import 'package:submersion/features/trips/presentation/widgets/overview/trip_overview_summary_card.dart';
 import 'package:submersion/features/trips/presentation/widgets/story/trip_story_hero.dart';
 import 'package:submersion/features/trips/presentation/widgets/story/trip_vessel_section.dart';
@@ -72,7 +74,7 @@ class TripPrepareOverview extends StatelessWidget {
         if (showMap)
           TripPlanMapBanner(
             trip: trip,
-            onAddSites: tabRows
+            onAddSites: tabRows && offersLogbookChanges
                 ? () => _openTab(context, TripDetailTab.dives)
                 : null,
           ),
@@ -113,6 +115,8 @@ class TripPrepareOverview extends StatelessWidget {
               TripVesselSection(tripId: trip.id, session: slots.session),
             ),
           ),
+        // The courses taken on the trip, planned or dived (issue #5913).
+        TripCoursesCard(trip: trip),
         if (trip.notes.isNotEmpty ||
             (slots?.showsWhileEmpty(TripCardId.notes) ?? false))
           // Cards keep their own margin of 4, as the frame's open card does, so

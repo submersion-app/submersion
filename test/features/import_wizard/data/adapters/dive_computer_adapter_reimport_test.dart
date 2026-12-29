@@ -196,6 +196,7 @@ void main() {
 
         // Verify the result counts.
         expect(result.updatedCount, 1);
+        expect(result.mergedOrReplacedDiveIds, [existingDiveId]);
         expect(result.importedCounts[ImportEntityType.dives], 0);
         expect(result.consolidatedCount, 0);
         expect(result.skippedCount, 0);

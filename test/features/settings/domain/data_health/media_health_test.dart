@@ -15,6 +15,7 @@ void main() {
     int subscriptionCount = 0,
     String? subscriptionNeedingPassword,
     String? subscriptionFailing,
+    String? synologyFailing,
     int immichSetupItems = 0,
     String? immichKeyRejected,
     String? immichFailing,
@@ -30,6 +31,7 @@ void main() {
     subscriptionCount: subscriptionCount,
     subscriptionNeedingPassword: subscriptionNeedingPassword,
     subscriptionFailing: subscriptionFailing,
+    synologyFailing: synologyFailing,
     immichSetupItems: immichSetupItems,
     immichKeyRejected: immichKeyRejected,
     immichFailing: immichFailing,
@@ -246,7 +248,8 @@ void main() {
         HealthReason.mediaSubscriptionNeedsPassword,
       );
       expect(h.name, 'Dives');
-      expect(h.subjectId, mediaSetupSubscriptions);
+      // Only a shared Synology album asks for a password (issue #5984).
+      expect(h.subjectId, mediaSetupSynology);
     });
 
     test('a failing subscription needs attention', () {
@@ -263,6 +266,24 @@ void main() {
           HealthReason.mediaSubscriptionFailing,
         }, subjectId: mediaSetupSubscriptions)?.name,
         'Feed',
+      );
+    });
+
+    test('a failing Synology album is marked on its own row (issue #5984)', () {
+      final h = evaluateMediaHealth(
+        inputs(subscriptionCount: 2, synologyFailing: 'Album'),
+      );
+      expect(
+        findingFor(h, {
+          HealthReason.mediaSubscriptionFailing,
+        }, subjectId: mediaSetupSynology)?.name,
+        'Album',
+      );
+      expect(
+        findingFor(h, {
+          HealthReason.mediaSubscriptionFailing,
+        }, subjectId: mediaSetupSubscriptions),
+        isNull,
       );
     });
 

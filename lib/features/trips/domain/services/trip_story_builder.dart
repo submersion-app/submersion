@@ -45,6 +45,19 @@ List<ItineraryDay> tripStoryItinerary(
   required Trip trip,
   required List<Dive> dives,
   required List<ItineraryDay> itineraryDays,
+}) => tripDaySpanCovering(
+  trip: trip,
+  // By effectiveEntryTime, as the story buckets its dives.
+  diveTimes: [for (final dive in dives) dive.effectiveEntryTime],
+  itineraryDays: itineraryDays,
+);
+
+/// Pure. [tripStoryDaySpan] from when the trip's dives were; the first and
+/// the last are enough.
+({DateTime start, DateTime end})? tripDaySpanCovering({
+  required Trip trip,
+  required List<DateTime> diveTimes,
+  required List<ItineraryDay> itineraryDays,
 }) {
   final tripStart = trip.startDate, tripEnd = trip.endDate;
   DateTime? start = tripStart == null ? null : _dateOnly(tripStart);
@@ -55,10 +68,7 @@ List<ItineraryDay> tripStoryItinerary(
     if (end == null || d.isAfter(end!)) end = d;
   }
 
-  // By effectiveEntryTime, as the story buckets its dives.
-  for (final dive in dives) {
-    includeDate(dive.effectiveEntryTime);
-  }
+  diveTimes.forEach(includeDate);
   for (final day in tripStoryItinerary(trip, itineraryDays)) {
     includeDate(day.date);
   }

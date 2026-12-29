@@ -15,6 +15,7 @@ import 'package:submersion/core/constants/pdf_templates.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
 import 'package:submersion/features/certifications/presentation/providers/certification_providers.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
@@ -391,6 +392,40 @@ void main() {
         plain.read(exportNotifierProvider).filePath!,
       );
       expect(withoutCards, isNot(contains('Rescue Diver')));
+    });
+
+    test('prints center stamps only when the option is on (#6013)', () async {
+      final stamped = dives.first.copyWith(
+        diveCenter: DiveCenter(
+          id: 'c1',
+          name: 'Blue Reef',
+          stampSvg:
+              '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">'
+              '<path d="M0 0L20 0L20 20Z" fill="#2a3f9c"/></svg>',
+          createdAt: DateTime(2020),
+          updatedAt: DateTime(2020),
+        ),
+      );
+      Future<int> stampsIn(PdfExportOptions options) async {
+        final container = makeContainer(divesOverride: [stamped]);
+        await notifierOf(container).exportDivesToPdf(options);
+        final path = container.read(exportNotifierProvider).filePath!;
+        return pdfFormMatrices(await File(path).readAsBytes()).length;
+      }
+
+      expect(
+        await stampsIn(const PdfExportOptions(includeVerificationAreas: true)),
+        0,
+      );
+      expect(
+        await stampsIn(
+          const PdfExportOptions(
+            includeVerificationAreas: true,
+            printCenterStamps: true,
+          ),
+        ),
+        1,
+      );
     });
 
     test('carries a captured signature into the logbook', () async {

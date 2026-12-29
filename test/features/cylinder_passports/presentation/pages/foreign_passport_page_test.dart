@@ -19,12 +19,14 @@ import 'package:submersion/core/constants/tank_presets.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/cylinder_passports/domain/entities/cylinder_passport_payload.dart';
 import 'package:submersion/features/cylinder_passports/presentation/pages/foreign_passport_page.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_prefill.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../../../helpers/global_test_defaults.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
 import '../../../../helpers/test_database.dart';
@@ -499,6 +501,16 @@ void main() {
     final l10n = await addFailingWith(tester, StateError('database is locked'));
     expect(find.text(l10n.passport_foreign_addFailed), findsOneWidget);
     expect(find.byType(ForeignPassportPage), findsOneWidget);
+  });
+
+  testWidgets('a view-only browser shows the tag and offers nothing to do '
+      'with it (issue #4165)', (tester) async {
+    ViewOnlyMode.instance.debugActive = true;
+    addTearDown(applyGlobalTestDefaults);
+    final l10n = await pump(tester, full);
+    expect(find.text('Club 10'), findsOneWidget);
+    expect(find.text(l10n.passport_foreign_useOnDive), findsNothing);
+    expect(find.text(l10n.passport_foreign_addToGear), findsNothing);
   });
 }
 

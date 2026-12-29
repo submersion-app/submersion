@@ -121,4 +121,21 @@ void main() {
       expect(LocalMediaPlatform.isPersistableUri(null), isFalse);
     });
   });
+
+  // Each refuses the hosts that have no such link, before any channel call.
+  test('checkBookmark is for iOS and macOS only', () async {
+    final check = LocalMediaPlatform().checkBookmark(Uint8List(1));
+    if (Platform.isMacOS) {
+      await expectLater(check, completes);
+    } else {
+      await expectLater(check, throwsUnsupportedError);
+    }
+  });
+
+  test('checkUri is for Android only', () async {
+    await expectLater(
+      LocalMediaPlatform().checkUri('content://media/1'),
+      throwsUnsupportedError,
+    );
+  });
 }

@@ -81,18 +81,22 @@ Map<String, List<MediaPersonTag>> tagsNamingTracks(
 
 /// The tag of [trackTags] whose moment is nearest [ms], the earlier on a
 /// tie; null with none.
-MediaPersonTag? nameAt(List<MediaPersonTag> trackTags, int ms) {
-  MediaPersonTag? best;
+MediaPersonTag? nameAt(List<MediaPersonTag> trackTags, int ms) =>
+    nearestInTime(trackTags, (t) => t.videoPosition?.inMilliseconds, ms);
+
+/// The item of [items] whose moment ([msOf]) is nearest [ms], the earlier
+/// on a tie; an item with no moment is skipped, and null comes from none.
+T? nearestInTime<T>(Iterable<T> items, int? Function(T) msOf, int ms) {
+  T? best;
+  int? bestAt;
   int? bestGap;
-  for (final tag in trackTags) {
-    final at = tag.videoPosition?.inMilliseconds;
+  for (final item in items) {
+    final at = msOf(item);
     if (at == null) continue;
     final gap = (at - ms).abs();
-    final earlier = best?.videoPosition?.inMilliseconds;
-    if (bestGap == null ||
-        gap < bestGap ||
-        (gap == bestGap && earlier != null && at < earlier)) {
-      best = tag;
+    if (bestGap == null || gap < bestGap || (gap == bestGap && at < bestAt!)) {
+      best = item;
+      bestAt = at;
       bestGap = gap;
     }
   }

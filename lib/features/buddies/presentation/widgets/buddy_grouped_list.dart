@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy_group.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy_with_dive_count.dart';
 import 'package:submersion/features/buddies/domain/services/buddy_list_grouping.dart';
@@ -105,7 +106,9 @@ class _BuddyGroupedListState extends ConsumerState<BuddyGroupedList> {
           : l10n.buddies_group_noGroup,
       hideEmptyGroups: widget.filtered,
     );
-    final showHint = _showsHint(groupBy, groupsValue, tagsValue);
+    // The hint leads to where groups and tags are made.
+    final showHint =
+        offersLogbookChanges && _showsHint(groupBy, groupsValue, tagsValue);
     final navStops = KeyboardNavStops();
     String? header;
     for (final r in rows) {

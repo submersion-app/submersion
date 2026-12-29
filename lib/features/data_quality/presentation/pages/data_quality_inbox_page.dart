@@ -804,6 +804,7 @@ class _DataQualityInboxPageState extends ConsumerState<DataQualityInboxPage> {
                                 foreignDiveId: foreignOf(f),
                                 computerName: recordedBy(f),
                                 tanks: subjects.tanksOf(f),
+                                tankRefs: subjects.tanks,
                                 onRepair: (a) => _runAction(
                                   f,
                                   a,

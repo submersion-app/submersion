@@ -279,6 +279,10 @@ final Map<String, ConflictField> diveLogFields = {
     (l) => l.settings_conflict_field_fieldValue,
     FieldKind.shortText,
   ),
+  'fillCardFills': ConflictField(
+    (l) => l.settings_conflict_field_fillCardFills,
+    FieldKind.number,
+  ),
   'fileName': ConflictField(
     (l) => l.settings_conflict_field_fileName,
     FieldKind.shortText,
@@ -357,6 +361,10 @@ final Map<String, ConflictField> diveLogFields = {
   ),
   'isFavorite': ConflictField(
     (l) => DiveField.isFavorite.localizedDisplayName(l),
+    FieldKind.boolean,
+  ),
+  'isGroup': ConflictField(
+    (l) => l.settings_conflict_field_isGroup,
     FieldKind.boolean,
   ),
   'isPlanned': ConflictField(
@@ -722,6 +730,11 @@ final Map<String, ConflictField> diveLogFields = {
   // the transmitter up, or the app created it from a download.
   'isConfigured': ConflictField(
     (l) => l.transmitters_section_setUp,
+    FieldKind.boolean,
+  ),
+  // transmitters.on_rental_cylinders (v533, issue #5838).
+  'onRentalCylinders': ConflictField(
+    (l) => l.transmitters_field_onRentalCylinders,
     FieldKind.boolean,
   ),
   'transmitterSerial': ConflictField(

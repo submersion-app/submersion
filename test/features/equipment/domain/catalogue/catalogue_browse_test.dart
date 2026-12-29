@@ -201,4 +201,51 @@ void main() {
       );
     });
   });
+
+  group('closestInCatalogue (issue #5770)', () {
+    final catalogue = _catalogue([
+      _light('b', 'Bigblue', 'Hydro 900', attributes: {'lumens': 900}),
+      _light('a', 'Kraken', 'Hydra 1500', attributes: {'lumens': 1500}),
+      _light('c', 'Kraken', 'Hydras 1000', attributes: {'lumens': 1000}),
+      _light('d', 'Mares', 'EOS 20RZ'),
+    ]);
+    List<String> closest(
+      String words, {
+      String? maker,
+      String? sortKey,
+      EquipmentType type = EquipmentType.light,
+    }) => [
+      for (final record in closestInCatalogue(
+        catalogue,
+        CatalogueBrowseQuery(
+          type: type,
+          maker: maker,
+          words: words,
+          sortKey: sortKey,
+        ),
+      ))
+        record.id,
+    ];
+
+    test('lists the models a typo is near, by name', () {
+      expect(closest('Hydrq'), ['b', 'a', 'c']);
+    });
+
+    test('puts the fewest edits first, then the sort in use', () {
+      // One edit from Kraken against two, whatever the lumens say.
+      expect(closest('kraxen hydra'), ['a', 'c']);
+      expect(closest('Hydrq', sortKey: 'lumens'), ['a', 'c', 'b']);
+      expect(closest('bigbleu hydra'), ['b']);
+    });
+
+    test('keeps the chosen type and maker', () {
+      expect(closest('Hydrq', maker: 'Kraken'), ['a', 'c']);
+      expect(closest('Hydrq', type: EquipmentType.wetsuit), isEmpty);
+    });
+
+    test('lists nothing for no words, or for another number', () {
+      expect(closest(''), isEmpty);
+      expect(closest('Hydrq 9'), isEmpty);
+    });
+  });
 }

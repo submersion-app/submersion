@@ -42,6 +42,7 @@ void main() {
       tripSort: 'name:descending',
       courseSort: 'name:ascending',
       buddySort: 'diveCount:descending',
+      buddyPickerSort: 'lastDive:descending',
       diveCenterSort: 'name:ascending',
       siteSort: 'rating:descending',
       certificationSort: 'name:ascending',

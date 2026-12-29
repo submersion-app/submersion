@@ -70,6 +70,7 @@ void main() {
       'gear link': (t) => t.copyWith(equipmentId: 'eq'),
       'regulator': (t) => t.copyWith(regulatorEquipmentId: 'reg'),
       'trip slot': (t) => t.copyWith(tripCylinderId: 'slot'),
+      'fill card': (t) => t.copyWith(fillCardId: 'card', fillCardFills: 1),
       'passport': (t) => t.copyWith(passportId: 'pass'),
       'surface breathing': (t) =>
           t.copyWith(surfaceBreathingDuration: const Duration(minutes: 5)),

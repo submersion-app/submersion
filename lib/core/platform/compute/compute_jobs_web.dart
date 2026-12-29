@@ -1,11 +1,14 @@
 import 'dart:typed_data';
 
+import 'package:image/image.dart' as img;
+
 import 'package:submersion/core/platform/compute/compute_jobs_shared.dart';
 import 'package:submersion/core/platform/compute/compute_protocol.dart';
 import 'package:submersion/core/platform/compute/compute_worker_client.dart';
 import 'package:submersion/core/platform/zlib/zlib_framing.dart';
 import 'package:submersion/core/utils/off_isolate.dart'
     show OffIsolateRunner, isolateRun, kOffIsolateMinBytes;
+import 'package:submersion/features/media/data/services/corrected_jpeg.dart';
 
 /// Browser implementation of the compute facade: a job runs inline below
 /// [minBytes] and in the compute worker above it. A worker that cannot start
@@ -124,6 +127,28 @@ abstract final class ComputeJobs {
     ComputeJob.sha256,
     {'bytes': bytes},
     bytes: bytes.length,
+    minBytes: minBytes,
+  );
+
+  /// A corrected JPEG of [rgba] pixels (`correctedJpeg`, issue #4169).
+  static Future<Uint8List> correctedJpeg({
+    required Uint8List rgba,
+    required int width,
+    required int height,
+    required List<double> matrix,
+    img.ExifData? exif,
+    int minBytes = kOffIsolateMinBytes,
+    OffIsolateRunner runner = isolateRun,
+  }) => _run(
+    ComputeJob.correctedJpeg,
+    correctedJpegArgs(
+      rgba: rgba,
+      width: width,
+      height: height,
+      matrix: matrix,
+      exif: exif,
+    ),
+    bytes: rgba.length,
     minBytes: minBytes,
   );
 

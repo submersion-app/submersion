@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/safety/domain/entities/incident.dart';
 import 'package:submersion/features/safety/presentation/formatters/incident_labels.dart';
 import 'package:submersion/features/safety/presentation/providers/incident_providers.dart';
@@ -24,11 +25,13 @@ class IncidentsListPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.incidents_title)),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.push('/incidents/new'),
-        icon: const Icon(Icons.add),
-        label: Text(l10n.incidents_add),
-      ),
+      floatingActionButton: !offersLogbookChanges
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: () => context.push('/incidents/new'),
+              icon: const Icon(Icons.add),
+              label: Text(l10n.incidents_add),
+            ),
       body: incidentsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(
@@ -112,7 +115,10 @@ class _IncidentTile extends ConsumerWidget {
             IncidentSeverityBadge(severity: incident.severity),
           ],
         ),
-        onTap: () => context.push('/incidents/${incident.id}'),
+        // Opens the editor, which a view-only browser does not have.
+        onTap: !offersLogbookChanges
+            ? null
+            : () => context.push('/incidents/${incident.id}'),
       ),
     );
   }

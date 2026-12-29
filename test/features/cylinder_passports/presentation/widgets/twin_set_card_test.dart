@@ -631,16 +631,20 @@ void main() {
     expect(find.textContaining(l10n.enum_equipmentStatus_sold), findsOneWidget);
   });
 
-  testWidgets('a wanted cylinder has no twin set card', (tester) async {
-    await pump(
+  for (final status in [EquipmentStatus.wanted, EquipmentStatus.rental]) {
+    testWidgets('a ${status.name} cylinder has no twin set card', (
       tester,
-      gear: [
-        cylinder('A', status: EquipmentStatus.wanted),
-        cylinder('B'),
-      ],
-    );
-    expect(find.byType(Card), findsNothing);
-  });
+    ) async {
+      await pump(
+        tester,
+        gear: [
+          cylinder('A', status: status).copyWith(isActive: false),
+          cylinder('B'),
+        ],
+      );
+      expect(find.byType(Card), findsNothing);
+    });
+  }
 
   group('doubles kept as one item (issue #4641)', () {
     EquipmentItem d12() {

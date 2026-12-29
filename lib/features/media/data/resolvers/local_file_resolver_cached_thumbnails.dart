@@ -15,11 +15,14 @@ extension _CachedThumbnails on LocalFileResolver {
   /// on a network share it saves the stat and the open.
   Future<MediaSourceData> _resolvePhotoThumbnail(
     MediaItem item,
-    LocalThumbnailCache thumbnails,
-  ) async {
+    LocalThumbnailCache thumbnails, {
+    required bool checksOrigin,
+  }) async {
     final hit = await thumbnails.cached(item);
     if (hit != null && !item.isOrphaned) {
-      _checkOriginOnce(item, hit, drop: () => thumbnails.remove(item));
+      if (checksOrigin) {
+        _checkOriginOnce(item, hit, drop: () => thumbnails.remove(item));
+      }
       return FileData(
         file: hit,
         originUntouched: true,
@@ -31,17 +34,20 @@ extension _CachedThumbnails on LocalFileResolver {
       // An orphaned row: its original decides. A cache hit alone would skip
       // the tile's reconciliation, and the once-per-session check has
       // already run, so a file put back would never clear the flag this
-      // session. The thumbnail it already has still serves once the original
-      // answers.
-      final original = await resolve(item);
-      return switch (original) {
-        FileData() || BytesData() => FileData(
-          file: hit,
-          servedFrom: ServedFrom.localDisk,
-          servedTier: ServedTier.thumbnail,
-        ),
-        NetworkData() || UnavailableData() => original,
-      };
+      // session. The thumbnail it already has still serves, unless the
+      // original is settled to be gone.
+      FileData thumbnail({required bool originUntouched}) => FileData(
+        file: hit,
+        originUntouched: originUntouched,
+        servedFrom: ServedFrom.localDisk,
+        servedTier: ServedTier.thumbnail,
+      );
+      return await _checkOrphan(
+            item,
+            records: checksOrigin,
+            whenBack: () async => thumbnail(originUntouched: false),
+          ) ??
+          thumbnail(originUntouched: true);
     }
     // Made under the thumbnail gate, which it shares with video posters
     // (issue #5587), and the original resolved inside its slot rather than
@@ -96,47 +102,42 @@ extension _CachedThumbnails on LocalFileResolver {
   Future<MediaSourceData?> _resolveVideoPoster(
     MediaItem item,
     VideoThumbnailService posters,
-    int maxDimension,
-  ) async {
+    int maxDimension, {
+    required bool checksOrigin,
+  }) async {
     final hit = await posters.cached(item, maxDimension: maxDimension);
     if (hit != null) {
       if (!item.isOrphaned) {
-        _checkOriginOnce(
-          item,
-          hit,
-          drop: () => posters.remove(item),
-          changed: () => posters.sourceChanged(item, hit),
-        );
+        if (checksOrigin) {
+          _checkOriginOnce(
+            item,
+            hit,
+            drop: () => posters.remove(item),
+            changed: () => posters.sourceChanged(item, hit),
+          );
+        }
         return _poster(hit, originUntouched: true);
       }
-      // An orphaned row: its file decides, as for a photo, since the
-      // once-a-session check has already run and a file put back would not
-      // clear the flag until the next one. The stand-in answers that with a
-      // stat and an open; [resolve] would read the whole video through its
-      // bookmark. A file that is not there is the tile's answer as it
-      // stands. One the stand-in could not settle without a read (it would
-      // not open, or only its bookmark is left) keeps the poster, marked
-      // untouched so the tile leaves the flag to the verification sweep.
-      final standIn = await _videoStandIn(item);
-      if (standIn is! FileData) return standIn;
-      // The comparison stats the video again, so it is bounded as the
-      // deferred check's is (issue #5587): a share that stops answering here
-      // leaves the tile still loading, not waiting for good.
-      bool? changed;
-      await _originGate.run('changed\u0000${item.id}', () async {
-        changed = await posters.sourceChanged(item, hit);
-        return null;
-      });
-      final verdict = changed;
-      if (verdict == null) {
-        return const UnavailableData(kind: UnavailableKind.stillFetching);
+      // An orphaned row: its file decides, as for a photo.
+      final answer = await _checkOrphan(
+        item,
+        records: checksOrigin,
+        whenBack: () async {
+          if (!await posters.sourceChanged(item, hit)) {
+            return _poster(hit, originUntouched: false);
+          }
+          // Back, but not the video the poster was made from.
+          await posters.remove(item);
+          await _onThumbnailDropped?.call(item);
+          return null;
+        },
+      );
+      if (answer != null) return answer;
+      // Unsettled, and the poster still serves, unless it was just dropped:
+      // then a new one is made below.
+      if (await posters.cached(item, maxDimension: maxDimension) != null) {
+        return _poster(hit, originUntouched: true);
       }
-      if (!verdict) {
-        return _poster(hit, originUntouched: standIn.originUntouched);
-      }
-      // Back, but not the video the poster was made from: make a new one.
-      await posters.remove(item);
-      await _onThumbnailDropped?.call(item);
     }
     final path = item.localPath;
     if (path == null || path.isEmpty) return null;
@@ -164,6 +165,59 @@ extension _CachedThumbnails on LocalFileResolver {
     );
   }
 
+  /// The tile of a row marked missing that still has its thumbnail, once its
+  /// original is settled (issue #5589): [whenBack]'s answer when it is there,
+  /// the missing-file one when it is gone. Null when that could not be
+  /// settled, or not within [_orphanCheckWait]: the thumbnail then serves,
+  /// marked untouched so the tile leaves the flag alone.
+  ///
+  /// Reads no original, on any path. Bounded by [_originGate], which two
+  /// tiles of one row share a check under. An answer that came too late for
+  /// the tile goes to [_onOriginChecked], unless [records] is false; such a
+  /// check is shared only with its like, so no other tile's answer is lost.
+  Future<MediaSourceData?> _checkOrphan(
+    MediaItem item, {
+    required bool records,
+    required Future<MediaSourceData?> Function() whenBack,
+  }) async {
+    var late = false;
+    try {
+      final answer = await _originGate
+          .run('orphan\u0000${item.id}\u0000$records', () async {
+            final found = await _resolveInner(item, look: _Look.check);
+            final gone =
+                found is UnavailableData &&
+                found.kind == UnavailableKind.notFound;
+            if (found is UnavailableData && !gone) return null;
+            final answer = gone
+                ? await _attributed(item, found)
+                : await whenBack();
+            if (late && records) {
+              await _onOriginChecked?.call(item, switch (answer) {
+                UnavailableData(:final kind) => _verdictFor(item, kind),
+                _ => VerifyResult.available,
+              });
+            }
+            return answer;
+          })
+          .timeout(
+            _orphanCheckWait,
+            onTimeout: () {
+              late = true;
+              return null;
+            },
+          );
+      if (answer case UnavailableData(kind: UnavailableKind.stillFetching)) {
+        late = true;
+        return null;
+      }
+      return answer;
+    } on Object catch (e) {
+      _log.debug('Orphan check failed for item ${item.id}', error: e);
+      return null;
+    }
+  }
+
   /// What a video's tile shows without a poster: the movie-icon placeholder,
   /// or why there is nothing to show, from a stat and an open of the video
   /// at most (issue #5587).
@@ -182,7 +236,7 @@ extension _CachedThumbnails on LocalFileResolver {
     try {
       final data = await _gate.run(
         '\u0000\u0000${LocalFileResolver._gateKey(item)}',
-        () => _resolveInner(item, readBytes: false),
+        () => _resolveInner(item, look: _Look.glance),
       );
       return await _attributed(item, data);
     } on Object catch (e) {
@@ -242,17 +296,19 @@ extension _CachedThumbnails on LocalFileResolver {
       // inside it, the modification-time stat as well as the probe; what
       // follows writes only to the database and the local cache.
       VerifyResult? found;
+      var isThere = false;
       var isChanged = false;
       var looked = false;
       await _originGate.run(item.id, () async {
         final verdict = found = await probe(item);
-        // A transient error is a file that is there but would not open: the
-        // sandboxed macOS build can stat a linked file by its path, but not
-        // open it without its bookmark. Its modification time still answers.
-        final present =
+        // A transient error can be a file that is there but would not open:
+        // the sandboxed macOS build can stat a linked file by its path, but
+        // not open it without its bookmark. Its modification time still
+        // answers. One that cannot be stat'ed is a connection problem.
+        isThere =
             verdict == VerifyResult.available ||
-            verdict == VerifyResult.transientError;
-        isChanged = present && await changed();
+            (verdict == VerifyResult.transientError && await _isThere(item));
+        isChanged = isThere && await changed();
         looked = true;
         return null;
       });
@@ -266,7 +322,8 @@ extension _CachedThumbnails on LocalFileResolver {
       // Inconclusive, and it writes nothing: let a later render look again,
       // once the share is back. With no modification time in the poster's
       // key, this check is what notices a video replaced in place.
-      if (verdict == VerifyResult.volumeOffline) {
+      if (verdict == VerifyResult.volumeOffline ||
+          (verdict == VerifyResult.transientError && !isThere)) {
         _originChecked.remove(item.id);
         return;
       }
@@ -279,6 +336,12 @@ extension _CachedThumbnails on LocalFileResolver {
     } on Object catch (e) {
       _log.debug('Origin check failed for item ${item.id}', error: e);
     }
+  }
+
+  /// Whether [item]'s file can be stat'ed by its path.
+  Future<bool> _isThere(MediaItem item) async {
+    final path = item.localPath ?? item.filePath;
+    return path != null && path.isNotEmpty && await File(path).exists();
   }
 
   /// Whether [item]'s file was modified after [thumbnail] was written.

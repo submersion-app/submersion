@@ -172,6 +172,34 @@ void main() {
     expect(harness.itinerary.saved, isEmpty);
   });
 
+  // The page redraws for a change of an open card only when the card was
+  // not changed before: the itinerary shows the flight the header owns.
+  testWidgets('a flight set from its day shows there while the header is open '
+      'and already changed', (tester) async {
+    final last = days.first.copyWith(id: 'i7', date: DateTime(2030, 6, 8));
+    await pumpTripPage(tester, days: [...days, last]);
+    await unlock(tester);
+    controllerOf(tester).openCard('header');
+    await tester.pumpAndSettle();
+    controllerOf(tester).session!.set(tripLocationField, 'Safaga');
+    await showItinerary(tester);
+
+    await tester.tap(find.byType(ItineraryDayCard).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('itinerary-return-flight')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.common_action_save).last);
+    await tester.pumpAndSettle();
+
+    expect(
+      controllerOf(tester).session!.valueOf(tripReturnFlightField),
+      DateTime.utc(2030, 6, 8, 12),
+    );
+    expect(find.text(l.flightWindow_departs('12:00 PM')), findsOneWidget);
+  });
+
   testWidgets('dates widened in a sitting offer the new missing days', (
     tester,
   ) async {

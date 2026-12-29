@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_centers/presentation/pages/dive_center_edit_routes.dart';
 import 'package:submersion/features/query/presentation/widgets/query_chips_frame.dart';
 import 'package:submersion/core/constants/sort_options_display.dart';
@@ -8,6 +9,7 @@ import 'package:submersion/core/providers/provider.dart';
 
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/haptics/app_haptics.dart';
+import 'package:submersion/shared/widgets/logbook_menu.dart';
 import 'package:submersion/shared/widgets/master_detail/estimated_row_scroll.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
 import 'package:submersion/shared/selection/bulk_action.dart';
@@ -343,32 +345,35 @@ class _DiveCenterListContentState extends ConsumerState<DiveCenterListContent> {
                         final currentMode = ref.read(
                           diveCenterListViewModeProvider,
                         );
-                        return [
-                          ...selectItemsMenuEntries(
-                            context,
-                            onSelect: _selection.enterExplicit,
-                          ),
-                          ...ListViewModeToggle.menuItems(
-                            context,
-                            currentMode: currentMode,
-                            modes: const [
-                              ListViewMode.detailed,
-                              ListViewMode.compact,
-                              ListViewMode.table,
-                            ],
-                          ),
-                          const PopupMenuDivider(),
-                          PopupMenuItem(
-                            value: 'import',
-                            child: ListTile(
-                              leading: const Icon(Icons.download),
-                              title: Text(
-                                context.l10n.diveCenters_action_import,
-                              ),
-                              contentPadding: EdgeInsets.zero,
+                        return logbookMenuEntries(
+                          [
+                            ...selectItemsMenuEntries(
+                              context,
+                              onSelect: _selection.enterExplicit,
                             ),
-                          ),
-                        ];
+                            ...ListViewModeToggle.menuItems(
+                              context,
+                              currentMode: currentMode,
+                              modes: const [
+                                ListViewMode.detailed,
+                                ListViewMode.compact,
+                                ListViewMode.table,
+                              ],
+                            ),
+                            const PopupMenuDivider(),
+                            PopupMenuItem(
+                              value: 'import',
+                              child: ListTile(
+                                leading: const Icon(Icons.download),
+                                title: Text(
+                                  context.l10n.diveCenters_action_import,
+                                ),
+                                contentPadding: EdgeInsets.zero,
+                              ),
+                            ),
+                          ],
+                          changing: const {'import'},
+                        );
                       },
                     ),
                   ],
@@ -664,26 +669,29 @@ class _DiveCenterListContentState extends ConsumerState<DiveCenterListContent> {
             },
             itemBuilder: (context) {
               final currentMode = ref.read(diveCenterListViewModeProvider);
-              return [
-                ...selectItemsMenuEntries(
-                  context,
-                  onSelect: _selection.enterExplicit,
-                ),
-                ...ListViewModeToggle.menuItems(
-                  context,
-                  currentMode: currentMode,
-                  modes: const [
-                    ListViewMode.detailed,
-                    ListViewMode.compact,
-                    ListViewMode.table,
-                  ],
-                ),
-                const PopupMenuDivider(),
-                PopupMenuItem(
-                  value: 'import',
-                  child: Text(context.l10n.diveCenters_action_import),
-                ),
-              ];
+              return logbookMenuEntries(
+                [
+                  ...selectItemsMenuEntries(
+                    context,
+                    onSelect: _selection.enterExplicit,
+                  ),
+                  ...ListViewModeToggle.menuItems(
+                    context,
+                    currentMode: currentMode,
+                    modes: const [
+                      ListViewMode.detailed,
+                      ListViewMode.compact,
+                      ListViewMode.table,
+                    ],
+                  ),
+                  const PopupMenuDivider(),
+                  PopupMenuItem(
+                    value: 'import',
+                    child: Text(context.l10n.diveCenters_action_import),
+                  ),
+                ],
+                changing: const {'import'},
+              );
             },
           ),
         ],
@@ -735,6 +743,8 @@ class _DiveCenterListContentState extends ConsumerState<DiveCenterListContent> {
             _handleRowTap(centers.firstWhere((c) => c.id == id)),
         child: ListView.builder(
           controller: _scrollController,
+          // Lets rows that all fit still be pulled to refresh.
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.only(bottom: 80),
           itemCount: centers.length,
           itemBuilder: (context, index) {
@@ -823,7 +833,7 @@ class _DiveCenterListContentState extends ConsumerState<DiveCenterListContent> {
             children: [
               // Hidden beside an open form: it reads as the form's submit
               // button but only reopens the create form (issue #3192).
-              if (!MasterDetailFormScope.isFormOpenOf(context)) ...[
+              if (!MasterDetailFormScope.hidesCreateOf(context)) ...[
                 FilledButton.icon(
                   onPressed: () {
                     if (ResponsiveBreakpoints.isMasterDetail(context)) {
@@ -838,11 +848,12 @@ class _DiveCenterListContentState extends ConsumerState<DiveCenterListContent> {
                 ),
                 const SizedBox(width: 12),
               ],
-              OutlinedButton.icon(
-                onPressed: () => context.push('/dive-centers/import'),
-                icon: const Icon(Icons.download),
-                label: Text(context.l10n.diveCenters_action_import),
-              ),
+              if (offersLogbookChanges)
+                OutlinedButton.icon(
+                  onPressed: () => context.push('/dive-centers/import'),
+                  icon: const Icon(Icons.download),
+                  label: Text(context.l10n.diveCenters_action_import),
+                ),
             ],
           ),
         ],

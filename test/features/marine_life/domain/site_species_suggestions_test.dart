@@ -8,6 +8,7 @@ SiteSpeciesSummary _spotted(
   required int dives,
   int? animals,
   String? name,
+  bool isGroup = false,
 }) => SiteSpeciesSummary(
   speciesId: id,
   speciesName: name ?? id,
@@ -15,17 +16,20 @@ SiteSpeciesSummary _spotted(
   sightingCount: dives,
   animalCount: animals ?? dives,
   diveCount: dives,
+  isGroup: isGroup,
 );
 
-SiteSpeciesEntry _expected(String id, {String? name}) => SiteSpeciesEntry(
-  id: 'entry-$id',
-  siteId: 'site',
-  speciesId: id,
-  speciesName: name ?? id,
-  category: SpeciesCategory.turtle,
-  notes: '',
-  createdAt: DateTime.utc(2026),
-);
+SiteSpeciesEntry _expected(String id, {String? name, bool isGroup = false}) =>
+    SiteSpeciesEntry(
+      id: 'entry-$id',
+      siteId: 'site',
+      speciesId: id,
+      speciesName: name ?? id,
+      category: SpeciesCategory.turtle,
+      notes: '',
+      isGroup: isGroup,
+      createdAt: DateTime.utc(2026),
+    );
 
 String _plainName(String id, String storedName) => storedName;
 
@@ -76,6 +80,24 @@ void main() {
       expect(suggestions, hasLength(1));
       expect(suggestions.single.isExpectedOnly, isFalse);
       expect(suggestions.single.diveCount, 3);
+    });
+
+    test('suggestions put groups after species (issue #5692)', () {
+      final suggestions = buildSiteSpeciesSuggestions(
+        spotted: [
+          _spotted('turtle', dives: 9, isGroup: true),
+          _spotted('jack', dives: 1),
+        ],
+        expected: [_expected('anemone', isGroup: true), _expected('manta')],
+        displayName: _plainName,
+      );
+
+      expect(suggestions.map((s) => (s.speciesId, s.isGroup)), [
+        ('jack', false),
+        ('turtle', true),
+        ('manta', false),
+        ('anemone', true),
+      ]);
     });
 
     test('leaves out species already on the dive', () {

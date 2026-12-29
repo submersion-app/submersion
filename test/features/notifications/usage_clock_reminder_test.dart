@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
 import 'package:submersion/features/equipment/data/repositories/service_kind_repository.dart';
 import 'package:submersion/features/equipment/data/repositories/service_record_repository.dart';
@@ -32,9 +33,11 @@ void main() {
     String equipmentId, {
     int daysAgo = 1,
   }) async {
-    final ms = DateTime.now()
-        .subtract(Duration(days: daysAgo))
-        .millisecondsSinceEpoch;
+    // A dive's time is stored as its wall clock. A true instant here would be
+    // tomorrow's in the evening, west of UTC.
+    final ms = asWallClockUtc(
+      DateTime.now().subtract(Duration(days: daysAgo)),
+    ).millisecondsSinceEpoch;
     await db
         .into(db.dives)
         .insert(

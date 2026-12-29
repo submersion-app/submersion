@@ -212,5 +212,8 @@ Map<String, Object?> preDiveSessionItemDocument(PreDiveSessionItem i) => {
   'value_text': i.valueText,
   'note': i.note,
   'completed_at': instant(i.completedAt),
+  // Read-only: what the diver answered at a pause re-check (issue #6075).
+  'reconfirmed_at': instant(i.validReconfirmedAt),
+  'recheck_failed_at': instant(i.recheckFailedAt),
   'equipment_id': i.equipmentId,
 };

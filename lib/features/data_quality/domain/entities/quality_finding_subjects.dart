@@ -22,8 +22,32 @@ List<String> findingTankIds(QualityFinding f) {
   ];
 }
 
-/// A tank as the dive shows it: its 1-based position among the dive's tanks
-/// ordered by tank order, and its name when the diver gave it one.
+/// Every tank [f]'s params name, for reading the number each has now: the
+/// ones [findingTankIds] lists on the card, and the ones its message numbers
+/// itself, some of them inside a list or a map (a missing gas switch).
+Set<String> _numberedTankIds(QualityFinding f) {
+  const keys = {'tankId', 'tankIdA', 'tankIdB', 'crossedTankIdB'};
+  Iterable<String> idsIn(Object? value) sync* {
+    if (value is List) {
+      for (final item in value) {
+        yield* idsIn(item);
+      }
+    } else if (value is Map) {
+      for (final MapEntry(:key, value: held) in value.entries) {
+        if (keys.contains(key) && held is String && held.isNotEmpty) {
+          yield held;
+        } else {
+          yield* idsIn(held);
+        }
+      }
+    }
+  }
+
+  return {...findingTankIds(f), ...idsIn(f.params)};
+}
+
+/// A tank as the dive shows it: its number on the dive's own screens, from
+/// 1, and its name when the diver gave it one.
 class QualityTankRef {
   const QualityTankRef({required this.number, this.name});
 
@@ -48,9 +72,10 @@ String qualitySourceIdsKey(Iterable<QualityFinding> findings) =>
     _idsKey({for (final f in findings) ?findingSourceId(f)});
 
 /// Value-type provider key for the tank ids [findings] name, like
-/// [qualitySourceIdsKey].
+/// [qualitySourceIdsKey]. Covers the tanks a message numbers itself, whose
+/// stored position is as of the last scan (issue #5806).
 String qualityTankIdsKey(Iterable<QualityFinding> findings) =>
-    _idsKey({for (final f in findings) ...findingTankIds(f)});
+    _idsKey({for (final f in findings) ..._numberedTankIds(f)});
 
 /// The ids a [qualitySourceIdsKey] or [qualityTankIdsKey] holds.
 List<String> idsOfSubjectKey(String key) =>
@@ -71,7 +96,7 @@ class QualityFindingSubjects {
   /// computer's name, else the recorded model. Absent when neither is known.
   final Map<String, String> sourceLabels;
 
-  /// Tank id to the tank's position and name.
+  /// Tank id to the tank's number and name.
   final Map<String, QualityTankRef> tanks;
 
   QualityFindingSubjects copyWith({

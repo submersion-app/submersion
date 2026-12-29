@@ -23,7 +23,7 @@ light or dark mode, the navigation layout, and service reminders.
 | **Notifications** | Service reminders, firmware update checks and, on iPhone and Android, haptic feedback; see [Equipment](equipment.md#service-reminders) |
 | **Manage** | Dive types, presets, catalogs and other reusable lists |
 | **Data** | Backup, sync, storage, import preferences and data tools |
-| **Safety** | The post-dive review, flying after diving and equipment condition; see [Safety](safety.md) |
+| **Safety** | The post-dive review, flying after diving, the iPhone and iPad Live Activity after a dive, and equipment condition; see [Safety](safety.md) |
 | **App Security** | App lock and database encryption |
 | **Shared data** | Sharing sites, trips and gear between profiles (with two or more profiles) |
 | **Apple HealthKit** | Importing dives from Apple Health, and saving dives to it (iPhone and iPad only) |
@@ -85,7 +85,7 @@ yourself (each 15 to 100):
 | **Custom** | Your values | Set your own values |
 
 A lower gradient factor is more conservative. New profiles start on **Medium**
-(50/85). The [planner](planning.md), deco calculator, profile analysis and safety
+(50/85). The [planner](planning.md), profile analysis and safety
 review all use these values.
 
 ### Oxygen Toxicity
@@ -245,6 +245,7 @@ where you'll run into them:
 |------|-----------------|
 | **Trip Checklist Templates** | Reusable to-do lists for trip planning |
 | **Pre-Dive Checklists** | Buddy checks, CCR build lists, gear packing |
+| **Re-check after a pause** | How long a strict-order checklist can sit before you are asked whether the last step was really done: **Off**, 5, 10, 15 or 30 minutes. Default 10 minutes. |
 
 **Organization**
 
@@ -297,7 +298,9 @@ which opens that step of Set up this device.
 
 | Setting | What it does |
 |---------|--------------|
-| **Auto site matching** | How readily downloaded dives are matched to your existing sites: **Strict**, **Balanced** or **Relaxed** |
+| **Auto site matching** | How readily downloaded dives are matched to your existing sites: **Strict** (100 m), **Balanced** (150 m) or **Relaxed** (300 m). The distance is how far a site may lie for the automatic link below |
+| **Assign dive site automatically** | After a dive computer download, link each new dive without a site to your nearest own site within that distance |
+| **Use phone location** | Android and iOS: for that link, use the phone's location for the newest dive of a download when it ended in the last 3 hours and the dive computer recorded no position |
 | **Cylinder pressure at surfacing** | Read the end pressure from when you reached the surface, not from when the computer stopped recording |
 | **Tag imports automatically** | Start every new import with a tag naming its source and date |
 
@@ -385,7 +388,8 @@ turned it on. See [Apple Watch](apple-watch.md).
 |------|--------------|
 | **About Submersion** | The app's version and description |
 | **Open Source Licenses** | Licences for the libraries Submersion uses |
-| **Report an Issue** | Opens the project's issue tracker |
+| **Report a problem** or **Report an Issue** | Opens the report form in versions that offer it, and the project's issue tracker in the others; see [Report a Problem](report-a-problem.md) |
+| **My reports** | The reports sent from this device and whether they are still open. Shown once you have sent one |
 | **Join the Beta** | On App Store and Google Play builds: get new features early through the beta program |
 | **Updates** | On builds that update themselves: **Check for Updates**, **Automatic updates**, and the **Update channel**; see [Update Channels](update-channels.md) |
 | **Diagnostics** | **View log**, **Copy diagnostics** (version, device and recent log lines for a bug report) and **Open log folder** |

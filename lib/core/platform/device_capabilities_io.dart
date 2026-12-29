@@ -23,7 +23,6 @@ DeviceCapabilities currentDeviceCapabilities() {
     backgroundTasks: true,
     offlineMapTiles: true,
     backupRestore: true,
-    sqliteImport: true,
     demoMode: true,
     agentAccess: hasDesktopWindow(),
     autoUpdate: UpdateChannelConfig.isAutoUpdateEnabled,
@@ -33,6 +32,7 @@ DeviceCapabilities currentDeviceCapabilities() {
     cloudICloud: HostPlatform.isApple,
     cloudGit: true,
     cloudGoogleDrive: GoogleDriveClientConfig.isSupportedOnThisPlatform,
+    ssiSiteFill: true,
     isBrowser: false,
   );
 }

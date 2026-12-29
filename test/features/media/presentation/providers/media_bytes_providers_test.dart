@@ -230,7 +230,10 @@ void main() {
       updatedAt: DateTime(2026, 8, 12),
     );
 
-    ProviderContainer withOriginal(MediaSourceData? original) {
+    ProviderContainer withOriginal(
+      MediaSourceData? original, {
+      Duration answersAfter = Duration.zero,
+    }) {
       final c = ProviderContainer(
         overrides: [
           mediaSourceResolverRegistryProvider.overrideWithValue(
@@ -238,6 +241,7 @@ void main() {
               MediaSourceType.serviceConnector: _OriginalResolver(
                 rendition: BytesData(bytes: rendition),
                 original: original,
+                answersAfter: answersAfter,
               ),
             }),
           ),
@@ -274,6 +278,22 @@ void main() {
       );
     });
 
+    test(
+      'a one-off read falls back to the rendition after a slow answer',
+      () async {
+        // A share reads with no listener, so nothing else keeps the provider
+        // while the photo service answers.
+        final c = withOriginal(
+          const UnavailableData(kind: UnavailableKind.signInRequired),
+          answersAfter: const Duration(milliseconds: 50),
+        );
+        expect(
+          (await c.read(exportBytesProvider(photo).future)).bytes,
+          rendition,
+        );
+      },
+    );
+
     test('sharing a connector photo takes its original', () async {
       final c = withOriginal(BytesData(bytes: full));
       expect((await c.read(exportBytesProvider(photo).future)).bytes, full);
@@ -294,10 +314,17 @@ void main() {
 /// A connector resolver serving [rendition], and [original] as its original
 /// (none at all when null: it then is no [OriginalBytesResolver] in effect).
 class _OriginalResolver implements MediaSourceResolver, OriginalBytesResolver {
-  _OriginalResolver({required this.rendition, this.original});
+  _OriginalResolver({
+    required this.rendition,
+    this.original,
+    this.answersAfter = Duration.zero,
+  });
 
   final MediaSourceData rendition;
   final MediaSourceData? original;
+
+  /// How long the service takes to answer for the original.
+  final Duration answersAfter;
 
   @override
   MediaSourceType get sourceType => MediaSourceType.serviceConnector;
@@ -315,8 +342,10 @@ class _OriginalResolver implements MediaSourceResolver, OriginalBytesResolver {
   }) async => rendition;
 
   @override
-  Future<MediaSourceData> resolveOriginal(MediaItem item) async =>
-      original ?? const UnavailableData(kind: UnavailableKind.notFound);
+  Future<MediaSourceData> resolveOriginal(MediaItem item) async {
+    if (answersAfter > Duration.zero) await Future<void>.delayed(answersAfter);
+    return original ?? const UnavailableData(kind: UnavailableKind.notFound);
+  }
 
   @override
   Future<VerifyResult> verify(MediaItem item) async => VerifyResult.available;

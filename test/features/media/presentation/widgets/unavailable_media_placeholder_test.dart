@@ -137,4 +137,20 @@ void main() {
     );
     expect(find.text('No photo library access'), findsOneWidget);
   });
+
+  // Relinking or a new grant puts this right, not a photo library setting.
+  testWidgets('renders a file that refuses access as that', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        const UnavailableMediaPlaceholder(
+          data: UnavailableData(
+            kind: UnavailableKind.accessDenied,
+            deniedFile: true,
+          ),
+        ),
+      ),
+    );
+    expect(find.text('No access to this file'), findsOneWidget);
+    expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+  });
 }

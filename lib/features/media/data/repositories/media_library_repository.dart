@@ -19,11 +19,13 @@ import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_library_filter.dart';
 import 'package:submersion/features/media/domain/entities/media_library_grouping.dart';
 import 'package:submersion/features/media/domain/entities/media_library_sort.dart';
+import 'package:submersion/features/media/domain/entities/media_map_placement.dart';
 import 'package:submersion/features/media/domain/entities/media_map_point.dart';
 import 'package:submersion/features/media/domain/entities/media_scrubber_entry.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/domain/services/media_placement_resolver.dart';
 
+part 'media_library_map_placements.dart';
 part 'media_library_scrubber_index.dart';
 
 /// Paginated, filtered, cross-dive media reads for the Media section.

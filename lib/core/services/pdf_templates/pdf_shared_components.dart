@@ -1,7 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import 'package:submersion/core/services/pdf_templates/pdf_date_formatter.dart';
+import 'package:submersion/core/services/pdf_templates/pdf_stamp.dart';
+import 'package:submersion/core/services/pdf_templates/pdf_stamp_placement.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -246,8 +250,17 @@ class PdfSharedComponents {
     );
   }
 
-  /// Build an empty stamp area box for professional template.
-  static pw.Widget buildStampArea({required String label, double size = 100}) {
+  /// The Official Stamp box: empty for a hand stamp, or holding [stamp], a
+  /// dive center's own (issue #6013), fitted inside it and shifted and tilted
+  /// by [placement] the way a hand stamp lands a little off centre and askew.
+  /// It is small enough to stay clear of the border wherever it lands.
+  static pw.Widget buildStampArea({
+    required String label,
+    double size = 100,
+    PdfStamp? stamp,
+    StampPlacement placement = StampPlacement.centred,
+  }) {
+    const borderWidth = 1.5;
     return pw.Container(
       width: size,
       height: size + 16,
@@ -267,18 +280,40 @@ class PdfSharedComponents {
             width: size,
             height: size,
             decoration: pw.BoxDecoration(
-              border: pw.Border.all(color: PdfColors.grey400, width: 1.5),
+              border: pw.Border.all(
+                color: PdfColors.grey400,
+                width: borderWidth,
+              ),
               borderRadius: pw.BorderRadius.circular(4),
             ),
-            child: pw.Center(
-              child: pw.Text(
-                '',
-                style: const pw.TextStyle(
-                  fontSize: 10,
-                  color: PdfColors.grey300,
-                ),
-              ),
-            ),
+            child: stamp == null
+                ? pw.Center(
+                    child: pw.Text(
+                      '',
+                      style: const pw.TextStyle(
+                        fontSize: 10,
+                        color: PdfColors.grey300,
+                      ),
+                    ),
+                  )
+                : pw.Transform.translate(
+                    offset: PdfPoint(placement.dx, -placement.dy),
+                    // PDF space has y pointing up, so a positive angle turns
+                    // counter-clockwise: negate it for a clockwise tilt.
+                    child: pw.Transform.rotate(
+                      angle: -placement.tilt * math.pi / 180,
+                      child: pw.Center(
+                        child: pw.SizedBox.square(
+                          dimension: StampPlacement.sideWithin(
+                            size - 2 * borderWidth,
+                            width: stamp.width,
+                            height: stamp.height,
+                          ),
+                          child: stamp.widget(),
+                        ),
+                      ),
+                    ),
+                  ),
           ),
         ],
       ),

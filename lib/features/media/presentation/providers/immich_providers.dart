@@ -20,6 +20,7 @@ import 'package:submersion/features/media/domain/entities/media_item.dart'
     as media;
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
+import 'package:submersion/features/media/domain/value_objects/video_version.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_enqueue_provider.dart';
@@ -178,10 +179,10 @@ String? immichWebUrlOf(
   return ImmichApiClient.assetWebUrl(server, assetId);
 }
 
-/// An Immich video streamed from the server with the account's key; null
-/// for anything else, without the key here, or in a browser, whose player
-/// sends no request headers and so no key.
-Future<StreamPlayback?> immichStreamPlayback(
+/// The client and asset of the Immich video [item], or null for anything
+/// else, without the key here, or in a browser, whose player sends no
+/// request headers and so no key.
+Future<({ImmichApiClient client, String assetId})?> immichVideoOf(
   Ref ref,
   media.MediaItem item,
 ) async {
@@ -200,14 +201,31 @@ Future<StreamPlayback?> immichStreamPlayback(
   final client = await ref
       .read(immichAccountAdapterProvider)
       .clientFor(account);
-  if (client == null) return null;
+  return client == null ? null : (client: client, assetId: assetId);
+}
+
+/// An Immich video streamed from the server with the account's key; null
+/// for anything else ([immichVideoOf]). Its original has the playback copy
+/// behind it, for a key that may not download it or a player that cannot
+/// decode it (issue #6158).
+Future<StreamPlayback?> immichStreamPlayback(
+  Ref ref,
+  media.MediaItem item, {
+  required VideoVersion version,
+}) async {
+  final video = await immichVideoOf(ref, item);
+  if (video == null) return null;
+  final (:client, :assetId) = video;
+  StreamCandidate candidate(ServedTier tier, Uri url) => StreamCandidate(
+    tier: tier,
+    open: () async => url,
+    close: (_) {},
+    headers: client.headers,
+  );
   return StreamPlayback([
-    StreamCandidate(
-      tier: ServedTier.original,
-      open: () async => client.playbackUri(assetId),
-      close: (_) {},
-      headers: client.headers,
-    ),
+    if (version == VideoVersion.original)
+      candidate(ServedTier.original, client.originalUri(assetId)),
+    candidate(ServedTier.rendition, client.playbackUri(assetId)),
   ]);
 }
 

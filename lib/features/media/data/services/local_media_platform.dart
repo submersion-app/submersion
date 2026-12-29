@@ -156,17 +156,6 @@ class LocalMediaPlatform {
     // coverage:ignore-end
   }
 
-  /// Android only. Releases a previously persistable URI permission.
-  Future<void> releasePersistableUri(String uri) async {
-    if (!HostPlatform.isAndroid) return;
-    // coverage:ignore-start
-    await _channel.invokeMethod<void>(
-      'releaseBookmark', // Android-side handler reuses this method name
-      {'bookmarkRef': uri},
-    );
-    // coverage:ignore-end
-  }
-
   /// Android only. Lists all persisted URI permissions (used by the Settings
   /// page to show the user's URI budget — Android caps at 128 per app).
   Future<List<String>> listPersistedUris() async {
@@ -224,6 +213,20 @@ class LocalMediaPlatform {
     // coverage:ignore-end
   }
 
+  /// iOS / macOS only. Completes when the bookmarked file is there and may be
+  /// read, and throws as [readBookmarkBytes] does when not. Opens and closes
+  /// the file without reading it, and never mounts its volume.
+  Future<void> checkBookmark(Uint8List bookmarkBlob) async {
+    if (!HostPlatform.isIOS && !HostPlatform.isMacOS) {
+      throw UnsupportedError('checkBookmark is only supported on iOS / macOS');
+    }
+    // coverage:ignore-start
+    await _channel.invokeMethod<void>('checkBookmark', {
+      'bookmarkBlob': bookmarkBlob,
+    });
+    // coverage:ignore-end
+  }
+
   /// Android only. Reads the bytes of a persisted content URI via
   /// `ContentResolver.openInputStream`.
   ///
@@ -239,6 +242,19 @@ class LocalMediaPlatform {
     });
     if (result == null) throw StateError('readUriBytes returned null');
     return result;
+    // coverage:ignore-end
+  }
+
+  /// Android only. Completes when the content URI is there and may be read,
+  /// and throws as [readUriBytes] does when not. Opens and closes it without
+  /// reading, and fails for a provider that may not be local: opening a cloud
+  /// document would download it.
+  Future<void> checkUri(String uri) async {
+    if (!HostPlatform.isAndroid) {
+      throw UnsupportedError('checkUri is only supported on Android');
+    }
+    // coverage:ignore-start
+    await _channel.invokeMethod<void>('checkUri', {'uri': uri});
     // coverage:ignore-end
   }
 

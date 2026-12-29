@@ -46,7 +46,12 @@ are needed anyway to give the compass an entry point.
 5. Wear OS app, with Health Connect so the heart rate, recovery and sleep
    features reach Android.
 6. Watch-face complications, Smart Stack and tiles, designed together with
-   #5255 (Lock Screen widget and Live Activity).
+   #5255 (Lock Screen widget and Live Activity). #5255 landed as #6107 while
+   this change was open: the phone's Live Activity already puts the surface
+   interval and no-fly time on a paired watch's Smart Stack, from the phone's
+   own figures. What is left for this part is what only the watch app can
+   give (a complication that opens it, its own marks counted before the phone
+   has them), and making sure the two never show different numbers.
 
 Dropped from the old plan for now: notes typed on the watch after the dive.
 Part 3's markers take their place: a moment is stamped on the watch and its
@@ -548,7 +553,7 @@ own time; and demo states for running every screen in the simulator.
 - Everything shown, on the phone and the watch, follows the bound diver's
   units and time format.
 - Schema: main is at v462 and open pull requests claim v463 to v469, so the
-  site column takes v480 (renumbered from v470 when main passed it); renumber again if main moves first. The column is
+  site column takes v760 (renumbered from v470 and then v480 as main passed them); renumber again if main moves first. The column is
   nullable, so the compatibility floor does not move. The rung goes in
   `lib/core/database/migrations/ladder/rungs_v454_onward.dart` with a helper
   under `migrations/helpers/`, and nothing new goes in `database.dart`

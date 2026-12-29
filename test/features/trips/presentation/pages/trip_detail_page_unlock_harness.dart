@@ -14,6 +14,8 @@ import 'package:submersion/features/checklists/domain/entities/trip_checklist.da
 import 'package:submersion/features/checklists/domain/entities/trip_checklist_item.dart';
 import 'package:submersion/features/checklists/domain/entities/trip_checklist_section.dart';
 import 'package:submersion/features/checklists/presentation/providers/checklist_providers.dart';
+import 'package:submersion/features/courses/domain/entities/course.dart';
+import 'package:submersion/features/courses/presentation/providers/course_providers.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/divers/data/repositories/diver_repository.dart';
 import 'package:submersion/features/divers/domain/entities/diver.dart';
@@ -46,6 +48,7 @@ import 'package:submersion/features/trips/presentation/pages/trip_detail_page.da
 import 'package:submersion/features/trips/presentation/providers/liveaboard_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/scrubber_margin_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/side_trip_providers.dart';
+import 'package:submersion/features/trips/presentation/providers/trip_course_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_cylinder_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_day_weather_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_equipment_providers.dart';
@@ -56,6 +59,7 @@ import 'package:submersion/features/trips/presentation/providers/trip_story_prov
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/shared_items_fixture.dart';
 import '../../../../helpers/test_app.dart';
+import 'trip_courses_fakes.dart';
 
 /// The trip the page shows, as stored: a shore trip in 2030, still to come,
 /// so the Overview is the prepare page, with notes.
@@ -608,6 +612,8 @@ Future<TripPageHarness> pumpTripPage(
   TripChecklistsHeld checklists = const TripChecklistsHeld(),
   List<EquipmentItem> packed = const [],
   TripCylindersHeld board = const TripCylindersHeld(),
+  FakeTripCourses? tripCourses,
+  List<Course> courses = const [],
 }) async {
   final checklistWrites = <String>[];
   final gearWrites = <String>[];
@@ -711,6 +717,13 @@ Future<TripPageHarness> pumpTripPage(
           shown.id,
         ).overrideWith((ref) async => (done: 0, total: 0)),
         tripListNotifierProvider.overrideWith((ref) => trips),
+        tripCourseRepositoryProvider.overrideWithValue(
+          tripCourses ?? FakeTripCourses(),
+        ),
+        allCoursesProvider.overrideWith((ref) async => courses),
+        courseListNotifierProvider.overrideWith(
+          (ref) => FakeCourseList(courses),
+        ),
         itemSharesRepositoryProvider.overrideWithValue(itemShares),
         hasSideTripsProvider(
           shown.id,

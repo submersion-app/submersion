@@ -6,9 +6,11 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/providers/async_value_extensions.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_summary.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/dive_type_label_resolver.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_list_item.dart';
+import 'package:submersion/features/trips/domain/entities/trip_course.dart';
 import 'package:submersion/features/trips/domain/entities/trip_story.dart';
 import 'package:submersion/features/trips/domain/entities/trip_story_day.dart';
 import 'package:submersion/features/trips/domain/services/day_conditions.dart';
@@ -44,6 +46,7 @@ class TripStoryDayPage extends ConsumerStatefulWidget {
     this.tripNotes,
     this.onOpenTripNotes,
     this.onEditNote,
+    this.courses = const [],
   });
 
   final TripStory story;
@@ -61,6 +64,9 @@ class TripStoryDayPage extends ConsumerStatefulWidget {
 
   /// Opens the whole trip's Notes, from the caption over [tripNotes].
   final VoidCallback? onOpenTripNotes;
+
+  /// The courses on the day (issue #5913).
+  final List<TripCourse> courses;
 
   /// Opens the trip editor at this day's note; null hides the action.
   final VoidCallback? onEditNote;
@@ -144,6 +150,7 @@ class _TripStoryDayPageState extends ConsumerState<TripStoryDayPage> {
       day,
       hasHistory: hasHistory,
       tripNotes: tripNotes,
+      courses: widget.courses,
     );
     final conditions = DayConditions.fromDives(day.dives);
 
@@ -180,9 +187,10 @@ class _TripStoryDayPageState extends ConsumerState<TripStoryDayPage> {
             hasHistory: hasHistory,
             tripNotes: tripNotes,
             onOpenTripNotes: widget.onOpenTripNotes,
+            courses: widget.courses,
           )
         : null;
-    final onEditNote = widget.onEditNote;
+    final onEditNote = offersLogbookChanges ? widget.onEditNote : null;
     // Under the plan, or where it would be: the note it adds lands there.
     final editNote = onEditNote == null
         ? null

@@ -544,7 +544,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Tap "Done" -- it's the TextButton in the sheet header. The sheet
-      // also has a sort-toggle TextButton (issue #638), so disambiguate by
+      // also has a sort TextButton (issue #638), so disambiguate by
       // label rather than by type alone.
       final doneButton = find.descendant(
         of: find.byType(DraggableScrollableSheet),
@@ -560,7 +560,7 @@ void main() {
     });
   });
 
-  group('BuddyPicker - sort toggle (issue #638)', () {
+  group('BuddyPicker - sort menu (issues #638, #6026)', () {
     // Dive counts deliberately disagree with alphabetical order so the two
     // sorts are distinguishable: by count it reads Charlie, Bob, Alice.
     final rankedBuddies = [
@@ -600,11 +600,17 @@ void main() {
       ]);
     });
 
-    testWidgets('toggling to name sorts A to Z, not Z to A', (tester) async {
+    Future<void> pick(WidgetTester tester, String from, String to) async {
+      await tester.tap(find.widgetWithText(TextButton, 'Sort: $from'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(MenuItemButton, to));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('picking name sorts A to Z, not Z to A', (tester) async {
       await pumpSheet(tester);
 
-      await tester.tap(find.widgetWithText(TextButton, 'Sort: Dive Count'));
-      await tester.pumpAndSettle();
+      await pick(tester, 'Dive Count', 'Name');
 
       expect(find.widgetWithText(TextButton, 'Sort: Name'), findsOneWidget);
       expect(renderedNames(tester), [
@@ -614,13 +620,11 @@ void main() {
       ]);
     });
 
-    testWidgets('toggling back restores the dive count order', (tester) async {
+    testWidgets('going back restores the dive count order', (tester) async {
       await pumpSheet(tester);
 
-      await tester.tap(find.widgetWithText(TextButton, 'Sort: Dive Count'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(TextButton, 'Sort: Name'));
-      await tester.pumpAndSettle();
+      await pick(tester, 'Dive Count', 'Name');
+      await pick(tester, 'Name', 'Dive Count');
 
       expect(renderedNames(tester), [
         'Charlie Brown',

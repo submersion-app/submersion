@@ -1022,6 +1022,12 @@ class UddfExportBuilders {
                           if (_passportIdOf(item) case final passportId?) {
                             builder.element('passportid', nest: passportId);
                           }
+                          // Who gear the diver does not own came from
+                          // (issue #3326). It can name a person, so a file
+                          // made to share leaves it out.
+                          if (item.borrowedFrom case final from?) {
+                            builder.element('borrowedfrom', nest: from);
+                          }
                           // The item's service clocks (issue #2651).
                           UddfServiceClockWriters.writeSchedules(
                             builder,
@@ -1145,6 +1151,9 @@ class UddfExportBuilders {
                         if (center.phone != null) {
                           builder.element('phone', nest: center.phone);
                         }
+                        if (center.whatsapp != null) {
+                          builder.element('whatsapp', nest: center.whatsapp);
+                        }
                         if (center.email != null) {
                           builder.element('email', nest: center.email);
                         }
@@ -1157,6 +1166,22 @@ class UddfExportBuilders {
                             nest: center.affiliations.join(','),
                           );
                         }
+                        // The number each agency gives it (issue #5661).
+                        if (center.affiliationNumbers.isNotEmpty) {
+                          builder.element(
+                            'affiliationnumbers',
+                            nest: () {
+                              for (final MapEntry(:key, :value)
+                                  in center.affiliationNumbers.entries) {
+                                builder.element(
+                                  'number',
+                                  attributes: {'agency': key},
+                                  nest: value,
+                                );
+                              }
+                            },
+                          );
+                        }
                         if (center.rating != null) {
                           builder.element(
                             'rating',
@@ -1165,6 +1190,27 @@ class UddfExportBuilders {
                         }
                         if (center.notes.isNotEmpty) {
                           builder.element('notes', nest: center.notes);
+                        }
+                        // The daily fill hours, minutes after midnight, for
+                        // the trip fill forecast; set together or not at all.
+                        if ((center.fillOpensAt, center.fillClosesAt) case (
+                          final int opens,
+                          final int closes,
+                        )) {
+                          builder.element('fillopensat', nest: '$opens');
+                          builder.element('fillclosesat', nest: '$closes');
+                        }
+                        // Out of business: without it a restored center
+                        // with hours would read "Open now" (#4667).
+                        if (center.isPermanentlyClosed) {
+                          builder.element('permanentlyclosed', nest: 'true');
+                        }
+                        // Opening hours (issue #4667), as a site's are.
+                        final openingHours = encodeOpeningHours(
+                          center.openingHours,
+                        );
+                        if (openingHours != null) {
+                          builder.element('openinghours', nest: openingHours);
                         }
                       },
                     );
@@ -1191,6 +1237,9 @@ class UddfExportBuilders {
                           );
                         }
                         builder.element('category', nest: spec.category.name);
+                        // Whether the entry names a group of animals rather
+                        // than one species (issue #5692).
+                        builder.element('isgroup', nest: '${spec.isGroup}');
                         if (spec.taxonomyClass != null) {
                           builder.element(
                             'taxonomyclass',
@@ -1636,10 +1685,15 @@ class UddfExportBuilders {
                           'agency',
                           nest: catalog.agencyExportText(course.agency),
                         );
-                        builder.element(
-                          'startdate',
-                          nest: course.startDate.toIso8601String(),
-                        );
+                        if (course.startDate == null) {
+                          builder.element('datesnotset', nest: 'true');
+                        }
+                        if (course.startDate != null) {
+                          builder.element(
+                            'startdate',
+                            nest: course.startDate!.toIso8601String(),
+                          );
+                        }
                         if (course.completionDate != null) {
                           builder.element(
                             'completiondate',
@@ -1656,6 +1710,38 @@ class UddfExportBuilders {
                           builder.element(
                             'instructornumber',
                             nest: course.instructorNumber,
+                          );
+                        }
+                        // Everyone who taught it (issue #5728); the single
+                        // fields above keep the first Instructor for other
+                        // readers and older Submersion builds.
+                        if (course.instructors.isNotEmpty) {
+                          builder.element(
+                            'instructors',
+                            nest: () {
+                              for (final e in course.instructors) {
+                                builder.element(
+                                  'instructor',
+                                  attributes: {'role': e.role.name},
+                                  nest: () {
+                                    if (e.name != null) {
+                                      builder.element('name', nest: e.name);
+                                    }
+                                    if (e.number != null) {
+                                      builder.element('number', nest: e.number);
+                                    }
+                                    if (e.buddyId != null) {
+                                      builder.element(
+                                        'link',
+                                        attributes: {
+                                          'ref': 'buddy_${e.buddyId}',
+                                        },
+                                      );
+                                    }
+                                  },
+                                );
+                              }
+                            },
                           );
                         }
                         if (course.location != null) {

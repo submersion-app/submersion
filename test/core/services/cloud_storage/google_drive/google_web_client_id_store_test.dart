@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/core/platform/web/web_secure_storage_core.dart';
 import 'package:submersion/core/services/cloud_storage/google_drive/google_web_client_id_store.dart';
 
 import '../../../../support/fake_keychain_storage.dart';
@@ -52,5 +53,21 @@ void main() {
     expect(await store.read(), valid);
     await store.clear();
     expect(await store.read(), isNull);
+  });
+
+  test('a browser always keeps it, whatever the remember switch says '
+      '(#4167)', () {
+    expect(
+      WebSecureStorageCore.alwaysKeptKeys,
+      contains(GoogleWebClientIdStore.key),
+    );
+  });
+
+  test('two ids share a Drive library when their project number matches '
+      '(#4167)', () {
+    const sibling = '433819313354-other.apps.googleusercontent.com';
+    const elsewhere = '433819313355-abc123def.apps.googleusercontent.com';
+    expect(GoogleWebClientIdStore.sameProject(valid, sibling), isTrue);
+    expect(GoogleWebClientIdStore.sameProject(valid, elsewhere), isFalse);
   });
 }

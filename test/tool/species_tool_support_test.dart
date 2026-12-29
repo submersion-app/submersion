@@ -72,6 +72,16 @@ void main() {
     expect(source, isNot(contains('import ')));
   });
 
+  test('renderScientificNames skips a group, which has no name', () {
+    final source = renderScientificNames([
+      {'id': 'sp_a_fish', 'scientificName': 'Piscis alpha'},
+      {'id': 'sp_group_turtle', 'scientificName': null, 'isGroup': true},
+    ]);
+
+    expect(source, contains("  'sp_a_fish': 'Piscis alpha',\n"));
+    expect(source, isNot(contains('sp_group_turtle')));
+  });
+
   test('renderDescriptionLookup mirrors the name renderer with _desc', () {
     final source = renderDescriptionLookup(rows);
 

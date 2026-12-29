@@ -8,6 +8,7 @@ bool second(
   double ms, {
   int rss = 100000000,
   bool limiting = true,
+  bool moved = false,
   int? available,
 }) {
   var changed = false;
@@ -16,6 +17,7 @@ bool second(
       ms,
       rssBytes: rss,
       limiting: limiting,
+      moved: moved,
       availableBytes: available,
     );
   }
@@ -112,7 +114,7 @@ void main() {
     // The ticker stands still while another page or app is in front, and the
     // first frame after it reports the whole time away.
     final b = warm(TileBudget(start: 500, min: 250, max: 1500));
-    expect(b.frame(30000, rssBytes: 1, limiting: true), isFalse);
+    expect(b.frame(30000, rssBytes: 1, limiting: true, moved: false), isFalse);
     second(b, 16, limiting: false);
     expect(b.value, 500);
   });
@@ -191,6 +193,56 @@ void main() {
     expect(b.value, 250);
   });
 
+  group('a camera standing still', () {
+    test('does not grow back to a level that was slow', () {
+      // Where a frame that misses its refresh waits for the next one, one
+      // step too many halves the frame rate. Growing, shrinking and growing
+      // again for ever kept a still view drawing.
+      final b = warm(TileBudget(start: 500, min: 250, max: 1500));
+      second(b, 16.7);
+      expect(b.value, 550);
+      second(b, 33.4); // one step too many
+      expect(b.value, 468);
+      second(b, 16.7);
+      expect(b.value, 518, reason: 'below the slow level it may grow');
+      expect(second(b, 16.7), isFalse);
+      expect(b.value, 518);
+      expect(b.reason, TileBudgetReason.hold);
+    });
+
+    test('tries again once the camera moved', () {
+      final b = warm(TileBudget(start: 500, min: 250, max: 1500));
+      second(b, 16.7);
+      second(b, 33.4);
+      second(b, 16.7);
+      second(b, 16.7, moved: true); // another view may be cheaper
+      expect(b.value, 569);
+    });
+
+    test('recovers from slow frames it did not cause by growing', () {
+      // The first view still loading, say: that says nothing about the level.
+      final b = warm(TileBudget(start: 500, min: 250, max: 1500));
+      second(b, 30);
+      second(b, 30);
+      expect(b.value, 361);
+      for (var i = 0; i < 5; i++) {
+        second(b, 16.7);
+      }
+      expect(b.value, greaterThan(500));
+    });
+  });
+
+  test('has judged nothing before its first second past the start-up', () {
+    final b = TileBudget(start: 500, min: 250, max: 1500);
+    expect(b.judged, isFalse);
+    second(b, 16.7);
+    second(b, 16.7);
+    expect(b.judged, isFalse);
+    second(b, 16.7, limiting: false);
+    expect(b.judged, isTrue);
+    expect(b.value, 500);
+  });
+
   test('stays within min and max', () {
     final low = warm(TileBudget(start: 260, min: 250, max: 1500));
     second(low, 40);
@@ -213,7 +265,7 @@ void main() {
       ..vsyncMs = TileBudget.periodFor(120);
     warm(b);
     for (var i = 0; i < 130; i++) {
-      b.frame(i.isEven ? 4 : 12.6, rssBytes: 1, limiting: true);
+      b.frame(i.isEven ? 4 : 12.6, rssBytes: 1, limiting: true, moved: false);
     }
     expect(b.value, 550);
   });

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/cylinder_passports/presentation/providers/cylinder_passport_providers.dart';
+import 'package:submersion/features/cylinder_passports/presentation/widgets/passport_entry_row.dart';
 import 'package:submersion/features/cylinder_passports/presentation/widgets/passport_qr_view.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/entities/service_record.dart';
@@ -34,49 +35,32 @@ class GearPassportEntryCard extends ConsumerWidget {
         onTap: () => openItemPassport(context, equipment),
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              if (passportId != null)
-                PassportQrView(
-                  data: GearTagCodec.httpsUrl(
-                    GearTagFit.fitForLabel(
-                      gearPayloadForItem(
-                        item: equipment,
-                        passportId: passportId,
-                        now: DateTime.now(),
-                        lastService: last,
+          child: PassportEntryRow(
+            leading: passportId != null
+                ? PassportQrView(
+                    data: GearTagCodec.httpsUrl(
+                      GearTagFit.fitForLabel(
+                        gearPayloadForItem(
+                          item: equipment,
+                          passportId: passportId,
+                          now: DateTime.now(),
+                          lastService: last,
+                        ),
                       ),
                     ),
-                  ),
-                  semanticLabel: l10n.passport_tag_qrSemantics,
-                  size: 72,
-                )
-              else
-                const Icon(Icons.qr_code_2, size: 48),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.gearPassport_title,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    Text(
-                      last == null
-                          ? l10n.gearPassport_entry_noService
-                          : l10n.gearPassport_entry_lastService(
-                              units.formatDate(last),
-                            ),
-                    ),
-                  ],
-                ),
-              ),
-              TextButton(
-                onPressed: () => openItemPassport(context, equipment),
-                child: Text(l10n.passport_open),
-              ),
-            ],
+                    semanticLabel: l10n.passport_tag_qrSemantics,
+                    size: 72,
+                  )
+                : const Icon(Icons.qr_code_2, size: 48),
+            title: l10n.gearPassport_title,
+            // A rental's service is the shop's (issue #5838).
+            subtitle: equipment.isRental
+                ? null
+                : last == null
+                ? l10n.gearPassport_entry_noService
+                : l10n.gearPassport_entry_lastService(units.formatDate(last)),
+            openLabel: l10n.passport_open,
+            onOpen: () => openItemPassport(context, equipment),
           ),
         ),
       ),

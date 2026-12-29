@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/router/section_navigation.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/data_quality/presentation/providers/quality_inbox_providers.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_data_source.dart';
@@ -86,7 +87,10 @@ class DiveDetailHeroSection extends ConsumerWidget {
         builder: (context, ref, _) {
           final count =
               ref.watch(diveOpenFindingsCountProvider(dive.id)).value ?? 0;
-          if (count == 0) return const SizedBox.shrink();
+          // The findings open where they are repaired.
+          if (count == 0 || !offersLogbookChanges) {
+            return const SizedBox.shrink();
+          }
           return Padding(
             padding: const EdgeInsets.only(top: 4),
             child: ActionChip(

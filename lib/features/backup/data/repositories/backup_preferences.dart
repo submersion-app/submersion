@@ -1,9 +1,12 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:submersion/core/services/accounts/account_kind.dart';
+import 'package:submersion/core/services/logger_service.dart';
 
 import 'package:submersion/features/backup/domain/entities/backup_copy_account.dart';
 import 'package:submersion/features/backup/domain/entities/backup_record.dart';
@@ -45,6 +48,13 @@ class BackupPreferences {
   static const String _lastExtraCopyMissingKey =
       'backup_last_extra_copy_missing';
   static const String _historyViewKey = 'backup_history_view';
+  static const String _unfinishedCopiesOfKey = 'backup_unfinished_copies_of';
+
+  /// The end of the last queued [_inTurn] action on each store in this
+  /// isolate, while one runs.
+  static final _turns = Expando<Future<void>>('backup history');
+
+  static const _log = LoggerService('BackupPreferences');
 
   final SharedPreferences _prefs;
 
@@ -197,7 +207,7 @@ class BackupPreferences {
   }
 
   /// Re-reads values another isolate (the WorkManager backup job) wrote.
-  Future<void> reload() => _prefs.reload();
+  Future<void> reload() => _inTurn(_prefs.reload);
 
   /// Records a failed scheduled backup (Settings > Data health, #3394).
   Future<void> setLastScheduledFailure(DateTime at, String message) async {
@@ -294,8 +304,26 @@ class BackupPreferences {
 
   String? get backupLocationLabel => _prefs.getString(_backupLocationLabelKey);
 
+  /// The backup whose copies off the device are still to be made (issue
+  /// #6088). Set once it is stored and cleared once its uploads have ended,
+  /// so it outlives a run the system stopped in between.
+  String? get unfinishedCopiesOf => _prefs.getString(_unfinishedCopiesOfKey);
+
+  Future<void> setUnfinishedCopiesOf(String? recordId) async {
+    if (recordId == null) {
+      await _prefs.remove(_unfinishedCopiesOfKey);
+    } else {
+      await _prefs.setString(_unfinishedCopiesOfKey, recordId);
+    }
+  }
+
   // ===========================================================================
   // History
+  //
+  // The app and a background run each hold their own snapshot of the store,
+  // and on iOS they run side by side (issue #6088). Every change is therefore
+  // made to the history as stored now, never to a list or a record read
+  // earlier, which would undo what the other one wrote since.
   // ===========================================================================
 
   List<BackupRecord> getHistory() {
@@ -308,27 +336,69 @@ class BackupPreferences {
         .toList();
   }
 
-  Future<void> addRecord(BackupRecord record) async {
-    final history = getHistory();
-    final updated = [record, ...history];
-    await _saveHistory(updated);
+  Future<void> addRecord(BackupRecord record) =>
+      changeHistory((stored) => [record, ...stored]);
+
+  Future<void> removeRecord(String recordId) => changeHistory(
+    (stored) => [
+      for (final r in stored)
+        if (r.id != recordId) r,
+    ],
+  );
+
+  /// Applies [change] to the stored record [recordId] and returns the result,
+  /// or null when the history no longer has it.
+  Future<BackupRecord?> changeRecord(
+    String recordId,
+    BackupRecord Function(BackupRecord stored) change,
+  ) async {
+    BackupRecord? changed;
+    await changeHistory(
+      (stored) => [
+        for (final r in stored)
+          if (r.id == recordId) changed = change(r) else r,
+      ],
+    );
+    return changed;
   }
 
-  Future<void> removeRecord(String recordId) async {
-    final history = getHistory();
-    final updated = history.where((r) => r.id != recordId).toList();
-    await _saveHistory(updated);
+  /// Replaces the history with what [change] makes of the stored one. Changes
+  /// run one at a time, so two started together both land.
+  Future<void> changeHistory(
+    List<BackupRecord> Function(List<BackupRecord> stored) change,
+  ) => _inTurn(() async {
+    try {
+      await _prefs.reload();
+    } catch (e, stack) {
+      // The snapshot will do: a failed read must not cost the diver the
+      // record of a backup.
+      _log.warning(
+        'Could not reread the backup history',
+        error: e,
+        stackTrace: stack,
+      );
+    }
+    await _saveHistory(change(getHistory()));
+  });
+
+  /// Runs [action] once every one started before it on this store has ended.
+  /// A reload in between would refill the cache with values read before the
+  /// last write.
+  Future<T> _inTurn<T>(Future<T> Function() action) async {
+    final before = _turns[_prefs];
+    final done = Completer<void>();
+    _turns[_prefs] = done.future;
+    try {
+      await before;
+      return await action();
+    } finally {
+      if (identical(_turns[_prefs], done.future)) _turns[_prefs] = null;
+      done.complete();
+    }
   }
 
-  Future<void> updateRecord(BackupRecord record) async {
-    final history = getHistory();
-    final updated = history.map((r) => r.id == record.id ? record : r).toList();
-    await _saveHistory(updated);
-  }
-
-  Future<void> setHistory(List<BackupRecord> records) async {
-    await _saveHistory(records);
-  }
+  @visibleForTesting
+  Future<void> setHistory(List<BackupRecord> records) => _saveHistory(records);
 
   Future<void> _saveHistory(List<BackupRecord> records) async {
     final json = jsonEncode(records.map((r) => r.toJson()).toList());

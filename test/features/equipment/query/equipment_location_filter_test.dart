@@ -88,6 +88,21 @@ void main() {
     );
   });
 
+  test('a rental is at no place, whatever its history says (#5838)', () async {
+    await (db.update(db.equipment)..where((t) => t.id.equals('bcd'))).write(
+      const EquipmentCompanion(status: Value('rental')),
+    );
+
+    expect(
+      await ids(const EquipmentFilterState(locationNames: {'Garage'})),
+      isEmpty,
+    );
+    expect(await ids(const EquipmentFilterState(noLocation: true)), {
+      'bcd',
+      'fins',
+    });
+  });
+
   test('a place name matches whatever its case', () async {
     expect(await ids(const EquipmentFilterState(locationNames: {'garage'})), {
       'bcd',

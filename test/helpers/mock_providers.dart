@@ -1,3 +1,4 @@
+import 'package:submersion/core/deco/entities/setpoint_stage.dart';
 import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
@@ -32,6 +33,7 @@ import 'package:submersion/features/dive_log/domain/entities/safety_finding.dart
 import 'package:submersion/features/equipment/domain/entities/equipment_finding.dart';
 import 'package:submersion/features/insights/domain/observations/observation_rule_id.dart';
 import 'package:submersion/features/equipment/domain/entities/gear_link.dart';
+import 'package:submersion/features/pre_dive/domain/checklist_recheck_pause.dart';
 import 'package:submersion/features/safety/domain/services/no_fly_service.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/deco/entities/cns_calculation_method.dart';
@@ -44,6 +46,7 @@ import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.d
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tissue_color_schemes.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/media/data/services/subscription_poller_scheduler.dart';
 import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
@@ -75,6 +78,8 @@ import 'package:submersion/core/services/nearby/nearby_link_manager.dart';
 import 'package:submersion/features/settings/presentation/providers/nearby_providers.dart';
 import 'package:submersion/core/constants/profile_zoom_mode.dart';
 
+import '../features/lake_map/presentation/lake_map_fixtures.dart'
+    show lakeCoverage;
 import '../support/fake_nearby_link_manager.dart';
 
 typedef Override = riverpod.Override;
@@ -159,6 +164,13 @@ class MockSettingsNotifier extends StateNotifier<AppSettings>
   @override
   Future<void> setSeascapeAppearance(SeascapeAppearance appearance) async =>
       state = state.copyWith(seascapeAppearance: appearance);
+
+  @override
+  Future<void> updateSeascapeAppearance(
+    SeascapeAppearance Function(SeascapeAppearance current) change,
+  ) async => state = state.copyWith(
+    seascapeAppearance: change(state.seascapeAppearance),
+  );
   @override
   Future<void> setSeascapeVerticalExaggerationOverride(
     String siteId,
@@ -342,6 +354,9 @@ class MockSettingsNotifier extends StateNotifier<AppSettings>
     ccrSetpointSwitchDepth: setpointSwitchDepth,
     ccrDiluentModPpO2: diluentModPpO2,
   );
+  @override
+  Future<void> setCcrAscentSetpointStages(List<SetpointStage> stages) async =>
+      state = state.copyWith(ccrAscentSetpointStages: stages);
   @override
   Future<void> setCnsWarningThreshold(int value) async =>
       state = state.copyWith(cnsWarningThreshold: value);
@@ -578,6 +593,9 @@ class MockSettingsNotifier extends StateNotifier<AppSettings>
   Future<void> setTrendGapThreshold(TrendGapThreshold value) async =>
       state = state.copyWith(trendGapThreshold: value);
   @override
+  Future<void> setChecklistRecheckPause(ChecklistRecheckPause value) async =>
+      state = state.copyWith(checklistRecheckPause: value);
+  @override
   Future<void> setEquipmentDefaultStatuses(Set<EquipmentStatus> value) async {
     if (value.isEmpty) return;
     state = state.copyWith(equipmentDefaultStatuses: value);
@@ -667,6 +685,12 @@ class MockSettingsNotifier extends StateNotifier<AppSettings>
   Future<void> setSiteMatchSensitivity(SiteMatchSensitivity value) async =>
       state = state.copyWith(siteMatchSensitivity: value);
   @override
+  Future<void> setAutoAssignSiteOnDownload(bool value) async =>
+      state = state.copyWith(autoAssignSiteOnDownload: value);
+  @override
+  Future<void> setUsePhoneLocationForSite(bool value) async =>
+      state = state.copyWith(usePhoneLocationForSite: value);
+  @override
   Future<void> setTrimTankPressureAtSurfacing(bool value) async =>
       state = state.copyWith(trimTankPressureAtSurfacing: value);
   @override
@@ -727,6 +751,9 @@ class MockSettingsNotifier extends StateNotifier<AppSettings>
   @override
   Future<void> setShowTripCountryFlags(bool value) async =>
       state = state.copyWith(showTripCountryFlags: value);
+  @override
+  Future<void> setAutoTripCover(bool value) async =>
+      state = state.copyWith(autoTripCover: value);
 
   @override
   Future<void> setShowDiveCenterCountryFlags(bool value) async =>
@@ -871,6 +898,10 @@ class MockSettingsNotifier extends StateNotifier<AppSettings>
   @override
   Future<void> setDefaultShowAscentRateLine(bool value) async =>
       state = state.copyWith(defaultShowAscentRateLine: value);
+  @override
+  Future<void> updateChartDefaults(
+    AppSettings Function(AppSettings current) change,
+  ) async => state = change(state);
   @override
   Future<void> setDefaultShowPpO2(bool value) async =>
       state = state.copyWith(defaultShowPpO2: value);
@@ -1113,6 +1144,7 @@ Future<List<Override>> getBaseOverrides({
   int accountsNeedingSignIn = 0,
   int sharedLibraryCount = 0,
   DateTime? sharedLibraryLastSync,
+  LakePackManifest? lakePack,
 }) async {
   SharedPreferences.setMockInitialValues({});
   final prefs = await SharedPreferences.getInstance();
@@ -1121,6 +1153,10 @@ Future<List<Override>> getBaseOverrides({
     // No sample logbook is reachable unless a test says so: the real manifest
     // fetch would reach the network (demo mode, issue #3708).
     demoAvailabilityProvider.overrideWith((ref) async => demoPackage),
+    // No lake is known unless a test passes its pack. Every native build
+    // offers the lake map (issue #6183), and the real coverage reads files a
+    // page would wait for, then fetches the published release.
+    lakeCoverage(lakePack),
     sharedPreferencesProvider.overrideWithValue(prefs),
     settingsProvider.overrideWith(
       (ref) =>

@@ -7,6 +7,7 @@ import 'package:submersion/core/providers/location_service_provider.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/location_service.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
+import 'package:submersion/features/dive_centers/presentation/editing/dive_center_autofill.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_card_ids.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_edit_fields.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_location_card_editor.dart'
@@ -70,6 +71,8 @@ class _DiveCenterMapCardEditorState
   @override
   void dispose() {
     _session.removeListener(_showStored);
+    // Text not read as a place goes with the card.
+    rememberHalfTypedCoordinates(_session, false);
     _latitude.dispose();
     _longitude.dispose();
     super.dispose();
@@ -111,10 +114,18 @@ class _DiveCenterMapCardEditorState
     final typed = _typed();
     if (typed.readable && typed.value == value) return false;
     if (!typed.readable && value == null) return false;
+    final latitude = value?.latitude.toStringAsFixed(6) ?? '';
+    final longitude = value?.longitude.toStringAsFixed(6) ?? '';
+    // A place with more decimals than are shown never reads back as itself.
+    // Its text is still the one here, and what is being typed over it stays.
+    if (_latitude.text == latitude && _longitude.text == longitude) {
+      return false;
+    }
     _writing = true;
-    _latitude.text = value?.latitude.toStringAsFixed(6) ?? '';
-    _longitude.text = value?.longitude.toStringAsFixed(6) ?? '';
+    _latitude.text = latitude;
+    _longitude.text = longitude;
     _writing = false;
+    rememberHalfTypedCoordinates(_session, false);
     return true;
   }
 
@@ -125,12 +136,17 @@ class _DiveCenterMapCardEditorState
     setState(() {});
   }
 
-  void _setPlace(double latitude, double longitude) {
+  /// Sets the position, noting whether it is only the address's or one the
+  /// diver gave, which a match leaves alone.
+  void _setPlace(
+    double latitude,
+    double longitude, {
+    bool fromAddress = false,
+  }) {
     if (_session.isDisposed) return;
-    _session.set(diveCenterCoordinatesField, (
-      latitude: latitude,
-      longitude: longitude,
-    ));
+    final place = (latitude: latitude, longitude: longitude);
+    rememberAddressCoordinates(_session, fromAddress ? place : null);
+    _session.set(diveCenterCoordinatesField, place);
   }
 
   /// Runs [work] as part of the sitting, so a Save asked for meanwhile
@@ -232,7 +248,7 @@ class _DiveCenterMapCardEditorState
         );
         return;
       }
-      _setPlace(result.latitude, result.longitude);
+      _setPlace(result.latitude, result.longitude, fromAddress: true);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -290,6 +306,8 @@ class _DiveCenterMapCardEditorState
             longitudeLabel: l10n.diveCenters_field_longitude,
             errorText: error,
             messages: CoordinateValidationMessages.of(context),
+            onHalfTyped: (halfTyped) =>
+                rememberHalfTypedCoordinates(_session, halfTyped),
           ),
         ),
       ],

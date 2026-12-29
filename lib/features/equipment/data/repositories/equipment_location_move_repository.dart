@@ -33,6 +33,13 @@ class EquipmentLocationMoveRepository {
   Stream<void> watchChanges() =>
       _db.tableUpdates(TableUpdateQuery.onTable(_db.equipmentLocationMoves));
 
+  /// Ticks when what [getCurrentLocationIds] reads changes: a move, or an
+  /// item's own row, whose status decides whether it is tracked by place
+  /// (issue #5838).
+  Stream<void> watchCurrentLocationChanges() => _db.tableUpdates(
+    TableUpdateQuery.onAllTables([_db.equipmentLocationMoves, _db.equipment]),
+  );
+
   /// [equipmentId]'s moves, newest first.
   Future<List<EquipmentLocationMove>> getMovesFor(String equipmentId) async {
     final rows =
@@ -48,13 +55,14 @@ class EquipmentLocationMoveRepository {
   }
 
   /// Every item with at least one move, to its current location id (null
-  /// when cleared or the place is gone). An item with no moves is absent.
+  /// when cleared or the place is gone). An item with no moves is absent,
+  /// and so is a rental (issue #5838), which is not tracked by place.
   Future<Map<String, String?>> getCurrentLocationIds() async {
     final rows = await _db
         .customSelect(
           'SELECT e.id AS equipment_id, ${currentLocationIdSql('e.id')} '
-          'AS location_id FROM equipment e WHERE EXISTS '
-          '(SELECT 1 FROM equipment_location_moves x '
+          "AS location_id FROM equipment e WHERE e.status <> '$rentalStatusName' "
+          'AND EXISTS (SELECT 1 FROM equipment_location_moves x '
           'WHERE x.equipment_id = e.id)',
           readsFrom: {_db.equipment, _db.equipmentLocationMoves},
         )
@@ -103,13 +111,34 @@ class EquipmentLocationMoveRepository {
     if (groups.isNotEmpty) SyncEventBus.notifyLocalChange();
   }
 
+  /// [ids] without the rentals among them (issue #5838): gear that is not
+  /// the diver's is not tracked by place, whichever flow asks to move it.
+  Future<List<String>> _withoutRentals(Set<String> ids) async {
+    final rentals = <String>{};
+    for (final chunk in _chunks(ids.toList())) {
+      final rows =
+          await (_db.selectOnly(_db.equipment)
+                ..addColumns([_db.equipment.id])
+                ..where(
+                  _db.equipment.id.isIn(chunk) &
+                      _db.equipment.status.equals(rentalStatusName),
+                ))
+              .get();
+      rentals.addAll(rows.map((r) => r.read(_db.equipment.id)!));
+    }
+    return [
+      for (final id in ids)
+        if (!rentals.contains(id)) id,
+    ];
+  }
+
   Future<List<EquipmentLocationMove>> _writeMoves({
     required Iterable<String> equipmentIds,
     required String? locationId,
     required DateTime movedAt,
     required String note,
   }) async {
-    final ids = equipmentIds.toSet().toList();
+    final ids = await _withoutRentals(equipmentIds.toSet());
     if (ids.isEmpty) return const [];
     final trimmedNote = note.trim();
     final now = DateTime.now().millisecondsSinceEpoch;
@@ -199,9 +228,9 @@ class EquipmentLocationMoveRepository {
   }
 
   /// Every part of [equipmentIds], transitively: assembly components and
-  /// installed children, to each part's status. Retired, sold and wanted
-  /// parts are left out (they are not with the item), though the walk goes
-  /// on through them to any live part inside; so is anything in
+  /// installed children, to each part's status. Retired, sold, wanted and
+  /// rental parts are left out (they do not move with the item), though the
+  /// walk goes on through them to any live part inside; so is anything in
   /// [equipmentIds] itself.
   Future<Map<String, EquipmentStatus>> partsOf(
     Iterable<String> equipmentIds,
@@ -229,9 +258,11 @@ class EquipmentLocationMoveRepository {
           if (!seen.add(id)) continue;
           next.add(id);
           final status = _statusOf(r.read<String>('status'));
+          // A rental part (issue #5838) is not tracked by place either.
           if (status == EquipmentStatus.retired ||
               status == EquipmentStatus.sold ||
-              status == EquipmentStatus.wanted) {
+              status == EquipmentStatus.wanted ||
+              status == EquipmentStatus.rental) {
             continue;
           }
           parts[id] = status;

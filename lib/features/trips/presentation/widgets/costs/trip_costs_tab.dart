@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_centers/presentation/price_labels.dart';
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -82,7 +83,7 @@ class TripCostsTab extends ConsumerWidget {
       for (final c in ref.watch(allDiveCentersProvider).value ?? const [])
         c.id: c.name,
     };
-    final canEdit = slots != null;
+    final canEdit = slots != null && offersLogbookChanges;
     if (failed) return _note(context, l10n.trips_costs_errorLoading);
     if (lines == null) {
       return const Center(child: CircularProgressIndicator.adaptive());
@@ -99,33 +100,39 @@ class TripCostsTab extends ConsumerWidget {
       titleOf: (cost) => tripCostTitle(l10n, cost),
     );
 
-    final actions = Padding(
-      padding: const EdgeInsets.fromLTRB(
-        Spacing.s16,
-        Spacing.s12,
-        Spacing.s16,
-        Spacing.s4,
-      ),
-      child: Wrap(
-        alignment: WrapAlignment.end,
-        spacing: Spacing.s8,
-        runSpacing: Spacing.s8,
-        children: [
-          TextButton.icon(
-            key: const Key('trip-costs-estimate'),
-            icon: const Icon(Icons.calculate_outlined),
-            label: Text(l10n.trips_costs_estimate),
-            onPressed: canEdit ? () => _estimate(context, ref, lines) : null,
-          ),
-          FilledButton.icon(
-            key: const Key('trip-costs-add'),
-            icon: const Icon(Icons.add),
-            label: Text(l10n.trips_costs_addLine),
-            onPressed: canEdit ? () => _edit(context, ref, lines, null) : null,
-          ),
-        ],
-      ),
-    );
+    final actions = !offersLogbookChanges
+        ? const SizedBox.shrink()
+        : Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Spacing.s16,
+              Spacing.s12,
+              Spacing.s16,
+              Spacing.s4,
+            ),
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              spacing: Spacing.s8,
+              runSpacing: Spacing.s8,
+              children: [
+                TextButton.icon(
+                  key: const Key('trip-costs-estimate'),
+                  icon: const Icon(Icons.calculate_outlined),
+                  label: Text(l10n.trips_costs_estimate),
+                  onPressed: canEdit
+                      ? () => _estimate(context, ref, lines)
+                      : null,
+                ),
+                FilledButton.icon(
+                  key: const Key('trip-costs-add'),
+                  icon: const Icon(Icons.add),
+                  label: Text(l10n.trips_costs_addLine),
+                  onPressed: canEdit
+                      ? () => _edit(context, ref, lines, null)
+                      : null,
+                ),
+              ],
+            ),
+          );
 
     return ListView(
       padding: const EdgeInsets.only(bottom: Spacing.s16),

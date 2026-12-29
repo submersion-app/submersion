@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_legend_provider.dart';
 import 'package:submersion/features/planner/presentation/widgets/logged/logged_dive_chart.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -28,6 +29,15 @@ void main() {
     addTearDown(sub.close);
     return c;
   }
+
+  // Issue #5504: the planner's pared-back set is never replaced by a chart
+  // preset.
+  test('planner logged chart loads no chart preset', () {
+    expect(
+      container(const AppSettings()).read(chartPresetSurfaceProvider),
+      ChartPresetSurface.none,
+    );
+  });
 
   test('planner logged chart follows the default', () {
     expect(

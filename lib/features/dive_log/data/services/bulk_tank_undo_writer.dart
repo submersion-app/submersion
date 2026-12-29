@@ -69,6 +69,7 @@ class BulkTankUndoWriter {
         links.gear(row.regulatorEquipmentId),
         decodeExtraRegulatorIds(row.extraRegulatorIds).where(links.hasGear),
       );
+      final card = links.gear(row.fillCardId);
       final slot = row.tripCylinderId;
       final slots = slot == null
           ? const <String>{}
@@ -86,6 +87,8 @@ class BulkTankUndoWriter {
                   computerId: Value(links.computer(row.computerId)),
                   sourceId: Value(links.source(row.diveId, row.sourceId)),
                   tripCylinderId: Value(validTripCylinderLink(slot, slots)),
+                  fillCardId: Value(card),
+                  fillCardFills: Value(card == null ? null : row.fillCardFills),
                 )
                 .toCompanion(false),
           );
@@ -165,6 +168,7 @@ class _LiveLinks {
         for (final t in tanks) ...[
           t.equipmentId,
           t.regulatorEquipmentId,
+          t.fillCardId,
           ...decodeExtraRegulatorIds(t.extraRegulatorIds),
         ],
       ]),

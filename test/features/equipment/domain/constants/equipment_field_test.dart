@@ -41,6 +41,43 @@ void main() {
     notes: 'Annual service due',
   );
 
+  // Issue #5838: a rental has no purchase details or service history, so
+  // values stored before it became one are not shown in the table.
+  group('a rental in the table', () {
+    final rental = testItem.copyWith(status: EquipmentStatus.rental);
+    final adapter = EquipmentFieldAdapter.instance;
+
+    test('shows no purchase date or price', () {
+      expect(adapter.extractValue(EquipmentField.purchaseDate, rental), isNull);
+      expect(
+        adapter.extractValue(EquipmentField.purchasePrice, rental),
+        isNull,
+      );
+    });
+
+    test('shows no last service date', () {
+      expect(
+        adapter.extractValue(EquipmentField.lastServiceDate, rental),
+        isNull,
+      );
+    });
+
+    test('an owned item still shows all three', () {
+      expect(
+        adapter.extractValue(EquipmentField.purchaseDate, testItem),
+        DateTime(2023, 1, 15),
+      );
+      expect(
+        adapter.extractValue(EquipmentField.purchasePrice, testItem),
+        isNotNull,
+      );
+      expect(
+        adapter.extractValue(EquipmentField.lastServiceDate, testItem),
+        DateTime(2024, 6, 1),
+      );
+    });
+  });
+
   group('EquipmentField.components', () {
     test('extracts the count from the adapter map and defaults to zero', () {
       final adapter = EquipmentFieldAdapter(componentCounts: {'equip-1': 3});

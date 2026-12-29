@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
 
 import 'package:submersion/core/constants/map_tile_config.dart';
@@ -8,6 +7,7 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_lod.dart';
 import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
+import 'package:submersion/features/dive_3d/application/terrain_drag_provider.dart';
 import 'package:submersion/features/dive_3d/domain/geometry/marker_layout.dart';
 import 'package:submersion/features/dive_3d/domain/scene_3d.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.dart';
@@ -15,9 +15,10 @@ import 'package:submersion/features/dive_3d/domain/spatial/seascape_playback_con
 import 'package:submersion/features/dive_3d/domain/spatial/site_active_path_overlay_builder.dart';
 import 'package:submersion/features/dive_3d/presentation/scene_player.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_feature_providers.dart';
-import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
-import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
-import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_scene_subject.dart';
+import 'package:submersion/features/lake_map/presentation/providers/scene_ground_choice.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_pack_pending_message.dart';
 import 'package:submersion/features/site_scape/presentation/site_lake_pane_body.dart';
 import 'package:submersion/features/site_scape/presentation/site_terrain_dock.dart';
 import 'package:submersion/features/site_scape/presentation/site_terrain_overlay_chips.dart';
@@ -49,8 +50,10 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// A site in a lake of the lake pack is drawn by the lake renderer instead
 /// (issue #5327, where the build offers the lake map): the lake's own
 /// terrain with the same paths, markers, features and appearance, and a way
-/// into the full-screen lake map. Chart mode, and a device that cannot draw
-/// the lake, keep the seascape.
+/// into the full-screen lake map. So is a site at sea, on the sea terrain
+/// of its place (issue #6236; see `siteSceneGroundProvider`). A device
+/// that cannot draw the lake renderer, a site without either terrain, and
+/// one whose terrain could not be loaded keep the seascape.
 class SiteTerrainPane extends ConsumerStatefulWidget {
   final String siteId;
 
@@ -125,6 +128,9 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
   /// scene's top-left overlays lay out around it, and stay hidden until it
   /// has been measured in its ready form.
   final ValueNotifier<SiteTerrainDockSize?> _dock = ValueNotifier(null);
+
+  /// Sends a lake's camera back to its start view.
+  final LakeHomeRequests _home = LakeHomeRequests();
   final ValueNotifier<ScenePick?> _hoverPick = ValueNotifier(null);
 
   /// Which grid the CURRENT [_hoverPick] value's row/col indices refer to
@@ -140,12 +146,6 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
   /// (which calls the picker then assigns [_hoverPick].value right after,
   /// with no await in between) publishes the pick.
   final ValueNotifier<BathymetryGrid?> _hoverPickGrid = ValueNotifier(null);
-  final Set<SceneOverlay> _visible = {
-    SceneOverlay.markers,
-    SceneOverlay.paths,
-    SceneOverlay.contours,
-    SceneOverlay.features,
-  };
   bool _chartMode = false;
 
   /// The viewport's own camera zoom is a private widget state (see
@@ -204,6 +204,7 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
     _player?.dispose();
     _scrub.dispose();
     _dock.dispose();
+    _home.dispose();
     _hoverPick.dispose();
     _hoverPickGrid.dispose();
     super.dispose();
@@ -211,44 +212,48 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
 
   @override
   Widget build(BuildContext context) {
-    LakeWater? lake;
-    if (ref.watch(lakeMapOfferedProvider) &&
-        !ref.watch(lakeRendererUnsupportedProvider)) {
-      final lakeAsync = ref.watch(siteLakeProvider(widget.siteId));
-      // Waiting for the lake before building the seascape: it would be
-      // thrown away for a site in a lake.
-      if (!lakeAsync.hasValue && !lakeAsync.hasError) {
-        return _docked(
-          const Center(child: CircularProgressIndicator()),
-          ownActions: false,
-        );
-      }
-      lake = lakeAsync.value;
-      // A lake whose terrain could not be loaded keeps the seascape.
-      if (lake != null && ref.watch(lakeTerrainUnavailableProvider(lake.id))) {
-        lake = null;
-      }
-      if (lake != null && !_chartMode) {
-        final activePathRequest = _activePathRequest;
-        return _docked(
-          SiteLakePaneBody(
-            siteId: widget.siteId,
-            water: lake,
-            visible: {..._visible},
-            scrub: _scrub,
-            dock: _dock,
-            activePathRequest: activePathRequest,
-            playbackContext: widget.playbackContext,
-            insideScrollingPage: widget.insideScrollingPage,
-            player: _player,
-            onNoPath: () => _player?.stop(),
-            chips: (hasLinkedRoute) =>
-                _overlayChips(widget.playbackContext, hasLinkedRoute),
+    // What the lake renderer draws the site on: its pack lake, or the sea
+    // terrain of its place (see [siteSceneGroundProvider]). Waited for
+    // before building the seascape, which would be thrown away for a site
+    // the lake renderer draws. Without either the site keeps the seascape.
+    final groundAsync = ref.watch(siteSceneGroundProvider(widget.siteId));
+    if (!groundAsync.hasValue) {
+      return _docked(
+        // The sea terrain waits for the site's depth grid, as the seascape
+        // does: on a first start the lake pack loads beside it, and its
+        // note shows here already (issue #6036).
+        const LakePackPendingMessage(
+          offerRetry: false,
+          child: Center(child: CircularProgressIndicator()),
+        ),
+        ownActions: false,
+      );
+    }
+    final ground = groundAsync.value;
+    if (ground != null) {
+      return _docked(
+        SiteLakePaneBody(
+          subject: LakeSiteSubject(widget.siteId, path: _activePathRequest),
+          ground: ground,
+          visible: ref.watch(
+            settingsProvider.select(
+              (s) => s.seascapeAppearance.visibleOverlays,
+            ),
           ),
-          ownActions: true,
-          lake: lake,
-        );
-      }
+          scrub: _scrub,
+          dock: _dock,
+          playbackContext: widget.playbackContext,
+          insideScrollingPage: widget.insideScrollingPage,
+          chartMode: _chartMode,
+          player: _player,
+          onNoPath: () => _player?.stop(),
+          homeRequests: _home,
+          chips: (hasLinkedRoute) =>
+              _overlayChips(widget.playbackContext, hasLinkedRoute),
+        ),
+        ownActions: true,
+        lakeRenderer: true,
+      );
     }
     final activePathRequest = _activePathRequest;
     if (activePathRequest != null) {
@@ -272,22 +277,21 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
     // inject the way back to 2D through leadingActions, and a site whose
     // seascape comes back empty would otherwise be a dead end. The pane's
     // own actions still need a scene, so they appear only when ready.
-    // In a lake the actions stay without a seascape: chart mode there may
-    // have no data, and the toggle is the way back to the lake.
-    final ownActions =
-        stateAsync.valueOrNull is SiteSeascapeReady || lake != null;
     return _docked(
       _paneBody(stateAsync, appearance, depthUnit),
-      ownActions: ownActions,
-      lake: lake,
+      ownActions: stateAsync.valueOrNull is SiteSeascapeReady,
     );
   }
 
   /// [body] with the docked control card over its top-right corner: the
   /// host's [SiteTerrainPane.leadingActions], then, with [ownActions], the
-  /// pane's appearance and chart-mode actions, and for a site in [lake] the
-  /// way into the full-screen lake map.
-  Widget _docked(Widget body, {required bool ownActions, LakeWater? lake}) {
+  /// pane's appearance and chart-mode actions, and for a site drawn by the
+  /// [lakeRenderer] the way back to the start view.
+  Widget _docked(
+    Widget body, {
+    required bool ownActions,
+    bool lakeRenderer = false,
+  }) {
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -306,16 +310,14 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
                 context,
                 siteId: widget.siteId,
                 isolatePaths: _isolatePaths,
+                lakeRenderer: lakeRenderer,
                 // The lake renderer draws true to scale unless the diver
-                // overrides it.
-                automaticExaggeration: lake != null && !_chartMode ? 1.0 : null,
+                // overrides it, a lake and the sea alike.
+                automaticExaggeration: lakeRenderer ? 1.0 : null,
               ),
-              onToggleChart: () => setState(() => _chartMode = !_chartMode),
-              onOpenLakeMap: lake == null
-                  ? null
-                  : () => context.push(
-                      '/sites/lakes/${lake.id}?site=${widget.siteId}',
-                    ),
+              onChartMode: (chart) => setState(() => _chartMode = chart),
+              // The seascape has a recentre button of its own.
+              onHome: lakeRenderer ? _home.goHome : null,
             ),
           ),
       ],
@@ -328,7 +330,13 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
     DepthUnit depthUnit,
   ) {
     return stateAsync.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      // On a first start the grid and the lake pack load side by side: the
+      // pack's note already shows here. A failed pack is reported once the
+      // grid is known to be missing, below.
+      loading: () => const LakePackPendingMessage(
+        offerRetry: false,
+        child: Center(child: CircularProgressIndicator()),
+      ),
       error: (e, _) {
         // The fallback text blames missing data; surface the real error
         // in debug builds so a provider failure is never mistaken for it.
@@ -342,8 +350,10 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
         SiteSeascapeNoCoordinates() => Center(
           child: Text(context.l10n.dive3d_seascape_noCoordinates),
         ),
-        SiteSeascapeNoData() => Center(
-          child: Text(context.l10n.dive3d_seascape_noData),
+        // No terrain here may only mean the lake pack is still on its way
+        // (issue #6036): that says so, and the lake follows when it comes.
+        SiteSeascapeNoData() => LakePackPendingMessage(
+          child: Center(child: Text(context.l10n.dive3d_seascape_noData)),
         ),
         SiteSeascapeReady(
           :final scene,
@@ -431,10 +441,11 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
                                 scene: scrubbableScene,
                                 scrubPosition: _scrub,
                                 visibleOverlays: {
-                                  ..._visible,
+                                  ...appearance.visibleOverlays,
                                   if (!_chartMode) SceneOverlay.water,
                                 },
                                 chartMode: _chartMode,
+                                drag: ref.watch(terrainDragProvider),
                                 contourLabels: contourLabels,
                                 axisFrame: axes.frame,
                                 axisLabels: axes.labels,
@@ -739,11 +750,8 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
     SeascapePlaybackContext? playbackContext,
     bool hasLinkedRoute,
   ) => SiteTerrainOverlayChips(
-    visible: _visible,
     playbackContext: playbackContext,
     hasLinkedRoute: hasLinkedRoute,
-    onChanged: (overlay, on) => setState(() {
-      on ? _visible.add(overlay) : _visible.remove(overlay);
-    }),
+    insideScrollingPage: widget.insideScrollingPage,
   );
 }

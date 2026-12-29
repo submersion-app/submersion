@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/domain/visibility/effective_visibility_scale.dart';
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -153,8 +155,8 @@ class _DiveVisibilityRowState extends ConsumerState<DiveVisibilityRow>
   }
 
   /// What the sitting holds that the input on show cannot say: the band a
-  /// distance falls in, the range a chip stands for, the range or bucket
-  /// the dive keeps, or, in Range, a measured distance. No chip can show
+  /// distance falls in, the range a band stands for, the range or bucket
+  /// the dive keeps, or, in Range, a measured distance. No band can show
   /// that last one, and it is what Save will write.
   String? _caption(
     StoredVisibility value,
@@ -204,9 +206,10 @@ class _DiveVisibilityRowState extends ConsumerState<DiveVisibilityRow>
       _bound?.resync();
     });
     final units = ref.watch(unitFormatterProvider);
-    final scales = ref.watch(
-      settingsProvider.select((s) => s.visibilityScales),
-    );
+    // For a pick, which can come after this row is gone: a window resized
+    // past the two-column breakpoint replaces it under the open sheet, and
+    // [ref] goes with it.
+    final container = ProviderScope.containerOf(context, listen: false);
     final presets = ref.watch(settingsProvider.select(diverVisibilityPresets));
     final session = widget.session;
     return ListenableBuilder(
@@ -215,33 +218,14 @@ class _DiveVisibilityRowState extends ConsumerState<DiveVisibilityRow>
       // rather than from this builder callback (issue #2367's trap).
       builder: (context, _) => Consumer(
         builder: (context, ref, _) {
-          // The trip the sitting holds lends its scale (issue #5543), else
-          // the water type the sitting holds, else its site's (issue #5212):
-          // the chips stand for bands on that scale.
-          final trip = session.valueOf(diveTripField);
-          // Until the stored trip and its parent are read, the picked trip's
-          // own scale stands in, so a chip tapped right after picking a trip
-          // already saves that trip's metres.
-          final read = trip == null
-              ? null
-              : ref.watch(tripScaleResolutionProvider(trip.id));
-          final fromTrip = (trip == null || read == null)
-              ? null
-              : read.hasValue
-              ? read.value
-              : _pickedTripScale(trip);
-          final waterType =
-              session.valueOf(diveWaterTypeField) ??
-              session.valueOf(diveSiteField)?.waterType;
-          final scale = effectiveVisibilityScale(
-            diverScales: scales,
-            waterType: waterType,
-            tripScale: fromTrip?.scale,
+          final (:scale, :fromTrip, :waterType) = _resolveScale(
+            session,
+            ref.watch,
           );
           final value = session.valueOf(diveVisibilityField);
           final range = value.range;
-          // The chip whose range the sitting holds. A range stored under
-          // another scale matches none, and shows as the caption instead.
+          // The band whose range the sitting holds. A range stored under
+          // another scale matches none, and the row shows it as it is.
           final band = range == null ? null : scale.bandMatching(range);
           return VisibilityInput(
             mode: _mode,
@@ -252,9 +236,14 @@ class _DiveVisibilityRowState extends ConsumerState<DiveVisibilityRow>
             // The binding listens to the controller itself.
             onPreciseChanged: (_) {},
             band: band,
+            // On the scale of the moment of the pick, not of this build: the
+            // trip's may have been read since.
             onBandChanged: (picked) => session.set(
               diveVisibilityField,
-              visibilityForBand(picked, scale),
+              visibilityForBand(
+                picked,
+                _resolveScale(session, container.read).scale,
+              ),
             ),
             caption: _caption(value, band, scale, units),
             scaleLine: visibilityScaleLine(
@@ -265,6 +254,44 @@ class _DiveVisibilityRowState extends ConsumerState<DiveVisibilityRow>
           );
         },
       ),
+    );
+  }
+
+  /// The scale the sitting's bands read on, and where it comes from. The
+  /// trip the sitting holds lends its scale (issue #5543), else the water
+  /// type the sitting holds, else its site's (issue #5212).
+  static ({
+    VisibilityScale scale,
+    TripScaleResolution? fromTrip,
+    WaterType? waterType,
+  })
+  _resolveScale(
+    EditSession<Dive> session,
+    T Function<T>(ProviderListenable<T> provider) read,
+  ) {
+    final trip = session.valueOf(diveTripField);
+    // Until the stored trip and its parent are read, the picked trip's own
+    // scale stands in, so a band picked right after picking a trip already
+    // saves that trip's metres.
+    final resolution = trip == null
+        ? null
+        : read(tripScaleResolutionProvider(trip.id));
+    final fromTrip = (trip == null || resolution == null)
+        ? null
+        : resolution.hasValue
+        ? resolution.value
+        : _pickedTripScale(trip);
+    final waterType =
+        session.valueOf(diveWaterTypeField) ??
+        session.valueOf(diveSiteField)?.waterType;
+    return (
+      scale: effectiveVisibilityScale(
+        diverScales: read(settingsProvider.select((s) => s.visibilityScales)),
+        waterType: waterType,
+        tripScale: fromTrip?.scale,
+      ),
+      fromTrip: fromTrip,
+      waterType: waterType,
     );
   }
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_scrubber_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/master_detail/master_detail_scaffold.dart';
@@ -21,6 +22,7 @@ class DiveListAddFab extends ConsumerWidget implements MasterDetailCreateFab {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (!offersLogbookChanges) return const SizedBox.shrink();
     final hidden = ref.watch(diveListScrubbingProvider);
     return AnimatedScale(
       key: scaleKey,

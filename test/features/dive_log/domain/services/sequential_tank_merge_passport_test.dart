@@ -37,6 +37,37 @@ void main() {
     expect(merged.tanks.single.passportId, 'p-1');
   });
 
+  test('one cylinder across two halves is one fill (#6093)', () {
+    DiveTank cylinder(
+      String tankId,
+      double start, {
+      String? card,
+      int? fills,
+    }) => DiveTank(
+      id: tankId,
+      gasMix: const GasMix(o2: 32),
+      startPressure: start,
+      endPressure: start - 60,
+      fillCardId: card,
+      fillCardFills: fills,
+    );
+    DiveTank merged(DiveTank a, DiveTank b) => mergeSequentialTanks([
+      half('d1', a, DateTime.utc(2026, 1, 1, 10)),
+      half('d2', b, DateTime.utc(2026, 1, 1, 11)),
+    ], idGenerator: id).tanks.single;
+
+    final both = merged(
+      cylinder('a', 200, card: 'c1', fills: 1),
+      cylinder('b', 140, card: 'c1', fills: 1),
+    );
+    expect((both.fillCardId, both.fillCardFills), ('c1', 1));
+    final later = merged(
+      cylinder('a', 200),
+      cylinder('b', 140, card: 'c2', fills: 2),
+    );
+    expect((later.fillCardId, later.fillCardFills), ('c2', 2));
+  });
+
   test('a twin set keeps the twin cylinder of the passport it keeps '
       '(#4242)', () {
     DiveTank twin(

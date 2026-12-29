@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/presentation/widgets/chart_zoom_controls.dart';
+import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_gate.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_legend_provider.dart';
 import 'package:submersion/features/dive_log/presentation/utils/cylinder_namer.dart';
@@ -414,6 +415,8 @@ class _MoreOptionsButton extends ConsumerWidget {
     // The dialog builds above any ProviderScope around this chart; it acts
     // on the same legend the chart shows, scoped or not.
     final container = ProviderScope.containerOf(context, listen: false);
+    // Read here: the dialog builds outside this chart's subtree.
+    final picksPresets = ChartPresetGate.isAbove(context);
 
     showDialog<void>(
       context: context,
@@ -434,6 +437,7 @@ class _MoreOptionsButton extends ConsumerWidget {
           cylinderNamer: cylinderNamer,
           anchorOffset: buttonOffset,
           anchorSize: buttonSize,
+          showPresetRow: picksPresets,
         ),
       ),
     );

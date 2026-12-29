@@ -1,7 +1,7 @@
 # Terms of Use
 
 **App:** Submersion
-**Last Updated:** 2026-07-11
+**Last Updated:** 2026-12-22
 
 ## Acceptance of Terms
 
@@ -11,7 +11,7 @@ By downloading, installing, or using Submersion (the "App"), you agree to these 
 
 Submersion is a local-first dive logging application for scuba divers. It allows you to record dives, manage dive sites and gear, download data from dive computers, view statistics and dive profiles, and optionally link photos and back up your data using third-party services you choose to connect.
 
-Submersion does not operate any remote servers and does not require you to create an account. All of your data is stored locally on your device. See our [Privacy Policy](PRIVACY.md) for details on how your data is handled.
+Submersion does not require you to create an account. Your dive log is stored locally on your device and is never sent to a server operated by Submersion. The only online service Submersion operates publishes the problem reports you choose to send, in versions of the App that offer that form. See our [Privacy Policy](PRIVACY.md) for details on how your data is handled.
 
 ## License and Open Source
 

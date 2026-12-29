@@ -114,6 +114,39 @@ void main() {
       ),
     );
 
+    testWidgets('the picker lists the tanks in gas order and still opens on '
+        'the first offered (issue #5806)', (tester) async {
+      await tester.pumpWidget(
+        testApp(
+          locale: const Locale('en'),
+          overrides: [
+            settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
+          ],
+          child: SegmentEditor(
+            descentRate: 18,
+            ascentRate: 9,
+            availableTanks: const [
+              DiveTank(id: 'rich', name: 'Rich', gasMix: GasMix(o2: 50)),
+              DiveTank(
+                id: 'lean',
+                name: 'Lean',
+                gasMix: GasMix(o2: 18, he: 45),
+                order: 1,
+              ),
+            ],
+            onSave: (_) {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final picker = tester.widget<DropdownButton<String>>(
+        find.byType(DropdownButton<String>),
+      );
+      expect(picker.items!.map((i) => i.value), ['lean', 'rich']);
+      expect(picker.value, 'rich');
+    });
+
     testWidgets('a locked tank is shown by name with no picker, and the '
         'segment saves on it', (tester) async {
       PlanSegment? saved;

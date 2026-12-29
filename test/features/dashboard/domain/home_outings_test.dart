@@ -27,21 +27,6 @@ OutingDive _dive(
   siteLongitude: at?.$2,
 );
 
-CoverCandidate _media(
-  String id, {
-  bool video = false,
-  bool favorite = false,
-  bool tagged = false,
-  DateTime? at,
-}) => CoverCandidate(
-  mediaId: id,
-  diveId: 'd',
-  isVideo: video,
-  isFavorite: favorite,
-  hasSpeciesTag: tagged,
-  takenAt: at,
-);
-
 void main() {
   group('groupOutings', () {
     test('trip dives form one outing named after the trip', () {
@@ -224,75 +209,9 @@ void main() {
     });
   });
 
-  group('chooseOutingCover', () {
-    test('a favourite beats a species tag, which beats the earliest', () {
-      final early = DateTime(2026, 5, 3);
-      final late = DateTime(2026, 5, 6);
-      expect(
-        chooseOutingCover([
-          _media('plain', at: early),
-          _media('tagged', tagged: true, at: late),
-          _media('fav', favorite: true, at: late),
-        ]),
-        'fav',
-      );
-      expect(
-        chooseOutingCover([
-          _media('plain', at: early),
-          _media('tagged', tagged: true, at: late),
-        ]),
-        'tagged',
-      );
-      expect(
-        chooseOutingCover([
-          _media('late', at: late),
-          _media('early', at: early),
-        ]),
-        'early',
-      );
-    });
-
-    test('a photo comes before a video in the same tier', () {
-      expect(
-        chooseOutingCover([
-          _media('clip', video: true, at: DateTime(2026, 5, 1)),
-          _media('photo', at: DateTime(2026, 5, 2)),
-        ]),
-        'photo',
-      );
-    });
-
-    test('an outing with only videos picks the earliest video', () {
-      expect(
-        chooseOutingCover([
-          _media('v2', video: true, at: DateTime(2026, 5, 2)),
-          _media('v1', video: true, at: DateTime(2026, 5, 1)),
-        ]),
-        'v1',
-      );
-    });
-
-    test('a missing time sorts last', () {
-      expect(
-        chooseOutingCover([
-          _media('undated'),
-          _media('dated', at: DateTime(2026, 5, 2)),
-        ]),
-        'dated',
-      );
-    });
-
-    test('no candidates give no cover', () {
-      expect(chooseOutingCover(const []), isNull);
-    });
-  });
-
   test('the inputs copy with changes', () {
     final dive = _dive('a', 5, 3, site: 'Pier');
     expect(dive.copyWith(siteName: 'Reef').siteName, 'Reef');
     expect(dive.copyWith(siteName: 'Reef').id, 'a');
-    final media = _media('m');
-    expect(media.copyWith(isFavorite: true).isFavorite, isTrue);
-    expect(media.copyWith(isFavorite: true).mediaId, 'm');
   });
 }

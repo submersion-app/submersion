@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/query/presentation/widgets/entity_search_action.dart';
 import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:submersion/features/certifications/domain/constants/certification_field.dart';
@@ -47,22 +48,24 @@ class _CertificationListPageState extends ConsumerState<CertificationListPage>
   @override
   Widget build(BuildContext context) {
     ref.watch(certificationCatalogSyncProvider);
-    final fab = FloatingActionButton.extended(
-      onPressed: () {
-        final isDesktop = ResponsiveBreakpoints.isMasterDetail(context);
-        final viewMode = ref.read(certificationListViewModeProvider);
-        if (isDesktop && viewMode != ListViewMode.table) {
-          final state = GoRouterState.of(context);
-          final currentPath = state.uri.path;
-          context.go('$currentPath?mode=new');
-        } else {
-          openNewCertification(context);
-        }
-      },
-      tooltip: context.l10n.certifications_list_tooltip_addCertification,
-      icon: const Icon(Icons.add_card),
-      label: Text(context.l10n.certifications_list_fab_addCertification),
-    );
+    final fab = !offersLogbookChanges
+        ? null
+        : FloatingActionButton.extended(
+            onPressed: () {
+              final isDesktop = ResponsiveBreakpoints.isMasterDetail(context);
+              final viewMode = ref.read(certificationListViewModeProvider);
+              if (isDesktop && viewMode != ListViewMode.table) {
+                final state = GoRouterState.of(context);
+                final currentPath = state.uri.path;
+                context.go('$currentPath?mode=new');
+              } else {
+                openNewCertification(context);
+              }
+            },
+            tooltip: context.l10n.certifications_list_tooltip_addCertification,
+            icon: const Icon(Icons.add_card),
+            label: Text(context.l10n.certifications_list_fab_addCertification),
+          );
 
     resetTableSelectionOffTable(certificationListViewModeProvider);
 

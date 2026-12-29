@@ -6,6 +6,7 @@ import 'package:submersion/features/trips/presentation/editing/trip_edit_fields.
 import 'package:submersion/features/trips/presentation/editing/trip_header_card_editor.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_overview_card_editors.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_vessel_sitting.dart';
+import 'package:submersion/features/trips/presentation/widgets/courses/trip_courses_editor.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_card.dart';
 
@@ -40,6 +41,13 @@ final Map<TripCardId, EditCard<Trip>> tripEditCards = {
     isValid: (session) => tripVesselValid(tripVesselState, session),
     editorBuilder: (context, session) => TripVesselCardEditor(session: session),
   ),
+  TripCardId.courses: EditCard<Trip>(
+    id: TripCardId.courses.name,
+    title: (context) => TripCardId.courses.localizedDisplayName(context.l10n),
+    // Rows of its own: the card and the page's strip ask the sitting.
+    isEmpty: (_) => false,
+    editorBuilder: (context, session) => TripCoursesEditor(session: session),
+  ),
   TripCardId.notes: EditCard<Trip>(
     id: TripCardId.notes.name,
     title: (context) => TripCardId.notes.localizedDisplayName(context.l10n),
@@ -63,4 +71,8 @@ final Map<TripCardId, EditCard<Trip>> tripEditCards = {
 ///
 /// The Plan card is on the prepare page; from the trip's first day it is
 /// offered here, the story having no place of its own for it.
-const List<TripCardId> tripOptionalCards = [TripCardId.plan, TripCardId.notes];
+const List<TripCardId> tripOptionalCards = [
+  TripCardId.plan,
+  TripCardId.courses,
+  TripCardId.notes,
+];

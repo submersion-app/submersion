@@ -97,18 +97,6 @@ class SuggestionService {
     return suggestion;
   }
 
-  /// Drops an outgoing suggestion. One already uploaded is deleted from
-  /// the folder too when the storage allows.
-  Future<void> withdraw(String suggestionId) async {
-    final s = await _store.getSuggestion(suggestionId);
-    if (s == null) return;
-    if (s.status == SharedSiteSuggestion.uploaded) {
-      await _finish(s, SharedSiteSuggestion.withdrawn);
-      return;
-    }
-    await _store.deleteSuggestion(suggestionId);
-  }
-
   /// Owner: applies the fields as the owner's own edit (signed by the
   /// owner, the only key here), dirties the site, then removes the
   /// suggestion here and in the folder. A suggestion whose site is gone is

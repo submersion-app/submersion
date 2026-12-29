@@ -13,13 +13,17 @@ import 'package:submersion/features/settings/presentation/providers/media_badge_
 import 'package:submersion/features/settings/presentation/providers/media_cache_settings_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/network_proxy_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/site_scape/presentation/overlay_bar_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/viewer_fullscreen_mode_provider.dart';
 import 'package:submersion/shared/services/incoming_share.dart';
 import 'package:submersion/shared/services/navigation_ready_gate.dart';
+import 'package:submersion/features/species_id/data/services/original_scan_record.dart';
 import 'package:submersion/features/species_id/presentation/providers/box_limit_provider.dart';
 import 'package:submersion/features/species_id/presentation/providers/label_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/original_scan_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_download_prompt_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
+import 'package:submersion/features/media/presentation/providers/video_quality_settings_providers.dart';
 import 'package:submersion/features/media/presentation/providers/overlay_export_choices_provider.dart';
 
 /// The provider overrides the app's root [ProviderScope] installs.
@@ -64,6 +68,7 @@ List<dynamic> rootProviderOverrides({
       (ref) => MediaProvenanceBadgesNotifier(prefs),
     ),
     mediaTagBadgesProvider.overrideWith((ref) => MediaTagBadgesNotifier(prefs)),
+    overlayBarOpenProvider.overrideWith((ref) => OverlayBarOpenNotifier(prefs)),
     identifyFishOnOpenProvider.overrideWith(
       (ref) => IdentifyFishOnOpenNotifier(prefs),
     ),
@@ -75,6 +80,9 @@ List<dynamic> rootProviderOverrides({
     // The diver's synced level (issue #5844), not a per-device pref.
     namingLevelNotifierProvider.overrideWith(syncedNamingLevel),
     boxLimitNotifierProvider.overrideWith((ref) => BoxLimitNotifier(prefs)),
+    playOriginalsProvider.overrideWith((ref) => PlayOriginalsNotifier(prefs)),
+    scanAtOriginalProvider.overrideWith((ref) => ScanAtOriginalNotifier(prefs)),
+    originalScanRecordProvider.overrideWith((ref) => OriginalScanRecord(prefs)),
     labelModeNotifierProvider.overrideWith((ref) => LabelModeNotifier(prefs)),
     overlayExportChoicesProvider.overrideWith(
       (ref) => OverlayExportChoicesNotifier(prefs),

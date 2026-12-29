@@ -64,6 +64,7 @@ extension EquipmentTypeDisplay on EquipmentType {
     EquipmentType.bag => l10n.enum_equipmentType_bag,
     EquipmentType.o2Cell => l10n.enum_equipmentType_o2Cell,
     EquipmentType.battery => l10n.enum_equipmentType_battery,
+    EquipmentType.fillCard => l10n.enum_equipmentType_fillCard,
     EquipmentType.other => l10n.enum_equipmentType_other,
   };
 }
@@ -95,6 +96,7 @@ extension EquipmentStatusDisplay on EquipmentStatus {
   String localizedName(AppLocalizations l10n) => switch (this) {
     EquipmentStatus.active => l10n.enum_equipmentStatus_active,
     EquipmentStatus.spare => l10n.enum_equipmentStatus_spare,
+    EquipmentStatus.rental => l10n.enum_equipmentStatus_rental,
     EquipmentStatus.needsService => l10n.enum_equipmentStatus_needsService,
     EquipmentStatus.inService => l10n.enum_equipmentStatus_inService,
     EquipmentStatus.retired => l10n.enum_equipmentStatus_retired,

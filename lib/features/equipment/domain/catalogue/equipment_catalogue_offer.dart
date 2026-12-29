@@ -1,5 +1,6 @@
 import 'package:collection/collection.dart';
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/domain/catalogue_seen.dart';
 import 'package:submersion/features/equipment/domain/catalogue/catalogue_name_match.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
@@ -9,6 +10,7 @@ import 'package:submersion/features/equipment/domain/constants/equipment_attribu
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_catalogue_answers.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/domain/services/first_stage_specs.dart';
 
 /// What part of an item a catalogue offer row would set.
 enum CatalogueOfferFieldKind { brand, model, attribute }
@@ -50,6 +52,20 @@ class CatalogueOfferRow {
   /// Whether the row is a catalogue update to a value the diver holds.
   bool get isUpdate => previousValue != null;
 
+  /// Whether applying the row corrects the diver's own spelling of a brand
+  /// or model (issue #5770).
+  bool get isCorrection =>
+      startTicked &&
+      !isUpdate &&
+      kind != CatalogueOfferFieldKind.attribute &&
+      itemValue != null;
+
+  /// Whether leaving this row unticked is an answer to remember: the record
+  /// would fill a field the diver has empty or only estimated. A brand or
+  /// model of their own that they keep is not one, so the record's is
+  /// offered again if they ever clear it (issue #5770).
+  bool get isDeclinable => startTicked && !isUpdate && !isCorrection;
+
   /// The attribute key, for an attribute row.
   String? get attributeKey =>
       kind == CatalogueOfferFieldKind.attribute ? fieldName : null;
@@ -73,6 +89,7 @@ class CatalogueOffer {
     required this.addsLink,
     required this.rows,
     this.catalogueDate,
+    this.leftOut = const {},
   });
 
   final EquipmentCatalogueRecord record;
@@ -83,6 +100,10 @@ class CatalogueOffer {
   final DateTime? catalogueDate;
   final bool addsLink;
   final List<CatalogueOfferRow> rows;
+
+  /// The attributes the offer says nothing about, so the diver has not seen
+  /// what the record states for them ([gearAnswersSeeing]).
+  final Set<String> leftOut;
 
   int get tickedByDefault => rows.where((r) => r.startTicked).length;
 
@@ -145,12 +166,19 @@ Object? _valueOf(EquipmentAttribute attr) =>
 /// With [namesTicked], the diver chose [record] by name (picked in the
 /// catalogue browser, issue #5301): its brand and model rows are offered
 /// even when declined before, and start ticked even over a name the diver
-/// holds, which the review still lets them keep.
+/// holds, which the review still lets them keep. A name in [misspelled]
+/// (`brand`, `model`), found to be a typo of the record's, starts ticked
+/// too (issue #5770).
+///
+/// The attributes in [leaveOut] are not offered
+/// ([CatalogueOffer.leftOut]).
 CatalogueOffer offerFor(
   EquipmentItem working,
   EquipmentCatalogueRecord record, {
   DateTime? catalogueDate,
   bool namesTicked = false,
+  Set<String> misspelled = const {},
+  Set<String> leaveOut = const {},
 }) {
   final declined =
       working.catalogueAnswers.declined[record.id] ?? const <String>{};
@@ -196,10 +224,10 @@ CatalogueOffer offerFor(
           name,
           mine,
           theirs,
-          namesTicked || mine == null,
+          namesTicked || mine == null || misspelled.contains(name),
           namesTicked ? null : was(name, mine, theirs),
         ),
-    for (final key in record.attributes.keys)
+    for (final key in record.attributes.keys.whereNot(leaveOut.contains))
       if (record.attributeFor(key) case final attr?)
         if ((_attributeValue(working, key), _valueOf(attr))
             case (final mine, final theirs?)
@@ -222,6 +250,46 @@ CatalogueOffer offerFor(
       (key) => _attributeValue(working, key),
     ),
     catalogueDate: catalogueDate,
+    leftOut: leaveOut,
+  );
+}
+
+/// The first stage a review of [record] reads and writes, for an item
+/// assembled from [firstStages]: the only one, and only for a regulator's
+/// record (issue #5807).
+EquipmentItem? firstStageFor(
+  EquipmentCatalogueRecord record,
+  List<EquipmentItem> firstStages,
+) => record.type == EquipmentType.regulator && firstStages.length == 1
+    ? firstStages.single
+    : null;
+
+/// [offerFor] for an item assembled from [firstStages] (issue #5807).
+///
+/// With one, its connection, ports and ratings are what the record is
+/// compared with, in place of any the set stores itself. With several they
+/// are not offered: the record does not say which first stage it describes.
+/// Without one, and for a record that is no regulator, it is the item's own
+/// offer.
+CatalogueOffer offerForGear(
+  EquipmentItem working,
+  EquipmentCatalogueRecord record, {
+  List<EquipmentItem> firstStages = const [],
+  DateTime? catalogueDate,
+  bool namesTicked = false,
+  Set<String> misspelled = const {},
+}) {
+  final stage = firstStageFor(record, firstStages);
+  return offerFor(
+    stage == null ? working : withFirstStageSpecsOf(working, stage),
+    record,
+    catalogueDate: catalogueDate,
+    namesTicked: namesTicked,
+    misspelled: misspelled,
+    leaveOut: {
+      if (record.type == EquipmentType.regulator && firstStages.length > 1)
+        ...kFirstStageSpecKeys,
+    },
   );
 }
 
@@ -290,8 +358,9 @@ CatalogueOfferRow _row(
 /// once they answered its review: every field the record states, in the
 /// form the offer compares, dated by the catalogue the offer was read from.
 ///
-/// The fields in [unsettled] keep what was remembered of them, so an update
-/// the diver has not answered stays offered. Linking starts afresh, and
+/// The fields in [unsettled], and those the offer left out
+/// ([CatalogueOffer.leftOut]), keep what was remembered of them, so an
+/// update the diver has not answered stays offered. Linking starts afresh, and
 /// what was remembered of any other record is dropped. Nothing is written
 /// when the offer's catalogue is undated or older than the one the diver
 /// last saw the record in.
@@ -306,9 +375,10 @@ EquipmentCatalogueAnswers gearAnswersSeeing(
   if (date == null || !catalogueMayUse(date, base.seen[record.id])) {
     return base;
   }
+  final unanswered = {...unsettled, ...offer.leftOut};
   return base.withSeen(record.id, date, {
     for (final MapEntry(:key, :value) in catalogueSeenValues(record).entries)
-      if (offer.addsLink || !unsettled.contains(key)) key: value,
+      if (offer.addsLink || !unanswered.contains(key)) key: value,
   });
 }
 
@@ -329,8 +399,8 @@ bool showOfferLine(EquipmentItem working, CatalogueOffer offer) {
 
 /// The link [working] keeps at Save: dropped when its record is in
 /// [catalogue] and the item's brand and model no longer name it
-/// ([catalogueNamesRecord]: exactly, or with extra words, so a link made
-/// from a near miss stays, issue #5196). A record this copy of the
+/// ([catalogueNamesRecord]: exactly, with extra words or through a typo, so
+/// a link made from a near miss stays, issues #5196 and #5770). A record this copy of the
 /// catalogue lacks keeps its link: another device may know it.
 String? catalogueIdAfterRename(
   EquipmentItem working,

@@ -41,6 +41,7 @@ class SeenSpeciesRepository {
           '''
       SELECT sp.id, sp.common_name, sp.scientific_name, sp.category,
              sp.taxonomy_class, sp.description, sp.photo_path, sp.is_built_in,
+             sp.is_group,
              COUNT(DISTINCT s.dive_id) AS total_sightings,
              COUNT(DISTINCT d.id) AS dive_count,
              COUNT(DISTINCT d.site_id) AS site_count,
@@ -133,6 +134,7 @@ class SeenSpeciesRepository {
       description: row.read<String?>('description'),
       photoPath: row.read<String?>('photo_path'),
       isBuiltIn: row.read<bool>('is_built_in'),
+      isGroup: row.read<bool>('is_group'),
     );
   }
 }

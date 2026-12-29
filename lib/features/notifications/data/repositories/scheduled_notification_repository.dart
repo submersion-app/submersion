@@ -47,7 +47,9 @@ class ScheduledNotificationRepository {
         ..where((t) => t.reminderDaysBefore.equals(reminderDaysBefore))
         ..where(
           (t) => t.scheduledDate.equals(scheduledDate.millisecondsSinceEpoch),
-        );
+        )
+        // The background refresh and the open app can both have recorded it.
+        ..limit(1);
       if (scheduleId != null) {
         query.where((t) => t.scheduleId.equals(scheduleId));
       }

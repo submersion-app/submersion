@@ -92,7 +92,8 @@ const double _dialogWidth = 560;
 
 /// The Export with overlays sheet's content (issue #5143): a preview with
 /// the layers drawn as the export draws them, the layer switches (off, with
-/// the reason, where no selected item has the layer), the overlay size, a
+/// the reason, where no selected item has the layer; diver names off until
+/// turned on, issue #5887), the overlay size, a
 /// video's resolution, and Save and Share.
 class OverlayExportSheet extends ConsumerStatefulWidget {
   const OverlayExportSheet({
@@ -209,7 +210,10 @@ class _OverlayExportSheetState extends ConsumerState<OverlayExportSheet> {
     required bool withFace,
   }) async {
     try {
-      return await read(ref, item, l10n, withFace: withFace);
+      final sources = await read(ref, item, l10n, withFace: withFace);
+      // Only the previewed item draws its divers here; the rest need only
+      // their count, not every sample of every named track.
+      return withFace ? sources : sources.withoutDiverPaths();
     } on Object catch (e, stackTrace) {
       if (mounted) {
         _log.warning(
@@ -222,6 +226,7 @@ class _OverlayExportSheetState extends ConsumerState<OverlayExportSheet> {
         units: AppSettings(),
         diveReason: LayerUnavailable.noDive,
         speciesReason: LayerUnavailable.notAnalysed,
+        diverReason: LayerUnavailable.noNamedDivers,
       );
     }
   }
@@ -278,6 +283,19 @@ class _OverlayExportSheetState extends ConsumerState<OverlayExportSheet> {
     final anyVideo = exportable.any((i) => i.isVideo);
     final diveReason = _reason((s) => s.diveReason);
     final speciesReason = _reason((s) => s.speciesReason);
+    final diverReason = _reason((s) => s.diverReason);
+    final namedDivers = _loaded
+        ? exportable.fold(0, (n, i) => n + _sources[i.id]!.namedDiverCount)
+        : 0;
+    // A remembered opt-in to diver names applies to an export, but its
+    // switch cannot be turned off until every item is read: Save and Share
+    // wait for it, so no name is burned in before the diver can say no.
+    final holdForDivers =
+        !_loaded &&
+        choices.divers &&
+        marineLifeLabelsShown &&
+        diverDetectionEnabled;
+    final canExport = !_exporting && !holdForDivers;
     final previewSources = preview == null ? null : _sources[preview.id];
     final scannedMs = previewSources?.scannedMs;
     final videoMs = previewSources?.videoMs;
@@ -381,6 +399,17 @@ class _OverlayExportSheetState extends ConsumerState<OverlayExportSheet> {
                       : null,
                   onChanged: (v) => _set(choices.copyWith(species: v)),
                 ),
+              if (marineLifeLabelsShown && diverDetectionEnabled)
+                _LayerSwitch(
+                  title: l10n.media_overlayExport_layerDivers,
+                  value: choices.divers,
+                  reason: diverReason,
+                  enabled: _loaded,
+                  note: namedDivers > 0
+                      ? l10n.media_overlayExport_namedDivers(namedDivers)
+                      : null,
+                  onChanged: (v) => _set(choices.copyWith(divers: v)),
+                ),
               const SizedBox(height: Spacing.s12),
               Text(
                 l10n.media_overlayExport_size,
@@ -438,10 +467,15 @@ class _OverlayExportSheetState extends ConsumerState<OverlayExportSheet> {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   OutlinedButton.icon(
-                    onPressed: _exporting
+                    onPressed: !canExport
                         ? null
                         : () => _export(
-                            _effective(choices, diveReason, speciesReason),
+                            _effective(
+                              choices,
+                              diveReason,
+                              speciesReason,
+                              diverReason,
+                            ),
                             OverlayExportDestination.save,
                           ),
                     icon: const Icon(Icons.download_outlined),
@@ -452,10 +486,15 @@ class _OverlayExportSheetState extends ConsumerState<OverlayExportSheet> {
                   if (canShareFiles) ...[
                     const SizedBox(width: Spacing.s8),
                     FilledButton.icon(
-                      onPressed: _exporting
+                      onPressed: !canExport
                           ? null
                           : () => _export(
-                              _effective(choices, diveReason, speciesReason),
+                              _effective(
+                                choices,
+                                diveReason,
+                                speciesReason,
+                                diverReason,
+                              ),
                               OverlayExportDestination.share,
                             ),
                       icon: const Icon(Icons.share_outlined),
@@ -477,10 +516,16 @@ class _OverlayExportSheetState extends ConsumerState<OverlayExportSheet> {
     OverlayExportChoices choices,
     LayerUnavailable? diveReason,
     LayerUnavailable? speciesReason,
+    LayerUnavailable? diverReason,
   ) => choices.copyWith(
     face: choices.face && diveReason == null,
     profile: choices.profile && diveReason == null,
     species: choices.species && speciesReason == null && marineLifeLabelsShown,
+    divers:
+        choices.divers &&
+        diverReason == null &&
+        marineLifeLabelsShown &&
+        diverDetectionEnabled,
   );
 }
 
@@ -527,6 +572,8 @@ String _reasonText(AppLocalizations l10n, LayerUnavailable reason) =>
       LayerUnavailable.notAnalysed =>
         l10n.media_overlayExport_reasonNotAnalysed,
       LayerUnavailable.noNames => l10n.media_overlayExport_reasonNoNames,
+      LayerUnavailable.noNamedDivers =>
+        l10n.media_overlayExport_reasonNoNamedDivers,
     };
 
 /// [ms] as m:ss, or h:mm:ss from an hour.

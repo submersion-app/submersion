@@ -350,10 +350,8 @@ class _PhotoItemState extends ConsumerState<_PhotoItem> {
     return Stack(
       fit: StackFit.expand,
       children: [
-        MediaItemView(
+        MediaViewerPhoto(
           item: drawn,
-          fit: BoxFit.contain,
-          showAccessActions: true,
           onImageSize: (size) => people.onImageSize(item.id, size),
         ),
         // An Immich photo sharpens to its original as the diver zooms in.

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/own_cylinder_picker_sheet.dart';
 import 'package:submersion/features/equipment/domain/services/tank_cylinder_matching.dart';
@@ -39,6 +40,7 @@ class TankGearMenu extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (!offersLogbookChanges) return const SizedBox.shrink();
     final l10n = context.l10n;
     final linked = tank.equipmentId != null;
     return PopupMenuButton<_TankGearAction>(

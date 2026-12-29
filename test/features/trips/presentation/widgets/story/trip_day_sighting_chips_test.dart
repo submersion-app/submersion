@@ -52,4 +52,46 @@ void main() {
     // Atlantischer Ammenhai sorts first, but its dive comes second.
     expect(left('Weißer Hai'), lessThan(left('Atlantischer Ammenhai')));
   });
+
+  testWidgets("the day's groups follow every species (issue #5692)", (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1600, 400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Sighting group(String dive) => Sighting(
+      id: '$dive-turtle',
+      diveId: dive,
+      speciesId: 'turtle',
+      speciesName: 'Turtle',
+      speciesCategory: SpeciesCategory.turtle,
+      isGroup: true,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: TripDaySightingChips(
+            day: TripStoryDay(
+              date: DateTime(2026, 3, 8),
+              dayNumber: 2,
+              kind: TripStoryDayKind.past,
+              sightings: [
+                group('d1'),
+                shark('d2', 'own', 'Zebra Shark'),
+                group('d2'),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    double left(String text) => tester.getTopLeft(find.textContaining(text)).dx;
+    expect(find.byType(Chip), findsNWidgets(2));
+    expect(left('Zebra Shark'), lessThan(left('Turtle')));
+  });
 }

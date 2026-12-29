@@ -27,6 +27,10 @@ class TripPickerSheet extends ConsumerStatefulWidget {
   /// would change nothing.
   final Set<String> packedTripIds;
 
+  /// What marks the trips of [packedTripIds] when it is not gear being
+  /// packed; "Already packed" when null.
+  final String? packedLabel;
+
   /// Offers only trips with dates: a dive is never put on a trip not dated
   /// yet (issue #5287). Gear can be packed for one, so it is off by default.
   final bool datedOnly;
@@ -39,6 +43,7 @@ class TripPickerSheet extends ConsumerStatefulWidget {
     required this.onCreateNewTrip,
     this.diveDate,
     this.packedTripIds = const {},
+    this.packedLabel,
     this.datedOnly = false,
   });
 
@@ -195,6 +200,7 @@ class _TripPickerSheetState extends ConsumerState<TripPickerSheet> {
           trip: trip,
           selected: widget.selectedTrip?.id == trip.id,
           packed: widget.packedTripIds.contains(trip.id),
+          packedLabel: widget.packedLabel,
           onTap: () => widget.onTripSelected(trip),
         ),
         _HeadingRow(:final text) => _SectionHeading(text),
@@ -251,12 +257,14 @@ class _TripTile extends ConsumerWidget {
     required this.trip,
     required this.selected,
     required this.packed,
+    required this.packedLabel,
     required this.onTap,
   });
 
   final Trip trip;
   final bool selected;
   final bool packed;
+  final String? packedLabel;
   final VoidCallback onTap;
 
   @override
@@ -271,12 +279,9 @@ class _TripTile extends ConsumerWidget {
 
     // An undated trip has no strings of its own: its name, Dates not set,
     // and Already packed when it is, with selected told by the node.
-    final tripLabel = !trip.hasDates
-        ? [
-            trip.name,
-            dates,
-            if (packed) l10n.trips_picker_alreadyPacked,
-          ].join(', ')
+    final mark = packedLabel ?? l10n.trips_picker_alreadyPacked;
+    final tripLabel = !trip.hasDates || (packed && packedLabel != null)
+        ? [trip.name, dates, if (packed) mark].join(', ')
         : packed
         ? l10n.trips_picker_tileSemanticsPacked(trip.name, start, end)
         : selected
@@ -303,14 +308,14 @@ class _TripTile extends ConsumerWidget {
             ? Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
-                children: [Text(dates), Text(l10n.trips_picker_alreadyPacked)],
+                children: [Text(dates), Text(mark)],
               )
             : Text(dates),
         isThreeLine: packed,
         // A disabled tile greys itself from the theme and ignores taps.
         enabled: !packed,
         trailing: packed
-            ? const Icon(Icons.luggage_outlined)
+            ? Icon(packedLabel == null ? Icons.luggage_outlined : Icons.check)
             : selected
             ? Icon(Icons.check_circle, color: colorScheme.primary)
             : null,

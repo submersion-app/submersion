@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/equipment/presentation/pages/equipment_edit_routes.dart';
 import 'package:submersion/core/query/domain/query_subject.dart';
 import 'package:submersion/features/query/presentation/widgets/entity_search_action.dart';
@@ -110,11 +111,13 @@ class _EquipmentListPageState extends ConsumerState<EquipmentListPage>
     // for the Equipment tab (equipment items only, not equipment sets).
     final viewMode = ref.watch(equipmentListViewModeProvider);
     if (viewMode == ListViewMode.table) {
-      final fab = FloatingActionButton.extended(
-        onPressed: () => openNewGearItem(context),
-        icon: const Icon(Icons.add),
-        label: Text(context.l10n.equipment_fab_addEquipment),
-      );
+      final fab = !offersLogbookChanges
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: () => openNewGearItem(context),
+              icon: const Icon(Icons.add),
+              label: Text(context.l10n.equipment_fab_addEquipment),
+            );
 
       return FocusTraversalGroup(
         child: TableModeLayout(
@@ -264,7 +267,9 @@ class _EquipmentListPageState extends ConsumerState<EquipmentListPage>
               const EquipmentSetListContent(showAppBar: false),
             ],
           ),
-          floatingActionButton: _buildFab(context),
+          floatingActionButton: offersLogbookChanges
+              ? _buildFab(context)
+              : null,
         );
       },
     );

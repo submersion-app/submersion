@@ -26,6 +26,8 @@ import 'package:submersion/shared/widgets/record_editing/record_edit_controller.
 
 import '../../../../helpers/test_database.dart';
 import 'dive_detail_page_unlock_harness.dart';
+import 'package:submersion/shared/widgets/forms/enum_picker_row.dart';
+import '../../../../helpers/picker_row_tester.dart';
 
 /// A device that cannot store which visibility input was used last.
 class _FailingMode extends VisibilityInputModeNotifier {
@@ -384,7 +386,11 @@ void main() {
       await openDetails(tester);
       await tester.tap(find.text(l.diveLog_edit_visibility_modeRange));
       await settle(tester);
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Good'));
+      await pickFromRow(
+        tester,
+        find.byType(EnumPickerRow<VisibilityBand>),
+        'Good',
+      );
       await settle(tester);
 
       await save(tester);

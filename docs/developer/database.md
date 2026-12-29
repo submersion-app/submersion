@@ -414,7 +414,7 @@ CREATE TABLE dive_sites (
   dive_type_ids TEXT,     -- JSON array of dive type ids the site adds (v422);
                           -- NULL follows the site's types
   shore_bearing_deg REAL, -- Magnetic bearing from the water back to shore,
-                          -- 0-359 (v480); NULL when not set
+                          -- 0-359 (v760); NULL when not set
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL
 );
@@ -459,11 +459,14 @@ CREATE TABLE dive_centers (
   longitude REAL,
   country TEXT,
   phone TEXT,
+  whatsapp TEXT,          -- number or link, as typed (v650)
   email TEXT,
   website TEXT,
   affiliations TEXT,
+  affiliation_numbers TEXT, -- JSON object: affiliation to its number (v590)
   rating REAL,
   notes TEXT DEFAULT '',
+  opening_hours TEXT,     -- OpeningHours as versioned JSON (v474)
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL
 );

@@ -8,10 +8,8 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/universal_import/presentation/providers/universal_import_providers.dart';
 import 'package:submersion/features/universal_import/presentation/widgets/garmin_import_progress_panel.dart';
 import 'package:submersion/features/universal_import/presentation/widgets/garmin_nothing_new_card.dart';
-import 'package:submersion/features/universal_import/presentation/widgets/import_formats_text.dart';
 import 'package:submersion/features/universal_import/presentation/widgets/suunto_json_handoff_card.dart';
 import 'package:submersion/core/platform/desktop_target_platform.dart';
-import 'package:submersion/core/platform/device_capabilities.dart';
 
 /// Step 0: File selection with drag-and-drop area and file picker button.
 class FileSelectionStep extends ConsumerWidget {
@@ -176,12 +174,7 @@ class FileSelectionStep extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            ImportFormatsText(
-              context.l10n,
-              readsDatabases: ref
-                  .watch(deviceCapabilitiesProvider)
-                  .sqliteImport,
-            ).fileSelection,
+            context.l10n.universalImport_description_supportedFormats,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),

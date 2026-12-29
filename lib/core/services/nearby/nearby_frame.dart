@@ -93,11 +93,14 @@ class UnknownMessageType extends FrameError {
 /// Writes frames: a 4-byte big-endian length of (type byte + body), the type
 /// code, then the body.
 abstract final class FrameEncoder {
+  /// The length and the type code, which is its last byte.
+  static const headerBytes = 5;
+
   static Uint8List encode(NearbyMessageType type, Uint8List body) {
-    final frame = Uint8List(5 + body.length);
+    final frame = Uint8List(headerBytes + body.length);
     ByteData.sublistView(frame).setUint32(0, 1 + body.length);
-    frame[4] = type.code;
-    frame.setRange(5, frame.length, body);
+    frame[headerBytes - 1] = type.code;
+    frame.setRange(headerBytes, frame.length, body);
     return frame;
   }
 }

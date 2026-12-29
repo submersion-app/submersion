@@ -7,7 +7,10 @@ import 'package:submersion/core/database/database.dart'
         PreDiveChecklistTemplateItem;
 import 'package:submersion/core/services/sync/sync_coordinator.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/features/agent_access/data/records/record_repositories.dart';
+import 'package:submersion/features/agent_access/data/writes/families/pre_dive_session_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/writable_entity.dart';
+import 'package:submersion/features/agent_access/domain/agent_tool_error.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_set_repository_impl.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
@@ -98,6 +101,44 @@ void main() {
     }
   });
 
+  // Issue #6075: a re-check answer is the diver's own, at the unit.
+  test('neither re-check time can be written', () async {
+    final session = await make('pre_dive_sessions', {
+      'template_id': await template(),
+    });
+    final item = (await items(session)).first;
+    await h.run([state(item, 'done')]);
+    for (final field in ['reconfirmed_at', 'recheck_failed_at']) {
+      final plan = await h.preview([
+        updateOp('pre_dive_session_items', item, {
+          field: '2026-12-13T07:49:00Z',
+        }),
+      ]);
+      expect(
+        plan.items.single.block!.reason,
+        BlockReason.unknownField,
+        reason: field,
+      );
+      expect((await h.one('pre_dive_session_items', item))![field], isNull);
+    }
+  });
+
+  test('a note does not move the tick time', () async {
+    final session = await make('pre_dive_sessions', {
+      'template_id': await template(),
+    });
+    final item = (await items(session)).first;
+    await h.run([state(item, 'done')]);
+    final before = (await h.one('pre_dive_session_items', item))!;
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    await h.run([
+      updateOp('pre_dive_session_items', item, {'note': 'checked twice'}),
+    ]);
+    final after = (await h.one('pre_dive_session_items', item))!;
+    expect(after['note'], 'checked twice');
+    expect(after['completed_at'], before['completed_at']);
+  });
+
   test('completing with a required item pending is refused', () async {
     final session = await make('pre_dive_sessions', {
       'template_id': await template(),
@@ -108,6 +149,33 @@ void main() {
     ]);
 
     expect(plan.items.single.block!.reason, BlockReason.invalidValue);
+  });
+
+  // The preview passed, then a required item was taken back before the apply.
+  test('completing after an item reopened is refused at the write', () async {
+    final session = await make('pre_dive_sessions', {
+      'template_id': await template(),
+    });
+
+    await expectLater(
+      PreDiveSessionWrites(RecordRepositories()).update(
+        session,
+        kDiverA,
+        const RecordUpdate(values: {'status': 'completed'}),
+      ),
+      throwsA(
+        isA<AgentToolException>().having(
+          (e) => e.code,
+          'code',
+          AgentToolErrorCode.writeRefused,
+        ),
+      ),
+    );
+
+    expect(
+      (await h.one('pre_dive_sessions', session))!['status'],
+      'inProgress',
+    );
   });
 
   test('a locked session refuses item changes but links to a dive', () async {

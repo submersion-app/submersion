@@ -17,6 +17,7 @@ import 'package:submersion/features/dive_log/presentation/providers/species_prof
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart.dart'
     show ChartSourceOverlay;
 import 'package:submersion/features/dive_log/presentation/widgets/gas_colors.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/legend_candidates.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile/layers/strip_layer.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile/layers/strip_layer_data.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile/pinned_strip_layers.dart'
@@ -334,7 +335,7 @@ List<StripPoint> _thinned(List<StripPoint> run) {
 }
 
 /// One line per tank, sharing one pressure range so they compare at a
-/// glance, in the dive's tank order.
+/// glance, in the order the dive's cylinders are listed.
 List<StripLine> _tankLines(
   StripLayerInputs inputs,
   StripLayerStyle style,
@@ -342,15 +343,7 @@ List<StripLine> _tankLines(
 ) {
   final series = inputs.tanks;
   if (series == null) return const [];
-  final ordered = series.pressures.keys.toList()
-    ..sort((a, b) {
-      int order(String id) {
-        final i = inputs.diveTanks.indexWhere((t) => t.id == id);
-        return i < 0 ? inputs.diveTanks.length : i;
-      }
-
-      return order(a).compareTo(order(b));
-    });
+  final ordered = sortTankIdsByGas(series.pressures.keys, inputs.diveTanks);
   final runs = {
     for (final id in ordered)
       id: [

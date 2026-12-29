@@ -11,11 +11,13 @@ import 'package:submersion/features/dive_log/presentation/providers/dive_provide
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/domain/entities/trip_day_weather.dart';
 import 'package:submersion/features/trips/domain/entities/trip_story.dart';
+import 'package:submersion/features/trips/domain/services/trip_course_merge.dart';
 import 'package:submersion/features/trips/domain/services/trip_day_notes.dart';
 import 'package:submersion/features/trips/domain/services/trip_picker_model.dart';
 import 'package:submersion/features/trips/presentation/helpers/trip_day_notes_vocabulary.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_day_picker_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_day_weather_providers.dart';
+import 'package:submersion/features/trips/presentation/widgets/courses/trip_courses_builder.dart';
 import 'package:submersion/features/trips/presentation/widgets/story/trip_day_picker.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_card_ids.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_card_slots.dart';
@@ -261,27 +263,34 @@ class _TripStoryViewState extends ConsumerState<TripStoryView> {
                               onScanForDives: widget.onScanForDives,
                               notesKey: _notesKey,
                             )
-                      : TripStoryDayPage(
-                          // Keyed by date: a new day starts at its top.
-                          key: ValueKey(day.date),
-                          story: _story,
-                          day: day,
-                          mapPoints: _story.mapGeometry.pointsForDay(dayIndex),
-                          // Keyed through the same helper the repository
-                          // stores under, so the lookup cannot drift from
-                          // the write.
-                          storedWeather: storedWeather[tripDayMillis(day.date)]
-                              ?.toStoryWeather(),
-                          tripNotes: dayNotes.passages[day.date],
-                          onOpenTripNotes: _openTripNotes,
-                          onEditNote: onEditDayNote == null
-                              ? null
-                              : () => onEditDayNote(
-                                  TripNoteDay(
-                                    date: day.date,
-                                    dayNumber: day.dayNumber,
+                      : TripCoursesBuilder(
+                          tripId: _story.trip.id,
+                          builder: (context, courses, _) => TripStoryDayPage(
+                            // Keyed by date: a new day starts at its top.
+                            key: ValueKey(day.date),
+                            story: _story,
+                            day: day,
+                            courses: coursesOnDay(courses, day.date),
+                            mapPoints: _story.mapGeometry.pointsForDay(
+                              dayIndex,
+                            ),
+                            // Keyed through the same helper the repository
+                            // stores under, so the lookup cannot drift from
+                            // the write.
+                            storedWeather:
+                                storedWeather[tripDayMillis(day.date)]
+                                    ?.toStoryWeather(),
+                            tripNotes: dayNotes.passages[day.date],
+                            onOpenTripNotes: _openTripNotes,
+                            onEditNote: onEditDayNote == null
+                                ? null
+                                : () => onEditDayNote(
+                                    TripNoteDay(
+                                      date: day.date,
+                                      dayNumber: day.dayNumber,
+                                    ),
                                   ),
-                                ),
+                          ),
                         ),
                 ),
               ],

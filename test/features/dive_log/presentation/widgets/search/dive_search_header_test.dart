@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/query/domain/query_node.dart';
 import 'package:submersion/core/query/names/name_index.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_log/query/dive_filter_query.dart';
 import 'package:submersion/core/query/presentation/query_tree_edit.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_summary.dart';
@@ -36,6 +37,7 @@ import 'package:submersion/features/explore/presentation/providers/explore_gate_
 import 'package:submersion/features/explore/presentation/providers/explore_name_index_provider.dart';
 import 'package:submersion/features/query/presentation/providers/query_unit_prefs_provider.dart';
 
+import '../../../../../helpers/global_test_defaults.dart';
 import '../../../../../helpers/mock_providers.dart';
 import '../../../../../helpers/test_app.dart';
 
@@ -430,6 +432,19 @@ void main() {
     await tester.tap(find.byKey(kDiveSearchSaveKey));
     await tester.pumpAndSettle();
     expect(find.byType(TextFormField), findsOneWidget);
+  });
+
+  testWidgets('a view-only browser saves no search (issue #4165)', (
+    tester,
+  ) async {
+    ViewOnlyMode.instance.debugActive = true;
+    addTearDown(applyGlobalTestDefaults);
+    await pumpHeader(
+      tester,
+      filter: DiveFilterState(minDepth: 30, query: TextNode(['manta'])),
+    );
+    expect(find.text('Clear all'), findsOneWidget);
+    expect(find.byKey(kDiveSearchSaveKey), findsNothing);
   });
 
   // Review Focus 5.

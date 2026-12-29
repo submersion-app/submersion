@@ -10,7 +10,9 @@ import 'package:submersion/features/universal_import/data/models/import_enums.da
 import 'package:submersion/features/universal_import/data/models/import_options.dart';
 import 'package:submersion/features/universal_import/data/models/import_payload.dart';
 import 'package:submersion/features/universal_import/data/models/source_diver.dart';
+import 'package:submersion/features/universal_import/data/models/undecoded_dive_log.dart';
 import 'package:submersion/features/universal_import/data/parsers/import_parser.dart';
+import 'package:submersion/features/universal_import/data/services/dive_computer_descriptor_index.dart';
 
 class _FakeImportedFiles extends ImportedFileRepository {
   final Map<String, Uint8List> files;
@@ -239,6 +241,29 @@ void main() {
     ]).find('d1');
 
     expect(lookup.failure, DiveResyncFailure.ambiguousDiver);
+  });
+
+  test('a dive whose log this device cannot decode is refused', () async {
+    // What it could write is less than the dive already has, from the device
+    // that decoded it (issue #4165).
+    await seedDive('d1', sourceFileFormat: 'shearwaterDb');
+    final undecoded = {
+      ...parsedAt(when),
+      UndecodedDiveLog.mapKey: UndecodedDiveLog(
+        computer: const DiveComputerModel(
+          vendor: 'Shearwater',
+          product: 'Teric',
+          model: 8,
+        ),
+        bytes: Uint8List.fromList([1, 2, 3]),
+      ),
+    };
+
+    final lookup = await finder([undecoded]).find('d1');
+
+    expect(lookup.failure, DiveResyncFailure.unsupportedFormat);
+    expect(lookup.parsedDive, isNull);
+    expect(await finder([undecoded]).findMany(['d1']), isEmpty);
   });
 
   test('picks the matching dive out of a multi-dive file', () async {

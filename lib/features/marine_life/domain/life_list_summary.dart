@@ -28,15 +28,20 @@ class LifeListSummary {
   );
 }
 
-/// Summarizes the whole life list [entries] as of [now].
+/// Summarizes the whole life list [entries] as of [now]. Groups are not
+/// species, so no figure counts them (issue #5692).
 LifeListSummary summarizeLifeList(
   List<SeenSpecies> entries, {
   required DateTime now,
 }) {
+  final species = [
+    for (final entry in entries)
+      if (!entry.species.isGroup) entry,
+  ];
   final year = now.year;
   final perDay = <DateTime, int>{};
   var newThisYear = 0;
-  for (final entry in entries) {
+  for (final entry in species) {
     final first = wallClock(entry.firstSeen);
     if (first.year == year) newThisYear++;
     final day = DateTime.utc(first.year, first.month, first.day);
@@ -45,7 +50,7 @@ LifeListSummary summarizeLifeList(
   final days = perDay.keys.toList()..sort();
   var running = 0;
   return LifeListSummary(
-    total: entries.length,
+    total: species.length,
     newThisYear: newThisYear,
     growth: [
       for (final day in days) (date: day, cumulative: running += perDay[day]!),

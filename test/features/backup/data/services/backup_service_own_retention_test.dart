@@ -154,7 +154,7 @@ void main() {
       final planned = s.previewOwnRetention(2); // r4
       // Pinned between the dialog and the confirm.
       final r4 = s.getBackupHistory().singleWhere((r) => r.id == 'r4');
-      await preferences.updateRecord(r4.copyWith(pinned: true));
+      await preferences.changeRecord(r4.id, (r) => r.copyWith(pinned: true));
 
       final removed = await s.applyOwnRetention(planned, 2);
 

@@ -422,7 +422,7 @@ void main() {
     test('a revoked folder grant falls back to it', () async {
       final record = await seed('submersion_backup_a.db', DateTime(2026, 1));
       final onSaf = record.copyWith(localPath: 'content://tree/document');
-      await preferences.updateRecord(onSaf);
+      await preferences.changeRecord(record.id, (_) => onSaf);
 
       final copy = await service(
         safPort: _RevokedSaf(),

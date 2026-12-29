@@ -67,6 +67,10 @@ extension TableBackstopsFromV217 on AppDatabase {
     // v312 backstop: dive_tanks.extra_regulator_ids (idempotent; #3375).
     await _assertTankExtraRegulatorIds();
 
+    // v690 backstop: dive_tanks.fill_card_id and fill_card_fills
+    // (idempotent; #6093).
+    await _assertFillCardLinkSchema();
+
     // v297 backstop: trip_checklist_sections, trip_checklist_items.section_id
     // and the category backfill+drop (idempotent; issue #3360).
     await _assertAndBackfillTripChecklistSections();
@@ -153,6 +157,10 @@ extension TableBackstopsFromV217 on AppDatabase {
     // idempotent, issue #5887).
     await _assertMediaDiverDismissalVideoPosition();
 
+    // v620 backstop: named dive profile chart presets (synced, idempotent,
+    // issue #5504).
+    await _assertChartPresetSchema();
+
     // v336 backstop: trip_checklists and the checklist_id backfill+drop of
     // trip_id on trip_checklist_sections/trip_checklist_items (idempotent;
     // issue #3356).
@@ -218,6 +226,10 @@ extension TableBackstopsFromV217 on AppDatabase {
 
     // v409 backstop: a trip's site wish list (synced, idempotent).
     await _assertTripSiteWishesTable();
+
+    // v520 backstop: the courses taken on a trip (synced, idempotent, issue
+    // #5913).
+    await _assertTripCoursesTable();
 
     // v422 backstop: the site type to dive type mapping (synced,
     // idempotent, issue #2026).

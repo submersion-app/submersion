@@ -23,7 +23,6 @@ class DeviceCapabilities {
     required this.backgroundTasks,
     required this.offlineMapTiles,
     required this.backupRestore,
-    required this.sqliteImport,
     required this.demoMode,
     required this.agentAccess,
     required this.autoUpdate,
@@ -33,6 +32,7 @@ class DeviceCapabilities {
     required this.cloudICloud,
     required this.cloudGit,
     required this.cloudGoogleDrive,
+    required this.ssiSiteFill,
     required this.isBrowser,
   });
 
@@ -72,9 +72,6 @@ class DeviceCapabilities {
   /// Restoring a backup file into this device.
   final bool backupRestore;
 
-  /// Imports that read another app's SQLite database directly.
-  final bool sqliteImport;
-
   /// The sample logbook.
   final bool demoMode;
 
@@ -102,6 +99,11 @@ class DeviceCapabilities {
   /// The Google Drive sync store.
   final bool cloudGoogleDrive;
 
+  /// Filling a dive site from its page on SSI's dive site locator (issue
+  /// #5659). The locator's pages let no other site's script read them, so
+  /// a page cannot.
+  final bool ssiSiteFill;
+
   /// Running as a web page.
   final bool isBrowser;
 
@@ -120,7 +122,6 @@ class DeviceCapabilities {
     bool? backgroundTasks,
     bool? offlineMapTiles,
     bool? backupRestore,
-    bool? sqliteImport,
     bool? demoMode,
     bool? agentAccess,
     bool? autoUpdate,
@@ -130,6 +131,7 @@ class DeviceCapabilities {
     bool? cloudICloud,
     bool? cloudGit,
     bool? cloudGoogleDrive,
+    bool? ssiSiteFill,
     bool? isBrowser,
   }) => DeviceCapabilities(
     diveComputerDownload: diveComputerDownload ?? this.diveComputerDownload,
@@ -144,7 +146,6 @@ class DeviceCapabilities {
     backgroundTasks: backgroundTasks ?? this.backgroundTasks,
     offlineMapTiles: offlineMapTiles ?? this.offlineMapTiles,
     backupRestore: backupRestore ?? this.backupRestore,
-    sqliteImport: sqliteImport ?? this.sqliteImport,
     demoMode: demoMode ?? this.demoMode,
     agentAccess: agentAccess ?? this.agentAccess,
     autoUpdate: autoUpdate ?? this.autoUpdate,
@@ -154,6 +155,7 @@ class DeviceCapabilities {
     cloudICloud: cloudICloud ?? this.cloudICloud,
     cloudGit: cloudGit ?? this.cloudGit,
     cloudGoogleDrive: cloudGoogleDrive ?? this.cloudGoogleDrive,
+    ssiSiteFill: ssiSiteFill ?? this.ssiSiteFill,
     isBrowser: isBrowser ?? this.isBrowser,
   );
 
@@ -173,7 +175,6 @@ class DeviceCapabilities {
     offlineMapTiles: false,
     // The picker reads a backup into memory (issue #4121).
     backupRestore: true,
-    sqliteImport: false,
     // The sample logbook ships inside the site (issue #4121).
     demoMode: true,
     agentAccess: false,
@@ -184,6 +185,7 @@ class DeviceCapabilities {
     cloudICloud: false,
     cloudGit: false,
     cloudGoogleDrive: true,
+    ssiSiteFill: false,
     isBrowser: true,
   );
 }

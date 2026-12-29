@@ -228,8 +228,10 @@ Dive operator/shop.
 | `city` | String? | City |
 | `country` | String? | Country |
 | `phone` | String? | Phone number |
+| `whatsapp` | String? | WhatsApp number or link, as typed |
 | `email` | String? | Email address |
 | `website` | String? | Website URL |
+| `openingHours` | OpeningHours? | Schedules, seasons, 24/7 flag and note |
 | `notes` | String | Additional notes |
 
 ---

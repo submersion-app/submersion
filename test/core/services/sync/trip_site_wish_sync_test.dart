@@ -94,6 +94,27 @@ void main() {
     expect(await changesetCount('2026-11-30T00:00:00.000-0000'), 1);
   });
 
+  test('a wish does not give way when what it stood for cannot be '
+      'kept', () async {
+    await db.customStatement(
+      'CREATE TRIGGER full_disk BEFORE INSERT ON settings '
+      "BEGIN SELECT RAISE(ABORT, 'disk full'); END",
+    );
+    await expectLater(
+      serializer.upsertRecord('tripSiteWishes', {
+        'id': 'a-wish',
+        'tripId': 'trip-1',
+        'siteId': 'site-1',
+        'createdAt': 2,
+        'updatedAt': 2,
+      }),
+      throwsA(anything),
+    );
+
+    final held = await db.select(db.tripSiteWishes).get();
+    expect([for (final wish in held) wish.id], ['wish-1']);
+  });
+
   group('two devices that wish for the same site', () {
     Future<List<String>> wishIds() async => [
       for (final r in await db.select(db.tripSiteWishes).get()) r.id,

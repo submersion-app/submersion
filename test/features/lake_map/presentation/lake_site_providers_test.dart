@@ -125,6 +125,7 @@ void main() {
             (ref, point) async => (lakeAt ?? (_) => water)(point),
           ),
           lakeSitesProvider.overrideWith((ref, id) async => [inLake]),
+          sitesProvider.overrideWith((ref) async => [inLake, noPosition]),
           siteFeaturesProvider.overrideWith((ref, id) async => const []),
           siteActivePathSourceProvider.overrideWith(
             (ref, request) async => activeSource,
@@ -154,24 +155,22 @@ void main() {
         lakeSiteOverlayProvider((siteId: 'site-in', isolatePaths: true)).future,
       );
       expect(overlay, isNotNull);
-      expect(overlay!.water.id, 'ch-test');
+      expect(overlay!.water?.id, 'ch-test');
       expect(overlay.center, inLake.location);
       expect(overlay.sites.single.id, 'site-in');
       expect(overlay.paths, isEmpty);
       expect(overlay.features, isEmpty);
     });
 
-    test('a site in no lake has no overlay', () async {
+    test('a site in no lake has the overlay of a place at sea', () async {
       final c = container(lakeAt: (_) => null);
-      expect(
-        await c.read(
-          lakeSiteOverlayProvider((
-            siteId: 'site-in',
-            isolatePaths: true,
-          )).future,
-        ),
-        isNull,
+      final overlay = await c.read(
+        lakeSiteOverlayProvider((siteId: 'site-in', isolatePaths: true)).future,
       );
+      expect(overlay!.water, isNull);
+      expect(overlay.center, inLake.location);
+      // The diver's sites nearby, in place of those in a lake.
+      expect(overlay.sites, [inLake]);
     });
 
     test('the played-back path starts at its anchor, or at the site', () async {

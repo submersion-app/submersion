@@ -155,6 +155,7 @@ class CompactEquipmentListTile extends ConsumerWidget {
                               overflow: TextOverflow.ellipsis,
                             ),
                       end: ends.badge,
+                      endFraction: equipmentBadgeFraction(item),
                     ),
                   ],
                 ],

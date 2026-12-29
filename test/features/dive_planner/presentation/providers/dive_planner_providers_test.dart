@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/map_style.dart';
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/deco/entities/setpoint_stage.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -627,6 +628,34 @@ void main() {
       state = container.read(divePlanNotifierProvider);
       expect(state.setpointSwitchOff, isFalse);
       expect(state.setpointSwitchDepth, 18.0);
+    });
+
+    test('updateAscentSetpointStages sets, turns off and clears (#5923)', () {
+      final container = ProviderContainer(
+        overrides: [
+          settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final notifier = container.read(divePlanNotifierProvider.notifier);
+      const stages = [
+        SetpointStage(depthMeters: 6, setpointBar: 1.5),
+        SetpointStage(depthMeters: 21, setpointBar: 1.4),
+      ];
+      notifier.updateAscentSetpointStages(stages);
+      var state = container.read(divePlanNotifierProvider);
+      // Kept in the diver's order; the engine sorts them.
+      expect(state.ascentSetpointStages, stages);
+      expect(state.isDirty, isTrue);
+
+      notifier.updateAscentSetpointStages(const []);
+      state = container.read(divePlanNotifierProvider);
+      expect(state.ascentSetpointStages, isEmpty);
+
+      notifier.updateAscentSetpointStages(null);
+      state = container.read(divePlanNotifierProvider);
+      expect(state.ascentSetpointStages, isNull);
     });
 
     test('switching to CCR keeps setpoints the diver already set', () {

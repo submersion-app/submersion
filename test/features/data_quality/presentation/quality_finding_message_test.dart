@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart';
+import 'package:submersion/features/data_quality/domain/entities/quality_finding_subjects.dart';
 import 'package:submersion/features/data_quality/presentation/widgets/quality_finding_message.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -47,6 +48,80 @@ void main() {
 
   String detailFor(String detectorId, Map<String, Object?> params) =>
       buildFindingMessage(l10n, finding(detectorId, params), fmt).detail;
+
+  group('a cylinder is numbered as its dive lists it now (issue #5806)', () {
+    // Every stored position below says cylinder 1.
+    const now = {
+      'a': QualityTankRef(number: 2),
+      'b': QualityTankRef(number: 3),
+    };
+    String detail(String detectorId, Map<String, Object?> params) =>
+        buildFindingMessage(
+          l10n,
+          finding(detectorId, params),
+          fmt,
+          tanks: now,
+        ).detail;
+
+    test('one cylinder', () {
+      const one = {'tankId': 'a', 'tankPosition': 0};
+      expect(
+        detail('starter_cylinder', one),
+        l10n.dataQuality_msg_starterCylinder(2),
+      );
+      expect(
+        detail('transmitter_role', {
+          ...one,
+          'role': 'oxygenSupply',
+          'ocDropBar': 50.0,
+        }),
+        contains('Cylinder 2'),
+      );
+      expect(
+        detail('impossible_gas_mix', {
+          ...one,
+          'o2Percent': 90.0,
+          'hePercent': 45.0,
+        }),
+        contains('Cylinder 2'),
+      );
+    });
+
+    test('a crossed pair', () {
+      expect(
+        detail('pressure_anomaly', {
+          'tankId': 'a',
+          'crossedTankIdB': 'b',
+          'tankPositionA': 0,
+          'tankPositionB': 0,
+        }),
+        l10n.dataQuality_msg_pressureCrossed(2, 3),
+      );
+    });
+
+    test('a switch that was never logged', () {
+      final text = detail('missing_gas_switch', {
+        'missingSwitches': [
+          {
+            'tankId': 'b',
+            'tankPosition': 0,
+            't': 600,
+            'depth': 21.0,
+            'o2Percent': 50.0,
+            'hePercent': 0.0,
+          },
+        ],
+      });
+      expect(text, contains('cylinder 3 (EAN50)'));
+    });
+
+    test('a cylinder that is gone keeps the number stored with it', () {
+      expect(
+        detail('starter_cylinder', {'tankId': 'gone', 'tankPosition': 3}),
+        l10n.dataQuality_msg_starterCylinder(4),
+      );
+    });
+  });
 
   group('detectorTitle', () {
     test('maps every known detector id to a non-id title', () {

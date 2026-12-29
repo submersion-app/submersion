@@ -88,6 +88,18 @@ Future<String?> _resolveActiveDiverId(
   return (await repository.getDefaultDiver())?.id;
 }
 
+/// The diver the app is scoped to, for code that runs without the app's
+/// providers, such as a background task: the diver [CurrentDiverIdNotifier]
+/// would settle on. Read only, so a background run never writes over a diver
+/// switch made in the open app. Null only when no diver exists at all.
+Future<String?> loadActiveDiverId(SharedPreferences prefs) async {
+  final repository = DiverRepository();
+  return _resolveActiveDiverId(repository, [
+    prefs.getString(currentDiverIdKey),
+    await repository.getActiveDiverIdFromSettings(),
+  ]);
+}
+
 /// After the local database content has been replaced wholesale (backup
 /// restore, or adopting a replaced sync library), realign the active diver:
 /// validate the restored settings' active diver against the divers table,
@@ -480,15 +492,6 @@ class DiverStats {
     required this.diveCount,
     required this.totalBottomTimeSeconds,
   });
-
-  String get formattedBottomTime {
-    final hours = totalBottomTimeSeconds ~/ 3600;
-    final minutes = (totalBottomTimeSeconds % 3600) ~/ 60;
-    if (hours > 0) {
-      return '${hours}h ${minutes}m';
-    }
-    return '${minutes}m';
-  }
 }
 
 final diverStatsProvider = FutureProvider.family<DiverStats, String>((

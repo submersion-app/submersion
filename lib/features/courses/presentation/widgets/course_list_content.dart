@@ -735,6 +735,8 @@ class _CourseListContentState extends ConsumerState<CourseListContent> {
             _handleRowTap(courses.firstWhere((c) => c.id == id)),
         child: ListView.builder(
           controller: _scrollController,
+          // Lets rows that all fit still be pulled to refresh.
+          physics: const AlwaysScrollableScrollPhysics(),
           // CourseCard carries its own side margin, as the other sections'
           // tiles do; the bottom padding keeps the last card clear of the FAB.
           padding: const EdgeInsets.only(bottom: 80),
@@ -815,7 +817,7 @@ class _CourseListContentState extends ConsumerState<CourseListContent> {
         // Hidden beside an open form: it reads as the form's submit button
         // but only reopens the create form (issue #3192).
         if (filter.status == CourseStatusFilter.all &&
-            !MasterDetailFormScope.isFormOpenOf(context)) ...[
+            !MasterDetailFormScope.hidesCreateOf(context)) ...[
           const SizedBox(height: 24),
           FilledButton.icon(
             onPressed: () {

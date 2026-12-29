@@ -9,6 +9,7 @@ import 'package:submersion/features/species_id/data/engines/onnx/onnx_runtime_at
 import 'package:submersion/core/network/proxy/proxy_controller.dart';
 import 'package:submersion/core/presentation/pages/startup_page.dart';
 import 'package:submersion/core/services/database_location_service.dart';
+import 'package:submersion/core/services/geocoding/nominatim_host.dart';
 import 'package:submersion/core/services/geocoding/sea_area_service.dart';
 import 'package:submersion/core/services/log_environment.dart';
 import 'package:submersion/core/services/log_file_service.dart';
@@ -50,6 +51,11 @@ void registerBundledLicenses() {
   SignalIllustrationAttribution.registerLicense();
   FlagIllustrationAttribution.registerLicense();
 }
+
+/// Lets the hosted settings say where place lookups go. Nothing is read
+/// here: the first lookup asks for them.
+void followHostedLookupSettings() =>
+    NominatimHost.current = NominatimHost.hosted();
 
 /// Applies the preferences that must be in force before the first frame.
 ///

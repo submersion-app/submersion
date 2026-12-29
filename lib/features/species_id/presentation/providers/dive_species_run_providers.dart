@@ -26,6 +26,8 @@ import 'package:submersion/features/species_id/data/services/transient_download_
 import 'package:submersion/features/species_id/data/services/transient_downloads.dart';
 import 'package:submersion/features/species_id/data/services/video_identification_scan.dart';
 import 'package:submersion/features/species_id/domain/entities/dive_species_run_state.dart';
+import 'package:submersion/features/species_id/presentation/providers/original_scan_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/photo_here.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 
 /// A video's file for a Find species run (issue #4727): resolved the way
@@ -36,8 +38,12 @@ Future<VideoFileReader?> runVideoFileOf(Ref ref, MediaItem item) async {
   final path = await ref.read(resolvedFilePathProvider(item).future);
   if (path == null) return null;
   final access = ref.read(videoFileAccessProvider);
-  return <T>(Future<T> Function(String path) read) =>
-      access<T>(path: path, bookmarkRef: item.bookmarkRef, read: read);
+  return readerOfVersion(
+    item,
+    path,
+    <T>(Future<T> Function(String path) read) =>
+        access<T>(path: path, bookmarkRef: item.bookmarkRef, read: read),
+  );
 }
 
 /// Whether a photo library item's original is on this device (issue
@@ -168,6 +174,14 @@ final diveSpeciesRunProvider =
       ref,
     ) {
       final service = ref.watch(mediaIdentificationServiceProvider);
+      Future<bool> onDevice(MediaItem item) => isOnDevice(
+        item,
+        libraryOriginalHere: ref.read(libraryOriginalHereProvider),
+        cachedHere: ref.read(mediaCachedHereProvider),
+      );
+      // Each photo once: held for the viewer, a run's photos would add up.
+      Future<IdentificationImage?> imageOf(MediaItem item) =>
+          identificationImageOf(ref, item, keepBytes: false);
       final run = DiveSpeciesRun(
         // A missing file is not looked at: its photo, listed again under a
         // new row, is (issue #5404). The dive page still shows it.
@@ -183,17 +197,28 @@ final diveSpeciesRunProvider =
         request: (item, location) => service.requestFromRun(
           item,
           location: location,
-          resolveImage: (i) => identificationImageOf(ref, i),
+          resolveImage: imageOf,
           resolveVideo: (i) => runVideoFileOf(ref, i),
         ),
         requestFresh: (item, location) => service.requestFromRun(
           item,
           location: location,
-          resolveImage: (i) => identificationImageOf(ref, i),
+          resolveImage: imageOf,
           resolveVideo: (i) => runVideoFileOf(ref, i),
           fresh: true,
         ),
         cancel: service.cancelRun,
+        upNext: ({required asked, required next, required fresh}) =>
+            service.photoUpNext(
+              asked: asked,
+              next: next,
+              fresh: fresh,
+              readHere: (item) => identificationImageHere(
+                ref,
+                item,
+                libraryOriginalHere: ref.read(libraryOriginalHereProvider),
+              ),
+            ),
         applyAll: (items, generation) => ref
             .read(autoApplierProvider)
             .applyAllInScope(items, generation: generation),
@@ -204,11 +229,7 @@ final diveSpeciesRunProvider =
               generation: generation,
               operationId: operationId,
             ),
-        onDevice: (item) => isOnDevice(
-          item,
-          libraryOriginalHere: ref.read(libraryOriginalHereProvider),
-          cachedHere: ref.read(mediaCachedHereProvider),
-        ),
+        onDevice: onDevice,
         upToDate: (items, where) async {
           final installed = await ref.read(installedSpeciesPackProvider.future);
           if (installed == null) return const {};

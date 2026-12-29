@@ -240,7 +240,7 @@ class _DiveCenterMapContentState extends ConsumerState<DiveCenterMapContent>
               ),
               // The device, once Show my location has found it (#4808).
               const MyLocationLayer(),
-              const MapAttribution(),
+              const MapAttribution(clearOfFab: true),
             ],
           ),
         ),

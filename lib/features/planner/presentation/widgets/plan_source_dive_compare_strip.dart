@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/dive_log/domain/services/cylinder_gas_order.dart';
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
 import 'package:submersion/features/planner/domain/services/schedule_minutes.dart';
@@ -59,15 +60,15 @@ class PlanSourceDiveCompareStrip extends ConsumerWidget {
         label: context.l10n.plannerCanvas_compare_deco,
         // Time at the stops, as the logged dive's deco is measured, not the
         // table's stop lines with their travel: like is compared with like.
-        planned: '${ScheduleLine.minutesOf(outcome.totalDecoSeconds)}′',
+        planned: '${_decoMinutes(outcome.totalDecoSeconds)}′',
         actual: actualDecoSeconds == null
             ? '--'
-            : '${(actualDecoSeconds / 60).round()}′',
+            : '${_decoMinutes(actualDecoSeconds)}′',
       ),
       // Breathing gas only: a plan never holds a suit inflation bottle
       // (issue #4243), so there is nothing to compare it with.
       // Nor a surface supply hose (issue #5753), which a plan never holds.
-      for (final tank in dive.plannableTanks)
+      for (final tank in dive.plannableTanks.inGasOrder)
         if (tank.pressureUsed != null && tank.volume != null)
           _CompareRow(
             label: context.l10n.plannerCanvas_compare_gas(
@@ -165,6 +166,14 @@ class PlanSourceDiveCompareStrip extends ConsumerWidget {
     return units.formatVolume(usage.first.litersUsed);
   }
 }
+
+/// Deco time to the nearest minute, and at least one where any is owed: a
+/// planned stop can last seconds (#5929), and 0 would read as no deco.
+int _decoMinutes(int seconds) => printedRuntimeMinutes(
+  previousMinutes: 0,
+  runtimeSeconds: seconds,
+  durationSeconds: seconds,
+);
 
 class _CompareRow {
   const _CompareRow({

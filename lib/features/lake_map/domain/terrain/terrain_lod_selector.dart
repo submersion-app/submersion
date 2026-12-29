@@ -55,6 +55,16 @@ class LodSelection {
   final bool limiting;
 }
 
+/// Pixels along the edge of the map picture a tile drapes: a map tile.
+const int kMapPicturePixels = 256;
+
+/// How many times its size a map picture may be drawn before its tile is
+/// split for it. At 1 a camera near the ground wants four times the tiles
+/// (about 1,650 against 410 in a view 1,300 pixels high), more than a
+/// phone's budget, and each is a map tile to fetch; right in front of the
+/// camera both end at the terrain's finest zoom anyway.
+const double kMapPictureStretch = 2;
+
 /// Picks the screen-space-error quadtree cut of one archive that the camera
 /// needs, without touching any scene: the caller reports which tiles are
 /// loaded, draws [LodSelection.render] and fetches the missing ones in the
@@ -63,18 +73,43 @@ class LodSelection {
 /// the view frustum, so turning the camera on the spot loads nothing; memory
 /// is bounded by [maxLive], not by the size of the lake.
 class TerrainLodSelector {
+  /// Throws an [ArgumentError] for [roots] that cannot be drawn (see the
+  /// setter), in every build mode.
   TerrainLodSelector({
     required this.frame,
-    required this.roots,
+    required List<TileId> roots,
     required this.maxZoom,
     this.resolution = 64,
     this.pixelError = 1.0,
     this.fineLevels = 2,
     this.maxLive = 500,
-  }) : assert(roots.isNotEmpty, 'a terrain needs at least one root tile');
+  }) {
+    this.roots = roots;
+  }
 
   final LocalFrame frame;
-  final List<TileId> roots;
+
+  /// The coarsest tiles, always held. A terrain whose data arrives while it
+  /// is on screen sets them anew between selections; the tiles under a root
+  /// that went are then no longer wanted. Never empty, and all at one zoom:
+  /// the selection walks down from that zoom.
+  List<TileId> get roots => _roots;
+  late List<TileId> _roots;
+  set roots(List<TileId> value) {
+    if (identical(value, _rootsGiven)) return;
+    if (value.isEmpty) {
+      throw ArgumentError.value(value, 'roots', 'a terrain needs a root tile');
+    }
+    if (value.any((id) => id.z != value.first.z)) {
+      throw ArgumentError.value(value, 'roots', 'roots of more than one zoom');
+    }
+    _rootsGiven = value;
+    _roots = List.unmodifiable(value);
+  }
+
+  /// The list last given, so that handing the same one over every frame
+  /// costs nothing.
+  List<TileId>? _rootsGiven;
 
   /// The archive's finest zoom.
   final int maxZoom;
@@ -131,12 +166,23 @@ class TerrainLodSelector {
   ///
   /// [heightsOf] gives a loaded tile's height range in the frame's units
   /// (the mesh's minY and maxY); see [TileHeights].
+  ///
+  /// A tile [refines] answers false for has nothing finer to show in its
+  /// terrain. Null splits wherever the error asks.
+  ///
+  /// Such a tile is still split for the map picture on it where [drapes]
+  /// answers true (its children drape finer pictures), but only once it is
+  /// drawn [kMapPictureStretch] times as wide as the picture: a picture
+  /// needs far fewer tiles to look sharp than the shape of the ground does.
+  /// Without [drapes] it is never split.
   LodSelection select({
     required Vec3 eye,
     required double viewportHeight,
     required double fovY,
     required TileState Function(TileId) stateOf,
     TileHeights? Function(TileId)? heightsOf,
+    bool Function(TileId id)? refines,
+    bool Function(TileId id)? drapes,
   }) {
     final halfViewport = viewportHeight / 2;
     final tanHalf = math.tan(fovY / 2);
@@ -146,6 +192,8 @@ class TerrainLodSelector {
       tanHalf,
       stateOf,
       heightsOf,
+      refines,
+      drapes,
     );
     final render = <TileId>[];
     for (final root in roots) {
@@ -196,7 +244,8 @@ class TerrainLodSelector {
   }
 
   /// The tiles to keep and the ones to split, within [maxLive]: a tile is
-  /// split while its screen error exceeds the target, the largest error
+  /// split while its screen error exceeds the target (a looser one for a
+  /// tile split for its picture alone, see [select]), the largest error
   /// first, and only while its four children still fit. With a tight budget
   /// the detail goes where the error is largest (in front of the camera,
   /// not at the horizon); [capped] says the budget stopped a wanted split.
@@ -206,7 +255,17 @@ class TerrainLodSelector {
     double tanHalf,
     TileState Function(TileId) stateOf,
     TileHeights? Function(TileId)? heightsOf,
+    bool Function(TileId id)? refines,
+    bool Function(TileId id)? drapes,
   ) {
+    // The error at which a tile's picture is stretched as far as it may
+    // be: the error is a mesh cell's width on screen, and a tile has
+    // [resolution] of them.
+    final pictureError =
+        effectivePixelError *
+        kMapPicturePixels *
+        kMapPictureStretch /
+        resolution;
     final load = <TileId>{...roots};
     final split = <TileId>{};
     final queue = HeapPriorityQueue<(TileId, double)>(
@@ -215,8 +274,11 @@ class TerrainLodSelector {
     void consider(TileId tile) {
       // An empty tile is covered: nothing to draw, no children.
       if (stateOf(tile) == TileState.empty) return;
+      final shaped = refines == null || refines(tile);
+      if (!shaped && (drapes == null || !drapes(tile))) return;
       final error = _screenError(tile, eye, halfViewport, tanHalf, heightsOf);
-      if (error > effectivePixelError) queue.add((tile, error));
+      final target = shaped ? effectivePixelError : pictureError;
+      if (error > target) queue.add((tile, error));
     }
 
     roots.forEach(consider);

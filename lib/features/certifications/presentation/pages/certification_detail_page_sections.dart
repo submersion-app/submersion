@@ -14,7 +14,7 @@ extension _CertificationDetailSections on _CertificationDetailContent {
             if (value == 'delete') _requestDelete(context, ref);
             if (value == 'archive') _requestArchive(context, ref);
           },
-          itemBuilder: (context) => [
+          itemBuilder: (context) => logbookMenuEntries([
             changeLogHistoryMenuItem(
               context,
               rootTable: 'certifications',
@@ -61,7 +61,7 @@ extension _CertificationDetailSections on _CertificationDetailContent {
                 ],
               ),
             ),
-          ],
+          ]),
         );
 
   Widget _buildCourseSection(BuildContext context, WidgetRef ref) {
@@ -78,6 +78,8 @@ extension _CertificationDetailSections on _CertificationDetailContent {
         final colorScheme = Theme.of(context).colorScheme;
         final courseStatus = course.isCompleted
             ? context.l10n.certifications_detail_courseCompleted
+            : course.isUndated
+            ? context.l10n.trips_list_undatedSection
             : course.isUpcomingOn(ref.watch(courseTodayProvider))
             ? context.l10n.courses_status_upcoming
             : context.l10n.certifications_detail_courseInProgress;

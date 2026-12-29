@@ -48,12 +48,17 @@ class PickerAllSection extends PickerSection {
 /// While [searching], or with no linked group, the shop sections are left
 /// out and the picker is as it was: favourites, then everyone else, the
 /// favourites section left out when there are none.
+///
+/// [flat] gives [ordered] as one section, with no shop sections and no
+/// favourites section: the Last Dive order (issue #6026).
 List<PickerSection> buildBuddyPickerSections({
   required List<BuddyWithDiveCount> ordered,
   required List<BuddyGroup> linkedGroups,
   required Set<String> foldedGroupIds,
   required bool searching,
+  bool flat = false,
 }) {
+  if (flat) return [PickerAllSection(ordered)];
   final shown = <String>{};
   final sections = <PickerSection>[];
   for (final group in searching ? const <BuddyGroup>[] : linkedGroups) {

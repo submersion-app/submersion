@@ -587,8 +587,9 @@ extension _ExtraCopies on BackupService {
       touched: touched,
       onlyPlaintext: true,
     );
-    await _preferences.updateRecord(
-      record.copyWith(extraCloudCopies: extras.copies),
+    await _preferences.changeRecord(
+      record.id,
+      (stored) => stored.copyWith(extraCloudCopies: extras.copies),
     );
     final deleteFailed = await _deleteReplacedExtras(
       record.id,

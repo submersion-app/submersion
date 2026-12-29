@@ -9,6 +9,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:submersion/core/services/files/image_file_picker.dart';
 import 'package:submersion/shared/widgets/profile_photo/profile_photo_crop_dialog.dart';
 import 'package:submersion/shared/widgets/profile_photo/profile_photo_crop_mask.dart';
+import 'package:submersion/core/services/images/profile_photo_codec.dart';
 import 'package:submersion/shared/widgets/profile_photo/profile_photo_picker.dart';
 
 import '../../../helpers/mock_file_picker_platform.dart';
@@ -163,6 +164,62 @@ void main() {
     final out = img.decodeImage(result!.bytes!)!;
     expect(out.width, out.height, reason: 'the stored photo must be square');
     expect(out.width, lessThanOrEqualTo(512));
+  });
+
+  testWidgets('a caller can ask for a larger encode than the avatar', (
+    tester,
+  ) async {
+    final source = img.Image(width: 2400, height: 1800);
+    img.fill(source, color: img.ColorRgb8(30, 60, 160));
+    final bytes = Uint8List.fromList(img.encodeJpg(source, quality: 90));
+
+    ProfilePhotoResult? result;
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        child: Builder(
+          builder: (context) => ElevatedButton(
+            onPressed: () async {
+              result = await pickProfilePhoto(
+                context: context,
+                hasPhoto: false,
+                allowContacts: false,
+                encodeSpec: ImageEncodeSpec.stampSource,
+                pickImageOverride: (source) async =>
+                    (bytes: bytes, name: 'stamp.jpg'),
+              );
+            },
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('open'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    final libraryOption = find.text('Choose File').evaluate().isNotEmpty
+        ? find.text('Choose File')
+        : find.text('Choose from Library');
+    await tester.tap(libraryOption);
+    for (var i = 0; i < 25; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump();
+    }
+    await tester.tap(find.text('Save'));
+    for (var i = 0; i < 60; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump();
+    }
+
+    final out = img.decodeImage(result!.bytes!)!;
+    expect(out.width, out.height);
+    expect(out.width, greaterThan(512));
+    expect(out.width, lessThanOrEqualTo(1600));
   });
 
   testWidgets('a cancelled library pick returns null', (tester) async {

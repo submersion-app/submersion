@@ -216,11 +216,24 @@ Current equipment status.
 | Value | Display Name |
 |-------|--------------|
 | `active` | Active |
+| `spare` | Spare |
+| `rental` | Not owned |
 | `needsService` | Needs Service |
 | `inService` | In Service |
 | `retired` | Retired |
+| `sold` | Sold |
 | `loaned` | Loaned Out |
 | `lost` | Lost |
+| `wanted` | Wanted |
+
+`rental` is gear the diver dives but does not own: rented, borrowed or tried.
+Its `isActive` is the **Keep with my gear** switch. Test a predicate of
+`EquipmentItem` rather than the status, by what the surface is about:
+
+- What happened on a dive: count it, and leave out `isWanted` alone.
+- Owning gear: `isOwnGear`. Looking after it: `isMaintained`.
+- The diver's kit (the gear list, sets, trips): `isOutsideKit`, which follows
+  the switch. In SQL, `outsideKitSql` in `kit_status_sql.dart`.
 
 ### ServiceCategory
 

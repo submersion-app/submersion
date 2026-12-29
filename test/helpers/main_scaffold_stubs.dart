@@ -45,6 +45,7 @@ Future<void> pumpMainScaffoldShell(
   WidgetTester tester, {
   required Size size,
   required Widget page,
+  AppSettings settings = const AppSettings(),
   List<Object> overrides = const [],
 }) async {
   tester.view.devicePixelRatio = 1;
@@ -73,9 +74,7 @@ Future<void> pumpMainScaffoldShell(
         updateServiceProvider.overrideWith((ref) async => null),
         updateStatusProvider.overrideWith((ref) => StubUpdateStatusNotifier()),
         downloadNotifierProvider.overrideWith((ref) => StubDownloadNotifier()),
-        settingsProvider.overrideWith(
-          (ref) => StubSettingsNotifier(const AppSettings()),
-        ),
+        settingsProvider.overrideWith((ref) => StubSettingsNotifier(settings)),
         ...overrides,
       ].cast(),
       child: MaterialApp.router(

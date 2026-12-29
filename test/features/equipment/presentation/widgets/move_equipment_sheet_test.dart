@@ -156,6 +156,7 @@ void main() {
     pumpFlow(
       WidgetTester tester, {
       Map<String, EquipmentStatus> parts = const {},
+      List<EquipmentItem> items = const [wetsuit],
     }) async {
       final locations = _FakeLocations(annasPlace);
       final moves = _FakeMoves(parts: parts);
@@ -175,7 +176,7 @@ void main() {
           child: Consumer(
             builder: (context, ref, _) => TextButton(
               onPressed: () =>
-                  showMoveEquipmentFlow(context, ref, items: const [wetsuit]),
+                  showMoveEquipmentFlow(context, ref, items: items),
               child: const Text('open'),
             ),
           ),
@@ -197,6 +198,33 @@ void main() {
       await tester.tap(find.text('Anna Lindqvist'));
       await tester.pumpAndSettle();
     }
+
+    // Rental gear has no location (issue #5838).
+    const rentalBcd = EquipmentItem(
+      id: 'hire',
+      name: 'Rental BCD',
+      type: EquipmentType.bcd,
+      status: EquipmentStatus.rental,
+    );
+
+    testWidgets('a selection of rentals alone opens no move sheet', (
+      tester,
+    ) async {
+      await pumpFlow(tester, items: const [rentalBcd]);
+
+      expect(confirm, findsNothing);
+    });
+
+    testWidgets('a mixed selection moves the diver\'s own gear only', (
+      tester,
+    ) async {
+      final fakes = await pumpFlow(tester, items: const [wetsuit, rentalBcd]);
+      await lendToAnna(tester);
+      await tester.tap(confirm);
+      await tester.pumpAndSettle();
+
+      expect(fakes.moves.movedIds, ['wet']);
+    });
 
     testWidgets('a buddy shows by name and enables Move', (tester) async {
       await pumpFlow(tester);

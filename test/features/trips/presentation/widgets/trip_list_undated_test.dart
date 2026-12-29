@@ -16,6 +16,7 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
 import 'package:submersion/shared/models/entity_table_config.dart';
 import 'package:submersion/shared/providers/entity_table_config_providers.dart';
+import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
 
 import '../../../../helpers/mock_providers.dart';
 
@@ -156,6 +157,128 @@ void main() {
     expect(find.text(l10n.trips_list_datesNotSet), findsOneWidget);
   });
 
+  // A running trip sits under its own header above Upcoming (#5710).
+  for (final mode in [
+    ListViewMode.detailed,
+    ListViewMode.compact,
+    ListViewMode.dense,
+  ]) {
+    testWidgets('the ${mode.name} list puts a running trip in progress', (
+      tester,
+    ) async {
+      // Wide enough for the test font's box glyphs to fit a compact tile's
+      // full date range on one line.
+      await setSize(tester, const Size(800, 900));
+      final trips = [
+        TripWithStats(trip: dated('past', 'Cozumel', -90, -83)),
+        TripWithStats(trip: dated('up', 'Bonaire', 40, 47)),
+        TripWithStats(trip: dated('now', 'Red Sea', -2, 5)),
+      ];
+      await tester.pumpWidget(
+        _buildTestWidget(overrides: overrides(trips, mode: mode)),
+      );
+      await tester.pumpAndSettle();
+
+      double y(String text) => tester.getTopLeft(find.text(text)).dy;
+      expect(y(l10n.trips_list_currentSection(1)), lessThan(y('Red Sea')));
+      expect(y('Red Sea'), lessThan(y(l10n.trips_list_upcomingSection)));
+      expect(y(l10n.trips_list_upcomingSection), lessThan(y('Bonaire')));
+      expect(y('Bonaire'), lessThan(y(l10n.trips_list_pastSection)));
+      expect(y(l10n.trips_list_pastSection), lessThan(y('Cozumel')));
+    });
+  }
+
+  testWidgets('a running side trip outside the current section says so', (
+    tester,
+  ) async {
+    // Its larger trip has no dates, so the group sits under Not Dated Yet,
+    // not under the Current Trip header: the banner keeps its label.
+    await setSize(tester, const Size(800, 900));
+    final side = dated('side', 'Dahab', -1, 1).copyWith(parentTripId: 'egypt');
+    await tester.pumpWidget(
+      _buildTestWidget(
+        overrides: overrides([
+          TripWithStats(trip: undated('egypt', 'Egypt')),
+          TripWithStats(trip: side),
+        ]),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.trips_list_currentSection(1)), findsNothing);
+    expect(find.text(l10n.trips_list_inProgress), findsOneWidget);
+  });
+
+  testWidgets('a running side trip under a running larger trip says so', (
+    tester,
+  ) async {
+    // The Current Trip header speaks for the larger trip alone. Of its side
+    // trips one has ended, one is under way and one is still to come, so the
+    // one under way keeps its label.
+    await setSize(tester, const Size(800, 1200));
+    Trip side(String id, String name, int from, int to) =>
+        dated(id, name, from, to).copyWith(parentTripId: 'indonesia');
+    await tester.pumpWidget(
+      _buildTestWidget(
+        overrides: overrides([
+          TripWithStats(trip: dated('indonesia', 'Indonesia', -11, 18)),
+          TripWithStats(trip: side('ended', 'Raja Ampat', -10, -4)),
+          TripWithStats(trip: side('now', 'Komodo', -2, 4)),
+          TripWithStats(trip: side('later', 'Bali', 8, 13)),
+        ]),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.trips_list_currentSection(1)), findsOneWidget);
+    // Once in the list, and in Komodo's row: not in the larger trip's.
+    final label = find.text(l10n.trips_list_inProgress);
+    expect(label, findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.ancestor(
+          of: find.text('Komodo'),
+          matching: find.byType(KeyboardListItem),
+        ),
+        matching: label,
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('two running trips are Current Trips', (tester) async {
+    await setSize(tester, const Size(400, 900));
+    await tester.pumpWidget(
+      _buildTestWidget(
+        overrides: overrides([
+          TripWithStats(trip: dated('a', 'Red Sea', -2, 5)),
+          TripWithStats(trip: dated('b', 'Dahab', -1, 1)),
+        ]),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.trips_list_currentSection(2)), findsOneWidget);
+    expect(find.text(l10n.trips_list_currentSection(1)), findsNothing);
+  });
+
+  testWidgets('a running trip alone has no Upcoming header', (tester) async {
+    await setSize(tester, const Size(400, 900));
+    await tester.pumpWidget(
+      _buildTestWidget(
+        overrides: overrides([
+          TripWithStats(trip: dated('now', 'Red Sea', 0, 0)),
+          TripWithStats(trip: dated('past', 'Cozumel', -90, -83)),
+        ]),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.trips_list_currentSection(1)), findsOneWidget);
+    expect(find.text(l10n.trips_list_upcomingSection), findsNothing);
+    expect(find.text(l10n.trips_list_pastSection), findsOneWidget);
+  });
+
   testWidgets('a list of undated trips alone has just their header', (
     tester,
   ) async {
@@ -168,6 +291,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(l10n.trips_list_undatedSection), findsOneWidget);
+    expect(find.text(l10n.trips_list_currentSection(1)), findsNothing);
     expect(find.text(l10n.trips_list_upcomingSection), findsNothing);
     expect(find.text(l10n.trips_list_pastSection), findsNothing);
   });

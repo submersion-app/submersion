@@ -3,11 +3,13 @@ import 'dart:typed_data';
 import 'package:cryptography/cryptography.dart'
     show SecretBoxAuthenticationError;
 
+import 'package:image/image.dart' as img;
 import 'package:submersion/core/platform/compute/compute_jobs_shared.dart';
 import 'package:submersion/core/platform/compute/compute_protocol.dart';
 import 'package:submersion/core/platform/zlib/zlib_exceptions.dart';
 import 'package:submersion/core/platform/zlib/zlib_framing.dart';
 import 'package:submersion/core/utils/off_isolate.dart';
+import 'package:submersion/features/media/data/services/corrected_jpeg.dart';
 
 /// Native implementation of the compute facade: each job runs on a one-shot
 /// isolate through [runOffIsolate] once the payload reaches [minBytes], and
@@ -143,6 +145,29 @@ abstract final class ComputeJobs {
     ComputeJob.sha256,
     {'bytes': bytes},
     bytes: bytes.length,
+    minBytes: minBytes,
+    runner: runner,
+  );
+
+  /// A corrected JPEG of [rgba] pixels (`correctedJpeg`, issue #4169).
+  static Future<Uint8List> correctedJpeg({
+    required Uint8List rgba,
+    required int width,
+    required int height,
+    required List<double> matrix,
+    img.ExifData? exif,
+    int minBytes = kOffIsolateMinBytes,
+    OffIsolateRunner runner = isolateRun,
+  }) => _run(
+    ComputeJob.correctedJpeg,
+    correctedJpegArgs(
+      rgba: rgba,
+      width: width,
+      height: height,
+      matrix: matrix,
+      exif: exif,
+    ),
+    bytes: rgba.length,
     minBytes: minBytes,
     runner: runner,
   );

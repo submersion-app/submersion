@@ -304,6 +304,28 @@ void main() {
     expect(created.name, 'Steel 12 (copy)');
   });
 
+  for (final kept in [false, true]) {
+    test('a clone of gear not owned keeps its switch, $kept (#3326)', () async {
+      await equipment.createEquipment(
+        EquipmentItem(
+          id: 'src',
+          diverId: 'd1',
+          name: 'Hydros',
+          type: EquipmentType.bcd,
+          status: EquipmentStatus.rental,
+          isActive: kept,
+        ),
+      );
+
+      final created = await create(await cloneSitting(EquipmentCloneService()));
+
+      expect(
+        (created.status, created.isActive),
+        (EquipmentStatus.rental, kept),
+      );
+    });
+  }
+
   test('a failed set membership leaves no item, clock, move or tag', () async {
     await equipment.createEquipment(
       const EquipmentItem(

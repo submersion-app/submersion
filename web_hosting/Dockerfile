@@ -1,5 +1,7 @@
-# Serves the Submersion web bundle with nginx. Build from inside the
-# unpacked bundle folder, where this file sits beside index.html:
+# Serves the Submersion web bundle with nginx. Every stable release is
+# published ready to run as ghcr.io/submersion-app/submersion-web. To build
+# your own, from inside the unpacked bundle folder, where this file sits
+# beside index.html:
 #
 #   docker build -t submersion-web .
 #   docker run --rm -p 8080:80 submersion-web

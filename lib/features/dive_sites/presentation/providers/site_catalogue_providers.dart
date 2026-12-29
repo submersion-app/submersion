@@ -1,12 +1,14 @@
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/geocoding/sea_area_service.dart';
 import 'package:submersion/features/dive_sites/data/catalogue/local_site_catalogue.dart';
+import 'package:submersion/features/dive_sites/data/catalogue/local_site_catalogue_browse.dart';
 import 'package:submersion/features/dive_sites/data/catalogue/site_catalogue_importer.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_withdrawal.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_area_anchor_repository.dart';
 import 'package:submersion/features/dive_sites/data/services/catalogue_adoption_service.dart';
 import 'package:submersion/features/dive_sites/domain/repositories/site_catalogue.dart';
+import 'package:submersion/features/dive_sites/domain/repositories/site_catalogue_browse.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
@@ -14,6 +16,12 @@ import 'package:submersion/features/weather/presentation/providers/weather_provi
 /// The built-in site catalogue. Tests override this with a fake.
 final siteCatalogueProvider = Provider<SiteCatalogue>(
   (ref) => LocalSiteCatalogue(),
+);
+
+/// The catalogue as the catalogue browser reads it. Tests override this
+/// with a fake.
+final siteCatalogueBrowseProvider = Provider<SiteCatalogueBrowse>(
+  (ref) => LocalSiteCatalogueBrowse(),
 );
 
 /// Goes up by one each time the bundled catalogue is imported.

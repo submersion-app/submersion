@@ -771,6 +771,70 @@ void main() {
     });
   });
 
+  group('orderBuddiesForPicker (issue #6026)', () {
+    BuddyWithDiveCount entry(
+      String name, {
+      int dives = 0,
+      DateTime? last,
+      bool favorite = false,
+    }) => BuddyWithDiveCount(
+      buddy: Buddy(
+        id: name,
+        name: name,
+        isFavorite: favorite,
+        createdAt: DateTime.utc(2026),
+        updatedAt: DateTime.utc(2026),
+      ),
+      diveCount: dives,
+      lastDiveAt: last,
+    );
+
+    final buddies = [
+      entry('Zoe'),
+      entry('Tom', dives: 3, last: DateTime.utc(2026, 12, 22, 9)),
+      entry('Jo', dives: 61, last: DateTime.utc(2026, 8, 3), favorite: true),
+      entry('Al'),
+      entry('Mia', dives: 4, last: DateTime.utc(2026, 12, 22, 14)),
+      entry('Ben', dives: 9, last: DateTime.utc(2026, 12, 22, 9)),
+    ];
+
+    List<String> order(BuddySortField field) => [
+      for (final e in orderBuddiesForPicker(buddies, SortState(field: field)))
+        e.buddy.name,
+    ];
+
+    test('last dive is newest first, with no favorite pinned', () {
+      // Ben and Tom share a dive, so they read A to Z; Al and Zoe have none.
+      expect(order(BuddySortField.lastDive), [
+        'Mia',
+        'Ben',
+        'Tom',
+        'Jo',
+        'Al',
+        'Zoe',
+      ]);
+    });
+
+    test('dive count and name still lead with the favorites', () {
+      expect(order(BuddySortField.diveCount), [
+        'Jo',
+        'Ben',
+        'Mia',
+        'Tom',
+        'Al',
+        'Zoe',
+      ]);
+      expect(order(BuddySortField.name), [
+        'Jo',
+        'Al',
+        'Ben',
+        'Mia',
+        'Tom',
+        'Zoe',
+      ]);
+    });
+  });
+
   group('buddyPickerSortProvider (issue #638)', () {
     test('defaults to dive count descending, not alphabetical', () {
       final container = ProviderContainer();

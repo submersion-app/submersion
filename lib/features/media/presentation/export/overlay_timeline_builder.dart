@@ -8,11 +8,13 @@ import 'package:submersion_transcoder/submersion_transcoder.dart';
 
 import 'package:submersion/core/utils/unit_formatter_settings.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/media/domain/overlay_export/exported_divers.dart';
 import 'package:submersion/features/media/domain/overlay_export/face_second_runs.dart';
 import 'package:submersion/features/media/domain/overlay_export/layer_availability.dart';
 import 'package:submersion/features/media/domain/overlay_export/overlay_export_choices.dart';
 import 'package:submersion/features/media/domain/overlay_export/overlay_layout.dart';
 import 'package:submersion/features/media/presentation/export/overlay_sprite_renderer.dart';
+import 'package:submersion/features/media/presentation/export/diver_label_runs.dart';
 import 'package:submersion/features/media/presentation/export/label_fade_slices.dart';
 import 'package:submersion/features/media/presentation/export/species_label_runs.dart';
 import 'package:submersion/features/media/presentation/widgets/mini_dive_profile_overlay.dart';
@@ -40,6 +42,9 @@ class OverlaySources {
     required this.units,
     this.diveReason,
     this.speciesReason,
+    this.diverTracks = const [],
+    this.diverMarks = const [],
+    this.diverReason,
     this.scannedMs,
     this.videoMs,
   });
@@ -72,6 +77,39 @@ class OverlaySources {
   /// Why species names cannot be drawn, or null.
   final LayerUnavailable? speciesReason;
 
+  /// A video's named divers (issue #5887).
+  final List<ExportedDiverTrack> diverTracks;
+
+  /// A photo's named divers.
+  final List<ExportedDiverMark> diverMarks;
+
+  /// Why diver names cannot be drawn, or null.
+  final LayerUnavailable? diverReason;
+
+  /// How many named divers the item carries.
+  int get namedDiverCount => diverTracks.length + diverMarks.length;
+
+  /// These sources with each named track's path dropped: what the export
+  /// sheet keeps for an item it does not preview, which needs only the
+  /// count. The export reads an item's sources again for itself.
+  OverlaySources withoutDiverPaths() => OverlaySources(
+    faceAt: faceAt,
+    profile: profile,
+    baseElapsedSeconds: baseElapsedSeconds,
+    species: species,
+    unconfirmedSpeciesIds: unconfirmedSpeciesIds,
+    speciesNames: speciesNames,
+    packNames: packNames,
+    units: units,
+    diveReason: diveReason,
+    speciesReason: speciesReason,
+    diverTracks: [for (final t in diverTracks) t.copyWith(path: const [])],
+    diverMarks: diverMarks,
+    diverReason: diverReason,
+    scannedMs: scannedMs,
+    videoMs: videoMs,
+  );
+
   /// How much of a video its scan has covered, when it has not covered it
   /// all: labels are drawn only there.
   final int? scannedMs;
@@ -97,7 +135,7 @@ class OverlayBuild {
 /// scale and written as PNGs into [spriteDir], one image per readout or
 /// chart second that differs from the one before, and one per name: a
 /// long clip's images are never all held in memory. Species go underneath,
-/// then the profile, then the face on top.
+/// then named divers (issue #5887), then the profile, then the face on top.
 Future<OverlayBuild> buildOverlayTimeline(
   OverlaySources sources,
   OverlayExportChoices choices, {
@@ -188,7 +226,27 @@ Future<OverlayBuild> buildOverlayTimeline(
           frame: outputSize,
           scale: scale,
         );
-  final total = faceRuns.length + profileRuns.length + labelRuns.length;
+  final diverRuns = !choices.divers
+      ? const <DiverLabelRun>[]
+      : clipMs > 0
+      ? sources.diverTracks.isEmpty
+            ? const <DiverLabelRun>[]
+            : await _diverLabelRunsOffThread(
+                tracks: sources.diverTracks,
+                clipMs: clipMs,
+                frame: outputSize,
+                scale: scale,
+              )
+      : photoDiverRuns(
+          marks: sources.diverMarks,
+          frame: outputSize,
+          scale: scale,
+        );
+  final total =
+      faceRuns.length +
+      profileRuns.length +
+      labelRuns.length +
+      diverRuns.length;
   var done = 0;
   void step() {
     done++;
@@ -241,43 +299,13 @@ Future<OverlayBuild> buildOverlayTimeline(
       final key = 'pill:${label.kind.name}:$name';
       Future<(OverlaySprite, Size)> pill(int level) =>
           drawAt(key, level, TrackPill(name: name, kind: label.kind), room);
-      final pillSize = (await pill(exportFadeLevels)).$2 * scale;
-      final dotSize = (TrackDot.size + 2 * shadowRoom) * scale;
-      final lineKeys = <OverlayKeyframe>[];
-      final dotKeys = <OverlayKeyframe>[];
-      final pillKeys = <OverlayKeyframe>[];
-      for (final k in run.keys) {
-        // The pill where it is finally drawn, then the line to its edge.
-        final pillRect = _keptInside(
-          Rect.fromCenter(
-            center: k.pillCentre,
-            width: pillSize.width,
-            height: pillSize.height,
-          ),
-          outputSize,
-        );
-        final pillEdge = k.pillBelow ? pillRect.top : pillRect.bottom;
-        lineKeys.add(
-          OverlayKeyframe(
-            k.ms,
-            OverlayRect(
-              k.dot.dx - (0.75 + shadowRoom) * scale,
-              k.dot.dy < pillEdge ? k.dot.dy : pillEdge,
-              (1.5 + 2 * shadowRoom) * scale,
-              (k.dot.dy - pillEdge).abs(),
-            ),
-          ),
-        );
-        dotKeys.add(
-          OverlayKeyframe(
-            k.ms,
-            rectOf(
-              Rect.fromCenter(center: k.dot, width: dotSize, height: dotSize),
-            ),
-          ),
-        );
-        pillKeys.add(OverlayKeyframe(k.ms, rectOf(pillRect)));
-      }
+      final (lineKeys, dotKeys, pillKeys) = _labelKeyframes(
+        run.keys,
+        pillSize: (await pill(exportFadeLevels)).$2 * scale,
+        markerSize: (TrackDot.size + 2 * shadowRoom) * scale,
+        frame: outputSize,
+        scale: scale,
+      );
       // In full through the run, and a step at a time where it fades in
       // or out at its stretch's ends.
       for (final slice in labelFadeSlices(
@@ -300,6 +328,62 @@ Future<OverlayBuild> buildOverlayTimeline(
             ),
           );
         }
+      }
+      step();
+    }
+  }
+
+  // Named divers (issue #5887): a line, a person marker and a pill each,
+  // as the player draws them, above the animals' names. Never faded.
+  if (diverRuns.isNotEmpty) {
+    final drawn = <String, (OverlaySprite, Size)>{};
+    Future<(OverlaySprite, Size)> drawOnce(
+      String key,
+      Widget widget,
+      Size room,
+    ) async => drawn[key] ??= await draw(widget, room);
+    for (final run in diverRuns) {
+      final line = await drawOnce(
+        'line',
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: shadowRoom),
+          child: TrackLine(),
+        ),
+        const Size(1.5 + 2 * shadowRoom, 40),
+      );
+      final marker = await drawOnce(
+        'marker',
+        const Padding(
+          padding: EdgeInsets.all(shadowRoom),
+          child: TrackDot(icon: Icons.person),
+        ),
+        room,
+      );
+      final pill = await drawOnce(
+        'pill:${run.name}',
+        TrackPill(name: run.name, kind: TrackLabelKind.accepted),
+        room,
+      );
+      final (lineKeys, markerKeys, pillKeys) = _labelKeyframes(
+        run.keys,
+        pillSize: pill.$2 * scale,
+        markerSize: (TrackDot.iconSize + 2 * shadowRoom) * scale,
+        frame: outputSize,
+        scale: scale,
+      );
+      for (final (sprite, keys) in [
+        (line.$1, lineKeys),
+        (marker.$1, markerKeys),
+        (pill.$1, pillKeys),
+      ]) {
+        placements.add(
+          OverlayPlacement(
+            spriteId: sprite.id,
+            startMs: run.startMs,
+            endMs: run.endMs,
+            keys: keys,
+          ),
+        );
       }
       step();
     }
@@ -381,6 +465,73 @@ Future<List<LabelRun>> _speciesLabelRunsOffThread({
     scale: scale,
   ),
 );
+
+/// [diverLabelRuns] on another isolate, built here for the reason
+/// [_speciesLabelRunsOffThread] is.
+Future<List<DiverLabelRun>> _diverLabelRunsOffThread({
+  required List<ExportedDiverTrack> tracks,
+  required int clipMs,
+  required Size frame,
+  required double scale,
+}) => Isolate.run(
+  () => diverLabelRuns(
+    tracks: tracks,
+    clipMs: clipMs,
+    frame: frame,
+    scale: scale,
+  ),
+);
+
+/// Where a label's line, marker and pill are at each of [keys], in output
+/// pixels on [frame]: the pill ([pillSize]) kept inside the frame, the
+/// line from the marker ([markerSize] square, shadow room included) to the
+/// pill's near edge. Species names and diver names share it.
+(List<OverlayKeyframe>, List<OverlayKeyframe>, List<OverlayKeyframe>)
+_labelKeyframes(
+  List<LabelKey> keys, {
+  required Size pillSize,
+  required double markerSize,
+  required Size frame,
+  required double scale,
+}) {
+  OverlayRect rectOf(Rect r) => OverlayRect(r.left, r.top, r.width, r.height);
+  final lineKeys = <OverlayKeyframe>[];
+  final markerKeys = <OverlayKeyframe>[];
+  final pillKeys = <OverlayKeyframe>[];
+  for (final k in keys) {
+    // The pill where it is finally drawn, then the line to its edge.
+    final pillRect = _keptInside(
+      Rect.fromCenter(
+        center: k.pillCentre,
+        width: pillSize.width,
+        height: pillSize.height,
+      ),
+      frame,
+    );
+    final pillEdge = k.pillBelow ? pillRect.top : pillRect.bottom;
+    lineKeys.add(
+      OverlayKeyframe(
+        k.ms,
+        OverlayRect(
+          k.dot.dx - (0.75 + shadowRoom) * scale,
+          k.dot.dy < pillEdge ? k.dot.dy : pillEdge,
+          (1.5 + 2 * shadowRoom) * scale,
+          (k.dot.dy - pillEdge).abs(),
+        ),
+      ),
+    );
+    markerKeys.add(
+      OverlayKeyframe(
+        k.ms,
+        rectOf(
+          Rect.fromCenter(center: k.dot, width: markerSize, height: markerSize),
+        ),
+      ),
+    );
+    pillKeys.add(OverlayKeyframe(k.ms, rectOf(pillRect)));
+  }
+  return (lineKeys, markerKeys, pillKeys);
+}
 
 /// The name on [label]'s pill: the tagged species' name as the viewer
 /// shows it, else the app's name for the animal. The preview and the export
