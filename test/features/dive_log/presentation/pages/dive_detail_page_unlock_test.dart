@@ -26,6 +26,7 @@ class _FailingRefreshList extends PaginatedDiveListNotifier {
   Future<void> refreshAfterWrite({
     required Dive? before,
     required Dive after,
+    bool reloadRows = false,
   }) async => throw StateError('the list could not be refreshed');
 }
 

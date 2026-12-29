@@ -10,6 +10,9 @@ import 'package:submersion/core/util/time_zone_database.dart';
 import 'package:submersion/features/documents/domain/document_reminder_plan.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
+part 'notification_payloads.dart';
+part 'notification_service_fill_cards.dart';
+
 /// Deterministic 32-bit notification id for [key].
 ///
 /// [String.hashCode] is seeded with a per-launch random value (hash-flood
@@ -26,88 +29,23 @@ int _stableNotificationId(String key) {
   return hash & 0x7FFFFFFF; // positive, within int32
 }
 
-/// Payloads of the automatic Apple Health import's message (issue #637).
-const String kWatchDivePayloadPrefix = 'dive:';
-const String kWatchDivesPayload = 'dives';
-const String kHealthReviewPayload = 'healthReview';
-
-/// The payload prefix of a document reminder: `document:<id>`.
-const String _documentPayloadPrefix = 'document:';
-
-/// What follows the document id in a payload that names its diver.
-const String _documentPayloadDiver = '?diver=';
-
-/// A document reminder's payload: `document:<id>?diver=<diverId>`. The
-/// diver lets a full schedule settle the clearances of a profile whose
-/// document was deleted on another device (#4609), when the row that
-/// said whose it was is gone. Payloads from before carry the id alone.
-String documentReminderPayload(String documentId, String diverId) =>
-    '$_documentPayloadPrefix$documentId$_documentPayloadDiver$diverId';
-
-/// The document a reminder's [payload] is about and the diver it names,
-/// null when the payload names none. Null for any other payload, or one
-/// without a document id.
-({String documentId, String? diverId})? parseDocumentReminderPayload(
-  String payload,
-) {
-  if (!payload.startsWith(_documentPayloadPrefix)) return null;
-  final rest = payload.substring(_documentPayloadPrefix.length);
-  final at = rest.indexOf(_documentPayloadDiver);
-  final documentId = at < 0 ? rest : rest.substring(0, at);
-  if (documentId.isEmpty) return null;
-  final diverId = at < 0
-      ? null
-      : rest.substring(at + _documentPayloadDiver.length);
-  return (
-    documentId: documentId,
-    diverId: (diverId?.isEmpty ?? true) ? null : diverId,
-  );
-}
-
-/// The documents [payloads] remind of, each with the diver its payload
-/// names, null for a payload from before #4609. Other payloads are left
-/// out. A document's two stages can differ while their payloads are
-/// rewritten: the diver either one names is kept.
-Map<String, String?> documentRemindersFromPayloads(Iterable<String?> payloads) {
-  final out = <String, String?>{};
-  for (final payload in payloads) {
-    if (payload == null) continue;
-    if (parseDocumentReminderPayload(payload) case final r?) {
-      out[r.documentId] = r.diverId ?? out[r.documentId];
-    }
-  }
-  return out;
-}
-
-/// The route a tapped reminder opens: a document reminder (payload
-/// `document:<id>`, issue #2613, now with its diver) opens the document,
-/// any other payload is an equipment id. Null for an empty payload.
-String? notificationPayloadRoute(String payload) {
-  // The dive mark notification (issue #637) opens the GPS log.
-  if (payload == kDiveMarkPayload) return kTracksLocation;
-  // An automatic Apple Health import (issue #637): the new dive, the list
-  // for several, or the Health import for a workout that waits.
-  if (payload.startsWith(kWatchDivePayloadPrefix)) {
-    final id = payload.substring(kWatchDivePayloadPrefix.length);
-    return id.isEmpty ? null : '/dives/$id';
-  }
-  if (payload == kWatchDivesPayload) return '/dives';
-  if (payload == kHealthReviewPayload) return '/settings/wearable-import';
-  if (payload.startsWith(_documentPayloadPrefix)) {
-    final id = parseDocumentReminderPayload(payload)?.documentId;
-    return id == null ? null : '/documents/$id';
-  }
-  return payload.isEmpty ? null : '/equipment/$payload';
-}
-
 /// Service for managing local notifications
-class NotificationService {
+class NotificationService with _FillCardReminders {
   static final NotificationService _instance = NotificationService._internal();
   static NotificationService get instance => _instance;
 
-  NotificationService._internal();
+  NotificationService._internal()
+    : _isMobilePlatform = HostPlatform.isIOS || HostPlatform.isAndroid;
+
+  /// Acts as on a phone, so a test reaches the plugin.
+  @visibleForTesting
+  NotificationService.onPhone() : _isMobilePlatform = true;
+
+  @override
+  final bool _isMobilePlatform;
 
   final _log = LoggerService.forClass(NotificationService);
+  @override
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
 
@@ -216,9 +154,6 @@ class NotificationService {
       onNotificationTapped?.call(response.payload!);
     }
   }
-
-  /// Check if we're on a mobile platform that supports notifications
-  bool get _isMobilePlatform => HostPlatform.isIOS || HostPlatform.isAndroid;
 
   /// Request notification permissions
   Future<bool> requestPermission() async {
@@ -486,6 +421,35 @@ class NotificationService {
     );
   }
 
+  /// Tells the diver a newer firmware release is listed (issue #5104).
+  /// [payload] is the item's id, which opens its page, or
+  /// [kFirmwareUpdatesPayload] for a summary. The id is stable per [key], so
+  /// a repeat replaces rather than stacks.
+  Future<void> showFirmwareUpdate({
+    required String key,
+    required String title,
+    required String body,
+    required String payload,
+  }) async {
+    if (!_isMobilePlatform) return;
+    await _plugin.show(
+      id: _stableNotificationId('firmware:$key'),
+      title: title,
+      body: body,
+      notificationDetails: const NotificationDetails(
+        android: AndroidNotificationDetails(
+          'firmware_updates',
+          'Firmware Updates',
+          channelDescription: 'Newer firmware for your gear',
+          importance: Importance.defaultImportance,
+          priority: Priority.defaultPriority,
+        ),
+        iOS: DarwinNotificationDetails(presentAlert: true, presentSound: false),
+      ),
+      payload: payload,
+    );
+  }
+
   /// Removes the dive mark notification, when the recording stops.
   Future<void> cancelDiveMarkActions() async {
     if (!_isMobilePlatform) return;
@@ -597,9 +561,25 @@ class NotificationService {
   }
 
   /// Cancels both of [documentId]'s reminders, scheduled or not.
-  Future<void> cancelDocumentReminders(String documentId) async {
-    for (final stage in DocumentReminderStage.values) {
-      await cancelNotification(_documentReminderId(documentId, stage));
+  ///
+  /// Those in [passed], with the moment each was for, may be waiting in the
+  /// tray unread and are left there: see [documentStagesToCancel].
+  Future<void> cancelDocumentReminders(
+    String documentId, {
+    Map<DocumentReminderStage, DateTime> passed = const {},
+  }) async {
+    if (!_isMobilePlatform) return;
+    final pendingIds = passed.isEmpty
+        ? const <int>{}
+        : {for (final p in await _plugin.pendingNotificationRequests()) p.id};
+    int idOf(DocumentReminderStage s) => _documentReminderId(documentId, s);
+    final stages = documentStagesToCancel(
+      passed: passed,
+      pending: {...passed.keys.where((s) => pendingIds.contains(idOf(s)))},
+      now: DateTime.now(),
+    );
+    for (final stage in stages) {
+      await cancelNotification(idOf(stage));
     }
   }
 
@@ -675,7 +655,13 @@ class NotificationService {
   int _documentReminderId(String documentId, DocumentReminderStage stage) =>
       _stableNotificationId('document#$documentId#${stage.name}');
 
+  /// Cancel trip [tripId]'s gear service reminder, if one is armed: the trip
+  /// lost its dates (issue #5287).
+  Future<void> cancelTripServiceReminder(String tripId) =>
+      cancelNotification(_stableNotificationId('trip#$tripId'));
+
   /// Cancel a specific notification
+  @override
   Future<void> cancelNotification(int notificationId) async {
     if (!_isMobilePlatform) return;
     await _plugin.cancel(id: notificationId);
@@ -699,12 +685,6 @@ class NotificationService {
     if (!_isMobilePlatform) return;
     await _plugin.cancelAll();
     _log.info('Cancelled all notifications');
-  }
-
-  /// Get list of pending notifications
-  Future<List<PendingNotificationRequest>> getPendingNotifications() async {
-    if (!_isMobilePlatform) return [];
-    return _plugin.pendingNotificationRequests();
   }
 }
 

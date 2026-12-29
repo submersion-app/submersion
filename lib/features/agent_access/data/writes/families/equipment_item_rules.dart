@@ -10,7 +10,9 @@ import 'package:submersion/features/agent_access/data/writes/field_codec.dart';
 import 'package:submersion/features/agent_access/data/writes/object_list_codec.dart';
 import 'package:submersion/features/agent_access/data/writes/writable_entity.dart';
 import 'package:submersion/features/equipment/data/repositories/service_schedule_repository.dart';
+import 'package:submersion/features/equipment/domain/services/ownership_end.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_dependency.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_colors.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_fitting.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
@@ -108,16 +110,24 @@ String? attributeProblem(Object parsed, EquipmentType type) {
       }
       continue;
     }
-    final def = EquipmentAttributeCatalog.defFor(key);
-    if (def != null && EquipmentAttributeCatalog.isSystemKey(key)) {
+    if (EquipmentAttributeCatalog.isSystemKey(key)) {
       return 'attributes: $key is the app\'s own and cannot be written.';
     }
-    if (def == null || !ofType.any((d) => d.key == key)) {
+    // The type's own definition, not the key-only one: a key can carry a
+    // different choice list per type, as Mount does (issue #1808).
+    final def = ofType.where((d) => d.key == key).firstOrNull;
+    if (def == null) {
       return 'attributes: $key is not an attribute of a ${type.name}; '
           'write it with is_custom true to keep it as your own.';
     }
     if (def.kind == AttributeKind.choice && !def.choiceKeys.contains(text)) {
       return 'attributes: $key takes one of ${def.choiceKeys.join(', ')}.';
+    }
+    // A local midnight would be read as another day (issue #6093).
+    if (def.isCalendarDay &&
+        (item['value_num'] as num? ?? 0) % Duration.millisecondsPerDay != 0) {
+      return 'attributes: $key takes value_num as the day\'s midnight in UTC, '
+          'in epoch milliseconds.';
     }
     if (unit != null && parseAttributeUnit(def, unit) == null) {
       final choices = attributeUnitChoices(def);
@@ -125,6 +135,22 @@ String? attributeProblem(Object parsed, EquipmentType type) {
           ? 'attributes: $key has no unit to pick; leave value_unit out.'
           : 'attributes: $key takes value_unit one of '
                 '${choices.map((u) => u.name).join(', ')}.';
+    }
+  }
+  // A curated value kept only while another holds one choice, such as the
+  // DIN thread beside a DIN connection (issue #5808): the save would drop it,
+  // so the agent hears why instead.
+  final curatedText = {
+    for (final item in ObjectListCodec.items(parsed))
+      if (item['is_custom'] != true)
+        item['key']! as String: item['value_text'] as String?,
+  };
+  for (final key in curatedText.keys) {
+    final def = ofType.where((d) => d.key == key).firstOrNull;
+    if (def != null && !attributeDependencyMet(def, (k) => curatedText[k])) {
+      final dependency = def.shownWhen!;
+      return 'attributes: $key is kept only while '
+          '${dependency.key} is ${dependency.value}.';
     }
   }
   return null;
@@ -183,12 +209,13 @@ PlanBlock? parentProblem(
   EquipmentType type,
   EquipmentItem? parent,
   String? id, {
-  bool wanted = false,
+  bool outsideKit = false,
 }) {
-  if (wanted) {
+  if (outsideKit) {
     return const PlanBlock(
       BlockReason.invalidValue,
-      'parent_equipment_id: an item not bought yet is fitted to nothing.',
+      'parent_equipment_id: a wanted item, or one not owned and not kept '
+      'with the diver\'s gear, is fitted to nothing.',
     );
   }
   final allowed = parentTypesFor(type);
@@ -215,10 +242,25 @@ PlanBlock? parentProblem(
   return null;
 }
 
+/// Why gear stored as [stored] cannot be set to [next], or null. Retiring
+/// gear the diver does not own turns its Keep with my gear switch off and
+/// leaves the status (#3326), so a plan naming Retired would show the diver a
+/// status that is not stored.
+PlanBlock? statusProblem({required String? stored, required String? next}) =>
+    stored == EquipmentStatus.rental.name &&
+        next == EquipmentStatus.retired.name
+    ? const PlanBlock(
+        BlockReason.invalidValue,
+        'status: gear the diver does not own is not retired. The diver takes '
+        'it out of their gear with its Keep with my gear switch.',
+      )
+    : null;
+
 /// [current] with [values] applied as the edit page saves an item: status
 /// decides whether it is in the kit, taking it out of wanted fills an empty
-/// purchase date as Mark purchased does, and a type change drops the
-/// built-in attributes and the fitting the new type has no place for.
+/// purchase date as Mark purchased does, as does gear not owned becoming the
+/// diver's (#3326), and a type change drops the built-in attributes and the
+/// fitting the new type has no place for.
 ///
 /// [parent] is the item the result is fitted to, read by the caller; a part
 /// keeps it only while its type can hold the part and it is in the kit, as
@@ -236,16 +278,22 @@ EquipmentItem nextItem(
   final status = values['status'] == null
       ? seededStatus(current)
       : EquipmentStatus.values.byName(values['status']! as String);
+  // Renting a wishlist item is no purchase (issue #5838).
   final purchased =
       current.id.isNotEmpty &&
-      current.status == EquipmentStatus.wanted &&
-      status != EquipmentStatus.wanted &&
+      (current.status == EquipmentStatus.wanted &&
+              status != EquipmentStatus.wanted &&
+              status != EquipmentStatus.rental ||
+          current.isRental &&
+              status != EquipmentStatus.rental &&
+              status != EquipmentStatus.wanted &&
+              !endsOwnership(status)) &&
       current.purchaseDate == null &&
       !values.containsKey('purchase_date');
   final ofType = {
     for (final def in EquipmentAttributeCatalog.attributesFor(type)) def.key,
   };
-  final attributes = [
+  final keptAttributes = [
     for (final a
         in values.containsKey('attributes')
             ? _attributes(current, values['attributes'])
@@ -255,6 +303,23 @@ EquipmentItem nextItem(
           EquipmentAttributeCatalog.isSystemKey(a.key))
         a,
   ];
+  // A status change moves the end of ownership as the editor does (issue
+  // #5588), unless the agent wrote the attributes itself. Not on create:
+  // gear recorded as sold or retired is usually old gear, and today would
+  // be the wrong end; it stays undated until a date is written.
+  final from = seededStatus(current);
+  final attributes =
+      current.id.isNotEmpty &&
+          values['status'] != null &&
+          status != from &&
+          !values.containsKey('attributes')
+      ? withOwnershipEndAfterStatus(
+          keptAttributes,
+          status,
+          from: from,
+          now: DateTime.now(),
+        )
+      : keptAttributes;
   final enabled = kept(
     'custom_reminder_enabled',
     current.customReminderEnabled,
@@ -282,7 +347,12 @@ EquipmentItem nextItem(
     isActive:
         status != EquipmentStatus.retired &&
         status != EquipmentStatus.sold &&
-        status != EquipmentStatus.wanted,
+        status != EquipmentStatus.wanted &&
+        // Gear not owned keeps the switch it is stored with (#3326), and
+        // gear that becomes it starts in the kit, as in the editor.
+        (status != EquipmentStatus.rental ||
+            !current.isRental ||
+            current.isActive),
     attributes: attributes,
     customReminderEnabled: enabled,
     customReminderDays: enabled == true
@@ -301,10 +371,17 @@ EquipmentItem nextItem(
         parent != null &&
             parent.id ==
                 kept('parent_equipment_id', current.parentEquipmentId) &&
-            parent.isActive &&
+            // Turning a rental's switch off unfits nothing (#3326), so a part
+            // already on it stays; a new one needs a host in the kit.
+            (parent.isActive ||
+                parent.isRental && parent.id == current.parentEquipmentId) &&
             parentTypesFor(type).contains(parent.type)
         ? parent.id
         : null,
+    // Not agent-writable; carried so an unrelated edit keeps them. A
+    // changed retailer clears them in the repository (issue #5140).
+    sellerBuddyId: current.sellerBuddyId,
+    sellerDiveCenterId: current.sellerDiveCenterId,
     createdAt: current.createdAt,
   );
 }
@@ -421,23 +498,21 @@ bool _sameDays(List<int>? a, List<int>? b) =>
     a == null || b == null ? a == b : a.join(',') == b.join(',');
 
 /// Whether item [id] is in the kit once the changes earlier in the set
-/// apply: a status an earlier update writes decides, else [stored].
-bool inKitSoFar(SetSoFar soFar, String id, {required bool stored}) =>
-    switch (soFar.values[('equipment', id)]?['status']) {
-      final String status => !const {
-        'retired',
-        'sold',
-        'wanted',
-      }.contains(status),
-      _ => stored,
-    };
+/// apply: a status an earlier update writes decides, else [stored]. A rental
+/// written over one leaves it as [stored] too, by its switch (#3326).
+bool inKitSoFar(
+  SetSoFar soFar,
+  String id, {
+  required bool stored,
+  required String storedStatus,
+}) => switch (soFar.values[('equipment', id)]?['status']) {
+  'rental' when storedStatus == 'rental' => stored,
+  final String status => !const {'retired', 'sold', 'wanted'}.contains(status),
+  _ => stored,
+};
 
 /// [item]'s status as the edit page shows it: a legacy row out of the kit
 /// with an in-kit status reads as retired, so a save does not quietly put it
-/// back (#636).
-EquipmentStatus seededStatus(EquipmentItem item) =>
-    !item.isActive &&
-        item.status != EquipmentStatus.sold &&
-        item.status != EquipmentStatus.wanted
-    ? EquipmentStatus.retired
-    : item.status;
+/// back (#636). Sold, lost, wanted and not owned keep their own, as on the
+/// item page.
+EquipmentStatus seededStatus(EquipmentItem item) => item.effectiveStatus;

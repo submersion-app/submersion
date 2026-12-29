@@ -189,6 +189,15 @@ void main() {
       expect(DiveMateValues.suitFromName('5mm Neo'), EquipmentType.wetsuit);
       expect(DiveMateValues.suitFromName('Shorty'), EquipmentType.wetsuit);
       expect(DiveMateValues.suitFromName('Lycra'), EquipmentType.rashGuard);
+      // Shorts filed as a suit are shorts (#5548), ahead of "neo".
+      expect(
+        DiveMateValues.suitFromName('Neo Shorts 1.5mm'),
+        EquipmentType.shorts,
+      );
+      expect(
+        DiveMateValues.suitFromName('Kurze Neoprenhose'),
+        EquipmentType.shorts,
+      );
       expect(
         DiveMateValues.suitFromName('Halbtrocken 7mm'),
         EquipmentType.wetsuit,
@@ -196,6 +205,38 @@ void main() {
       expect(DiveMateValues.isSuitCategory('Anzug'), isTrue);
       expect(DiveMateValues.isSuitCategory('Tauchanzüge'), isTrue);
       expect(DiveMateValues.isSuitCategory('Wing'), isFalse);
+    });
+  });
+
+  group('computerIdentity (#5943)', () {
+    test('splits a trailing hex serial off the model', () {
+      final id = DiveMateValues.computerIdentity(
+        'Shearwater Perdix AI 1A2B3C4D',
+      );
+      expect(id?.model, 'Shearwater Perdix AI');
+      expect(id?.serial, '1A2B3C4D');
+    });
+
+    test('splits a trailing decimal serial off the model', () {
+      final id = DiveMateValues.computerIdentity('Suunto Eon Core 1234567890');
+      expect(id?.model, 'Suunto Eon Core');
+      expect(id?.serial, '1234567890');
+    });
+
+    test('keeps a model whose last word is a short name with digits', () {
+      expect(DiveMateValues.computerIdentity('Shearwater Perdix2'), isNull);
+      expect(DiveMateValues.computerIdentity('Suunto D5'), isNull);
+    });
+
+    test('keeps a model whose last word is not a serial', () {
+      expect(DiveMateValues.computerIdentity('Eon Core [BT]'), isNull);
+      expect(DiveMateValues.computerIdentity('Garmin Descent'), isNull);
+    });
+
+    test('keeps a lone word, which is a model rather than a serial', () {
+      expect(DiveMateValues.computerIdentity('12345678'), isNull);
+      expect(DiveMateValues.computerIdentity(null), isNull);
+      expect(DiveMateValues.computerIdentity('  '), isNull);
     });
   });
 }

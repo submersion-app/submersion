@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/providers/provider.dart';
 
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -18,7 +19,7 @@ class SpeciesSightingsSection extends ConsumerStatefulWidget {
   final String speciesId;
 
   /// Records shown before the diver taps "Show all".
-  static const int collapsedCount = 10;
+  static const int collapsedCount = 3;
 
   const SpeciesSightingsSection({super.key, required this.speciesId});
 
@@ -58,14 +59,14 @@ class _SpeciesSightingsSectionState
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SizedBox(height: 24),
+            const SizedBox(height: Spacing.s16),
             Text(
               l10n.marineLife_speciesDetail_sightingsTitle(records.length),
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
                 color: Theme.of(context).colorScheme.primary,
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: Spacing.s8),
             Card(
               child: Column(
                 children: [

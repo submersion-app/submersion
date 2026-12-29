@@ -1031,6 +1031,80 @@ void main() {
       expect(media.map((m) => m['_diveIndex']), [0, 1, 2, 4]);
     });
 
+    test('a site or gear picture keeps naming its owner (#5944)', () {
+      final merged = const PayloadMerger().merge([
+        const FilePayload(
+          fileId: 'f0',
+          fileName: 'DiveMate.ddb',
+          payload: ImportPayload(
+            entities: {
+              ImportEntityType.sites: [
+                {'uddfId': 'site-a', 'name': 'Reef'},
+              ],
+              ImportEntityType.equipment: [
+                {'uddfId': 'gear-a', 'name': 'Fins', 'type': 'fins'},
+              ],
+              ImportEntityType.media: [
+                {'filename': '/m/reef.jpg', '_siteRef': 'site-a'},
+                {'filename': '/m/fins.pdf', '_equipmentRef': 'gear-a'},
+              ],
+            },
+          ),
+        ),
+      ]);
+      final siteId = merged.entitiesOf(ImportEntityType.sites).single['uddfId'];
+      final gearId = merged
+          .entitiesOf(ImportEntityType.equipment)
+          .single['uddfId'];
+      final media = merged.entitiesOf(ImportEntityType.media);
+      expect(media[0]['_siteRef'], siteId);
+      expect(media[1]['_equipmentRef'], gearId);
+    });
+
+    test('a set inside a set keeps naming it (#5944)', () {
+      final merged = const PayloadMerger().merge([
+        const FilePayload(
+          fileId: 'f0',
+          fileName: 'DiveMate.ddb',
+          payload: ImportPayload(
+            entities: {
+              ImportEntityType.equipmentSets: [
+                {'uddfId': 'set-basic', 'name': 'Basic', 'equipmentRefs': []},
+                {
+                  'uddfId': 'set-full',
+                  'name': 'Full',
+                  'equipmentRefs': [],
+                  'includedSetRefs': ['set-basic'],
+                },
+              ],
+            },
+          ),
+        ),
+      ]);
+      final sets = merged.entitiesOf(ImportEntityType.equipmentSets);
+      final basic = sets.singleWhere((s) => s['name'] == 'Basic');
+      final full = sets.singleWhere((s) => s['name'] == 'Full');
+      expect(full['includedSetRefs'], [basic['uddfId']]);
+    });
+
+    test('the diver profile survives the merge (#5944)', () {
+      final merged = const PayloadMerger().merge([
+        const FilePayload(
+          fileId: 'f0',
+          fileName: 'DiveMate.ddb',
+          payload: ImportPayload(
+            entities: {},
+            metadata: {
+              ImportPayload.diverProfileKey: {'email': 'a@example.test'},
+            },
+          ),
+        ),
+      ]);
+      expect(merged.metadata[ImportPayload.diverProfileKey], {
+        'email': 'a@example.test',
+      });
+    });
+
     test('never folds two pictures with the same filename', () {
       final payload = ImportPayload(
         entities: {

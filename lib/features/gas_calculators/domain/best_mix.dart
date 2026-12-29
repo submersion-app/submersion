@@ -367,27 +367,6 @@ double _heForDensityLimitAt(
   return (fHe * 100).clamp(0.0, 100.0 - o2Percent);
 }
 
-/// Helium percent needed to bring the density of [o2Percent] nitrox/trimix
-/// down to [gasDensityCriticalGPerL] at [depthMeters], [temperature] and
-/// [waterType]. Zero when the nitrox mix alone is already compliant.
-///
-/// Public, standalone entry point for [_heForDensityLimitAt]; used directly
-/// by tests and by any caller that has not already resolved an ambient
-/// pressure. [computeBestMix] calls [_heForDensityLimitAt] instead, reusing
-/// the ambient pressure it already computed rather than rebuilding the
-/// [DiveEnvironment] a second time for the same depth and water type.
-double heForDensityLimit(
-  double depthMeters,
-  double o2Percent, {
-  required GasDensityTemperature temperature,
-  required WaterType waterType,
-}) {
-  final ambient = DiveEnvironment.forConditions(
-    waterType: waterType,
-  ).pressureAtDepth(math.max(depthMeters, 0.0));
-  return _heForDensityLimitAt(ambient, o2Percent, temperature);
-}
-
 /// [value] rounded up to a multiple of [step], with the same 1e-9 tolerance
 /// [MixAssessment.exceedsEndLimit] uses, so floating noise just above a
 /// whole step (20.000000000000004) does not add a full extra step.

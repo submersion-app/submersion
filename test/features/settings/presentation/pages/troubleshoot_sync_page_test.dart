@@ -47,9 +47,20 @@ class _FakeSyncNotifier extends StateNotifier<SyncState>
   /// state in [SyncStatus.error] with this message (mirrors the real notifier).
   String? rebuildFailureMessage;
 
+  /// When set, [rebuildBackendFromThisDevice] refuses, as the real notifier
+  /// does while a sync's flight runs.
+  bool rebuildRefused = false;
+
   /// What the cleanup calls report back. Defaults to a clean no-op; tests that
   /// care about partial failure override it (issue #1032).
   SyncCleanupOutcome cleanupOutcome = const SyncCleanupOutcome();
+
+  /// Moves the page's sync state, as a sync starting or ending would.
+  void setStatus(SyncStatus status) => state = SyncState(status: status);
+
+  /// Marks a sync's flight as running while the status reads idle, as before
+  /// a sync sets syncing and during its post-sync settle.
+  void setInFlight(bool inFlight) => state = state.copyWith(inFlight: inFlight);
 
   @override
   Future<void> repairSync() async {
@@ -74,15 +85,17 @@ class _FakeSyncNotifier extends StateNotifier<SyncState>
   }
 
   @override
-  Future<void> rebuildBackendFromThisDevice({
+  Future<bool> rebuildBackendFromThisDevice({
     SyncCleanupProgress? onProgress,
     void Function()? onPublishStarted,
   }) async {
     rebuildCalls++;
+    if (rebuildRefused) return false;
     final msg = rebuildFailureMessage;
     if (msg != null) {
       state = SyncState(status: SyncStatus.error, message: msg);
     }
+    return true;
   }
 
   @override
@@ -117,6 +130,9 @@ Future<_FakeSyncNotifier> _pump(WidgetTester tester) async {
         sharedPreferencesProvider.overrideWithValue(prefs),
       ],
       child: const MaterialApp(
+        // The assertions read English strings; a non-English host locale
+        // would otherwise fail them.
+        locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: TroubleshootSyncPage(),
@@ -137,6 +153,9 @@ Future<void> _pumpBare(WidgetTester tester) async {
     ProviderScope(
       overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
       child: const MaterialApp(
+        // The assertions read English strings; a non-English host locale
+        // would otherwise fail them.
+        locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: TroubleshootSyncPage(),
@@ -367,6 +386,100 @@ void main() {
 
     expect(fake.rebuildCalls, 1);
     expect(find.text('Rebuilt backend from this device'), findsOneWidget);
+  });
+
+  // A sync that starts while Troubleshoot is open (resume, a debounced
+  // change) must not run beside a rebuild: the rebuild relabels the status
+  // idle, so Home read "Synced" over the running sync (issue #5812).
+  testWidgets('Rebuild is disabled while a sync runs; Repair is not', (
+    tester,
+  ) async {
+    final fake = await _pump(tester);
+    fake.setStatus(SyncStatus.syncing);
+    await tester.pumpAndSettle();
+
+    final rebuild = tester.widget<ListTile>(
+      find.widgetWithText(ListTile, 'Rebuild backend from this device'),
+    );
+    expect(rebuild.enabled, isFalse);
+    await tester.tap(find.text('Rebuild backend from this device'));
+    await tester.pumpAndSettle();
+    expect(find.text('Rebuild backend from this device?'), findsNothing);
+
+    // Repair stays the way out of a sync wedged on syncing.
+    await tester.tap(find.text('Repair Sync'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(FilledButton, 'Repair'), findsOneWidget);
+  });
+
+  testWidgets('Rebuild is disabled while a flight runs under an idle status', (
+    tester,
+  ) async {
+    // The notifier refuses a rebuild for the whole flight, so the tile must
+    // not look live while it would do nothing.
+    final fake = await _pump(tester);
+    fake.setInFlight(true);
+    await tester.pumpAndSettle();
+
+    final rebuild = tester.widget<ListTile>(
+      find.widgetWithText(ListTile, 'Rebuild backend from this device'),
+    );
+    expect(rebuild.enabled, isFalse);
+
+    fake.setInFlight(false);
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<ListTile>(
+            find.widgetWithText(ListTile, 'Rebuild backend from this device'),
+          )
+          .enabled,
+      isTrue,
+    );
+  });
+
+  testWidgets('Rebuild re-enables once the sync ends', (tester) async {
+    final fake = await _pump(tester);
+    fake.setStatus(SyncStatus.syncing);
+    await tester.pumpAndSettle();
+    fake.setStatus(SyncStatus.idle);
+    await tester.pumpAndSettle();
+
+    final rebuild = tester.widget<ListTile>(
+      find.widgetWithText(ListTile, 'Rebuild backend from this device'),
+    );
+    expect(rebuild.enabled, isTrue);
+  });
+
+  testWidgets('a sync that starts during the Rebuild confirm stops it', (
+    tester,
+  ) async {
+    final fake = await _pump(tester);
+
+    await tester.tap(find.text('Rebuild backend from this device'));
+    await tester.pumpAndSettle();
+    fake.setStatus(SyncStatus.syncing);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Rebuild'));
+    await tester.pumpAndSettle();
+
+    expect(fake.rebuildCalls, 0);
+    expect(find.text('Rebuilt backend from this device'), findsNothing);
+  });
+
+  testWidgets('a refused Rebuild claims nothing', (tester) async {
+    // A sync's flight can begin before the status reads syncing, so the tile
+    // can be live while the notifier refuses: that must not read as done.
+    final fake = await _pump(tester);
+    fake.rebuildRefused = true;
+
+    await tester.tap(find.text('Rebuild backend from this device'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Rebuild'));
+    await tester.pumpAndSettle();
+
+    expect(fake.rebuildCalls, 1);
+    expect(find.text('Rebuilt backend from this device'), findsNothing);
   });
 
   testWidgets('Rebuild failure shows the error, not a success snackbar', (

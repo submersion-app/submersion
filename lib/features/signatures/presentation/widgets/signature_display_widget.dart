@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/signatures/domain/entities/signature.dart';
+import 'package:submersion/features/signatures/presentation/widgets/signature_ink_image.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Heading for a saved signature: a buddy's signature is titled as one, and an
@@ -136,9 +137,8 @@ class SignatureDisplayWidget extends ConsumerWidget {
       );
     }
 
-    return Image.memory(
-      signature.imageData!,
-      fit: BoxFit.contain,
+    return SignatureInkImage(
+      bytes: signature.imageData!,
       errorBuilder: (ctx, error, stackTrace) {
         return Center(
           child: Icon(
@@ -310,9 +310,8 @@ class SignatureFullViewDialog extends ConsumerWidget {
     return InteractiveViewer(
       minScale: 0.5,
       maxScale: 3.0,
-      child: Image.memory(
-        signature.imageData!,
-        fit: BoxFit.contain,
+      child: SignatureInkImage(
+        bytes: signature.imageData!,
         errorBuilder: (ctx, error, stackTrace) {
           return Center(
             child: Icon(

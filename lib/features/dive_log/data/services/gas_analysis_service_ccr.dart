@@ -55,6 +55,7 @@ extension _CcrCylinderSac on GasAnalysisService {
           tankVolume: volume,
           sacRate: sacRate,
           loopRate: cylinder.loopRate,
+          loopBarRate: cylinder.loopBarRate,
           startPressure: start,
           endPressure: end,
           gasModel: gasModel,

@@ -1,5 +1,7 @@
 import 'package:submersion/core/constants/enums.dart'
-    show TankMaterial, TankRole;
+    show EquipmentType, TankMaterial, TankRole;
+import 'package:submersion/features/agent_access/data/records/record_catalog.dart';
+import 'package:submersion/features/agent_access/data/records/record_reader.dart';
 import 'package:submersion/features/agent_access/data/records/record_repositories.dart';
 import 'package:submersion/features/agent_access/data/writes/families/write_reach.dart';
 import 'package:submersion/features/agent_access/data/writes/field_codec.dart';
@@ -61,6 +63,11 @@ class CylinderConfigWrites extends WritableEntry {
           max: 150,
           nullable: true,
         ),
+        // The Transmitter gear item on the cylinder (issue #5323).
+        'transmitter_equipment_id': const FieldCodec.reference(
+          'equipment',
+          nullable: true,
+        ),
       },
       defaults: const {'o2_fraction': 0.21, 'he_fraction': 0.0},
       rule: _gasRule,
@@ -70,6 +77,56 @@ class CylinderConfigWrites extends WritableEntry {
 
   @override
   Set<String> get requiredOnCreate => const {'name'};
+
+  /// A block for cylinders the editor would not save (issue #5323): one
+  /// naming an item that is not a transmitter, or one transmitter named on
+  /// two cylinders, which a download could not tell apart.
+  @override
+  Future<PlanBlock?> refuse(WriteCheck check) async {
+    if (check.kind == ChangeKind.delete) return null;
+    if (!check.values.containsKey('items')) return null;
+    final named = <String>{};
+    for (final item in ObjectListCodec.items(check.values['items'])) {
+      final id = item['transmitter_equipment_id'] as String?;
+      if (id == null) continue;
+      if (!named.add(id)) {
+        return const PlanBlock(
+          BlockReason.invalidValue,
+          'items.transmitter_equipment_id: a transmitter sits on one cylinder '
+          'of a configuration.',
+        );
+      }
+      // Nested in the cylinder list, the planner's own reference check does
+      // not reach it, so it is checked here as that check would: an item
+      // that exists, and one this profile can see.
+      final gear = await _r.equipment.getEquipmentById(id);
+      if (gear == null) {
+        return PlanBlock(
+          BlockReason.unknownReference,
+          'items.transmitter_equipment_id: nothing has the id $id.',
+        );
+      }
+      if (gear.type != EquipmentType.transmitter) {
+        return const PlanBlock(
+          BlockReason.invalidValue,
+          'items.transmitter_equipment_id: names a transmitter item.',
+        );
+      }
+      final owner = check.ownerId;
+      if (owner != null &&
+          (await RecordReader(_r.db).visibleIds(
+            RecordCatalog(_r).named('equipment'),
+            [id],
+            owner,
+          )).isEmpty) {
+        return PlanBlock(
+          BlockReason.otherProfileReference,
+          'items.transmitter_equipment_id: $id belongs to another profile.',
+        );
+      }
+    }
+    return null;
+  }
 
   /// The cylinders a read lists only on request, so a plan compares them.
   @override
@@ -92,6 +149,7 @@ class CylinderConfigWrites extends WritableEntry {
             'he_fraction': i.hePercent / 100,
             'default_start_pressure_bar': i.defaultStartPressureBar,
             'deco_switch_depth_m': i.decoSwitchDepth,
+            'transmitter_equipment_id': i.transmitterEquipmentId,
           },
       ],
     };
@@ -183,6 +241,7 @@ class CylinderConfigWrites extends WritableEntry {
           defaultStartPressureBar: (item['default_start_pressure_bar'] as num?)
               ?.toDouble(),
           decoSwitchDepth: (item['deco_switch_depth_m'] as num?)?.toDouble(),
+          transmitterEquipmentId: item['transmitter_equipment_id'] as String?,
           createdAt: now,
           updatedAt: now,
         ),

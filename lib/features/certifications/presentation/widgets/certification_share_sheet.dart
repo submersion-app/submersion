@@ -143,6 +143,8 @@ class _CertificationShareSheetState
         return;
       }
 
+      if (!canShareFiles) return await _saveImage(bytes, filename);
+
       // Save to temp file
       final tempDir = await getTemporaryDirectory();
       final file = File(p.join(tempDir.path, filename));
@@ -199,6 +201,8 @@ class _CertificationShareSheetState
         return;
       }
 
+      if (!canShareFiles) return await _saveImage(bytes, filename);
+
       // Save to temp file
       final tempDir = await getTemporaryDirectory();
       final file = File(p.join(tempDir.path, filename));
@@ -219,6 +223,35 @@ class _CertificationShareSheetState
         setState(() => _isExporting = false);
         _showError(context.l10n.certifications_share_error_certificate('$e'));
       }
+    }
+  }
+
+  /// Closes this sheet and saves the image where the diver picks, where the
+  /// share sheet takes no files (Linux, issue #3606).
+  Future<void> _saveImage(List<int> bytes, String filename) async {
+    if (!mounted) return;
+    // Taken before the pop: the result is reported after this sheet is gone.
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    final errorColor = Theme.of(context).colorScheme.error;
+    Navigator.of(context).pop();
+    try {
+      final saved = await saveImageToFile(
+        bytes,
+        filename,
+        dialogTitle: l10n.transfer_export_optionSaveTitle,
+      );
+      if (saved == null) return;
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.media_overlayExport_saved)),
+      );
+    } on Object catch (e) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(l10n.media_siteAttachment_saveError('$e')),
+          backgroundColor: errorColor,
+        ),
+      );
     }
   }
 

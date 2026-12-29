@@ -15,19 +15,23 @@ A buddy record stores everything you want to remember about a fellow diver: cont
 
 ### Adding a buddy
 
-Tap the **+** button (or **Add Buddy** on desktop) to open the edit form. The fields available are:
+Tap the **+** button (or **Add Buddy** on desktop). The new buddy opens on its own page, unlocked, with a card for each part of the record: open a card with its pencil, fill it in and tap **Done**, then **Save**. Only the name is required. The fields are:
 
 | Field | Notes |
 |-------|-------|
 | **Name** | Required. |
 | **Email** | Optional. Tapping it on the detail page opens your mail app. |
 | **Phone** | Optional. Tapping it on the detail page opens your phone dialer. |
-| **Country** | Optional. Where the buddy is from, typed freely; it suggests countries you have already used on buddies and sites, then every country. The detail page shows its flag beside it (unless country flags are turned off in **Settings > Appearance**). You can also add Country to the buddy list's rows and table, sort by it, and search for it. |
+| **Country** | Optional. Where the buddy is from, typed freely; it suggests countries you have already used on buddies and sites, then every country. The buddy list shows its flag as a small badge on the buddy's photo, and the detail page shows it beside the country; **Settings > Appearance > Buddies > Country flags** turns both off. You can also add Country to the buddy list's rows and table, sort by it, and search for it. |
 | **Leave out of buddy rankings** | Optional. See [Leaving a buddy out of the rankings](#leaving-a-buddy-out-of-the-rankings). |
 | **Certifications** | Tap **Add certification** for each card the buddy holds, with its agency and level. A buddy with an instructor-level certification is offered first when you pick an instructor. |
 | **Notes** | Free text. |
 
 You can also give a buddy a profile photo.
+
+### Changing a buddy
+
+Open the buddy and tap the lock (in the top bar on a phone, in the pane's header on desktop). Each card shows its pencil: open the ones you want, change them and tap **Done**, then **Save** at the top. One Save writes every card you changed and adds one entry to the buddy's **History** (in the menu). **Cancel**, or leaving with unsaved changes, asks before discarding them. Lending gear and taking it back happen on the **Gear** card, and **Delete** needs the buddy unlocked first. The favorite star in the lists only shows a favorite; set it in the buddy's header.
 
 ### Importing from your contacts
 
@@ -35,7 +39,13 @@ On iOS and Android, instead of typing a buddy in, choose **Import from Contacts*
 
 ### Assigning a buddy to a dive
 
-When you log a dive, or unlock one to edit it, the dive's **Buddies** card has a buddy picker. Tap **Add** to open a searchable list of your buddies (**Select Buddies**). For each buddy you choose a **role** on this dive, and a person can hold more than one role at once (a divemaster who is also the dive guide, for example). The built-in roles are:
+When you log a dive, or unlock one to edit it, the dive's **Buddies** card has a buddy picker. Tap **Add** to open a searchable list of your buddies (**Select Buddies**). The **Sort** button above the list sets its order, and the sheet remembers it for each diver profile:
+
+- **Dive Count** (the starting order): the people you dive with most, favorites first.
+- **Name**: A to Z, favorites first.
+- **Last Dive**: the people you dived with most recently, newest first, with the date of that dive on each row. Favorites and the dive center's people are not moved up in this order, so the buddies from your previous dive are at the top.
+
+For each buddy you choose a **role** on this dive, and a person can hold more than one role at once (a divemaster who is also the dive guide, for example). The built-in roles are:
 
 - **Buddy**
 - **Dive Guide**
@@ -49,12 +59,16 @@ When you log a dive, or unlock one to edit it, the dive's **Buddies** card has a
 
 **Add custom role...** creates your own role on the spot; **No role** leaves it blank. Custom roles are managed in **Settings > Manage > Dive Roles**, where you can also hide built-in roles you never use.
 
+On the same page you can put the roles in your own order: drag a role by its handle to move it, built-in and custom roles mixed, so the roles you use most sit at the top. The role pickers follow that order, and so does the **Buddies** card of a dive, which lists the people by their role and then by name (someone with several roles is listed under the one highest in your order). **Reset to default order** in the top bar puts the built-in roles first again; **Undo** in the message that follows brings your order back. Each diver profile keeps its own order.
+
 Your own role on the dive is set the same way, with **Set my role** (shown as **Me** in the picker).
 
 Selected buddies appear as chips on the **Buddies** card, each showing the person's name and roles. Tap a chip to change the roles; tap the X to remove the buddy from the dive. **Add New Buddy** creates a buddy record without leaving the dive.
 
 > [!TIP]
 > Set your role to **Solo** when you dive without a buddy. This keeps the field accurate for your statistics rather than leaving it blank.
+
+**Solo vs Buddy Dives** in Insights counts a dive as solo when nobody on it was your buddy and someone on it is recorded as **Solo**: you, or, when you have no role of your own, a person you added with the Solo role. So if you log your solo dives with a placeholder companion, give that companion the **Solo** role and the dive counts as solo, while the companion still shows up in your buddy rankings. A person with any other role makes it a buddy dive, and an **Other Diver** is no buddy. A dive with nobody on it and no role of your own counts as **Not recorded**, since nothing says whether you dived alone or just never filled the buddy in.
 
 ### Buddy statistics
 
@@ -66,7 +80,7 @@ Once you [tag a buddy in a photo or video](marine-life-and-photos.md#tagging-peo
 
 ### Leaving a buddy out of the rankings
 
-If you remember diving with someone but not their name, you can add a buddy called "Unknown" and still record those dives as buddy dives. To stop that record showing up as your top buddy, turn on **Leave out of buddy rankings** in the buddy's edit form. It works for any buddy, not only a placeholder.
+If you remember diving with someone but not their name, you can add a buddy called "Unknown" and still record those dives as buddy dives. To stop that record showing up as your top buddy, unlock the buddy and turn on **Leave out of buddy rankings** on its **Statistics** card. It works for any buddy, not only a placeholder.
 
 A buddy left out of the rankings no longer appears in **Top Dive Buddies** in Insights, as a regular buddy in your Insights observations, or under **Most Dives** in the Buddies overview. Everything else stays the same: their dives still count as buddy dives in **Solo vs Buddy Dives**, and they stay in your buddy list and on each dive. Their detail page shows **Left out of buddy rankings** in the **Dive Statistics** card.
 
@@ -111,7 +125,7 @@ A dive center record stores details about a shop, club, or operator you have div
 
 ### Adding a dive center manually
 
-Tap **+** (or **Add Center** on desktop) to open the edit form. The fields are:
+Tap **+** (or **Add Center** on desktop). The new center opens on its own page, unlocked: fill in its cards and tap **Save**. To change a center later, open it, tap the lock, open the cards you want with their pencils and tap **Save**; one Save adds one entry to its **History**. The fields are:
 
 | Field | Notes |
 |-------|-------|
@@ -120,15 +134,42 @@ Tap **+** (or **Add Center** on desktop) to open the edit form. The fields are:
 | **City** | Optional. |
 | **State / Province** | Optional. |
 | **Postal Code** | Optional. |
-| **Country** | Optional. |
+| **Country** | Optional. When it names a country the app recognises (in any of the app's languages), the list rows and the detail page show its flag before the location; **Settings > Appearance > Dive Centers > Country flags** turns them off. |
 | **Latitude / Longitude** | Optional coordinates, used to pin the center on the map. |
 | **Phone** | Optional. |
+| **WhatsApp** | Optional. The center's WhatsApp number with its country code, such as +62 812 3456 7890, or its WhatsApp link. **Same as phone** copies the phone number. Tapping it on the detail page opens a chat; a number without a country code is kept, but cannot open one. |
 | **Email** | Optional. |
 | **Website** | Optional. |
-| **Affiliations** | Choose from PADI, SSI, NAUI, SDI/TDI, GUE, RAID, BSAC, CMAS, FFESSM, IANTD and PSAI; shown as chips on the detail page. |
+| **Affiliations** | Tap the agencies the center works with; **More agencies** lists every agency the app knows and your custom ones. Each chosen agency has an optional field for the number it gives the center. The detail page shows them as chips, such as **SSI #810100**. |
 | **Rating** | One to five stars. Map markers are color-coded by rating (dark green from 4.5, green from 4.0, blue from 3.0, orange from 2.0, red below). |
 | **Fill hours** | When the station fills cylinders (**Opens** and **Closes**). The trip fill forecast uses the closing time. |
+| **Opening hours** | When the center is open, day by day: closed, open 24 hours, or one or more time ranges. Add a schedule for each season if the hours change through the year, or switch on **Open 24/7**. The note holds what a schedule cannot say, such as gases filled only on certain days. The detail page shows whether the center is open now, in the center's own time zone when it has coordinates. Kept apart from **Fill hours**. |
 | **Notes** | Free text. |
+
+### Filling in a center's details from its name
+
+Type the center's name and tap **Search for details** under it. The app looks the name up on OpenStreetMap, together with the city and country if you have filled them in, and lists what it finds, with dive businesses first. Tap the right one to fill in its address, coordinates, phone, WhatsApp, email, website and opening hours, where OpenStreetMap has them. Opening hours that do not fit a plain week, such as different hours by season, go in the opening hours note as OpenStreetMap has them.
+
+Only empty fields are filled, so nothing you typed is replaced; coordinates the app looked up from the address are the exception, because the match is more exact. The message that says how many details were filled has an **Undo**, and nothing is stored until you tap **Save**.
+
+If the center is not in the list, add its town or shorten the name and search again. The search needs an internet connection and sends the text in the search box to OpenStreetMap; it does not search while you type.
+
+### A dive center's stamp
+
+Many dive centers stamp your paper logbook to confirm a dive. You can keep that stamp with the center: photograph it once and the app traces it into a clean, one-colour image.
+
+1. Open the dive center and tap the lock.
+2. Tap **Stamp** in the **Add** strip (or the pencil on the **Stamp** card if the center already has one).
+3. Tap **Add stamp**, then take a photo of the stamp (on a phone) or choose a photo or file. Crop it close around the stamp, with a little paper left on every side. If a wide stamp does not fit the square, zoom out until all of it shows.
+4. On **Adjust Stamp**, compare the **Traced stamp** with the **Photo**. Move **Ink** toward **Lighter** if specks of paper show up as ink, or toward **Bolder** if thin lines or small letters break up. Under **Ink color**, keep **As photographed** or pick **Black**, **Blue**, **Red** or **Purple**. If the stamp sits on a lined or squared page, or inside a printed box, the app leaves those lines out and shows **Remove paper lines**: turn it off if it took away part of the stamp itself.
+5. Tap **Save** on **Adjust Stamp**, then **Save** on the center.
+
+A center has one stamp. **Replace stamp** swaps it for a new one and **Remove stamp** takes it away. Only the traced stamp is kept, not the photo. The stamp is always shown on a light, paper-coloured background, also in dark mode, so its ink stays readable.
+
+The stamp can also be printed in your PDF logbook. Export with the **Detailed** template and turn on **Include Verification Areas**, then **Print Dive Center Stamps**: the **Official Stamp** box of each dive at this center then holds its stamp. The second switch is off unless you turn it on, so the boxes stay empty to stamp by hand. So does the box of a dive at a center without a stamp, or with no dive center.
+
+> [!TIP]
+> Photograph the stamp flat, in even daylight, and fill most of the frame with it. Leave a little paper around it: the app tells ink from paper by comparing the two. If the app says it found no stamp, try more light or crop closer; if it says the stamp has too much detail, crop closer.
 
 ### Importing dive centers from the built-in database
 
@@ -160,7 +201,7 @@ The dive center detail page shows a list of all the dives you have logged with t
 
 ## How buddies and centers surface in Insights
 
-The **Social** dashboard in [Insights](statistics.md) shows your solo and buddy dives, the buddies you dive with most, and the dive centers you have dived with most. **Connections** maps how your buddies, sites and gear link through your dives.
+The **Social** dashboard in [Insights](statistics.md) shows your solo and buddy dives, your own role on your dives, the roles the people you dived with held, the buddies you dive with most, and the dive centers you have dived with most. **Connections** maps how your buddies, sites and gear link through your dives.
 
 ## See also
 

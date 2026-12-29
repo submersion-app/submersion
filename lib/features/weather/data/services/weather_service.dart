@@ -49,10 +49,15 @@ class WeatherService {
   /// One response covers every dive made at that place on [date]; callers
   /// that serve several dives from it map each with [mapHourly] at its own
   /// entry time. Returns null if the request fails or data is unavailable.
+  ///
+  /// Completing [abortTrigger] cancels the request and closes its
+  /// connection, so a caller that gives up on a stalled request leaves
+  /// nothing in flight; an aborted fetch returns null like any failure.
   Future<Map<String, dynamic>?> fetchHourly({
     required double latitude,
     required double longitude,
     required DateTime date,
+    Future<void>? abortTrigger,
   }) async {
     try {
       final dateStr =
@@ -70,7 +75,13 @@ class WeatherService {
         'timezone': 'auto',
       });
 
-      final response = await _client.get(uri);
+      final response = abortTrigger == null
+          ? await _client.get(uri)
+          : await http.Response.fromStream(
+              await _client.send(
+                http.AbortableRequest('GET', uri, abortTrigger: abortTrigger),
+              ),
+            );
 
       if (response.statusCode != 200) {
         developer.log(

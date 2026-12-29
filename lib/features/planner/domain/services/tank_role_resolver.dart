@@ -4,6 +4,14 @@ import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/domain/services/segment_chain.dart';
 
+/// Whether [tank] is a diluent that [plan] also sizes as its bailout (issue
+/// #5499). Only a CCR plan does: there the loop takes just the fill on each
+/// descent from the diluent, which the bailout solver charges. On a
+/// semi-closed loop the same cylinder is the supply gas, drawn down for the
+/// whole dive, so a flag the plan kept from an earlier CCR mode is ignored.
+bool isBailoutDiluentOn(domain.DivePlan plan, DiveTank tank) =>
+    plan.mode == domain.PlanMode.ccr && tank.isBailoutDiluent;
+
 /// Derives each cylinder's [TankRole] from the gas it carries and, on open
 /// circuit, the segments that breathe it.
 ///

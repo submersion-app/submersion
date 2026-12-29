@@ -13,6 +13,13 @@ domain.PlanMode modeFor(domain.DivePlan plan, PlanSegment? segment) =>
 /// switching segment; no diver authored that leg.
 const diluentSwitchStopIdSuffix = '__gasSwitchStop';
 
+/// The segment a leg of [withDiluentSwitchTime] belongs to, by [legId]: the
+/// one an inserted stop leads into, or the leg's own.
+String diluentSwitchSegmentId(String legId) =>
+    legId.endsWith(diluentSwitchStopIdSuffix)
+    ? legId.substring(0, legId.length - diluentSwitchStopIdSuffix.length)
+    : legId;
+
 /// [segments] (already sorted, already rate-split if #3264 applies) with a
 /// new flat leg inserted wherever the dive starts breathing a different
 /// diluent than the one before it -- the authored-segment counterpart of
@@ -35,6 +42,10 @@ const diluentSwitchStopIdSuffix = '__gasSwitchStop';
 /// the more efficient gas might already be in use by then, so the stop is
 /// costed on whichever gas is worse for that, not on a fixed "old" or
 /// "new" convention.
+///
+/// It holds the switching segment's own setpoint, as it does its mode: left
+/// unset, the stop fell back to the plan's setpoint between two legs that
+/// both set the same one of their own (#6021 review).
 ///
 /// Only a CCR segment (per-segment dive-mode override honoured) carrying an
 /// explicit diluent tank can switch; nothing is added before the first
@@ -86,6 +97,7 @@ List<PlanSegment> withDiluentSwitchTime(
           durationSeconds: gasSwitchStopSeconds,
           tankId: conservative.id,
           gasMix: conservative.gasMix,
+          setpointBar: segment.setpointBar,
           diveModeOverride: segment.diveModeOverride,
           order: segment.order,
         ),

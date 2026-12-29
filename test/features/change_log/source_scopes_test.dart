@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/database/open_check/open_check_store.dart';
 import 'package:submersion/core/query/names/name_index.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/features/buddies/data/repositories/buddy_repository.dart';
@@ -253,5 +254,31 @@ void main() {
     final operation = (await operations()).single;
     expect(operation.source, 'download');
     expect(operation.label, 'Perdix');
+    // The rows that arrived were repaired inside the same entry, so the
+    // download is still one entry (issue #6053).
+    expect((await OpenCheckStore.read(db)).repairsOwed, isFalse);
+  });
+
+  test('a download repairs what is in an old shape when it ends', () async {
+    await db.customStatement(
+      'INSERT INTO dive_profile_series (id, dive_id, is_primary, '
+      'sample_count, start_timestamp, end_timestamp, max_depth, first_depth, '
+      'last_depth, codec_version, samples, created_at, updated_at) VALUES '
+      "('p1', 'one', 1, 0, 0, 0, 0, 0, 0, 1, x'00', 1, 1)",
+    );
+
+    await DiveImportService(
+      repository: DiveComputerRepository(),
+      diveRepository: DiveRepository(),
+    ).importDives(
+      dives: const [],
+      computer: domain.DiveComputer.create(id: 'perdix', name: 'Perdix'),
+      diverId: 'me',
+    );
+
+    final sources = await db
+        .customSelect('SELECT dive_id FROM dive_data_sources')
+        .get();
+    expect([for (final row in sources) row.read<String>('dive_id')], ['one']);
   });
 }

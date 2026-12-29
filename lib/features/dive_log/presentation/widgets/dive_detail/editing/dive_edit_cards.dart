@@ -87,7 +87,7 @@ void startDiveSitting(EditSession<Dive> session, ProviderRead read) {
   );
   holdSittingMedia(
     session,
-    SittingMediaWriters.forDive(read),
+    SittingMediaWriters.forDive(read, diveId: session.stored.id),
     cardId: DiveDetailSectionId.media.name,
   );
 }
@@ -118,8 +118,7 @@ RecordCardFadeReason? diveCardFadeReason(DiveDetailSectionId id) =>
       DiveDetailSectionId.decoStatus ||
       DiveDetailSectionId.tissueLoading ||
       DiveDetailSectionId.sacSegments ||
-      DiveDetailSectionId.tide ||
-      DiveDetailSectionId.buoyancy => RecordCardFadeReason.calculated,
+      DiveDetailSectionId.tide => RecordCardFadeReason.calculated,
       DiveDetailSectionId.health ||
       DiveDetailSectionId.surfaceGps => RecordCardFadeReason.imported,
       _ => null,
@@ -155,6 +154,9 @@ final Map<DiveDetailSectionId, EditCard<Dive>> diveEditCards = {
     title: (context) => context.l10n.diveLog_detail_section_notes,
     // The Notes card is always on the page: empty, it says there are none.
     isEmpty: (_) => false,
+    // An annotation link broken by hand would be saved as the annotation
+    // removed (#4815).
+    isValid: annotationLinksIntact,
     editorBuilder: (context, session) => DiveNotesCardEditor(session: session),
   ),
   DiveDetailSectionId.tags: EditCard<Dive>(
@@ -171,8 +173,9 @@ final Map<DiveDetailSectionId, EditCard<Dive>> diveEditCards = {
       size: 20,
       color: Theme.of(context).colorScheme.primary,
     ),
-    // The card is on the page only for a dive above sea level.
-    isEmpty: (dive) => (dive.altitude ?? 0) <= 0,
+    // The card is on the page only for a dive above sea level, its own
+    // altitude or its site's (issue #5040).
+    isEmpty: (dive) => (dive.effectiveAltitude ?? 0) <= 0,
     editorBuilder: (context, session) =>
         DiveAltitudeCardEditor(session: session),
   ),

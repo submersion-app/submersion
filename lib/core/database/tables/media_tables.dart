@@ -15,17 +15,30 @@ import 'package:submersion/core/database/tables/equipment_tables.dart';
 import 'package:submersion/core/database/tables/marine_life_tables.dart';
 import 'package:submersion/core/database/tables/site_tables.dart';
 import 'package:submersion/core/database/tables/tag_tables.dart';
+import 'package:submersion/core/database/tables/trip_tables.dart';
 
 /// Photos and media files (also used for signatures)
 class Media extends Table {
   TextColumn get id => text()();
-  TextColumn get diveId =>
-      text().nullable().references(Dives, #id, onDelete: KeyAction.setNull)();
-  TextColumn get siteId => text().nullable().references(
-    DiveSites,
-    #id,
-    onDelete: KeyAction.setNull,
-  )();
+
+  /// Pre-v433 owner column (issue #5272): a media item's owners live in
+  /// `media_owner_links`. A trigger folds whatever is written here into a
+  /// link and clears it, as when a peer below v433 sends it; the JSON key
+  /// stays `diveId` so such a payload lands here. Null but for an owner a
+  /// sync has not brought yet, which is kept until it arrives or is known
+  /// deleted (issue #5719, see foldArrivedLegacyOwners).
+  @JsonKey('diveId')
+  TextColumn get legacyDiveId => text()
+      .named('dive_id')
+      .nullable()
+      .references(Dives, #id, onDelete: KeyAction.setNull)();
+
+  /// Pre-v433 owner column; see [legacyDiveId].
+  @JsonKey('siteId')
+  TextColumn get legacySiteId => text()
+      .named('site_id')
+      .nullable()
+      .references(DiveSites, #id, onDelete: KeyAction.setNull)();
   TextColumn get filePath => text()();
   TextColumn get fileType => text().withDefault(
     const Constant('photo'),
@@ -117,18 +130,35 @@ class Media extends Table {
   // luggage, theft or fire has the proof attached to the item it covers.
   // Same SET NULL semantics as [siteId]: the repository's deletion partition
   // decides whether a leftover row dies or survives, and it stamps the HLC a
-  // silent FK never would.
-  TextColumn get equipmentId => text().nullable().references(
-    Equipment,
-    #id,
-    onDelete: KeyAction.setNull,
-  )();
+  // silent FK never would. Pre-v433 owner column; see [legacyDiveId].
+  @JsonKey('equipmentId')
+  TextColumn get legacyEquipmentId => text()
+      .named('equipment_id')
+      .nullable()
+      .references(Equipment, #id, onDelete: KeyAction.setNull)();
+  // v417: dive center photo (issue #1744). The diver's own pictures of a
+  // center (the shop, the boats, the team), linked like a site attachment.
+  // Pre-v433 owner column; see [legacyDiveId].
+  @JsonKey('diveCenterId')
+  TextColumn get legacyDiveCenterId => text()
+      .named('dive_center_id')
+      .nullable()
+      .references(DiveCenters, #id, onDelete: KeyAction.setNull)();
 
   /// The check-in (equipment_observations.id) this gear photo backs up; null
   /// for an identification photo (v352, issue #3355). No foreign key: sync
   /// applies media before check-ins, and a peer can delete either end, so a
   /// reader treats an id with no check-in as none.
   TextColumn get observationId => text().nullable()();
+
+  /// v421: the trip this photo belongs to when it belongs to no dive
+  /// (issue #1746): dinner with buddies, the boat ride out. A row with a
+  /// trip has no dive. Pre-v433 owner column; see [legacyDiveId].
+  @JsonKey('tripId')
+  TextColumn get legacyTripId => text()
+      .named('trip_id')
+      .nullable()
+      .references(Trips, #id, onDelete: KeyAction.setNull)();
   // coverage:ignore-end
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
@@ -212,9 +242,10 @@ class MediaSpecies extends Table {
   /// before v378 is.
   IntColumn get unconfirmed => integer().nullable()();
 
-  /// v378: 1 when the app's tag created its dive's sighting (sightings
-  /// logged straight away), so rejecting the tag may remove it too. Cleared
-  /// on confirm.
+  /// v378: 1 when the tag created its dive's sighting, so removing the tag
+  /// may remove it too. Since issue #5845 a hand tag records it as well,
+  /// and confirming keeps it: a sighting that exists only because of a
+  /// photo goes when the photo's last tag does.
   IntColumn get createdSighting => integer().nullable()();
 
   /// v378: 1 when the app created the tag's species for it (a candidate the
@@ -413,6 +444,12 @@ class ConnectedAccounts extends Table {
   /// until they choose one; the account then reads as its label with a
   /// well-known service's host replaced by the service's name.
   TextColumn get nickname => text().nullable()();
+
+  /// v457: the provider's own id for the account this row signed in to (a
+  /// Dropbox `account_id`). An email names an account but does not identify
+  /// it: one address can hold several Dropbox accounts, and an address can
+  /// change. Null until a device signs in or reads it while signed in.
+  TextColumn get providerAccountId => text().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};

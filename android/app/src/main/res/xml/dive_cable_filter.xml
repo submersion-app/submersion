@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    USB serial download cables that, once plugged in, make Android offer to
+    open Submersion on its dive computer import screen (issue #5689).
+
+    The same identifiers the libdivecomputer plugin can open over USB serial,
+    and no others: the stock bridge chips of the vendored
+    usb-serial-for-android drivers (UsbId.java), and the reprogrammed dive
+    cables in DiveCableIds.kt. Keep this file in step with both. A cable
+    listed here that the plugin cannot open would open the app for nothing.
+
+    Not listed: the generic CDC-ACM class (any modem, phone or development
+    board would open the app), and the GSM modem and Chrome debug drivers.
+    Values are decimal, as older Android versions read them.
+-->
+<resources>
+    <!-- FTDI (0x0403): FT232R, FT2232H, FT4232H, FT232H, FT230X/FT231X/FT234XD -->
+    <usb-device vendor-id="1027" product-id="24577" />
+    <usb-device vendor-id="1027" product-id="24592" />
+    <usb-device vendor-id="1027" product-id="24593" />
+    <usb-device vendor-id="1027" product-id="24596" />
+    <usb-device vendor-id="1027" product-id="24597" />
+    <!-- Silicon Labs (0x10C4): CP2102 family, CP2105, CP2108 -->
+    <usb-device vendor-id="4292" product-id="60000" />
+    <usb-device vendor-id="4292" product-id="60016" />
+    <usb-device vendor-id="4292" product-id="60017" />
+    <!-- Prolific (0x067B): PL2303, PL2303GC/GB/GT/GL/GE/GS -->
+    <usb-device vendor-id="1659" product-id="8963" />
+    <usb-device vendor-id="1659" product-id="9123" />
+    <usb-device vendor-id="1659" product-id="9139" />
+    <usb-device vendor-id="1659" product-id="9155" />
+    <usb-device vendor-id="1659" product-id="9171" />
+    <usb-device vendor-id="1659" product-id="9187" />
+    <usb-device vendor-id="1659" product-id="9203" />
+    <!-- WCH QinHeng (0x1A86): CH340, CH341A -->
+    <usb-device vendor-id="6790" product-id="29987" />
+    <usb-device vendor-id="6790" product-id="21795" />
+    <!-- Dive cables with reprogrammed IDs (DiveCableIds.kt) -->
+    <!-- 0x0403:0xF460 Oceanic / Aeris / Sherwood / Hollis -->
+    <usb-device vendor-id="1027" product-id="62560" />
+    <!-- 0x0403:0xF680 Suunto Sports Instrument -->
+    <usb-device vendor-id="1027" product-id="63104" />
+    <!-- 0x0403:0x87D0 Cressi Leonardo -->
+    <usb-device vendor-id="1027" product-id="34768" />
+    <!-- 0x04B8:0x0521 Mares Nemo and Cressi -->
+    <usb-device vendor-id="1208" product-id="1313" />
+    <!-- 0x04B8:0x0522 Zeagle -->
+    <usb-device vendor-id="1208" product-id="1314" />
+    <!-- 0xFFFF:0x0005 Mares Icon HD -->
+    <usb-device vendor-id="65535" product-id="5" />
+</resources>

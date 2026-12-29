@@ -61,7 +61,8 @@ automatically; you only need to override the source if detection is uncertain.
 | **Shearwater Cloud** | Shearwater Cloud desktop app | The app's `.db` database file. Imports dives and their sites. |
 | **MacDive (XML)** | MacDive | MacDive's native XML log export. |
 | **MacDive (SQLite)** | MacDive | MacDive's SQLite database, read directly. |
-| **Diving Log (SQLite)** | Diving Log | Diving Log's database file. |
+| **Diving Log (SQLite)** | Diving Log | Diving Log's database file. See [Moving from Diving Log](how-to-move-from-diving-log.md). |
+| **DiveMate (database)** | DiveMate | DiveMate's `DiveMate.ddb` file from its DiveMate export. See [Moving from DiveMate](how-to-move-from-divemate.md). |
 | **DAN DL7** | DAN dive logs and DiveCloud | The DAN DL7 export, including the ZIP DiveCloud produces. |
 | **Ratio XML** | Ratio computers | Ratio's XML export. |
 
@@ -93,7 +94,10 @@ can go straight to Review. For an unrecognised layout, map the columns yourself.
 
 A CSV that Submersion exported itself (dives, sites, equipment, or cylinder
 fills) is recognised from its header row and imports with no mapping step, in
-whichever units it was exported.
+whichever units it was exported. Equipment keeps its status, such as Retired or
+Not Owned; for gear you do not own, Active says whether you keep it with your
+gear. A file exported before the status column was added has only Active
+yes or no, and imports as it always did.
 
 > [!TIP]
 > Save a mapping you have set up by hand as a **preset**, and the wizard reuses it
@@ -124,7 +128,8 @@ twice by accident.
   recognises it as one dive. Failing that, dives are matched by how closely their
   date and time, maximum depth, and duration line up.
 - **Sites** match by name, or by being within about 100 metres of an existing
-  site's coordinates.
+  site's coordinates. Within one UDDF file, a site another app repeats for
+  every dive (same name, same spot, as DiveMate writes them) comes in once.
 - **Buddies, dive centers, trips, tags, and dive types** match by name;
   **equipment** and **certifications** match by name together with their type or
   agency.
@@ -228,6 +233,8 @@ pick:
   **NAUI Style** (laid out like those agencies' paper logbooks).
 - **Page size**: **A4** or **Letter**.
 - **Include Certification Cards**: add scanned certification card images to the PDF.
+- **Include Verification Areas** (Detailed only): add an **Official Stamp** box and large signature boxes to each dive.
+- **Print Dive Center Stamps** (with verification areas on): fill each stamp box with the [stamp saved for the dive's center](buddies-and-dive-centers.md#a-dive-centers-stamp). Off, the boxes stay empty to stamp by hand.
 
 You can also export a single dive as a PDF from its own detail page. Exporting a
 whole trip is not available yet; select the trip's dives in the dive list and use

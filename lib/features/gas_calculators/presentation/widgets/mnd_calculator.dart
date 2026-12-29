@@ -5,6 +5,7 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/gas_calculators/presentation/info/calculator_info.dart';
 import 'package:submersion/features/gas_calculators/presentation/providers/mnd_calculator_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_button.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_units.dart';
 
@@ -489,7 +490,9 @@ class MndCalculator extends ConsumerWidget {
               min: min,
               max: max,
               divisions: divisions,
-              onChanged: onChanged,
+              onChanged: AppHaptics.of(
+                context,
+              ).slider(onChanged, min: min, max: max, stepped: true),
             ),
           ),
         ),

@@ -5,6 +5,7 @@ import 'package:submersion/features/equipment/domain/constants/equipment_attribu
 import 'package:submersion/features/equipment/domain/models/equipment_attr_condition.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_attribute_l10n.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/all_filter_chip.dart';
 
 /// Multi-select chips for every choice field of [type] (issue #1805), shared
 /// by the equipment filter panel and the dive filter sheet.
@@ -52,6 +53,11 @@ class EquipmentChoiceAttributeFilter extends StatelessWidget {
             spacing: 8,
             runSpacing: 8,
             children: [
+              AllFilterChip(
+                key: ValueKey('equipment_filter_attr_${def.key}_all'),
+                selected: _selectedFor(def.key).isEmpty,
+                onClear: () => _setChoices(def.key, const {}),
+              ),
               for (final option in def.choiceKeys)
                 FilterChip(
                   key: ValueKey('equipment_filter_attr_${def.key}_$option'),
@@ -80,6 +86,11 @@ class EquipmentChoiceAttributeFilter extends StatelessWidget {
     } else {
       choices.remove(option);
     }
+    _setChoices(key, choices);
+  }
+
+  /// Replaces [key]'s choices; an empty set drops the field's condition.
+  void _setChoices(String key, Set<String> choices) {
     onChanged([
       for (final def in choiceDefsFor(type))
         if (def.key == key) ...[

@@ -5,7 +5,8 @@ enum LogCategory {
   serial('SER', 'Serial'),
   libdc('LDC', 'libdc'),
   database('DB', 'Database'),
-  media('MED', 'Media');
+  media('MED', 'Media'),
+  backup('BAK', 'Backup');
 
   final String tag;
   final String displayName;

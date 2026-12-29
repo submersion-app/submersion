@@ -1,3 +1,4 @@
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 /// How the Dive Details page arranges its sections.
@@ -29,25 +30,18 @@ enum DiveDetailLayout {
     list => l10n.diveDetailLayout_list,
   };
 
-  /// Vertical gap between two consecutive sections.
+  /// Gap between two cards: two consecutive sections, two sections side by
+  /// side, the header card and the first section, and the banners above it.
   ///
-  /// [list] folds each section to a header row, so its sections sit close
-  /// together the way rows of a list do.
-  double get sectionGap => switch (this) {
-    detailed => 24,
-    list => 8,
-  };
+  /// The app's card gap in either layout, the one the dashboard keeps too
+  /// (issue #5539). [list] folds each section to a header row, and its rows
+  /// sit flush; the gap separates the first of them from the header card.
+  double get sectionGap => CardSpacing.gap;
 
   /// Padding around the whole scrolling body.
   double get pagePadding => switch (this) {
     detailed => 16,
     list => 8,
-  };
-
-  /// Gap between the header block and the first section.
-  double get headerGap => switch (this) {
-    detailed => 24,
-    list => 16,
   };
 
   /// Whether two sections that pair may render side by side.

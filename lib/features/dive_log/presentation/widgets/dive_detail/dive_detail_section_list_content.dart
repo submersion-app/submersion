@@ -7,8 +7,8 @@ extension _DiveDetailSectionContent on DiveDetailSectionList {
   /// The widget for section [id], or null when it has nothing to show.
   ///
   /// Each case preserves the data-driven visibility conditions of the section,
-  /// and emits no gap of its own: [build] places one gap between consecutive
-  /// sections, so spacing is decided in one place. The exceptions are the
+  /// and emits no gap of its own: [build] places one gap above every
+  /// section, the first included, so spacing is decided in one place. The exceptions are the
   /// [DiveDetailSectionList._selfSpacingSections], which only learn whether they have anything to
   /// show after build; they take [topGap], the gap to put above themselves,
   /// and collapse to nothing when empty.
@@ -56,7 +56,7 @@ extension _DiveDetailSectionContent on DiveDetailSectionList {
         return DiveTissueLoadingSection(
           dive: dive,
           retention: retention,
-          expand: false,
+          fillHeight: false,
         );
       case DiveDetailSectionId.safetyReview:
         // The review and the incidents chip collapse independently, so
@@ -69,6 +69,12 @@ extension _DiveDetailSectionContent on DiveDetailSectionList {
           hasProfile: dive.profile.isNotEmpty,
           topGap: topGap,
         );
+      case DiveDetailSectionId.incidents:
+        // Not while the dive is being created: it is not stored yet, so a
+        // report logged against it could not be saved. Otherwise shown once
+        // enabled, empty or not.
+        if (edit?.isCreating ?? false) return null;
+        return DiveIncidentsSection(diveId: dive.id, topGap: topGap);
       case DiveDetailSectionId.sacSegments:
         if (dive.profile.isEmpty) return null;
         return DiveSacSegmentsSection(dive: dive, retention: retention);
@@ -78,12 +84,20 @@ extension _DiveDetailSectionContent on DiveDetailSectionList {
         if (!_onPage(ref, id, presence, stored, edit)) return null;
         return DiveEnvironmentSection(dive: dive, satelliteFor: stored);
       case DiveDetailSectionId.altitude:
+        // An altitude a lookup found for the site counts as the site's
+        // before the save gives it to the site (issue #5040). Not while an
+        // editor holds the layout: the card waits for it to close.
+        final session = edit?.session;
+        final drawn = withLookedUpSiteAltitude(session, dive);
+        if (edit?.layoutRecord == null) {
+          presence = withLookedUpSiteAltitude(session, presence);
+        }
         if (!diveCardIsShown(ref, id, presence)) {
           // Safety phase 2: the site is at altitude but the dive was not
           // altitude-adjusted: surface an informational note instead of
           // silently hiding the section.
           if (needsAltitudeAdjustmentFlag(
-            diveAltitude: presence.altitude,
+            diveAltitude: presence.effectiveAltitude,
             siteAltitude: presence.site?.altitude,
           )) {
             return const DiveAltitudeMismatchNote();
@@ -92,8 +106,8 @@ extension _DiveDetailSectionContent on DiveDetailSectionList {
         }
         // Emptied since the layout was fixed: closed, it has nothing to
         // draw, and the strip offers it again.
-        if (!diveCardIsShown(ref, id, dive)) return null;
-        return DiveAltitudeSection(dive: dive);
+        if (!diveCardIsShown(ref, id, drawn)) return null;
+        return DiveAltitudeSection(dive: drawn);
       case DiveDetailSectionId.tide:
         // The card decides for itself whether it has tides to show, from
         // the dive as stored.
@@ -126,11 +140,16 @@ extension _DiveDetailSectionContent on DiveDetailSectionList {
         }
         return hasRoutes ? NavTrackSection(dive: dive) : null;
       case DiveDetailSectionId.weights:
-        if (!_onPage(ref, id, presence, stored, edit)) return null;
-        return DiveWeightSection(dive: dive);
-      case DiveDetailSectionId.buoyancy:
-        if (!diveHasBuoyancyInputs(dive)) return null;
-        return DiveDetailBuoyancySection(dive: dive);
+        // The weights can be edited; the buoyancy model below them is worked
+        // out from the dive as stored (issue #5005). The card shows when
+        // either has something to show.
+        final showWeights = _onPage(ref, id, presence, stored, edit);
+        if (!showWeights && !watchHasBuoyancy(ref, stored)) return null;
+        return DiveWeightsBuoyancyCard(
+          dive: dive,
+          stored: stored,
+          showWeights: showWeights,
+        );
       case DiveDetailSectionId.tanks:
         if (!_onPage(ref, id, presence, stored, edit)) return null;
         return DiveDetailCylindersSection(dive: dive);
@@ -141,6 +160,20 @@ extension _DiveDetailSectionContent on DiveDetailSectionList {
         // buddies' signatures: a course or a buddy added in a sitting must
         // not bring it in above an open editor.
         if (!_onPage(ref, id, presence, stored, edit)) return null;
+        // Without a course it is the buddies' signatures alone, which draw
+        // nothing for a dive without buddies or when a read fails: no card
+        // then, so no gap for one (issue #5539). The card's own answer, so
+        // the buddies a sitting holds count as they do on the card, and a
+        // placeholder while they first load counts as shown. Open, its frame
+        // draws the editor all the same.
+        if (presence.courseIds.isEmpty &&
+            !DiveSignaturesSection.watchBuddiesShow(
+              ref,
+              stored.id,
+              edit?.session,
+            )) {
+          return null;
+        }
         return DiveSignaturesSection(dive: dive);
       case DiveDetailSectionId.equipment:
         if (!_onPage(ref, id, presence, stored, edit)) return null;
@@ -231,20 +264,21 @@ extension _DiveDetailSectionContent on DiveDetailSectionList {
           retention: retention,
           stretch: stretch,
         );
-        Widget tissueCard({required bool expand}) => DiveTissueLoadingSection(
-          dive: dive,
-          retention: retention,
-          expand: expand,
-        );
+        Widget tissueCard({required bool fillHeight}) =>
+            DiveTissueLoadingSection(
+              dive: dive,
+              retention: retention,
+              fillHeight: fillHeight,
+            );
         return _PairCards(
           decoColumn(stretch: true),
-          tissueCard(expand: true),
+          tissueCard(fillHeight: true),
           // Stacked in a narrow pane there is no shared height to fill, and
-          // the stretching variants would collapse their flexible parts,
-          // the deco card, the heat map, to nothing. The combined panel
-          // stacked its natural-height cards for the same reason.
+          // the stretching deco column would collapse its flexible part, the
+          // deco card, to nothing. The combined panel stacked its
+          // natural-height cards for the same reason.
           stackedFirst: decoColumn(stretch: false),
-          stackedSecond: tissueCard(expand: false),
+          stackedSecond: tissueCard(fillHeight: false),
         );
 
       case DiveDetailSectionId.details:
@@ -277,9 +311,9 @@ extension _DiveDetailSectionContent on DiveDetailSectionList {
           DiveTideSection(dive: dive),
         );
 
-      // Cylinders and Weight can be edited: they draw the sitting's dive
-      // and count as present while open. Gas consumption and Buoyancy are
-      // worked out, and draw the dive as stored.
+      // Cylinders can be edited: it draws the sitting's dive and counts as
+      // present while open. Gas consumption is worked out, and draws the
+      // dive as stored.
       case DiveDetailSectionId.tanks:
         final hasTanks = _onPage(
           ref,
@@ -299,25 +333,6 @@ extension _DiveDetailSectionContent on DiveDetailSectionList {
               ? DiveDetailCylindersSection(dive: this.dive)
               : const SizedBox.shrink(),
           DiveSacSegmentsSection(dive: dive, retention: retention),
-        );
-
-      case DiveDetailSectionId.weights:
-        final hasWeights = _onPage(
-          ref,
-          DiveDetailSectionId.weights,
-          presence,
-          stored,
-          edit,
-        );
-        final weightsOpen = open.contains(DiveDetailSectionId.weights.name);
-        if ((!hasWeights && !weightsOpen) || !watchHasBuoyancy(ref, dive)) {
-          return null;
-        }
-        return _PairCards(
-          hasWeights
-              ? DiveWeightSection(dive: this.dive)
-              : const SizedBox.shrink(),
-          DiveDetailBuoyancySection(dive: dive),
         );
 
       case DiveDetailSectionId.buddies:

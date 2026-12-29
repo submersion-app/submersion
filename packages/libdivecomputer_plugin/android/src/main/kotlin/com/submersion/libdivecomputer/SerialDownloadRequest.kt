@@ -12,6 +12,11 @@ class SerialDownloadRequest(
     val fingerprint: ByteArray?,
     /** Set the computer's clock after a successful download (issue #1216). */
     val syncClock: Boolean = false,
+    /**
+     * End a newest-first download once its dives reach this many
+     * wall-clock seconds (issue #5820), or null for no cutoff.
+     */
+    val cutoffSeconds: Long? = null,
 ) : Parcelable {
 
     constructor(parcel: Parcel) : this(
@@ -21,6 +26,7 @@ class SerialDownloadRequest(
         name = parcel.readString(),
         fingerprint = parcel.createByteArray(),
         syncClock = parcel.readInt() != 0,
+        cutoffSeconds = if (parcel.readInt() != 0) parcel.readLong() else null,
     )
 
     override fun writeToParcel(dest: Parcel, flags: Int) {
@@ -30,6 +36,9 @@ class SerialDownloadRequest(
         dest.writeString(name)
         dest.writeByteArray(fingerprint)
         dest.writeInt(if (syncClock) 1 else 0)
+        val cutoff = cutoffSeconds
+        dest.writeInt(if (cutoff != null) 1 else 0)
+        if (cutoff != null) dest.writeLong(cutoff)
     }
 
     override fun describeContents(): Int = 0

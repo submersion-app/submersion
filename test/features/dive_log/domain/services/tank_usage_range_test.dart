@@ -103,6 +103,35 @@ void main() {
       createdAt: DateTime(2026),
     );
 
+    test('a hose listed after a bailout is the start (#5753)', () {
+      // The hose is the dive's main supply, whatever its place in the list.
+      const bailout = DiveTank(
+        id: 'bail',
+        gasMix: GasMix(o2: 32),
+        role: TankRole.bailout,
+      );
+      const hose = DiveTank(id: 'hose', order: 1, role: TankRole.surfaceSupply);
+      expect(
+        startingTankOf(
+          tanks: const [bailout, hose],
+          switches: const [],
+          diveStart: 0,
+        )?.id,
+        'hose',
+      );
+      // A rebreather dive still starts on its diluent.
+      const diluent = DiveTank(id: 'dil', order: 2, role: TankRole.diluent);
+      expect(
+        startingTankOf(
+          tanks: const [bailout, hose, diluent],
+          switches: const [],
+          diveStart: 0,
+          onLoop: true,
+        )?.id,
+        'dil',
+      );
+    });
+
     test('a switch in the first minute names the start', () {
       final tank = startingTankOf(
         tanks: const [back, deco],

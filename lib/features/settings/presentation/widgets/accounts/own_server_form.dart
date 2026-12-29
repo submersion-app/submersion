@@ -16,10 +16,12 @@ import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.da
 import 'package:submersion/core/services/cloud_storage/s3/s3_config.dart';
 import 'package:submersion/core/services/cloud_storage/webdav/webdav_config.dart';
 import 'package:submersion/core/services/cloud_storage/webdav/webdav_errors.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/webdav_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/accounts/cors_help_sheet.dart';
 import 'package:submersion/features/settings/presentation/widgets/s3_server_fields.dart';
+import 'package:submersion/features/settings/presentation/widgets/set_up_device/web_access_choice.dart';
 import 'package:submersion/features/settings/presentation/widgets/webdav_error_text.dart';
 import 'package:submersion/features/settings/presentation/widgets/webdav_server_fields.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -210,8 +212,9 @@ class _OwnServerFormState extends ConsumerState<OwnServerForm> {
         endpoint,
       );
     }
+    final offerViewOnly = failedOnWrite && await _beingConnected();
     if (!mounted) return;
-    await showCorsHelpSheet(
+    final useViewOnly = await showCorsHelpSheet(
       context,
       diagnose(
         error: error,
@@ -221,8 +224,20 @@ class _OwnServerFormState extends ConsumerState<OwnServerForm> {
         failedOnWrite: failedOnWrite,
         optionsSucceeded: optionsSucceeded,
       ),
+      offerViewOnly: offerViewOnly,
     );
+    if (!useViewOnly || !mounted) return;
+    await setViewOnly(ref, true);
+    if (mounted) await _check();
   }
+
+  /// Whether this is a browser with no logbook yet, the only time what it
+  /// may do is chosen (issue #4165).
+  Future<bool> _beingConnected() async =>
+      _browser && !await ref.read(hasAnyDiversProvider.future);
+
+  Future<void> _checkS3() =>
+      ref.read(s3StorageProviderInstanceProvider).testConnection(_s3.build());
 
   Uri _s3Endpoint() {
     final config = _s3.build();
@@ -254,6 +269,10 @@ class _OwnServerFormState extends ConsumerState<OwnServerForm> {
     final service = ref.read(accountGroupServiceProvider);
     setState(() => _busy = true);
     try {
+      // A key that only reads would otherwise be found out by the first
+      // sync, when it is too late to choose view only (issue #4165).
+      if (_kind == AccountKind.s3 && await _beingConnected()) await _checkS3();
+      if (!mounted) return;
       final row = _kind == AccountKind.s3
           ? await _saveS3(service, _s3.build())
           : await runWithCertificateTrust(context, _webdav, (config) async {
@@ -264,8 +283,10 @@ class _OwnServerFormState extends ConsumerState<OwnServerForm> {
       _snack(l10n.settings_accounts_saved);
       await widget.onSaved(row);
     } on WebDavException catch (e) {
+      if (await _beingConnected()) return _explainBrowserFailure(e);
       _snack(webDavErrorText(l10n, e), isError: true);
     } on CloudStorageException catch (e) {
+      if (await _beingConnected()) return _explainBrowserFailure(e);
       _snack(e.displayMessage, isError: true);
     } catch (e) {
       _snack(

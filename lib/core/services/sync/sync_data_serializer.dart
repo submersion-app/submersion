@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:collection/collection.dart' show IterableExtension;
 import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show listEquals, visibleForTesting;
@@ -9,21 +10,35 @@ import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/platform/compute/compute_jobs.dart';
 import 'package:submersion/core/platform/host_platform.dart';
+import 'package:submersion/core/data/repositories/sync_mark_status.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/database/trip_site_wish_identity.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/dive_course_links_schema.dart';
+import 'package:submersion/core/database/legacy_owner_columns.dart';
 import 'package:submersion/core/database/legacy_sample_staging.dart';
 import 'package:submersion/core/database/profile_series_pack.dart';
 import 'package:submersion/core/database/site_type_seed.dart';
 import 'package:submersion/core/database/snapshot_serial_heal.dart';
 import 'package:submersion/core/database/source_computer_relink.dart';
 import 'package:submersion/core/services/sync/referenced_computer_export.dart';
+import 'package:submersion/core/services/sync/replaced_wish_ids.dart';
 import 'package:submersion/core/database/tag_scope_tables.dart';
 import 'package:submersion/core/database/trip_checklist_default.dart';
 import 'package:submersion/core/services/sync/child_column_clears.dart';
 import 'package:submersion/core/services/sync/device_local_fields.dart';
+import 'package:submersion/core/services/sync/diver_settings_flag_switches.dart';
+import 'package:submersion/core/services/sync/library_document_guards.dart';
+import 'package:submersion/core/services/sync/held_reference_schema.dart';
+import 'package:submersion/core/services/sync/held_reference_store.dart';
+import 'package:submersion/core/services/sync/held_media_export.dart';
+import 'package:submersion/core/services/sync/held_media_store.dart';
+import 'package:submersion/core/services/sync/held_references.dart';
 import 'package:submersion/core/services/sync/legacy_wire_keys.dart';
+import 'package:submersion/core/services/sync/resend_marks.dart';
+import 'package:submersion/core/services/sync/settled_links.dart';
+import 'package:submersion/core/services/sync/settled_rows.dart';
 import 'package:submersion/core/services/sync/sync_fact_groups.dart';
 import 'package:submersion/core/services/sync/sync_json_weight.dart';
 import 'package:submersion/core/services/sync/sync_record_overlay.dart';
@@ -64,6 +79,12 @@ typedef StreamedBase = ({
   String? toHlc,
   int rowCount,
 });
+
+/// A foreign-key reference from a synced child record to a parent whose
+/// deletion is tracked in the deletion log. [nullable] distinguishes a cascade
+/// child (NOT NULL -> the row cannot exist without the parent) from a set-null
+/// reference (nullable -> the row survives with the reference cleared).
+typedef ParentRef = ({String field, String parent, bool nullable});
 
 /// One incoming surrogate-keyed junction row, reduced to the pair it means
 /// and the id the sender holds it under. See [SyncDataSerializer] and
@@ -297,6 +318,9 @@ class SyncData {
   final List<Map<String, dynamic>> connectedAccounts;
   final List<Map<String, dynamic>> mediaSubscriptions;
   final List<Map<String, dynamic>> diveBuddies;
+
+  /// Everyone who taught a course (issue #5728), each on its own clock.
+  final List<Map<String, dynamic>> courseInstructors;
   final List<Map<String, dynamic>> certifications;
   final List<Map<String, dynamic>> documents;
   final List<Map<String, dynamic>> documentPages;
@@ -311,10 +335,20 @@ class SyncData {
   final List<Map<String, dynamic>> certificationCurrencyEvents;
   final List<Map<String, dynamic>> diveCenters;
   final List<Map<String, dynamic>> diveCenterGearNotes;
+  final List<Map<String, dynamic>> diveCenterPrices;
+  final List<Map<String, dynamic>> diveCenterTags;
+  final List<Map<String, dynamic>> buddyGroups;
+  final List<Map<String, dynamic>> buddyGroupMembers;
+  final List<Map<String, dynamic>> buddyTags;
   final List<Map<String, dynamic>> trips;
   final List<Map<String, dynamic>> liveaboardDetails;
   final List<Map<String, dynamic>> itineraryDays;
   final List<Map<String, dynamic>> tripDayWeather;
+  final List<Map<String, dynamic>> tripSiteWishes;
+  final List<Map<String, dynamic>> tripCourses;
+  final List<Map<String, dynamic>> siteTypeDiveTypes;
+  final List<Map<String, dynamic>> tripCosts;
+  final List<Map<String, dynamic>> tripCostDives;
   final List<Map<String, dynamic>> tripCylinders;
   final List<Map<String, dynamic>> tripCylinderEvents;
   final List<Map<String, dynamic>> checklistTemplates;
@@ -359,11 +393,16 @@ class SyncData {
   final List<Map<String, dynamic>> transmitters;
   final List<Map<String, dynamic>> cylinderFills;
   final List<Map<String, dynamic>> connectionMaps;
+
+  /// Named dive profile chart presets (v620, issue #5504).
+  final List<Map<String, dynamic>> chartPresets;
   final List<Map<String, dynamic>> savedQueries;
   final List<Map<String, dynamic>> rules;
   final List<Map<String, dynamic>> ruleRuns;
   final List<Map<String, dynamic>> ruleRunChanges;
   final List<Map<String, dynamic>> insightObservationDismissals;
+  final List<Map<String, dynamic>> speciesCovers;
+  final List<Map<String, dynamic>> speciesPractice;
 
   /// Inbound only since v182: older peers still send row-per-sample arrays;
   /// they apply into the legacy tables and are packed into series by
@@ -394,6 +433,13 @@ class SyncData {
   final List<Map<String, dynamic>> siteTags;
   final List<Map<String, dynamic>> equipmentTags;
   final List<Map<String, dynamic>> mediaTags;
+
+  /// Gear linked to photos and videos (v395, issue #5046).
+  final List<Map<String, dynamic>> mediaEquipment;
+
+  /// The records a photo, video or document belongs to (v433, issue #5272).
+  final List<Map<String, dynamic>> mediaOwnerLinks;
+  final List<Map<String, dynamic>> documentOwnerLinks;
   final List<Map<String, dynamic>> documentTags;
   final List<Map<String, dynamic>> equipmentShares;
   final List<Map<String, dynamic>> tripEquipment;
@@ -416,6 +462,16 @@ class SyncData {
 
   /// People tagged on photos and videos (v326, issue #1745).
   final List<Map<String, dynamic>> mediaPeople;
+
+  /// Found divers not to be asked about (v462, issue #5887).
+  final List<Map<String, dynamic>> mediaDiverDismissals;
+
+  /// Marine life results (v381, issue #4876): a run per analysed media, the
+  /// animals it found with the diver's decisions, and the crops of named
+  /// ones.
+  final List<Map<String, dynamic>> mediaIdentificationRuns;
+  final List<Map<String, dynamic>> mediaIdentifications;
+  final List<Map<String, dynamic>> mediaIdentificationCrops;
   final List<Map<String, dynamic>> siteFeatures;
   final List<Map<String, dynamic>> csvPresets;
   final List<Map<String, dynamic>> viewConfigs;
@@ -450,6 +506,7 @@ class SyncData {
     this.connectedAccounts = const [],
     this.mediaSubscriptions = const [],
     this.diveBuddies = const [],
+    this.courseInstructors = const [],
     this.certifications = const [],
     this.documents = const [],
     this.documentPages = const [],
@@ -464,10 +521,20 @@ class SyncData {
     this.certificationCurrencyEvents = const [],
     this.diveCenters = const [],
     this.diveCenterGearNotes = const [],
+    this.diveCenterPrices = const [],
+    this.diveCenterTags = const [],
+    this.buddyGroups = const [],
+    this.buddyGroupMembers = const [],
+    this.buddyTags = const [],
     this.trips = const [],
     this.liveaboardDetails = const [],
     this.itineraryDays = const [],
     this.tripDayWeather = const [],
+    this.tripSiteWishes = const [],
+    this.tripCourses = const [],
+    this.siteTypeDiveTypes = const [],
+    this.tripCosts = const [],
+    this.tripCostDives = const [],
     this.tripCylinders = const [],
     this.tripCylinderEvents = const [],
     this.checklistTemplates = const [],
@@ -512,11 +579,14 @@ class SyncData {
     this.transmitters = const [],
     this.cylinderFills = const [],
     this.connectionMaps = const [],
+    this.chartPresets = const [],
     this.savedQueries = const [],
     this.rules = const [],
     this.ruleRuns = const [],
     this.ruleRunChanges = const [],
     this.insightObservationDismissals = const [],
+    this.speciesCovers = const [],
+    this.speciesPractice = const [],
     this.tankPressureProfiles = const [],
     this.tideRecords = const [],
     this.diveHealthRecords = const [],
@@ -542,6 +612,9 @@ class SyncData {
     this.siteTags = const [],
     this.equipmentTags = const [],
     this.mediaTags = const [],
+    this.mediaEquipment = const [],
+    this.mediaOwnerLinks = const [],
+    this.documentOwnerLinks = const [],
     this.documentTags = const [],
     this.equipmentShares = const [],
     this.tripEquipment = const [],
@@ -557,6 +630,10 @@ class SyncData {
     this.librarySiteNotes = const [],
     this.mediaSpecies = const [],
     this.mediaPeople = const [],
+    this.mediaDiverDismissals = const [],
+    this.mediaIdentificationRuns = const [],
+    this.mediaIdentifications = const [],
+    this.mediaIdentificationCrops = const [],
     this.siteFeatures = const [],
     this.csvPresets = const [],
     this.viewConfigs = const [],
@@ -595,6 +672,7 @@ class SyncData {
     'documents': documents,
     'documentPages': documentPages,
     'courses': courses,
+    'courseInstructors': courseInstructors,
     'courseRequirements': courseRequirements,
     'courseRequirementDives': courseRequirementDives,
     'serviceRecords': serviceRecords,
@@ -605,10 +683,20 @@ class SyncData {
     'certificationCurrencyEvents': certificationCurrencyEvents,
     'diveCenters': diveCenters,
     'diveCenterGearNotes': diveCenterGearNotes,
+    'diveCenterPrices': diveCenterPrices,
+    'diveCenterTags': diveCenterTags,
+    'buddyGroups': buddyGroups,
+    'buddyGroupMembers': buddyGroupMembers,
+    'buddyTags': buddyTags,
     'trips': trips,
     'liveaboardDetails': liveaboardDetails,
     'itineraryDays': itineraryDays,
     'tripDayWeather': tripDayWeather,
+    'tripSiteWishes': tripSiteWishes,
+    'tripCourses': tripCourses,
+    'siteTypeDiveTypes': siteTypeDiveTypes,
+    'tripCosts': tripCosts,
+    'tripCostDives': tripCostDives,
     'tripCylinders': tripCylinders,
     'tripCylinderEvents': tripCylinderEvents,
     'checklistTemplates': checklistTemplates,
@@ -653,11 +741,14 @@ class SyncData {
     'transmitters': transmitters,
     'cylinderFills': cylinderFills,
     'connectionMaps': connectionMaps,
+    'chartPresets': chartPresets,
     'savedQueries': savedQueries,
     'rules': rules,
     'ruleRuns': ruleRuns,
     'ruleRunChanges': ruleRunChanges,
     'insightObservationDismissals': insightObservationDismissals,
+    'speciesCovers': speciesCovers,
+    'speciesPractice': speciesPractice,
     'tideRecords': tideRecords,
     'diveHealthRecords': diveHealthRecords,
     'settings': settings,
@@ -682,6 +773,9 @@ class SyncData {
     'siteTags': siteTags,
     'equipmentTags': equipmentTags,
     'mediaTags': mediaTags,
+    'mediaEquipment': mediaEquipment,
+    'mediaOwnerLinks': mediaOwnerLinks,
+    'documentOwnerLinks': documentOwnerLinks,
     'documentTags': documentTags,
     'equipmentShares': equipmentShares,
     'tripEquipment': tripEquipment,
@@ -697,6 +791,10 @@ class SyncData {
     'librarySiteNotes': librarySiteNotes,
     'mediaSpecies': mediaSpecies,
     'mediaPeople': mediaPeople,
+    'mediaDiverDismissals': mediaDiverDismissals,
+    'mediaIdentificationRuns': mediaIdentificationRuns,
+    'mediaIdentifications': mediaIdentifications,
+    'mediaIdentificationCrops': mediaIdentificationCrops,
     'siteFeatures': siteFeatures,
     'csvPresets': csvPresets,
     'viewConfigs': viewConfigs,
@@ -733,6 +831,7 @@ class SyncData {
       connectedAccounts: _parseList(json['connectedAccounts']),
       mediaSubscriptions: _parseList(json['mediaSubscriptions']),
       diveBuddies: _parseList(json['diveBuddies']),
+      courseInstructors: _parseList(json['courseInstructors']),
       certifications: _parseList(json['certifications']),
       documents: _parseList(json['documents']),
       documentPages: _parseList(json['documentPages']),
@@ -753,10 +852,20 @@ class SyncData {
       ),
       diveCenters: _parseList(json['diveCenters']),
       diveCenterGearNotes: _parseList(json['diveCenterGearNotes']),
+      diveCenterPrices: _parseList(json['diveCenterPrices']),
+      diveCenterTags: _parseList(json['diveCenterTags']),
+      buddyGroups: _parseList(json['buddyGroups']),
+      buddyGroupMembers: _parseList(json['buddyGroupMembers']),
+      buddyTags: _parseList(json['buddyTags']),
       trips: _parseList(json['trips']),
       liveaboardDetails: _parseList(json['liveaboardDetails']),
       itineraryDays: _parseList(json['itineraryDays']),
       tripDayWeather: _parseList(json['tripDayWeather']),
+      tripSiteWishes: _parseList(json['tripSiteWishes']),
+      tripCourses: _parseList(json['tripCourses']),
+      siteTypeDiveTypes: _parseList(json['siteTypeDiveTypes']),
+      tripCosts: _parseList(json['tripCosts']),
+      tripCostDives: _parseList(json['tripCostDives']),
       tripCylinders: _parseList(json['tripCylinders']),
       tripCylinderEvents: _parseList(json['tripCylinderEvents']),
       checklistTemplates: _parseList(json['checklistTemplates']),
@@ -809,6 +918,7 @@ class SyncData {
       transmitters: _parseList(json['transmitters']),
       cylinderFills: _parseList(json['cylinderFills']),
       connectionMaps: _parseList(json['connectionMaps']),
+      chartPresets: _parseList(json['chartPresets']),
       savedQueries: _parseList(json['savedQueries']),
       rules: _parseList(json['rules']),
       ruleRuns: _parseList(json['ruleRuns']),
@@ -816,6 +926,8 @@ class SyncData {
       insightObservationDismissals: _parseList(
         json['insightObservationDismissals'],
       ),
+      speciesCovers: _parseList(json['speciesCovers']),
+      speciesPractice: _parseList(json['speciesPractice']),
       tankPressureProfiles: _parseList(json['tankPressureProfiles']),
       tideRecords: _parseList(json['tideRecords']),
       diveHealthRecords: _parseList(json['diveHealthRecords']),
@@ -841,6 +953,9 @@ class SyncData {
       siteTags: _parseList(json['siteTags']),
       equipmentTags: _parseList(json['equipmentTags']),
       mediaTags: _parseList(json['mediaTags']),
+      mediaEquipment: _parseList(json['mediaEquipment']),
+      mediaOwnerLinks: _parseList(json['mediaOwnerLinks']),
+      documentOwnerLinks: _parseList(json['documentOwnerLinks']),
       documentTags: _parseList(json['documentTags']),
       equipmentShares: _parseList(json['equipmentShares']),
       tripEquipment: _parseList(json['tripEquipment']),
@@ -856,6 +971,10 @@ class SyncData {
       librarySiteNotes: _parseList(json['librarySiteNotes']),
       mediaSpecies: _parseList(json['mediaSpecies']),
       mediaPeople: _parseList(json['mediaPeople']),
+      mediaDiverDismissals: _parseList(json['mediaDiverDismissals']),
+      mediaIdentificationRuns: _parseList(json['mediaIdentificationRuns']),
+      mediaIdentifications: _parseList(json['mediaIdentifications']),
+      mediaIdentificationCrops: _parseList(json['mediaIdentificationCrops']),
       siteFeatures: _parseList(json['siteFeatures']),
       csvPresets: _parseList(json['csvPresets']),
       viewConfigs: _parseList(json['viewConfigs']),
@@ -946,7 +1065,7 @@ class SyncDataSerializer {
   /// BEFORE the upsert overwrites the stored rows.
   ///
   /// A trim or split made on this device evicts its own cached LODs
-  /// (trimTrackProvider, splitTrackProvider); one arriving from a peer only
+  /// (evictGpsTrackProvider, splitTrackProvider); one arriving from a peer only
   /// overwrites the row, and the cache has no TTL, so without this the map
   /// kept drawing the pre-trim polyline for good (issue #2447). Only a stored
   /// row that draws exactly like the incoming one proves the cache still
@@ -1053,6 +1172,11 @@ class SyncDataSerializer {
   /// is above [hlcWatermark]. Nearby sync needs it: it has no changeset log,
   /// so a child edit already published to the cloud has lost the pending
   /// mark that carries it here (issue #3731).
+  ///
+  /// [holdUnplacedMedia] leaves out media kept with no place, and its
+  /// children, for a library with a device that would delete them (issue
+  /// #5122). On by default: only a caller that knows every reader is new
+  /// enough turns it off.
   Future<SyncPayload> exportChangeset({
     required String deviceId,
     required String? hlcWatermark,
@@ -1061,10 +1185,12 @@ class SyncDataSerializer {
     String? uploadNonce,
     String? epochId,
     bool childrenByOwnClock = false,
+    bool holdUnplacedMedia = true,
   }) async {
     final data = await _buildSyncData(
       hlcWatermark,
       childrenByOwnClock: childrenByOwnClock,
+      holdUnplacedMedia: holdUnplacedMedia,
     );
     // A base (null watermark) carries the FULL deletion log so a cold-start
     // reader can never miss a tombstone. An incremental changeset carries only
@@ -1099,6 +1225,196 @@ class SyncDataSerializer {
       uploadNonce: uploadNonce,
       epochId: epochId,
     );
+  }
+
+  /// [deletions] of rows of [settledRowKeys], with every row of the tables
+  /// they are from: one of those took the place of each row dropped, and a
+  /// deletion does not say which. Of links ([settledLinkKeys]), which can be
+  /// many, only the deletions and rows that [_linksKeptFor] matches. Null
+  /// when nothing is left to send.
+  Future<SyncPayload?> exportDroppedRows({
+    required String deviceId,
+    required List<DeletionLogData> deletions,
+    String? epochId,
+  }) async {
+    final byEntity = deletions.groupListsBy((d) => d.entityType);
+    final sent = <DeletionLogData>[];
+    final rows = <String, List<Map<String, dynamic>>>{};
+    for (final MapEntry(key: entity, value: gone) in byEntity.entries) {
+      if (settledLinkKeys.containsKey(entity)) {
+        final kept = await _linksKeptFor(entity, gone);
+        if (kept.isEmpty) continue;
+        rows[entity] = kept;
+        final clocks = {for (final row in kept) row['hlc']};
+        sent.addAll(gone.where((d) => clocks.contains(d.originHlc)));
+        continue;
+      }
+      sent.addAll(gone);
+      rows[entity] = entity == 'equipmentAttributes'
+          ? await _exportEquipmentAttributes(null)
+          : await _exportEquipmentComponents(null);
+    }
+    if (sent.isEmpty) return null;
+    final data = withoutHeldMedia(
+      SyncData.fromJson(rows),
+      await heldMediaIdsForExport(_db, holding: true),
+    );
+    return SyncPayload(
+      version: syncFormatVersion,
+      exportedAt: DateTime.now().millisecondsSinceEpoch,
+      deviceId: deviceId,
+      checksum: await checksumOfOffIsolate(data),
+      data: data,
+      deletions: _groupDeletions(sent),
+      epochId: epochId,
+    );
+  }
+
+  /// The links of [entityType] that may stand for ones in [gone] and that no
+  /// clock shows a peer to lack: those with the very clock of a dropped one,
+  /// or without one as it was. A link with a later clock goes out by that.
+  Future<List<Map<String, dynamic>>> _linksKeptFor(
+    String entityType,
+    List<DeletionLogData> gone,
+  ) async {
+    final table = _syncTableFor(entityType).actualTableName;
+    final clocks = {for (final d in gone) d.originHlc};
+    final ids = <String>{};
+    for (final chunk in clocks.slices(400)) {
+      final known = chunk.nonNulls.toList();
+      final where = [
+        if (known.isNotEmpty)
+          'hlc IN (${List.filled(known.length, '?').join(', ')})',
+        if (known.length < chunk.length) 'hlc IS NULL',
+      ].join(' OR ');
+      final found = await _db
+          .customSelect(
+            'SELECT id FROM $table WHERE $where',
+            variables: [for (final hlc in known) Variable.withString(hlc)],
+          )
+          .get();
+      ids.addAll([for (final row in found) row.read<String>('id')]);
+    }
+    return _withPendingChildren(entityType, const [], {entityType: ids});
+  }
+
+  /// The rows a delete of [parents] takes with it ([cascadeChildIds]),
+  /// whatever their clocks: for a peer that lost them so and is getting the
+  /// parents back. [holdUnplacedMedia] as in [exportChangeset].
+  Future<SyncPayload> exportCascadeChildren({
+    required String deviceId,
+    required Map<String, Set<String>> parents,
+    required Map<String, List<ParentRef>> refs,
+    bool holdUnplacedMedia = true,
+    String? epochId,
+  }) async {
+    final found = await cascadeChildIds(parents: parents, refs: refs);
+    final libraryDocuments = await libraryDocumentIds(_db);
+    final rows = <String, List<Map<String, dynamic>>>{};
+    for (final child in found.keys) {
+      final own = await _withPendingChildren(child, const [], found);
+      rows[child] = [
+        for (final row
+            in child == 'documents'
+                ? withoutLibraryDocumentRows(child, own, libraryDocuments)
+                : own)
+          withoutDeviceLocalColumns(child, row),
+      ];
+    }
+    final data = withoutHeldMedia(
+      await _withHeldLinks(SyncData.fromJson(rows)),
+      await heldMediaIdsForExport(_db, holding: holdUnplacedMedia),
+    );
+    return SyncPayload(
+      version: syncFormatVersion,
+      exportedAt: DateTime.now().millisecondsSinceEpoch,
+      deviceId: deviceId,
+      checksum: await checksumOfOffIsolate(data),
+      data: data,
+      deletions: const {},
+      epochId: epochId,
+    );
+  }
+
+  /// The ids of the rows a delete of [parents] (record ids by entity type)
+  /// takes with it, and of those that go with them in turn. [refs] names each
+  /// type's parents (SyncService.parentRefs).
+  Future<Map<String, Set<String>>> cascadeChildIds({
+    required Map<String, Set<String>> parents,
+    required Map<String, List<ParentRef>> refs,
+  }) async {
+    final found = <String, Set<String>>{};
+    var level = parents;
+    while (level.isNotEmpty) {
+      final next = <String, Set<String>>{};
+      for (final MapEntry(key: child, value: childRefs) in refs.entries) {
+        final ids = <String>{
+          for (final ref in childRefs)
+            if (!ref.nullable)
+              if (level[ref.parent] case final above?)
+                ...await _idsUnder(child, ref.field, above),
+        }.difference(found[child] ?? const {});
+        if (ids.isNotEmpty) next[child] = ids;
+      }
+      next.forEach((child, ids) => (found[child] ??= {}).addAll(ids));
+      level = next;
+    }
+    return found;
+  }
+
+  /// The bytes of the blobs in the rows with [ids], by entity type. Read from
+  /// the record headers, as [pendingSeriesBlobBytes] does.
+  Future<int> blobBytesOf(Map<String, Set<String>> ids) async {
+    var total = 0;
+    for (final MapEntry(key: entityType, value: rows) in ids.entries) {
+      final table = _syncTableFor(entityType);
+      final lengths = [
+        for (final column in table.$columns)
+          if (column.type == DriftSqlType.blob)
+            'COALESCE(LENGTH(${column.name}), 0)',
+      ];
+      if (lengths.isEmpty) continue;
+      for (final chunk in rows.slices(400)) {
+        final row = await _db
+            .customSelect(
+              'SELECT COALESCE(SUM(${lengths.join(' + ')}), 0) AS n '
+              'FROM ${table.actualTableName} '
+              'WHERE id IN (${List.filled(chunk.length, '?').join(', ')})',
+              variables: [for (final id in chunk) Variable.withString(id)],
+            )
+            .getSingle();
+        total += row.read<int>('n');
+      }
+    }
+    return total;
+  }
+
+  /// The record ids of the [entityType] rows whose [field] is one of [above].
+  Future<Set<String>> _idsUnder(
+    String entityType,
+    String field,
+    Set<String> above,
+  ) async {
+    final table = _syncTableFor(entityType);
+    final column = table.$columns
+        .firstWhere((c) => wireKeyOf(c.name) == field)
+        .name;
+    final keys = [for (final c in table.$primaryKey) c.name];
+    final ids = <String>{};
+    for (final chunk in above.slices(400)) {
+      final rows = await _db
+          .customSelect(
+            'SELECT ${keys.join(', ')} FROM ${table.actualTableName} '
+            'WHERE $column IN (${List.filled(chunk.length, '?').join(', ')})',
+            variables: [for (final id in chunk) Variable.withString(id)],
+          )
+          .get();
+      ids.addAll([
+        for (final row in rows)
+          [for (final key in keys) row.read<String>(key)].join('|'),
+      ]);
+    }
+    return ids;
   }
 
   /// Ordered table descriptors for a base snapshot, matching SyncData.toJson.
@@ -1211,6 +1527,12 @@ class SyncDataSerializer {
     (key: 'documentPages', table: _db.documentPages, blob: true, full: null),
     (key: 'courses', table: _db.courses, blob: false, full: null),
     (
+      key: 'courseInstructors',
+      table: _db.courseInstructors,
+      blob: false,
+      full: null,
+    ),
+    (
       key: 'courseRequirements',
       table: _db.courseRequirements,
       blob: false,
@@ -1263,6 +1585,21 @@ class SyncDataSerializer {
       blob: false,
       full: null,
     ),
+    (
+      key: 'diveCenterPrices',
+      table: _db.diveCenterPrices,
+      blob: false,
+      full: null,
+    ),
+    (key: 'diveCenterTags', table: _db.diveCenterTags, blob: false, full: null),
+    (key: 'buddyGroups', table: _db.buddyGroups, blob: false, full: null),
+    (
+      key: 'buddyGroupMembers',
+      table: _db.buddyGroupMembers,
+      blob: false,
+      full: null,
+    ),
+    (key: 'buddyTags', table: _db.buddyTags, blob: false, full: null),
     (key: 'trips', table: _db.trips, blob: false, full: null),
     (
       key: 'liveaboardDetails',
@@ -1277,6 +1614,16 @@ class SyncDataSerializer {
       full: null,
     ),
     (key: 'tripDayWeather', table: _db.tripDayWeather, blob: false, full: null),
+    (key: 'tripSiteWishes', table: _db.tripSiteWishes, blob: false, full: null),
+    (key: 'tripCourses', table: _db.tripCourses, blob: false, full: null),
+    (
+      key: 'siteTypeDiveTypes',
+      table: _db.siteTypeDiveTypes,
+      blob: false,
+      full: null,
+    ),
+    (key: 'tripCosts', table: _db.tripCosts, blob: false, full: null),
+    (key: 'tripCostDives', table: _db.tripCostDives, blob: false, full: null),
     (key: 'tripCylinders', table: _db.tripCylinders, blob: false, full: null),
     (
       key: 'tripCylinderEvents',
@@ -1460,6 +1807,7 @@ class SyncDataSerializer {
     (key: 'transmitters', table: _db.transmitters, blob: false, full: null),
     (key: 'cylinderFills', table: _db.cylinderFills, blob: false, full: null),
     (key: 'connectionMaps', table: _db.connectionMaps, blob: false, full: null),
+    (key: 'chartPresets', table: _db.chartPresets, blob: false, full: null),
     (key: 'savedQueries', table: _db.savedQueries, blob: false, full: null),
     (key: 'rules', table: _db.rules, blob: false, full: null),
     (key: 'ruleRuns', table: _db.ruleRuns, blob: false, full: null),
@@ -1467,6 +1815,13 @@ class SyncDataSerializer {
     (
       key: 'insightObservationDismissals',
       table: _db.insightObservationDismissals,
+      blob: false,
+      full: null,
+    ),
+    (key: 'speciesCovers', table: _db.speciesCovers, blob: false, full: null),
+    (
+      key: 'speciesPractice',
+      table: _db.speciesPractice,
       blob: false,
       full: null,
     ),
@@ -1560,6 +1915,19 @@ class SyncDataSerializer {
     (key: 'siteTags', table: _db.siteTags, blob: false, full: null),
     (key: 'equipmentTags', table: _db.equipmentTags, blob: false, full: null),
     (key: 'mediaTags', table: _db.mediaTags, blob: false, full: null),
+    (key: 'mediaEquipment', table: _db.mediaEquipment, blob: false, full: null),
+    (
+      key: 'mediaOwnerLinks',
+      table: _db.mediaOwnerLinks,
+      blob: false,
+      full: null,
+    ),
+    (
+      key: 'documentOwnerLinks',
+      table: _db.documentOwnerLinks,
+      blob: false,
+      full: null,
+    ),
     (key: 'documentTags', table: _db.documentTags, blob: false, full: null),
     (
       key: 'equipmentShares',
@@ -1610,6 +1978,32 @@ class SyncDataSerializer {
     ),
     (key: 'mediaSpecies', table: _db.mediaSpecies, blob: false, full: null),
     (key: 'mediaPeople', table: _db.mediaPeople, blob: false, full: null),
+    (
+      key: 'mediaDiverDismissals',
+      table: _db.mediaDiverDismissals,
+      blob: false,
+      full: null,
+    ),
+    (
+      // PK is media_id, not id, so the keyset pager can't stream it; a run
+      // is small (its scanned stretches at most), one per analysed media.
+      key: 'mediaIdentificationRuns',
+      table: null,
+      blob: false,
+      full: () => _exportMediaIdentificationRuns(null),
+    ),
+    (
+      key: 'mediaIdentifications',
+      table: _db.mediaIdentifications,
+      blob: true,
+      full: null,
+    ),
+    (
+      key: 'mediaIdentificationCrops',
+      table: _db.mediaIdentificationCrops,
+      blob: true,
+      full: null,
+    ),
     (key: 'siteFeatures', table: _db.siteFeatures, blob: false, full: null),
     (key: 'csvPresets', table: _db.csvPresets, blob: false, full: null),
     (key: 'viewConfigs', table: _db.viewConfigs, blob: false, full: null),
@@ -1774,6 +2168,8 @@ class SyncDataSerializer {
   /// [gzipped] writes the same document gzipped as it streams (a nearby full
   /// copy, issue #4256), so it is never on disk plain as well as compressed;
   /// the returned `byteLength` is then the compressed size.
+  ///
+  /// [holdUnplacedMedia] as in [exportChangeset] (issue #5122).
   Future<StreamedBase> exportBaseToTempFile({
     required String deviceId,
     required List<DeletionLogData> deletions,
@@ -1785,6 +2181,7 @@ class SyncDataSerializer {
     DateTime Function() now = DateTime.now,
     Future<Directory> Function()? tempDir,
     bool gzipped = false,
+    bool holdUnplacedMedia = true,
   }) async {
     // The sink joins the directory and name itself (never a literal '/':
     // a mixed-separator path broke the Windows publish in #1304). A browser
@@ -1832,8 +2229,31 @@ class SyncDataSerializer {
       // ---- data object (hashed) ----
       await writeData('{');
       final tables = _baseTables;
-      // Library sites and their children stay out of the base (issue #2567).
+      // Library sites and their children stay out of the base (issue #2567),
+      // and so do library documents (issue #4713).
       final librarySites = await librarySiteIds();
+      // So does media kept with no place, while a device in the library
+      // would delete it (issue #5122).
+      final heldMedia = await heldMediaIdsForExport(
+        _db,
+        holding: holdUnplacedMedia,
+        now: now,
+      );
+      // Media kept with no place after [heldMedia] was read, found by its
+      // row's own state as the tables stream.
+      final keptSince = <String>{};
+      final libraryDocuments = await libraryDocumentIds(_db);
+      // What each media row is on, which its own columns no longer say
+      // (issue #5272), for the held check below.
+      final ownerKeys = holdUnplacedMedia
+          ? await mediaOwnerKeys(_db)
+          : const <String, Map<String, String>>{};
+      // A link this device still holds goes out as the value it held (issue
+      // #4954), never as the repair's null.
+      final heldLinks = await HeldReferenceStore(
+        _db,
+        entityTypeOf: _entityTypeForTable,
+      ).exportFilter();
       for (var t = 0; t < tables.length; t++) {
         final spec = tables[t];
         if (t > 0) await writeData(',');
@@ -1849,7 +2269,23 @@ class SyncDataSerializer {
           for (final g in SyncFactGroups.of(spec.key)) g.clockKey,
         ];
 
+        final heldTable = heldLinks.isEmpty ? null : _tableNameFor(spec.key);
+
         Future<void> emit(Map<String, dynamic> row) async {
+          if (isHeldMediaRow(spec.key, row, heldMedia) ||
+              isHeldMediaRow(spec.key, row, keptSince)) {
+            return;
+          }
+          // Kept with no place while this export ran: held as well, with
+          // the children that stream after it.
+          if (holdUnplacedMedia &&
+              spec.key == 'media' &&
+              isHeldCandidateMediaRow({...row, ...?ownerKeys[row['id']]})) {
+            final id = row['id'];
+            if (id is String) keptSince.add(id);
+            return;
+          }
+          if (isLibraryDocumentRow(spec.key, row, libraryDocuments)) return;
           if (librarySites.isNotEmpty) {
             if (spec.key == 'diveSites' && row['sharedLibraryId'] != null) {
               return;
@@ -1871,7 +2307,11 @@ class SyncDataSerializer {
           }
           // Device-local columns never leave this device, in a base as in a
           // changeset (issue #2947).
-          await writeData(jsonEncode(withoutDeviceLocalColumns(spec.key, row)));
+          final local = withoutDeviceLocalColumns(spec.key, row);
+          final wire = heldTable == null
+              ? local
+              : heldLinks.withHeldValues(heldTable, local);
+          await writeData(jsonEncode(wire));
         }
 
         if (spec.table != null) {
@@ -1907,6 +2347,9 @@ class SyncDataSerializer {
         await writeData(']');
       }
       await writeData('}');
+      if (keptSince.isNotEmpty) {
+        await HeldMediaStore(database: _db).hold(keptSince, at: now());
+      }
 
       // ---- trailer (not part of the data checksum) ----
       final toHlc = _maxHlc([maxRowHlc, ...deletions.map((d) => d.hlc)]);
@@ -2054,6 +2497,7 @@ class SyncDataSerializer {
     'equipmentSetItems',
     'diveBuddies',
     'courseRequirementDives',
+    'tripCostDives',
     'diveTags',
     'diveDiveTypes',
     'diveCourses',
@@ -2063,7 +2507,13 @@ class SyncDataSerializer {
     'siteTags',
     'equipmentTags',
     'mediaTags',
+    'mediaEquipment',
+    'mediaOwnerLinks',
+    'documentOwnerLinks',
     'documentTags',
+    'diveCenterTags',
+    'buddyGroupMembers',
+    'buddyTags',
     'equipmentShares',
     'tripEquipment',
     'tripHides',
@@ -2077,6 +2527,7 @@ class SyncDataSerializer {
     'equipmentSetCylinderConfigs',
     'equipmentLocationMoves',
     'diveCenterGearNotes',
+    'diveCenterPrices',
     'tideRecords',
     'diveHealthRecords',
     'sightings',
@@ -2100,6 +2551,10 @@ class SyncDataSerializer {
     'mediaEnrichment',
     'mediaSpecies',
     'mediaPeople',
+    'mediaDiverDismissals',
+    'mediaIdentificationRuns',
+    'mediaIdentifications',
+    'mediaIdentificationCrops',
     'mediaStores',
     'species',
     'importedFiles',
@@ -2189,6 +2644,9 @@ class SyncDataSerializer {
   /// #4727); without this the confirm would never reach a peer.
   static const Map<String, String> clockGuardedClearTables = {
     'mediaSpecies': 'media_species',
+    // A rescan from the start sets a video's scan back to nothing, and a
+    // run named again with no place clears its cell (issue #4876).
+    'mediaIdentificationRuns': 'media_identification_runs',
   };
 
   /// The only JSON keys a clock-guarded type's copy may clear: the marks a
@@ -2197,6 +2655,12 @@ class SyncDataSerializer {
   /// lacks them never erases what this device holds.
   static const Map<String, Set<String>> clockGuardedClearKeys = {
     'mediaSpecies': {'unconfirmed', 'createdSighting', 'createdSpecies'},
+    'mediaIdentificationRuns': {
+      'scannedMs',
+      'videoDurationMs',
+      'scannedRanges',
+      'locationCell',
+    },
   };
 
   /// The SQL table [clearChildColumns] writes for [entityType], or null for
@@ -2323,6 +2787,7 @@ class SyncDataSerializer {
     'equipmentSetItems': 'equipment_set_items',
     'diveBuddies': 'dive_buddies',
     'courseRequirementDives': 'course_requirement_dives',
+    'tripCostDives': 'trip_cost_dives',
     'diveTags': 'dive_tags',
     'siteSiteTypes': 'site_site_types',
     'diveDiverRoles': 'dive_diver_roles',
@@ -2330,7 +2795,13 @@ class SyncDataSerializer {
     'siteTags': 'site_tags',
     'equipmentTags': 'equipment_tags',
     'mediaTags': 'media_tags',
+    'mediaEquipment': 'media_equipment',
+    'mediaOwnerLinks': 'media_owner_links',
+    'documentOwnerLinks': 'document_owner_links',
     'documentTags': 'document_tags',
+    'diveCenterTags': 'dive_center_tags',
+    'buddyGroupMembers': 'buddy_group_members',
+    'buddyTags': 'buddy_tags',
     'equipmentShares': 'equipment_shares',
     'tripEquipment': 'trip_equipment',
     'tripHides': 'trip_hides',
@@ -2346,6 +2817,7 @@ class SyncDataSerializer {
     'equipmentSetWeightPresets': 'equipment_set_weight_presets',
     'equipmentSetCylinderConfigs': 'equipment_set_cylinder_configs',
     'diveCenterGearNotes': 'dive_center_gear_notes',
+    'diveCenterPrices': 'dive_center_prices',
     'tideRecords': 'tide_records',
     'diveHealthRecords': 'dive_health_records',
     'sightings': 'sightings',
@@ -2365,6 +2837,8 @@ class SyncDataSerializer {
     'divePlanEquipment': ['plan_id', 'equipment_id'],
     'equipmentSetItems': ['set_id', 'equipment_id'],
     'diveSafetyReviews': ['dive_id'],
+    // Clock-guarded, not parent-gated: listed for its clears (issue #4876).
+    'mediaIdentificationRuns': ['media_id'],
   };
 
   /// [ids] of a [parentGatedChildEntities] type in one query (per chunk the
@@ -2432,7 +2906,7 @@ class SyncDataSerializer {
     final rows =
         await (_db.select(_db.syncRecords)..where(
               (t) =>
-                  t.syncStatus.equals('pending') &
+                  t.syncStatus.isIn(SyncMarkStatus.outgoing) &
                   t.entityType.isIn(parentGatedChildEntities),
             ))
             .get();
@@ -2503,6 +2977,13 @@ class SyncDataSerializer {
     if (librarySiteChildEntities.contains(entityType)) {
       extra = await _withoutLibrarySiteRows(entityType, extra);
     }
+    if (libraryDocumentChildEntities.contains(entityType)) {
+      extra = withoutLibraryDocumentRows(
+        entityType,
+        extra,
+        await libraryDocumentIds(_db),
+      );
+    }
     return extra.isEmpty ? rows : [...rows, ...extra];
   }
 
@@ -2510,12 +2991,84 @@ class SyncDataSerializer {
   Future<SyncData> _buildSyncData(
     String? hlcSince, {
     bool childrenByOwnClock = false,
-  }) => _withLibrarySiteIdsMemo(
-    () => _buildSyncDataUnmemoised(
-      hlcSince,
-      childrenByOwnClock: childrenByOwnClock,
-    ),
-  );
+    bool holdUnplacedMedia = true,
+  }) async {
+    final heldMedia = await heldMediaIdsForExport(
+      _db,
+      holding: holdUnplacedMedia,
+    );
+    final data = await _withHeldLinks(
+      await _withLibrarySiteIdsMemo(
+        () => _buildSyncDataUnmemoised(
+          hlcSince,
+          childrenByOwnClock: childrenByOwnClock,
+        ),
+      ),
+    );
+    // A file kept with no place while the export ran is held as well, and
+    // recorded so the release finds it.
+    final keptSince = holdUnplacedMedia
+        ? unplacedKeptMediaIn(
+            data,
+            ownerKeys: await mediaOwnerKeys(_db),
+          ).difference(heldMedia)
+        : const <String>{};
+    if (keptSince.isNotEmpty) {
+      await HeldMediaStore(database: _db).hold(keptSince, at: DateTime.now());
+    }
+    return withoutHeldMedia(data, {...heldMedia, ...keptSince});
+  }
+
+  /// The wire entity type whose rows live in the SQL table [table], or null
+  /// for a table that does not sync. Read by the held references to match
+  /// tombstones, which are keyed by entity type.
+  String? _entityTypeForTable(String table) => (_entityTypesByTable ??= {
+    for (final type in const SyncData().toJson().keys.toList().reversed)
+      ?_tableNameFor(type): type,
+  })[table];
+
+  static Map<String, String>? _entityTypesByTable;
+
+  /// The SQL table behind the wire key [entityType], or null for a key with
+  /// no table of its own.
+  String? _tableNameFor(String entityType) {
+    try {
+      return _syncTableFor(entityType).actualTableName;
+    } on ArgumentError {
+      return null;
+    }
+  }
+
+  /// [data] with each link this device still holds carrying the value it
+  /// held (issue #4954). A held link is cleared here only because its parent
+  /// has not arrived yet; sending that null would clear it on every device.
+  /// Sending the held value (rather than leaving the column out) also gives
+  /// the link to a device that has never had the row: it keeps the link, or
+  /// holds it in turn until the parent reaches it.
+  Future<SyncData> _withHeldLinks(SyncData data) async {
+    final filter = await HeldReferenceStore(
+      _db,
+      entityTypeOf: _entityTypeForTable,
+    ).exportFilter();
+    if (filter.isEmpty) return data;
+    final json = data.toJson();
+    var changed = false;
+    final stripped = <String, dynamic>{};
+    for (final entry in json.entries) {
+      final table = _tableNameFor(entry.key);
+      final rows = entry.value;
+      if (table == null || !filter.covers(table) || rows is! List) {
+        stripped[entry.key] = rows;
+        continue;
+      }
+      changed = true;
+      stripped[entry.key] = [
+        for (final row in rows)
+          filter.withHeldValues(table, row as Map<String, dynamic>),
+      ];
+    }
+    return changed ? SyncData.fromJson(stripped) : data;
+  }
 
   Future<SyncData> _buildSyncDataUnmemoised(
     String? hlcSince, {
@@ -2686,6 +3239,10 @@ class SyncDataSerializer {
           pendingChildren,
         ),
       ),
+      courseInstructors: await _safeExport(
+        'courseInstructors',
+        () => _exportCourseInstructors(hlcSince),
+      ),
       certifications: await _safeExport(
         'certifications',
         () => _exportCertifications(hlcSince),
@@ -2747,6 +3304,14 @@ class SyncDataSerializer {
           pendingChildren,
         ),
       ),
+      diveCenterPrices: await _safeExport(
+        'diveCenterPrices',
+        () async => _withPendingChildren(
+          'diveCenterPrices',
+          await _exportDiveCenterPrices(hlcSince),
+          pendingChildren,
+        ),
+      ),
       trips: await _safeExport('trips', () => _exportTrips(hlcSince)),
       liveaboardDetails: await _safeExport(
         'liveaboardDetails',
@@ -2759,6 +3324,30 @@ class SyncDataSerializer {
       tripDayWeather: await _safeExport(
         'tripDayWeather',
         () => _exportTripDayWeather(hlcSince),
+      ),
+      tripSiteWishes: await _safeExport(
+        'tripSiteWishes',
+        () => _exportTripSiteWishes(hlcSince),
+      ),
+      tripCourses: await _safeExport(
+        'tripCourses',
+        () => _exportTripCourses(hlcSince),
+      ),
+      siteTypeDiveTypes: await _safeExport(
+        'siteTypeDiveTypes',
+        () => _exportSiteTypeDiveTypes(hlcSince),
+      ),
+      tripCosts: await _safeExport(
+        'tripCosts',
+        () => _exportTripCosts(hlcSince),
+      ),
+      tripCostDives: await _safeExport(
+        'tripCostDives',
+        () async => _withPendingChildren(
+          'tripCostDives',
+          await _exportTripCostDives(hlcSince),
+          pendingChildren,
+        ),
       ),
       tripCylinders: await _safeExport(
         'tripCylinders',
@@ -3002,6 +3591,10 @@ class SyncDataSerializer {
         'connectionMaps',
         () => _exportConnectionMaps(hlcSince),
       ),
+      chartPresets: await _safeExport(
+        'chartPresets',
+        () => _exportChartPresets(hlcSince),
+      ),
       savedQueries: await _safeExport(
         'savedQueries',
         () => _exportSavedQueries(hlcSince),
@@ -3015,6 +3608,14 @@ class SyncDataSerializer {
       insightObservationDismissals: await _safeExport(
         'insightObservationDismissals',
         () => _exportInsightObservationDismissals(hlcSince),
+      ),
+      speciesCovers: await _safeExport(
+        'speciesCovers',
+        () => _exportSpeciesCovers(hlcSince),
+      ),
+      speciesPractice: await _safeExport(
+        'speciesPractice',
+        () => _exportSpeciesPractice(hlcSince),
       ),
       tideRecords: await _safeExport(
         'tideRecords',
@@ -3129,11 +3730,63 @@ class SyncDataSerializer {
           pendingChildren,
         ),
       ),
+      mediaEquipment: await _safeExport(
+        'mediaEquipment',
+        () async => _withPendingChildren(
+          'mediaEquipment',
+          await _exportMediaEquipment(hlcSince),
+          pendingChildren,
+        ),
+      ),
+      mediaOwnerLinks: await _safeExport(
+        'mediaOwnerLinks',
+        () async => _withPendingChildren(
+          'mediaOwnerLinks',
+          await _exportMediaOwnerLinks(hlcSince),
+          pendingChildren,
+        ),
+      ),
+      documentOwnerLinks: await _safeExport(
+        'documentOwnerLinks',
+        () async => _withPendingChildren(
+          'documentOwnerLinks',
+          await _exportDocumentOwnerLinks(hlcSince),
+          pendingChildren,
+        ),
+      ),
       documentTags: await _safeExport(
         'documentTags',
         () async => _withPendingChildren(
           'documentTags',
           await _exportDocumentTags(hlcSince),
+          pendingChildren,
+        ),
+      ),
+      diveCenterTags: await _safeExport(
+        'diveCenterTags',
+        () async => _withPendingChildren(
+          'diveCenterTags',
+          await _exportDiveCenterTags(hlcSince),
+          pendingChildren,
+        ),
+      ),
+      buddyGroups: await _safeExport(
+        'buddyGroups',
+        () => _exportBuddyGroups(hlcSince),
+      ),
+      buddyGroupMembers: await _safeExport(
+        'buddyGroupMembers',
+        () async => _withPendingChildren(
+          'buddyGroupMembers',
+          await _exportBuddyGroupMembers(hlcSince),
+          pendingChildren,
+        ),
+      ),
+      buddyTags: await _safeExport(
+        'buddyTags',
+        () async => _withPendingChildren(
+          'buddyTags',
+          await _exportBuddyTags(hlcSince),
           pendingChildren,
         ),
       ),
@@ -3226,6 +3879,22 @@ class SyncDataSerializer {
         'mediaPeople',
         () => _exportMediaPeople(hlcSince),
       ),
+      mediaDiverDismissals: await _safeExport(
+        'mediaDiverDismissals',
+        () => _exportMediaDiverDismissals(hlcSince),
+      ),
+      mediaIdentificationRuns: await _safeExport(
+        'mediaIdentificationRuns',
+        () => _exportMediaIdentificationRuns(hlcSince),
+      ),
+      mediaIdentifications: await _safeExport(
+        'mediaIdentifications',
+        () => _exportMediaIdentifications(hlcSince),
+      ),
+      mediaIdentificationCrops: await _safeExport(
+        'mediaIdentificationCrops',
+        () => _exportMediaIdentificationCrops(hlcSince),
+      ),
       siteFeatures: await _safeExport(
         'siteFeatures',
         () => _exportSiteFeatures(hlcSince),
@@ -3317,12 +3986,54 @@ class SyncDataSerializer {
   Future<T> applyInDeferredFkTransaction<T>(Future<T> Function() body) async {
     return _db.transaction(() async {
       await _db.customStatement('PRAGMA defer_foreign_keys = ON');
+      // Notes from an apply that rolled back describe writes that never
+      // landed.
+      _incomingCopies = IncomingCopies.none;
       return await body();
     });
   }
 
+  /// Forgets every held reference (issue #4954). A replace of the whole
+  /// library calls this: the holds describe the copy it discards, and one
+  /// put back afterwards would bring a row the replacement removed back into
+  /// the new library.
+  Future<void> discardHeldReferences() async {
+    _incomingCopies = IncomingCopies.none;
+    await HeldReferenceStore(_db).discard();
+  }
+
+  /// The peers' copies of held rows seen since the last repair (issue
+  /// #4954). Filled by [noteIncomingRows], read and cleared by the repair.
+  var _incomingCopies = IncomingCopies.none;
+
+  /// Notes which columns each peer row in [records] carries, for the rows
+  /// whose links this device holds, before a merge or adopt overlays them
+  /// onto the local rows (issue #4954). A held link is let go only when a
+  /// copy that carried its column wins; a copy that left the column out (a
+  /// peer whose build does not know it) keeps it held. Every apply path that
+  /// merges into an existing library calls this with the rows as the payload
+  /// carried them; a replace-adopt discards the holds instead.
+  Future<void> noteIncomingRows(
+    String entityType,
+    List<Map<String, dynamic>> records,
+  ) async {
+    if (records.isEmpty) return;
+    final table = _tableNameFor(entityType);
+    if (table == null) return;
+    _incomingCopies =
+        await HeldReferenceStore(
+          _db,
+          entityTypeOf: _entityTypeForTable,
+        ).noteIncoming(_incomingCopies, table, [
+          for (final record in records) withCurrentWireKeys(entityType, record),
+        ]);
+  }
+
   /// Repairs every foreign key left dangling after a sync apply: a nullable
   /// reference is cleared; a non-nullable orphan is deleted (a manual cascade).
+  /// Unless the parent is known deleted, each change is held and undone once
+  /// the parent arrives, and a held link goes out in this device's exports
+  /// as the value it held (issue #4954; see held_references.dart).
   /// Applying a remote deletion of a parent can leave a local row pointing at
   /// it via a non-cascading FK, which would otherwise fail the deferred-FK
   /// COMMIT and abort the whole sync. Must run inside
@@ -3335,6 +4046,9 @@ class SyncDataSerializer {
   /// peer's row may not carry: a linked route's owner (see
   /// [alignLinkedRouteOwners]).
   Future<void> repairDanglingForeignKeys() async {
+    // Before the repair, which would hold an old owner column whose owner
+    // this apply wrote after the item (issue #5719).
+    await foldArrivedLegacyOwners(_db);
     await _repairDanglingReferences();
     await _rederivePeerValues();
   }
@@ -3350,7 +4064,15 @@ class SyncDataSerializer {
     final dangling = await _db
         .customSelect('PRAGMA foreign_key_check("$table")')
         .get();
-    if (dangling.isNotEmpty) await _repairDanglingReferences();
+    // A restored orphan can itself name a parent that is still missing, so
+    // a restore that put rows back runs the whole repair after it.
+    if (dangling.isNotEmpty || await _restoreHeldReferences()) {
+      await _repairDanglingReferences();
+    }
+    // The owner this row may be names an old owner column an earlier apply
+    // kept, which no hold writes back where the column has no foreign key
+    // (issue #5719). Reads only the columns this row's type can settle.
+    await foldArrivedLegacyOwners(_db, writtenEntityType: entityType);
     await _rederivePeerValues(writtenEntityType: entityType);
   }
 
@@ -3464,12 +4186,68 @@ class SyncDataSerializer {
     }
   }
 
+  /// Gives back the held rows whose parents arrived (issue #4954), without
+  /// running the whole-database foreign key check. True when it put back a
+  /// held orphan, whose rows the full repair must then check.
+  Future<bool> _restoreHeldReferences() async {
+    final store = HeldReferenceStore(_db, entityTypeOf: _entityTypeForTable);
+    final loaded = await store.load();
+    if (loaded.isEmpty) {
+      _incomingCopies = IncomingCopies.none;
+      return false;
+    }
+    final held = await _restoreArrived(store, loaded);
+    await store.save(held, previous: loaded);
+    // An orphan that left the hold was put back or dropped; either way the
+    // full check after it is cheap next to a failed commit.
+    return loaded.orphans.keys.any((id) => !held.orphans.containsKey(id));
+  }
+
+  /// [HeldReferenceStore.restoreArrived], announcing the tables it wrote.
+  Future<HeldReferences> _restoreArrived(
+    HeldReferenceStore store,
+    HeldReferences held,
+  ) async {
+    final restored = await store.restoreArrived(held, _incomingCopies);
+    _incomingCopies = IncomingCopies.none;
+    if (restored.tables.isNotEmpty) {
+      _log.info(
+        'Sync repair: restored held references in '
+        '${(restored.tables.toList()..sort()).join(', ')}',
+      );
+      // A dive's children tick the dives a watcher reads them through, as
+      // every other write of them does (see [_tickDivesForChild]).
+      final ticksDives = diveChildEntitiesThatTickDives.any(
+        (type) => restored.tables.contains(_tableNameFor(type)),
+      );
+      _db.notifyUpdates({
+        for (final table in restored.tables)
+          TableUpdate(table, kind: UpdateKind.insert),
+        for (final table in restored.tables)
+          TableUpdate(table, kind: UpdateKind.update),
+        if (ticksDives) TableUpdate.onTable(_db.dives, kind: UpdateKind.update),
+      });
+    }
+    return restored.held;
+  }
+
+  /// Clears or deletes every row left naming a missing parent, holding each
+  /// change so it can be undone once that parent arrives (issue #4954): the
+  /// parent can come from another peer, applied in its own transaction or a
+  /// later pull. First gives back whatever an earlier repair held whose
+  /// parent has arrived since.
   Future<void> _repairDanglingReferences() async {
+    final store = HeldReferenceStore(_db, entityTypeOf: _entityTypeForTable);
+    final loaded = await store.load();
+    var held = await _restoreArrived(store, loaded);
     for (var pass = 0; pass < 5; pass++) {
       final violations = await _db
           .customSelect('PRAGMA foreign_key_check')
           .get();
-      if (violations.isEmpty) return;
+      if (violations.isEmpty) {
+        await store.save(held, previous: loaded);
+        return;
+      }
 
       for (final v in violations) {
         final table = v.read<String>('table');
@@ -3477,12 +4255,9 @@ class SyncDataSerializer {
         if (rowid == null) continue; // WITHOUT ROWID tables: not in sync schema
         final fkid = v.read<int>('fkid');
 
-        final fkList = await _db
-            .customSelect('PRAGMA foreign_key_list("$table")')
-            .get();
-        final fk = fkList.where((f) => f.read<int>('id') == fkid).toList();
-        if (fk.isEmpty) continue;
-        final column = fk.first.read<String>('from');
+        final fk = await heldForeignKey(_db, table, fkid);
+        if (fk == null) continue;
+        final column = fk.from;
 
         final info = await _db
             .customSelect('PRAGMA table_info("$table")')
@@ -3496,12 +4271,14 @@ class SyncDataSerializer {
           _log.warning(
             'Sync repair: deleting orphaned $table row (no parent for "$column")',
           );
+          held = await store.holdOrphan(held, table, rowid, fk);
           await _db.customStatement('DELETE FROM "$table" WHERE rowid = ?', [
             rowid,
           ]);
           _db.notifyUpdates({TableUpdate(table, kind: UpdateKind.delete)});
         } else {
           _log.warning('Sync repair: clearing dangling $table."$column"');
+          held = await store.holdLink(held, table, rowid, fk);
           await _db.customStatement(
             'UPDATE "$table" SET "$column" = NULL WHERE rowid = ?',
             [rowid],
@@ -3661,6 +4438,11 @@ class SyncDataSerializer {
           _db.diveBuddies,
         )..where((t) => t.id.equals(recordId))).getSingleOrNull();
         return row?.toJson();
+      case 'courseInstructors':
+        final row = await (_db.select(
+          _db.courseInstructors,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        return row?.toJson();
       case 'certifications':
         final row = await (_db.select(
           _db.certifications,
@@ -3692,6 +4474,11 @@ class SyncDataSerializer {
       case 'courseRequirementDives':
         final row = await (_db.select(
           _db.courseRequirementDives,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        return row?.toJson();
+      case 'tripCostDives':
+        final row = await (_db.select(
+          _db.tripCostDives,
         )..where((t) => t.id.equals(recordId))).getSingleOrNull();
         return row?.toJson();
       case 'serviceRecords':
@@ -3734,6 +4521,11 @@ class SyncDataSerializer {
           _db.diveCenterGearNotes,
         )..where((t) => t.id.equals(recordId))).getSingleOrNull();
         return row?.toJson();
+      case 'diveCenterPrices':
+        final row = await (_db.select(
+          _db.diveCenterPrices,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        return row?.toJson();
       case 'trips':
         final row = await (_db.select(
           _db.trips,
@@ -3752,6 +4544,26 @@ class SyncDataSerializer {
       case 'tripDayWeather':
         final row = await (_db.select(
           _db.tripDayWeather,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        return row?.toJson();
+      case 'tripSiteWishes':
+        final row = await (_db.select(
+          _db.tripSiteWishes,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        return row?.toJson();
+      case 'tripCourses':
+        final row = await (_db.select(
+          _db.tripCourses,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        return row?.toJson();
+      case 'siteTypeDiveTypes':
+        final row = await (_db.select(
+          _db.siteTypeDiveTypes,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        return row?.toJson();
+      case 'tripCosts':
+        final row = await (_db.select(
+          _db.tripCosts,
         )..where((t) => t.id.equals(recordId))).getSingleOrNull();
         return row?.toJson();
       case 'tripCylinders':
@@ -3955,9 +4767,44 @@ class SyncDataSerializer {
           _db.documentTags,
         )..where((t) => t.id.equals(recordId))).getSingleOrNull();
         return row?.toJson();
+      case 'diveCenterTags':
+        final row = await (_db.select(
+          _db.diveCenterTags,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        return row?.toJson();
+      case 'buddyGroups':
+        final row = await (_db.select(
+          _db.buddyGroups,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        return row?.toJson();
+      case 'buddyGroupMembers':
+        final row = await (_db.select(
+          _db.buddyGroupMembers,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        return row?.toJson();
+      case 'buddyTags':
+        final row = await (_db.select(
+          _db.buddyTags,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        return row?.toJson();
       case 'equipmentShares':
         final row = await (_db.select(
           _db.equipmentShares,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        return row?.toJson();
+      case 'mediaEquipment':
+        final row = await (_db.select(
+          _db.mediaEquipment,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        return row?.toJson();
+      case 'mediaOwnerLinks':
+        final row = await (_db.select(
+          _db.mediaOwnerLinks,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        return row?.toJson();
+      case 'documentOwnerLinks':
+        final row = await (_db.select(
+          _db.documentOwnerLinks,
         )..where((t) => t.id.equals(recordId))).getSingleOrNull();
         return row?.toJson();
       case 'tripEquipment':
@@ -4087,6 +4934,11 @@ class SyncDataSerializer {
           _db.connectionMaps,
         )..where((t) => t.id.equals(recordId))).getSingleOrNull();
         return row?.toJson();
+      case 'chartPresets':
+        final row = await (_db.select(
+          _db.chartPresets,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        return row?.toJson();
       case 'savedQueries':
         final row = await (_db.select(
           _db.savedQueries,
@@ -4110,6 +4962,16 @@ class SyncDataSerializer {
       case 'insightObservationDismissals':
         final row = await (_db.select(
           _db.insightObservationDismissals,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        return row?.toJson();
+      case 'speciesCovers':
+        final row = await (_db.select(
+          _db.speciesCovers,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        return row?.toJson();
+      case 'speciesPractice':
+        final row = await (_db.select(
+          _db.speciesPractice,
         )..where((t) => t.id.equals(recordId))).getSingleOrNull();
         return row?.toJson();
       case 'mediaSmartAlbums':
@@ -4212,6 +5074,26 @@ class SyncDataSerializer {
           _db.mediaPeople,
         )..where((t) => t.id.equals(recordId))).getSingleOrNull();
         return row?.toJson();
+      case 'mediaDiverDismissals':
+        final row = await (_db.select(
+          _db.mediaDiverDismissals,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        return row?.toJson();
+      case 'mediaIdentificationRuns':
+        final row = await (_db.select(
+          _db.mediaIdentificationRuns,
+        )..where((t) => t.mediaId.equals(recordId))).getSingleOrNull();
+        return row?.toJson(serializer: _syncBlobSerializer);
+      case 'mediaIdentifications':
+        final row = await (_db.select(
+          _db.mediaIdentifications,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        return row?.toJson(serializer: _syncBlobSerializer);
+      case 'mediaIdentificationCrops':
+        final row = await (_db.select(
+          _db.mediaIdentificationCrops,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        return row?.toJson(serializer: _syncBlobSerializer);
       case 'siteFeatures':
         final row = await (_db.select(
           _db.siteFeatures,
@@ -4369,6 +5251,33 @@ class SyncDataSerializer {
           _db.mediaPeople,
         )..where((t) => t.id.isIn(idList))).get();
         return {for (final r in rows) r.id: r.toJson()};
+      case 'mediaDiverDismissals':
+        final rows = await (_db.select(
+          _db.mediaDiverDismissals,
+        )..where((t) => t.id.isIn(idList))).get();
+        return {for (final r in rows) r.id: r.toJson()};
+      case 'mediaIdentificationRuns':
+        final rows = await (_db.select(
+          _db.mediaIdentificationRuns,
+        )..where((t) => t.mediaId.isIn(idList))).get();
+        return {
+          for (final r in rows)
+            r.mediaId: r.toJson(serializer: _syncBlobSerializer),
+        };
+      case 'mediaIdentifications':
+        final rows = await (_db.select(
+          _db.mediaIdentifications,
+        )..where((t) => t.id.isIn(idList))).get();
+        return {
+          for (final r in rows) r.id: r.toJson(serializer: _syncBlobSerializer),
+        };
+      case 'mediaIdentificationCrops':
+        final rows = await (_db.select(
+          _db.mediaIdentificationCrops,
+        )..where((t) => t.id.isIn(idList))).get();
+        return {
+          for (final r in rows) r.id: r.toJson(serializer: _syncBlobSerializer),
+        };
       case 'species':
         final rows = await (_db.select(
           _db.species,
@@ -4416,6 +5325,16 @@ class SyncDataSerializer {
           _db.diveCenterGearNotes,
         )..where((t) => t.id.isIn(idList))).get();
         return {for (final r in rows) r.id: r.toJson()};
+      case 'diveCenterPrices':
+        final rows = await (_db.select(
+          _db.diveCenterPrices,
+        )..where((t) => t.id.isIn(idList))).get();
+        return {for (final r in rows) r.id: r.toJson()};
+      case 'buddyGroups':
+        final rows = await (_db.select(
+          _db.buddyGroups,
+        )..where((t) => t.id.isIn(idList))).get();
+        return {for (final r in rows) r.id: r.toJson()};
       case 'trips':
         final rows = await (_db.select(
           _db.trips,
@@ -4434,6 +5353,26 @@ class SyncDataSerializer {
       case 'tripDayWeather':
         final rows = await (_db.select(
           _db.tripDayWeather,
+        )..where((t) => t.id.isIn(idList))).get();
+        return {for (final r in rows) r.id: r.toJson()};
+      case 'tripSiteWishes':
+        final rows = await (_db.select(
+          _db.tripSiteWishes,
+        )..where((t) => t.id.isIn(idList))).get();
+        return {for (final r in rows) r.id: r.toJson()};
+      case 'tripCourses':
+        final rows = await (_db.select(
+          _db.tripCourses,
+        )..where((t) => t.id.isIn(idList))).get();
+        return {for (final r in rows) r.id: r.toJson()};
+      case 'siteTypeDiveTypes':
+        final rows = await (_db.select(
+          _db.siteTypeDiveTypes,
+        )..where((t) => t.id.isIn(idList))).get();
+        return {for (final r in rows) r.id: r.toJson()};
+      case 'tripCosts':
+        final rows = await (_db.select(
+          _db.tripCosts,
         )..where((t) => t.id.isIn(idList))).get();
         return {for (final r in rows) r.id: r.toJson()};
       case 'tripCylinders':
@@ -4650,6 +5589,11 @@ class SyncDataSerializer {
           _db.connectionMaps,
         )..where((t) => t.id.isIn(idList))).get();
         return {for (final r in rows) r.id: r.toJson()};
+      case 'chartPresets':
+        final rows = await (_db.select(
+          _db.chartPresets,
+        )..where((t) => t.id.isIn(idList))).get();
+        return {for (final r in rows) r.id: r.toJson()};
       case 'savedQueries':
         final rows = await (_db.select(
           _db.savedQueries,
@@ -4673,6 +5617,16 @@ class SyncDataSerializer {
       case 'insightObservationDismissals':
         final rows = await (_db.select(
           _db.insightObservationDismissals,
+        )..where((t) => t.id.isIn(idList))).get();
+        return {for (final r in rows) r.id: r.toJson()};
+      case 'speciesCovers':
+        final rows = await (_db.select(
+          _db.speciesCovers,
+        )..where((t) => t.id.isIn(idList))).get();
+        return {for (final r in rows) r.id: r.toJson()};
+      case 'speciesPractice':
+        final rows = await (_db.select(
+          _db.speciesPractice,
         )..where((t) => t.id.isIn(idList))).get();
         return {for (final r in rows) r.id: r.toJson()};
       case 'mediaSmartAlbums':
@@ -4975,24 +5929,24 @@ class SyncDataSerializer {
   /// scope registry (#1942), drops the losing tag row and remembers the
   /// alias.
   ///
-  /// A link the survivor already covers is deleted outright rather than
-  /// tombstoned -- it is a local identity fold, not a user deleting a tag.
+  /// An item that carries both tags keeps the link with the lower id, as
+  /// [_reconcileJunctionIds] would, and the other id is logged as deleted.
   ///
   /// Convergence does NOT depend on republishing these rows, and deliberately
   /// so: the survivor rule is deterministic, so every device that sees both
   /// tags performs the identical fold from its own copy. The repointed rows
-  /// are still marked pending, and a pending junction is now exported on its
+  /// are still marked for sending, and a marked junction is exported on its
   /// own ([parentGatedChildEntities]) without bumping the dive, which would
   /// risk clobbering a peer's newer edit to that dive under LWW.
+  ///
+  /// A device where the two names never met holds the links on the losing
+  /// tag still. The repointed rows move them there ([dropRetaggedLinks]).
   ///
   /// The residual gap is narrow and known: a junction referencing a tag folded
   /// away in an EARLIER sync run arrives with no alias to rewrite it, so
   /// `repairDanglingForeignKeys` drops it and that one dive loses the tag
-  /// locally until something touches it. The pending export alone does not
-  /// close it, because a receiver that already holds the junction row applies
-  /// `diveTags` with DO NOTHING and keeps the old tag id; closing it means a
-  /// durable alias table or an updating apply for that entity (PR #1033
-  /// review).
+  /// locally until something touches it. Closing it means a durable alias
+  /// table (PR #1033 review).
   Future<void> _foldTagInto({
     required String loser,
     required String survivor,
@@ -5012,10 +5966,12 @@ class SyncDataSerializer {
     _tagIdAliases[loser] = survivor;
   }
 
-  /// Repoints [junction]'s links from [loser] to [survivor], each marked
-  /// pending. An item that already carries the survivor loses its loser link
-  /// outright instead. Without the repoint, deleting the loser would cascade
-  /// every link away. No parent is re-stamped (see [_foldTagInto]).
+  /// Repoints [junction]'s links from [loser] to [survivor], each marked for
+  /// sending under a new clock ([markForResend]). An item that carries both keeps the link with the lower id: a
+  /// device that meets both links after the fold settles them by id, and two
+  /// devices that kept different ones would delete each other's. Without the
+  /// repoint, deleting the loser would cascade every link away. No parent is
+  /// re-stamped (see [_foldTagInto]).
   Future<void> _foldTagLinks(
     TagScopeTable junction, {
     required String loser,
@@ -5035,37 +5991,43 @@ class SyncDataSerializer {
       for (final row
           in await _db
               .customSelect(
-                'SELECT $parent AS parent_id FROM $table WHERE tag_id = ?',
+                'SELECT id, $parent AS parent_id FROM $table WHERE tag_id = ?',
                 variables: [Variable.withString(survivor)],
               )
               .get())
-        row.read<String>('parent_id'),
+        row.read<String>('parent_id'): row.read<String>('id'),
     };
     // Named so Drift refreshes the streams over this junction.
     final updates = {_tableNamed(table)};
-    final now = DateTime.now().millisecondsSinceEpoch;
     for (final row in moving) {
       final id = row.read<String>('id');
-      if (!covered.add(row.read<String>('parent_id'))) {
+      final parentId = row.read<String>('parent_id');
+      final rival = covered[parentId];
+      if (rival != null) {
+        final dropped = rival.compareTo(id) < 0 ? id : rival;
         await _db.customUpdate(
           'DELETE FROM $table WHERE id = ?',
-          variables: [Variable.withString(id)],
+          variables: [Variable.withString(dropped)],
           updates: updates,
           updateKind: UpdateKind.delete,
         );
-        continue;
+        await _syncRepository.logDeletion(
+          entityType: junction.syncEntity,
+          recordId: dropped,
+        );
+        if (dropped == id) {
+          await markForResend(_db, junction.syncEntity, [rival]);
+          continue;
+        }
       }
+      covered[parentId] = id;
       await _db.customUpdate(
         'UPDATE $table SET tag_id = ? WHERE id = ?',
         variables: [Variable.withString(survivor), Variable.withString(id)],
         updates: updates,
         updateKind: UpdateKind.update,
       );
-      await _syncRepository.markRecordPending(
-        entityType: junction.syncEntity,
-        recordId: id,
-        localUpdatedAt: now,
-      );
+      await markForResend(_db, junction.syncEntity, [id], newClock: true);
     }
   }
 
@@ -5090,10 +6052,10 @@ class SyncDataSerializer {
   /// Lowest id wins, the rule [_applyTagRecord] already uses for rival tags:
   /// the survivor has to be a property of the rows rather than of this device,
   /// or the two would flip-flop forever, each adopting the other's id on every
-  /// sync. Both sides run the identical comparison from their own copy, so the
-  /// fleet converges without republishing anything and the losing row needs no
-  /// tombstone -- it is a local identity reconciliation, not a user deleting a
-  /// link. SQLite compares TEXT byte by byte and Dart `compareTo` compares
+  /// sync. Both sides run the identical comparison from their own copy. The id
+  /// that loses is logged as deleted by [applySettlingLinks], which every
+  /// apply runs through, because the file of the device that made it still
+  /// lists it for a device that joins later. SQLite compares TEXT byte by byte and Dart `compareTo` compares
   /// code units, which agree on the ASCII uuids these ids are.
   ///
   /// The caller still inserts with DO NOTHING afterwards: that insert now
@@ -5202,6 +6164,235 @@ class SyncDataSerializer {
     }
   }
 
+  /// Applies incoming `trip_site_wishes` rows.
+  ///
+  /// A wish has a unique (trip, site) pair and an id made from it, but a wish
+  /// stored before that id existed has a random one, so two devices can hold
+  /// two ids for one pair. Both copies are settled into one: the lowest id survives, as
+  /// [_reconcileJunctionIds] rules for every junction, and it carries the
+  /// tick of whichever copy changed last ([_settleWishes]), so a tick or
+  /// untick made on either device outlives the copy it was made on. Both
+  /// devices run the same rule over the same two copies and converge without
+  /// republishing.
+  ///
+  /// When the incoming copy survives, the local one is replaced and its
+  /// pending sync mark moves to the surviving id, so a tick made here and not
+  /// yet published still goes out. When the local copy survives, it takes
+  /// the incoming tick if that is newer and the incoming row is not stored.
+  /// A row arriving again under its own id updates it, which is how a tick
+  /// travels. The id that did not survive is kept with its wish, for a removal
+  /// that names it alone ([ReplacedWishIds]).
+  Future<void> _applyTripSiteWishRows(
+    List<Map<String, dynamic>> records,
+  ) async {
+    if (records.isEmpty) return;
+    // The ids that lose here, each with the shared id of its wish.
+    final replaced = <String, String>{};
+    TripSiteWishRow settle(TripSiteWishRow a, TripSiteWishRow b) {
+      final settled = _settleWishes(a, b);
+      final sharedId = tripSiteWishId(settled.tripId, settled.siteId);
+      for (final id in {a.id, b.id}.difference({settled.id, sharedId})) {
+        replaced[id] = sharedId;
+      }
+      return settled;
+    }
+
+    final incoming = <(String, String), TripSiteWishRow>{};
+    for (final r in records.map(TripSiteWishRow.fromJson)) {
+      final pair = (r.tripId, r.siteId);
+      final held = incoming[pair];
+      incoming[pair] = held == null ? r : settle(held, r);
+    }
+    final tripIds = {for (final (tripId, _) in incoming.keys) tripId};
+    final local = {
+      for (final row in await (_db.select(
+        _db.tripSiteWishes,
+      )..where((t) => t.tripId.isIn(tripIds))).get())
+        (row.tripId, row.siteId): row,
+    };
+    // Together: a dropped id nobody remembers could not be removed later.
+    await _db.transaction(() async {
+      await _db.batch((batch) {
+        for (final MapEntry(key: pair, value: row) in incoming.entries) {
+          final rival = local[pair];
+          if (rival == null || rival.id == row.id) {
+            _upsertWish(batch, row);
+            continue;
+          }
+          final settled = settle(rival, row);
+          if (settled.id == rival.id) {
+            if (settled != rival) _upsertWish(batch, settled);
+            continue;
+          }
+          batch.customStatement(
+            'UPDATE sync_records SET record_id = ? '
+            "WHERE entity_type = 'tripSiteWishes' AND record_id = ? "
+            'AND NOT EXISTS (SELECT 1 FROM sync_records '
+            "WHERE entity_type = 'tripSiteWishes' AND record_id = ?)",
+            [settled.id, rival.id, settled.id],
+          );
+          batch.customStatement('DELETE FROM trip_site_wishes WHERE id = ?', [
+            rival.id,
+          ]);
+          _upsertWish(batch, settled);
+        }
+      });
+      await ReplacedWishIds(_db).add(replaced);
+    });
+    // A raw statement tells no watcher; the trip's Dives tab refreshes from
+    // these.
+    _db.notifyUpdates({TableUpdate.onTable(_db.tripSiteWishes)});
+  }
+
+  /// One wish from two copies of the same (trip, site) pair: the lower id,
+  /// with the tick and clocks of the copy changed last. The clock decides
+  /// when both copies carry one, `updated_at` otherwise, and the lower id
+  /// when they tie, so every device settles the same pair the same way.
+  static TripSiteWishRow _settleWishes(TripSiteWishRow a, TripSiteWishRow b) {
+    final (low, high) = a.id.compareTo(b.id) <= 0 ? (a, b) : (b, a);
+    int changedLater(TripSiteWishRow x, TripSiteWishRow y) {
+      final (xh, yh) = (x.hlc, y.hlc);
+      // Sync writes canonical, padded HLCs, which order as strings.
+      if (xh != null && yh != null && xh != yh) return xh.compareTo(yh);
+      return x.updatedAt.compareTo(y.updatedAt);
+    }
+
+    final latest = changedLater(high, low) > 0 ? high : low;
+    return low.copyWith(
+      checkedOffAt: Value(latest.checkedOffAt),
+      updatedAt: latest.updatedAt,
+      hlc: Value(latest.hlc),
+    );
+  }
+
+  /// Applies incoming `site_type_dive_types` rows (v422, issue #2026).
+  ///
+  /// A row has its own uuid and a unique (diver, site type, dive type) key,
+  /// so two devices that each edit the same pair while apart mint two ids
+  /// for it. As for trip wishes ([_applyTripSiteWishRows]), both copies are
+  /// settled into one: the lowest id survives and carries `linked` from the
+  /// copy changed last ([_settleMappingRows]), and a pending sync mark on a
+  /// replaced local copy moves to the survivor.
+  Future<void> _applySiteTypeDiveTypeRows(
+    List<Map<String, dynamic>> records,
+  ) async {
+    if (records.isEmpty) return;
+    final incoming = <(String, String, String), SiteTypeDiveTypeRow>{};
+    for (final r in records.map(SiteTypeDiveTypeRow.fromJson)) {
+      final key = (r.diverId, r.siteTypeId, r.diveTypeId);
+      final held = incoming[key];
+      incoming[key] = held == null ? r : _settleMappingRows(held, r);
+    }
+    final diverIds = {for (final (diverId, _, _) in incoming.keys) diverId};
+    final local = {
+      for (final row in await (_db.select(
+        _db.siteTypeDiveTypes,
+      )..where((t) => t.diverId.isIn(diverIds))).get())
+        (row.diverId, row.siteTypeId, row.diveTypeId): row,
+    };
+    await _db.batch((batch) {
+      for (final MapEntry(key: key, value: row) in incoming.entries) {
+        final rival = local[key];
+        if (rival == null || rival.id == row.id) {
+          _upsertMappingRow(batch, row);
+          continue;
+        }
+        final settled = _settleMappingRows(rival, row);
+        if (settled.id == rival.id) {
+          if (settled != rival) _upsertMappingRow(batch, settled);
+          continue;
+        }
+        batch.customStatement(
+          'UPDATE sync_records SET record_id = ? '
+          "WHERE entity_type = 'siteTypeDiveTypes' AND record_id = ? "
+          'AND NOT EXISTS (SELECT 1 FROM sync_records '
+          "WHERE entity_type = 'siteTypeDiveTypes' AND record_id = ?)",
+          [settled.id, rival.id, settled.id],
+        );
+        batch.customStatement('DELETE FROM site_type_dive_types WHERE id = ?', [
+          rival.id,
+        ]);
+        _upsertMappingRow(batch, settled);
+      }
+    });
+    _db.notifyUpdates({TableUpdate.onTable(_db.siteTypeDiveTypes)});
+  }
+
+  /// One mapping row from two copies of the same pair: the lower id, with
+  /// `linked` and the clocks of the copy changed last, decided as
+  /// [_settleWishes] decides it.
+  static SiteTypeDiveTypeRow _settleMappingRows(
+    SiteTypeDiveTypeRow a,
+    SiteTypeDiveTypeRow b,
+  ) {
+    final (low, high) = a.id.compareTo(b.id) <= 0 ? (a, b) : (b, a);
+    final (lh, hh) = (low.hlc, high.hlc);
+    final highLater = lh != null && hh != null && lh != hh
+        ? hh.compareTo(lh) > 0
+        : high.updatedAt > low.updatedAt;
+    final latest = highLater ? high : low;
+    return low.copyWith(
+      linked: latest.linked,
+      updatedAt: latest.updatedAt,
+      hlc: Value(latest.hlc),
+    );
+  }
+
+  /// Stages [row] over the mapping row of the same id, or as a new one.
+  static void _upsertMappingRow(Batch batch, SiteTypeDiveTypeRow row) {
+    batch.customStatement(
+      'INSERT INTO site_type_dive_types '
+      '(id, diver_id, site_type_id, dive_type_id, linked, created_at, '
+      'updated_at, hlc) '
+      'VALUES (?, ?, ?, ?, ?, ?, ?, ?) '
+      'ON CONFLICT(id) DO UPDATE SET '
+      'diver_id = excluded.diver_id, '
+      'site_type_id = excluded.site_type_id, '
+      'dive_type_id = excluded.dive_type_id, '
+      'linked = excluded.linked, '
+      'created_at = excluded.created_at, '
+      'updated_at = excluded.updated_at, '
+      'hlc = excluded.hlc '
+      'ON CONFLICT DO NOTHING',
+      [
+        row.id,
+        row.diverId,
+        row.siteTypeId,
+        row.diveTypeId,
+        row.linked ? 1 : 0,
+        row.createdAt,
+        row.updatedAt,
+        row.hlc,
+      ],
+    );
+  }
+
+  /// Stages [row] over the wish of the same id, or as a new wish.
+  static void _upsertWish(Batch batch, TripSiteWishRow row) {
+    batch.customStatement(
+      'INSERT INTO trip_site_wishes '
+      '(id, trip_id, site_id, checked_off_at, created_at, updated_at, hlc) '
+      'VALUES (?, ?, ?, ?, ?, ?, ?) '
+      'ON CONFLICT(id) DO UPDATE SET '
+      'trip_id = excluded.trip_id, '
+      'site_id = excluded.site_id, '
+      'checked_off_at = excluded.checked_off_at, '
+      'created_at = excluded.created_at, '
+      'updated_at = excluded.updated_at, '
+      'hlc = excluded.hlc '
+      'ON CONFLICT DO NOTHING',
+      [
+        row.id,
+        row.tripId,
+        row.siteId,
+        row.checkedOffAt,
+        row.createdAt,
+        row.updatedAt,
+        row.hlc,
+      ],
+    );
+  }
+
   /// [rows] reduced to one entry per natural pair, the LOWEST id winning.
   ///
   /// One payload can carry two rows that mean the same pair: [_withTagAlias]
@@ -5256,6 +6447,8 @@ class SyncDataSerializer {
   ///
   /// Junction rows are immutable (they are deleted and re-inserted with fresh
   /// ids, never edited), so declining to update an existing row loses nothing.
+  /// The one exception, a link moved to another tag, is made room for first
+  /// ([dropRetaggedLinks]).
   /// Which of the two ids survives is settled first by [_reconcileJunctionIds],
   /// so a later tombstone naming either device's id finds the row.
   ///
@@ -5490,6 +6683,69 @@ class SyncDataSerializer {
         );
   }
 
+  /// Applies one incoming `dive_center_tags` row (v414, issue #5286), the
+  /// centre twin of [_applyDocumentTagRecord].
+  Future<void> _applyDiveCenterTagRecord(DiveCenterTag record) async {
+    if (!await _reconcileScopedTagLink(diveCenterTagScopeTable, (
+      parent: record.diveCenterId,
+      child: record.tagId,
+      id: record.id,
+    ))) {
+      return;
+    }
+    await _db
+        .into(_db.diveCenterTags)
+        .insert(
+          record,
+          onConflict: DoNothing<$DiveCenterTagsTable, DiveCenterTag>(
+            target: const [],
+          ),
+        );
+  }
+
+  /// Applies one incoming `buddy_tags` row (v451, issue #5814), the buddy
+  /// twin of [_applyDiveCenterTagRecord].
+  Future<void> _applyBuddyTagRecord(BuddyTagRow record) async {
+    if (!await _reconcileScopedTagLink(buddyTagScopeTable, (
+      parent: record.buddyId,
+      child: record.tagId,
+      id: record.id,
+    ))) {
+      return;
+    }
+    await _db
+        .into(_db.buddyTags)
+        .insert(
+          record,
+          onConflict: DoNothing<$BuddyTagsTable, BuddyTagRow>(target: const []),
+        );
+  }
+
+  /// Applies one incoming `buddy_group_members` row (v451, issue #5814).
+  /// Two devices that each add the same buddy to a group hold the pair under
+  /// different ids; every device keeps the lowest, as [_reconcileJunctionIds]
+  /// does for the other junctions, so they agree and a later removal reaches
+  /// them all. A higher-id local copy is dropped; an incoming copy the device
+  /// already holds under a lower id is not inserted.
+  Future<void> _applyBuddyGroupMemberRecord(BuddyGroupMemberRow record) async {
+    await _reconcileJunctionIds(
+      'buddy_group_members',
+      parentColumn: 'group_id',
+      childColumn: 'buddy_id',
+      pairs: [(parent: record.groupId, child: record.buddyId, id: record.id)],
+    );
+    final lower =
+        await (_db.select(_db.buddyGroupMembers)..where(
+              (t) =>
+                  t.groupId.equals(record.groupId) &
+                  t.buddyId.equals(record.buddyId) &
+                  t.id.isSmallerThanValue(record.id),
+            ))
+            .getSingleOrNull();
+    if (lower != null) return;
+    await _db.into(_db.buddyGroupMembers).insertOnConflictUpdate(record);
+  }
+
   /// Readies one incoming tag link of [junction] for insertion: false when
   /// its tag is not offered in that scope (the link is refused), otherwise
   /// any local copy of the same pair under a higher id is dropped first, as
@@ -5531,6 +6787,56 @@ class SyncDataSerializer {
     return kept;
   }
 
+  /// Applies one incoming `media_equipment` row (v395, issue #5046). The
+  /// (photo, gear) pair is unique, so a peer's copy of a pair this device
+  /// holds under another id is reconciled to the lower id and then skipped
+  /// with DO NOTHING, as [_applyEquipmentShareRecord] does.
+  Future<void> _applyMediaEquipmentRecord(MediaEquipmentData record) async {
+    await _reconcileJunctionIds(
+      'media_equipment',
+      parentColumn: 'media_id',
+      childColumn: 'equipment_id',
+      pairs: [
+        (parent: record.mediaId, child: record.equipmentId, id: record.id),
+      ],
+    );
+    await _db
+        .into(_db.mediaEquipment)
+        .insert(
+          record,
+          onConflict: DoNothing<$MediaEquipmentTable, MediaEquipmentData>(
+            target: const [],
+          ),
+        );
+  }
+
+  /// Applies one incoming `media_owner_links` row (v433, issue #5272). The
+  /// id is derived from the (media, owner) pair, so a peer's copy of a pair
+  /// this device holds is the same row and DO NOTHING skips it.
+  Future<void> _applyMediaOwnerLinkRecord(MediaOwnerLink record) async {
+    await _db
+        .into(_db.mediaOwnerLinks)
+        .insert(
+          record,
+          onConflict: DoNothing<$MediaOwnerLinksTable, MediaOwnerLink>(
+            target: const [],
+          ),
+        );
+  }
+
+  /// Applies one incoming `document_owner_links` row (v433, issue #5272),
+  /// as [_applyMediaOwnerLinkRecord] does.
+  Future<void> _applyDocumentOwnerLinkRecord(DocumentOwnerLink record) async {
+    await _db
+        .into(_db.documentOwnerLinks)
+        .insert(
+          record,
+          onConflict: DoNothing<$DocumentOwnerLinksTable, DocumentOwnerLink>(
+            target: const [],
+          ),
+        );
+  }
+
   /// Applies one incoming `equipment_shares` row (v234, issue #2046). The
   /// (item, diver) pair is unique, so a peer's copy of a pair this device
   /// holds under another id is reconciled to the lower id and then skipped
@@ -5554,33 +6860,76 @@ class SyncDataSerializer {
         );
   }
 
-  /// Applies one incoming `trip_equipment` row (v248, issue #2338). The
-  /// (trip, item) pair is unique: a peer's copy under another id is
-  /// reconciled to the lower id and then skipped, as
-  /// [_applyEquipmentShareRecord] does.
-  Future<void> _applyTripEquipmentRecord(TripEquipmentRow record) async {
-    await _reconcileJunctionIds(
-      'trip_equipment',
-      parentColumn: 'trip_id',
-      childColumn: 'equipment_id',
-      pairs: [
-        (parent: record.tripId, child: record.equipmentId, id: record.id),
-      ],
-    );
-    await _db
-        .into(_db.tripEquipment)
-        .insert(
-          record,
-          onConflict: DoNothing<$TripEquipmentTable, TripEquipmentRow>(
-            target: const [],
-          ),
+  /// Reconciles copies of the same packed item to the lowest id while keeping
+  /// the newest bag assignment (issue #4945).
+  ///
+  /// Steps per row, so no step can fail the batch: the local copy of the
+  /// pair takes the incoming bag when its bag clock is newer; the local
+  /// copy moves to the incoming id when that is lower and no other row holds
+  /// it, without its sync mark; then the incoming row lands if neither its
+  /// pair nor its id is held. A bag change made here and not yet published
+  /// still goes out: [applySettlingLinks] marks the row the copies became.
+  ///
+  /// The bag has its own clock, `bag_hlc`. A row from a peer that does not
+  /// know bags carries no bag key and lands with no bag clock, so any bag
+  /// assignment, however old its clock, still takes it.
+  Future<void> _applyTripEquipmentRecords(
+    List<Map<String, dynamic>> records,
+  ) async {
+    if (records.isEmpty) return;
+    const localCopy =
+        'SELECT id FROM trip_equipment '
+        'WHERE trip_id = ? AND equipment_id = ? AND id > ? '
+        'AND NOT EXISTS (SELECT 1 FROM trip_equipment WHERE id = ?)';
+    await _db.batch((batch) {
+      for (final data in records) {
+        final row = TripEquipmentRow.fromJson(data);
+        final knowsBags = data.containsKey('bagEquipmentId');
+        final bagHlc = knowsBags ? row.bagHlc : null;
+        // Sync writes canonical, padded HLCs, which order as strings.
+        if (bagHlc != null) {
+          batch.customStatement(
+            'UPDATE trip_equipment SET bag_equipment_id = ?, bag_hlc = ? '
+            'WHERE trip_id = ? AND equipment_id = ? '
+            'AND (bag_hlc IS NULL OR bag_hlc < ?)',
+            [row.bagEquipmentId, bagHlc, row.tripId, row.equipmentId, bagHlc],
+          );
+        }
+        final pair = [row.tripId, row.equipmentId, row.id, row.id];
+        batch.customStatement(
+          "DELETE FROM sync_records WHERE entity_type = 'tripEquipment' "
+          'AND record_id IN ($localCopy)',
+          pair,
         );
+        batch.customStatement(
+          'UPDATE trip_equipment SET id = ?, created_at = ? '
+          'WHERE id IN ($localCopy)',
+          [row.id, row.createdAt, ...pair],
+        );
+        batch.customStatement(
+          'INSERT INTO trip_equipment '
+          '(id, trip_id, equipment_id, bag_equipment_id, bag_hlc, '
+          'created_at, hlc) '
+          'VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING',
+          [
+            row.id,
+            row.tripId,
+            row.equipmentId,
+            knowsBags ? row.bagEquipmentId : null,
+            bagHlc,
+            row.createdAt,
+            row.hlc,
+          ],
+        );
+      }
+    });
+    _db.notifyUpdates({TableUpdate.onTable(_db.tripEquipment)});
   }
 
   /// Applies one incoming `trip_hides` row (v250, issue #2594). The
   /// (trip, profile) pair is unique: a peer's copy under another id is
   /// reconciled to the lower id and then skipped, as
-  /// [_applyTripEquipmentRecord] does.
+  /// [_applyTripEquipmentRecords] does.
   Future<void> _applyTripHideRecord(TripHideRow record) async {
     await _reconcileJunctionIds(
       'trip_hides',
@@ -5615,7 +6964,7 @@ class SyncDataSerializer {
   /// Applies one incoming `trip_shares` row (v311, issue #2151). The
   /// (trip, profile) pair is unique: a peer's copy under another id is
   /// reconciled to the lower id and then skipped, as
-  /// [_applyTripEquipmentRecord] does.
+  /// [_applyTripEquipmentRecords] does.
   Future<void> _applyTripShareRecord(TripShareRow record) async {
     await _reconcileJunctionIds(
       'trip_shares',
@@ -5679,8 +7028,82 @@ class SyncDataSerializer {
     String entityType,
     Map<String, dynamic> data,
   ) async {
-    await _upsertRecordApply(entityType, data);
+    await _settlingLinks(entityType, [
+      data,
+    ], () => _upsertRecordApply(entityType, data));
     _tickDivesForChild(entityType);
+  }
+
+  /// What makes two rows of [entityType] the same, for the tables that keep
+  /// one of them.
+  static List<String>? _settledKeyOf(String entityType) =>
+      settledLinkKeys[entityType] ?? settledRowKeys[entityType];
+
+  /// Makes the marks of a finished pull ready for the publish; see
+  /// [settleResendMarks]. With [keepAwaited] false, a deletion whose
+  /// replacement did not come stops waiting for it.
+  Future<void> settlePullMarks({bool keepAwaited = true}) async {
+    await settleResendMarks(
+      _db,
+      _syncRepository,
+      keyOf: (entityType) {
+        final columns = _settledKeyOf(entityType);
+        final table = _tableNameFor(entityType);
+        return columns == null || table == null
+            ? null
+            : (table: table, columns: columns);
+      },
+    );
+    if (!keepAwaited) await clearAwaitedReplacements(_db);
+  }
+
+  /// Notes what [record] of [entityType] stood for, whose id a peer's deletion
+  /// removed or refused. This device passes the deletion on, and a peer can
+  /// read it and not the row that took its place, which is in the file of
+  /// another device: one it has yet to download, or one from an app version
+  /// it cannot read. So that row is passed on too ([awaitReplacement]).
+  Future<void> noteDeletedRow(
+    String entityType,
+    Map<String, dynamic>? record,
+  ) async {
+    final columns = _settledKeyOf(entityType);
+    if (record == null || columns == null) return;
+    await awaitReplacement(
+      _db,
+      entityType,
+      deletedId: record['id'] as String,
+      key: keyValuesOf(
+        columns,
+        _withSchemaDefaults(entityType, _withTagAlias(record)),
+      ),
+    );
+  }
+
+  /// Runs [apply], which writes [records], and records what settling them
+  /// dropped, all of it or nothing. See [applySettlingLinks].
+  Future<void> _settlingLinks(
+    String entityType,
+    List<Map<String, dynamic>> records,
+    Future<void> Function() apply,
+  ) async {
+    if (!settledLinkKeys.containsKey(entityType)) return apply();
+    final links = [for (final record in records) _withTagAlias(record)];
+    await _db.transaction(() async {
+      await dropRetaggedLinks(_db, entityType, links);
+      await applySettlingLinks(
+        _db,
+        _syncRepository,
+        entityType,
+        links,
+        table: _syncTableFor(entityType).actualTableName,
+        relinked: {
+          for (final record in records)
+            if (_tagIdAliases.containsKey(record['tagId']))
+              if (record['id'] case final String id) id,
+        },
+        apply: apply,
+      );
+    });
   }
 
   /// The write behind [upsertRecord].
@@ -5699,11 +7122,14 @@ class SyncDataSerializer {
     data = (await _withDeviceLocalFromHere(entityType, [data])).single;
     data = _withSchemaDefaults(
       entityType,
-      _withDerivedDistanceUnit(
+      withDerivedFlagSwitches(
         entityType,
-        withDiveRatingInScale(
+        _withDerivedDistanceUnit(
           entityType,
-          (await _withLocalForOmitted(entityType, [data])).single,
+          withDiveRatingInScale(
+            entityType,
+            (await _withLocalForOmitted(entityType, [data])).single,
+          ),
         ),
       ),
     );
@@ -5800,18 +7226,10 @@ class SyncDataSerializer {
             );
         return;
       case 'equipmentAttributes':
-        await _db
-            .into(_db.equipmentAttributes)
-            .insertOnConflictUpdate(
-              EquipmentAttributeRow.fromJson(data).toCompanion(false),
-            );
+        await _upsertRecordsApply(entityType, [data]);
         return;
       case 'equipmentComponents':
-        await _db
-            .into(_db.equipmentComponents)
-            .insertOnConflictUpdate(
-              EquipmentComponentRow.fromJson(data).toCompanion(false),
-            );
+        await _upsertRecordsApply(entityType, [data]);
         return;
       case 'cylinderPairings':
         await _db
@@ -5872,6 +7290,14 @@ class SyncDataSerializer {
         await _db
             .into(_db.diveBuddies)
             .insertOnConflictUpdate(DiveBuddy.fromJson(data));
+        return;
+      case 'courseInstructors':
+        // Its name, number and buddy can be cleared, so nulls write through.
+        await _db
+            .into(_db.courseInstructors)
+            .insertOnConflictUpdate(
+              CourseInstructorRow.fromJson(data).toCompanion(false),
+            );
         return;
       case 'certifications':
         await _db
@@ -5976,6 +7402,19 @@ class SyncDataSerializer {
             .into(_db.diveCenterGearNotes)
             .insertOnConflictUpdate(DiveCenterGearNoteRow.fromJson(data));
         return;
+      case 'diveCenterPrices':
+        await _db
+            .into(_db.diveCenterPrices)
+            .insertOnConflictUpdate(DiveCenterPriceRow.fromJson(data));
+        return;
+      case 'buddyGroups':
+        await _db
+            .into(_db.buddyGroups)
+            .insertOnConflictUpdate(BuddyGroupRow.fromJson(data));
+        return;
+      case 'buddyGroupMembers':
+        await _applyBuddyGroupMemberRecord(BuddyGroupMemberRow.fromJson(data));
+        return;
       case 'trips':
         await _db
             .into(_db.trips)
@@ -6001,6 +7440,34 @@ class SyncDataSerializer {
             .insertOnConflictUpdate(
               TripDayWeatherData.fromJson(data).toCompanion(false),
             );
+        return;
+      case 'tripSiteWishes':
+        await _applyTripSiteWishRows([data]);
+        return;
+      case 'tripCourses':
+        await _db
+            .into(_db.tripCourses)
+            .insertOnConflictUpdate(
+              TripCourseRow.fromJson(data).toCompanion(false),
+            );
+        return;
+      case 'siteTypeDiveTypes':
+        await _applySiteTypeDiveTypeRows([data]);
+        return;
+      case 'tripCosts':
+        // toCompanion(false) writes nulls, so a count, course, centre or paid
+        // date cleared on one device clears here too (issue #5959). A key an
+        // older peer omits keeps its value: the merge overlays it first.
+        await _db
+            .into(_db.tripCosts)
+            .insertOnConflictUpdate(
+              TripCostRow.fromJson(data).toCompanion(false),
+            );
+        return;
+      case 'tripCostDives':
+        await _db
+            .into(_db.tripCostDives)
+            .insertOnConflictUpdate(TripCostDiveRow.fromJson(data));
         return;
       case 'tripCylinders':
         await _db
@@ -6245,11 +7712,28 @@ class SyncDataSerializer {
           DocumentTag.fromJson(_withTagAlias(data)),
         );
         return;
+      case 'diveCenterTags':
+        await _applyDiveCenterTagRecord(
+          DiveCenterTag.fromJson(_withTagAlias(data)),
+        );
+        return;
+      case 'buddyTags':
+        await _applyBuddyTagRecord(BuddyTagRow.fromJson(_withTagAlias(data)));
+        return;
       case 'equipmentShares':
         await _applyEquipmentShareRecord(EquipmentShareRow.fromJson(data));
         return;
+      case 'mediaEquipment':
+        await _applyMediaEquipmentRecord(MediaEquipmentData.fromJson(data));
+        return;
+      case 'mediaOwnerLinks':
+        await _applyMediaOwnerLinkRecord(MediaOwnerLink.fromJson(data));
+        return;
+      case 'documentOwnerLinks':
+        await _applyDocumentOwnerLinkRecord(DocumentOwnerLink.fromJson(data));
+        return;
       case 'tripEquipment':
-        await _applyTripEquipmentRecord(TripEquipmentRow.fromJson(data));
+        await _applyTripEquipmentRecords([data]);
         return;
       case 'tripHides':
         await _applyTripHideRecord(TripHideRow.fromJson(data));
@@ -6382,6 +7866,13 @@ class SyncDataSerializer {
               ConnectionMapRow.fromJson(data).toCompanion(false),
             );
         return;
+      case 'chartPresets':
+        await _db
+            .into(_db.chartPresets)
+            .insertOnConflictUpdate(
+              ChartPresetRow.fromJson(data).toCompanion(false),
+            );
+        return;
       case 'savedQueries':
         await _db
             .into(_db.savedQueries)
@@ -6413,6 +7904,20 @@ class SyncDataSerializer {
             .into(_db.insightObservationDismissals)
             .insertOnConflictUpdate(
               InsightObservationDismissalRow.fromJson(data).toCompanion(false),
+            );
+        return;
+      case 'speciesCovers':
+        await _db
+            .into(_db.speciesCovers)
+            .insertOnConflictUpdate(
+              SpeciesCoverRow.fromJson(data).toCompanion(false),
+            );
+        return;
+      case 'speciesPractice':
+        await _db
+            .into(_db.speciesPractice)
+            .insertOnConflictUpdate(
+              SpeciesPracticeRow.fromJson(data).toCompanion(false),
             );
         return;
       case 'mediaSmartAlbums':
@@ -6553,6 +8058,43 @@ class SyncDataSerializer {
             .into(_db.mediaPeople)
             .insertOnConflictUpdate(
               MediaPeopleData.fromJson(_withTimestampDefaults(data)),
+            );
+        return;
+      case 'mediaDiverDismissals':
+        await _db
+            .into(_db.mediaDiverDismissals)
+            .insertOnConflictUpdate(
+              MediaDiverDismissal.fromJson(_withTimestampDefaults(data)),
+            );
+        return;
+      case 'mediaIdentificationRuns':
+        await _db
+            .into(_db.mediaIdentificationRuns)
+            .insertOnConflictUpdate(
+              MediaIdentificationRunRow.fromJson(
+                data,
+                serializer: _syncBlobSerializer,
+              ),
+            );
+        return;
+      case 'mediaIdentifications':
+        await _db
+            .into(_db.mediaIdentifications)
+            .insertOnConflictUpdate(
+              MediaIdentificationRow.fromJson(
+                data,
+                serializer: _syncBlobSerializer,
+              ),
+            );
+        return;
+      case 'mediaIdentificationCrops':
+        await _db
+            .into(_db.mediaIdentificationCrops)
+            .insertOnConflictUpdate(
+              MediaIdentificationCropRow.fromJson(
+                data,
+                serializer: _syncBlobSerializer,
+              ),
             );
         return;
       case 'siteFeatures':
@@ -6777,7 +8319,11 @@ class SyncDataSerializer {
     List<Map<String, dynamic>> records,
   ) async {
     if (records.isEmpty) return;
-    await _upsertRecordsApply(entityType, records);
+    await _settlingLinks(
+      entityType,
+      records,
+      () => _upsertRecordsApply(entityType, records),
+    );
     _tickDivesForChild(entityType);
   }
 
@@ -6804,9 +8350,12 @@ class SyncDataSerializer {
       for (final record in records)
         _withSchemaDefaults(
           entityType,
-          _withDerivedDistanceUnit(
+          withDerivedFlagSwitches(
             entityType,
-            withDiveRatingInScale(entityType, record),
+            _withDerivedDistanceUnit(
+              entityType,
+              withDiveRatingInScale(entityType, record),
+            ),
           ),
         ),
     ];
@@ -6944,26 +8493,32 @@ class SyncDataSerializer {
         );
         return;
       case 'equipmentAttributes':
-        await _db.batch(
-          (b) => b.insertAllOnConflictUpdate(
-            _db.equipmentAttributes,
-            records
-                .map(
-                  (r) => EquipmentAttributeRow.fromJson(r).toCompanion(false),
-                )
-                .toList(),
+        await applySettlingRows(
+          _db,
+          _syncRepository,
+          entityType,
+          records,
+          table: _db.equipmentAttributes,
+          write: (rows) => _db.batch(
+            (b) => b.insertAllOnConflictUpdate(_db.equipmentAttributes, [
+              for (final row in rows)
+                EquipmentAttributeRow.fromJson(row).toCompanion(false),
+            ]),
           ),
         );
         return;
       case 'equipmentComponents':
-        await _db.batch(
-          (b) => b.insertAllOnConflictUpdate(
-            _db.equipmentComponents,
-            records
-                .map(
-                  (r) => EquipmentComponentRow.fromJson(r).toCompanion(false),
-                )
-                .toList(),
+        await applySettlingRows(
+          _db,
+          _syncRepository,
+          entityType,
+          records,
+          table: _db.equipmentComponents,
+          write: (rows) => _db.batch(
+            (b) => b.insertAllOnConflictUpdate(_db.equipmentComponents, [
+              for (final row in rows)
+                EquipmentComponentRow.fromJson(row).toCompanion(false),
+            ]),
           ),
         );
         return;
@@ -7052,6 +8607,16 @@ class SyncDataSerializer {
           (b) => b.insertAllOnConflictUpdate(
             _db.diveBuddies,
             records.map((r) => DiveBuddy.fromJson(r)).toList(),
+          ),
+        );
+        return;
+      case 'courseInstructors':
+        await _db.batch(
+          (b) => b.insertAllOnConflictUpdate(
+            _db.courseInstructors,
+            records
+                .map((r) => CourseInstructorRow.fromJson(r).toCompanion(false))
+                .toList(),
           ),
         );
         return;
@@ -7204,6 +8769,28 @@ class SyncDataSerializer {
           ),
         );
         return;
+      case 'diveCenterPrices':
+        await _db.batch(
+          (b) => b.insertAllOnConflictUpdate(
+            _db.diveCenterPrices,
+            records.map((r) => DiveCenterPriceRow.fromJson(r)).toList(),
+          ),
+        );
+        return;
+      case 'buddyGroups':
+        await _db.batch(
+          (b) => b.insertAllOnConflictUpdate(
+            _db.buddyGroups,
+            records.map((r) => BuddyGroupRow.fromJson(r)).toList(),
+          ),
+        );
+        return;
+      case 'buddyGroupMembers':
+        // Row by row: see [_applyBuddyGroupMemberRecord].
+        for (final r in records) {
+          await _applyBuddyGroupMemberRecord(BuddyGroupMemberRow.fromJson(r));
+        }
+        return;
       case 'trips':
         await _db.batch(
           (b) => b.insertAllOnConflictUpdate(
@@ -7241,6 +8828,40 @@ class SyncDataSerializer {
             records
                 .map((r) => TripDayWeatherData.fromJson(r).toCompanion(false))
                 .toList(),
+          ),
+        );
+        return;
+      case 'tripSiteWishes':
+        await _applyTripSiteWishRows(records);
+        return;
+      case 'tripCourses':
+        await _db.batch(
+          (b) => b.insertAllOnConflictUpdate(
+            _db.tripCourses,
+            records
+                .map((r) => TripCourseRow.fromJson(r).toCompanion(false))
+                .toList(),
+          ),
+        );
+        return;
+      case 'siteTypeDiveTypes':
+        await _applySiteTypeDiveTypeRows(records);
+        return;
+      case 'tripCosts':
+        await _db.batch(
+          (b) => b.insertAllOnConflictUpdate(
+            _db.tripCosts,
+            records
+                .map((r) => TripCostRow.fromJson(r).toCompanion(false))
+                .toList(),
+          ),
+        );
+        return;
+      case 'tripCostDives':
+        await _db.batch(
+          (b) => b.insertAllOnConflictUpdate(
+            _db.tripCostDives,
+            records.map(TripCostDiveRow.fromJson).toList(),
           ),
         );
         return;
@@ -7766,6 +9387,38 @@ class SyncDataSerializer {
           ),
         );
         return;
+      case 'diveCenterTags':
+        final diveCenterTagsRows = await _reconcileScopedTagLinks(
+          diveCenterTagScopeTable,
+          records.map((r) => DiveCenterTag.fromJson(_withTagAlias(r))).toList(),
+          (row) => (parent: row.diveCenterId, child: row.tagId, id: row.id),
+        );
+        await _db.batch(
+          (b) => b.insertAll(
+            _db.diveCenterTags,
+            diveCenterTagsRows,
+            onConflict: DoNothing<$DiveCenterTagsTable, DiveCenterTag>(
+              target: const [],
+            ),
+          ),
+        );
+        return;
+      case 'buddyTags':
+        final buddyTagsRows = await _reconcileScopedTagLinks(
+          buddyTagScopeTable,
+          records.map((r) => BuddyTagRow.fromJson(_withTagAlias(r))).toList(),
+          (row) => (parent: row.buddyId, child: row.tagId, id: row.id),
+        );
+        await _db.batch(
+          (b) => b.insertAll(
+            _db.buddyTags,
+            buddyTagsRows,
+            onConflict: DoNothing<$BuddyTagsTable, BuddyTagRow>(
+              target: const [],
+            ),
+          ),
+        );
+        return;
       case 'equipmentShares':
         // DoNothing: see [_applyEquipmentShareRecord].
         final shareRows = _lowestIdPerPair(
@@ -7791,30 +9444,56 @@ class SyncDataSerializer {
           ),
         );
         return;
-      case 'tripEquipment':
-        // DoNothing: see [_applyTripEquipmentRecord].
-        final packRows = _lowestIdPerPair(
-          records.map((r) => TripEquipmentRow.fromJson(r)).toList(),
-          (row) => (parent: row.tripId, child: row.equipmentId, id: row.id),
+      case 'mediaEquipment':
+        // DoNothing: see [_applyMediaEquipmentRecord].
+        final gearRows = _lowestIdPerPair(
+          records.map((r) => MediaEquipmentData.fromJson(r)).toList(),
+          (row) => (parent: row.mediaId, child: row.equipmentId, id: row.id),
         );
         await _reconcileJunctionIds(
-          'trip_equipment',
-          parentColumn: 'trip_id',
+          'media_equipment',
+          parentColumn: 'media_id',
           childColumn: 'equipment_id',
           pairs: [
-            for (final row in packRows)
-              (parent: row.tripId, child: row.equipmentId, id: row.id),
+            for (final row in gearRows)
+              (parent: row.mediaId, child: row.equipmentId, id: row.id),
           ],
         );
         await _db.batch(
           (b) => b.insertAll(
-            _db.tripEquipment,
-            packRows,
-            onConflict: DoNothing<$TripEquipmentTable, TripEquipmentRow>(
+            _db.mediaEquipment,
+            gearRows,
+            onConflict: DoNothing<$MediaEquipmentTable, MediaEquipmentData>(
               target: const [],
             ),
           ),
         );
+        return;
+      case 'mediaOwnerLinks':
+        // DoNothing: see [_applyMediaOwnerLinkRecord].
+        await _db.batch(
+          (b) => b.insertAll(
+            _db.mediaOwnerLinks,
+            records.map((r) => MediaOwnerLink.fromJson(r)).toList(),
+            onConflict: DoNothing<$MediaOwnerLinksTable, MediaOwnerLink>(
+              target: const [],
+            ),
+          ),
+        );
+        return;
+      case 'documentOwnerLinks':
+        await _db.batch(
+          (b) => b.insertAll(
+            _db.documentOwnerLinks,
+            records.map((r) => DocumentOwnerLink.fromJson(r)).toList(),
+            onConflict: DoNothing<$DocumentOwnerLinksTable, DocumentOwnerLink>(
+              target: const [],
+            ),
+          ),
+        );
+        return;
+      case 'tripEquipment':
+        await _applyTripEquipmentRecords(records);
         return;
       case 'tripHides':
         // DoNothing: see [_applyTripHideRecord].
@@ -8099,6 +9778,16 @@ class SyncDataSerializer {
           ),
         );
         return;
+      case 'chartPresets':
+        await _db.batch(
+          (b) => b.insertAllOnConflictUpdate(
+            _db.chartPresets,
+            records
+                .map((r) => ChartPresetRow.fromJson(r).toCompanion(false))
+                .toList(),
+          ),
+        );
+        return;
       case 'savedQueries':
         await _db.batch(
           (b) => b.insertAllOnConflictUpdate(
@@ -8147,6 +9836,26 @@ class SyncDataSerializer {
                     r,
                   ).toCompanion(false),
                 )
+                .toList(),
+          ),
+        );
+        return;
+      case 'speciesCovers':
+        await _db.batch(
+          (b) => b.insertAllOnConflictUpdate(
+            _db.speciesCovers,
+            records
+                .map((r) => SpeciesCoverRow.fromJson(r).toCompanion(false))
+                .toList(),
+          ),
+        );
+        return;
+      case 'speciesPractice':
+        await _db.batch(
+          (b) => b.insertAllOnConflictUpdate(
+            _db.speciesPractice,
+            records
+                .map((r) => SpeciesPracticeRow.fromJson(r).toCompanion(false))
                 .toList(),
           ),
         );
@@ -8350,6 +10059,47 @@ class SyncDataSerializer {
           ),
         );
         return;
+      case 'mediaDiverDismissals':
+        await _db.batch(
+          (b) => b.insertAllOnConflictUpdate(_db.mediaDiverDismissals, [
+            for (final r in records)
+              MediaDiverDismissal.fromJson(_withTimestampDefaults(r)),
+          ]),
+        );
+        return;
+      case 'mediaIdentificationRuns':
+        await _db.batch(
+          (b) => b.insertAllOnConflictUpdate(_db.mediaIdentificationRuns, [
+            for (final r in records)
+              MediaIdentificationRunRow.fromJson(
+                r,
+                serializer: _syncBlobSerializer,
+              ),
+          ]),
+        );
+        return;
+      case 'mediaIdentifications':
+        await _db.batch(
+          (b) => b.insertAllOnConflictUpdate(_db.mediaIdentifications, [
+            for (final r in records)
+              MediaIdentificationRow.fromJson(
+                r,
+                serializer: _syncBlobSerializer,
+              ),
+          ]),
+        );
+        return;
+      case 'mediaIdentificationCrops':
+        await _db.batch(
+          (b) => b.insertAllOnConflictUpdate(_db.mediaIdentificationCrops, [
+            for (final r in records)
+              MediaIdentificationCropRow.fromJson(
+                r,
+                serializer: _syncBlobSerializer,
+              ),
+          ]),
+        );
+        return;
       case 'siteFeatures':
         await _db.batch(
           (b) => b.insertAllOnConflictUpdate(
@@ -8525,6 +10275,8 @@ class SyncDataSerializer {
         return plain(_db.diveCenters, _db.diveCenters.id);
       case 'diveCenterGearNotes':
         return plain(_db.diveCenterGearNotes, _db.diveCenterGearNotes.id);
+      case 'diveCenterPrices':
+        return plain(_db.diveCenterPrices, _db.diveCenterPrices.id);
       case 'trips':
         return plain(_db.trips, _db.trips.id);
       case 'liveaboardDetails':
@@ -8536,6 +10288,16 @@ class SyncDataSerializer {
         return plain(_db.tripItineraryDays, _db.tripItineraryDays.id);
       case 'tripDayWeather':
         return plain(_db.tripDayWeather, _db.tripDayWeather.id);
+      case 'tripSiteWishes':
+        return plain(_db.tripSiteWishes, _db.tripSiteWishes.id);
+      case 'tripCourses':
+        return plain(_db.tripCourses, _db.tripCourses.id);
+      case 'siteTypeDiveTypes':
+        return plain(_db.siteTypeDiveTypes, _db.siteTypeDiveTypes.id);
+      case 'tripCosts':
+        return plain(_db.tripCosts, _db.tripCosts.id);
+      case 'tripCostDives':
+        return plain(_db.tripCostDives, _db.tripCostDives.id);
       case 'tripCylinders':
         return plain(_db.tripCylinders, _db.tripCylinders.id);
       case 'tripCylinderEvents':
@@ -8632,8 +10394,22 @@ class SyncDataSerializer {
         return plain(_db.mediaTags, _db.mediaTags.id);
       case 'documentTags':
         return plain(_db.documentTags, _db.documentTags.id);
+      case 'diveCenterTags':
+        return plain(_db.diveCenterTags, _db.diveCenterTags.id);
+      case 'buddyGroups':
+        return plain(_db.buddyGroups, _db.buddyGroups.id);
+      case 'buddyGroupMembers':
+        return plain(_db.buddyGroupMembers, _db.buddyGroupMembers.id);
+      case 'buddyTags':
+        return plain(_db.buddyTags, _db.buddyTags.id);
       case 'equipmentShares':
         return plain(_db.equipmentShares, _db.equipmentShares.id);
+      case 'mediaEquipment':
+        return plain(_db.mediaEquipment, _db.mediaEquipment.id);
+      case 'mediaOwnerLinks':
+        return plain(_db.mediaOwnerLinks, _db.mediaOwnerLinks.id);
+      case 'documentOwnerLinks':
+        return plain(_db.documentOwnerLinks, _db.documentOwnerLinks.id);
       case 'tripEquipment':
         return plain(_db.tripEquipment, _db.tripEquipment.id);
       case 'tripHides':
@@ -8703,6 +10479,8 @@ class SyncDataSerializer {
         return plain(_db.cylinderFills, _db.cylinderFills.id);
       case 'connectionMaps':
         return plain(_db.connectionMaps, _db.connectionMaps.id);
+      case 'chartPresets':
+        return plain(_db.chartPresets, _db.chartPresets.id);
       case 'savedQueries':
         return plain(_db.savedQueries, _db.savedQueries.id);
       case 'rules':
@@ -8716,6 +10494,10 @@ class SyncDataSerializer {
           _db.insightObservationDismissals,
           _db.insightObservationDismissals.id,
         );
+      case 'speciesCovers':
+        return plain(_db.speciesCovers, _db.speciesCovers.id);
+      case 'speciesPractice':
+        return plain(_db.speciesPractice, _db.speciesPractice.id);
       case 'species':
         return plain(_db.species, _db.species.id);
       case 'tags':
@@ -8742,6 +10524,8 @@ class SyncDataSerializer {
         return plain(_db.diveCourses, _db.diveCourses.id);
       case 'diveBuddies':
         return plain(_db.diveBuddies, _db.diveBuddies.id);
+      case 'courseInstructors':
+        return plain(_db.courseInstructors, _db.courseInstructors.id);
       case 'diveProfileEvents':
         return plain(_db.diveProfileEvents, _db.diveProfileEvents.id);
       case 'diveSafetyReviews':
@@ -8770,6 +10554,20 @@ class SyncDataSerializer {
         return plain(_db.mediaSpecies, _db.mediaSpecies.id);
       case 'mediaPeople':
         return plain(_db.mediaPeople, _db.mediaPeople.id);
+      case 'mediaDiverDismissals':
+        return plain(_db.mediaDiverDismissals, _db.mediaDiverDismissals.id);
+      case 'mediaIdentificationRuns':
+        return plain(
+          _db.mediaIdentificationRuns,
+          _db.mediaIdentificationRuns.mediaId,
+        );
+      case 'mediaIdentifications':
+        return plain(_db.mediaIdentifications, _db.mediaIdentifications.id);
+      case 'mediaIdentificationCrops':
+        return plain(
+          _db.mediaIdentificationCrops,
+          _db.mediaIdentificationCrops.id,
+        );
       case 'siteFeatures':
         return plain(_db.siteFeatures, _db.siteFeatures.id);
       case 'csvPresets':
@@ -9107,6 +10905,8 @@ class SyncDataSerializer {
         return _db.diveCenters;
       case 'diveCenterGearNotes':
         return _db.diveCenterGearNotes;
+      case 'diveCenterPrices':
+        return _db.diveCenterPrices;
       case 'trips':
         return _db.trips;
       case 'liveaboardDetails':
@@ -9115,6 +10915,16 @@ class SyncDataSerializer {
         return _db.tripItineraryDays;
       case 'tripDayWeather':
         return _db.tripDayWeather;
+      case 'tripSiteWishes':
+        return _db.tripSiteWishes;
+      case 'tripCourses':
+        return _db.tripCourses;
+      case 'siteTypeDiveTypes':
+        return _db.siteTypeDiveTypes;
+      case 'tripCosts':
+        return _db.tripCosts;
+      case 'tripCostDives':
+        return _db.tripCostDives;
       case 'tripCylinders':
         return _db.tripCylinders;
       case 'tripCylinderEvents':
@@ -9197,8 +11007,22 @@ class SyncDataSerializer {
         return _db.equipmentTags;
       case 'mediaTags':
         return _db.mediaTags;
+      case 'mediaEquipment':
+        return _db.mediaEquipment;
+      case 'mediaOwnerLinks':
+        return _db.mediaOwnerLinks;
+      case 'documentOwnerLinks':
+        return _db.documentOwnerLinks;
       case 'documentTags':
         return _db.documentTags;
+      case 'diveCenterTags':
+        return _db.diveCenterTags;
+      case 'buddyGroups':
+        return _db.buddyGroups;
+      case 'buddyGroupMembers':
+        return _db.buddyGroupMembers;
+      case 'buddyTags':
+        return _db.buddyTags;
       case 'equipmentShares':
         return _db.equipmentShares;
       case 'tripEquipment':
@@ -9249,6 +11073,8 @@ class SyncDataSerializer {
         return _db.cylinderFills;
       case 'connectionMaps':
         return _db.connectionMaps;
+      case 'chartPresets':
+        return _db.chartPresets;
       case 'savedQueries':
         return _db.savedQueries;
       case 'rules':
@@ -9259,6 +11085,10 @@ class SyncDataSerializer {
         return _db.ruleRunChanges;
       case 'insightObservationDismissals':
         return _db.insightObservationDismissals;
+      case 'speciesCovers':
+        return _db.speciesCovers;
+      case 'speciesPractice':
+        return _db.speciesPractice;
       case 'species':
         return _db.species;
       case 'tags':
@@ -9285,6 +11115,8 @@ class SyncDataSerializer {
         return _db.diveCourses;
       case 'diveBuddies':
         return _db.diveBuddies;
+      case 'courseInstructors':
+        return _db.courseInstructors;
       case 'diveProfileEvents':
         return _db.diveProfileEvents;
       case 'diveSafetyReviews':
@@ -9313,6 +11145,14 @@ class SyncDataSerializer {
         return _db.mediaSpecies;
       case 'mediaPeople':
         return _db.mediaPeople;
+      case 'mediaDiverDismissals':
+        return _db.mediaDiverDismissals;
+      case 'mediaIdentificationRuns':
+        return _db.mediaIdentificationRuns;
+      case 'mediaIdentifications':
+        return _db.mediaIdentifications;
+      case 'mediaIdentificationCrops':
+        return _db.mediaIdentificationCrops;
       case 'siteFeatures':
         return _db.siteFeatures;
       case 'csvPresets':
@@ -9440,6 +11280,16 @@ class SyncDataSerializer {
         await (_db.update(_db.diveTanks)
               ..where((t) => t.equipmentId.equals(recordId)))
             .write(const DiveTanksCompanion(equipmentId: Value(null)));
+        // A fill card's link would be set null by the delete, its fill count
+        // would not (issue #6093).
+        await (_db.update(
+          _db.diveTanks,
+        )..where((t) => t.fillCardId.equals(recordId))).write(
+          const DiveTanksCompanion(
+            fillCardId: Value(null),
+            fillCardFills: Value(null),
+          ),
+        );
         await (_db.delete(
           _db.equipment,
         )..where((t) => t.id.equals(recordId))).go();
@@ -9526,6 +11376,11 @@ class SyncDataSerializer {
           _db.diveBuddies,
         )..where((t) => t.id.equals(recordId))).go();
         return;
+      case 'courseInstructors':
+        await (_db.delete(
+          _db.courseInstructors,
+        )..where((t) => t.id.equals(recordId))).go();
+        return;
       case 'certifications':
         await (_db.delete(
           _db.certifications,
@@ -9554,6 +11409,11 @@ class SyncDataSerializer {
       case 'courseRequirementDives':
         await (_db.delete(
           _db.courseRequirementDives,
+        )..where((t) => t.id.equals(recordId))).go();
+        return;
+      case 'tripCostDives':
+        await (_db.delete(
+          _db.tripCostDives,
         )..where((t) => t.id.equals(recordId))).go();
         return;
       case 'serviceRecords':
@@ -9596,7 +11456,19 @@ class SyncDataSerializer {
           _db.diveCenterGearNotes,
         )..where((t) => t.id.equals(recordId))).go();
         return;
+      case 'diveCenterPrices':
+        await (_db.delete(
+          _db.diveCenterPrices,
+        )..where((t) => t.id.equals(recordId))).go();
+        return;
       case 'trips':
+        // The photos on the trip itself (issue #1746) lose it, unstamped, as
+        // ON DELETE SET NULL does: an upgraded database adds media.trip_id
+        // with no foreign key, so a photo the deleting peer never saw would
+        // keep naming the trip, hidden from every profile and never swept.
+        await (_db.delete(
+          _db.mediaOwnerLinks,
+        )..where((l) => l.tripId.equals(recordId))).go();
         await (_db.delete(_db.trips)..where((t) => t.id.equals(recordId))).go();
         return;
       case 'liveaboardDetails':
@@ -9612,6 +11484,26 @@ class SyncDataSerializer {
       case 'tripDayWeather':
         await (_db.delete(
           _db.tripDayWeather,
+        )..where((t) => t.id.equals(recordId))).go();
+        return;
+      case 'tripSiteWishes':
+        await (_db.delete(
+          _db.tripSiteWishes,
+        )..where((t) => t.id.equals(recordId))).go();
+        return;
+      case 'tripCourses':
+        await (_db.delete(
+          _db.tripCourses,
+        )..where((t) => t.id.equals(recordId))).go();
+        return;
+      case 'siteTypeDiveTypes':
+        await (_db.delete(
+          _db.siteTypeDiveTypes,
+        )..where((t) => t.id.equals(recordId))).go();
+        return;
+      case 'tripCosts':
+        await (_db.delete(
+          _db.tripCosts,
         )..where((t) => t.id.equals(recordId))).go();
         return;
       case 'tripCylinders':
@@ -9758,6 +11650,18 @@ class SyncDataSerializer {
         )..where((t) => t.id.equals(recordId))).go();
         return;
       case 'diveTypes':
+        // A custom type's mapping rows go too (issue #2026), as its site
+        // type twin's links do below: a row made here concurrently has an
+        // id the deleting device never saw, so no tombstone reaches it.
+        // Built-ins are seeded on every device, so their rows stay.
+        final diveType = await (_db.select(
+          _db.diveTypes,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        if (diveType != null && !diveType.isBuiltIn) {
+          await (_db.delete(
+            _db.siteTypeDiveTypes,
+          )..where((t) => t.diveTypeId.equals(recordId))).go();
+        }
         await (_db.delete(
           _db.diveTypes,
         )..where((t) => t.id.equals(recordId))).go();
@@ -9773,6 +11677,10 @@ class SyncDataSerializer {
         if (kBuiltInSiteTypeIds.contains(recordId)) return;
         await (_db.delete(
           _db.siteSiteTypes,
+        )..where((t) => t.siteTypeId.equals(recordId))).go();
+        // And its dive type mapping rows (issue #2026), for the same reason.
+        await (_db.delete(
+          _db.siteTypeDiveTypes,
         )..where((t) => t.siteTypeId.equals(recordId))).go();
         await (_db.delete(
           _db.siteTypes,
@@ -9813,9 +11721,44 @@ class SyncDataSerializer {
           _db.documentTags,
         )..where((t) => t.id.equals(recordId))).go();
         return;
+      case 'diveCenterTags':
+        await (_db.delete(
+          _db.diveCenterTags,
+        )..where((t) => t.id.equals(recordId))).go();
+        return;
+      case 'buddyGroups':
+        await (_db.delete(
+          _db.buddyGroups,
+        )..where((t) => t.id.equals(recordId))).go();
+        return;
+      case 'buddyGroupMembers':
+        await (_db.delete(
+          _db.buddyGroupMembers,
+        )..where((t) => t.id.equals(recordId))).go();
+        return;
+      case 'buddyTags':
+        await (_db.delete(
+          _db.buddyTags,
+        )..where((t) => t.id.equals(recordId))).go();
+        return;
       case 'equipmentShares':
         await (_db.delete(
           _db.equipmentShares,
+        )..where((t) => t.id.equals(recordId))).go();
+        return;
+      case 'mediaEquipment':
+        await (_db.delete(
+          _db.mediaEquipment,
+        )..where((t) => t.id.equals(recordId))).go();
+        return;
+      case 'mediaOwnerLinks':
+        await (_db.delete(
+          _db.mediaOwnerLinks,
+        )..where((t) => t.id.equals(recordId))).go();
+        return;
+      case 'documentOwnerLinks':
+        await (_db.delete(
+          _db.documentOwnerLinks,
         )..where((t) => t.id.equals(recordId))).go();
         return;
       case 'tripEquipment':
@@ -9938,6 +11881,11 @@ class SyncDataSerializer {
           _db.connectionMaps,
         )..where((t) => t.id.equals(recordId))).go();
         return;
+      case 'chartPresets':
+        await (_db.delete(
+          _db.chartPresets,
+        )..where((t) => t.id.equals(recordId))).go();
+        return;
       case 'savedQueries':
         await (_db.delete(
           _db.savedQueries,
@@ -9959,6 +11907,16 @@ class SyncDataSerializer {
       case 'insightObservationDismissals':
         await (_db.delete(
           _db.insightObservationDismissals,
+        )..where((t) => t.id.equals(recordId))).go();
+        return;
+      case 'speciesCovers':
+        await (_db.delete(
+          _db.speciesCovers,
+        )..where((t) => t.id.equals(recordId))).go();
+        return;
+      case 'speciesPractice':
+        await (_db.delete(
+          _db.speciesPractice,
         )..where((t) => t.id.equals(recordId))).go();
         return;
       case 'mediaSmartAlbums':
@@ -10069,6 +12027,26 @@ class SyncDataSerializer {
           _db.mediaPeople,
         )..where((t) => t.id.equals(recordId))).go();
         return;
+      case 'mediaDiverDismissals':
+        await (_db.delete(
+          _db.mediaDiverDismissals,
+        )..where((t) => t.id.equals(recordId))).go();
+        return;
+      case 'mediaIdentificationRuns':
+        await (_db.delete(
+          _db.mediaIdentificationRuns,
+        )..where((t) => t.mediaId.equals(recordId))).go();
+        return;
+      case 'mediaIdentifications':
+        await (_db.delete(
+          _db.mediaIdentifications,
+        )..where((t) => t.id.equals(recordId))).go();
+        return;
+      case 'mediaIdentificationCrops':
+        await (_db.delete(
+          _db.mediaIdentificationCrops,
+        )..where((t) => t.id.equals(recordId))).go();
+        return;
       case 'siteFeatures':
         await (_db.delete(
           _db.siteFeatures,
@@ -10126,12 +12104,26 @@ class SyncDataSerializer {
     final query = _db.select(_db.diverSettings);
     if (hlcSince != null) {
       // A list arrangement change stamps its own clock, not the row clock
-      // (issue #3748), so a row is due when either has moved past the
+      // (issue #3748), and so does the marine life naming level (issue
+      // #5844), so a row is due when any of them has moved past the
       // watermark.
+      // A row queued with no new clock is due too: twin rows collapsing
+      // move the naming level to the row kept under the clock it was chosen
+      // under, which may predate the watermark (issue #5844).
+      final pending =
+          await (_db.select(_db.syncRecords)..where(
+                (r) =>
+                    r.entityType.equals('diverSettings') &
+                    r.syncStatus.equals('pending'),
+              ))
+              .map((r) => r.recordId)
+              .get();
       query.where(
         (t) =>
             t.hlc.isBiggerThanValue(hlcSince) |
-            t.listArrangementHlc.isBiggerThanValue(hlcSince),
+            t.listArrangementHlc.isBiggerThanValue(hlcSince) |
+            t.marineLifeNamingLevelHlc.isBiggerThanValue(hlcSince) |
+            t.id.isIn(pending),
       );
     }
     final rows = await query.get();
@@ -10379,12 +12371,28 @@ class SyncDataSerializer {
     return rows.map((r) => r.toJson()).toList();
   }
 
+  /// The rows of [entityType] waiting to be sent, whatever their clock. A row
+  /// [applySettlingRows] settled keeps the clock of the values it took, which
+  /// can lie below everything this device has published.
+  JoinedSelectStatement<HasResultSet, dynamic> _pendingIdsOf(
+    String entityType,
+  ) => _db.selectOnly(_db.syncRecords)
+    ..addColumns([_db.syncRecords.recordId])
+    ..where(
+      _db.syncRecords.entityType.equals(entityType) &
+          _db.syncRecords.syncStatus.isIn(SyncMarkStatus.outgoing),
+    );
+
   Future<List<Map<String, dynamic>>> _exportEquipmentAttributes(
     String? hlcSince,
   ) async {
     final query = _db.select(_db.equipmentAttributes);
     if (hlcSince != null) {
-      query.where((t) => t.hlc.isBiggerThanValue(hlcSince));
+      query.where(
+        (t) =>
+            t.hlc.isBiggerThanValue(hlcSince) |
+            t.id.isInQuery(_pendingIdsOf('equipmentAttributes')),
+      );
     }
     final rows = await query.get();
     return rows.map((r) => r.toJson()).toList();
@@ -10395,7 +12403,11 @@ class SyncDataSerializer {
   ) async {
     final query = _db.select(_db.equipmentComponents);
     if (hlcSince != null) {
-      query.where((t) => t.hlc.isBiggerThanValue(hlcSince));
+      query.where(
+        (t) =>
+            t.hlc.isBiggerThanValue(hlcSince) |
+            t.id.isInQuery(_pendingIdsOf('equipmentComponents')),
+      );
     }
     final rows = await query.get();
     return rows.map((r) => r.toJson()).toList();
@@ -10529,6 +12541,29 @@ class SyncDataSerializer {
     return rows.map((r) => r.toJson()).toList();
   }
 
+  /// An entry goes out when its own clock moved. One the migration made has
+  /// no clock, so it goes along whenever its course changed: a device that
+  /// got the course after its own upgrade never made that entry, and would
+  /// see only the ones added since (issue #5728). Without a clock it merges
+  /// by updatedAt, so it cannot undo an edit made elsewhere.
+  Future<List<Map<String, dynamic>>> _exportCourseInstructors(
+    String? hlcSince,
+  ) async {
+    final query = _db.select(_db.courseInstructors);
+    if (hlcSince != null) {
+      final changedCourses = _db.selectOnly(_db.courses)
+        ..addColumns([_db.courses.id])
+        ..where(_db.courses.hlc.isBiggerThanValue(hlcSince));
+      query.where(
+        (t) =>
+            t.hlc.isBiggerThanValue(hlcSince) |
+            (t.hlc.isNull() & t.courseId.isInQuery(changedCourses)),
+      );
+    }
+    final rows = await query.get();
+    return rows.map((r) => r.toJson()).toList();
+  }
+
   Future<List<Map<String, dynamic>>> _exportCertifications(
     String? hlcSince,
   ) async {
@@ -10544,11 +12579,15 @@ class SyncDataSerializer {
   }
 
   Future<List<Map<String, dynamic>>> _exportDocuments(String? hlcSince) async {
-    final query = _db.select(_db.documents);
+    final query = _db.select(_db.documents)
+      // Library documents never enter the personal sync (issue #4713).
+      ..where((t) => t.sharedLibraryId.isNull());
     if (hlcSince != null) {
       query.where((t) => t.hlc.isBiggerThanValue(hlcSince));
     }
-    return (await query.get()).map((r) => r.toJson()).toList();
+    return (await query.get())
+        .map((r) => withoutDeviceLocalColumns('documents', r.toJson()))
+        .toList();
   }
 
   /// Pages carry their file as a BLOB; base64-encode it. Selected on the
@@ -10561,7 +12600,13 @@ class SyncDataSerializer {
       query.where((t) => t.hlc.isBiggerThanValue(hlcSince));
     }
     final rows = await query.get();
-    return rows.map((r) => r.toJson(serializer: _syncBlobSerializer)).toList();
+    return withoutLibraryDocumentRows('documentPages', [
+      for (final r in rows)
+        withoutDeviceLocalColumns(
+          'documentPages',
+          r.toJson(serializer: _syncBlobSerializer),
+        ),
+    ], await libraryDocumentIds(_db));
   }
 
   Future<List<Map<String, dynamic>>> _exportCourses(String? hlcSince) async {
@@ -10727,6 +12772,123 @@ class SyncDataSerializer {
     return rows.map((r) => r.toJson()).toList();
   }
 
+  /// The ids of the centres whose clock moved past [hlcSince]: ids only, so
+  /// the centres' logos are not read to find them.
+  Future<Set<String>> _changedDiveCenterIds(String hlcSince) =>
+      (_db.selectOnly(_db.diveCenters)
+            ..addColumns([_db.diveCenters.id])
+            ..where(_db.diveCenters.hlc.isBiggerThanValue(hlcSince)))
+          .map((r) => r.read(_db.diveCenters.id)!)
+          .get()
+          .then((ids) => ids.toSet());
+
+  /// A centre's prices (v414, issue #5286) ride their centre, as
+  /// [_exportDiveCenterGearNotes] does; a price edited on its own reaches
+  /// peers through the pending-children path.
+  Future<List<Map<String, dynamic>>> _exportDiveCenterPrices(
+    String? hlcSince,
+  ) async {
+    if (hlcSince != null) {
+      final ids = await _changedDiveCenterIds(hlcSince);
+      if (ids.isEmpty) return [];
+      return _childRowsOf(
+        ids,
+        (chunk) => (_db.select(
+          _db.diveCenterPrices,
+        )..where((t) => t.diveCenterId.isIn(chunk))).get(),
+      );
+    }
+    final rows = await _db.select(_db.diveCenterPrices).get();
+    return rows.map((r) => r.toJson()).toList();
+  }
+
+  /// A centre's tag links (v414, issue #5286), gated on the centre's clock
+  /// like [_exportDocumentTagRows].
+  Future<List<Map<String, dynamic>>> _exportDiveCenterTags(
+    String? hlcSince,
+  ) async {
+    if (hlcSince != null) {
+      final ids = await _changedDiveCenterIds(hlcSince);
+      if (ids.isEmpty) return [];
+      return _childRowsOf(
+        ids,
+        (chunk) => (_db.select(
+          _db.diveCenterTags,
+        )..where((t) => t.diveCenterId.isIn(chunk))).get(),
+      );
+    }
+    final rows = await _db.select(_db.diveCenterTags).get();
+    return rows.map((r) => r.toJson()).toList();
+  }
+
+  /// Buddy groups (v451, issue #5814), top-level rows on their own clock.
+  Future<List<Map<String, dynamic>>> _exportBuddyGroups(
+    String? hlcSince,
+  ) async {
+    final query = _db.select(_db.buddyGroups);
+    if (hlcSince != null) {
+      query.where((t) => t.hlc.isBiggerThanValue(hlcSince));
+    }
+    final rows = await query.get();
+    return rows.map((r) => r.toJson()).toList();
+  }
+
+  /// The ids of the buddy groups whose clock moved past [hlcSince].
+  Future<Set<String>> _changedBuddyGroupIds(String hlcSince) =>
+      (_db.selectOnly(_db.buddyGroups)
+            ..addColumns([_db.buddyGroups.id])
+            ..where(_db.buddyGroups.hlc.isBiggerThanValue(hlcSince)))
+          .map((r) => r.read(_db.buddyGroups.id)!)
+          .get()
+          .then((ids) => ids.toSet());
+
+  /// A group's members (v451, issue #5814) ride their group, as
+  /// [_exportDiveCenterPrices] do their centre; a member added on its own
+  /// reaches peers through the pending-children path.
+  Future<List<Map<String, dynamic>>> _exportBuddyGroupMembers(
+    String? hlcSince,
+  ) async {
+    if (hlcSince != null) {
+      final ids = await _changedBuddyGroupIds(hlcSince);
+      if (ids.isEmpty) return [];
+      return _childRowsOf(
+        ids,
+        (chunk) => (_db.select(
+          _db.buddyGroupMembers,
+        )..where((t) => t.groupId.isIn(chunk))).get(),
+      );
+    }
+    final rows = await _db.select(_db.buddyGroupMembers).get();
+    return rows.map((r) => r.toJson()).toList();
+  }
+
+  /// The ids of the buddies whose clock moved past [hlcSince]: ids only, so
+  /// the buddies' photos are not read to find them.
+  Future<Set<String>> _changedBuddyIds(String hlcSince) =>
+      (_db.selectOnly(_db.buddies)
+            ..addColumns([_db.buddies.id])
+            ..where(_db.buddies.hlc.isBiggerThanValue(hlcSince)))
+          .map((r) => r.read(_db.buddies.id)!)
+          .get()
+          .then((ids) => ids.toSet());
+
+  /// A buddy's tag links (v451, issue #5814), gated on the buddy's clock
+  /// like [_exportDiveCenterTags].
+  Future<List<Map<String, dynamic>>> _exportBuddyTags(String? hlcSince) async {
+    if (hlcSince != null) {
+      final ids = await _changedBuddyIds(hlcSince);
+      if (ids.isEmpty) return [];
+      return _childRowsOf(
+        ids,
+        (chunk) => (_db.select(
+          _db.buddyTags,
+        )..where((t) => t.buddyId.isIn(chunk))).get(),
+      );
+    }
+    final rows = await _db.select(_db.buddyTags).get();
+    return rows.map((r) => r.toJson()).toList();
+  }
+
   Future<List<Map<String, dynamic>>> _exportTrips(String? hlcSince) async {
     final query = _db.select(_db.trips);
     if (hlcSince != null) {
@@ -10764,6 +12926,71 @@ class SyncDataSerializer {
     final query = _db.select(_db.tripDayWeather);
     if (hlcSince != null) {
       query.where((t) => t.hlc.isBiggerThanValue(hlcSince));
+    }
+    final rows = await query.get();
+    return rows.map((r) => r.toJson()).toList();
+  }
+
+  Future<List<Map<String, dynamic>>> _exportTripSiteWishes(
+    String? hlcSince,
+  ) async {
+    final query = _db.select(_db.tripSiteWishes);
+    if (hlcSince != null) {
+      query.where((t) => t.hlc.isBiggerThanValue(hlcSince));
+    }
+    final rows = await query.get();
+    return rows.map((r) => r.toJson()).toList();
+  }
+
+  /// The courses a diver takes on a trip (v520, issue #5913).
+  Future<List<Map<String, dynamic>>> _exportTripCourses(
+    String? hlcSince,
+  ) async {
+    final query = _db.select(_db.tripCourses);
+    if (hlcSince != null) {
+      query.where((t) => t.hlc.isBiggerThanValue(hlcSince));
+    }
+    final rows = await query.get();
+    return rows.map((r) => r.toJson()).toList();
+  }
+
+  /// The diver's site type to dive type mapping (v422, issue #2026).
+  Future<List<Map<String, dynamic>>> _exportSiteTypeDiveTypes(
+    String? hlcSince,
+  ) async {
+    final query = _db.select(_db.siteTypeDiveTypes);
+    if (hlcSince != null) {
+      query.where((t) => t.hlc.isBiggerThanValue(hlcSince));
+    }
+    final rows = await query.get();
+    return rows.map((r) => r.toJson()).toList();
+  }
+
+  /// Trip cost lines (v414, issue #5286) carry their own clock, like
+  /// [_exportTripSiteWishes].
+  Future<List<Map<String, dynamic>>> _exportTripCosts(String? hlcSince) async {
+    final query = _db.select(_db.tripCosts);
+    if (hlcSince != null) {
+      query.where((t) => t.hlc.isBiggerThanValue(hlcSince));
+    }
+    final rows = await query.get();
+    return rows.map((r) => r.toJson()).toList();
+  }
+
+  /// The dives on trip cost lines (v477, issue #5959) go with a changed
+  /// line; a changed link also goes on its own (see [_withPendingChildren]).
+  Future<List<Map<String, dynamic>>> _exportTripCostDives(
+    String? hlcSince,
+  ) async {
+    final query = _db.select(_db.tripCostDives);
+    if (hlcSince != null) {
+      query.where(
+        (t) => t.tripCostId.isInQuery(
+          _db.selectOnly(_db.tripCosts)
+            ..addColumns([_db.tripCosts.id])
+            ..where(_db.tripCosts.hlc.isBiggerThanValue(hlcSince)),
+        ),
+      );
     }
     final rows = await query.get();
     return rows.map((r) => r.toJson()).toList();
@@ -11449,6 +13676,19 @@ class SyncDataSerializer {
     return rows.map((r) => r.toJson()).toList();
   }
 
+  /// Named dive profile chart presets (v620, issue #5504), on their own
+  /// clock.
+  Future<List<Map<String, dynamic>>> _exportChartPresets(
+    String? hlcSince,
+  ) async {
+    final query = _db.select(_db.chartPresets);
+    if (hlcSince != null) {
+      query.where((t) => t.hlc.isBiggerThanValue(hlcSince));
+    }
+    final rows = await query.get();
+    return rows.map((r) => r.toJson()).toList();
+  }
+
   Future<List<Map<String, dynamic>>> _exportConnectionMaps(
     String? hlcSince,
   ) async {
@@ -11505,10 +13745,19 @@ class SyncDataSerializer {
   /// column. A peer that has none carries no choice, so its null must not
   /// clear the value this device holds. An account's location (v293, issue
   /// #3482) is never cleared once written: a peer that has none yet has
-  /// simply not seen it.
+  /// simply not seen it. Nor is the account id it signed in to (v457): a
+  /// peer that has none has simply not recorded it.
   static const Map<String, Set<String>> _nullMeansUnsetKeys = {
-    'diverSettings': {'pscrRatio', 'profileMetricsFollowViewport'},
-    'connectedAccounts': {'location'},
+    // profileZoomTimeOnly (v389, issue #5069) pairs with the viewport
+    // choice and follows the same rule, as does the marine life naming level
+    // (v456, issue #5844).
+    'diverSettings': {
+      'pscrRatio',
+      'profileMetricsFollowViewport',
+      'profileZoomTimeOnly',
+      'marineLifeNamingLevel',
+    },
+    'connectedAccounts': {'location', 'providerAccountId'},
     'mediaStores': {'accountId'},
   };
 
@@ -11532,6 +13781,28 @@ class SyncDataSerializer {
     String? hlcSince,
   ) async {
     final query = _db.select(_db.insightObservationDismissals);
+    if (hlcSince != null) {
+      query.where((t) => t.hlc.isBiggerThanValue(hlcSince));
+    }
+    final rows = await query.get();
+    return rows.map((r) => r.toJson()).toList();
+  }
+
+  Future<List<Map<String, dynamic>>> _exportSpeciesCovers(
+    String? hlcSince,
+  ) async {
+    final query = _db.select(_db.speciesCovers);
+    if (hlcSince != null) {
+      query.where((t) => t.hlc.isBiggerThanValue(hlcSince));
+    }
+    final rows = await query.get();
+    return rows.map((r) => r.toJson()).toList();
+  }
+
+  Future<List<Map<String, dynamic>>> _exportSpeciesPractice(
+    String? hlcSince,
+  ) async {
+    final query = _db.select(_db.speciesPractice);
     if (hlcSince != null) {
       query.where((t) => t.hlc.isBiggerThanValue(hlcSince));
     }
@@ -11802,9 +14073,108 @@ class SyncDataSerializer {
     return rows.map((r) => r.toJson()).toList();
   }
 
+  /// Gear linked to photos (v395, issue #5046), gated on the photo's clock
+  /// like [_exportMediaTags]. A changed link travels on its own pending
+  /// mark, never by re-stamping the photo.
+  Future<List<Map<String, dynamic>>> _exportMediaEquipment(
+    String? hlcSince,
+  ) async {
+    if (hlcSince != null) {
+      // Ids only: a media row can carry a signature's image bytes.
+      final ids =
+          await (_db.selectOnly(_db.media)
+                ..addColumns([_db.media.id])
+                ..where(_db.media.hlc.isBiggerThanValue(hlcSince)))
+              .map((r) => r.read(_db.media.id)!)
+              .get()
+              .then((ids) => ids.toSet());
+      if (ids.isEmpty) return [];
+
+      return _childRowsOf(
+        ids,
+        (chunk) => (_db.select(
+          _db.mediaEquipment,
+        )..where((t) => t.mediaId.isIn(chunk))).get(),
+      );
+    }
+    final rows = await _db.select(_db.mediaEquipment).get();
+    return rows.map((r) => r.toJson()).toList();
+  }
+
+  /// The records a photo or video belongs to (v433, issue #5272), gated on
+  /// the photo's clock like [_exportMediaEquipment]. A link made or removed
+  /// travels on its own pending mark, never by re-stamping the photo.
+  Future<List<Map<String, dynamic>>> _exportMediaOwnerLinks(
+    String? hlcSince,
+  ) async {
+    if (hlcSince != null) {
+      // Ids only: a media row can carry a signature's image bytes.
+      final ids =
+          await (_db.selectOnly(_db.media)
+                ..addColumns([_db.media.id])
+                ..where(_db.media.hlc.isBiggerThanValue(hlcSince)))
+              .map((r) => r.read(_db.media.id)!)
+              .get()
+              .then((ids) => ids.toSet());
+      if (ids.isEmpty) return [];
+
+      return _childRowsOf(
+        ids,
+        (chunk) => (_db.select(
+          _db.mediaOwnerLinks,
+        )..where((t) => t.mediaId.isIn(chunk))).get(),
+      );
+    }
+    final rows = await _db.select(_db.mediaOwnerLinks).get();
+    return rows.map((r) => r.toJson()).toList();
+  }
+
+  /// The records a document is filed under (v433, issue #5272), gated on
+  /// the document's clock; a shared library document's links stay off the
+  /// personal wire, as its tags do.
+  Future<List<Map<String, dynamic>>> _exportDocumentOwnerLinks(
+    String? hlcSince,
+  ) async {
+    final List<Map<String, dynamic>> rows;
+    if (hlcSince != null) {
+      final ids =
+          await (_db.selectOnly(_db.documents)
+                ..addColumns([_db.documents.id])
+                ..where(_db.documents.hlc.isBiggerThanValue(hlcSince)))
+              .map((r) => r.read(_db.documents.id)!)
+              .get()
+              .then((ids) => ids.toSet());
+      if (ids.isEmpty) return [];
+      rows = await _childRowsOf(
+        ids,
+        (chunk) => (_db.select(
+          _db.documentOwnerLinks,
+        )..where((t) => t.documentId.isIn(chunk))).get(),
+      );
+    } else {
+      rows = [
+        for (final r in await _db.select(_db.documentOwnerLinks).get())
+          r.toJson(),
+      ];
+    }
+    return withoutLibraryDocumentRows(
+      'documentOwnerLinks',
+      rows,
+      await libraryDocumentIds(_db),
+    );
+  }
+
   /// Document tag links (v309, issue #1970), gated on the parent document's
   /// clock like [_exportEquipmentTags].
   Future<List<Map<String, dynamic>>> _exportDocumentTags(
+    String? hlcSince,
+  ) async => withoutLibraryDocumentRows(
+    'documentTags',
+    await _exportDocumentTagRows(hlcSince),
+    await libraryDocumentIds(_db),
+  );
+
+  Future<List<Map<String, dynamic>>> _exportDocumentTagRows(
     String? hlcSince,
   ) async {
     if (hlcSince != null) {
@@ -12088,6 +14458,61 @@ class SyncDataSerializer {
     }
     final rows = await query.get();
     return rows.map((r) => r.toJson()).toList();
+  }
+
+  /// Found divers not to be asked about (v462, issue #5887), on their own
+  /// clock.
+  Future<List<Map<String, dynamic>>> _exportMediaDiverDismissals(
+    String? hlcSince,
+  ) async {
+    final query = _db.select(_db.mediaDiverDismissals);
+    if (hlcSince != null) {
+      query.where((t) => t.hlc.isBiggerThanValue(hlcSince));
+    }
+    final rows = await query.get();
+    return rows.map((r) => r.toJson()).toList();
+  }
+
+  /// Marine life runs (v381, issue #4876), on their own clock.
+  Future<List<Map<String, dynamic>>> _exportMediaIdentificationRuns(
+    String? hlcSince,
+  ) async {
+    final query = _db.select(_db.mediaIdentificationRuns);
+    if (hlcSince != null) {
+      query.where((t) => t.hlc.isBiggerThanValue(hlcSince));
+    }
+    final rows = await query.get();
+    return rows.map((r) => r.toJson(serializer: _syncBlobSerializer)).toList();
+  }
+
+  /// Marine life identifications: due when the row clock or the decision
+  /// clock has moved past the watermark, since a decision stamps only its
+  /// own clock (SyncFactGroups.identificationDecision).
+  Future<List<Map<String, dynamic>>> _exportMediaIdentifications(
+    String? hlcSince,
+  ) async {
+    final query = _db.select(_db.mediaIdentifications);
+    if (hlcSince != null) {
+      query.where(
+        (t) =>
+            t.hlc.isBiggerThanValue(hlcSince) |
+            t.decisionHlc.isBiggerThanValue(hlcSince),
+      );
+    }
+    final rows = await query.get();
+    return rows.map((r) => r.toJson(serializer: _syncBlobSerializer)).toList();
+  }
+
+  /// The crops of named identifications, written once each.
+  Future<List<Map<String, dynamic>>> _exportMediaIdentificationCrops(
+    String? hlcSince,
+  ) async {
+    final query = _db.select(_db.mediaIdentificationCrops);
+    if (hlcSince != null) {
+      query.where((t) => t.hlc.isBiggerThanValue(hlcSince));
+    }
+    final rows = await query.get();
+    return rows.map((r) => r.toJson(serializer: _syncBlobSerializer)).toList();
   }
 
   Future<List<Map<String, dynamic>>> _exportCsvPresets(String? hlcSince) async {
@@ -12548,6 +14973,7 @@ class SyncDataSerializer {
       'defaultStartPressure': 200.0,
       'defaultTankPreset': 'al80',
       'applyDefaultTankToImports': false,
+      'suggestRegulatorFromLastDive': true,
       // Decompression settings
       'gfLow': 50,
       'gfHigh': 85,
@@ -12587,10 +15013,17 @@ class SyncDataSerializer {
       'omitUnusedOcGases': false,
       'showMapBackgroundOnSiteCards': false,
       'showCountryFlags': true,
+      'showDiveCountryFlags': true,
+      'showBuddyCountryFlags': true,
+      'showTripCountryFlags': true,
+      'showDiveCenterCountryFlags': true,
+      'autoTripCover': true,
       // Dive profile markers
       'showMaxDepthMarker': true,
       'showPressureThresholdMarkers': false,
       'pinProfileOnScroll': true,
+      // v458: whether the diver arranged the Dive Details cards.
+      'diveDetailOrderCustomised': false,
       // List view modes
       'diveListViewMode': 'detailed',
       'siteListViewMode': 'detailed',
@@ -12605,6 +15038,8 @@ class SyncDataSerializer {
       'mapStyle': 'openStreetMap',
       // Auto site matching sensitivity
       'siteMatchSensitivity': 'balanced',
+      'autoAssignSiteOnDownload': true,
+      'usePhoneLocationForSite': true,
       // Dive profile chart defaults
       'defaultRightAxisMetric': 'temperature',
       'defaultShowTemperature': true,
@@ -12676,6 +15111,8 @@ class SyncDataSerializer {
       // v281: seed it so payloads predating the column hydrate instead of
       // throwing in DiverSetting.fromJson (issue #3251).
       'trendGapCollapseMonths': 12,
+      // v480: the same, for the checklist pause re-check (issue #6075).
+      'checklistRecheckMinutes': 10,
       'showDataSourceBadges': true,
       'showProfilePanelInTableView': true,
       'showDetailsPaneDives': false,

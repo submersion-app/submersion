@@ -188,6 +188,7 @@ class DiveCenterPickerSheet extends ConsumerWidget {
       child: ListTile(
         leading: DiveCenterAvatar(
           logo: center.logo,
+          shape: DiveCenterAvatarShape.roundedSquare,
           backgroundColor: isSelected
               ? colorScheme.primary
               : colorScheme.primaryContainer,

@@ -3,8 +3,7 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/info_sheet/dive_terms.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_content.dart';
 
-/// The planner's results tile grid. [inDeco] swaps NDL for TTS, as the tile
-/// does.
+/// The planner's results summary. [inDeco] swaps NDL for TTS, as the strip does.
 InfoContent planResultsTilesInfo(
   AppLocalizations l10n,
   UnitFormatter units, {
@@ -22,19 +21,23 @@ InfoContent planResultsTilesInfo(
 }
 
 /// The Decompression schedule section and its table columns.
-InfoContent planDecoScheduleInfo(AppLocalizations l10n, UnitFormatter units) =>
-    termsInfo(
-      l10n,
-      units,
-      title: l10n.divePlanner_label_decoSchedule,
-      summary: l10n.info_planner_decoSchedule_summary,
-      terms: const [
-        DiveTerm.decoStops,
-        DiveTerm.runtime,
-        DiveTerm.ppO2,
-        DiveTerm.end,
-      ],
-    );
+InfoContent planDecoScheduleInfo(
+  AppLocalizations l10n,
+  UnitFormatter units, {
+  bool hasDecoZone = false,
+}) => termsInfo(
+  l10n,
+  units,
+  title: l10n.divePlanner_label_decoSchedule,
+  summary: l10n.info_planner_decoSchedule_summary,
+  terms: [
+    DiveTerm.decoStops,
+    if (hasDecoZone) DiveTerm.decoZone,
+    DiveTerm.runtime,
+    DiveTerm.ppO2,
+    DiveTerm.end,
+  ],
+);
 
 /// The Gas section.
 InfoContent planGasInfo(AppLocalizations l10n, UnitFormatter units) =>

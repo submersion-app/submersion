@@ -322,6 +322,10 @@ void main() {
     final db = AppDatabase(setupDb());
     addTearDown(db.close);
 
+    // The upgrade runs every later rung too: v459 appends VDST's own
+    // decompression, cavern and rebreather courses after TDI's (issue
+    // #5735).
+
     expect(
       await applicableLevelsOf(db, 'pro_membership_annual'),
       '["instructor","tdiTechnicalDivemaster","tdiInstructor","tdiInstructorTrainer","tdiNonDivingSpecialtyInstructor"]',
@@ -330,14 +334,16 @@ void main() {
       await applicableLevelsOf(db, 'deco_currency'),
       '["decompression","trimix","tdiDecompressionProceduresDiver",'
       '"tdiTrimixDiver","tdiAdvancedTrimixDiver","tdiAdvancedNitroxDiver",'
-      '"tdiExtendedRangeDiver","tdiHelitroxDiver"]',
+      '"tdiExtendedRangeDiver","tdiHelitroxDiver","vdstNitrox2",'
+      '"vdstNitrox3","vdstTecBasic","vdstTrimix1","vdstTrimix2"]',
     );
     expect(
       await applicableLevelsOf(db, 'cave_currency'),
       '["cave","cavern","tdiCavernDiver","tdiIntroToCaveDiver",'
       '"tdiFullCaveDiver","tdiRebreatherCavernDiver",'
       '"tdiRebreatherIntroCaveDiver","tdiRebreatherFullCaveDiver",'
-      '"tdiCaveSurveyingDiver","tdiStageCaveDiver","tdiDpvCaveDiver"]',
+      '"tdiCaveSurveyingDiver","tdiStageCaveDiver","tdiDpvCaveDiver",'
+      '"vdstCavern"]',
     );
     expect(
       await applicableLevelsOf(db, 'rebreather_currency'),
@@ -345,7 +351,8 @@ void main() {
       '"tdiAirDiluentDecoCcrDiver","tdiHelitroxCcrDiver",'
       '"tdiMixedGasCcrDiver","tdiAdvancedMixedGasCcrDiver",'
       '"tdiRebreatherCavernDiver","tdiRebreatherIntroCaveDiver",'
-      '"tdiRebreatherFullCaveDiver"]',
+      '"tdiRebreatherFullCaveDiver","vdstScrRec","vdstCcrBasic","vdstCcrRec",'
+      '"vdstCcrNormoxicTrimix","vdstCcrAdvancedTrimix"]',
     );
   });
 

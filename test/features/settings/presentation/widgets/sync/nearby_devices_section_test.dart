@@ -16,6 +16,7 @@ import 'package:submersion/features/settings/presentation/widgets/sync/nearby_de
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../../helpers/mock_providers.dart';
+import '../../../../../support/in_memory_nearby_carrier.dart';
 
 class _Behavior extends StateNotifier<SyncBehaviorSettings>
     implements SyncBehaviorNotifier {
@@ -111,7 +112,7 @@ void main() {
   Future<({_Behavior behavior, List<String> pushed})> pump(
     WidgetTester tester, {
     bool nearby = true,
-    bool canAdvertise = true,
+    InMemoryNearbyCarrier? carrier,
     Map<String, NearbySyncProgress> progress = const {},
   }) async {
     await tester.binding.setSurfaceSize(const Size(500, 1400));
@@ -143,7 +144,9 @@ void main() {
           nearbyPeerStoreProvider.overrideWithValue(store),
           nearbyPeersProvider.overrideWith((ref) => store.watchAll()),
           nearbyProgressProvider.overrideWith((ref) => Stream.value(progress)),
-          nearbyCanAdvertiseProvider.overrideWithValue(canAdvertise),
+          nearbyCarrierProvider.overrideWithValue(
+            carrier ?? InMemoryNearbyHub().join('me'),
+          ),
         ],
         child: MaterialApp.router(
           locale: const Locale('en'),
@@ -210,14 +213,20 @@ void main() {
     expect(r.behavior.calls, [false]);
   });
 
-  testWidgets('Linux explains it can only be found by advertisers', (
-    tester,
-  ) async {
-    await pump(tester, canAdvertise: false);
-    expect(
-      find.textContaining('Other devices cannot find this computer'),
-      findsOneWidget,
-    );
+  testWidgets('a computer other devices cannot find says so, until they '
+      'can', (tester) async {
+    final note = find.textContaining("can't be found by other devices");
+    final carrier = InMemoryNearbyHub().join('me');
+    await pump(tester, carrier: carrier);
+    expect(note, findsNothing);
+
+    carrier.setFindable(false);
+    await tester.pumpAndSettle();
+    expect(note, findsOneWidget);
+
+    carrier.setFindable(true);
+    await tester.pumpAndSettle();
+    expect(note, findsNothing);
   });
 
   testWidgets('Pair a device pushes the pairing route', (tester) async {

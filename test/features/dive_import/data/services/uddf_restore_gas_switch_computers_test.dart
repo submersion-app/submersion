@@ -233,9 +233,12 @@ void main() {
 
   test('a dive with one source keeps the computer of its switch', () async {
     // Unlike the pressure series, a switch has no owner a lone source could
-    // adopt: null means it applies to every computer.
+    // adopt: null means it applies to every computer. The switch goes to the
+    // second cylinder: one to the first cylinder within the dive's first
+    // minute only declares the gas it starts on, which an import leaves out
+    // (issue #5582).
     await restore(
-      await backup([gasSwitch(30, 'tank-a', 'comp-a')], sources: [sourceA]),
+      await backup([gasSwitch(30, 'tank-b', 'comp-a')], sources: [sourceA]),
     );
 
     expect(await switchesOf(await restoredDiveId()), [(30, 'SN-A')]);

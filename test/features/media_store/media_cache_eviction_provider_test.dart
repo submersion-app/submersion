@@ -11,6 +11,7 @@ import 'package:submersion/core/services/storage/cache_location.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 
 import '../../helpers/fake_path_provider.dart';
+import '../../helpers/temp_dir.dart';
 
 class _FakePathProvider extends PathProviderPlatform
     with MockPlatformInterfaceMixin {
@@ -35,10 +36,10 @@ void main() {
   });
 
   tearDown(() async {
-    await db.close();
+    await LocalCacheDatabaseService.instance.close();
     LocalCacheDatabaseService.instance.resetForTesting();
     resetCacheLocationForTesting();
-    if (support.existsSync()) await support.delete(recursive: true);
+    await deleteTempDir(support);
   });
 
   /// Indexes a cache entry without writing a file. Eviction sums sizeBytes

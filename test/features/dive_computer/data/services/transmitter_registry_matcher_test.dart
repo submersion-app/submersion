@@ -18,6 +18,7 @@ Transmitter _entry({
   String label = 'O2',
   DateTime? updatedAt,
   bool isConfigured = true,
+  bool onRentalCylinders = false,
 }) => Transmitter(
   id: id,
   transmitterSerial: serial,
@@ -31,6 +32,7 @@ Transmitter _entry({
   presetName: presetName,
   equipmentId: equipmentId,
   isConfigured: isConfigured,
+  onRentalCylinders: onRentalCylinders,
   createdAt: DateTime.utc(2026, 9, 1),
   updatedAt: updatedAt ?? DateTime.utc(2026, 9, 1),
 );
@@ -47,7 +49,12 @@ void main() {
       role: 'stage',
     );
 
-    final out = applyTransmitterRegistry([tank], matcher, computerId: 'c1');
+    final out = applyTransmitterRegistry(
+      [tank],
+      matcher,
+      computerId: 'c1',
+      diveMode: DiveMode.oc,
+    );
 
     expect(out.single.role, 'stage');
     expect(out.single.tankName, isNull);
@@ -56,7 +63,7 @@ void main() {
   });
 
   test('the computer\'s Avelo Hydrotank keeps its role over the registry\'s, '
-      'and still takes the entry\'s name, gear and size (#4657)', () {
+      'and still takes the entry\'s gear and size (#4657)', () {
     final matcher = TransmitterMatcher.fromEntries([
       _entry(role: TankRole.backGas, label: 'Avelo', volumeL: 10.0),
     ]);
@@ -67,15 +74,49 @@ void main() {
       role: 'hydrotank',
     );
 
-    final out = applyTransmitterRegistry([tank], matcher, computerId: 'c1');
+    final out = applyTransmitterRegistry(
+      [tank],
+      matcher,
+      computerId: 'c1',
+      diveMode: DiveMode.oc,
+    );
 
     expect(out.single.role, TankRole.hydrotank.name);
-    expect(out.single.tankName, 'Avelo');
+    expect(out.single.tankName, isNull);
     expect(out.single.equipmentId, 'g1');
     expect(out.single.volumeLiters, 10.0);
   });
 
-  test('a serial match applies role, gear, name and fills empty specs', () {
+  // Issue #5838. An older app version on another device can still write a
+  // cylinder link to an entry whose switch this device set: the switch wins.
+  test('a transmitter on rental cylinders applies its role and size and '
+      'links no gear cylinder, even with a stale link', () {
+    final matcher = TransmitterMatcher.fromEntries([
+      _entry(onRentalCylinders: true, equipmentId: 'g1'),
+    ]);
+    const tank = TankData(
+      index: 0,
+      o2Percent: 32,
+      startPressure: 200,
+      endPressure: 60,
+      transmitterSerial: '180777',
+      role: 'backGas',
+    );
+
+    final out = applyTransmitterRegistry(
+      [tank],
+      matcher,
+      computerId: 'c1',
+      diveMode: DiveMode.oc,
+    );
+
+    expect(out.single.equipmentId, isNull);
+    expect(out.single.role, 'oxygenSupply');
+    expect(out.single.volumeLiters, 2.0);
+  });
+
+  test('a serial match applies role and gear and fills empty specs, but '
+      'leaves the name: the label names the transmitter', () {
     final matcher = TransmitterMatcher.fromEntries([_entry()]);
     const tank = TankData(
       index: 0,
@@ -86,11 +127,16 @@ void main() {
       role: 'backGas',
     );
 
-    final out = applyTransmitterRegistry([tank], matcher, computerId: 'c1');
+    final out = applyTransmitterRegistry(
+      [tank],
+      matcher,
+      computerId: 'c1',
+      diveMode: DiveMode.oc,
+    );
 
     expect(out.single.role, 'oxygenSupply');
     expect(out.single.equipmentId, 'g1');
-    expect(out.single.tankName, 'O2');
+    expect(out.single.tankName, isNull);
     expect(out.single.volumeLiters, 2.0);
     expect(out.single.workingPressure, 232);
     expect(out.single.material, 'steel');
@@ -112,7 +158,12 @@ void main() {
       roleSource: 'transmitterName',
     );
 
-    final out = applyTransmitterRegistry([tank], matcher, computerId: 'c1');
+    final out = applyTransmitterRegistry(
+      [tank],
+      matcher,
+      computerId: 'c1',
+      diveMode: DiveMode.oc,
+    );
 
     expect(out.single.role, 'bailout');
     expect(out.single.roleSource, isNull);
@@ -128,7 +179,12 @@ void main() {
       roleSource: 'transmitterName',
     );
 
-    final out = applyTransmitterRegistry([tank], matcher, computerId: 'c1');
+    final out = applyTransmitterRegistry(
+      [tank],
+      matcher,
+      computerId: 'c1',
+      diveMode: DiveMode.oc,
+    );
 
     expect(out.single.roleSource, 'transmitterName');
   });
@@ -141,7 +197,12 @@ void main() {
       transmitterSerial: ' 180777 ',
     );
 
-    final out = applyTransmitterRegistry([tank], matcher, computerId: null);
+    final out = applyTransmitterRegistry(
+      [tank],
+      matcher,
+      computerId: null,
+      diveMode: DiveMode.oc,
+    );
 
     expect(out.single.role, 'oxygenSupply');
   });
@@ -155,7 +216,12 @@ void main() {
       transmitterSerial: '180777',
     );
 
-    final out = applyTransmitterRegistry([tank], matcher, computerId: null);
+    final out = applyTransmitterRegistry(
+      [tank],
+      matcher,
+      computerId: null,
+      diveMode: DiveMode.oc,
+    );
 
     expect(out.single.volumeLiters, 12);
     expect(out.single.role, 'oxygenSupply');
@@ -173,11 +239,21 @@ void main() {
     const tank = TankData(index: 1, o2Percent: 21);
 
     expect(
-      applyTransmitterRegistry([tank], matcher, computerId: 'c1').single.role,
+      applyTransmitterRegistry(
+        [tank],
+        matcher,
+        computerId: 'c1',
+        diveMode: DiveMode.oc,
+      ).single.role,
       'diluent',
     );
     expect(
-      applyTransmitterRegistry([tank], matcher, computerId: 'c2').single.role,
+      applyTransmitterRegistry(
+        [tank],
+        matcher,
+        computerId: 'c2',
+        diveMode: DiveMode.oc,
+      ).single.role,
       isNull,
     );
   });
@@ -195,7 +271,12 @@ void main() {
     ]);
     const tank = TankData(index: 0, o2Percent: 21, transmitterSerial: '180777');
 
-    final out = applyTransmitterRegistry([tank], matcher, computerId: 'c1');
+    final out = applyTransmitterRegistry(
+      [tank],
+      matcher,
+      computerId: 'c1',
+      diveMode: DiveMode.oc,
+    );
 
     expect(out.single.role, 'oxygenSupply');
   });
@@ -207,7 +288,12 @@ void main() {
       TankData(index: 1, o2Percent: 32, transmitterSerial: '180777'),
     ];
 
-    final out = applyTransmitterRegistry(tanks, matcher, computerId: null);
+    final out = applyTransmitterRegistry(
+      tanks,
+      matcher,
+      computerId: null,
+      diveMode: DiveMode.oc,
+    );
 
     expect(out.map((t) => t.role), ['oxygenSupply', 'oxygenSupply']);
   });
@@ -216,7 +302,12 @@ void main() {
     final matcher = TransmitterMatcher.fromEntries([_entry()]);
     const tank = TankData(index: 0, o2Percent: 21, transmitterSerial: '999');
 
-    final out = applyTransmitterRegistry([tank], matcher, computerId: null);
+    final out = applyTransmitterRegistry(
+      [tank],
+      matcher,
+      computerId: null,
+      diveMode: DiveMode.oc,
+    );
 
     expect(out.single, same(tank));
   });
@@ -268,6 +359,7 @@ void main() {
       [tank],
       const TransmitterMatcher.empty(),
       computerId: null,
+      diveMode: DiveMode.oc,
     );
     expect(out.single, same(tank));
   });

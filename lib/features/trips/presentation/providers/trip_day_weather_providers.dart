@@ -70,8 +70,10 @@ final tripDayWeatherBackfillProvider = FutureProvider.autoDispose
           date: target.date,
           entryTime: target.localNoon,
         );
-        // A miss writes nothing and is retried on the next view, which is what
-        // makes this correct against the archive's few-day publication lag.
+        // A miss (a failed request or an unreadable answer) writes nothing
+        // and is retried on the next view, so a transient failure does not
+        // stand. The archive itself has no publication lag to wait out: its
+        // default model blend reaches the present day (#5968).
         if (weather == null) continue;
 
         final now = DateTime.now();

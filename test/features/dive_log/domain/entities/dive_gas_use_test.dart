@@ -65,13 +65,16 @@ void main() {
     expect(dive.sac, closeTo(100 / 20 / ambient, 1e-9));
   });
 
-  test('a dive with no surface tail keeps the runtime and average depth', () {
+  test('a dive with no surface tail reads its samples (#5308)', () {
+    // The whole recording is the window, so the rate takes the profile's
+    // own time and depth, as it does on a dive with a tail, never the
+    // computer's summary on one dive and the samples on the next.
     final dive = _dive(
       runtime: const Duration(minutes: 20),
       profile: _noTailProfile,
     );
-    expect(dive.gasUse, isNull);
-    final ambient = dive.environment.pressureAtDepth(10);
+    expect(dive.gasUse, const GasUse(seconds: 1200, avgDepth: 14.25));
+    final ambient = dive.environment.pressureAtDepth(14.25);
     expect(dive.sac, closeTo(100 / 20 / ambient, 1e-9));
   });
 
@@ -112,7 +115,7 @@ void main() {
       profile: _noTailProfile,
       storedGasUse: const GasUse(seconds: 60, avgDepth: 3),
     );
-    expect(dive.gasUse, isNull);
+    expect(dive.gasUse, const GasUse(seconds: 1200, avgDepth: 14.25));
   });
 
   test('rebreather and runtime-less dives still have no SAC', () {

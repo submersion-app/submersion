@@ -22,6 +22,13 @@ const _mola = Species(
   category: SpeciesCategory.fish,
 );
 
+const _anyRay = Species(
+  id: 'any-ray',
+  commonName: 'Any ray',
+  category: SpeciesCategory.ray,
+  isGroup: true,
+);
+
 SeenSpecies _seenOf(Species species, int sightings) => SeenSpecies(
   species: species,
   totalSightings: sightings,
@@ -43,7 +50,7 @@ Future<List<String?>> _pump(
       overrides: [
         allSpeciesProvider.overrideWith(
           (ref) async =>
-              catalogFails ? throw StateError('db') : [_manta, _mola],
+              catalogFails ? throw StateError('db') : [_manta, _mola, _anyRay],
         ),
         seenSpeciesProvider.overrideWith(
           (ref) async =>
@@ -125,6 +132,23 @@ void main() {
     final manta = tester.getTopLeft(find.text('Reef Manta Ray')).dy;
     final mola = tester.getTopLeft(find.text('Ocean Sunfish')).dy;
     expect(mola, lessThan(manta));
+  });
+
+  testWidgets('groups follow the species, badged, and can be picked '
+      '(issue #5692)', (tester) async {
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    final picked = await _pump(
+      tester,
+      seen: [_seenOf(_anyRay, 30), _seenOf(_manta, 9)],
+    );
+    expect(top('Reef Manta Ray'), lessThan(top('Any ray')));
+    expect(find.text('Group'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'ray');
+    await tester.pumpAndSettle();
+    expect(top('Reef Manta Ray'), lessThan(top('Any ray')));
+    await tester.tap(find.text('Any ray'));
+    expect(picked, ['any-ray']);
   });
 
   testWidgets('the all sites row clears the pick', (tester) async {

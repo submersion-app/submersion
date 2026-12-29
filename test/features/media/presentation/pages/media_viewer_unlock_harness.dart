@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -15,9 +17,11 @@ import 'package:submersion/features/media/domain/entities/photo_record.dart';
 import 'package:submersion/features/media/domain/services/media_source_resolver.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media/domain/value_objects/verify_result.dart';
+import 'package:submersion/features/media/presentation/editing/photo_viewer_unlink.dart';
 import 'package:submersion/features/media/presentation/pages/media_viewer_page.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/media_viewer_toolbar.dart';
+import 'package:submersion/features/media_store/data/media_deletion_coordinator.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
@@ -43,6 +47,29 @@ class _Unavailable implements MediaSourceResolver {
   Future<VerifyResult> verify(MediaItem item) async => VerifyResult.available;
 }
 
+/// Deletes the rows as the real deletion coordinator ends up doing, without
+/// its queue database, and counts the drains (issue #5126).
+class RowDeletingCoordinator implements MediaDeletionCoordinator {
+  final List<String> deleted = [];
+  int drains = 0;
+
+  @override
+  Future<void> deleteMultipleMedia(
+    List<String> ids, {
+    bool holdRemoteDelete = false,
+    bool deferDrain = false,
+  }) async {
+    deleted.addAll(ids);
+    await MediaRepository().deleteMultipleMedia(ids);
+  }
+
+  @override
+  Future<void> drainHeldDeletes() async => drains++;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 /// A dive whose profile lets a photo be placed in time.
 final harnessDive = Dive(
   id: 'd1',
@@ -57,6 +84,9 @@ final harnessDive = Dive(
 
 /// Seeds the test database with a diver, a site, dive `d1`, photos `p1` to
 /// `p3` on it and `lib` with no dive, a species and two buddies.
+///
+/// The dive's photos are taken half a minute apart: its list is sorted by
+/// that time alone, so photos sharing one would come in no certain order.
 Future<void> seedViewerData() async {
   await insertTestDiver('me');
   await insertTestSite('s1', 'Blue Hole');
@@ -69,11 +99,11 @@ Future<void> seedViewerData() async {
   await insertTestSpecies(id: 'sp_turtle', name: 'Turtle');
   await insertTestBuddy(id: 'b1', name: 'Ann', diverId: 'me');
   await insertTestBuddy(id: 'b2', name: 'Bo', diverId: 'me');
-  for (final id in ['p1', 'p2', 'p3']) {
+  for (final (id, seconds) in [('p1', 90), ('p2', 120), ('p3', 150)]) {
     await insertTestMedia(
       id: id,
       diveId: 'd1',
-      takenAt: DateTime(2024, 1, 10, 9, 2),
+      takenAt: DateTime(2024, 1, 10, 9, 0, seconds),
     );
   }
   await insertTestMedia(id: 'lib', takenAt: DateTime(2024, 1, 10, 9, 2));
@@ -95,6 +125,55 @@ Future<int> eventCount(AppDatabase db) async {
   return row.read<int>('n');
 }
 
+/// Runs [call] on the test database from the test body, and waits for it
+/// without deadlocking.
+///
+/// Use it in place of `tester.runAsync(call)` for any database call made
+/// once the app is pumped. Drift runs one call at a time, and work the test
+/// body started (a Save tap, a provider re-read a pump began) runs in the
+/// fake zone, moving only when a pump flushes it. A call awaited inside
+/// `runAsync` behind such work waits forever, because nothing pumps while
+/// `runAsync` waits (attachment_details_page_test hung after its Save).
+/// So the call starts in the real zone, and real time alternates with pumps
+/// until it is done. When nothing is ahead of it, the first wait is enough
+/// and nothing is pumped.
+Future<T> databaseCall<T>(
+  WidgetTester tester,
+  Future<T> Function() call, {
+  int maxRounds = 500,
+}) async {
+  var done = false;
+  late T value;
+  Object? error;
+  StackTrace? stack;
+  await tester.runAsync(() async {
+    unawaited(
+      call().then(
+        (result) {
+          value = result;
+          done = true;
+        },
+        onError: (Object e, StackTrace s) {
+          error = e;
+          stack = s;
+          done = true;
+        },
+      ),
+    );
+  });
+  for (var round = 0; !done; round++) {
+    if (round == maxRounds) {
+      throw StateError('A database call did not finish in $maxRounds rounds');
+    }
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 5)),
+    );
+    if (!done) await tester.pump(const Duration(milliseconds: 10));
+  }
+  if (error != null) Error.throwWithStackTrace(error!, stack!);
+  return value;
+}
+
 /// Lets real async work (database reads, provider ticks) land between
 /// frames, without settling animations that never end.
 Future<void> settleViewer(WidgetTester tester, {int rounds = 6}) async {
@@ -103,6 +182,30 @@ Future<void> settleViewer(WidgetTester tester, {int rounds = 6}) async {
       () => Future<void>.delayed(const Duration(milliseconds: 30)),
     );
     await tester.pump(const Duration(milliseconds: 50));
+  }
+}
+
+/// [settleViewer] until [condition] holds, for a change the page hears of
+/// only once a debounce has run (the media repository's is 300 ms).
+///
+/// That timer runs on the real clock or the fake one, depending on whether
+/// the page subscribed inside `runAsync` or during a pump, so each round
+/// moves both. A fixed number of rounds guesses how long that takes: ten
+/// are 300 ms of real time, the debounce exactly, and a test waiting that
+/// long failed in CI now and then (issue #6079).
+///
+/// Fails the test if [condition] is still false after [maxRounds].
+Future<void> settleViewerUntil(
+  WidgetTester tester,
+  bool Function() condition, {
+  required String reason,
+  int maxRounds = 200,
+}) async {
+  for (var round = 0; round < maxRounds && !condition(); round++) {
+    await settleViewer(tester, rounds: 1);
+  }
+  if (!condition()) {
+    fail('settleViewerUntil: not met within $maxRounds rounds ($reason)');
   }
 }
 
@@ -158,6 +261,8 @@ Future<void> pumpViewer(
   bool showGoToDive = false,
   Size size = const Size(1280, 800),
   bool browser = false,
+  ViewerUnlinkScope? unlinkScope,
+  List<Override> overrides = const [],
 }) async {
   final items = await tester.runAsync(() => storedMedia(ids));
   await pumpViewerApp(
@@ -166,9 +271,11 @@ Future<void> pumpViewer(
       mediaList: items!,
       initialMediaId: initial,
       showGoToDive: showGoToDive,
+      unlinkScope: unlinkScope,
     ),
     size: size,
     browser: browser,
+    overrides: overrides,
   );
 }
 

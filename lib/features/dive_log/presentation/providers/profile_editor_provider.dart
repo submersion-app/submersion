@@ -336,17 +336,6 @@ class ProfileEditorNotifier extends StateNotifier<ProfileEditorState> {
     state = state.copyWith(waypoints: updated);
   }
 
-  void updateWaypoint(int index, ProfileWaypoint waypoint) {
-    final current = state.waypoints;
-    if (current == null || index < 0 || index >= current.length) return;
-
-    final updated = [
-      for (int i = 0; i < current.length; i++)
-        if (i == index) waypoint else current[i],
-    ]..sort((a, b) => a.timestamp.compareTo(b.timestamp));
-    state = state.copyWith(waypoints: updated);
-  }
-
   void clearWaypoints() {
     state = state.copyWith(clearWaypoints: true);
   }

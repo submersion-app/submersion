@@ -10,6 +10,7 @@ import 'package:submersion/core/services/pdf_templates/pdf_localization.dart';
 import 'package:submersion/core/services/pdf_templates/pdf_shared_components.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
+import 'package:submersion/features/courses/presentation/course_instructor_role_display.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/signatures/data/services/signature_storage_service.dart';
 import 'package:submersion/features/signatures/domain/entities/signature.dart';
@@ -106,21 +107,33 @@ class PdfCourseExportService {
                 ),
                 child: pw.Column(
                   children: [
-                    _buildInfoRow(
-                      l10n.pdf_instructor,
-                      course.instructorDisplay,
-                    ),
-                    if (course.instructorNumber != null)
+                    // Everyone who taught it, labelled with their role
+                    // (issue #5728).
+                    if (!course.instructors.any((e) => !e.isBlank))
                       _buildInfoRow(
-                        l10n.pdf_instructorNumber,
-                        course.instructorNumber!,
+                        l10n.pdf_instructor,
+                        course.instructorDisplay,
                       ),
+                    for (final entry in course.instructors)
+                      if (!entry.isBlank) ...[
+                        _buildInfoRow(
+                          entry.role.label(l10n),
+                          entry.name ?? 'Unknown Instructor',
+                        ),
+                        if (entry.number != null)
+                          _buildInfoRow(
+                            l10n.pdf_instructorNumber,
+                            entry.number!,
+                          ),
+                      ],
                     if (course.location != null)
                       _buildInfoRow(l10n.pdf_location, course.location!),
                     pw.SizedBox(height: 10),
                     _buildInfoRow(
                       l10n.pdf_startDate,
-                      localDates.date(course.startDate),
+                      course.startDate == null
+                          ? l10n.common_placeholder_notSet
+                          : localDates.date(course.startDate!),
                     ),
                     if (course.completionDate != null)
                       _buildInfoRow(
@@ -131,6 +144,10 @@ class PdfCourseExportService {
                       l10n.pdf_status,
                       course.isCompleted
                           ? l10n.pdf_statusCompleted
+                          : course.isUndated
+                          ? l10n.trips_list_undatedSection
+                          : course.isUpcoming
+                          ? l10n.courses_status_upcoming
                           : l10n.pdf_statusInProgress,
                     ),
                   ],

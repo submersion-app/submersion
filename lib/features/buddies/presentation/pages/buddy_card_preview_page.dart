@@ -99,8 +99,9 @@ class _BuddyCardPreviewPageState extends ConsumerState<BuddyCardPreviewPage> {
           : BuddyCardImporter.certsToWrite(card, stored ?? const []),
     );
     final title = switch (match) {
+      // Names which buddy the card updates, suffix and all (#5795).
       CardRecognised(:final buddy) => l10n.buddyCard_preview_updateTitle(
-        buddy.name,
+        buddy.labelWithSuffix,
       ),
       CardPossibleMatch() => l10n.buddyCard_preview_possibleTitle(card.name),
       CardNew() => l10n.buddyCard_preview_addTitle(card.name),
@@ -271,8 +272,8 @@ class _BuddyCardPreviewPageState extends ConsumerState<BuddyCardPreviewPage> {
       if (!mounted) return;
       final l10n = context.l10n;
       final message = added
-          ? l10n.buddyCard_saved_added(buddy.name)
-          : l10n.buddyCard_saved_updated(buddy.name);
+          ? l10n.buddyCard_saved_added(buddy.labelWithSuffix)
+          : l10n.buddyCard_saved_updated(buddy.labelWithSuffix);
       // Opened over another screen (the swap screen, on the boat): go back
       // to it, so the next swap is a tap away and the swap keeps running,
       // with a way to the buddy. Opened on its own: show the buddy.

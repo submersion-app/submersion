@@ -111,7 +111,7 @@ class _AccountChooserState extends ConsumerState<AccountChooser> {
   }
 
   bool _allowed(AccountKind kind) =>
-      widget.allowedKinds?.contains(kind) ?? kind != AccountKind.adobeLightroom;
+      widget.allowedKinds?.contains(kind) ?? !kind.isMediaConnector;
 
   /// The offers while a check is still running, when this chooser could not
   /// show the kind it checks anyway (an own-server-only library chooser and
@@ -346,10 +346,7 @@ class _AccountChooserState extends ConsumerState<AccountChooser> {
               ),
               for (final o in offers)
                 ListTile(
-                  leading: Icon(switch (kindOfOffer(o)) {
-                    final kind? => accountKindIcon(kind),
-                    null => accountKindIcon(AccountKind.s3),
-                  }),
+                  leading: accountKindMark(kindOfOffer(o) ?? AccountKind.s3),
                   title: Text(_offerLabel(context, o)),
                   subtitle: switch (_offerHint(context, o)) {
                     final hint? => Text(hint),
@@ -363,10 +360,10 @@ class _AccountChooserState extends ConsumerState<AccountChooser> {
               if (_offerAllowed(o))
                 ListTile(
                   enabled: false,
-                  leading: Icon(switch (kindOfOffer(o)) {
-                    final kind? => accountKindIcon(kind),
-                    null => accountKindIcon(AccountKind.s3),
-                  }),
+                  leading: accountKindMark(
+                    kindOfOffer(o) ?? AccountKind.s3,
+                    enabled: false,
+                  ),
                   title: Text(_offerLabel(context, o)),
                   subtitle: Text(reason(l10n)),
                 ),

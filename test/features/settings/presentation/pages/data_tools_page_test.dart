@@ -45,6 +45,7 @@ void main() {
           '/settings/table-editor',
           '/settings/reparse-dives',
           '/settings/raw-dive-data',
+          '/settings/repair-database',
           '/settings/agent-access',
         ])
           GoRoute(
@@ -76,12 +77,12 @@ void main() {
     return router;
   }
 
-  testWidgets('lists the eight tools and pushes their routes', (tester) async {
+  testWidgets('lists the nine tools and pushes their routes', (tester) async {
     await pumpPage(tester);
 
     expect(find.text('Data tools'), findsOneWidget);
     // Same row widget as the Data page, so the tools look like its rows.
-    expect(find.byType(DataRowTile), findsNWidgets(8));
+    expect(find.byType(DataRowTile), findsNWidgets(9));
     for (final title in const [
       'Fix dive times',
       'Link buddy names',
@@ -91,6 +92,7 @@ void main() {
       'Re-parse dives',
       'Raw dive computer data',
       'Relink data sources',
+      'Repair database',
     ]) {
       expect(find.text(title), findsOneWidget, reason: title);
     }
@@ -108,6 +110,7 @@ void main() {
       ('Table editor', '/settings/table-editor'),
       ('Re-parse dives', '/settings/reparse-dives'),
       ('Raw dive computer data', '/settings/raw-dive-data'),
+      ('Repair database', '/settings/repair-database'),
     ]) {
       await pumpPage(tester);
       await tester.tap(find.text(title));
@@ -118,7 +121,7 @@ void main() {
 
   testWidgets('hides the agent access row off the desktop', (tester) async {
     await pumpPage(tester);
-    expect(find.byType(DataRowTile), findsNWidgets(8));
+    expect(find.byType(DataRowTile), findsNWidgets(9));
     expect(find.text('Agent access'), findsNothing);
   });
 
@@ -128,7 +131,7 @@ void main() {
     debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
     await pumpPage(tester);
-    expect(find.byType(DataRowTile), findsNWidgets(9));
+    expect(find.byType(DataRowTile), findsNWidgets(10));
     expect(find.text('Agent access'), findsOneWidget);
     await tester.tap(find.text('Agent access'));
     await tester.pumpAndSettle();
@@ -142,7 +145,7 @@ void main() {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
     await pumpPage(tester, debugMode: true);
-    expect(find.byType(DataRowTile), findsNWidgets(8));
+    expect(find.byType(DataRowTile), findsNWidgets(9));
     debugDefaultTargetPlatformOverride = null;
   });
 
@@ -157,15 +160,23 @@ void main() {
     debugDefaultTargetPlatformOverride = null;
   });
 
+  testWidgets('disables the database repair in demo mode', (tester) async {
+    await pumpPage(tester, demoActive: true);
+    final row = tester.widget<DataRowTile>(
+      find.widgetWithText(DataRowTile, 'Repair database'),
+    );
+    expect(row.enabled, isFalse);
+  });
+
   testWidgets('keeps the agent access row off a browser even in debug mode', (
     tester,
   ) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
     await pumpPage(tester, debugMode: true, browser: true);
-    // The seven tools a browser can run: no re-parse (the dive parser is
+    // The eight tools a browser can run: no re-parse (the dive parser is
     // native) and no agent access row.
-    expect(find.byType(DataRowTile), findsNWidgets(7));
+    expect(find.byType(DataRowTile), findsNWidgets(8));
     expect(find.text('Agent access'), findsNothing);
     expect(find.text('Re-parse dives'), findsNothing);
     debugDefaultTargetPlatformOverride = null;

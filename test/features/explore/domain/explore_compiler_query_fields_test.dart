@@ -168,6 +168,16 @@ void main() {
     );
   });
 
+  // "My nitrox dives" is the dive's gas class from its bottom gas, the
+  // dives Insights counts as Nitrox (issue #5510).
+  test('a gas clause names the dive gas class', () {
+    final q = compile([clause('gas', 'eq', 'nitrox')]);
+    expect(
+      q.query,
+      cond('gas', QueryOp.inList, ListValue(const [EnumValue('nitrox')])),
+    );
+  });
+
   test('a second water-type clause ANDs instead of widening the axis', () {
     final q = compile([
       clause('waterType', 'eq', 'salt'),
@@ -259,6 +269,22 @@ void main() {
     // 99.5 ft to 100.5 ft, in metres.
     expect(boundOf(q, 'depth', QueryOp.gte), closeTo(30.33, 0.01));
     expect(boundOf(q, 'depth', QueryOp.lte), closeTo(30.63, 0.01));
+  });
+
+  test('swell is a measured field, a tenth either side when exact', () {
+    // Swell is shown and typed to a tenth (#5197), so "exactly 1 m" is
+    // everything shown as 1.0 m, not 0.5 m to 1.5 m.
+    final q = compile([clause('swell', 'eq', 1)]);
+    expect(q.unplaced, isEmpty);
+    expect(boundOf(q, 'swell', QueryOp.gte), closeTo(0.95, 1e-9));
+    expect(boundOf(q, 'swell', QueryOp.lte), closeTo(1.05, 1e-9));
+    final over = compile([clause('swell', 'gt', 1)]);
+    expect(over.unplaced, isEmpty);
+    expect(boundOf(over, 'swell', QueryOp.gt), 1);
+    expect(
+      compile([clause('swell', 'gt', 40)]).unplaced.single.reason,
+      'outOfRange',
+    );
   });
 
   test('exactly a count stays exact', () {
@@ -440,6 +466,57 @@ void main() {
       expect(
         compile([clause('sacChange', 'lt', -150)]).unplaced.single.reason,
         'outOfRange',
+      );
+    });
+  });
+
+  group('altitude (#5783)', () {
+    ExploreCompilation compileIn(
+      UnitPrefs prefs,
+      List<Map<String, Object?>> clauses,
+    ) => ExploreCompiler.compile(
+      ParsedQuery.fromJson({
+        'schemaVersion': kQuerySchemaVersion,
+        'subject': 'dives',
+        'clauses': clauses,
+      }),
+      ExploreCompilerContext(
+        units: prefs,
+        names: NameIndex.empty,
+        now: DateTime(2026, 12, 19),
+      ),
+    );
+    const feetAltitude = UnitPrefs(
+      depth: DepthUnit.meters,
+      temperature: TemperatureUnit.celsius,
+      pressure: PressureUnit.bar,
+      weight: WeightUnit.kilograms,
+      volume: VolumeUnit.liters,
+      altitude: AltitudeUnit.feet,
+    );
+
+    test('"above 800 m" is a lower bound on the altitude field', () {
+      final q = compile([clause('altitude', 'gte', 800)]);
+      expect(q.unplaced, isEmpty);
+      expect(boundOf(q, 'altitude', QueryOp.gte), 800);
+    });
+
+    test('a bare number reads in the altitude unit', () {
+      final q = compileIn(feetAltitude, [clause('altitude', 'gte', 2625)]);
+      expect(boundOf(q, 'altitude', QueryOp.gte), closeTo(800.1, 0.01));
+      final metres = compileIn(feetAltitude, [
+        {...clause('altitude', 'gte', 800), 'unit': 'm'},
+      ]);
+      expect(boundOf(metres, 'altitude', QueryOp.gte), 800);
+    });
+
+    test('below sea level is a place, a temperature is not', () {
+      expect(compile([clause('altitude', 'lt', -100)]).unplaced, isEmpty);
+      expect(
+        compile([
+          {...clause('altitude', 'gt', 20), 'unit': 'c'},
+        ]).unplaced.single.reason,
+        'invalid',
       );
     });
   });

@@ -23,6 +23,7 @@ class DiveTankConfigAdapter {
     id: tank.id,
     tankRole: tank.role,
     roleSource: tank.roleSource,
+    transmitterSerial: tank.transmitterSerial,
     volumeL: tank.volume,
     workingPressureBar: tank.workingPressure,
     tankMaterial: tank.material,
@@ -101,10 +102,12 @@ class DiveTankConfigAdapter {
     required List<CylinderConfigItem> items,
     required String Function(int insertIndex) newId,
     bool overwrite = false,
+    Map<String, Set<String>> transmitterSerials = const {},
   }) {
     final plan = applier.plan(
       existing: tanks.map(_toExisting).toList(),
       items: items,
+      transmitterSerials: transmitterSerials,
     );
 
     final byId = {for (final tank in tanks) tank.id: tank};

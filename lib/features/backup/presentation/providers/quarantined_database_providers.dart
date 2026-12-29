@@ -15,8 +15,9 @@ final quarantinedDatabaseServiceProvider = Provider<QuarantinedDatabaseService>(
 /// newest first.
 ///
 /// Auto-disposed so each visit to Backups scans again: the database can move
-/// to another folder while the app runs, and a failed restore can set a new
-/// copy aside, neither of which a cached result would show.
+/// to another folder while the app runs, which a cached result would not
+/// show. The page holds the result while it is open, so a restore, which can
+/// set a new copy aside even when it fails, invalidates it (issue #6194).
 final quarantinedDatabasesProvider =
     FutureProvider.autoDispose<List<QuarantinedDatabase>>(
       (ref) => ref.watch(quarantinedDatabaseServiceProvider).find(),

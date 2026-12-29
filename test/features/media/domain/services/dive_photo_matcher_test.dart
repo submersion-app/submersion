@@ -97,6 +97,73 @@ void main() {
     expect(result.matched.containsKey('d-early'), isFalse);
   });
 
+  group('back-to-back dives (#5355)', () {
+    test('a photo late in a short dive stays with it when the next dive '
+        'starts soon after', () {
+      // 15:26 is inside A (15:08 to 15:29) and in B's pre-buffer (entry
+      // 15:37). B's entry is nearer (11 min against 18), but the photo was
+      // taken during A.
+      final a = _dive(
+        'A',
+        DateTime.utc(2026, 5, 3, 15, 8),
+        const Duration(minutes: 21),
+      );
+      final b = _dive(
+        'B',
+        DateTime.utc(2026, 5, 3, 15, 37),
+        const Duration(minutes: 23),
+      );
+      final result = matcher.match(
+        files: [_ef('/late.jpg', DateTime.utc(2026, 5, 3, 15, 26, 38))],
+        dives: [a, b],
+      );
+      expect(result.matched.keys, ['A']);
+    });
+
+    test('a photo inside the second dive goes to it, not to the first dive '
+        'whose post-buffer reaches it', () {
+      final a = _dive(
+        'A',
+        DateTime.utc(2025, 12, 24, 13, 49),
+        const Duration(minutes: 41),
+      );
+      final b = _dive(
+        'B',
+        DateTime.utc(2025, 12, 24, 15),
+        const Duration(minutes: 42),
+      );
+      final result = matcher.match(
+        files: [_ef('/during-b.jpg', DateTime.utc(2025, 12, 24, 15, 29))],
+        dives: [a, b],
+      );
+      expect(result.matched.keys, ['B']);
+    });
+
+    test('a surface-interval photo goes to the dive whose range edge is '
+        'nearest', () {
+      // A exits 14:30, B enters 15:00.
+      final a = _dive(
+        'A',
+        DateTime.utc(2025, 12, 24, 13, 49),
+        const Duration(minutes: 41),
+      );
+      final b = _dive(
+        'B',
+        DateTime.utc(2025, 12, 24, 15),
+        const Duration(minutes: 42),
+      );
+      final result = matcher.match(
+        files: [
+          _ef('/after-a.jpg', DateTime.utc(2025, 12, 24, 14, 40)),
+          _ef('/before-b.jpg', DateTime.utc(2025, 12, 24, 14, 52)),
+        ],
+        dives: [a, b],
+      );
+      expect(result.matched['A']!.map((f) => f.sourcePath), ['/after-a.jpg']);
+      expect(result.matched['B']!.map((f) => f.sourcePath), ['/before-b.jpg']);
+    });
+  });
+
   test('preBuffer is 30 minutes', () {
     expect(DivePhotoMatcher.preBuffer, const Duration(minutes: 30));
   });

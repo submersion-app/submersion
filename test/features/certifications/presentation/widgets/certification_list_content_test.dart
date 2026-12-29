@@ -58,6 +58,12 @@ class _MockCertListNotifier
     state = AsyncValue.data(certs);
   }
 
+  /// How often the list was pulled to refresh.
+  int refreshes = 0;
+
+  @override
+  Future<void> refresh() async => refreshes++;
+
   /// Ids bulk delete actually asked to remove.
   final deleted = <String>[];
 
@@ -148,6 +154,37 @@ Future<List<Override>> _buildPhoneOverrides({
 }
 
 void main() {
+  // Rows that all fit leave nothing to scroll, and the list still has to take
+  // the pull.
+  testWidgets(
+    'a few certifications that fit the screen can be pulled to refresh',
+    (tester) async {
+      final overrides = await _buildPhoneOverrides(
+        certs: [
+          _makeCert(id: 'c1', name: 'Open Water'),
+          _makeCert(id: 'c2', name: 'Rescue Diver'),
+        ],
+      );
+      await tester.pumpWidget(
+        testApp(
+          overrides: overrides,
+          child: const CertificationListContent(showAppBar: true),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final notifier =
+          ProviderScope.containerOf(
+                tester.element(find.byType(CertificationListContent)),
+              ).read(certificationListNotifierProvider.notifier)
+              as _MockCertListNotifier;
+
+      await tester.fling(find.text('Open Water'), const Offset(0, 400), 1000);
+      await tester.pumpAndSettle();
+
+      expect(notifier.refreshes, 1);
+    },
+  );
+
   // A selection made outside the list (the map, a deep link, the detail
   // pane's previous and next) brings its row into view (#3301).
   testWidgets('scrolls to a certification selected from outside the list', (
@@ -1237,10 +1274,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Each agency name appears three times: its tile's leading badge and
-      // credentials subtitle (pre-existing), plus the new group header.
-      expect(find.text('PADI'), findsNWidgets(3));
-      expect(find.text('SSI'), findsNWidgets(3));
+      // Each agency name appears twice: its tile's credentials subtitle and
+      // the group header. The tile leads with the logo, not a text badge
+      // (issue #5349).
+      expect(find.text('PADI'), findsNWidgets(2));
+      expect(find.text('SSI'), findsNWidgets(2));
       expect(find.text('Expired'), findsNothing);
     });
 

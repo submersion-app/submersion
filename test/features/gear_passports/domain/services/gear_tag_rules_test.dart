@@ -38,6 +38,25 @@ void main() {
     );
   });
 
+  // Issue #5104: a firmware update is not a service, so a tag or label
+  // written after one still names the last real service.
+  test('a firmware update is not the last service', () {
+    final firmware = ServiceRecord(
+      id: 'fw',
+      equipmentId: 'eq',
+      serviceCategory: ServiceCategory.firmwareUpdate,
+      serviceDate: DateTime(2026, 11, 1),
+      firmwareVersion: 'V95',
+      createdAt: DateTime(2026, 11, 1),
+      updatedAt: DateTime(2026, 11, 1),
+    );
+    expect(
+      lastServiceDate([_record(DateTime(2026, 3, 2)), firmware]),
+      DateTime(2026, 3, 2),
+    );
+    expect(lastServiceDate([firmware]), isNull);
+  });
+
   test('the payload carries the row and the date written', () {
     final p = gearPayloadForItem(
       item: _item(),
@@ -62,6 +81,38 @@ void main() {
       now: DateTime(2026, 10, 10),
     );
     expect(p.brand, isNull);
+  });
+
+  // Issue #5838: a rental's service is the shop's, so its tag carries none
+  // and a service recorded before it became a rental never makes it stale.
+  group('a rental', () {
+    final rental = _item().copyWith(status: EquipmentStatus.rental);
+
+    test('gets a tag with no last service date', () {
+      final payload = gearPayloadForItem(
+        item: rental,
+        passportId: _id,
+        now: DateTime(2026, 5, 1),
+        lastService: DateTime(2026, 3, 2),
+      );
+      expect(payload.lastService, isNull);
+    });
+
+    test('is not made stale by a later service record', () {
+      final tag = gearPayloadForItem(
+        item: rental,
+        passportId: _id,
+        now: DateTime(2026, 1, 1),
+      );
+      expect(
+        gearTagIsStale(
+          tag: tag,
+          item: rental,
+          lastService: DateTime(2026, 3, 2),
+        ),
+        isFalse,
+      );
+    });
   });
 
   group('staleness', () {

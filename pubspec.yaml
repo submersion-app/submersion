@@ -1,10 +1,14 @@
 name: submersion
 description: An open-source dive logging application for scuba divers.
 publish_to: 'none'
-version: 1.8.5+133
+version: 1.8.9+137
 
 environment:
+  # The language version stays at 3.10: raising this floor moves every file
+  # to 3.13 and its lints. The toolchain floor is set by the flutter line.
   sdk: ^3.10.0
+  # pdfrx 2.13.1 and its pdfium packages need Flutter 3.47 (Dart 3.13).
+  flutter: ">=3.47.0"
 
 dependencies:
   flutter:
@@ -37,6 +41,8 @@ dependencies:
   # result (issue #433). One native lib still serves both plaintext and
   # encrypted databases; the codec only engages when PRAGMA key is set.
   path_provider: ^2.1.5
+  # Redirects every app directory for an isolated dev run (SUBMERSION_DATA_DIR).
+  path_provider_platform_interface: ^2.1.3
   path: ^1.9.0
   path_parsing: ^1.1.0  # SVG path data for the diver figure artwork
   # `@immutable` for the pure-Dart query package (lib/core/query), which
@@ -55,6 +61,13 @@ dependencies:
   flutter_map_marker_cluster: ^8.2.2
   flutter_map_marker_popup: ^8.1.0
   flutter_map_tile_caching: ^10.1.1  # Offline map tile caching
+
+  # 3D lake map (#5327): a scene renderer on Flutter GPU. Pinned: the package
+  # is young and its API still moves between minor versions. Its build hook
+  # (hook/build.dart) compiles the terrain material under assets/materials/.
+  flutter_scene: 0.24.6
+  hooks: ^2.1.0
+  vector_math: ^2.4.4
   latlong2: ^0.9.1
   cached_network_image: ^3.4.1
   flutter_cache_manager: ^3.4.1
@@ -63,9 +76,14 @@ dependencies:
   # video_player has no Windows player of its own; this federated
   # implementation plays through Windows Media Foundation (#3548).
   video_player_win: ^3.3.1
+  # Nor one for Linux; this one plays through libmpv, registered on Linux
+  # only at startup (#5195). media_kit_video's Linux plugin links the
+  # system libmpv; the libs package switches that build on.
+  video_player_media_kit: ^2.0.0
+  media_kit_libs_linux: ^1.2.1
 
   # Networking
-  http: ^1.2.2
+  http: ^1.5.0
   web: ^1.1.0  # Browser APIs (navigator, OPFS) for the web build
   # In-app MCP server for agent access (Streamable HTTP on loopback).
   mcp_dart: ^2.4.3
@@ -80,8 +98,16 @@ dependencies:
 
   # Cloud Storage
   google_sign_in: ^7.2.0
+  # An isolated dev run on macOS swaps in a GoogleSignInPlatform that never
+  # touches the release app's keychain item (isolated-dev-data.md); tests
+  # also swap in a fake to exercise the mobile/macOS auth path.
+  google_sign_in_platform_interface: ^3.1.0
   googleapis: ^16.0.0
   extension_google_sign_in_as_googleapis_auth: ^3.0.0
+  # Takes the place of google_sign_in_web, which contacts Google on every page
+  # load (issue #4168).
+  submersion_google_sign_in_web:
+    path: packages/submersion_google_sign_in_web
   googleapis_auth: ^2.0.0
 
   # Platform Integration
@@ -99,6 +125,10 @@ dependencies:
     path: packages/submersion_transcoder
   permission_handler: ^13.0.1
   file_picker: ^12.0.0
+  # file_picker's Android implementation, named for AndroidPlatformFile: its
+  # safHandle is the only place a pick's content:// URI reaches Dart, which is
+  # how a picked photo is linked to the photo library (issue #5400).
+  android_file_picker: ^1.0.1
   image_picker: ^1.1.2
   share_plus: ^13.3.0
   desktop_drop: ^0.7.0
@@ -117,6 +147,9 @@ dependencies:
 
   # Storage
   shared_preferences: ^2.3.2
+  # The pop-out window's in-memory prefs (#5078): it never writes the main
+  # window's store.
+  shared_preferences_platform_interface: ^2.4.1
   # v11 removed the legacy Android ciphers (RSA_ECB_PKCS1Padding,
   # AES_CBC_PKCS7Padding). v10 rewrites existing entries to the new ciphers on
   # first access (migrateOnAlgorithmChange defaults to true, and we pass no
@@ -132,6 +165,8 @@ dependencies:
   # Costs compileSdk 37, which the module hardcodes -- see
   # android/app/build.gradle.kts.
   flutter_secure_storage: ^11.0.0
+  # An isolated dev run prefixes every key at this layer (isolated-dev-data.md).
+  flutter_secure_storage_platform_interface: ^2.0.3
 
   # PDF/Printing
   printing: ^5.14.2
@@ -171,13 +206,21 @@ dependencies:
   # Nearby sync between a diver's own devices over Bluetooth LE (issue
   # #3731): the app's first Bluetooth package of its own (dive computers go
   # through libdivecomputer's native scanner). Central on every platform,
-  # peripheral (advertising plus a GATT service) on all but Linux. Resolves
-  # to 3.1.0: 3.1.1 moved to bluez 0.9 (dbus 0.8), which geolocator_linux's
-  # dbus ^0.7.3 rules out.
+  # peripheral (advertising plus a GATT service) on all but Linux, where
+  # lib/core/services/nearby/ble/linux/ supplies that half over dbus (issue
+  # #3732). Resolves to 3.1.0: 3.1.1 moved to bluez 0.9 (dbus 0.8), which
+  # geolocator_linux's dbus ^0.7.3 rules out.
   universal_ble: ^3.1.0
+  dbus: ^0.7.13
   flutter_web_auth_2: ^5.0.3
   local_auth: ^3.0.2
-  pdfrx: ^2.4.7
+  # 2.6.0 (pdfrx_engine 0.6.0) fixed a lost wake-up in pdfium's on-demand
+  # reads on Windows that hung the PDF worker for good (issue #4785). The app
+  # also loads PDF bytes up to 64 MB in memory through the
+  # maxSizeToCacheOnMemory option of PdfDocumentRefData and
+  # PdfDocument.openData, which 2.4.7 lacked; 2.13.1 is the release that
+  # change was tested against.
+  pdfrx: ^2.13.1
   # Keeps the screen awake while a blocking sync-maintenance dialog is up: a
   # phone that locks mid-wipe suspends the work behind it (issue #1194).
   wakelock_plus: ^1.7.0
@@ -192,9 +235,17 @@ dependencies:
   nfc_manager_ndef: ^1.1.0
   ndef_record: ^1.4.2
   window_manager: ^0.5.2
+  # Pop-out windows on desktop (#5078). Vendored so the macOS runner can hand
+  # each new window's engine the app's renderer choice (#3531); see
+  # packages/desktop_multi_window/PATCHES.md.
+  desktop_multi_window:
+    path: packages/desktop_multi_window
+  # Where a pop-out window may open: the connected displays (#5078).
+  screen_retriever: ^0.2.2
   markdown: ^7.3.1  # Markdown formatting in notes (#3683)
   country_flags: ^4.1.2  # Flags beside site locations and trips (#4426)
   jovial_svg: ^1.1.31  # Draws country_flags' assets with a cache (#4426)
+  camera: ^0.12.2
 
 dev_dependencies:
   flutter_test:
@@ -204,20 +255,14 @@ dev_dependencies:
 
   cross_file: ^0.3.5
   flutter_lints: ^6.0.0
-  # Test-only: lets google_sign_in_authenticator_test swap in a fake
-  # GoogleSignInPlatform, so the mobile/macOS auth path is exercisable
-  # without a device or a real Google session.
-  google_sign_in_platform_interface: ^3.1.0
   flutter_launcher_icons: ^0.14.4
   build_runner: ^2.10.4
   drift_dev: ^2.35.2
-  json_serializable: ^6.11.2
   # 4.0.8 is the generator that matches riverpod_annotation 4.0.6, and the
   # reason the analyzer floor below is ^13.
   riverpod_generator: ^4.0.8
   mockito: ^5.6.1
   plugin_platform_interface: ^2.1.8
-  path_provider_platform_interface: ^2.1.3  # mock docs dir in db service tests
   permission_handler_platform_interface: ^4.4.0  # mock BLE scan permission grants
   file_picker_platform_interface: ^3.0.1  # fake picker in file/import tests
   geocoding_platform_interface: ^5.0.0  # fake geocoder in location service tests
@@ -225,12 +270,18 @@ dev_dependencies:
   flutter_web_auth_2_platform_interface: ^5.0.0  # mock auth in redirect-capture test
   share_plus_platform_interface: ^7.2.0  # fake share sheet in media share tests
   video_player_platform_interface: ^6.7.0  # fake player in media viewer tests
+  shared_preferences_web: ^2.4.3  # real browser storage in the problem report tab test
   fake_async: ^1.3.3  # synthetic clock + Timer driving for unit tests
   # AST parsing for the provider change-tick architecture test. The ^13 floor
   # is forced by riverpod_generator 4.0.8, which riverpod 3.4.2 requires.
   analyzer: ^13.3.0
 
 dependency_overrides:
+  # flutter_scene (3D lake map) needs flat_buffers 25; flutter_map_tile_caching
+  # 10.1.1 and its objectbox 4.3.1 pin 23.5.26. The FlatBuffers wire format is
+  # stable across versions and objectbox 5 itself moved to 25.9.23, so the
+  # tile cache reads and writes the same bytes. Drop once FMTC 11 is stable.
+  flat_buffers: 25.9.23
   # fit_tool (3 years unmaintained) has stale deps; overrides are safe because:
   # - csv: fit_tool uses csv for optional CSV export, not core FIT binary parsing
   # - logger: fit_tool uses basic logging; logger 2.x is backward-compatible
@@ -241,6 +292,10 @@ dependency_overrides:
   # platform channel threading requirement.
   auto_updater_windows:
     path: packages/auto_updater_windows
+  # Vendored so Check for Updates waits out a background Sparkle session
+  # instead of being dropped (#5346); see packages/auto_updater_macos/PATCHES.md.
+  auto_updater_macos:
+    path: packages/auto_updater_macos
 
 # Selects the SQLCipher build of SQLite for `package:sqlite3`, replacing the
 # retired `sqlcipher_flutter_libs`. sqlite3 downloads prebuilt SQLCipher
@@ -264,7 +319,29 @@ flutter:
     - assets/data/tide/
     - assets/data/tide/fes/
     - assets/data/tide/fes/coastal/
+    - assets/certification_agencies/
+    - assets/signals/
+    - assets/flags/
+    - assets/connectors/
     - assets/icon/
+    - assets/licenses/
+    # Shaders and materials written by flutter_scene's build hook, one
+    # folder per graphics backend (never committed, see their .gitignore).
+    - flutter_scene_generated/
+    - path: flutter_scene_generated/metal_ios/
+      platforms:
+        - ios
+    - path: flutter_scene_generated/metal_desktop/
+      platforms:
+        - macos
+    - path: flutter_scene_generated/opengl_es_vulkan/
+      platforms:
+        - android
+        - linux
+        - windows
+    - path: flutter_scene_generated/opengl_es/
+      platforms:
+        - web
 
   shaders:
     - shaders/heatmap.frag
@@ -278,9 +355,42 @@ flutter:
         - asset: assets/fonts/materialdesignicons-webfont.ttf
     # Dive-gear glyphs that no icon font has (wetsuit, drysuit, BCD,
     # rebreather, hood, gloves, bootie, reel, DPV, regulator). Drawn in
-    # tool/equipment_glyphs.py and compiled by
-    # tool/build_equipment_icon_font.py; referenced via
+    # scripts/artwork/equipment_glyphs.py and compiled by
+    # scripts/artwork/build_equipment_icon_font.py; referenced via
     # lib/core/icons/submersion_icons.dart.
     - family: Submersion Equipment
       fonts:
         - asset: assets/fonts/submersion-equipment.ttf
+    # The logo's face (Inter Display ExtraBold, as scripts/brand draws the
+    # wordmark), for the app name beside the icon only. SIL OFL 1.1; the
+    # licence is in assets/licenses/ and on the license page.
+    - family: Inter Display
+      fonts:
+        - asset: assets/fonts/InterDisplay-ExtraBold.ttf
+          weight: 800
+
+flutter_launcher_icons:
+  image_path: "assets/icon/icon.png"
+
+  ios: true
+  remove_alpha_ios: true
+
+  android: true
+  adaptive_icon_background: "assets/icon/icon_adaptive_background.png"
+  adaptive_icon_foreground: "assets/icon/icon_adaptive_foreground.png"
+  min_sdk_android: 21
+
+  web:
+    generate: true
+    image_path: "assets/icon/icon.png"
+    background_color: "#002D50"
+    theme_color: "#006994"
+
+  windows:
+    generate: true
+    image_path: "assets/icon/icon.png"
+    icon_size: 256
+
+  macos:
+    generate: true
+    image_path: "assets/icon/icon_macos.png"

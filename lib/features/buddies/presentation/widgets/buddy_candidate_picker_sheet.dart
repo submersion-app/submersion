@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/features/buddies/presentation/widgets/buddy_name.dart';
 import 'package:submersion/core/text/fuzzy_match.dart' show foldForSearch;
 import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/features/buddies/domain/entities/legacy_buddy_conversion.dart';
@@ -41,7 +42,10 @@ class _BuddyCandidatePickerSheetState extends State<BuddyCandidatePickerSheet> {
       ..sort((a, b) => collator.compare(a.name, b.name));
     final shown = [
       for (final c in sorted)
-        if (key.isEmpty || foldForSearch(legacyNameKey(c.name)).contains(key))
+        // The suffix shown beside the name is searched too (issue #5795).
+        if (key.isEmpty ||
+            foldForSearch(legacyNameKey(c.name)).contains(key) ||
+            foldForSearch(c.nameSuffix ?? '').contains(key))
           c,
     ];
     return ConstrainedBox(
@@ -78,7 +82,11 @@ class _BuddyCandidatePickerSheetState extends State<BuddyCandidatePickerSheet> {
                   shrinkWrap: true,
                   itemCount: shown.length,
                   itemBuilder: (context, i) => ListTile(
-                    title: Text(shown[i].name),
+                    title: BuddyName(
+                      name: shown[i].name,
+                      suffix: shown[i].nameSuffix,
+                      maxLines: null,
+                    ),
                     subtitle: Text(
                       l10n.buddies_label_diveCount(shown[i].diveCount),
                     ),

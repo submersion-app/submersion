@@ -517,59 +517,85 @@ void main() {
         expect(stored!.status, EquipmentStatus.wanted);
         expect(stored.isActive, isFalse);
       });
+    });
 
-      test('mark as purchased makes it active and dates it today', () async {
-        final item = await wanted('Wishlist Wing');
+    group('gear not owned (#3326)', () {
+      Future<EquipmentItem> rental(String name, {bool isActive = false}) =>
+          repository.createEquipment(
+            createTestEquipment(
+              name: name,
+              status: EquipmentStatus.rental,
+              isActive: isActive,
+            ),
+          );
+      Future<List<String>> names(Future<List<EquipmentItem>> items) async => [
+        for (final e in await items) e.name,
+      ];
 
-        await repository.markEquipmentPurchased(
-          item.id,
-          today: DateTime(2026, 10, 5, 14, 30),
+      test(
+        'is active while kept with the diver\'s gear, never retired',
+        () async {
+          await repository.createEquipment(createTestEquipment(name: 'Owned'));
+          await repository.createEquipment(
+            createTestEquipment(name: 'Retired Reg', isActive: false),
+          );
+          await rental('Rental BCD');
+          await rental('Training Suit', isActive: true);
+
+          expect(await names(repository.getActiveEquipment()), [
+            'Owned',
+            'Training Suit',
+          ]);
+          expect(await names(repository.getRetiredEquipment()), [
+            'Retired Reg',
+          ]);
+          expect(
+            await names(
+              repository.getEquipmentByStatus(EquipmentStatus.retired),
+            ),
+            ['Retired Reg'],
+          );
+          expect(
+            await names(
+              repository.getEquipmentByStatus(EquipmentStatus.active),
+            ),
+            isNot(contains('Rental BCD')),
+          );
+        },
+      );
+
+      test('is listed under its own status alone', () async {
+        await repository.createEquipment(createTestEquipment(name: 'Owned'));
+        await rental('Rental BCD');
+        await rental('Training Suit', isActive: true);
+
+        expect(
+          await names(repository.getEquipmentByStatus(EquipmentStatus.rental)),
+          ['Rental BCD', 'Training Suit'],
         );
-
-        final stored = await repository.getEquipmentById(item.id);
-        expect(stored!.status, EquipmentStatus.active);
-        expect(stored.isActive, isTrue);
-        expect(stored.purchaseDate, DateTime(2026, 10, 5));
-        expect((await repository.getActiveEquipment()).map((e) => e.name), [
-          'Wishlist Wing',
-        ]);
       });
 
-      test('mark as purchased keeps a date entered on the wishlist', () async {
-        final item = await repository.createEquipment(
-          createTestEquipment(
-            name: 'Planned Reg',
-            status: EquipmentStatus.wanted,
-            isActive: false,
-            purchaseDate: DateTime(2026, 12, 24),
-            purchasePrice: 899,
-          ),
-        );
+      test('retire only turns its switch off', () async {
+        final item = await rental('Training Suit', isActive: true);
 
-        await repository.markEquipmentPurchased(
-          item.id,
-          today: DateTime(2026, 10, 5),
-        );
+        await repository.retireEquipment(item.id);
 
         final stored = await repository.getEquipmentById(item.id);
-        expect(stored!.purchaseDate, DateTime(2026, 12, 24));
-        expect(stored.purchasePrice, 899);
-      });
-
-      test('mark as purchased ignores gear that is not wanted', () async {
-        final item = await repository.createEquipment(
-          createTestEquipment(
-            name: 'Sold Reg',
-            status: EquipmentStatus.sold,
-            isActive: false,
-          ),
-        );
-
-        await repository.markEquipmentPurchased(item.id);
-
-        final stored = await repository.getEquipmentById(item.id);
-        expect(stored!.status, EquipmentStatus.sold);
+        expect(stored!.status, EquipmentStatus.rental);
         expect(stored.isActive, isFalse);
+        // It was never the diver's, so it has no day it left them.
+        expect(stored.ownershipEndDate, isNull);
+      });
+
+      test('reactivate turns its switch back on, never owned gear', () async {
+        final item = await rental('Rental BCD');
+
+        await repository.reactivateEquipment(item.id);
+
+        final stored = await repository.getEquipmentById(item.id);
+        expect(stored!.status, EquipmentStatus.rental);
+        expect(stored.isActive, isTrue);
+        expect(stored.purchaseDate, isNull);
       });
     });
 

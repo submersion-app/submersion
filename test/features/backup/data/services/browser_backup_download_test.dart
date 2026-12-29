@@ -20,6 +20,16 @@ void main() {
     );
   });
 
+  test('a library downloads before a repair, dives or not', () async {
+    final saved = <String>[];
+    await downloadLibraryBeforeRepair(
+      clock: () => DateTime(2026, 11, 2, 9, 5),
+      readImage: () async => Uint8List.fromList([1]),
+      save: (bytes, name) async => saved.add(name),
+    );
+    expect(saved, ['submersion-backup-before-repair-20261102-0905.db']);
+  });
+
   group('downloadLibraryBeforeRestore', () {
     late List<String> saved;
 

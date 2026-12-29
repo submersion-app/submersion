@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/gas_model.dart';
+import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/gas_use_window.dart';
 import 'package:submersion/features/dive_log/domain/services/range_gas_consumption.dart';
 
 /// A pressure series falling linearly from [from] bar at t=0 to [to] bar at
@@ -777,6 +779,65 @@ void main() {
 
     test('beside another cylinder gives no RMV', () {
       expect(of(const [hydrotank, backGas]).rmv, isNull);
+    });
+  });
+
+  group('underwater time (#5308)', () {
+    // 10 m, but at the surface from 5:00 to 8:00 and after 12:00.
+    const profile = [
+      DiveProfilePoint(timestamp: 0, depth: 10),
+      DiveProfilePoint(timestamp: 300, depth: 10),
+      DiveProfilePoint(timestamp: 301, depth: 0.2),
+      DiveProfilePoint(timestamp: 480, depth: 0.2),
+      DiveProfilePoint(timestamp: 481, depth: 10),
+      DiveProfilePoint(timestamp: 720, depth: 10),
+      DiveProfilePoint(timestamp: 721, depth: 0.2),
+      DiveProfilePoint(timestamp: 1200, depth: 0.2),
+    ];
+
+    test('surface time in the range is no breathing time', () {
+      final result = rangeGasConsumption(
+        tanks: const [backGas],
+        tankPressures: {'bg': _linear('bg', from: 200, to: 120, end: 1200)},
+        startTimestamp: 0,
+        endTimestamp: 1200,
+        profile: profile,
+        model: GasModel.ideal,
+      );
+      // 80 bar over the 542 underwater seconds (0:00-5:01, 8:00-12:01).
+      final underwater = gasUseWindowOf(
+        profile,
+        time: (p) => p.timestamp,
+        depth: (p) => p.depth,
+      )!;
+      expect(underwater.seconds, 542);
+      final ambient = DiveEnvironment.standard.pressureAtDepth(
+        underwater.avgDepth,
+      );
+      expect(result.sac, closeTo(80 / (542 / 60) / ambient, 1e-9));
+    });
+
+    test('the whole dive reads the dive SAC', () {
+      final dive = Dive(
+        id: 'd',
+        dateTime: DateTime(2026),
+        runtime: const Duration(seconds: 1200),
+        avgDepth: 6,
+        tanks: const [
+          DiveTank(id: 'bg', volume: 12, startPressure: 200, endPressure: 120),
+        ],
+        profile: profile,
+      );
+      final result = rangeGasConsumption(
+        tanks: dive.tanks,
+        tankPressures: {'bg': _linear('bg', from: 200, to: 120, end: 1200)},
+        startTimestamp: 0,
+        endTimestamp: 1200,
+        profile: profile,
+        model: GasModel.real,
+      );
+      expect(result.sac, closeTo(dive.sac!, 1e-9));
+      expect(result.rmv, closeTo(dive.rmvFor(GasModel.real)!, 1e-9));
     });
   });
 }

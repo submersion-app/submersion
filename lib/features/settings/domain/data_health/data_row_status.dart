@@ -80,6 +80,14 @@ class DataRowStatus extends Equatable {
   /// reads as not set up instead (#4561).
   bool get showsHealthMark => kind != DataRowStatusKind.photosOff;
 
+  /// Whether the row adds a second line with the last successful sync
+  /// ([when], or "not synced yet" when null). A problem sentence replaces
+  /// "Synced 3d ago", hiding how far behind the other devices are (#2064);
+  /// the offline sentence already names the time, so it needs no line.
+  bool get showsLastSync =>
+      kind == DataRowStatusKind.syncAttention &&
+      health?.reason != HealthReason.syncOffline;
+
   @override
   List<Object?> get props => [kind, when, name, count, health, offersSetUp];
 }
@@ -153,7 +161,11 @@ DataRowStatus syncRowStatus({
   bool customFolderIsDeviceOnly = false,
 }) {
   if (_syncAttentionReasons.contains(health.reason)) {
-    return DataRowStatus(DataRowStatusKind.syncAttention, health: health);
+    return DataRowStatus(
+      DataRowStatusKind.syncAttention,
+      health: health,
+      when: lastSync,
+    );
   }
   // Dropbox, OneDrive or iCloud Drive keeps the folder in step on desktop
   // and iOS; the Sync page says the same.

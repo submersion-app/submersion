@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/database/open_check/open_check_store.dart';
+import 'package:submersion/core/services/database_repair/repair_debt.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/core/constants/enums.dart'
     show TankMaterial, TankRole, WeightType;
@@ -74,6 +76,47 @@ void main() {
         db.dives,
       )..where((t) => t.id.equals('x'))).getSingle();
       expect(row.updatedAt, 123); // unchanged — no sync-visible touch
+    });
+
+    // Issue #6053: the computer filter reads the link the data repairs make
+    // from the name, and a healthy launch no longer runs those by itself.
+    test('a computer named on a dive is linked by the repairs it '
+        'leaves', () async {
+      await seed('named');
+      await db
+          .into(db.diveComputers)
+          .insert(
+            DiveComputersCompanion.insert(
+              id: 'zoop',
+              name: 'Zoop',
+              model: const Value('Zoop'),
+              createdAt: 0,
+              updatedAt: 0,
+            ),
+          );
+      await OpenCheckStore.setRepairsOwed(db, false);
+
+      await repository.bulkUpdateFields([
+        'named',
+      ], const DivesCompanion(diveComputerModel: Value('Zoop')));
+      expect((await OpenCheckStore.read(db)).repairsOwed, isTrue);
+
+      await (await RepairDebt.begin(db)).settle();
+      final row = await (db.select(
+        db.dives,
+      )..where((t) => t.id.equals('named'))).getSingle();
+      expect(row.computerId, 'zoop');
+    });
+
+    test('an edit that names no computer owes nothing', () async {
+      await seed('plain');
+      await OpenCheckStore.setRepairsOwed(db, false);
+
+      await repository.bulkUpdateFields([
+        'plain',
+      ], const DivesCompanion(rating: Value(4), diveComputerModel: Value('')));
+
+      expect((await OpenCheckStore.read(db)).repairsOwed, isFalse);
     });
   });
 

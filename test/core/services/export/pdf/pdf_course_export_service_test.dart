@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +11,7 @@ import 'package:submersion/core/services/export/pdf/pdf_course_export_service.da
 import 'package:submersion/core/services/pdf_templates/pdf_date_formatter.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
+import 'package:submersion/features/courses/domain/entities/course_instructor.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
@@ -85,6 +87,16 @@ void main() {
     startDate: DateTime(2026, 5, 27),
     completionDate: DateTime(2026, 5, 29),
     instructorName: 'Jane Instructor',
+    // As a repository read carries it (issue #5728).
+    instructors: [
+      CourseInstructor(
+        id: 'jane',
+        courseId: 'course-1',
+        name: 'Jane Instructor',
+        createdAt: DateTime(2026, 5, 27),
+        updatedAt: DateTime(2026, 5, 27),
+      ),
+    ],
     createdAt: DateTime(2026, 5, 27),
     updatedAt: DateTime(2026, 5, 29),
   );
@@ -111,9 +123,10 @@ void main() {
     List<Dive> dives, {
     UnitFormatter units = metric,
     PdfLocalization? localization,
+    Course? of,
   }) async {
     final path = await service.exportCourseTrainingLogToPdf(
-      course,
+      of ?? course,
       dives,
       dates: isoDates,
       units: units,
@@ -123,6 +136,106 @@ void main() {
     expect(String.fromCharCodes(bytes.take(4)), '%PDF');
     return pdfVisibleText(bytes);
   }
+
+  // Several people taught a course (issue #5728): one row each, labelled
+  // with their role.
+  test('every instructor prints, labelled with their role', () async {
+    CourseInstructor e(
+      String id,
+      String name,
+      CourseInstructorRole role, [
+      String? number,
+    ]) => CourseInstructor(
+      id: id,
+      courseId: course.id,
+      name: name,
+      number: number,
+      role: role,
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+    );
+    final text = await exportText(
+      [],
+      of: course.copyWith(
+        instructors: [
+          e('a', 'Anna Lee', CourseInstructorRole.instructor, '123456'),
+          e('s', 'Sam Okafor', CourseInstructorRole.assistantInstructor),
+        ],
+      ),
+    );
+    expect(text, contains('Anna Lee'));
+    expect(text, contains('123456'));
+    expect(text, contains('Sam Okafor'));
+    expect(text, contains('Assistant instructor'));
+    expect(text, isNot(contains('Jane Instructor')));
+    expect(text, isNot(contains('Unknown Instructor')));
+  });
+
+  test(
+    'a buddy linked with no name written prints Unknown Instructor',
+    () async {
+      final text = await exportText(
+        [],
+        of: course.copyWith(
+          instructors: [
+            CourseInstructor(
+              id: 'b',
+              courseId: course.id,
+              buddyId: 'buddy-1',
+              number: '42',
+              createdAt: DateTime(2026),
+              updatedAt: DateTime(2026),
+            ),
+          ],
+        ),
+      );
+      expect(text, contains('Unknown Instructor'));
+      expect(text, contains('42'));
+    },
+  );
+
+  test('a course with no instructors prints Unknown Instructor', () async {
+    final text = await exportText(
+      [],
+      of: course.copyWith(instructors: const []),
+    );
+    expect(text, contains('Unknown Instructor'));
+  });
+
+  test('the status of a course still to come is Upcoming (#5281)', () async {
+    final open = course.clearCompletionDate();
+    final before = await withClock(
+      Clock.fixed(DateTime(2026, 5, 24, 20)),
+      () => exportText([], of: open),
+    );
+    expect(before, contains('Upcoming'));
+    expect(before, isNot(contains('In Progress')));
+
+    final onTheDay = await withClock(
+      Clock.fixed(DateTime(2026, 5, 27, 8)),
+      () => exportText([], of: open),
+    );
+    expect(onTheDay, contains('In Progress'));
+  });
+
+  test(
+    'the status of a course with no dates is Not Dated Yet (#5677)',
+    () async {
+      final text = await exportText(
+        [],
+        of: course.clearCompletionDate().copyWith(startDate: null),
+      );
+      expect(text, contains('Not Dated Yet'));
+      expect(text, isNot(contains('In Progress')));
+    },
+  );
+
+  test('a completed course with no start prints Not set beside Start Date '
+      '(#5677)', () async {
+    final text = await exportText([], of: course.copyWith(startDate: null));
+    expect(text, contains('Not set'));
+    expect(text, isNot(contains('Dates not set')));
+  });
 
   test('Total Minutes sums runtime, not bottom time', () async {
     final text = await exportText([
@@ -316,7 +429,11 @@ void main() {
   test('instructor number and location print in French (#2252)', () async {
     final fr = PdfLocalization.forLanguageCode('fr');
     final path = await service.exportCourseTrainingLogToPdf(
-      course.copyWith(instructorNumber: 'PADI-123', location: 'Marseille'),
+      course.copyWith(
+        instructorNumber: 'PADI-123',
+        instructors: [course.instructors.single.copyWith(number: 'PADI-123')],
+        location: 'Marseille',
+      ),
       [
         trainingDive(
           id: 'fr2',

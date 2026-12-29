@@ -8,8 +8,9 @@ import 'package:submersion/features/backup/presentation/providers/backup_provide
 /// nothing is sent then, but old copies are still deleted with their
 /// records, as the main copy's are. A row this device cannot reach (gone
 /// from the roster, still being looked up, or of a kind with no adapter)
-/// comes with no provider, so its copy is missed rather than sent anywhere
-/// else.
+/// comes with no provider and is never sent anywhere else; the backup
+/// service asks the roster for it when it copies (issue #5675), so a row
+/// still being looked up gets its copy and a gone one is missed.
 final extraCopyDestinationsProvider = Provider<List<ExtraCopyDestination>>((
   ref,
 ) {

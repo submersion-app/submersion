@@ -159,16 +159,15 @@ void main() {
       expect(window.avgDepth, lessThan(underwater.avgDepth));
     });
 
-    test('a stretch over the whole recording is no window', () {
-      expect(
-        gasUseWindowOf<_S>(
-          _samples,
-          time: (s) => s.t,
-          depth: (s) => s.d,
-          surfaceBreathing: const SurfaceBreathing(from: 0, until: 42 * 60),
-        ),
-        isNull,
-      );
+    test('a stretch over the whole recording is the whole recording', () {
+      final window = gasUseWindowOf<_S>(
+        _samples,
+        time: (s) => s.t,
+        depth: (s) => s.d,
+        surfaceBreathing: const SurfaceBreathing(from: 0, until: 42 * 60),
+      )!;
+      expect(window.startSeconds, 0);
+      expect(window.endSeconds, 42 * 60);
     });
 
     test('never shrinks the underwater window', () {

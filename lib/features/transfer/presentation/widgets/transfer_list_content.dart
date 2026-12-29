@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
 
@@ -46,6 +47,14 @@ final transferSections = [
     color: Colors.indigo,
   ),
   TransferSection(
+    id: 'navConsoles',
+    icon: Icons.route,
+    titleBuilder: (context) => context.l10n.transfer_section_navConsolesTitle,
+    subtitleBuilder: (context) =>
+        context.l10n.transfer_section_navConsolesSubtitle,
+    color: Colors.indigo,
+  ),
+  TransferSection(
     id: 'cloud',
     icon: Icons.cloud_download,
     titleBuilder: (context) => context.l10n.transfer_section_cloudTitle,
@@ -65,14 +74,20 @@ Widget transferSectionHeader(BuildContext context, String title) {
   );
 }
 
+/// The sections that need a device's own Bluetooth or USB.
+const _deviceSections = {'computers', 'navConsoles'};
+
 /// The sections this device offers: every one natively, and no dive
-/// computers in a browser, which has no Bluetooth or USB to reach them.
+/// computers or navigation consoles in a browser, which has no Bluetooth or
+/// USB to reach them. A view-only browser only takes the logbook out.
 final transferSectionsProvider = Provider<List<TransferSection>>((ref) {
   final caps = ref.watch(deviceCapabilitiesProvider);
-  if (caps.diveComputerDownload) return transferSections;
   return [
     for (final section in transferSections)
-      if (section.id != 'computers') section,
+      if ((caps.diveComputerDownload ||
+              !_deviceSections.contains(section.id)) &&
+          (offersLogbookChanges || section.id == 'export'))
+        section,
   ];
 });
 

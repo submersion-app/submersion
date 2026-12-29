@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/features/courses/presentation/providers/course_providers.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -16,6 +17,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/ed
 import 'package:submersion/features/signatures/data/services/signature_storage_service.dart';
 import 'package:submersion/features/signatures/domain/entities/signature.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
+import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 import 'package:submersion/shared/widgets/record_editing/sitting_list.dart';
 import 'package:uuid/uuid.dart';
@@ -40,44 +42,43 @@ class DiveSignaturesSection extends ConsumerWidget {
   final Dive dive;
   final EditSession<Dive>? editing;
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final editing = this.editing;
-    final session = editing ?? RecordEditScope.maybeOf<Dive>(context)?.session;
-    // What the sitting holds: in the open card always, elsewhere once it
-    // has changed them.
-    List<T>? held<T>(SittingList<Dive, T> list) {
-      if (session == null) return null;
-      if (editing != null || list.isChanged(session)) {
-        return list.current(session);
-      }
-      return null;
-    }
+  /// What [session] holds of [list]: in the open card ([open]) always,
+  /// elsewhere once the sitting has changed it. Null reads the stored rows.
+  static List<T>? _held<T>(
+    EditSession<Dive>? session,
+    SittingList<Dive, T> list, {
+    required bool open,
+  }) {
+    if (session == null) return null;
+    if (open || list.isChanged(session)) return list.current(session);
+    return null;
+  }
 
-    final heldBuddies = held(diveBuddiesList);
-    final heldSignatures = held(diveSignaturesList);
-    final buddies = BuddySignaturesSection(
-      diveId: dive.id,
-      buddies: heldBuddies,
-      signatures: heldSignatures?.where((s) => s.isBuddySignature).toList(),
-      onCaptured: editing == null
-          ? null
-          : (bwr, strokes, size) =>
-                _captureForBuddy(editing, bwr, strokes, size),
-    );
-    if (dive.courseIds.isEmpty) return buddies;
-
-    // The buddy card draws nothing for a dive without buddies, or when
-    // either of its reads fails, so its gap must go with it or the
-    // instructor's card starts 24px down. It draws a placeholder while the
-    // buddies first load, so it counts as shown until then. A reload keeps
-    // the last answer: `value` holds it through one driven by a dependency,
-    // where `valueOrNull` reads as loading and the placeholder and its gap
-    // would flicker in and out.
+  /// Whether the buddies' signatures draw anything for dive [diveId], as
+  /// the closed card in [session] (or the locked page, without one) draws
+  /// them.
+  ///
+  /// The buddy card draws nothing for a dive without buddies, or when
+  /// either of its reads fails. It draws a placeholder while the buddies
+  /// first load, so it counts as shown until then. A reload keeps the last
+  /// answer: `value` holds it through one driven by a dependency, where
+  /// `valueOrNull` reads as loading and the placeholder would flicker in
+  /// and out. The section list asks this too, so a Signatures card that
+  /// would draw nothing takes no gap (issue #5539).
+  ///
+  /// Watches providers, so call it from a widget's `build`.
+  static bool watchBuddiesShow(
+    WidgetRef ref,
+    String diveId,
+    EditSession<Dive>? session, {
+    bool open = false,
+  }) {
+    final heldBuddies = _held(session, diveBuddiesList, open: open);
+    final heldSignatures = _held(session, diveSignaturesList, open: open);
     final hasBuddies = heldBuddies != null
         ? heldBuddies.isNotEmpty
         : ref.watch(
-            buddiesForDiveProvider(dive.id).select(
+            buddiesForDiveProvider(diveId).select(
               (async) => !async.hasError && (async.value?.isNotEmpty ?? true),
             ),
           );
@@ -85,27 +86,72 @@ class DiveSignaturesSection extends ConsumerWidget {
         heldSignatures == null &&
         ref.watch(
           buddySignaturesForDiveProvider(
-            dive.id,
+            diveId,
           ).select((async) => async.hasError),
         );
-    final buddiesShow = hasBuddies && !signaturesFailed;
-    final training = _TrainingSignatureCard(
-      dive: dive,
-      held: heldSignatures == null
-          ? null
-          : (
-              signature: heldSignatures
-                  .where((s) => s.isInstructorSignature)
-                  .firstOrNull,
-            ),
-      editing: editing,
+    return hasBuddies && !signaturesFailed;
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final editing = this.editing;
+    final session = editing ?? RecordEditScope.maybeOf<Dive>(context)?.session;
+    final open = editing != null;
+    final heldBuddies = _held(session, diveBuddiesList, open: open);
+    final heldSignatures = _held(session, diveSignaturesList, open: open);
+    final buddies = _withoutPencil(
+      editing != null,
+      BuddySignaturesSection(
+        diveId: dive.id,
+        buddies: heldBuddies,
+        signatures: heldSignatures?.where((s) => s.isBuddySignature).toList(),
+        onCaptured: editing == null
+            ? null
+            : (bwr, strokes, size) =>
+                  _captureForBuddy(editing, bwr, strokes, size),
+      ),
+    );
+    if (dive.courseIds.isEmpty) return buddies;
+
+    // When the buddy card draws nothing its gap must go with it, or the
+    // instructor's card starts a card gap down.
+    final buddiesShow = watchBuddiesShow(ref, dive.id, session, open: open);
+    // The card's pencil goes on the first title row shown: the buddies'
+    // when they show, else the training signature's.
+    final training = _withoutPencil(
+      editing != null || buddiesShow,
+      _TrainingSignatureCard(
+        dive: dive,
+        held: heldSignatures == null
+            ? null
+            : (
+                signature: heldSignatures
+                    .where((s) => s.isInstructorSignature)
+                    .firstOrNull,
+              ),
+        editing: editing,
+      ),
     );
     if (!buddiesShow) return training;
     return FillLastColumn(
-      children: [buddies, const SizedBox(height: 24), training],
+      children: [
+        buddies,
+        const SizedBox(height: CardSpacing.gap),
+        training,
+      ],
     );
   }
 }
+
+/// [child], with its title row drawn without the Signatures card's pencil
+/// when [without]: the pencil belongs on one row of the closed card, and in
+/// the open card the frame's own header has Done.
+///
+/// Both of the card's title rows are [RecordCardHeader]s, and either can
+/// be the first one shown, so each takes the pencil from the frame unless
+/// it is hidden from it here (issue #5061).
+Widget _withoutPencil(bool without, Widget child) =>
+    without ? RecordCardFrameScope(data: null, child: child) : child;
 
 /// Renders a buddy's drawn signature and holds it in [session] until Save.
 Future<void> _captureForBuddy(
@@ -166,25 +212,14 @@ class _TrainingSignatureCard extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // spaceBetween with two loose Flexible children, never a Spacer:
-            // a Spacer is tight and claims its half of the free space whether
-            // or not the chip needs it, which both strands a gap after the
-            // chip and leaves the chip itself unbounded. An unbounded chip
-            // overflowed this header by 15px on a phone-width pane as soon as
-            // the course name ran past a word or two.
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Flexible(
-                  child: Text(
-                    context.l10n.diveLog_detail_section_trainingSignature,
-                    style: Theme.of(context).textTheme.titleMedium,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                // One chip per course (#2515).
-                Flexible(child: DiveCourseChips(diveId: dive.id)),
-              ],
+            // The chip is loose, never tight: an unbounded chip overflowed
+            // this header by 15px on a phone-width pane as soon as the course
+            // name ran past a word or two. While it heads the Signatures
+            // card, the row carries the card's pencil (issue #5061).
+            RecordCardHeader(
+              title: context.l10n.diveLog_detail_section_trainingSignature,
+              // One chip per course (#2515).
+              trailing: Flexible(child: DiveCourseChips(diveId: dive.id)),
             ),
             const Divider(),
             signatureAsync.when(

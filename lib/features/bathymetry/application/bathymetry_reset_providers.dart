@@ -2,7 +2,11 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/screen_awake.dart';
 import 'package:submersion/core/utils/byte_format.dart';
 import 'package:submersion/features/bathymetry/application/bathymetry_providers.dart';
+import 'package:submersion/features/bathymetry/data/bathymetry_resolver.dart';
 import 'package:submersion/features/bathymetry/data/sources/swissbathy3d_source.dart';
+import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
+import 'package:submersion/features/lake_map/data/lake_pack_source.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
 
 /// Deletes every cached swissBATHY3D row: the tile cache AND this source's
 /// rows in the outer, quantized [BathymetryCache] together. Deleting only
@@ -15,22 +19,35 @@ final swissBathyClearProvider = Provider<Future<void> Function()>((ref) {
     final repo = ref.read(bathymetryRepositoryProvider);
     await tileCache?.clearAll();
     await repo?.clearBySource(SwissBathy3dSource.sourceId);
+    // The Swiss lakes now come from the lake pack (issue #1511) first.
+    await repo?.clearLakePackRows();
     _invalidateAfterCacheChange(ref);
   };
 });
 
 /// Deletes every cached bathymetry row NOT attributed to swissBATHY3D
-/// (EMODnet, NOAA DEM, GMRT, ETOPO, and any row with no source at all). A
-/// no-op wherever the local cache database is not initialized.
+/// (EMODnet, NOAA DEM, GMRT, ETOPO, and any row with no source at all). The
+/// lake pack's rows stay (issue #1511): they hold the Swiss lakes, which
+/// the swissBATHY3D reset clears. A no-op wherever the local cache database
+/// is not initialized.
 final bathymetryOtherSourcesClearProvider = Provider<Future<void> Function()>((
   ref,
 ) {
   return () async {
     final repo = ref.read(bathymetryRepositoryProvider);
-    await repo?.clearAllExceptSource(SwissBathy3dSource.sourceId);
+    await repo?.clearAllExceptSource(
+      SwissBathy3dSource.sourceId,
+      keepSourcePrefix: LakePackSource.gridSourcePrefix,
+    );
     _invalidateAfterCacheChange(ref);
   };
 });
+
+/// Counts the times cached bathymetry was cleared. Whatever keeps grids of
+/// its own in memory, beyond [bathymetryGridProvider], reads it and lets go
+/// of them when it has moved on: the diver cleared the cache to have the
+/// data read again.
+final bathymetryCacheGenerationProvider = StateProvider<int>((ref) => 0);
 
 /// Both providers above delete rows out from under two other providers that
 /// never learn about it on their own:
@@ -47,6 +64,7 @@ final bathymetryOtherSourcesClearProvider = Provider<Future<void> Function()>((
 /// currently-watched instance; anything not currently watched has nothing to
 /// invalidate anyway. Found missing by code review.
 void _invalidateAfterCacheChange(Ref ref) {
+  ref.read(bathymetryCacheGenerationProvider.notifier).state++;
   ref.invalidate(mapReloadEstimateProvider);
   ref.invalidate(bathymetryGridProvider);
 }
@@ -69,10 +87,33 @@ final swissBathyWarmKnownSitesProvider =
       })
     >((ref) {
       return ({required isCancelled, onLakeStart}) async {
+        // A site the lake pack serves takes its grid from the pack in the
+        // per-site loop (issue #1511): warming its swisstopo zip would only
+        // download what is not read, so only the other sites are warmed (all
+        // of them while no coverage is known). A due check for the published
+        // release is waited for first (bounded by the client's timeouts): a
+        // reload is about to read every site anyway, and coverage arriving
+        // half way through the loop would key the later sites differently
+        // from the earlier ones.
+        LakeLocator? coverage;
+        try {
+          await ref.read(lakeLocatorProvider.notifier).refresh();
+          coverage = await ref.read(lakeLocatorProvider.future);
+        } on Object {
+          coverage = null;
+        }
         final source = ref.read(swissBathy3dSourceProvider);
         await source?.warmKnownSites(
           isCancelled: isCancelled,
           onLakeStart: onLakeStart,
+          skipSite: coverage == null
+              ? null
+              : (site) =>
+                    coverage!.waterFor(
+                      site,
+                      BathymetryResolver.defaultSpanMeters / 2,
+                    ) !=
+                    null,
         );
       };
     });

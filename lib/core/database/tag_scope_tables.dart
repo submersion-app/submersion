@@ -97,6 +97,28 @@ const documentTagScopeTable = TagScopeTable(
   sweepsOrphanLinks: true,
 );
 
+/// Dive centre tags (v414, issue #5286). The links are clockless children
+/// of the centre row (#1769), like document links, and links to a tag that
+/// no longer exists are swept by the repair.
+const diveCenterTagScopeTable = TagScopeTable(
+  scopeColumn: 'applies_to_centers',
+  junctionTable: 'dive_center_tags',
+  parentColumn: 'dive_center_id',
+  syncEntity: 'diveCenterTags',
+  sweepsOrphanLinks: true,
+);
+
+/// Buddy tags (v451, issue #5814). The links are clockless children of the
+/// buddy row (#1769), like centre links, and links to a tag that no longer
+/// exists are swept by the repair.
+const buddyTagScopeTable = TagScopeTable(
+  scopeColumn: 'applies_to_buddies',
+  junctionTable: 'buddy_tags',
+  parentColumn: 'buddy_id',
+  syncEntity: 'buddyTags',
+  sweepsOrphanLinks: true,
+);
+
 /// Every scope, in display order.
 const List<TagScopeTable> tagScopeTables = [
   diveTagScopeTable,
@@ -104,4 +126,6 @@ const List<TagScopeTable> tagScopeTables = [
   equipmentTagScopeTable,
   mediaTagScopeTable,
   documentTagScopeTable,
+  diveCenterTagScopeTable,
+  buddyTagScopeTable,
 ];

@@ -13,10 +13,18 @@ import 'package:submersion/features/media/domain/entities/media_item.dart';
 Map<String, Object?> mediaDocument(MediaItem m) {
   return {
     'id': m.id,
+    // Every record the photo is on, in link order (issue #5272); the
+    // single ids below are each kind's first.
+    'owners': [
+      for (final o in m.owners.refs) {'kind': o.kind.storage, 'id': o.id},
+    ],
     'dive_id': m.diveId,
     'site_id': m.siteId,
     'equipment_id': m.equipmentId,
+    'dive_center_id': m.diveCenterId,
     'observation_id': m.observationId,
+    // The trip a photo belongs to itself, with no dive (issue #1746).
+    'trip_id': m.tripId,
     'source_type': m.sourceType.name,
     'media_type': m.mediaType.name,
     'original_filename': m.originalFilename,

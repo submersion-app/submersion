@@ -21,10 +21,11 @@ import 'csv_test_fixtures.dart';
 /// The equipment golden moved once, for equipment locations (v268): a
 /// Location column is APPENDED after Notes, for the same reason.
 ///
-/// The dives golden moved twice, each time by APPENDING after Dive Type IDs
-/// so every earlier column keeps its position: for issue #3229 (Dive
+/// The dives golden moved three times, each time by APPENDING after Dive
+/// Type IDs so every earlier column keeps its position: for issue #3229 (Dive
 /// Operator, Boat Name, Boat Captain and Surface Conditions), then for
-/// visibility ranges (v278, issue #3226: Visibility Min and Visibility Max).
+/// visibility ranges (v278, issue #3226: Visibility Min and Visibility Max),
+/// then for swell (v425, issue #5197: Swell Height, Swell Min, Swell Max).
 ///
 /// The dives, sites and equipment goldens moved once more, for Markdown
 /// notes (#3683): their notes cells (and a site's description and access

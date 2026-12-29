@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/built_ins/visible_built_ins.dart';
+import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/domain/entities/legacy_buddy_conversion.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_name.dart';
 import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/features/dive_roles/presentation/dive_role_display.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -81,7 +83,17 @@ class LegacyBuddyReviewRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(link.name, style: theme.textTheme.bodyLarge),
+                // An existing buddy reads with its suffix, so the diver sees
+                // which of two namesakes the row links (issue #5795).
+                BuddyName(
+                  name: link.name,
+                  suffix: switch (link.target) {
+                    ExistingBuddyTarget(:final nameSuffix) => nameSuffix,
+                    NewBuddyTarget() => null,
+                  },
+                  maxLines: null,
+                  style: theme.textTheme.bodyLarge,
+                ),
                 Text(
                   isExisting
                       ? l10n.buddies_linkText_statusExisting
@@ -98,7 +110,9 @@ class LegacyBuddyReviewRow extends StatelessWidget {
                     children: [
                       Flexible(
                         child: Text(
-                          l10n.buddies_linkText_suggestion(suggestion.name),
+                          l10n.buddies_linkText_suggestion(
+                            buddyLabel(suggestion.name, suggestion.nameSuffix),
+                          ),
                           style: muted,
                         ),
                       ),

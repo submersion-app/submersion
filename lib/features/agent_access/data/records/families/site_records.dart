@@ -1,3 +1,4 @@
+import 'package:submersion/features/dive_centers/domain/entities/dive_center_price.dart';
 import 'package:submersion/core/data/visibility/shared_item_policy.dart';
 import 'package:submersion/core/query/domain/query_subject.dart';
 import 'package:submersion/features/agent_access/data/documents/media_document.dart';
@@ -92,7 +93,29 @@ List<RecordEntry> siteEntries(RecordRepositories r) => [
         for (final n in await r.centerGearNotes.getForCenter(center.id))
           centerGearNoteDocument(n),
       ],
+      'prices': (center, _) async => [
+        for (final p in await r.centerPrices.getForCenter(center.id))
+          centerPriceDocument(p),
+      ],
+      'tags': (center, _) async => [
+        for (final t in await r.centerTags.getTagsFor(center.id))
+          {'id': t.id, 'name': t.name},
+      ],
     },
+  ),
+  RecordEntity<DiveCenterPrice>(
+    name: 'center_prices',
+    table: 'dive_center_prices',
+    scope: viaParent(
+      'dive_centers',
+      'dive_center_id',
+      rootScope(QuerySubject.centers),
+    ),
+    parentColumn: 'dive_center_id',
+    orderBy: 'r0.dive_center_id, r0.sort_order',
+    load: (ids, _) => loadEach(ids, r.centerPrices.getById),
+    document: centerPriceDocument,
+    summaryKeys: const ['center_id', 'kind', 'amount', 'currency'],
   ),
   RecordEntity<DiveCenterGearNote>(
     name: 'center_gear_notes',

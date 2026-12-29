@@ -122,6 +122,11 @@ void main() {
     for (final dive in stored.dives) {
       expect(dive.summaryRuntimeSeconds, greaterThan(0));
       expect(dive.summaryMaxDepth, isNotNull);
+      // The table's runtime, never less than the rounded total (#5240).
+      expect(
+        dive.summaryPrintedRuntimeMinutes,
+        greaterThanOrEqualTo((dive.summaryRuntimeSeconds! + 30) ~/ 60),
+      );
     }
   });
 

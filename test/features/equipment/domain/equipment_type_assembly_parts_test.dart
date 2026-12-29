@@ -49,7 +49,7 @@ void main() {
 
   test('the rig accessories carry a label, their own icon and .name', () {
     const added = {
-      EquipmentType.tankBand: ('Tank Band', 'tankBand'),
+      EquipmentType.tankBand: ('Cylinder Band', 'tankBand'),
       EquipmentType.weightPocket: ('Weight Pocket', 'weightPocket'),
       EquipmentType.gearPocket: ('Gear Pocket', 'gearPocket'),
     };
@@ -71,6 +71,7 @@ void main() {
     final shared = {
       ...EquipmentAttributeCatalog.universal,
       ...EquipmentAttributeCatalog.purchase,
+      ...EquipmentAttributeCatalog.ownership,
       ...EquipmentAttributeCatalog.appearance,
     }.map((d) => d.key).toSet();
     List<String> keysFor(EquipmentType t) =>

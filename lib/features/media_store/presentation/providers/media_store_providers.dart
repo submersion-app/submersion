@@ -1,8 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
-import 'package:flutter/painting.dart';
+import 'package:flutter/widgets.dart';
 
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -14,6 +13,7 @@ import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/account_providers.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/accounts/account_display_name.dart';
+import 'package:submersion/core/services/accounts/account_kind.dart';
 import 'package:submersion/core/services/local_cache_database_service.dart';
 import 'package:submersion/core/services/media_store/media_object_store.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -51,6 +51,7 @@ import 'package:submersion/features/media_store/data/thumbnail_generator.dart';
 import 'package:submersion/features/media_store/domain/media_backup_status.dart';
 import 'package:submersion/features/media_store/domain/media_transfer_summary.dart';
 import 'package:submersion/features/media_store/domain/media_upload_quality.dart';
+import 'package:submersion/features/media_store/presentation/providers/kept_copies_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
@@ -154,7 +155,8 @@ MediaCacheStore mediaCacheStoreAt(
 );
 
 /// Empties the thumbnail disk cache, and the decoded images in memory with
-/// it: the "Empty cache" button in Photos & Media settings.
+/// it: the "Empty cache" button in Photos & Media settings. Says what the
+/// clear freed and whether every file went ([MediaCacheStore.clear]).
 ///
 /// Memory too because a diver who empties the cache to be rid of a wrong
 /// thumbnail would otherwise go on seeing it until it happened to leave
@@ -163,11 +165,14 @@ MediaCacheStore mediaCacheStoreAt(
 // coverage:ignore-start
 // Reaches the process-wide cache database and image cache; each half is
 // tested where it lives (MediaCacheStore.clear, the settings notifier).
-Future<void> emptyThumbnailCache(SharedPreferences? prefs) async {
-  await (await openMediaCacheStore(prefs)).clear(MediaCacheKind.thumb);
+Future<PoolClearResult> emptyThumbnailCache(SharedPreferences? prefs) async {
+  final result = await (await openMediaCacheStore(
+    prefs,
+  )).clear(MediaCacheKind.thumb);
   PaintingBinding.instance.imageCache
     ..clear()
     ..clearLiveImages();
+  return result;
 }
 // coverage:ignore-end
 
@@ -228,6 +233,7 @@ final mediaDeletionCoordinatorProvider = Provider<MediaDeletionCoordinator>((
       await purgeMediaCaches(
         items,
         thumbnails: ref.read(localThumbnailCacheProvider),
+        galleryThumbnails: ref.read(galleryDiskThumbnailsProvider),
         memo: ref.read(mediaTileImageMemoProvider),
         store: undoable
             ? null
@@ -239,7 +245,7 @@ final mediaDeletionCoordinatorProvider = Provider<MediaDeletionCoordinator>((
       // delete can still be undone (issue #4668). An analysis of one of
       // them finishes first, so it cannot write after the purge.
       final ids = [for (final item in items) item.id];
-      if (!undoable && marineLifeIdEnabled) {
+      if (!undoable && marineLifeLabelsShown) {
         await ref.read(mediaIdentificationServiceProvider).settle(ids);
       }
       await ref
@@ -545,6 +551,7 @@ final FutureProvider<MediaStoreResolver?> mediaStoreProbeResolverProvider =
           : MediaStoreResolver(
               store: store,
               cache: await openMediaCacheStore(mediaCachePrefsOrNull(ref)),
+              kept: keptCopyStoreIfAny(ref),
             );
       ref.onDispose(resolver.dispose);
       return resolver;
@@ -602,7 +609,11 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
       }
 
       final cache = await openMediaCacheStore(mediaCachePrefsOrNull(ref));
-      final resolver = MediaStoreResolver(store: store, cache: cache);
+      final resolver = MediaStoreResolver(
+        store: store,
+        cache: cache,
+        kept: keptCopyStoreIfAny(ref),
+      );
       // Same reason as worker.dispose below: a superseded runtime must not
       // leave its resolver's budget timers armed behind the one that
       // replaced it.
@@ -638,6 +649,7 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
       final registry = ref.watch(mediaSourceResolverRegistryProvider);
       Future<bool> takesOver() async =>
           takesOverStores(attachedId, (await stores.getActive())?.id);
+      final connectedAccounts = ref.watch(connectedAccountsRepositoryProvider);
       final pipeline = MediaUploadPipeline(
         mediaRepository: mediaRepository,
         queue: MediaTransferQueueRepository(),
@@ -648,6 +660,10 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
         videoTranscoder: PlatformVideoTranscoder(),
         storeId: attachedId,
         takesOver: takesOver,
+        lightroomAccountIds: () async => {
+          for (final account in await connectedAccounts.getAll())
+            if (account.kind == AccountKind.adobeLightroom) account.id,
+        },
       );
       final deleteProcessor = MediaDeleteProcessor(
         queue: MediaTransferQueueRepository(),
@@ -826,13 +842,25 @@ final mediaStoreReuploadProvider =
       };
     });
 
+/// Asks this platform's engine whether it can transcode video; a provider so
+/// tests swap in a fake.
+final videoTranscodeProbeProvider = Provider<Future<bool> Function()>(
+  (ref) => PlatformVideoTranscoder().isAvailable,
+);
+
 /// Whether this device can transcode video right now (spec section 12).
 /// Drives the Linux settings hint; false on platforms without an engine.
 ///
 /// autoDispose so it re-checks each time Settings is re-entered: a plain
 /// FutureProvider would cache a `false` (ffmpeg not yet installed) for the
 /// container's lifetime, leaving the "install ffmpeg" hint stale after the
-/// user installs ffmpeg and comes back.
-final videoTranscodeAvailableProvider = FutureProvider.autoDispose<bool>(
-  (ref) => PlatformVideoTranscoder().isAvailable(),
-);
+/// user installs ffmpeg and comes back. On Linux it also re-checks when the
+/// app comes back to the front, so an ffmpeg installed from a terminal counts
+/// on a page that stayed open.
+final videoTranscodeAvailableProvider = FutureProvider.autoDispose<bool>((ref) {
+  if (ref.watch(isLinuxPlatformProvider)) {
+    final backInFront = AppLifecycleListener(onResume: ref.invalidateSelf);
+    ref.onDispose(backInFront.dispose);
+  }
+  return ref.watch(videoTranscodeProbeProvider)();
+});

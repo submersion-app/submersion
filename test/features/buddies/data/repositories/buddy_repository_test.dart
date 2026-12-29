@@ -334,7 +334,7 @@ void main() {
         await repository.createBuddy(
           createTestBuddy(id: 'fav', name: 'Favorite Buddy'),
         );
-        await repository.toggleFavorite('fav');
+        await repository.setFavorite('fav', true);
 
         final results = await repository.getAllBuddiesWithDiveCount();
         final fav = results.firstWhere((r) => r.buddy.id == 'fav');
@@ -357,19 +357,6 @@ void main() {
     });
 
     group('favorites (issue #638)', () {
-      test('toggleFavorite flips false to true and back', () async {
-        final buddy = await repository.createBuddy(
-          createTestBuddy(name: 'Toggle Buddy'),
-        );
-        expect(buddy.isFavorite, isFalse);
-
-        await repository.toggleFavorite(buddy.id);
-        expect((await repository.getBuddyById(buddy.id))!.isFavorite, isTrue);
-
-        await repository.toggleFavorite(buddy.id);
-        expect((await repository.getBuddyById(buddy.id))!.isFavorite, isFalse);
-      });
-
       test('setFavorite sets the flag explicitly', () async {
         final buddy = await repository.createBuddy(
           createTestBuddy(name: 'Set Favorite Buddy'),
@@ -392,15 +379,38 @@ void main() {
         },
       );
 
-      test(
-        'toggleFavorite on an unknown id leaves no pending sync record',
-        () async {
-          await repository.toggleFavorite('does-not-exist');
+      test('setFavorites writes and syncs only the buddies it changes '
+          '(issue #6081)', () async {
+        final ids = <String>[];
+        for (final name in ['Ann', 'Bo', 'Cy']) {
+          ids.add(
+            (await repository.createBuddy(createTestBuddy(name: name))).id,
+          );
+        }
+        await repository.setFavorite(ids[0], true);
+        final untouched = await repository.getBuddyById(ids[0]);
+        await db.delete(db.syncRecords).go();
 
-          final pending = await db.select(db.syncRecords).get();
-          expect(pending, isEmpty);
-        },
-      );
+        await repository.setFavorites([...ids.take(2), 'gone'], true);
+
+        Future<bool> favorite(String id) async =>
+            (await repository.getBuddyById(id))!.isFavorite;
+        expect(await favorite(ids[0]), isTrue);
+        expect(await favorite(ids[1]), isTrue);
+        expect(await favorite(ids[2]), isFalse);
+        expect(
+          (await repository.getBuddyById(ids[0]))!.updatedAt,
+          untouched!.updatedAt,
+          reason: 'already a favourite, so nothing to write',
+        );
+        final pending = await db.select(db.syncRecords).get();
+        expect(pending.map((r) => r.recordId), [ids[1]]);
+
+        await repository.setFavorites(ids, false);
+        for (final id in ids) {
+          expect(await favorite(id), isFalse);
+        }
+      });
     });
 
     group('getBuddyStats', () {

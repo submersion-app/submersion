@@ -64,6 +64,23 @@ void main() {
       );
     });
 
+    // Issue #5214: 0.5 m read as "1m" in every table cell.
+    test('a measurement under 2 m keeps its decimal', () {
+      expect(DiveField.visibility.formatValue(0.5, metric), '0.5m');
+      expect(DiveField.visibility.formatValue(1.0, metric), '1m');
+      expect(DiveField.visibility.formatValue(12.4, metric), '12m');
+    });
+
+    test('a range end under 2 m keeps its decimal', () {
+      expect(
+        DiveField.visibility.formatValue(
+          const VisibilityRange(maxM: 1.5),
+          metric,
+        ),
+        '<1.5m',
+      );
+    });
+
     test('passes the legacy label through unchanged', () {
       expect(
         DiveField.visibility.formatValue('Moderate (5-15m / 15-50ft)', metric),

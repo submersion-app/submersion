@@ -5,6 +5,8 @@ import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/presentation/editing/buddy_card_ids.dart';
 import 'package:submersion/features/buddies/presentation/editing/buddy_certifications_sitting.dart';
 import 'package:submersion/features/buddies/presentation/editing/buddy_edit_fields.dart';
+import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_favorite_button.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/buddies/presentation/editing/buddy_gear_sitting.dart';
@@ -21,6 +23,7 @@ import 'package:submersion/shared/widgets/record_editing/record_edit_bar.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 import 'package:submersion/shared/widgets/record_editing/record_sitting_refusal.dart';
 
+import '../../helpers/fake_buddy_list_notifier.dart';
 import 'buddy_detail_page_unlock_harness.dart';
 
 /// The buddy page edits in place behind the phase 3 switch (issue #4527):
@@ -53,42 +56,140 @@ void main() {
   final header = BuddyCardId.header.localizedDisplayName(l);
   final contact = l.buddies_section_contact;
 
-  testWidgets('with the switch off there is no lock and the star toggles', (
-    tester,
-  ) async {
-    await pumpBuddyPage(tester, unlockEditing: false);
+  // The lock is the one way in (issue #4527, plan 12): no Edit pencil.
+  testWidgets('the locked bar has the lock and no Edit pencil', (tester) async {
+    await pumpBuddyPage(tester);
 
-    expect(find.byIcon(Icons.lock_outline), findsNothing);
-    expect(
-      find.byTooltip(l.diveLog_detail_tooltip_addToFavorites),
-      findsOneWidget,
-    );
+    expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+    expect(find.widgetWithIcon(IconButton, Icons.edit), findsNothing);
+    expect(find.widgetWithIcon(IconButton, Icons.edit_outlined), findsNothing);
   });
 
-  testWidgets('locked, no tap writes', (tester) async {
+  testWidgets('the pane header has the lock and no Edit pencil', (
+    tester,
+  ) async {
+    await pumpBuddyPage(tester, embedded: true);
+
+    expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+    expect(find.widgetWithIcon(IconButton, Icons.edit), findsNothing);
+    expect(find.widgetWithIcon(IconButton, Icons.edit_outlined), findsNothing);
+  });
+
+  testWidgets('locked, no pencils show and the star is a button', (
+    tester,
+  ) async {
     final harness = await pumpBuddyPage(tester);
 
     expect(find.byIcon(Icons.lock_outline), findsOneWidget);
     expect(find.byType(RecordPencilIcon), findsNothing);
-    // The bar's star only shows the favourite.
+    // The favourite is set without unlocking (issue #5298): it saves at
+    // once, apart from any sitting.
     expect(
       find.byTooltip(l.diveLog_detail_tooltip_addToFavorites),
-      findsNothing,
+      findsOneWidget,
     );
-    await tester.tap(find.byIcon(Icons.star_border).first);
-    await tester.pumpAndSettle();
-
     expect(harness.save.calls, isEmpty);
     expect(find.byType(RecordEditBar), findsNothing);
   });
 
-  testWidgets('favourite and phone in one sitting save as one entry', (
+  // One star, beside the name, on a phone and in the pane (issue #6081).
+  for (final embedded in [false, true]) {
+    testWidgets('the star sits beside the name, not in the bar '
+        '(${embedded ? 'pane' : 'page'})', (tester) async {
+      await pumpBuddyPage(tester, embedded: embedded);
+
+      final star = find.byType(BuddyFavoriteButton);
+      expect(star, findsOneWidget);
+      final name = find.descendant(
+        of: find.byType(RecordCardFrame<Buddy>).first,
+        matching: find.text('Alex'),
+      );
+      expect(
+        tester.getCenter(star).dy,
+        moreOrLessEquals(tester.getCenter(name).dy, epsilon: 1),
+      );
+      expect(
+        tester.getTopLeft(star).dx,
+        greaterThanOrEqualTo(tester.getTopRight(name).dx),
+      );
+      expect(
+        tester.getCenter(find.byIcon(Icons.lock_outline)).dy,
+        lessThan(tester.getTopLeft(star).dy),
+      );
+    });
+  }
+
+  testWidgets('a long name and its star fit a phone', (tester) async {
+    await pumpBuddyPage(
+      tester,
+      size: const Size(360, 1600),
+      buddy: alex.copyWith(
+        name: 'Maximiliane Theodora von Hohenstein-Wittelsbach',
+      ),
+    );
+    await unlock(tester);
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(BuddyFavoriteButton).hitTestable(), findsOneWidget);
+    expect(
+      find.byTooltip(l.recordEdit_editCardTooltip(header)).hitTestable(),
+      findsOneWidget,
+    );
+  });
+
+  // The star is no part of the sitting: it saves at once whether the header
+  // card is closed or open, and leaves nothing to save or discard.
+  testWidgets('unlocked, the star still saves at once (issue #6081)', (
+    tester,
+  ) async {
+    final notifier = FakeBuddyListNotifier();
+    final harness = await pumpBuddyPage(
+      tester,
+      extraOverrides: [
+        buddyListNotifierProvider.overrideWith((ref) => notifier),
+      ],
+    );
+    await unlock(tester);
+    await tester.tap(find.byType(BuddyFavoriteButton));
+    await tester.pumpAndSettle();
+    expect(notifier.favoriteWrites, [('b1', true)]);
+
+    harness.stored.state = alex.copyWith(isFavorite: true);
+    await tester.pumpAndSettle();
+    await openCard(tester, header);
+    expect(find.byType(BuddyFavoriteButton), findsOneWidget);
+    expect(find.byIcon(Icons.star), findsOneWidget);
+    await tester.tap(find.byType(BuddyFavoriteButton));
+    await tester.pumpAndSettle();
+
+    expect(notifier.favoriteWrites, [('b1', true), ('b1', false)]);
+    expect(sessionOf(tester).isDirty, isFalse);
+    expect(harness.save.calls, isEmpty);
+  });
+
+  testWidgets('a star set while editing is kept by the save', (tester) async {
+    final harness = await pumpBuddyPage(tester);
+    await unlock(tester);
+    sessionOf(tester).set(buddyNameField, 'Alexander');
+    harness.stored.state = alex.copyWith(isFavorite: true);
+    await tester.pumpAndSettle();
+
+    await save(tester);
+
+    expect(harness.save.calls.single.after.name, 'Alexander');
+    expect(harness.save.calls.single.after.isFavorite, isTrue);
+  });
+
+  testWidgets('name and phone in one sitting save as one entry', (
     tester,
   ) async {
     final harness = await pumpBuddyPage(tester);
     await unlock(tester);
     await openCard(tester, header);
-    await tester.tap(find.byKey(const ValueKey('buddy-edit-favorite')));
+    await tester.enterText(
+      find.byKey(const ValueKey('buddy-edit-name')),
+      'Alexander',
+    );
     await tester.pumpAndSettle();
     await openCard(tester, contact);
     await tester.enterText(
@@ -101,7 +202,7 @@ void main() {
 
     expect(harness.save.calls, hasLength(1));
     expect(harness.save.calls.single.cards, {'header', 'contact'});
-    expect(harness.save.calls.single.after.isFavorite, isTrue);
+    expect(harness.save.calls.single.after.name, 'Alexander');
     expect(harness.save.calls.single.after.phone, '777');
     expect(find.byType(RecordEditBar), findsNothing);
   });
@@ -140,6 +241,25 @@ void main() {
     expect(harness.save.calls.single.after.excludedFromRankings, isTrue);
   });
 
+  testWidgets('an excluded buddy opens with the switch on, and turning it off '
+      'saves', (tester) async {
+    final harness = await pumpBuddyPage(
+      tester,
+      buddy: alex.copyWith(excludedFromRankings: true),
+    );
+    await unlock(tester);
+    await openCard(tester, l.buddies_section_diveStatistics);
+    final rankings = find.byKey(const ValueKey('buddy-edit-rankings'));
+    expect(tester.widget<SwitchListTile>(rankings).value, isTrue);
+
+    await tester.tap(rankings);
+    await tester.pumpAndSettle();
+    await save(tester);
+
+    expect(harness.save.calls.single.cards, {'statistics'});
+    expect(harness.save.calls.single.after.excludedFromRankings, isFalse);
+  });
+
   testWidgets('empty Contact and Notes are offered in the strip', (
     tester,
   ) async {
@@ -170,14 +290,6 @@ void main() {
 
     expect(find.text(l.buddies_action_lendGear), findsNothing);
     expect(find.text(l.buddies_action_shareDives), findsOneWidget);
-  });
-
-  testWidgets('the menu offers Lend with the switch off', (tester) async {
-    await pumpBuddyPage(tester, unlockEditing: false);
-    await tester.tap(find.byType(PopupMenuButton<String>).first);
-    await tester.pumpAndSettle();
-
-    expect(find.text(l.buddies_action_lendGear), findsOneWidget);
   });
 
   testWidgets('Cancel with changes asks first', (tester) async {

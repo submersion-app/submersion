@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:cryptography/cryptography.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/core/models/log_entry.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/crypto/keyslots.dart';
 import 'package:submersion/core/services/sync/crypto/recovery_code.dart';
@@ -27,7 +28,10 @@ class EnableBackupEncryptionResult {
 /// keyslots, so there is no cross-device unlock and no cloud state -- this is a
 /// much simpler sibling of [SyncEncryptionService].
 class BackupEncryptionService {
-  static final _log = LoggerService.forClass(BackupEncryptionService);
+  static final _log = LoggerService.forClass(
+    BackupEncryptionService,
+    category: LogCategory.backup,
+  );
 
   final BackupEncryptionKeyStore _keyStore;
   final Uuid _uuid = const Uuid();

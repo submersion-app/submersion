@@ -143,7 +143,7 @@ void main() {
     );
     await settleViewer(tester, rounds: 12);
 
-    final ops = (await tester.runAsync(labelled))!;
+    final ops = await databaseCall(tester, labelled);
     expect(ops, hasLength(1));
     expect(ops.single['label'], 'record_edit:media:color,people,species,time');
     expect(ops.single['root_table'], 'dives');
@@ -153,7 +153,8 @@ void main() {
       changeLogStoredLabel(l10n, ops.single['label']! as String),
       'Edited photo: Color, People, Species, Time in dive',
     );
-    final saved = (await tester.runAsync(
+    final saved = (await databaseCall(
+      tester,
       () => MediaRepository().getMediaById('p2'),
     ))!;
     expect(saved.manualElapsedSeconds, 120);
@@ -164,7 +165,7 @@ void main() {
     tester,
   ) async {
     await pump(tester);
-    final mark = (await tester.runAsync(() => eventCount(db)))!;
+    final mark = await databaseCall(tester, () => eventCount(db));
     await tapUnlock(tester);
     await changeEverything(tester);
 
@@ -179,7 +180,7 @@ void main() {
     await settleViewer(tester);
 
     expect(find.byType(RecordEditBar), findsNothing);
-    expect((await tester.runAsync(() => eventCount(db)))!, mark);
+    expect(await databaseCall(tester, () => eventCount(db)), mark);
   });
 
   test('reverting the entry puts back the tags, the pin, the shift, the '
@@ -285,7 +286,7 @@ void main() {
       tester,
       extra: [photoEditSaveServiceProvider.overrideWithValue(_FailingSave())],
     );
-    final mark = (await tester.runAsync(() => eventCount(db)))!;
+    final mark = await databaseCall(tester, () => eventCount(db));
     await tapUnlock(tester);
     photoController(tester).session!.set(photoPinField, 120);
     await settleViewer(tester);
@@ -304,7 +305,7 @@ void main() {
     );
     expect(photoController(tester).isDirty, isTrue);
     expect(find.text('+2:00'), findsOneWidget);
-    expect((await tester.runAsync(() => eventCount(db)))!, mark);
+    expect(await databaseCall(tester, () => eventCount(db)), mark);
   });
 
   testWidgets('in imperial units the held time\'s depth follows the diver', (

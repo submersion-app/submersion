@@ -63,15 +63,16 @@ DiveProfilePoint profilePointFromImport(
   aveloBuoyancy: asDoubleOrNull(p['aveloBuoyancy']),
   aveloGasRemaining: p['aveloGasRemaining'] as int?,
   computerRmv: asDoubleOrNull(p['computerRmv']),
+  trim: asDoubleOrNull(p['trim']),
 );
 
 /// The per-tank pressure readings in parsed profile samples, keyed by the id
-/// in [tankIds] (the dive's tanks in order) each `tankIndex` names, and
-/// moved [offsetSeconds] along the dive's timeline. Readings for a tank index
-/// the dive does not have are dropped.
+/// in [tankIds] (the dive's tanks by file cylinder) each `tankIndex` names,
+/// and moved [offsetSeconds] along the dive's timeline. Readings for a tank
+/// index the dive does not have, or whose entry is null, are dropped.
 Map<String, List<({int timestamp, double pressure})>> tankPressuresFromImport(
   List<Map<String, dynamic>> profileData,
-  List<String> tankIds, {
+  List<String?> tankIds, {
   int offsetSeconds = 0,
 }) {
   final pressuresByTank = <String, List<({int timestamp, double pressure})>>{};
@@ -83,8 +84,11 @@ Map<String, List<({int timestamp, double pressure})>> tankPressuresFromImport(
     for (final tp in allTankPressures) {
       final pressure = tp['pressure'] as double?;
       final tankIdx = tp['tankIndex'] as int? ?? 0;
-      if (pressure != null && tankIdx >= 0 && tankIdx < tankIds.length) {
-        pressuresByTank.putIfAbsent(tankIds[tankIdx], () => []).add((
+      final tankId = tankIdx >= 0 && tankIdx < tankIds.length
+          ? tankIds[tankIdx]
+          : null;
+      if (pressure != null && tankId != null) {
+        pressuresByTank.putIfAbsent(tankId, () => []).add((
           timestamp: timestamp,
           pressure: pressure,
         ));

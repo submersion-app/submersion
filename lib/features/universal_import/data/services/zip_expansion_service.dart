@@ -6,6 +6,8 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path/path.dart' as p;
 
 import 'package:submersion/core/services/sync/changeset_log/sync_temp_dir.dart';
+import 'package:submersion/core/utils/zip_listing.dart';
+import 'package:submersion/features/nav_track/data/services/parsers/seacraft_enc_bundle.dart';
 
 /// Result of expanding a file selection that may contain ZIP archives.
 class ArchiveExpansion {
@@ -93,7 +95,7 @@ class ZipExpansionService {
         filePaths.add(path); // unreadable: let downstream report the error
         continue;
       }
-      if (!isZipBytes(header)) {
+      if (!isZipBytes(header) || await isConsoleBundleFile(path)) {
         filePaths.add(path);
         continue;
       }
@@ -114,6 +116,28 @@ class ZipExpansionService {
       skippedEntryCount: skipped,
       tempDirPaths: tempDirs,
     );
+  }
+
+  /// Whether the ZIP at [path] holds a navigation console's files and nothing
+  /// else (issue #5586). That is one route, imported whole by the route
+  /// review: unpacked, its recording would lose its position and settings
+  /// files. Only the archive's directory is read; no member is inflated.
+  @visibleForTesting
+  static Future<bool> isConsoleBundleFile(String path) async {
+    InputFileStream? input;
+    try {
+      // Opened in here: the stream opens the file as it is made, and a file
+      // gone since its header was read is passed on, not thrown.
+      input = InputFileStream(path);
+      return isSeacraftEncBundleMembers([
+        for (final member in seacraftEncZipMembers(input)) member.name,
+      ]);
+    } catch (_) {
+      // Unreadable: expanding it reports why.
+      return false;
+    } finally {
+      await input?.close();
+    }
   }
 
   /// Extracts the ZIP archive at [path] to a temp directory and classifies
@@ -150,7 +174,7 @@ class ZipExpansionService {
     String archiveName,
   ) async {
     final archive = _decode(
-      () => ZipDecoder().decodeBytes(bytes, verify: false),
+      () => listZipMembers(InputMemoryStream(bytes)),
       archiveName,
     );
     return _expandArchive(archive, archiveName, bytes);
@@ -160,7 +184,9 @@ class ZipExpansionService {
   /// and closes the file afterwards, also when [use] throws.
   ///
   /// The archive's members reference byte ranges of the open file rather
-  /// than copies, so the compressed archive is never loaded whole.
+  /// than copies, so the compressed archive is never loaded whole. They are
+  /// listed from the central directory alone ([listZipMembers]), so nothing
+  /// is inflated before the size cap is checked (issue #5755).
   @visibleForTesting
   static Future<T> withArchiveFile<T>(
     String path,
@@ -168,10 +194,7 @@ class ZipExpansionService {
   ) async {
     final input = InputFileStream(path);
     try {
-      final archive = _decode(
-        () => ZipDecoder().decodeStream(input, verify: false),
-        p.basename(path),
-      );
+      final archive = _decode(() => listZipMembers(input), p.basename(path));
       return await use(archive);
     } finally {
       await input.close();

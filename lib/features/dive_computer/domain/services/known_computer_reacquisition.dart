@@ -121,7 +121,12 @@ String _normalize(String? value) => (value ?? '').trim().toLowerCase();
 /// download relabels the saved record to the model the device reports, so the
 /// saved "Donatello" is scanned again as a "Cartesio". Pinned to the
 /// DC_FAMILY_CRESSI_GOA rows of libdivecomputer's descriptor table by a test.
+///
+/// A Shearwater Perdix AI advertises plain "Perdix" (issue #5877), so a saved
+/// "Perdix AI" is scanned again as a "Perdix". Pinned by a test to the
+/// Shearwater rows no advertised name reaches and a download can relabel to.
 const Map<String, Set<String>> interchangeableBleModels = {
+  'shearwater': {'perdix', 'perdix ai'},
   'cressi': {
     'cartesio',
     'goa',

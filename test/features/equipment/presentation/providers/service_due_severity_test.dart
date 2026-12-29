@@ -98,4 +98,15 @@ void main() {
       expect(await names(ServiceDueFilter.overdue), ['Reg']);
     });
   });
+  test('the windowed choice is a query, not a severity (#1713)', () {
+    // The family serves the fixed severities; a window the diver picks has
+    // no severity to match, so asking is a programming error.
+    expect(
+      () => matchesServiceDue(
+        ServiceDueFilter.withinDays,
+        ServiceClockSeverity.overdue,
+      ),
+      throwsUnsupportedError,
+    );
+  });
 }

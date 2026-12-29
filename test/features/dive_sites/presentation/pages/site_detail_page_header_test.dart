@@ -10,11 +10,17 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_dive_statistics.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/site_detail_page.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_dives_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_detail_header.dart';
+import 'package:submersion/features/dive_sites/presentation/widgets/site_hero_band.dart';
+import 'package:submersion/features/media/domain/cover_owner.dart';
+import 'package:submersion/features/media/presentation/providers/cover_photo_providers.dart';
+import 'package:submersion/features/media/presentation/widgets/cover_band.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/mock_providers.dart';
+import '../../../media/presentation/support/media_widget_harness.dart';
 
 /// The pinned top of Site Details: the map card, then the site's name
 /// header, above the diver's configurable cards.
@@ -54,6 +60,7 @@ void main() {
     required DiveSite site,
     DiveDetailLayout layout = DiveDetailLayout.detailed,
     bool embedded = true,
+    List<Override> extra = const [],
   }) async {
     tester.view.devicePixelRatio = 1.0;
     tester.view.physicalSize = const Size(600, 1600);
@@ -88,10 +95,11 @@ void main() {
         overrides: [
           ...overrides,
           siteProvider(site.id).overrideWith((_) async => site),
-          siteDiveCountProvider(site.id).overrideWith((_) async => 4),
+          siteLogbookDiveCountProvider(site.id).overrideWith((_) async => 4),
           siteDiveStatisticsProvider(site.id).overrideWith((_) async => stats),
           tagsForSiteProvider(site.id).overrideWith((_) async => const []),
           siteTypesForSiteProvider(site.id).overrideWith((_) async => const []),
+          ...extra,
         ].cast<Override>(),
         child: MaterialApp.router(
           routerConfig: router,
@@ -175,5 +183,62 @@ void main() {
     // The Map card is gone from the section list, so no fold header carries
     // its name and the map itself is never collapsed.
     expect(find.text('Map'), findsNothing);
+  });
+  group('a site with a cover photo (issue #5906)', () {
+    List<Override> coverOverrides() => [
+      mediaResolverOverride(),
+      coverMediaProvider((
+        owner: CoverOwner.site,
+        ownerId: 'site-1',
+        mediaId: 'm1',
+      )).overrideWith((ref) async => testMediaItem(id: 'm1', siteId: 'site-1')),
+    ];
+
+    testWidgets('opens on the photo and the map joined in one band, above '
+        'the header', (tester) async {
+      await pumpPage(
+        tester,
+        site: located.copyWith(coverMediaId: 'm1'),
+        extra: coverOverrides(),
+      );
+
+      final hero = find.byType(SiteHeroBand);
+      expect(hero, findsOneWidget);
+      expect(
+        find.descendant(of: hero, matching: find.byType(FlutterMap)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: hero, matching: find.byType(CoverBand)),
+        findsOneWidget,
+      );
+      // The map card is not drawn a second time, nor the band in the header.
+      expect(find.byType(FlutterMap), findsOneWidget);
+      expect(find.byType(CoverBand), findsOneWidget);
+      expect(find.text('Blue Hole'), findsWidgets);
+      expect(
+        find.descendant(
+          of: find.byType(SiteDetailHeader),
+          matching: find.text('Blue Hole'),
+        ),
+        findsNothing,
+      );
+      expect(
+        topOf(tester, hero),
+        lessThan(topOf(tester, find.byType(SiteDetailHeader))),
+      );
+    });
+
+    testWidgets('without coordinates opens on the photo alone', (tester) async {
+      await pumpPage(
+        tester,
+        site: dry.copyWith(coverMediaId: 'm1'),
+        extra: coverOverrides(),
+      );
+
+      expect(find.byType(SiteHeroBand), findsOneWidget);
+      expect(find.byType(FlutterMap), findsNothing);
+      expect(find.byType(CoverBand), findsOneWidget);
+    });
   });
 }

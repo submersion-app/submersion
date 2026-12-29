@@ -46,7 +46,7 @@ class TerrainImageryService {
 
     final z = imageryZoomFor(
       lonSpanDeg: east - west,
-      maxZoom: MapTileConfig.maxZoom(style),
+      maxZoom: MapTileConfig.nativeMaxZoom(style),
     );
     final xMin = slippyTileOf(north, west, z).x;
     final xMax = slippyTileOf(north, east, z).x;

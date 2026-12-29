@@ -1,5 +1,12 @@
+import 'dart:io';
+
+import 'package:path/path.dart' as p;
+import 'package:uuid/uuid.dart';
+
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/equipment/data/services/inventory_photo_fetch.dart';
+import 'package:submersion/features/equipment/data/services/inventory_photo_loader.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/entities/service_record.dart';
 import 'package:submersion/features/equipment/domain/reports/inventory_report.dart';
@@ -8,9 +15,46 @@ import 'package:submersion/features/equipment/domain/reports/service_report.dart
 import 'package:submersion/features/equipment/presentation/providers/equipment_component_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_location_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
+import 'package:submersion/features/equipment/presentation/providers/gear_photo_providers.dart';
+import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
+import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
+import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
+import 'package:submersion/features/media_store/presentation/providers/media_sweep_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_gear_ids_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
+
+/// Reads the photos an inventory export prints (issues #2024, #2148). A
+/// provider so tests can stand it in: a real file read never completes in a
+/// widget test's fake zone.
+final inventoryPhotoLoaderProvider = Provider<InventoryPhotoLoader>((ref) {
+  final photos = ref.watch(gearPhotoRepositoryProvider);
+  final network = ref.watch(networkUrlResolverProvider);
+  // Taken now, not read from [ref] at download time: a rebuild mid-export
+  // disposes this ref, and the loader already handed out must keep working.
+  // A store that fails to start is no store, and so is one still starting
+  // after the app's usual wait: a build that keeps failing is retried and
+  // never answers, which would hold the export forever.
+  final runtime = ref
+      .watch(mediaStoreRuntimeProvider.future)
+      .timeout(ref.watch(mediaStoreRuntimeWaitProvider))
+      .then<MediaStoreRuntime?>((r) => r, onError: (Object _) => null);
+  return InventoryPhotoLoader(
+    identificationPhotos: photos.identificationPhotos,
+    coverFor: photos.coverFor,
+    registry: ref.watch(mediaSourceResolverRegistryProvider),
+    // The original, not the store's thumb: 512 px cannot show a serial label.
+    remote: (item) async =>
+        (await runtime)?.resolver.tryResolveRemote(item, thumbnail: false),
+    fetch: (url) => fetchInventoryPhoto(network, url),
+    stagingFile: () async => File(
+      p.join(
+        Directory.systemTemp.path,
+        'inventory_photo_${const Uuid().v4()}.jpg',
+      ),
+    ),
+  );
+});
 
 /// The inventory for [options]. Read once per export and released.
 final inventoryReportProvider = FutureProvider.autoDispose

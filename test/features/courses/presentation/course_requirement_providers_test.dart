@@ -1,11 +1,14 @@
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/courses/data/repositories/course_requirement_repository.dart';
 import 'package:submersion/features/courses/domain/entities/course_requirement.dart';
 import 'package:submersion/features/courses/presentation/providers/course_requirement_providers.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 import '../../../helpers/test_database.dart';
 
@@ -118,5 +121,72 @@ void main() {
       courseProgressProvider('course-1').future,
     );
     expect(refreshed.requirements.single.linkedDives.single.diveNumber, 20);
+  });
+
+  test('equipment-link changes refresh the CCR count', () async {
+    await _seed();
+    final db = DatabaseService.instance.database;
+    await db.customStatement(
+      "INSERT INTO equipment (id, name, type, created_at, updated_at) "
+      "VALUES ('rebreather-1', 'Unit A', 'rebreather', 1000, 1000)",
+    );
+    await db.customStatement(
+      "INSERT INTO dives (id, diver_id, dive_date_time, dive_mode, runtime, "
+      "created_at, updated_at) "
+      "VALUES ('dive-1', 'diver-1', 1000, 'ccr', 7200, 1000, 1000)",
+    );
+    await CourseRequirementRepository().createRequirement(
+      courseId: 'course-1',
+      name: 'CCR time on Unit A',
+      kind: RequirementKind.ccrHours,
+      equipmentId: 'rebreather-1',
+    );
+
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    final provider = courseProgressProvider('course-1');
+    final subscription = container.listen(provider, (_, _) {});
+    addTearDown(subscription.close);
+
+    final before = await container.read(provider.future);
+    expect(before.requirements.single.derivedAmount, 0);
+
+    await db
+        .into(db.diveEquipment)
+        .insert(
+          DiveEquipmentCompanion.insert(
+            diveId: 'dive-1',
+            equipmentId: 'rebreather-1',
+          ),
+        );
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+
+    final after = await container.read(provider.future);
+    expect(after.requirements.single.derivedAmount, 120);
+    expect(after.isComplete, isTrue);
+  });
+
+  test('activeCoursesProgressProvider lists courses not dated yet last '
+      '(#5677)', () async {
+    SharedPreferences.setMockInitialValues({currentDiverIdKey: 'diver-1'});
+    final prefs = await SharedPreferences.getInstance();
+    await _seed();
+    await DatabaseService.instance.database.customStatement(
+      "INSERT INTO courses (id, diver_id, name, agency, "
+      "created_at, updated_at) "
+      "VALUES ('planned', 'diver-1', 'Rescue', 'padi', 1000, 1000)",
+    );
+    final container = ProviderContainer(
+      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+    );
+    addTearDown(container.dispose);
+    final subscription = container.listen(
+      activeCoursesProgressProvider,
+      (_, _) {},
+    );
+    addTearDown(subscription.close);
+
+    final active = await container.read(activeCoursesProgressProvider.future);
+    expect(active.map((c) => c.course.id), ['course-1', 'planned']);
   });
 }

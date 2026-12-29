@@ -1,6 +1,8 @@
 import 'package:submersion/core/constants/dive_field.dart';
 import 'package:submersion/features/certifications/domain/constants/certification_field.dart';
 import 'package:submersion/features/courses/domain/constants/course_field.dart';
+import 'package:submersion/features/courses/domain/entities/course_instructor.dart';
+import 'package:submersion/features/courses/presentation/course_instructor_role_display.dart';
 import 'package:submersion/features/settings/presentation/conflicts/conflict_enum_labels.dart';
 import 'package:submersion/features/settings/presentation/conflicts/conflict_field.dart';
 
@@ -38,6 +40,22 @@ final Map<String, ConflictField> peoplePlanningFields = {
     (l) => l.divePlanner_label_airBreaks,
     FieldKind.boolean,
   ),
+  // A plan's profile notes (issue #3533): a JSON list, compared as a whole.
+  'annotationsJson': ConflictField(
+    (l) => l.settings_conflict_field_annotationsJson,
+    FieldKind.opaque,
+  ),
+  // A buddy's name suffix (issue #5795).
+  'nameSuffix': ConflictField(
+    (l) => l.settings_conflict_field_nameSuffix,
+    FieldKind.shortText,
+  ),
+  // A plan's overhead (cave) settings (issue #5534): a JSON object, compared
+  // as a whole.
+  'overheadJson': ConflictField(
+    (l) => l.settings_conflict_field_overheadJson,
+    FieldKind.opaque,
+  ),
   'allergies': ConflictField(
     (l) => l.settings_conflict_field_allergies,
     FieldKind.longText,
@@ -68,6 +86,10 @@ final Map<String, ConflictField> peoplePlanningFields = {
   ),
   'buddyCardShare': ConflictField(
     (l) => l.settings_conflict_field_buddyCardShare,
+    FieldKind.opaque,
+  ),
+  'emergencyTagShare': ConflictField(
+    (l) => l.settings_conflict_field_emergencyTagShare,
     FieldKind.opaque,
   ),
   'builtinKey': ConflictField(
@@ -108,6 +130,10 @@ final Map<String, ConflictField> peoplePlanningFields = {
     (l) => CourseField.completionDate.localizedDisplayName(l),
     FieldKind.date,
   ),
+  'credentialCardNumbers': ConflictField(
+    (l) => l.settings_conflict_field_credentialCardNumbers,
+    FieldKind.opaque,
+  ),
   'currentSetsTowardDeg': ConflictField(
     (l) => l.settings_conflict_field_currentSetsTowardDeg,
     FieldKind.number,
@@ -142,6 +168,11 @@ final Map<String, ConflictField> peoplePlanningFields = {
   'deviationTimeMinutes': ConflictField(
     (l) => l.settings_conflict_field_deviationTimeMinutes,
     FieldKind.durationMinutes,
+  ),
+  // A plan's diluent cylinder that is also the bailout (issue #5499).
+  'diluentAlsoBailout': ConflictField(
+    (l) => l.settings_conflict_field_diluentAlsoBailout,
+    FieldKind.boolean,
   ),
   'distanceM': ConflictField(
     (l) => l.settings_conflict_field_distanceM,
@@ -295,6 +326,11 @@ final Map<String, ConflictField> peoplePlanningFields = {
     (l) => l.settings_conflict_field_intermediateAscentRate,
     FieldKind.ascentRate,
   ),
+  // A certification kept as a record (issue #5601).
+  'isArchived': ConflictField(
+    (l) => l.settings_conflict_field_isArchived,
+    FieldKind.boolean,
+  ),
   // A custom certification level's group (issue #690): a ranked
   // progression rung rather than a specialty.
   'isProgression': ConflictField(
@@ -422,6 +458,14 @@ final Map<String, ConflictField> peoplePlanningFields = {
     (l) => l.settings_conflict_field_rate,
     FieldKind.ascentRate,
   ),
+  'recheckFailedAt': ConflictField(
+    (l) => l.settings_conflict_field_recheckFailedAt,
+    FieldKind.dateTime,
+  ),
+  'reconfirmedAt': ConflictField(
+    (l) => l.settings_conflict_field_reconfirmedAt,
+    FieldKind.dateTime,
+  ),
   'reservePressure': ConflictField(
     (l) => l.settings_conflict_field_reservePressure,
     FieldKind.pressure,
@@ -474,6 +518,15 @@ final Map<String, ConflictField> peoplePlanningFields = {
   'setpointSwitchDepth': ConflictField(
     (l) => l.settings_conflict_field_setpointSwitchDepth,
     FieldKind.depth,
+  ),
+  'setpointSwitchOff': ConflictField(
+    (l) => l.settings_conflict_field_setpointSwitchOff,
+    FieldKind.boolean,
+  ),
+  // A JSON list of depth and setpoint pairs (issue #5923).
+  'ascentSetpointStages': ConflictField(
+    (l) => l.settings_conflict_field_ascentSetpointStages,
+    FieldKind.opaque,
   ),
   // scrInjectionRate shares the logged dive's entry (dive_log_fields.dart):
   // same column name, same volume-rate kind.
@@ -559,6 +612,10 @@ final Map<String, ConflictField> peoplePlanningFields = {
     (l) => l.settings_conflict_field_summaryMaxDepth,
     FieldKind.depth,
   ),
+  'summaryPrintedRuntimeMinutes': ConflictField(
+    (l) => l.settings_conflict_field_summaryPrintedRuntimeMinutes,
+    FieldKind.durationMinutes,
+  ),
   'summaryRuntimeSeconds': ConflictField(
     (l) => l.settings_conflict_field_summaryRuntimeSeconds,
     FieldKind.durationSeconds,
@@ -628,6 +685,16 @@ final Map<String, ConflictField> peoplePlanningFields = {
 
 /// Columns whose meaning depends on the entity, keyed `entity.column`.
 final Map<String, ConflictField> peoplePlanningOverrides = {
+  // A course instructor's number and role (issue #5728).
+  'courseInstructors.number': ConflictField(
+    (l) => CourseField.instructorNumber.localizedDisplayName(l),
+    FieldKind.shortText,
+  ),
+  'courseInstructors.role': ConflictField(
+    (l) => l.courses_field_instructorRole,
+    FieldKind.enumValue,
+    enumLabel: enumLabeler(CourseInstructorRole.values, (l, v) => v.label(l)),
+  ),
   'courseRequirements.kind': ConflictField(
     (l) => l.settings_conflict_field_courseRequirements_kind,
     FieldKind.enumValue,

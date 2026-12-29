@@ -32,6 +32,10 @@ ImportRepositories universalImportRepositories(ProviderContainer container) {
     // Site types and site tags (issue #1765); without them an import
     // restores sites but not their classification.
     siteTypeRepository: container.read(siteTypeRepositoryProvider),
+    // The site type to dive type mapping (issue #2026).
+    siteTypeDiveTypeRepository: container.read(
+      siteTypeDiveTypeRepositoryProvider,
+    ),
     siteClassificationRepository: container.read(
       siteClassificationRepositoryProvider,
     ),

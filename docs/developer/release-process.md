@@ -72,9 +72,11 @@ commit on `main`), tags `main` and publishes the stable GitHub release with
 the copied artifacts and an `appcast.xml` entry built from the Sparkle
 signature stored at beta-build time, promotes the identical AAB from the
 Play testing track to production, submits the existing TestFlight builds
-for App Review, and opens the version-bump PR (auto-merges on green CI).
+for App Review, opens the version-bump PR (auto-merges on green CI),
+deploys the web app, and publishes its
+[container image](web-site-setup.md#the-container-image).
 
-The five jobs are independent: a partial failure opens a tracking issue
+The jobs are independent: a partial failure opens a tracking issue
 (`notify-failures`) and only the failed leg needs re-running.
 
 ### After promoting
@@ -221,7 +223,7 @@ re-entrant.
 Each platform pins fastlane in a committed `Gemfile.lock` (`ios/`, `macos/`,
 `android/`), and the workflows install exactly that, on Ruby 3.4. Dependabot's
 monthly bundler update covers all three directories, and
-`scripts/check_dependabot_gemfiles.py` fails CI if a Gemfile it cannot parse
+`scripts/checks/check_dependabot_gemfiles.py` fails CI if a Gemfile it cannot parse
 or one outside those directories appears.
 
 `ios/Gemfile` and `macos/Gemfile` also set a floor of activesupport 7.2.3.1,
@@ -237,7 +239,7 @@ upload lanes use (macos-15 for iOS and macOS, ubuntu-latest for Android), and
 loads its Fastfile with `fastlane lanes`. That catches a lockfile that will not
 install and a Fastfile the locked fastlane cannot parse. It does not run a
 lane, so an option the new fastlane rejects at run time still first surfaces in
-a beta. `scripts/check_ruby_versions.py` fails CI when the workflows' setup-ruby
+a beta. `scripts/checks/check_ruby_versions.py` fails CI when the workflows' setup-ruby
 steps disagree on the Ruby version, so the check and the lanes cannot drift
 apart.
 
@@ -279,6 +281,8 @@ a build number above the current commit count. Expected to be rare.
   `RELEASE_BOT_TOKEN`): `docs/developer/release-secrets-setup.md`
 - Google Play production access and the Data safety declaration to
   reaffirm on each update: `docs/developer/play-production-access.md`
+- App Privacy answers for App Store Connect:
+  `docs/developer/app-store-privacy.md`
 - Workflows: `.github/workflows/{build-all,beta,promote,release}.yml`
 - Scripts: `scripts/release/` (`promote.sh`, `bump_version.sh`,
   `contributors.sh`; the old `release.sh` orchestrator belongs to the legacy

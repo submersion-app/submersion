@@ -5,8 +5,10 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/settings/presentation/info/settings_info.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_button.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_units.dart';
+import 'package:submersion/shared/widgets/view_only_lock.dart';
 
 /// The decompression settings' "Ascent rate" section: header, explanation
 /// and [AscentRateThresholdsTile].
@@ -46,7 +48,7 @@ class AscentRateSection extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        const Card(child: AscentRateThresholdsTile()),
+        const ViewOnlyLock(child: Card(child: AscentRateThresholdsTile())),
       ],
     );
   }
@@ -187,7 +189,12 @@ class _AscentRateThresholdsDialogState
               max: _warningMax,
               divisions: (_warningMax - _warningMin).round(),
               label: widget.formatRate(_warning),
-              onChanged: _setWarning,
+              onChanged: AppHaptics.of(context).slider(
+                _setWarning,
+                min: _warningMin,
+                max: _warningMax,
+                stepped: true,
+              ),
             ),
             value: _warning,
           ),
@@ -200,7 +207,12 @@ class _AscentRateThresholdsDialogState
               max: _criticalMax,
               divisions: (_criticalMax - _criticalMin).round(),
               label: widget.formatRate(_critical),
-              onChanged: _setCritical,
+              onChanged: AppHaptics.of(context).slider(
+                _setCritical,
+                min: _criticalMin,
+                max: _criticalMax,
+                stepped: true,
+              ),
             ),
             value: _critical,
           ),

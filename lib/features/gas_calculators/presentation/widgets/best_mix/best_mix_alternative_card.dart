@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/deco/gas_density.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -49,7 +50,7 @@ class BestMixAlternativeCard extends ConsumerWidget {
                 ),
                 const Spacer(),
                 Text(
-                  alternative.mix.name,
+                  alternative.mix.localizedName(l10n),
                   style: textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: colorScheme.primary,

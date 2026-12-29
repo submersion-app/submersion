@@ -13,6 +13,7 @@ import 'package:submersion/features/dive_sites/domain/catalogue_gaps/catalogue_g
 import 'package:submersion/features/dive_sites/domain/catalogue_gaps/catalogue_name_key.dart';
 import 'package:submersion/features/dive_sites/domain/catalogue_gaps/catalogue_pair.dart';
 import 'package:submersion/features/dive_sites/domain/catalogue_gaps/catalogue_pairing.dart';
+import 'package:submersion/features/dive_sites/domain/catalogue_gaps/catalogue_updates.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/repositories/site_catalogue.dart';
@@ -20,14 +21,40 @@ import 'package:submersion/features/dive_sites/domain/services/catalogue_site_vi
 
 /// One pair the diver chose to apply, with the fields they kept ticked.
 class CatalogueApplyRequest {
-  const CatalogueApplyRequest(this.pair, this.fields);
+  const CatalogueApplyRequest(
+    this.pair,
+    this.fields, {
+    this.updates = const {},
+    this.settleUnticked = false,
+  });
 
   final CataloguePair pair;
 
   /// The offered fields to fill. The pair's other fields were turned down
   /// and are remembered as such.
   final Set<CatalogueGapField> fields;
+
+  /// The pair's updates to take (issue #5218).
+  final Set<CatalogueGapField> updates;
+
+  /// Whether the pair's other updates are the diver's to keep: true from
+  /// the comparison, where they saw each one; false from the list's own
+  /// Apply, where an update left unticked stays offered.
+  final bool settleUnticked;
 }
+
+/// The request a comparison's Apply makes of [pair] with [fields] ticked:
+/// the gaps and the updates among them, and every other update kept as the
+/// diver's own, since they saw each one (issue #5218).
+CatalogueApplyRequest catalogueComparisonRequest(
+  CataloguePair pair,
+  Set<CatalogueGapField> fields,
+) => CatalogueApplyRequest(
+  pair,
+  fields.intersection(pair.fields),
+  updates: fields.intersection(pair.updates.keys.toSet()),
+  settleUnticked: true,
+);
 
 /// What applying a list of pairs came to.
 class CatalogueApplyResult {
@@ -184,6 +211,10 @@ class CatalogueGapService {
         for (final entry in typeIds.entries)
           if (entry.value.isNotEmpty) entry.key,
       },
+      siteTypeIds: {
+        for (final entry in typeIds.entries) entry.key: entry.value.toSet(),
+      },
+      catalogueDate: await _catalogue.generatedAt(),
       claimed: linkedCatalogueIds(all),
       candidates: PairingCandidates(
         linkedRecords: linked,
@@ -207,6 +238,7 @@ class CatalogueGapService {
     required String? diverId,
   }) async {
     if (requests.isEmpty) return const CatalogueApplyResult();
+    final catalogueDate = await _catalogue.generatedAt();
     var linked = 0;
     var filled = 0;
     var notApplied = 0;
@@ -226,12 +258,23 @@ class CatalogueGapService {
             notApplied++;
             continue;
           }
+          final take = {
+            for (final MapEntry(:key, :value) in pair.updates.entries)
+              if (request.updates.contains(key)) key: value,
+          };
           final write = await _fills.applyFill(
             siteId: pair.site.id,
             record: pair.record,
             fields: fields,
             declined: pair.fields.difference(fields),
-            bodyOfWater: fields.contains(CatalogueGapField.bodyOfWater)
+            take: take,
+            keep: request.settleUnticked
+                ? pair.updates.keys.toSet().difference(take.keys.toSet())
+                : const {},
+            catalogueDate: catalogueDate,
+            bodyOfWater:
+                fields.contains(CatalogueGapField.bodyOfWater) ||
+                    take.containsKey(CatalogueGapField.bodyOfWater)
                 ? await catalogueSeaInDiversLanguage(
                     pair.record,
                     loadSeas: loadSeas,
@@ -245,7 +288,7 @@ class CatalogueGapService {
             continue;
           }
           if (write.linked) linked++;
-          if (write.filled.isNotEmpty) filled++;
+          if (write.filled.isNotEmpty || write.updated.isNotEmpty) filled++;
           final position = pair.record.location;
           if (write.filled.contains(CatalogueGapField.position) &&
               position != null &&
@@ -279,24 +322,37 @@ class CatalogueGapService {
     );
   }
 
-  /// Remembers that [pair]'s record is a different place from its site.
+  /// Remembers that [pair]'s record is a different place from its site,
+  /// and forgets what the diver saw of it (issue #5218).
   Future<void> answerNotSame(CataloguePair pair, {required String? diverId}) =>
       _fills.updateAnswers(
         pair.site.id,
-        (answers) => answers.withNotSame(pair.record.id),
+        (answers) =>
+            answers.withNotSame(pair.record.id).withoutSeen(pair.record.id),
         actingDiverId: diverId,
       );
 
   /// Turns down every field [pair] offers. They are not offered again
-  /// from that record.
-  Future<void> declineAll(CataloguePair pair, {required String? diverId}) =>
-      _fills.updateAnswers(
-        pair.site.id,
-        (answers) => answers.withDeclined(pair.record.id, [
+  /// from that record. Every update is kept: the site's values stay, and
+  /// the changes are not offered again (issue #5218).
+  Future<void> declineAll(
+    CataloguePair pair, {
+    required String? diverId,
+  }) async {
+    final catalogueDate = await _catalogue.generatedAt();
+    await _fills.updateAnswers(
+      pair.site.id,
+      (answers) => siteAnswersSeeing(
+        answers.withDeclined(pair.record.id, [
           for (final field in pair.fields) field.name,
         ]),
-        actingDiverId: diverId,
-      );
+        pair.record,
+        linking: pair.addsLink,
+        catalogueDate: pair.addsLink ? null : catalogueDate,
+      ),
+      actingDiverId: diverId,
+    );
+  }
 
   /// Best-effort altitude for each site that was given a position. After
   /// the writes have committed, so a network stall holds no lock; never

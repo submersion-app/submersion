@@ -42,6 +42,14 @@ final Map<ParsedSubject, List<ExploreField>> kExploreSubjectFields = {
       ExploreValueKind.number,
       root: QuerySubject.sites,
     ),
+    // The site's own altitude (#5783), bounded like the dive field.
+    const ExploreField(
+      'altitude',
+      ['altitude'],
+      ExploreValueKind.number,
+      root: QuerySubject.sites,
+      bounds: (min: -500, max: 9000),
+    ),
     const ExploreField(
       'rating',
       ['rating'],
@@ -79,7 +87,7 @@ final Map<ParsedSubject, List<ExploreField>> kExploreSubjectFields = {
     ),
     const ExploreField(
       'serviceDueWithin',
-      ['nextServiceDue'],
+      ['serviceDueInDays'],
       ExploreValueKind.days,
       root: QuerySubject.equipment,
     ),

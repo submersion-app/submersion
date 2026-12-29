@@ -1,7 +1,7 @@
 # Privacy Policy
 
 **App:** Submersion
-**Last Updated:** 2026-09-19
+**Last Updated:** 2026-12-25
 
 ## Data Collection
 
@@ -17,9 +17,13 @@ Submersion is a local-first dive logging application. All data you enter is stor
 
 ## Data Storage
 
-All data is stored locally on your device in a SQLite database. Submersion
-does not operate any remote servers. No data is ever transmitted to a server
-owned or operated by Submersion, because no such server exists.
+Your dive log is stored locally on your device in a SQLite database. No part
+of it is ever sent to a server operated by Submersion.
+
+Submersion operates one small online service, and it handles only problem
+reports. In versions of the app that offer the "Report a problem" form, a
+report you write and choose to send passes through it. See
+[Problem Reports](#problem-reports).
 
 **Encrypting that database is optional and is off unless you turn it on.**
 You can enable encryption at rest in Settings, under Security, which protects
@@ -155,6 +159,7 @@ came from.
 | Turn coordinates into a place name, or a place name into coordinates | OpenStreetMap Nominatim |
 | Draw maps and satellite imagery | OpenStreetMap, OpenTopoMap, Esri ArcGIS, swisstopo |
 | Look up the weather on the day of a dive, and a site's elevation | Open-Meteo |
+| Show the weather and sea forecast on a dive site's page | Open-Meteo |
 | Find tide stations near a site | NOAA |
 | Identify and suggest marine species | iNaturalist, GBIF |
 | Show reef health, habitat and marine protected areas | NOAA Coral Reef Watch, PacIOOS, UNEP-WCMC, Esri ArcGIS |
@@ -168,6 +173,37 @@ If you would rather not contact them, do not open those features. Maps can
 also be used offline by downloading a region in advance, which avoids further
 tile requests for that area.
 
+### Searching for a dive center's details
+
+When you add or edit a dive center, **Search for details** looks it up by name
+on OpenStreetMap Nominatim. Tapping it sends the text in its search box: the
+center's name, with its city and country if you have filled them in, or
+whatever you type there instead. It also sends the language you want place
+names in. Nothing about you or your dives is sent, and nothing is sent while
+you type. OpenStreetMap sees that text and the IP address the request came
+from.
+
+### Filling a dive site from SSI
+
+When you add or edit a dive site, **From SSI** on its Location card asks
+scubago.com, SSI's dive site locator, for one dive site's public page. Each
+time you start a read, with Fill, Enter or Try again, it sends that site's
+number, taken from the link or number you entered, and nothing else: nothing
+about you or your dives, and nothing while you type. scubago.com sees that
+number and the IP address the request came from. If your site has no position
+yet, it takes the one SSI gives, and that position is then sent to
+OpenStreetMap Nominatim for its place names and to Open-Meteo for its
+altitude, as any position you give a site is. From SSI is not in the web app.
+
+### Where place lookups are sent
+
+Before it looks up a place or a dive center, Submersion asks GitHub which
+server to use, at most about once an hour. OpenStreetMap requires that we can
+move the app off its service without an update, and this is how we do it. Like
+the update check, it sends nothing about you or your diving; GitHub sees a
+request from your IP address. If the server ever changes, we will name the
+new one here.
+
 ### Downloading the marine life identification model
 
 On iPhone, iPad and Mac, opening Marine life identification in Settings asks
@@ -176,6 +212,17 @@ GitHub whether a species model is available, and choosing Download fetches it
 you or your diving; GitHub sees a request from your IP address. Identifying
 species in your photos and videos then happens on your device, and they are
 not sent anywhere for it.
+
+### Marine life identification on Windows
+
+On Windows, marine life identification runs through Microsoft's Windows ML,
+which comes with the app and lets your PC's graphics card or NPU do the work.
+When you download the model, Windows may also download an engine for your
+graphics card or NPU from Microsoft; the download's confirmation says so.
+Microsoft's terms for Windows ML say it may collect information about its use
+and send it to Microsoft, as described in
+[Microsoft's privacy statement](https://aka.ms/privacy). Submersion sends
+Microsoft nothing itself, and your photos and videos stay on your PC.
 
 ### Services you connect yourself
 
@@ -192,6 +239,64 @@ that provider using credentials you supply, and only then:
 Each is optional, off until you set it up, and can be disconnected at any
 time. Your credentials for these services are held in your device's secure
 keychain and are never sent to Submersion.
+
+## Problem Reports
+
+Optional. Nothing is sent until you have seen a preview, ticked the box that
+agrees to publication and pressed Send. This section applies to versions of the
+app that offer the "Report a problem" form in Settings, under About.
+
+**A report is public.** It is published as an issue, or as a comment on one, in
+Submersion's repository on GitHub, where anyone can read, copy and index it.
+Please leave out anything private.
+
+What becomes public:
+
+- The text you write: a title, a description and, for a bug, the steps to
+  reproduce it and what you expected
+- The app version, your platform and its version (in a browser, the browser's
+  name and version)
+- A short random reference for the report
+- Your GitHub username, only if you enter it
+
+Before it publishes anything, the service searches GitHub for similar issues
+using your title, and checks that the username exists if you entered one.
+
+What the service receives and does not publish:
+
+- **A random installation ID** and a random key for the report. Neither is
+  derived from your device, your diver profile or your dive log.
+- **Your IP address**, which it turns into a keyed hash to limit how many
+  reports one address can send. The hash is deleted within 24 hours.
+
+What the service keeps, for as long as it keeps it:
+
+- For each report: its ID, hashes of the key, of the installation ID and of the
+  published text, the issue or comment number, the time and whether the issue is open. It never
+  stores your text. This record is deleted 30 days after the issue is closed or
+  deleted. If a report never reached GitHub, its record is deleted 30 days after
+  you sent it.
+- If an installation is blocked for abuse: the hash of its installation ID and
+  the number of the issue or comment that led to the block, until the block is
+  lifted.
+
+No part of your dive log is attached. Drafts and the list of reports you have
+sent stay on your device, are not synced and are not included in Submersion's
+backups.
+
+**Who processes this.** The service runs on Cloudflare, and the published
+report is held by GitHub. Both are companies based in the United States, so a
+report may be processed outside your country and outside the European Union.
+Their own privacy policies apply to what they handle.
+
+**Removing a report.** "Remove" under "My reports" deletes the report from your
+device and its key from the service at once. To stop abuse, the service keeps
+the link between the issue and the installation ID's hash for up to 30 more
+days. The public text stays on GitHub. To have it removed, write to
+privacy@submersion.app and include the issue number.
+
+**Children.** If you are under 16, you may need a parent's consent to send a
+report. The age depends on your country. See also [Children](#children).
 
 ## Health Data
 
@@ -212,18 +317,22 @@ own purposes. Specifically:
 - No advertising networks
 - No account creation required
 - No third-party SDKs that collect user data
-- No data transmitted to any Submersion server, because none exists
+- No dive data transmitted to any Submersion server
 
 Your dive log leaves your device only through the optional backup, sync and
 media upload features described above, and only to a storage account you
 connect and control.
 
+A problem report is the one thing Submersion publishes for you, and only when
+you agree to it. It never contains data from your dive log unless you type it
+in yourself.
+
 Separately from that, the online features described above send coordinates to
 public map, weather, tide and marine data services in order to answer a
 question you asked. That is a real transfer and we would rather name it than
-hide it behind the word "never". It is limited to coordinates, it carries
-nothing that identifies you, and it happens only when you open the feature
-that needs it.
+hide it behind the word "never". It is limited to coordinates and to the text
+of a dive center search, it carries nothing that identifies you, and it
+happens only when you open the feature that needs it.
 
 ## Device Permissions
 
@@ -249,6 +358,8 @@ All permissions are optional. The app will function without them, though related
   their photo and contact details.
 - Backups, synced data and uploaded media can be deleted directly from the
   cloud storage account you connected, whichever provider it is.
+- Problem reports you have sent can be removed as described under
+  [Problem Reports](#problem-reports).
 
 ## Children
 

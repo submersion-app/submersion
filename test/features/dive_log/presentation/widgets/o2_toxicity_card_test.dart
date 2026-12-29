@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/deco/entities/o2_exposure.dart';
+import 'package:submersion/core/deco/entities/otu_run.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/o2_toxicity_card.dart';
@@ -140,8 +141,7 @@ void main() {
     Widget buildLive(
       O2Exposure exposure, {
       required double liveCns,
-      double? dailyOtu,
-      double? weeklyOtu,
+      OtuRun? otuRun,
     }) => localizedMaterialApp(
       locale: const Locale('en'),
       home: Scaffold(
@@ -151,8 +151,7 @@ void main() {
             units: units,
             showDetails: false,
             liveCns: liveCns,
-            dailyOtu: dailyOtu,
-            weeklyOtu: weeklyOtu,
+            otuRun: otuRun,
           ),
         ),
       ),
@@ -198,20 +197,22 @@ void main() {
       expect(find.text('WARNING'), findsNothing);
     });
 
-    testWidgets('the daily row shows the dailyOtu total it is given', (
+    testWidgets('the daily and run rows show the run it is given (#5215)', (
       tester,
     ) async {
       await tester.pumpWidget(
         buildLive(
           const O2Exposure(otuStart: 250, otu: 20),
           liveCns: 0,
-          dailyOtu: 30,
+          otuRun: const OtuRun(otu: 930, days: 3, dayOtu: 85),
         ),
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('30 / 300 OTU (10%)'), findsOneWidget);
-      expect(find.textContaining('270 / 300'), findsNothing);
+      expect(find.text('85 / 850 OTU (10%)'), findsOneWidget);
+      expect(find.text('Days in a row: 3'), findsOneWidget);
+      expect(find.text('930 / 1860 OTU (50%)'), findsOneWidget);
+      expect(find.textContaining('270 /'), findsNothing);
     });
   });
 

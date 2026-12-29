@@ -19,6 +19,7 @@ import 'package:submersion/features/dive_log/presentation/providers/profile_anal
 import 'package:submersion/features/dive_log/presentation/providers/profile_legend_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_playback_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_review_provider.dart';
+import 'package:submersion/features/dive_log/presentation/providers/species_profile_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/profile_transport_bar.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/source_bar.dart';
@@ -27,8 +28,10 @@ import 'package:submersion/features/equipment/presentation/providers/dive_sensor
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../../../helpers/deco_zone_analysis.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/disposing_provider_scope.dart';
+import '../../../../helpers/system_ui_calls.dart';
 
 class _FakeSettingsNotifier extends StateNotifier<AppSettings>
     implements SettingsNotifier {
@@ -185,6 +188,26 @@ void main() {
       find.byType(DiveProfileChart),
     );
     expect(chart.labelCeilingAsCalculated, isTrue);
+  });
+
+  testWidgets('chart gets the deco zone (#5275)', (tester) async {
+    final analysis = decoZoneAnalysis();
+    await tester.pumpWidget(
+      _wrap([
+        ..._defaultOverrides(),
+        sourceProfileAnalysisProvider((
+          diveId: 'd1',
+          sourceId: null,
+        )).overrideWith((ref) async => analysis),
+      ]),
+    );
+    await tester.pumpAndSettle();
+
+    final chart = tester.widget<DiveProfileChart>(
+      find.byType(DiveProfileChart),
+    );
+    expect(identical(chart.decoZoneCurve, analysis.decoZoneCurve), isTrue);
+    expect(chart.decoZoneEntry, isNotNull);
   });
 
   testWidgets('chart runs its cursor-following in-chart tooltip', (
@@ -423,6 +446,26 @@ void main() {
     },
   );
 
+  testWidgets('tapping a lane finding clears the highlighted species '
+      '(issue #5092)', (tester) async {
+    final finding = laneFinding();
+    await tester.pumpWidget(_wrap(reviewOverrides(finding)));
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(FullscreenProfilePage)),
+    );
+    container.read(selectedProfileSpeciesProvider('d1').notifier).state =
+        'shark';
+
+    tester
+        .widget<DiveProfileChart>(find.byType(DiveProfileChart))
+        .onSafetyFindingTap!(finding);
+    await tester.pump();
+
+    expect(container.read(selectedSafetyFindingProvider('d1'))?.id, 'f-lane');
+    expect(container.read(selectedProfileSpeciesProvider('d1')), isNull);
+  });
+
   testWidgets('a selection outside the gated lane renders no highlight', (
     tester,
   ) async {
@@ -581,17 +624,73 @@ void main() {
     );
     expect(uiModeCalls.last.arguments, 'SystemUiMode.immersiveSticky');
 
+    final opened = calls.length;
     await tester.tap(find.byIcon(Icons.close));
     await tester.pumpAndSettle();
 
     expect(
-      calls
-          .lastWhere((c) => c.method == 'SystemChrome.setEnabledSystemUIMode')
-          .arguments,
-      'SystemUiMode.edgeToEdge',
-      reason: 'leaving the page must hand the system bars back',
+      [
+        for (final call in calls.skip(opened))
+          if (call.method.startsWith('SystemChrome.setEnabledSystemUI'))
+            '${call.method} ${call.arguments}',
+      ],
+      restoreSystemUiCalls,
+      reason:
+          'leaving the page must hand the system bars back, on Android 8 '
+          'and 9 too (#5987)',
     );
   });
+
+  testWidgets('closing the fullscreen profile restores system orientation', (
+    tester,
+  ) async {
+    final orientations = <List<Object?>>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'SystemChrome.setPreferredOrientations') {
+          orientations.add(call.arguments as List<Object?>);
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    await tester.pumpWidget(_wrap(_defaultOverrides()));
+    await tester.pumpAndSettle();
+    expect(orientations.last, contains('DeviceOrientation.landscapeLeft'));
+
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pumpAndSettle();
+    // Nothing locks the app to portrait at launch, so neither does leaving.
+    expect(orientations.last, isEmpty);
+  }, variant: TargetPlatformVariant.mobile());
+
+  // The page allows portrait, so the header must fit the narrowest phones.
+  // The folded iPhone Duo keeps its outer display in portrait and reserves
+  // a column on the right for its vertical bars.
+  for (final (name, size, rightInset) in [
+    ('a 320 pt phone', const Size(320, 568), 0.0),
+    ('an iPhone mini', const Size(375, 812), 0.0),
+    ('the folded iPhone Duo', const Size(466, 678), 95.0),
+  ]) {
+    testWidgets('the header fits in portrait on $name', (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1.0;
+      tester.view.padding = FakeViewPadding(right: rightInset);
+      tester.view.viewPadding = tester.view.padding;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(_wrap(_defaultOverrides()));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('a chart selection at time 0 seeks playback to 00:00', (
     tester,

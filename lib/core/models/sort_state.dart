@@ -21,11 +21,6 @@ class SortState<T extends Enum> {
     );
   }
 
-  /// Toggle the sort direction
-  SortState<T> toggleDirection() {
-    return copyWith(direction: direction.opposite);
-  }
-
   /// Change to a new field with optional default direction
   SortState<T> withField(T newField, {SortDirection? defaultDirection}) {
     return SortState<T>(

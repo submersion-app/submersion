@@ -103,11 +103,17 @@ void main() {
         );
       });
 
-      test('null precipitation returns none', () {
+      test('null precipitation with a weather code returns none', () {
         expect(
           WeatherMapper.mapPrecipitation(null, weatherCode: 0),
           Precipitation.none,
         );
+      });
+
+      test('null precipitation without a weather code returns null', () {
+        // Nothing was read, so nothing is claimed: a stored "none" would
+        // look like a dry hour and block the gap from being filled (#5427).
+        expect(WeatherMapper.mapPrecipitation(null), isNull);
       });
     });
 

@@ -32,9 +32,10 @@ class DivePlanSeriesRepository {
   /// plan's row holds is re-minted by [DivePlanRepository.savePlan], with the
   /// links between dives moved to the new id. Callers should adopt the result.
   ///
-  /// The diver is set when the series is first saved and kept from then on:
-  /// saved plans are open to every profile, so a later save by another one
-  /// does not take the series over.
+  /// The diver is set when the series is first saved and kept from then on,
+  /// none included: a series belongs to the diver who first saved it, and
+  /// one saved with none stays shared by every profile, so a later save does
+  /// not take it over (issue #4074).
   ///
   /// Saving never writes a dive's link to the log: each dive keeps the link
   /// its row holds, and a new dive has none. Only the link actions change a
@@ -62,7 +63,13 @@ class DivePlanSeriesRepository {
           _db.divePlanSeries,
         )..where((s) => s.id.equals(series.id))).getSingleOrNull();
         final followed = await _existingDive(series.followedDiveId);
-        final owner = existing?.diverId ?? series.diverId;
+        // The diver who first saved the series keeps it, and one saved with
+        // none stays shared by every profile (issue #4074): only a first save
+        // takes the diver asked for, dropped if that diver is gone, since
+        // `diver_id` references `divers` with no ON DELETE action.
+        final owner = existing != null
+            ? existing.diverId
+            : await _existingDiver(series.diverId);
 
         await _db
             .into(_db.divePlanSeries)
@@ -103,6 +110,7 @@ class DivePlanSeriesRepository {
                     maxDepth: dive.summaryMaxDepth ?? 0,
                     runtimeSeconds: dive.summaryRuntimeSeconds!,
                     ttsSeconds: dive.summaryTtsSeconds,
+                    printedRuntimeMinutes: dive.summaryPrintedRuntimeMinutes,
                   ),
           );
           final ids = {
@@ -121,7 +129,9 @@ class DivePlanSeriesRepository {
             db.DivePlansCompanion(
               seriesId: Value(series.id),
               seriesIndex: Value(i),
-              diverId: owner == null ? const Value.absent() : Value(owner),
+              // Every dive shares the series' owner, none included, so the
+              // saved plans list keeps or leaves out a series whole.
+              diverId: Value(owner),
               diveName: Value(dive.name),
               fixedStart: Value(dive.fixedStart),
               settingOverrides: Value(_encodeGroups(dive.settingOverrides)),
@@ -139,7 +149,9 @@ class DivePlanSeriesRepository {
           }
           dives.add(
             dive.copyWith(
-              plan: plan,
+              // Carrying the owner just written, so the series returned is
+              // the series as stored.
+              plan: plan.copyWith(diverId: owner, clearDiverId: owner == null),
               sourceTankIds: sources,
               pinnedTankIds: pinned,
             ),
@@ -227,6 +239,7 @@ class DivePlanSeriesRepository {
           summaryMaxDepth: planRow.summaryMaxDepth,
           summaryRuntimeSeconds: planRow.summaryRuntimeSeconds,
           summaryTtsSeconds: planRow.summaryTtsSeconds,
+          summaryPrintedRuntimeMinutes: planRow.summaryPrintedRuntimeMinutes,
         ),
       );
     }
@@ -246,7 +259,11 @@ class DivePlanSeriesRepository {
   /// One transaction: each dive is copied as a plan before the series row
   /// exists, so a failure part way must not leave those copies behind as
   /// plans of their own.
-  Future<StoredSeries?> duplicateSeries(String id) async {
+  ///
+  /// The copy is a first save, so it belongs to [diverId], the diver making
+  /// it, or to the source's owner when none is named (issue #4074), as
+  /// `DivePlanRepository.duplicatePlan` does for a single plan.
+  Future<StoredSeries?> duplicateSeries(String id, {String? diverId}) async {
     final source = await getSeries(id);
     if (source == null) return null;
     final name = '${source.name} (copy)';
@@ -279,7 +296,7 @@ class DivePlanSeriesRepository {
         StoredSeries(
           id: _uuid.v4(),
           name: name,
-          diverId: source.diverId,
+          diverId: diverId ?? source.diverId,
           followedDiveId: source.followedDiveId,
           dives: dives,
         ),
@@ -416,6 +433,53 @@ class DivePlanSeriesRepository {
     }
   }
 
+  /// Deletes the confirmed rows of the saved plans list as one: each series
+  /// in [series] (its id to the dive ids the diver confirmed) and each plan
+  /// in [plans], which the diver confirmed as a plan of no series.
+  ///
+  /// One transaction, with each row checked right before its own delete, so
+  /// nothing else can write in between: a series whose dives are no longer
+  /// the confirmed ones, or a plan now in a series, throws
+  /// [SavedPlansChangedException]. Any failure rolls the whole delete back,
+  /// tombstones included, so a caller that sees one knows nothing was
+  /// deleted. A row already gone is skipped.
+  Future<void> deleteConfirmedRows({
+    required Map<String, Set<String>> series,
+    required Set<String> plans,
+  }) async {
+    await _db.transaction(() async {
+      for (final MapEntry(key: id, value: confirmed) in series.entries) {
+        final members = {
+          for (final row in await (_db.select(
+            _db.divePlans,
+          )..where((p) => p.seriesId.equals(id))).get())
+            row.id,
+        };
+        if (members.isEmpty) {
+          // Gone, unless its dives were moved out to be kept.
+          final kept = await (_db.select(
+            _db.divePlans,
+          )..where((p) => p.id.isIn(confirmed))).get();
+          if (kept.isNotEmpty) throw const SavedPlansChangedException();
+          continue;
+        }
+        if (members.length != confirmed.length ||
+            !members.containsAll(confirmed)) {
+          throw const SavedPlansChangedException();
+        }
+        await deleteSeries(id);
+      }
+      for (final id in plans) {
+        final row = await (_db.select(
+          _db.divePlans,
+        )..where((p) => p.id.equals(id))).getSingleOrNull();
+        if (row == null) continue;
+        if (row.seriesId != null) throw const SavedPlansChangedException();
+        await _plans.deletePlan(id);
+      }
+    });
+  }
+
   /// The dive the plan [planId]'s row is linked to; null for a plan with no
   /// row yet or no link.
   Future<String?> _storedLink(String planId) async {
@@ -423,6 +487,16 @@ class DivePlanSeriesRepository {
       _db.divePlans,
     )..where((p) => p.id.equals(planId))).getSingleOrNull();
     return row?.linkedDiveId;
+  }
+
+  /// [id] when it still names a diver, for the same reason as
+  /// [_existingDive].
+  Future<String?> _existingDiver(String? id) async {
+    if (id == null) return null;
+    final row = await (_db.select(
+      _db.divers,
+    )..where((d) => d.id.equals(id))).getSingleOrNull();
+    return row?.id;
   }
 
   /// [id] when it still names a dive: the column has no ON DELETE action, so
@@ -444,4 +518,13 @@ class DivePlanSeriesRepository {
     final known = PlanSettingGroup.values.asNameMap();
     return {for (final name in value.split(',')) ?known[name]};
   }
+}
+
+/// What [DivePlanSeriesRepository.deleteConfirmedRows] throws when a row is
+/// no longer what the diver confirmed; nothing was deleted.
+class SavedPlansChangedException implements Exception {
+  const SavedPlansChangedException();
+
+  @override
+  String toString() => 'SavedPlansChangedException: saved plans changed';
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/built_ins/built_in_catalog.dart';
+import 'package:submersion/core/constants/site_detail_sections.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart'
     hide DiveSite, SiteFeature, Species, Tag;
@@ -13,7 +14,9 @@ import 'package:submersion/features/dive_sites/presentation/editing/site_collect
 import 'package:submersion/features/dive_sites/data/repositories/site_feature_repository.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_feature.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_features_sitting.dart';
+import 'package:submersion/features/dive_sites/presentation/editing/site_dive_types_field.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_header_card_editor.dart';
+import 'package:submersion/features/dive_sites/presentation/editing/site_location_card_editor.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_plain_fields.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_species_sitting.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_detail_header.dart';
@@ -74,14 +77,16 @@ void main() {
 
   tearDown(tearDownTestDatabase);
 
-  group('the header block', () {
-    testWidgets('tapping a type chip holds it and dots the header', (
+  // The types are edited on the Location card, which shows them (issue
+  // #5693): its pencil used to open an editor without them.
+  group('the Location card', () {
+    testWidgets('tapping a type chip holds it and dots the Location card', (
       tester,
     ) async {
       final h = await pumpSiteEditor(
         tester,
         site,
-        (session) => SiteHeaderCardEditor(session: session),
+        (session) => SiteLocationCardEditor(session: session),
         onStart: siteTypesList.load,
         overrides: [
           siteTypesProvider.overrideWith((_) async => [wreck, reef]),
@@ -91,7 +96,7 @@ void main() {
       await tester.tap(find.widgetWithText(FilterChip, 'House reef'));
       await tester.pumpAndSettle();
 
-      expect(h.session.changedCardIds, {siteHeaderCardId});
+      expect(h.session.changedCardIds, {SiteDetailSectionId.location.name});
       expect(siteTypesList.current(h.session)!.map((t) => t.id), [
         't-wreck',
         't-reef',
@@ -101,7 +106,36 @@ void main() {
       expect(stored.map((t) => t.id), ['t-wreck']);
     });
 
-    // Issue #401, the form's case on the header block (plan 7): a hidden
+    testWidgets('offers what dive types the site adds', (tester) async {
+      await pumpSiteEditor(
+        tester,
+        site,
+        (session) => SiteLocationCardEditor(session: session),
+        onStart: siteTypesList.load,
+        overrides: [
+          siteTypesProvider.overrideWith((_) async => [wreck, reef]),
+        ],
+      );
+
+      expect(find.byType(SiteDiveTypesField), findsOneWidget);
+    });
+
+    testWidgets('the header block no longer edits them', (tester) async {
+      await pumpSiteEditor(
+        tester,
+        site,
+        (session) => SiteHeaderCardEditor(session: session),
+        onStart: siteTypesList.load,
+        overrides: [
+          siteTypesProvider.overrideWith((_) async => [wreck, reef]),
+        ],
+      );
+
+      expect(find.widgetWithText(FilterChip, 'House reef'), findsNothing);
+      expect(find.byType(SiteDiveTypesField), findsNothing);
+    });
+
+    // Issue #401, the form's case on the Location card (plan 7): a hidden
     // built-in type the site has is offered, and stays once unticked.
     testWidgets('a hidden type the site has stays offered, even once '
         'unticked', (tester) async {
@@ -116,7 +150,7 @@ void main() {
       final h = await pumpSiteEditor(
         tester,
         site,
-        (session) => SiteHeaderCardEditor(session: session),
+        (session) => SiteLocationCardEditor(session: session),
         onStart: siteTypesList.load,
         settings: AppSettings(
           hiddenBuiltInIds: {

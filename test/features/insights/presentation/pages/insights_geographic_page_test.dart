@@ -20,6 +20,7 @@ void main() {
     WidgetTester tester, {
     required Future<List<RankingItem>> Function() countries,
     required Future<List<RankingItem>> Function() regions,
+    Future<List<RankingItem>> Function()? waters,
     required Future<List<RankingItem>> Function() trips,
     bool embedded = true,
   }) async {
@@ -34,6 +35,9 @@ void main() {
           ...base,
           countriesVisitedProvider.overrideWith((ref) => countries()),
           regionsExploredProvider.overrideWith((ref) => regions()),
+          bodiesOfWaterProvider.overrideWith(
+            (ref) => waters?.call() ?? Future.value(const <RankingItem>[]),
+          ),
           divesPerTripProvider.overrideWith((ref) => trips()),
         ],
         child: MaterialApp(
@@ -57,6 +61,7 @@ void main() {
       tester,
       countries: () async => [item('Bonaire', 12), item('Mexico', 4)],
       regions: () async => [item('Caribbean', 16)],
+      waters: () async => [item('Red Sea', 21), item('Lake Zurich', 7)],
       trips: () async => [
         item('Klein Bonaire week', 9),
         item('Cozumel', 4),
@@ -70,6 +75,10 @@ void main() {
     );
     expect(
       findSemanticsLabelled('1 regions. Top: Caribbean with 16 dives'),
+      findsOneWidget,
+    );
+    expect(
+      findSemanticsLabelled('2 bodies of water. Top: Red Sea with 21 dives'),
       findsOneWidget,
     );
     expect(
@@ -116,6 +125,10 @@ void main() {
 
     expect(findSemanticsLabelled('No countries visited'), findsOneWidget);
     expect(findSemanticsLabelled('No regions explored'), findsOneWidget);
+    expect(
+      findSemanticsLabelled('No dives at a site with a body of water'),
+      findsOneWidget,
+    );
     expect(findSemanticsLabelled('No trip data'), findsOneWidget);
   });
 
@@ -124,11 +137,13 @@ void main() {
       tester,
       countries: () async => throw Exception('countries'),
       regions: () async => throw Exception('regions'),
+      waters: () async => throw Exception('waters'),
       trips: () async => throw Exception('trips'),
     );
 
     expect(find.text('Failed to load country data'), findsOneWidget);
     expect(find.text('Failed to load region data'), findsOneWidget);
+    expect(find.text('Failed to load body of water data'), findsOneWidget);
     expect(find.text('Failed to load trip data'), findsOneWidget);
   });
 
@@ -192,6 +207,9 @@ void main() {
                   subtitle: 'Mexico',
                 ),
               ],
+            ),
+            bodiesOfWaterProvider.overrideWith(
+              (ref) async => [item('Red Sea', 9)],
             ),
             divesPerTripProvider.overrideWith((ref) async => const []),
             insightsRepositoryProvider.overrideWithValue(repository),
@@ -258,6 +276,24 @@ void main() {
       expect(
         container.read(diveFilterProvider).diveIdsLabel,
         'Regions Explored: Yucatan, Mexico',
+      );
+    });
+
+    // Issue #5580.
+    testWidgets('a body of water opens its dives under the Insights filter', (
+      tester,
+    ) async {
+      final container = await pumpRouted(tester);
+
+      await tester.tap(find.text('Red Sea'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('dive list'), findsOneWidget);
+      expect(repository.lastFilter?.minDepth, 18);
+      expect(repository.lastFilter?.query, site('bodyOfWater', 'Red Sea'));
+      expect(
+        container.read(diveFilterProvider).diveIdsLabel,
+        'Bodies of Water: Red Sea',
       );
     });
   });

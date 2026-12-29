@@ -38,6 +38,7 @@ void main() {
       tester,
       MediaViewerPage(mediaList: items!, initialMediaId: 'v1'),
       overrides: [
+        standInVideoFilesOpen,
         resolvedFilePathProvider.overrideWith(
           (ref, MediaItem arg) async => tempVideoPath('v1'),
         ),

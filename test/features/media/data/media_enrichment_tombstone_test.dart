@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/database/owner_link_identity.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/sync_clock.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
@@ -68,17 +69,23 @@ void main() {
     },
   );
 
-  test('the media row itself survives, unlinked and published', () async {
+  test('the media row itself survives, its dive link tombstoned', () async {
     await repo.unlinkMediaFromDeletedDives(['m1'], ['d1']);
 
     final row = (await repo.getMediaById('m1'))!;
     expect(row.diveId, isNull);
     expect(row.siteId, 's1');
-    final pending = await SyncRepository().getPendingRecords();
-    expect(
-      pending.map((r) => (r.entityType, r.recordId)),
-      contains(('media', 'm1')),
-    );
+    // The link is the record a peer must drop (issue #5272); the media row
+    // itself did not change.
+    final tombstones = await db
+        .customSelect(
+          'SELECT record_id FROM deletion_log '
+          "WHERE entity_type = 'mediaOwnerLinks'",
+        )
+        .get();
+    expect(tombstones.map((r) => r.read<String>('record_id')), [
+      mediaOwnerLinkId('m1', 'dive', 'd1'),
+    ]);
   });
 
   test('a row relinked to a surviving dive is left alone', () async {

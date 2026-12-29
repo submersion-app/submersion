@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -9,8 +7,10 @@ import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/features/signatures/domain/entities/signature.dart';
 import 'package:submersion/features/signatures/presentation/providers/signature_providers.dart';
 import 'package:submersion/features/signatures/presentation/widgets/buddy_signatures_section.dart';
+import 'package:submersion/features/signatures/presentation/widgets/signature_ink_image.dart';
 
 import '../../../../helpers/test_app.dart';
+import 'signature_png_fixture.dart';
 
 /// Once a buddy's signature exists, the card shows it instead of the
 /// "Request" button (issue #1358). A signature drawn here is handed to
@@ -27,18 +27,7 @@ void main() {
     updatedAt: DateTime.utc(2026, 1, 1),
   );
 
-  /// A 1x1 transparent PNG -- real bytes, so Image.memory decodes them.
-  final pngBytes = Uint8List.fromList(const [
-    0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, //
-    0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52,
-    0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
-    0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4,
-    0x89, 0x00, 0x00, 0x00, 0x0A, 0x49, 0x44, 0x41,
-    0x54, 0x78, 0x9C, 0x63, 0x00, 0x01, 0x00, 0x00,
-    0x05, 0x00, 0x01, 0x0D, 0x0A, 0x2D, 0xB4, 0x00,
-    0x00, 0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE,
-    0x42, 0x60, 0x82,
-  ]);
+  final pngBytes = transparentSignaturePng;
 
   Future<void> pumpSection(
     WidgetTester tester, {
@@ -65,6 +54,45 @@ void main() {
     );
     await tester.pumpAndSettle();
   }
+
+  testWidgets('the card names the buddy with its suffix (issue #5795)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: [
+          buddiesForDiveProvider.overrideWith(
+            (ref, id) async => [
+              BuddyWithRole(
+                buddy: buddy.copyWith(nameSuffix: 'Egypt'),
+                roles: [DiveRole.builtInBuddy()],
+              ),
+            ],
+          ),
+          buddySignaturesForDiveProvider.overrideWith(
+            (ref, id) async => const <Signature>[],
+          ),
+        ],
+        child: const BuddySignaturesSection(diveId: diveId),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is RichText && w.text.toPlainText() == 'Reef Buddy (Egypt)',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      // The card's label leads its merged node, ahead of the texts in it.
+      find.bySemanticsLabel(
+        RegExp(r'^Reef Buddy \(Egypt\) signature, not signed'),
+      ),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('offers Request while the buddy has not signed', (tester) async {
     await pumpSection(tester, signatures: const [], onCaptured: (_, _, _) {});
@@ -137,6 +165,18 @@ void main() {
 
     expect(find.text('Request'), findsNothing);
     expect(find.byType(Image), findsOneWidget);
+    // Drawn in the theme's ink, not the stored black (issue #5656).
+    final filtered = tester.widget<ColorFiltered>(
+      find.ancestor(
+        of: find.byType(RawImage),
+        matching: find.byType(ColorFiltered),
+      ),
+    );
+    final ink = Theme.of(tester.element(find.byType(RawImage))).colorScheme;
+    expect(
+      filtered.colorFilter,
+      ColorFilter.matrix(signatureInkMatrix(ink.onSurface)),
+    );
     // The header counter proves the signature was matched to this buddy by
     // signerId rather than merely rendered somewhere on the card.
     expect(find.text('1/1'), findsOneWidget);

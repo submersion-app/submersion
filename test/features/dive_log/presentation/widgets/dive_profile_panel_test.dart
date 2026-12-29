@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/deco/ascent_rate_calculator.dart';
 import 'package:submersion/core/deco/entities/o2_exposure.dart';
+import 'package:submersion/core/theme/chart_tooltip_colors.dart';
 import 'package:submersion/features/dive_log/data/services/profile_analysis_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_data_source.dart';
@@ -29,6 +30,7 @@ import 'package:submersion/features/divers/presentation/providers/diver_provider
 import 'package:submersion/features/equipment/domain/entities/gear_link.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
+import '../../../../helpers/deco_zone_analysis.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
 
@@ -408,6 +410,42 @@ void main() {
       expect(find.text('50 min'), findsOneWidget);
     });
 
+    testWidgets('the readout under the chart is the fixed dark tooltip '
+        'colour, not the theme inverseSurface (#6068)', (tester) async {
+      final dive = _makeDiveWithProfile(id: 'tooltip-colour');
+      await tester.pumpWidget(
+        _buildPanel(highlightedDiveId: 'tooltip-colour', diveToReturn: dive),
+      );
+      await _pumpUntilChartProfile(tester, dive.profile);
+
+      tester
+          .widget<DiveProfileChart>(find.byType(DiveProfileChart))
+          .onTooltipData!(const [
+        TooltipRow(label: 'Depth', value: '12.0 m', bulletColor: Colors.blue),
+      ]);
+      // The overlay goes in from a post-frame callback and builds on the
+      // frame after.
+      await tester.pump();
+      await tester.pump();
+
+      final value = find.text('12.0 m');
+      expect(value, findsOneWidget);
+      expect(tester.widget<Text>(value).style?.color, ChartTooltipColors.text);
+      final bubble = tester.widget<Material>(
+        find.ancestor(of: value, matching: find.byType(Material)).first,
+      );
+      expect(bubble.color, ChartTooltipColors.background);
+      expect(
+        (bubble.shape! as RoundedRectangleBorder).side.color,
+        ChartTooltipColors.outline,
+      );
+
+      tester
+          .widget<DiveProfileChart>(find.byType(DiveProfileChart))
+          .onTooltipData!(null);
+      await tester.pump();
+    });
+
     testWidgets('header shows Unknown Site when site is null', (tester) async {
       final dive = _makeDiveWithProfile(id: 'unknown-site');
       await tester.pumpWidget(
@@ -466,6 +504,24 @@ void main() {
       expect(find.text('Blue Hole'), findsOneWidget);
       // Should not show Unknown Site when a real site is present
       expect(find.text('Unknown Site'), findsNothing);
+    });
+
+    // A named dive goes by its name, as its card beside the panel does
+    // (issue #5470).
+    testWidgets('header names a named dive by its name', (tester) async {
+      const site = DiveSite(id: 'site-1', name: 'Blue Hole');
+      final dive = _makeDiveWithProfile(
+        id: 'named',
+        site: site,
+      ).copyWith(name: 'Deep Dive #3');
+      await tester.pumpWidget(
+        _buildPanel(highlightedDiveId: 'named', diveToReturn: dive),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('Deep Dive #3'), findsOneWidget);
+      expect(find.text('Blue Hole'), findsNothing);
     });
 
     // -----------------------------------------------------------------------
@@ -817,6 +873,25 @@ void main() {
         expect(find.text('#1'), findsOneWidget);
       },
     );
+
+    testWidgets('hands the chart the deco zone (#5275)', (tester) async {
+      final analysis = decoZoneAnalysis();
+      await tester.pumpWidget(
+        _buildPanel(
+          highlightedDiveId: 'deco-zone',
+          diveToReturn: _makeDiveWithProfile(id: 'deco-zone'),
+          analysis: analysis,
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      final chart = tester.widget<DiveProfileChart>(
+        find.byType(DiveProfileChart),
+      );
+      expect(identical(chart.decoZoneCurve, analysis.decoZoneCurve), isTrue);
+      expect(chart.decoZoneEntry, isNotNull);
+    });
 
     testWidgets('renders markers when analysis has maxDepthTimestamp', (
       tester,

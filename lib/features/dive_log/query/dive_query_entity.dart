@@ -4,13 +4,20 @@ import 'package:submersion/core/query/domain/query_subject.dart';
 import 'package:submersion/core/query/registry/query_entity.dart';
 import 'package:submersion/core/query/registry/query_field.dart';
 import 'package:submersion/core/query/registry/query_relation.dart';
+import 'package:submersion/core/utils/visibility_number.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_times_sql.dart';
+import 'package:submersion/features/dive_log/data/sql/dive_gas_class_sql.dart';
 import 'package:submersion/features/dive_log/data/sql/dive_weight_sql.dart';
 import 'package:submersion/features/dive_log/data/sql/gas_use_sql.dart';
 import 'package:submersion/features/dive_log/data/sql/multi_cylinder_sac_sql.dart';
 import 'package:submersion/features/dive_log/domain/entities/derived_metrics.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_gas_class.dart';
 import 'package:submersion/features/dive_log/query/dive_child_query_entities.dart';
+import 'package:submersion/features/dive_log/query/dive_exposure_protection_field.dart';
+import 'package:submersion/features/dive_log/query/dive_weather_conditions_field.dart';
 import 'package:submersion/features/dive_log/query/dive_number_query.dart';
+import 'package:submersion/features/dive_log/query/dive_altitude_field.dart';
+import 'package:submersion/features/dive_log/query/dive_time_of_day_field.dart';
 import 'package:submersion/features/dive_log/query/dive_word_meanings.dart';
 import 'package:submersion/features/dive_roles/data/diver_role_set_sql.dart';
 import 'package:submersion/features/dive_types/query/dive_type_text_search.dart';
@@ -52,6 +59,39 @@ const _day =
 /// and `weights:none` cannot disagree, and defined as the NULL case of
 /// [recordedWeightKgSql] so neither can disagree with the value (#3914).
 final kDiveNoWeightSql = '(${recordedWeightKgSql('{r}')} IS NULL)';
+
+/// The computers a dive shows (#5703): the one it is attributed to, any
+/// whose recording it carries (a second computer of a multi-computer dive),
+/// and a registered computer whose gear twin is on the dive's gear list.
+const kDiveComputersJoinSql =
+    '({to}.id = {from}.computer_id OR {to}.id IN ('
+    'SELECT s.computer_id FROM dive_data_sources s '
+    'WHERE s.dive_id = {from}.id AND s.computer_id IS NOT NULL '
+    'UNION SELECT ps.computer_id FROM dive_profile_series ps '
+    'WHERE ps.dive_id = {from}.id AND ps.computer_id IS NOT NULL) '
+    'OR {to}.equipment_id IN (SELECT de.equipment_id FROM dive_equipment de '
+    'WHERE de.dive_id = {from}.id))';
+
+/// `computer:none`: no computer [kDiveComputersJoinSql] names, and no
+/// dive-computer gear on the dive at all, so an item no registered computer
+/// owns still counts as the dive having a computer. `computer:any` is its
+/// negation, so the two always split the log between them. One NOT EXISTS
+/// per source, each probing its indexed `dive_id`: the OR'd join form would
+/// scan dive_computers and re-run its subqueries for every dive.
+const kDiveNoComputerSql =
+    '(NOT EXISTS (SELECT 1 FROM dive_computers nc '
+    'WHERE nc.id = {from}.computer_id) '
+    'AND NOT EXISTS (SELECT 1 FROM dive_data_sources s '
+    'JOIN dive_computers nc ON nc.id = s.computer_id '
+    'WHERE s.dive_id = {from}.id) '
+    'AND NOT EXISTS (SELECT 1 FROM dive_profile_series ps '
+    'JOIN dive_computers nc ON nc.id = ps.computer_id '
+    'WHERE ps.dive_id = {from}.id) '
+    'AND NOT EXISTS (SELECT 1 FROM dive_equipment de '
+    'JOIN equipment e ON e.id = de.equipment_id '
+    "WHERE de.dive_id = {from}.id AND (e.type = 'computer' OR e.id IN "
+    '(SELECT nc.equipment_id FROM dive_computers nc '
+    'WHERE nc.equipment_id IS NOT NULL))))';
 
 /// The gear union the equipment axes have always used: items linked
 /// through `dive_equipment`, cylinders the transmitter registry matched
@@ -107,6 +147,7 @@ QueryField _num(
   String? emptySql,
   ({String low, String high})? rangeSql,
   int? displayDecimals,
+  double? finerBelow,
   List<String> tables = const [],
 }) => QueryField(
   key: key,
@@ -119,6 +160,7 @@ QueryField _num(
   sanity: sanity,
   rangeSql: rangeSql,
   displayDecimals: displayDecimals,
+  finerBelow: finerBelow,
   tables: tables,
 );
 
@@ -241,7 +283,8 @@ String _derived(String column) =>
 /// average depth, and on a CCR or SCR dive (issue #3673).
 final String kDiveSacSql =
     '(CASE WHEN ${measuredRuntimeSecondsSql('{r}')} > 0 '
-    'AND {r}.avg_depth > 0 THEN ${diveSacPressureSql('{r}')} END)';
+    'AND ${gasUseDepthKnownSql('{r}')} '
+    'THEN ${diveSacPressureSql('{r}')} END)';
 
 /// [measuredRuntimeTables] as a field's table list (issue #3537).
 const List<String> _measuredRuntimeTables = [...measuredRuntimeTables];
@@ -261,14 +304,19 @@ final QueryEntity diveQueryEntity = QueryEntity(
     "search_fold({r}.boat_name) LIKE ? ESCAPE '\\'",
     "search_fold({r}.boat_captain) LIKE ? ESCAPE '\\'",
     "search_fold({r}.surface_conditions) LIKE ? ESCAPE '\\'",
+    // The city and island lead the site's location in the dive list
+    // (#5277), so a search for the town finds the dive.
     'EXISTS (SELECT 1 FROM dive_sites ts WHERE ts.id = {r}.site_id '
         "AND (search_fold(ts.name) LIKE ? ESCAPE '\\' OR search_fold(ts.country) LIKE ? ESCAPE '\\' "
-        "OR search_fold(ts.region) LIKE ? ESCAPE '\\'))",
+        "OR search_fold(ts.region) LIKE ? ESCAPE '\\' "
+        "OR search_fold(ts.city) LIKE ? ESCAPE '\\' "
+        "OR search_fold(ts.island) LIKE ? ESCAPE '\\'))",
     'EXISTS (SELECT 1 FROM dive_centers tc WHERE tc.id = {r}.dive_center_id '
         "AND search_fold(tc.name) LIKE ? ESCAPE '\\')",
     'EXISTS (SELECT 1 FROM dive_buddies tdb JOIN buddies tb '
         'ON tb.id = tdb.buddy_id WHERE tdb.dive_id = {r}.id '
-        "AND search_fold(tb.name) LIKE ? ESCAPE '\\')",
+        "AND (search_fold(tb.name) LIKE ? ESCAPE '\\' "
+        "OR search_fold(tb.name_suffix) LIKE ? ESCAPE '\\'))",
     'EXISTS (SELECT 1 FROM dive_tags tdt JOIN tags tt ON tt.id = tdt.tag_id '
         "WHERE tdt.dive_id = {r}.id AND search_fold(tt.name) LIKE ? ESCAPE '\\')",
     'EXISTS (SELECT 1 FROM dive_custom_fields tcf WHERE tcf.dive_id = {r}.id '
@@ -301,6 +349,18 @@ final QueryEntity diveQueryEntity = QueryEntity(
         "WHERE search_fold(tcmp.name) LIKE ? ESCAPE '\\' "
         "OR search_fold(tcmp.manufacturer) LIKE ? ESCAPE '\\' "
         "OR search_fold(tcmp.model) LIKE ? ESCAPE '\\')",
+    // A computer that recorded the dive as a second source, as `computer`
+    // reads it (#5703).
+    '{r}.id IN (SELECT tsrc.dive_id FROM dive_data_sources tsrc '
+        'WHERE tsrc.computer_id IN (SELECT tscm.id FROM dive_computers tscm '
+        "WHERE search_fold(tscm.name) LIKE ? ESCAPE '\\' "
+        "OR search_fold(tscm.manufacturer) LIKE ? ESCAPE '\\' "
+        "OR search_fold(tscm.model) LIKE ? ESCAPE '\\') "
+        'UNION SELECT tpsr.dive_id FROM dive_profile_series tpsr '
+        'WHERE tpsr.computer_id IN (SELECT tpcm.id FROM dive_computers tpcm '
+        "WHERE search_fold(tpcm.name) LIKE ? ESCAPE '\\' "
+        "OR search_fold(tpcm.manufacturer) LIKE ? ESCAPE '\\' "
+        "OR search_fold(tpcm.model) LIKE ? ESCAPE '\\'))",
   ],
   textSearchTables: const [
     'dive_sites',
@@ -321,6 +381,8 @@ final QueryEntity diveQueryEntity = QueryEntity(
     'dive_courses',
     'courses',
     'dive_computers',
+    'dive_data_sources',
+    'dive_profile_series',
   ],
   textSearchExpansions: [
     kDiveTypeTranslatedTextSearch,
@@ -401,6 +463,7 @@ final QueryEntity diveQueryEntity = QueryEntity(
         'sunday': 0,
       },
     ),
+    diveTimeOfDayField(_label('timeOfDay')),
     // Whole minutes, truncated, mirroring Duration.inMinutes in the old
     // apply(); the list path used seconds * 60 and disagreed with the
     // other two by up to 59 seconds.
@@ -432,6 +495,7 @@ final QueryEntity diveQueryEntity = QueryEntity(
       dimension: FieldDimension.depth,
       sanity: (min: 0, max: 400),
     ),
+    diveAltitudeField(_label('altitude')),
     // The synced water temperature. dive_sensor_summaries.min_temperature
     // is device-local and never synced, so it is not offered.
     _num(
@@ -451,8 +515,10 @@ final QueryEntity diveQueryEntity = QueryEntity(
       'visibility',
       '{r}.visibility_meters',
       dimension: FieldDimension.depth,
-      // Listed in whole metres or feet, not a depth's tenth.
+      // Listed in whole metres or feet from 2 up, with a tenth below
+      // (issue #5214), not a depth's tenth throughout.
       displayDecimals: 0,
+      finerBelow: visibilityDecimalBelow,
       // A band pick stores a range instead (issue #3226).
       rangeSql: (
         low: '{r}.visibility_min_meters',
@@ -463,6 +529,20 @@ final QueryEntity diveQueryEntity = QueryEntity(
           'AND {r}.visibility_min_meters IS NULL '
           'AND {r}.visibility_max_meters IS NULL '
           "AND ({r}.visibility IS NULL OR TRIM({r}.visibility) = ''))",
+    ),
+    _num(
+      'swell',
+      '{r}.swell_height',
+      dimension: FieldDimension.depth,
+      // Shown and typed to a tenth (issue #5197).
+      displayDecimals: 1,
+      sanity: (min: 0, max: 30),
+      // A band pick stores a range instead.
+      rangeSql: (low: '{r}.swell_min_meters', high: '{r}.swell_max_meters'),
+      emptySql:
+          '({r}.swell_height IS NULL '
+          'AND {r}.swell_min_meters IS NULL '
+          'AND {r}.swell_max_meters IS NULL)',
     ),
     _num(
       'rating',
@@ -522,6 +602,17 @@ final QueryEntity diveQueryEntity = QueryEntity(
       tables: kTankConfigurationTables,
     ),
     for (final extra in TankConfigurationExtra.values) _tankExtra(extra),
+    // The dive's gas class from its bottom gas (issue #5510), as Insights
+    // counts it: a deco or stage bottle does not make an air dive nitrox.
+    QueryField(
+      key: 'gas',
+      type: FieldType.enumName,
+      sql: diveGasClassSql('{r}'),
+      emptySql: "${diveGasClassSql('{r}')} IS NULL",
+      labelKey: _label('gas'),
+      enumValues: _names(DiveGasClass.values),
+      tables: kDiveGasClassTables,
+    ),
     _num(
       'sac',
       kDiveSacSql,
@@ -612,6 +703,8 @@ final QueryEntity diveQueryEntity = QueryEntity(
     ),
     _enum('exitMethod', 'exit_method', _names(EntryMethod.values)),
     _enum('diveMode', 'dive_mode', _names(DiveMode.values)),
+    diveExposureProtectionQueryField,
+    diveWeatherConditionsQueryField,
     _bool('favorite', 'is_favorite'),
     _bool('excludedFromStats', 'excluded_from_stats'),
     _bool('planned', 'is_planned'),
@@ -658,7 +751,21 @@ final QueryEntity diveQueryEntity = QueryEntity(
       'dive_center_id',
       aliases: ['diveCenter'],
     ),
-    _fk('computer', QuerySubject.computers, 'computer_id'),
+    QueryRelation(
+      key: 'computer',
+      target: QuerySubject.computers,
+      shape: RelationShape.custom,
+      joinSql: kDiveComputersJoinSql,
+      isMany: true,
+      labelKey: _label('computer'),
+      emptySql: kDiveNoComputerSql,
+      tables: const [
+        'dive_data_sources',
+        'dive_profile_series',
+        'dive_equipment',
+        'equipment',
+      ],
+    ),
     // A dive's courses live in dive_courses (#2515); the key stays 'course'
     // so saved queries keep working.
     _junction(

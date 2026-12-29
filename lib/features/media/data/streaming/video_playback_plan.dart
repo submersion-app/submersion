@@ -12,9 +12,15 @@ sealed class VideoPlayback {
 
 /// From a file: the installed apps.
 class FilePlayback extends VideoPlayback {
-  const FilePlayback(this.path);
+  const FilePlayback(this.path, {this.bookmarkRef});
 
   final String path;
+
+  /// The row's security-scoped bookmark (iOS, macOS) when [path] is the
+  /// file it opens: the player opens the file through it and holds that
+  /// access for as long as it plays (issue #5492). The sandbox lets the
+  /// app stat a linked file by its path after a relaunch, but not open it.
+  final String? bookmarkRef;
 }
 
 /// From the media store, streamed: a browser. The player tries
@@ -47,9 +53,14 @@ class StreamCandidate {
     required this.tier,
     required this.open,
     required this.close,
+    this.headers = const {},
   });
 
   final ServedTier tier;
+
+  /// Sent with every request the player makes: an API key, for a source
+  /// that wants one on the stream itself.
+  final Map<String, String> headers;
 
   /// An address for the player each call: a new presigned URL, a
   /// temporary link (reused only on the first call; a later call is a

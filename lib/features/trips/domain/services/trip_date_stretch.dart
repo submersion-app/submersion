@@ -15,18 +15,22 @@ DateTime diveWallClockDay(DateTime diveDateTime) =>
 ///
 /// Days are compared, not instants, as in `tripForDiveDate`, so a stored bound
 /// is never moved inward. Only a bound that has to move comes back changed.
+///
+/// A trip with no dates (issue #5287) gets the days of its dives: dives win,
+/// so an undated trip never holds a dive. Null when there are none.
 TripDateRange? coveringRange({
-  required DateTime start,
-  required DateTime end,
+  required DateTime? start,
+  required DateTime? end,
   required Iterable<DateTime> diveDateTimes,
 }) {
   var first = start;
   var last = end;
   for (final dive in diveDateTimes) {
     final day = diveWallClockDay(dive);
-    if (day.isBefore(tripDay(first))) first = day;
-    if (day.isAfter(tripDay(last))) last = day;
+    if (first == null || day.isBefore(tripDay(first))) first = day;
+    if (last == null || day.isAfter(tripDay(last))) last = day;
   }
+  if (first == null || last == null) return null;
   if (first == start && last == end) return null;
   return (start: first, end: last);
 }
@@ -61,8 +65,11 @@ class TripDateStretch extends Equatable {
 
   final String tripId;
   final String tripName;
-  final DateTime priorStart;
-  final DateTime priorEnd;
+
+  /// The dates before the stretch; both null for a trip that had none
+  /// (issue #5287), which undo puts back.
+  final DateTime? priorStart;
+  final DateTime? priorEnd;
   final DateTime start;
   final DateTime end;
 

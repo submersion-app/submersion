@@ -201,6 +201,7 @@ class DiveComputerHostApiImpl(
         device: DiscoveredDevice,
         fingerprint: String?,
         syncClock: Boolean,
+        cutoffSeconds: Long?,
         callback: (Result<Unit>) -> Unit
     ) {
         callback(Result.success(Unit))
@@ -218,6 +219,7 @@ class DiveComputerHostApiImpl(
                     name = device.name,
                     fingerprint = decodeFingerprint(fingerprint),
                     syncClock = syncClock,
+                    cutoffSeconds = cutoffSeconds,
                 )
             )
             return
@@ -229,7 +231,7 @@ class DiveComputerHostApiImpl(
             // instead of an uncaught Throwable that kills the executor thread
             // and the app (issue #318).
             try {
-                performDownload(device, fingerprint, syncClock)
+                performDownload(device, fingerprint, syncClock, cutoffSeconds)
             } catch (t: Throwable) {
                 NativeLogger.e(
                     TAG, "LDC",
@@ -266,6 +268,7 @@ class DiveComputerHostApiImpl(
         device: DiscoveredDevice,
         fingerprint: String? = null,
         syncClock: Boolean = false,
+        cutoffSeconds: Long? = null,
         isRetry: Boolean = false
     ) {
         // Fail clearly if the native library never loaded, rather than crashing
@@ -279,13 +282,16 @@ class DiveComputerHostApiImpl(
             return
         }
         downloadSessionPtr = sessionPtr
+        // A newest-first download ends once its dives reach the
+        // cutoff (issue #5820).
+        cutoffSeconds?.let { LibdcWrapper.nativeDownloadSessionSetCutoff(sessionPtr, it) }
 
         // Dispatch by transport. Exhaustive (no `else`) on purpose so a future
         // transport must be handled explicitly rather than silently mis-routed.
         // Each branch owns its own session cleanup.
         when (device.transport) {
             TransportType.BLE ->
-                performBleDownload(device, sessionPtr, fingerprint, syncClock, isRetry)
+                performBleDownload(device, sessionPtr, fingerprint, syncClock, cutoffSeconds, isRetry)
             TransportType.SERIAL, TransportType.USB -> {
                 // Unreachable: serial/USB downloads are intercepted in
                 // startDownload and run in the :dc process (issue #318). Guard
@@ -342,6 +348,7 @@ class DiveComputerHostApiImpl(
         sessionPtr: Long,
         fingerprint: String?,
         syncClock: Boolean,
+        cutoffSeconds: Long?,
         isRetry: Boolean
     ) {
         // Connect BLE.
@@ -397,7 +404,7 @@ class DiveComputerHostApiImpl(
                     // (status 147). Give both sides a moment to settle
                     // before the retry.
                     Thread.sleep(BOND_REPAIR_SETTLE_MS)
-                    performDownload(device, fingerprint, syncClock, isRetry = true)
+                    performDownload(device, fingerprint, syncClock, cutoffSeconds, isRetry = true)
                     return
                 }
                 NativeLogger.e(
@@ -531,7 +538,7 @@ class DiveComputerHostApiImpl(
                     // immediate reconnect after removeBond fails to
                     // establish (status 147).
                     Thread.sleep(BOND_REPAIR_SETTLE_MS)
-                    performDownload(device, fingerprint, syncClock, isRetry = true)
+                    performDownload(device, fingerprint, syncClock, cutoffSeconds, isRetry = true)
                     return
                 }
                 // Bond removal failed; fall through and surface the

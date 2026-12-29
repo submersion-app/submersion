@@ -6,6 +6,9 @@ import 'dart:typed_data';
 import 'package:drift/native.dart';
 import 'package:path/path.dart' as p;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/services/sync/held_media_export.dart';
+import 'package:submersion/core/services/sync/changeset_log/changeset_codec.dart';
+import 'package:submersion/core/services/sync/sync_data_serializer.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/nearby/nearby_carrier.dart';
@@ -209,6 +212,48 @@ void main() {
     expect(pOut.applied, 1);
   });
 
+  // Issue #5122: media kept with no place stays away from a peer whose
+  // build would delete it, and goes to one that keeps it. Issue #1744: the
+  // hold lasts until the peer knows dive center photos, so a peer between
+  // the two builds is held from too. Issue #1746: and until it knows the
+  // photos on a trip itself.
+  for (final (schema, holds) in [
+    (heldMediaSchemaVersion - 1, true),
+    (centerMediaSchemaVersion - 1, true),
+    (centerMediaSchemaVersion, true),
+    (heldTripMediaSchemaVersion - 1, true),
+    (heldTripMediaSchemaVersion, false),
+  ]) {
+    test(
+      'a delta to a peer at schema $schema holds kept media: $holds',
+      () async {
+        final laptop = await device(
+          'L',
+          peerId: 'P',
+          marks: {'L': fakeHlc(50, 'L')},
+        );
+        final phone = await device(
+          'P',
+          peerId: 'L',
+          identity: _id('P', schema: schema),
+          marks: {'L': fakeHlc(20, 'L')},
+          marksAfterApply: {'L': fakeHlc(50, 'L')},
+        );
+        laptop.engine.delta = fakeTagsPayload([('new', fakeHlc(50, 'L'))]);
+
+        final (lOut, _) = await session(laptop, phone);
+
+        expect(lOut.error, isNull);
+        expect(laptop.engine.holdRequests, [holds]);
+        // Rows held back before go to a peer that keeps them, stamped
+        // again first so the watermarks show them.
+        expect(laptop.engine.heldMediaReleases, holds ? 0 : 1);
+        // Its deletes are weighed by its build.
+        expect(phone.engine.appliedPeerSchemas, [320]);
+      },
+    );
+  }
+
   test(
     'a caught-up pair exchanges nothing but still records the session',
     () async {
@@ -293,6 +338,288 @@ void main() {
     await session(laptop, phone);
     expect(laptop.engine.exportDeltaCalls, isEmpty);
     expect(phone.engine.appliedFiles.single, '{"big":true}');
+  });
+
+  test('a copy cut before the peer updated is made again once media held '
+      'back from it is released (issue #5122)', () async {
+    final laptop = await device(
+      'L',
+      peerId: 'P',
+      marks: {'L': fakeHlc(5, 'L')},
+    );
+    laptop.engine.fullContent = incompressibleJson(60000);
+    final phone = await device(
+      'P',
+      peerId: 'L',
+      marksAfterApply: {'L': fakeHlc(5, 'L')},
+    );
+    hub.cutAfterBytes('L', 20000);
+    final (cutL, _) = await session(laptop, phone, partSize: 4096);
+    expect(cutL.error, NearbyPeerError.unreachable);
+
+    // Updated, the phone keeps media with no place: the laptop releases
+    // what it held back, which the cut copy lacks.
+    phone.engine.self = _id('P', schema: heldTripMediaSchemaVersion);
+    laptop.engine.heldMediaReleasedRows = 1;
+    hub.heal('L');
+    final (lOut, _) = await session(laptop, phone, partSize: 4096);
+
+    expect(lOut.error, isNull);
+    expect(laptop.engine.exportFullCalls, 2);
+  });
+
+  group('a row this device dropped for another copy (issue #6125)', () {
+    final at = DateTime.utc(2026, 10, 27, 11);
+
+    Future<(_Device, _Device)> devices({
+      Map<String, String> phoneMarks = const {},
+    }) async {
+      final laptop = await device(
+        'L',
+        peerId: 'P',
+        marks: {'L': fakeHlc(5, 'L')},
+      );
+      laptop.engine
+        ..dropped = fakeTagsPayload([('kept', fakeHlc(1, 'B'))])
+        ..droppedAt = at
+        ..fullContent = incompressibleJson(60000);
+      final phone = await device(
+        'P',
+        peerId: 'L',
+        marks: phoneMarks,
+        marksAfterApply: {'L': fakeHlc(5, 'L')},
+      );
+      return (laptop, phone);
+    }
+
+    test('is told to a peer that has every clock, once', () async {
+      final (laptop, phone) = await devices(phoneMarks: {'L': fakeHlc(5, 'L')});
+
+      final (lOut, pOut) = await session(laptop, phone);
+      expect((lOut.error, pOut.error), (null, null));
+      expect(
+        phone.engine.appliedPayloads.single.data.tags.single['id'],
+        'kept',
+      );
+
+      await laptop.peers.markSynced(
+        'P',
+        at: at.add(const Duration(minutes: 1)).millisecondsSinceEpoch,
+      );
+      await session(laptop, phone);
+      expect(phone.engine.appliedPayloads, hasLength(1));
+    });
+
+    for (final (offset, copies) in [
+      (const Duration(hours: -1), 2),
+      (const Duration(hours: 1), 1),
+    ]) {
+      test('a full copy cut ${offset.isNegative ? 'before' : 'after'} it is '
+          '${offset.isNegative ? 'made again' : 'resumed'}', () async {
+        final (laptop, phone) = await devices();
+        laptop.now = at.add(offset);
+        hub.cutAfterBytes('L', 20000);
+        final (cut, _) = await session(laptop, phone, partSize: 4096);
+        expect(cut.error, NearbyPeerError.unreachable);
+
+        hub.heal('L');
+        final (healed, _) = await session(laptop, phone, partSize: 4096);
+
+        expect(healed.error, isNull);
+        expect(laptop.engine.exportFullCalls, copies);
+      });
+    }
+  });
+
+  group('a delta that brings back what the receiver deleted', () {
+    Future<(_Device, _Device)> devices() async {
+      final laptop = await device(
+        'L',
+        peerId: 'P',
+        marks: {'L': fakeHlc(50, 'L')},
+      );
+      laptop.engine
+        ..delta = fakeTagsPayload([('parent', fakeHlc(50, 'L'))])
+        ..children = fakeTagsPayload([
+          ('child', fakeHlc(9, 'L')),
+          ('other child', fakeHlc(7, 'L')),
+        ]);
+      final phone = await device(
+        'P',
+        peerId: 'L',
+        marks: {'L': fakeHlc(20, 'L')},
+        marksAfterApply: {'L': fakeHlc(50, 'L')},
+      );
+      phone.engine.revived = {
+        'dives': {'d1'},
+      };
+      return (laptop, phone);
+    }
+
+    test('is applied as one with the children asked for', () async {
+      final (laptop, phone) = await devices();
+
+      final (lOut, pOut) = await session(laptop, phone);
+
+      expect((lOut.error, pOut.error), (null, null));
+      expect(laptop.engine.childrenRequests, [
+        {
+          'dives': {'d1'},
+        },
+      ]);
+      expect(
+        phone.engine.appliedPayloads.single.data.tags.map((t) => t['id']),
+        ['parent', 'child', 'other child'],
+      );
+      expect(laptop.engine.recordedAcks.single.ack, fakeHlc(50, 'L'));
+      // The cloud must carry the children too, below the mark that moved.
+      expect(phone.engine.recordedApplied.single.low, fakeHlc(7, 'L'));
+      expect(laptop.temp.listSync(), isEmpty);
+      expect(phone.temp.listSync(), isEmpty);
+    });
+
+    test('is made again, so it has what changed on the sender since', () async {
+      final (laptop, phone) = await devices();
+      // The children are read by now, and one can be as new as this.
+      phone.engine.onChildrenMissing = () => laptop.engine
+        ..marks = {'L': fakeHlc(60, 'L')}
+        ..delta = fakeTagsPayload([
+          ('parent', fakeHlc(50, 'L')),
+          ('changed since', fakeHlc(60, 'L')),
+        ]);
+
+      await session(laptop, phone);
+
+      expect(
+        phone.engine.appliedPayloads.single.data.tags.map((t) => t['id']),
+        ['parent', 'changed since', 'child', 'other child'],
+      );
+    });
+
+    test('is asked for again when it brings back one more by then', () async {
+      final (laptop, phone) = await devices();
+      phone.engine.onChildrenMissing = () => phone.engine.revived = {
+        'dives': {'d1'},
+        'trips': {'t1'},
+      };
+
+      final (lOut, pOut) = await session(laptop, phone);
+
+      expect((lOut.error, pOut.error), (null, null));
+      expect(laptop.engine.childrenRequests, [
+        {
+          'dives': {'d1'},
+        },
+        {
+          'dives': {'d1'},
+          'trips': {'t1'},
+        },
+      ]);
+      expect(phone.engine.appliedPayloads, hasLength(1));
+    });
+
+    test('goes as a full copy when the children are too large, and resumes '
+        'after a cut', () async {
+      final (laptop, phone) = await devices();
+      laptop.engine
+        ..childBytes = 1 << 30
+        ..fullContent = incompressibleJson(60000);
+      hub.cutAfterBytes('L', 30000);
+      final (cut, _) = await session(laptop, phone, partSize: 4096);
+      expect(cut.error, NearbyPeerError.unreachable);
+      expect((await phone.peers.get('L'))!.resumePartIndex, greaterThan(0));
+
+      hub.heal('L');
+      final (lOut, pOut) = await session(laptop, phone, partSize: 4096);
+
+      expect((lOut.error, pOut.error), (null, null));
+      expect(laptop.engine.exportFullCalls, 1, reason: 'the same copy');
+      expect(laptop.engine.childrenRequests, isEmpty);
+      expect(phone.engine.appliedPayloads, isEmpty);
+      expect(phone.engine.appliedFiles.single, laptop.engine.fullContent);
+    });
+
+    test('goes as a full copy when a request cannot name every row', () async {
+      final (laptop, phone) = await devices();
+      laptop.engine.fullContent = '{"all":true}';
+      phone.engine.revived = {
+        'media': {
+          for (var i = 0; i < 30000; i++) i.toString().padLeft(36, '0'),
+        },
+      };
+
+      final (lOut, pOut) = await session(laptop, phone);
+
+      expect((lOut.error, pOut.error), (null, null));
+      expect(phone.engine.appliedFiles.single, '{"all":true}');
+      // Nothing tells the children apart in it, so the cloud gets it all.
+      expect(
+        phone.engine.recordedApplied.single.low,
+        '000000000000000:000000:',
+      );
+    });
+
+    test('changes nothing when the link drops before they arrive', () async {
+      final (laptop, phone) = await devices();
+      laptop.engine.children = SyncPayload(
+        version: 1,
+        exportedAt: 0,
+        deviceId: 'L',
+        checksum: '',
+        data: SyncData.fromJson({
+          'tags': [
+            {'id': 'child', 'name': incompressibleJson(60000)},
+          ],
+        }),
+        deletions: const {},
+      );
+      hub.cutAfterBytes('L', 20000);
+
+      final (_, pOut) = await session(laptop, phone, partSize: 4096);
+
+      expect(laptop.engine.childrenRequests, hasLength(1));
+      expect(pOut.error, NearbyPeerError.unreachable);
+      expect(phone.engine.appliedPayloads, isEmpty);
+      expect(phone.engine.recordedApplied, isEmpty);
+    });
+
+    test('is applied as it is from a sender that cannot send them', () async {
+      final (laptop, phone) = await devices();
+      final (laptopChannel, phoneChannel) = await open(laptop, phone);
+      final running = protocol(phone, phoneChannel).run();
+      final messages = StreamIterator(laptopChannel.messages);
+      Future<Map<String, Object?>> next() async {
+        await messages.moveNext();
+        return jsonDecode(utf8.decode(messages.current.body))
+            as Map<String, Object?>;
+      }
+
+      Future<void> send(NearbyMessageType type, Object json) =>
+          laptopChannel.send(type, utf8.encode(jsonEncode(json)));
+
+      await next();
+      final gz = gzip.encode(
+        await const ChangesetCodec().encodeChangeset(laptop.engine.delta!),
+      );
+      await send(NearbyMessageType.baseOffer, {
+        'id': 'old-sender',
+        'kind': 'delta',
+        'parts': 1,
+        'bytes': gz.length,
+        'partSize': 262144,
+        'epoch': 'epoch-1',
+      });
+      expect((await next())['from'], 0);
+      await laptopChannel.send(
+        NearbyMessageType.basePart,
+        Uint8List.fromList([0, 0, 0, 0, ...gz]),
+      );
+
+      expect(await next(), containsPair('ack', fakeHlc(50, 'L')));
+      expect(phone.engine.appliedPayloads, hasLength(1));
+      await laptopChannel.close();
+      await running;
+    });
   });
 
   test('a cut mid-copy resumes where it stopped and applies once', () async {

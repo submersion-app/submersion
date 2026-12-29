@@ -67,6 +67,9 @@ class CsvEquipmentWriter {
         // since every item defaults to one whether or not it was priced.
         'Purchase Price',
         'Purchase Currency',
+        // Appended too. Beside Active rather than in its place: an older item
+        // can be out of use while its status still reads Active.
+        'Status',
       ],
     ];
 
@@ -121,6 +124,7 @@ class CsvEquipmentWriter {
         item.purchasePrice == null
             ? ''
             : sanitizeCsvField(item.purchaseCurrency),
+        item.status.displayName,
       ]);
     }
 

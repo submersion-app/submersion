@@ -3,11 +3,31 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_catalogue_answers.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/domain/entities/fill_gas_kind.dart';
 import 'package:submersion/features/equipment/domain/services/equipment_clone_seed.dart';
+
+import '../../../../helpers/fill_cards.dart';
 
 /// The form a clone starts from (issue #3184).
 void main() {
+  test('a clone is the same catalogue model as its source', () {
+    final answers = EquipmentCatalogueAnswers.empty.withNotSame('mares-quad');
+    final seed = cloneFormSeed(
+      EquipmentItem(
+        id: 'e1',
+        name: 'Perdix',
+        type: EquipmentType.computer,
+        catalogueId: 'shearwater-perdix-2',
+        catalogueAnswers: answers,
+      ),
+      copyName: (n) => '$n copy',
+    );
+    expect(seed.catalogueId, 'shearwater-perdix-2');
+    expect(seed.catalogueAnswers, answers);
+  });
+
   final source = EquipmentItem(
     id: 'src',
     diverId: 'owner',
@@ -121,6 +141,35 @@ void main() {
     expect(seed.customReminderEnabled, isTrue);
     expect(seed.customReminderDays, [7]);
     expect(seed.parentEquipmentId, 'rebreather');
+  });
+
+  test('a clone keeps the seller link beside its name (issue #5140)', () {
+    const bought = EquipmentItem(
+      id: 'reg',
+      name: 'Primary',
+      type: EquipmentType.regulator,
+      sellerBuddyId: 'anna',
+    );
+    final clone = cloneFormSeed(bought, copyName: (n) => '$n copy');
+    expect(clone.sellerBuddyId, 'anna');
+    final fromShop = cloneFormSeed(
+      bought.copyWith(clearSellerLinks: true, sellerDiveCenterId: 'anchor'),
+      copyName: (n) => '$n copy',
+    );
+    expect(fromShop.sellerDiveCenterId, 'anchor');
+  });
+
+  test('a cloned fill card starts unused and undated (#6093)', () {
+    final seed = cloneFormSeed(
+      fillCard(other: 5, price: 75, expires: DateTime(2026, 11, 30)),
+      copyName: (n) => '$n copy',
+    );
+    expect(seed.otherFillsUsed, 0);
+    expect(seed.fillCardExpiresOn, isNull);
+    // What the next card of the same shop has in common with this one.
+    expect(seed.fillCapacity, 8);
+    expect(seed.fillGasKind, FillGasKind.nitrox);
+    expect(seed.purchasePrice, 75);
   });
 
   test('a clone never carries the source tag (issue #2652)', () {

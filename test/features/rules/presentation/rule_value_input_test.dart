@@ -39,4 +39,39 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('1,3'), findsOneWidget);
   });
+
+  testWidgets('an enum set toggles chips into the stored list (#5578)', (
+    tester,
+  ) async {
+    Object? stored = '["storm"]';
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => RuleValueInput(
+              kind: RuleValueKind.enumSet,
+              unit: RuleUnit.none,
+              units: const UnitFormatter(AppSettings()),
+              fieldName: 'weatherConditions',
+              enumValues: const ['fog', 'haze', 'storm', 'thunderstorm'],
+              value: stored,
+              onChanged: (v) => setState(() => stored = v),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilterChip, 'Fog'));
+    await tester.pumpAndSettle();
+    expect(stored, '["fog","storm"]');
+    await tester.tap(find.widgetWithText(FilterChip, 'Fog'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilterChip, 'Storm'));
+    await tester.pumpAndSettle();
+    expect(stored, isNull);
+  });
 }

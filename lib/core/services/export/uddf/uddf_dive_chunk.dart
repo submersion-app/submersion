@@ -1,3 +1,4 @@
+import 'package:submersion/core/services/export/uddf/uddf_source_attribution.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_source_export.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_tank_pressure_export.dart';
@@ -14,6 +15,8 @@ class UddfDiveChunk {
     required this.dives,
     this.tankPressures = const {},
     this.sources = const [],
+    this.editedProfiles = const {},
+    this.removedCylinders = const {},
   });
 
   /// The run's dives, in the order they were asked for, each with its
@@ -25,6 +28,15 @@ class UddfDiveChunk {
 
   /// The run's data source rows, each dive's together and in ordinal order.
   final List<DiveSourceExport> sources;
+
+  /// By dive id, the depth series of each dive with a lone source whose live
+  /// profile is the diver's edit: the edit and the recording beneath it.
+  /// See [UddfSourceAttribution.write].
+  final Map<String, List<UddfEditedProfileSeries>> editedProfiles;
+
+  /// By dive id, the stored `removed_cylinders` record of each dive that has
+  /// one (issue #5520). Not on [Dive], so it travels here as the sources do.
+  final Map<String, String> removedCylinders;
 }
 
 /// Reads the [UddfDiveChunk] for [dives], a run of the backup's dives as the

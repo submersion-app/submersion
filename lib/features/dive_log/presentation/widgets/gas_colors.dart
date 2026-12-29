@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
-import 'package:submersion/features/dive_log/presentation/providers/gas_switch_providers.dart';
 
 /// Color scheme for different gas types on dive profile charts.
 ///
@@ -20,25 +19,16 @@ class GasColors {
   /// Color for Nitrox (>21% O2, no He)
   static const Color nitrox = Color(0xFF4CAF50); // Green
 
+  /// The gas switch colour: the ring of every switch marker on the profile
+  /// and the legend's gas switch entry. The marker's centre keeps its gas
+  /// colour (issue #5500).
+  static const Color switchMarker = nitrox;
+
   /// Color for pure Oxygen (>=99% O2, no He) - deco gas
   static const Color oxygen = Color(0xFF1976D2); // Blue (blue.shade700)
 
   /// Color for Trimix (contains He)
   static const Color trimix = Color(0xFF9C27B0); // Purple
-
-  /// Get color for a gas type enum
-  static Color forGasType(GasType type) {
-    switch (type) {
-      case GasType.air:
-        return air;
-      case GasType.nitrox:
-        return nitrox;
-      case GasType.oxygen:
-        return oxygen;
-      case GasType.trimix:
-        return trimix;
-    }
-  }
 
   /// Get color for a GasMix object
   static Color forGasMix(GasMix gasMix) {
@@ -47,10 +37,6 @@ class GasColors {
     if (gasMix.isNitrox) return nitrox;
     return air;
   }
-
-  /// Get color for O2 and He percentages (0-100 scale)
-  static Color forMixPercent(double o2Percent, double hePercent) =>
-      forGasMix(GasMix(o2: o2Percent, he: hePercent));
 
   /// Get color for O2 and He fractions (0-1 scale)
   static Color forMixFraction(double o2Fraction, double heFraction) {

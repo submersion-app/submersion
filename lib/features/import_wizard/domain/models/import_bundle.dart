@@ -113,12 +113,20 @@ class ImportSourceInfo {
   /// What the Review step shows about this source (issue #161).
   final ImportSourceDetails details;
 
+  /// Whether the import saves where the next download from this source
+  /// starts: a dive computer's fingerprint, or a Garmin watch's marker. Such
+  /// an import must be able to run with every item skipped, or the position
+  /// never moves and the next download offers everything again (issue
+  /// #5820).
+  final bool savesDownloadPosition;
+
   const ImportSourceInfo({
     required this.type,
     required this.displayName,
     this.metadata,
     this.currentComputerId,
     this.details = const ImportSourceDetails(),
+    this.savesDownloadPosition = false,
   });
 }
 
@@ -178,9 +186,11 @@ class EntityItem {
   final bool hasSourceTime;
 
   /// On a trip, the trip the importer would create from it: its name and
-  /// dates as given (a missing one is the import moment). Null when the
-  /// importer creates none, as for a trip with no name.
-  final ({String name, DateTime? start, DateTime? end})? sourceTrip;
+  /// dates as given (a missing one is the import moment, unless [undated]:
+  /// a trip Submersion exported with no dates keeps none, issue #5287).
+  /// Null when the importer creates none, as for a trip with no name.
+  final ({String name, DateTime? start, DateTime? end, bool undated})?
+  sourceTrip;
 
   const EntityItem({
     required this.title,

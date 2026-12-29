@@ -2,7 +2,9 @@ import 'package:drift/drift.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
-import 'package:submersion/features/dive_log/domain/services/dive_consolidation_builder.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_tank.dart'
+    show GasMix;
+import 'package:submersion/features/dive_log/domain/services/starter_cylinder.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 
 /// Gives target tank [targetTankId] the transmitter serial of [merged], the
@@ -49,10 +51,11 @@ Future<void> fillMergedTankSerial(
 }
 
 bool _pairIsCertain(DiveTank target, DiveTank merged, List<DiveTank> rows) {
-  const tolerance = DiveConsolidationBuilder.gasTolerancePct;
-  bool sameMix(DiveTank a, DiveTank b) =>
-      (a.o2Percent - b.o2Percent).abs() <= tolerance &&
-      (a.hePercent - b.hePercent).abs() <= tolerance;
+  // The fold's own pairing rule, 99% and 100% oxygen included (#5798).
+  bool sameMix(DiveTank a, DiveTank b) => sameCylinderGas(
+    GasMix(o2: a.o2Percent, he: a.hePercent),
+    GasMix(o2: b.o2Percent, he: b.hePercent),
+  );
   List<DiveTank> mixMates(DiveTank of, DiveTank like) => [
     for (final r in rows)
       if (r.diveId == of.diveId && sameMix(r, like)) r,

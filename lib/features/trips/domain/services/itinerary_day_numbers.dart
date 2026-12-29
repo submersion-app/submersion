@@ -22,11 +22,14 @@ List<ItineraryDay> numberItineraryDays({
   required List<Dive> dives,
   required List<ItineraryDay> itineraryDays,
 }) {
-  final (:start, end: _) = tripStoryDaySpan(
+  final span = tripStoryDaySpan(
     trip: trip,
     dives: dives,
     itineraryDays: itineraryDays,
   );
+  // No span, no rows to number: a trip with no dates shows none (#5287).
+  if (span == null) return const [];
+  final start = span.start;
   final byDate = tripStoryItinerary(trip, itineraryDays)
     ..sort((a, b) {
       final byDay = a.date.compareTo(b.date);

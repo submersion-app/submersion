@@ -30,6 +30,14 @@ class ServingObservation {
   final bool storeFallbackUsed;
 
   final DateTime observedAt;
+
+  /// Whether [other] says the same thing about where the bytes came from,
+  /// whenever it was observed.
+  bool sameAnswerAs(ServingObservation other) =>
+      other.servedFrom == servedFrom &&
+      other.servedTier == servedTier &&
+      other.failure == failure &&
+      other.storeFallbackUsed == storeFallbackUsed;
 }
 
 /// Remembers how each media item was most recently resolved, so the media
@@ -41,14 +49,24 @@ class ServingObservation {
 /// that through provider state would rebuild the grid on every scroll.
 /// Listeners are notified so an open info panel can refresh; when nothing
 /// is listening, notification is free.
+///
+/// Every grid tile's provenance badge listens too, so a notification costs
+/// one call per built tile. It goes out only when an item's answer changed:
+/// a tile scrolled back into view resolves again to what it had, and
+/// telling every badge about that on each re-entry was a share of the
+/// library's scroll stutter (issue #5332).
 class MediaServingRecorder extends ChangeNotifier {
-  MediaServingRecorder({DateTime Function()? now, this.maxEntries = 200})
+  MediaServingRecorder({DateTime Function()? now, this.maxEntries = 2000})
     : _now = now ?? DateTime.now;
 
   final DateTime Function() _now;
 
   /// Bound on retained observations. A library scroll would otherwise grow
   /// this map without limit for the lifetime of the process.
+  ///
+  /// Above the roughly 800 tiles a desktop pane keeps built at the smallest
+  /// thumbnail size, so a badge on screen does not lose its observation and
+  /// fall back to a guess. An entry is a few small fields.
   final int maxEntries;
 
   /// Insertion-ordered, so the first key is the least recently recorded.
@@ -87,17 +105,19 @@ class MediaServingRecorder extends ChangeNotifier {
     // notifier is disposed, so a late write is dropped rather than attempted.
     if (_disposed) return;
     final key = _key(mediaId, thumbnail);
-    _entries.remove(key);
-    _entries[key] = ServingObservation(
+    final previous = _entries.remove(key);
+    final observation = ServingObservation(
       servedFrom: servedFrom,
       servedTier: servedTier,
       failure: failure,
       storeFallbackUsed: storeFallbackUsed,
       observedAt: _now(),
     );
+    _entries[key] = observation;
     while (_entries.length > maxEntries) {
       _entries.remove(_entries.keys.first);
     }
+    if (previous != null && previous.sameAnswerAs(observation)) return;
     notifyListeners();
   }
 

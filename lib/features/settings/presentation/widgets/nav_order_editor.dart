@@ -8,10 +8,12 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/router/web_unavailable_routes.dart';
 import 'package:submersion/features/settings/presentation/widgets/nav_shortcut_picker.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/nav/nav_destinations.dart';
 import 'package:submersion/shared/widgets/nav/nav_order_provider.dart';
 import 'package:submersion/shared/widgets/nav/nav_shortcuts.dart';
 import 'package:submersion/shared/widgets/nav/nav_slot_count.dart';
+import 'package:submersion/shared/widgets/view_only_lock.dart';
 
 /// Which navigation surface an editor is arranging.
 ///
@@ -164,6 +166,9 @@ class _NavOrderEditorState extends ConsumerState<NavOrderEditor> {
     final listIsDefault = listEquals(_local, kDefaultNavOrder);
 
     return ReorderableListView.builder(
+      onReorderStart: AppHaptics.of(context).reorderLifted,
+      onReorderEnd: AppHaptics.of(context).reorderDropped,
+
       scrollController: _scrollController,
       buildDefaultDragHandles: false,
       header: Column(
@@ -185,21 +190,23 @@ class _NavOrderEditorState extends ConsumerState<NavOrderEditor> {
             top: false,
             child: Padding(
               padding: const EdgeInsets.all(12),
-              child: Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 8,
-                children: [
-                  TextButton.icon(
-                    icon: const Icon(Icons.add_link),
-                    label: Text(l10n.settings_navCustomization_addShortcut),
-                    onPressed: _addShortcut,
-                  ),
-                  TextButton.icon(
-                    icon: const Icon(Icons.restore),
-                    label: Text(l10n.settings_navCustomization_resetButton),
-                    onPressed: listIsDefault ? null : _reset,
-                  ),
-                ],
+              child: ViewOnlyLock(
+                child: Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 8,
+                  children: [
+                    TextButton.icon(
+                      icon: const Icon(Icons.add_link),
+                      label: Text(l10n.settings_navCustomization_addShortcut),
+                      onPressed: _addShortcut,
+                    ),
+                    TextButton.icon(
+                      icon: const Icon(Icons.restore),
+                      label: Text(l10n.settings_navCustomization_resetButton),
+                      onPressed: listIsDefault ? null : _reset,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -261,46 +268,50 @@ class _NavOrderEditorState extends ConsumerState<NavOrderEditor> {
     VoidCallback? onRemove,
   }) {
     final l10n = context.l10n;
-    return ListTile(
+    return ViewOnlyLock(
       key: key,
-      leading: Icon(destination.icon),
-      title: Text(destination.label(l10n)),
-      subtitle: destination.subtitle != null
-          ? Text(destination.subtitle!(l10n))
-          : null,
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (onRemove != null)
+      child: ListTile(
+        leading: Icon(destination.icon),
+        title: Text(destination.label(l10n)),
+        subtitle: destination.subtitle != null
+            ? Text(destination.subtitle!(l10n))
+            : null,
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (onRemove != null)
+              IconButton(
+                icon: const Icon(Icons.close),
+                tooltip: l10n.settings_navCustomization_removeShortcutLabel(
+                  destination.label(l10n),
+                ),
+                onPressed: onRemove,
+              ),
             IconButton(
-              icon: const Icon(Icons.close),
-              tooltip: l10n.settings_navCustomization_removeShortcutLabel(
+              icon: const Icon(Icons.arrow_upward),
+              tooltip: l10n.settings_navCustomization_moveUpLabel(
                 destination.label(l10n),
               ),
-              onPressed: onRemove,
+              onPressed: index == 0 ? null : () => _moveUp(index),
             ),
-          IconButton(
-            icon: const Icon(Icons.arrow_upward),
-            tooltip: l10n.settings_navCustomization_moveUpLabel(
-              destination.label(l10n),
+            IconButton(
+              icon: const Icon(Icons.arrow_downward),
+              tooltip: l10n.settings_navCustomization_moveDownLabel(
+                destination.label(l10n),
+              ),
+              onPressed: index == _flatCount - 1
+                  ? null
+                  : () => _moveDown(index),
             ),
-            onPressed: index == 0 ? null : () => _moveUp(index),
-          ),
-          IconButton(
-            icon: const Icon(Icons.arrow_downward),
-            tooltip: l10n.settings_navCustomization_moveDownLabel(
-              destination.label(l10n),
+            ReorderableDragStartListener(
+              index: index,
+              child: const Padding(
+                padding: EdgeInsets.all(8),
+                child: Icon(Icons.drag_handle),
+              ),
             ),
-            onPressed: index == _flatCount - 1 ? null : () => _moveDown(index),
-          ),
-          ReorderableDragStartListener(
-            index: index,
-            child: const Padding(
-              padding: EdgeInsets.all(8),
-              child: Icon(Icons.drag_handle),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

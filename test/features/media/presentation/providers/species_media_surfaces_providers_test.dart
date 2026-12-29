@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/media/data/repositories/media_species_repository.dart';
+import 'package:submersion/features/media/domain/entities/species_media_count.dart';
 import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
@@ -96,21 +97,23 @@ void main() {
   });
 
   test(
-    'diveSpeciesPhotoCountsProvider counts per species on one dive',
+    'diveSpeciesMediaCountsProvider counts per species on one dive',
     () async {
+      await insertTestMedia(id: 'v1', diveId: 'd1', fileType: 'video');
       await tags.addTag(mediaId: 'p1', speciesId: 'c1');
       await tags.addTag(mediaId: 'p2', speciesId: 'c1');
       await tags.addTag(mediaId: 'p3', speciesId: 'c1');
+      await tags.addTag(mediaId: 'v1', speciesId: 'c1');
       final container = makeContainer();
       final sub = container.listen(
-        diveSpeciesPhotoCountsProvider('d1'),
+        diveSpeciesMediaCountsProvider('d1'),
         (_, _) {},
       );
       addTearDown(sub.close);
 
       expect(
-        await container.read(diveSpeciesPhotoCountsProvider('d1').future),
-        {'c1': 2},
+        await container.read(diveSpeciesMediaCountsProvider('d1').future),
+        {'c1': const SpeciesMediaCount(photos: 2, videos: 1)},
       );
     },
   );

@@ -61,6 +61,12 @@ void main() {
             sourceFileName: const Value('log.uddf'),
           ),
         );
+    // The import names the reading its tank came from once the source row
+    // exists (v251, issue #2716), which tells it from a cylinder the diver
+    // added by hand, one a combine leaves without a computer.
+    await (db.update(db.diveTanks)..where((t) => t.id.equals(tankId))).write(
+      DiveTanksCompanion(sourceId: Value('src-$diveId')),
+    );
   }
 
   Future<void> registerComputer(String id) => db

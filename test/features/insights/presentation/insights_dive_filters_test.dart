@@ -84,6 +84,21 @@ void main() {
       );
     });
 
+    // Issue #5580: a body of water is counted on its own, not per country,
+    // so the row adds the body of water alone.
+    test('a body of water keeps the scope and adds the body of water', () {
+      final filter = bodyOfWaterDivesFilter(
+        const DiveFilterState(minDepth: 20),
+        'Red Sea',
+      );
+
+      expect(filter.minDepth, 20);
+      expect(
+        filter.query,
+        site('bodyOfWater', QueryOp.eq, const StringValue('Red Sea')),
+      );
+    });
+
     test('a calendar day keeps the scope and adds month and day', () {
       final filter = calendarDayDivesFilter(
         const DiveFilterState(minDepth: 20),
@@ -205,6 +220,7 @@ void main() {
       String id, {
       String? country,
       String? region,
+      String? bodyOfWater,
       required int dives,
       double maxDepth = 10,
     }) async {
@@ -216,6 +232,7 @@ void main() {
               name: Value('Site $id'),
               country: Value(country),
               region: Value(region),
+              bodyOfWater: Value(bodyOfWater),
               createdAt: Value(now),
               updatedAt: Value(now),
             ),
@@ -318,6 +335,53 @@ void main() {
           ),
           row.count,
           reason: '${row.name} / ${row.subtitle}',
+        );
+      }
+    });
+
+    test('bodies of water, across countries and spellings (#5580)', () async {
+      // One sea in two countries is one row: the ranking counts dives per
+      // body of water, not per country.
+      await siteWithDives(
+        'a',
+        bodyOfWater: 'Red Sea',
+        country: 'Egypt',
+        dives: 3,
+      );
+      await addUncountedDives('a');
+      await siteWithDives(
+        'b',
+        bodyOfWater: 'Red Sea ',
+        country: 'Sudan',
+        dives: 2,
+      );
+      await siteWithDives('c', bodyOfWater: 'red sea', dives: 1);
+      await siteWithDives('d', bodyOfWater: 'Lake Zurich', dives: 3);
+      await siteWithDives('e', bodyOfWater: '  ', dives: 4);
+      await siteWithDives('f', dives: 5);
+      await siteWithDives('g', bodyOfWater: 'Lac Léman', dives: 1);
+      await siteWithDives('h', bodyOfWater: 'LAC LÉMAN', dives: 1);
+      // Tied with Lac Léman: a tie ranks by name, so the order is stable.
+      await siteWithDives('i', bodyOfWater: 'Lake Wohlen', dives: 2);
+
+      final rows = await repository.getBodiesOfWater();
+
+      expect(
+        [for (final r in rows) (r.name, r.subtitle, r.count)],
+        [
+          ('Red Sea', null, 6),
+          ('Lake Zurich', null, 3),
+          ('LAC LÉMAN', null, 2),
+          ('Lake Wohlen', null, 2),
+        ],
+      );
+      for (final row in rows) {
+        expect(
+          await divesOpenedBy(
+            bodyOfWaterDivesFilter(const DiveFilterState(), row.name),
+          ),
+          row.count,
+          reason: row.name,
         );
       }
     });

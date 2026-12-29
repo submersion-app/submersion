@@ -20,6 +20,7 @@ import 'package:submersion/features/media/domain/entities/media_source_type.dart
 import 'package:submersion/features/media/domain/entities/photo_record.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/features/media/presentation/providers/media_health_providers.dart';
+import 'package:submersion/features/media/presentation/widgets/media_info_gear_section.dart';
 import 'package:submersion/features/media/presentation/providers/media_provenance_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 
@@ -131,6 +132,45 @@ void main() {
     addTearDown(sitting.dispose);
     return sitting;
   }
+
+  group('Gear card (issue #5046)', () {
+    testWidgets('shows for a photo', (tester) async {
+      await pump(tester, infoPanelItem());
+      expect(find.byType(MediaInfoGearSection), findsOneWidget);
+    });
+
+    testWidgets('is absent for a document and for a gear photo', (
+      tester,
+    ) async {
+      final photo = infoPanelItem();
+      await pump(
+        tester,
+        MediaItem(
+          id: 'doc',
+          mediaType: MediaType.document,
+          sourceType: MediaSourceType.localFile,
+          takenAt: photo.takenAt,
+          createdAt: photo.createdAt,
+          updatedAt: photo.updatedAt,
+        ),
+      );
+      expect(find.byType(MediaInfoGearSection), findsNothing);
+
+      await pump(
+        tester,
+        MediaItem(
+          id: 'gear-photo',
+          equipmentId: 'e1',
+          mediaType: MediaType.photo,
+          sourceType: MediaSourceType.localFile,
+          takenAt: photo.takenAt,
+          createdAt: photo.createdAt,
+          updatedAt: photo.updatedAt,
+        ),
+      );
+      expect(find.byType(MediaInfoGearSection), findsNothing);
+    });
+  });
 
   group('File block', () {
     testWidgets('renders filename, dimensions, size and taken date', (
@@ -616,6 +656,49 @@ void main() {
       // the reader toward relinking something that is merely offline.
       expect(find.text('Could not check right now'), findsOneWidget);
       expect(find.text('Source is missing'), findsNothing);
+    });
+
+    testWidgets('a check refused for want of a password says so', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        _item(),
+        extra: [
+          mediaItemVerifierProvider.overrideWithValue(
+            _FakeVerifier(VerifyResult.unauthenticated),
+          ),
+        ],
+      );
+
+      await tester.tap(find.text('Check now'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Password missing or not accepted'), findsOneWidget);
+      expect(find.text('Could not check right now'), findsNothing);
+    });
+
+    testWidgets('a feed host refusing its sign-in is checked once', (
+      tester,
+    ) async {
+      // A subscription row on a basic-auth feed, not a shared album: there
+      // is no share password to ask for, so no second check either.
+      final verifier = _FakeVerifier(VerifyResult.unauthenticated);
+      await pump(
+        tester,
+        _item().copyWith(
+          sourceType: MediaSourceType.manifestEntry,
+          url: 'https://feed.example.com/photos/p1.jpg',
+          subscriptionId: 'sub-1',
+        ),
+        extra: [mediaItemVerifierProvider.overrideWithValue(verifier)],
+      );
+
+      await tester.tap(find.text('Check now'));
+      await tester.pumpAndSettle();
+
+      expect(verifier.verified, hasLength(1));
+      expect(find.text('Password missing or not accepted'), findsOneWidget);
     });
 
     testWidgets('Locate appears only for a missing local file', (tester) async {

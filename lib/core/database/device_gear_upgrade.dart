@@ -7,7 +7,7 @@ import 'package:submersion/core/database/table_columns.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 
 /// The ladder-only steps of the v316 upgrade (issue #3676), beside
-/// [ensureDeviceGearLinks], which also runs on every open and after sync.
+/// [ensureDeviceGearLinks], which also runs on a full pass and after sync.
 ///
 /// Ladder-only because each acts on history once: rerunning the name and
 /// notes pass would keep appending notes, and rerunning the serial pass would
@@ -162,14 +162,15 @@ Future<int> registerUnassignedSerials(DatabaseConnectionUser db) async {
         '${r.read<String?>('diver_id') ?? ''}|$s',
   };
   // Newest dive first, so the role recorded is the latest one the computer
-  // reported for that transmitter.
+  // reported for that transmitter; a logged dive before a plan, which can be
+  // dated months ahead (issue #5166).
   final seen = await db
       .customSelect(
         'SELECT d.diver_id AS diver_id, dt.transmitter_serial AS serial, '
         'dt.tank_role AS role FROM dive_tanks dt '
         'JOIN dives d ON d.id = dt.dive_id '
         'WHERE dt.transmitter_serial IS NOT NULL '
-        'ORDER BY d.dive_date_time DESC, d.id',
+        'ORDER BY d.is_planned, d.dive_date_time DESC, d.id',
       )
       .get();
   var created = 0;

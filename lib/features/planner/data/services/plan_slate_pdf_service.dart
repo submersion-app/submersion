@@ -5,13 +5,16 @@ import 'package:submersion/core/services/pdf_templates/pdf_fonts.dart';
 import 'package:submersion/core/services/pdf_templates/pdf_localization.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/planner/data/services/plan_slate_overhead.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
+import 'package:submersion/features/planner/domain/entities/plan_annotation.dart';
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/services/bailout_solver.dart';
 import 'package:submersion/features/planner/domain/services/contingency_service.dart';
 import 'package:submersion/features/planner/domain/services/range_table_service.dart';
 import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
+import 'package:submersion/features/planner/domain/services/schedule_minutes.dart';
 
 /// Localized strings the slate needs (assembled from context.l10n at the
 /// call site so the service stays context-free).
@@ -45,6 +48,11 @@ class PlanSlateLabels {
   final String noVolume;
   final String base;
 
+  /// The heading of the plan's notes (#3533), and its table's column for
+  /// the note itself.
+  final String notes;
+  final String note;
+
   /// A duration in whole minutes, such as "12 min" (#2252).
   final String Function(String minutes) minutes;
 
@@ -54,6 +62,13 @@ class PlanSlateLabels {
   /// What the bailout section says when no carried gas reaches [depth], the
   /// deepest of them only reaching [deepestMod] (#3961).
   final String Function(String depth, String deepestMod) noEligibleBailoutGas;
+
+  /// The overhead section's strings (issue #5534); null leaves it out.
+  final PlanSlateOverheadLabels? overhead;
+
+  /// A gas's name in the slate's language (issue #5744): air translates,
+  /// mix designations do not. Defaults to the English [GasMix.name].
+  final String Function(GasMix gas) gasName;
 
   const PlanSlateLabels({
     required this.runtimeTable,
@@ -73,11 +88,18 @@ class PlanSlateLabels {
     required this.noStartPressure,
     required this.noVolume,
     required this.base,
+    required this.notes,
+    required this.note,
     required this.minutes,
     required this.maxPrefix,
     required this.noEligibleBailoutGas,
+    this.overhead,
+    this.gasName = planSlateEnglishGasName,
   });
 }
+
+/// [gas]'s English name, for a slate built without the app's language.
+String planSlateEnglishGasName(GasMix gas) => gas.name;
 
 /// One Turn or Min gas cell of the slate's gas table: the figure where the
 /// engine computed it, the missing input on a back gas it could not compute
@@ -121,9 +143,10 @@ String planSlateBailoutLine(
     );
   }
   final worst = bailout.worstCase;
-  return 'TTS ${planSlateMinutes(worst.ttsSeconds, labels)} @ ${units.formatDepth(worst.depthMeters)} '
+  return 'TTS ${labels.minutes('${bailoutScheduleMinutes(bailout).tts}')} @ ${units.formatDepth(worst.depthMeters)} '
       '(${units.formatVolume(worst.litersRequired)} / '
-      '${units.formatVolume(bailout.availableLiters)})';
+      // Usable: what the reserve leaves to breathe (#5425).
+      '${units.formatVolume(bailout.usableLiters)})';
 }
 
 /// The slate's header line: plan date, mode, gradient factors, and the
@@ -148,22 +171,35 @@ String planSlateHeaderLine(
     '${units.formatDate(plan.updatedAt)}   ${plan.mode.name.toUpperCase()}   '
     'GF $gfLow/$gfHigh   '
     '${labels.maxPrefix} ${units.formatDepth(outcome.maxDepth)}   '
-    'RT ${planSlateMinutes(outcome.runtimeSeconds, labels)}   '
+    'RT ${labels.minutes('${planScheduleMinutes(outcome).runtime}')}   '
     'CNS ${outcome.cnsEnd.toStringAsFixed(0)}%';
 
 /// One line of the slate's runtime table, in column order: depth, duration,
 /// runtime, gas. Top-level for the reason [planSlateHeaderLine] gives.
-List<String> planSlateRuntimeCells(ScheduleLine line, UnitFormatter units) => [
+List<String> planSlateRuntimeCells(
+  ScheduleLine line,
+  UnitFormatter units, {
+  String Function(GasMix gas) gasName = planSlateEnglishGasName,
+}) => [
   '${PlanSlatePdfService._pdfGlyph(line.row.kind)} '
       '${units.formatDepth(line.row.depthMeters, decimals: 0)}',
   line.durationLabel(),
   '${line.runtimeMinutes}',
-  GasMix(o2: line.row.gasFO2 * 100.0, he: line.row.gasFHe * 100.0).name,
+  gasName(GasMix(o2: line.row.gasFO2 * 100.0, he: line.row.gasFHe * 100.0)),
 ];
 
-/// Whole minutes, rounded up, as the slate prints durations.
-String planSlateMinutes(int seconds, PlanSlateLabels labels) =>
-    labels.minutes('${(seconds / 60).ceil()}');
+/// One row of the slate's notes table (#3533), in column order: runtime,
+/// depth, then the tag with the description after it.
+List<String> planSlateAnnotationCells(
+  PlanAnnotation annotation,
+  UnitFormatter units,
+) => [
+  formatPlanRuntime(annotation.runtimeSeconds),
+  units.formatDepth(annotation.depthMeters, decimals: 0),
+  annotation.description.isEmpty
+      ? annotation.tag
+      : '${annotation.tag}: ${annotation.description}',
+];
 
 /// Renders a plan as a high-contrast printable dive slate: runtime table,
 /// gas plan, contingency tables, bailout summary, and range table. Pure
@@ -202,9 +238,25 @@ class PlanSlatePdfService {
           pw.SizedBox(height: 10),
           _sectionTitle(labels.runtimeTable),
           _runtimeTable(outcome, units, labels),
+          if (plan.annotations.isNotEmpty) ...[
+            pw.SizedBox(height: 10),
+            _sectionTitle(labels.notes),
+            _annotationTable(plan.annotations, units, labels),
+          ],
           pw.SizedBox(height: 10),
           _sectionTitle(labels.gasPlan),
           _gasTable(plan, outcome, units, labels),
+          if (outcome.overhead case final overhead?)
+            if (labels.overhead case final overheadLabels?) ...[
+              pw.SizedBox(height: 10),
+              _sectionTitle(overheadLabels.team),
+              ...planSlateOverheadSection(
+                overhead,
+                units,
+                overheadLabels,
+                issues: outcome.issues,
+              ),
+            ],
           if (bailout != null) ...[
             pw.SizedBox(height: 10),
             _sectionTitle(labels.bailout),
@@ -234,7 +286,7 @@ class PlanSlatePdfService {
               pw.SizedBox(height: 6),
             ],
             for (final lost in lostGas) ...[
-              _subTitle(labels.lostGasLabel(lost.tank.gasMix.name)),
+              _subTitle(labels.lostGasLabel(labels.gasName(lost.tank.gasMix))),
               _runtimeTable(lost.outcome, units, labels),
               pw.SizedBox(height: 6),
             ],
@@ -354,7 +406,54 @@ class PlanSlatePdfService {
         for (final line in scheduleLines(outcome.schedule))
           pw.TableRow(
             children: [
-              for (final text in planSlateRuntimeCells(line, units)) cell(text),
+              for (final text in planSlateRuntimeCells(
+                line,
+                units,
+                gasName: labels.gasName,
+              ))
+                cell(text),
+            ],
+          ),
+      ],
+    );
+  }
+
+  pw.Widget _annotationTable(
+    List<PlanAnnotation> annotations,
+    UnitFormatter units,
+    PlanSlateLabels labels,
+  ) {
+    pw.Widget cell(String text, {bool header = false}) => pw.Padding(
+      padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+      child: pw.Text(
+        text,
+        style: pw.TextStyle(
+          fontSize: 9,
+          fontWeight: header ? pw.FontWeight.bold : null,
+        ),
+      ),
+    );
+
+    return pw.Table(
+      border: pw.TableBorder.all(width: 0.4),
+      columnWidths: const {
+        0: pw.FlexColumnWidth(1),
+        1: pw.FlexColumnWidth(1),
+        2: pw.FlexColumnWidth(4),
+      },
+      children: [
+        pw.TableRow(
+          children: [
+            cell(labels.runtime, header: true),
+            cell(labels.depth, header: true),
+            cell(labels.note, header: true),
+          ],
+        ),
+        for (final annotation in annotations)
+          pw.TableRow(
+            children: [
+              for (final text in planSlateAnnotationCells(annotation, units))
+                cell(text),
             ],
           ),
       ],
@@ -379,7 +478,7 @@ class PlanSlatePdfService {
     String tankLabel(String tankId) {
       final tank = plan.tanks.where((t) => t.id == tankId).firstOrNull;
       if (tank == null) return '--';
-      return tank.name ?? tank.gasMix.name;
+      return tank.name ?? labels.gasName(tank.gasMix);
     }
 
     pw.Widget cell(String text, {bool header = false}) => pw.Padding(
@@ -484,7 +583,7 @@ class PlanSlatePdfService {
                   cell('--')
                 else
                   cell(
-                    '${(rangeCell.outcome.ttsAtBottom / 60).ceil()}',
+                    '${planScheduleMinutes(rangeCell.outcome).tts}',
                     flag: !rangeCell.outcome.isDiveable,
                   ),
             ],

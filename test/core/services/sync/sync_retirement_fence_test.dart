@@ -156,6 +156,100 @@ void main() {
     );
   });
 
+  // Where this device stood with the account went with the switch away from
+  // it, so nothing says which dives that library has never seen.
+  test('a device back from another account keeps its dives', () async {
+    final cloud = FakeCloudStorageProvider();
+    final folder = await cloud.getOrCreateSyncFolder();
+    await DiveRepository().createDive(
+      createTestDiveWithBottomTime(id: 'keep-1', diveNumber: 1),
+    );
+    await seedPeerLog(cloud, 'peer-1');
+    SyncService serviceOn(FakeCloudStorageProvider account) => SyncService(
+      syncRepository: SyncRepository(),
+      serializer: SyncDataSerializer(),
+      cloudProvider: account,
+    );
+    final svc = serviceOn(cloud);
+    expect((await svc.performSync()).status, SyncResultStatus.success);
+
+    // Sync moves to another account of the same kind, and a dive goes there.
+    final elsewhere = FakeCloudStorageProvider();
+    await SyncRepository().retireCursor(cloud.providerId);
+    await DiveRepository().createDive(
+      createTestDiveWithBottomTime(id: 'sent-elsewhere', diveNumber: 2),
+    );
+    expect(
+      (await serviceOn(elsewhere).performSync()).status,
+      SyncResultStatus.success,
+    );
+    await DiveRepository().createDive(
+      createTestDiveWithBottomTime(id: 'never-sent', diveNumber: 3),
+    );
+
+    // The first account's other devices retire this one, then it is back.
+    final deviceId = await SyncRepository().getDeviceId();
+    await svc.deleteDeviceSyncFile(deviceId);
+    final marker = ChangesetLogLayout.retiredMarkerName(deviceId);
+    await cloud.uploadFile(
+      RetirementMarker(deviceId: deviceId, retiredAt: 1).toBytes(),
+      marker,
+      folderId: folder,
+    );
+    await SyncRepository().retireCursor(cloud.providerId);
+    final back = await serviceOn(cloud).performSync();
+
+    expect(back.status, SyncResultStatus.success);
+    for (final id in ['keep-1', 'sent-elsewhere', 'never-sent']) {
+      expect(await hasDive(id), isTrue, reason: id);
+    }
+    final names = (await cloud.listFiles(folderId: folder)).map((f) => f.name);
+    expect(names, isNot(contains(marker)));
+
+    // And the account has them: a device new to it finds all three.
+    await tearDownTestDatabase();
+    await setUpTestDatabase();
+    expect(
+      (await serviceOn(cloud).performSync()).status,
+      SyncResultStatus.success,
+    );
+    for (final id in ['keep-1', 'sent-elsewhere', 'never-sent']) {
+      expect(await hasDive(id), isTrue, reason: id);
+    }
+  });
+
+  // A restore or a reset clears the sync time along with the position, so it
+  // is not taken for a change of account.
+  test('a device with no sync history left still takes the cloud', () async {
+    final cloud = FakeCloudStorageProvider();
+    final folder = await cloud.getOrCreateSyncFolder();
+    await DiveRepository().createDive(
+      createTestDiveWithBottomTime(id: 'keep-1', diveNumber: 1),
+    );
+    await seedPeerLog(cloud, 'peer-1');
+    final svc = SyncService(
+      syncRepository: SyncRepository(),
+      serializer: SyncDataSerializer(),
+      cloudProvider: cloud,
+    );
+    await DiveRepository().createDive(
+      createTestDiveWithBottomTime(id: 'stale-1', diveNumber: 2),
+    );
+    expect((await svc.performSync()).status, SyncResultStatus.success);
+    final deviceId = await SyncRepository().getDeviceId();
+    await svc.deleteDeviceSyncFile(deviceId);
+    await cloud.uploadFile(
+      RetirementMarker(deviceId: deviceId, retiredAt: 1).toBytes(),
+      ChangesetLogLayout.retiredMarkerName(deviceId),
+      folderId: folder,
+    );
+    await SyncRepository().resetSyncState(clearDeletionLog: false);
+
+    expect((await svc.performSync()).status, SyncResultStatus.success);
+    expect(await hasDive('keep-1'), isTrue);
+    expect(await hasDive('stale-1'), isFalse);
+  });
+
   test(
     'a dropped connection leaves the fence up and the next sync rejoins',
     () async {

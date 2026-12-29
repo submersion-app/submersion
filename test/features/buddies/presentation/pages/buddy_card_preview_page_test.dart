@@ -111,20 +111,25 @@ void main() {
     }
   }
 
-  Future<void> seed(WidgetTester tester, String name, {String? cardId}) =>
-      tester.runAsync(
-        () => buddies.createBuddy(
-          Buddy(
-            id: '',
-            diverId: 'me',
-            name: name,
-            cardId: cardId,
-            cardDiveCount: 100,
-            createdAt: DateTime(2026),
-            updatedAt: DateTime(2026),
-          ),
-        ),
-      );
+  Future<void> seed(
+    WidgetTester tester,
+    String name, {
+    String? cardId,
+    String? suffix,
+  }) => tester.runAsync(
+    () => buddies.createBuddy(
+      Buddy(
+        id: '',
+        diverId: 'me',
+        name: name,
+        nameSuffix: suffix,
+        cardId: cardId,
+        cardDiveCount: 100,
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+      ),
+    ),
+  );
 
   testWidgets('new card shows Add <name> as a buddy and its fields', (
     tester,
@@ -145,6 +150,17 @@ void main() {
     expect(find.text('Update Sam R'), findsOneWidget);
     expect(find.text('118 (was 100)'), findsOneWidget);
     expect(find.text('Update buddy'), findsOneWidget);
+  });
+
+  testWidgets('a recognised buddy is named with its suffix, before and after '
+      'the update (issue #5795)', (tester) async {
+    await seed(tester, 'Sam R', cardId: 'diver-sam', suffix: 'Egypt');
+    await pump(tester, const BuddyCardDecoded(_sam));
+    expect(find.text('Update Sam R (Egypt)'), findsOneWidget);
+
+    await tester.tap(find.text('Update buddy'));
+    await settle(tester);
+    expect(find.text('Sam Rivera (Egypt) updated'), findsOneWidget);
   });
 
   testWidgets('possible match offers Update and Add as new buddy', (

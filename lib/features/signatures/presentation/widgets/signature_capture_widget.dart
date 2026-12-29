@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/features/signatures/presentation/widgets/signature_ink_image.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// A widget for capturing hand-drawn signatures
@@ -21,8 +22,10 @@ class SignatureCaptureWidget extends StatefulWidget {
   /// Callback when cancelled
   final VoidCallback? onCancel;
 
-  /// Stroke color
-  final Color strokeColor;
+  /// Stroke color; the theme's signature ink ([signatureInkColor]) when
+  /// null, so the pad reads in a dark theme (issue #5656). The colour is for
+  /// the pad only: the saved PNG's ink is chosen by whoever encodes it.
+  final Color? strokeColor;
 
   /// Stroke width
   final double strokeWidth;
@@ -38,7 +41,7 @@ class SignatureCaptureWidget extends StatefulWidget {
     this.initialSignerName,
     this.onSave,
     this.onCancel,
-    this.strokeColor = Colors.black,
+    this.strokeColor,
     this.strokeWidth = 3.0,
     this.backgroundColor,
     this.canvasHeight = 200,
@@ -255,7 +258,7 @@ class _SignatureCaptureWidgetState extends State<SignatureCaptureWidget> {
           painter: _SignaturePainter(
             strokes: _strokes,
             currentStroke: _currentStroke,
-            strokeColor: widget.strokeColor,
+            strokeColor: widget.strokeColor ?? signatureInkColor(context),
             strokeWidth: widget.strokeWidth,
           ),
           size: Size.infinite,
@@ -312,11 +315,11 @@ class _SignaturePainter extends CustomPainter {
     canvas.drawPath(path, paint);
   }
 
+  // Always: the stroke lists are the state's own, grown in place as the
+  // finger moves, so an identity comparison sees no change mid-stroke. A
+  // painter is only built when setState rebuilds the pad.
   @override
-  bool shouldRepaint(_SignaturePainter oldDelegate) {
-    return strokes != oldDelegate.strokes ||
-        currentStroke != oldDelegate.currentStroke;
-  }
+  bool shouldRepaint(_SignaturePainter oldDelegate) => true;
 }
 
 /// Full-screen signature capture sheet

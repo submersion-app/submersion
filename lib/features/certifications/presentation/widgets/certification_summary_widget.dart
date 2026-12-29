@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/certifications/presentation/providers/certification_providers.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
+import 'package:submersion/features/certifications/domain/services/certification_supersession.dart';
 import 'package:submersion/features/certifications/presentation/certification_title_l10n.dart';
-import 'package:submersion/features/certification_agencies/presentation/certification_entry_display.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_context.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_providers.dart';
+import 'package:submersion/features/certification_agencies/presentation/widgets/agency_logo_tile.dart';
 
 /// Summary widget shown when no certification is selected.
 class CertificationSummaryWidget extends ConsumerWidget {
@@ -33,8 +36,10 @@ class CertificationSummaryWidget extends ConsumerWidget {
               error: (e, _) =>
                   Center(child: Text('${context.l10n.common_label_error}: $e')),
             ),
-            const SizedBox(height: 24),
-            _buildQuickActions(context),
+            if (offersLogbookChanges) ...[
+              const SizedBox(height: 24),
+              _buildQuickActions(context),
+            ],
             const SizedBox(height: 32),
           ],
         ),
@@ -77,9 +82,15 @@ class CertificationSummaryWidget extends ConsumerWidget {
     int expiredCount = 0;
     int expiringSoonCount = 0;
     int validCount = 0;
+    int inactiveCount = 0;
+    // Archived and superseded cards count only as inactive (issue #5601).
+    final superseding = supersedingCertifications(certs);
 
     for (final cert in certs) {
-      if (cert.isExpired) {
+      if (certificationActivity(cert, superseding) !=
+          CertificationActivity.active) {
+        inactiveCount++;
+      } else if (cert.isExpired) {
         expiredCount++;
       } else if (cert.expiresWithin(90)) {
         expiringSoonCount++;
@@ -131,6 +142,14 @@ class CertificationSummaryWidget extends ConsumerWidget {
                 value: '$expiredCount',
                 label: context.l10n.certifications_summary_stat_expired,
                 color: Colors.red,
+              ),
+            if (inactiveCount > 0)
+              _buildStatCard(
+                context,
+                icon: Icons.inventory_2_outlined,
+                value: '$inactiveCount',
+                label: context.l10n.certifications_summary_stat_inactive,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
           ],
         ),
@@ -211,27 +230,12 @@ class CertificationSummaryWidget extends ConsumerWidget {
           child: Column(
             children: previewCerts.map((cert) {
               return ListTile(
-                leading: Container(
+                leading: AgencyLogoTile(
+                  agency: context.certificationCatalog.agency(cert.agency),
                   width: 40,
                   height: 40,
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.primaryContainer,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Center(
-                    child: Text(
-                      _abbreviateAgency(
-                        context.certificationCatalog
-                            .agency(cert.agency)
-                            .localizedName(context.l10n),
-                      ),
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.onPrimaryContainer,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 10,
-                      ),
-                    ),
-                  ),
+                  radius: Radii.r8,
+                  badgeFontSize: 10,
                 ),
                 title: Text(
                   certificationTitleL10n(
@@ -289,13 +293,5 @@ class CertificationSummaryWidget extends ConsumerWidget {
         ),
       ],
     );
-  }
-
-  /// Safely abbreviate agency name to at most 4 characters
-  String _abbreviateAgency(String displayName) {
-    if (displayName.length <= 4) {
-      return displayName;
-    }
-    return displayName.substring(0, 4);
   }
 }

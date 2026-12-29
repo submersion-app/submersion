@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/nav_track/data/services/parsers/parsed_nav_track.dart';
-import 'package:submersion/features/nav_track/data/services/parsers/seacraft_enc_csv_parser.dart';
+import 'package:submersion/features/nav_track/data/services/parsers/seacraft_enc_route_reader.dart';
 import 'package:submersion/features/nav_track/domain/entities/nav_track_marker.dart';
 import 'package:submersion/features/nav_track/domain/entities/nav_track_point.dart';
 import 'package:submersion/features/nav_track/domain/nav_track_source_file_codec.dart';
@@ -87,7 +87,7 @@ class NavTrackSourceMarkers {
 
   static _FileReading _parse(String routeId, Uint8List blob) {
     try {
-      final parsed = parseSeacraftEncCsv(decodeNavTrackSourceFile(blob));
+      final parsed = parseStoredSeacraftEncFile(decodeNavTrackSourceFile(blob));
       return (
         pointCount: parsed.points.length,
         firstTimestamp: parsed.points.first.timestamp,

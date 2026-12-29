@@ -11,6 +11,8 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/mock_providers.dart';
 
+import '../../../../helpers/cylinder_namer_fixture.dart';
+
 Widget _dialog(ProfileLegendConfig config) => ProviderScope(
   overrides: [settingsProvider.overrideWith((ref) => MockSettingsNotifier())],
   child: MaterialApp(
@@ -20,6 +22,7 @@ Widget _dialog(ProfileLegendConfig config) => ProviderScope(
     home: Scaffold(
       body: ChartOptionsDialog(
         config: config,
+        cylinderNamer: testCylinderNamer(),
         anchorOffset: Offset.zero,
         anchorSize: const Size(40, 40),
       ),

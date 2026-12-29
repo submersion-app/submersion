@@ -13,6 +13,12 @@ const Set<TankRole> sidemountRoles = {
   TankRole.sidemountRight,
 };
 
+/// The roles that make a dive a rebreather dive whatever its logged mode: a
+/// rebreather's diluent and its oxygen supply. The cylinder configuration
+/// count and the dive detail's Rebreather Mount row read the same set
+/// (issue #5785).
+const Set<TankRole> rebreatherRoles = {TankRole.diluent, TankRole.oxygenSupply};
+
 /// The roles that mean the primary gas worn on the back: a single cylinder
 /// or a manifolded twin set logged as one (issue #3374), or an Avelo
 /// Hydrotank (issue #4657), which stays the dive's main cylinder even though
@@ -55,6 +61,20 @@ double? consumptionVolume(DiveTank tank, List<DiveTank> tanks) {
     if (volume != null && volume > 0) return volume;
   }
   return null;
+}
+
+/// The surface supply hose among [tanks] that a dive starts on (issue
+/// #5753): the first by [DiveTank.order], or null when none is a hose. A
+/// hose is the dive's main supply wherever the list puts it, so every
+/// reader of a dive's starting gas asks this before falling back on the
+/// back gas or list order.
+DiveTank? surfaceSupplyTankOf(Iterable<DiveTank> tanks) {
+  DiveTank? first;
+  for (final tank in tanks) {
+    if (tank.role != TankRole.surfaceSupply) continue;
+    if (first == null || tank.order < first.order) first = tank;
+  }
+  return first;
 }
 
 /// The cylinder a SAC in bar is expressed in, chosen among the

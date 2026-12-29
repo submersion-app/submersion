@@ -12,17 +12,23 @@ attention before your next dive.
 
 ## Adding gear
 
-Tap **Add Equipment** to create an item. Only **Type** and **Name** are
-required.
+Tap **Add Equipment** to create an item. It opens on its own page, unlocked:
+fill in its cards and tap **Save**. Only **Type** and **Name** are required.
+
+To change an item later, open it and tap the lock (in the top bar on a phone,
+in the pane's header on desktop), open the cards you want with their pencils,
+then tap **Save**. Everything done on the item's page, logging a service and
+moving it included, waits for that **Save** and adds one entry to its
+**History**. **Cancel** discards it all.
 
 | Field | Notes |
 |-------|-------|
-| **Type** | The kind of item (see the list below). The type decides which other fields and service clocks the item gets. |
+| **Type** | The kind of item (see the list below). The type decides which other fields and service clocks the item gets. Tapping the field opens a picker with the types grouped by topic (life support, buoyancy and trim, exposure protection, and so on). Type in its search field to find a type by its name, its English name or a common term such as "SPG", "cam band" or "scooter". If nothing fits, the picker offers **Can't find a fit? Suggest a category**. |
 | **Status** | Where the item stands (see the statuses below) |
 | **Installed in** | For an O2 cell or a battery, the item it is fitted to |
 | **Name** | Your label, for example "My Primary Regulator" |
-| **Brand** / **Model** | Manufacturer and product |
-| Type-specific fields | For example a tank's volume, working pressure and material, or a suit's thickness. Some types also have a colour, used when the gear is drawn on the diver figure. A tank's **Worn as** (back mount, sidemount left or right, or stage) puts it there on the figure. |
+| **Brand** / **Model** | Manufacturer and product. Both suggest names as you type, from your own gear and the built-in equipment catalogue (see below). |
+| Type-specific fields | For example a cylinder's volume, working pressure and material, or a suit's thickness. Some types also have a colour, used when the gear is drawn on the diver figure. A cylinder's **Worn as** (back mount, sidemount left or right, or stage) puts it there on the figure. |
 | **Position on figure** | For gear the figure can draw in more than one place, where to draw it: for example a light in the left hand or clipped to the chest. **Automatic** lets the figure choose. |
 | **Serial Number** | For warranty and service records |
 | **Purchase Information** | **Purchase Date**, **Purchase Price** and **Currency** |
@@ -32,13 +38,134 @@ required.
 | **Advanced** | **Custom fields**: any key and value you want to keep with the item |
 | **Notifications (Optional)** | Per-item reminder settings (see [Service reminders](#service-reminders)) |
 
+### The built-in equipment catalogue
+
+Submersion ships a catalogue of gear models: every dive computer
+libdivecomputer can download, plus regulators, gauges and compasses, BCDs,
+wings, plates and harnesses, suits and exposure gear, fins, masks and
+snorkels, lights and underwater camera gear, rebreathers, scooters,
+transmitters, SMBs, reels and tanks from the main makers of each. For each
+model it knows the type, the facts the maker publishes for the whole model
+(such as a light's output or a first stage's ports), and links to the
+maker's product, manual and support pages, with the page each fact was read
+from. A fact that differs by size or version, such as a wetsuit's weight in
+one size, is left out rather than guessed.
+
+- As you type a **Brand**, the field suggests your own brands first, then
+  the catalogue's makers. With a brand typed, **Model** suggests that
+  maker's models of the item's type. When no name contains what you typed,
+  the fields suggest the ones closest to it in spelling, so "Shearwatr"
+  still finds Shearwater. Picking a name only fills in the spelling; you can
+  always type your own.
+- When the brand and model are a catalogue model, a line under them says
+  the catalogue has details for it. Tap **Review** to see them beside your
+  own values. A field you have left empty is ticked; a field where your
+  value differs is shown unticked, so it changes only if you tick it.
+  **Apply** fills in what you ticked and links the item to the model.
+  **Not this model** hides the suggestion for this item.
+- Nothing is saved until you tap **Save**; **Cancel** drops it all. Fields
+  you left unticked while they were empty are not offered again.
+- A linked item shows a **From the manufacturer** card on its page with the
+  maker's links. They come from the catalogue, not your item, so a
+  corrected link reaches you with the next catalogue update. **Unlink from
+  catalogue**, in the card's menu, removes the link and keeps your values.
+  Changing a linked item's brand or model to another model also unlinks it
+  at **Save**. Extra words keep the link: an item linked to the MTX-R stays
+  linked as "MTX-R 2nd stage". So does a small typo in a longer word, such
+  as "Perdx 2" for the Perdix 2. A name that is exactly another catalogue
+  model is that model, so an item linked to the XTX50 Nitrox and renamed
+  "XTX50" is unlinked. So is one renamed to a typo of another model, such as
+  "BZ420X Heatd" for an item linked to the BZ420X.
+- Under an empty **Dry weight** or **Buoyancy**, the editor may offer an
+  estimate: "About 2 kg, like the Apeks WTX-D40", from the closest catalogue
+  model of the same type (same maker first, then the most matching specs).
+  Tap **Use** to take it. It shows as "about 2 kg" with the model it came
+  from until you type your own value. An estimate counts in assembly totals
+  (which then read "about") and, more weakly than a figure you typed, in
+  the weight planner's buoyancy model. No estimate is offered when nothing
+  in the catalogue shares the maker or a spec with your item.
+- The app downloads newer catalogue releases at most once a day, sending
+  nothing about you or your gear. Turn this off in **Settings > Manage >
+  Download equipment catalogue updates**; the copy that came with the app
+  still works. The web app uses the copy it was deployed with.
+
+### Linking gear you already have
+
+Gear you logged before the catalogue, or brought in from another app, can
+be checked against it all at once.
+
+- Open **Check gear against equipment catalogue** from the Gear list's
+  menu. While the catalogue has details for gear you have not looked at
+  yet, a line above the Gear list says so; **Review** opens the same page,
+  and the close button hides the line until something new turns up (after
+  a catalogue update, for example). The line is hidden while a filter is
+  on.
+- **Same model** lists items whose brand and model are a catalogue model
+  (by name or a known alternative spelling). They arrive ticked.
+- **Check these** lists near misses, unticked: a model with extra words
+  ("MTX-R 2nd stage" for the MTX-R), a brand or model with a small typo
+  ("Shearwatr Perdx 2" for the Shearwater Perdix 2), or an item with no
+  brand whose model, or name when it has no model, is exactly one catalogue
+  model of its type. A typo is looked for before extra words. When two models fit equally well, nothing is offered:
+  to link it, type the model in the item's editor as the catalogue spells
+  it (the **Model** field suggests the names). Only words of four letters or
+  more may hold a typo: a different number, short code or Roman numeral
+  ("MXT-R", "Mark II") may be another model, so it is never matched.
+- Each row shows your item, the catalogue model when its name differs from
+  yours, what applying corrects and what it adds. Tick a section's title to tick or untick
+  every row in it.
+- **Apply** links each ticked item and fills its empty fields (and any
+  weight or buoyancy that is only an estimate). For an item with a typo it
+  also corrects the brand or model, as the row's **Corrects** line says; to
+  keep your own spelling and still link the item, tap the row and untick it.
+  It replaces no other value you entered and never touches the name or
+  notes. The whole batch is one
+  change in the change log. A row you leave unticked stays for next time.
+- Tap a row to see its details side by side, as in the editor. There you
+  can tick a field where your value differs. **Apply** applies that row
+  alone; **Not this model** removes it and is remembered for that item.
+  Apply skips an item that was linked, unlinked or answered on another
+  device since the list was built (the newer choice wins), and one whose
+  link its names would not show (an item with no brand whose brand you
+  left unticked).
+- An item already linked to a model comes back only when the catalogue
+  learns something it has empty. Its review offers **No thanks**, which
+  turns those fields down so they are not offered again.
+- Several items may link to the same model, such as two identical first
+  stages. Your answers and links sync like the rest of the item.
+
+#### Corrections from the catalogue
+
+When a catalogue update corrects a model's value that one of your linked
+items holds (a dry weight, say, or a renamed model), the item is listed
+under **Updated in the catalogue**, between Same model and Check these. Its
+row reads, for example, "Changed: Dry weight 0.25 kg (yours 0.20 kg)", in
+your units, and the item's editor says the catalogue has updated details
+for the model.
+
+- A correction arrives ticked when your value is the one the catalogue said
+  before, so you most likely took it from the catalogue. It arrives
+  unticked when you typed your own.
+- In the review, an update shows your value beside the catalogue's, with
+  what the catalogue said before ("was 0.20 kg"). Tick it to take the new
+  value; leave it unticked to keep yours. Either way the same change is not
+  offered again until the catalogue changes that value once more.
+  **No thanks** keeps your values for every update.
+- The list's **Apply** takes only the corrections that arrive ticked. One
+  that arrives unticked stays on the list until you answer it in the
+  item's review.
+- Nothing changes without a tick and **Apply**. Only a change the catalogue
+  makes after you linked the item, or after this version of Submersion was
+  installed, is offered: a difference you already had is left alone. A
+  value the catalogue stops giving never clears yours.
+
 ### Equipment types
 
 Submersion has 48 equipment types:
 
-- **Breathing:** Regulator, First Stage, Second Stage, Hose, Tank, Rebreather,
+- **Breathing:** Regulator, First Stage, Second Stage, Hose, Cylinder, Rebreather,
   O2 cell
-- **Buoyancy and rig:** BCD, Backplate, Wing, Harness, Tank Band, Weight
+- **Buoyancy and rig:** BCD, Backplate, Wing, Harness, Cylinder Band, Weight
   Pocket, Gear Pocket, Weights
 - **Exposure protection:** Wetsuit, Drysuit, Undersuit, Base Layer, Rash Guard,
   Hood, Gloves, Boots
@@ -55,6 +182,7 @@ Submersion has 48 equipment types:
 |--------|---------|
 | **Active** | In use |
 | **Spare** | Usable but on the shelf, such as a spare hose. Serviced and reminded like active gear, but left out of the pickers when you add gear to a dive. |
+| **Not owned** | Gear you dive but don't own: rented, borrowed or tried. It has no service clocks or reminders, no location and no purchase details, and it is left out of the inventory, cost and service reports. See [Gear you do not own](#gear-you-do-not-own). |
 | **Needs Service** | Marked by you as due for service |
 | **In Service** | At the shop or being repaired |
 | **Retired** | No longer in use; kept for its history |
@@ -66,18 +194,89 @@ Submersion has 48 equipment types:
 Retired, sold and wanted items stay out of the dive pickers, sets and
 statistics.
 
+Setting an item to **Not owned** deletes nothing. Its service clocks, service
+history, location and purchase details are kept and come back if you later
+change the status, for example when you buy a suit you used to rent.
+
+When you set an item to **Retired**, **Sold** or **Lost**, a date appears
+under the status: **Retired on**, **Sold on** or **Lost on**. It starts at
+today; change it to the day the item really left you, or clear it. How long
+you owned the item then runs from the purchase date to that day. An item that
+is gone but has no date shows no ownership time at all, rather than counting
+up to today. Setting the item back to a status such as Active clears the date.
+Gear imported from divelogs.de brings its discard date along.
+
+### Gear you do not own
+
+Rented, borrowed and tried gear all has the status **Not owned**. The switch
+**Keep with my gear**, under the status, says how much of it you see:
+
+- **On**, for gear you dive again and again, such as the suit you rent every
+  season: it is in your Equipment list, the pickers, sets and trips, with a
+  **Not owned** badge.
+- **Off**, for a rental BCD on one trip or a mask from a test event: only a
+  dive's gear picker offers it, in a section of its own.
+
+To add such gear from a dive:
+
+1. On the dive's page, unlock it (**Unlock to edit**), open the **Equipment**
+   card and tap **Add**.
+2. Tap **Add gear you don't own**.
+3. Choose a type and enter a name. **From** (who it belongs to) and **Notes**
+   are optional.
+4. Tap **Add to dive**.
+
+Gear added this way starts with the switch off. Gear you set to **Not owned** on
+its own page starts with it on. Turning the switch off removes nothing: sets and
+trips that name the item skip it until you turn it on again.
+
+Gear you do not own has no **Retired** status, because it was never yours to
+retire. In the Equipment list, **Retire Equipment** turns the switch off for the
+items you select and **Reactivate** turns it on. Both leave them **Not owned**.
+
+The dive lists the item with a **Not owned** badge and where it came from. You
+can check it in like your own gear, to note how it fitted or what was wrong with
+it. A regulator you do not own can also be chosen on a cylinder.
+
+Next time, pick it again from the same picker. Its **Not owned** section lists
+the gear you used most recently first.
+
+Whichever way the switch is set, gear you do not own counts where the question
+is what you dived with: the dive's exposure protection, the suit statistics and
+dive filters. It is always left out of what is about owning or looking after
+gear: service clocks and reminders, value, and the reports. To see all of it,
+filter the Equipment list by the **Not owned** status.
+
+If you buy the item, open its page, unlock it (**Unlock to edit**), open the
+header and tap **I own it now**. It becomes active gear, bought today unless you
+set another **Purchase Date**. It keeps the dives you already used it on, and its
+service clocks start from the purchase date.
+
 ## The item page
 
 Open an item to see everything about it. The page shows only the cards that
 apply to the item's type.
 
-- **Details:** status, the number of **Dives** and **Trips** the item was used
-  on (tap either to see them), purchase details and how long you have owned it.
-  Neither counts planned dives, and those lists leave them out too. Trips
-  counts the trips its list shows, so a dive on a side trip counts both the
-  side trip and its parent, and trips you have hidden are left out.
+At the top, with the item's name, are its figures: the number of **Dives** and
+**Trips** it was used on (tap either to see them), the **Dive Time** of those
+dives, and how long you have owned it (**Owned For**). Neither count includes
+planned dives, and those lists leave them out too. Trips counts the trips its
+list shows, so a dive on a side trip counts both the side trip and its parent,
+and trips you have hidden are left out.
+
+On a wide window the cards sit in two columns: the longer ones on one side and
+the shorter ones (**Location**, the passport, **Service clocks**, **Exposure**
+and the like) in a narrower column beside them. A narrower window, and a phone,
+show them in one column. To reorder or hide cards, open
+**Settings > Appearance > Equipment > Section Order & Visibility**; on a wide
+window that order applies within each column.
+
+- **Details:** what the item is, in up to three groups. **About** has its
+  status, brand, model and serial number, and when a retired, sold or lost item
+  left you. **Specification** has its measurements and any fields of your own.
+  **Purchase** has when you bought it, what it cost and who sold it.
 - **Location:** where the item is now. **Move** sends it somewhere else.
-- **Cylinder passport:** for a Tank. See [Cylinder Passports](cylinder-passports.md).
+- **Cylinder passport:** for a cylinder. See [Cylinder Passports](cylinder-passports.md).
 - **Gear passport:** for any other item. See [Gear Tags](gear-tags.md).
 - **Service clocks:** what maintenance is due, and when.
 - **Exposure:** how hard the item has been used.
@@ -117,9 +316,9 @@ Clocks come from service types. These are built in:
 
 | Service type | Applies to | Interval |
 |--------------|-----------|----------|
-| Hydrostatic test | Tank | 5 years |
-| Visual inspection (VIP) | Tank | 1 year |
-| O2 clean | Tank, Regulator, First Stage, Second Stage (added by hand) | 1 year or 50 high-O2 hours |
+| Hydrostatic test | Cylinder | 5 years |
+| Visual inspection (VIP) | Cylinder | 1 year |
+| O2 clean | Cylinder, Regulator, First Stage, Second Stage (added by hand) | 1 year or 50 high-O2 hours |
 | Regulator service | Regulator, First Stage, Second Stage | 1 year, 100 dives or 50 cold dives |
 | Computer battery | Dive Computer, Battery | 2 years |
 | Transmitter battery | Transmitter, Battery | 1 year or 250 hours |
@@ -134,7 +333,9 @@ These intervals are starting points, not manufacturer figures; set your own per
 item with **Edit intervals**. To create your own service types, or change the
 defaults, go to **Settings > Manage > Service types**. A service type can have
 day, dive and hour intervals, a default price and category, the equipment types
-it **Applies to**, and whether to **Attach automatically to new gear**.
+it **Applies to**, and whether to **Attach automatically to new gear**. Tap
+**Applies to** to tick types in the same grouped, searchable picker; with none
+ticked, the service type applies to **Any type**.
 
 ### Logging a service
 
@@ -169,8 +370,8 @@ defaults are in **Settings > Notifications**:
 The longest day in the reminder schedule is also how early a date-based clock
 reads as due soon.
 
-To change reminders for one item, open its edit form and use
-**Notifications (Optional)**: **Use Custom Reminders** sets different days for this item, and
+To change reminders for one item, unlock it and open its **Service clocks**
+card: **Use Custom Reminders** sets different days for this item, and
 **Disable Reminders** turns its reminders off.
 
 ## Exposure and condition
@@ -217,6 +418,16 @@ cells or batteries under **Installed parts**. Each part is an item of its own
 with its own service clocks. A component's page shows what it is **Part of**,
 and an installed cell or battery shows what it is **Installed in**. **Replace**
 retires an installed part and puts a new one in the same slot.
+
+A regulator with a first stage under **Components** takes its connection, DIN
+thread, ports, cold-water rating and environmental seal from that first stage.
+Its **Details** show them under **From first stage**, one block for each first
+stage; tap the heading to open that item and change them there. Filters and the
+equipment catalogue use the first stage's values too.
+
+If the regulator still holds such values of its own, **Details** lists them with
+**Move to first stage**. Where the two differ, you choose which value to keep.
+Nothing changes until you tap **Save**.
 
 ## Locations
 
@@ -278,10 +489,14 @@ Optional settings on a set:
 - **Apply when this set's computer is imported:** if the set includes a dive
   computer, the whole set is added to dives downloaded or imported from it.
 - **Geofences:** suggest the set for dives near chosen places. Center a
-  geofence on a dive site or a dropped pin and set its radius.
+  geofence on a dive site, a dropped pin or a tap on the editor's map, and set
+  its radius from 500 m to 500 km with the slider or by dragging the handle on
+  the circle's edge. The set's page shows every geofence on one map. When a
+  dive is inside more than one geofence, the smallest wins, so a fence around
+  one dive site takes precedence over a regional fence around it.
 - **Show diver figure:** draw the set's gear on a diver. This is on by default.
-  Tanks are drawn at your sides when the set has a sidemount BCD or a tank
-  worn as sidemount. On a dive, a tank's role (for example Sidemount Left or
+  Cylinders are drawn at your sides when the set has a sidemount BCD or a cylinder
+  worn as sidemount. On a dive, a cylinder's role (for example Sidemount Left or
   Stage) decides where it is drawn, ahead of its **Worn as**. A **Position on
   figure** you chose for the item wins over both.
 
@@ -290,7 +505,8 @@ Optional settings on a set:
 On the dive's page, unlock it (**Unlock to edit**), open the **Equipment**
 card, tap **Use Set** and choose a set. All of
 its items are added to the dive, and you can still add or remove items after.
-**Save as Set** turns a dive's current equipment into a new set. See
+**Save as Set** turns a dive's current equipment into a new set, leaving out
+gear you do not own unless you keep it with your gear. See
 [Logging Dives](dive-logging.md).
 
 Gear added through a set remembers the set it came from. That is what
@@ -310,16 +526,16 @@ too.
   rule naming a deleted set skips that action and says so.
 
 > [!NOTE]
-> A Tank item in a set is added to the dive's equipment only; it does not add a
-> tank to the dive's **Tanks** list, so it brings no gas data. For a cylinder
-> you own, open a tank on the dive and tap **Fill from my cylinders**: the tank
+> A Cylinder item in a set is added to the dive's equipment only; it does not add a
+> cylinder to the dive's **Cylinders** list, so it brings no gas data. For a cylinder
+> you own, open a cylinder on the dive and tap **Fill from my cylinders**: the cylinder
 > takes the cylinder's size and latest fill, and the cylinder joins the dive's
 > equipment.
 
-## Tank presets
+## Cylinder presets
 
 Presets hold a cylinder's water volume, working pressure and material, so you
-do not type them for every tank.
+do not type them for every cylinder.
 
 | Preset | Volume | Working pressure | Material | Rated capacity |
 |--------|--------|-----------------|----------|----------------|
@@ -337,18 +553,27 @@ do not type them for every tank.
 | **AL40 Stage** | 5.7 L | 207 bar (3000 psi) | Aluminum | 40 cu ft |
 | **AL30 Stage** | 4.3 L | 207 bar (3000 psi) | Aluminum | 30 cu ft |
 
-Manage presets in **Settings > Manage > Tank Presets**:
+Manage presets in **Settings > Manage > Cylinder Presets**, or from the
+**Cylinder Preset** field on a dive: its last entry, **Manage presets**, opens
+the same page over the dive you are editing, and the field lists your changes
+when you come back.
 
-- **Default Tank:** star a preset to use it for every new tank you log. The
+- **Default Cylinder:** star a preset to use it for every new cylinder you log. The
   default is AL80, and deleting the starred preset resets it to AL80.
-- **Also apply to imported dives:** fill in missing tank data on imported dives
+- **Also apply to imported dives:** fill in missing cylinder data on imported dives
   from the default preset. Values a dive already has are kept.
-- **Default start pressure:** the start pressure filled in on every new tank,
-  and on imported tanks with none when **Also apply to imported dives** is on.
+- **Default start pressure:** the start pressure filled in on every new cylinder,
+  and on imported cylinders with none when **Also apply to imported dives** is on.
   Enter it in your pressure unit; the default is 200 bar (about 2900 psi).
-- **Show in tank pickers:** switch off the built-in presets you never use. The
+- **Show in cylinder pickers:** switch off the built-in presets you never use. The
   default preset is always shown.
-- **Add tank preset:** create your own.
+- **Add cylinder preset:** create your own.
+- **Duplicate:** the copy button on a built-in preset opens a new preset filled
+  from it, named with "(copy)", for when your cylinder differs a little from
+  the standard one. A second copy of the same preset is named "(copy 2)", and
+  so on, so every preset keeps its own name. The copy keeps the built-in's rated capacity (AL80 reads
+  77.4 cu ft) until you change its volume or working pressure; then its
+  capacity is worked out from the new size.
 
 ## Finding and organising gear
 
@@ -373,7 +598,7 @@ See [Diver Profile & Multi-Diver](diver-profile.md).
 
 - [Cylinder Passports](cylinder-passports.md): spec, fills and tags for your cylinders
 - [Gear Tags](gear-tags.md): QR labels and NFC tags for the rest of your gear
-- [Logging Dives](dive-logging.md): tanks and equipment on a dive
+- [Logging Dives](dive-logging.md): cylinders and equipment on a dive
 - [Trips](trips.md): the gear you pack for a trip
 - [Weight Planner](weight-planner.md): how your gear feeds the weight estimate
 - [Settings](settings.md): notifications and the rest of the settings

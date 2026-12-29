@@ -6,6 +6,7 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan_choice_wrap.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// The three states a plan's ppO2-band (or explicit-depth) override can be
 /// in, matching [PlanAirBreaksControl]'s shape: follow the diver's Settings
@@ -320,7 +321,12 @@ class PlanPpO2Slider extends StatelessWidget {
             label: valueText,
             // The slider interpolates its divisions; report the exact grid
             // point so a plan override never carries float noise.
-            onChanged: (v) => onChanged(SettingsNotifier.ppO2DecoBandOnGrid(v)),
+            onChanged: AppHaptics.of(context).slider(
+              (v) => onChanged(SettingsNotifier.ppO2DecoBandOnGrid(v)),
+              min: _min,
+              max: _max,
+              stepped: true,
+            ),
           ),
         ],
       ),
@@ -372,7 +378,12 @@ class PlanPpO2DepthSlider extends StatelessWidget {
             max: _max,
             divisions: _divisions,
             label: valueText,
-            onChanged: (v) => onChanged(SettingsNotifier.maxO2DepthOnGrid(v)),
+            onChanged: AppHaptics.of(context).slider(
+              (v) => onChanged(SettingsNotifier.maxO2DepthOnGrid(v)),
+              min: _min,
+              max: _max,
+              stepped: true,
+            ),
           ),
         ],
       ),

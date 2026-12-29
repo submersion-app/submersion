@@ -2,6 +2,9 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<!-- Flutter GPU for the 3D lake map (flutter_scene). -->
+	<key>FLTEnableFlutterGPU</key>
+	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDocumentTypes</key>
@@ -148,6 +151,8 @@
 	<string>Submersion imports your Apple Watch dive data including depth, temperature, and heart rate to create detailed dive logs.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Submersion can record dive activities to your Health app.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Submersion saves dive photos and videos to your photo library.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Submersion accesses your photo library to attach images to dive logs.</string>
 	<key>UTExportedTypeDeclarations</key>

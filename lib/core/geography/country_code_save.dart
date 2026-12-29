@@ -33,6 +33,8 @@ String? countryCodeOnSave({
 /// whose code did not change with it is read afresh; an unchanged country
 /// written without a code keeps the stored one; a new record with no code
 /// gets one from its text; any other code is the writer's and is kept.
+/// An unchanged country stored without a code (an import that wrote only
+/// the text) gets one from its text, so re-saving the record fills the gap.
 /// [before] is the stored row's country and code, null for a new record.
 String? reconcileCountryCode({
   required String? country,
@@ -44,7 +46,8 @@ String? reconcileCountryCode({
   if (textChanged && code == before.code) return countryCodeFor(country);
   if (!textChanged && code == null) {
     final text = country?.trim();
-    return text == null || text.isEmpty ? null : before.code;
+    if (text == null || text.isEmpty) return null;
+    return before.code ?? countryCodeFor(text);
   }
   return code;
 }

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/core/services/export/excel/pre_dive_excel_export_service.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_summary.dart';
 import 'package:submersion/features/pre_dive/data/repositories/pre_dive_session_repository.dart';
 import 'package:submersion/features/pre_dive/domain/entities/pre_dive_session.dart';
@@ -15,6 +16,7 @@ import 'package:submersion/features/pre_dive/presentation/providers/pre_dive_pro
 
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
+import '../../../../helpers/global_test_defaults.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
 
@@ -1056,5 +1058,19 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('runner-r1'), findsOneWidget);
+  });
+
+  testWidgets('a run has no menu in a view-only browser (issue #4165)', (
+    tester,
+  ) async {
+    ViewOnlyMode.instance.debugActive = true;
+    addTearDown(applyGlobalTestDefaults);
+    await pumpPage(
+      tester,
+      sessions: [session('s1', status: PreDiveSessionStatus.completed)],
+    );
+
+    expect(find.text('CCR Build'), findsOneWidget);
+    expect(find.byType(PopupMenuButton<String>), findsNothing);
   });
 }

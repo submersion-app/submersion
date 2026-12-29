@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:submersion/core/platform/device_capabilities.dart';
@@ -25,9 +26,14 @@ import 'package:submersion/core/services/cloud_storage/s3/s3_config.dart';
 import 'package:submersion/core/services/cloud_storage/s3/s3_credentials_store.dart';
 import 'package:submersion/core/services/cloud_storage/s3_storage_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/accounts/own_server_form.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../../../../helpers/global_test_defaults.dart';
 import '../../../../../helpers/test_database.dart';
 import '../../../../../support/fake_keychain_storage.dart';
 
@@ -67,6 +73,7 @@ class _FakeS3ApiClient extends Fake implements S3ApiClient {
     String? contentType,
   }) async {
     calls.add('put:$key');
+    if (failPutWith != null) throw failPutWith!;
     _objects[key] = bytes;
   }
 
@@ -87,6 +94,9 @@ class _FakeS3ApiClient extends Fake implements S3ApiClient {
     calls.add('delete:$key');
     _objects.remove(key);
   }
+
+  /// A key that may read and not write.
+  Exception? failPutWith;
 
   /// When set, the next listObjects reports this region as a server
   /// correction, mirroring the real client's replay behavior.
@@ -179,6 +189,7 @@ void main() {
     WidgetTester tester, {
     S3Config? existing,
     bool browser = false,
+    List<Override> overrides = const [],
   }) async {
     tester.view.physicalSize = const Size(1200, 2400);
     tester.view.devicePixelRatio = 1.0;
@@ -216,6 +227,7 @@ void main() {
             deviceCapabilitiesProvider.overrideWithValue(
               DeviceCapabilities.web,
             ),
+          ...overrides,
         ],
         child: MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -713,6 +725,84 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('The store blocks browser requests'), findsNothing);
       expect(find.textContaining('Could not reach S3'), findsOneWidget);
+    });
+  });
+
+  group('a key that cannot write, in a browser (#4165)', () {
+    late SharedPreferences prefs;
+
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      prefs = await SharedPreferences.getInstance();
+      apiClient.failPutWith = const CloudStorageException('Access Denied');
+    });
+    tearDown(applyGlobalTestDefaults);
+
+    Future<void> pumpBrowser(WidgetTester tester, {bool hasDivers = false}) =>
+        pumpPage(
+          tester,
+          browser: true,
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            hasAnyDiversProvider.overrideWith((ref) async => hasDivers),
+          ],
+        );
+
+    Future<void> press(WidgetTester tester, String key) async {
+      await fillValidForm(tester);
+      await tester.ensureVisible(find.byKey(Key(key)));
+      await tester.tap(find.byKey(Key(key)));
+      await settle(tester);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('is offered view only, and then passes the check', (
+      tester,
+    ) async {
+      await pumpBrowser(tester);
+      await press(tester, 'own-server-check');
+      expect(find.textContaining('can read your files but not'), findsOne);
+
+      apiClient.calls.clear();
+      await tester.tap(find.text('Use view only'));
+      await settle(tester);
+      await tester.pumpAndSettle();
+
+      expect(ViewOnlyMode.instance.isActive, isTrue);
+      expect(prefs.getBool(viewOnlyPrefsKey), isTrue);
+      expect(find.text('Connection successful'), findsOneWidget);
+      expect(apiClient.calls, everyElement(startsWith('list:')));
+    });
+
+    testWidgets('closing the help changes nothing', (tester) async {
+      await pumpBrowser(tester);
+      await press(tester, 'own-server-check');
+      Navigator.of(tester.element(find.text('Use view only'))).pop();
+      await tester.pumpAndSettle();
+      expect(ViewOnlyMode.instance.isActive, isFalse);
+      expect(prefs.getKeys(), isEmpty);
+    });
+
+    testWidgets('is not saved without being checked first', (tester) async {
+      await pumpBrowser(tester);
+      await press(tester, 'own-server-save');
+      expect(credentials.lastWritten, isNull);
+      expect(find.text('Use view only'), findsOneWidget);
+    });
+
+    testWidgets('a browser that has a logbook is not offered it', (
+      tester,
+    ) async {
+      await pumpBrowser(tester, hasDivers: true);
+      await press(tester, 'own-server-check');
+      expect(find.text('Use view only'), findsNothing);
+    });
+
+    testWidgets('nor is a store that cannot be read', (tester) async {
+      apiClient.failListWith = const CloudStorageException('Access Denied');
+      await pumpBrowser(tester);
+      await press(tester, 'own-server-check');
+      expect(find.text('Use view only'), findsNothing);
     });
   });
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/features/buddies/presentation/widgets/buddy_name.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/text/fuzzy_match.dart' show foldForSearch;
@@ -20,6 +21,12 @@ class MeChoice extends PersonChoice {
   const MeChoice(this.diverId);
 }
 
+/// Not to be asked about again (issue #5887): offered only for a diver the
+/// app found ([showPersonPickerSheet]'s `allowDismiss`).
+class DismissChoice extends PersonChoice {
+  const DismissChoice();
+}
+
 /// A buddy; [isNew] when the picker just created them.
 class BuddyChoice extends PersonChoice {
   final Buddy buddy;
@@ -34,19 +41,22 @@ class BuddyChoice extends PersonChoice {
 Future<PersonChoice?> showPersonPickerSheet(
   BuildContext context, {
   required String? diveId,
+  bool allowDismiss = false,
 }) {
   return showModalBottomSheet<PersonChoice>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (_) => _PersonPickerSheet(diveId: diveId),
+    builder: (_) =>
+        _PersonPickerSheet(diveId: diveId, allowDismiss: allowDismiss),
   );
 }
 
 class _PersonPickerSheet extends ConsumerStatefulWidget {
   final String? diveId;
+  final bool allowDismiss;
 
-  const _PersonPickerSheet({required this.diveId});
+  const _PersonPickerSheet({required this.diveId, this.allowDismiss = false});
 
   @override
   ConsumerState<_PersonPickerSheet> createState() => _PersonPickerSheetState();
@@ -67,7 +77,8 @@ class _PersonPickerSheetState extends ConsumerState<_PersonPickerSheet> {
   }
 
   bool _matches(Buddy b) =>
-      _query.isEmpty || foldForSearch(b.name).contains(foldForSearch(_query));
+      _query.isEmpty ||
+      foldForSearch(b.labelWithSuffix).contains(foldForSearch(_query));
 
   Future<void> _createBuddy(String? diverId) async {
     final name = _nameController.text.trim();
@@ -117,7 +128,7 @@ class _PersonPickerSheetState extends ConsumerState<_PersonPickerSheet> {
       leading: CircleAvatar(
         child: Text(b.name.isEmpty ? '?' : b.name.characters.first),
       ),
-      title: Text(b.name),
+      title: BuddyName.of(b, maxLines: null),
       onTap: () => Navigator.of(context).pop(BuddyChoice(b)),
     );
 
@@ -216,6 +227,18 @@ class _PersonPickerSheetState extends ConsumerState<_PersonPickerSheet> {
                 ],
               ),
             ),
+            // Pinned below the list rather than at its end: a diver with
+            // hundreds of buddies reaches it without scrolling past them.
+            if (widget.allowDismiss) ...[
+              const Divider(height: 1),
+              ListTile(
+                leading: const CircleAvatar(
+                  child: Icon(Icons.visibility_off_outlined),
+                ),
+                title: Text(l10n.media_people_dismissMark),
+                onTap: () => Navigator.of(context).pop(const DismissChoice()),
+              ),
+            ],
           ],
         ),
       ),

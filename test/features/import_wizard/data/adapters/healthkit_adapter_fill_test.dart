@@ -316,5 +316,6 @@ void main() {
 
     expect(consolidation.calls.single.$1, 'downloaded');
     expect(result.consolidatedCount, 1);
+    expect(result.mergedOrReplacedDiveIds, ['downloaded']);
   });
 }

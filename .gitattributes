@@ -1,0 +1,9 @@
+# Files that tests compare byte for byte or hash. -text turns off line-ending
+# conversion, so a Windows checkout with core.autocrlf=true holds the same
+# bytes as every other checkout (issue #5389). Diffs stay textual.
+test/core/services/export/csv/goldens/** -text
+test/core/services/export/uddf/goldens/** -text
+test/fixtures/equipment_catalogue/** -text
+test/fixtures/firmware_catalogue/** -text
+assets/data/site_catalogue.json -text
+assets/data/site_catalogue.version -text

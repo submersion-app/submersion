@@ -35,22 +35,29 @@ void main() {
     savedCanvasSize = null;
   });
 
-  Future<void> openSheet(WidgetTester tester, {BuddyWithRole? who}) async {
+  Future<void> openSheet(
+    WidgetTester tester, {
+    BuddyWithRole? who,
+    ThemeData? theme,
+  }) async {
     await tester.pumpWidget(
       testApp(
         // Pinned: the assertions match English strings.
         locale: const Locale('en'),
-        child: Builder(
-          builder: (context) => ElevatedButton(
-            onPressed: () => showBuddySignatureRequestSheet(
-              context: context,
-              buddyWithRole: who ?? buddyWithRole,
-              onSave: (strokes, canvasSize) {
-                savedStrokes = strokes;
-                savedCanvasSize = canvasSize;
-              },
+        child: Theme(
+          data: theme ?? ThemeData(),
+          child: Builder(
+            builder: (context) => ElevatedButton(
+              onPressed: () => showBuddySignatureRequestSheet(
+                context: context,
+                buddyWithRole: who ?? buddyWithRole,
+                onSave: (strokes, canvasSize) {
+                  savedStrokes = strokes;
+                  savedCanvasSize = canvasSize;
+                },
+              ),
+              child: const Text('open'),
             ),
-            child: const Text('open'),
           ),
         ),
       ),
@@ -218,5 +225,23 @@ void main() {
       ),
     );
     expect(find.textContaining('Instructor, Safety Diver'), findsWidgets);
+  });
+
+  // Issue #5656: the buddy signed in black ink on a dark pad in a dark theme.
+  testWidgets('draws the ink in the theme text colour on a dark pad', (
+    tester,
+  ) async {
+    final dark = ThemeData(brightness: Brightness.dark);
+    await openSheet(tester, theme: dark);
+    await tester.tap(find.text('Ready to Sign'));
+    await tester.pumpAndSettle();
+    await drawStroke(tester);
+
+    expect(
+      tester.renderObject(
+        find.descendant(of: canvas(), matching: find.byType(CustomPaint)),
+      ),
+      paints..path(color: dark.colorScheme.onSurface),
+    );
   });
 }

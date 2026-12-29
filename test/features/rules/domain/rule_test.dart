@@ -76,4 +76,16 @@ void main() {
     expect(c.actions, r.actions);
     expect(c.id, r.id);
   });
+
+  test('afterEdit stores and reads back beside a newer trigger (#4411)', () {
+    final stored = formatRuleTriggers({
+      RuleTrigger.afterEdit,
+      RuleTrigger.afterImport,
+    }, keeping: 'afterEdit,later');
+    expect(stored, 'afterImport,afterEdit,later');
+    expect(parseRuleTriggers(stored), {
+      RuleTrigger.afterImport,
+      RuleTrigger.afterEdit,
+    });
+  });
 }

@@ -9,11 +9,15 @@ import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/vertical_exaggeration.dart';
+import 'package:submersion/features/dive_3d/presentation/widgets/terrain_controls_section.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
 
-/// Opens the terrain-appearance editor for the seascape views. [siteId],
+/// Opens the settings of the 3D terrain views (issue #6207): the terrain's
+/// appearance, and the controls. [lakeRenderer] says which renderer the view
+/// draws with, for the gestures explained there. [siteId],
 /// when given, shows the per-site vertical-exaggeration section (issue
 /// #2141 follow-up) -- omitted for views with no persistent site (e.g. the
 /// single-dive spatial page), where exaggeration does not apply.
@@ -29,10 +33,17 @@ import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
 /// [siteId] is also omitted) can pass either value with no effect, but a
 /// caller that DOES have a site must consciously pick one instead of
 /// silently inheriting a default that happens to be wrong for it.
+///
+/// [automaticExaggeration] is the exaggeration the caller draws without an
+/// override, when it is not the seascape's own (the lake renderer draws
+/// true to scale): the slider then starts there and the seascape is not
+/// built just to read it.
 void showTerrainAppearanceSheet(
   BuildContext context, {
   String? siteId,
   required bool isolatePaths,
+  required bool lakeRenderer,
+  double? automaticExaggeration,
 }) {
   showModalBottomSheet<void>(
     context: context,
@@ -76,6 +87,8 @@ void showTerrainAppearanceSheet(
                 child: TerrainAppearanceSheet(
                   siteId: siteId,
                   isolatePaths: isolatePaths,
+                  lakeRenderer: lakeRenderer,
+                  automaticExaggeration: automaticExaggeration,
                 ),
               ),
             ),
@@ -104,7 +117,7 @@ class _SheetHeader extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              context.l10n.dive3d_seascape_appearance,
+              context.l10n.dive3d_seascape_viewSettings,
               style: Theme.of(context).textTheme.titleMedium,
             ),
           ),
@@ -132,10 +145,18 @@ class TerrainAppearanceSheet extends ConsumerWidget {
   /// See [showTerrainAppearanceSheet]'s doc comment.
   final bool isolatePaths;
 
+  /// See [showTerrainAppearanceSheet]'s doc comment.
+  final bool lakeRenderer;
+
+  /// See [showTerrainAppearanceSheet]'s doc comment.
+  final double? automaticExaggeration;
+
   const TerrainAppearanceSheet({
     super.key,
     this.siteId,
     required this.isolatePaths,
+    required this.lakeRenderer,
+    this.automaticExaggeration,
   });
 
   static const List<int?> _palette = [
@@ -183,6 +204,11 @@ class TerrainAppearanceSheet extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Text(
+            l10n.dive3d_seascape_appearance,
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+          _labelGap,
           Text(l10n.dive3d_seascape_appearance_surface),
           _labelGap,
           SegmentedButton<SeascapeSurfaceMode>(
@@ -228,10 +254,14 @@ class TerrainAppearanceSheet extends ConsumerWidget {
                 min: 5,
                 max: 200,
                 value: (rampMax / unitInMeters).clamp(5.0, 200.0),
-                onChanged: (v) => update(
-                  appearance.copyWith(
-                    rampMaxDepthMeters: v.roundToDouble() * unitInMeters,
+                onChanged: AppHaptics.of(context).slider(
+                  (v) => update(
+                    appearance.copyWith(
+                      rampMaxDepthMeters: v.roundToDouble() * unitInMeters,
+                    ),
                   ),
+                  min: 5,
+                  max: 200,
                 ),
               ),
               trailing: Text(depthText(rampMax)),
@@ -299,8 +329,14 @@ class TerrainAppearanceSheet extends ConsumerWidget {
               max: 90,
               divisions: 85,
               value: appearance.wallAngleDeg.clamp(5.0, 90.0),
-              onChanged: (v) =>
-                  update(appearance.copyWith(wallAngleDeg: v.roundToDouble())),
+              onChanged: AppHaptics.of(context).slider(
+                (v) => update(
+                  appearance.copyWith(wallAngleDeg: v.roundToDouble()),
+                ),
+                min: 5,
+                max: 90,
+                stepped: true,
+              ),
             ),
             trailing: Text('${appearance.wallAngleDeg.round()}°'),
           ),
@@ -309,7 +345,13 @@ class TerrainAppearanceSheet extends ConsumerWidget {
             style: Theme.of(context).textTheme.bodySmall,
           ),
           if (siteId != null)
-            _ExaggerationSection(siteId: siteId!, isolatePaths: isolatePaths),
+            _ExaggerationSection(
+              siteId: siteId!,
+              isolatePaths: isolatePaths,
+              automaticExaggeration: automaticExaggeration,
+            ),
+          _sectionRule,
+          TerrainControlsSection(lakeRenderer: lakeRenderer),
         ],
       ),
     );
@@ -336,9 +378,13 @@ class _ExaggerationSection extends ConsumerStatefulWidget {
   /// instead of forcing a second, redundant site-wide reconstruction.
   final bool isolatePaths;
 
+  /// See [showTerrainAppearanceSheet]'s doc comment.
+  final double? automaticExaggeration;
+
   const _ExaggerationSection({
     required this.siteId,
     required this.isolatePaths,
+    this.automaticExaggeration,
   });
 
   @override
@@ -363,16 +409,21 @@ class _ExaggerationSectionState extends ConsumerState<_ExaggerationSection> {
     // widget.isolatePaths here is purely so this shares the SAME cache
     // entry the sheet's opener is already using, instead of minting a
     // second, separately-cached scene (see the class doc comment).
-    final seascapeState = ref
-        .watch(
-          siteSeascapeProvider((
-            siteId: widget.siteId,
-            isolatePaths: widget.isolatePaths,
-          )),
-        )
-        .valueOrNull;
-    if (seascapeState is SiteSeascapeReady) {
-      _lastKnownAuto = seascapeState.axisInputs.verticalExaggeration;
+    final fixedAuto = widget.automaticExaggeration;
+    if (fixedAuto != null) {
+      _lastKnownAuto = fixedAuto;
+    } else {
+      final seascapeState = ref
+          .watch(
+            siteSeascapeProvider((
+              siteId: widget.siteId,
+              isolatePaths: widget.isolatePaths,
+            )),
+          )
+          .valueOrNull;
+      if (seascapeState is SiteSeascapeReady) {
+        _lastKnownAuto = seascapeState.axisInputs.verticalExaggeration;
+      }
     }
     // Clamped once, here, so the thumb, the drag label and the trailing
     // readout can never disagree: an out-of-range stored override used to
@@ -398,7 +449,11 @@ class _ExaggerationSectionState extends ConsumerState<_ExaggerationSection> {
             max: maxManualVerticalExaggeration,
             value: effective,
             label: '${effective.toStringAsFixed(1)}×',
-            onChanged: setOverride,
+            onChanged: AppHaptics.of(context).slider(
+              setOverride,
+              min: minManualVerticalExaggeration,
+              max: maxManualVerticalExaggeration,
+            ),
           ),
           trailing: Text('${effective.toStringAsFixed(1)}×'),
         ),

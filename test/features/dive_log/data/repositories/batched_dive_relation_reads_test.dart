@@ -24,6 +24,8 @@ void main() {
       batched: (ids) => DiveRepository().getGasSwitchesForDives(ids),
       single: (id) => DiveRepository().getGasSwitchesForDive(id),
       holdsNothing: (switches) => switches.isEmpty,
+      // Then the numbers of the cylinders without a name (#5806).
+      extraStatements: 1,
     );
   });
 

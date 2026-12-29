@@ -28,7 +28,7 @@ final tripFlightWindowProvider =
       if (flightAt == null) return null;
 
       final diveRepository = ref.watch(diveRepositoryProvider);
-      ref.invalidateSelfWhen(diveRepository.watchDivesChanges());
+      ref.invalidateSelfWhen(diveRepository.watchNoFlyInputChanges());
 
       final preset = ref.watch(settingsProvider.select((s) => s.noFlyPreset));
       final diverId = ref.watch(currentDiverIdProvider);

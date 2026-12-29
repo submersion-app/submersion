@@ -24,22 +24,33 @@ abstract final class FileSaver {
       web.BlobPropertyBag(type: mimeType),
     );
     final url = web.URL.createObjectURL(blob);
-    final hook = debugDownload;
-    if (hook != null) {
-      hook(url, fileName);
-      return;
-    }
-    final anchor = web.HTMLAnchorElement()
-      ..href = url
-      ..download = fileName
-      ..style.display = 'none';
-    web.document.body!.append(anchor);
-    anchor.click();
-    anchor.remove();
+    download(url, fileName);
     // The browser reads the blob after the click returns; a minute is
     // ample before the URL is let go.
     Future<void>.delayed(const Duration(minutes: 1), () {
       web.URL.revokeObjectURL(url);
     });
+  }
+
+  /// Saves the page's own object [url] as [fileName].
+  static void download(String url, String fileName) {
+    final hook = debugDownload;
+    if (hook != null) {
+      hook(url, fileName);
+    } else {
+      click(url, fileName: fileName);
+    }
+  }
+
+  /// Follows [url] from a link made for it. A [fileName] names the file only
+  /// for the page's own addresses; another site names its own.
+  static void click(String url, {String? fileName}) {
+    final anchor = web.HTMLAnchorElement()
+      ..href = url
+      ..style.display = 'none';
+    if (fileName != null) anchor.download = fileName;
+    web.document.body!.append(anchor);
+    anchor.click();
+    anchor.remove();
   }
 }

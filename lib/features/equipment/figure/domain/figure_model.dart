@@ -11,6 +11,7 @@ class FigureItemInput {
     this.attributes = const {},
     this.isChild = false,
     this.tankRole,
+    this.partOf,
   });
 
   final String id;
@@ -27,6 +28,17 @@ class FigureItemInput {
   /// On a dive, the linked dive tank's role, which places the tank ahead of
   /// the set rule. Null everywhere else.
   final TankRole? tankRole;
+
+  /// The assembly this part is drawn for, when that assembly is built on a
+  /// camera mount (a camera tray, issue #5922). The part takes a zone of its
+  /// own but wears the assembly's number, and the assembly stands for it
+  /// in the lists: a part with no free zone is left out, not listed.
+  final String? partOf;
+
+  /// The item a list row stands for: the assembly for a part drawn for
+  /// one, else this item. Selection goes by it, so a tap on a drawn part
+  /// flashes its assembly's row.
+  String get listedId => partOf ?? id;
 }
 
 /// One numbered item on the figure or in the tray.
@@ -64,6 +76,26 @@ class FigureModel {
   final List<PlacedItem> tray;
 
   int get itemCount => placed.length + tray.length;
+
+  /// The highest number shown, which sets the widest badge. Parts drawn
+  /// for an assembly share its number, so this can be below [itemCount].
+  int get highestNumber => [
+    for (final p in [...placed, ...tray]) p.number,
+  ].fold(0, (a, b) => a > b ? a : b);
+
+  /// Whether [placed] is drawn for the list row [id]: the item itself, or
+  /// a part drawn for that assembly.
+  static bool standsFor(PlacedItem placed, String? id) =>
+      id != null && placed.item.listedId == id;
+
+  /// Where row [id] is drawn on the body: its own zone, or the first zone
+  /// of a part drawn for it. Null when nothing of it is on the body.
+  FigureZone? zoneOfRow(String id) {
+    for (final item in placed) {
+      if (standsFor(item, id)) return item.zone;
+    }
+    return null;
+  }
 
   /// Every item in number order, placed and tray together.
   List<PlacedItem> get numbered =>

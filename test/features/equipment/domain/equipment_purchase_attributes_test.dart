@@ -60,6 +60,8 @@ void main() {
         EquipmentAttrKeys.sku,
         EquipmentAttrKeys.retailer,
         EquipmentAttrKeys.productUrl,
+        EquipmentAttrKeys.ownershipEndDate,
+        EquipmentAttrKeys.borrowedFrom,
       ]);
     });
 

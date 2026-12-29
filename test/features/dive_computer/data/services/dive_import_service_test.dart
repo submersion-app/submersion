@@ -20,6 +20,8 @@ import 'package:submersion/features/tank_presets/domain/entities/tank_preset_ent
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/dive_computer/data/services/transmitter_registry_matcher.dart';
 import 'package:submersion/features/transmitters/domain/entities/transmitter.dart';
+import 'package:submersion/features/cylinder_configs/domain/entities/cylinder_config.dart';
+import 'package:submersion/features/cylinder_configs/domain/entities/cylinder_config_item.dart';
 import 'dive_import_service_test.mocks.dart';
 
 void main() {
@@ -88,6 +90,7 @@ void main() {
         descriptorModel: anyNamed('descriptorModel'),
         libdivecomputerVersion: anyNamed('libdivecomputerVersion'),
         addMissingTanks: anyNamed('addMissingTanks'),
+        targetDiveId: anyNamed('targetDiveId'),
       ),
     ).thenAnswer((_) async => 'dive-id');
   });
@@ -134,6 +137,7 @@ void main() {
                 descriptorModel: anyNamed('descriptorModel'),
                 libdivecomputerVersion: anyNamed('libdivecomputerVersion'),
                 addMissingTanks: anyNamed('addMissingTanks'),
+                targetDiveId: anyNamed('targetDiveId'),
               ),
             ).captured.single
             as ComputerTissueSnapshot?;
@@ -825,6 +829,8 @@ void main() {
             descriptorModel: 42,
             libdivecomputerVersion: '0.8.0',
             addMissingTanks: true,
+            // Named, so a dive moved since it was matched is still found.
+            targetDiveId: 'existing-dive-42',
           ),
         ).called(1);
       },
@@ -896,6 +902,7 @@ void main() {
                   descriptorModel: anyNamed('descriptorModel'),
                   libdivecomputerVersion: anyNamed('libdivecomputerVersion'),
                   addMissingTanks: anyNamed('addMissingTanks'),
+                  targetDiveId: anyNamed('targetDiveId'),
                 ),
               ).captured.single
               as List<GasSwitchData>;
@@ -965,6 +972,7 @@ void main() {
           descriptorModel: anyNamed('descriptorModel'),
           libdivecomputerVersion: anyNamed('libdivecomputerVersion'),
           addMissingTanks: anyNamed('addMissingTanks'),
+          targetDiveId: anyNamed('targetDiveId'),
         ),
       ).captured;
 
@@ -1510,7 +1518,7 @@ void main() {
           final tank = importedTanks().single;
           expect(tank.role, 'oxygenSupply');
           expect(tank.equipmentId, 'g1');
-          expect(tank.tankName, 'O2');
+          expect(tank.tankName, isNull);
           expect(
             tank.volumeLiters,
             2.0,
@@ -1599,6 +1607,112 @@ void main() {
         service.resetUnmatchedTransmitterSerials();
 
         expect(service.unmatchedTransmitterSerials, isEmpty);
+      });
+
+      // Issue #5323: a dive whose placed transmitters fit no configuration,
+      // or several, is set up by nothing, so the download says so.
+      test('a dive no configuration fits is counted until a reset', () async {
+        final t0 = DateTime.utc(2026, 12, 1);
+        CylinderConfig config(String id, TankRole role) => CylinderConfig(
+          id: id,
+          name: id,
+          items: [
+            CylinderConfigItem(
+              id: '$id-1',
+              configId: id,
+              tankRole: role,
+              transmitterEquipmentId: 'gps',
+              createdAt: t0,
+              updatedAt: t0,
+            ),
+          ],
+          createdAt: t0,
+          updatedAt: t0,
+        );
+        final key = Transmitter(
+          id: 'k1',
+          transmitterSerial: '555',
+          transmitterEquipmentId: 'gps',
+          label: 'GPS',
+          createdAt: t0,
+          updatedAt: t0,
+        );
+        Future<int> countAfterImport(List<CylinderConfig> configs) async {
+          service = DiveImportService(
+            repository: mockComputerRepo,
+            diveRepository: mockDiveRepo,
+            transmitterMatcherForImports: (_) async =>
+                TransmitterMatcher.fromEntries([key], configurations: configs),
+          );
+          final dive = diveWithSerialTank('555');
+          await service.importSingleDiveAsNew(dive, computerId: computer.id);
+          return service.countFittingNoConfiguration([dive]);
+        }
+
+        // Singles and doubles on the one transmitter tie.
+        expect(
+          await countAfterImport([
+            config('singles', TankRole.backGas),
+            config('doubles', TankRole.twinSet),
+          ]),
+          1,
+        );
+        service.resetUnmatchedTransmitterSerials();
+        expect(
+          service.countFittingNoConfiguration([diveWithSerialTank('555')]),
+          0,
+        );
+        expect(
+          await countAfterImport([config('doubles', TankRole.twinSet)]),
+          0,
+        );
+      });
+
+      test('a dive written elsewhere, as a planned dive\'s fill, is counted '
+          'when no configuration fits', () async {
+        final t0 = DateTime.utc(2026, 12, 1);
+        CylinderConfig config(String id, TankRole role) => CylinderConfig(
+          id: id,
+          name: id,
+          items: [
+            CylinderConfigItem(
+              id: '$id-1',
+              configId: id,
+              tankRole: role,
+              transmitterEquipmentId: 'gps',
+              createdAt: t0,
+              updatedAt: t0,
+            ),
+          ],
+          createdAt: t0,
+          updatedAt: t0,
+        );
+        service = DiveImportService(
+          repository: mockComputerRepo,
+          diveRepository: mockDiveRepo,
+          transmitterMatcherForImports: (_) async =>
+              TransmitterMatcher.fromEntries(
+                [
+                  Transmitter(
+                    id: 'k1',
+                    transmitterSerial: '555',
+                    transmitterEquipmentId: 'gps',
+                    label: 'GPS',
+                    createdAt: t0,
+                    updatedAt: t0,
+                  ),
+                ],
+                configurations: [
+                  config('singles', TankRole.backGas),
+                  config('doubles', TankRole.twinSet),
+                ],
+              ),
+        );
+        final dive = diveWithSerialTank('555');
+
+        await service.noteConfigurationFit(dive, computerId: computer.id);
+
+        expect(service.countFittingNoConfiguration([dive]), 1);
       });
 
       test('importDives reports only its own batch', () async {

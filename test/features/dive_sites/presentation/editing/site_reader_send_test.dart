@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/core/services/shared_library/library_edit_stamper.dart';
 import 'package:submersion/core/services/shared_library/shared_site_models.dart';
 import 'package:submersion/core/services/shared_library/suggestion_service.dart';
@@ -153,6 +155,29 @@ void main() {
     expect(await send(session), SiteReaderSent.savedPrivate);
     expect(suggestions.calls, isEmpty);
     expect((await stored()).notes, 'Choppy');
+  });
+
+  // A library site's cover is the reader's own, kept on this device
+  // (issue #2023): never proposed, and no note to ask for.
+  test('a cover only: saved privately, nothing proposed', () async {
+    final photo = await MediaRepository().createMedia(
+      MediaItem(
+        id: '',
+        siteId: 's1',
+        filePath: '/photos/lake.jpg',
+        mediaType: MediaType.photo,
+        takenAt: DateTime.utc(2026, 5, 1),
+        createdAt: DateTime.utc(2026, 5, 1),
+        updatedAt: DateTime.utc(2026, 5, 1),
+      ),
+    );
+    final session = await sitting()
+      ..set(siteCoverField, photo.id);
+
+    expect(readerSendProposes(session), isFalse);
+    expect(await send(session), SiteReaderSent.savedPrivate);
+    expect(suggestions.calls, isEmpty);
+    expect((await stored()).coverMediaId, photo.id);
   });
 
   test('a shared field and notes: the notes are written and the field '

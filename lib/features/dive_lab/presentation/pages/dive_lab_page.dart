@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
 import 'package:submersion/features/demo_mode/presentation/demo_seal_guard.dart';
 import 'package:submersion/features/dive_lab/data/services/dive_lab_slate_pdf_service.dart';
@@ -99,7 +100,7 @@ class _DiveLabPageState extends ConsumerState<DiveLabPage> {
                 l10n,
                 units,
                 draft.toScenario(diveId),
-                (id) => labTankName(inputs.tanks, id),
+                (id) => labTankName(l10n, inputs.tanks, id),
               ),
         );
     final base = labSafeFileName(
@@ -198,7 +199,7 @@ class _DiveLabPageState extends ConsumerState<DiveLabPage> {
               l10n,
               units,
               base,
-              (id) => labTankName(inputs.tanks, id),
+              (id) => labTankName(l10n, inputs.tanks, id),
             ),
       );
       final request = inputs.toRequest(
@@ -293,7 +294,7 @@ class _DiveLabPageState extends ConsumerState<DiveLabPage> {
           l10n,
           units,
           scenario,
-          (id) => labTankName(inputs.tanks, id),
+          (id) => labTankName(l10n, inputs.tanks, id),
         );
     final entered = await showPlanNameDialog(
       context,
@@ -344,13 +345,14 @@ class _DiveLabPageState extends ConsumerState<DiveLabPage> {
         title: Text(l10n.diveLab_title),
         actions: [
           if (!loaded || canBranch) ...[
-            IconButton(
-              icon: const Icon(Icons.save_outlined),
-              tooltip: l10n.diveLab_action_save,
-              onPressed: inputs == null || !draft.isSeeded
-                  ? null
-                  : () => _save(inputs),
-            ),
+            if (offersLogbookChanges)
+              IconButton(
+                icon: const Icon(Icons.save_outlined),
+                tooltip: l10n.diveLab_action_save,
+                onPressed: inputs == null || !draft.isSeeded
+                    ? null
+                    : () => _save(inputs),
+              ),
             IconButton(
               icon: const Icon(Icons.folder_open_outlined),
               tooltip: l10n.diveLab_action_saved,

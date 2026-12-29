@@ -5,24 +5,6 @@ import 'package:submersion/core/accessibility/semantic_helpers.dart';
 
 void main() {
   group('SemanticWidgetExtensions', () {
-    testWidgets('semanticButton wraps with button semantics', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: const Text('Tap me').semanticButton(label: 'Action button'),
-          ),
-        ),
-      );
-
-      // Find the Semantics widget we added (has a label property set)
-      final semantics = tester.widgetList<Semantics>(find.byType(Semantics));
-      final ours = semantics.where(
-        (s) => s.properties.label == 'Action button',
-      );
-      expect(ours, hasLength(1));
-      expect(ours.first.properties.button, isTrue);
-    });
-
     testWidgets('semanticLabel wraps with label semantics', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
@@ -50,26 +32,6 @@ void main() {
       );
 
       expect(find.byType(ExcludeSemantics), findsAtLeast(1));
-    });
-  });
-
-  group('chartSummaryLabel', () {
-    test('combines chart type and description', () {
-      final label = chartSummaryLabel(
-        chartType: 'Bar',
-        description: '42 dives in 2025, 38 in 2024',
-      );
-
-      expect(label, 'Bar chart. 42 dives in 2025, 38 in 2024');
-    });
-
-    test('works with different chart types', () {
-      final label = chartSummaryLabel(
-        chartType: 'Line',
-        description: 'Depth progression from 10m to 45m over 2 years',
-      );
-
-      expect(label, startsWith('Line chart.'));
     });
   });
 

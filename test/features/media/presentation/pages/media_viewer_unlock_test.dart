@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,6 +22,7 @@ import 'package:submersion/features/media/presentation/pages/photo_viewer_page.d
 import 'package:submersion/features/media/presentation/widgets/color_adjust/color_adjust_panel.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
 import 'package:submersion/features/media/presentation/widgets/mini_dive_profile_overlay.dart';
+import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -32,9 +34,14 @@ import 'package:submersion/shared/widgets/record_editing/record_edit_leave_guard
 import '../../../../helpers/test_database.dart';
 import '../../data/repositories/species_photo_fixtures.dart';
 import 'media_viewer_unlock_harness.dart';
+import '../../../../helpers/marine_life_id_off.dart';
 
 /// The photo viewer's own lock (issue #4527, plan 10).
 void main() {
+  // The species tag tests (Task 6) do not depend on it: the viewer's
+  // species tag control does not read the flag.
+  turnOffMarineLifeIdForEachTest();
+
   late AppDatabase db;
 
   setUp(() async {
@@ -107,7 +114,7 @@ void main() {
           } else {
             await pumpViewer(tester, showGoToDive: true);
           }
-          final mark = (await tester.runAsync(() => eventCount(db)))!;
+          final mark = await databaseCall(tester, () => eventCount(db));
 
           // The time chip offers no Set time while locked.
           for (final chip in [Icons.timer_outlined, Icons.timer_off_outlined]) {
@@ -124,7 +131,7 @@ void main() {
           }
 
           expect(find.byType(Dialog), findsNothing);
-          expect((await tester.runAsync(() => eventCount(db)))!, mark);
+          expect(await databaseCall(tester, () => eventCount(db)), mark);
           for (final id in ['species', 'people', 'adjust_color']) {
             expect(
               find.byKey(ValueKey('viewer_$id')),
@@ -415,6 +422,23 @@ void main() {
   });
 
   group('the list changing under a sitting', () {
+    /// Waits until the viewer's dive lists exactly [ids], in any order, then
+    /// lets the page take them in. The list hears of a write only once its
+    /// debounce has run, so a fixed wait may end before it does (issue #6079),
+    /// and a test that expects nothing to change would then pass without
+    /// testing it.
+    Future<void> diveLists(WidgetTester tester, Set<String> ids) async {
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(PhotoViewerPage)),
+      );
+      await settleViewerUntil(tester, () {
+        final listed = container.read(mediaForDiveProvider('d1'));
+        return !listed.isLoading &&
+            setEquals({for (final item in listed.value!) item.id}, ids);
+      }, reason: 'dive d1 lists $ids');
+      await settleViewer(tester);
+    }
+
     testWidgets('a photo removed before the current one: the sitting stays on '
         'its photo', (tester) async {
       await pumpViewerApp(
@@ -424,8 +448,8 @@ void main() {
       await tapUnlock(tester);
       await change(tester);
 
-      await tester.runAsync(() => MediaRepository().deleteMedia('p1'));
-      await settleViewer(tester, rounds: 10);
+      await databaseCall(tester, () => MediaRepository().deleteMedia('p1'));
+      await diveLists(tester, {'p2', 'p3'});
 
       final controller = photoController(tester);
       expect(controller.isDirty, isTrue);
@@ -443,8 +467,11 @@ void main() {
       await change(tester);
 
       // A repository write, so the dive's list hears of it.
-      await tester.runAsync(() => MediaRepository().unlinkFromDive(['p2']));
-      await settleViewer(tester, rounds: 10);
+      await databaseCall(
+        tester,
+        () => MediaRepository().unlinkFromDive(['p2'], 'd1'),
+      );
+      await diveLists(tester, {'p1', 'p3'});
 
       final controller = photoController(tester);
       expect(controller.isUnlocked, isTrue);
@@ -471,8 +498,11 @@ void main() {
         const PhotoViewerPage(diveId: 'd1', initialMediaId: 'p2'),
       );
       await tapUnlock(tester);
-      await tester.runAsync(() => MediaRepository().unlinkFromDive(['p2']));
-      await settleViewer(tester, rounds: 10);
+      await databaseCall(
+        tester,
+        () => MediaRepository().unlinkFromDive(['p2'], 'd1'),
+      );
+      await diveLists(tester, {'p1', 'p3', 'p4'});
 
       await tester.tap(find.byTooltip('Next media'));
       await settleViewer(tester, rounds: 10);
@@ -491,8 +521,8 @@ void main() {
       await tapUnlock(tester);
       await change(tester);
 
-      await tester.runAsync(() => MediaRepository().deleteMedia('p2'));
-      final mark = (await tester.runAsync(() => eventCount(db)))!;
+      await databaseCall(tester, () => MediaRepository().deleteMedia('p2'));
+      final mark = await databaseCall(tester, () => eventCount(db));
       await settleViewer(tester, rounds: 10);
 
       expect(
@@ -500,7 +530,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.byType(RecordEditBar), findsNothing);
-      expect((await tester.runAsync(() => eventCount(db)))!, mark);
+      expect(await databaseCall(tester, () => eventCount(db)), mark);
     });
   });
 
@@ -518,7 +548,8 @@ void main() {
       await settleViewer(tester);
       await tester.tap(find.widgetWithText(FilterChip, 'Turtle'));
       await settleViewer(tester);
-      final tags = await tester.runAsync(
+      final tags = await databaseCall(
+        tester,
         () => db.select(db.mediaSpecies).get(),
       );
       expect(tags, isEmpty, reason: 'held until Save');
@@ -528,23 +559,26 @@ void main() {
       await tester.tap(find.text('Save'));
       await settleViewer(tester, rounds: 10);
 
-      final saved = (await tester.runAsync(
+      final saved = await databaseCall(
+        tester,
         () => db.select(db.mediaSpecies).get(),
-      ))!;
+      );
       expect(saved.single.mediaId, 'p2');
       expect(saved.single.speciesId, 'sp_turtle');
-      final sightings = (await tester.runAsync(
+      final sightings = await databaseCall(
+        tester,
         () => db.select(db.sightings).get(),
-      ))!;
+      );
       expect(sightings, hasLength(1));
-      await tester.runAsync(() => ChangeLogRepository().settleAll());
-      final ops = (await tester.runAsync(
+      await databaseCall(tester, () => ChangeLogRepository().settleAll());
+      final ops = await databaseCall(
+        tester,
         () => db
             .customSelect(
               'SELECT label FROM change_log_operations WHERE label IS NOT NULL',
             )
             .get(),
-      ))!;
+      );
       expect(ops.map((r) => r.read<String?>('label')), [
         'record_edit:media:species',
       ]);
@@ -570,7 +604,8 @@ void main() {
 
       expect(find.text('+2:00'), findsOneWidget);
       expect(find.text('12.0m'), findsOneWidget);
-      final before = (await tester.runAsync(
+      final before = (await databaseCall(
+        tester,
         () => MediaRepository().getMediaById('p2'),
       ))!;
       expect(before.manualElapsedSeconds, isNull);
@@ -578,7 +613,8 @@ void main() {
       await tester.tap(find.text('Save'));
       await settleViewer(tester, rounds: 10);
 
-      final after = (await tester.runAsync(
+      final after = (await databaseCall(
+        tester,
         () => MediaRepository().getMediaById('p2'),
       ))!;
       expect(after.manualElapsedSeconds, 120);
@@ -614,7 +650,8 @@ void main() {
 
       expect(find.byType(TextField), findsNothing);
 
-      final after = (await tester.runAsync(
+      final after = (await databaseCall(
+        tester,
         () => MediaRepository().getMediaById('p2'),
       ))!;
       expect(after.manualElapsedSeconds, isNull);
@@ -670,7 +707,8 @@ void main() {
       await dragWarmth(tester);
 
       expect(drawn(tester).colorAdjustment!.warmth, greaterThan(0));
-      final before = (await tester.runAsync(
+      final before = (await databaseCall(
+        tester,
         () => MediaRepository().getMediaById('p2'),
       ))!;
       expect(before.colorAdjustment, isNull);
@@ -678,7 +716,8 @@ void main() {
       await tester.tap(find.text('Save'));
       await settleViewer(tester, rounds: 10);
 
-      final after = (await tester.runAsync(
+      final after = (await databaseCall(
+        tester,
         () => MediaRepository().getMediaById('p2'),
       ))!;
       expect(after.colorAdjustment!.warmth, greaterThan(0));

@@ -92,6 +92,64 @@ void main() {
     expect(await h.one('transmitters', id), isNull);
   });
 
+  // Issue #5838: a transmitter moved between rented cylinders is set up
+  // with no cylinder.
+  test('on rental cylinders is stored, drops the cylinder, and stays when a '
+      'later write leaves it out', () async {
+    final id = await created({
+      'transmitter_serial': '123456',
+      'equipment_id': 'al80',
+      'on_rental_cylinders': true,
+    });
+
+    var doc = (await h.one('transmitters', id))!;
+    expect(doc['on_rental_cylinders'], isTrue);
+    expect(doc['equipment_id'], isNull);
+
+    await h.run([
+      updateOp('transmitters', id, {'role': 'stage'}),
+    ]);
+    doc = (await h.one('transmitters', id))!;
+    expect(doc['on_rental_cylinders'], isTrue);
+    expect(doc['role'], 'stage');
+
+    await h.run([
+      updateOp('transmitters', id, {
+        'on_rental_cylinders': false,
+        'equipment_id': 'al80',
+      }),
+    ]);
+    doc = (await h.one('transmitters', id))!;
+    expect(doc['on_rental_cylinders'], isFalse);
+    expect(doc['equipment_id'], 'al80');
+  });
+
+  test('a cylinder for a transmitter on rental cylinders is refused until '
+      'the switch is turned off', () async {
+    final id = await created({
+      'transmitter_serial': '123456',
+      'on_rental_cylinders': true,
+    });
+
+    final plan = await h.preview([
+      updateOp('transmitters', id, {'equipment_id': 'al80'}),
+    ]);
+
+    expect(plan.items.single.block!.reason, BlockReason.invalidValue);
+    expect(plan.items.single.block!.detail, contains('on_rental_cylinders'));
+  });
+
+  test('the transmitter write codec rejects surfaceSupply (#5753)', () async {
+    // A surface supply hose has no transmitter.
+    final plan = await h.preview([
+      createOp(
+        'transmitters',
+        key({'transmitter_serial': '123456', 'role': 'surfaceSupply'}),
+      ),
+    ]);
+    expect(plan.items.single.block!.reason, BlockReason.invalidValue);
+  });
+
   test('a key needs a serial or a computer channel', () async {
     final plan = await h.preview([
       createOp('transmitters', key({'role': 'backGas'})),

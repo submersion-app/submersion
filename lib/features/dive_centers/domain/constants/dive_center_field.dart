@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/icons/mdi_icons.dart';
 import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
@@ -20,6 +21,7 @@ enum DiveCenterField implements EntityField {
   street,
   postalCode,
   phone,
+  whatsapp,
   email,
   website,
   affiliations,
@@ -41,6 +43,7 @@ enum DiveCenterField implements EntityField {
     DiveCenterField.street => 'Street',
     DiveCenterField.postalCode => 'Postal Code',
     DiveCenterField.phone => 'Phone',
+    DiveCenterField.whatsapp => 'WhatsApp',
     DiveCenterField.email => 'Email',
     DiveCenterField.website => 'Website',
     DiveCenterField.affiliations => 'Affiliations',
@@ -60,6 +63,7 @@ enum DiveCenterField implements EntityField {
     DiveCenterField.street => 'Street',
     DiveCenterField.postalCode => 'ZIP',
     DiveCenterField.phone => 'Phone',
+    DiveCenterField.whatsapp => 'WhatsApp',
     DiveCenterField.email => 'Email',
     DiveCenterField.website => 'Website',
     DiveCenterField.affiliations => 'Affiliations',
@@ -79,6 +83,7 @@ enum DiveCenterField implements EntityField {
     DiveCenterField.street => l10n.enum_diveCenterField_street,
     DiveCenterField.postalCode => l10n.enum_diveCenterField_postalCode,
     DiveCenterField.phone => l10n.enum_diveCenterField_phone,
+    DiveCenterField.whatsapp => l10n.enum_diveCenterField_whatsapp,
     DiveCenterField.email => l10n.enum_diveCenterField_email,
     DiveCenterField.website => l10n.enum_diveCenterField_website,
     DiveCenterField.affiliations => l10n.enum_diveCenterField_affiliations,
@@ -99,6 +104,7 @@ enum DiveCenterField implements EntityField {
     DiveCenterField.street => l10n.enum_diveCenterField_street_short,
     DiveCenterField.postalCode => l10n.enum_diveCenterField_postalCode_short,
     DiveCenterField.phone => l10n.enum_diveCenterField_phone_short,
+    DiveCenterField.whatsapp => l10n.enum_diveCenterField_whatsapp_short,
     DiveCenterField.email => l10n.enum_diveCenterField_email_short,
     DiveCenterField.website => l10n.enum_diveCenterField_website_short,
     DiveCenterField.affiliations =>
@@ -119,6 +125,7 @@ enum DiveCenterField implements EntityField {
     DiveCenterField.street => Icons.signpost,
     DiveCenterField.postalCode => Icons.local_post_office,
     DiveCenterField.phone => Icons.phone,
+    DiveCenterField.whatsapp => MdiIcons.whatsapp,
     DiveCenterField.email => Icons.email,
     DiveCenterField.website => Icons.language,
     DiveCenterField.affiliations => Icons.badge,
@@ -138,6 +145,7 @@ enum DiveCenterField implements EntityField {
     DiveCenterField.street => 130,
     DiveCenterField.postalCode => 90,
     DiveCenterField.phone => 110,
+    DiveCenterField.whatsapp => 130,
     DiveCenterField.email => 150,
     DiveCenterField.website => 150,
     DiveCenterField.affiliations => 120,
@@ -157,6 +165,7 @@ enum DiveCenterField implements EntityField {
     DiveCenterField.street => 80,
     DiveCenterField.postalCode => 60,
     DiveCenterField.phone => 70,
+    DiveCenterField.whatsapp => 80,
     DiveCenterField.email => 80,
     DiveCenterField.website => 80,
     DiveCenterField.affiliations => 60,
@@ -176,6 +185,7 @@ enum DiveCenterField implements EntityField {
     DiveCenterField.street => true,
     DiveCenterField.postalCode => true,
     DiveCenterField.phone => false,
+    DiveCenterField.whatsapp => false,
     DiveCenterField.email => false,
     DiveCenterField.website => false,
     DiveCenterField.affiliations => false,
@@ -196,6 +206,7 @@ enum DiveCenterField implements EntityField {
     DiveCenterField.stateProvince => 'address',
     DiveCenterField.postalCode => 'address',
     DiveCenterField.phone => 'contact',
+    DiveCenterField.whatsapp => 'contact',
     DiveCenterField.email => 'contact',
     DiveCenterField.website => 'contact',
     DiveCenterField.affiliations => 'details',
@@ -249,6 +260,7 @@ class DiveCenterFieldAdapter
       DiveCenterField.street => center.street,
       DiveCenterField.postalCode => center.postalCode,
       DiveCenterField.phone => center.phone,
+      DiveCenterField.whatsapp => center.whatsapp,
       DiveCenterField.email => center.email,
       DiveCenterField.website => center.website,
       DiveCenterField.affiliations => center.affiliations,

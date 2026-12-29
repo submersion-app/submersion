@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/features/trips/domain/services/trip_order.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/domain/services/side_trips.dart';
@@ -45,7 +46,14 @@ class PartOfTripField extends ConsumerWidget {
         final trips = await ref.read(allTripsProvider.future);
         final candidates =
             trips.where((t) => canChooseAsParent(t, forTripId: tripId)).toList()
-              ..sort((a, b) => b.startDate.compareTo(a.startDate));
+              // Latest first; a trip with no dates (issue #5287) last.
+              ..sort((a, b) {
+                final aStart = a.startDate, bStart = b.startDate;
+                if (aStart != null && bStart != null) {
+                  return bStart.compareTo(aStart);
+                }
+                return compareTripStarts(a, b);
+              });
         if (!context.mounted) return;
         final picked = await showModalBottomSheet<_Pick>(
           context: context,

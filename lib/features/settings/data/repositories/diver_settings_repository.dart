@@ -1,26 +1,34 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/material.dart';
+
 import 'package:drift/drift.dart';
 import 'package:submersion/features/insights/domain/trend_gap_threshold.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain
     show TurnPressureRule;
 import 'package:submersion/features/equipment/domain/models/equipment_default_view.dart';
+import 'package:submersion/features/pre_dive/domain/checklist_recheck_pause.dart';
+import 'package:submersion/features/settings/data/repositories/dive_incidents_shown_store.dart';
 import 'package:submersion/features/settings/data/repositories/list_arrangement_columns.dart';
 import 'package:submersion/features/settings/data/repositories/profile_metric_color_columns.dart';
 import 'package:submersion/core/built_ins/hidden_built_ins_codec.dart';
+import 'package:submersion/core/deco/entities/setpoint_stage.dart';
 import 'package:submersion/core/constants/place_name_language.dart';
 import 'package:submersion/features/safety/domain/services/no_fly_service.dart';
-import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/constants/gas_consumption_display.dart';
 import 'package:submersion/core/constants/card_color.dart';
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
 import 'package:submersion/core/utils/coordinates/coordinate_format.dart';
+import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/core/constants/dive_detail_layout.dart';
+import 'package:submersion/core/constants/dive_detail_section_defaults.dart';
 import 'package:submersion/core/constants/dive_detail_sections.dart';
 import 'package:submersion/core/constants/site_detail_sections.dart';
+import 'package:submersion/core/constants/equipment_detail_sections.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/first_day_of_week.dart';
 import 'package:submersion/core/constants/gas_model.dart';
@@ -35,24 +43,42 @@ import 'package:submersion/core/deco/entities/cns_calculation_method.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/device_local_fields.dart';
+import 'package:submersion/core/services/sync/hlc.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/services/sync/sync_fact_groups.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tissue_color_schemes.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
+part 'diver_settings_incidents_shown.dart';
+part 'diver_settings_dive_detail_order.dart';
+
 class DiverSettingsRepository {
+  /// [syncRepository] is for tests that fail a clock stamp.
+  DiverSettingsRepository({SyncRepository? syncRepository})
+    : _syncRepository = syncRepository ?? SyncRepository();
+
   AppDatabase get _db => DatabaseService.instance.database;
-  final SyncRepository _syncRepository = SyncRepository();
+  final SyncRepository _syncRepository;
   final _uuid = const Uuid();
   final _log = LoggerService.forClass(DiverSettingsRepository);
+  final _incidentsShown = DiveIncidentsShownStore();
 
   /// Fires after any write to a diver's settings row, including the rows a
-  /// sync applies from another device.
+  /// sync applies from another device, and after any write to the `settings`
+  /// table.
   Stream<void> watchSettingsChanges() {
     final db = DatabaseService.instance.databaseOrNull;
     if (db == null) return const Stream.empty();
-    return db.tableUpdates(TableUpdateQuery.onTable(db.diverSettings));
+    // The settings table too: [getSettingsForDiver] reads the key that keeps
+    // the Near-misses choice (see DiveIncidentsShownStore), and a sync can
+    // bring that key after the row it corrects.
+    return db.tableUpdates(
+      TableUpdateQuery.allOf([
+        TableUpdateQuery.onTable(db.diverSettings),
+        TableUpdateQuery.onTable(db.settings),
+      ]),
+    );
   }
 
   /// The diver's rows, the one every read uses first.
@@ -68,12 +94,15 @@ class DiverSettingsRepository {
     String diverId,
   ) => _db.select(_db.diverSettings)
     ..where((t) => t.diverId.equals(diverId))
-    ..orderBy([
-      (t) => OrderingTerm.asc(t.hlc.isNull()),
-      (t) => OrderingTerm.desc(t.hlc),
-      (t) => OrderingTerm.desc(t.updatedAt),
-      (t) => OrderingTerm.asc(t.id),
-    ]);
+    ..orderBy(_newestFirst);
+
+  /// The order [_rowsNewestFirst] reads a diver's rows in.
+  static final List<OrderClauseGenerator<$DiverSettingsTable>> _newestFirst = [
+    (t) => OrderingTerm.asc(t.hlc.isNull()),
+    (t) => OrderingTerm.desc(t.hlc),
+    (t) => OrderingTerm.desc(t.updatedAt),
+    (t) => OrderingTerm.asc(t.id),
+  ];
 
   /// The diver's settings row, or null when there is none. See
   /// [_rowsNewestFirst] for which row wins when sync has left two.
@@ -87,10 +116,48 @@ class DiverSettingsRepository {
   /// so a duplicate left in place costs nothing but this retry next load.
   Future<void> _dropDuplicateRows(String diverId) async {
     try {
-      final rows = await _rowsNewestFirst(diverId).get();
-      if (rows.length < 2) return;
-      final duplicateIds = [for (final row in rows.skip(1)) row.id];
+      // Read inside the transaction, so the level carried is the one the
+      // rows hold as they are dropped.
+      String? kept;
+      var duplicateIds = const <String>[];
       await _db.transaction(() async {
+        final rows = await _rowsNewestFirst(diverId).get();
+        if (rows.length < 2) return;
+        kept = rows.first.id;
+        duplicateIds = [for (final row in rows.skip(1)) row.id];
+        // The row kept is the one with the newest row clock, but the naming
+        // level merges by its own clock (issue #5844): a twin may hold the
+        // only level, or one that outranks the kept row's. It moves to the
+        // kept row with the clock it was chosen under, so a later choice
+        // made elsewhere still wins over it, and the row is queued without a
+        // new clock: the export takes pending rows too.
+        const level = SyncFactGroups.diverSettingsNamingLevel;
+        final best = winningFactCopy([
+          for (final row in rows) row.toJson(),
+        ], level);
+        if (best != null && best['id'] != kept) {
+          await (_db.update(
+            _db.diverSettings,
+          )..where((t) => t.id.equals(kept!))).write(
+            DiverSettingsCompanion(
+              marineLifeNamingLevel: Value(
+                best['marineLifeNamingLevel'] as String?,
+              ),
+              marineLifeNamingLevelAdopted: Value(
+                best['marineLifeNamingLevelAdopted'] as bool?,
+              ),
+              marineLifeNamingLevelHlc: Value(
+                best['marineLifeNamingLevelHlc'] as String?,
+              ),
+            ),
+          );
+          await _syncRepository.markRecordPending(
+            entityType: 'diverSettings',
+            recordId: kept!,
+            localUpdatedAt: DateTime.now().millisecondsSinceEpoch,
+            stampClock: false,
+          );
+        }
         await (_db.delete(
           _db.diverSettings,
         )..where((t) => t.id.isIn(duplicateIds))).go();
@@ -99,10 +166,11 @@ class DiverSettingsRepository {
           recordIds: duplicateIds,
         );
       });
+      if (kept == null) return;
       SyncEventBus.notifyLocalChange();
       _log.warning(
         'Dropped ${duplicateIds.length} duplicate settings row(s) for diver '
-        '$diverId, keeping ${rows.first.id}',
+        '$diverId, keeping $kept',
       );
     } catch (e, stackTrace) {
       _log.error(
@@ -117,7 +185,14 @@ class DiverSettingsRepository {
   Future<AppSettings?> getSettingsForDiver(String diverId) async {
     try {
       final row = await _rowFor(diverId);
-      return row != null ? _mapRowToAppSettings(row) : null;
+      if (row == null) return null;
+      // A list an older build saved has no Near-misses entry; the diver's
+      // choice is kept apart for that case (see DiveIncidentsShownStore).
+      // Then an order the diver never arranged follows the current default
+      // (issue #5940).
+      return _withResolvedOrder(
+        await _withIncidentsShown(diverId, row, _mapRowToAppSettings(row)),
+      );
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get settings for diver: $diverId',
@@ -140,12 +215,21 @@ class DiverSettingsRepository {
   /// Which of the diver's settings columns that adopt a device-local pref
   /// (v262, issue #2948) have never held a value. A missing row counts as
   /// unset for both: the load creates it with both columns null.
-  Future<({bool pscrRatio, bool profileMetricsFollowViewport})>
+  Future<
+    ({
+      bool pscrRatio,
+      bool profileMetricsFollowViewport,
+      bool profileZoomTimeOnly,
+      bool marineLifeNamingLevel,
+    })
+  >
   unsetAdoptableColumns(String diverId) async {
     final row = await _rowFor(diverId);
     return (
       pscrRatio: row?.pscrRatio == null,
       profileMetricsFollowViewport: row?.profileMetricsFollowViewport == null,
+      profileZoomTimeOnly: row?.profileZoomTimeOnly == null,
+      marineLifeNamingLevel: row?.marineLifeNamingLevel == null,
     );
   }
 
@@ -155,13 +239,19 @@ class DiverSettingsRepository {
   /// caller probed always wins. The diff in [updateSettingsForDiver] cannot
   /// do this: a null column reads as the default, so a default-valued pref
   /// would look like no change. Returns whether any column was written;
-  /// only then is the row queued for sync.
+  /// only then is the row queued for sync. The marine life naming level
+  /// moves only its own clock (issue #5844), the others the row clock.
   Future<bool> adoptDeviceLocalValues(
     String diverId, {
     double? pscrRatio,
     bool? profileMetricsFollowViewport,
+    bool? profileZoomTimeOnly,
+    String? marineLifeNamingLevel,
   }) async {
-    if (pscrRatio == null && profileMetricsFollowViewport == null) {
+    if (pscrRatio == null &&
+        profileMetricsFollowViewport == null &&
+        profileZoomTimeOnly == null &&
+        marineLifeNamingLevel == null) {
       return false;
     }
     try {
@@ -172,6 +262,9 @@ class DiverSettingsRepository {
       // the table-updates stream fires once.
       final adopted = await _db.transaction(() async {
         final now = DateTime.now().millisecondsSinceEpoch;
+        // When the row was last written, read before the writes below move
+        // it: the honest clock for a row with none.
+        final lastWrittenAt = (await _rowFor(diverId))?.updatedAt;
         var written = 0;
         if (pscrRatio != null) {
           written +=
@@ -201,8 +294,52 @@ class DiverSettingsRepository {
                     ),
                   );
         }
-        if (written == 0) return false;
-        await _markSettingsPending(diverId, now, notify: false);
+        if (profileZoomTimeOnly != null) {
+          written +=
+              await (_db.update(_db.diverSettings)..where(
+                    (t) =>
+                        t.diverId.equals(diverId) &
+                        t.profileZoomTimeOnly.isNull(),
+                  ))
+                  .write(
+                    DiverSettingsCompanion(
+                      profileZoomTimeOnly: Value(profileZoomTimeOnly),
+                      updatedAt: Value(now),
+                    ),
+                  );
+        }
+        // The naming level stamps only its own clock (issue #5844), so
+        // adopting it never makes this device's copy of the other settings
+        // the newest row. A row with no row clock (from before the HLC
+        // rollout) gets an honest one, from when it was last written before
+        // this adoption (see _markSettingsPending).
+        var levelWritten = 0;
+        if (marineLifeNamingLevel != null) {
+          levelWritten =
+              await (_db.update(_db.diverSettings)..where(
+                    (t) =>
+                        t.diverId.equals(diverId) &
+                        t.marineLifeNamingLevel.isNull(),
+                  ))
+                  .write(
+                    DiverSettingsCompanion(
+                      marineLifeNamingLevel: Value(marineLifeNamingLevel),
+                      // Carried over, not chosen: any level the diver
+                      // chooses outranks it (issue #5844).
+                      marineLifeNamingLevelAdopted: const Value(true),
+                      updatedAt: Value(now),
+                    ),
+                  );
+        }
+        if (written == 0 && levelWritten == 0) return false;
+        await _markSettingsPending(
+          diverId,
+          now,
+          notify: false,
+          rowClock: written > 0,
+          namingLevelClock: levelWritten > 0,
+          lastWrittenAt: lastWrittenAt,
+        );
         return true;
       });
       if (adopted) {
@@ -249,10 +386,35 @@ class DiverSettingsRepository {
                 gasModel: Value(s.gasModel.name),
                 defaultPlannerWaterType: Value(s.defaultPlannerWaterType.name),
                 defaultCurrency: Value(s.defaultCurrency),
+                preferredCurrencyCodes: Value(
+                  encodePreferredCurrencyCodes(s.preferredCurrencyCodes),
+                ),
                 visibilityScalePreset: Value(s.visibilityScalePreset.name),
                 visibilityScaleExcellentM: Value(s.visibilityScaleExcellentM),
                 visibilityScaleGoodM: Value(s.visibilityScaleGoodM),
                 visibilityScaleModerateM: Value(s.visibilityScaleModerateM),
+                visibilityScaleFreshPreset: Value(
+                  s.visibilityScaleFreshPreset?.name,
+                ),
+                visibilityScaleFreshExcellentM: Value(
+                  s.visibilityScaleFreshExcellentM,
+                ),
+                visibilityScaleFreshGoodM: Value(s.visibilityScaleFreshGoodM),
+                visibilityScaleFreshModerateM: Value(
+                  s.visibilityScaleFreshModerateM,
+                ),
+                visibilityScaleBrackishPreset: Value(
+                  s.visibilityScaleBrackishPreset?.name,
+                ),
+                visibilityScaleBrackishExcellentM: Value(
+                  s.visibilityScaleBrackishExcellentM,
+                ),
+                visibilityScaleBrackishGoodM: Value(
+                  s.visibilityScaleBrackishGoodM,
+                ),
+                visibilityScaleBrackishModerateM: Value(
+                  s.visibilityScaleBrackishModerateM,
+                ),
                 coordinateFormat: Value(s.coordinateFormat.name),
                 seascapeAppearance: Value(s.seascapeAppearance.encode()),
                 seascapeVerticalExaggerationOverrides: Value(
@@ -275,6 +437,9 @@ class DiverSettingsRepository {
                 defaultStartPressure: Value(s.defaultStartPressure),
                 defaultTankPreset: Value(s.defaultTankPreset),
                 applyDefaultTankToImports: Value(s.applyDefaultTankToImports),
+                suggestRegulatorFromLastDive: Value(
+                  s.suggestRegulatorFromLastDive,
+                ),
                 gfLow: Value(s.gfLow),
                 gfHigh: Value(s.gfHigh),
                 ppO2MaxWorking: Value(s.ppO2MaxWorking),
@@ -287,6 +452,10 @@ class DiverSettingsRepository {
                 maxO2DepthMeters: Value(s.maxO2DepthMeters),
                 ccrSetpointLow: Value(s.ccrSetpointLow),
                 ccrSetpointHigh: Value(s.ccrSetpointHigh),
+                ccrSetpointSwitchDepth: Value(s.ccrSetpointSwitchDepth),
+                ccrAscentSetpointStages: Value(
+                  _ascentStagesColumn(s.ccrAscentSetpointStages),
+                ),
                 ccrDiluentModPpO2: Value(s.ccrDiluentModPpO2),
                 cnsWarningThreshold: Value(s.cnsWarningThreshold),
                 ascentRateWarning: Value(s.ascentRateWarning),
@@ -355,7 +524,11 @@ class DiverSettingsRepository {
                 ),
                 courseListViewMode: Value(s.courseListViewMode.name),
                 mapStyle: Value(s.mapStyle.name),
+                mapSeamarks: Value(s.mapSeamarks),
+                mapNoaaCharts: Value(s.mapNoaaCharts),
                 siteMatchSensitivity: Value(s.siteMatchSensitivity.name),
+                autoAssignSiteOnDownload: Value(s.autoAssignSiteOnDownload),
+                usePhoneLocationForSite: Value(s.usePhoneLocationForSite),
                 trimTankPressureAtSurfacing: Value(
                   s.trimTankPressureAtSurfacing,
                 ),
@@ -376,6 +549,11 @@ class DiverSettingsRepository {
                   s.showMapBackgroundOnSiteCards,
                 ),
                 showCountryFlags: Value(s.showCountryFlags),
+                showDiveCountryFlags: Value(s.showDiveCountryFlags),
+                showBuddyCountryFlags: Value(s.showBuddyCountryFlags),
+                showTripCountryFlags: Value(s.showTripCountryFlags),
+                showDiveCenterCountryFlags: Value(s.showDiveCenterCountryFlags),
+                autoTripCover: Value(s.autoTripCover),
                 showMaxDepthMarker: Value(s.showMaxDepthMarker),
                 pinProfileOnScroll: Value(s.pinProfileOnScroll),
                 showPressureThresholdMarkers: Value(
@@ -414,9 +592,13 @@ class DiverSettingsRepository {
                   s.defaultShowAveloGasRemaining,
                 ),
                 defaultShowComputerRmv: Value(s.defaultShowComputerRmv),
+                defaultShowTrim: Value(s.defaultShowTrim),
+                defaultShowDecoZone: Value(s.defaultShowDecoZone),
                 favouriteDiveTypeIds: Value(
                   _encodeDisabledRules(s.favouriteDiveTypeIds),
                 ),
+                diveTypeOrder: Value(encodeDiveTypeOrder(s.diveTypeOrder)),
+                diveRoleOrder: Value(encodeDiveTypeOrder(s.diveRoleOrder)),
                 defaultShowEstimatedTankPressure: Value(
                   s.defaultShowEstimatedTankPressure,
                 ),
@@ -427,6 +609,7 @@ class DiverSettingsRepository {
                 ),
                 tripServiceLeadDays: Value(s.tripServiceLeadDays),
                 trendGapCollapseMonths: Value(s.trendGapThreshold.months),
+                checklistRecheckMinutes: Value(s.checklistRecheckPause.minutes),
                 reminderTime: Value(_formatReminderTime(s.reminderTime)),
                 showDataSourceBadges: Value(s.showDataSourceBadges),
                 showDiveFigure: Value(s.showDiveFigure),
@@ -488,11 +671,17 @@ class DiverSettingsRepository {
                 diveDetailSections: Value(
                   DiveDetailSectionConfig.sectionsToJson(s.diveDetailSections),
                 ),
+                diveDetailOrderCustomised: Value(s.diveDetailOrderCustomised),
                 diveDetailLayout: Value(s.diveDetailLayout.name),
                 siteDetailSections: Value(
                   SiteDetailSectionConfig.sectionsToJson(s.siteDetailSections),
                 ),
                 siteDetailLayout: Value(s.siteDetailLayout.name),
+                equipmentDetailSections: Value(
+                  EquipmentDetailSectionConfig.sectionsToJson(
+                    s.equipmentDetailSections,
+                  ),
+                ),
                 hasAcceptedPlanningDisclaimer: Value(
                   s.hasAcceptedPlanningDisclaimer,
                 ),
@@ -509,6 +698,7 @@ class DiverSettingsRepository {
         localUpdatedAt: now,
       );
       SyncEventBus.notifyLocalChange();
+      await _recordIncidentsShown(diverId, s.diveDetailSections);
 
       _log.info('Created settings for diver: $diverId');
       return s;
@@ -561,28 +751,65 @@ class DiverSettingsRepository {
         return;
       }
       final now = DateTime.now().millisecondsSinceEpoch;
-
-      await (_db.update(
-        _db.diverSettings,
-      )..where((t) => t.diverId.equals(diverId))).write(
-        RawValuesInsertable<DiverSetting>({
-          ...changed,
-          ...DiverSettingsCompanion(updatedAt: Value(now)).toColumns(false),
-        }),
-      );
-      // A list arrangement change stamps only its own clock (issue #3748):
-      // stamping the row clock for a sort would republish this device's
-      // copy of every other setting over a peer's newer change.
-      final arrangement = SyncFactGroups.diverSettingsListArrangement.columns;
-      final synced = changed.keys.where(
-        (name) => !isDeviceLocalColumn('diverSettings', name),
-      );
-      await _markSettingsPending(
-        diverId,
-        now,
-        rowClock: !synced.every(arrangement.containsValue),
-        arrangementClock: synced.any(arrangement.containsValue),
-      );
+      // A level saved here is the diver's choice, which outranks one
+      // carried over from an old preference (issue #5844).
+      final choseLevel = changed.containsKey('marine_life_naming_level');
+      // The value and its clocks land in one transaction (issue #5844): a
+      // sync applying a peer's value between them would take the new clock.
+      await _db.transaction(() async {
+        // When the row was last written, read before this write moves it:
+        // the honest clock for a row with none (see _markSettingsPending).
+        final row = await _rowFor(diverId);
+        final lastWrittenAt = row?.updatedAt;
+        // A list arrangement change stamps only its own clock (issue #3748):
+        // stamping the row clock for a sort would republish this device's
+        // copy of every other setting over a peer's newer change. The marine
+        // life naming level does the same (issue #5844).
+        final arrangement = SyncFactGroups.diverSettingsListArrangement.columns;
+        final namingLevel = SyncFactGroups.diverSettingsNamingLevel.columns;
+        final synced = changed.keys.where(
+          (name) => !isDeviceLocalColumn('diverSettings', name),
+        );
+        final rowClock = !synced.every(
+          (name) =>
+              arrangement.containsValue(name) ||
+              namingLevel.containsValue(name),
+        );
+        // A save that stamps the row clock anyway also brings the stored
+        // dive detail order up to the one the page shows (issue #5940),
+        // judged against the row this transaction writes.
+        final catchUp = rowClock
+            ? await _diveDetailOrderCatchUp(diverId, row, settings, columns)
+            : const <String, Expression<Object>>{};
+        await (_db.update(
+          _db.diverSettings,
+        )..where((t) => t.diverId.equals(diverId))).write(
+          RawValuesInsertable<DiverSetting>({
+            ...catchUp,
+            ...changed,
+            ...DiverSettingsCompanion(
+              updatedAt: Value(now),
+              marineLifeNamingLevelAdopted: choseLevel
+                  ? const Value(false)
+                  : const Value.absent(),
+            ).toColumns(false),
+          }),
+        );
+        await _markSettingsPending(
+          diverId,
+          now,
+          rowClock: rowClock,
+          arrangementClock: synced.any(arrangement.containsValue),
+          namingLevelClock: synced.any(namingLevel.containsValue),
+          notify: false,
+          lastWrittenAt: lastWrittenAt,
+        );
+      });
+      // After the commit, so a sync it starts sees the write.
+      SyncEventBus.notifyLocalChange();
+      if (changed.containsKey('dive_detail_sections')) {
+        await _recordIncidentsShown(diverId, settings.diveDetailSections);
+      }
       _log.info('Updated settings for diver: $diverId');
     } catch (e, stackTrace) {
       _log.error(
@@ -598,36 +825,67 @@ class DiverSettingsRepository {
   /// unless [notify] is false (a caller inside a transaction notifies after
   /// its commit) tells the sync scheduler.
   ///
-  /// [rowClock] and [arrangementClock] say which clocks the write moves: the
-  /// row clock for any setting outside the list arrangement group, the
-  /// group's own clock for a list arrangement (issue #3748).
+  /// [rowClock], [arrangementClock] and [namingLevelClock] say which clocks
+  /// the write moves: the row clock for any setting outside the groups, a
+  /// group's own clock for a list arrangement (issue #3748) or the marine
+  /// life naming level (issue #5844).
+  ///
+  /// A row with no row clock (from before the HLC rollout) takes one: a
+  /// fresh one when [rowClock] is set, else, given [lastWrittenAt], an
+  /// honest one from when the row was last written, so a group-only write
+  /// never makes the row's stale settings the newest while its group still
+  /// orders against a peer's (issue #5844). Without [lastWrittenAt] it takes
+  /// a fresh one, as before.
   Future<void> _markSettingsPending(
     String diverId,
     int now, {
     bool notify = true,
     bool rowClock = true,
     bool arrangementClock = false,
+    bool namingLevelClock = false,
+    int? lastWrittenAt,
   }) async {
     final row = await _rowFor(diverId);
     if (row == null) return;
-    const group = SyncFactGroups.diverSettingsListArrangement;
+    final groups = [
+      if (arrangementClock) SyncFactGroups.diverSettingsListArrangement,
+      if (namingLevelClock) SyncFactGroups.diverSettingsNamingLevel,
+    ];
     // A row with no row clock (from before the HLC rollout, never edited
     // since) cannot be ordered against a peer, whose updatedAt fallback would
     // then take this whole row, stale settings included. Give it one now.
-    if (rowClock || row.hlc == null) {
+    final honestClock = !rowClock && row.hlc == null && lastWrittenAt != null;
+    if (honestClock) {
+      await (_db.update(
+        _db.diverSettings,
+      )..where((t) => t.id.equals(row.id) & t.hlc.isNull())).write(
+        DiverSettingsCompanion(
+          hlc: Value(
+            Hlc(
+              lastWrittenAt,
+              0,
+              await _syncRepository.getDeviceId(),
+            ).toString(),
+          ),
+        ),
+      );
+    }
+    if (rowClock || (row.hlc == null && !honestClock)) {
       await _syncRepository.markRecordPending(
         entityType: 'diverSettings',
         recordId: row.id,
         localUpdatedAt: now,
-        alsoStamp: [if (arrangementClock) group],
+        alsoStamp: groups,
       );
     } else {
-      await _syncRepository.markFactsPending(
-        entityType: 'diverSettings',
-        recordId: row.id,
-        localUpdatedAt: now,
-        group: group,
-      );
+      for (final group in groups) {
+        await _syncRepository.markFactsPending(
+          entityType: 'diverSettings',
+          recordId: row.id,
+          localUpdatedAt: now,
+          group: group,
+        );
+      }
     }
     if (notify) SyncEventBus.notifyLocalChange();
   }
@@ -666,10 +924,35 @@ class DiverSettingsRepository {
       gasModel: Value(settings.gasModel.name),
       defaultPlannerWaterType: Value(settings.defaultPlannerWaterType.name),
       defaultCurrency: Value(settings.defaultCurrency),
+      preferredCurrencyCodes: Value(
+        encodePreferredCurrencyCodes(settings.preferredCurrencyCodes),
+      ),
       visibilityScalePreset: Value(settings.visibilityScalePreset.name),
       visibilityScaleExcellentM: Value(settings.visibilityScaleExcellentM),
       visibilityScaleGoodM: Value(settings.visibilityScaleGoodM),
       visibilityScaleModerateM: Value(settings.visibilityScaleModerateM),
+      visibilityScaleFreshPreset: Value(
+        settings.visibilityScaleFreshPreset?.name,
+      ),
+      visibilityScaleFreshExcellentM: Value(
+        settings.visibilityScaleFreshExcellentM,
+      ),
+      visibilityScaleFreshGoodM: Value(settings.visibilityScaleFreshGoodM),
+      visibilityScaleFreshModerateM: Value(
+        settings.visibilityScaleFreshModerateM,
+      ),
+      visibilityScaleBrackishPreset: Value(
+        settings.visibilityScaleBrackishPreset?.name,
+      ),
+      visibilityScaleBrackishExcellentM: Value(
+        settings.visibilityScaleBrackishExcellentM,
+      ),
+      visibilityScaleBrackishGoodM: Value(
+        settings.visibilityScaleBrackishGoodM,
+      ),
+      visibilityScaleBrackishModerateM: Value(
+        settings.visibilityScaleBrackishModerateM,
+      ),
       coordinateFormat: Value(settings.coordinateFormat.name),
       seascapeAppearance: Value(settings.seascapeAppearance.encode()),
       seascapeVerticalExaggerationOverrides: Value(
@@ -692,6 +975,9 @@ class DiverSettingsRepository {
       defaultStartPressure: Value(settings.defaultStartPressure),
       defaultTankPreset: Value(settings.defaultTankPreset),
       applyDefaultTankToImports: Value(settings.applyDefaultTankToImports),
+      suggestRegulatorFromLastDive: Value(
+        settings.suggestRegulatorFromLastDive,
+      ),
       gfLow: Value(settings.gfLow),
       gfHigh: Value(settings.gfHigh),
       ppO2MaxWorking: Value(settings.ppO2MaxWorking),
@@ -704,6 +990,10 @@ class DiverSettingsRepository {
       maxO2DepthMeters: Value(settings.maxO2DepthMeters),
       ccrSetpointLow: Value(settings.ccrSetpointLow),
       ccrSetpointHigh: Value(settings.ccrSetpointHigh),
+      ccrSetpointSwitchDepth: Value(settings.ccrSetpointSwitchDepth),
+      ccrAscentSetpointStages: Value(
+        _ascentStagesColumn(settings.ccrAscentSetpointStages),
+      ),
       ccrDiluentModPpO2: Value(settings.ccrDiluentModPpO2),
       cnsWarningThreshold: Value(settings.cnsWarningThreshold),
       ascentRateWarning: Value(settings.ascentRateWarning),
@@ -769,8 +1059,14 @@ class DiverSettingsRepository {
       profileMetricsFollowViewport: Value(
         settings.profileMetricsFollowViewport,
       ),
+      profileZoomTimeOnly: Value(settings.profileZoomTimeOnly),
+      marineLifeNamingLevel: Value(settings.marineLifeNamingLevel),
       mapStyle: Value(settings.mapStyle.name),
+      mapSeamarks: Value(settings.mapSeamarks),
+      mapNoaaCharts: Value(settings.mapNoaaCharts),
       siteMatchSensitivity: Value(settings.siteMatchSensitivity.name),
+      autoAssignSiteOnDownload: Value(settings.autoAssignSiteOnDownload),
+      usePhoneLocationForSite: Value(settings.usePhoneLocationForSite),
       trimTankPressureAtSurfacing: Value(settings.trimTankPressureAtSurfacing),
       cardColorGradientPreset: Value(settings.cardColorGradientPreset),
       cardColorGradientStart: Value(settings.cardColorGradientStart),
@@ -789,6 +1085,11 @@ class DiverSettingsRepository {
         settings.showMapBackgroundOnSiteCards,
       ),
       showCountryFlags: Value(settings.showCountryFlags),
+      showDiveCountryFlags: Value(settings.showDiveCountryFlags),
+      showBuddyCountryFlags: Value(settings.showBuddyCountryFlags),
+      showTripCountryFlags: Value(settings.showTripCountryFlags),
+      showDiveCenterCountryFlags: Value(settings.showDiveCenterCountryFlags),
+      autoTripCover: Value(settings.autoTripCover),
       showMaxDepthMarker: Value(settings.showMaxDepthMarker),
       pinProfileOnScroll: Value(settings.pinProfileOnScroll),
       showPressureThresholdMarkers: Value(
@@ -823,9 +1124,13 @@ class DiverSettingsRepository {
         settings.defaultShowAveloGasRemaining,
       ),
       defaultShowComputerRmv: Value(settings.defaultShowComputerRmv),
+      defaultShowTrim: Value(settings.defaultShowTrim),
+      defaultShowDecoZone: Value(settings.defaultShowDecoZone),
       favouriteDiveTypeIds: Value(
         _encodeDisabledRules(settings.favouriteDiveTypeIds),
       ),
+      diveTypeOrder: Value(encodeDiveTypeOrder(settings.diveTypeOrder)),
+      diveRoleOrder: Value(encodeDiveTypeOrder(settings.diveRoleOrder)),
       defaultShowEstimatedTankPressure: Value(
         settings.defaultShowEstimatedTankPressure,
       ),
@@ -836,6 +1141,7 @@ class DiverSettingsRepository {
       ),
       tripServiceLeadDays: Value(settings.tripServiceLeadDays),
       trendGapCollapseMonths: Value(settings.trendGapThreshold.months),
+      checklistRecheckMinutes: Value(settings.checklistRecheckPause.minutes),
       reminderTime: Value(_formatReminderTime(settings.reminderTime)),
       showDataSourceBadges: Value(settings.showDataSourceBadges),
       showDiveFigure: Value(settings.showDiveFigure),
@@ -887,11 +1193,17 @@ class DiverSettingsRepository {
       diveDetailSections: Value(
         DiveDetailSectionConfig.sectionsToJson(settings.diveDetailSections),
       ),
+      diveDetailOrderCustomised: Value(settings.diveDetailOrderCustomised),
       diveDetailLayout: Value(settings.diveDetailLayout.name),
       siteDetailSections: Value(
         SiteDetailSectionConfig.sectionsToJson(settings.siteDetailSections),
       ),
       siteDetailLayout: Value(settings.siteDetailLayout.name),
+      equipmentDetailSections: Value(
+        EquipmentDetailSectionConfig.sectionsToJson(
+          settings.equipmentDetailSections,
+        ),
+      ),
       hasAcceptedPlanningDisclaimer: Value(
         settings.hasAcceptedPlanningDisclaimer,
       ),
@@ -928,6 +1240,7 @@ class DiverSettingsRepository {
         );
       }
       SyncEventBus.notifyLocalChange();
+      await forgetIncidentsShown(diverId);
       _log.info('Deleted settings for diver: $diverId');
     } catch (e, stackTrace) {
       _log.error(
@@ -944,6 +1257,23 @@ class DiverSettingsRepository {
   // ============================================================================
 
   static const _defaults = AppSettings();
+
+  /// [settings] with the dive detail order the page shows and the flag that
+  /// order implies (see `resolveDiveDetailOrder`). The next save that
+  /// stamps the row clock writes both (see `_diveDetailOrderCatchUp`), so a
+  /// device still on an older build then shows the same order. A save of a
+  /// fact group alone (a list sort, the naming level) stamps only its own
+  /// clock and leaves them for a later one.
+  static AppSettings _withResolvedOrder(AppSettings settings) {
+    final resolved = resolveDiveDetailOrder(
+      settings.diveDetailSections,
+      flag: settings.diveDetailOrderCustomised,
+    );
+    return settings.copyWith(
+      diveDetailSections: resolved.sections,
+      diveDetailOrderCustomised: resolved.customised,
+    );
+  }
 
   AppSettings _mapRowToAppSettings(DiverSetting row) {
     return AppSettings(
@@ -962,12 +1292,27 @@ class DiverSettingsRepository {
           PlannerWaterType.values.asNameMap()[row.defaultPlannerWaterType] ??
           PlannerWaterType.salt,
       defaultCurrency: row.defaultCurrency,
+      preferredCurrencyCodes: decodePreferredCurrencyCodes(
+        row.preferredCurrencyCodes,
+      ),
       visibilityScalePreset: _parseVisibilityScalePreset(
         row.visibilityScalePreset,
       ),
       visibilityScaleExcellentM: row.visibilityScaleExcellentM,
       visibilityScaleGoodM: row.visibilityScaleGoodM,
       visibilityScaleModerateM: row.visibilityScaleModerateM,
+      visibilityScaleFreshPreset: _parseVisibilityScaleOverride(
+        row.visibilityScaleFreshPreset,
+      ),
+      visibilityScaleFreshExcellentM: row.visibilityScaleFreshExcellentM,
+      visibilityScaleFreshGoodM: row.visibilityScaleFreshGoodM,
+      visibilityScaleFreshModerateM: row.visibilityScaleFreshModerateM,
+      visibilityScaleBrackishPreset: _parseVisibilityScaleOverride(
+        row.visibilityScaleBrackishPreset,
+      ),
+      visibilityScaleBrackishExcellentM: row.visibilityScaleBrackishExcellentM,
+      visibilityScaleBrackishGoodM: row.visibilityScaleBrackishGoodM,
+      visibilityScaleBrackishModerateM: row.visibilityScaleBrackishModerateM,
       coordinateFormat: _parseCoordinateFormat(row.coordinateFormat),
       seascapeAppearance: SeascapeAppearance.decode(row.seascapeAppearance),
       seascapeVerticalExaggerationOverrides: _decodeExaggerationOverrides(
@@ -988,6 +1333,7 @@ class DiverSettingsRepository {
       defaultStartPressure: row.defaultStartPressure,
       defaultTankPreset: row.defaultTankPreset,
       applyDefaultTankToImports: row.applyDefaultTankToImports,
+      suggestRegulatorFromLastDive: row.suggestRegulatorFromLastDive,
       gfLow: row.gfLow,
       gfHigh: row.gfHigh,
       ppO2MaxWorking: row.ppO2MaxWorking,
@@ -1000,6 +1346,9 @@ class DiverSettingsRepository {
       maxO2DepthMeters: row.maxO2DepthMeters,
       ccrSetpointLow: row.ccrSetpointLow,
       ccrSetpointHigh: row.ccrSetpointHigh,
+      ccrSetpointSwitchDepth: row.ccrSetpointSwitchDepth,
+      ccrAscentSetpointStages:
+          SetpointStage.listFromJson(row.ccrAscentSetpointStages) ?? const [],
       ccrDiluentModPpO2: row.ccrDiluentModPpO2,
       cnsWarningThreshold: row.cnsWarningThreshold,
       ascentRateWarning: row.ascentRateWarning,
@@ -1068,10 +1417,18 @@ class DiverSettingsRepository {
       profileMetricsFollowViewport:
           row.profileMetricsFollowViewport ??
           _defaults.profileMetricsFollowViewport,
+      profileZoomTimeOnly:
+          row.profileZoomTimeOnly ?? _defaults.profileZoomTimeOnly,
+      // Null: never chosen (v456); the species id feature reads the default.
+      marineLifeNamingLevel: row.marineLifeNamingLevel,
       mapStyle: MapStyle.fromName(row.mapStyle),
+      mapSeamarks: row.mapSeamarks,
+      mapNoaaCharts: row.mapNoaaCharts,
       siteMatchSensitivity: SiteMatchSensitivity.fromName(
         row.siteMatchSensitivity,
       ),
+      autoAssignSiteOnDownload: row.autoAssignSiteOnDownload,
+      usePhoneLocationForSite: row.usePhoneLocationForSite,
       trimTankPressureAtSurfacing: row.trimTankPressureAtSurfacing,
       cardColorGradientPreset: row.cardColorGradientPreset,
       cardColorGradientStart: row.cardColorGradientStart,
@@ -1084,6 +1441,11 @@ class DiverSettingsRepository {
       cardPhotoOverlayLight: row.cardPhotoOverlayLight,
       showMapBackgroundOnSiteCards: row.showMapBackgroundOnSiteCards,
       showCountryFlags: row.showCountryFlags,
+      showDiveCountryFlags: row.showDiveCountryFlags,
+      showBuddyCountryFlags: row.showBuddyCountryFlags,
+      showTripCountryFlags: row.showTripCountryFlags,
+      showDiveCenterCountryFlags: row.showDiveCenterCountryFlags,
+      autoTripCover: row.autoTripCover,
       showMaxDepthMarker: row.showMaxDepthMarker,
       pinProfileOnScroll: row.pinProfileOnScroll,
       showPressureThresholdMarkers: row.showPressureThresholdMarkers,
@@ -1114,7 +1476,11 @@ class DiverSettingsRepository {
       defaultShowAveloBuoyancy: row.defaultShowAveloBuoyancy,
       defaultShowAveloGasRemaining: row.defaultShowAveloGasRemaining,
       defaultShowComputerRmv: row.defaultShowComputerRmv,
+      defaultShowTrim: row.defaultShowTrim,
+      defaultShowDecoZone: row.defaultShowDecoZone,
       favouriteDiveTypeIds: _decodeDisabledRules(row.favouriteDiveTypeIds),
+      diveTypeOrder: decodeDiveTypeOrder(row.diveTypeOrder),
+      diveRoleOrder: decodeDiveTypeOrder(row.diveRoleOrder),
       defaultShowEstimatedTankPressure: row.defaultShowEstimatedTankPressure,
       defaultShowAscentRateLine: row.defaultShowAscentRateLine,
       notificationsEnabled: row.notificationsEnabled,
@@ -1122,6 +1488,9 @@ class DiverSettingsRepository {
       tripServiceLeadDays: row.tripServiceLeadDays,
       trendGapThreshold: TrendGapThreshold.fromMonths(
         row.trendGapCollapseMonths,
+      ),
+      checklistRecheckPause: ChecklistRecheckPause.fromMinutes(
+        row.checklistRecheckMinutes,
       ),
       profileMetricColors: profileMetricColorsFromRow(row),
       listArrangements: listArrangementsFromRow(row),
@@ -1169,11 +1538,15 @@ class DiverSettingsRepository {
       diveDetailSections: DiveDetailSectionConfig.sectionsFromJson(
         row.diveDetailSections,
       ),
+      diveDetailOrderCustomised: row.diveDetailOrderCustomised,
       diveDetailLayout: DiveDetailLayout.fromName(row.diveDetailLayout),
       siteDetailSections: SiteDetailSectionConfig.sectionsFromJson(
         row.siteDetailSections,
       ),
       siteDetailLayout: DiveDetailLayout.fromName(row.siteDetailLayout),
+      equipmentDetailSections: EquipmentDetailSectionConfig.sectionsFromJson(
+        row.equipmentDetailSections,
+      ),
       hasAcceptedPlanningDisclaimer: row.hasAcceptedPlanningDisclaimer,
     );
   }
@@ -1243,6 +1616,12 @@ class DiverSettingsRepository {
       orElse: () => VisibilityScalePreset.tropical,
     );
   }
+
+  /// A fresh or brackish preset (issue #5212). Null, and a value this build
+  /// does not know, read as "Same as salt", so a corrupt or newer value
+  /// degrades to the salt scale rather than throwing.
+  VisibilityScalePreset? _parseVisibilityScaleOverride(String? value) =>
+      value == null ? null : VisibilityScalePreset.values.asNameMap()[value];
 
   /// Falls back to decimal degrees, which is what the app rendered before
   /// v150, so an unrecognized stored value degrades to the previous
@@ -1347,6 +1726,11 @@ class DiverSettingsRepository {
 
   static String _formatReminderDays(List<int> days) => '[${days.join(', ')}]';
 
+  /// The diver's ascent setpoint stages as stored: null for none, so a
+  /// diver who never set any keeps the column a pre-v670 peer leaves.
+  static String? _ascentStagesColumn(List<SetpointStage> stages) =>
+      stages.isEmpty ? null : SetpointStage.listToJson(stages);
+
   static String _formatReminderTime(TimeOfDay time) =>
       '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
 }
@@ -1370,5 +1754,60 @@ Set<String> _decodeDisabledRules(String? raw) {
     return decoded.whereType<String>().toSet();
   } on FormatException {
     return const {};
+  }
+}
+
+/// JSON-encodes the preferred currencies in their order; null when they are
+/// the built-in defaults, so a diver who never chose keeps following them.
+@visibleForTesting
+String? encodePreferredCurrencyCodes(List<String> codes) {
+  if (listEquals(codes, kDefaultPreferredCurrencyCodes)) return null;
+  return jsonEncode(codes);
+}
+
+/// The preferred currencies stored in [raw]: the built-in defaults for null
+/// or a malformed value (a bad sync payload must not empty every picker), and
+/// the normalised codes otherwise, an empty list included.
+@visibleForTesting
+List<String> decodePreferredCurrencyCodes(String? raw) {
+  if (raw == null || raw.isEmpty) return kDefaultPreferredCurrencyCodes;
+  try {
+    final decoded = jsonDecode(raw);
+    if (decoded is! List) return kDefaultPreferredCurrencyCodes;
+    final codes = normalizePreferredCurrencyCodes(decoded.whereType<String>());
+    // Only a stored `[]` means "none"; a list whose every entry is invalid
+    // is malformed.
+    if (codes.isEmpty && decoded.isNotEmpty) {
+      return kDefaultPreferredCurrencyCodes;
+    }
+    return List.unmodifiable(codes);
+  } on FormatException {
+    return kDefaultPreferredCurrencyCodes;
+  }
+}
+
+/// JSON-encodes a diver's order of dive types (issue #5418) or of dive roles
+/// (issue #5581); null when there is none, so a diver who never reordered
+/// keeps the default order.
+@visibleForTesting
+String? encodeDiveTypeOrder(List<String>? ids) {
+  if (ids == null || ids.isEmpty) return null;
+  return jsonEncode(ids);
+}
+
+/// The order of dive types or dive roles stored in [raw]: null (the
+/// default order) for null, empty, malformed or `[]`, otherwise the string
+/// entries in order, each id at its first position. A bad sync payload
+/// falls back to the default rather than an order nobody chose.
+@visibleForTesting
+List<String>? decodeDiveTypeOrder(String? raw) {
+  if (raw == null || raw.isEmpty) return null;
+  try {
+    final decoded = jsonDecode(raw);
+    if (decoded is! List) return null;
+    final ids = <String>{...decoded.whereType<String>()};
+    return ids.isEmpty ? null : List.unmodifiable(ids);
+  } on FormatException {
+    return null;
   }
 }

@@ -1,5 +1,7 @@
 package app.submersion
 
+import android.content.Intent
+import android.os.Bundle
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -12,6 +14,29 @@ class MainActivity : FlutterFragmentActivity() {
     private var deviceNameHandler: DeviceNameHandler? = null
     private var systemProxyHandler: SystemProxyHandler? = null
     private var cardEmulationHandler: CardEmulationHandler? = null
+    private var deviceStorageHandler: DeviceStorageHandler? = null
+    private var diveCableAttachHandler: DiveCableAttachHandler? = null
+
+    // Restored after process death or a configuration change: getIntent() is
+    // still the intent that first started the task, so a cable that launched
+    // the app then must not open the import screen again (issue #5689).
+    private var restoringState = false
+
+    // A cable the rebuilt activity had not opened yet: it still opens.
+    private var savedDiveCable: Bundle? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        restoringState = savedInstanceState != null
+        savedDiveCable = savedInstanceState?.getBundle(SAVED_DIVE_CABLE)
+        super.onCreate(savedInstanceState)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        diveCableAttachHandler?.saveState()?.let {
+            outState.putBundle(SAVED_DIVE_CABLE, it)
+        }
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -45,6 +70,35 @@ class MainActivity : FlutterFragmentActivity() {
             CardEmulationHandler.CHANNEL,
         )
         cardEmulationHandler = CardEmulationHandler(this, cardEmulationChannel)
+
+        val deviceStorageChannel = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            DeviceStorageHandler.CHANNEL,
+        )
+        deviceStorageHandler = DeviceStorageHandler(deviceStorageChannel)
+
+        val diveCableAttachChannel = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            DiveCableAttachHandler.CHANNEL,
+        )
+        diveCableAttachHandler = DiveCableAttachHandler(
+            diveCableAttachChannel,
+            if (restoringState) null else intent,
+            savedDiveCable,
+        )
+        savedDiveCable = null
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        diveCableAttachHandler?.dispose()
+        diveCableAttachHandler = null
+        super.cleanUpFlutterEngine(flutterEngine)
+    }
+
+    // A download cable plugged in while the app runs (singleTask).
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        diveCableAttachHandler?.onNewIntent(intent)
     }
 
     override fun onPause() {
@@ -55,5 +109,9 @@ class MainActivity : FlutterFragmentActivity() {
     override fun onResume() {
         super.onResume()
         cardEmulationHandler?.onResume()
+    }
+
+    private companion object {
+        const val SAVED_DIVE_CABLE = "app.submersion.savedDiveCable"
     }
 }

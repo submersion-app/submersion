@@ -179,6 +179,20 @@ extension DivePlanMigrations on AppDatabase {
         return;
       }
     }
+    // Between the DROP and the RENAME, SQLite (3.25 and later) re-parses
+    // every trigger and view in the schema at the RENAME, and one on another
+    // table that names [table] (the v433 owner fold triggers on media and
+    // documents name trips, issue #5287) fails it with "no such table". The
+    // legacy rename skips that re-parse; the scratch name appears nowhere
+    // else, so it has nothing to rewrite.
+    final wasLegacyRename =
+        (await customSelect(
+          'PRAGMA legacy_alter_table',
+        ).getSingle()).read<int>('legacy_alter_table') ==
+        1;
+    if (!wasLegacyRename) {
+      await customStatement('PRAGMA legacy_alter_table = ON');
+    }
     try {
       await transaction(() async {
         await customStatement('DROP TABLE IF EXISTS $scratch');
@@ -191,6 +205,9 @@ extension DivePlanMigrations on AppDatabase {
         }
       });
     } finally {
+      if (!wasLegacyRename) {
+        await customStatement('PRAGMA legacy_alter_table = OFF');
+      }
       if (wasEnforced) await customStatement('PRAGMA foreign_keys = ON');
     }
   }

@@ -61,6 +61,33 @@ void main() {
         'the adjective perdida, lost, and the noun pérdida, a loss',
         keys: {'diveLab_chip_loseTank', 'diveLab_handoff_note_lostTankKept'},
       ),
+      'salto': _Homograph(
+        'the noun salto, a gap in the dive numbers, and the past tense saltó',
+        keys: {'diveLog_numbering_moreGaps'},
+      ),
+      'oscar': _Homograph(
+        'Oscar, the phonetic name of code flag O, which the International '
+        'Code of Signals spells the same in every language, and óscar, the '
+        'cichlid in species_oscar_name',
+        keys: {'training_flags_oscar_name'},
+      ),
+      'fusion': _Homograph(
+        'RPM Fusion, the name of a Fedora package repository, and the noun '
+        'fusión',
+        keys: {
+          'settings_speciesId_linuxFfmpegHint',
+          'settings_mediaStorage_quality_linuxFfmpegHint',
+        },
+      ),
+      'duro': _Homograph(
+        'the adjective duro, hard, and the past tense duró, it lasted',
+        keys: {
+          'species_group_crab_desc',
+          'species_group_lobster_desc',
+          'species_group_hard_coral_name',
+          'species_group_soft_coral_desc',
+        },
+      ),
       'fallo': _Homograph(
         'the noun fallo, and the past tense falló',
         keys: {
@@ -81,6 +108,12 @@ void main() {
           'diveImport_healthkit_accessGrantedBody',
           'startup_migrating_progress',
           'backup_operation_upgrading',
+          'preDive_recheck_question',
+          'preDive_recheck_no',
+          'connections_reach_steps',
+          'problemReport_stepLabel',
+          'problemReport_stepAdd',
+          'problemReport_stepRemove',
         },
       ),
       'reemplazo': _Homograph(
@@ -132,6 +165,11 @@ void main() {
       'videos': _Homograph(
         'video in Latin America, vídeo in Spain',
         keys: {'diveDetailSection_media_description'},
+      ),
+      'album': _Homograph(
+        'album.read, an Immich permission name kept verbatim, and the noun '
+        'álbum',
+        keys: {'settings_immich_apiKeyHelp'},
       ),
     },
     'pt': {
@@ -202,7 +240,11 @@ void main() {
       ),
       'vem': _Homograph(
         'the singular vem, and the plural vêm',
-        keys: {'settings_media_provenanceBadgesSubtitle'},
+        keys: {
+          'settings_media_provenanceBadgesSubtitle',
+          'species_group_dolphin_desc',
+          'species_group_whale_desc',
+        },
       ),
       'le': _Homograph(
         'Bluetooth LE, and the verb lê',
@@ -214,6 +256,11 @@ void main() {
       'so': _Homograph(
         'so in an untranslated sentence, and só meaning only',
         keys: {'diveLog_whatIf_engineNote'},
+      ),
+      'album': _Homograph(
+        'album.read, an Immich permission name kept verbatim, and the noun '
+        'álbum',
+        keys: {'settings_immich_apiKeyHelp'},
       ),
     },
   };

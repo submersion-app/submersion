@@ -9,6 +9,7 @@ import 'package:submersion/core/query/units/unit_prefs.dart';
 import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
 import 'package:submersion/features/dive_log/query/dive_filter_query.dart';
 import 'package:submersion/features/query/app_query_registry.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_gas_class.dart';
 
 import '../../../helpers/test_database.dart';
 
@@ -105,8 +106,8 @@ void main() {
     expect(await ids('tanks.o2:none'), isEmpty);
   });
 
-  test("the dive filter's O2 range ignores the bottle", () async {
-    final node = const DiveFilterState(maxO2Percent: 22).toQuery();
+  test("the dive filter's gas class ignores the bottle", () async {
+    final node = const DiveFilterState(gasClass: DiveGasClass.air).toQuery();
     final q = compileQuery(node!, dives, appQueryRegistry, rootAlias: 'd');
     final rows = await db
         .customSelect(

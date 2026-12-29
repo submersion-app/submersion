@@ -23,6 +23,12 @@ void main() {
     testWidgets('renders built-in presets with imperial volume and pressure', (
       tester,
     ) async {
+      // Tall enough that the list builds every preset it checks below the
+      // default-cylinder switches.
+      tester.view.physicalSize = const Size(1000, 3000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
       final builtInPresets = TankPresets.all
           .map((p) => TankPresetEntity.fromBuiltIn(p))
           .toList();
@@ -486,7 +492,25 @@ void main() {
       );
 
       expect(find.text('My Tank'), findsOneWidget);
-      expect(find.byType(Switch), findsOneWidget); // applyToImports only
+      // Only the two default-cylinder switches: applyToImports and the
+      // regulator suggestion (#5569).
+      expect(find.byType(Switch), findsNWidgets(2));
+    });
+
+    // Issue #5569: the tank editor's regulator suggestion can be turned off.
+    testWidgets('the suggest-regulator switch reflects and sets the setting', (
+      tester,
+    ) async {
+      await pumpPage(tester);
+      final toggle = find.byKey(const Key('suggest-regulator-switch'));
+
+      expect(find.text('Suggest regulator from last dive'), findsOneWidget);
+      expect(tester.widget<SwitchListTile>(toggle).value, isTrue);
+
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(mockSettings.state.suggestRegulatorFromLastDive, isFalse);
+      expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
     });
 
     testWidgets('switching a preset off hides it and on shows it again', (
@@ -535,6 +559,75 @@ void main() {
       expect(mockSettings.state.hiddenTankPresetIds, isEmpty);
       expect(switchFor('lp85').hitTestable(), findsNothing);
       expect(switchFor('al80').hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('a built-in preset offers Duplicate, a custom one does not '
+        '(#800)', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final custom = TankPresetEntity(
+        id: 'c1',
+        diverId: 'diver-1',
+        name: 'my_twin',
+        displayName: 'My Twin',
+        volumeLiters: 24,
+        workingPressureBar: 232,
+        material: TankMaterial.steel,
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+      );
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (context, state) => const TankPresetsPage(),
+          ),
+          GoRoute(
+            path: '/tank-presets/new',
+            builder: (context, state) => Scaffold(
+              body: Text('new from ${state.uri.queryParameters['from']}'),
+            ),
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
+            currentDiverIdProvider.overrideWith(
+              (ref) => MockCurrentDiverIdNotifier(),
+            ),
+            tankPresetListNotifierProvider.overrideWith(
+              (ref) => _MockTankPresetListNotifier([
+                custom,
+                ...TankPresets.all.map(TankPresetEntity.fromBuiltIn),
+              ]),
+            ),
+          ].cast(),
+          child: MaterialApp.router(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            routerConfig: router,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const Key('tank-preset-duplicate-my_twin')),
+        findsNothing,
+      );
+      final duplicate = find.byKey(const Key('tank-preset-duplicate-al80'));
+      await tester.scrollUntilVisible(
+        duplicate,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(duplicate);
+      await tester.pumpAndSettle();
+      expect(find.text('new from al80'), findsOneWidget);
     });
   });
 }

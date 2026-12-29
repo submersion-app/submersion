@@ -111,6 +111,7 @@ void main() {
           type: 'courseRequirementDives',
           table: db.courseRequirementDives.actualTableName,
         ),
+        (type: 'tripCostDives', table: db.tripCostDives.actualTableName),
         (type: 'serviceRecords', table: db.serviceRecords.actualTableName),
         (type: 'diveCenters', table: db.diveCenters.actualTableName),
         (type: 'trips', table: db.trips.actualTableName),
@@ -252,6 +253,34 @@ void main() {
       db.sightings,
     )..where((t) => t.id.equals('sighting-few'))).getSingle();
     expect(restored.abundance, 'few');
+  });
+
+  test('a sighting time survives fetch and upsert', () async {
+    // Issue #5092: the v402 column rides the generated toJson/fromJson.
+    await db.customStatement('PRAGMA foreign_keys = OFF');
+    await db
+        .into(db.sightings)
+        .insert(
+          const SightingsCompanion(
+            id: Value('sighting-timed'),
+            diveId: Value('d1'),
+            speciesId: Value('sp1'),
+            seenAtSeconds: Value(720),
+          ),
+        );
+
+    final row = await serializer.fetchRecord('sightings', 'sighting-timed');
+    expect(row!['seenAtSeconds'], 720);
+
+    await (db.delete(
+      db.sightings,
+    )..where((t) => t.id.equals('sighting-timed'))).go();
+    await serializer.upsertRecord('sightings', row);
+
+    final restored = await (db.select(
+      db.sightings,
+    )..where((t) => t.id.equals('sighting-timed'))).getSingle();
+    expect(restored.seenAtSeconds, 720);
   });
 
   test('a sighting from a peer without abundance reads as exact', () async {

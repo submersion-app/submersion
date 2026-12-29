@@ -2,6 +2,8 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/database/open_check/open_check_store.dart';
+import 'package:submersion/core/services/database_repair/repair_debt.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/data_quality/data/repositories/quality_findings_repository.dart';
 import 'package:submersion/features/data_quality/data/services/quality_repair_executor.dart';
@@ -154,6 +156,30 @@ void main() {
     expect(tx2.o2Percent, 18);
     expect(await row('oc-d2'), isNull);
     expect(outcome.mixesKept, 0);
+  });
+
+  // Issue #6053: a transmitter is shown through its Equipment item, which the
+  // data repairs mint, and a healthy launch no longer runs those by itself.
+  test('a registered transmitter gets its gear item from the repairs it '
+      'leaves', () async {
+    final finding = await seedFinding();
+    await OpenCheckStore.setRepairsOwed(db, false);
+
+    await executor.useAsBailout(
+      diveId: 'd1',
+      tankId: 'tx-d1',
+      ocTankId: 'oc-d1',
+      findingId: finding.id,
+      registerTransmitter: true,
+      serial: '180777',
+      label: 'OC',
+      diverId: 'diver-1',
+    );
+    expect((await OpenCheckStore.read(db)).repairsOwed, isTrue);
+
+    await (await RepairDebt.begin(db)).settle();
+    final entry = (await TransmitterRepository().getForDiver('diver-1')).single;
+    expect(entry.transmitterEquipmentId, isNotNull);
   });
 
   test('registering updates an existing entry\'s role', () async {

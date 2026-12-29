@@ -33,18 +33,31 @@ PlanSeries appendDive(
   final tanks = [
     for (final tank in previous.tanks) tank.copyWith(id: tankIds[tank.id]),
   ];
+  final segmentIds = {
+    for (final segment in previous.segments) segment.id: newId(),
+  };
   final segments = [
     for (final segment in previous.segments)
       segment.copyWith(
-        id: newId(),
+        id: segmentIds[segment.id],
         tankId: tankIds[segment.tankId] ?? segment.tankId,
       ),
   ];
+  // An overhead plan's markers name the segment they follow: they follow
+  // the copies (issue #5534).
+  final overhead = previous.overhead;
 
   final state = previous.copyWith(
     id: newId(),
     tanks: tanks,
     segments: segments,
+    overhead: overhead?.copyWith(
+      markers: [
+        for (final m in overhead.markers)
+          if (segmentIds[m.afterSegmentId] case final id?)
+            m.copyWith(afterSegmentId: id),
+      ],
+    ),
     surfaceInterval: defaultSeriesSurfaceInterval,
     clearInitialTissueState: true,
     clearInitialExposure: true,
