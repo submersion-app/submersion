@@ -12317,10 +12317,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get divePlanner_gasOptions_sacFactor => 'RMV係数';
 
   @override
+  String get divePlanner_gasOptions_sacFactorHelp => '共有ガス要件に使用するバディ／チーム倍率。';
+
+  @override
   String get divePlanner_gasOptions_sacStressed => 'ストレス時RMV';
 
   @override
+  String get divePlanner_gasOptions_sacStressedHelp =>
+      '計画で使用する緊急時の呼吸率。空欄にすると、ボトムRMV × ストレス時RMV係数を使用します。';
+
+  @override
   String get divePlanner_gasOptions_sacStressedFactor => 'ストレス時RMV係数';
+
+  @override
+  String get divePlanner_gasOptions_sacStressedFactorHelp =>
+      'ストレス時RMVが入力されていない場合に使用する倍率。ボトムRMV × この倍率 = ストレス時RMV。';
 
   @override
   String get divePlanner_gasOptions_problemSolvingMinutes => '問題対処時間';
