@@ -1,9 +1,9 @@
 import 'package:submersion/core/constants/sort_options.dart';
+import 'package:submersion/features/dive_log/query/dive_filter_query.dart';
 import 'package:submersion/core/models/sort_state.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_scrubber_entry.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
-import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 
 /// Fewer dives than this barely fill three phone viewports, so their list
 /// fetches no index and shows no scrubber.
@@ -54,18 +54,17 @@ final diveScrubberIndexProvider = FutureProvider.autoDispose<DiveScrubberIndex>(
             : list.revision;
       }),
     );
-    final diverId = ref.read(currentDiverIdProvider);
+    final diverId = ref.watch(diveListDiverIdProvider);
     final filter = ref.read(diveFilterProvider);
     final sort = ref.read(diveSortProvider);
     final entries = revision == null
         ? const <DiveScrubberEntry>[]
-        : await ref
-              .read(diveRepositoryProvider)
-              .getDiveScrubberIndex(
-                diverId: diverId,
-                filter: filter,
-                sort: sort,
-              );
+        : await (await prepareDiveListQuery(
+            ref,
+            ref.read(diveRepositoryProvider),
+            diverId,
+            diveFilterTablesTouched(filter),
+          )).getDiveScrubberIndex(diverId: diverId, filter: filter, sort: sort);
     return DiveScrubberIndex(
       entries: entries,
       diverId: diverId,

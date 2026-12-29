@@ -1,5 +1,7 @@
 import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
 import 'package:submersion/features/dive_log/query/dive_filter_query.dart';
+import 'package:submersion/features/query/data/query_id_set_runner.dart'
+    show QueryCte;
 
 /// Builds a self-contained SQL subquery `SELECT fq.id FROM dives fq WHERE
 /// ...` selecting the ids of all dives matching [filter], for Statistics'
@@ -11,10 +13,17 @@ import 'package:submersion/features/dive_log/query/dive_filter_query.dart';
 /// `dives`. Returns an empty no-op (`subquery: ''`, `params: []`) when the
 /// filter has no active axes, so callers can skip injecting anything.
 ({String subquery, List<Object?> params}) buildFilteredDiveIdSubquery(
-  DiveFilterState filter,
-) {
+  DiveFilterState filter, {
+  QueryCte? overlay,
+}) {
   final compiled = compileDiveFilter(filter, rootAlias: 'fq');
   if (compiled.isEmpty) return (subquery: '', params: const <Object?>[]);
+  if (overlay != null) {
+    return (
+      subquery: '${overlay.sql} ${compiled.idSubquery()}',
+      params: [...overlay.params, ...compiled.params],
+    );
+  }
   return (subquery: compiled.idSubquery(), params: compiled.params);
 }
 

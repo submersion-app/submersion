@@ -1754,6 +1754,7 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
                 const PopupMenuDivider(),
                 PopupMenuItem(
                   value: 'numbering',
+                  enabled: ref.read(pushedDiveOwnerProvider) == null,
                   child: Row(
                     children: [
                       const Icon(Icons.format_list_numbered),
@@ -1986,6 +1987,7 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
                       const PopupMenuDivider(),
                       PopupMenuItem(
                         value: 'numbering',
+                        enabled: ref.read(pushedDiveOwnerProvider) == null,
                         child: Row(
                           children: [
                             const Icon(Icons.format_list_numbered, size: 20),

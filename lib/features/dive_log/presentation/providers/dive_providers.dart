@@ -60,6 +60,25 @@ final diveListDiverIdProvider = Provider<String?>(
       ref.watch(pushedDiveOwnerProvider) ?? ref.watch(currentDiverIdProvider),
 );
 
+/// Keep the ordinary logbook's live cache writers. A pushed course can
+/// belong to a different diver, whose service verdicts are query-local.
+Future<DiveRepository> prepareDiveListQuery(
+  Ref ref,
+  DiveRepository repository,
+  String? diverId,
+  Set<String> tables, {
+  bool hold = true,
+}) async {
+  if (diverId != null &&
+      diverId != ref.read(currentDiverIdProvider) &&
+      tables.any(queryCacheTables.contains)) {
+    final overlay = await prepareQueryCachesFor(ref, diverId, tables);
+    return overlay == null ? repository : repository.withQueryOverlay(overlay);
+  }
+  await awaitQueryCachesIfRead(ref, tables, hold: hold);
+  return repository;
+}
+
 /// Dive filter state provider
 final diveFilterProvider = StateProvider<DiveFilterState>(
   (ref) => const DiveFilterState(),
@@ -109,9 +128,14 @@ final queryFilteredDiveIdsProvider = FutureProvider.autoDispose
       // Compiled once: the same object names the tables to follow and is
       // the query the repository runs.
       final compiled = compileDiveFilter(filter, rootAlias: 'd');
-      await awaitQueryCachesIfRead(ref, compiled.tablesTouched);
+      final prepared = await prepareDiveListQuery(
+        ref,
+        repository,
+        diverId,
+        compiled.tablesTouched,
+      );
       ref.invalidateSelfWhen(repository.watchTables(compiled.tablesTouched));
-      return repository.getDiveIdsForQuery(compiled, diverId: diverId);
+      return prepared.getDiveIdsForQuery(compiled, diverId: diverId);
     });
 
 /// Filtered dives provider: the hydrated list narrowed to the ids the
@@ -160,14 +184,19 @@ final orderedDiveIdsProvider = FutureProvider.autoDispose<List<String>>((
   // tables under an attribute condition (#1805). One stream, not two, so a
   // junction write followed by the dive write recomputes the ids once.
   final touched = diveFilterTablesTouched(filter);
-  await awaitQueryCachesIfRead(ref, touched);
+  final prepared = await prepareDiveListQuery(
+    ref,
+    repository,
+    diverId,
+    touched,
+  );
   final extra = touched.difference({'dives'});
   ref.invalidateSelfWhen(
     extra.isEmpty
         ? repository.watchDivesChanges()
         : repository.watchTables({'dives', ...extra}),
   );
-  return repository.getOrderedDiveIds(
+  return prepared.getOrderedDiveIds(
     diverId: diverId,
     filter: filter,
     sort: sort,
@@ -515,7 +544,7 @@ final diveListGroupingPausedBySortProvider = Provider<bool>((ref) {
 /// trip's real size, not its size under the current view filter (#1193).
 final tripDiveCountsProvider = FutureProvider<Map<String, int>>((ref) async {
   final repository = ref.watch(diveRepositoryProvider);
-  final diverId = ref.watch(currentDiverIdProvider);
+  final diverId = ref.watch(diveListDiverIdProvider);
   ref.invalidateSelfWhen(repository.watchDivesChanges());
   return repository.getTripDiveCounts(diverId: diverId);
 });
@@ -983,9 +1012,11 @@ class PaginatedDiveListNotifier
   /// deco reads the computed deco verdicts: each load waits for those it
   /// reads to mirror their engine, so no page shows an empty cache or the
   /// previous diver's verdicts (#2365, #4461).
-  Future<void> _awaitQueryCaches(DiveFilterState filter) =>
-      awaitQueryCachesIfRead(
+  Future<DiveRepository> _prepareQuery(DiveFilterState filter, String? owner) =>
+      prepareDiveListQuery(
         _ref,
+        _repository,
+        owner,
         diveFilterTablesTouched(filter),
         hold: false,
       );
@@ -1002,19 +1033,19 @@ class PaginatedDiveListNotifier
     try {
       final filter = _ref.read(diveFilterProvider);
       final sort = _ref.read(diveSortProvider);
-      await _awaitQueryCaches(filter);
+      final owner = _currentDiverId;
+      final prepared = await _prepareQuery(filter, owner);
       if (!mounted) return;
       final results = await Future.wait([
-        _repository.getDiveSummaries(
-          diverId: _currentDiverId,
+        prepared.getDiveSummaries(
+          diverId: owner,
           filter: filter,
           sort: sort,
           limit: _pageSize,
           disabledSafetyRules: _ref.read(safetyReviewDisabledRulesProvider),
         ),
-        _repository.getDiveCount(diverId: _currentDiverId, filter: filter),
-        if (filter.hasActiveFilters)
-          _repository.getDiveCount(diverId: _currentDiverId),
+        prepared.getDiveCount(diverId: owner, filter: filter),
+        if (filter.hasActiveFilters) _repository.getDiveCount(diverId: owner),
       ]);
       final dives = results[0] as List<DiveSummary>;
       final totalCount = results[1] as int;
@@ -1176,8 +1207,11 @@ class PaginatedDiveListNotifier
     try {
       final filter = _ref.read(diveFilterProvider);
       final sort = _ref.read(diveSortProvider);
-      final newDives = await _repository.getDiveSummaries(
-        diverId: _currentDiverId,
+      final owner = _currentDiverId;
+      final prepared = await _prepareQuery(filter, owner);
+      if (!mounted || owner != _currentDiverId) return;
+      final newDives = await prepared.getDiveSummaries(
+        diverId: owner,
         filter: filter,
         sort: sort,
         cursor: _isDateSort ? current.nextCursor : null,
@@ -1284,19 +1318,19 @@ class PaginatedDiveListNotifier
     try {
       final filter = _ref.read(diveFilterProvider);
       final sort = _ref.read(diveSortProvider);
-      await _awaitQueryCaches(filter);
+      final owner = _currentDiverId;
+      final prepared = await _prepareQuery(filter, owner);
       if (!mounted) return;
       final results = await Future.wait([
-        _repository.getDiveSummaries(
-          diverId: _currentDiverId,
+        prepared.getDiveSummaries(
+          diverId: owner,
           filter: filter,
           sort: sort,
           limit: limit + 1,
           disabledSafetyRules: _ref.read(safetyReviewDisabledRulesProvider),
         ),
-        _repository.getDiveCount(diverId: _currentDiverId, filter: filter),
-        if (filter.hasActiveFilters)
-          _repository.getDiveCount(diverId: _currentDiverId),
+        prepared.getDiveCount(diverId: owner, filter: filter),
+        if (filter.hasActiveFilters) _repository.getDiveCount(diverId: owner),
       ]);
       final fetched = results[0] as List<DiveSummary>;
       final totalCount = results[1] as int;

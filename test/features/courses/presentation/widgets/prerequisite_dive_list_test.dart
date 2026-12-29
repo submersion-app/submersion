@@ -4,18 +4,25 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:submersion/core/query/domain/query_json.dart';
 import 'package:submersion/core/query/domain/query_node.dart';
 import 'package:submersion/features/courses/data/repositories/course_requirement_repository.dart';
 import 'package:submersion/features/courses/domain/entities/course_requirement.dart';
+import 'package:submersion/features/courses/presentation/providers/course_requirement_providers.dart';
 import 'package:submersion/features/courses/presentation/widgets/requirement_tile.dart';
 import 'package:submersion/features/dive_log/presentation/navigation/open_dive_list.dart';
 import 'package:submersion/features/dive_log/presentation/pages/dive_list_page.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_list_count_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_scrubber_providers.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_summary_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/highlight_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_list_content.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/refine/refine_count_provider.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart'
+    show diveListViewModeProvider;
 
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
@@ -28,9 +35,68 @@ void main() {
     await tester.pump();
   }
 
-  for (final hours in [false, true]) {
+  bool numberingEnabled() => find
+      .byType(PopupMenuButton<String>)
+      .evaluate()
+      .expand((e) => (e.widget as PopupMenuButton<String>).itemBuilder(e))
+      .whereType<PopupMenuItem<String>>()
+      .where((item) => item.value == 'numbering')
+      .single
+      .enabled;
+
+  for (final mode in [ListViewMode.detailed, ListViewMode.table]) {
+    testWidgets('desktop $mode numbering is disabled only in the course list', (
+      tester,
+    ) async {
+      await setUpTestDatabase();
+      addTearDown(tearDownTestDatabase);
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1440, 900);
+      addTearDown(tester.view.reset);
+      final router = GoRouter(
+        routes: [GoRoute(path: '/', builder: (_, _) => const DiveListPage())],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        testAppRouter(
+          router: router,
+          overrides: [
+            ...await getBaseOverrides(),
+            diveListViewModeProvider.overrideWith((ref) => mode),
+          ],
+          locale: const Locale('en'),
+        ),
+      );
+      await settle(tester);
+      final c = ProviderScope.containerOf(
+        tester.element(find.byType(DiveListPage)),
+      );
+      if (mode == ListViewMode.detailed) {
+        expect(
+          tester
+              .widget<DiveListContent>(find.byType(DiveListContent))
+              .showAppBar,
+          isFalse,
+        );
+      }
+      expect(numberingEnabled(), isTrue);
+      c.read(pushedDiveOwnerProvider.notifier).state = 'owner';
+      await settle(tester);
+      expect(numberingEnabled(), isFalse);
+    });
+  }
+
+  for (final (hours, service) in [
+    (false, false),
+    (true, false),
+    (false, true),
+  ]) {
     testWidgets(
-      'tapping ${hours ? "unit hours" : "dive count"} follows the course owner and restores the logbook on Back',
+      'tapping ${hours
+          ? "unit hours"
+          : service
+          ? "overdue gear"
+          : "dive count"} follows the course owner and restores the logbook on Back',
       (tester) async {
         final db = await setUpTestDatabase();
         addTearDown(tearDownTestDatabase);
@@ -83,6 +149,17 @@ void main() {
         await db.customStatement(
           "UPDATE dives SET entry_time=1000,exit_time=36000 WHERE id='fallback'",
         );
+        if (service) {
+          await db.customStatement(
+            "INSERT INTO equipment (id,name,type,diver_id,created_at,updated_at) VALUES ('reg','Reg','regulator','d',1,1)",
+          );
+          await db.customStatement(
+            "INSERT INTO service_schedules(id,equipment_id,service_kind_id,interval_days,anchor_date,created_at,updated_at) VALUES ('sch-reg','reg','regulator-service',30,1,1,1)",
+          );
+          await db.customStatement(
+            "INSERT INTO dive_equipment (dive_id,equipment_id) SELECT id,'reg' FROM dives WHERE diver_id='d' AND max_depth>30",
+          );
+        }
         final repo = CourseRequirementRepository();
         await repo.createRequirement(
           courseId: 'c',
@@ -94,15 +171,29 @@ void main() {
               ? null
               : jsonEncode(
                   queryNodeToJson(
-                    ConditionNode(
-                      FieldPath(['depth']),
-                      QueryOp.gt,
-                      const NumberValue(30, QueryUnit.m),
-                    ),
+                    service
+                        ? ConditionNode(
+                            FieldPath(['gear', 'serviceDue']),
+                            QueryOp.eq,
+                            const EnumValue('overdue'),
+                          )
+                        : ConditionNode(
+                            FieldPath(['depth']),
+                            QueryOp.gt,
+                            const NumberValue(30, QueryUnit.m),
+                          ),
                   ),
                 ),
         );
-        final item = (await repo.getCourseProgress('c')).requirements.single;
+        final scope = ProviderContainer(overrides: await getBaseOverrides());
+        addTearDown(scope.dispose);
+        (scope.read(currentDiverIdProvider.notifier)
+                    as MockCurrentDiverIdNotifier)
+                .state =
+            'other';
+        final item = (await scope.read(
+          courseProgressProvider('c').future,
+        )).requirements.single;
 
         // The two 35-second dives contribute one minute together.
         // Zero is a valid depth-query match, but earns no CCR time.
@@ -165,6 +256,12 @@ void main() {
               };
         expect(c.read(currentDiverIdProvider), 'other');
 
+        addTearDown(
+          local.listen(queryFilteredDiveIdsProvider(filter), (_, _) {}).close,
+        );
+        addTearDown(
+          local.listen(refineMatchCountProvider(filter), (_, _) {}).close,
+        );
         final ids = await local.read(
           queryFilteredDiveIdsProvider(filter).future,
         );
@@ -219,11 +316,61 @@ void main() {
           ordered[1],
         );
 
+        expect(
+          await local.read(refineMatchCountProvider(filter).future),
+          expected.length,
+        );
+        expect(
+          (await local.read(
+            diveListScopedStatisticsProvider.future,
+          )).totalDives,
+          expected.length,
+        );
+        expect(
+          expected,
+          contains(
+            (await local.read(
+              diveListScopedRecordsProvider.future,
+            )).deepestDive!.diveId,
+          ),
+        );
+        if (!hours) {
+          final index = await local.read(diveScrubberIndexProvider.future);
+          expect(index.diverId, 'd');
+          expect(index.entries.map((e) => e.id), ordered);
+        }
+        expect(numberingEnabled(), isFalse);
         router.pop();
         await settle(tester);
         expect(c.read(diveListDiverIdProvider), 'other');
         expect(c.read(diveFilterProvider), prior);
         expect(c.read(highlightedDiveIdProvider), 'previous');
+        expect(c.read(pushedDiveOwnerProvider), isNull);
+        if (service) {
+          // Reverse the profiles. The active diver now owns the overdue
+          // regulator, but none of the displayed diver's dives used it.
+          (scope.read(currentDiverIdProvider.notifier)
+                      as MockCurrentDiverIdNotifier)
+                  .state =
+              'd';
+          scope.read(pushedDiveOwnerProvider.notifier).state = 'other';
+          scope.read(diveFilterProvider.notifier).state = filter;
+          addTearDown(
+            scope.listen(queryFilteredDiveIdsProvider(filter), (_, _) {}).close,
+          );
+          expect(
+            await scope.read(queryFilteredDiveIdsProvider(filter).future),
+            isEmpty,
+          );
+          addTearDown(scope.listen(orderedDiveIdsProvider, (_, _) {}).close);
+          expect(await scope.read(orderedDiveIdsProvider.future), isEmpty);
+          await scope.read(paginatedDiveListProvider.notifier).loadFirstPage();
+          expect(
+            scope.read(paginatedDiveListProvider).requireValue.totalCount,
+            0,
+          );
+          await settle(tester);
+        }
         expect(c.read(currentDiverIdProvider), 'other');
       },
     );

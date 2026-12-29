@@ -3,8 +3,6 @@ import 'package:submersion/core/utils/local_day_changes.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/query/dive_filter_query.dart';
-import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
-import 'package:submersion/features/query/presentation/providers/query_cache_awaits.dart';
 
 /// Overview totals for the Dive Log Summary pane, scoped by the dive list's
 /// filter (issue #1078): the pane sits beside the list, so it describes the
@@ -17,13 +15,13 @@ final diveListScopedStatisticsProvider = FutureProvider<DiveStatistics>((
   ref,
 ) async {
   final repository = ref.watch(diveRepositoryProvider);
-  final currentDiverId = ref.watch(currentDiverIdProvider);
+  final currentDiverId = ref.watch(diveListDiverIdProvider);
   final filter = ref.watch(diveFilterProvider);
-  await _refreshOnFilterTables(ref, repository, filter);
+  final prepared = await _refreshOnFilterTables(ref, repository, filter);
   // "Dives This Year" reads the clock once per build (#2600), so a date
   // change has to rebuild it too.
   ref.invalidateSelfWhen(localDayChanges());
-  return repository.getStatistics(diverId: currentDiverId, filter: filter);
+  return prepared.getStatistics(diverId: currentDiverId, filter: filter);
 });
 
 /// Personal records for the Dive Log Summary pane, scoped by the dive list's
@@ -32,15 +30,15 @@ final diveListScopedStatisticsProvider = FutureProvider<DiveStatistics>((
 /// totals shown above it.
 final diveListScopedRecordsProvider = FutureProvider<DiveRecords>((ref) async {
   final repository = ref.watch(diveRepositoryProvider);
-  final currentDiverId = ref.watch(currentDiverIdProvider);
+  final currentDiverId = ref.watch(diveListDiverIdProvider);
   final filter = ref.watch(diveFilterProvider);
-  await _refreshOnFilterTables(
+  final prepared = await _refreshOnFilterTables(
     ref,
     repository,
     filter,
     queryTables: DiveRepository.recordsTickTables,
   );
-  return repository.getRecords(diverId: currentDiverId, filter: filter);
+  return prepared.getRecords(diverId: currentDiverId, filter: filter);
 });
 
 /// ONE debounced tick over every table the query reads (`dives` and the
@@ -49,13 +47,19 @@ final diveListScopedRecordsProvider = FutureProvider<DiveRecords>((ref) async {
 /// buddy filter, a gear attribute under an attribute condition), refreshes
 /// the summary once, never twice, and never leaves it stale. [queryTables]
 /// are the tables the query itself reads.
-Future<void> _refreshOnFilterTables(
+Future<DiveRepository> _refreshOnFilterTables(
   Ref ref,
   DiveRepository repository,
   DiveFilterState filter, {
   Set<String> queryTables = DiveRepository.statisticsTickTables,
 }) async {
   final touched = diveFilterTablesTouched(filter);
-  await awaitQueryCachesIfRead(ref, touched);
+  final prepared = await prepareDiveListQuery(
+    ref,
+    repository,
+    ref.read(diveListDiverIdProvider),
+    touched,
+  );
   ref.invalidateSelfWhen(repository.watchTables({...queryTables, ...touched}));
+  return prepared;
 }
