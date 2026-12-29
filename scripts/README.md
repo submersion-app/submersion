@@ -78,6 +78,9 @@ Running tests and reporting on them, locally and in CI.
 - `scripts/testing/pre_push_hook_test.sh`: tests for `hooks/pre-push`.
 - `scripts/testing/git_host_api_check.py`: checks that a Git host's API does
   what Git sync in a browser needs, against an empty throwaway repository.
+- `scripts/testing/start_git_host.sh`: starts a throwaway Gitea or Forgejo
+  with an empty repository and prints a token for it, for the Git host check
+  and the browser suite (issue #4163).
 - `scripts/testing/test_slots.sh`: the queue that lets only a few pre-push
   hooks on one machine run their tests at once.
 - `scripts/testing/test_slots_test.sh`: tests for that queue.

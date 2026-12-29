@@ -1107,6 +1107,7 @@ jobs:
   # `services:` entry cannot pass the `server /data` command the minio
   # image needs, so a step starts the two containers and waits on their
   # health endpoints.
+  # Git sync goes against Gitea and Forgejo the same way (issue #4163).
   web-tests:
     name: Web Tests (Chrome)
     needs: [changes, codegen]
@@ -1125,6 +1126,8 @@ jobs:
       # A key that can only read, for the view-only tests (issue #4165).
       MINIO_READ_ACCESS_KEY: submersion-reader
       MINIO_READ_SECRET_KEY: submersion-reader
+      GITEA_IMAGE: gitea/gitea:28.5.0@sha256:619803f3608fee9d3689e7747343f09ca341230a0c32122740802609b097fa3d
+      FORGEJO_IMAGE: codeberg.org/forgejo/forgejo:17.0.5@sha256:cc87192575a363d76959d00d45a59d6412e965b48f06d43dca326fbbfaa0a8c5
     steps:
       - uses: actions/checkout@v7
         with:
@@ -1170,6 +1173,18 @@ jobs:
         run: |
           scripts/web/create_read_only_key.sh minio "$MINIO_BUCKET" \
             "$MINIO_READ_ACCESS_KEY" "$MINIO_READ_SECRET_KEY"
+
+      - name: Start Gitea and Forgejo, and a Gitea refusing this site
+        run: |
+          gitea="$(python3 scripts/ci/pull_image.py "$GITEA_IMAGE")"
+          start=scripts/testing/start_git_host.sh
+          gitea_token="$("$start" gitea 3000 "$gitea" '*')"
+          echo "::add-mask::$gitea_token"
+          echo "GIT_API_GITEA_TOKEN=$gitea_token" >> "$GITHUB_ENV"
+          forgejo_token="$("$start" forgejo 3001 "$FORGEJO_IMAGE" '*')"
+          echo "::add-mask::$forgejo_token"
+          echo "GIT_API_FORGEJO_TOKEN=$forgejo_token" >> "$GITHUB_ENV"
+          "$start" gitea-nocors 3002 "$gitea" > /dev/null
 
       - name: Read Flutter version
         id: flutter-ver
@@ -1235,7 +1250,12 @@ jobs:
             --dart-define=MINIO_ACCESS_KEY="$MINIO_ROOT_USER" \
             --dart-define=MINIO_SECRET_KEY="$MINIO_ROOT_PASSWORD" \
             --dart-define=MINIO_READ_ACCESS_KEY="$MINIO_READ_ACCESS_KEY" \
-            --dart-define=MINIO_READ_SECRET_KEY="$MINIO_READ_SECRET_KEY"
+            --dart-define=MINIO_READ_SECRET_KEY="$MINIO_READ_SECRET_KEY" \
+            --dart-define=GIT_API_GITEA_URL=http://localhost:3000/check/logs \
+            --dart-define=GIT_API_GITEA_TOKEN="$GIT_API_GITEA_TOKEN" \
+            --dart-define=GIT_API_FORGEJO_URL=http://localhost:3001/check/logs \
+            --dart-define=GIT_API_FORGEJO_TOKEN="$GIT_API_FORGEJO_TOKEN" \
+            --dart-define=GIT_API_NOCORS_URL=http://localhost:3002/check/logs
 
   # The bundle in two browsers (issue #4121): Playwright drives Firefox and
   # WebKit through connecting to a MinIO store, the first sync,

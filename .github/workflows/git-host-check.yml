@@ -9,6 +9,7 @@ on:
     paths:
       - 'scripts/testing/git_host_api_check.py'
       - 'scripts/testing/git_host_api_check_test.py'
+      - 'scripts/testing/start_git_host.sh'
       - '.github/workflows/git-host-check.yml'
 
 permissions:
@@ -33,38 +34,14 @@ jobs:
       - name: Test the script
         run: python3 scripts/testing/git_host_api_check_test.py
 
-      # The [cors] values are the rule the web app tells the diver to add.
-      - name: Start the server
+      - name: Start the server with a user, a token and an empty repository
         env:
           IMAGE: ${{ matrix.image }}
         run: |
-          docker run -d --name githost -p 3000:3000 \
-            -e GITEA__security__INSTALL_LOCK=true \
-            -e GITEA__cors__ENABLED=true \
-            -e GITEA__cors__ALLOW_DOMAIN=https://web.submersion.app \
-            -e GITEA__cors__HEADERS=Content-Type,User-Agent,Authorization \
-            "$IMAGE"
-          for _ in $(seq 1 60); do
-            if curl -sf http://localhost:3000/api/v1/version; then exit 0; fi
-            sleep 2
-          done
-          echo "::error::The server did not come up"
-          docker logs githost
-          exit 1
-
-      - name: Create a user, a token and an empty repository
-        run: |
-          docker exec -u git githost gitea admin user create \
-            --username check --email check@example.invalid \
-            --random-password --must-change-password=false > /dev/null
-          token=$(docker exec -u git githost gitea admin user \
-            generate-access-token --username check --token-name check \
-            --scopes write:repository,write:user --raw | tail -n 1)
+          token="$(scripts/testing/start_git_host.sh githost 3000 "$IMAGE" \
+            https://web.submersion.app)"
           echo "::add-mask::$token"
           echo "GIT_CHECK_TOKEN=$token" >> "$GITHUB_ENV"
-          curl -sf -o /dev/null -X POST http://localhost:3000/api/v1/user/repos \
-            -H "Authorization: token $token" -H 'Content-Type: application/json' \
-            -d '{"name": "logs", "private": true}'
 
       - name: Check the API
         run: |
