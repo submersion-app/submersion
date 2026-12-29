@@ -42,8 +42,7 @@ void main() {
   // A read of the page's still waits when the test body ends, behind database
   // work on the real clock. Its turn comes after the last pump, so closing the
   // database in tearDown waited for it forever (issue #6279).
-  testViewer('a viewer test ends while the page still waits for the '
-      'database', (tester) async {
+  Future<void> leaveWorkWaiting(WidgetTester tester) async {
     final db = DatabaseService.instance.database;
     await tester.pumpWidget(const SizedBox());
     await tester.runAsync(() async {
@@ -55,7 +54,39 @@ void main() {
     });
     unawaited(db.transaction(() => db.customSelect('SELECT 1').get()));
     await tester.pump();
-  }, timeout: const Timeout(Duration(seconds: 30)));
+  }
+
+  testViewer(
+    'a viewer test ends while the page still waits for the database',
+    leaveWorkWaiting,
+    timeout: const Timeout(Duration(seconds: 30)),
+  );
+
+  testWidgets(
+    'a viewer test that fails then reports its own error, and does not hang',
+    (tester) async {
+      // Not expectLater, which allows no pump until its future is done.
+      Object? reported;
+      try {
+        await runThenCloseViewer(tester, (tester) async {
+          await leaveWorkWaiting(tester);
+          throw StateError('the test failed');
+        });
+      } catch (e) {
+        reported = e;
+      }
+
+      expect(
+        reported,
+        isA<StateError>().having(
+          (e) => e.message,
+          'message',
+          'the test failed',
+        ),
+      );
+    },
+    timeout: const Timeout(Duration(seconds: 30)),
+  );
 
   testWidgets('a database call that fails throws its error', (tester) async {
     await tester.pumpWidget(const SizedBox());

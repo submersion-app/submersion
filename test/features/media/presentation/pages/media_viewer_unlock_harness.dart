@@ -188,8 +188,32 @@ void testViewer(
   String description,
   WidgetTesterCallback body, {
   Timeout? timeout,
-}) => testWidgets(description, (tester) async {
-  await body(tester);
+}) => testWidgets(
+  description,
+  (tester) => runThenCloseViewer(tester, body),
+  timeout: timeout,
+);
+
+/// What [testViewer] runs. A [body] that fails is cleaned up after as well,
+/// or the hang would hide its error, and that error is the one reported.
+Future<void> runThenCloseViewer(
+  WidgetTester tester,
+  WidgetTesterCallback body,
+) async {
+  try {
+    await body(tester);
+  } catch (_) {
+    try {
+      await _closeViewer(tester);
+    } catch (_) {
+      // Follows from the failure being reported.
+    }
+    rethrow;
+  }
+  await _closeViewer(tester);
+}
+
+Future<void> _closeViewer(WidgetTester tester) async {
   await tester.pumpWidget(const SizedBox());
   final db = DatabaseService.instance.database;
   // Closing does not wait for a transaction, which then fails. An empty one
@@ -199,7 +223,7 @@ void testViewer(
     await tester.pump();
   }
   await databaseCall(tester, db.close);
-}, timeout: timeout);
+}
 
 /// Lets real async work (database reads, provider ticks) land between
 /// frames, without settling animations that never end.
