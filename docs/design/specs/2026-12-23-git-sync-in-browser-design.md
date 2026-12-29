@@ -94,12 +94,16 @@ private repository, with the web app's origin on every request:
 
 | | Gitea 28.5.0 | Forgejo 17.0.5 | GitHub | GitLab |
 | --- | --- | --- | --- | --- |
-| Every reply readable by a browser | Yes | Yes | Not run yet | Not run yet |
-| First commit creates our branch | Yes | Yes | | |
-| Update and delete in one commit | Yes | Yes | | |
-| 8 MB and every byte value identical | Yes | Yes | | |
-| Commit from an old tip | Refused, 422 | Refused, 409 | | |
-| Author and committer | Submersion | Submersion | | |
+| Every reply readable by a browser | Yes | Yes | Passed | Passed |
+| First commit creates our branch | Yes | Yes | Passed | Passed |
+| Update and delete in one commit | Yes | Yes | Passed | Passed |
+| 8 MB and every byte value identical | Yes | Yes | Passed | Passed |
+| Commit from an old tip | Refused, 422 | Refused, 409 | Refused | Refused |
+| Author and committer | Submersion | Submersion | Passed | Passed |
+
+Gitea and Forgejo run in CI. The maintainer ran the script on GitHub and
+GitLab on 2026-12-29, and both runs passed as a whole; the statuses and wording
+they answered with were not recorded.
 
 Gitea and Forgejo word the refusal alike but send different statuses. The
 adapters therefore call a refused commit stale when the branch has moved, not
@@ -176,7 +180,8 @@ not supported.
   attempt adopts. The documentation does not say whether that first file can go
   on a branch of our name. If the live check shows it cannot, Submersion does
   not create `main`. It asks the diver to add a README on GitHub first, after
-  which it can add its own branch.
+  which it can add its own branch. The adapter handles both answers: a refused
+  first file becomes that request.
 - **Repository with other content:** GitHub can add a branch that shares
   nothing with the others. GitLab and Gitea can only copy an existing branch,
   which would put the diver's own files on Submersion's branch. There, Test
@@ -184,6 +189,9 @@ not supported.
   connect this one from the installed app first."
 
 An existing branch without Submersion's marker is refused, as today.
+
+In a view-only browser (issue #4165) nothing is created: a missing branch reads
+as an empty one, and the checks that only matter for writing are skipped.
 
 ### Removing private data from history
 
