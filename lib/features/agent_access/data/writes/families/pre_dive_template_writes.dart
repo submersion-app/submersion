@@ -22,8 +22,9 @@ String? _itemRule(Map<String, Object?> item) {
   if (!bounded && (min != null || max != null)) {
     return 'value_min and value_max go on a value or cellLinearity item.';
   }
-  if (!bounded && item['value_optional'] == true) {
-    return 'value_optional goes on a value or cellLinearity item.';
+  if (item['value_optional'] == true &&
+      !(bounded && item['is_required'] == true)) {
+    return 'value_optional goes on a required value or cellLinearity item.';
   }
   if (min != null && max != null && min > max) {
     return 'value_min is above value_max.';

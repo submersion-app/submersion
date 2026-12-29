@@ -180,8 +180,8 @@ void main() {
     expect(items.last.sourceItemId, items.first.id);
   });
 
-  test('a required value item takes value_optional; a check item does '
-      'not (#6271)', () async {
+  test('a required value item takes value_optional; a check item '
+      'or one that is not required does not (#6271)', () async {
     final id = await make('pre_dive_templates', {
       'name': 'Twinset',
       'items': [
@@ -202,11 +202,20 @@ void main() {
       createOp('pre_dive_templates', {
         'name': 'Basic',
         'items': [
-          {'title': 'Air on', 'value_optional': true},
+          {'title': 'Air on', 'is_required': true, 'value_optional': true},
+        ],
+      }),
+      createOp('pre_dive_templates', {
+        'name': 'Not required',
+        'items': [
+          {'title': 'Pressure', 'item_type': 'value', 'value_optional': true},
         ],
       }),
     ]);
-    expect(plan.items.single.block!.reason, BlockReason.invalidValue);
+    expect(plan.items, hasLength(2));
+    for (final item in plan.items) {
+      expect(item.block!.reason, BlockReason.invalidValue);
+    }
   });
 
   test('bounds on a check item are refused', () async {
