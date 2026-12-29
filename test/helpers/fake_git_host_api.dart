@@ -35,6 +35,13 @@ class FakeGitHostApi implements GitHostApi {
   /// Runs before a commit is looked at, as a peer that gets there first.
   Future<void> Function()? beforeCommit;
 
+  /// Runs before the history is replaced.
+  Future<void> Function()? beforeReplace;
+
+  /// Whether the host refuses to replace the history, as for a protected
+  /// branch.
+  bool refusesReplace = false;
+
   /// Thrown by the next commit, after it landed when [landFirst].
   GitException? failNextCommit;
   bool landFirst = false;
@@ -132,7 +139,8 @@ class FakeGitHostApi implements GitHostApi {
   @override
   Future<GitObjectId> replaceHistory(GitHostCommit commit) async {
     calls.add('replaceHistory');
-    if (await repo.tip(commit.branch) != commit.parent!.hex) {
+    await beforeReplace?.call();
+    if (refusesReplace || await repo.tip(commit.branch) != commit.parent!.hex) {
       throw _refused(GitErrorCode.staleTip);
     }
     return _write(commit);

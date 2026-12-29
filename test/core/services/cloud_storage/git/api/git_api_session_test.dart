@@ -222,6 +222,74 @@ void main() {
       expect(utf8.decode(await fresh.readFile(path)), 'two');
     });
 
+    test(
+      'a reset refused on an unmoved branch is a protected branch',
+      () async {
+        final api = FakeGitHostApi(repo)..refusesReplace = true;
+        final session = gitApiTestSession(() async => api);
+        await session.commit(put('one'), messagePrefix: 'Sync');
+        await session.commit(put('two'), messagePrefix: 'Sync');
+        await expectLater(
+          session.resetHistoryIfDue(force: true),
+          _fails(GitErrorCode.protectedBranch),
+        );
+        expect(api.calls.where((c) => c == 'replaceHistory'), hasLength(1));
+        expect(await repo.commitCount(gitTestBranch), 3);
+      },
+    );
+
+    test('a reset that keeps losing to other devices gives up, and drops '
+        'none of their files', () async {
+      var peers = 0;
+      final api = FakeGitHostApi(repo);
+      api.beforeReplace = () => repo.commitFiles(gitTestBranch, {
+        'Submersion Sync/peer${peers++}.json': utf8.encode('p'),
+      });
+      final session = gitApiTestSession(
+        () async => api,
+        resetThresholdBytes: 1,
+      );
+      await session.commit(put('one'), messagePrefix: 'Sync');
+      await session.commit(put('two'), messagePrefix: 'Sync');
+
+      expect(await session.resetHistoryIfDue(), isFalse);
+      expect(peers, 1, reason: 'a routine reset waits for the next sync');
+
+      await expectLater(
+        session.resetHistoryIfDue(force: true),
+        _fails(GitErrorCode.staleTip),
+      );
+      expect(peers, 5);
+      expect(session.current!.index.entries.keys, {
+        path,
+        for (var i = 0; i < 5; i++) 'Submersion Sync/peer$i.json',
+      });
+    });
+
+    test('a branch deleted on the host is made again', () async {
+      final session = gitApiTestSession(() async => FakeGitHostApi(repo));
+      await session.commit(put('one'), messagePrefix: 'Sync');
+      await repo.git(['update-ref', '-d', 'refs/heads/$gitTestBranch']);
+      final snap = await session.refresh();
+      expect(snap.index.entries, isEmpty);
+      expect(await repo.tip(gitTestBranch), snap.tip.hex);
+    });
+
+    test(
+      'a download that cannot be put in place leaves nothing behind',
+      () async {
+        final session = gitApiTestSession(() async => FakeGitHostApi(repo));
+        await session.commit(put('one'), messagePrefix: 'Sync');
+        final dir = tempDirForTest('git_api_');
+        final taken = Directory(joinPath(dir, 'out.bin'))..createSync();
+        await expectLater(
+          session.readFileTo(path, File(taken.path)),
+          throwsA(isA<FileSystemException>()),
+        );
+        expect(taken.parent.listSync(), hasLength(1));
+      },
+    );
+
     test('a forced reset the host cannot do marks the branch once', () async {
       final session = gitApiTestSession(
         () async => FakeGitHostApi(repo, canResetHistory: false),

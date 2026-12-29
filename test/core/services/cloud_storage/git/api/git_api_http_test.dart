@@ -1,9 +1,11 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:submersion/core/services/cloud_storage/git/api/git_api_http.dart';
+import 'package:submersion/core/services/cloud_storage/git/api/git_host_api_support.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_errors.dart';
 
 void main() {
@@ -112,6 +114,37 @@ void main() {
             .having((e) => e.host, 'host', 'git.example.org'),
       ),
     );
+  });
+
+  test(
+    'a certificate that is not trusted reads as an unreachable host',
+    () async {
+      final untrusted = api((_) => throw const HandshakeException('bad cert'));
+      await expectLater(
+        untrusted.call('GET', '/x'),
+        throwsA(
+          isA<GitException>()
+              .having((e) => e.code, 'code', GitErrorCode.unreachable)
+              .having((e) => e.cause, 'cause', isA<TlsException>()),
+        ),
+      );
+    },
+  );
+
+  test('an object id that is none is an error, not a crash', () {
+    for (final hex in ['', 'main', 'g' * 40]) {
+      expect(
+        () => gitHostId(hex),
+        throwsA(
+          isA<GitException>().having(
+            (e) => e.code,
+            'code',
+            GitErrorCode.unexpected,
+          ),
+        ),
+        reason: hex,
+      );
+    }
   });
 
   test('a page where JSON was expected is an error, not a crash', () async {

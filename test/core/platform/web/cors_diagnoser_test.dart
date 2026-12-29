@@ -236,6 +236,23 @@ void main() {
     });
   });
 
+  test('a rule is offered only where one could be the fix', () {
+    const none = {
+      CorsVerdict.forbidden,
+      CorsVerdict.notFound,
+      CorsVerdict.tlsOrUnreachable,
+      CorsVerdict.ok,
+    };
+    for (final verdict in CorsVerdict.values) {
+      final diagnosis = CorsDiagnosis(
+        verdict: verdict,
+        kind: StoreKind.gitea,
+        origin: origin,
+      );
+      expect(diagnosis.needsRule, !none.contains(verdict), reason: '$verdict');
+    }
+  });
+
   test('WebKit names the same opaque failure differently', () {
     expect(
       isOpaqueBrowserFailure(http.ClientException('TypeError: Load failed')),

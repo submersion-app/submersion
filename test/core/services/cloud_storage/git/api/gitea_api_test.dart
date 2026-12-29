@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/testing.dart';
 import 'package:submersion/core/services/cloud_storage/git/api/gitea_api.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_errors.dart';
+import 'package:submersion/core/services/cloud_storage/git/git_object_id.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_remote.dart';
 
 import '../../../../../helpers/fake_git_server.dart';
@@ -50,6 +52,36 @@ void main() {
     );
     expect(await server.repo.tip(gitTestBranch), isNull);
   }, skip: skipUnlessGit());
+
+  test(
+    'a file list the server cuts short is an error, not fewer files',
+    () async {
+      final id = GitObjectId.fromHex('1' * 40);
+      final api = GiteaApi(
+        GitRemote(
+          cloneUrl: Uri.parse('https://git.example.org/you/logs.git'),
+          username: 'you',
+          token: FakeGitServer.token,
+        ),
+        client: MockClient(
+          (request) async => FakeGitServer.reply(
+            request.url.path.contains('/git/commits/')
+                ? {
+                    'commit': {
+                      'committer': {'date': '2026-01-01T00:00:00Z'},
+                    },
+                  }
+                : {'tree': <Object>[], 'truncated': true},
+          ),
+        ),
+      );
+      addTearDown(api.close);
+      await expectLater(
+        api.tree(id),
+        failsWithGitCode(GitErrorCode.unexpected),
+      );
+    },
+  );
 
   test('a history reset is refused rather than half done', () async {
     final server = FakeGiteaServer(await GitBareRepo.create());

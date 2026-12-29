@@ -131,6 +131,18 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('saving to a server that blocks the site shows the rule too', (
+    tester,
+  ) async {
+    await check(tester, 'https://git.example.org/you/r');
+    git.failWith = blocked('git.example.org');
+    await tester.ensureVisible(find.byKey(const Key('git-save')));
+    await tester.tap(find.byKey(const Key('git-save')));
+    await tester.pumpAndSettle();
+    expect(find.text(en.web_cors_title_blockedByCors), findsOne);
+    expect(find.byType(GitConfigPage), findsOne);
+  });
+
   testWidgets('the rule replaces the last check\'s message', (tester) async {
     git.failWith = GitException('no', code: GitErrorCode.hostNotInBrowser);
     await check(tester, 'https://bitbucket.org/you/r');

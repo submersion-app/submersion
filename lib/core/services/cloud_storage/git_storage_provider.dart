@@ -705,8 +705,7 @@ class GitStorageProvider
 
   @override
   Future<void> resetHistoryNow() async {
-    ensureStoreWritable();
-    await flush();
+    await flush(); // Refuses in demo and view-only mode.
     await _serial(() async {
       await _resetIfDue(await _opened(), force: true);
     });

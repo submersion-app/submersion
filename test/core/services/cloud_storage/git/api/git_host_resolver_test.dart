@@ -5,6 +5,8 @@ import 'package:submersion/core/services/cloud_storage/git/api/git_host_resolver
 import 'package:submersion/core/services/cloud_storage/git/api/gitea_api.dart';
 import 'package:submersion/core/services/cloud_storage/git/api/github_api.dart';
 import 'package:submersion/core/services/cloud_storage/git/api/gitlab_api.dart';
+import 'package:submersion/core/services/cloud_storage/git/git_branch_client.dart';
+import 'package:submersion/core/services/cloud_storage/git/git_config.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_errors.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_remote.dart';
 
@@ -50,6 +52,24 @@ void main() {
       failsWithGitCode(GitErrorCode.hostNotInBrowser),
     );
     expect(requests, isEmpty);
+  });
+
+  test("a browser's client finds its host only once it is used", () async {
+    final session = gitBrowserClient(
+      GitConfig(
+        repoUrl: 'https://bitbucket.org/you/logs.git',
+        username: 'you',
+        token: 'secret',
+        branch: 'dives',
+      ),
+      () async => const GitCommitIdentity(name: 'n', messageLabel: 'n'),
+    );
+    addTearDown(session.close);
+    expect(session.branch, 'dives');
+    await expectLater(
+      session.open(),
+      failsWithGitCode(GitErrorCode.hostNotInBrowser),
+    );
   });
 
   test('another host is asked what it is, never with the token', () async {
