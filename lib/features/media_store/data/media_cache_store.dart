@@ -192,6 +192,33 @@ class MediaCacheStore {
         await File(p.join(_root.path, relative)).exists();
   }
 
+  /// The file [get] would serve, looked up as [contains] does: its LRU
+  /// timestamp, a stale row and an out-of-date file are left alone. For a
+  /// reader that must change nothing here, not even by a miss.
+  Future<File?> peek(
+    String contentHash,
+    MediaCacheKind kind, {
+    DateTime? freshAfter,
+  }) async {
+    final row =
+        await (_db.select(_db.mediaCacheEntries)..where(
+              (t) =>
+                  t.contentHash.equals(contentHash) &
+                  t.kind.equals(_kindName(kind)),
+            ))
+            .getSingleOrNull();
+    if (row == null || _isStale(row, freshAfter)) return null;
+    final file = File(p.join(_root.path, row.relativePath));
+    return await file.exists() ? file : null;
+  }
+
+  /// Whether the store holds a newer version than [row]'s, or [row] was
+  /// cached before versions were tracked.
+  static bool _isStale(MediaCacheEntry row, DateTime? freshAfter) =>
+      freshAfter != null &&
+      (row.sourceVersion == null ||
+          row.sourceVersion! < freshAfter.millisecondsSinceEpoch);
+
   /// Removes the entry for [contentHash], file and index row. A no-op when
   /// there is none.
   Future<void> remove(String contentHash, MediaCacheKind kind) async {
@@ -260,9 +287,7 @@ class MediaCacheStore {
             ))
             .getSingleOrNull();
     if (row == null) return null;
-    if (freshAfter != null &&
-        (row.sourceVersion == null ||
-            row.sourceVersion! < freshAfter.millisecondsSinceEpoch)) {
+    if (_isStale(row, freshAfter)) {
       // Stale: the store object carries a newer version than the one we
       // cached (or we cached it before the version token was tracked).
       // Both sides are the uploading device's remoteCompressedUploadedAt

@@ -13,15 +13,25 @@ import 'package:submersion/features/lake_map/domain/terrain/sea/sea_squares.dart
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/providers/scene_ground.dart';
 
-/// Sea sites in the lake renderer. While that is new it is left out of a
-/// build unless asked for: `flutter run --dart-define=SEA_TERRAIN=true`.
-/// Until then every site outside the lake pack keeps its seascape.
-const seaTerrainFlag = bool.fromEnvironment('SEA_TERRAIN');
+/// Sea sites in the lake renderer: a place with depth data outside the
+/// lake pack is drawn like a pack lake. In every build that has the lake
+/// map; a build can still leave it out, and then every such place keeps
+/// its seascape: `flutter run --dart-define=SEA_TERRAIN=false`.
+const seaTerrainFlag = bool.fromEnvironment('SEA_TERRAIN', defaultValue: true);
 
-/// [seaTerrainFlag] for widgets that decide on it at runtime, so a test can
-/// switch it. Never without the lake renderer itself.
+/// Whether sea sites are drawn in the lake renderer here: [seaTerrainFlag],
+/// in a build that has the lake map, on a device that can draw it. Asked
+/// at runtime, so a test can switch it.
+///
+/// A device without Flutter GPU is known before any view was tried (see
+/// [lakeRendererAvailableProvider]), and its sea sites go straight to
+/// their seascape. Every place with depth data would otherwise start a
+/// view only to see it fail, once a session.
 final seaTerrainOfferedProvider = Provider<bool>(
-  (ref) => seaTerrainFlag && ref.watch(lakeMapOfferedProvider),
+  (ref) =>
+      seaTerrainFlag &&
+      ref.watch(lakeMapOfferedProvider) &&
+      ref.watch(lakeRendererAvailableProvider),
 );
 
 /// Asks for the depth squares of every sea view of the session; null while
