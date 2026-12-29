@@ -13155,117 +13155,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveSites_filter_title => '筛选潜水点';
 
   @override
-  String get diveSites_import_appBar_title => '导入潜水点';
-
-  @override
-  String get diveSites_import_badge_imported => '已导入';
-
-  @override
-  String get diveSites_import_badge_saved => '已保存';
-
-  @override
-  String get diveSites_import_button_import => '导入';
-
-  @override
   String diveSites_import_detail_source(Object source) {
     return '来源: $source';
   }
 
   @override
-  String get diveSites_import_empty_description => '从我们全球热门潜水目的地数据库中搜索潜水点。';
-
-  @override
-  String get diveSites_import_empty_hint => '尝试按潜水点名称、国家或地区搜索。';
-
-  @override
-  String get diveSites_import_empty_title => '搜索潜水点';
-
-  @override
-  String get diveSites_import_error_retry => '重试';
-
-  @override
-  String get diveSites_import_error_title => '搜索错误';
-
-  @override
-  String get diveSites_import_error_unknown => '未知错误';
-
-  @override
-  String get diveSites_import_label_gps => 'GPS';
-
-  @override
-  String get diveSites_import_localSite_locationNotSet => '位置未设置';
-
-  @override
-  String diveSites_import_noResults_description(Object query) {
-    return '未找到 \"$query\" 相关的潜水点。请尝试其他搜索词。';
-  }
-
-  @override
-  String get diveSites_import_noResults_title => '无结果';
-
-  @override
-  String get diveSites_import_quickSearch_caribbean => '加勒比海';
-
-  @override
   String get diveSites_import_quickSearch_indonesia => '印度尼西亚';
 
   @override
-  String get diveSites_import_quickSearch_maldives => '马尔代夫';
-
-  @override
-  String get diveSites_import_quickSearch_mediterranean => '地中海';
-
-  @override
-  String get diveSites_import_quickSearch_philippines => '菲律宾';
-
-  @override
-  String get diveSites_import_quickSearch_redSea => '红海';
-
-  @override
   String get diveSites_import_quickSearch_thailand => '泰国';
-
-  @override
-  String get diveSites_import_search_clearTooltip => '清除搜索';
-
-  @override
-  String get diveSites_import_search_hint =>
-      '搜索潜水点（例如 \"Blue Hole\"、\"Thailand\"）';
-
-  @override
-  String diveSites_import_section_importFromDatabase(Object count) {
-    return '从数据库导入 ($count)';
-  }
-
-  @override
-  String diveSites_import_section_mySites(Object count) {
-    return '我的潜水点 ($count)';
-  }
-
-  @override
-  String diveSites_import_section_truncated(Object count) {
-    return '仅显示前 $count 个潜水点。请缩小搜索范围以查看其余结果。';
-  }
-
-  @override
-  String diveSites_import_semantics_viewDetails(Object name) {
-    return '查看 $name 的详情';
-  }
-
-  @override
-  String diveSites_import_semantics_viewSavedSite(Object name) {
-    return '查看已保存的潜水点 $name';
-  }
-
-  @override
-  String get diveSites_import_snackbar_failed => '导入潜水点失败';
-
-  @override
-  String diveSites_import_snackbar_imported(Object name) {
-    return '已导入 \"$name\"';
-  }
-
-  @override
-  String get diveSites_import_snackbar_viewAction => '查看';
 
   @override
   String get diveSites_list_activeFilter_clear => '清除';
@@ -13413,9 +13311,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveSites_list_empty_addFirstSite => '添加您的第一个潜水点';
 
   @override
-  String get diveSites_list_empty_import => '导入';
-
-  @override
   String get diveSites_list_empty_subtitle => '添加潜水点以追踪您喜欢的潜水地点';
 
   @override
@@ -13428,9 +13323,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveSites_list_error_retry => '重试';
-
-  @override
-  String get diveSites_list_menu_import => '导入';
 
   @override
   String get diveSites_list_menu_fillLocationDetails => '补全缺失的地点信息';
@@ -14098,11 +13990,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveSites_builtInPage_notFound => '此内置潜水点已不可用';
 
   @override
-  String diveSites_search_builtIn(String text) {
-    return '在内置潜水点中搜索“$text”';
-  }
-
-  @override
   String get diveSites_map_empty_description => '为您的潜水点添加坐标以在地图上显示';
 
   @override
@@ -14145,9 +14032,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveSites_summary_action_addSite => '添加潜水点';
-
-  @override
-  String get diveSites_summary_action_import => '导入';
 
   @override
   String get diveSites_summary_action_viewMap => '查看地图';
@@ -44345,6 +44229,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dive3d_seascape_overlay_paths => '潜水路径';
 
   @override
+  String get dive3d_overlayBar_hide => '隐藏图层按钮';
+
+  @override
+  String get dive3d_overlayBar_show => '显示图层按钮';
+
+  @override
   String get dive3d_seascape_overlay_contours => '等深线';
 
   @override
@@ -44361,6 +44251,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dive3d_seascape_appearance => '地形外观';
+
+  @override
+  String get dive3d_seascape_viewSettings => '3D 视图设置';
+
+  @override
+  String get dive3d_seascape_controls_help =>
+      '单指旋转视图，双指捏合缩放，双指拖动可移动视图。使用鼠标时，左键旋转视图，滚轮缩放；在触控板上，双指拖动可移动视图。';
 
   @override
   String get dive3d_seascape_chartView => '海图视图';
@@ -72315,23 +72212,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveIncidents_lessonsLearned => '下次有帮助的做法';
 
   @override
-  String get lakeMap_title => '3D湖泊地图';
-
-  @override
-  String get lakeMap_action_open => '3D湖泊地图';
-
-  @override
-  String get lakeMap_lakes_title => '3D湖泊';
-
-  @override
-  String lakeMap_lakes_count(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 个湖泊',
-    );
-    return '$_temp0';
-  }
+  String get lakeMap_title => '湖泊地图';
 
   @override
   String get lakeMap_action_home => '返回初始视图';
@@ -72375,10 +72256,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lakeMap_pack_loadFailed => '无法加载湖泊数据。请检查网络连接后重试。';
 
   @override
-  String get lakeMap_error_unsupported => '此设备无法显示3D湖泊地图。';
+  String get lakeMap_error_unsupported => '此设备无法显示湖泊地图。';
 
   @override
-  String get lakeMap_offline_section => '3D 湖泊地图';
+  String get lakeMap_offline_section => '湖泊地图';
 
   @override
   String get lakeMap_offline_cache_title => '已查看的湖泊瓦片';
@@ -72395,13 +72276,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lakeMap_offline_cache_cleared => '已删除已查看的湖泊瓦片';
 
   @override
-  String get lakeMap_offline_hint => '下载湖泊后即可离线查看其 3D 视图。';
+  String get lakeMap_offline_hint => '下载湖泊后即可离线查看。';
 
   @override
-  String get lakeMap_offline_searchHint => '按湖泊或国家搜索';
-
-  @override
-  String get lakeMap_offline_noMatch => '没有匹配的湖泊';
+  String get lakeMap_offline_find => '查找可下载的湖泊';
 
   @override
   String lakeMap_offline_savedCount(int count) {
@@ -72446,9 +72324,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get lakeMap_action_openFull => '在 3D 湖泊地图中打开';
-
-  @override
   String lakeMap_offline_outdated(String size) {
     return '较旧的离线副本 · 更新：$size';
   }
@@ -72467,11 +72342,78 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String lakeMap_overlay_open(String lake) {
-    return '$lake 3D 视图';
+    return '$lake 湖泊地图';
   }
 
   @override
   String get lakeMap_action_sites => '前往潜水点';
+
+  @override
+  String lakeMap_spot_aboveWater(String height) {
+    return '高出水面 $height';
+  }
+
+  @override
+  String get lakeMap_spot_close => '关闭深度显示';
+
+  @override
+  String get lakeMap_measure_fromHere => '从此处测量';
+
+  @override
+  String get lakeMap_measure_first => '点按地形以设置第一个点';
+
+  @override
+  String get lakeMap_measure_next => '点按地形以设置下一个点';
+
+  @override
+  String lakeMap_measure_deepest(String depth) {
+    return '最大深度：$depth';
+  }
+
+  @override
+  String get lakeMap_measure_undo => '移除最后一个点';
+
+  @override
+  String lakeMap_measure_removePoint(int number) {
+    return '移除点 $number';
+  }
+
+  @override
+  String get lakeMap_measure_clear => '移除所有点';
+
+  @override
+  String get lakeMap_measure_section => '深度剖面';
+
+  @override
+  String get lakeMap_measure_showSection => '显示剖面';
+
+  @override
+  String get lakeMap_measure_hideSection => '隐藏剖面';
+
+  @override
+  String lakeMap_measure_level(String distance) {
+    return '水平距离：$distance';
+  }
+
+  @override
+  String lakeMap_measure_bed(String distance) {
+    return '沿水底距离：$distance';
+  }
+
+  @override
+  String lakeMap_measure_straight(String distance) {
+    return '直线距离：$distance';
+  }
+
+  @override
+  String lakeMap_measure_difference(String depth) {
+    return '深度差：$depth';
+  }
+
+  @override
+  String lakeMap_measure_sectionBed(String distance, String bed) {
+    return '$distance（沿水底 $bed）';
+  }
 
   @override
   String get lakeMap_sources_title => '数据来源';
@@ -72489,6 +72431,83 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get lakeMap_sources_linkFailed => '无法打开链接。';
+
+  @override
+  String get siteCatalogue_title => '潜水点目录';
+
+  @override
+  String get siteCatalogue_searchHint => '搜索目录';
+
+  @override
+  String get siteCatalogue_section_sites => '潜水点';
+
+  @override
+  String get siteCatalogue_section_wrecks => '沉船和礁石';
+
+  @override
+  String get siteCatalogue_section_lakes => '湖泊';
+
+  @override
+  String siteCatalogue_sectionCount(String label, String count) {
+    return '$label · $count';
+  }
+
+  @override
+  String get siteCatalogue_other => '其他';
+
+  @override
+  String siteCatalogue_searchIn(String place) {
+    return '在$place中搜索';
+  }
+
+  @override
+  String get siteCatalogue_inMySites => '已在我的潜水点中';
+
+  @override
+  String siteCatalogue_noMatch(String words) {
+    return '这里没有与“$words”匹配的内容。';
+  }
+
+  @override
+  String siteCatalogue_row_maxDepth(String depth) {
+    return '最大 $depth';
+  }
+
+  @override
+  String siteCatalogue_row_placeDepth(String place, String depth) {
+    return '$place · $depth';
+  }
+
+  @override
+  String siteCatalogue_resultsHeading(String section, String count) {
+    return '$section ($count)';
+  }
+
+  @override
+  String siteCatalogue_resultsCut(int count) {
+    return '仅显示前 $count 个。请缩小搜索范围以查看其余结果。';
+  }
+
+  @override
+  String siteCatalogue_lake_yourSites(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '你的 $count 个潜水点',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get siteCatalogue_choosePrompt => '选择一个潜水点以查看详情。';
+
+  @override
+  String get siteCatalogue_empty => '没有可用的目录数据。';
+
+  @override
+  String siteCatalogue_searchFor(String text) {
+    return '在潜水点目录中搜索“$text”';
+  }
 
   @override
   String get buddies_list_groupBy_none => '无';

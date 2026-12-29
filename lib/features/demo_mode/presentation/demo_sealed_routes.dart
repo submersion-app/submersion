@@ -14,7 +14,6 @@ const demoUnavailableLocation = '/demo-unavailable';
 const demoSealedRoutePrefixes = <String, DemoSealedFeature>{
   '/transfer': DemoSealedFeature.fileImport,
   '/dives/scan': DemoSealedFeature.fileImport,
-  '/sites/import': DemoSealedFeature.fileImport,
   '/dive-centers/import': DemoSealedFeature.fileImport,
   '/dive-computers/discover': DemoSealedFeature.diveComputerDownload,
   '/dive-computers/:computerId/download':
