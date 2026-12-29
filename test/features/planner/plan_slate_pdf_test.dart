@@ -509,7 +509,7 @@ void main() {
       );
       expect(String.fromCharCodes(gapBytes.take(5)), '%PDF-');
       expect(pdfVisibleText(gapBytes), contains('No gas: 40m, 30m'));
-      expect(pdfVisibleText(gapBytes), isNot(contains("' · 40m | TTS")));
+      expect(pdfVisibleText(gapBytes), isNot(contains('BAILOUT @')));
 
       final insufficientBytes = await _build(
         _plan(mode: domain.PlanMode.ccr),
@@ -1013,7 +1013,7 @@ void main() {
         'Tx 18/45',
         'Dekozone ab 98ft',
         'Dekozone ab 78ft',
-        "28' · 148ft | TTS 44 Min.",
+        "@ 28' · 148ft TTS 44 Min.",
         '77 cuft / 3002 psi',
         '147.6ft',
         'cuft',

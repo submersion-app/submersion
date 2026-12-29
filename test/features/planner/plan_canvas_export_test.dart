@@ -299,7 +299,7 @@ void main() {
           '850 L / 84 bar 1293 L / 116 bar',
           '781 L / 144 bar 312 L / 56 bar',
           'RT 44 · TTS 2 min',
-          "BAILOUT 27' · 40m | TTS 18 min",
+          "BAILOUT @ 27' · 40m TTS 18 min",
           '2143 L / 200 bar 850 L / 84 bar',
           '1092 L / 200 bar 781 L / 144 bar',
           '0m 6 45 EAN50 0.80 0m',

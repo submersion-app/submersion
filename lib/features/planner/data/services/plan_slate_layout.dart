@@ -185,38 +185,42 @@ class _SlateLayout {
     );
   }
 
-  pw.Widget title(String name, {String detail = '', bool emergency = false}) =>
-      pw.Container(
-        margin: const pw.EdgeInsets.only(top: 4, bottom: 2.5),
-        padding: pw.EdgeInsets.symmetric(
-          horizontal: printable ? 0 : 5,
-          vertical: printable ? 1.8 : 2.5,
-        ),
-        decoration: printable
-            ? rule()
-            : pw.BoxDecoration(
-                color: emergency ? warm : tint,
-                borderRadius: pw.BorderRadius.circular(4),
-                border: pw.Border.all(
-                  width: .5,
-                  color: emergency ? PdfColors.orange200 : PdfColors.blue100,
-                ),
-              ),
-        child: pw.Row(
-          children: [
-            pw.Expanded(
-              child: text(
-                name.toUpperCase(),
-                bold: true,
-                size: 9,
-                color: emergency ? orange : blue,
-              ),
+  pw.Widget title(
+    String name, {
+    String suffix = '',
+    String detail = '',
+    bool emergency = false,
+  }) => pw.Container(
+    margin: const pw.EdgeInsets.only(top: 4, bottom: 2.5),
+    padding: pw.EdgeInsets.symmetric(
+      horizontal: printable ? 0 : 5,
+      vertical: printable ? 1.8 : 2.5,
+    ),
+    decoration: printable
+        ? rule()
+        : pw.BoxDecoration(
+            color: emergency ? warm : tint,
+            borderRadius: pw.BorderRadius.circular(4),
+            border: pw.Border.all(
+              width: .5,
+              color: emergency ? PdfColors.orange200 : PdfColors.blue100,
             ),
-            if (detail.isNotEmpty)
-              text(detail, size: 8, color: emergency ? orange : ink),
-          ],
+          ),
+    child: pw.Row(
+      children: [
+        pw.Expanded(
+          child: text(
+            '${name.toUpperCase()}$suffix',
+            bold: true,
+            size: 9,
+            color: emergency ? orange : blue,
+          ),
         ),
-      );
+        if (detail.isNotEmpty)
+          text(detail, size: 8, color: emergency ? orange : ink),
+      ],
+    ),
+  );
 
   pw.TableRow row(
     List<pw.Widget> cells,
@@ -566,11 +570,11 @@ class _SlateLayout {
   pw.Widget zone(double depth) =>
       text(l.decoZoneFrom(units.formatDepth(depth, decimals: 0)), bold: true);
 
-  String bailoutDetail(BailoutOutcome b) {
+  String bailoutPoint(BailoutOutcome b) {
     if (b.gasGap != null) return '';
     final start = bailoutScheduleMinutes(b).ascentStart;
     final depth = units.formatDepth(b.worstCase.depthMeters, decimals: 0);
-    return "$start' · $depth  |  ${planSlateBailoutLine(b, units, l)}";
+    return " @ $start' · $depth";
   }
 
   List<pw.Widget> summary(BailoutOutcome b) {
@@ -630,9 +634,12 @@ class _SlateLayout {
                 i == 0
                     ? l.tankRoleName(TankRole.bailout, false)
                     : l.bailoutSchedule,
+                suffix: i == 0 ? bailoutPoint(b) : '',
                 emergency: true,
-                detail: i == 0
-                    ? bailoutDetail(b)
+                detail: b.gasGap != null
+                    ? ''
+                    : i == 0
+                    ? planSlateBailoutLine(b, units, l)
                     : l.bailoutTts('${bailoutScheduleMinutes(b).tts}'),
               ),
               if (i == 0) ...summary(b),
