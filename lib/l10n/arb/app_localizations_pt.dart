@@ -71216,7 +71216,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get web_cors_explain_blockedOrUntrusted =>
-      'O navegador não conseguiu ler uma resposta deste endereço privado e não diz por quê. Se não confiar no certificado do servidor, abra o endereço do servidor em uma nova aba e aceite-o ou instale-o. Se o servidor recusar pedidos deste site, adicione a regra abaixo.';
+      'O navegador não conseguiu ler uma resposta deste endereço privado e não diz o motivo. Se não confiar no certificado do servidor, abra o endereço do servidor em uma nova aba e aceite-o ou instale-o. Se o servidor recusar pedidos deste site, adicione a regra abaixo.';
 
   @override
   String get web_cors_title_ok => 'A ligação funciona';
