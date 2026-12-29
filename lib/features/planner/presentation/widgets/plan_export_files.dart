@@ -205,6 +205,7 @@ PlanSlateLabels planSlateLabels(AppLocalizations l10n) => PlanSlateLabels(
   ),
 );
 
+// Keep both Graphic and Printable PDFs in sync with relevant planner UI changes.
 /// The open plan's slate PDF, rendered from the plan as it is now. Null when
 /// another plan took its place while the results landed.
 Future<PlanExportFile?> planSlateExport(
