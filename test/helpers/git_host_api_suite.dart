@@ -72,10 +72,17 @@ void runGitHostApiSuite<S extends FakeGitServer>(
       final server = newServer(await GitBareRepo.create());
       final session = gitApiTestSession(() async => newApi(server));
       await session.commit(change, messagePrefix: 'Sync');
-      expect(
-        await server.repo.git(['log', '--format=%an %ae', gitTestBranch]),
-        everyElementLine('Submersion 1234abcd $kGitCommitEmail'),
-      );
+      final who = newApi(server).exposesCommitter
+          ? '%an %ae'
+          : '%an %ae%n%cn %ce';
+      final names = await server.repo.git([
+        'log',
+        '--format=$who',
+        gitTestBranch,
+      ]);
+      expect(names.split('\n').toSet(), {
+        'Submersion 1234abcd $kGitCommitEmail',
+      });
     });
 
     test('a peer that commits first makes the commit stale', () async {
@@ -171,9 +178,3 @@ void runGitHostApiSuite<S extends FakeGitServer>(
     });
   }, skip: skip);
 }
-
-/// Matches text whose every line is [line].
-Matcher everyElementLine(String line) => predicate<String>(
-  (text) => text.split('\n').every((l) => l == line),
-  'has only the line "$line"',
-);

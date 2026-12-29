@@ -25,6 +25,9 @@ abstract class FakeGitServer {
   /// Replaces the reply to the next request that writes.
   http.Response? nextWriteReply;
 
+  /// Runs before each request that writes is answered.
+  void Function()? onWrite;
+
   late final http.Client client = MockClient(_answer);
 
   /// The `Authorization` value this host expects.
@@ -44,6 +47,7 @@ abstract class FakeGitServer {
           : reply({}, 401);
     }
     if (request.method != 'GET') {
+      onWrite?.call();
       final refusal = nextWriteReply;
       nextWriteReply = null;
       if (refusal != null) return refusal;

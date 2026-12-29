@@ -1,6 +1,7 @@
 import 'package:submersion/core/services/cloud_storage/git/api/git_api_http.dart';
 import 'package:submersion/core/services/cloud_storage/git/api/git_host_api.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_errors.dart';
+import 'package:submersion/core/services/cloud_storage/git/git_index_reconcile.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_object_id.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_remote.dart';
 
@@ -16,7 +17,7 @@ List<String> gitRepoSegments(GitRemote remote) {
   return segments;
 }
 
-/// The bytes a host names by [hex].
+/// The object a host names by [hex].
 GitObjectId gitHostId(Object? hex) {
   try {
     return GitObjectId.fromHex(gitJson<String>(hex));
@@ -27,6 +28,26 @@ GitObjectId gitHostId(Object? hex) {
       cause: e,
     );
   }
+}
+
+/// The files among the [entries] of a host's tree listing, whose blob ids are
+/// under [idKey].
+List<GitListedFile> gitTreeFiles(
+  List<Object?> entries, {
+  String idKey = 'sha',
+}) {
+  final files = <GitListedFile>[];
+  for (final entry in entries) {
+    final file = gitJson<Map<String, Object?>>(entry);
+    if (file['type'] != 'blob') continue;
+    files.add((
+      path: gitJson<String>(file['path']),
+      id: gitHostId(file[idKey]),
+      mode: int.parse(gitJson<String>(file['mode']), radix: 8),
+      size: file['size'] as int?,
+    ));
+  }
+  return files;
 }
 
 /// What the hosts' APIs have in common.

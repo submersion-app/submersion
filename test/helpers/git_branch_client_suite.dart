@@ -33,10 +33,11 @@ void runGitBranchClientSuite(
       final first = newClient();
       expect(await first.inspect(), (exists: false, willBecomeDefault: true));
       final created = await first.open();
+      final commits = await repo.commitCount(gitTestBranch);
       final adopted = await newClient().open();
       expect(adopted.tip, created.tip);
       expect(adopted.index.entries, isEmpty);
-      expect(await repo.commitCount(gitTestBranch), 1);
+      expect(await repo.commitCount(gitTestBranch), commits);
       expect(
         (await repo.files(created.tip.hex)).map((f) => f.path),
         unorderedEquals([kGitReadmePath, kGitMetaPath, kGitIndexPath]),

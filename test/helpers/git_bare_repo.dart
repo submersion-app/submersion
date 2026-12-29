@@ -123,6 +123,7 @@ final class GitBareRepo {
     String name = 'Test Diver',
     String email = 'diver@example.test',
     DateTime? when,
+    (String name, String email)? committer,
   }) => git(
     [
       'commit-tree',
@@ -134,8 +135,8 @@ final class GitBareRepo {
     env: {
       'GIT_AUTHOR_NAME': name,
       'GIT_AUTHOR_EMAIL': email,
-      'GIT_COMMITTER_NAME': name,
-      'GIT_COMMITTER_EMAIL': email,
+      'GIT_COMMITTER_NAME': committer?.$1 ?? name,
+      'GIT_COMMITTER_EMAIL': committer?.$2 ?? email,
       if (when != null) ...{
         'GIT_AUTHOR_DATE': '${when.millisecondsSinceEpoch ~/ 1000} +0000',
         'GIT_COMMITTER_DATE': '${when.millisecondsSinceEpoch ~/ 1000} +0000',

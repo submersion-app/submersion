@@ -106,16 +106,7 @@ final class GiteaApi extends GitHostApiBase {
         },
       )).object;
       final entries = gitJson<List<Object?>>(reply['tree']);
-      for (final entry in entries) {
-        final file = gitJson<Map<String, Object?>>(entry);
-        if (file['type'] != 'blob') continue;
-        files.add((
-          path: gitJson<String>(file['path']),
-          id: gitHostId(file['sha']),
-          mode: int.parse(gitJson<String>(file['mode']), radix: 8),
-          size: file['size'] as int?,
-        ));
-      }
+      files.addAll(gitTreeFiles(entries));
       if (reply['truncated'] != true) break;
       if (entries.isEmpty) {
         throw GitException(
