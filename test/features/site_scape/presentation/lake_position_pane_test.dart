@@ -127,7 +127,9 @@ void main() {
           // At sea the overlay lists the diver's sites nearby.
           sitesProvider.overrideWith((ref) async => const [_located]),
           siteLakeProvider.overrideWith((ref, id) async => null),
-          seaTerrainOfferedProvider.overrideWithValue(seaOffered),
+          // Left to the real switch where it is on (on by default, on a
+          // device that can draw).
+          if (!seaOffered) seaTerrainOfferedProvider.overrideWithValue(false),
           if (realSeaGround) ...[
             bathymetryGridProvider.overrideWith(
               (ref, cell) async =>
