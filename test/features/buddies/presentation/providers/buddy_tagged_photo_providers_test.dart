@@ -1,9 +1,11 @@
+import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' show Rect;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_tagged_photo_providers.dart';
@@ -256,5 +258,47 @@ void main() {
     );
 
     expect(photo?.bytes, jpeg);
+  });
+
+  test('a file that arrives while it is waited for is read', () async {
+    final folder = await Directory.systemTemp.createTemp('tagged_photo');
+    addTearDown(() => folder.delete(recursive: true));
+    final file = File(p.join(folder.path, 'sam.jpg'));
+    await file.writeAsBytes(jpeg);
+    resolver = _SlowResolver(FileData(file: file));
+    final c = await container();
+
+    final photo = await c.read(buddyTaggedPhotoReaderProvider)(
+      'alex',
+      _item('p1'),
+    );
+
+    expect(photo?.bytes, jpeg);
+  });
+
+  test('an uploaded photo gives null where no media store is set up', () async {
+    final c = await container();
+
+    expect(
+      await c.read(buddyTaggedPhotoReaderProvider)(
+        'alex',
+        _item(
+          'p1',
+        ).copyWith(contentHash: 'abc', remoteUploadedAt: DateTime(2026)),
+      ),
+      isNull,
+    );
+  });
+
+  test('a photo from a source this build cannot read gives null', () async {
+    final c = await container();
+
+    expect(
+      await c.read(buddyTaggedPhotoReaderProvider)(
+        'alex',
+        _item('p1').copyWith(sourceType: MediaSourceType.platformGallery),
+      ),
+      isNull,
+    );
   });
 }

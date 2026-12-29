@@ -6,11 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:submersion/features/buddies/presentation/providers/buddy_tagged_photo_providers.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_tagged_photo_sheet.dart';
+import 'package:submersion/features/media/data/repositories/media_color_adjustment_repository.dart';
 import 'package:submersion/features/media/data/services/media_source_resolver_registry.dart';
 import 'package:submersion/features/media/domain/color/color_adjustment.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
+import 'package:submersion/features/media/presentation/providers/color_correction_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -18,6 +20,19 @@ import 'package:submersion/core/providers/provider.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
 import '../../../media_store/support/fake_local_file_resolver.dart';
+
+/// Dive data for the automatic colour fix that cannot be read.
+class _BrokenColours implements MediaColorAdjustmentRepository {
+  @override
+  Future<MediaEnrichment?> enrichmentFor(String mediaId) async =>
+      throw StateError('no dive data');
+
+  @override
+  Stream<void> watchEnrichmentChanges() => const Stream.empty();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 MediaItem _photo(String id, {ColorAdjustment? adjustment}) => MediaItem(
   id: id,
@@ -68,6 +83,9 @@ void main() {
             }),
           ),
           mediaStoreRuntimeProvider.overrideWith((ref) async => null),
+          mediaColorAdjustmentRepositoryProvider.overrideWithValue(
+            _BrokenColours(),
+          ),
           buddyTaggedPhotosProvider(
             'b1',
           ).overrideWithValue(AsyncValue.data(items)),
@@ -280,6 +298,25 @@ void main() {
     int red(Uint8List bytes) => img.decodeJpg(bytes)!.getPixel(4, 4).r.toInt();
     expect(red(results.single!.bytes), greaterThan(red(blue)));
     expect(results.single!.startFrame, frame);
+  });
+
+  testWidgets('a photo whose colours cannot be worked out comes as it is', (
+    tester,
+  ) async {
+    await open(tester, [
+      _photo(
+        'p1',
+        adjustment: const ColorAdjustment(autoOverride: true),
+      ).copyWith(diveId: 'd1'),
+    ]);
+
+    await tester.tap(tile('p1'));
+    await tester.pump();
+    final original = photo(1);
+    reads['p1']!.complete(original);
+    await tester.pumpAndSettle();
+
+    expect(results, [original]);
   });
 
   testWidgets('hundreds of photos are built as they scroll in', (tester) async {
