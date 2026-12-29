@@ -1,3 +1,4 @@
+// pre-push: scans ios/fastlane/ macos/fastlane/
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -10,9 +11,10 @@ import 'package:path/path.dart' as p;
 /// iOS lane did that, and a Beta run on a slow runner ran out its 60 minute
 /// job limit during the final export with nothing left to compile.
 
-/// The body of the `build` lane in [fastfile], comment lines dropped.
-String buildLane(String fastfile) {
-  final lines = fastfile.split('\n');
+/// The body of the `build` lane in [fastfile], comment lines dropped. Read by
+/// line, so a Windows checkout with CRLF endings parses the same.
+String buildLane(File fastfile) {
+  final lines = fastfile.readAsLinesSync();
   final start = lines.indexOf('  lane :build do');
   expect(start, isNonNegative, reason: 'no `lane :build do` found');
   return lines
@@ -28,9 +30,7 @@ void main() {
     ('macos', 'build_mac_app('),
   ]) {
     test('the $platform build lane leaves compiling to the archive', () {
-      final lane = buildLane(
-        File(p.join(platform, 'fastlane', 'Fastfile')).readAsStringSync(),
-      );
+      final lane = buildLane(File(p.join(platform, 'fastlane', 'Fastfile')));
       final builds = lane
           .split('\n')
           .where((line) => line.contains('flutter build $platform'))
