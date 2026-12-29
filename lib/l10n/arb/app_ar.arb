@@ -21720,7 +21720,7 @@
   "diveLog_edit_siteWeatherReplace_keep": "الاحتفاظ",
   "diveLog_edit_siteWeatherReplace_replace": "استبدال",
   "diveSites_moveWeather_title": "تحديث الطقس؟",
-  "diveSites_moveWeather_body": "{count, plural, =1{غطسة واحدة في {site} لديها طقس تم جلبه للموقع القديم.} other{{count} غطسات في {site} لديها طقس تم جلبه للموقع القديم.}} هل تريد استبداله بالطقس في الموقع الجديد؟ يتم أيضًا استبدال ما غيّرته في هذا الطقس. يتم الاحتفاظ بدرجة حرارة الهواء والضغط السطحي.",
+  "diveSites_moveWeather_body": "{count, plural, =1{غطسة واحدة في {site} لديها طقس تم جلبه للموقع القديم.} two{غطستان في {site} لديهما طقس تم جلبه للموقع القديم.} few{{count} غطسات في {site} لديها طقس تم جلبه للموقع القديم.} many{{count} غطسة في {site} لديها طقس تم جلبه للموقع القديم.} other{{count} غطسة في {site} لديها طقس تم جلبه للموقع القديم.}} هل تريد استبداله بالطقس في الموقع الجديد؟ يتم أيضًا استبدال ما غيّرته في هذا الطقس. يتم الاحتفاظ بدرجة حرارة الهواء والضغط السطحي.",
   "settings_conflict_field_linked": "مرتبط",
   "settings_conflict_field_siteDiveTypeIds": "أنواع الغوص هنا",
   "siteWeather_title": "الطقس",

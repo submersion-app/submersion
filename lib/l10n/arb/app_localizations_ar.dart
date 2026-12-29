@@ -77426,7 +77426,10 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count غطسات في $site لديها طقس تم جلبه للموقع القديم.',
+      other: '$count غطسة في $site لديها طقس تم جلبه للموقع القديم.',
+      many: '$count غطسة في $site لديها طقس تم جلبه للموقع القديم.',
+      few: '$count غطسات في $site لديها طقس تم جلبه للموقع القديم.',
+      two: 'غطستان في $site لديهما طقس تم جلبه للموقع القديم.',
       one: 'غطسة واحدة في $site لديها طقس تم جلبه للموقع القديم.',
     );
     return '$_temp0 هل تريد استبداله بالطقس في الموقع الجديد؟ يتم أيضًا استبدال ما غيّرته في هذا الطقس. يتم الاحتفاظ بدرجة حرارة الهواء والضغط السطحي.';
