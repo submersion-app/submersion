@@ -12791,7 +12791,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get divePlanner_gasOptions_sacFactorHelp =>
-      'Multiplicador do dupla/equipe usado para calcular o gás compartilhado.';
+      'Multiplicador de dupla/equipe usado para calcular o gás compartilhado.';
 
   @override
   String get divePlanner_gasOptions_sacStressed => 'RMV sob estresse';

@@ -98,6 +98,46 @@ void main() {
     expect(notifier.state.plannerBuddyFactor, 2.5);
   });
 
+  testWidgets('editing the problem-solving, END, and reserve defaults writes '
+      'through the notifier', (tester) async {
+    final notifier = MockSettingsNotifier(const AppSettings());
+    await tester.pumpWidget(_app(notifier));
+    await tester.pumpAndSettle();
+
+    Future<void> edit(String label, String value) async {
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField), value);
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+    }
+
+    await edit('Problem solving time', '4');
+    await edit('Best mix END', '35');
+    await edit('Reserve', '60');
+
+    expect(notifier.state.plannerProblemSolvingMinutes, 4);
+    expect(notifier.state.plannerBestMixEndMeters, 35);
+    expect(notifier.state.plannerReservePressure, 60);
+  });
+
+  testWidgets('saving the hypercapnia bailout dialog writes its defaults', (
+    tester,
+  ) async {
+    final notifier = MockSettingsNotifier(const AppSettings());
+    await tester.pumpWidget(_app(notifier));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Hypercapnia bailout phase'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(notifier.state.plannerHypercapniaEnabled, isFalse);
+    expect(notifier.state.plannerHypercapniaFactor, 4.0);
+    expect(notifier.state.plannerHypercapniaMinutes, 5);
+  });
+
   testWidgets(
     'the "Per-O2-band deco limits" tile opens the dialog seeded with the '
     'current settings (issue #3580)',
