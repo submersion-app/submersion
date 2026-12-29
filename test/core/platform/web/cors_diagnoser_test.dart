@@ -182,6 +182,60 @@ void main() {
     });
   });
 
+  group('a Git server (issue #4163)', () {
+    CorsVerdict? verdict(String url, {Object? error}) {
+      final diagnosis = diagnoseGit(
+        error: error ?? opaque,
+        cloneUrl: Uri.parse(url),
+        origin: origin,
+      );
+      if (diagnosis != null) {
+        expect(diagnosis.kind, StoreKind.gitea);
+        expect(diagnosis.origin, origin);
+      }
+      return diagnosis?.verdict;
+    }
+
+    test('one that may be a Gitea needs the rule', () {
+      for (final host in ['git.example.org', 'gitea.example.org']) {
+        expect(verdict('https://$host/you/r'), CorsVerdict.blockedByCors);
+      }
+    });
+
+    test('at a private address it is the rule or the certificate', () {
+      expect(
+        verdict('https://git.home.lan/you/r'),
+        CorsVerdict.blockedOrUntrusted,
+      );
+      expect(
+        verdict('https://gitlab.home.lan/you/r'),
+        CorsVerdict.tlsOrUnreachable,
+      );
+    });
+
+    test('a host that allows every site needs nothing', () {
+      for (final host in [
+        'github.com',
+        'gitlab.com',
+        'codeberg.org',
+        'gitea.com',
+        'gitlab.example.org',
+      ]) {
+        expect(verdict('https://$host/you/r'), isNull, reason: host);
+      }
+    });
+
+    test('a failure the server explained is not one of these', () {
+      expect(
+        verdict(
+          'https://git.example.org/you/r',
+          error: const CloudStorageException('no'),
+        ),
+        isNull,
+      );
+    });
+  });
+
   test('WebKit names the same opaque failure differently', () {
     expect(
       isOpaqueBrowserFailure(http.ClientException('TypeError: Load failed')),

@@ -84,6 +84,14 @@ void main() {
     final git = tileTitled(tester, en.settings_cloudSync_provider_git_title);
     expect(git.enabled, isTrue);
     expect(git.onTap, isNotNull);
+    expect(
+      find.text(en.settings_cloudSync_provider_git_subtitle_browser),
+      findsOneWidget,
+    );
+    expect(
+      find.text(en.settings_cloudSync_provider_git_subtitle),
+      findsNothing,
+    );
     // Shown once each: no second tile for the unavailable one.
     expect(find.text(en.settings_cloudSync_provider_icloud), findsOneWidget);
     expect(find.text(en.settings_cloudSync_provider_git_title), findsOneWidget);

@@ -28830,6 +28830,18 @@ class AppLocalizationsHu extends AppLocalizations {
       'Bármely Git-kiszolgáló';
 
   @override
+  String get settings_cloudSync_provider_git_removalPending =>
+      'A törölt adatok még megvannak a tároló előzményeiben. Az eltávolításukhoz szinkronizáljon egy telepített Submersion alkalmazásból.';
+
+  @override
+  String get settings_cloudSync_provider_git_removalPending_gitlab =>
+      'Előbb engedélyezze a force push műveletet ezen az ágon a GitLab beállításaiban.';
+
+  @override
+  String get settings_cloudSync_provider_git_subtitle_browser =>
+      'GitHub, GitLab, Gitea vagy Forgejo';
+
+  @override
   String settings_cloudSync_provider_git_lastReset(String date) {
     return 'Előzmények utolsó visszaállítása: $date';
   }
@@ -34437,6 +34449,22 @@ class AppLocalizationsHu extends AppLocalizations {
       'Ez a token nem küldhet változásokat a tárolóba. Adjon neki írási hozzáférést a tároló tartalmához.';
 
   @override
+  String get settings_gitConfig_error_committerExposed =>
+      'Ez a GitLab-tároló nyilvános, és a GitLab minden böngészőben végzett módosítással közzétenné az e-mail-címét. Tegye priváttá a tárolót, vagy használja a telepített alkalmazást.';
+
+  @override
+  String get settings_gitConfig_error_hostNotInBrowser =>
+      'Ez a kiszolgáló böngészőben nem érhető el. A GitHub, a GitLab, a Gitea és a Forgejo igen. Bármely más kiszolgálóhoz használja a telepített alkalmazást.';
+
+  @override
+  String get settings_gitConfig_error_needsEmptyRepository =>
+      'Hozzon létre egy üres tárolót a Submersion számára, vagy előbb csatlakoztassa ezt a telepített alkalmazásból.';
+
+  @override
+  String get settings_gitConfig_error_needsFirstCommit =>
+      'A GitHub böngészőből nem tud ágat hozzáadni egy üres tárolóhoz. Adjon hozzá egy README fájlt a tárolóhoz a GitHubon, majd próbálja újra.';
+
+  @override
   String settings_gitConfig_error_indexUnreadable(String branch) {
     return 'A(z) $branch ág fájlindexe a Submersion egy újabb verziójából származik. A szinkronizálás leállt, hogy ne vesszenek el fájlok; frissítse a Submersiont, vagy válasszon új ágat.';
   }
@@ -34544,8 +34572,16 @@ class AppLocalizationsHu extends AppLocalizations {
       'GitLab: hozzon létre személyes vagy projekt hozzáférési tokent write_repository hatókörrel. A GitLab-tokenek egy éven belül lejárnak.';
 
   @override
+  String get settings_gitConfig_host_gitlab_browser =>
+      'GitLab: hozzon létre személyes vagy projekt hozzáférési tokent api hatókörrel. A GitLab-tokenek egy éven belül lejárnak.';
+
+  @override
   String get settings_gitConfig_host_other =>
       'Használjon olyan hozzáférési tokent vagy jelszót, amely küldhet változásokat ebbe a tárolóba.';
+
+  @override
+  String get settings_gitConfig_host_other_browser =>
+      'Böngészőben ennek a kiszolgálónak GitLabot, Giteát vagy Forgejót kell futtatnia. Hozzon létre hozzáférési tokent: GitLabon api, Giteán és Forgejón write:repository hatókörrel.';
 
   @override
   String get settings_gitConfig_host_tokenHelp => 'Token létrehozása';
@@ -70792,6 +70828,14 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get web_cors_explain_tlsOrUnreachable =>
       'Egy privát HTTPS-cím válasz nélkül hibázott. A böngésző dönti el, nem az alkalmazás, mely tanúsítványokban bízik: nyisd meg a kiszolgáló címét új lapon, és fogadd el vagy telepítsd a tanúsítványát, vagy győződj meg róla, hogy a kiszolgáló innen elérhető.';
+
+  @override
+  String get web_cors_title_blockedOrUntrusted =>
+      'A böngésző még nem tudja használni ezt a kiszolgálót';
+
+  @override
+  String get web_cors_explain_blockedOrUntrusted =>
+      'A böngésző nem tudott választ olvasni erről a privát címről, és nem közli az okát. Ha nem bízik a kiszolgáló tanúsítványában, nyisd meg a kiszolgáló címét új lapon, és fogadd el vagy telepítsd. Ha a kiszolgáló elutasítja az erről az oldalról érkező kéréseket, add hozzá az alábbi szabályt.';
 
   @override
   String get web_cors_title_ok => 'A kapcsolat működik';

@@ -28533,6 +28533,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_cloudSync_provider_git_subtitle => 'Any Git host';
 
   @override
+  String get settings_cloudSync_provider_git_removalPending =>
+      'Deleted data is still in this repository\'s history. To remove it, sync from an installed Submersion app.';
+
+  @override
+  String get settings_cloudSync_provider_git_removalPending_gitlab =>
+      'First allow force push on this branch in GitLab\'s settings.';
+
+  @override
+  String get settings_cloudSync_provider_git_subtitle_browser =>
+      'GitHub, GitLab, Gitea or Forgejo';
+
+  @override
   String settings_cloudSync_provider_git_lastReset(String date) {
     return 'History last reset $date';
   }
@@ -34060,6 +34072,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'This token cannot push to the repository. Give it write access to the repository\'s contents.';
 
   @override
+  String get settings_gitConfig_error_committerExposed =>
+      'This GitLab repository is public, and GitLab would publish your email address with every change made in a browser. Make the repository private, or use the installed app.';
+
+  @override
+  String get settings_gitConfig_error_hostNotInBrowser =>
+      'This host is not available in a browser. GitHub, GitLab, Gitea and Forgejo are. For any other host, use the installed app.';
+
+  @override
+  String get settings_gitConfig_error_needsEmptyRepository =>
+      'Create an empty repository for Submersion, or connect this one from the installed app first.';
+
+  @override
+  String get settings_gitConfig_error_needsFirstCommit =>
+      'GitHub cannot add a branch to an empty repository from a browser. Add a README to the repository on GitHub, then try again.';
+
+  @override
   String settings_gitConfig_error_indexUnreadable(String branch) {
     return 'The file index on the branch $branch is from a newer Submersion version. Syncing stopped so no files are lost; update Submersion, or choose a new branch.';
   }
@@ -34168,8 +34196,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'GitLab: create a personal or project access token with the write_repository scope. GitLab tokens expire within a year.';
 
   @override
+  String get settings_gitConfig_host_gitlab_browser =>
+      'GitLab: create a personal or project access token with the api scope. GitLab tokens expire within a year.';
+
+  @override
   String get settings_gitConfig_host_other =>
       'Use an access token or password that can push to this repository.';
+
+  @override
+  String get settings_gitConfig_host_other_browser =>
+      'In a browser, this server must run GitLab, Gitea or Forgejo. Create an access token with the api scope on GitLab, or write:repository on Gitea and Forgejo.';
 
   @override
   String get settings_gitConfig_host_tokenHelp => 'How to create a token';
@@ -70117,6 +70153,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get web_cors_explain_tlsOrUnreachable =>
       'A private address over HTTPS failed before any answer. The browser, not the app, decides which certificates to trust: open the server\'s address in a new tab and accept or install its certificate, or make sure the server is reachable from here.';
+
+  @override
+  String get web_cors_title_blockedOrUntrusted =>
+      'The browser cannot use this server yet';
+
+  @override
+  String get web_cors_explain_blockedOrUntrusted =>
+      'The browser could not read an answer from this private address, and does not say why. If it does not trust the server\'s certificate, open the server\'s address in a new tab and accept or install it. If the server refuses requests from this site, add the rule below.';
 
   @override
   String get web_cors_title_ok => 'The connection works';

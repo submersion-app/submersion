@@ -18194,6 +18194,9 @@
   "settings_cloudSync_provider_webdav_title": "WebDAV",
   "settings_cloudSync_provider_git_title": "Git",
   "settings_cloudSync_provider_git_subtitle": "Any Git host",
+  "settings_cloudSync_provider_git_removalPending": "Deleted data is still in this repository's history. To remove it, sync from an installed Submersion app.",
+  "settings_cloudSync_provider_git_removalPending_gitlab": "First allow force push on this branch in GitLab's settings.",
+  "settings_cloudSync_provider_git_subtitle_browser": "GitHub, GitLab, Gitea or Forgejo",
   "settings_cloudSync_provider_git_lastReset": "History last reset {date}",
   "@settings_cloudSync_provider_git_lastReset": {
     "placeholders": {
@@ -20288,6 +20291,10 @@
     }
   },
   "settings_gitConfig_error_forbidden": "This token cannot push to the repository. Give it write access to the repository's contents.",
+  "settings_gitConfig_error_committerExposed": "This GitLab repository is public, and GitLab would publish your email address with every change made in a browser. Make the repository private, or use the installed app.",
+  "settings_gitConfig_error_hostNotInBrowser": "This host is not available in a browser. GitHub, GitLab, Gitea and Forgejo are. For any other host, use the installed app.",
+  "settings_gitConfig_error_needsEmptyRepository": "Create an empty repository for Submersion, or connect this one from the installed app first.",
+  "settings_gitConfig_error_needsFirstCommit": "GitHub cannot add a branch to an empty repository from a browser. Add a README to the repository on GitHub, then try again.",
   "settings_gitConfig_error_indexUnreadable": "The file index on the branch {branch} is from a newer Submersion version. Syncing stopped so no files are lost; update Submersion, or choose a new branch.",
   "@settings_gitConfig_error_indexUnreadable": {
     "placeholders": {
@@ -20343,7 +20350,9 @@
   "settings_gitConfig_host_gitea": "Gitea or Forgejo: create an access token with the write:repository scope.",
   "settings_gitConfig_host_github": "GitHub: create a fine-grained token for this one repository, with Contents: read and write.",
   "settings_gitConfig_host_gitlab": "GitLab: create a personal or project access token with the write_repository scope. GitLab tokens expire within a year.",
+  "settings_gitConfig_host_gitlab_browser": "GitLab: create a personal or project access token with the api scope. GitLab tokens expire within a year.",
   "settings_gitConfig_host_other": "Use an access token or password that can push to this repository.",
+  "settings_gitConfig_host_other_browser": "In a browser, this server must run GitLab, Gitea or Forgejo. Create an access token with the api scope on GitLab, or write:repository on Gitea and Forgejo.",
   "settings_gitConfig_host_tokenHelp": "How to create a token",
   "settings_gitConfig_keepEncryption_body": "Sync goes to a public Git repository. Make the repository private on the host before turning encryption off.",
   "settings_gitConfig_keepEncryption_title": "Encryption must stay on",
@@ -42139,6 +42148,10 @@
   "@web_cors_title_tlsOrUnreachable": {"description": "Web app (issue #4121)"},
   "web_cors_explain_tlsOrUnreachable": "A private address over HTTPS failed before any answer. The browser, not the app, decides which certificates to trust: open the server's address in a new tab and accept or install its certificate, or make sure the server is reachable from here.",
   "@web_cors_explain_tlsOrUnreachable": {"description": "Web app (issue #4121)"},
+  "web_cors_title_blockedOrUntrusted": "The browser cannot use this server yet",
+  "@web_cors_title_blockedOrUntrusted": {"description": "Web app (issue #4163)"},
+  "web_cors_explain_blockedOrUntrusted": "The browser could not read an answer from this private address, and does not say why. If it does not trust the server's certificate, open the server's address in a new tab and accept or install it. If the server refuses requests from this site, add the rule below.",
+  "@web_cors_explain_blockedOrUntrusted": {"description": "Web app (issue #4163)"},
   "web_cors_title_ok": "The connection works",
   "@web_cors_title_ok": {"description": "Web app (issue #4121)"},
   "web_cors_explain_ok": "The store accepted the test from this browser.",

@@ -28785,6 +28785,18 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settings_cloudSync_provider_git_subtitle => 'Elke Git-host';
 
   @override
+  String get settings_cloudSync_provider_git_removalPending =>
+      'Verwijderde gegevens staan nog in de geschiedenis van deze repository. Synchroniseer vanuit een geïnstalleerde Submersion-app om ze te verwijderen.';
+
+  @override
+  String get settings_cloudSync_provider_git_removalPending_gitlab =>
+      'Sta eerst force push toe op deze branch in de instellingen van GitLab.';
+
+  @override
+  String get settings_cloudSync_provider_git_subtitle_browser =>
+      'GitHub, GitLab, Gitea of Forgejo';
+
+  @override
   String settings_cloudSync_provider_git_lastReset(String date) {
     return 'Geschiedenis laatst gereset: $date';
   }
@@ -34399,6 +34411,22 @@ class AppLocalizationsNl extends AppLocalizations {
       'Dit token mag niet naar de repository pushen. Geef het schrijftoegang tot de inhoud van de repository.';
 
   @override
+  String get settings_gitConfig_error_committerExposed =>
+      'Deze GitLab-repository is openbaar, en GitLab zou je e-mailadres publiceren bij elke wijziging vanuit een browser. Maak de repository privé, of gebruik de geïnstalleerde app.';
+
+  @override
+  String get settings_gitConfig_error_hostNotInBrowser =>
+      'Deze host is niet beschikbaar in een browser. GitHub, GitLab, Gitea en Forgejo wel. Gebruik voor elke andere host de geïnstalleerde app.';
+
+  @override
+  String get settings_gitConfig_error_needsEmptyRepository =>
+      'Maak een lege repository aan voor Submersion, of verbind deze eerst vanuit de geïnstalleerde app.';
+
+  @override
+  String get settings_gitConfig_error_needsFirstCommit =>
+      'GitHub kan vanuit een browser geen branch toevoegen aan een lege repository. Voeg op GitHub een README toe aan de repository en probeer het opnieuw.';
+
+  @override
   String settings_gitConfig_error_indexUnreadable(String branch) {
     return 'De bestandsindex op de branch $branch komt van een nieuwere Submersion-versie. De synchronisatie is gestopt zodat er geen bestanden verloren gaan; werk Submersion bij of kies een nieuwe branch.';
   }
@@ -34508,8 +34536,16 @@ class AppLocalizationsNl extends AppLocalizations {
       'GitLab: maak een persoonlijk of projecttoegangstoken aan met het bereik write_repository. GitLab-tokens verlopen binnen een jaar.';
 
   @override
+  String get settings_gitConfig_host_gitlab_browser =>
+      'GitLab: maak een persoonlijk of projecttoegangstoken aan met het bereik api. GitLab-tokens verlopen binnen een jaar.';
+
+  @override
   String get settings_gitConfig_host_other =>
       'Gebruik een toegangstoken of wachtwoord dat naar deze repository mag pushen.';
+
+  @override
+  String get settings_gitConfig_host_other_browser =>
+      'In een browser moet op deze server GitLab, Gitea of Forgejo draaien. Maak een toegangstoken aan met het bereik api op GitLab, of write:repository op Gitea en Forgejo.';
 
   @override
   String get settings_gitConfig_host_tokenHelp => 'Zo maakt u een token aan';
@@ -70770,6 +70806,14 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get web_cors_explain_tlsOrUnreachable =>
       'Een privéadres via HTTPS mislukte zonder antwoord. De browser, niet de app, bepaalt welke certificaten hij vertrouwt: open het serveradres in een nieuw tabblad en accepteer of installeer het certificaat, of zorg dat de server van hieruit bereikbaar is.';
+
+  @override
+  String get web_cors_title_blockedOrUntrusted =>
+      'De browser kan deze server nog niet gebruiken';
+
+  @override
+  String get web_cors_explain_blockedOrUntrusted =>
+      'De browser kon geen antwoord van dit privéadres lezen en zegt niet waarom. Vertrouwt hij het certificaat van de server niet, open dan het serveradres in een nieuw tabblad en accepteer of installeer het. Weigert de server verzoeken van deze site, voeg dan de regel hieronder toe.';
 
   @override
   String get web_cors_title_ok => 'De verbinding werkt';

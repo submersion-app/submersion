@@ -28321,6 +28321,18 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_cloudSync_provider_git_subtitle => 'כל שרת Git';
 
   @override
+  String get settings_cloudSync_provider_git_removalPending =>
+      'נתונים שנמחקו עדיין נמצאים בהיסטוריה של המאגר הזה. כדי להסיר אותם, סנכרנו מאפליקציית Submersion מותקנת.';
+
+  @override
+  String get settings_cloudSync_provider_git_removalPending_gitlab =>
+      'תחילה אפשרו force push לענף הזה בהגדרות של GitLab.';
+
+  @override
+  String get settings_cloudSync_provider_git_subtitle_browser =>
+      'GitHub, GitLab, Gitea או Forgejo';
+
+  @override
   String settings_cloudSync_provider_git_lastReset(String date) {
     return 'ההיסטוריה אופסה לאחרונה: $date';
   }
@@ -33772,6 +33784,22 @@ class AppLocalizationsHe extends AppLocalizations {
       'האסימון הזה לא יכול לבצע push למאגר. תנו לו הרשאת כתיבה לתוכן המאגר.';
 
   @override
+  String get settings_gitConfig_error_committerExposed =>
+      'מאגר GitLab הזה ציבורי, ו-GitLab יפרסם את כתובת הדוא״ל שלכם עם כל שינוי שנעשה בדפדפן. הפכו את המאגר לפרטי, או השתמשו באפליקציה המותקנת.';
+
+  @override
+  String get settings_gitConfig_error_hostNotInBrowser =>
+      'השרת הזה אינו זמין בדפדפן. GitHub, GitLab, Gitea ו-Forgejo זמינים. לכל שרת אחר, השתמשו באפליקציה המותקנת.';
+
+  @override
+  String get settings_gitConfig_error_needsEmptyRepository =>
+      'צרו מאגר ריק עבור Submersion, או חברו את המאגר הזה תחילה מהאפליקציה המותקנת.';
+
+  @override
+  String get settings_gitConfig_error_needsFirstCommit =>
+      'GitHub לא יכול להוסיף ענף למאגר ריק מתוך דפדפן. הוסיפו קובץ README למאגר ב-GitHub ונסו שוב.';
+
+  @override
   String settings_gitConfig_error_indexUnreadable(String branch) {
     return 'אינדקס הקבצים בענף $branch שייך לגרסה חדשה יותר של Submersion. הסנכרון נעצר כדי שלא יאבדו קבצים; עדכנו את Submersion או בחרו ענף חדש.';
   }
@@ -33877,8 +33905,16 @@ class AppLocalizationsHe extends AppLocalizations {
       'GitLab: צרו אסימון גישה אישי או של פרויקט עם ההרשאה write_repository. תוקפם של אסימוני GitLab פג תוך שנה.';
 
   @override
+  String get settings_gitConfig_host_gitlab_browser =>
+      'GitLab: צרו אסימון גישה אישי או של פרויקט עם ההרשאה api. תוקפם של אסימוני GitLab פג תוך שנה.';
+
+  @override
   String get settings_gitConfig_host_other =>
       'השתמשו באסימון גישה או בסיסמה שיכולים לבצע push למאגר הזה.';
+
+  @override
+  String get settings_gitConfig_host_other_browser =>
+      'בדפדפן, השרת הזה חייב להריץ GitLab, Gitea או Forgejo. צרו אסימון גישה עם ההרשאה api ב-GitLab, או write:repository ב-Gitea וב-Forgejo.';
 
   @override
   String get settings_gitConfig_host_tokenHelp => 'איך יוצרים אסימון';
@@ -69736,6 +69772,14 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get web_cors_explain_tlsOrUnreachable =>
       'כתובת פרטית ב-HTTPS נכשלה ללא תשובה. הדפדפן, לא האפליקציה, מחליט באילו אישורים לבטוח: פתח את כתובת השרת בכרטיסייה חדשה וקבל או התקן את האישור שלו, או ודא שהשרת נגיש מכאן.';
+
+  @override
+  String get web_cors_title_blockedOrUntrusted =>
+      'הדפדפן עדיין לא יכול להשתמש בשרת הזה';
+
+  @override
+  String get web_cors_explain_blockedOrUntrusted =>
+      'הדפדפן לא הצליח לקרוא תשובה מהכתובת הפרטית הזו, ואינו אומר מדוע. אם הוא לא בוטח באישור של השרת, פתחו את כתובת השרת בכרטיסייה חדשה וקבלו או התקינו אותו. אם השרת מסרב לבקשות מהאתר הזה, הוסיפו את הכלל שלמטה.';
 
   @override
   String get web_cors_title_ok => 'החיבור עובד';

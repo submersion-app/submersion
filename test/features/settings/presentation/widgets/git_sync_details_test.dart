@@ -23,11 +23,11 @@ void main() {
     addTearDown(records.dispose);
   });
 
-  Future<void> pump(WidgetTester tester) async {
+  Future<void> pump(WidgetTester tester, {GitConfig? config}) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          gitConfigProvider.overrideWith((ref) async => _config),
+          gitConfigProvider.overrideWith((ref) async => config ?? _config),
           gitResetRecordsProvider.overrideWithValue(records),
         ],
         child: const MaterialApp(
@@ -51,6 +51,34 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('would not reset the history'), findsOneWidget);
+  });
+
+  testWidgets('deleted data waiting for an installed app is said, with what '
+      'GitLab needs first only there', (tester) async {
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    final waiting = find.text(
+      l10n.settings_cloudSync_provider_git_removalPending,
+    );
+    final gitlab = find.text(
+      l10n.settings_cloudSync_provider_git_removalPending_gitlab,
+    );
+    await pump(tester);
+    expect(waiting, findsNothing);
+    records.notePending(gitNaturalKey(_config), pending: true);
+    await tester.pumpAndSettle();
+    expect(waiting, findsOneWidget);
+    expect(gitlab, findsNothing);
+
+    final onGitLab = GitConfig(
+      repoUrl: 'https://gitlab.com/you/dive-log',
+      username: 'you',
+      token: 't',
+    );
+    records.notePending(gitNaturalKey(onGitLab), pending: true);
+    await tester.pumpWidget(const SizedBox());
+    await pump(tester, config: onGitLab);
+    expect(waiting, findsOneWidget);
+    expect(gitlab, findsOneWidget);
   });
 
   testWidgets('a reset shows while the page stays open', (tester) async {

@@ -37,11 +37,14 @@ String gitErrorText(
       l10n.settings_gitConfig_error_publicRepoUnencrypted,
     GitErrorCode.indexUnreadable =>
       l10n.settings_gitConfig_error_indexUnreadable(branch),
-    // Only a browser meets these; their text is localized with its form.
-    GitErrorCode.hostNotInBrowser ||
-    GitErrorCode.needsEmptyRepository ||
-    GitErrorCode.needsFirstCommit ||
-    GitErrorCode.committerExposed => e.message,
+    GitErrorCode.hostNotInBrowser =>
+      l10n.settings_gitConfig_error_hostNotInBrowser,
+    GitErrorCode.needsEmptyRepository =>
+      l10n.settings_gitConfig_error_needsEmptyRepository,
+    GitErrorCode.needsFirstCommit =>
+      l10n.settings_gitConfig_error_needsFirstCommit,
+    GitErrorCode.committerExposed =>
+      l10n.settings_gitConfig_error_committerExposed,
     GitErrorCode.server => l10n.settings_gitConfig_error_server,
     GitErrorCode.unexpected => l10n.settings_gitConfig_error_unexpected,
   };

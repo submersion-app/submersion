@@ -28945,6 +28945,18 @@ class AppLocalizationsPt extends AppLocalizations {
       'Qualquer servidor Git';
 
   @override
+  String get settings_cloudSync_provider_git_removalPending =>
+      'Dados excluídos ainda estão no histórico deste repositório. Para removê-los, sincronize a partir de um app Submersion instalado.';
+
+  @override
+  String get settings_cloudSync_provider_git_removalPending_gitlab =>
+      'Primeiro, permita force push neste branch nas configurações do GitLab.';
+
+  @override
+  String get settings_cloudSync_provider_git_subtitle_browser =>
+      'GitHub, GitLab, Gitea ou Forgejo';
+
+  @override
   String settings_cloudSync_provider_git_lastReset(String date) {
     return 'Histórico redefinido pela última vez: $date';
   }
@@ -34598,6 +34610,22 @@ class AppLocalizationsPt extends AppLocalizations {
       'Este token não pode fazer push no repositório. Dê a ele acesso de escrita ao conteúdo do repositório.';
 
   @override
+  String get settings_gitConfig_error_committerExposed =>
+      'Este repositório do GitLab é público, e o GitLab publicaria seu endereço de e-mail a cada alteração feita em um navegador. Torne o repositório privado ou use o app instalado.';
+
+  @override
+  String get settings_gitConfig_error_hostNotInBrowser =>
+      'Este servidor não está disponível em um navegador. GitHub, GitLab, Gitea e Forgejo estão. Para qualquer outro, use o app instalado.';
+
+  @override
+  String get settings_gitConfig_error_needsEmptyRepository =>
+      'Crie um repositório vazio para o Submersion, ou conecte este primeiro pelo app instalado.';
+
+  @override
+  String get settings_gitConfig_error_needsFirstCommit =>
+      'O GitHub não consegue adicionar um branch a um repositório vazio a partir de um navegador. Adicione um README ao repositório no GitHub e tente novamente.';
+
+  @override
   String settings_gitConfig_error_indexUnreadable(String branch) {
     return 'O índice de arquivos do branch $branch é de uma versão mais nova do Submersion. A sincronização parou para não perder arquivos; atualize o Submersion ou escolha um novo branch.';
   }
@@ -34707,8 +34735,16 @@ class AppLocalizationsPt extends AppLocalizations {
       'GitLab: crie um token de acesso pessoal ou de projeto com o escopo write_repository. Os tokens do GitLab expiram em até um ano.';
 
   @override
+  String get settings_gitConfig_host_gitlab_browser =>
+      'GitLab: crie um token de acesso pessoal ou de projeto com o escopo api. Os tokens do GitLab expiram em até um ano.';
+
+  @override
   String get settings_gitConfig_host_other =>
       'Use um token de acesso ou uma senha que possa fazer push neste repositório.';
+
+  @override
+  String get settings_gitConfig_host_other_browser =>
+      'Em um navegador, este servidor precisa usar GitLab, Gitea ou Forgejo. Crie um token de acesso com o escopo api no GitLab, ou write:repository no Gitea e no Forgejo.';
 
   @override
   String get settings_gitConfig_host_tokenHelp => 'Como criar um token';
@@ -71173,6 +71209,14 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get web_cors_explain_tlsOrUnreachable =>
       'Um endereço privado por HTTPS falhou sem resposta. É o navegador, não a app, que decide em que certificados confiar: abra o endereço do servidor num novo separador e aceite ou instale o certificado, ou garanta que o servidor é alcançável daqui.';
+
+  @override
+  String get web_cors_title_blockedOrUntrusted =>
+      'O navegador ainda não pode usar este servidor';
+
+  @override
+  String get web_cors_explain_blockedOrUntrusted =>
+      'O navegador não conseguiu ler uma resposta deste endereço privado e não diz por quê. Se não confiar no certificado do servidor, abra o endereço do servidor em uma nova aba e aceite-o ou instale-o. Se o servidor recusar pedidos deste site, adicione a regra abaixo.';
 
   @override
   String get web_cors_title_ok => 'A ligação funciona';

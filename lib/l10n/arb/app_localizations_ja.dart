@@ -27800,6 +27800,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_cloudSync_provider_git_subtitle => '任意のGitホスト';
 
   @override
+  String get settings_cloudSync_provider_git_removalPending =>
+      '削除したデータがこのリポジトリの履歴にまだ残っています。取り除くには、インストール版のSubmersionアプリから同期してください。';
+
+  @override
+  String get settings_cloudSync_provider_git_removalPending_gitlab =>
+      '先にGitLabの設定で、このブランチへの強制プッシュを許可してください。';
+
+  @override
+  String get settings_cloudSync_provider_git_subtitle_browser =>
+      'GitHub、GitLab、Gitea、Forgejo';
+
+  @override
   String settings_cloudSync_provider_git_lastReset(String date) {
     return '履歴の最終リセット：$date';
   }
@@ -33057,6 +33069,22 @@ class AppLocalizationsJa extends AppLocalizations {
       'このトークンではリポジトリにプッシュできません。リポジトリのコンテンツへの書き込み権限を付与してください。';
 
   @override
+  String get settings_gitConfig_error_committerExposed =>
+      'このGitLabリポジトリは公開されており、ブラウザで変更するたびにGitLabがあなたのメールアドレスを公開してしまいます。リポジトリを非公開にするか、インストール版のアプリを使用してください。';
+
+  @override
+  String get settings_gitConfig_error_hostNotInBrowser =>
+      'このホストはブラウザでは利用できません。利用できるのはGitHub、GitLab、Gitea、Forgejoです。その他のホストにはインストール版のアプリを使用してください。';
+
+  @override
+  String get settings_gitConfig_error_needsEmptyRepository =>
+      'Submersion用に空のリポジトリを作成するか、先にインストール版のアプリからこのリポジトリに接続してください。';
+
+  @override
+  String get settings_gitConfig_error_needsFirstCommit =>
+      'GitHubでは、ブラウザから空のリポジトリにブランチを追加できません。GitHubでリポジトリにREADMEを追加してから、もう一度お試しください。';
+
+  @override
   String settings_gitConfig_error_indexUnreadable(String branch) {
     return 'ブランチ$branchのファイルインデックスは新しいバージョンのSubmersionで作成されています。ファイルが失われないよう同期を停止しました。Submersionをアップデートするか、新しいブランチを選んでください。';
   }
@@ -33159,8 +33187,16 @@ class AppLocalizationsJa extends AppLocalizations {
       'GitLab: write_repositoryスコープを持つ個人またはプロジェクトのアクセストークンを作成してください。GitLabのトークンは1年以内に失効します。';
 
   @override
+  String get settings_gitConfig_host_gitlab_browser =>
+      'GitLab: apiスコープを持つ個人またはプロジェクトのアクセストークンを作成してください。GitLabのトークンは1年以内に失効します。';
+
+  @override
   String get settings_gitConfig_host_other =>
       'このリポジトリにプッシュできるアクセストークンまたはパスワードを使用してください。';
+
+  @override
+  String get settings_gitConfig_host_other_browser =>
+      'ブラウザで使うには、このサーバーでGitLab、Gitea、Forgejoのいずれかが動作している必要があります。GitLabではapi、GiteaとForgejoではwrite:repositoryスコープを持つアクセストークンを作成してください。';
 
   @override
   String get settings_gitConfig_host_tokenHelp => 'トークンの作成方法';
@@ -68228,6 +68264,13 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get web_cors_explain_tlsOrUnreachable =>
       'HTTPSによるプライベートアドレスへの接続が、応答の前に失敗しました。どの証明書を信頼するかはアプリではなくブラウザが決めます。新しいタブでサーバーのアドレスを開いて証明書を承認またはインストールするか、ここからサーバーに接続できることを確認してください。';
+
+  @override
+  String get web_cors_title_blockedOrUntrusted => 'ブラウザはまだこのサーバーを使用できません';
+
+  @override
+  String get web_cors_explain_blockedOrUntrusted =>
+      'ブラウザはこのプライベートアドレスからの応答を読み取れず、理由も示しません。サーバーの証明書が信頼されていない場合は、新しいタブでサーバーのアドレスを開いて証明書を承認またはインストールしてください。サーバーがこのサイトからのリクエストを拒否している場合は、下のルールを追加してください。';
 
   @override
   String get web_cors_title_ok => '接続は正常です';
