@@ -89,6 +89,67 @@ void main() {
     );
   });
 
+  group('a photo prepared ahead (issue #6264)', () {
+    late List<MethodCall> calls;
+    setUp(() {
+      calls = [];
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        calls.add(call);
+        return call.method == 'analyze'
+            ? {'imageWidth': 40, 'imageHeight': 30, 'detections': <Object?>[]}
+            : null;
+      });
+    });
+
+    test('is asked for by the ticket it was started with', () async {
+      final e = engine();
+      final ticket = e.prepareAhead(path: '/a.jpg');
+      final analysis = await e.analyzeAhead(ticket, path: '/a.jpg');
+      expect(analysis.imageWidth, 40);
+      expect(calls.map((c) => c.method), ['prepareAhead', 'analyze']);
+      for (final call in calls) {
+        expect(call.arguments, {'path': '/a.jpg', 'ticket': ticket});
+      }
+    });
+
+    test('sends the bytes of one with no file', () async {
+      final e = engine();
+      final bytes = Uint8List.fromList([1, 2, 3]);
+      final ticket = e.prepareAhead(bytes: bytes);
+      await e.analyzeAhead(ticket, bytes: bytes);
+      for (final call in calls) {
+        expect(call.arguments, {'bytes': bytes, 'ticket': ticket});
+      }
+    });
+
+    test('never shares a ticket, over two engines either', () {
+      expect({
+        engine().prepareAhead(path: '/a.jpg'),
+        engine().prepareAhead(path: '/a.jpg'),
+        engine().prepareAhead(path: '/b.jpg'),
+      }, hasLength(3));
+    });
+
+    test('an ordinary photo sends no ticket', () async {
+      await engine().analyze(path: '/a.jpg');
+      expect(calls.single.arguments, {'path': '/a.jpg'});
+    });
+
+    test('one that cannot be started is not an error', () async {
+      messenger.setMockMethodCallHandler(
+        channel,
+        (call) async => throw PlatformException(code: 'nope'),
+      );
+      engine().prepareAhead(path: '/a.jpg');
+      messenger.setMockMethodCallHandler(
+        channel,
+        (call) async => throw MissingPluginException(),
+      );
+      engine().prepareAhead(path: '/a.jpg');
+      await pumpEventQueue();
+    });
+  });
+
   test('load sends every model setting', () async {
     Map<Object?, Object?>? sent;
     messenger.setMockMethodCallHandler(channel, (call) async {

@@ -173,6 +173,11 @@ final diveSpeciesRunProvider =
       ref,
     ) {
       final service = ref.watch(mediaIdentificationServiceProvider);
+      Future<bool> onDevice(MediaItem item) => isOnDevice(
+        item,
+        libraryOriginalHere: ref.read(libraryOriginalHereProvider),
+        cachedHere: ref.read(mediaCachedHereProvider),
+      );
       final run = DiveSpeciesRun(
         // A missing file is not looked at: its photo, listed again under a
         // new row, is (issue #5404). The dive page still shows it.
@@ -199,6 +204,14 @@ final diveSpeciesRunProvider =
           fresh: true,
         ),
         cancel: service.cancelRun,
+        upNext: ({required asked, required next, required fresh}) =>
+            service.photoUpNext(
+              asked: asked,
+              next: next,
+              fresh: fresh,
+              onDevice: onDevice,
+              resolveImage: (i) => identificationImageOf(ref, i),
+            ),
         applyAll: (items, generation) => ref
             .read(autoApplierProvider)
             .applyAllInScope(items, generation: generation),
@@ -209,11 +222,7 @@ final diveSpeciesRunProvider =
               generation: generation,
               operationId: operationId,
             ),
-        onDevice: (item) => isOnDevice(
-          item,
-          libraryOriginalHere: ref.read(libraryOriginalHereProvider),
-          cachedHere: ref.read(mediaCachedHereProvider),
-        ),
+        onDevice: onDevice,
         upToDate: (items, where) async {
           final installed = await ref.read(installedSpeciesPackProvider.future);
           if (installed == null) return const {};

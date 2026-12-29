@@ -45,6 +45,7 @@ import 'package:submersion/features/species_id/domain/services/video_scan_order.
 import 'package:submersion/features/species_id/domain/services/video_tracker.dart';
 import 'package:submersion/features/species_id/domain/services/vision_engine.dart';
 
+part 'media_identification_ahead.dart';
 part 'media_identification_carry_on.dart';
 part 'media_identification_decision_writes.dart';
 part 'media_identification_divers.dart';
@@ -333,6 +334,11 @@ class MediaIdentificationService {
   static final _engineHolds = Expando<String>('vision models held');
   Timer? _idleTimer;
   var _disposed = false;
+
+  /// The photo a run asks for next, until the one before it is with the
+  /// engine; and that photo from then until its turn (issue #6264).
+  _UpNext? _upNext;
+  _UpNext? _ahead;
 
   /// While above zero a pack change is under way: queued requests wait.
   var _paused = 0;
@@ -926,8 +932,10 @@ class MediaIdentificationService {
   ) async {
     var stored = storedBefore;
     final item = job.item;
-    final image = await (job.resolveImage ?? _resolveImage)(item);
-    SpeciesItemTiming.current?.step('resolve');
+    final ahead = await _takeAhead(job);
+    final image =
+        ahead?.image ?? await (job.resolveImage ?? _resolveImage)(item);
+    SpeciesItemTiming.current?.step(ahead == null ? 'resolve' : 'ahead');
     if (image == null) {
       job.outcome = RunItemOutcome.unreadable;
       return;
@@ -939,7 +947,12 @@ class MediaIdentificationService {
     }
     final VisionAnalysis analysis;
     try {
-      analysis = await _analyseImage(pack, image);
+      analysis = await _analyseImage(
+        pack,
+        image,
+        ticket: ahead?.ticket,
+        asked: () => _startAhead(job, pack),
+      );
     } finally {
       _armIdleUnload();
     }
@@ -1067,15 +1080,19 @@ class MediaIdentificationService {
 
   /// Runs the models over [image]. Models the system unloaded behind the
   /// service's back (an iOS memory warning) are loaded again, once.
+  /// [ticket] is the one [image] was prepared under, if it was; [asked] is
+  /// called as soon as the engine is asked for it.
   Future<VisionAnalysis> _analyseImage(
     LoadedPack pack,
-    IdentificationImage image,
-  ) async {
+    IdentificationImage image, {
+    int? ticket,
+    void Function()? asked,
+  }) async {
     Future<VisionAnalysis> attempt() async {
       await _ensureLoaded(pack);
-      final analysis = image.path != null
-          ? await _engine.analyze(path: image.path)
-          : await _engine.analyze(bytes: image.bytes);
+      final reply = _askEngine(image, ticket);
+      asked?.call();
+      final analysis = await reply;
       _memoryReadout?.recordLater(() => 'photo');
       return analysis;
     }
