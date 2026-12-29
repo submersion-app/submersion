@@ -66,6 +66,7 @@ final class GiteaApi extends GitHostApiBase {
     return (
       isEmpty: repo['empty'] == true,
       canPush: permissions is Map && permissions['push'] == true,
+      isArchived: repo['archived'] == true,
       defaultBranch: repo['default_branch'] as String?,
     );
   }

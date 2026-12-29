@@ -59,14 +59,15 @@ final class GitHubApi extends GitHostApiBase {
     return (
       isEmpty: gitJson<List<Object?>>(branches.json).isEmpty,
       canPush: permissions is Map && permissions['push'] == true,
+      isArchived: repo['archived'] == true,
       defaultBranch: repo['default_branch'] as String?,
     );
   }
 
-  // A file with no content.
+  // A blob with no content. An empty repository answers 409.
   @override
   GitInvalidWrite get invalidWrite =>
-      (method: 'PUT', path: '/contents/$kGitMetaPath', body: const {});
+      (method: 'POST', path: '/git/blobs', body: const {});
 
   /// GitHub lets a visitor ask only 60 times an hour, counted per network
   /// address. When that is used up, the token's own view of the repository

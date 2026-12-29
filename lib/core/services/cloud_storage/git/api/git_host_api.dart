@@ -5,7 +5,14 @@ import 'package:submersion/core/services/cloud_storage/git/git_index_reconcile.d
 import 'package:submersion/core/services/cloud_storage/git/git_object_id.dart';
 
 /// What a host says about the repository, as the token's owner sees it.
-typedef GitHostRepo = ({bool isEmpty, bool canPush, String? defaultBranch});
+typedef GitHostRepo = ({
+  bool isEmpty,
+  bool canPush,
+
+  /// Kept for reading only, whoever asks.
+  bool isArchived,
+  String? defaultBranch,
+});
 
 /// Every file of one commit, and when the commit was made.
 typedef GitHostTree = ({List<GitListedFile> files, DateTime committedAt});

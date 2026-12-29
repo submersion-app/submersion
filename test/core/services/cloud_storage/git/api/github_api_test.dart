@@ -51,20 +51,28 @@ void main() {
       },
     );
 
-    test('a create that stops after the marker is adopted next time', () async {
-      final first = gitApiTestSession(() async => _api(server));
+    test('a create that fails after the marker carries on from it', () async {
+      final session = gitApiTestSession(() async => _api(server));
       // The marker lands through PUT; the first blob after it does not.
       var writes = 0;
       server.onWrite = () {
         if (++writes == 2) server.nextWriteReply = http.Response('busy', 503);
       };
-      await expectLater(first.open(), failsWithGitCode(GitErrorCode.server));
+      await session.open();
       server.onWrite = null;
+      await session.commit(put('mine'), messagePrefix: 'Sync');
+      expect(utf8.decode(await session.readFile(path)), 'mine');
+    });
 
-      final again = gitApiTestSession(() async => _api(server));
-      await again.open();
-      await again.commit(put('mine'), messagePrefix: 'Sync');
-      expect(utf8.decode(await again.readFile(path)), 'mine');
+    test('a token without a scope is refused on an empty public repository, '
+        'where GitHub only hides the address', () async {
+      server
+        ..public = true
+        ..nextWriteReply = http.Response('{"message": "Not Found"}', 404);
+      await expectLater(
+        _api(server).checkWriteAccess(),
+        failsWithGitCode(GitErrorCode.forbidden),
+      );
     });
 
     test('an empty repository that refuses our branch asks for a first '

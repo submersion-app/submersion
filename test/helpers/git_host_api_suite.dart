@@ -138,6 +138,36 @@ void runGitHostApiSuite<S extends FakeGitServer>(
       );
     });
 
+    test('an archived repository is refused, saying so', () async {
+      final server = newServer(await GitBareRepo.create())..archived = true;
+      await expectLater(
+        newApi(server).checkWriteAccess(),
+        throwsA(
+          isA<GitException>()
+              .having((e) => e.code, 'code', GitErrorCode.forbidden)
+              .having((e) => e.serverReason, 'reason', contains('archived')),
+        ),
+      );
+    });
+
+    test(
+      'a server error while a peer moved the branch is tried again',
+      () async {
+        final server = newServer(await GitBareRepo.create());
+        final session = gitApiTestSession(() async => newApi(server));
+        await session.open();
+        final peer = gitApiTestSession(() async => newApi(server));
+        await peer.commit(
+          GitChange(puts: {'Submersion Sync/peer.json': gitText('peer')}),
+          messagePrefix: 'Sync',
+        );
+        // As Gitea answers a push that lost the race.
+        server.nextWriteReply = http.Response('PushOutOfDate', 500);
+        final after = await session.commit(change, messagePrefix: 'Sync');
+        expect(after.index.entries.keys, {path, 'Submersion Sync/peer.json'});
+      },
+    );
+
     test('a long listing is read to the end', () async {
       final server = newServer(await GitBareRepo.create());
       final session = gitApiTestSession(() async => newApi(server));

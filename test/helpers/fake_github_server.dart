@@ -46,6 +46,7 @@ class FakeGitHubServer extends FakeGitServer {
       ('GET', []) => FakeGitServer.reply({
         'node_id': 'NODE',
         'private': !public,
+        'archived': archived,
         'default_branch': 'main',
         'permissions': {'admin': true, 'push': true, 'pull': true},
       }),
@@ -89,6 +90,8 @@ class FakeGitHubServer extends FakeGitServer {
         request.headers['Accept'] == 'application/vnd.github.raw+json'
             ? http.Response.bytes(await repo.blob(sha), 200)
             : FakeGitServer.reply({'encoding': 'base64'}),
+      ('POST', ['git', 'blobs']) when body['content'] == null =>
+        FakeGitServer.reply({'message': "content wasn't supplied"}, 422),
       ('POST', ['git', 'blobs']) => FakeGitServer.reply({
         'sha': await repo.writeBlob(base64.decode(body['content']! as String)),
       }, 201),
@@ -113,9 +116,6 @@ class FakeGitHubServer extends FakeGitServer {
   }
 
   Future<http.Response> _putFile(String path, Map<String, Object?> body) async {
-    if (body['content'] == null) {
-      return FakeGitServer.reply({'message': "content wasn't supplied"}, 422);
-    }
     final branch = body['branch']! as String;
     if (!await repo.isEmpty()) return _missing();
     if (firstFileOnMainOnly && branch != 'main') {

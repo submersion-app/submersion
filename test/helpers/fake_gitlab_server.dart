@@ -48,6 +48,7 @@ class FakeGitLabServer extends FakeGitServer {
         'empty_repo': await repo.isEmpty(),
         'visibility': public ? 'public' : 'private',
         'default_branch': 'main',
+        'archived': archived,
         'permissions': {
           'project_access': null,
           'group_access': listsAccess ? {'access_level': accessLevel} : null,

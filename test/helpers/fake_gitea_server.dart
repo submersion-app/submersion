@@ -26,6 +26,7 @@ class FakeGiteaServer extends FakeGitServer {
       [] => FakeGitServer.reply({
         'empty': await repo.isEmpty(),
         'private': !public,
+        'archived': archived,
         'default_branch': 'main',
         'permissions': {'admin': true, 'push': true, 'pull': true},
       }),

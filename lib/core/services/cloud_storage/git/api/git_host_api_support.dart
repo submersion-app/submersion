@@ -89,14 +89,18 @@ abstract class GitHostApiBase implements GitHostApi {
   /// and a token can be granted less.
   @override
   Future<void> checkWriteAccess() async {
-    GitException forbidden([GitException? cause]) => GitException(
-      'The token cannot use this repository.',
-      code: GitErrorCode.forbidden,
-      statusCode: cause?.statusCode,
-      host: host,
-      serverReason: cause?.serverReason,
-    );
+    GitException forbidden({GitException? cause, String? reason}) =>
+        GitException(
+          'The token cannot use this repository.',
+          code: GitErrorCode.forbidden,
+          statusCode: cause?.statusCode,
+          host: host,
+          serverReason: cause?.serverReason ?? reason,
+        );
     final repo = await repository();
+    if (repo.isArchived) {
+      throw forbidden(reason: 'The repository is archived.');
+    }
     if (!repo.canPush) throw forbidden();
     final (:method, :path, :body) = invalidWrite;
     final reply = await rest.send(method, path, json: body);
@@ -105,12 +109,9 @@ abstract class GitHostApiBase implements GitHostApi {
     switch (error.code) {
       case GitErrorCode.unauthorized || GitErrorCode.rateLimited:
         throw error;
-      case GitErrorCode.forbidden:
-        throw forbidden(error);
-      // A host can hide what a token may not do. In an empty repository the
-      // branch itself may be what is missing.
-      case GitErrorCode.notFound when !repo.isEmpty:
-        throw forbidden(error);
+      // A host can hide what a token may not do.
+      case GitErrorCode.forbidden || GitErrorCode.notFound:
+        throw forbidden(cause: error);
       default:
         return;
     }
@@ -121,7 +122,9 @@ abstract class GitHostApiBase implements GitHostApi {
   ///
   /// The branch decides, not the reply: hosts word this refusal differently
   /// and use 400, 409 and 422 for it, with the same statuses for mistakes no
-  /// retry would mend.
+  /// retry would mend. Gitea answers 500 when a peer's push lands while it
+  /// makes the commit. A commit that landed although the reply says it did
+  /// not is stale too: the caller, on the new tip, finds nothing left to do.
   Future<GitObjectId> staleWhenMoved(
     String branch,
     GitObjectId? expected,
@@ -131,7 +134,7 @@ abstract class GitHostApiBase implements GitHostApi {
       return await write();
     } on GitException catch (e) {
       final status = e.statusCode;
-      if (status == null || status >= 500) rethrow;
+      if (status == null) rethrow;
       if (e.code == GitErrorCode.unauthorized ||
           e.code == GitErrorCode.rateLimited) {
         rethrow;

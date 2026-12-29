@@ -53,7 +53,12 @@ class FakeGitHostApi implements GitHostApi {
   @override
   Future<GitHostRepo> repository() async {
     calls.add('repository');
-    return (isEmpty: await repo.isEmpty(), canPush: true, defaultBranch: null);
+    return (
+      isEmpty: await repo.isEmpty(),
+      canPush: true,
+      isArchived: false,
+      defaultBranch: null,
+    );
   }
 
   @override

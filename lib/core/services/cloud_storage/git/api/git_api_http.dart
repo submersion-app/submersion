@@ -180,7 +180,9 @@ GitException gitApiError(
       'The Git host is limiting requests.',
     ),
     401 => (GitErrorCode.unauthorized, 'The Git host rejected the token.'),
-    403 => (GitErrorCode.forbidden, 'The token cannot use this repository.'),
+    // 423: Gitea's word for a repository nobody may write, such as a mirror.
+    403 ||
+    423 => (GitErrorCode.forbidden, 'The token cannot use this repository.'),
     404 => (GitErrorCode.notFound, 'The repository was not found.'),
     413 => (GitErrorCode.tooLarge, 'The Git host refused a file as too large.'),
     >= 500 => (GitErrorCode.server, 'The Git host reported an error.'),

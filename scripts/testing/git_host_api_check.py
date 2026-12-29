@@ -213,7 +213,7 @@ class Host:
 
 
 class GitHub(Host):
-    invalid = ("PUT", "/contents/" + MARKER, {})
+    invalid = ("POST", "/git/blobs", {})
 
     def __init__(self, *args):
         super().__init__(*args)
@@ -588,7 +588,7 @@ def run_checks(host, out):
     reply = host.invalid_write()
     out.expect(
         400 <= reply.status < 500
-        and reply.status not in (401, 403, 404, 429)
+        and reply.status not in (401, 403, 404, 423, 429)
         and host.is_empty(host.repository()),
         "an invalid write is refused as invalid, and writes nothing",
         excerpt(reply),

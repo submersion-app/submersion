@@ -31,6 +31,7 @@ void main() {
     expect(code(403), GitErrorCode.forbidden);
     expect(code(404), GitErrorCode.notFound);
     expect(code(413), GitErrorCode.tooLarge);
+    expect(code(423), GitErrorCode.forbidden);
     expect(code(500), GitErrorCode.server);
     expect(code(503), GitErrorCode.server);
     expect(code(418), GitErrorCode.unexpected);

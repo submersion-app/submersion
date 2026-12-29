@@ -62,6 +62,7 @@ final class GitLabApi extends GitHostApiBase {
       canPush:
           max(level('project_access'), level('group_access')) >= _developer ||
           await _mayPush(gitJson<int>(project['id'])),
+      isArchived: project['archived'] == true,
       defaultBranch: project['default_branch'] as String?,
     );
   }

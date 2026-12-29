@@ -22,6 +22,9 @@ abstract class FakeGitServer {
   /// Whether the token may only read, whatever role its owner has.
   bool readOnlyToken = false;
 
+  /// Whether the host reports the repository as archived.
+  bool archived = false;
+
   /// Replaces the reply to the next request.
   http.Response? nextReply;
 
