@@ -159,14 +159,16 @@ class BulkConditionsService {
       onEach: (candidate, weather) async {
         if (weather == null) {
           unavailable++;
-        } else if (!await _isStillThere(candidate)) {
-          unchanged++;
         } else {
           final wrote = await _diveRepository.fillDiveConditions(
             candidate.id,
             fetchedFor: (
               siteId: candidate.siteId,
               entryTime: candidate.dateTime,
+            ),
+            place: (
+              latitude: candidate.latitude,
+              longitude: candidate.longitude,
             ),
             windSpeed: weather.windSpeed,
             windDirection: weather.windDirection,
@@ -207,11 +209,6 @@ class BulkConditionsService {
   /// How many requests in a row may stall before [run] gives up.
   static const _maxStallsInARow = 2;
 
-  /// Whether [candidate]'s dive still has the place and time its weather was
-  /// fetched for, and still a gap.
-  Future<bool> _isStillThere(ConditionsCandidate candidate) async =>
-      (await candidates(diveIds: {candidate.id})).contains(candidate);
-
   /// Logged dives among [diveIds] that a fetch has a location for, newest
   /// first: only those with an empty weather column when [missingOnly], as
   /// [run] fetches for, or every one of them, for a fetch that replaces
@@ -233,8 +230,9 @@ class BulkConditionsService {
   ///
   /// [isCancelled] is polled before each dive. With [requestTimeout], an
   /// archive request still unanswered after it is cancelled, so one stalled
-  /// connection cannot hold the whole run or stay open behind it: the dives at that place and day
-  /// are not handed on at all, which tells a stall (worth asking again) from
+  /// connection cannot hold the whole run or stay open behind it: the dives
+  /// at that place and day are not handed on at all, which tells a stall
+  /// (worth asking again) from
   /// a day the archive has nothing for. Returns whether the run was cancelled
   /// before every dive was reached.
   Future<bool> fetchEach(
