@@ -830,6 +830,29 @@ Issue #4727, spec
   viewer, ignores the identify-on-open toggle, and resolves media the way
   playing it would (`runVideoFileOf`), so it may download. Each item returns
   a `RunItemOutcome`; `tooHot` and `notForeground` pause the run.
+- **One photo ahead** (issue #6264, Core ML only). While a photo is
+  analysed, named and saved, the next photo of the same dive is read, decoded
+  and drawn for the detectors. The run names the two photos
+  (`photoUpNext`, in `media_identification_ahead.dart`). As soon as the
+  engine is asked for the first, the service starts on the second
+  (`PhotoAheadEngine.prepareAhead`), and later asks for it by the ticket it
+  got. Only a photo that will be analysed is prepared, and it is read only
+  from this device (`identificationImageHere`): nothing is downloaded and
+  nothing cached is removed, as what a photo has here already is noted at its
+  turn. A copy that is missing, out of date or does not open, or a disk that
+  does not answer within two seconds, leaves the photo to its turn.
+  `PhotoAhead.swift` keeps one at a time, for ten seconds at most, and drops
+  it on a memory warning or when the app leaves the foreground; a photo that
+  is not there, or whose preparation has not begun when it is asked for, is
+  decoded in its turn. The service lets go of a photo it read more than ten
+  seconds ago, or as the app leaves, so a paused run holds no file in memory
+  and a photo edited or moved meanwhile is read again. A run's photos are read past
+  `mediaBytesProvider` (`readMediaBytes`), which would hold each file for half
+  a minute. In the debug log's `timing` lines a photo read ahead has `ahead`
+  in place of `resolve`. On an M5 Pro with 12 megapixel
+  photos this took a bench of the pipeline from about 200 to 115 ms a photo
+  (JPEG) and from 226 to 116 ms (HEIC), for 90 to 120 MB more memory at the
+  peak.
 - **Auto-apply** (`AutoApplier`) tags what `identificationsToApply` picks:
   undecided rows whose stored `confident` flag is set, on a video only once
   `run.scanComplete`. It runs from the service's `onItemSettled` hook for
@@ -932,8 +955,8 @@ opening or a move, so the first labels come soon, then 10 seconds:
    `AVAssetImageGenerator` does not return its next frame while the last one
    is held. A frame that fails is read once more after the others, since a
    decoder interrupted for a moment fails what every lane was reading.
-   `packages/submersion_vision/tool/check_pipeline.sh` checks the lanes, and
-   the reading of padded model outputs, in the Build iOS job.
+   `packages/submersion_vision/tool/check_pipeline.sh` checks the lanes, the
+   reading of padded model outputs and `PhotoAhead`, in the Build iOS job.
 4. **Naming, Dart.** A track is named from the average of its moments'
    embeddings, with the same rules as a photo crop. Whether it is confident
    and whether it looks specific enough for a dot are stored with it.

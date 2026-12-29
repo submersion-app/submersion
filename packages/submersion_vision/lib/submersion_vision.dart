@@ -18,6 +18,12 @@ class SubmersionVision {
   static Future<Map<Object?, Object?>?> analyze(Map<String, Object?> source) =>
       _channel.invokeMethod<Map<Object?, Object?>>('analyze', source);
 
+  /// Starts on the photo an [analyze] with the same `ticket` asks for later:
+  /// decoded and drawn for the detectors while another photo is analysed
+  /// (Apple platforms only, issue #6264). Only the last one started is kept.
+  static Future<void> prepareAhead(Map<String, Object?> source) =>
+      _channel.invokeMethod<void>('prepareAhead', source);
+
   /// Only the people detector over one photo (issue #5887): `{imageWidth,
   /// imageHeight, people?: [{x, y, width, height, score}], peopleFailure?}`.
   static Future<Map<Object?, Object?>?> detectPeople(

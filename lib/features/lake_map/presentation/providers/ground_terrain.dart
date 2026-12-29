@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/bathymetry/application/bathymetry_reset_providers.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
@@ -91,6 +92,10 @@ AsyncValue<GroundTerrain> _seaTerrain(Ref ref, GeoPoint place) {
       StackTrace.current,
     );
   }
+  // A view holds the grids it opened with. Once the diver has the map data
+  // cleared or read again, the terrain is another revision of the place,
+  // and a scene still mounted starts a view on the new depths.
+  final generation = ref.watch(bathymetryCacheGenerationProvider);
   final credit = ValueNotifier<List<LakeSource>>(const []);
   // Two views of one place (the card on the site page and the full screen)
   // hold grids of their own: the credit names what either draws.
@@ -98,7 +103,8 @@ AsyncValue<GroundTerrain> _seaTerrain(Ref ref, GeoPoint place) {
   // Kept with this resolution of the ground. Were the loaders ever built
   // again under a running view, its tiles would go on reporting to the
   // resolution they were opened from, and the new credit would stay empty
-  // until that view opened tiles anew. Nothing rebuilds them today.
+  // until that view opened tiles anew. Only a cleared cache rebuilds this
+  // today, and then the terrain is another revision: the view starts over.
   final sourcesByView = <Object, Set<String>>{};
   var disposed = false;
   ref.onDispose(() {
@@ -158,6 +164,7 @@ AsyncValue<GroundTerrain> _seaTerrain(Ref ref, GeoPoint place) {
         place,
         load: load,
         loadPatch: loadPatch,
+        generation: generation,
         onSources: (view, sourceIds) {
           // A view can outlive the provider that built its terrain.
           if (disposed) return;
@@ -192,17 +199,26 @@ void retryGroundTerrain(WidgetRef ref, SceneGround ground) {
 /// all, for every view from now on; a terrain that would not load or had
 /// nothing to draw, for this ground, so its host shows what it has without
 /// the lake renderer. [drawn] is what that view was given.
+///
+/// A view that could not start counts for every view only on a device
+/// without Flutter GPU, as on the lake map's own page (issue #6005). Any
+/// other failed start may work the next time, and the flag hides every
+/// lake and every sea site until the app is started again: it is this
+/// ground's miss.
 void reportGroundStatus(
   WidgetRef ref,
   SceneGround ground,
   GroundTerrain drawn,
   LakeViewStatus status,
 ) {
-  if (status == LakeViewStatus.unsupported) {
+  if (status == LakeViewStatus.unsupported &&
+      !ref.read(lakeRendererAvailableProvider)) {
     ref.read(lakeRendererUnsupportedProvider.notifier).state = true;
     return;
   }
-  if (status != LakeViewStatus.failed && status != LakeViewStatus.empty) {
+  if (status != LakeViewStatus.failed &&
+      status != LakeViewStatus.empty &&
+      status != LakeViewStatus.unsupported) {
     return;
   }
   final blank = status == LakeViewStatus.empty;

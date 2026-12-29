@@ -95,6 +95,39 @@ Future<bool> _orNot(
   }
 }
 
+/// What looking for a file came to ([lookForFile]).
+enum FileLook {
+  opens,
+
+  /// There, but not for this app to open: in a sandbox its bookmark may.
+  refused,
+  missing,
+
+  /// Nothing in time, as from a network share that is gone.
+  noAnswer,
+}
+
+/// Looks for the file at [path] by opening it, off the UI isolate and for
+/// [wait] at most: a disk or network share that does not answer holds up
+/// neither the app nor the photo being analysed meanwhile.
+Future<FileLook> lookForFile(
+  String path, {
+  Future<void> Function(String path) open = _openStart,
+  Duration wait = const Duration(seconds: 2),
+}) async {
+  try {
+    return await open(path)
+        .then((_) => FileLook.opens)
+        .timeout(wait, onTimeout: () => FileLook.noAnswer);
+  } on PathNotFoundException {
+    return FileLook.missing;
+  } on FileSystemException {
+    return FileLook.refused;
+  }
+}
+
+Future<void> _openStart(String path) => File(path).openRead(0, 1).drain<void>();
+
 bool _fileExists(String path) => File(path).existsSync();
 
 bool _fileHere(MediaItem item, bool Function(String path) exists) {

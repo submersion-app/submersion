@@ -184,11 +184,17 @@ SeaPatchSource seaPatchLoader({
 /// `SeaTerrainTiles.finerThan`): over a base square one level at most, and
 /// not at all where its cells are no finer than a root's mesh; further
 /// only inside a patch.
+///
+/// [generation] counts the times the bathymetry cache was cleared or read
+/// again. It is part of the terrain's revision: a view holds the grids it
+/// opened with for as long as it lives, so a scene still on screen after
+/// the diver had the data read again starts a view anew on the new depths.
 TerrainWorld seaTerrainOf(
   GeoPoint place, {
   required SeaSquareLoader load,
   required SeaPatchSource loadPatch,
   void Function(Object view, Set<String> sourceIds)? onSources,
+  int generation = 0,
 }) {
   final cell = BathymetryRepository.quantize(place);
   final centre = BathymetryRepository.cellPoint(cell);
@@ -198,7 +204,8 @@ TerrainWorld seaTerrainOf(
     id: seaTerrainIdOf(place),
     // The cache key of the own square: it names the sources' selection
     // rules, so a release that resolves a place differently starts over.
-    revision: BathymetryRepository.keyFor(centre),
+    // And the count of cache clears, so a view opened before one does too.
+    revision: '${BathymetryRepository.keyFor(centre)}#$generation',
     // The room the camera has, not the terrain's extent: a view starts at
     // the place (its host gives it as the focus) and may fly a coast from
     // there. The terrain itself follows the camera.
@@ -304,7 +311,9 @@ const int kSeaProvisionalKept = 32;
 /// [generation] counts the times the cache was cleared. When it has moved
 /// on, every remembered grid is let go: the diver cleared the cache to
 /// have the data read again, and its rows, which would have shown that
-/// there is better, are gone with it.
+/// there is better, are gone with it. A request the clear overtakes (asked
+/// before it, answered after) reads again: what it was given is from
+/// before the clear, and remembering it would put back what was let go.
 SeaSquareLoader seaSquareLoader({
   required Future<BathymetryGrid?> Function(GeoPoint center) getGrid,
   required Future<bool> Function(GeoPoint center) hasCachedAnswer,
@@ -315,29 +324,35 @@ SeaSquareLoader seaSquareLoader({
   final provisional = <SeaCell, BathymetryGrid>{};
   var remembered = generation?.call();
   return (cell) async {
-    final now = generation?.call();
-    if (now != remembered) {
-      remembered = now;
-      provisional.clear();
-    }
     final center = BathymetryRepository.cellPoint(cell);
-    final current = held?.call(cell);
-    final kept = current == null ? provisional[cell] : null;
-    // Still the best there is: no newer grid is held and the cache has no
-    // answer of its own.
-    if (kept != null && !await hasCachedAnswer(center)) {
-      return SeaSquareAnswer(kept, settled: false);
-    }
-    final grid = current ?? await getGrid(center);
-    final settled = await hasCachedAnswer(center);
-    if (settled) {
-      provisional.remove(cell);
-    } else if (grid != null) {
-      provisional[cell] = grid;
-      while (provisional.length > kSeaProvisionalKept) {
-        provisional.remove(provisional.keys.first);
+    while (true) {
+      final now = generation?.call();
+      if (now != remembered) {
+        remembered = now;
+        provisional.clear();
       }
+      bool overtaken() => generation?.call() != now;
+      final current = held?.call(cell);
+      final kept = current == null ? provisional[cell] : null;
+      if (kept != null) {
+        final answered = await hasCachedAnswer(center);
+        if (overtaken()) continue;
+        // Still the best there is: no newer grid is held and the cache has
+        // no answer of its own.
+        if (!answered) return SeaSquareAnswer(kept, settled: false);
+      }
+      final grid = current ?? await getGrid(center);
+      final settled = await hasCachedAnswer(center);
+      if (overtaken()) continue;
+      if (settled) {
+        provisional.remove(cell);
+      } else if (grid != null) {
+        provisional[cell] = grid;
+        while (provisional.length > kSeaProvisionalKept) {
+          provisional.remove(provisional.keys.first);
+        }
+      }
+      return SeaSquareAnswer(grid, settled: settled);
     }
-    return SeaSquareAnswer(grid, settled: settled);
   };
 }
