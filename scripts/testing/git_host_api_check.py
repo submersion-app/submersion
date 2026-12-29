@@ -188,6 +188,11 @@ class Host:
 
     # ---- Operations
 
+    def invalid_write(self):
+        """The reply to a write with nothing valid in it (method, path, body)."""
+        method, path, body = self.invalid
+        return self.call(method, self.root + path, body)
+
     def repository(self):
         return self.json("GET", self.root)
 
@@ -208,6 +213,8 @@ class Host:
 
 
 class GitHub(Host):
+    invalid = ("PUT", "/contents/" + MARKER, {})
+
     def __init__(self, *args):
         super().__init__(*args)
         self.root = "https://api.github.com/repos/" + self.path
@@ -380,6 +387,7 @@ class GitHub(Host):
 
 class GitLab(Host):
     empty_key = "empty_repo"
+    invalid = ("POST", "/repository/commits", {})
 
     def __init__(self, *args):
         super().__init__(*args)
@@ -471,6 +479,7 @@ class GitLab(Host):
 class Gitea(Host):
     scheme = "token"
     empty_key = "empty"
+    invalid = ("POST", "/contents", {"files": [{"operation": "none", "path": ""}]})
 
     def __init__(self, *args):
         super().__init__(*args)
@@ -573,6 +582,16 @@ def run_checks(host, out):
     out.info(
         "read without a token: HTTP %d"
         % host.call("GET", host.root, auth=False).status
+    )
+
+    # The app tells a token that may write from one that may not by this.
+    reply = host.invalid_write()
+    out.expect(
+        400 <= reply.status < 500
+        and reply.status not in (401, 403, 404, 429)
+        and host.is_empty(host.repository()),
+        "an invalid write is refused as invalid, and writes nothing",
+        excerpt(reply),
     )
 
     created = host.create({MARKER: b"{}", INDEX: index_bytes(1)})

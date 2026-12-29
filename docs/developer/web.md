@@ -351,6 +351,8 @@ scripts/testing/start_git_host.sh gitea-nocors 3002 "$GITEA_IMAGE"
 #  --dart-define=GIT_API_GITEA_TOKEN=<the first token>
 #  --dart-define=GIT_API_FORGEJO_URL=http://localhost:3001/check/logs
 #  --dart-define=GIT_API_FORGEJO_TOKEN=<the second token>
+#  --dart-define=GIT_API_GITEA_READ_TOKEN=<a read:repository token, see ci.yaml>
+#  --dart-define=GIT_API_FORGEJO_READ_TOKEN=<the same on Forgejo>
 #  --dart-define=GIT_API_NOCORS_URL=http://localhost:3002/check/logs
 ```
 

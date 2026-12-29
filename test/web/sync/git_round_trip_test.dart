@@ -14,8 +14,10 @@ import 'package:submersion/core/services/cloud_storage/git/git_errors.dart';
 
 const _giteaUrl = String.fromEnvironment('GIT_API_GITEA_URL');
 const _giteaToken = String.fromEnvironment('GIT_API_GITEA_TOKEN');
+const _giteaReadToken = String.fromEnvironment('GIT_API_GITEA_READ_TOKEN');
 const _forgejoUrl = String.fromEnvironment('GIT_API_FORGEJO_URL');
 const _forgejoToken = String.fromEnvironment('GIT_API_FORGEJO_TOKEN');
+const _forgejoReadToken = String.fromEnvironment('GIT_API_FORGEJO_READ_TOKEN');
 const _noCorsUrl = String.fromEnvironment('GIT_API_NOCORS_URL');
 
 /// The browser against real Gitea and Forgejo servers (issue #4163), found by
@@ -43,9 +45,9 @@ void main() {
   GitChange put(String path, Uint8List bytes) =>
       GitChange(puts: {path: GitPut.bytes(bytes)});
 
-  for (final (name, url, token) in [
-    ('Gitea', _giteaUrl, _giteaToken),
-    ('Forgejo', _forgejoUrl, _forgejoToken),
+  for (final (name, url, token, readToken) in [
+    ('Gitea', _giteaUrl, _giteaToken, _giteaReadToken),
+    ('Forgejo', _forgejoUrl, _forgejoToken, _forgejoReadToken),
   ]) {
     group(name, () {
       final skip = url.isEmpty
@@ -54,6 +56,41 @@ void main() {
       const timeout = Timeout(Duration(minutes: 2));
       // The server outlives a local run, so each run has its own files.
       final run = DateTime.now().millisecondsSinceEpoch;
+
+      test(
+        'the push check writes nothing',
+        () async {
+          final writer = client(url, token, 'Writer');
+          final before = await writer.inspect();
+          await writer.checkPushAccess();
+          expect(await writer.inspect(), before);
+          final tip = (await writer.open()).tip;
+          await writer.checkPushAccess();
+          expect((await writer.refresh()).tip, tip);
+        },
+        skip: skip,
+        timeout: timeout,
+      );
+
+      test(
+        'a token that may only read fails the push check',
+        () => expectLater(
+          client(url, readToken, 'Reader').checkPushAccess(),
+          throwsA(
+            isA<GitException>().having(
+              (e) => e.code,
+              'code',
+              GitErrorCode.forbidden,
+            ),
+          ),
+        ),
+        skip:
+            skip ??
+            (readToken.isEmpty
+                ? 'GIT_API_${name.toUpperCase()}_READ_TOKEN not set'
+                : null),
+        timeout: timeout,
+      );
 
       test(
         'a full-size part is written, read back and deleted',

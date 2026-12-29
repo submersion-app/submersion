@@ -70,6 +70,18 @@ final class GiteaApi extends GitHostApiBase {
     );
   }
 
+  // A change of no known kind to no file.
+  @override
+  GitInvalidWrite get invalidWrite => (
+    method: 'POST',
+    path: '/contents',
+    body: const {
+      'files': [
+        {'operation': 'none', 'path': ''},
+      ],
+    },
+  );
+
   @override
   Future<GitObjectId?> branchTip(String branch) async {
     final reply = await rest.send(

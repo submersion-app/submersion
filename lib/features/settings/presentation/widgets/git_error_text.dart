@@ -13,6 +13,11 @@ String gitErrorText(
   final text = switch (e.code) {
     GitErrorCode.invalidConfig => l10n.settings_gitConfig_error_invalidConfig,
     GitErrorCode.unauthorized => l10n.settings_gitConfig_error_unauthorized,
+    // GitLab's API, which a browser uses, takes another scope than its Git
+    // access does.
+    GitErrorCode.forbidden
+        when e.serverReason?.contains('insufficient_scope') ?? false =>
+      l10n.settings_gitConfig_host_gitlab_browser,
     GitErrorCode.forbidden => l10n.settings_gitConfig_error_forbidden,
     GitErrorCode.notFound => l10n.settings_gitConfig_error_notFound,
     GitErrorCode.notGit => l10n.settings_gitConfig_error_notGit,

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/services/cloud_storage/git/api/gitlab_api.dart';
+import 'package:submersion/core/services/cloud_storage/git/git_branch_client.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_errors.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_remote.dart';
 
@@ -68,6 +69,38 @@ void main() {
         _api(FakeGitLabServer(repo, accessLevel: 20)).checkWriteAccess(),
         failsWithGitCode(GitErrorCode.forbidden),
       );
+    });
+
+    test('a role from a parent or shared group counts', () async {
+      final repo = await GitBareRepo.create();
+      await _api(
+        FakeGitLabServer(repo, accessLevel: 30, listsAccess: false),
+      ).checkWriteAccess();
+      await expectLater(
+        _api(
+          FakeGitLabServer(repo, accessLevel: 20, listsAccess: false),
+        ).checkWriteAccess(),
+        failsWithGitCode(GitErrorCode.forbidden),
+      );
+    });
+
+    test("a peer's commit that slips in behind GitLab's check is seen at "
+        'once', () async {
+      const mine = 'Submersion Sync/mine.json';
+      const theirs = 'Submersion Sync/theirs.json';
+      final server = FakeGitLabServer(await GitBareRepo.create());
+      final session = gitApiTestSession(() async => _api(server));
+      await session.open();
+      server.onChecked = () => server.repo.commitFiles(gitTestBranch, {
+        theirs: [1],
+      });
+      final after = await session.commit(
+        GitChange(puts: {mine: gitText('mine')}),
+        messagePrefix: 'Sync',
+      );
+      expect(after.index.entries.keys, {mine, theirs});
+      expect(await server.repo.commitCount(gitTestBranch), 3);
+      expect((await session.refresh()).index.entries.keys, {mine, theirs});
     });
   }, skip: skipUnlessGit());
 }

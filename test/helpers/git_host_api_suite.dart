@@ -121,6 +121,23 @@ void runGitHostApiSuite<S extends FakeGitServer>(
       );
     });
 
+    test('a token that may only read is refused, and nothing is written by '
+        'the check', () async {
+      final server = newServer(await GitBareRepo.create());
+      await newApi(server).checkWriteAccess();
+      expect(await server.repo.isEmpty(), isTrue);
+      final session = gitApiTestSession(() async => newApi(server));
+      final tip = (await session.open()).tip;
+      await newApi(server).checkWriteAccess();
+      expect(await server.repo.tip(gitTestBranch), tip.hex);
+
+      server.readOnlyToken = true;
+      await expectLater(
+        newApi(server).checkWriteAccess(),
+        failsWithGitCode(GitErrorCode.forbidden),
+      );
+    });
+
     test('a long listing is read to the end', () async {
       final server = newServer(await GitBareRepo.create());
       final session = gitApiTestSession(() async => newApi(server));

@@ -50,6 +50,9 @@ List<GitListedFile> gitTreeFiles(
   return files;
 }
 
+/// A request that would write if anything in it were valid.
+typedef GitInvalidWrite = ({String method, String path, Object body});
+
 /// What the hosts' APIs have in common.
 abstract class GitHostApiBase implements GitHostApi {
   GitHostApiBase(this.rest);
@@ -78,14 +81,39 @@ abstract class GitHostApiBase implements GitHostApi {
     };
   }
 
+  /// A write the host refuses as invalid from a token that may write, and as
+  /// forbidden from one that may not.
+  GitInvalidWrite get invalidWrite;
+
+  /// Asks twice: a repository's permissions are those of the token's owner,
+  /// and a token can be granted less.
   @override
   Future<void> checkWriteAccess() async {
-    if ((await repository()).canPush) return;
-    throw GitException(
+    GitException forbidden([GitException? cause]) => GitException(
       'The token cannot use this repository.',
       code: GitErrorCode.forbidden,
+      statusCode: cause?.statusCode,
       host: host,
+      serverReason: cause?.serverReason,
     );
+    final repo = await repository();
+    if (!repo.canPush) throw forbidden();
+    final (:method, :path, :body) = invalidWrite;
+    final reply = await rest.send(method, path, json: body);
+    if (reply.ok) return;
+    final error = rest.error(reply);
+    switch (error.code) {
+      case GitErrorCode.unauthorized || GitErrorCode.rateLimited:
+        throw error;
+      case GitErrorCode.forbidden:
+        throw forbidden(error);
+      // A host can hide what a token may not do. In an empty repository the
+      // branch itself may be what is missing.
+      case GitErrorCode.notFound when !repo.isEmpty:
+        throw forbidden(error);
+      default:
+        return;
+    }
   }
 
   /// Runs [write], calling a refusal `staleTip` when [branch] is no longer at

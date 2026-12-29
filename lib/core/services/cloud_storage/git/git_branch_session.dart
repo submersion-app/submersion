@@ -92,6 +92,9 @@ class GitBranchSession implements GitBranchClient {
   bool get canResetHistory => true;
 
   @override
+  int bytesToSend(int size) => size;
+
+  @override
   Future<void> checkPushAccess() => transport.checkPushAccess();
 
   @override

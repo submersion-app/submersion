@@ -6,10 +6,23 @@ import 'fake_git_server.dart';
 
 /// GitLab's API for the project `group/sub/logs`.
 class FakeGitLabServer extends FakeGitServer {
-  FakeGitLabServer(super.repo, {this.accessLevel = 40});
+  FakeGitLabServer(
+    super.repo, {
+    this.accessLevel = 40,
+    this.listsAccess = true,
+  });
 
   /// The token owner's role: 30 is Developer, the first that may push.
   final int accessLevel;
+
+  /// Whether the project names that role. GitLab leaves it out when it comes
+  /// from a parent group or a group the project is shared with.
+  final bool listsAccess;
+
+  /// Runs once, after a commit was checked and before it is made.
+  Future<void> Function()? onChecked;
+
+  static const int _projectId = 7;
 
   static const String ownerEmail = 'owner@example.org';
 
@@ -23,17 +36,21 @@ class FakeGitLabServer extends FakeGitServer {
   Future<http.Response> route(http.Request request) async {
     // The project is one segment, its slashes encoded.
     const root = '/api/v4/projects/group%2Fsub%2Flogs';
+    if (request.url.path == '/api/v4/projects') {
+      return _projects(request.url.queryParameters);
+    }
     if (!request.url.path.startsWith(root)) return _missing();
     final segments = request.url.pathSegments.sublist(4);
     final query = request.url.queryParameters;
     return switch ((request.method, segments)) {
       ('GET', []) => FakeGitServer.reply({
+        'id': _projectId,
         'empty_repo': await repo.isEmpty(),
         'visibility': public ? 'public' : 'private',
         'default_branch': 'main',
         'permissions': {
           'project_access': null,
-          'group_access': {'access_level': accessLevel},
+          'group_access': listsAccess ? {'access_level': accessLevel} : null,
         },
       }),
       ('GET', ['repository', 'branches', final branch]) => await _branch(
@@ -57,6 +74,14 @@ class FakeGitLabServer extends FakeGitServer {
       _ => _missing(),
     };
   }
+
+  /// The projects the token's owner has a role in, however they got it.
+  http.Response _projects(Map<String, String> query) => FakeGitServer.reply([
+    if (int.parse(query['id_after']!) < _projectId &&
+        int.parse(query['id_before']!) > _projectId &&
+        int.parse(query['min_access_level']!) <= accessLevel)
+      {'id': _projectId},
+  ]);
 
   Future<http.Response> _branch(String branch) async {
     final tip = await repo.tip(branch);
@@ -91,8 +116,11 @@ class FakeGitLabServer extends FakeGitServer {
       repo.git(['log', '-1', '--format=%H', commit, '--', path]);
 
   Future<http.Response> _commit(Map<String, Object?> body) async {
+    if (body['branch'] == null) {
+      return FakeGitServer.reply({'error': 'branch is missing'}, 400);
+    }
     final branch = body['branch']! as String;
-    final parent = await repo.tip(branch);
+    var parent = await repo.tip(branch);
     http.Response refuse(String message) =>
         FakeGitServer.reply({'message': message}, 400);
     if (parent == null && !await repo.isEmpty()) {
@@ -132,6 +160,12 @@ class FakeGitLabServer extends FakeGitServer {
         );
       }
     }
+    final meanwhile = onChecked;
+    onChecked = null;
+    if (meanwhile != null) {
+      await meanwhile();
+      parent = await repo.tip(branch);
+    }
     final commit = await repo.writeCommit(
       await repo.writeTree(parent, blobs, deletes),
       parent: parent,
@@ -142,6 +176,9 @@ class FakeGitLabServer extends FakeGitServer {
       committer: ('Token Owner', ownerEmail),
     );
     await repo.setTip(branch, commit);
-    return FakeGitServer.reply({'id': commit}, 201);
+    return FakeGitServer.reply({
+      'id': commit,
+      'parent_ids': [?parent],
+    }, 201);
   }
 }

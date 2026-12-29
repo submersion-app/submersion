@@ -7,6 +7,7 @@ import 'package:submersion/core/services/cloud_storage/git/api/git_api_http.dart
 import 'package:submersion/core/services/cloud_storage/git/api/git_host_api.dart';
 import 'package:submersion/core/services/cloud_storage/git/api/git_host_api_support.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_branch_files.dart';
+import 'package:submersion/core/services/cloud_storage/git/git_errors.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_index_reconcile.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_object_id.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_remote.dart';
@@ -18,7 +19,8 @@ import 'package:submersion/core/services/cloud_storage/git/git_remote.dart';
 /// makes the request fail instead of being overwritten.
 final class GitLabApi extends GitHostApiBase {
   GitLabApi(GitRemote remote, {http.Client? client})
-    : super(
+    : _projects = '${remote.cloneUrl.origin}/api/v4/projects',
+      super(
         GitApiHttp(
           root:
               '${remote.cloneUrl.origin}/api/v4/projects/'
@@ -27,6 +29,9 @@ final class GitLabApi extends GitHostApiBase {
           client: client,
         ),
       );
+
+  /// The address of the list of projects.
+  final String _projects;
 
   /// The most entries GitLab sends in one page.
   static const int _pageSize = 100;
@@ -55,10 +60,34 @@ final class GitLabApi extends GitHostApiBase {
     return (
       isEmpty: project['empty_repo'] == true,
       canPush:
-          max(level('project_access'), level('group_access')) >= _developer,
+          max(level('project_access'), level('group_access')) >= _developer ||
+          await _mayPush(gitJson<int>(project['id'])),
       defaultBranch: project['default_branch'] as String?,
     );
   }
+
+  /// Whether project [id] is among those the token's owner may push to. The
+  /// project itself leaves out a role that comes from a parent group or a
+  /// group it is shared with; this list counts them.
+  Future<bool> _mayPush(int id) async {
+    final reply = await rest.call(
+      'GET',
+      _projects,
+      query: {
+        'min_access_level': '$_developer',
+        'id_after': '${id - 1}',
+        'id_before': '${id + 1}',
+        'simple': 'true',
+      },
+      fresh: true,
+    );
+    return gitJson<List<Object?>>(reply.json).isNotEmpty;
+  }
+
+  // A commit to no branch.
+  @override
+  GitInvalidWrite get invalidWrite =>
+      (method: 'POST', path: '/repository/commits', body: const {});
 
   @override
   Future<GitObjectId?> branchTip(String branch) async {
@@ -154,7 +183,23 @@ final class GitLabApi extends GitHostApiBase {
             ],
           },
         );
-        return gitHostId(reply.object['id']);
+        final made = reply.object;
+        // GitLab checks the files before it commits, so a peer's commit can
+        // land in between and ours on top of it. Ours is made, but what the
+        // caller believes the branch holds is out of date: an unexpected
+        // reply has it read the branch again, and find this commit there.
+        final parents = made['parent_ids'];
+        if (parent != null &&
+            parents is List &&
+            parents.isNotEmpty &&
+            !parents.contains(parent)) {
+          throw GitException(
+            'Another device changed the branch at the same moment.',
+            code: GitErrorCode.unexpected,
+            host: host,
+          );
+        }
+        return gitHostId(made['id']);
       });
 
   @override

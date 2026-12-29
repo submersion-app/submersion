@@ -1,16 +1,22 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/services/accounts/account_identity.dart';
+import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
 import 'package:submersion/core/services/cloud_storage/git/api/git_api_session.dart';
 import 'package:submersion/core/services/cloud_storage/git/api/gitea_api.dart';
 import 'package:submersion/core/services/cloud_storage/git/api/github_api.dart';
 import 'package:submersion/core/services/cloud_storage/git/api/gitlab_api.dart';
 import 'package:submersion/core/services/cloud_storage/git/api/git_host_api.dart';
+import 'package:submersion/core/services/cloud_storage/git/git_branch_client.dart';
+import 'package:submersion/core/services/cloud_storage/git/git_branch_files.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_config.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_credentials_store.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_errors.dart';
+import 'package:submersion/core/services/cloud_storage/git/git_object_id.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_remote.dart';
 import 'package:submersion/core/services/cloud_storage/git_storage_provider.dart';
 import 'package:submersion/core/services/cloud_storage/store_write_seal.dart';
@@ -63,8 +69,70 @@ Future<(GitStorageProvider, GitConfig)> _provider(
   return (provider, config);
 }
 
+/// A client on a slow uplink, whose requests are twice the file's size.
+class _SlowClient extends Fake implements GitBranchClient {
+  static const Duration takes = Duration(seconds: 75);
+
+  @override
+  final GitBranchView current = GitApiSnapshot(
+    tip: GitObjectId.zero,
+    index: GitIndex.empty,
+    meta: const GitBranchMeta(),
+    files: const {},
+  );
+
+  @override
+  bool get canResetHistory => true;
+
+  @override
+  int bytesToSend(int size) => 2 * size;
+
+  @override
+  Future<bool> checkPubliclyReadable() async => false;
+
+  @override
+  Future<GitBranchView> commit(
+    GitChange change, {
+    required String messagePrefix,
+  }) => Future.delayed(takes, () => current);
+
+  @override
+  void close() {}
+}
+
 void main() {
   const file = 'Submersion Sync/a.json';
+
+  test('an upload gets the time its requests need, not its file', () {
+    fakeAsync((async) {
+      final store = GitCredentialsStore(storage: InMemoryKeychain());
+      final provider = GitStorageProvider(
+        store: store,
+        clientFactory: (_, _) => _SlowClient(),
+        minPushSpacing: Duration.zero,
+      );
+      Object? outcome;
+      unawaited(() async {
+        await store.save(
+          GitConfig(
+            repoUrl: 'https://github.com/you/logs',
+            username: 'you',
+            token: 't',
+          ),
+        );
+        try {
+          // At the 1 Mbit/s allowed for, the file alone takes 64 seconds.
+          final part = Uint8List(8 * 1024 * 1024);
+          outcome = await provider.uploadFile(part, 'a.json');
+        } catch (error) {
+          outcome = error;
+        }
+      }());
+      async.elapse(_SlowClient.takes + const Duration(seconds: 1));
+      expect(outcome, isA<UploadResult>());
+      provider.dispose();
+    });
+  });
 
   group('in a browser', () {
     late GitBareRepo repo;

@@ -63,6 +63,11 @@ final class GitHubApi extends GitHostApiBase {
     );
   }
 
+  // A file with no content.
+  @override
+  GitInvalidWrite get invalidWrite =>
+      (method: 'PUT', path: '/contents/$kGitMetaPath', body: const {});
+
   /// GitHub lets a visitor ask only 60 times an hour, counted per network
   /// address. When that is used up, the token's own view of the repository
   /// answers instead.

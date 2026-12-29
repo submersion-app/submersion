@@ -103,6 +103,25 @@ void main() {
     expect(find.byKey(const Key('git-token-help')), findsNothing);
   });
 
+  testWidgets('a GitLab token without the api scope is told which it needs', (
+    tester,
+  ) async {
+    git.failWith = GitException(
+      'no',
+      code: GitErrorCode.forbidden,
+      serverReason: '{"error":"insufficient_scope"}',
+    );
+    await check(tester, 'https://git.example.org/you/r');
+    expect(
+      find.textContaining(en.settings_gitConfig_host_gitlab_browser),
+      findsOne,
+    );
+    expect(
+      find.textContaining(en.settings_gitConfig_error_forbidden),
+      findsNothing,
+    );
+  });
+
   testWidgets('a blocked request shows the rule to add', (tester) async {
     git.failWith = blocked('git.example.org');
     await check(tester, 'https://git.example.org/you/r');

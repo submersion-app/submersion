@@ -1185,6 +1185,14 @@ jobs:
           echo "::add-mask::$forgejo_token"
           echo "GIT_API_FORGEJO_TOKEN=$forgejo_token" >> "$GITHUB_ENV"
           "$start" gitea-nocors 3002 "$gitea" > /dev/null
+          # Tokens that only read, which the connection test has to refuse.
+          for name in gitea forgejo; do
+            token="$(docker exec -u git "$name" gitea admin user \
+              generate-access-token --username check --token-name reader \
+              --scopes read:repository --raw | tail -n 1)"
+            echo "::add-mask::$token"
+            echo "GIT_API_${name^^}_READ_TOKEN=$token" >> "$GITHUB_ENV"
+          done
 
       - name: Read Flutter version
         id: flutter-ver
@@ -1253,8 +1261,10 @@ jobs:
             --dart-define=MINIO_READ_SECRET_KEY="$MINIO_READ_SECRET_KEY" \
             --dart-define=GIT_API_GITEA_URL=http://localhost:3000/check/logs \
             --dart-define=GIT_API_GITEA_TOKEN="$GIT_API_GITEA_TOKEN" \
+            --dart-define=GIT_API_GITEA_READ_TOKEN="$GIT_API_GITEA_READ_TOKEN" \
             --dart-define=GIT_API_FORGEJO_URL=http://localhost:3001/check/logs \
             --dart-define=GIT_API_FORGEJO_TOKEN="$GIT_API_FORGEJO_TOKEN" \
+            --dart-define=GIT_API_FORGEJO_READ_TOKEN="$GIT_API_FORGEJO_READ_TOKEN" \
             --dart-define=GIT_API_NOCORS_URL=http://localhost:3002/check/logs
 
   # The bundle in two browsers (issue #4121): Playwright drives Firefox and

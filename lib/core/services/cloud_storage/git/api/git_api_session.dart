@@ -329,6 +329,10 @@ class GitApiSession implements GitBranchClient {
 
   // ---- Writing --------------------------------------------------------------
 
+  /// The APIs take a file as base64.
+  @override
+  int bytesToSend(int size) => (size + 2) ~/ 3 * 4;
+
   Future<GitApiSnapshot> _create(GitHostApi api) async {
     await _refuseExposedCommitter(api);
     final repo = await api.repository();

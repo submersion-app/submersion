@@ -110,6 +110,9 @@ abstract interface class GitBranchClient {
   /// Writes the file to [destination] whole, or not at all.
   Future<void> readFileTo(String path, File destination);
 
+  /// How many bytes writing a file of [size] sends.
+  int bytesToSend(int size);
+
   /// Commits [change] on the current tip, again on a newer one if a peer
   /// got there first.
   Future<GitBranchView> commit(

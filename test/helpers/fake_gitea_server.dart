@@ -95,6 +95,14 @@ class FakeGiteaServer extends FakeGitServer {
   }
 
   Future<http.Response> _change(Map<String, Object?> body) async {
+    final valid = (body['files']! as List).every(
+      (file) => const {
+        'create',
+        'update',
+        'delete',
+      }.contains((file as Map)['operation']),
+    );
+    if (!valid) return FakeGitServer.reply({'message': 'operation'}, 422);
     final branch = body['branch']! as String;
     final parent = await repo.tip(branch);
     if (parent == null && !await repo.isEmpty()) {

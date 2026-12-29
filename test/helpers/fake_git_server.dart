@@ -19,6 +19,9 @@ abstract class FakeGitServer {
   /// Whether the repository answers a request without a token.
   bool public = false;
 
+  /// Whether the token may only read, whatever role its owner has.
+  bool readOnlyToken = false;
+
   /// Replaces the reply to the next request.
   http.Response? nextReply;
 
@@ -47,6 +50,7 @@ abstract class FakeGitServer {
           : reply({}, 401);
     }
     if (request.method != 'GET') {
+      if (readOnlyToken) return reply({'error': 'insufficient_scope'}, 403);
       onWrite?.call();
       final refusal = nextWriteReply;
       nextWriteReply = null;

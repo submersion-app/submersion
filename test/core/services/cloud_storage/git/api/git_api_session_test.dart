@@ -242,6 +242,13 @@ void main() {
     });
   }, skip: skipUnlessGit());
 
+  test('what is sent counts the base64 the APIs take', () {
+    final session = gitApiTestSession(() async => throw UnimplementedError());
+    for (final size in [0, 1, 3, 4, 1000]) {
+      expect(session.bytesToSend(size), base64.encode(Uint8List(size)).length);
+    }
+  });
+
   test(
     'the next installed app performs the reset a browser asked for',
     () async {

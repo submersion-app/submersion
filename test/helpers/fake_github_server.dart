@@ -113,6 +113,9 @@ class FakeGitHubServer extends FakeGitServer {
   }
 
   Future<http.Response> _putFile(String path, Map<String, Object?> body) async {
+    if (body['content'] == null) {
+      return FakeGitServer.reply({'message': "content wasn't supplied"}, 422);
+    }
     final branch = body['branch']! as String;
     if (!await repo.isEmpty()) return _missing();
     if (firstFileOnMainOnly && branch != 'main') {

@@ -494,7 +494,10 @@ class GitStorageProvider
       // that lands. If the upload fails, the delete still happens.
       await _pace();
       pushing.complete(
-        GitHttpTransport.deadlineAtLeast(uploadBudget, await put.length()),
+        GitHttpTransport.deadlineAtLeast(
+          uploadBudget,
+          session.bytesToSend(await put.length()),
+        ),
       );
       await _commitWithDeletes(
         session,
