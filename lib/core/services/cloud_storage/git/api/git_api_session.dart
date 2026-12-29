@@ -11,6 +11,8 @@ import 'package:submersion/core/services/cloud_storage/git/git_errors.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_index_reconcile.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_object_id.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_objects.dart';
+import 'package:submersion/core/services/cloud_storage/store_write_seal.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 
 /// The branch as a [GitApiSession] last saw it.
 final class GitApiSnapshot implements GitBranchView {
@@ -30,6 +32,14 @@ final class GitApiSnapshot implements GitBranchView {
 
   /// Every file on the branch by path, Submersion's own included.
   final Map<String, GitListedFile> files;
+
+  /// A branch that does not exist, as a view-only browser sees it.
+  static final GitApiSnapshot _absent = GitApiSnapshot(
+    tip: GitObjectId.zero,
+    index: GitIndex.empty,
+    meta: const GitBranchMeta(),
+    files: const {},
+  );
 
   int get _bookkeepingBytes =>
       (files[kGitIndexPath]?.size ?? 0) + (files[kGitMetaPath]?.size ?? 0);
@@ -165,6 +175,9 @@ class GitApiSession implements GitBranchClient {
     final look = _look();
     final tip = await api.branchTip(branch);
     if (tip != null) return _apply(await _load(api, tip), look);
+    // A view-only browser makes no branch (issue #4165). It reads as a store
+    // without a logbook, and is not remembered, so one made later is found.
+    if (ViewOnlyMode.instance.isActive) return GitApiSnapshot._absent;
     try {
       return _apply(await _create(api), _look());
     } on GitException catch (e) {
@@ -196,12 +209,15 @@ class GitApiSession implements GitBranchClient {
   @override
   Future<({bool exists, bool willBecomeDefault})> inspect() async {
     final api = await _host();
-    await _refuseExposedCommitter(api);
+    // What follows is about committing, which a view-only browser never does.
+    final viewOnly = ViewOnlyMode.instance.isActive;
+    if (!viewOnly) await _refuseExposedCommitter(api);
     final tip = await api.branchTip(branch);
     if (tip != null) {
       await _load(api, tip);
       return (exists: true, willBecomeDefault: false);
     }
+    if (viewOnly) return (exists: false, willBecomeDefault: false);
     final repo = await api.repository();
     _refuseOtherContent(api, repo);
     return (exists: false, willBecomeDefault: repo.isEmpty);
@@ -394,6 +410,7 @@ class GitApiSession implements GitBranchClient {
     required _Draft? Function(GitApiSnapshot snap) draft,
     required bool Function(GitCommitPlan plan, GitApiSnapshot now) landed,
   }) async {
+    ensureStoreWritable();
     final api = await _host();
     await _refuseExposedCommitter(api);
     for (var attempt = 1; ; attempt++) {
@@ -488,6 +505,7 @@ class GitApiSession implements GitBranchClient {
   /// installed app that syncs performs it, and this returns false.
   @override
   Future<bool> resetHistoryIfDue({bool force = false}) async {
+    ensureStoreWritable();
     final api = await _host();
     for (var attempt = 1; ; attempt++) {
       var snap = _current ?? await open();

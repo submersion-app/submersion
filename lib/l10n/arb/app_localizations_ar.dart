@@ -72311,10 +72311,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'iCloud متاح فقط في تطبيق Submersion على أجهزة Apple.';
 
   @override
-  String get web_unavailable_reason_git =>
-      'لا تقبل خوادم Git الطلبات الواردة من صفحة ويب. استخدم تطبيق Submersion على هاتف أو حاسوب لمخزن مزامنة Git.';
-
-  @override
   String get web_continueWithoutSync => 'المتابعة بدون مخزن مزامنة';
 
   @override
@@ -72336,10 +72332,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get web_unavailable_offer_icloud =>
       'لا يصل إلى iCloud سوى تطبيق Submersion على جهاز Apple.';
-
-  @override
-  String get web_unavailable_offer_git =>
-      'لا تقبل مستضيفات Git الطلبات من صفحة ويب.';
 
   @override
   String get web_googleClientId_title => 'معرّف عميل Google';

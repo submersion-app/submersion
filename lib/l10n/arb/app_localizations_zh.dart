@@ -66703,10 +66703,6 @@ class AppLocalizationsZh extends AppLocalizations {
       'iCloud 仅在 Apple 设备上的 Submersion 应用中可用。';
 
   @override
-  String get web_unavailable_reason_git =>
-      'Git 托管服务不接受来自网页的请求。要使用 Git 同步存储，请在手机或电脑上使用 Submersion 应用。';
-
-  @override
   String get web_continueWithoutSync => '不使用同步存储继续';
 
   @override
@@ -66727,9 +66723,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get web_unavailable_offer_icloud =>
       '只有 Apple 设备上的 Submersion 应用才能访问 iCloud。';
-
-  @override
-  String get web_unavailable_offer_git => 'Git 托管服务不接受来自网页的请求。';
 
   @override
   String get web_googleClientId_title => 'Google 客户端 ID';

@@ -71056,10 +71056,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'O iCloud só está disponível na app Submersion em dispositivos Apple.';
 
   @override
-  String get web_unavailable_reason_git =>
-      'Os servidores Git não aceitam pedidos vindos de uma página web. Use a app Submersion num telemóvel ou computador para um armazenamento de sincronização Git.';
-
-  @override
   String get web_continueWithoutSync =>
       'Continuar sem um armazenamento de sincronização';
 
@@ -71082,10 +71078,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get web_unavailable_offer_icloud =>
       'Só a app Submersion num dispositivo Apple consegue aceder ao iCloud.';
-
-  @override
-  String get web_unavailable_offer_git =>
-      'Os servidores Git não aceitam pedidos de uma página web.';
 
   @override
   String get web_googleClientId_title => 'ID de cliente Google';

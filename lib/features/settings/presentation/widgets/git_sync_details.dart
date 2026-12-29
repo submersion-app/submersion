@@ -19,7 +19,7 @@ class GitSyncDetails extends ConsumerWidget {
     final l10n = context.l10n;
     // Watched, not read once: a reset, or a refused one, can happen while
     // the page is open.
-    final (lastResetAt: reset, :refused) = ref.watch(
+    final (lastResetAt: reset, :refused, removalPending: _) = ref.watch(
       gitResetStatusProvider(gitNaturalKey(config)),
     );
     return Column(

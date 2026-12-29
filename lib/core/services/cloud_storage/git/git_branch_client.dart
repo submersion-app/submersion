@@ -13,6 +13,21 @@ final class GitCommitIdentity {
   final String messageLabel;
 }
 
+/// Who commits say they are from. Commit metadata is never encrypted, so
+/// under encrypted sync the device's display name stays out of it.
+GitCommitIdentity gitCommitIdentityFor({
+  required String deviceId,
+  required String? deviceName,
+  required bool encrypted,
+}) {
+  final short = deviceId.length > 8 ? deviceId.substring(0, 8) : deviceId;
+  final neutral = 'Submersion $short';
+  final name = encrypted || deviceName == null || deviceName.trim().isEmpty
+      ? neutral
+      : deviceName.trim();
+  return GitCommitIdentity(name: name, messageLabel: name);
+}
+
 /// A file to write, from memory or from disk.
 final class GitPut {
   GitPut.bytes(Uint8List data) : this._(data, null);

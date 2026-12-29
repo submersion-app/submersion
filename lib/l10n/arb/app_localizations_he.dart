@@ -69624,10 +69624,6 @@ class AppLocalizationsHe extends AppLocalizations {
       'iCloud זמין רק באפליקציית Submersion במכשירי Apple.';
 
   @override
-  String get web_unavailable_reason_git =>
-      'שרתי Git לא מקבלים בקשות מדף אינטרנט. השתמשו באפליקציית Submersion בטלפון או במחשב עבור מאגר סנכרון Git.';
-
-  @override
   String get web_continueWithoutSync => 'המשך ללא מאגר סנכרון';
 
   @override
@@ -69648,10 +69644,6 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get web_unavailable_offer_icloud =>
       'רק אפליקציית Submersion במכשיר Apple יכולה לגשת ל-iCloud.';
-
-  @override
-  String get web_unavailable_offer_git =>
-      'שרתי Git אינם מקבלים בקשות מדף אינטרנט.';
 
   @override
   String get web_googleClientId_title => 'מזהה לקוח של Google';

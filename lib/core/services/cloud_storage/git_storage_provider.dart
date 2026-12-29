@@ -9,9 +9,11 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/services/accounts/account_identity.dart';
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
 import 'package:submersion/core/services/cloud_storage/deferred_write_provider.dart';
+import 'package:submersion/core/services/cloud_storage/git/api/git_host_resolver.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_branch_files.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_branch_session.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_config.dart';
@@ -27,6 +29,7 @@ import 'package:submersion/core/services/sync/crypto/keyslots.dart';
 import 'package:submersion/core/services/sync/crypto/sync_envelope.dart';
 import 'package:submersion/core/services/sync/sync_device_metadata.dart';
 import 'package:submersion/core/services/sync/sync_preferences.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
 import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
 
@@ -41,21 +44,6 @@ typedef GitClientFactory =
     );
 typedef GitDeviceSource =
     Future<({String deviceId, String? deviceName})> Function();
-
-/// Who commits say they are from. Commit metadata is never encrypted, so
-/// under encrypted sync the device's display name stays out of it.
-GitCommitIdentity gitCommitIdentityFor({
-  required String deviceId,
-  required String? deviceName,
-  required bool encrypted,
-}) {
-  final short = deviceId.length > 8 ? deviceId.substring(0, 8) : deviceId;
-  final neutral = 'Submersion $short';
-  final name = encrypted || deviceName == null || deviceName.trim().isEmpty
-      ? neutral
-      : deviceName.trim();
-  return GitCommitIdentity(name: name, messageLabel: name);
-}
 
 /// What Test connection found, for the setup screen.
 final class GitConnectionReport {
@@ -104,7 +92,8 @@ class GitStorageProvider
        _transportFactory =
            transportFactory ?? ((c) => GitHttpTransport(c.toRemote())),
        _storeFactory = storeFactory ?? _defaultStore,
-       _clientFactory = clientFactory,
+       _clientFactory =
+           clientFactory ?? (HostPlatform.isWeb ? gitBrowserClient : null),
        _device = device ?? _defaultDevice,
        _encryptionEnabled = encryptionEnabled ?? _defaultEncryptionEnabled;
 
@@ -124,7 +113,8 @@ class GitStorageProvider
   final GitTransportFactory _transportFactory;
   final GitStoreFactory _storeFactory;
 
-  /// Replaces the Git protocol client built from the two factories above.
+  /// Replaces the Git protocol client built from the two factories above. A
+  /// browser has one: Git hosts refuse the protocol there (issue #4163).
   final GitClientFactory? _clientFactory;
   final GitDeviceSource _device;
   final Future<bool> Function() _encryptionEnabled;
@@ -243,11 +233,20 @@ class GitStorageProvider
   }
 
   void _noteSnapshot(GitBranchClient session) {
-    final ms = session.current?.meta.lastResetAtMs;
+    final meta = session.current?.meta;
     final config = _cachedConfig;
-    if (ms == null || config == null) return;
+    if (meta == null || config == null) return;
+    final key = gitNaturalKey(config);
+    resetRecords.notePending(
+      key,
+      pending:
+          !session.canResetHistory &&
+          meta.deletedBytesSinceReset >= resetThresholdBytes,
+    );
+    final ms = meta.lastResetAtMs;
+    if (ms == null) return;
     resetRecords.noteReset(
-      gitNaturalKey(config),
+      key,
       DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true),
     );
   }
@@ -452,7 +451,8 @@ class GitStorageProvider
     }
     final client = _probe(config);
     try {
-      await client.checkPushAccess();
+      // A key that only reads is enough to view (issue #4165).
+      if (!ViewOnlyMode.instance.isActive) await client.checkPushAccess();
       final found = await client.inspect();
       final public = await client.isPubliclyReadable();
       return GitConnectionReport(
@@ -702,6 +702,7 @@ class GitStorageProvider
 
   @override
   Future<void> resetHistoryNow() async {
+    ensureStoreWritable();
     await flush();
     await _serial(() async {
       await _resetIfDue(await _opened(), force: true);

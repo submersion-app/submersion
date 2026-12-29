@@ -68118,10 +68118,6 @@ class AppLocalizationsJa extends AppLocalizations {
       'iCloudはAppleデバイスのSubmersionアプリでのみ利用できます。';
 
   @override
-  String get web_unavailable_reason_git =>
-      'GitホストはWebページからのリクエストを受け付けません。Gitの同期ストアには、スマートフォンまたはコンピューターのSubmersionアプリをご利用ください。';
-
-  @override
   String get web_continueWithoutSync => '同期ストアなしで続行';
 
   @override
@@ -68142,9 +68138,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get web_unavailable_offer_icloud =>
       'iCloudにアクセスできるのはAppleデバイスのSubmersionアプリだけです。';
-
-  @override
-  String get web_unavailable_offer_git => 'GitホストはWebページからのリクエストを受け付けません。';
 
   @override
   String get web_googleClientId_title => 'GoogleクライアントID';
