@@ -588,10 +588,7 @@ class _SlateLayout {
       ];
     }
     return [
-      if (b.decoZoneEntryMeters case final z?) ...[
-        zone(z),
-        pw.SizedBox(height: 3),
-      ],
+      text(planSlateBailoutGasSummary(b, units, l), bold: true),
       if (!b.sufficient)
         text(l.bailoutInsufficient, bold: true, color: PdfColors.red900),
     ];
@@ -648,15 +645,6 @@ class _SlateLayout {
               if (i == 0) ...summary(b),
               if (i < escape.length)
                 schedule(escape.skip(i).take(chunk).toList(), emergency: true),
-              // Per-cylinder use includes gas consumed before the failure.
-              if (b.gasGap == null && i + chunk >= escape.length) ...[
-                pw.SizedBox(height: 3),
-                text(
-                  '${l.requiredGas} ${units.formatVolume(b.worstCase.litersRequired)} · '
-                  '${l.usableGas} ${units.formatVolume(b.usableLiters)}',
-                  bold: true,
-                ),
-              ],
             ],
           ]),
         );

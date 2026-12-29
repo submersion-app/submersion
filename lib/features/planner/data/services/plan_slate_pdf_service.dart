@@ -259,6 +259,22 @@ String planSlateBailoutLine(
   return labels.tts(labels.minutes('${bailoutScheduleMinutes(bailout).tts}'));
 }
 
+/// The bailout gas summary shown immediately before its schedule. Keep the
+/// deco-zone entry and gas figures together so the table starts higher on the
+/// page (#6047).
+String planSlateBailoutGasSummary(
+  BailoutOutcome bailout,
+  UnitFormatter units,
+  PlanSlateLabels labels,
+) {
+  return [
+    if (bailout.decoZoneEntryMeters case final depth?)
+      labels.decoZoneFrom(units.formatDepth(depth, decimals: 0)),
+    '${labels.requiredGas} ${units.formatVolume(bailout.worstCase.litersRequired)}',
+    '${labels.usableGas} ${units.formatVolume(bailout.usableLiters)}',
+  ].join('  ·  ');
+}
+
 /// The date follows the diver's preference (#964). RT and CNS are the
 /// abbreviations printed on dive computers and deco tables.
 ({String subtitle, List<(String, String)> metrics}) planSlateHeader(

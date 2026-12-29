@@ -1170,6 +1170,49 @@ void main() {
     expect(line, 'TTS 14 min');
   });
 
+  test('the bailout summary keeps deco zone and gas figures on one line', () {
+    const worst = BailoutPoint(
+      runtimeSeconds: 1355,
+      depthMeters: 40,
+      ttsSeconds: 845,
+      litersRequired: 1500,
+      schedule: DecoSchedule(stops: [], ttsSeconds: 845),
+    );
+    const bailout = BailoutOutcome(
+      worstCaseCnsEnd: 0,
+      points: [worst],
+      worstCase: worst,
+      availableLiters: 2000,
+      usableLiters: 1800,
+      worstCaseRows: [],
+      ccrRows: [],
+      bailoutTanks: [],
+      bailoutTankUsages: [],
+      ceilingTrace: [],
+      decoZoneTrace: [
+        (seconds: 1000, depthMeters: 40, zoneMeters: 0),
+        (seconds: 1100, depthMeters: 21, zoneMeters: 22),
+      ],
+      ascentStartSeconds: 1000,
+      ocStops: [],
+    );
+
+    final summary = planSlateBailoutGasSummary(
+      bailout,
+      const UnitFormatter(AppSettings()),
+      _labels,
+    );
+
+    expect(summary, contains('Deco zone from'));
+    expect(summary, contains('Required'));
+    expect(summary, contains('Usable'));
+    expect(
+      summary.indexOf('Deco zone from'),
+      lessThan(summary.indexOf('Required')),
+    );
+    expect(summary.indexOf('Required'), lessThan(summary.indexOf('Usable')));
+  });
+
   test('the header dates the plan the way the diver reads it', () {
     const engine = PlanEngine();
     final plan = _plan();
