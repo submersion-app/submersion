@@ -142,9 +142,15 @@ a public service, which means sending it a question.
 
 ### What happens without you doing anything
 
-One thing only. Submersion checks GitHub for a newer version of the app.
-This sends nothing about you or your diving. GitHub sees a request from your
-IP address asking what the latest version is.
+Submersion checks GitHub for a newer version of the app. This sends nothing
+about you or your diving. GitHub sees a request from your IP address asking
+what the latest version is.
+
+After you download dives from a dive computer, Submersion looks up the weather
+for the new dives whose position is known. It sends Open-Meteo the coordinates
+of the dive site, or of the dive computer's GPS fix, and the date of the dive,
+and nothing else. To stop this, turn off **Assign dive site automatically** in
+**Settings > Data > Advanced > Import options**.
 
 ### Features that send a dive site's coordinates
 
@@ -169,7 +175,8 @@ These are independent organisations with their own privacy policies. They are
 not partners of Submersion, receive no payment from us and send us nothing.
 We ask them a question on your behalf and show you the answer.
 
-If you would rather not contact them, do not open those features. Maps can
+If you would rather not contact them, do not open those features, and turn off
+the weather lookup after a download as described above. Maps can
 also be used offline by downloading a region in advance, which avoids further
 tile requests for that area.
 

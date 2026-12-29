@@ -32,13 +32,16 @@ fix. The summary appears at once. Only empty fields are filled.
 4. **The row is hidden while the fetch runs.** Offered meanwhile, it would
    start the same requests twice. What the fetch could not fill is offered
    afterwards, so offline ends with the button as before.
-5. **30 seconds per request.** Nobody watches the run, so a stalled
-   connection must end on its own, or the row would stay hidden.
-6. **A dive that moved meanwhile is left alone.** `ConditionsCandidate`
-   carries the site it was read with, and `run` passes it as `fetchedFor`.
-   This holds for every bulk fetch, not only this one.
+5. **30 seconds per request, and two stalls in a row end the run.** Nobody
+   watches it, so a connection that never answers must end on its own, or the
+   row would stay hidden.
+6. **A dive that moved meanwhile is left alone**, whether it got another site
+   or its site got other coordinates. `run` reads the dive's place again
+   before it writes. This holds for every bulk fetch, not only this one.
 7. **Undo keeps the weather.** The site lay at most 300 m from the measured
    position. A dive undone before its request answered stays empty, and the
    summary offers it.
-8. **Not covered:** file imports, and a dive placed only by the phone's
+8. **PRIVACY.md names the lookup.** It runs without a tap on a weather
+   feature, so it is listed there with the switch that stops it.
+9. **Not covered:** file imports, and a dive placed only by the phone's
    location, which is never stored on the dive.

@@ -507,6 +507,53 @@ void main() {
       expect(dive.windSpeed, isNull);
     });
 
+    test('leaves a dive alone whose site got other coordinates while its '
+        'weather was fetched', () async {
+      await insertSite('s1', 20.5, -87.4);
+      await insertDive('d1', siteId: 's1', at: DateTime.utc(2024, 6, 15, 10));
+
+      final result = await BulkConditionsService(
+        diveRepository: repository,
+        requestDelay: Duration.zero,
+        weatherService: WeatherService(
+          client: MockClient((request) async {
+            await (db.update(db.diveSites)..where((t) => t.id.equals('s1')))
+                .write(const DiveSitesCompanion(latitude: Value(21.5)));
+            return http.Response(_payload(), 200);
+          }),
+        ),
+      ).run();
+
+      expect((result.filled, result.unchanged), (0, 1));
+    });
+
+    test('gives up after two requests in a row stalled', () async {
+      await insertSite('s1', 20.5, -87.4);
+      for (var day = 1; day <= 5; day++) {
+        await insertDive(
+          'd$day',
+          siteId: 's1',
+          at: DateTime.utc(2024, 6, day, 10),
+        );
+      }
+      var requests = 0;
+
+      final result = await BulkConditionsService(
+        diveRepository: repository,
+        requestDelay: Duration.zero,
+        weatherService: WeatherService(
+          client: MockClient.streaming((request, _) async {
+            requests++;
+            await (request as http.Abortable).abortTrigger;
+            throw http.RequestAbortedException(request.url);
+          }),
+        ),
+      ).run(requestTimeout: const Duration(milliseconds: 20));
+
+      expect(result.cancelled, isTrue);
+      expect(requests, 2);
+    });
+
     test('reuses one response for dives sharing a site and a day', () async {
       await insertSite('s1', 12.5, -68.25);
       await insertDive('d1', siteId: 's1', at: DateTime.utc(2024, 6, 15, 9));

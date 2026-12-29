@@ -128,10 +128,13 @@ class BulkConditionsService {
   /// [onProgress] fires once per dive processed. [isCancelled] is polled
   /// before each dive; a cancelled run keeps everything it has already
   /// written and reports `cancelled: true`. [requestTimeout] is that of
-  /// [fetchEach]: the dives of a stalled request are in no bucket.
+  /// [fetchEach]: the dives of a stalled request are in no bucket, and after
+  /// [_maxStallsInARow] of them the run ends as a cancelled one, since the
+  /// connection answers nobody.
   ///
-  /// A dive that got another site or entry time while its weather was
-  /// fetched is left alone: the weather is not that of its new place.
+  /// A dive whose place or entry time changed while its weather was fetched
+  /// is left alone, also when its site only got other coordinates: the
+  /// weather is not that of its new place.
   Future<BulkConditionsResult> run({
     String? diverId,
     Set<String>? diveIds,
@@ -148,13 +151,16 @@ class BulkConditionsService {
     var unavailable = 0;
     var unchanged = 0;
 
-    final cancelled = await fetchEach(
+    final cancelled = await _fetchEach(
       candidates,
       isCancelled: isCancelled,
       requestTimeout: requestTimeout,
+      maxStallsInARow: _maxStallsInARow,
       onEach: (candidate, weather) async {
         if (weather == null) {
           unavailable++;
+        } else if (!await _isStillThere(candidate)) {
+          unchanged++;
         } else {
           final wrote = await _diveRepository.fillDiveConditions(
             candidate.id,
@@ -198,6 +204,14 @@ class BulkConditionsService {
     );
   }
 
+  /// How many requests in a row may stall before [run] gives up.
+  static const _maxStallsInARow = 2;
+
+  /// Whether [candidate]'s dive still has the place and time its weather was
+  /// fetched for, and still a gap.
+  Future<bool> _isStillThere(ConditionsCandidate candidate) async =>
+      (await candidates(diveIds: {candidate.id})).contains(candidate);
+
   /// Logged dives among [diveIds] that a fetch has a location for, newest
   /// first: only those with an empty weather column when [missingOnly], as
   /// [run] fetches for, or every one of them, for a fetch that replaces
@@ -232,7 +246,27 @@ class BulkConditionsService {
     onEach,
     bool Function()? isCancelled,
     Duration? requestTimeout,
+  }) => _fetchEach(
+    candidates,
+    onEach: onEach,
+    isCancelled: isCancelled,
+    requestTimeout: requestTimeout,
+  );
+
+  /// [fetchEach], also ending as cancelled after [maxStallsInARow] requests
+  /// in a row have stalled.
+  Future<bool> _fetchEach(
+    List<ConditionsCandidate> candidates, {
+    required Future<void> Function(
+      ConditionsCandidate candidate,
+      WeatherData? weather,
+    )
+    onEach,
+    bool Function()? isCancelled,
+    Duration? requestTimeout,
+    int? maxStallsInARow,
   }) async {
+    var stallsInARow = 0;
     // One archive response can serve every dive made at the same place on the
     // same day, which on a two-tank morning or a liveaboard is most of them.
     // The raw hourly block is cached, not a mapped result, so each dive still
@@ -275,8 +309,10 @@ class BulkConditionsService {
         }
         if (timedOut) {
           stalled.add(key);
+          if (++stallsInARow == maxStallsInARow) return true;
           continue;
         }
+        stallsInARow = 0;
         cache[key] = answer;
         hourly = answer;
       }
