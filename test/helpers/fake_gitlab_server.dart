@@ -1,0 +1,147 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+import 'fake_git_server.dart';
+
+/// GitLab's API for the project `group/sub/logs`.
+class FakeGitLabServer extends FakeGitServer {
+  FakeGitLabServer(super.repo, {this.accessLevel = 40});
+
+  /// The token owner's role: 30 is Developer, the first that may push.
+  final int accessLevel;
+
+  static const String ownerEmail = 'owner@example.org';
+
+  @override
+  String get authorization => 'Bearer ${FakeGitServer.token}';
+
+  static http.Response _missing() =>
+      FakeGitServer.reply({'message': '404 Not Found'}, 404);
+
+  @override
+  Future<http.Response> route(http.Request request) async {
+    // The project is one segment, its slashes encoded.
+    const root = '/api/v4/projects/group%2Fsub%2Flogs';
+    if (!request.url.path.startsWith(root)) return _missing();
+    final segments = request.url.pathSegments.sublist(4);
+    final query = request.url.queryParameters;
+    return switch ((request.method, segments)) {
+      ('GET', []) => FakeGitServer.reply({
+        'empty_repo': await repo.isEmpty(),
+        'visibility': public ? 'public' : 'private',
+        'default_branch': 'main',
+        'permissions': {
+          'project_access': null,
+          'group_access': {'access_level': accessLevel},
+        },
+      }),
+      ('GET', ['repository', 'branches', final branch]) => await _branch(
+        branch,
+      ),
+      ('GET', ['repository', 'commits', final sha]) => FakeGitServer.reply({
+        'id': sha,
+        // With an offset, as GitLab writes dates.
+        'committed_date': (await repo.committedAt(
+          sha,
+        )).toIso8601String().replaceFirst('Z', '+00:00'),
+      }),
+      ('GET', ['repository', 'tree']) => await _tree(query),
+      ('GET', ['repository', 'blobs', final sha, 'raw']) => http.Response.bytes(
+        await repo.blob(sha),
+        200,
+      ),
+      ('POST', ['repository', 'commits']) => await _commit(
+        jsonDecode(request.body) as Map<String, Object?>,
+      ),
+      _ => _missing(),
+    };
+  }
+
+  Future<http.Response> _branch(String branch) async {
+    final tip = await repo.tip(branch);
+    return tip == null
+        ? FakeGitServer.reply({'message': '404 Branch Not Found'}, 404)
+        : FakeGitServer.reply({
+            'name': branch,
+            'commit': {'id': tip},
+          });
+  }
+
+  Future<http.Response> _tree(Map<String, String> query) async {
+    final asked = int.parse(query['per_page'] ?? '20');
+    final (entries, _) = FakeGitServer.page(
+      await repo.files(query['ref']!),
+      int.parse(query['page'] ?? '1'),
+      asked < 100 ? asked : 100,
+    );
+    return FakeGitServer.reply([
+      for (final file in entries)
+        {
+          'id': file.id.hex,
+          'path': file.path,
+          'type': 'blob',
+          'mode': file.mode.toRadixString(8).padLeft(6, '0'),
+        },
+    ]);
+  }
+
+  /// The last commit that touched [path] as of [commit].
+  Future<String> _lastChange(String commit, String path) =>
+      repo.git(['log', '-1', '--format=%H', commit, '--', path]);
+
+  Future<http.Response> _commit(Map<String, Object?> body) async {
+    final branch = body['branch']! as String;
+    final parent = await repo.tip(branch);
+    http.Response refuse(String message) =>
+        FakeGitServer.reply({'message': message}, 400);
+    if (parent == null && !await repo.isEmpty()) {
+      return refuse('You can only create or edit files when on a branch');
+    }
+    final now = {
+      if (parent != null)
+        for (final file in await repo.files(parent)) file.path,
+    };
+    final blobs = <String, String>{};
+    final deletes = <String>[];
+    for (final item in body['actions']! as List) {
+      final action = item as Map<String, Object?>;
+      final path = action['file_path']! as String;
+      final kind = action['action'];
+      if (kind == 'create') {
+        if (now.contains(path)) {
+          return refuse('A file with this name already exists');
+        }
+      } else {
+        if (!now.contains(path)) {
+          return refuse("A file with this name doesn't exist");
+        }
+        final seen = action['last_commit_id'] as String?;
+        if (seen != null &&
+            await _lastChange(seen, path) != await _lastChange(parent!, path)) {
+          return refuse(
+            'The file has changed since you started editing it: $path',
+          );
+        }
+      }
+      if (kind == 'delete') {
+        deletes.add(path);
+      } else {
+        blobs[path] = await repo.writeBlob(
+          base64.decode(action['content']! as String),
+        );
+      }
+    }
+    final commit = await repo.writeCommit(
+      await repo.writeTree(parent, blobs, deletes),
+      parent: parent,
+      message: body['commit_message']! as String,
+      name: body['author_name']! as String,
+      email: body['author_email']! as String,
+      // Always the token's owner; no field changes it.
+      committer: ('Token Owner', ownerEmail),
+    );
+    await repo.setTip(branch, commit);
+    return FakeGitServer.reply({'id': commit}, 201);
+  }
+}
