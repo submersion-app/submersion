@@ -13,6 +13,10 @@ class FakeGitHubServer extends FakeGitServer {
   /// Whether listings say they were cut short.
   bool truncated = false;
 
+  /// Whether an empty repository takes a first file only on its default
+  /// branch.
+  bool firstFileOnMainOnly = false;
+
   /// What a history reset answers instead of being done.
   Map<String, Object?>? refuseReset;
 
@@ -111,6 +115,9 @@ class FakeGitHubServer extends FakeGitServer {
   Future<http.Response> _putFile(String path, Map<String, Object?> body) async {
     final branch = body['branch']! as String;
     if (!await repo.isEmpty()) return _missing();
+    if (firstFileOnMainOnly && branch != 'main') {
+      return FakeGitServer.reply({'message': 'Branch $branch not found'}, 404);
+    }
     final {'name': String name, 'email': String email} =
         body['committer']! as Map;
     final commit = await repo.writeCommit(

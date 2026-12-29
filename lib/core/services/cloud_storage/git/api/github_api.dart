@@ -235,7 +235,7 @@ final class GitHubApi extends GitHostApiBase {
     // Nothing but a file can be written until the repository has a commit.
     // Submersion's marker goes first, so a create that stops here leaves a
     // branch the next attempt adopts.
-    final made = await rest.call(
+    final made = await rest.send(
       'PUT',
       '/contents/$kGitMetaPath',
       json: {
@@ -246,6 +246,16 @@ final class GitHubApi extends GitHostApiBase {
         'committer': _author(first),
       },
     );
+    if (const {404, 409, 422}.contains(made.status)) {
+      throw GitException(
+        'GitHub cannot add a branch to an empty repository from a browser. '
+        'Add a README to the repository on GitHub, then try again.',
+        code: GitErrorCode.needsFirstCommit,
+        statusCode: made.status,
+        host: host,
+      );
+    }
+    if (!made.ok) throw rest.error(made);
     return _advance(
       GitHostCommit(
         branch: first.branch,

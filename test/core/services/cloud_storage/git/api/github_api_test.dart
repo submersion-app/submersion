@@ -67,6 +67,24 @@ void main() {
       expect(utf8.decode(await again.readFile(path)), 'mine');
     });
 
+    test('an empty repository that refuses our branch asks for a first '
+        'commit, and gets none from us', () async {
+      server.firstFileOnMainOnly = true;
+      await expectLater(
+        gitApiTestSession(() async => _api(server)).open(),
+        failsWithGitCode(GitErrorCode.needsFirstCommit),
+      );
+      expect(await server.repo.isEmpty(), isTrue);
+
+      // The diver adds a README on the host.
+      await server.repo.commitFiles('main', {
+        'README.md': [1],
+      });
+      final session = gitApiTestSession(() async => _api(server));
+      await session.commit(put('mine'), messagePrefix: 'Sync');
+      expect(utf8.decode(await session.readFile(path)), 'mine');
+    });
+
     test('a reset leaves one commit holding the same files', () async {
       final session = gitApiTestSession(() async => _api(server));
       await session.commit(put('one'), messagePrefix: 'Sync');

@@ -38,6 +38,10 @@ enum GitErrorCode {
   /// by copying one of the diver's own.
   needsEmptyRepository,
 
+  /// The repository is empty, and the host does not let a browser start it
+  /// with our branch.
+  needsFirstCommit,
+
   /// The repository is public and the host would publish the diver's own
   /// email address with every commit.
   committerExposed,
