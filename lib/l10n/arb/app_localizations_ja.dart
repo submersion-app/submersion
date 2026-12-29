@@ -72909,7 +72909,7 @@ class AppLocalizationsJa extends AppLocalizations {
       other: '$siteのダイブ$count本に、以前の位置で取得した天気があります。',
       one: '$siteのダイブ1本に、以前の位置で取得した天気があります。',
     );
-    return '$_temp0新しい位置の天気に置き換えますか？気温と地表気圧はそのまま残ります。';
+    return '$_temp0新しい位置の天気に置き換えますか？この天気に加えた変更も置き換えられます。気温と地表気圧はそのまま残ります。';
   }
 
   @override

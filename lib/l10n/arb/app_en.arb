@@ -43887,7 +43887,7 @@
   "@diveLog_edit_siteWeatherReplace_replace": {"description": "Dive editor: site weather question, replace the weather with the new site's"},
   "diveSites_moveWeather_title": "Update the weather?",
   "@diveSites_moveWeather_title": {"description": "Site page: title of the question asked after a site was moved far, when its dives hold weather fetched for the old position (issue #6273)"},
-  "diveSites_moveWeather_body": "{count, plural, =1{1 dive at {site} has weather that was fetched for the old position.} other{{count} dives at {site} have weather that was fetched for the old position.}} Replace it with the weather at the new position? Air temperature and surface pressure are kept.",
+  "diveSites_moveWeather_body": "{count, plural, =1{1 dive at {site} has weather that was fetched for the old position.} other{{count} dives at {site} have weather that was fetched for the old position.}} Replace it with the weather at the new position? Changes you made to that weather are replaced too. Air temperature and surface pressure are kept.",
   "@diveSites_moveWeather_body": {"description": "Site page: body of that question; count is the number of dives, site the site's name", "placeholders": {"count": {"type": "int"}, "site": {"type": "String"}}},
   "settings_conflict_field_linked": "Linked",
   "settings_conflict_field_siteDiveTypeIds": "Dive types here",

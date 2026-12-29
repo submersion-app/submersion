@@ -21720,7 +21720,7 @@
   "diveLog_edit_siteWeatherReplace_keep": "保留",
   "diveLog_edit_siteWeatherReplace_replace": "替换",
   "diveSites_moveWeather_title": "更新天气？",
-  "diveSites_moveWeather_body": "{count, plural, =1{{site}有 1 次潜水的天气是按旧位置获取的。} other{{site}有 {count} 次潜水的天气是按旧位置获取的。}}要替换为新位置的天气吗？气温和地面气压将保留。",
+  "diveSites_moveWeather_body": "{count, plural, =1{{site}有 1 次潜水的天气是按旧位置获取的。} other{{site}有 {count} 次潜水的天气是按旧位置获取的。}}要替换为新位置的天气吗？你对这些天气所做的更改也会被替换。气温和地面气压将保留。",
   "settings_conflict_field_linked": "已关联",
   "settings_conflict_field_siteDiveTypeIds": "此处的潜水类型",
   "siteWeather_title": "天气",

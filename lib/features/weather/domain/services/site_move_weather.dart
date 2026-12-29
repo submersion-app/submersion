@@ -7,8 +7,8 @@ enum SiteMoveWeather {
   /// The coordinates did not change, moved only a little, or were removed.
   none,
 
-  /// The site has coordinates for the first time: weather that could not be
-  /// fetched before now can be.
+  /// The site had no coordinates and has some now: weather that could not be
+  /// fetched before can be.
   offerFetch,
 
   /// The site moved far: weather fetched for the old place may be wrong.

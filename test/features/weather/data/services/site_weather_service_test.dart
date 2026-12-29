@@ -105,7 +105,7 @@ void main() {
   http.Client answering(String body) =>
       MockClient((_) async => http.Response(body, 200));
 
-  test('lists the logged dives at the site with no fix of their own', () async {
+  test('lists the logged dives at the site and which have a fix', () async {
     await insertDive('old', day: 1);
     await insertDive('new', day: 20);
     await insertDive('elsewhere', siteId: 's2');
@@ -115,6 +115,7 @@ void main() {
     );
     await insertDive(
       'own-fix',
+      day: 5,
       extra: const DivesCompanion(
         exitLatitude: Value(1),
         exitLongitude: Value(2),
@@ -129,7 +130,10 @@ void main() {
 
     final dives = await service(answering('')).divesAt('s1');
 
-    expect(dives.map((d) => d.id), ['new', 'half-fix', 'old']);
+    expect(
+      [for (final d in dives) (d.id, d.hasOwnFix)],
+      [('new', false), ('half-fix', false), ('own-fix', true), ('old', false)],
+    );
   });
 
   test('keeps to the given diver', () async {
@@ -177,6 +181,23 @@ void main() {
     final result = await sut.replace('s1', await sut.divesAt('s1'));
 
     expect((result.filled, result.unavailable), (0, 1));
+    expect((await stored('d1')).windSpeed, 1);
+  });
+
+  test('writes nothing for a position the site has left again', () async {
+    await insertDive('d1', extra: fetched);
+    final sut = service(
+      MockClient((_) async {
+        await (db.update(db.diveSites)..where((t) => t.id.equals('s1'))).write(
+          const DiveSitesCompanion(latitude: Value(10)),
+        );
+        return http.Response(_payload(), 200);
+      }),
+    );
+
+    final result = await sut.replace('s1', await sut.divesAt('s1'));
+
+    expect((result.filled, result.unchanged), (0, 1));
     expect((await stored('d1')).windSpeed, 1);
   });
 

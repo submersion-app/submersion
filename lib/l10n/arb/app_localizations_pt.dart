@@ -76091,7 +76091,7 @@ class AppLocalizationsPt extends AppLocalizations {
           '$count mergulhos em $site têm o tempo obtido para a posição antiga.',
       one: '1 mergulho em $site tem o tempo obtido para a posição antiga.',
     );
-    return '$_temp0 Substituí-lo pelo tempo na nova posição? A temperatura do ar e a pressão à superfície são mantidas.';
+    return '$_temp0 Substituí-lo pelo tempo na nova posição? As alterações que fizeste a esses dados também são substituídas. A temperatura do ar e a pressão à superfície são mantidas.';
   }
 
   @override

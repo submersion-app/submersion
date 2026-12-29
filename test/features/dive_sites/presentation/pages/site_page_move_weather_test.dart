@@ -29,6 +29,7 @@ class _Service extends Fake implements SiteWeatherService {
     return const [
       (
         id: 'd1',
+        hasOwnFix: false,
         hasGap: true,
         isFetched: false,
         weather: (

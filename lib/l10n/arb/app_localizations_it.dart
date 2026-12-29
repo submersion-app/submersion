@@ -76130,7 +76130,7 @@ class AppLocalizationsIt extends AppLocalizations {
       one:
           '1 immersione a $site ha il meteo recuperato per la vecchia posizione.',
     );
-    return '$_temp0 Sostituirlo con il meteo della nuova posizione? Temperatura dell\'aria e pressione in superficie vengono mantenute.';
+    return '$_temp0 Sostituirlo con il meteo della nuova posizione? Vengono sostituite anche le modifiche apportate a questi dati. Temperatura dell\'aria e pressione in superficie vengono mantenute.';
   }
 
   @override

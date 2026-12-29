@@ -71307,7 +71307,7 @@ class AppLocalizationsZh extends AppLocalizations {
       other: '$site有 $count 次潜水的天气是按旧位置获取的。',
       one: '$site有 1 次潜水的天气是按旧位置获取的。',
     );
-    return '$_temp0要替换为新位置的天气吗？气温和地面气压将保留。';
+    return '$_temp0要替换为新位置的天气吗？你对这些天气所做的更改也会被替换。气温和地面气压将保留。';
   }
 
   @override

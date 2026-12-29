@@ -117986,7 +117986,7 @@ abstract class AppLocalizations {
   /// Site page: body of that question; count is the number of dives, site the site's name
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 dive at {site} has weather that was fetched for the old position.} other{{count} dives at {site} have weather that was fetched for the old position.}} Replace it with the weather at the new position? Air temperature and surface pressure are kept.'**
+  /// **'{count, plural, =1{1 dive at {site} has weather that was fetched for the old position.} other{{count} dives at {site} have weather that was fetched for the old position.}} Replace it with the weather at the new position? Changes you made to that weather are replaced too. Air temperature and surface pressure are kept.'**
   String diveSites_moveWeather_body(int count, String site);
 
   /// No description provided for @settings_conflict_field_linked.

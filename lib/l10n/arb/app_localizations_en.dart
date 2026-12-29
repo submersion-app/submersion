@@ -74981,7 +74981,7 @@ class AppLocalizationsEn extends AppLocalizations {
           '$count dives at $site have weather that was fetched for the old position.',
       one: '1 dive at $site has weather that was fetched for the old position.',
     );
-    return '$_temp0 Replace it with the weather at the new position? Air temperature and surface pressure are kept.';
+    return '$_temp0 Replace it with the weather at the new position? Changes you made to that weather are replaced too. Air temperature and surface pressure are kept.';
   }
 
   @override

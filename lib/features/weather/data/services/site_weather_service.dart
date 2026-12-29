@@ -18,14 +18,21 @@ class SiteWeatherService {
   /// How long one request may take before its dives count as unavailable.
   final Duration requestTimeout;
 
-  /// The logged dives of [diverId] whose weather depends on [siteId]'s
-  /// position.
+  /// The logged dives of [diverId] at [siteId].
   Future<List<SiteWeatherDive>> divesAt(String siteId, {String? diverId}) =>
       _dives.getSiteWeatherDives(siteId, diverId: diverId);
 
+  /// Whether [candidate]'s dive still has the place its weather was fetched
+  /// for: the site may have been moved again meanwhile.
+  Future<bool> _isStillThere(ConditionsCandidate candidate) async =>
+      (await _conditions.candidates(
+        diveIds: {candidate.id},
+        missingOnly: false,
+      )).contains(candidate);
+
   /// Replaces the weather of [dives], all at [siteId], with the weather at
   /// the site's stored coordinates. A dive the archive has nothing for keeps
-  /// what it has, as does one whose site, time or weather changed since
+  /// what it has, as does one whose place, time or weather changed since
   /// [dives] was read.
   Future<BulkConditionsResult> replace(
     String siteId,
@@ -50,6 +57,7 @@ class SiteWeatherService {
         if (weather == null || !weather.hasReplacingValues) {
           unavailable++;
         } else if (replacing != null &&
+            await _isStillThere(candidate) &&
             await _dives.replaceDiveConditions(
               candidate.id,
               fetchedFor: (siteId: siteId, entryTime: candidate.dateTime),

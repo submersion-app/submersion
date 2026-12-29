@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/weather/data/services/bulk_conditions_service.dart';
@@ -17,9 +18,8 @@ const _log = LoggerService('SiteMoveWeatherFollowUp');
 const _offerDuration = Duration(seconds: 10);
 
 /// What a saved site does for the weather of its dives when its coordinates
-/// changed (issue #6273): offers to fetch it when the site has coordinates
-/// for the first time, and asks once whether to replace it when the site
-/// moved far.
+/// changed (issue #6273): offers to fetch it when the site gained
+/// coordinates, and asks once whether to replace it when the site moved far.
 ///
 /// Read what it needs before the save, since the page may be gone after it;
 /// it shows on the app's navigator for the same reason.
@@ -58,30 +58,24 @@ class SiteMoveWeatherFollowUp {
       );
       if (move == SiteMoveWeather.none) return;
       final dives = await _service.divesAt(after.id, diverId: diverId);
-      if (move == SiteMoveWeather.offerFetch) {
-        _offerFetch({
-          for (final dive in dives)
-            if (dive.hasGap) dive.id,
-        });
-        return;
-      }
-      final fetched = [
+      final gained = move == SiteMoveWeather.offerFetch;
+      // At a site that had no coordinates, a dive's own GPS fix is where its
+      // weather is from. One without a fix can hold fetched weather only from
+      // an earlier position, such as one the diver removed.
+      final affected = [
         for (final dive in dives)
-          if (dive.isFetched) dive,
+          if (!gained || !dive.hasOwnFix) dive,
       ];
-      if (fetched.isEmpty || !_navigator.mounted) return;
-      if (!await _askToReplace(after, fetched.length)) return;
-      if (!_navigator.mounted) return;
-      await showConditionsRun(
-        context: _navigator.context,
-        total: fetched.length,
-        run: ({required onProgress, required isCancelled}) => _service.replace(
-          after.id,
-          fetched,
-          onProgress: onProgress,
-          isCancelled: isCancelled,
-        ),
-      );
+      await _replaceIfWanted(after, [
+        for (final dive in affected)
+          if (dive.isFetched) dive,
+      ]);
+      if (gained) {
+        _offerFetch({
+          for (final dive in affected)
+            if (dive.hasGap && !dive.isFetched) dive.id,
+        });
+      }
     } catch (error, stackTrace) {
       _log.error(
         'The weather follow-up of site ${after.id} failed',
@@ -89,6 +83,25 @@ class SiteMoveWeatherFollowUp {
         stackTrace: stackTrace,
       );
     }
+  }
+
+  Future<void> _replaceIfWanted(
+    DiveSite site,
+    List<SiteWeatherDive> fetched,
+  ) async {
+    if (fetched.isEmpty || !_navigator.mounted) return;
+    if (!await _askToReplace(site, fetched.length)) return;
+    if (!_navigator.mounted) return;
+    await showConditionsRun(
+      context: _navigator.context,
+      total: fetched.length,
+      run: ({required onProgress, required isCancelled}) => _service.replace(
+        site.id,
+        fetched,
+        onProgress: onProgress,
+        isCancelled: isCancelled,
+      ),
+    );
   }
 
   void _offerFetch(Set<String> diveIds) {

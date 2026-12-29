@@ -76269,7 +76269,7 @@ class AppLocalizationsFr extends AppLocalizations {
           '$count plongées à $site ont une météo récupérée pour l\'ancienne position.',
       one: '1 plongée à $site a une météo récupérée pour l\'ancienne position.',
     );
-    return '$_temp0 La remplacer par la météo à la nouvelle position ? La température de l\'air et la pression en surface sont conservées.';
+    return '$_temp0 La remplacer par la météo à la nouvelle position ? Les modifications que vous y avez apportées sont aussi remplacées. La température de l\'air et la pression en surface sont conservées.';
   }
 
   @override

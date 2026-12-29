@@ -21719,7 +21719,7 @@
   "diveLog_edit_siteWeatherReplace_keep": "保持",
   "diveLog_edit_siteWeatherReplace_replace": "置き換え",
   "diveSites_moveWeather_title": "天気を更新しますか？",
-  "diveSites_moveWeather_body": "{count, plural, =1{{site}のダイブ1本に、以前の位置で取得した天気があります。} other{{site}のダイブ{count}本に、以前の位置で取得した天気があります。}}新しい位置の天気に置き換えますか？気温と地表気圧はそのまま残ります。",
+  "diveSites_moveWeather_body": "{count, plural, =1{{site}のダイブ1本に、以前の位置で取得した天気があります。} other{{site}のダイブ{count}本に、以前の位置で取得した天気があります。}}新しい位置の天気に置き換えますか？この天気に加えた変更も置き換えられます。気温と地表気圧はそのまま残ります。",
   "settings_conflict_field_linked": "リンク",
   "settings_conflict_field_siteDiveTypeIds": "ここでのダイビングタイプ",
   "siteWeather_title": "天気",

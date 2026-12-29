@@ -21720,7 +21720,7 @@
   "diveLog_edit_siteWeatherReplace_keep": "Conserver",
   "diveLog_edit_siteWeatherReplace_replace": "Remplacer",
   "diveSites_moveWeather_title": "Mettre à jour la météo ?",
-  "diveSites_moveWeather_body": "{count, plural, =1{1 plongée à {site} a une météo récupérée pour l'ancienne position.} other{{count} plongées à {site} ont une météo récupérée pour l'ancienne position.}} La remplacer par la météo à la nouvelle position ? La température de l'air et la pression en surface sont conservées.",
+  "diveSites_moveWeather_body": "{count, plural, =1{1 plongée à {site} a une météo récupérée pour l'ancienne position.} other{{count} plongées à {site} ont une météo récupérée pour l'ancienne position.}} La remplacer par la météo à la nouvelle position ? Les modifications que vous y avez apportées sont aussi remplacées. La température de l'air et la pression en surface sont conservées.",
   "settings_conflict_field_linked": "Lié",
   "settings_conflict_field_siteDiveTypeIds": "Types de plongée ici",
   "siteWeather_title": "Météo",

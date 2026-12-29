@@ -18,15 +18,22 @@ List<GeneratedColumn<Object>> conditionsGapColumns($DivesTable t) => [
   t.surfacePressure,
 ];
 
-/// A logged dive whose weather depends on its site's position: it has no GPS
-/// fix of its own (issue #6273).
+/// A logged dive at a site, as a change of the site's coordinates needs it
+/// (issue #6273).
 typedef SiteWeatherDive = ({
   String id,
+
+  /// It has a GPS fix of its own, so it had a place for its weather also
+  /// while the site had no coordinates. Once the site has some, they win
+  /// ([DiveConditionsQueries._conditionsLocation]).
+  bool hasOwnFix,
 
   /// At least one of [conditionsGapColumns] is empty.
   bool hasGap,
 
-  /// It holds weather an earlier fetch wrote, not the diver.
+  /// It holds weather of which at least a part was fetched. The source is
+  /// kept for the dive as a whole, so values the diver changed or added
+  /// beside fetched ones cannot be told apart.
   bool isFetched,
 
   /// Its weather now, for [DiveRepository.replaceDiveConditions].
@@ -38,20 +45,15 @@ typedef SiteWeatherDive = ({
 /// The public queries built on them stay on [DiveRepository] itself, so
 /// generated mocks still see them.
 extension DiveConditionsQueries on DiveRepository {
-  /// The logged dives at [siteId] with no GPS fix of their own, of [diverId]
-  /// when given, newest first: those a change of the site's coordinates
-  /// gives another place for their weather (issue #6273).
+  /// The logged dives at [siteId], of [diverId] when given, newest first
+  /// (issue #6273).
   Future<List<SiteWeatherDive>> getSiteWeatherDives(
     String siteId, {
     String? diverId,
   }) async {
     final query = _db.select(_db.dives)
       ..where((t) {
-        final own =
-            (t.entryLatitude.isNotNull() & t.entryLongitude.isNotNull()) |
-            (t.exitLatitude.isNotNull() & t.exitLongitude.isNotNull());
-        final here =
-            t.siteId.equals(siteId) & t.isPlanned.equals(false) & own.not();
+        final here = t.siteId.equals(siteId) & t.isPlanned.equals(false);
         return diverId == null ? here : here & t.diverId.equals(diverId);
       })
       ..orderBy([(t) => OrderingTerm.desc(t.diveDateTime)]);
@@ -59,6 +61,9 @@ extension DiveConditionsQueries on DiveRepository {
       for (final row in await query.get())
         (
           id: row.id,
+          hasOwnFix:
+              (row.entryLatitude != null && row.entryLongitude != null) ||
+              (row.exitLatitude != null && row.exitLongitude != null),
           hasGap:
               row.windSpeed == null ||
               row.windDirection == null ||

@@ -75963,7 +75963,7 @@ class AppLocalizationsDe extends AppLocalizations {
       one:
           '1 Tauchgang bei $site hat Wetterdaten, die für die alte Position abgerufen wurden.',
     );
-    return '$_temp0 Durch das Wetter an der neuen Position ersetzen? Lufttemperatur und Oberflächendruck bleiben erhalten.';
+    return '$_temp0 Durch das Wetter an der neuen Position ersetzen? Eigene Änderungen an diesen Wetterdaten werden mit ersetzt. Lufttemperatur und Oberflächendruck bleiben erhalten.';
   }
 
   @override

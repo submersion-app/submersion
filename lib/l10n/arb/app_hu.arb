@@ -21720,7 +21720,7 @@
   "diveLog_edit_siteWeatherReplace_keep": "Megtartás",
   "diveLog_edit_siteWeatherReplace_replace": "Csere",
   "diveSites_moveWeather_title": "Frissíted az időjárást?",
-  "diveSites_moveWeather_body": "{count, plural, =1{1 merülés időjárása itt: {site} a régi helyzethez lett lekérve.} other{{count} merülés időjárása itt: {site} a régi helyzethez lett lekérve.}} Lecseréled az új helyzet időjárására? A levegő hőmérséklete és a felszíni légnyomás megmarad.",
+  "diveSites_moveWeather_body": "{count, plural, =1{1 merülés időjárása itt: {site} a régi helyzethez lett lekérve.} other{{count} merülés időjárása itt: {site} a régi helyzethez lett lekérve.}} Lecseréled az új helyzet időjárására? Az ezeken végzett saját módosításaid is lecserélődnek. A levegő hőmérséklete és a felszíni légnyomás megmarad.",
   "settings_conflict_field_linked": "Összekapcsolva",
   "settings_conflict_field_siteDiveTypeIds": "Merülési típusok itt",
   "siteWeather_title": "Időjárás",

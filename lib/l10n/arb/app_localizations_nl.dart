@@ -75672,7 +75672,7 @@ class AppLocalizationsNl extends AppLocalizations {
           '$count duiken bij $site hebben weer dat voor de oude positie is opgehaald.',
       one: '1 duik bij $site heeft weer dat voor de oude positie is opgehaald.',
     );
-    return '$_temp0 Vervangen door het weer op de nieuwe positie? Luchttemperatuur en luchtdruk aan het oppervlak blijven behouden.';
+    return '$_temp0 Vervangen door het weer op de nieuwe positie? Ook je eigen wijzigingen aan dat weer worden vervangen. Luchttemperatuur en luchtdruk aan het oppervlak blijven behouden.';
   }
 
   @override

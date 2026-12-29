@@ -21720,7 +21720,7 @@
   "diveLog_edit_siteWeatherReplace_keep": "השאר",
   "diveLog_edit_siteWeatherReplace_replace": "החלף",
   "diveSites_moveWeather_title": "לעדכן את מזג האוויר?",
-  "diveSites_moveWeather_body": "{count, plural, =1{לצלילה אחת ב-{site} יש מזג אוויר שאוחזר עבור המיקום הישן.} other{ל-{count} צלילות ב-{site} יש מזג אוויר שאוחזר עבור המיקום הישן.}} להחליף אותו במזג האוויר במיקום החדש? טמפרטורת האוויר והלחץ על פני השטח יישמרו.",
+  "diveSites_moveWeather_body": "{count, plural, =1{לצלילה אחת ב-{site} יש מזג אוויר שאוחזר עבור המיקום הישן.} other{ל-{count} צלילות ב-{site} יש מזג אוויר שאוחזר עבור המיקום הישן.}} להחליף אותו במזג האוויר במיקום החדש? גם שינויים שביצעת במזג האוויר הזה יוחלפו. טמפרטורת האוויר והלחץ על פני השטח יישמרו.",
   "settings_conflict_field_linked": "מקושר",
   "settings_conflict_field_siteDiveTypeIds": "סוגי צלילה כאן",
   "siteWeather_title": "מזג אוויר",

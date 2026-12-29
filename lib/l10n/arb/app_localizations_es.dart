@@ -76152,7 +76152,7 @@ class AppLocalizationsEs extends AppLocalizations {
       one:
           '1 inmersión en $site tiene el tiempo obtenido para la posición anterior.',
     );
-    return '$_temp0 ¿Sustituirlo por el tiempo en la nueva posición? Se conservan la temperatura del aire y la presión en superficie.';
+    return '$_temp0 ¿Sustituirlo por el tiempo en la nueva posición? También se sustituyen los cambios que hayas hecho en esos datos. Se conservan la temperatura del aire y la presión en superficie.';
   }
 
   @override

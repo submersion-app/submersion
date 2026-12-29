@@ -75632,7 +75632,7 @@ class AppLocalizationsHu extends AppLocalizations {
           '$count merülés időjárása itt: $site a régi helyzethez lett lekérve.',
       one: '1 merülés időjárása itt: $site a régi helyzethez lett lekérve.',
     );
-    return '$_temp0 Lecseréled az új helyzet időjárására? A levegő hőmérséklete és a felszíni légnyomás megmarad.';
+    return '$_temp0 Lecseréled az új helyzet időjárására? Az ezeken végzett saját módosításaid is lecserélődnek. A levegő hőmérséklete és a felszíni légnyomás megmarad.';
   }
 
   @override

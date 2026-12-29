@@ -25,8 +25,14 @@ BulkConditionsResult _done(int count) => BulkConditionsResult(
   cancelled: false,
 );
 
-SiteWeatherDive _dive(String id, {bool gap = false, bool fetched = false}) => (
+SiteWeatherDive _dive(
+  String id, {
+  bool gap = false,
+  bool fetched = false,
+  bool fix = false,
+}) => (
   id: id,
+  hasOwnFix: fix,
   hasGap: gap,
   isFetched: fetched,
   weather: (
@@ -148,7 +154,12 @@ void main() {
   testWidgets('first coordinates offer to fetch for the dives with a gap', (
     tester,
   ) async {
-    service.dives = [_dive('a', gap: true), _dive('b'), _dive('c', gap: true)];
+    service.dives = [
+      _dive('a', gap: true),
+      _dive('b'),
+      _dive('c', gap: true),
+      _dive('fix', gap: true, fix: true),
+    ];
     await pump(tester);
 
     await save(tester, bare, located);
@@ -172,11 +183,31 @@ void main() {
   testWidgets('first coordinates say nothing when no weather is missing', (
     tester,
   ) async {
-    service.dives = [_dive('a', fetched: true)];
+    service.dives = [_dive('a'), _dive('b', fetched: true, fix: true)];
     await pump(tester);
     await save(tester, bare, located);
     expect(find.byType(SnackBar), findsNothing);
     expect(find.byType(AlertDialog), findsNothing);
+  });
+
+  testWidgets('coordinates removed and set again ask about the weather of the '
+      'old position, then offer the rest', (tester) async {
+    service.dives = [
+      _dive('a', fetched: true, gap: true),
+      _dive('b', gap: true),
+    ];
+    await pump(tester);
+
+    await save(tester, bare, located);
+    expect(
+      find.text(l.diveSites_moveWeather_body(1, 'Blue Hole')),
+      findsOneWidget,
+    );
+    await tester.tap(find.text(l.diveLog_edit_siteWeatherReplace_keep));
+    await tester.pumpAndSettle();
+
+    expect(service.replaced, isEmpty);
+    expect(find.text(l.importSummary_conditionsMissing(1)), findsOneWidget);
   });
 
   testWidgets('a far move asks once and replaces the fetched weather', (
@@ -185,7 +216,7 @@ void main() {
     service.dives = [
       _dive('a', fetched: true),
       _dive('typed', gap: true),
-      _dive('b', fetched: true),
+      _dive('b', fetched: true, fix: true),
     ];
     await pump(tester);
 

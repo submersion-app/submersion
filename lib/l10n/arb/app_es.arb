@@ -21720,7 +21720,7 @@
   "diveLog_edit_siteWeatherReplace_keep": "Conservar",
   "diveLog_edit_siteWeatherReplace_replace": "Sustituir",
   "diveSites_moveWeather_title": "¿Actualizar el tiempo?",
-  "diveSites_moveWeather_body": "{count, plural, =1{1 inmersión en {site} tiene el tiempo obtenido para la posición anterior.} other{{count} inmersiones en {site} tienen el tiempo obtenido para la posición anterior.}} ¿Sustituirlo por el tiempo en la nueva posición? Se conservan la temperatura del aire y la presión en superficie.",
+  "diveSites_moveWeather_body": "{count, plural, =1{1 inmersión en {site} tiene el tiempo obtenido para la posición anterior.} other{{count} inmersiones en {site} tienen el tiempo obtenido para la posición anterior.}} ¿Sustituirlo por el tiempo en la nueva posición? También se sustituyen los cambios que hayas hecho en esos datos. Se conservan la temperatura del aire y la presión en superficie.",
   "settings_conflict_field_linked": "Vinculado",
   "settings_conflict_field_siteDiveTypeIds": "Tipos de inmersión aquí",
   "siteWeather_title": "Tiempo",
