@@ -9,6 +9,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_tagged_photo_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/media/data/repositories/media_people_repository.dart';
+import 'package:submersion/features/media/data/resolvers/media_store_resolver.dart';
 import 'package:submersion/features/media/data/services/media_source_resolver_registry.dart';
 import 'package:submersion/features/media/data/services/network_credentials_service.dart';
 import 'package:submersion/features/media/data/services/network_url_resolver.dart';
@@ -42,6 +43,22 @@ class _BrokenPeople extends MediaPeopleRepository {
     String mediaId, {
     required String? diverId,
   }) async => throw StateError('no tags');
+}
+
+/// A media store that holds a photo whose row carries no upload stamps.
+class _UnstampedStore implements MediaStoreResolver {
+  _UnstampedStore(this.held);
+
+  final MediaSourceData held;
+
+  @override
+  Future<MediaSourceData?> tryResolveProbed(
+    MediaItem item, {
+    required bool thumbnail,
+  }) async => thumbnail ? null : held;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 /// A photo still downloading when first asked for, and here the next time.
@@ -220,5 +237,24 @@ void main() {
 
     expect(photo?.bytes, jpeg);
     expect(photo?.startFrame, isNull);
+  });
+
+  test("another device's photo is found in the store as its tile finds it, "
+      'before its upload stamps have synced', () async {
+    resolver.data = const UnavailableData(
+      kind: UnavailableKind.fromOtherDevice,
+    );
+    final c = await container([
+      mediaStoreProbeResolverProvider.overrideWith(
+        (ref) async => _UnstampedStore(BytesData(bytes: jpeg)),
+      ),
+    ]);
+
+    final photo = await c.read(buddyTaggedPhotoReaderProvider)(
+      'alex',
+      _item('p1').copyWith(contentHash: 'abc'),
+    );
+
+    expect(photo?.bytes, jpeg);
   });
 }

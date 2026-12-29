@@ -1,16 +1,19 @@
 import 'dart:typed_data';
-import 'dart:ui' show Rect;
+import 'dart:ui' show Rect, Size;
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/equipment/data/services/inventory_photo_fetch.dart';
+import 'package:submersion/features/media/data/services/media_tile_resolver.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media/presentation/providers/media_bytes_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_people_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
 import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
+import 'package:submersion/features/media_store/presentation/providers/kept_copies_providers.dart';
+import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 
 const _log = LoggerService('BuddyTaggedPhoto');
 
@@ -61,14 +64,20 @@ final buddyTaggedPhotoReaderProvider =
     );
 
 /// What [readMediaBytes] came back without: a photo linked by web address,
-/// which it leaves alone, or one whose download outlasted its wait, which
-/// asking again joins.
+/// which it leaves alone; one whose download outlasted its wait, which
+/// asking again joins; or another device's, in the media store before its
+/// upload stamps have synced. Found the way the photo's tile finds it, so
+/// what the grid shows can be picked.
 Future<Uint8List?> _askedAgain(Ref ref, MediaItem item) async {
-  final source = await ref
-      .read(mediaSourceResolverRegistryProvider)
-      .resolverFor(item.sourceType)
-      .resolve(item);
-  return switch (source) {
+  final found = await MediaTileResolver(
+    registry: ref.read(mediaSourceResolverRegistryProvider),
+    remote: () async =>
+        (await ref.read(mediaStoreRuntimeProvider.future))?.resolver,
+    probeRemote: () => ref.read(mediaStoreProbeResolverProvider.future),
+    kept: ref.read(keptCopiesLookupProvider).find,
+    // Unused at full size.
+  ).resolve(item, thumbnail: false, thumbnailTarget: Size.zero);
+  return switch (found.data) {
     NetworkData(:final url) => await fetchInventoryPhoto(
       ref.read(networkUrlResolverProvider),
       url,
