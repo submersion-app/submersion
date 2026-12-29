@@ -186,6 +186,14 @@ class TerrainStreamer {
 
   bool get _wantsImagery => imagery != null && _look.wantsImagery;
 
+  /// Whether the map is sharper on the children of tile [id]: a terrain
+  /// with nothing finer to show there (a sea site on coarse depth data) is
+  /// then split for the picture alone. Costs map tiles, never terrain data.
+  bool _drapesFiner(TileId id) {
+    final source = imagery;
+    return source != null && imageryFinerThan(id, maxZoom: source.maxZoom);
+  }
+
   /// The shader's imagery mode for [live]: off until its imagery is there.
   void _applyImageryMode(_Live live) {
     live.material?.parameters.setFloat(
@@ -270,6 +278,7 @@ class TerrainStreamer {
       stateOf: _stateOf,
       heightsOf: _heightsOf,
       refines: _tiles.finerThan,
+      drapes: _wantsImagery ? _drapesFiner : null,
     );
     _limiting = selection.limiting;
     _wanted = selection.load;

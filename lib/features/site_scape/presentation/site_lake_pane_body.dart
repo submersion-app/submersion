@@ -15,15 +15,16 @@ import 'package:submersion/features/site_scape/presentation/path_provenance_chip
 import 'package:submersion/features/site_scape/presentation/site_terrain_overlay_column.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// The body of `SiteTerrainPane` for a site in a lake of the lake pack
-/// (issue #5327), and of `LakePositionPane` for a dive without a site (issue
-/// #6203): the lake drawn by the lake renderer, the pane's overlay
-/// chips, and, when a dive or route is played back, its timeline.
+/// The body of `SiteTerrainPane` for a site the lake renderer draws (in a
+/// lake of the lake pack, issue #5327, or at sea, issue #6236), and of
+/// `LakePositionPane` for a dive without a site (issue #6203): the ground
+/// drawn by the lake renderer, the pane's overlay chips, and, when a dive
+/// or route is played back, its timeline.
 ///
 /// The pane owns the overlay set, the timeline and the docked controls; this
-/// draws them. A device that cannot draw the lake is recorded app-wide
-/// ([lakeRendererUnsupportedProvider]), and the pane falls back to its
-/// seascape.
+/// draws them. What a view reports (a device that cannot draw at all, a
+/// terrain that would not load) is recorded by `reportGroundStatus`, and
+/// the pane falls back to its seascape.
 class SiteLakePaneBody extends ConsumerWidget {
   const SiteLakePaneBody({
     super.key,

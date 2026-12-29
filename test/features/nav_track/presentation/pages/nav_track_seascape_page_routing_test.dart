@@ -180,7 +180,12 @@ void main() {
             't1',
           ).overrideWith((ref) async => _track(id: 't1', siteId: 'site-1')),
           siteLakeProvider.overrideWith((ref, id) async => null),
-          seaTerrainOfferedProvider.overrideWithValue(offered),
+          // The real switch where it is on: on by default, on a device that
+          // can draw the lake renderer.
+          if (offered)
+            lakeRendererAvailableProvider.overrideWithValue(true)
+          else
+            seaTerrainOfferedProvider.overrideWithValue(false),
           siteSeaGroundProvider.overrideWith(
             (ref, id) async => const SeaGround(GeoPoint(12.151, -68.299)),
           ),
@@ -246,7 +251,7 @@ void main() {
             't1',
           ).overrideWith((ref) async => _track(id: 't1', siteId: 'site-1')),
           siteLakeProvider.overrideWith((ref, id) async => null),
-          seaTerrainOfferedProvider.overrideWithValue(true),
+          lakeRendererAvailableProvider.overrideWithValue(true),
           // The real question: the site, and its own depth square.
           siteProvider.overrideWith((ref, id) async => site),
           bathymetryGridProvider.overrideWith(

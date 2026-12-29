@@ -186,7 +186,7 @@ A downloaded region saves the basemap (Nautical saves its labels too), NOAA char
 
 ## 3D seascape overlays
 
-The buttons below a 3D seascape show or hide the **Dive paths**, **Markers**, **Contours**, **Steep walls** and **Features**. Everything but the steep walls is on at first. Your choice is remembered for your diver profile and applies to every 3D seascape, whether you open it from a site, a dive or an underwater track, and to the lake map, which has no dive paths or features to switch.
+The buttons below a 3D seascape show or hide the **Dive paths**, **Markers**, **Contours**, **Steep walls** and **Features**. Everything but the steep walls is on at first. Your choice is remembered for your diver profile and applies to every 3D seascape, whether you open it from a site, a dive or an underwater track, to the [terrain at sea](#terrain-at-sea-in-3d), and to the lake map, which has no dive paths or features to switch.
 
 The grip above the buttons folds them away, so the terrain gets their room: tap it, or swipe it down. Tap it again or swipe it up to bring them back; in the card on a site's page only the tap works, since a swipe scrolls the page. On a phone they start folded. Each device remembers this on its own.
 
@@ -212,7 +212,7 @@ For lakes in the app's lake data (the Swiss lakes from swisstopo's swissBATHY3D,
 
 **Moving around:** one finger looks around, a pinch zooms towards the fingers, two fingers drag the map and turning two fingers turns it. With a mouse, the left button looks around, the wheel zooms towards the pointer and the middle button drags the map; W, A, S, D, Q and E fly, Shift flies faster. The sliders button opens the 3D view settings, which explain this under **Controls** and can reverse the drag directions. The home button goes back to the start view.
 
-**Chart view:** where a site, a dive or an underwater track is drawn from the lake data, the grid button shows the same terrain straight from above, with north up. A drag moves the map, a pinch or the mouse wheel zooms it around the fingers or the pointer, and a scale bar shows distances in your unit. The mountain button goes back to the 3D view, at the spot you were looking at. On a device that cannot draw the lake, the chart is the simple one used at sea.
+**Chart view:** where a site, a dive or an underwater track is drawn from the lake data, or as [terrain at sea](#terrain-at-sea-in-3d), the grid button shows the same terrain straight from above, with north up. A drag moves the map, a pinch or the mouse wheel zooms it around the fingers or the pointer, and a scale bar shows distances in your unit. The mountain button goes back to the 3D view, at the spot you were looking at. On a device that cannot draw the lake, the chart is the simple one of the 3D seascape.
 
 **Depth at a spot:** tap the terrain to see the depth and the coordinates there, in your units and coordinate format; on land it is the height above the water. A dot marks the spot, and the display stays with it while you move the view. Tap another spot to move it, or the cross to close it. With a mouse, the depth also shows under the pointer. From far away the terrain is drawn coarsely, so the depth becomes more exact as you zoom in.
 
@@ -233,6 +233,33 @@ For lakes in the app's lake data (the Swiss lakes from swisstopo's swissBATHY3D,
 The map is your basemap (Street Map, Topographic or Satellite). Steep slopes keep their depth and land colours, since a map seen from above would be stretched into streaks there. Nautical has no data inland, so with it the lake keeps its depth colours. Offline, or where a map tile cannot be loaded, the ground shows depth colours there and tries again later. Contour lines, the depth ramp and your own contour levels come from the same settings; the legend shows the depth scale in your depth unit, and the credits below name the depth data and the map.
 
 **Offline:** download a lake from its row in the site catalogue's **Lakes** section to view it without a connection. **Settings > Data > Offline maps** has a **Lake maps** section that lists the lakes on this device: update or remove an offline copy there, resume or remove a download that stopped, and delete the lake tiles kept from viewing. **Find lakes to download** at the end of the list opens the catalogue's lakes. The map imagery is not part of an offline lake.
+
+## Terrain at sea in 3D
+
+A site with depth data that lies outside the app's lake data (at sea, or in a lake the lake data does not have) is drawn in the same view as a lake. You fly freely over the sea floor and the coast, switch to the chart view, read the depth at a spot, measure, and turn to north with the compass, all as described under [Lake map](#lake-map). The web version does not have it.
+
+**What opens in it:**
+
+- A site's 3D view, in the card on its page and full screen.
+- The **3D Seascape** of a dive at such a site, and of an underwater track there.
+- A dive without a site, when its GPS entry point, or the start of its linked underwater track, has depth data. An underwater track without a site does the same from its start point.
+
+**What you see:**
+
+- The view opens close to the site, on the 8 km square of depth data around it.
+- When you move and then stop, the squares around the spot you are looking at load, and the ones you left are let go. A small spinner beside the legend shows while they load. You can fly about 30 km from the site.
+- Close to the site, a sharper patch loads where a finer survey covers it (the NOAA coastal elevation models for the United States, swissBATHY3D, or the app's lake data): zoom in to within a few kilometres of the site, and then to within one.
+- Depths are drawn at true scale, so the sea floor looks flatter than in the older 3D seascape. **Vertical exaggeration** in the 3D view settings raises it for a site.
+- **Your dive sites** within about 30 km are shown as markers; tap one to open the site.
+- The credit below the terrain names the surveys of the depth data in view (GMRT, EMODnet, NOAA and others). Tap it for their licences.
+
+**Offline:** the depth data a view loaded is kept on the device until the depth cache fills, so a site you have opened before opens without a connection. The depth of a downloaded map region serves the squares around such a site as you fly, but it does not by itself open a site you have never opened. A square that cannot be loaded is tried again later; the terrain you already have stays in place.
+
+**A site keeps the simpler 3D seascape** when:
+
+- it has no depth data, or its depth data could not be loaded;
+- the device's graphics cannot draw the lake map (an Intel Mac, for example), or the view could not start;
+- it lies within about 70 km of the 180 degree meridian, or beyond about 84 degrees of latitude.
 
 ## List, table, and filter views
 
