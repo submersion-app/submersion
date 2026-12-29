@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/features/lake_map/domain/terrain/terrain_lod_selector.dart';
@@ -372,5 +374,106 @@ void main() {
     expect(held.load.any((t) => t.z == root.z + 1), isTrue);
     expect(held.render, isNotEmpty);
     expect(held.render.every((t) => t.z == root.z + 1), isTrue);
+  });
+  group('splitting for the map picture', () {
+    // The eye stands over the middle of the root, [height] above it.
+    LodSelection over(
+      TerrainLodSelector s,
+      double height, {
+      bool Function(TileId id)? refines,
+      bool Function(TileId id)? drapes,
+    }) {
+      final (x0, z0) = s.frame.tileNorthWest(s.roots.first);
+      final size = s.frame.tileGroundSize(s.roots.first.z);
+      return s.select(
+        eye: Vec3(x0 + size / 2, height, z0 - size / 2),
+        viewportHeight: 1000,
+        fovY: 1.0,
+        stateOf: (_) => TileState.loaded,
+        refines: refines,
+        drapes: drapes,
+      );
+    }
+
+    test('a tile with nothing finer to show splits for its picture', () {
+      final s = selector();
+      final root = s.roots.first;
+      final flat = over(s, 200, refines: (_) => false);
+      expect(flat.load, {root}, reason: 'no picture, nothing to gain');
+      final draped = over(s, 200, refines: (_) => false, drapes: (_) => true);
+      expect(draped.load.any((t) => t.z > root.z + 2), isTrue);
+      expect(draped.render.any((t) => t.z > root.z + 2), isTrue);
+    });
+
+    test('it waits until the picture is stretched as far as it may be', () {
+      const most = kMapPicturePixels * kMapPictureStretch;
+      final s = selector();
+      final root = s.roots.first;
+      final size = s.frame.tileGroundSize(root.z);
+      // A metre at distance d covers halfViewport / (d * tanHalf) pixels.
+      double heightFor(double pixels) => size * 500 / (pixels * math.tan(0.5));
+      final far = over(
+        s,
+        heightFor(most * 0.9),
+        refines: (_) => false,
+        drapes: (_) => true,
+      );
+      expect(far.load, {root}, reason: 'the picture may stretch further');
+      final near = over(
+        s,
+        heightFor(most * 1.1),
+        refines: (_) => false,
+        drapes: (_) => true,
+      );
+      expect(near.load.length, 5, reason: 'the root and its children');
+    });
+
+    test('it asks for far fewer tiles than the shape of the ground does', () {
+      final shaped = over(selector(maxLive: 100000), 200);
+      final draped = over(
+        selector(maxLive: 100000),
+        200,
+        refines: (_) => false,
+        drapes: (_) => true,
+      );
+      expect(draped.load.length, lessThan(shaped.load.length ~/ 4));
+    });
+
+    test('it stops where the map has no finer picture', () {
+      final s = selector();
+      final root = s.roots.first;
+      final picked = over(
+        s,
+        200,
+        refines: (_) => false,
+        drapes: (id) => id.z < root.z + 2,
+      );
+      expect(picked.load.every((t) => t.z <= root.z + 2), isTrue);
+      expect(picked.load.any((t) => t.z == root.z + 2), isTrue);
+    });
+
+    test('a tile split for its shape is split as before', () {
+      final plain = over(selector(), 200);
+      final draped = over(selector(), 200, drapes: (_) => true);
+      expect(draped.load, plain.load);
+      expect(draped.render, plain.render);
+    });
+
+    test('the budget loosens it like any other split', () {
+      final s = selector()..errorScale = 4;
+      final root = s.roots.first;
+      final size = s.frame.tileGroundSize(root.z);
+      final height =
+          size *
+          500 /
+          (kMapPicturePixels * kMapPictureStretch * 2 * math.tan(0.5));
+      final picked = over(
+        s,
+        height,
+        refines: (_) => false,
+        drapes: (_) => true,
+      );
+      expect(picked.load, {root}, reason: 'twice the limit, a scale of 4');
+    });
   });
 }
