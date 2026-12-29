@@ -34,6 +34,13 @@ void main() {
     expect(find.text('18.0 L/min'), findsOneWidget);
     expect(find.text('3.0×'), findsOneWidget);
     expect(find.text('3 min'), findsOneWidget);
+    expect(
+      find.text(
+        'Multiplier used when no Stressed RMV is entered: '
+        'Bottom RMV × this factor = Stressed RMV.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('editing the bottom SAC writes through the notifier', (

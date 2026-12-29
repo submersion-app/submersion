@@ -11418,10 +11418,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get divePlanner_gasOptions_sacFactor => 'RMV 系数';
 
   @override
+  String get divePlanner_gasOptions_sacFactorHelp => '用于计算共享气体需求的队友/团队乘数。';
+
+  @override
   String get divePlanner_gasOptions_sacStressed => '压力 RMV';
 
   @override
+  String get divePlanner_gasOptions_sacStressedHelp =>
+      '计划使用的应急呼吸速率。留空则使用底部 RMV × 压力 RMV 系数。';
+
+  @override
   String get divePlanner_gasOptions_sacStressedFactor => '压力 RMV 系数';
+
+  @override
+  String get divePlanner_gasOptions_sacStressedFactorHelp =>
+      '未输入应激 RMV 时使用：底部 RMV × 此系数 = 应激 RMV。';
 
   @override
   String get divePlanner_gasOptions_problemSolvingMinutes => '问题处理时间';

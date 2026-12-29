@@ -11818,10 +11818,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get divePlanner_gasOptions_sacFactor => 'RMV factor';
 
   @override
+  String get divePlanner_gasOptions_sacFactorHelp =>
+      'Buddy/team multiplier used for shared-gas requirements.';
+
+  @override
   String get divePlanner_gasOptions_sacStressed => 'Stressed RMV';
 
   @override
+  String get divePlanner_gasOptions_sacStressedHelp =>
+      'Emergency breathing rate used by the plan. Leave blank to use Bottom RMV × the Stressed RMV factor.';
+
+  @override
   String get divePlanner_gasOptions_sacStressedFactor => 'Stressed RMV factor';
+
+  @override
+  String get divePlanner_gasOptions_sacStressedFactorHelp =>
+      'Multiplier used when no Stressed RMV is entered: Bottom RMV × this factor = Stressed RMV.';
 
   @override
   String get divePlanner_gasOptions_problemSolvingMinutes =>

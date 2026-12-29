@@ -11929,10 +11929,22 @@ class AppLocalizationsNl extends AppLocalizations {
   String get divePlanner_gasOptions_sacFactor => 'RMV-factor';
 
   @override
+  String get divePlanner_gasOptions_sacFactorHelp =>
+      'Buddy-/teamfactor voor de berekening van gedeeld gas.';
+
+  @override
   String get divePlanner_gasOptions_sacStressed => 'RMV onder stress';
 
   @override
+  String get divePlanner_gasOptions_sacStressedHelp =>
+      'Noodademhalingsfrequentie die het plan gebruikt. Laat leeg om bodem-RMV × stress-RMV-factor te gebruiken.';
+
+  @override
   String get divePlanner_gasOptions_sacStressedFactor => 'Gestreste RMV-factor';
+
+  @override
+  String get divePlanner_gasOptions_sacStressedFactorHelp =>
+      'Gebruikt als geen stress-RMV is ingevoerd: bodem-RMV × deze factor = stress-RMV.';
 
   @override
   String get divePlanner_gasOptions_problemSolvingMinutes =>

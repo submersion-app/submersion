@@ -16,6 +16,8 @@ import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
+enum _StressedRmvMode { explicit, factor }
+
 /// Subsurface-style "Gas options" for the Setup accordion's gas tab: Deco
 /// SAC, SAC factor, problem solving time, bottom/deco ppO2 ceilings, best-mix
 /// END, and the O2-narcotic switch - all per-plan, sitting alongside the
@@ -47,11 +49,11 @@ class PlanGasOptionsSection extends ConsumerWidget {
     double defaultBand(double settingsBand) => bandsInSettings
         ? settingsBand
         : SettingsNotifier.ppO2DecoBandFloorOnGrid(planFlatPpO2);
+    final stressedFactor = ref.watch(plannerSacStressedFactorProvider);
+    final settingsNotifier = ref.read(settingsProvider.notifier);
     // The stressed rate the bailout falls back to, resolved the same way as
     // PlanEngineConfig.sacStressedFor.
-    final double stressedRmv =
-        state.sacStressed ??
-        bottomRmv * ref.watch(plannerSacStressedFactorProvider);
+    final double stressedRmv = state.sacStressed ?? bottomRmv * stressedFactor;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -76,32 +78,68 @@ class PlanGasOptionsSection extends ConsumerWidget {
             clearSacDeco: value == null,
           ),
         ),
-        PlanNumberField(
-          // An absolute rate, matching what the plan stores (sacStressed):
-          // a typed factor stored as an absolute value would drift from
-          // what the diver typed as soon as bottom RMV changed. Unset, it
-          // follows bottom RMV times the diver's Settings stressed factor,
-          // which the hint shows resolved (issue #3552).
-          label: context.l10n.divePlanner_gasOptions_sacStressed,
-          value: state.sacStressed != null
-              ? units.convertRmv(state.sacStressed!)
-              : null,
-          hintValue: units.convertRmv(
-            bottomRmv * ref.watch(plannerSacStressedFactorProvider),
-          ),
-          suffixText: units.rmvSymbol,
-          decimals: units.rmvDecimals,
-          onChanged: (value) => notifier.updateGasOptions(
-            sacStressed: value != null ? units.volumeToLiters(value) : null,
-            clearSacStressed: value == null,
-          ),
+        PlanChoiceWrap<_StressedRmvMode>(
+          options: [
+            (
+              _StressedRmvMode.explicit,
+              context.l10n.divePlanner_gasOptions_sacStressed,
+            ),
+            (
+              _StressedRmvMode.factor,
+              context.l10n.divePlanner_gasOptions_sacStressedFactor,
+            ),
+          ],
+          selected: state.sacStressed == null
+              ? _StressedRmvMode.factor
+              : _StressedRmvMode.explicit,
+          onChanged: (mode) {
+            if (mode == _StressedRmvMode.factor) {
+              notifier.updateGasOptions(clearSacStressed: true);
+            } else {
+              notifier.updateGasOptions(sacStressed: stressedRmv);
+            }
+          },
         ),
+        const SizedBox(height: 6),
+        if (state.sacStressed != null)
+          PlanNumberField(
+            // An absolute rate, matching what the plan stores (sacStressed).
+            label: context.l10n.divePlanner_gasOptions_sacStressed,
+            value: units.convertRmv(state.sacStressed!),
+            hintValue: units.convertRmv(bottomRmv * stressedFactor),
+            suffixText: units.rmvSymbol,
+            decimals: units.rmvDecimals,
+            helperText: context.l10n.divePlanner_gasOptions_sacStressedHelp,
+            onChanged: (value) => notifier.updateGasOptions(
+              sacStressed: value != null ? units.volumeToLiters(value) : null,
+              clearSacStressed: value == null,
+            ),
+          )
+        else
+          PlanNumberField(
+            label: context.l10n.divePlanner_gasOptions_sacStressedFactor,
+            value: stressedFactor,
+            hintValue: stressedFactor,
+            suffixText: '×',
+            decimals: 1,
+            min: 1,
+            max: 10,
+            allowEmpty: false,
+            helperText:
+                context.l10n.divePlanner_gasOptions_sacStressedFactorHelp,
+            onChanged: (value) {
+              if (value != null) {
+                settingsNotifier.setPlannerSacStressedFactor(value);
+              }
+            },
+          ),
         PlanNumberField(
           label: context.l10n.divePlanner_gasOptions_sacFactor,
           value: state.sacFactor,
           hintValue: ref.watch(plannerBuddyFactorProvider),
           suffixText: '×',
           decimals: 1,
+          helperText: context.l10n.divePlanner_gasOptions_sacFactorHelp,
           onChanged: (value) => notifier.updateGasOptions(
             sacFactor: value,
             clearSacFactor: value == null,

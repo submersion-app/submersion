@@ -11979,11 +11979,23 @@ class AppLocalizationsHu extends AppLocalizations {
   String get divePlanner_gasOptions_sacFactor => 'RMV-szorzó';
 
   @override
+  String get divePlanner_gasOptions_sacFactorHelp =>
+      'Társ-/csapatszorzó a megosztott gázszükséglet számításához.';
+
+  @override
   String get divePlanner_gasOptions_sacStressed => 'Stresszelt RMV';
+
+  @override
+  String get divePlanner_gasOptions_sacStressedHelp =>
+      'A terv vészhelyzeti légzési sebessége. Hagyja üresen az alap-RMV × stresszelt RMV-szorzó használatához.';
 
   @override
   String get divePlanner_gasOptions_sacStressedFactor =>
       'Stresszelt RMV-szorzó';
+
+  @override
+  String get divePlanner_gasOptions_sacStressedFactorHelp =>
+      'Ha nincs megadva stresszelt RMV: alap-RMV × ez a szorzó = stresszelt RMV.';
 
   @override
   String get divePlanner_gasOptions_problemSolvingMinutes =>

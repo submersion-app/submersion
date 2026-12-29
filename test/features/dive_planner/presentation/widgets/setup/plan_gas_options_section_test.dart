@@ -35,6 +35,10 @@ class _TestSettingsNotifier extends StateNotifier<AppSettings>
       state = state.copyWith(mapStyle: style);
 
   @override
+  Future<void> setPlannerSacStressedFactor(double value) async =>
+      state = state.copyWith(plannerSacStressedFactor: value);
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
@@ -144,7 +148,7 @@ void main() {
     });
   });
 
-  testWidgets('editing the RMV factor updates the notifier state', (
+  testWidgets('editing the buddy RMV factor updates the notifier state', (
     tester,
   ) async {
     await tester.pumpWidget(_harness());
@@ -153,9 +157,10 @@ void main() {
     final container = ProviderScope.containerOf(
       tester.element(find.byType(PlanGasOptionsSection)),
     );
-    // Declaration order in PlanGasOptionsSection: Deco RMV, stressed RMV
-    // (issue #3552), RMV factor, problem solving time, gas switch stop,
-    // ppO2 bottom, ppO2 deco, best-mix END.
+    // Factor mode hides the explicit stressed-rate field, so the visible
+    // fields include the editable stressed factor, buddy factor,
+    // problem-solving time, gas-switch stop, ppO2 bottom, ppO2 deco, and
+    // best-mix END.
     final fields = tester
         .widgetList<TextField>(find.byType(TextField))
         .toList();
@@ -177,8 +182,26 @@ void main() {
     final container = ProviderScope.containerOf(
       tester.element(find.byType(PlanGasOptionsSection)),
     );
+    // Factor mode is the default: bottom RMV 15 (Settings) times the 2.5
+    // Settings factor is shown in an editable factor field.
+    expect(
+      find.textContaining('Bottom RMV × this factor = Stressed RMV.'),
+      findsOneWidget,
+    );
+    expect(find.widgetWithText(TextField, 'Stressed RMV'), findsNothing);
+
+    await tester.enterText(find.byType(TextField).at(1), '3');
+    await tester.pumpAndSettle();
+    expect(container.read(settingsProvider).plannerSacStressedFactor, 3.0);
+    await container
+        .read(settingsProvider.notifier)
+        .setPlannerSacStressedFactor(2.5);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Stressed RMV'));
+    await tester.pumpAndSettle();
+
     final stressed = tester.widgetList<TextField>(find.byType(TextField));
-    // Unset: bottom RMV 15 (Settings) times the 2.5 Settings factor.
     expect(stressed.elementAt(1).decoration?.hintText, '37.5');
 
     await tester.enterText(find.byType(TextField).at(1), '45');
@@ -190,6 +213,10 @@ void main() {
     container.read(divePlanNotifierProvider.notifier).updateSacRate(20);
     await tester.pumpAndSettle();
     expect(container.read(divePlanNotifierProvider).sacStressed, 45.0);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Stressed RMV factor'));
+    await tester.pumpAndSettle();
+    expect(container.read(divePlanNotifierProvider).sacStressed, isNull);
   });
 
   testWidgets('editing problem solving time updates the notifier state', (

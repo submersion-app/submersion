@@ -7482,8 +7482,11 @@
   "divePlanner_gasOptions_sacBottom": "Bottom RMV",
   "divePlanner_gasOptions_sacDeco": "Deco RMV",
   "divePlanner_gasOptions_sacFactor": "RMV factor",
+  "divePlanner_gasOptions_sacFactorHelp": "Buddy/team multiplier used for shared-gas requirements.",
   "divePlanner_gasOptions_sacStressed": "Stressed RMV",
+  "divePlanner_gasOptions_sacStressedHelp": "Emergency breathing rate used by the plan. Leave blank to use Bottom RMV × the Stressed RMV factor.",
   "divePlanner_gasOptions_sacStressedFactor": "Stressed RMV factor",
+  "divePlanner_gasOptions_sacStressedFactorHelp": "Multiplier used when no Stressed RMV is entered: Bottom RMV × this factor = Stressed RMV.",
   "divePlanner_gasOptions_problemSolvingMinutes": "Problem solving time",
   "divePlanner_gasOptions_gasSwitchStopSeconds": "Gas switch stop",
   "@divePlanner_gasOptions_gasSwitchStopSeconds": {

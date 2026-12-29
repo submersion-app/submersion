@@ -12005,11 +12005,23 @@ class AppLocalizationsIt extends AppLocalizations {
   String get divePlanner_gasOptions_sacFactor => 'Fattore RMV';
 
   @override
+  String get divePlanner_gasOptions_sacFactorHelp =>
+      'Moltiplicatore del compagno/team per il calcolo del gas condiviso.';
+
+  @override
   String get divePlanner_gasOptions_sacStressed => 'RMV in stress';
+
+  @override
+  String get divePlanner_gasOptions_sacStressedHelp =>
+      'Frequenza respiratoria d\'emergenza usata dal piano. Lascia vuoto per usare RMV di fondo × fattore RMV in stress.';
 
   @override
   String get divePlanner_gasOptions_sacStressedFactor =>
       'Fattore RMV in stress';
+
+  @override
+  String get divePlanner_gasOptions_sacStressedFactorHelp =>
+      'Usato quando non è inserito un RMV sotto stress: RMV di fondo × questo fattore = RMV sotto stress.';
 
   @override
   String get divePlanner_gasOptions_problemSolvingMinutes =>

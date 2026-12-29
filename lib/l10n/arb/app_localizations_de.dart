@@ -11995,11 +11995,23 @@ class AppLocalizationsDe extends AppLocalizations {
   String get divePlanner_gasOptions_sacFactor => 'AMV-Faktor';
 
   @override
+  String get divePlanner_gasOptions_sacFactorHelp =>
+      'Multiplikator für Partner-/Teamgas bei gemeinsamem Gasbedarf.';
+
+  @override
   String get divePlanner_gasOptions_sacStressed => 'AMV unter Stress';
+
+  @override
+  String get divePlanner_gasOptions_sacStressedHelp =>
+      'Notfall-Atemminutenvolumen des Plans. Leer lassen, um Grund-AMV × Stress-AMV-Faktor zu verwenden.';
 
   @override
   String get divePlanner_gasOptions_sacStressedFactor =>
       'Gestresster AMV-Faktor';
+
+  @override
+  String get divePlanner_gasOptions_sacStressedFactorHelp =>
+      'Wird verwendet, wenn kein Stress-AMV eingegeben ist: Grund-AMV × dieser Faktor = Stress-AMV.';
 
   @override
   String get divePlanner_gasOptions_problemSolvingMinutes =>

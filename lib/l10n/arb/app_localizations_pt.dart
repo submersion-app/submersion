@@ -12000,11 +12000,23 @@ class AppLocalizationsPt extends AppLocalizations {
   String get divePlanner_gasOptions_sacFactor => 'Fator de RMV';
 
   @override
+  String get divePlanner_gasOptions_sacFactorHelp =>
+      'Multiplicador do dupla/equipe usado para calcular o gás compartilhado.';
+
+  @override
   String get divePlanner_gasOptions_sacStressed => 'RMV sob estresse';
+
+  @override
+  String get divePlanner_gasOptions_sacStressedHelp =>
+      'Frequência respiratória de emergência usada pelo plano. Deixe em branco para usar RMV de fundo × fator de RMV sob estresse.';
 
   @override
   String get divePlanner_gasOptions_sacStressedFactor =>
       'Fator de RMV sob estresse';
+
+  @override
+  String get divePlanner_gasOptions_sacStressedFactorHelp =>
+      'Usado quando nenhum RMV sob estresse é informado: RMV de fundo × este fator = RMV sob estresse.';
 
   @override
   String get divePlanner_gasOptions_problemSolvingMinutes =>

@@ -19054,17 +19054,35 @@ abstract class AppLocalizations {
   /// **'RMV factor'**
   String get divePlanner_gasOptions_sacFactor;
 
+  /// No description provided for @divePlanner_gasOptions_sacFactorHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Buddy/team multiplier used for shared-gas requirements.'**
+  String get divePlanner_gasOptions_sacFactorHelp;
+
   /// No description provided for @divePlanner_gasOptions_sacStressed.
   ///
   /// In en, this message translates to:
   /// **'Stressed RMV'**
   String get divePlanner_gasOptions_sacStressed;
 
+  /// No description provided for @divePlanner_gasOptions_sacStressedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency breathing rate used by the plan. Leave blank to use Bottom RMV × the Stressed RMV factor.'**
+  String get divePlanner_gasOptions_sacStressedHelp;
+
   /// No description provided for @divePlanner_gasOptions_sacStressedFactor.
   ///
   /// In en, this message translates to:
   /// **'Stressed RMV factor'**
   String get divePlanner_gasOptions_sacStressedFactor;
+
+  /// No description provided for @divePlanner_gasOptions_sacStressedFactorHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiplier used when no Stressed RMV is entered: Bottom RMV × this factor = Stressed RMV.'**
+  String get divePlanner_gasOptions_sacStressedFactorHelp;
 
   /// No description provided for @divePlanner_gasOptions_problemSolvingMinutes.
   ///

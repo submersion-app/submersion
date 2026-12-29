@@ -12161,10 +12161,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get divePlanner_gasOptions_sacFactor => 'معامل RMV';
 
   @override
+  String get divePlanner_gasOptions_sacFactorHelp =>
+      'مضاعف الشريك/الفريق المستخدم لمتطلبات الغاز المشترك.';
+
+  @override
   String get divePlanner_gasOptions_sacStressed => 'RMV تحت الضغط';
 
   @override
+  String get divePlanner_gasOptions_sacStressedHelp =>
+      'معدل التنفس في حالات الطوارئ الذي تستخدمه الخطة. اتركه فارغًا لاستخدام RMV الأساسي × معامل RMV تحت الضغط.';
+
+  @override
   String get divePlanner_gasOptions_sacStressedFactor => 'معامل RMV تحت الضغط';
+
+  @override
+  String get divePlanner_gasOptions_sacStressedFactorHelp =>
+      'المعامل المستخدم عند عدم إدخال RMV تحت الضغط: RMV الأساسي × هذا المعامل = RMV تحت الضغط.';
 
   @override
   String get divePlanner_gasOptions_problemSolvingMinutes => 'زمن حل المشكلة';

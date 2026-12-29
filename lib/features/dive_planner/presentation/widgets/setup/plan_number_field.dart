@@ -30,6 +30,7 @@ class PlanNumberField extends StatefulWidget {
     this.max,
     this.allowEmpty = true,
     this.semanticsLabel,
+    this.helperText,
   });
 
   /// Current value in display units; null shows the hint only.
@@ -57,6 +58,7 @@ class PlanNumberField extends StatefulWidget {
   final bool allowEmpty;
 
   final String? semanticsLabel;
+  final String? helperText;
 
   // Same box size as the planner altitude field. The unit sits outside
   // so every number box lines up; tweak [unitWidth] if a suffix clips.
@@ -268,6 +270,16 @@ class PlanNumberFieldState extends State<PlanNumberField> {
       mainAxisSize: MainAxisSize.min,
       children: [
         row,
+        if (widget.helperText != null)
+          Padding(
+            padding: const EdgeInsets.only(left: 4, right: 4, bottom: 4),
+            child: Text(
+              widget.helperText!,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
         if (_unreadable)
           Text(
             invalidNumberText(

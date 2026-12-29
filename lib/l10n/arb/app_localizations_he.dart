@@ -11743,10 +11743,22 @@ class AppLocalizationsHe extends AppLocalizations {
   String get divePlanner_gasOptions_sacFactor => 'מקדם RMV';
 
   @override
+  String get divePlanner_gasOptions_sacFactorHelp =>
+      'מכפיל בן זוג/צוות לחישוב דרישות גז משותפות.';
+
+  @override
   String get divePlanner_gasOptions_sacStressed => 'RMV בלחץ';
 
   @override
+  String get divePlanner_gasOptions_sacStressedHelp =>
+      'קצב הנשימה לחירום שבו משתמשת התוכנית. השאר ריק כדי להשתמש ב-RMV תחתית × מקדם RMV בלחץ.';
+
+  @override
   String get divePlanner_gasOptions_sacStressedFactor => 'מקדם RMV בלחץ';
+
+  @override
+  String get divePlanner_gasOptions_sacStressedFactorHelp =>
+      'משמש כשלא הוזן RMV במצב לחץ: RMV תחתית × המקדם הזה = RMV במצב לחץ.';
 
   @override
   String get divePlanner_gasOptions_problemSolvingMinutes => 'זמן לפתרון תקלה';

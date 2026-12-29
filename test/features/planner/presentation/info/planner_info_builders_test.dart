@@ -35,10 +35,28 @@ void main() {
     }
   });
 
-  test('the gas section has no rebreather terms', () {
+  test('the gas section explains every gas form field', () {
     final gas = planSetupSectionInfo(l10n, units, 'gas', title: 'Gas');
-    expect(labels(gas), isNot(contains(label(DiveTerm.setpoint))));
-    expect(labels(gas), isNot(contains(label(DiveTerm.diluent))));
+    expect(labels(gas), [
+      'Bottom RMV',
+      'Reserve',
+      'Deco RMV',
+      'Stressed RMV',
+      'Stressed RMV factor',
+      'RMV factor',
+      'Problem solving time',
+      'Gas switch stop',
+      'Bottom ppO₂',
+      'Deco ppO₂',
+      'Deco ppO₂ <=28% O2',
+      'Deco ppO₂ 28-45% O2',
+      'Deco ppO₂ 45-99% O2',
+      'Max depth 100% O2',
+      'Hypercapnia RMV',
+      'Duration',
+      'Best mix END',
+      'Treat O₂ as narcotic for this plan',
+    ]);
   });
 
   test('an unknown section key gives no sheet', () {
