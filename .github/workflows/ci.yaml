@@ -1727,8 +1727,9 @@ jobs:
         run: packages/submersion_vision/tool/check_floor.sh "$RUNNER_TEMP/floor_check"
 
       # The Core ML engine's parts that need no model (issue #6256): padded
-      # model outputs read right and quickly, and a video's frames decoded
-      # side by side. Seconds of swiftc, here for the same reason.
+      # model outputs read right and quickly, a video's frames decoded side
+      # by side, and a photo prepared ahead (issue #6264). Seconds of swiftc,
+      # here for the same reason.
       - name: Check the marine life pipeline
         run: packages/submersion_vision/tool/check_pipeline.sh "$RUNNER_TEMP/pipeline_check"
 

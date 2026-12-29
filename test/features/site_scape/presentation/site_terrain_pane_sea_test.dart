@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -41,6 +42,8 @@ void main() {
 
   Future<List<Override>> seaOverrides({
     bool offered = true,
+    // Whether the device is known to draw the lake renderer.
+    bool canDraw = true,
     bool inLake = false,
     bool hasGround = true,
     // With the real question behind it: the site's own depth square.
@@ -54,7 +57,12 @@ void main() {
     return [
       sharedPreferencesProvider.overrideWithValue(prefs),
       lakeMapOfferedProvider.overrideWithValue(true),
-      seaTerrainOfferedProvider.overrideWithValue(offered),
+      // The real switch where it is on: on by default, on a device that can
+      // draw the lake renderer.
+      if (offered)
+        lakeRendererAvailableProvider.overrideWithValue(canDraw)
+      else
+        seaTerrainOfferedProvider.overrideWithValue(false),
       siteLakeProvider.overrideWith((ref, id) async => inLake ? water : null),
       if (realGround) ...[
         siteProvider.overrideWith(
@@ -217,13 +225,33 @@ void main() {
   group('a device without Flutter GPU', () {
     setUp(withoutFlutterGpu);
 
-    testWidgets('keeps the seascape', (tester) async {
-      await open(tester, await seaOverrides());
+    testWidgets('keeps the seascape, and no view starts only to fail', (
+      tester,
+    ) async {
+      await open(tester, await seaOverrides(canDraw: false));
+      expectSeascape();
+      expect(groundReads, 0, reason: 'known before any view was tried');
       for (var i = 0; i < 10; i++) {
         await tester.pump(const Duration(milliseconds: 50));
       }
       expectSeascape();
     });
+  });
+
+  testWidgets('a view that could not start on a device that can draw gives '
+      'way to the seascape for this site alone', (tester) async {
+    // Any failed start that is not a missing Flutter GPU may work the next
+    // time: the lake renderer is not given up for the session.
+    withoutFlutterGpu();
+    await open(tester, await seaOverrides(realGround: true));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expectSeascape();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(Dive3dInteractiveViewport)),
+    );
+    expect(container.read(lakeRendererUnsupportedProvider), isFalse);
   });
 }
 
