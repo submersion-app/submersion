@@ -45110,7 +45110,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      'Après un téléchargement depuis l\'ordinateur de plongée, relier chaque nouvelle plongée à votre site le plus proche dans la distance de correspondance';
+      'Après un téléchargement depuis l\'ordinateur de plongée, relier chaque nouvelle plongée à votre site le plus proche dans la distance de correspondance et récupérer la météo des plongées dont la position est connue';
 
   @override
   String get settings_siteMatch_usePhone_title =>

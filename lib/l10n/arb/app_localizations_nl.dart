@@ -44704,7 +44704,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      'Koppel na een download van de duikcomputer elke nieuwe duik aan je dichtstbijzijnde eigen locatie binnen de koppelafstand';
+      'Koppel na een download van de duikcomputer elke nieuwe duik aan je dichtstbijzijnde eigen locatie binnen de koppelafstand en haal het weer op voor duiken met een bekende positie';
 
   @override
   String get settings_siteMatch_usePhone_title =>

@@ -481,6 +481,32 @@ void main() {
       expect(result.processed, 2);
     });
 
+    test('leaves a dive alone that moved while its weather was '
+        'fetched', () async {
+      await insertSite('s1', 20.5, -87.4);
+      await insertSite('s2', 46.5, 7.5);
+      await insertDive('d1', siteId: 's1', at: DateTime.utc(2024, 6, 15, 10));
+
+      final result = await BulkConditionsService(
+        diveRepository: repository,
+        requestDelay: Duration.zero,
+        weatherService: WeatherService(
+          client: MockClient((request) async {
+            await (db.update(db.dives)..where((t) => t.id.equals('d1'))).write(
+              const DivesCompanion(siteId: Value('s2')),
+            );
+            return http.Response(_payload(), 200);
+          }),
+        ),
+      ).run();
+
+      expect(result.filled, 0);
+      final dive = await (db.select(
+        db.dives,
+      )..where((t) => t.id.equals('d1'))).getSingle();
+      expect(dive.windSpeed, isNull);
+    });
+
     test('reuses one response for dives sharing a site and a day', () async {
       await insertSite('s1', 12.5, -68.25);
       await insertDive('d1', siteId: 's1', at: DateTime.utc(2024, 6, 15, 9));

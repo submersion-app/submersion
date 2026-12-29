@@ -43932,7 +43932,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      'לאחר הורדה ממחשב הצלילה, כל צלילה חדשה תשויך לאתר הקרוב ביותר שלך בטווח ההתאמה';
+      'לאחר הורדה ממחשב הצלילה, כל צלילה חדשה תשויך לאתר הקרוב ביותר שלך בטווח ההתאמה, ומזג האוויר יאוחזר לצלילות שמיקומן ידוע';
 
   @override
   String get settings_siteMatch_usePhone_title => 'שימוש במיקום הטלפון';

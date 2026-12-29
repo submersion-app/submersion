@@ -127,12 +127,17 @@ class BulkConditionsService {
   ///
   /// [onProgress] fires once per dive processed. [isCancelled] is polled
   /// before each dive; a cancelled run keeps everything it has already
-  /// written and reports `cancelled: true`.
+  /// written and reports `cancelled: true`. [requestTimeout] is that of
+  /// [fetchEach]: the dives of a stalled request are in no bucket.
+  ///
+  /// A dive that got another site or entry time while its weather was
+  /// fetched is left alone: the weather is not that of its new place.
   Future<BulkConditionsResult> run({
     String? diverId,
     Set<String>? diveIds,
     void Function(BulkConditionsProgress)? onProgress,
     bool Function()? isCancelled,
+    Duration? requestTimeout,
   }) async {
     final candidates = await _diveRepository.getDivesNeedingConditions(
       diverId: diverId,
@@ -146,12 +151,17 @@ class BulkConditionsService {
     final cancelled = await fetchEach(
       candidates,
       isCancelled: isCancelled,
+      requestTimeout: requestTimeout,
       onEach: (candidate, weather) async {
         if (weather == null) {
           unavailable++;
         } else {
           final wrote = await _diveRepository.fillDiveConditions(
             candidate.id,
+            fetchedFor: (
+              siteId: candidate.siteId,
+              entryTime: candidate.dateTime,
+            ),
             windSpeed: weather.windSpeed,
             windDirection: weather.windDirection,
             cloudCover: weather.cloudCover,

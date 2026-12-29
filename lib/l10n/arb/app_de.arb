@@ -12433,7 +12433,7 @@
   "settings_siteMatch_relaxed": "Locker",
   "settings_siteMatch_levelWithDistance": "{level} ({distance})",
   "settings_siteMatch_autoAssign_title": "Tauchplatz automatisch zuordnen",
-  "settings_siteMatch_autoAssign_subtitle": "Nach dem Download vom Tauchcomputer jeden neuen Tauchgang dem nächstgelegenen eigenen Tauchplatz innerhalb der Zuordnungsdistanz zuordnen",
+  "settings_siteMatch_autoAssign_subtitle": "Nach dem Download vom Tauchcomputer jeden neuen Tauchgang dem nächstgelegenen eigenen Tauchplatz innerhalb der Zuordnungsdistanz zuordnen und das Wetter für Tauchgänge mit bekannter Position abrufen",
   "settings_siteMatch_usePhone_title": "Standort des Smartphones verwenden",
   "settings_siteMatch_usePhone_subtitle": "Für den neuesten Tauchgang eines Downloads, wenn er in den letzten 3 Stunden endete und der Tauchcomputer keine Position aufgezeichnet hat",
   "siteMatchReview_sourcePhone": "vom Smartphone-Standort",

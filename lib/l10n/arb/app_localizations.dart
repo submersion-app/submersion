@@ -69795,7 +69795,7 @@ abstract class AppLocalizations {
   /// No description provided for @settings_siteMatch_autoAssign_subtitle.
   ///
   /// In en, this message translates to:
-  /// **'After a dive computer download, link each new dive to your nearest own site within the matching distance'**
+  /// **'After a dive computer download, link each new dive to your nearest own site within the matching distance, and fetch the weather for dives with a known position'**
   String get settings_siteMatch_autoAssign_subtitle;
 
   /// No description provided for @settings_siteMatch_usePhone_title.

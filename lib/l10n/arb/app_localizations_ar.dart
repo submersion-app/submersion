@@ -45725,7 +45725,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      'بعد التنزيل من كمبيوتر الغوص، يُربط كل غوص جديد بأقرب موقع خاص بك ضمن مسافة المطابقة';
+      'بعد التنزيل من كمبيوتر الغوص، يُربط كل غوص جديد بأقرب موقع خاص بك ضمن مسافة المطابقة، ويُجلب الطقس للغوصات المعروفة الموقع';
 
   @override
   String get settings_siteMatch_usePhone_title => 'استخدام موقع الهاتف';

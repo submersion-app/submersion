@@ -45021,7 +45021,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      'Tras una descarga del ordenador de buceo, vincular cada inmersión nueva con tu sitio propio más cercano dentro de la distancia de coincidencia';
+      'Tras una descarga del ordenador de buceo, vincular cada inmersión nueva con tu sitio propio más cercano dentro de la distancia de coincidencia y obtener el tiempo de las inmersiones con posición conocida';
 
   @override
   String get settings_siteMatch_usePhone_title =>

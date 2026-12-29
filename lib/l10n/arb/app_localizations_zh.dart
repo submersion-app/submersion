@@ -42272,7 +42272,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      '从潜水电脑下载后，将每次新潜水关联到匹配距离内最近的自有潜点';
+      '从潜水电脑下载后，将每次新潜水关联到匹配距离内最近的自有潜点，并获取位置已知的潜水的天气';
 
   @override
   String get settings_siteMatch_usePhone_title => '使用手机位置';

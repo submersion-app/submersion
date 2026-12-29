@@ -45018,7 +45018,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      'Dopo uno scaricamento dal computer subacqueo, collega ogni nuova immersione al tuo sito più vicino entro la distanza di abbinamento';
+      'Dopo uno scaricamento dal computer subacqueo, collega ogni nuova immersione al tuo sito più vicino entro la distanza di abbinamento e recupera il meteo delle immersioni con posizione nota';
 
   @override
   String get settings_siteMatch_usePhone_title =>

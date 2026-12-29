@@ -42998,7 +42998,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      'ダイブコンピューターからのダウンロード後、新しいダイブを照合距離内で最も近い自分のサイトに関連付けます';
+      'ダイブコンピューターからのダウンロード後、新しいダイブを照合距離内で最も近い自分のサイトに関連付け、位置がわかるダイブの天気を取得します';
 
   @override
   String get settings_siteMatch_usePhone_title => 'スマートフォンの位置情報を使用';

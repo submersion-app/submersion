@@ -44749,7 +44749,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      'Búvárkomputer-letöltés után minden új merülést a legközelebbi saját merülőhelyhez rendel az egyeztetési távolságon belül';
+      'Búvárkomputer-letöltés után minden új merülést a legközelebbi saját merülőhelyhez rendel az egyeztetési távolságon belül, és lekéri az időjárást az ismert helyű merülésekhez';
 
   @override
   String get settings_siteMatch_usePhone_title =>

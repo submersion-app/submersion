@@ -44899,7 +44899,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      'Nach dem Download vom Tauchcomputer jeden neuen Tauchgang dem nächstgelegenen eigenen Tauchplatz innerhalb der Zuordnungsdistanz zuordnen';
+      'Nach dem Download vom Tauchcomputer jeden neuen Tauchgang dem nächstgelegenen eigenen Tauchplatz innerhalb der Zuordnungsdistanz zuordnen und das Wetter für Tauchgänge mit bekannter Position abrufen';
 
   @override
   String get settings_siteMatch_usePhone_title =>

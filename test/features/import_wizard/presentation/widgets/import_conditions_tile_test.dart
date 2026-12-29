@@ -46,6 +46,7 @@ class _RecordingService extends BulkConditionsService {
     Set<String>? diveIds,
     void Function(BulkConditionsProgress)? onProgress,
     bool Function()? isCancelled,
+    Duration? requestTimeout,
   }) async {
     runs.add((diverId: diverId, diveIds: diveIds));
     return BulkConditionsResult(

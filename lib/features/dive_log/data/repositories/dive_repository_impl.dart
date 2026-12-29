@@ -193,8 +193,12 @@ ReplacedWeather replacedWeatherOf(domain.Dive dive) => (
 ///
 /// [dateTime] is the dive's wall clock (entry time when recorded, otherwise the
 /// dive date), used to pick the hour to sample from the archive response.
+///
+/// [siteId] is the dive's site when the candidate was read, so a write of the
+/// fetched weather can tell a dive that moved since.
 typedef ConditionsCandidate = ({
   String id,
+  String? siteId,
   DateTime dateTime,
   double latitude,
   double longitude,
@@ -1554,6 +1558,7 @@ class DiveRepository {
         final query = _db.selectOnly(dives)
           ..addColumns([
             dives.id,
+            dives.siteId,
             dives.entryTime,
             dives.diveDateTime,
             dives.entryLatitude,
@@ -1584,6 +1589,7 @@ class DiveRepository {
             diveDateTime,
             (
               id: id,
+              siteId: row.read(dives.siteId),
               dateTime: DateTime.fromMillisecondsSinceEpoch(
                 row.read(dives.entryTime) ?? diveDateTime,
                 isUtc: true,

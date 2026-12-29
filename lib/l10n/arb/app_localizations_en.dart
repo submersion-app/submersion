@@ -44275,7 +44275,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      'After a dive computer download, link each new dive to your nearest own site within the matching distance';
+      'After a dive computer download, link each new dive to your nearest own site within the matching distance, and fetch the weather for dives with a known position';
 
   @override
   String get settings_siteMatch_usePhone_title => 'Use phone location';

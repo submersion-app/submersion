@@ -27153,7 +27153,7 @@
   "settings_siteMatch_levelWithDistance": "{level} ({distance})",
   "@settings_siteMatch_levelWithDistance": {"description": "Auto site matching level with the distance the automatic site link reaches, e.g. \"Strict (100 m)\" (issue #5967)", "placeholders": {"level": {"type": "String"}, "distance": {"type": "String"}}},
   "settings_siteMatch_autoAssign_title": "Assign dive site automatically",
-  "settings_siteMatch_autoAssign_subtitle": "After a dive computer download, link each new dive to your nearest own site within the matching distance",
+  "settings_siteMatch_autoAssign_subtitle": "After a dive computer download, link each new dive to your nearest own site within the matching distance, and fetch the weather for dives with a known position",
   "settings_siteMatch_usePhone_title": "Use phone location",
   "settings_siteMatch_usePhone_subtitle": "For the newest dive of a download, when it ended in the last 3 hours and the dive computer recorded no position",
   "siteMatchReview_sourcePhone": "from phone location",

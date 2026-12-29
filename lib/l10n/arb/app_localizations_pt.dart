@@ -44974,7 +44974,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      'Após um download do computador de mergulho, associar cada novo mergulho ao seu local mais próximo dentro da distância de correspondência';
+      'Após um download do computador de mergulho, associar cada novo mergulho ao seu local mais próximo dentro da distância de correspondência e obter o tempo dos mergulhos com posição conhecida';
 
   @override
   String get settings_siteMatch_usePhone_title =>

@@ -330,11 +330,22 @@ class _SuccessView extends StatelessWidget {
                   );
                 },
               ),
-            // Saved dives a conditions fetch could fill (#5336).
-            ImportConditionsTile.forImport(
-              importedDiveIds: importedDiveIds,
-              diverOutcomes: diverOutcomes,
-              filledDiveIds: [for (final f in fillOutcomes) f.diveId],
+            // Saved dives a conditions fetch could fill (#5336), once a
+            // download's own fetch is done (#6272).
+            Consumer(
+              builder: (context, ref, child) =>
+                  ref.watch(
+                    importWizardNotifierProvider.select(
+                      (s) => s.fetchingConditions,
+                    ),
+                  )
+                  ? const SizedBox.shrink()
+                  : child!,
+              child: ImportConditionsTile.forImport(
+                importedDiveIds: importedDiveIds,
+                diverOutcomes: diverOutcomes,
+                filledDiveIds: [for (final f in fillOutcomes) f.diveId],
+              ),
             ),
             // A download's cylinders not yet in the diver's gear (#4494).
             // A file's tanks come with the diver's own log, so only a
