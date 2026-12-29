@@ -72,7 +72,7 @@ void main() {
     await settleViewer(tester);
   }
 
-  testWidgets('says the file is not kept and offers Keep', (tester) async {
+  testViewer('says the file is not kept and offers Keep', (tester) async {
     await pump(tester);
 
     expect(find.byKey(const ValueKey('media_identify_banner')), findsOneWidget);
@@ -83,7 +83,7 @@ void main() {
     expect(find.byKey(const ValueKey('media_identify_keep')), findsOneWidget);
   });
 
-  testWidgets('shows no dive, site or edit actions', (tester) async {
+  testViewer('shows no dive, site or edit actions', (tester) async {
     await pump(tester);
 
     // Species is the file's to name; the rest belongs to a kept photo.
@@ -93,7 +93,7 @@ void main() {
     expect(find.byTooltip('Unlock to edit'), findsNothing);
   });
 
-  testWidgets('Keep asks where, and this file or all with more than one', (
+  testViewer('Keep asks where, and this file or all with more than one', (
     tester,
   ) async {
     await pump(tester, count: 2);
@@ -130,7 +130,7 @@ void main() {
     );
   }
 
-  testWidgets('a second Keep while one is running is ignored', (tester) async {
+  testViewer('a second Keep while one is running is ignored', (tester) async {
     await open(tester);
     var keeps = 0;
     final running = Completer<Set<String>>();
@@ -154,7 +154,7 @@ void main() {
     await tester.runAsync(session.dispose);
   });
 
-  testWidgets('a kept file can no longer be tagged here', (tester) async {
+  testViewer('a kept file can no longer be tagged here', (tester) async {
     await open(tester);
     // Kept as the Identify viewer keeps it: its tags go to the logbook,
     // and the viewer shows only the session's copy.
@@ -171,7 +171,7 @@ void main() {
     await tester.runAsync(session.dispose);
   });
 
-  testWidgets('one file asks no this-or-all question', (tester) async {
+  testViewer('one file asks no this-or-all question', (tester) async {
     await pump(tester);
 
     await tester.tap(find.byKey(const ValueKey('media_identify_keep')));

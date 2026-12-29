@@ -45,7 +45,7 @@ void main() {
     await settleViewer(tester);
   }
 
-  testWidgets('Escape closes Pick white, then the colour panel, and keeps '
+  testViewer('Escape closes Pick white, then the colour panel, and keeps '
       'the sitting', (tester) async {
     await pumpViewer(tester);
     await tapUnlock(tester);
@@ -68,7 +68,7 @@ void main() {
     expect(photoController(tester).isDirty, isTrue);
   });
 
-  testWidgets('the colour panel is handed the held colour, so a released '
+  testViewer('the colour panel is handed the held colour, so a released '
       'slider stays where it was let go', (tester) async {
     await pumpViewer(tester);
     await tapUnlock(tester);
@@ -85,7 +85,7 @@ void main() {
     expect(panel.item.colorAdjustment, held);
   });
 
-  testWidgets('following the sitting\'s photo keeps the selected tag', (
+  testViewer('following the sitting\'s photo keeps the selected tag', (
     tester,
   ) async {
     await pumpViewerApp(
@@ -127,7 +127,7 @@ void main() {
     expect(annSelected(), isTrue);
   });
 
-  testWidgets('a held untag the store has made moot leaves the sitting '
+  testViewer('a held untag the store has made moot leaves the sitting '
       'clean', (tester) async {
     await tester.runAsync(
       () => MediaSpeciesRepository().addTag(
@@ -163,7 +163,7 @@ void main() {
     expect(photoController(tester).isDirty, isFalse);
   });
 
-  testWidgets('the photo deleted while its save runs: one message, and the '
+  testViewer('the photo deleted while its save runs: one message, and the '
       'sitting ends', (tester) async {
     final save = _GoneOnSave();
     await pumpViewerApp(

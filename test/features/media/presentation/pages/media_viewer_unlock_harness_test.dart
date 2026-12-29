@@ -39,6 +39,24 @@ void main() {
     timeout: const Timeout(Duration(seconds: 30)),
   );
 
+  // A read of the page's still waits when the test body ends, behind database
+  // work on the real clock. Its turn comes after the last pump, so closing the
+  // database in tearDown waited for it forever (issue #6279).
+  testViewer('a viewer test ends while the page still waits for the '
+      'database', (tester) async {
+    final db = DatabaseService.instance.database;
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(() async {
+      unawaited(
+        db.transaction(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        ),
+      );
+    });
+    unawaited(db.transaction(() => db.customSelect('SELECT 1').get()));
+    await tester.pump();
+  }, timeout: const Timeout(Duration(seconds: 30)));
+
   testWidgets('a database call that fails throws its error', (tester) async {
     await tester.pumpWidget(const SizedBox());
 

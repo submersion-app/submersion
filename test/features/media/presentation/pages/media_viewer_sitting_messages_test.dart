@@ -39,7 +39,7 @@ void main() {
     await settleViewer(tester);
   }
 
-  testWidgets('a photo moved to another dive: Save says so, and how to go '
+  testViewer('a photo moved to another dive: Save says so, and how to go '
       'on', (tester) async {
     await pumpViewer(tester);
     await tapUnlock(tester);
@@ -72,7 +72,7 @@ void main() {
     expect(photoController(tester).isDirty, isTrue);
   });
 
-  testWidgets('the photo deleted with its species sheet open: the sheet '
+  testViewer('the photo deleted with its species sheet open: the sheet '
       'closes with the sitting', (tester) async {
     await pumpViewer(tester);
     await tapUnlock(tester);
@@ -90,7 +90,7 @@ void main() {
     );
   });
 
-  testWidgets('the photo deleted while a page is open over the viewer: the '
+  testViewer('the photo deleted while a page is open over the viewer: the '
       'page stays', (tester) async {
     await pumpViewer(tester);
     await tapUnlock(tester);
@@ -110,7 +110,7 @@ void main() {
     expect(find.text('A species page'), findsOneWidget);
   });
 
-  testWidgets('a video deleted in its sitting: the message names a video', (
+  testViewer('a video deleted in its sitting: the message names a video', (
     tester,
   ) async {
     await tester.runAsync(

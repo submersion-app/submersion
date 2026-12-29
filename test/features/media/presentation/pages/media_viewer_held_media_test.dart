@@ -194,7 +194,7 @@ void main() {
         .item
         .id;
 
-    testWidgets('a photo only held in the dive\'s sitting opens on itself, '
+    testViewer('a photo only held in the dive\'s sitting opens on itself, '
         'read only, no unlock', (tester) async {
       await pumpCard(tester);
       final events = await tester.runAsync(() => eventCount(db));
@@ -218,7 +218,7 @@ void main() {
       expect(await tester.runAsync(() => eventCount(db)), events);
     });
 
-    testWidgets('a stored photo opened from the dive\'s sitting has a lock '
+    testViewer('a stored photo opened from the dive\'s sitting has a lock '
         'of its own, and unlocking it leaves the dive\'s sitting open', (
       tester,
     ) async {
@@ -236,7 +236,7 @@ void main() {
       expect(find.text('Check now'), findsOneWidget);
     });
 
-    testWidgets('when the dive\'s sitting ends, the viewer pages through the '
+    testViewer('when the dive\'s sitting ends, the viewer pages through the '
         'stored photos again', (tester) async {
       final dive = await pumpCard(tester);
       await openTile(tester, 'p2');
@@ -253,7 +253,7 @@ void main() {
       expect(onScreen(tester), 'p2');
     });
 
-    testWidgets('the viewer keeps its place and its own sitting when the '
+    testViewer('the viewer keeps its place and its own sitting when the '
         'dive\'s sitting ends under it', (tester) async {
       final dive = await pumpCard(tester);
       await openTile(tester, 'p2');
@@ -535,7 +535,7 @@ void main() {
           ],
         ))!;
 
-    testWidgets('Locate in a sitting: held, the viewer shows the new file, '
+    testViewer('Locate in a sitting: held, the viewer shows the new file, '
         'Save relinks in the same entry and then queues the upload', (
       tester,
     ) async {
@@ -576,7 +576,7 @@ void main() {
     // Copilot's review of PR #4658: the file Locate found can change or go
     // before Save. Save is refused, and the diver is told to locate it again
     // rather than handed the plain failure to retry.
-    testWidgets('a located file edited before Save: the save is refused and '
+    testViewer('a located file edited before Save: the save is refused and '
         'says to locate it again', (tester) async {
       var bytes = 'same';
       await pump(tester, hash: (_) async => (hash: bytes, sizeBytes: 9));
@@ -596,7 +596,7 @@ void main() {
       );
     });
 
-    testWidgets('a Save that fails after the relink takes its new bookmark '
+    testViewer('a Save that fails after the relink takes its new bookmark '
         'back, and the photo stays unlocked with the change', (tester) async {
       final written = <String>[];
       final deleted = <String>[];
@@ -626,7 +626,7 @@ void main() {
       expect(await storedPath(tester), '/gone/p1.jpg');
     });
 
-    testWidgets('Locate in a sitting, then Cancel: the link is as it was', (
+    testViewer('Locate in a sitting, then Cancel: the link is as it was', (
       tester,
     ) async {
       await pump(tester);

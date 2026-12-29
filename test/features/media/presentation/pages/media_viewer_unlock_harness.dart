@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/database/database.dart' hide Dive;
 import 'package:submersion/core/platform/device_capabilities.dart';
+import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
@@ -173,6 +174,32 @@ Future<T> databaseCall<T>(
   if (error != null) Error.throwWithStackTrace(error!, stack!);
   return value;
 }
+
+/// [testWidgets] for a test that pumps a viewer on the test database: once
+/// [body] is done it closes the page and then the database, while pumps still
+/// move the fake zone.
+///
+/// A page can have database work under way when [body] ends: the media
+/// repository tells it of a Save 300 ms later, which is as long as ten rounds
+/// of [settleViewer] take. `tearDown` runs after the last pump, so closing the
+/// database there waited for that work forever, and the test timed out after
+/// its last line had passed (issue #6279).
+void testViewer(
+  String description,
+  WidgetTesterCallback body, {
+  Timeout? timeout,
+}) => testWidgets(description, (tester) async {
+  await body(tester);
+  await tester.pumpWidget(const SizedBox());
+  final db = DatabaseService.instance.database;
+  // Closing does not wait for a transaction, which then fails. An empty one
+  // gets its turn after the work under way; a few, for work that led to more.
+  for (var turn = 0; turn < 3; turn++) {
+    await databaseCall(tester, () => db.transaction(() async {}));
+    await tester.pump();
+  }
+  await databaseCall(tester, db.close);
+}, timeout: timeout);
 
 /// Lets real async work (database reads, provider ticks) land between
 /// frames, without settling animations that never end.

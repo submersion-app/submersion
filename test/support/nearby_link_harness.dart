@@ -93,6 +93,22 @@ Future<void> settleNearby() async {
   }
 }
 
+/// Waits until [condition] holds. For something that has to happen: the
+/// sessions use a database and files, so how long they take depends on the
+/// machine, and [settleNearby]'s 200 ms were over too soon in CI (issue
+/// #6279).
+///
+/// Fails the test if [condition] is still false after about ten seconds.
+Future<void> nearbyUntil(
+  bool Function() condition, {
+  required String reason,
+}) async {
+  for (var i = 0; i < 1000 && !condition(); i++) {
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+  }
+  if (!condition()) fail('nearbyUntil: not met within 10 s ($reason)');
+}
+
 /// Joins device [id] to [hub] with its own in-memory database and temp
 /// directory, both gone, with its manager, at the end of the test.
 Future<NearbyTestDevice> joinNearbyTestDevice(

@@ -21,6 +21,10 @@ void main() {
     final b = await device('B');
     await pairNearbyTestDevices(a, b);
     await foregroundNearbyTestDevices([a, b]);
+    await nearbyUntil(
+      () => a.engine.recordedAcks.isNotEmpty,
+      reason: 'the first session with B',
+    );
     expect(a.engine.recordedAcks, hasLength(1));
 
     a.now = a.now.add(const Duration(seconds: 5));
@@ -40,6 +44,10 @@ void main() {
     await pairNearbyTestDevices(a, c);
     // A meets C first, so it knows C's address and C is inside its cooldown.
     await foregroundNearbyTestDevices([a, c]);
+    await nearbyUntil(
+      () => a.engine.recordedAcks.any((r) => r.peer == 'C'),
+      reason: 'the first session with C',
+    );
     expect(a.engine.recordedAcks.where((r) => r.peer == 'C'), hasLength(1));
 
     a.auto = false;
@@ -68,6 +76,10 @@ void main() {
     // C meets A by dialling it, so A never learns C's address.
     a.carrier.refuseConnects = true;
     await foregroundNearbyTestDevices([a, c]);
+    await nearbyUntil(
+      () => a.engine.recordedAcks.any((r) => r.peer == 'C'),
+      reason: 'the first session with C',
+    );
     expect(a.engine.recordedAcks.where((r) => r.peer == 'C'), hasLength(1));
 
     a.carrier.refuseConnects = false;
