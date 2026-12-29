@@ -20,6 +20,16 @@ subprojects {
             force("androidx.media3:media3-exoplayer:$media3")
             force("androidx.media3:media3-exoplayer-dash:$media3")
             force("androidx.media3:media3-exoplayer-hls:$media3")
+            // Flutter's integration_test asks for open versions ("1.2+"), so
+            // Gradle asks every repository for the newest one again once its
+            // answer is a day old, and Maven Central refused CI with HTTP 429
+            // (issue #6280). These are the versions "1.2+" and "3.3+" came to:
+            // espresso-core 3.3.0 itself needs runner 1.3.0.
+            // test/architecture/android_open_versions_test.dart fails when a
+            // plugin asks for another open version.
+            force("androidx.test:runner:1.3.0")
+            force("androidx.test:rules:1.2.0")
+            force("androidx.test.espresso:espresso-core:3.3.0")
         }
     }
 }
