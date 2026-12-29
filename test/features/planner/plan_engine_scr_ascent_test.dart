@@ -116,9 +116,9 @@ void main() {
 
       // The issue's own reference: the same tissues scheduled by the same
       // model on the steady-state loop (FO2 23.7383%), its stops ending on
-      // whole minutes of the dive (#5160).
-      expect(outcome.ttsAtBottom, 4967);
-      expect(outcome.totalDecoSeconds, 4430);
+      // whole minutes of the dive (#5160), each rounded up once (#5929).
+      expect(outcome.ttsAtBottom, 4847);
+      expect(outcome.totalDecoSeconds, 4310);
       for (final stop in outcome.stops.where((s) => !s.isGasSwitchOnly)) {
         expect((stop.arrivalRuntimeSeconds + stop.durationSeconds) % 60, 0);
       }

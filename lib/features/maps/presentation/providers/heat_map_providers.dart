@@ -91,27 +91,3 @@ class HeatMapSettings {
 final heatMapSettingsProvider = StateProvider<HeatMapSettings>((ref) {
   return const HeatMapSettings();
 });
-
-/// Combined provider that returns the active heat map data based on settings.
-/// Can be extended to support different heat map types.
-enum HeatMapType { diveActivity, siteCoverage }
-
-/// Provider for selecting the active heat map type.
-final activeHeatMapTypeProvider = StateProvider<HeatMapType>((ref) {
-  return HeatMapType.diveActivity;
-});
-
-/// Provider for the currently active heat map data.
-final activeHeatMapDataProvider = Provider<AsyncValue<List<HeatMapPoint>>>((
-  ref,
-) {
-  final heatMapType = ref.watch(activeHeatMapTypeProvider);
-
-  switch (heatMapType) {
-    case HeatMapType.diveActivity:
-      return ref.watch(diveActivityHeatMapProvider);
-    case HeatMapType.siteCoverage:
-      final siteCoverageAsync = ref.watch(siteCoverageHeatMapProvider);
-      return siteCoverageAsync;
-  }
-});

@@ -67,6 +67,32 @@ abstract final class MapDataColors {
     Color(0xFFEF4444),
   ];
 
+  /// One hue per layer of the Insights map that draws its own marks (issue
+  /// #6086). Each layer also has its own shape, so the hue is never the
+  /// only way to tell two layers apart.
+  static const Color entryExit = Color(0xFF00695C);
+  static const Color records = Color(0xFFB45309);
+  static const Color planned = Color(0xFF6D4C41);
+  static const Color gpsTrack = Color(0xFF0D47A1);
+  static const Color underwaterRoute = Color(0xFF6A1B9A);
+  static const Color coverage = Color(0xFF8E24AA);
+  static const Color trips = Color(0xFFC2410C);
+  static const Color sightings = Color(0xFF2E7D32);
+  static const Color photos = Color(0xFF37474F);
+
+  /// The layer hues by name, for the checks that hold them apart.
+  static const Map<String, Color> layerHues = {
+    'entryExit': entryExit,
+    'records': records,
+    'planned': planned,
+    'gpsTrack': gpsTrack,
+    'underwaterRoute': underwaterRoute,
+    'coverage': coverage,
+    'trips': trips,
+    'sightings': sightings,
+    'photos': photos,
+  };
+
   /// The color of class [index] of [classCount], spread across the ramp so
   /// that two classes take its two ends and one class its middle.
   static Color sequentialAt(int index, int classCount) {

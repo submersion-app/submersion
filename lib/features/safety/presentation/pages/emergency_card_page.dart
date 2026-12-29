@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/safety/domain/constants/emergency_country_names.dart';
 import 'package:submersion/features/safety/presentation/widgets/chamber_tile.dart';
@@ -30,26 +31,30 @@ class EmergencyCardPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.emergencyCard_title),
-        actions: [
-          IconButton(
-            key: const Key('emergencyCard_tag'),
-            icon: const Icon(Icons.nfc),
-            tooltip: l10n.emergencyTag_open,
-            onPressed: dataAsync.value?.diver != null
-                ? () =>
-                      context.push('/settings/diver-profile/emergency-card/tag')
-                : null,
-          ),
-          IconButton(
-            icon: const Icon(Icons.add_location_alt_outlined),
-            tooltip: l10n.emergencyCard_addChamber,
-            onPressed: canAddChamber
-                ? () => context.push(
-                    '/settings/diver-profile/emergency-card/add-chamber',
-                  )
-                : null,
-          ),
-        ],
+        // Writing a tag and adding a chamber: neither in a view-only browser.
+        actions: !offersLogbookChanges
+            ? null
+            : [
+                IconButton(
+                  key: const Key('emergencyCard_tag'),
+                  icon: const Icon(Icons.nfc),
+                  tooltip: l10n.emergencyTag_open,
+                  onPressed: dataAsync.value?.diver != null
+                      ? () => context.push(
+                          '/settings/diver-profile/emergency-card/tag',
+                        )
+                      : null,
+                ),
+                IconButton(
+                  icon: const Icon(Icons.add_location_alt_outlined),
+                  tooltip: l10n.emergencyCard_addChamber,
+                  onPressed: canAddChamber
+                      ? () => context.push(
+                          '/settings/diver-profile/emergency-card/add-chamber',
+                        )
+                      : null,
+                ),
+              ],
       ),
       body: dataAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),

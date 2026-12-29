@@ -28,6 +28,7 @@ void main() {
     String volume = '12',
     String pressure = '232',
     TankMaterial? material,
+    bool onRentalCylinders = false,
   }) => (
     serial: serial,
     computerId: computerId,
@@ -38,6 +39,7 @@ void main() {
     volume: volume,
     pressure: pressure,
     material: material,
+    onRentalCylinders: onRentalCylinders,
     configured: true,
   );
 
@@ -72,6 +74,57 @@ void main() {
     settings: settings,
     now: now,
   );
+
+  group('on rental cylinders (issue #5838)', () {
+    test('a new key takes the switch and no cylinder', () {
+      final key = save(form: draft(onRentalCylinders: true));
+
+      expect(key.onRentalCylinders, isTrue);
+      expect(key.equipmentId, isNull);
+      expect(key.volumeL, 12, reason: 'a size stays as a default');
+      expect(key.isSetUp, isTrue);
+    });
+
+    test('turning the switch on is a change that drops the stored '
+        'cylinder', () {
+      final key = save(
+        form: draft(onRentalCylinders: true),
+        start: draft(),
+        from: stored,
+      );
+
+      expect(key.onRentalCylinders, isTrue);
+      expect(key.equipmentId, isNull);
+    });
+
+    test('a switch the diver left alone keeps what is stored', () {
+      // A sync turned it on while the form was open on another field.
+      final key = save(
+        form: draft(role: TankRole.stage),
+        start: draft(),
+        from: stored.copyWith(onRentalCylinders: true),
+      );
+
+      expect(key.onRentalCylinders, isTrue);
+      expect(key.equipmentId, isNull);
+      expect(key.role, TankRole.stage);
+    });
+
+    test('turning the switch off keeps whatever cylinder the form names', () {
+      final key = save(
+        form: draft(cylinderId: 'cyl-2'),
+        start: draft(onRentalCylinders: true, cylinderId: null),
+        from: stored.copyWith(onRentalCylinders: true, clearEquipmentId: true),
+      );
+
+      expect(key.onRentalCylinders, isFalse);
+      expect(key.equipmentId, 'cyl-2');
+    });
+
+    test('the blank draft has the switch off', () {
+      expect(blankTransmitterKeyDraft.onRentalCylinders, isFalse);
+    });
+  });
 
   test('a new key takes every field from the draft', () {
     final key = save(

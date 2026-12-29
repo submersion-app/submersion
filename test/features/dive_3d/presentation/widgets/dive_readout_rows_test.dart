@@ -57,6 +57,53 @@ void main() {
     expect(byLabel.containsKey('Ascent'), isFalse);
   });
 
+  test(
+    'cylinders read in gas order under their own numbers (issue #5806)',
+    () async {
+      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      List<TankPressurePoint> flat(String id, double bar) => [
+        TankPressurePoint(tankId: id, timestamp: 0, pressure: bar),
+        TankPressurePoint(tankId: id, timestamp: 100, pressure: bar),
+      ];
+      final scene = Dive3dSceneData.fromDomain(
+        diveId: 'd1',
+        points: const [
+          DiveProfilePoint(timestamp: 0, depth: 0),
+          DiveProfilePoint(timestamp: 100, depth: 20),
+        ],
+        // The bailout between them has no transmitter; the last series is of
+        // no cylinder the dive holds.
+        tanks: const [
+          DiveTank(id: 'ean50', gasMix: GasMix(o2: 50)),
+          DiveTank(id: 'ean32', gasMix: GasMix(o2: 32), order: 1),
+          DiveTank(id: 'air', order: 2),
+        ],
+        tankPressures: {
+          'gone': flat('gone', 80),
+          'ean50': flat('ean50', 100),
+          'air': flat('air', 200),
+        },
+        gasSwitches: const [],
+        events: const [],
+        photos: const [],
+      );
+      final rows = diveReadoutRows(
+        lookups: DiveReadoutLookups(scene),
+        timestampSeconds: 50,
+        units: const UnitFormatter(AppSettings()),
+        l10n: l10n,
+      );
+      expect(
+        [
+          for (final r in rows)
+            if (r.label.startsWith('Cylinder'))
+              (r.label, r.value.split(' ').first),
+        ],
+        [('Cylinder 1', '200'), ('Cylinder 3', '100'), ('Cylinder 4', '80')],
+      );
+    },
+  );
+
   test('ceiling and tts appear once both neighbors carry values', () async {
     final l10n = await AppLocalizations.delegate.load(const Locale('en'));
     final rows = diveReadoutRows(
@@ -102,7 +149,7 @@ void main() {
     expect(ascent.value, '9.0 m/min');
   });
 
-  test('lookups hold one entry per tank, null for an empty series', () {
+  test('lookups hold one numbered entry per tank with samples', () {
     const twoTanks = Dive3dSceneData(
       diveId: 'd1',
       times: [0, 100],
@@ -129,9 +176,7 @@ void main() {
     );
     final lookups = DiveReadoutLookups(twoTanks);
     expect(identical(lookups.data, twoTanks), isTrue);
-    expect(lookups.tankPressure, hasLength(2));
-    expect(lookups.tankPressure[0], isNull);
-    expect(lookups.tankPressure[1], isNotNull);
+    expect(lookups.tankPressure.map((t) => t.number), [2]);
   });
 
   test(

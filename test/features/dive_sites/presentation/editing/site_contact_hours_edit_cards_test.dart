@@ -6,7 +6,7 @@ import 'package:submersion/core/opening_hours/opening_hours.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_contact_card_editor.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_edit_cards.dart';
-import 'package:submersion/features/dive_sites/presentation/editing/site_opening_hours_card_editor.dart';
+import 'package:submersion/shared/widgets/opening_hours/opening_hours_card_editor.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_plain_fields.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_card.dart';
@@ -66,7 +66,7 @@ void main() {
 
     expect(find.text(l.diveSites_detail_section_openingHours), findsOneWidget);
     expect(find.byIcon(Icons.schedule), findsOneWidget);
-    expect(find.byType(SiteOpeningHoursCardEditor), findsOneWidget);
+    expect(find.byType(OpeningHoursCardEditor<DiveSite>), findsOneWidget);
     expect(hours.isValid!(h.session), isTrue);
     expect(h.session.valueOf(siteOpeningHoursField), isNull);
   });

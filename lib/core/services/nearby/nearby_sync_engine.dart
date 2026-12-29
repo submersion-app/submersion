@@ -9,6 +9,8 @@ import 'package:submersion/core/services/sync/changeset_log/publish_state_store.
 import 'package:submersion/core/services/sync/held_media_releaser.dart';
 import 'package:submersion/core/services/sync/library_epoch.dart';
 import 'package:submersion/core/services/sync/library_epoch_store.dart';
+import 'package:submersion/core/services/sync/settled_links.dart';
+import 'package:submersion/core/services/sync/settled_rows.dart';
 import 'package:submersion/core/services/sync/sync_data_serializer.dart';
 import 'package:submersion/core/services/sync/sync_device_metadata.dart';
 import 'package:submersion/core/services/sync/sync_service.dart';
@@ -38,6 +40,28 @@ abstract class NearbySyncEngine {
     bool holdUnplacedMedia = true,
   });
 
+  /// The gear parts, attributes and links this device dropped for another copy
+  /// of the same one since [since], with the rows that stay, or null when
+  /// there are none. A delta leaves them out: both carry the clock of values the
+  /// peer already has, so its marks do not show that it lacks them (issue
+  /// #6125).
+  Future<SyncPayload?> exportDropped({required DateTime? since});
+
+  /// What a peer lost with [parents] (ids by type), for one that asks for it
+  /// ([applyPayload]). [holdUnplacedMedia] as in [exportDelta].
+  Future<SyncPayload> exportChildrenOf(
+    Map<String, Set<String>> parents, {
+    bool holdUnplacedMedia = true,
+  });
+
+  /// Stored bytes of the blobs [exportChildrenOf] would carry, which count
+  /// toward [maxDeltaBlobBytes] with the delta's own.
+  Future<int> childrenBlobBytes(Map<String, Set<String>> parents);
+
+  /// Runs [read] with no write in between its reads, so what it exports is
+  /// the library as it was at one moment.
+  Future<T> atOneMoment<T>(Future<T> Function() read);
+
   /// A full copy, gzipped as it streams so it is never on disk plain as
   /// well (issue #4256). The caller owns and deletes the file.
   /// [holdUnplacedMedia] as in [exportDelta].
@@ -52,10 +76,17 @@ abstract class NearbySyncEngine {
 
   /// Applies a delta the peer sent. [peerSchemaVersion] is the peer's
   /// build, from its hello (issue #5122).
+  ///
+  /// A delta can bring back rows deleted here, and lack what went with them:
+  /// by its clocks this device still has that. With [childrenOf], the rows
+  /// the peer was asked to send that for, a delta that brings back any other
+  /// is not applied, and the result names them. Null for a peer that cannot
+  /// send it.
   Future<NearbyApplyResult> applyPayload(
     SyncPayload payload, {
     required String peerDeviceId,
     int? peerSchemaVersion,
+    Map<String, Set<String>>? childrenOf,
   });
 
   /// Applies the gzipped full copy at [path] without expanding it on disk.
@@ -170,6 +201,53 @@ class DatabaseNearbySyncEngine implements NearbySyncEngine {
     holdUnplacedMedia: holdUnplacedMedia,
   );
 
+  @override
+  Future<SyncPayload?> exportDropped({required DateTime? since}) async {
+    final deletions = [
+      for (final deletion in await _repo.deletionsLoggedSince(
+        since,
+        entityTypes: [...settledRowKeys.keys, ...settledLinkKeys.keys],
+      ))
+        // One removed here is dated when it was logged, above every mark.
+        if (deletion.originHlc != deletion.hlc) deletion,
+    ];
+    if (deletions.isEmpty) return null;
+    return _serializer.exportDroppedRows(
+      deviceId: await _repo.getDeviceId(),
+      deletions: deletions,
+      epochId: await _epochId(),
+    );
+  }
+
+  /// Deleting a document deletes its pages one by one, so they stay deleted
+  /// when it comes back, and the scans would cross for nothing.
+  static final _childRefs = {
+    for (final MapEntry(key: child, value: refs)
+        in SyncService.parentRefs.entries)
+      if (child != 'documentPages') child: refs,
+  };
+
+  @override
+  Future<SyncPayload> exportChildrenOf(
+    Map<String, Set<String>> parents, {
+    bool holdUnplacedMedia = true,
+  }) async => _serializer.exportCascadeChildren(
+    deviceId: await _repo.getDeviceId(),
+    parents: parents,
+    refs: _childRefs,
+    holdUnplacedMedia: holdUnplacedMedia,
+    epochId: await _epochId(),
+  );
+
+  @override
+  Future<int> childrenBlobBytes(Map<String, Set<String>> parents) async =>
+      _serializer.blobBytesOf(
+        await _serializer.cascadeChildIds(parents: parents, refs: _childRefs),
+      );
+
+  @override
+  Future<T> atOneMoment<T>(Future<T> Function() read) => _db.transaction(read);
+
   // Held media sits below every peer's watermark: without this, a library
   // synced only nearby would never send it. Housekeeping, as on the cloud
   // path: a failure leaves the rows held for the next session and sends the
@@ -207,11 +285,13 @@ class DatabaseNearbySyncEngine implements NearbySyncEngine {
     SyncPayload payload, {
     required String peerDeviceId,
     int? peerSchemaVersion,
+    Map<String, Set<String>>? childrenOf,
   }) async => _sync().applyNearbyPayload(
     payload,
     lastSync: await _lastSync(peerDeviceId),
     peerDeviceId: peerDeviceId,
     peerSchemaVersion: peerSchemaVersion,
+    childrenOf: childrenOf,
   );
 
   @override

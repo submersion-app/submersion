@@ -104,9 +104,15 @@ void main() {
       'email': 'dive@bluehole.bz',
       'website': 'bluehole.bz',
       'opening_hours': {'v': 1, 'alwaysOpen': true, 'schedules': <Object?>[]},
+      'altitude_m': 12.0,
+      'entry_methods': ['shore', 'boat'],
+      'exit_methods': ['boat'],
+      'dive_type_ids': ['wreck'],
       'is_shared': true,
     };
-    expect(samples.keys.toSet(), writes.fields.keys.toSet());
+    // The cover needs a photo that may stand for the site
+    // (cover_writes_test.dart).
+    expect({...samples.keys, 'cover_media_id'}, writes.fields.keys.toSet());
 
     await writes.update('s1', kDiverA, const RecordUpdate(values: samples));
 
@@ -234,6 +240,29 @@ void main() {
           () => parse({'v': 1, 'always_open': true, 'alwaysOpen': true}),
           throwsA(isA<FieldRefusal>()),
         );
+      });
+
+      // The editor refuses these too; ranges that only touch are fine.
+      test('ranges that overlap, naming the day', () {
+        Map<String, Object?> sat(int secondOpens) => withSchedule({
+          'days': {
+            'sat': [
+              [480, 720],
+              [secondOpens, 1020],
+            ],
+          },
+        });
+        expect(
+          () => parse(sat(660)),
+          throwsA(
+            isA<FieldRefusal>().having(
+              (e) => e.reason,
+              'reason',
+              contains('sat'),
+            ),
+          ),
+        );
+        expect(parse(sat(720)), isA<String>());
       });
 
       // A newer version would be stored as sent, unchecked.

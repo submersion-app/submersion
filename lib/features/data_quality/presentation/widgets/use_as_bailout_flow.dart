@@ -8,6 +8,7 @@ import 'package:submersion/features/data_quality/domain/repairs/quality_repair_a
 import 'package:submersion/features/data_quality/presentation/widgets/use_as_bailout_dialog.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_repository.dart';
+import 'package:submersion/features/dive_log/domain/services/cylinder_gas_order.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -36,7 +37,8 @@ Future<void> runUseAsBailoutRepair(
     action.diveId,
   );
   if (dive == null || !context.mounted) return;
-  final tanks = [...dive.tanks]..sort((a, b) => a.order.compareTo(b.order));
+  // As the Cylinders card numbers them (issue #5806).
+  final tanks = dive.tanks.inGasOrder;
   final index = tanks.indexWhere((t) => t.id == action.tankId);
   if (index < 0) return;
   final tank = tanks[index];

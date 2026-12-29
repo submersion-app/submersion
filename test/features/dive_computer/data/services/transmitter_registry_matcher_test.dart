@@ -18,6 +18,7 @@ Transmitter _entry({
   String label = 'O2',
   DateTime? updatedAt,
   bool isConfigured = true,
+  bool onRentalCylinders = false,
 }) => Transmitter(
   id: id,
   transmitterSerial: serial,
@@ -31,6 +32,7 @@ Transmitter _entry({
   presetName: presetName,
   equipmentId: equipmentId,
   isConfigured: isConfigured,
+  onRentalCylinders: onRentalCylinders,
   createdAt: DateTime.utc(2026, 9, 1),
   updatedAt: updatedAt ?? DateTime.utc(2026, 9, 1),
 );
@@ -83,6 +85,34 @@ void main() {
     expect(out.single.tankName, isNull);
     expect(out.single.equipmentId, 'g1');
     expect(out.single.volumeLiters, 10.0);
+  });
+
+  // Issue #5838. An older app version on another device can still write a
+  // cylinder link to an entry whose switch this device set: the switch wins.
+  test('a transmitter on rental cylinders applies its role and size and '
+      'links no gear cylinder, even with a stale link', () {
+    final matcher = TransmitterMatcher.fromEntries([
+      _entry(onRentalCylinders: true, equipmentId: 'g1'),
+    ]);
+    const tank = TankData(
+      index: 0,
+      o2Percent: 32,
+      startPressure: 200,
+      endPressure: 60,
+      transmitterSerial: '180777',
+      role: 'backGas',
+    );
+
+    final out = applyTransmitterRegistry(
+      [tank],
+      matcher,
+      computerId: 'c1',
+      diveMode: DiveMode.oc,
+    );
+
+    expect(out.single.equipmentId, isNull);
+    expect(out.single.role, 'oxygenSupply');
+    expect(out.single.volumeLiters, 2.0);
   });
 
   test('a serial match applies role and gear and fills empty specs, but '

@@ -19,6 +19,7 @@ import 'package:submersion/features/insights/presentation/map/layers/site_bubble
 import 'package:submersion/features/insights/presentation/map/site_map_card.dart';
 import 'package:submersion/features/insights/presentation/pages/insights_map_page.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_filter_provider.dart';
+import 'package:submersion/features/insights/presentation/map/insights_map_selection.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/site_map_measure_providers.dart';
@@ -124,6 +125,7 @@ void main() {
   }
 
   const desktop = Size(1400, 900);
+  const tallDesktop = Size(1400, 2200);
   const phone = Size(390, 844);
 
   testWidgets('on a wide pane the panel is open beside the map, and the '
@@ -386,11 +388,43 @@ void main() {
     }
   });
 
+  testWidgets('fit-all frames the sites when only Dive density is on', (
+    tester,
+  ) async {
+    final container = await pumpAt(tester, desktop, embedded: true);
+    container.read(enabledInsightsMapLayersProvider.notifier).state = {
+      'density',
+    };
+    await settle(tester);
+    final controller = tester
+        .widget<FlutterMap>(find.byType(FlutterMap))
+        .mapController!;
+    controller.move(const LatLng(70, 170), 6);
+    await settle(tester);
+    expect(
+      controller.camera.visibleBounds.contains(const LatLng(0, 0)),
+      isFalse,
+    );
+
+    await tester.tap(find.byTooltip('Fit All Sites'));
+    await settle(tester);
+    for (final site in sites) {
+      expect(
+        controller.camera.visibleBounds.contains(
+          LatLng(site.latitude, site.longitude),
+        ),
+        isTrue,
+        reason: site.siteId,
+      );
+    }
+  });
+
   testWidgets('switching Sites off closes the site card and keeps it closed', (
     tester,
   ) async {
     final container = await pumpAt(tester, desktop, embedded: true);
-    container.read(selectedMapSiteIdProvider.notifier).state = 'a';
+    container.read(selectedMapItemProvider.notifier).state =
+        const InsightsMapSelection('sites', 'a');
     await settle(tester);
     expect(find.byType(SiteMapCard), findsOneWidget);
 
@@ -475,12 +509,13 @@ void main() {
       await tester.tap(find.byTooltip('Show legend'));
       await settle(tester);
 
-      container.read(selectedMapSiteIdProvider.notifier).state = 'a';
+      container.read(selectedMapItemProvider.notifier).state =
+          const InsightsMapSelection('sites', 'a');
       await settle(tester);
       expect(find.byType(SiteMapCard), findsOneWidget);
       expect(legend, findsNothing);
 
-      container.read(selectedMapSiteIdProvider.notifier).state = null;
+      container.read(selectedMapItemProvider.notifier).state = null;
       await settle(tester);
       expect(legend, findsOneWidget);
     });
@@ -551,7 +586,9 @@ void main() {
           siteMapColorByProvider.overrideWith(
             (ref) => const SiteMapColorMeasure(SiteMapMeasure.species),
           ),
-          selectedMapSiteIdProvider.overrideWith((ref) => 'a'),
+          selectedMapItemProvider.overrideWith(
+            (ref) => const InsightsMapSelection('sites', 'a'),
+          ),
         ],
         child: const Scaffold(body: InsightsMapPage(embedded: true)),
       ),
@@ -600,7 +637,9 @@ void main() {
 
   testWidgets('the panel keeps a type scale: no heading or label is smaller '
       'than the rows under it, and the pickers are compact', (tester) async {
-    await pumpAt(tester, desktop, embedded: true);
+    // Tall enough to lay out the whole panel: with the record layers
+    // (issue #6086) the basemap section is below the fold on a short pane.
+    await pumpAt(tester, tallDesktop, embedded: true);
     double size(Finder f) =>
         tester.renderObject<RenderParagraph>(f).text.style!.fontSize!;
     final dives = find.descendant(
@@ -628,7 +667,7 @@ void main() {
 
   testWidgets('the panel holds the basemap and chart overlays, and the map '
       'shows no separate layers menu', (tester) async {
-    await pumpAt(tester, desktop, embedded: true);
+    await pumpAt(tester, tallDesktop, embedded: true);
     expect(find.byType(BasemapRadioList), findsOneWidget);
     expect(find.byType(ChartOverlaySwitches), findsOneWidget);
     expect(find.byType(MapLayersButton), findsNothing);
@@ -691,7 +730,8 @@ void main() {
   testWidgets('a selected site shows its card; changing the filter closes '
       'it', (tester) async {
     final container = await pumpAt(tester, desktop, embedded: true);
-    container.read(selectedMapSiteIdProvider.notifier).state = 'a';
+    container.read(selectedMapItemProvider.notifier).state =
+        const InsightsMapSelection('sites', 'a');
     await settle(tester);
     expect(find.byType(SiteMapCard), findsOneWidget);
 
@@ -699,7 +739,7 @@ void main() {
         const DiveFilterState(minDepth: 5);
     await settle(tester);
     expect(find.byType(SiteMapCard), findsNothing);
-    expect(container.read(selectedMapSiteIdProvider), isNull);
+    expect(container.read(selectedMapItemProvider), isNull);
   });
 
   testWidgets('a pane taller than the world at its widest zoom rebuilds '
@@ -709,9 +749,10 @@ void main() {
       const Size(1400, 1400),
       embedded: true,
     );
-    container.read(selectedMapSiteIdProvider.notifier).state = 'a';
+    container.read(selectedMapItemProvider.notifier).state =
+        const InsightsMapSelection('sites', 'a');
     await settle(tester);
-    container.read(selectedMapSiteIdProvider.notifier).state = null;
+    container.read(selectedMapItemProvider.notifier).state = null;
     await settle(tester);
     expect(tester.takeException(), isNull);
   });
@@ -908,7 +949,8 @@ void main() {
     final container = ProviderScope.containerOf(
       tester.element(find.byType(InsightsMapPage)),
     );
-    container.read(selectedMapSiteIdProvider.notifier).state = 'c1';
+    container.read(selectedMapItemProvider.notifier).state =
+        const InsightsMapSelection('sites', 'c1');
     await settle(tester);
 
     await container
@@ -916,7 +958,7 @@ void main() {
         .setCurrentDiver('diver-2');
     await settle(tester);
 
-    expect(container.read(selectedMapSiteIdProvider), isNull);
+    expect(container.read(selectedMapItemProvider), isNull);
     final camera = MapCamera.of(tester.element(find.byType(MapAttribution)));
     expect(camera.center.longitude, greaterThan(20));
   });
@@ -946,7 +988,8 @@ void main() {
       phone,
       data: [_site('a', 0, 0, name: long)],
     );
-    container.read(selectedMapSiteIdProvider.notifier).state = 'a';
+    container.read(selectedMapItemProvider.notifier).state =
+        const InsightsMapSelection('sites', 'a');
     await settle(tester);
     final card = tester.getRect(find.byType(SiteMapCard));
     final title = tester.getRect(

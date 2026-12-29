@@ -1,7 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show visibleForTesting;
-
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_route.dart';
@@ -58,7 +56,6 @@ List<int> flownExitEnds({
 /// When [schedule] first reaches [depth] or shallower after [after]
 /// seconds: on arrival at a stop, partway up a travel line, or partway up
 /// the travel a line folds in. Never before [after].
-@visibleForTesting
 int? scheduleArrival(
   List<PlanScheduleRow> schedule, {
   required int after,

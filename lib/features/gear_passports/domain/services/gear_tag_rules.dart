@@ -27,7 +27,8 @@ DateTime? lastServiceDate(Iterable<ServiceRecord> records) {
   return newest == null ? null : _day(newest);
 }
 
-/// The tag [item] gets if one is written [now] (gear tag spec 6.2).
+/// The tag [item] gets if one is written [now] (gear tag spec 6.2). A
+/// rental (issue #5838) carries no service date: its service is the shop's.
 GearTagPayload gearPayloadForItem({
   required EquipmentItem item,
   required String passportId,
@@ -41,7 +42,7 @@ GearTagPayload gearPayloadForItem({
   brand: _capped(item.brand, GearTagPayload.maxShortTextLength),
   model: _capped(item.model, GearTagPayload.maxShortTextLength),
   serial: _capped(item.serialNumber, GearTagPayload.maxShortTextLength),
-  lastService: lastService == null ? null : _day(lastService),
+  lastService: lastService == null || item.isRental ? null : _day(lastService),
 );
 
 /// Whether a scanned [tag] no longer describes [item] (gear tag spec 6.5):
@@ -54,7 +55,9 @@ bool gearTagIsStale({
   DateTime? lastService,
 }) {
   final written = tag.writtenOn;
-  if (written != null &&
+  // Nor does a service recorded before it became a rental age its tag.
+  if (!item.isRental &&
+      written != null &&
       lastService != null &&
       _day(lastService).isAfter(written)) {
     return true;

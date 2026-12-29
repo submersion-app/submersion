@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/certification_agencies/presentation/certification_entry_display.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_providers.dart';
 import 'package:submersion/features/certifications/presentation/pages/certification_edit_routes.dart';
@@ -293,11 +294,12 @@ class _NoCertifications extends StatelessWidget {
                 : l10n.certifications_list_empty_title,
             textAlign: TextAlign.center,
           ),
-          FilledButton.icon(
-            onPressed: () => openNewCertification(context),
-            icon: const Icon(Icons.add),
-            label: Text(l10n.certifications_list_fab_addCertification),
-          ),
+          if (offersLogbookChanges)
+            FilledButton.icon(
+              onPressed: () => openNewCertification(context),
+              icon: const Icon(Icons.add),
+              label: Text(l10n.certifications_list_fab_addCertification),
+            ),
         ],
       ),
     );

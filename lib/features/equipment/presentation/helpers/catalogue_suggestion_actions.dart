@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/utils/app_version.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/equipment/domain/catalogue/catalogue_suggestion.dart';
@@ -10,10 +11,12 @@ import 'package:submersion/features/equipment/domain/catalogue/equipment_catalog
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/domain/services/first_stage_specs.dart';
 import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_correction_dialog.dart';
 import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_new_model_dialog.dart';
 import 'package:submersion/features/equipment/presentation/helpers/equipment_web_link_launcher.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
+import 'package:submersion/features/equipment/presentation/providers/equipment_component_providers.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_attribute_l10n.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_attribute_units.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -83,6 +86,32 @@ String _englishValue(EquipmentAttribute attr, UnitFormatter units) {
   return shown.isEmpty ? attr.valueText ?? '${attr.valueNum ?? ''}' : shown;
 }
 
+/// [item] with the specs its page shows: a regulator with one first stage
+/// part takes that part's connection, ports and ratings in place of its own
+/// (issue #5807). With several it has none of them, as the catalogue does
+/// not say which first stage a model describes, and neither has one whose
+/// parts cannot be read: its own may be the unused ones.
+Future<EquipmentItem> _asShown(WidgetRef ref, EquipmentItem item) async {
+  if (item.type != EquipmentType.regulator) return item;
+  try {
+    final parts = await ref
+        .read(equipmentComponentRepositoryProvider)
+        .getComponents(item.id);
+    return switch (firstStagesOf(item, parts)) {
+      [] => item,
+      [final stage] => withFirstStageSpecsOf(item, stage),
+      _ => withoutFirstStageSpecs(item),
+    };
+  } catch (error, stackTrace) {
+    const LoggerService('suggestCatalogueModel').warning(
+      'Could not read the parts of regulator ${item.id}',
+      error: error,
+      stackTrace: stackTrace,
+    );
+    return withoutFirstStageSpecs(item);
+  }
+}
+
 /// "Suggest a model" (issue #5301): from one of the diver's items not in
 /// the catalogue ([item], whose catalogue specs are offered, each with a
 /// tick), or from the browser ([type], [maker] and [model] as typed there).
@@ -99,19 +128,21 @@ Future<void> suggestCatalogueModel(
 }) async {
   final units = ref.read(unitFormatterProvider);
   final en = AppLocalizationsEn();
+  final locale = Localizations.localeOf(context).toLanguageTag();
+  final shown = item == null ? null : await _asShown(ref, item);
+  if (!context.mounted) return;
   final initial = CatalogueNewModel(
     maker: (item?.brand ?? maker ?? '').trim(),
     model: (item?.model ?? model ?? '').trim(),
     type: item?.type ?? type ?? EquipmentType.other,
-    specLines: item == null
+    specLines: shown == null
         ? const []
         : newModelSpecLines(
-            item,
+            shown,
             label: (key) => attributeLabel(en, key),
             shown: (attr) => _englishValue(attr, units),
           ),
   );
-  final locale = Localizations.localeOf(context).toLanguageTag();
   // Read first: the preview fits the text to the link it will be posted in.
   final version = await _appVersion(ref);
   if (!context.mounted) return;

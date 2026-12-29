@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/species_id/data/services/run_media_resolvers.dart';
 
@@ -193,5 +195,41 @@ void main() {
     );
 
     expect(missing, {'fetched'});
+  });
+
+  group('looking for a file (issue #6264)', () {
+    test('finds one that opens, and one that is gone', () async {
+      final folder = await Directory.systemTemp.createTemp('look_for_file');
+      addTearDown(() => folder.delete(recursive: true));
+      final here = File(p.join(folder.path, 'a.jpg'));
+      await here.writeAsBytes([1, 2, 3]);
+
+      expect(await lookForFile(here.path), FileLook.opens);
+      expect(
+        await lookForFile(p.join(folder.path, 'gone.jpg')),
+        FileLook.missing,
+      );
+    });
+
+    test('tells one that may not be opened from one that is gone', () async {
+      expect(
+        await lookForFile(
+          '/a.jpg',
+          open: (path) async => throw FileSystemException('refused', path),
+        ),
+        FileLook.refused,
+      );
+    });
+
+    test('gives up on a disk that does not answer', () async {
+      expect(
+        await lookForFile(
+          '/a.jpg',
+          open: (_) => Completer<void>().future,
+          wait: const Duration(milliseconds: 10),
+        ),
+        FileLook.noAnswer,
+      );
+    });
   });
 }

@@ -96,6 +96,8 @@ String changeLogStoredLabel(AppLocalizations l, String label) =>
       ChangeLogLabels.removeGearPhotos => l.changeLog_label_removeGearPhotos,
       ChangeLogLabels.visibilityReRate => l.changeLog_label_visibilityReRate,
       ChangeLogLabels.databaseRepair => l.changeLog_label_databaseRepair,
+      ChangeLogLabels.autoSiteLink => l.changeLog_label_autoSiteLink,
+      ChangeLogLabels.undoAutoSiteLink => l.changeLog_label_undoAutoSiteLink,
       _ => label,
     };
 
@@ -213,6 +215,8 @@ String changeLogTableLabel(AppLocalizations l, String table) => switch (table) {
   'nav_tracks' => l.changeLog_table_navTrack,
   // Named as the GPS track page names itself; a track rarely has a name.
   'gps_tracks' => l.gpsTrack_detail_title,
+  // Named as its Settings page names it (issue #5504).
+  'chart_presets' => l.settings_chartPresets_title,
   // A dive's link to one of its types, named as the type it links.
   'dive_dive_types' => l.settings_conflict_ref_diveType,
   _ => conflictReferenceLabel(

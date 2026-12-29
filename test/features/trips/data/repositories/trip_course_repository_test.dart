@@ -76,7 +76,7 @@ void main() {
           diverId: diverId,
           name: id,
           agency: 'padi',
-          startDate: 0,
+          startDate: const Value(0),
           createdAt: 0,
           updatedAt: 0,
         ),

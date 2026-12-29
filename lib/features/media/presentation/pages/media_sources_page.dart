@@ -6,7 +6,9 @@ import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
+import 'package:submersion/features/media/presentation/pages/synology_albums_page.dart';
 import 'package:submersion/features/media/presentation/widgets/immich_logo.dart';
+import 'package:submersion/features/media/presentation/widgets/synology_photos_logo.dart';
 import 'package:submersion/features/settings/domain/data_health/feature_health.dart';
 import 'package:submersion/features/settings/domain/data_health/media_health.dart';
 import 'package:submersion/features/settings/presentation/widgets/data_health/health_marked_title.dart';
@@ -238,6 +240,27 @@ class MediaSourcesPage extends ConsumerWidget {
               subtitle: Text(context.l10n.settings_immich_subtitle),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.pushSettingsPage('/settings/immich'),
+            ),
+          ),
+          const SizedBox(height: Spacing.s16),
+          // Shared Synology Photos albums, recognisable by Synology's icon
+          // (issue #5984).
+          Card(
+            child: ListTile(
+              key: const Key('mediaSourcesSynology'),
+              leading: const SynologyPhotosLogo(),
+              title: HealthMarkedTitle(
+                title: Text(context.l10n.settings_synology_title),
+                feature: DataFeature.media,
+                reasons: const {
+                  HealthReason.mediaSubscriptionNeedsPassword,
+                  HealthReason.mediaSubscriptionFailing,
+                },
+                subjectId: mediaSetupSynology,
+              ),
+              subtitle: Text(context.l10n.settings_synology_subtitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.pushSettingsPage(kSynologyAlbumsLocation),
             ),
           ),
           // Lightroom entry point hidden pending Adobe review

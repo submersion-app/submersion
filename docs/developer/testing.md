@@ -412,7 +412,7 @@ class MockDiveRepository extends Mock implements DiveRepository {
 
 ## Network, Time Limits and Fonts
 
-Every test runs with the same three limits, whether it runs on its own, in a
+Every test runs with the same limits, whether it runs on its own, in a
 CI bundle, or through `flutter test` locally.
 
 - **No network.** An HTTP or HTTPS request through `HttpClient` (which
@@ -449,6 +449,12 @@ CI bundle, or through `flutter test` locally.
   other host. Where the code takes a client, injecting one (`MockClient` from
   `package:http/testing.dart`) works too; `loadPdfRoboto()` loads real fonts
   for a PDF test that needs them.
+- **A temp directory per process.** `Directory.systemTemp` is a new directory
+  for each test process (`test/helpers/private_system_temp.dart`), deleted when
+  its tests are done. Test files that run in parallel therefore never meet each
+  other's files, including those the app writes under fixed names, such as the
+  sync base exports. The files of a bundle share one, so a test still deletes
+  what it creates.
 - **A time limit per test.** A test fails after `testTimeLimit`
   (`test/helpers/test_timeouts.dart`, two minutes), set for plain tests in
   `dart_test.yaml` and for widget tests on the binding in

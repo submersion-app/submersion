@@ -21,6 +21,7 @@ import 'package:submersion/features/media/presentation/widgets/species_photos_se
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/logbook_menu.dart';
 import 'package:submersion/shared/widgets/markdown_notes/markdown_notes_view.dart';
 import 'package:submersion/features/marine_life/data/services/species_edit_save_service.dart';
 import 'package:submersion/features/marine_life/presentation/editing/species_card_ids.dart';
@@ -217,7 +218,9 @@ class _SpeciesDetailPageState extends ConsumerState<SpeciesDetailPage>
         rootTable: 'species',
         rootId: species.id,
       ),
-      openInConnectionsMenuItem(context),
+      // A group is not a species, so Connections has no node for it (issue
+      // #5692).
+      if (!species.isGroup) openInConnectionsMenuItem(context),
       // Only a custom species can be suggested: built-ins
       // already are the catalog.
       if (!species.isBuiltIn)

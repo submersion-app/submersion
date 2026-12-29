@@ -64,6 +64,7 @@
 - [Media Sync](media-sync.md)
 - [Encrypted Sync](encrypted-sync.md)
 - [Shared site libraries](shared-site-libraries.md)
+- [Report a Problem](report-a-problem.md)
 - [Debug Mode](debug-mode.md)
 
 **Reference**

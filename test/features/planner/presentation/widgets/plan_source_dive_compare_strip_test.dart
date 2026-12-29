@@ -141,6 +141,68 @@ PlanOutcome _twoStopOutcome() {
   );
 }
 
+/// 24 m for 16 min on air: one 20 s stop at 3 m, 19:40 to 20:00.
+PlanOutcome _shortStopOutcome() {
+  return const PlanOutcome(
+    runtimeSeconds: 1380,
+    maxDepth: 24,
+    ndlAtBottom: -1,
+    ttsAtBottom: 340,
+    stops: [
+      PlanStop(
+        depthMeters: 3,
+        durationSeconds: 20,
+        gasFO2: 0.21,
+        gasFHe: 0,
+        arrivalRuntimeSeconds: 1180,
+      ),
+    ],
+    schedule: [
+      PlanScheduleRow(
+        kind: PlanScheduleRowKind.level,
+        depthMeters: 24,
+        durationSeconds: 1040,
+        runtimeSeconds: 1040,
+        gasFO2: 0.21,
+        gasFHe: 0,
+      ),
+      PlanScheduleRow(
+        kind: PlanScheduleRowKind.ascent,
+        depthMeters: 3,
+        durationSeconds: 140,
+        runtimeSeconds: 1180,
+        gasFO2: 0.21,
+        gasFHe: 0,
+      ),
+      PlanScheduleRow(
+        kind: PlanScheduleRowKind.stop,
+        depthMeters: 3,
+        durationSeconds: 20,
+        runtimeSeconds: 1200,
+        gasFO2: 0.21,
+        gasFHe: 0,
+      ),
+      PlanScheduleRow(
+        kind: PlanScheduleRowKind.ascent,
+        depthMeters: 0,
+        durationSeconds: 180,
+        runtimeSeconds: 1380,
+        gasFO2: 0.21,
+        gasFHe: 0,
+      ),
+    ],
+    segmentOutcomes: [],
+    tankUsages: [],
+    cnsEnd: 5,
+    otuTotal: 5,
+    issues: [],
+    endTissue: BuhlmannState(compartments: [], gfLowCeilingAnchor: 0),
+    surfacedTissue: BuhlmannState(compartments: [], gfLowCeilingAnchor: 0),
+    tissueTimeline: [],
+    ceilingTrace: [],
+  );
+}
+
 void main() {
   testWidgets(
     "planned Deco is the time at the stops, as the logged dive's is",
@@ -172,6 +234,32 @@ void main() {
       expect(find.text('4′'), findsNothing);
     },
   );
+
+  testWidgets('a planned stop of seconds reads one minute of Deco, not none', (
+    tester,
+  ) async {
+    // #5929: a stop held only to the dive clock's next minute can be a
+    // plan's whole deco.
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: [
+          settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
+          sourceDiveForPlanProvider.overrideWith(
+            (ref) async => Dive(id: 'd1', dateTime: DateTime(2026, 1, 1)),
+          ),
+          sourceDiveTtsSecondsProvider.overrideWith((ref) async => null),
+          sourceDiveDecoSecondsProvider.overrideWith((ref) async => null),
+          activePlanOutcomeProvider.overrideWithValue(_shortStopOutcome()),
+        ],
+        child: const PlanSourceDiveCompareStrip(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('0′'), findsNothing);
+    expect(find.text('1′'), findsOneWidget);
+  });
 
   testWidgets('renders nothing when the plan has no source dive', (
     tester,
@@ -354,5 +442,44 @@ void main() {
     expect(find.text('CNS'), findsOneWidget);
     expect(find.text('15%'), findsOneWidget); // planned
     expect(find.text('22%'), findsOneWidget); // actual: the last reading
+  });
+
+  testWidgets('the cylinders compare in gas order (issue #5806)', (
+    tester,
+  ) async {
+    DiveTank used(String name, double o2, int order) => DiveTank(
+      id: name,
+      name: name,
+      volume: 12,
+      startPressure: 200,
+      endPressure: 100,
+      gasMix: GasMix(o2: o2),
+      order: order,
+    );
+    final dive = Dive(
+      id: 'd1',
+      dateTime: DateTime.utc(2026),
+      maxDepth: 28,
+      tanks: [used('Rich', 50, 0), used('Lean', 21, 1)],
+    );
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: [
+          settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
+          sourceDiveForPlanProvider.overrideWith((ref) async => dive),
+          sourceDiveTtsSecondsProvider.overrideWith((ref) async => null),
+          sourceDiveDecoSecondsProvider.overrideWith((ref) async => null),
+          activePlanOutcomeProvider.overrideWithValue(_outcome()),
+        ],
+        child: const PlanSourceDiveCompareStrip(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getTopLeft(find.textContaining('Lean')).dy,
+      lessThan(tester.getTopLeft(find.textContaining('Rich')).dy),
+    );
   });
 }

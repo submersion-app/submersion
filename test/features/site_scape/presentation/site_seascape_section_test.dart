@@ -23,6 +23,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          defaultDrag,
           settingsProvider.overrideWith((ref) => TestSettingsNotifier()),
           siteSeascapeProvider.overrideWith((ref, id) async => state),
           siteFeaturesProvider(
@@ -57,6 +58,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          defaultDrag,
           settingsProvider.overrideWith((ref) => TestSettingsNotifier()),
           siteSeascapeProvider.overrideWith((ref, id) async => readyState()),
           siteFeaturesProvider(

@@ -4,10 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 
+import 'package:submersion/core/providers/location_service_provider.dart';
+import 'package:submersion/core/services/location_service.dart';
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/dive_centers/data/services/osm_place_search_service.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
+import 'package:submersion/features/dive_centers/domain/entities/osm_place.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_edit_fields.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_header_card_editor.dart';
+import 'package:submersion/features/dive_centers/presentation/providers/osm_place_search_providers.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_avatar.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_logo_field.dart';
 import 'package:submersion/l10n/arb/app_localizations_de.dart';
@@ -17,6 +22,7 @@ import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
+import '../../support/fake_osm_place_search.dart';
 
 DiveCenter _center({Uint8List? logo, bool closed = false}) => DiveCenter(
   id: 'dc1',
@@ -27,11 +33,20 @@ DiveCenter _center({Uint8List? logo, bool closed = false}) => DiveCenter(
   updatedAt: DateTime(2020),
 );
 
+/// Finds the same town centre for any address.
+class _TownCentre extends Fake implements LocationService {
+  @override
+  Future<LocationResult?> forwardGeocode(String address) async =>
+      const LocationResult(latitude: -16.9, longitude: 145.7);
+}
+
 /// The header editor of [center] in a sitting, in [locale].
 Future<EditSession<DiveCenter>> _pumpEditor(
   WidgetTester tester,
   DiveCenter center, {
   Locale locale = const Locale('en'),
+  FakeOsmPlaceSearch? search,
+  LocationService? locations,
 }) async {
   tester.view.physicalSize = const Size(700, 1600);
   tester.view.devicePixelRatio = 1;
@@ -41,7 +56,13 @@ Future<EditSession<DiveCenter>> _pumpEditor(
   final overrides = await getBaseOverrides();
   await tester.pumpWidget(
     testApp(
-      overrides: overrides,
+      overrides: [
+        ...overrides,
+        if (search != null)
+          osmPlaceSearchServiceProvider.overrideWithValue(search),
+        if (locations != null)
+          locationServiceProvider.overrideWithValue(locations),
+      ],
       locale: locale,
       child: Scaffold(
         body: SingleChildScrollView(
@@ -166,5 +187,140 @@ void main() {
     );
     expect(closed.value, isTrue);
     expect(find.text(l.diveCenters_hint_permanentlyClosed), findsOneWidget);
+  });
+
+  group('Search for details', () {
+    const place = OsmPlace(
+      name: 'Reef Divers Cairns',
+      isDiveBusiness: true,
+      city: 'Cairns',
+      country: 'Australia',
+      latitude: -16.92,
+      longitude: 145.77,
+      phone: '123',
+    );
+    final button = find.byKey(const ValueKey('dive-center-edit-search'));
+    final name = find.byKey(const ValueKey('dive-center-edit-name'));
+    final city = find.byKey(const ValueKey('dive-center-edit-city'));
+
+    String text(WidgetTester tester, Finder field) =>
+        tester.widget<TextField>(field).controller!.text;
+
+    /// Opens the sheet, answers it with [found] and picks that.
+    Future<void> pick(
+      WidgetTester tester,
+      FakeOsmPlaceSearch search,
+      OsmPlace found,
+    ) async {
+      await tester.tap(button);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      search.asked.last.answer.complete(
+        OsmPlacesFound(query: search.asked.last.query, places: [found]),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(found.name));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('is off while the name is blank', (tester) async {
+      await _pumpEditor(tester, _center(), search: FakeOsmPlaceSearch());
+      bool enabled() => tester.widget<OutlinedButton>(button).enabled;
+      expect(enabled(), isTrue);
+
+      await tester.enterText(name, '  ');
+      await tester.pump();
+      expect(enabled(), isFalse);
+    });
+
+    testWidgets('searches what is typed, fills the fields and says how many', (
+      tester,
+    ) async {
+      final search = FakeOsmPlaceSearch();
+      final session = await _pumpEditor(
+        tester,
+        _center().copyWith(country: 'Australia'),
+        search: search,
+      );
+      await tester.enterText(name, 'Reef');
+
+      await pick(tester, search, place);
+
+      expect(search.asked.single.query, 'Reef, Australia');
+      // The keyboard would come back up over what was filled.
+      expect(tester.testTextInput.isVisible, isFalse);
+      expect(text(tester, city), 'Cairns');
+      expect(text(tester, name), 'Reef');
+      expect(session.working.phone, '123');
+      expect(find.text(l.diveCenters_search_filled(3)), findsOneWidget);
+    });
+
+    testWidgets("the message's Undo empties them", (tester) async {
+      final search = FakeOsmPlaceSearch();
+      final session = await _pumpEditor(tester, _center(), search: search);
+      await pick(tester, search, place);
+
+      await tester.tap(find.text(l.diveCenters_search_undo));
+      await tester.pumpAndSettle();
+
+      expect(text(tester, city), isEmpty);
+      expect(session.isDirty, isFalse);
+    });
+
+    testWidgets('a match with nothing new says so with no Undo', (
+      tester,
+    ) async {
+      final search = FakeOsmPlaceSearch();
+      await _pumpEditor(tester, _center(), search: search);
+      await pick(
+        tester,
+        search,
+        const OsmPlace(name: 'Bare', isDiveBusiness: true),
+      );
+
+      expect(find.text(l.diveCenters_search_nothingToFill), findsOneWidget);
+      expect(find.text(l.diveCenters_search_undo), findsNothing);
+    });
+
+    testWidgets('closing the sheet without a pick says nothing', (
+      tester,
+    ) async {
+      final search = FakeOsmPlaceSearch();
+      final session = await _pumpEditor(tester, _center(), search: search);
+      await tester.tap(button);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SnackBar), findsNothing);
+      expect(session.isDirty, isFalse);
+    });
+
+    testWidgets("the automatic lookup's coordinates give way to a match", (
+      tester,
+    ) async {
+      final search = FakeOsmPlaceSearch();
+      final session = await _pumpEditor(
+        tester,
+        _center(),
+        search: search,
+        locations: _TownCentre(),
+      );
+      await tester.enterText(city, 'Cairns');
+      await tester.tap(name);
+      await tester.pumpAndSettle();
+      expect(session.valueOf(diveCenterCoordinatesField), (
+        latitude: -16.9,
+        longitude: 145.7,
+      ));
+
+      await pick(tester, search, place);
+
+      expect(session.valueOf(diveCenterCoordinatesField), (
+        latitude: -16.92,
+        longitude: 145.77,
+      ));
+    });
   });
 }

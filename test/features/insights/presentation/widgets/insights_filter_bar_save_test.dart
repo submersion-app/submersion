@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -9,7 +10,11 @@ import 'package:submersion/features/insights/presentation/providers/insights_fil
 import 'package:submersion/features/insights/presentation/providers/insights_providers.dart';
 import 'package:submersion/features/insights/presentation/widgets/insights_filter_bar.dart';
 import 'package:submersion/features/insights/presentation/widgets/insights_group_menu.dart';
+import 'package:submersion/features/query/domain/entities/saved_query.dart';
+import 'package:submersion/features/query/domain/saved_query_load.dart';
+import 'package:submersion/features/query/presentation/providers/saved_query_providers.dart';
 
+import '../../../../helpers/global_test_defaults.dart';
 import '../../../../helpers/test_app.dart';
 import '../../../../helpers/test_database.dart';
 
@@ -99,5 +104,54 @@ void main() {
     expect(rows.single.diverId, 'me');
     expect(inBar('Drysuit dives'), findsOneWidget);
     expect(inBar('Custom filter'), findsNothing);
+  });
+
+  testWidgets('a view-only browser picks a group and saves none '
+      '(issue #4165)', (tester) async {
+    ViewOnlyMode.instance.debugActive = true;
+    addTearDown(applyGlobalTestDefaults);
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: [
+          validatedCurrentDiverIdProvider.overrideWith((ref) async => 'me'),
+          insightsFilterProvider.overrideWith(
+            (ref) => const DiveFilterState(tagIds: ['t-dry']),
+          ),
+          filteredDiveStatisticsProvider.overrideWith(
+            (ref) async => DiveStatistics(
+              totalDives: 24,
+              totalTimeSeconds: 0,
+              maxDepth: 0,
+              avgMaxDepth: 0,
+              totalSites: 0,
+            ),
+          ),
+          savedQueryLoadsProvider('dives').overrideWith(
+            (ref) async => [
+              SavedQueryLoad(
+                SavedQuery(
+                  id: 'q1',
+                  name: 'Deep',
+                  subject: 'dives',
+                  queryJson: '{}',
+                  createdAt: DateTime(2026),
+                  updatedAt: DateTime(2026),
+                ),
+              ),
+            ],
+          ),
+        ],
+        child: const Scaffold(body: InsightsFilterBar()),
+      ),
+    );
+    await settleDatabase(tester);
+    await tester.tap(find.byKey(kInsightsGroupMenuKey));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Deep'), findsOneWidget);
+    expect(find.text('Save current filter...'), findsNothing);
+    expect(find.text('Manage saved queries'), findsNothing);
+    expect(find.byType(PopupMenuDivider), findsNothing);
   });
 }

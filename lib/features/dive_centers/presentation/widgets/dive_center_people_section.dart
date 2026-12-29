@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_group_providers.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
@@ -60,7 +61,7 @@ class DiveCenterPeopleSection extends ConsumerWidget {
                   style: theme.textTheme.titleMedium,
                 ),
               ),
-              if (!several)
+              if (!several && offersLogbookChanges)
                 TextButton(
                   onPressed: () =>
                       context.push('$buddyGroupsLocation/${groups.single.id}'),
@@ -80,8 +81,13 @@ class DiveCenterPeopleSection extends ConsumerWidget {
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.titleSmall,
               ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push('$buddyGroupsLocation/${s.group.id}'),
+              // A group's page only edits it.
+              trailing: offersLogbookChanges
+                  ? const Icon(Icons.chevron_right)
+                  : null,
+              onTap: offersLogbookChanges
+                  ? () => context.push('$buddyGroupsLocation/${s.group.id}')
+                  : null,
             ),
           for (final b in s.members)
             ListTile(

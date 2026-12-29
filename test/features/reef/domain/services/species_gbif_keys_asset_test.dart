@@ -22,9 +22,11 @@ void main() {
 
     test('resolves the large majority of the catalog', () {
       final resolved = (keys['speciesKeys'] as Map).length;
+      // GBIF has no key for a group, which is no one species (issue #5692).
+      final species = catalog.where((s) => s['isGroup'] != true).length;
       expect(
         resolved,
-        greaterThan((catalog.length * 0.9).floor()),
+        greaterThan((species * 0.9).floor()),
         reason: 'Too few species resolved to GBIF keys; regenerate the asset',
       );
     });

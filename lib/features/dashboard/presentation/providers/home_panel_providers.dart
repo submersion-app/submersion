@@ -88,6 +88,43 @@ final homeSacSeriesProvider = FutureProvider<List<TrendDataPoint>>((ref) async {
   );
 });
 
+/// The newest dives' measured runtimes in seconds, oldest first.
+final homeRecentRuntimesProvider = FutureProvider<List<double>>((ref) async {
+  final repository = ref.watch(insightsRepositoryProvider);
+  ref.invalidateSelfWhen(repository.watchInsightsChanges());
+  return repository.getRecentRuntimeSeconds(
+    diverId: ref.watch(currentDiverIdProvider),
+    limit: homeRecentDiveCount,
+  );
+});
+
+/// The newest dives' maximum depths in metres, oldest first.
+final homeRecentDepthsProvider = FutureProvider<List<double>>((ref) async {
+  final repository = ref.watch(insightsRepositoryProvider);
+  ref.invalidateSelfWhen(repository.watchInsightsChanges());
+  return repository.getRecentMaxDepths(
+    diverId: ref.watch(currentDiverIdProvider),
+    limit: homeRecentDiveCount,
+  );
+});
+
+/// Logged dives on each of the last [homeRecentDayCount] days, oldest first,
+/// for the last dive tile. Every logged dive, as the tile's number counts
+/// them, where [homeActivityDaysProvider] keeps to the statistics.
+final homeRecentDaysProvider = FutureProvider<List<int>>((ref) async {
+  final repository = ref.watch(insightsRepositoryProvider);
+  ref.invalidateSelfWhen(repository.watchInsightsChanges());
+  ref.invalidateSelfWhen(localDayChanges());
+  final diverId = ref.watch(currentDiverIdProvider);
+  final now = clock.now();
+  final counts = await repository.getDailyLoggedDiveCounts(
+    diverId: diverId,
+    from: DateTime(now.year, now.month, now.day - homeRecentDayCount + 1),
+    to: now,
+  );
+  return homeRecentDays(counts, now);
+});
+
 /// Averages over the last twelve months, for "latest dive against average".
 /// SAC is averaged over every dive with one in the same window, read with a
 /// date filter, not from the trend panel's newest 30.
@@ -377,6 +414,9 @@ final homeKeyNumbersProvider = FutureProvider<HomeKeyNumbers>((ref) async {
   final speciesF = ref.watch(homeSpeciesCountProvider.future);
   final newSpeciesF = ref.watch(homeNewSpeciesThisYearProvider.future);
   final deepestF = ref.watch(homeDeepestThisYearProvider.future);
+  final runtimesF = ref.watch(homeRecentRuntimesProvider.future);
+  final depthsF = ref.watch(homeRecentDepthsProvider.future);
+  final recentDaysF = ref.watch(homeRecentDaysProvider.future);
 
   // Only the career totals are essential: any other source failing leaves
   // its tile out instead of turning every tile into an error.
@@ -404,6 +444,9 @@ final homeKeyNumbersProvider = FutureProvider<HomeKeyNumbers>((ref) async {
   final species = await optional(speciesF);
   final newSpecies = await optional(newSpeciesF);
   final deepest = await optional(deepestF);
+  final runtimes = await optional(runtimesF) ?? const [];
+  final depths = await optional(depthsF) ?? const [];
+  final recentDays = await optional(recentDaysF) ?? const [];
 
   final sacValues = [for (final p in sac) p.value];
   final last10 = sacValues.length <= 10
@@ -424,6 +467,9 @@ final homeKeyNumbersProvider = FutureProvider<HomeKeyNumbers>((ref) async {
     divesThisYear: year?.current.diveCount,
     timeThisYearSeconds: year?.current.totalSeconds,
     monthlySeries: [for (final m in months) m.count.toDouble()],
+    runtimeSeries: runtimes,
+    depthSeries: depths,
+    recentDays: recentDays,
     daysSinceLastDive: latest == null ? null : days,
     lastDiveId: latest?.id,
     // A named dive goes by its name, as its card does (issue #5470).

@@ -88,6 +88,20 @@ bool shouldRedirectToMasterDetail(
     (ModalRoute.of(context)?.isCurrent ?? true) &&
     !isImperativelyPushed(context);
 
+/// Whether the page holding [context] was opened over the app's shell without
+/// the router, as the alignment page's 3D view is. An address opened from
+/// there would come up inside the shell, underneath this page.
+bool isAboveShell(BuildContext context) {
+  final route = ModalRoute.of(context);
+  return route != null &&
+      route.settings is! Page &&
+      GoRouter.maybeOf(context) != null &&
+      identical(
+        Navigator.of(context),
+        Navigator.of(context, rootNavigator: true),
+      );
+}
+
 /// Pops every pageless route above the router's page on [navigator] (a
 /// sheet, the viewer pushed imperatively), so the router's next page opens
 /// over the page the diver came from rather than under or between them.

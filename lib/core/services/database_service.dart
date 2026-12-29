@@ -2,7 +2,8 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:drift/drift.dart' show ApplyInterceptorConnection;
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/common.dart' as sqlite3;
@@ -18,6 +19,7 @@ import 'package:submersion/core/database/database_version_exception.dart';
 import 'package:submersion/core/database/shared_database_ports.dart';
 import 'package:submersion/core/database/sqlcipher_setup.dart'
     as sqlcipher_setup;
+import 'package:submersion/core/database/view_only_write_guard.dart';
 import 'package:submersion/core/platform/browser_origin_storage.dart';
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/platform/sqlite/raw_sqlite.dart';
@@ -675,7 +677,10 @@ class DatabaseService {
       keyHex: keyHex,
     );
     final database = AppDatabase(
-      background.connection,
+      // Only a browser can be view only (issue #4165).
+      kIsWeb
+          ? background.connection.interceptWith(ViewOnlyWriteGuard())
+          : background.connection,
       onMigrationProgress: onMigrationProgress,
       headless: headless,
     );

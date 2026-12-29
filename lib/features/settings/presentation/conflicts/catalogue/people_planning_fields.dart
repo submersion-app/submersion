@@ -1,6 +1,8 @@
 import 'package:submersion/core/constants/dive_field.dart';
 import 'package:submersion/features/certifications/domain/constants/certification_field.dart';
 import 'package:submersion/features/courses/domain/constants/course_field.dart';
+import 'package:submersion/features/courses/domain/entities/course_instructor.dart';
+import 'package:submersion/features/courses/presentation/course_instructor_role_display.dart';
 import 'package:submersion/features/settings/presentation/conflicts/conflict_enum_labels.dart';
 import 'package:submersion/features/settings/presentation/conflicts/conflict_field.dart';
 
@@ -526,6 +528,11 @@ final Map<String, ConflictField> peoplePlanningFields = {
     (l) => l.settings_conflict_field_setpointSwitchOff,
     FieldKind.boolean,
   ),
+  // A JSON list of depth and setpoint pairs (issue #5923).
+  'ascentSetpointStages': ConflictField(
+    (l) => l.settings_conflict_field_ascentSetpointStages,
+    FieldKind.opaque,
+  ),
   // scrInjectionRate shares the logged dive's entry (dive_log_fields.dart):
   // same column name, same volume-rate kind.
   // VO2 reads as the logged dive's assumedVo2 does: at RMV precision in
@@ -683,6 +690,16 @@ final Map<String, ConflictField> peoplePlanningFields = {
 
 /// Columns whose meaning depends on the entity, keyed `entity.column`.
 final Map<String, ConflictField> peoplePlanningOverrides = {
+  // A course instructor's number and role (issue #5728).
+  'courseInstructors.number': ConflictField(
+    (l) => CourseField.instructorNumber.localizedDisplayName(l),
+    FieldKind.shortText,
+  ),
+  'courseInstructors.role': ConflictField(
+    (l) => l.courses_field_instructorRole,
+    FieldKind.enumValue,
+    enumLabel: enumLabeler(CourseInstructorRole.values, (l, v) => v.label(l)),
+  ),
   'courseRequirements.kind': ConflictField(
     (l) => l.settings_conflict_field_courseRequirements_kind,
     FieldKind.enumValue,

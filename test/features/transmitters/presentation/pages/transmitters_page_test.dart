@@ -177,6 +177,20 @@ void main() {
     expect(find.text('No cylinder set up'), findsNothing);
   });
 
+  // Issue #5838: a transmitter moved between rented cylinders is set up
+  // without naming one.
+  testWidgets('a transmitter on rental cylinders says so and asks for no '
+      'cylinder', (tester) async {
+    final repo = TransmitterRepository();
+    final e2 = (await repo.getById('e2'))!;
+    await repo.update(e2.copyWith(isConfigured: true, onRentalCylinders: true));
+    await tester.pumpWidget(_buildPage(diverIdNotifier, prefs));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('On rental cylinders'), findsOneWidget);
+    expect(find.text('No cylinder set up'), findsNothing);
+  });
+
   testWidgets('the FAB adds a Transmitter item', (tester) async {
     await tester.pumpWidget(_buildPage(diverIdNotifier, prefs));
     await tester.pumpAndSettle();

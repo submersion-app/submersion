@@ -20,6 +20,7 @@ typedef TransmitterKeyDraft = ({
   String volume,
   String pressure,
   TankMaterial? material,
+  bool onRentalCylinders,
   bool configured,
 });
 
@@ -36,6 +37,7 @@ const TransmitterKeyDraft blankTransmitterKeyDraft = (
   volume: '',
   pressure: '',
   material: null,
+  onRentalCylinders: false,
   configured: true,
 );
 
@@ -84,6 +86,11 @@ Transmitter transmitterKeyToSave({
   bool changed(Object? Function(TransmitterKeyDraft d) field) =>
       from == null || field(draft) != field(from);
 
+  // On rental cylinders (issue #5838) the key names no cylinder, whatever
+  // the form's cylinder field still holds.
+  final onRentalCylinders = changed((d) => d.onRentalCylinders)
+      ? draft.onRentalCylinders
+      : base!.onRentalCylinders;
   final serial = draft.serial.trim();
   final channel = _channel(draft);
   final keyPairChanged =
@@ -138,11 +145,12 @@ Transmitter transmitterKeyToSave({
     presetName: changed((d) => d.presetName)
         ? draft.presetName
         : base!.presetName,
-    equipmentId: changed((d) => d.cylinderId)
-        ? draft.cylinderId
-        : base!.equipmentId,
+    equipmentId: onRentalCylinders
+        ? null
+        : (changed((d) => d.cylinderId) ? draft.cylinderId : base!.equipmentId),
     transmitterEquipmentId: itemId,
     isConfigured: true,
+    onRentalCylinders: onRentalCylinders,
     createdAt: base?.createdAt ?? now,
     updatedAt: now,
   );

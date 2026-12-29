@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/features/settings/presentation/widgets/appearance_settings_tiles.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/view_only_lock.dart';
 
 /// Settings > Appearance on a phone. The tablet and desktop settings pane
 /// renders the same tiles from appearance_settings_tiles.dart.
@@ -16,6 +17,7 @@ class AppearancePage extends StatelessWidget {
       ),
       body: ListView(
         children: [
+          const ViewOnlySettingsNote(),
           _buildSectionHeader(
             context,
             context.l10n.settings_appearance_general,

@@ -8,6 +8,8 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:submersion/core/services/storage/gc/storage_gc_coordinator.dart';
 import 'package:submersion/core/utils/system_sheet_lifecycle.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
+import 'package:submersion/features/notifications/presentation/providers/fill_card_reminder_providers.dart';
 import 'package:submersion/features/pop_out/domain/window_focus_arbiter.dart';
 import 'package:submersion/features/pop_out/presentation/providers/pop_out_host.dart';
 import 'package:submersion/features/pop_out/presentation/providers/pop_out_providers.dart';
@@ -17,6 +19,7 @@ import 'package:submersion/features/dive_import/presentation/health_auto_export.
 import 'package:submersion/features/dive_import/presentation/providers/health_export_scheduler_provider.dart';
 import 'package:submersion/features/dive_import/presentation/health_auto_import_feedback.dart';
 import 'package:submersion/features/dive_log/data/services/derived_metrics_scheduler.dart';
+import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/stale_open_draft_prompt.dart';
 import 'package:submersion/features/documents/presentation/providers/equipment_file_conversion_provider.dart';
@@ -68,6 +71,9 @@ import 'package:submersion/features/voice_actions/data/last_done_dive.dart';
 import 'package:submersion/features/voice_actions/presentation/services/last_dive_link_dispatcher.dart';
 import 'package:submersion/features/voice_actions/presentation/services/open_last_dive.dart';
 import 'package:submersion/features/query/presentation/providers/query_caches_keeper.dart';
+import 'package:submersion/features/safety/presentation/providers/surface_status_providers.dart';
+import 'package:submersion/features/safety/presentation/services/no_fly_link_dispatcher.dart';
+import 'package:submersion/features/safety/presentation/surface_status_coordinator.dart';
 import 'package:submersion/features/media/presentation/providers/subscription_polling.dart';
 import 'package:submersion/features/media_store/presentation/providers/offline_copies_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_origin_republish_provider.dart';
@@ -92,6 +98,7 @@ import 'package:submersion/shared/services/incoming_file_handler.dart';
 import 'package:submersion/shared/services/incoming_share.dart';
 import 'package:submersion/shared/services/navigation_ready_gate.dart';
 import 'package:submersion/shared/widgets/app_scaffold_messenger.dart';
+import 'package:submersion/shared/widgets/view_only_refusal_notice.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/window_fullscreen.dart';
 import 'package:submersion/core/services/local_cache_database_service.dart';
@@ -164,6 +171,7 @@ class SubmersionApp extends ConsumerStatefulWidget {
 class _SubmersionAppState extends ConsumerState<SubmersionApp>
     with WidgetsBindingObserver {
   final _scaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
+  late final _viewOnlyRefusals = ViewOnlyRefusalNotice(_scaffoldMessengerKey);
   bool _adoptDialogShownThisSession = false;
   final _lifecycle = SystemSheetLifecycle();
   late final FileShareHandler _fileShareHandler;
@@ -171,6 +179,13 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
   late final SharedIncomingLinks _incomingLinks;
   late final BuddyCardLinkDispatcher _buddyCardLinks;
   late final LastDiveLinkDispatcher _lastDiveLinks;
+
+  /// Taps on the iOS widget and Live Activity (issue #5255).
+  late final NoFlyLinkDispatcher _noFlyLinks;
+
+  /// Shows surface interval and no-fly time outside the app (issue #5255).
+  /// Null off iOS.
+  SurfaceStatusCoordinator? _surfaceStatus;
 
   /// Download cables plugged in (issue #5689), Android only.
   late final DiveCableAttachDispatcher _diveCables;
@@ -237,9 +252,9 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
       onFilesReceived: (paths) => shareGate.run(SharedFileBatch(paths)),
       onError: _reportShareError,
     );
-    // Passport, buddy card and last dive links share one platform
-    // subscription, made once all three dispatchers listen, so none misses
-    // the launch link.
+    // Passport, buddy card, last dive and no-fly links share one platform
+    // subscription, made once every dispatcher listens, so none misses the
+    // launch link.
     _incomingLinks = SharedIncomingLinks(ref.read(incomingLinkSourceProvider));
     _buddyCardLinks = BuddyCardLinkDispatcher(
       source: _incomingLinks,
@@ -257,6 +272,10 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
       alreadyHandled: (text) =>
           ref.read(recentPassportTagsProvider).takeJustHandled(text),
     );
+    _noFlyLinks = NoFlyLinkDispatcher(
+      source: _incomingLinks,
+      open: _openNoFlyPage,
+    );
     _diveCables = DiveCableAttachDispatcher(
       source: ref.read(diveCableAttachSourceProvider),
       open: (cable) => openDiveCableImport(
@@ -269,6 +288,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     // over, and one arriving with the app closed waits for the navigator.
     _linkRouter = ref.read(appRouterProvider);
     _linkRouter.routeInformationProvider.addListener(_updateNavigationReady);
+    _linkRouter.routerDelegate.addListener(_updateNavigationReady);
     // The SQL count, not the profile list: this listener lives all session,
     // and keeping the list alive would re-hydrate every profile on each
     // divers-table write.
@@ -281,6 +301,9 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     // through a relation. The keeper runs each cache writer while a filter
     // names its field, and leaves the engines idle otherwise (#2365, #4461).
     ref.listenManual(queryCachesKeeperProvider, (_, _) {});
+    // The diver's chart presets (issue #5504), read at launch so the first
+    // dive page opened can tell at once which preset its dive calls for.
+    ref.listenManual(chartPresetsProvider, (_, _) {});
     // Offline copies of the diver's photos and videos (issue #5443): the
     // keeper runs while the app does, and the watch reconciles when the
     // store becomes available while a switch is on.
@@ -289,6 +312,11 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     // A delete that takes a diver's current medical clearance, on any path,
     // hands its reminders back to the one it superseded (#4609).
     ref.listenManual(clearanceDeleteRearmProvider, (_, _) {});
+    // Fill card expiry reminders (issue #6093), which a dive's fills change
+    // too. Desktop delivers no reminder.
+    if (!hasDesktopWindow()) {
+      ref.listenManual(fillCardReminderSyncProvider, (_, _) {});
+    }
     // Nearby Bluetooth sync (issue #3731): the switch re-decides whether the
     // radio is on.
     ref.listenManual<bool>(
@@ -303,6 +331,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     // Firmware update notifications (issue #5104): one per item and new
     // release, re-run as the catalogue, the gear or the switches change.
     ref.listenManual(firmwareNotificationSyncProvider, (_, _) {});
+    _viewOnlyRefusals;
     _diveMarks = startDiveMarkActionBridge(ref);
     _firmwareTimer = Timer.periodic(
       const Duration(hours: 6),
@@ -311,21 +340,26 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final launchSync = _maybeSyncOnLaunch();
       _runStorageCleanupAfter(launchSync, StorageGcTrigger.launch);
-      _repairGasMixesAfter(launchSync);
       _setNearbyForeground(true);
-      _resumeMediaTransfers();
-      _republishOwnedMedia();
-      _convertGearFiles();
       _importSiteCatalogue();
       _refreshEquipmentCatalogue();
       _startCatalogueSeenCatchUps();
       _refreshFirmwareCatalogue();
-      unawaited(runIdentificationLaunchSteps(ref.container));
-      unawaited(_speciesBatchNotices.resume());
+      // These repair or publish the logbook, which a view-only browser
+      // leaves to the diver's other devices (issue #4165).
+      if (!ViewOnlyMode.instance.isActive) {
+        _repairGasMixesAfter(launchSync);
+        _resumeMediaTransfers();
+        _republishOwnedMedia();
+        _convertGearFiles();
+        unawaited(runIdentificationLaunchSteps(ref.container));
+        unawaited(_speciesBatchNotices.resume());
+      }
       _fileShareHandler.initialize();
       _passportLinks.start();
       _buddyCardLinks.start();
       _lastDiveLinks.start();
+      _noFlyLinks.start();
       _diveCables.start();
       _incomingLinks.connect();
       // Fill the per-dive sensor summary cache for dives that predate it or
@@ -338,7 +372,29 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
       unawaited(_staleDrafts.check(ref, rootNavigatorKey.currentContext));
       unawaited(_runHealthImport());
       _startHealthExports();
+      _startSurfaceStatus();
     });
+  }
+
+  void _startSurfaceStatus() {
+    if (!ref.read(surfaceStatusPlatformProvider)) return;
+    _surfaceStatus = SurfaceStatusCoordinator(
+      container: ref.container,
+      locale: _shownLocale,
+      isResumed: () =>
+          WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed,
+    )..start();
+  }
+
+  /// The language on screen, by the rule [MaterialApp] follows below.
+  Locale _shownLocale() {
+    final chosen = _resolveLocale(ref.read(localeProvider));
+    return resolveAppLocale(
+      chosen == null
+          ? WidgetsBinding.instance.platformDispatcher.locales
+          : [chosen],
+      AppLocalizations.supportedLocales,
+    );
   }
 
   void _startHealthExports() {
@@ -363,16 +419,20 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
   @override
   void dispose() {
     _focusArbiter.dispose();
+    _viewOnlyRefusals.dispose();
     unawaited(_diveMarks.cancel());
     _firmwareTimer?.cancel();
     unawaited(_healthExportDatabase?.cancel());
     _healthExports?.unfollow();
     ChangeLogSettleScheduler.instance.stop();
     _linkRouter.routeInformationProvider.removeListener(_updateNavigationReady);
+    _linkRouter.routerDelegate.removeListener(_updateNavigationReady);
     _shares.release();
     unawaited(_passportLinks.dispose());
     unawaited(_buddyCardLinks.dispose());
     unawaited(_lastDiveLinks.dispose());
+    unawaited(_noFlyLinks.dispose());
+    _surfaceStatus?.dispose();
     unawaited(_diveCables.dispose());
     unawaited(_incomingLinks.dispose());
     _fileShareHandler.dispose();
@@ -409,6 +469,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
   @override
   void didChangeLocales(List<Locale>? locales) {
     ref.invalidate(deviceRegionProvider);
+    unawaited(_surfaceStatus?.check());
   }
 
   /// The diver left the app (both windows, with a pop-out open).
@@ -420,12 +481,13 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
   void _onAppResumed() {
     ref.read(appLockNotifierProvider.notifier).noteResumed();
     _runStorageCleanupAfter(_maybeSyncOnResume(), StorageGcTrigger.resume);
-    _resumeMediaTransfers();
+    if (!ViewOnlyMode.instance.isActive) _resumeMediaTransfers();
     _refreshEquipmentCatalogue();
     _refreshFirmwareCatalogue();
     unawaited(_staleDrafts.check(ref, rootNavigatorKey.currentContext));
     unawaited(_runHealthImport());
     unawaited(_healthExports?.poke());
+    unawaited(_surfaceStatus?.check());
     // NFC may have been turned on in the system settings meanwhile, as
     // the passport screens tell the diver to do.
     ref.invalidate(nfcSupportProvider);
@@ -529,7 +591,10 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
   /// database timing argument as [_resumeMediaTransfers]; the syncs and the
   /// coordinator contain their own failures, so it is safe to leave
   /// unawaited.
+  ///
+  /// Not in a view-only browser: the cloud part deletes from the store.
   void _runStorageCleanupAfter(Future<void> syncs, StorageGcTrigger trigger) {
+    if (ViewOnlyMode.instance.isActive) return;
     unawaited(
       syncs.whenComplete(() {
         if (!mounted) return;
@@ -639,12 +704,14 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
   }
 
   /// The library sync and every shared library's, at once; completes when
-  /// both have ended, however they ended.
+  /// both have ended, however they ended. A view-only browser leaves out the
+  /// shared libraries, whose sync uploads (issue #4165).
   Future<void> _syncAll() async {
     await Future.wait(
       [
         ref.read(syncStateProvider.notifier).performSync(auto: true),
-        ref.read(sharedLibrarySyncProvider.notifier).syncAll(auto: true),
+        if (!ViewOnlyMode.instance.isActive)
+          ref.read(sharedLibrarySyncProvider.notifier).syncAll(auto: true),
       ].map((sync) => sync.catchError((Object _) {})),
     );
   }
@@ -872,12 +939,16 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     if (!mounted) return;
     final settled =
         _hasDivers &&
-        _linkRouter.routeInformationProvider.value.uri.path != '/welcome';
+        _linkRouter.routeInformationProvider.value.uri.path != '/welcome' &&
+        // The delegate leaves setup a moment later, and a page pushed before
+        // it has would lie on top of setup.
+        _linkRouter.routerDelegate.currentConfiguration.uri.path != '/welcome';
     final navigatorBuilt = rootNavigatorKey.currentContext != null;
     final ready = settled && navigatorBuilt;
     _passportLinks.setReady(ready);
     _buddyCardLinks.setReady(ready);
     _lastDiveLinks.setReady(ready);
+    _noFlyLinks.setReady(ready);
     _diveCables.setReady(ready);
     _shares.setReady(ready);
     // One pending retry at most, however many updates arrive meanwhile.
@@ -888,6 +959,15 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
         _updateNavigationReady();
       });
     }
+  }
+
+  /// Opens the no-fly page on top of what is on screen, so a dive being
+  /// edited is not lost. Already there, there is nothing to open.
+  void _openNoFlyPage() {
+    // The route information leaves out pages that were pushed, as this one is.
+    final top = _linkRouter.routerDelegate.currentConfiguration.lastOrNull;
+    if (const {'noFly', 'noFlyLink'}.contains(top?.route.name)) return;
+    unawaited(_linkRouter.pushNamed('noFlyLink'));
   }
 
   /// Opens a buddy card that arrived as a link (issue #3728).

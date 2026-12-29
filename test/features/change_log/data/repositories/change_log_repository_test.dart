@@ -775,5 +775,15 @@ void main() {
         expect(await repository.newestEventId('none'), isNull);
       },
     );
+
+    test('logNewestEventId names the newest event of any entry', () async {
+      final before = await repository.logNewestEventId();
+
+      await event('later', 'media_species', 't9');
+
+      final after = await repository.logNewestEventId();
+      expect(after, greaterThan(before));
+      expect(after, await repository.newestEventId('later'));
+    });
   });
 }

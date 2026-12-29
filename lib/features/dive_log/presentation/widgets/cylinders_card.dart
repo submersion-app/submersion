@@ -14,6 +14,7 @@ import 'package:submersion/features/dive_log/domain/entities/cylinder_sac.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_data_source.dart';
 import 'package:submersion/features/dive_log/domain/services/avelo_summary.dart';
+import 'package:submersion/features/dive_log/domain/services/cylinder_gas_order.dart';
 import 'package:submersion/features/dive_log/domain/services/hydrotank_contents.dart';
 import 'package:submersion/features/dive_log/domain/services/logged_tank_mod.dart';
 import 'package:submersion/features/dive_log/domain/services/shared_window_rmv.dart';
@@ -32,6 +33,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/cylinder_block
 import 'package:submersion/features/dive_log/presentation/widgets/cylinder_hose_note.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/cylinders_card_figures.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tank_series_exchange.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_fill_card_lines.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dot_joined_wrap.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/field_attribution_badge.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/gas_colors.dart';
@@ -201,41 +203,41 @@ class CylindersCard extends ConsumerWidget {
         ),
     };
     List<Widget> rowsAt(BuildContext context, double figureWidth) => [
-      for (final entry in dive.tanks.asMap().entries)
+      for (final tank in dive.tanks.inGasOrder)
         _tankRow(
           context,
-          tank: entry.value,
-          figureLabels: figureLabels[entry.value.id]!,
+          tank: tank,
+          figureLabels: figureLabels[tank.id]!,
           figureWidth: figureWidth,
           namer: namer,
-          aveloSummary: entry.value.id == aveloTank?.id ? aveloSummary : null,
-          cylinderSac: sacByTankId[entry.value.id],
-          sharedRmv: sharedRmvs[entry.value.id],
-          cursorLine: cursorLines[entry.value.id],
-          series: seriesByTank[entry.value.id],
+          aveloSummary: tank.id == aveloTank?.id ? aveloSummary : null,
+          cylinderSac: sacByTankId[tank.id],
+          sharedRmv: sharedRmvs[tank.id],
+          cursorLine: cursorLines[tank.id],
+          series: seriesByTank[tank.id],
           sourceNames: [
             ...tankRecorderNames(
-              computerId: entry.value.computerId,
-              sharedComputerIds: entry.value.sharedComputerIds,
+              computerId: tank.computerId,
+              sharedComputerIds: tank.sharedComputerIds,
               sources: dataSources,
               labels: sourceLabels,
             ),
             // A row of a source that names no computer is named by that
             // source, as the trip gaps name it (issue #2716).
-            if (entry.value.computerId == null && entry.value.sourceId != null)
+            if (tank.computerId == null && tank.sourceId != null)
               ?tankSourceName(
                 computerId: null,
-                sourceId: entry.value.sourceId,
+                sourceId: tank.sourceId,
                 sources: dataSources,
                 labels: sourceLabels,
               ),
           ],
           knownSerials: knownSerials,
-          slotLabel: slotLabels[entry.value.tripCylinderId],
+          slotLabel: slotLabels[tank.tripCylinderId],
           showRole: showRoles,
           operationReason: operationReason,
           runAsOperation: runAsOperation,
-          checkInReadOnly: checkInReadOnly(entry.value),
+          checkInReadOnly: checkInReadOnly(tank),
         ),
     ];
 
@@ -670,6 +672,9 @@ class CylindersCard extends ConsumerWidget {
             tripCylinderTankLine(l10n, slotLabel),
             key: Key('tank-trip-cylinder-${tank.id}'),
           ),
+        // One made a hose in the open edit names its card until the save.
+        if (tank.fillCardId != null && tank.role.isCylinder)
+          TankFillCardLine(tank: tank),
         if (nameDerivedRole) _roleFromTransmitterNameLine(context, tank),
         if (serial != null)
           Wrap(

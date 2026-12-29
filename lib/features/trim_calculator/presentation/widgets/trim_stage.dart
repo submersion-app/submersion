@@ -49,9 +49,6 @@ class TrimStage extends StatefulWidget {
   static const pitchGaugeKey = ValueKey('trim-stage-pitch');
   static const rollGaugeKey = ValueKey('trim-stage-roll');
 
-  /// The least a tile stands, however narrow.
-  static const double minTileHeight = 240;
-
   /// The side view takes three parts of the width to the rear view's two.
   static const int sideFlex = 3;
   static const int rearFlex = 2;

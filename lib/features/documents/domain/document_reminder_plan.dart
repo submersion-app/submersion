@@ -57,12 +57,26 @@ Set<DocumentReminderStage> documentStagesToCancel({
   };
 }
 
-/// Both reminders of [document], past or not. Built from calendar dates
-/// (`DateTime(y, m, d - n)`), so a DST change never moves a reminder to
-/// another day.
+/// Both reminders of [document], past or not.
 List<DocumentReminder> _documentReminders(Document document, TimeOfDay at) {
   final expiry = document.expiryDate;
   if (!document.remindsOnExpiry || expiry == null) return const [];
+  return expiryReminders(
+    expiry,
+    leadDays: document.effectiveReminderLeadDays,
+    at: at,
+  );
+}
+
+/// The reminders of something that expires on [expiry], past or not: one
+/// [leadDays] before, unless that is none, and one on the day. Built from
+/// calendar dates (`DateTime(y, m, d - n)`), so a DST change never moves a
+/// reminder to another day.
+List<DocumentReminder> expiryReminders(
+  DateTime expiry, {
+  required int leadDays,
+  required TimeOfDay at,
+}) {
   DocumentReminder reminder(DocumentReminderStage stage, int daysLeft) => (
     stage: stage,
     fireAt: DateTime(
@@ -74,9 +88,8 @@ List<DocumentReminder> _documentReminders(Document document, TimeOfDay at) {
     ),
     daysLeft: daysLeft,
   );
-  final lead = document.effectiveReminderLeadDays;
   return [
-    if (lead > 0) reminder(DocumentReminderStage.lead, lead),
+    if (leadDays > 0) reminder(DocumentReminderStage.lead, leadDays),
     reminder(DocumentReminderStage.expiryDay, 0),
   ];
 }

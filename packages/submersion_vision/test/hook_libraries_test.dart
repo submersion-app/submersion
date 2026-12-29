@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math';
 
 import 'package:archive/archive_io.dart';
 import 'package:crypto/crypto.dart';
@@ -165,6 +166,111 @@ void main() {
     );
     expect(to.existsSync(), isFalse);
     expect(shared.listSync().where((f) => f.path.endsWith('.part')), isEmpty);
+  });
+
+  group('a refused download', () {
+    // Answers each request with the next of [statuses], then the last again.
+    Future<(String, List<int>)> serve(List<int> statuses) async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(() => server.close(force: true));
+      final sent = <int>[];
+      server.listen((request) {
+        final status = statuses[min(sent.length, statuses.length - 1)];
+        sent.add(status);
+        request.response.statusCode = status;
+        if (status == HttpStatus.ok) request.response.add(zip);
+        request.response.close();
+      });
+      return ('http://127.0.0.1:${server.port}/ort.zip', sent);
+    }
+
+    test('is tried again when the server is busy', () async {
+      final (url, sent) = await serve([429, 503, 200]);
+      final to = File(p.join(shared.path, 'ort.zip'));
+
+      await hook.fetchUrl(url, to, backoff: const Duration(milliseconds: 1));
+
+      expect(sent, [429, 503, 200]);
+      expect(to.readAsBytesSync(), zip);
+    });
+
+    for (final (how, stalls) in [('cut off', false), ('stalled', true)]) {
+      test('is tried again when the refusal itself is $how', () async {
+        // Raw sockets, since HttpServer always sends the length it promised.
+        final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+        addTearDown(server.close);
+        var requests = 0;
+        server.listen((socket) {
+          addTearDown(socket.destroy);
+          socket.listen((_) async {
+            requests++;
+            if (requests > 1) {
+              socket.write('HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok');
+              return socket.flush();
+            }
+            socket.write('HTTP/1.1 503 Busy\r\nContent-Length: 99\r\n\r\nabc');
+            await socket.flush();
+            if (!stalls) socket.destroy();
+          }, onError: (_) {});
+        });
+        final to = File(p.join(shared.path, 'ort.zip'));
+
+        await hook.fetchUrl(
+          'http://127.0.0.1:${server.port}/ort.zip',
+          to,
+          idle: const Duration(seconds: 1),
+          backoff: const Duration(milliseconds: 1),
+        );
+
+        expect(requests, 2);
+        expect(to.readAsStringSync(), 'ok');
+      });
+    }
+
+    test('fails once every attempt is used', () async {
+      final (url, sent) = await serve([429]);
+      final to = File(p.join(shared.path, 'ort.zip'));
+
+      await expectLater(
+        hook.fetchUrl(
+          url,
+          to,
+          attempts: 3,
+          backoff: const Duration(milliseconds: 1),
+        ),
+        throwsA(
+          isA<InfraError>().having(
+            (e) => e.message,
+            'message',
+            contains('HTTP 429 (attempt 3 of 3)'),
+          ),
+        ),
+      );
+      expect(sent, [429, 429, 429]);
+      expect(to.existsSync(), isFalse);
+    });
+
+    test('is not tried again when the file is missing', () async {
+      final (url, sent) = await serve([404, 200]);
+
+      await expectLater(
+        hook.fetchUrl(
+          url,
+          File(p.join(shared.path, 'ort.zip')),
+          backoff: const Duration(milliseconds: 1),
+        ),
+        throwsA(isA<InfraError>()),
+      );
+      expect(sent, [404]);
+    });
+
+    test('waits twice as long each time, about a minute in all', () {
+      final waits = [
+        for (var attempt = 1; attempt < hook.fetchAttempts; attempt++)
+          hook.waitAfter(attempt, hook.fetchBackoff).inSeconds,
+      ];
+      expect(waits, [1, 2, 4, 8, 16, 32]);
+    });
   });
 
   test('temporary files are named for the process, so two builds at once '

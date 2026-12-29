@@ -12,3 +12,10 @@ void reloadEveryTab() {
 
 /// What a Reload page button runs; a test puts a recorder in its place.
 final pageReloaderProvider = Provider<void Function()>((ref) => reloadEveryTab);
+
+/// Asks the site's other tabs to reload, since what they read at their start
+/// has changed; this one stays. Does nothing in a native build. A test puts
+/// a recorder in its place.
+final otherTabsReloaderProvider = Provider<void Function()>(
+  (ref) => BrowserOriginStorage.announceLibraryChanged,
+);

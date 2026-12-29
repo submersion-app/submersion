@@ -2,12 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/services/location_service.dart';
+import 'package:submersion/features/dive_centers/data/services/osm_place_search_service.dart';
+import 'package:submersion/features/dive_centers/domain/entities/osm_place.dart';
+import 'package:submersion/features/dive_centers/presentation/providers/osm_place_search_providers.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/gear_here_section.dart';
 import 'package:submersion/features/equipment/presentation/widgets/gear_bought_from_section.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_bar.dart';
 
 import '../../../../helpers/test_database.dart';
+import '../../support/fake_osm_place_search.dart';
 import 'dive_center_detail_page_unlock_harness.dart';
 
 /// A new dive centre opens on its page, already unlocked (issue #4527,
@@ -71,6 +75,48 @@ void main() {
     expect(created.name, 'Blue Planet');
     expect(created.diverId, 'd1');
     expect(harness.popped, created.id);
+  });
+
+  testWidgets('a match from Search for details is created with the centre', (
+    tester,
+  ) async {
+    final search = FakeOsmPlaceSearch();
+    final harness = await pumpNewDiveCenterPage(
+      tester,
+      extraOverrides: [osmPlaceSearchServiceProvider.overrideWithValue(search)],
+    );
+    await typeName(tester, 'Blue Planet');
+    await tester.tap(find.text(l.diveCenters_search_title));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    search.asked.single.answer.complete(
+      const OsmPlacesFound(
+        query: 'Blue Planet',
+        places: [
+          OsmPlace(
+            name: 'Blue Planet Divers',
+            isDiveBusiness: true,
+            city: 'Dahab',
+            latitude: 28.5,
+            longitude: 34.5,
+            phone: '123',
+            openingHours: 'Mo-Fr 08:00-17:00',
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Blue Planet Divers'));
+    await tester.pumpAndSettle();
+    await tapSave(tester);
+
+    final created = harness.save.creates.single.center;
+    expect(created.name, 'Blue Planet');
+    expect(created.city, 'Dahab');
+    expect(created.latitude, 28.5);
+    expect(created.longitude, 34.5);
+    expect(created.phone, '123');
+    expect(created.openingHours?.schedules, hasLength(1));
   });
 
   /// Opens the time picker on fill hours row [key] and takes its time.

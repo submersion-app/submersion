@@ -54,9 +54,6 @@ class Signature extends Equatable {
   /// Check if signature has image data
   bool get hasImage => imageData != null;
 
-  /// Check if signature has a linked buddy record
-  bool get hasLinkedBuddy => signerId != null;
-
   /// Check if this is a buddy signature
   bool get isBuddySignature => type == SignatureType.buddy;
 

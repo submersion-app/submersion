@@ -50,6 +50,7 @@ SiteSpeciesSummary spottedSummary(
   String name,
   SpeciesCategory category, {
   int count = 1,
+  bool isGroup = false,
 }) => SiteSpeciesSummary(
   speciesId: id,
   speciesName: name,
@@ -57,6 +58,7 @@ SiteSpeciesSummary spottedSummary(
   sightingCount: count,
   animalCount: count,
   diveCount: count,
+  isGroup: isGroup,
 );
 
 SiteSpeciesEntry expectedEntry(

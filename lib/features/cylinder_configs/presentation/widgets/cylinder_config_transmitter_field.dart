@@ -48,8 +48,17 @@ class CylinderConfigTransmitterField extends ConsumerWidget {
               const <EquipmentItem>[])
         if (isTransmitter(e) && e.id == selected) e,
     ];
+    // One the diver does not keep with their gear (#3326) is offered only
+    // where it is already named, so the field never reads None over a link
+    // that is still stored.
+    final outsideKit = [
+      if (selected != null)
+        for (final e
+            in ref.watch(allEquipmentProvider).value ?? const <EquipmentItem>[])
+          if (e.id == selected && isTransmitter(e) && e.isOutsideKit) e,
+    ];
     final options = [
-      for (final e in [...active, ...leftKit])
+      for (final e in [...active, ...leftKit, ...outsideKit])
         if (e.id == selected || !taken.contains(e.id)) e,
     ];
     final labels = equipmentRowLabelsOf(context, ref, options);
@@ -79,7 +88,7 @@ class CylinderConfigTransmitterField extends ConsumerWidget {
               child: EquipmentDropdownLabel(
                 item: e,
                 label: labels[e.id],
-                note: e.hasLeftKit
+                note: e.hasLeftKit || !e.isOwnGear
                     ? e.effectiveStatus.localizedName(l10n)
                     : null,
               ),

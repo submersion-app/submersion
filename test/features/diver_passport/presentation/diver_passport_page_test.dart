@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/theme/app_theme_registry.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/certification_agencies/domain/certification_catalog.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_providers.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
@@ -21,6 +22,7 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/shared/widgets/record_editing/record_card_pencil.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_bar.dart';
 
+import '../../../helpers/global_test_defaults.dart';
 import '../../../helpers/mock_providers.dart';
 import '../../../helpers/test_app.dart';
 
@@ -329,6 +331,24 @@ void main() {
     await tester.tap(find.byTooltip('Add Certification'));
     await tester.pumpAndSettle();
     expect(find.text('NEW-CERT'), findsOneWidget);
+  });
+
+  testWidgets('a view-only browser offers no adding or unlocking', (
+    tester,
+  ) async {
+    ViewOnlyMode.instance.debugActive = true;
+    addTearDown(applyGlobalTestDefaults);
+
+    await _pump(tester, diver: _diver(), certs: [_cert('c1', 'openWater')]);
+    expect(find.text('Sam Reef'), findsWidgets);
+    expect(find.byIcon(Icons.add), findsNothing);
+    expect(find.byIcon(Icons.lock_outline), findsNothing);
+
+    // A fresh tree, or the first pump's providers are kept.
+    await tester.pumpWidget(const SizedBox());
+    await _pump(tester, diver: _diver());
+    expect(find.text('No certifications added yet'), findsOneWidget);
+    expect(find.byIcon(Icons.add), findsNothing);
   });
 
   group('edits in place, as every record page does', () {

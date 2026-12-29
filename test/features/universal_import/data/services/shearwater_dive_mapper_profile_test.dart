@@ -53,6 +53,31 @@ void main() {
         );
       });
 
+      test('reports a browser, which has no decoder, as a missing one', () {
+        TestWidgetsFlutterBinding.ensureInitialized();
+        const channel =
+            'dev.flutter.pigeon.libdivecomputer_plugin.DiveComputerHostApi.'
+            'parseRawDiveData';
+        final messenger =
+            TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+        // What a browser's message codec throws before anything is sent.
+        messenger.setMockMessageHandler(
+          channel,
+          (_) => throw UnsupportedError('Int64 accessor'),
+        );
+        addTearDown(() => messenger.setMockMessageHandler(channel, null));
+        final rawDive = ShearwaterRawDive(
+          diveId: 'browser',
+          fileName: 'Teric[AABB1234]#10 2025-06-15 10-30-00.swlogzp',
+          decompressedLogData: Uint8List.fromList(List.filled(100, 0)),
+        );
+
+        expect(
+          () => ShearwaterDiveMapper.mapDive(rawDive),
+          throwsA(isA<MissingPluginException>()),
+        );
+      });
+
       test('returns metadata only when model is unknown', () async {
         final rawDive = ShearwaterRawDive(
           diveId: 'test-unknown',

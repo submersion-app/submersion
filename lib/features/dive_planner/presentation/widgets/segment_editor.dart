@@ -7,6 +7,7 @@ import 'package:submersion/core/utils/minutes_seconds.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/cylinder_gas_order.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/planner/presentation/providers/max_segment_duration_provider.dart';
@@ -256,7 +257,7 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
                         value: _selectedTankId,
                         isExpanded: true,
                         isDense: true,
-                        items: widget.availableTanks.map((tank) {
+                        items: widget.availableTanks.inGasOrder.map((tank) {
                           return DropdownMenuItem(
                             value: tank.id,
                             child: Text(

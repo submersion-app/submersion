@@ -47,6 +47,24 @@ void main() {
       }
     });
 
+    test('layer hues are distinct from each other and from the single '
+        'color', () {
+      final hues = [...MapDataColors.layerHues.values, MapDataColors.single];
+      expect(MapDataColors.layerHues, hasLength(9));
+      expect(hues.toSet(), hasLength(10));
+    });
+
+    test('every layer hue is opaque and stands out from the outline', () {
+      for (final MapEntry(:key, :value) in MapDataColors.layerHues.entries) {
+        expect(value.a, 1.0, reason: '$key is not opaque');
+        expect(
+          contrastRatio(value, MapDataColors.outline),
+          greaterThanOrEqualTo(3.0),
+          reason: '$key is too close to the outline',
+        );
+      }
+    });
+
     test('sequentialAt spreads fewer classes across the ramp', () {
       const ramp = MapDataColors.sequential;
       expect(MapDataColors.sequentialAt(0, 1), ramp[2]);

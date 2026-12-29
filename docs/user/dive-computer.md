@@ -31,7 +31,7 @@ When you scan, Submersion shows a **Bluetooth** tab and a **USB Cable** tab. The
 Garmin watches are not downloaded over Bluetooth or USB pairing. Their dives come in through one of these instead:
 
 - **FIT files:** **Transfer** > **File Import**, then choose `.fit` files exported from Garmin Connect or copied from the watch.
-- **Cable (desktop):** with the watch plugged in, **Transfer** > **File Import** shows **Import from Garmin Device**, which reads the watch's `GARMIN/Activity` folder.
+- **Cable (desktop):** with the watch plugged in, **Transfer** > **File Import** shows **Import from Garmin Device**, which reads the watch's `GARMIN/Activity` folder. New dives with GPS are [linked to your nearest site](#matching-dives-to-sites), as after any download.
 - **Garmin Connect:** **Transfer** > **Cloud** > **Garmin** signs in to your account and imports dives directly.
 
 A dive that comes with its FIT file is filed under the model that recorded it:
@@ -111,7 +111,9 @@ Re-downloading a dive from a computer that is already one of the dive's sources 
 
 ### Matching dives to sites
 
-If your downloaded dives carry GPS coordinates (see **Surface GPS** below), the import summary offers a **Match sites** step. It looks at the newly imported dives that have a position but no [dive site](dive-sites.md) yet, ranks your existing sites by distance, and proposes the nearest one, assigning a clear match automatically or suggesting candidates for you to confirm. Dives without GPS are not affected; you assign their sites by hand. You can also run this review any time from the **Dives** list's overflow menu with **Match Dives to Sites**.
+Right after a download, each new dive that has no site yet is linked to the nearest of **your own** sites, when one lies within the matching distance of your **Auto site matching** level (100 m for **Strict**, the default). The position comes from the dive computer's GPS when it recorded one. Otherwise, on a phone, Submersion uses the phone's own location while you download, but only for the newest dive of the download, only when it ended in the last 3 hours, and only when the phone knows its position at least that precisely: download at the water's edge and the dive you just made gets its site. The first download asks for the location permission. If you decline, downloads do not ask again, and you can allow it later in your phone's settings; if you allow it for one time only, the next download asks again. On Android, a second prompt may ask you to turn on Google's Location Accuracy; if you decline that one, Submersion reads the phone's GPS directly and does not ask again. The summary lists the dives it linked, to which sites and how far away, with **Undo**, which also takes back the water type, entry and exit and dive types the site filled in. A dive that already has a site is never changed, and sites from the built-in database are never linked on their own. Turn this off, or stop it from using the phone's location, in **Settings > Data > Advanced > Import options**. See [Dive sites](dive-sites.md#linking-a-download-to-your-nearest-site).
+
+If your downloaded dives carry GPS coordinates (see **Surface GPS** below), the import summary offers a **Match sites** step. It looks at the newly imported dives that have a position but no [dive site](dive-sites.md) yet, ranks your existing sites by distance, and proposes the nearest one, assigning a clear match automatically or suggesting candidates for you to confirm. Dives without GPS are not affected; you assign their sites by hand. When the dives went to another diver profile, the step is in that profile's row under **By profile**, and matches that profile's sites. You can also run this review any time from the **Dives** list's overflow menu with **Match Dives to Sites**.
 
 ### Which diver the dives belong to
 

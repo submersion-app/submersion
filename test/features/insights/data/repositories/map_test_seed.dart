@@ -35,6 +35,7 @@ class MapTestSeed {
     double? lon = -68.0,
     String? entryMethod,
     String? waterType,
+    double? altitude,
   }) async {
     final id = _id('site');
     await db
@@ -47,6 +48,7 @@ class MapTestSeed {
             longitude: Value(lon),
             entryMethod: Value(entryMethod),
             waterType: Value(waterType),
+            altitude: Value(altitude),
             createdAt: 0,
             updatedAt: 0,
           ),
@@ -78,6 +80,12 @@ class MapTestSeed {
     bool draft = false,
     String? tripId,
     String? courseId,
+    int? diveNumber,
+    (double, double)? entryFix,
+    (double, double)? exitFix,
+    String? outingId,
+    double? altitude,
+    DateTime? entryTime,
   }) async {
     final id = _id('dive');
     final when = at ?? DateTime.utc(2025, 1, 1).add(Duration(days: _next));
@@ -107,6 +115,81 @@ class MapTestSeed {
             isDraft: Value(draft),
             tripId: Value(tripId),
             courseId: Value(courseId),
+            diveNumber: Value(diveNumber),
+            entryLatitude: Value(entryFix?.$1),
+            entryLongitude: Value(entryFix?.$2),
+            exitLatitude: Value(exitFix?.$1),
+            exitLongitude: Value(exitFix?.$2),
+            outingId: Value(outingId),
+            altitude: Value(altitude),
+            entryTime: Value(entryTime?.millisecondsSinceEpoch),
+            createdAt: const Value(0),
+            updatedAt: const Value(0),
+          ),
+        );
+    return id;
+  }
+
+  /// A GPS track recorded from [start] to [end] (null while it is still
+  /// recording), trimmed to [trimStart] and [trimEnd] when given.
+  Future<String> gpsTrack({
+    required DateTime start,
+    required DateTime? end,
+    DateTime? trimStart,
+    DateTime? trimEnd,
+    String? name,
+  }) async {
+    final id = _id('gps');
+    await db
+        .into(db.gpsTracks)
+        .insert(
+          GpsTracksCompanion(
+            id: Value(id),
+            startTime: Value(start.millisecondsSinceEpoch),
+            endTime: Value(end?.millisecondsSinceEpoch),
+            trimStartTime: Value(trimStart?.millisecondsSinceEpoch),
+            trimEndTime: Value(trimEnd?.millisecondsSinceEpoch),
+            name: Value(name),
+            createdAt: const Value(0),
+            updatedAt: const Value(0),
+          ),
+        );
+    return id;
+  }
+
+  /// An underwater track, anchored at [anchor] when given, linked to
+  /// [diveId] and owned by [diverId] when given.
+  Future<String> navTrack({
+    String? diveId,
+    String? diverId,
+    (double, double)? anchor,
+    String? name,
+    String? sourceRef,
+    DateTime? start,
+    double? distance,
+    double? maxDepth,
+  }) async {
+    final id = _id('nav');
+    final when = (start ?? DateTime.utc(2025, 1, 1).add(Duration(days: _next)))
+        .millisecondsSinceEpoch;
+    await db
+        .into(db.navTracks)
+        .insert(
+          NavTracksCompanion(
+            id: Value(id),
+            diveId: Value(diveId),
+            diverId: Value(diverId),
+            source: const Value('seacraft_enc'),
+            sourceRef: Value(sourceRef),
+            name: Value(name),
+            startTime: Value(when),
+            endTime: Value(when + 3600000),
+            pointCount: const Value(0),
+            totalDistance: Value(distance),
+            maxDepth: Value(maxDepth),
+            anchorLatitude: Value(anchor?.$1),
+            anchorLongitude: Value(anchor?.$2),
+            points: Value(Uint8List(0)),
             createdAt: const Value(0),
             updatedAt: const Value(0),
           ),
@@ -143,7 +226,7 @@ class MapTestSeed {
   }
 
   /// A species named [name].
-  Future<String> species(String name) async {
+  Future<String> species(String name, {bool isGroup = false}) async {
     final id = _id('species');
     await db
         .into(db.species)
@@ -152,6 +235,7 @@ class MapTestSeed {
             id: Value(id),
             commonName: Value(name),
             category: const Value('fish'),
+            isGroup: Value(isGroup),
           ),
         );
     return id;
@@ -170,20 +254,82 @@ class MapTestSeed {
         );
   }
 
-  /// A trip named [name].
-  Future<String> trip({String name = 'Trip'}) async {
+  /// A trip named [name], owned by [diverId] when given, a side trip of
+  /// [parentTripId] when given.
+  Future<String> trip({
+    String name = 'Trip',
+    String? diverId,
+    DateTime? start,
+    DateTime? end,
+    String? type,
+    String? liveaboardName,
+    String? parentTripId,
+  }) async {
     final id = _id('trip');
     await db
         .into(db.trips)
         .insert(
           TripsCompanion(
             id: Value(id),
+            diverId: Value(diverId),
             name: Value(name),
+            startDate: Value(start?.millisecondsSinceEpoch),
+            endDate: Value(end?.millisecondsSinceEpoch),
+            tripType: type == null ? const Value.absent() : Value(type),
+            liveaboardName: Value(liveaboardName),
+            parentTripId: Value(parentTripId),
             createdAt: const Value(0),
             updatedAt: const Value(0),
           ),
         );
     return id;
+  }
+
+  /// Day [dayNumber] of [tripId]'s itinerary, at [at] when given.
+  Future<void> itineraryDay(
+    String tripId,
+    int dayNumber, {
+    required DateTime date,
+    (double, double)? at,
+  }) async {
+    await db
+        .into(db.tripItineraryDays)
+        .insert(
+          TripItineraryDaysCompanion(
+            id: Value(_id('day')),
+            tripId: Value(tripId),
+            dayNumber: Value(dayNumber),
+            date: Value(date.millisecondsSinceEpoch),
+            latitude: Value(at?.$1),
+            longitude: Value(at?.$2),
+            createdAt: const Value(0),
+            updatedAt: const Value(0),
+          ),
+        );
+  }
+
+  /// The liveaboard details of [tripId].
+  Future<void> liveaboard(
+    String tripId, {
+    String vessel = 'Vessel',
+    (double, double)? embark,
+    (double, double)? disembark,
+  }) async {
+    await db
+        .into(db.liveaboardDetailRecords)
+        .insert(
+          LiveaboardDetailRecordsCompanion(
+            id: Value(_id('boat')),
+            tripId: Value(tripId),
+            vesselName: Value(vessel),
+            embarkLatitude: Value(embark?.$1),
+            embarkLongitude: Value(embark?.$2),
+            disembarkLatitude: Value(disembark?.$1),
+            disembarkLongitude: Value(disembark?.$2),
+            createdAt: const Value(0),
+            updatedAt: const Value(0),
+          ),
+        );
   }
 
   /// A piece of gear named [name].

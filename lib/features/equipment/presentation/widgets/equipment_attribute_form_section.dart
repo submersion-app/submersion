@@ -46,6 +46,10 @@ class EquipmentAttributeFormSection extends StatelessWidget {
   /// Seller field for `retailer` (issue #5140), so the order holds.
   final Map<String, Widget> fieldOverrides;
 
+  /// Fields left out: a regulator set's, which its first stage has (issue
+  /// #5807).
+  final Set<String> hiddenKeys;
+
   const EquipmentAttributeFormSection({
     super.key,
     required this.type,
@@ -58,6 +62,7 @@ class EquipmentAttributeFormSection extends StatelessWidget {
     this.estimatedFrom = const {},
     this.onUseEstimate,
     this.fieldOverrides = const {},
+    this.hiddenKeys = const {},
   });
 
   EquipmentAttribute _base(String key) =>
@@ -72,6 +77,7 @@ class EquipmentAttributeFormSection extends StatelessWidget {
         .where(
           (d) =>
               d.group == group &&
+              !hiddenKeys.contains(d.key) &&
               attributeDependencyMet(d, (k) => values[k]?.valueText),
         )
         .toList();
@@ -333,26 +339,27 @@ class EquipmentAttributeFormSection extends StatelessWidget {
       case AttributeKind.date:
         final date = current?.valueNum == null
             ? null
-            : DateTime.fromMillisecondsSinceEpoch(current!.valueNum!.toInt());
+            : def.dateOfNumber(current!.valueNum!);
         return InkWell(
           key: fieldKey,
           onTap: () async {
-            // Catalog date attributes (last visual inspection / hydro test)
-            // record past events, so cap at today. Clamp initialDate too: a
-            // stored future date would otherwise trip showDatePicker's
-            // initialDate <= lastDate assertion.
+            // Most catalog dates (last visual inspection / hydro test) record
+            // past events, so cap at today; an expiry is ahead. Clamp
+            // initialDate too: a stored date past the cap would otherwise
+            // trip showDatePicker's initialDate <= lastDate assertion.
             final now = DateTime.now();
+            final last = def.allowsFutureDate ? DateTime(now.year + 30) : now;
             final picked = await showAppDatePicker(
               context: context,
-              initialDate: (date == null || date.isAfter(now)) ? now : date,
+              initialDate: date == null
+                  ? now
+                  : (date.isAfter(last) ? last : date),
               firstDate: DateTime(1970),
-              lastDate: now,
+              lastDate: last,
             );
             if (picked != null) {
               onChanged(
-                _base(
-                  def.key,
-                ).copyWith(valueNum: picked.millisecondsSinceEpoch.toDouble()),
+                _base(def.key).copyWith(valueNum: def.numberOfDate(picked)),
               );
             }
           },

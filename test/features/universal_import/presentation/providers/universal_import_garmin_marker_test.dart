@@ -8,6 +8,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/universal_import/data/models/detection_result.dart';
+import 'package:submersion/features/universal_import/data/models/import_enums.dart';
+import 'package:submersion/features/universal_import/data/models/picked_import_file.dart';
 import 'package:submersion/features/universal_import/data/services/garmin_activity_marker.dart';
 import 'package:submersion/features/universal_import/data/services/garmin_device_detector.dart';
 import 'package:submersion/features/universal_import/data/services/garmin_device_importer.dart';
@@ -101,6 +104,35 @@ void main() {
     expect(pending.marker, const GarminActivityMarker(name: december));
     expect(pending.computerId, 'dc-1');
     expect(pending.paths, {notifier.state.files.single.path});
+  });
+
+  test('says the dives came from the watch, also with no marker to save '
+      'and not for a file picked afterwards', () async {
+    // A name Garmin does not use gives no marker (issue #5967).
+    final source = watchWith({'dive.fit': diveBytes});
+    final notifier = await notifierFor(source, FakeGarminDownloadHistory(null));
+    expect(notifier.state.isGarminDownload, isFalse);
+
+    await notifier.importFromGarminDevice();
+
+    expect(notifier.state.garminPendingMarker, isNull);
+    expect(notifier.state.isGarminDownload, isTrue);
+
+    // Picking a file keeps the rest of the state and replaces the files.
+    final picked = notifier.state.copyWith(
+      files: const [
+        PickedImportFile(
+          name: 'picked.fit',
+          path: 'picked.fit',
+          detection: DetectionResult(format: ImportFormat.fit, confidence: 1),
+          status: ImportFileStatus.pending,
+        ),
+      ],
+    );
+    expect(picked.isGarminDownload, isFalse);
+
+    notifier.reset();
+    expect(notifier.state.isGarminDownload, isFalse);
   });
 
   test('looks the marker up by the decimal unit ID, not the MTP hex', () async {

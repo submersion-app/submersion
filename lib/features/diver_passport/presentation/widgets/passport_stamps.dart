@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_providers.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
 import 'package:submersion/features/certifications/presentation/pages/certification_edit_routes.dart';
@@ -64,11 +65,12 @@ class _PassportStampSectionState extends ConsumerState<PassportStampSection> {
                 ),
               ),
             ),
-            IconButton(
-              icon: const Icon(Icons.add),
-              tooltip: l10n.certifications_list_fab_addCertification,
-              onPressed: () => openNewCertification(context),
-            ),
+            if (offersLogbookChanges)
+              IconButton(
+                icon: const Icon(Icons.add),
+                tooltip: l10n.certifications_list_fab_addCertification,
+                onPressed: () => openNewCertification(context),
+              ),
           ],
         ),
         LayoutBuilder(

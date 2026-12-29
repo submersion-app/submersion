@@ -60,6 +60,44 @@ void main() {
     }
   });
 
+  group('namesSomeoneBeside', () {
+    const cases = <(String?, List<String>, bool)>[
+      (null, [], false),
+      ('None', ['Kai'], false),
+      ('Lou', [], true),
+      ('Kai', ['Kai'], false),
+      (' KAI ', ['Kai'], false),
+      ('Lou', ['Kai'], true),
+      ('Kai, Lou', ['Kai'], true),
+      ('Kai, Lou', ['Lou', 'Kai'], false),
+      // One person under a shorter and a fuller name.
+      ('Kai', ['Kai Berg'], false),
+      ('Kai Berg', ['Kai'], false),
+      // A shared beginning is not a shared name.
+      ('Kai', ['Kaito'], true),
+      // A linked name the parser splits.
+      ('Berg, Kai', ['Berg, Kai'], false),
+      ('Kai Berg', ['Berg, Kai'], false),
+      ('Anna and Tom', ['Anna and Tom'], false),
+      // Sharing one part of it is not being that person.
+      ('Kai Lund', ['Berg, Kai'], true),
+      ('Tom Lund', ['Anna and Tom'], true),
+      // One linked person accounts for one name in the text.
+      ('Kai Berg, Kai Lund', ['Kai'], true),
+      ('Kai, Kai Lund', ['Kai'], true),
+      ('Kai Berg, Kai Lund', ['Kai', 'Kai'], false),
+      // The order of the names does not matter.
+      ('Kai, Kai Berg Jr', ['Kai Berg', 'Kai Lund'], false),
+      ('Kai Berg Jr, Kai', ['Kai Lund', 'Kai Berg'], false),
+    ];
+
+    for (final (text, linked, expected) in cases) {
+      test('"$text" beside $linked: $expected', () {
+        expect(LegacyNameParser.namesSomeoneBeside(text, linked), expected);
+      });
+    }
+  });
+
   group('legacyNameKey', () {
     test('trims, collapses whitespace and lowercases non-ASCII letters', () {
       expect(legacyNameKey('  ÉRIC   Dupont '), 'éric dupont');

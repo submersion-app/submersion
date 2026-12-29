@@ -1064,13 +1064,6 @@ class TileCacheService {
     // coverage:ignore-end
   }
 
-  /// Get the list of all available stores.
-  Future<List<String>> getAvailableStores() async {
-    _ensureInitialized();
-    final stores = await FMTCRoot.stats.storesAvailable;
-    return stores.map((s) => s.storeName).toList();
-  }
-
   /// Get the total size of all stores in KiB.
   Future<double> getTotalCacheSize() async {
     _ensureInitialized();

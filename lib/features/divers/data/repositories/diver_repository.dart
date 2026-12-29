@@ -12,6 +12,7 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/core/utils/stream_debounce.dart';
+import 'package:submersion/core/view_only/trusted_writes.dart';
 import 'package:submersion/features/change_log/data/repositories/change_log_repository.dart';
 import 'package:submersion/features/dive_import/data/services/imported_file_reclaimer.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
@@ -1215,32 +1216,33 @@ class DiverRepository {
 
   /// Write the active diver ID to the Settings key-value table.
   /// Pass null to clear it.
-  Future<void> setActiveDiverIdInSettings(String? diverId) async {
-    try {
-      final now = DateTime.now().millisecondsSinceEpoch;
-      if (diverId == null) {
-        await (_db.delete(
-          _db.settings,
-        )..where((t) => t.key.equals(activeDiverIdSettingsKey))).go();
-      } else {
-        await _db
-            .into(_db.settings)
-            .insertOnConflictUpdate(
-              SettingsCompanion(
-                key: const Value(activeDiverIdSettingsKey),
-                value: Value(diverId),
-                updatedAt: Value(now),
-              ),
-            );
-      }
-    } catch (e, stackTrace) {
-      _log.error(
-        'Failed to write active_diver_id to settings',
-        error: e,
-        stackTrace: stackTrace,
-      );
-    }
-  }
+  Future<void> setActiveDiverIdInSettings(String? diverId) =>
+      trustedWrites(TrustedWriter.activeDiver, () async {
+        try {
+          final now = DateTime.now().millisecondsSinceEpoch;
+          if (diverId == null) {
+            await (_db.delete(
+              _db.settings,
+            )..where((t) => t.key.equals(activeDiverIdSettingsKey))).go();
+          } else {
+            await _db
+                .into(_db.settings)
+                .insertOnConflictUpdate(
+                  SettingsCompanion(
+                    key: const Value(activeDiverIdSettingsKey),
+                    value: Value(diverId),
+                    updatedAt: Value(now),
+                  ),
+                );
+          }
+        } catch (e, stackTrace) {
+          _log.error(
+            'Failed to write active_diver_id to settings',
+            error: e,
+            stackTrace: stackTrace,
+          );
+        }
+      });
 
   /// Overlays each diver's insurance (their primary insurance document) and
   /// medical clearance (the expiry of their current clearance document, the

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 
@@ -20,6 +21,9 @@ enum RecordOperationBlock {
   /// The sitting has unsaved changes, or is being saved, or another
   /// operation is running.
   unsaved,
+
+  /// This browser may only view the logbook (issue #4165): it never runs.
+  viewOnly,
 }
 
 /// Runs a whole-record operation through a page's sitting
@@ -29,10 +33,11 @@ typedef RecordOperationRunner =
     Future<void> Function(Future<bool> Function() operation);
 
 /// The block for [controller], or null when the page offers no editing, so
-/// its operations act as they always have.
+/// its operations act as they always have, except in a view-only browser.
 RecordOperationBlock? recordOperationBlockOf(
   RecordEditController<Object?>? controller,
 ) {
+  if (!offersLogbookChanges) return RecordOperationBlock.viewOnly;
   if (controller == null) return null;
   if (!controller.isUnlocked) return RecordOperationBlock.locked;
   // A record being created is not stored yet: there is nothing for an
@@ -82,6 +87,7 @@ String? recordOperationReason(
   RecordOperationBlock.locked =>
     plural ? l10n.recordEdit_unlockToUseThese : l10n.recordEdit_unlockToUseThis,
   RecordOperationBlock.unsaved => l10n.recordEdit_saveOrCancelFirst,
+  RecordOperationBlock.viewOnly => l10n.viewOnly_title,
 };
 
 /// The caption line over a menu's operations while they are unavailable.
@@ -96,7 +102,8 @@ PopupMenuItem<T> recordOperationCaption<T>(
 );
 
 /// Whether [controller]'s whole-record operations may run now: always on a
-/// page that offers no editing ([controller] null).
+/// page that offers no editing ([controller] null), never in a view-only
+/// browser.
 bool recordOperationsAvailable(RecordEditController<Object?>? controller) {
   final block = recordOperationBlockOf(controller);
   return block == null || block == RecordOperationBlock.none;
@@ -119,7 +126,8 @@ List<PopupMenuEntry<T>> recordOperationMenuCaption<T>(
 
 /// A button for a whole-record operation, drawn disabled with [reason] as
 /// its tooltip while the operation is unavailable. It keeps its place and
-/// size either way, so a page does not move when it is unlocked.
+/// size either way, so a page does not move when it is unlocked. A view-only
+/// browser, where nothing unlocks, does not draw it.
 class RecordOperationButton extends StatelessWidget {
   const RecordOperationButton({
     super.key,
@@ -138,6 +146,7 @@ class RecordOperationButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!offersLogbookChanges) return const SizedBox.shrink();
     final reason = this.reason;
     if (reason == null) return builder(onPressed);
     return Tooltip(message: reason, child: builder(null));

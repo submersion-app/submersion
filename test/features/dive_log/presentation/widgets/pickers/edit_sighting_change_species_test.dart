@@ -59,7 +59,10 @@ Widget _app(Widget child) => ProviderScope(
   ),
 );
 
-Future<void> _pickTurtle(WidgetTester tester) async {
+Future<void> _pickTurtle(
+  WidgetTester tester, {
+  Species species = _turtle,
+}) async {
   await tester.tap(find.byKey(const ValueKey('sighting_species_change')));
   await tester.pumpAndSettle();
   final picker = tester.widget<SpeciesPickerSheet>(
@@ -69,7 +72,7 @@ Future<void> _pickTurtle(WidgetTester tester) async {
   // that says what the pick does.
   expect(picker.askDetails, isFalse);
   expect(picker.title, 'Change species');
-  picker.onSpeciesSelected(_turtle, (
+  picker.onSpeciesSelected(species, (
     abundance: SightingAbundance.seen,
     count: 1,
   ), '');
@@ -102,6 +105,33 @@ void main() {
     expect(saved!.amount, (abundance: SightingAbundance.exact, count: 2));
     expect(saved!.notes, 'pair near the wall');
     expect(saved!.seenAtSeconds, 600);
+  });
+
+  testWidgets('a sighting can change to a group (issue #5692)', (tester) async {
+    Sighting? saved;
+    await tester.pumpWidget(
+      _app(
+        EditSightingSheet(
+          sighting: _ray,
+          onSave: (s) => saved = s,
+          onDelete: () {},
+        ),
+      ),
+    );
+
+    await _pickTurtle(
+      tester,
+      species: const Species(
+        id: 'any-turtle',
+        commonName: 'Turtle',
+        category: SpeciesCategory.turtle,
+        isGroup: true,
+      ),
+    );
+    await tester.tap(find.text('Save Changes'));
+    await tester.pump();
+    expect(saved!.speciesId, 'any-turtle');
+    expect(saved!.isGroup, isTrue);
   });
 
   testWidgets('dismissing the picker keeps the species', (tester) async {

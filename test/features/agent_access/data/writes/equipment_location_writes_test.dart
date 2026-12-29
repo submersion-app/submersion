@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart' hide Dive;
 import 'package:submersion/core/services/sync/sync_coordinator.dart';
+import 'package:submersion/features/agent_access/domain/agent_tool_error.dart';
 import 'package:submersion/features/agent_access/data/writes/writable_entity.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_location_move_repository.dart';
 
@@ -214,6 +215,61 @@ void main() {
     ]);
 
     expect(plan.items.single.block!.reason, BlockReason.invalidValue);
+  });
+
+  // Issue #5838: rental gear is not tracked by place, and the repository
+  // writes no move for it.
+  test(
+    'a move of a rental is blocked, in a set that makes it one too',
+    () async {
+      final home = await place({'name': 'Home', 'kind': 'storage'});
+      await db
+          .into(db.equipment)
+          .insert(
+            EquipmentCompanion.insert(
+              id: 'hire',
+              name: 'Rental BCD',
+              type: 'bcd',
+              createdAt: t,
+              updatedAt: t,
+              diverId: const Value(kDiverA),
+              status: const Value('rental'),
+            ),
+          );
+
+      final stored = await h.preview([
+        createOp('equipment_location_moves', {
+          ...move(home, '2026-03-01T10:00:00Z'),
+          'equipment_id': 'hire',
+        }),
+      ]);
+      final inSet = await h.preview([
+        updateOp('equipment', 'reg', {'status': 'rental'}),
+        createOp(
+          'equipment_location_moves',
+          move(home, '2026-03-01T10:00:00Z'),
+        ),
+      ]);
+
+      expect(stored.items.single.block!.reason, BlockReason.invalidValue);
+      expect(stored.items.single.block!.detail, contains('does not own'));
+      expect(inSet.items.last.block!.reason, BlockReason.invalidValue);
+    },
+  );
+
+  test('a move of an item that became a rental after the preview is '
+      'refused at the apply', () async {
+    final home = await place({'name': 'Home', 'kind': 'storage'});
+    final plan = await h.preview([
+      createOp('equipment_location_moves', move(home, '2026-03-01T10:00:00Z')),
+    ]);
+    expect(plan.items.single.block, isNull);
+    await (db.update(db.equipment)..where((e) => e.id.equals('reg'))).write(
+      const EquipmentCompanion(status: Value('rental')),
+    );
+
+    await expectLater(h.apply(plan), throwsA(isA<AgentToolException>()));
+    expect(await db.select(db.equipmentLocationMoves).get(), isEmpty);
   });
 
   test(

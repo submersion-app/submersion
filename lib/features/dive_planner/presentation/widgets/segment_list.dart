@@ -19,12 +19,16 @@ import 'package:submersion/features/planner/domain/services/dive_plan_state_mapp
 import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_route.dart'
     show OverheadRouteTimes, overheadReturnMarkerId;
+import 'package:submersion/features/planner/domain/services/plan_engine.dart'
+    show setpointChangeDepthsFor;
+import 'package:submersion/features/planner/domain/services/plan_setpoint_changes.dart';
 import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
 import 'package:submersion/features/planner/domain/services/segment_chain.dart';
 import 'package:submersion/features/planner/domain/services/segment_rate_split.dart';
 import 'package:submersion/features/planner/domain/services/tank_role_resolver.dart';
 import 'package:submersion/features/planner/presentation/overhead/overhead_marker_chips.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_hover.dart';
+import 'package:submersion/features/planner/presentation/widgets/setpoint_label.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart'
     show
         planEngineConfigProvider,
@@ -132,22 +136,18 @@ class SegmentList extends ConsumerWidget {
         else
           leg,
     ];
-    // How long each authored segment is flown: a rate-split leg whose
-    // travel outlasts its time is stretched to the travel (#5183).
-    final flownSeconds = <String, int>{};
-    for (final piece in expandRateSplitSegments(
+    final flownPieces = expandRateSplitSegments(
       List<PlanSegment>.from(resolvedPlan.segments)
         ..sort((a, b) => a.order.compareTo(b.order)),
       resolvedPlan,
       descentRate: config.descentRate,
       ascentRate: config.ascentRate,
-    )) {
-      final id = piece.id.endsWith(rateSplitHoldIdSuffix)
-          ? piece.id.substring(
-              0,
-              piece.id.length - rateSplitHoldIdSuffix.length,
-            )
-          : piece.id;
+    );
+    // How long each authored segment is flown: a rate-split leg whose
+    // travel outlasts its time is stretched to the travel (#5183).
+    final flownSeconds = <String, int>{};
+    for (final piece in flownPieces) {
+      final id = rateSplitSegmentId(piece.id);
       flownSeconds[id] = (flownSeconds[id] ?? 0) + piece.durationSeconds;
     }
     final adjustedLegs = const SegmentChain().resolve(
@@ -163,19 +163,59 @@ class SegmentList extends ConsumerWidget {
         gasSwitchStopSeconds: config.gasSwitchStopSeconds,
       ),
     );
-    // Each leg's RT as the runtime table prints it (#5038): a leg that takes
-    // any time moves the printed runtime on by at least a minute.
+    // Each leg's RT as the runtime table prints it (#5038), found by where
+    // the leg ends: a short stop after it can lower its minute (#5929), which
+    // the authored legs alone do not show. The table is the edited plan's; a
+    // leg it has no line for moves the runtime on by at least a minute, as a
+    // line does.
+    final tableMinutes =
+        plan == null || identical(plan, ref.watch(divePlanNotifierProvider))
+        ? {
+            for (final line in scheduleLines(
+              ref.watch(planOutcomeProvider).schedule,
+            ))
+              line.row.runtimeSeconds: line.runtimeMinutes,
+          }
+        : const <int, int>{};
     final printedMinutes = <String, int>{};
     var previousMinutes = 0;
     for (final leg in adjustedLegs) {
-      previousMinutes = printedRuntimeMinutes(
-        previousMinutes: previousMinutes,
-        runtimeSeconds: leg.runtimeSeconds,
-        durationSeconds: leg.durationSeconds,
-      );
+      previousMinutes =
+          tableMinutes[leg.runtimeSeconds] ??
+          printedRuntimeMinutes(
+            previousMinutes: previousMinutes,
+            runtimeSeconds: leg.runtimeSeconds,
+            durationSeconds: leg.durationSeconds,
+          );
       printedMinutes[leg.segment.id] = previousMinutes;
     }
     int runtimeMinutesFor(String segmentId) => printedMinutes[segmentId]!;
+    // The setpoints each segment changes the loop to, in order (#6017):
+    // where it crosses the switch depth, or sets its own. One leg can hold
+    // two, as a descent leaving an override for the low setpoint and then
+    // crossing the switch (#6021 review). A change on a diluent switch stop,
+    // which has no row here, is named on the segment the stop leads into. The
+    // walk is over the legs the engine flies, so a rate-split segment that
+    // arrives at an ascent stage and holds there names it (#5923).
+    final flownLegs = const SegmentChain().resolve(
+      withDiluentSwitchTime(
+        flownPieces,
+        resolvedPlan,
+        gasSwitchStopSeconds: config.gasSwitchStopSeconds,
+      ),
+    );
+    final setpointChanges = <String, List<double>>{};
+    for (final change in setpointChangesAlong(
+      legSetpointPieces(resolvedPlan, flownLegs, config),
+      cutDepths: setpointChangeDepthsFor(resolvedPlan, config),
+    )) {
+      final leg = change.leg;
+      if (leg == null) continue;
+      final id = rateSplitSegmentId(
+        diluentSwitchSegmentId(flownLegs[leg].segment.id),
+      );
+      setpointChanges[id] = [...?setpointChanges[id], change.setpointBar];
+    }
     // Each segment's stretch of run time, for the shared hover (#5540).
     final spans = <String, (int, int)>{
       for (final leg in adjustedLegs)
@@ -262,6 +302,7 @@ class SegmentList extends ConsumerWidget {
                       bottomWithDescent: holdsAtDepth(leg),
                       switchedGas:
                           index > 0 && legs[index - 1].tankId != leg.tankId,
+                      setpointChange: setpointChanges[leg.segment.id],
                       units: units,
                       index: index,
                       selected: false,
@@ -311,6 +352,7 @@ class SegmentList extends ConsumerWidget {
                       // breathing a different tank than the one before it.
                       switchedGas:
                           index > 0 && legs[index - 1].tankId != leg.tankId,
+                      setpointChange: setpointChanges[segment.id],
                       units: units,
                       index: index,
                       selected:
@@ -484,6 +526,10 @@ class _SegmentTile extends StatelessWidget {
   /// its time, read as the bottom with the descent included (#5183).
   final bool bottomWithDescent;
   final bool switchedGas;
+
+  /// The setpoints the loop changes to on this leg, in order (#6017), null
+  /// when it keeps the one before.
+  final List<double>? setpointChange;
   final UnitFormatter units;
   final int index;
   final bool selected;
@@ -507,6 +553,7 @@ class _SegmentTile extends StatelessWidget {
     required this.flownSeconds,
     this.bottomWithDescent = false,
     required this.switchedGas,
+    this.setpointChange,
     required this.units,
     required this.index,
     required this.selected,
@@ -623,7 +670,11 @@ class _SegmentTile extends StatelessWidget {
     final duration = segment
         .copyWith(durationSeconds: flownSeconds)
         .durationFormatted;
-    return '$duration • $rt • $gas';
+    final setpoint = [
+      for (final bar in setpointChange ?? const <double>[])
+        ' • ${l10n.divePlanner_segmentList_setpointChange(formatSetpoint(bar))}',
+    ].join();
+    return '$duration • $rt • $gas$setpoint';
   }
 
   /// Format the leg description with proper unit settings.

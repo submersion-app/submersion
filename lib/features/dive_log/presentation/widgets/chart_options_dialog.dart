@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/constants/profile_metrics.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_menu_row.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric.dart';
 import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric_palette.dart';
@@ -21,6 +22,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/o2_cell_readou
 import 'package:submersion/features/dive_log/presentation/widgets/profile_metric_colors.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/profile_legend_config.dart';
 import 'package:submersion/core/constants/o2_cell_unit.dart';
+import 'package:submersion/features/dive_log/domain/services/cylinder_gas_order.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 /// Persistent dialog for chart toggle options.
@@ -36,12 +38,18 @@ class ChartOptionsDialog extends StatelessWidget {
   final Offset anchorOffset;
   final Size anchorSize;
 
+  /// Whether the chart this dialog belongs to picks chart presets (it sits
+  /// under a ChartPresetGate). Only then does the dialog name the preset in
+  /// effect and offer the preset menu (issue #5504).
+  final bool showPresetRow;
+
   const ChartOptionsDialog({
     super.key,
     required this.config,
     required this.cylinderNamer,
     required this.anchorOffset,
     required this.anchorSize,
+    this.showPresetRow = false,
   });
 
   @override
@@ -105,6 +113,9 @@ class ChartOptionsDialog extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        // The chart preset in effect, and the menu to pick,
+                        // save or manage presets (issue #5504).
+                        if (showPresetRow) const ChartPresetMenuRow(),
                         ..._buildSections(
                           context,
                           palette: palette,
@@ -375,8 +386,7 @@ class ChartOptionsDialog extends StatelessWidget {
     // Same checkbox rows as every other section: unchecking a cylinder hides
     // its gas-switch markers on the chart.
     if (config.hasTankListSection && config.tanks != null) {
-      final sortedTanks = [...config.tanks!]
-        ..sort((a, b) => a.order.compareTo(b.order));
+      final sortedTanks = config.tanks!.inGasOrder;
       final tankItems = <Widget>[];
 
       for (var i = 0; i < sortedTanks.length; i++) {
@@ -412,7 +422,7 @@ class ChartOptionsDialog extends StatelessWidget {
 
     // Tank Pressures section
     if (config.hasMultiTankPressure && config.tankPressures != null) {
-      final sortedTankIds = sortTankIdsByOrder(
+      final sortedTankIds = sortTankIdsByGas(
         config.tankPressures!.keys,
         config.tanks,
       );

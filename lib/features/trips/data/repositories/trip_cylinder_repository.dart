@@ -7,6 +7,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
+import 'package:submersion/features/dive_log/data/repositories/cylinder_numbers_query.dart';
 import 'package:submersion/features/dive_log/data/repositories/trip_cylinder_links.dart';
 import 'package:submersion/features/dive_log/domain/entities/tank_shared_computers.dart';
 import 'package:submersion/features/trips/data/side_trip_sql.dart';
@@ -754,7 +755,7 @@ class TripCylinderRepository {
           SELECT t.id AS tank_id, t.dive_id,
                  COALESCE(d.entry_time, d.dive_date_time) AS entry_ms,
                  d.diver_id, v.name AS diver_name, s.name AS site_name,
-                 t.tank_order, t.computer_id, t.source_id,
+                 t.computer_id, t.source_id,
                  t.shared_computer_ids
           FROM dive_tanks t
           JOIN dives d ON d.id = t.dive_id
@@ -783,6 +784,9 @@ class TripCylinderRepository {
           },
         )
         .get();
+    final numbers = await cylinderNumbersOfDives(_db, {
+      for (final r in rows) r.read<String>('dive_id'),
+    });
     return [
       for (final r in rows)
         TripUnlinkedTank(
@@ -795,7 +799,7 @@ class TripCylinderRepository {
           diverId: r.readNullable<String>('diver_id'),
           diverName: r.readNullable<String>('diver_name'),
           siteName: r.readNullable<String>('site_name'),
-          tankOrder: r.read<int>('tank_order'),
+          tankNumber: numbers[r.read<String>('tank_id')] ?? 1,
           computerId: r.readNullable<String>('computer_id'),
           sourceId: r.readNullable<String>('source_id'),
           sharedComputerIds: decodeSharedComputerIds(

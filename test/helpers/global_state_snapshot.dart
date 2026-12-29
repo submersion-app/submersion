@@ -11,6 +11,7 @@ import 'package:permission_handler_platform_interface/permission_handler_platfor
 import 'package:share_plus_platform_interface/share_plus_platform_interface.dart';
 import 'package:submersion/core/services/export/shared/file_export_utils.dart';
 import 'package:submersion/core/services/pdf_templates/pdf_fonts.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/data_quality/data/services/quality_scan_service.dart';
 import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
 import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
@@ -59,6 +60,7 @@ class GlobalStateSnapshot {
       'GoogleFonts.config.allowRuntimeFetching':
           GoogleFonts.config.allowRuntimeFetching,
       'DemoModeGate.instance.isActive': DemoModeGate.instance.isActive,
+      'ViewOnlyMode.instance.isActive': ViewOnlyMode.instance.isActive,
       'OnnxVisionEngine.debugLibraryLoadsOverride':
           OnnxVisionEngine.debugLibraryLoadsOverride,
       'canShareFiles': canShareFiles,

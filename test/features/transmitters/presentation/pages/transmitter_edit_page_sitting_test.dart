@@ -35,6 +35,7 @@ class _FailingSetupRepository extends TransmitterRepository {
     double? workingPressureBar,
     TankMaterial? material,
     String? presetName,
+    bool onRentalCylinders = false,
     String? exceptKeyId,
   }) => Future.error(StateError('disk full'));
 }

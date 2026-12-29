@@ -486,4 +486,39 @@ void main() {
       expect(typedDecimalSeparator(''), isFalse);
     });
   });
+
+  group('reseededText (#6173)', () {
+    test('keeps another spelling of the same number', () {
+      Intl.defaultLocale = 'en_US';
+      for (final text in ['1', '1.', '1.0', '01']) {
+        expect(reseededText(text, '1'), text);
+      }
+      Intl.defaultLocale = 'de';
+      expect(reseededText('1,', '1'), '1,');
+      expect(reseededText('1,30', '1,3'), '1,30');
+    });
+
+    test('corrects a wrong separator in the text it keeps', () {
+      Intl.defaultLocale = 'de';
+      expect(reseededText('1.', '1'), '1,');
+      expect(reseededText('1.0', '1'), '1,0');
+      expect(reseededText('0.75', '0,75'), '0,75');
+      Intl.defaultLocale = 'en_US';
+      expect(reseededText('1,', '1'), '1.');
+    });
+
+    test('gives way to a different number', () {
+      Intl.defaultLocale = 'en_US';
+      expect(reseededText('1.', '1.3'), '1.3');
+      expect(reseededText('1.35', '1.4'), '1.4');
+    });
+
+    test('gives way when either side is blank or unreadable', () {
+      Intl.defaultLocale = 'en_US';
+      expect(reseededText('', '1'), '1');
+      expect(reseededText('1..8', '1'), '1');
+      expect(reseededText('1', ''), '');
+      expect(reseededText('1..8', ''), '');
+    });
+  });
 }

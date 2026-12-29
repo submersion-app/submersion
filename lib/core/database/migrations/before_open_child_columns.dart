@@ -43,6 +43,13 @@ extension BeforeOpenChildColumns on AppDatabase {
     // read selects the whole row, for the same reason as the tank columns.
     await _assertDiveCenterClosedColumn();
 
+    // v590: dive_centers.affiliation_numbers (issue #5661). Every center
+    // read selects the whole row.
+    await _assertAffiliationNumbersColumn();
+
+    // v650: dive_centers.whatsapp (issue #5660), for the same reason.
+    await _assertDiveCenterWhatsappColumn();
+
     // v316: transmitters.is_configured (issue #3676). Every registry read
     // selects the whole row, for the same reason as the tank columns.
     await _assertTransmitterConfiguredColumn();
@@ -54,7 +61,7 @@ extension BeforeOpenChildColumns on AppDatabase {
     // read selects the whole row, for the same reason as the tank columns.
     await _assertCertificationArchiveColumn();
 
-    // v521: certifications.show_in_passport, for the same reason.
+    // v740: certifications.show_in_passport, for the same reason.
     await _assertCertificationPassportColumn();
 
     // v404: divers.emergency_tag_share (issue #5060).
@@ -157,6 +164,10 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v402: sightings.seen_at_seconds (issue #5092), for the same reason.
     await _assertSightingSeenAtColumn();
 
+    // v540: species.is_group (issue #5692). Every species read selects the
+    // whole row, for the same reason.
+    await _assertSpeciesGroupColumn();
+
     // v357: dive_profile_series.is_edit (issue #4386). Every series read
     // selects the whole row, for the same reason as the tank columns.
     await _assertProfileSeriesIsEditColumn();
@@ -205,6 +216,10 @@ extension BeforeOpenChildColumns on AppDatabase {
     // the whole row.
     await _assertDiveCenterStampColumn();
 
+    // v570: dive_centers.opening_hours (issue #4667). Every center read
+    // selects the whole row.
+    await _assertDiveCenterOpeningHoursColumn();
+
     // v405: equipment.catalogue_id and equipment.catalogue_answers (issue
     // #5118). Every equipment read selects the whole row.
     await _assertEquipmentCatalogueColumns();
@@ -220,5 +235,8 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v480: pre_dive_session_items.reconfirmed_at and recheck_failed_at
     // (issue #6075). Every run step read selects the whole row.
     await _assertSessionItemRecheckColumns();
+    // v533: transmitters.on_rental_cylinders (issue #5838). Every registry
+    // read selects the whole row.
+    await _assertTransmitterRentalCylindersColumn();
   }
 }

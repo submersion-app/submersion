@@ -13,6 +13,9 @@ import 'package:geocoding/geocoding.dart';
 // platform-interface class of the same name that fakes must extend.
 import 'package:geocoding_platform_interface/geocoding_platform_interface.dart'
     as gpi;
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:submersion/core/services/geocoding/nominatim_host.dart';
 import 'package:submersion/core/services/geocoding/nominatim_throttle.dart';
 import 'package:submersion/core/services/geocoding/place_lookup.dart';
 import 'package:submersion/core/services/geocoding/sea_area.dart';
@@ -70,6 +73,52 @@ void main() {
     // never reaches for the 1.3 MB asset.
     SeaAreaService.setIndexForTesting(const SeaAreaIndex([]));
     addTearDown(SeaAreaService.resetCacheForTesting);
+  });
+
+  group('the hosted settings (#4663)', () {
+    void host(String settings) {
+      final shared = NominatimHost.current;
+      addTearDown(() => NominatimHost.current = shared);
+      NominatimHost.current = NominatimHost.hosted(
+        createClient: () =>
+            MockClient((_) async => http.Response(settings, 200)),
+      );
+    }
+
+    test('move every lookup to another server', () async {
+      host('{"nominatim":{"enabled":true,"baseUrl":"https://geo.example"}}');
+      final server = FakeNominatim(
+        bodyFor: (uri) => uri.path == '/search' ? '[]' : '{"address":{}}',
+      );
+
+      await server.run(() async {
+        await service.reverseGeocode(47.0, 8.4, languageCode: 'en');
+        await service.forwardGeocode('Tarifa');
+      });
+
+      // The address, the water it lies in, and the place name.
+      expect(server.requestedUris, hasLength(3));
+      expect(server.requestedUris.map((uri) => uri.host).toSet(), {
+        'geo.example',
+      });
+      expect(server.lastUri.queryParameters['q'], 'Tarifa');
+    });
+
+    test('switch every lookup off, as a service out of reach', () async {
+      host('{"nominatim":{"enabled":false}}');
+      final server = FakeNominatim();
+
+      final (place, found) = await server.run(
+        () async => (
+          await service.reverseGeocode(47.0, 8.4, languageCode: 'en'),
+          await service.forwardGeocode('Tarifa'),
+        ),
+      );
+
+      expect(place.networkFailed, isTrue);
+      expect(found, isNull);
+      expect(server.requestedUris, isEmpty);
+    });
   });
 
   group('Nominatim URIs pin English results (#214)', () {

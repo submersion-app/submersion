@@ -7,6 +7,8 @@ import 'package:submersion/features/equipment/domain/entities/equipment_attribut
 import 'package:submersion/features/equipment/domain/entities/equipment_catalogue_answers.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 
+import '../../../../helpers/first_stage_fixtures.dart';
+
 /// Pairing the diver's existing gear with catalogue records (issue #5196):
 /// exact matches are Same model, near misses Check these, and nothing is
 /// offered that the catalogue cannot be sure of.
@@ -208,7 +210,7 @@ void main() {
     expect(pairs, isEmpty);
   });
 
-  test('a typo never pairs', () {
+  test('a typo in a short code never pairs', () {
     final pairs = findGearCataloguePairs([
       _item('e1', model: 'MXT-R'),
     ], _catalogue([_mtx]));
@@ -322,6 +324,254 @@ void main() {
       ], _catalogue([moved])).single;
       expect(after.key, isNot(before.key));
       expect(after.key, contains('dry_weight_kg=0.3'));
+    });
+  });
+
+  group('typos (issue #5770)', () {
+    EquipmentCatalogueRecord computer(String id, String model) =>
+        EquipmentCatalogueRecord(
+          id: id,
+          manufacturer: 'Shearwater',
+          manufacturerAliases: const ['Shearwater Research'],
+          model: model,
+          type: EquipmentType.computer,
+        );
+    final catalogue = _catalogue([
+      computer('perdix', 'Perdix'),
+      computer('perdix-2', 'Perdix 2'),
+      computer('petrel', 'Petrel'),
+    ]);
+    GearCataloguePair? pairOf(
+      String? brand,
+      String? model, {
+      EquipmentCatalogue? of,
+      EquipmentCatalogueAnswers answers = EquipmentCatalogueAnswers.empty,
+    }) => findGearCataloguePairs([
+      _item(
+        'e1',
+        brand: brand,
+        model: model,
+        type: EquipmentType.computer,
+        answers: answers,
+      ),
+    ], of ?? catalogue).singleOrNull;
+    Set<String> ticked(GearCataloguePair? pair) => {
+      for (final row in pair!.offer.rows)
+        if (row.startTicked) row.fieldName,
+    };
+
+    test('a misspelled brand is Check these, its spelling ticked', () {
+      final pair = pairOf('Shearwatr', 'Perdix 2');
+      expect(pair?.kind, GearPairKind.checkThese);
+      expect(pair?.record.id, 'perdix-2');
+      expect(ticked(pair), {'brand'});
+    });
+
+    test('a misspelled brand still allows extra words in the model', () {
+      final pair = pairOf('Shearwatr', 'Petrel black');
+      expect(pair?.kind, GearPairKind.checkThese);
+      expect(pair?.record.id, 'petrel');
+      expect(ticked(pair), {'brand'});
+    });
+
+    test('a misspelled model is Check these, its spelling ticked', () {
+      final pair = pairOf('Shearwater', 'Perdx 2');
+      expect(pair?.kind, GearPairKind.checkThese);
+      expect(pair?.record.id, 'perdix-2');
+      expect(ticked(pair), {'model'});
+    });
+
+    test('both misspelled are both corrected', () {
+      final pair = pairOf('Shearwatr', 'Perdx');
+      expect(pair?.record.id, 'perdix');
+      expect(ticked(pair), {'brand', 'model'});
+    });
+
+    test('an alias of the maker is not a misspelling', () {
+      expect(ticked(pairOf('Shearwater Research', 'Perdx 2')), {'model'});
+    });
+
+    test('a tie, a rejected record or no brand offers nothing', () {
+      final twins = _catalogue([
+        computer('a', 'Tericas'),
+        computer('b', 'Tericos'),
+      ]);
+      expect(pairOf('Shearwater', 'Tericus', of: twins), isNull);
+      expect(
+        pairOf(
+          'Shearwater',
+          'Perdx 2',
+          answers: const EquipmentCatalogueAnswers(notSame: {'perdix-2'}),
+        ),
+        isNull,
+      );
+      expect(pairOf(null, 'Perdx 2'), isNull);
+    });
+
+    test('a model short code the catalogue lacks pairs with no sibling', () {
+      expect(
+        pairOf('Shearwater', 'XTX40', of: _catalogue([computer('x', 'XTX50')])),
+        isNull,
+      );
+    });
+
+    test('a model that is exactly a rejected record is no typo', () {
+      final siblings = _catalogue([
+        computer('a', 'Tericas'),
+        computer('b', 'Tericos'),
+      ]);
+      expect(
+        pairOf(
+          'Shearwater',
+          'Tericas',
+          of: siblings,
+          answers: const EquipmentCatalogueAnswers(notSame: {'a'}),
+        ),
+        isNull,
+      );
+    });
+
+    group('beside a model with a shorter name', () {
+      final suits = _catalogue([
+        computer('bz', 'BZ420X'),
+        computer('heated', 'BZ420X Heated'),
+      ]);
+
+      test('a typo of the longer one is offered that one', () {
+        for (final brand in ['Shearwater', 'Shearwatr']) {
+          final pair = pairOf(brand, 'BZ420X Heatd', of: suits);
+          expect(pair?.record.id, 'heated');
+          expect(pair?.kind, GearPairKind.checkThese);
+          expect(ticked(pair), contains('model'));
+        }
+      });
+
+      test('a word that is a typo of nothing is an extra word', () {
+        final pair = pairOf('Shearwater', 'BZ420X black', of: suits);
+        expect(pair?.record.id, 'bz');
+        expect(ticked(pair), isEmpty);
+      });
+
+      test('the shorter one is offered once the longer is rejected', () {
+        final pair = pairOf(
+          'Shearwater',
+          'BZ420X Heatd',
+          of: suits,
+          answers: const EquipmentCatalogueAnswers(notSame: {'heated'}),
+        );
+        expect(pair?.record.id, 'bz');
+      });
+    });
+
+    test('a typo of two models alike is not offered as a third', () {
+      final suits = _catalogue([
+        computer('bz', 'BZ420X'),
+        computer('heated', 'BZ420X Heated'),
+        computer('heats', 'BZ420X Heats'),
+      ]);
+      expect(pairOf('Shearwater', 'BZ420X Heatd', of: suits), isNull);
+      expect(
+        pairOf(
+          'Shearwater',
+          'BZ420X Heatd',
+          of: suits,
+          answers: const EquipmentCatalogueAnswers(notSame: {'heats'}),
+        )?.record.id,
+        'heated',
+      );
+    });
+
+    test('words that are all right are no typo of another model', () {
+      final skins = _catalogue([
+        computer('sleeve', 'Ultra Skin Short Sleeve'),
+        computer('shorts', 'Ultra Skin Shorts'),
+      ]);
+      final pair = pairOf('Shearwater', 'Ultra Skin Short', of: skins);
+      expect(pair?.record.id, 'sleeve');
+    });
+
+    test('a tie on extra words is not settled by a typo', () {
+      final seawings = _catalogue([
+        computer('nova', 'Seawing Nova'),
+        computer('gorilla', 'Seawing Gorilla'),
+        computer('plural', 'Seawings'),
+      ]);
+      expect(pairOf('Shearwater', 'Seawing', of: seawings), isNull);
+    });
+  });
+
+  group('a regulator set (issue #5807)', () {
+    final record = _record(
+      'apeks-xtx50-set',
+      'Apeks',
+      'XTX50',
+      type: EquipmentType.regulator,
+      attributes: const {'lp_ports': 4},
+    );
+    final set = _item(
+      'set',
+      model: 'XTX50',
+      type: EquipmentType.regulator,
+      link: record.id,
+    );
+    List<GearCataloguePair> pairs(List<EquipmentItem> stages) =>
+        findGearCataloguePairs(
+          [set],
+          _catalogue([record]),
+          firstStages: {'set': stages},
+        );
+
+    test('is listed for what its first stage has empty', () {
+      final stage = gearWith('dst', EquipmentType.firstStage);
+
+      expect(pairs([stage]).single.firstStage, stage);
+      expect(pairs([stage]).single.offer.rows.single.fieldName, 'lp_ports');
+    });
+
+    test('is not listed once its first stage has every value', () {
+      expect(
+        pairs([
+          gearWith('dst', EquipmentType.firstStage, attrs: {'lp_ports': 4}),
+        ]),
+        isEmpty,
+      );
+    });
+
+    test('is not listed for a first-stage value with two of them', () {
+      expect(
+        pairs([
+          gearWith('dst', EquipmentType.firstStage),
+          gearWith('mk25', EquipmentType.firstStage),
+        ]),
+        isEmpty,
+      );
+    });
+
+    test('a misspelled one is corrected and compared with its stage', () {
+      final stage = gearWith(
+        'dst',
+        EquipmentType.firstStage,
+        attrs: {'lp_ports': 4},
+      );
+      final pair = findGearCataloguePairs(
+        [
+          _item(
+            'set',
+            brand: 'Apecks',
+            model: 'XTX50',
+            type: EquipmentType.regulator,
+          ),
+        ],
+        _catalogue([record]),
+        firstStages: {
+          'set': [stage],
+        },
+      ).single;
+
+      expect(pair.kind, GearPairKind.checkThese);
+      expect(pair.firstStage, stage);
+      expect(pair.offer.rows.single.fieldName, 'brand');
+      expect(pair.offer.rows.single.startTicked, isTrue);
     });
   });
 }

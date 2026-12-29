@@ -7,6 +7,7 @@ import 'package:submersion/features/dive_log/query/dive_aggregate_fields.dart';
 import 'package:submersion/features/equipment/data/equipment_location_sql.dart';
 import 'package:submersion/features/equipment/data/repositories/tank_regulator_sql.dart';
 import 'package:submersion/features/equipment/query/equipment_type_text_search.dart';
+import 'package:submersion/features/equipment/query/first_stage_attribute_join.dart';
 
 /// Minimal in PR 1 (enough for `gear.type` and the suit-thickness lowering
 /// through `gear[attributes[...]]`); PR 3 of #2365 completes it.
@@ -173,13 +174,16 @@ final equipmentQueryEntity = QueryEntity(
     ),
   ],
   relations: [
-    const QueryRelation(
+    // An item's own rows, and for a regulator set its first stage's
+    // connection, ports and ratings in place of its own (issue #5807).
+    QueryRelation(
       key: 'attributes',
       target: QuerySubject.equipmentAttributes,
-      shape: RelationShape.child,
-      joinSql: '{to}.equipment_id = {from}.id',
+      shape: RelationShape.custom,
+      joinSql: equipmentAttributeJoinSql,
       isMany: true,
       labelKey: 'query_equipment_attributes',
+      tables: const ['equipment_components', 'equipment'],
     ),
     const QueryRelation(
       key: 'tags',

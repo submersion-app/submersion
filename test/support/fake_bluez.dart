@@ -73,6 +73,10 @@ class FakeBluez {
   /// How often the app opened the bus.
   int opened = 0;
 
+  /// How many of those connections got as far as hearing the daemon. What it
+  /// does before that is never announced to them.
+  int listening = 0;
+
   /// How often the app called the daemon, running or not.
   int asked = 0;
   int applicationRegistrations = 0;
@@ -384,7 +388,7 @@ class _AppBus extends DBusClient {
       _fake.asked++;
       if (!noAutoStart) await _fake.activate();
     }
-    return super.callMethod(
+    final answer = await super.callMethod(
       destination: destination,
       path: path,
       interface: interface,
@@ -395,6 +399,11 @@ class _AppBus extends DBusClient {
       noAutoStart: noAutoStart,
       allowInteractiveAuthorization: allowInteractiveAuthorization,
     );
+    if (name == 'AddMatch' &&
+        values.single.asString().contains("sender='org.bluez'")) {
+      _fake.listening++;
+    }
+    return answer;
   }
 }
 

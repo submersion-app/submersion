@@ -12,6 +12,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/ed
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tank_rules.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tanks_fields.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_weights_fields.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/held_cylinder_order.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/set_weights_choice_dialog.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_set.dart';
@@ -75,7 +76,8 @@ class SetUseQuestions {
     );
   }
 
-  /// Whether the cylinders the set would change may be replaced.
+  /// Whether the cylinders the set would change may be replaced. The dialog
+  /// numbers [tanks] by place.
   Future<bool> cylinders({
     required String setName,
     required List<OverwriteTank> overwrites,
@@ -343,7 +345,7 @@ Future<void> _applyCylinders(
         await questions?.cylinders(
           setName: set.name,
           overwrites: result.overwrites,
-          tanks: tanks,
+          tanks: cylindersAsListed(session),
         ) ??
         false;
     if (!confirmed || session.isDisposed || session.isFrozen) return;
