@@ -153,3 +153,10 @@ The cause is a rule of slice 5 meeting how the map is drawn. A terrain tile drap
 - **A tile split for the shape of its ground is split as before**, so a lake is drawn as it was.
 
 Not changed: a view opens 160 m above the water and 320 m south of the site, as a lake site's does. On a coast that faces north that is over the land.
+
+## After the pull request review
+
+Two findings on what a cleared or reloaded bathymetry cache leaves behind, both fixed:
+
+- **A view open across the clear kept its old grids.** A sea view holds the grids it opened with for as long as it lives, and the terrain's key did not change. The count of cache clears is now part of a sea terrain's revision, and `groundTerrainProvider` watches it: a scene still mounted starts a view anew, as it does for a lake whose archive changed.
+- **A request the clear overtook put a fallback grid back.** Asked before the clear and answered after it, it stored its grid in the loader's memory that another request had just emptied. The loader now checks the count again after its reads and, when it has moved, reads again.

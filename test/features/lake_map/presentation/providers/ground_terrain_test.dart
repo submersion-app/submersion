@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/services/media_store/network_status_service.dart';
+import 'package:submersion/features/bathymetry/application/bathymetry_reset_providers.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
@@ -272,6 +273,18 @@ void main() {
       final after = (await resolve(c, moved))!;
       expect(after, same(terrain));
       expect(after.credit.value.map((s) => s.id), ['gmrt']);
+    });
+
+    test('after the map data is cleared it resolves to another revision '
+        'of the terrain, so a mounted scene starts a view anew', () async {
+      final c = container(sea());
+      final sub = c.listen(groundTerrainProvider(ground), (_, _) {});
+      addTearDown(sub.close);
+      final before = sub.read().value!;
+      c.read(bathymetryCacheGenerationProvider.notifier).state++;
+      final after = sub.read().value!;
+      expect(after.world.id, before.world.id);
+      expect(after.world.revision, isNot(before.world.revision));
     });
 
     test('without loaders is an error', () async {

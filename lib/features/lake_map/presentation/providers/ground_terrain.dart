@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/bathymetry/application/bathymetry_reset_providers.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
@@ -91,6 +92,10 @@ AsyncValue<GroundTerrain> _seaTerrain(Ref ref, GeoPoint place) {
       StackTrace.current,
     );
   }
+  // A view holds the grids it opened with. Once the diver has the map data
+  // cleared or read again, the terrain is another revision of the place,
+  // and a scene still mounted starts a view on the new depths.
+  final generation = ref.watch(bathymetryCacheGenerationProvider);
   final credit = ValueNotifier<List<LakeSource>>(const []);
   // Two views of one place (the card on the site page and the full screen)
   // hold grids of their own: the credit names what either draws.
@@ -98,7 +103,8 @@ AsyncValue<GroundTerrain> _seaTerrain(Ref ref, GeoPoint place) {
   // Kept with this resolution of the ground. Were the loaders ever built
   // again under a running view, its tiles would go on reporting to the
   // resolution they were opened from, and the new credit would stay empty
-  // until that view opened tiles anew. Nothing rebuilds them today.
+  // until that view opened tiles anew. Only a cleared cache rebuilds this
+  // today, and then the terrain is another revision: the view starts over.
   final sourcesByView = <Object, Set<String>>{};
   var disposed = false;
   ref.onDispose(() {
@@ -158,6 +164,7 @@ AsyncValue<GroundTerrain> _seaTerrain(Ref ref, GeoPoint place) {
         place,
         load: load,
         loadPatch: loadPatch,
+        generation: generation,
         onSources: (view, sourceIds) {
           // A view can outlive the provider that built its terrain.
           if (disposed) return;
