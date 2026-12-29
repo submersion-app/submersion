@@ -63,18 +63,43 @@ class LodSelection {
 /// the view frustum, so turning the camera on the spot loads nothing; memory
 /// is bounded by [maxLive], not by the size of the lake.
 class TerrainLodSelector {
+  /// Throws an [ArgumentError] for [roots] that cannot be drawn (see the
+  /// setter), in every build mode.
   TerrainLodSelector({
     required this.frame,
-    required this.roots,
+    required List<TileId> roots,
     required this.maxZoom,
     this.resolution = 64,
     this.pixelError = 1.0,
     this.fineLevels = 2,
     this.maxLive = 500,
-  }) : assert(roots.isNotEmpty, 'a terrain needs at least one root tile');
+  }) {
+    this.roots = roots;
+  }
 
   final LocalFrame frame;
-  final List<TileId> roots;
+
+  /// The coarsest tiles, always held. A terrain whose data arrives while it
+  /// is on screen sets them anew between selections; the tiles under a root
+  /// that went are then no longer wanted. Never empty, and all at one zoom:
+  /// the selection walks down from that zoom.
+  List<TileId> get roots => _roots;
+  late List<TileId> _roots;
+  set roots(List<TileId> value) {
+    if (identical(value, _rootsGiven)) return;
+    if (value.isEmpty) {
+      throw ArgumentError.value(value, 'roots', 'a terrain needs a root tile');
+    }
+    if (value.any((id) => id.z != value.first.z)) {
+      throw ArgumentError.value(value, 'roots', 'roots of more than one zoom');
+    }
+    _rootsGiven = value;
+    _roots = List.unmodifiable(value);
+  }
+
+  /// The list last given, so that handing the same one over every frame
+  /// costs nothing.
+  List<TileId>? _rootsGiven;
 
   /// The archive's finest zoom.
   final int maxZoom;
@@ -131,12 +156,16 @@ class TerrainLodSelector {
   ///
   /// [heightsOf] gives a loaded tile's height range in the frame's units
   /// (the mesh's minY and maxY); see [TileHeights].
+  ///
+  /// A tile [refines] answers false for is never split: its terrain has
+  /// nothing finer to show there. Null splits wherever the error asks.
   LodSelection select({
     required Vec3 eye,
     required double viewportHeight,
     required double fovY,
     required TileState Function(TileId) stateOf,
     TileHeights? Function(TileId)? heightsOf,
+    bool Function(TileId id)? refines,
   }) {
     final halfViewport = viewportHeight / 2;
     final tanHalf = math.tan(fovY / 2);
@@ -146,6 +175,7 @@ class TerrainLodSelector {
       tanHalf,
       stateOf,
       heightsOf,
+      refines,
     );
     final render = <TileId>[];
     for (final root in roots) {
@@ -206,6 +236,7 @@ class TerrainLodSelector {
     double tanHalf,
     TileState Function(TileId) stateOf,
     TileHeights? Function(TileId)? heightsOf,
+    bool Function(TileId id)? refines,
   ) {
     final load = <TileId>{...roots};
     final split = <TileId>{};
@@ -215,6 +246,7 @@ class TerrainLodSelector {
     void consider(TileId tile) {
       // An empty tile is covered: nothing to draw, no children.
       if (stateOf(tile) == TileState.empty) return;
+      if (refines != null && !refines(tile)) return;
       final error = _screenError(tile, eye, halfViewport, tanHalf, heightsOf);
       if (error > effectivePixelError) queue.add((tile, error));
     }

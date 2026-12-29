@@ -7,6 +7,7 @@ import 'package:submersion/features/dive_sites/presentation/providers/site_provi
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_retry.dart';
+import 'package:submersion/features/lake_map/presentation/providers/sea_terrain_providers.dart';
 
 /// What a lake scene is opened on: a dive site, or a bare position for a
 /// dive that has none (issue #6203). Says where the scene reads its overlay
@@ -26,8 +27,8 @@ sealed class LakeSceneSubject extends Equatable {
   /// The path played back; null when the scene plays none.
   FutureProvider<LakeActivePath?>? get activePath;
 
-  /// Loads a failed [overlay] of a scene in lake [waterId] again.
-  void retry(WidgetRef ref, {required String waterId});
+  /// Loads a failed [overlay] again.
+  void retry(WidgetRef ref);
 }
 
 class LakeSiteSubject extends LakeSceneSubject {
@@ -54,8 +55,7 @@ class LakeSiteSubject extends LakeSceneSubject {
   };
 
   @override
-  void retry(WidgetRef ref, {required String waterId}) =>
-      retryLakeSiteOverlay(ref, _request, waterId: waterId);
+  void retry(WidgetRef ref) => retryLakeSiteOverlay(ref, _request);
 
   @override
   List<Object?> get props => [siteId, path];
@@ -82,9 +82,15 @@ class LakePositionSubject extends LakeSceneSubject {
       lakePositionPathProvider((position: position, path: path));
 
   @override
-  void retry(WidgetRef ref, {required String waterId}) {
-    // Down to the source: a provider keeps the error it ended in.
-    for (final source in [sitesProvider, lakeSitesProvider(waterId)]) {
+  void retry(WidgetRef ref) {
+    // Down to the source: a provider keeps the error it ended in. The lake
+    // is the one the overlay took its sites from.
+    final lake = positionLakeProvider(position);
+    final water = ref.exists(lake) ? ref.read(lake).value : null;
+    for (final source in [
+      sitesProvider,
+      if (water != null) lakeSitesProvider(water.id),
+    ]) {
       if (ref.exists(source) && ref.read(source).hasError) {
         ref.invalidate(source);
       }
@@ -96,18 +102,21 @@ class LakePositionSubject extends LakeSceneSubject {
   List<Object?> get props => [position, path];
 }
 
-/// The lake renderer's view of a bare position in a pack lake: the diver's
-/// own sites in the lake, and neither features nor other dives, which both
-/// belong to a site. Null for a position in no pack lake.
+/// The lake renderer's view of a bare position: the diver's own sites in
+/// its pack lake, or nearby at sea, and neither features nor other dives,
+/// which both belong to a site.
 final lakePositionOverlayProvider = FutureProvider.autoDispose
     .family<LakeSiteOverlay?, GeoPoint>((ref, position) async {
       final water = await ref.watch(positionLakeProvider(position).future);
-      if (water == null) return null;
       return LakeSiteOverlay(
         water: water,
         center: position,
         paths: const [],
-        sites: await ref.watch(lakeSitesProvider(water.id).future),
+        sites: await ref.watch(
+          water == null
+              ? sitesNearProvider(position).future
+              : lakeSitesProvider(water.id).future,
+        ),
         features: const [],
       );
     });

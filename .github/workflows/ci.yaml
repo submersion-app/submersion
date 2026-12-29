@@ -1726,6 +1726,12 @@ jobs:
       - name: Check the marine life memory floor
         run: packages/submersion_vision/tool/check_floor.sh "$RUNNER_TEMP/floor_check"
 
+      # The Core ML engine's parts that need no model (issue #6256): padded
+      # model outputs read right and quickly, and a video's frames decoded
+      # side by side. Seconds of swiftc, here for the same reason.
+      - name: Check the marine life pipeline
+        run: packages/submersion_vision/tool/check_pipeline.sh "$RUNNER_TEMP/pipeline_check"
+
       - uses: ./.github/actions/setup-flutter
         id: setup-flutter
         with:
