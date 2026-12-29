@@ -283,7 +283,7 @@ browser Submersion uses the host's API instead. That changes a few things:
   GitLab, Gitea and Forgejo only an installed app can. A repository there that
   is used only from browsers keeps growing, and data you deleted, or uploaded
   before turning encryption on, stays in its history until an installed app
-  syncs. The Cloud sync page says when that is the case.
+  syncs. The **Sync between devices** page says when that is the case.
 - **Force push on GitLab:** in a repository that was empty, Submersion's branch
   becomes the default one, and GitLab protects it. Under **Settings >
   Repository > Protected branches**, turn on **Allowed to force push** for

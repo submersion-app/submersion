@@ -113,10 +113,7 @@ void main() {
   });
 
   testWidgets('the rule replaces the last check\'s message', (tester) async {
-    git.failWith = GitException(
-      'no',
-      code: GitErrorCode.hostNotInBrowser,
-    );
+    git.failWith = GitException('no', code: GitErrorCode.hostNotInBrowser);
     await check(tester, 'https://bitbucket.org/you/r');
     expect(find.byType(SnackBar), findsOne);
     git.failWith = blocked('git.example.org');
