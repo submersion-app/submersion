@@ -4,10 +4,15 @@ import 'package:image/image.dart' as img;
 
 /// A decoded tile: straight RGBA, Terrarium encoded, [size] x [size].
 class DecodedTile {
-  const DecodedTile(this.rgba, this.size);
+  const DecodedTile(this.rgba, this.size, {this.pad = 0});
 
   final Uint8List rgba;
   final int size;
+
+  /// Border pixels on every side: the tile itself is the inner
+  /// `size - 2 * pad` pixels, and the border holds what lies just beyond
+  /// its edge, so neighbouring tiles meet at the same height.
+  final int pad;
 }
 
 /// Turns the bytes of an archive tile (the lake pack stores lossless WebP)
@@ -38,4 +43,20 @@ DecodedTile? decodeTileImage(Uint8List bytes) {
 double terrariumElevation(int r, int g, int b) {
   final e = r * 256.0 + g + b / 256.0 - 32768.0;
   return e <= -30000 ? double.nan : e;
+}
+
+/// Writes [elevation] (metres) as one opaque Terrarium pixel at [offset] of
+/// [rgba], to a 256th of a metre; NaN writes a clear pixel, which a mesh
+/// reads as no data.
+void writeTerrarium(Uint8List rgba, int offset, double elevation) {
+  if (elevation.isNaN) {
+    rgba.fillRange(offset, offset + 4, 0);
+    return;
+  }
+  final v = (elevation + 32768.0).clamp(0.0, 65535.996);
+  final whole = v.floor();
+  rgba[offset] = whole >> 8;
+  rgba[offset + 1] = whole & 0xff;
+  rgba[offset + 2] = ((v - whole) * 256).floor();
+  rgba[offset + 3] = 255;
 }

@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/bathymetry/application/bathymetry_providers.dart';
+import 'package:submersion/core/services/media_store/network_status_service.dart';
 import 'package:submersion/features/dive_3d/application/spatial_providers.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/reckoned_path.dart';
 import 'package:submersion/features/dive_3d/presentation/pages/spatial_site_page.dart';
@@ -11,6 +13,7 @@ import 'package:submersion/features/dive_3d/presentation/widgets/scene_player_ba
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
@@ -20,6 +23,8 @@ import 'package:submersion/features/lake_map/presentation/lake_map_availability.
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_scene_subject.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
+import 'package:submersion/features/lake_map/presentation/providers/scene_ground.dart';
+import 'package:submersion/features/lake_map/presentation/providers/sea_terrain_providers.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/site_lake_scene.dart';
 import 'package:submersion/features/nav_track/domain/entities/nav_track.dart';
@@ -29,6 +34,7 @@ import 'package:submersion/features/site_scape/presentation/site_terrain_pane.da
 
 import '../../../helpers/mock_providers.dart';
 import '../../../helpers/test_app.dart';
+import '../../lake_map/domain/terrain/sea/sea_fixtures.dart';
 import '../../lake_map/presentation/lake_map_fixtures.dart';
 
 const _entry = GeoPoint(47.05, 9.05);
@@ -75,6 +81,10 @@ void main() {
     bool unsupported = false,
     bool canDraw = true,
     bool hasPath = true,
+    bool seaOffered = false,
+    bool seaGround = false,
+    // With the real question behind it: the position's own depth square.
+    bool realSeaGround = false,
     GeoPoint? routeStart,
     bool routeShown = false,
     Size? surface,
@@ -114,7 +124,26 @@ void main() {
             (ref, point) async => inLake ? water : null,
           ),
           lakeSitesProvider.overrideWith((ref, id) async => const [_located]),
+          // At sea the overlay lists the diver's sites nearby.
+          sitesProvider.overrideWith((ref) async => const [_located]),
           siteLakeProvider.overrideWith((ref, id) async => null),
+          // Left to the real switch where it is on (on by default, on a
+          // device that can draw).
+          if (!seaOffered) seaTerrainOfferedProvider.overrideWithValue(false),
+          if (realSeaGround) ...[
+            bathymetryGridProvider.overrideWith(
+              (ref, cell) async =>
+                  grid(south: cell.lat, west: cell.lon, depth: (_, _) => 20),
+            ),
+            lakeNetworkProvider.overrideWith(
+              (ref) => Stream.value(NetworkKind.unmetered),
+            ),
+          ] else
+            seaGroundAtProvider.overrideWith(
+              (ref, position) async => seaGround ? SeaGround(position) : null,
+            ),
+          seaSquareLoaderProvider.overrideWithValue((cell) async => dry),
+          seaPatchLoaderProvider.overrideWithValue((_, _) async => dry),
           lakePositionPathProvider.overrideWith(
             (ref, request) async => hasPath
                 ? (
@@ -164,10 +193,57 @@ void main() {
     final scene = tester.widget<SiteLakeScene>(find.byType(SiteLakeScene));
     expect(scene.subject, isA<LakePositionSubject>());
     expect((scene.subject as LakePositionSubject).position, _entry);
-    expect(scene.water.id, 'ch-test');
+    expect(scene.ground.id, 'ch-test');
     expect(find.byType(ScenePlayerBar), findsOneWidget);
     expect(find.text('Estimated path (dead reckoning)'), findsOneWidget);
     expect(tester.takeException(), isNull);
+    await close(tester);
+  });
+
+  testWidgets('a dive without a site at a place at sea opens in the lake '
+      'renderer where the build offers it', (tester) async {
+    await pumpDive(tester, inLake: false, seaOffered: true, seaGround: true);
+    expect(find.byType(LakePositionPane), findsOneWidget);
+    final scene = tester.widget<SiteLakeScene>(find.byType(SiteLakeScene));
+    expect(scene.ground, const SeaGround(_entry));
+    expect(scene.subject, isA<LakePositionSubject>());
+    await close(tester);
+  });
+
+  testWidgets('a dive at sea keeps the standalone view where the build does '
+      'not offer it, or the place has no sea terrain', (tester) async {
+    await pumpDive(tester, inLake: false, seaGround: true);
+    expect(find.byType(LakePositionPane), findsNothing);
+    await close(tester);
+    await pumpDive(tester, inLake: false, seaOffered: true);
+    expect(find.byType(LakePositionPane), findsNothing);
+    await close(tester);
+  });
+
+  testWidgets('a sea view that fails gives way to the standalone view and '
+      'stays there', (tester) async {
+    await pumpDive(
+      tester,
+      inLake: false,
+      seaOffered: true,
+      realSeaGround: true,
+    );
+    expect(find.byType(LakePositionPane), findsOneWidget);
+    tester.widget<LakeTerrainView>(find.byType(LakeTerrainView)).onStatus!(
+      LakeViewStatus.failed,
+    );
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      if (i > 2) expect(find.byType(LakePositionPane), findsNothing);
+    }
+    await close(tester);
+  });
+
+  testWidgets('a dive in a pack lake opens on its lake, sea terrain or '
+      'not', (tester) async {
+    await pumpDive(tester, seaOffered: true, seaGround: true);
+    final scene = tester.widget<SiteLakeScene>(find.byType(SiteLakeScene));
+    expect(scene.ground, isA<LakeGround>());
     await close(tester);
   });
 
@@ -308,9 +384,9 @@ void main() {
       tester,
     ) async {
       await pumpDive(tester);
-      tester.widget<SiteLakeScene>(find.byType(SiteLakeScene)).onStatus!(
+      // As the view itself reports it, with the terrain it was given.
+      tester.widget<LakeTerrainView>(find.byType(LakeTerrainView)).onStatus!(
         status,
-        lakeWater(),
       );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));

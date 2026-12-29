@@ -6,6 +6,28 @@ import 'package:submersion/features/species_id/domain/entities/vision_analysis.d
 import 'package:submersion/features/species_id/domain/entities/vision_memory.dart';
 import 'package:submersion/features/species_id/domain/services/vision_engine.dart';
 
+/// A [FakeEngine] that can prepare the next photo early (issue #6264).
+class FakeAheadEngine extends FakeEngine implements PhotoAheadEngine {
+  var _tickets = 0;
+
+  @override
+  int prepareAhead({String? path, Uint8List? bytes}) {
+    final ticket = ++_tickets;
+    events.add('prepare $ticket:${path ?? 'bytes'}');
+    return ticket;
+  }
+
+  @override
+  Future<VisionAnalysis> analyzeAhead(
+    int ticket, {
+    String? path,
+    Uint8List? bytes,
+  }) {
+    events.add('ticket $ticket');
+    return analyze(path: path, bytes: bytes);
+  }
+}
+
 /// Detections the fake engine returns, one per entry: an embedding along an
 /// axis names the crop as that candidate.
 class FakeEngine implements VisionEngine {

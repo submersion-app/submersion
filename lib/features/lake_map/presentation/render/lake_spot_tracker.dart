@@ -113,10 +113,15 @@ class LakeSpotTracker {
     final ground = groundOf(x, z);
     if (reading.spot != pin) _remember(pin, -1);
     // Tapped from afar, the height is a coarse tile's: it sharpens as finer
-    // ones come in, and stays when the camera moves away again.
+    // ones come in, and stays when the camera moves away again. Terrain
+    // as fine as the reading replaces it when the reading is from an
+    // earlier view, and when the tile was built again with another height:
+    // at sea its depths change when a neighbouring grid arrives.
     if (ground != null &&
         (ground.zoom > reading.zoom ||
-            _inherited && ground.zoom == reading.zoom)) {
+            (ground.zoom == reading.zoom &&
+                (_inherited ||
+                    ground.height / exaggeration != pin.elevationMeters)))) {
       pin = _spot(x, ground.height, z, at: pin);
       _remember(pin, ground.zoom);
       spot.value = pin;

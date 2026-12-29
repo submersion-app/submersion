@@ -8,10 +8,10 @@ import 'package:submersion/features/dive_3d/domain/spatial/seascape_playback_con
 import 'package:submersion/features/dive_3d/presentation/scene_player.dart';
 import 'package:submersion/features/dive_3d/presentation/widgets/terrain_appearance_sheet.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
-import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_scene_subject.dart';
-import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
+import 'package:submersion/features/lake_map/presentation/providers/scene_ground.dart';
+import 'package:submersion/features/lake_map/presentation/providers/scene_ground_choice.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/site_scape/presentation/site_lake_pane_body.dart';
@@ -19,10 +19,11 @@ import 'package:submersion/features/site_scape/presentation/site_terrain_dock.da
 import 'package:submersion/features/site_scape/presentation/site_terrain_overlay_chips.dart';
 import 'package:submersion/features/site_scape/presentation/site_terrain_overlay_column.dart';
 
-/// The page of a path without a site to place it at (issue #6203): the 3D
-/// lake map when [position] lies in a lake of the lake pack, the build has
-/// the lake map, this device can draw it and the lake's terrain can be
-/// loaded; [fallback] otherwise.
+/// The page of a path without a site to place it at (issue #6203): the
+/// lake renderer when [position] lies in a lake of the lake pack or has a
+/// sea terrain (see `positionSceneGroundProvider`), the build has the lake
+/// map, this device can draw it and the terrain can be loaded; [fallback]
+/// otherwise.
 class LakePositionPage extends ConsumerWidget {
   const LakePositionPage({
     super.key,
@@ -51,20 +52,20 @@ class LakePositionPage extends ConsumerWidget {
     );
     final positionAsync = ref.watch(this.position);
     if (!positionAsync.hasSettled) return loading;
-    // The value kept through a reload, as for the lake below.
+    // The value kept through a reload, as the ground below is.
     final position = positionAsync.hasValue ? positionAsync.value : null;
     if (position == null) return fallback;
-    final lakeAsync = ref.watch(positionLakeProvider(position));
-    if (!lakeAsync.hasSettled) return loading;
-    final lake = lakeAsync.value;
-    if (lake == null || ref.watch(lakeTerrainUnavailableProvider(lake.id))) {
-      return fallback;
-    }
+    // Its pack lake, or the sea terrain of the position (see
+    // [positionSceneGroundProvider]).
+    final groundAsync = ref.watch(positionSceneGroundProvider(position));
+    if (!groundAsync.hasValue) return loading;
+    final ground = groundAsync.value;
+    if (ground == null) return fallback;
     return Scaffold(
       appBar: AppBar(title: Text(title)),
       body: LakePositionPane(
         position: position,
-        water: lake,
+        ground: ground,
         playbackContext: playbackContext,
       ),
     );
@@ -78,12 +79,12 @@ class LakePositionPane extends ConsumerStatefulWidget {
   const LakePositionPane({
     super.key,
     required this.position,
-    required this.water,
+    required this.ground,
     required this.playbackContext,
   });
 
   final GeoPoint position;
-  final LakeWater water;
+  final SceneGround ground;
   final SeascapePlaybackContext playbackContext;
 
   @override
@@ -131,7 +132,7 @@ class _LakePositionPaneState extends ConsumerState<LakePositionPane>
               ),
             },
           ),
-          water: widget.water,
+          ground: widget.ground,
           visible: ref.watch(
             settingsProvider.select(
               (s) => s.seascapeAppearance.visibleOverlays,

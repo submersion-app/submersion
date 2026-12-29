@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_terrain_material.dart';
 import 'package:submersion/features/lake_map/presentation/render/terrain_streamer.dart';
 
 void main() {
