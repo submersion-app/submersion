@@ -7,33 +7,24 @@ part of 'media_identification_service.dart';
 /// analysed and is on this device. Whatever goes wrong, the photo is read
 /// when its turn comes, as it would have been.
 extension PhotoAheadLane on MediaIdentificationService {
-  /// How long a photo read ahead stands for the one its turn would read.
-  /// The run can pause between the two, for heat or while the app is in the
-  /// background, and the diver edit or move the photo meanwhile. As long as
-  /// the engine keeps what it made of it (`keptFor`, in
-  /// SubmersionVisionPlugin.swift).
-  static const _readStands = Duration(seconds: 10);
-
   /// A Find species run is about to ask for [asked], and for the photo
   /// [next] after it, or for no photo after it. Told with neither once the
-  /// run is over, which lets go of what was prepared and never asked for.
-  /// [fresh] and [resolveImage] are what the run asks for [next] with.
-  /// [onDevice] says whether it can be read without downloading it: a run
-  /// notes what is downloaded for an item only when it asks for it (issue
-  /// #5127).
+  /// run is over, and as the app leaves, which lets go of what was prepared
+  /// and never asked for. [fresh] is what the run asks for [next] with.
+  /// [readHere] reads it from this device, or gives null: a run notes what
+  /// is downloaded for an item only when it asks for it (issue #5127).
   void photoUpNext({
     required MediaItem? asked,
     required MediaItem? next,
     required bool fresh,
-    required Future<bool> Function(MediaItem) onDevice,
-    required Future<IdentificationImage?> Function(MediaItem) resolveImage,
+    required Future<IdentificationImage?> Function(MediaItem) readHere,
   }) {
     // The one prepared while the photo before [asked] was analysed is for
     // [asked]; any other is one the run passed over.
-    if (_ahead?.item.id != asked?.id) _ahead = null;
+    if (_ahead?.item.id != asked?.id) _letGoAhead();
     _upNext = next == null
         ? null
-        : _UpNext(next, _databaseGeneration(), fresh, onDevice, resolveImage);
+        : _UpNext(next, _databaseGeneration(), fresh, readHere);
   }
 
   /// Starts on the photo after [job]'s, whose analysis the engine was just
@@ -43,8 +34,15 @@ extension PhotoAheadLane on MediaIdentificationService {
     final next = _upNext;
     if (!job.fromRun || next == null || engine is! PhotoAheadEngine) return;
     _upNext = null;
+    _letGoAhead();
     _ahead = next;
     next.photo = _prepareAhead(next, pack, engine as PhotoAheadEngine);
+  }
+
+  void _letGoAhead() {
+    _aheadTimer?.cancel();
+    _aheadTimer = null;
+    _ahead = null;
   }
 
   Future<_AheadPhoto?> _prepareAhead(
@@ -54,10 +52,12 @@ extension PhotoAheadLane on MediaIdentificationService {
   ) async {
     try {
       if (!next.fresh && !await _willAnalyse(next.item, pack)) return null;
-      if (!await next.onDevice(next.item)) return null;
-      final image = await next.resolveImage(next.item);
+      final image = await next.readHere(next.item);
       // Let go of, or another logbook opened, while it was read.
       if (image == null || !identical(_ahead, next)) return null;
+      // Its whole file can be in memory, for as long as its turn waits: for
+      // the device to cool down, or for what the viewer asked for.
+      _aheadTimer = Timer(_aheadKeptFor, _letGoAhead);
       return (
         image: image,
         readAt: _now(),
@@ -89,7 +89,7 @@ extension PhotoAheadLane on MediaIdentificationService {
   }
 
   /// What was prepared for [job]'s photo, waited for, or null: also when it
-  /// was read too long ago ([_readStands]). Taken once, and only by the run
+  /// was read too long ago ([_aheadKeptFor]). Taken once, and only by the run
   /// it was prepared for.
   Future<_AheadPhoto?> _takeAhead(_Job job) async {
     final ahead = _ahead;
@@ -101,8 +101,9 @@ extension PhotoAheadLane on MediaIdentificationService {
     }
     // Kept until it is there: letting go of it would stop it.
     final photo = await ahead.photo;
-    if (identical(_ahead, ahead)) _ahead = null;
-    if (photo == null || _now().difference(photo.readAt) > _readStands) {
+    if (identical(_ahead, ahead)) _letGoAhead();
+    // The clock too: a timer stands still while the app is suspended.
+    if (photo == null || _now().difference(photo.readAt) > _aheadKeptFor) {
       return null;
     }
     return photo;
@@ -135,21 +136,14 @@ typedef _AheadPhoto = ({
 
 /// The photo a run asks for after the one it asked for now.
 class _UpNext {
-  _UpNext(
-    this.item,
-    this.generation,
-    this.fresh,
-    this.onDevice,
-    this.resolveImage,
-  );
+  _UpNext(this.item, this.generation, this.fresh, this.readHere);
 
   final MediaItem item;
 
   /// The logbook it is from (the database generation).
   final int generation;
   final bool fresh;
-  final Future<bool> Function(MediaItem) onDevice;
-  final Future<IdentificationImage?> Function(MediaItem) resolveImage;
+  final Future<IdentificationImage?> Function(MediaItem) readHere;
 
   /// Set once the photo before it is with the engine.
   Future<_AheadPhoto?>? photo;

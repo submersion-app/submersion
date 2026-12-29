@@ -116,28 +116,15 @@ void main() {
       expect(upNext.first, 'p1 then p2 fresh');
     });
 
-    // Read ahead, it could be downloaded before the run noted what was here
-    // already, and would then be kept as the diver's own copy.
-    test('is not one the media store could supply when the run deletes its '
-        'downloads', () async {
-      media['d1'] = [
-        item('p1'),
-        item('p2').copyWith(remoteUploadedAt: DateTime.utc(2026)),
-        item('p3').copyWith(remoteCompressedUploadedAt: DateTime.utc(2026)),
-        item('p4'),
-      ];
-      await run.start('d1', discardDownloads: true);
-      expect(upNext.take(3), ['p1 then null', 'p2 then null', 'p3 then p4']);
-    });
-
-    test('is one in the media store too when the run keeps its '
+    test('is one in the media store too, whatever becomes of the run\'s '
         'downloads', () async {
       media['d1'] = [
         item('p1'),
         item('p2').copyWith(remoteUploadedAt: DateTime.utc(2026)),
       ];
       await run.start('d1');
-      expect(upNext.first, 'p1 then p2');
+      await run.start('d1', discardDownloads: true);
+      expect(upNext.where((e) => e == 'p1 then p2'), hasLength(2));
     });
 
     test('is told again for a photo put back', () async {
@@ -148,6 +135,28 @@ void main() {
       run.resume('d1');
       await done;
       expect(upNext.take(3), ['p1 then p2', 'p1 then p2', 'p2 then null']);
+    });
+
+    // What was read of it would stay in memory for as long as the pause.
+    test('is cleared as the app leaves, and told again once it is '
+        'back', () async {
+      gate = Completer<void>();
+      final done = run.start('d1');
+      await pumpEventQueue();
+      run.appPaused();
+      expect(upNext, ['p1 then p2', 'null then null']);
+      gate!.complete();
+      gate = null;
+      await pumpEventQueue();
+      expect(state('d1').pauseReason, DiveRunPause.background);
+      run.appResumed();
+      await done;
+      expect(upNext[2], 'p2 then null');
+    });
+
+    test('is told of nothing as the app leaves without a run', () {
+      run.appPaused();
+      expect(upNext, isEmpty);
     });
 
     test('is cleared when the run is cancelled', () async {

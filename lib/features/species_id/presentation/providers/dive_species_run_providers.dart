@@ -27,6 +27,7 @@ import 'package:submersion/features/species_id/data/services/transient_downloads
 import 'package:submersion/features/species_id/data/services/video_identification_scan.dart';
 import 'package:submersion/features/species_id/domain/entities/dive_species_run_state.dart';
 import 'package:submersion/features/species_id/presentation/providers/original_scan_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/photo_here.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 
 /// A video's file for a Find species run (issue #4727): resolved the way
@@ -212,8 +213,11 @@ final diveSpeciesRunProvider =
               asked: asked,
               next: next,
               fresh: fresh,
-              onDevice: onDevice,
-              resolveImage: imageOf,
+              readHere: (item) => identificationImageHere(
+                ref,
+                item,
+                libraryOriginalHere: ref.read(libraryOriginalHereProvider),
+              ),
             ),
         applyAll: (items, generation) => ref
             .read(autoApplierProvider)

@@ -222,7 +222,12 @@ class DiveSpeciesRun extends StateNotifier<Map<String, DiveSpeciesRunState>> {
     _wake();
   }
 
-  void appPaused() => _inBackground = true;
+  void appPaused() {
+    _inBackground = true;
+    // Told again once the run goes on. Until then what was read of the next
+    // photo would stay in memory, and the system stops the app's timers.
+    if (_current != null) _upNext?.call(asked: null, next: null, fresh: false);
+  }
 
   void appResumed() {
     _inBackground = false;
@@ -368,9 +373,7 @@ class DiveSpeciesRun extends StateNotifier<Map<String, DiveSpeciesRunState>> {
         final after = index + 1 < items.length ? items[index + 1] : null;
         _upNext?.call(
           asked: item,
-          next: after != null && _readableAhead(after, discard: discard)
-              ? after
-              : null,
+          next: after?.mediaType == MediaType.photo ? after : null,
           fresh: fresh,
         );
         final outcome = await ask(
@@ -535,17 +538,6 @@ class DiveSpeciesRun extends StateNotifier<Map<String, DiveSpeciesRunState>> {
       return false;
     }
   }
-
-  /// Whether [item] may be read before its turn: a photo, and in a run that
-  /// deletes its downloads ([discard]) not one the media store could supply.
-  /// What such an item has here already is noted only at its turn
-  /// ([_holdOrNone]), so a copy downloaded before that, as when its own file
-  /// is here but does not open, would be kept as the diver's own.
-  static bool _readableAhead(MediaItem item, {required bool discard}) =>
-      item.mediaType == MediaType.photo &&
-      !(discard &&
-          (item.remoteUploadedAt != null ||
-              item.remoteCompressedUploadedAt != null));
 
   /// [_holdDownloads] for [item], or null without one or when noting what
   /// is there fails: the item is then looked at and its download kept.

@@ -39,7 +39,10 @@ void main() {
     return IdentificationImage.path('/run/${item.id}.jpeg');
   }
 
-  MediaIdentificationService serviceOver(FakeEngine engine) {
+  MediaIdentificationService serviceOver(
+    FakeEngine engine, {
+    Duration aheadKeptFor = const Duration(seconds: 10),
+  }) {
     var ids = 0;
     return MediaIdentificationService(
       engine: engine,
@@ -53,6 +56,7 @@ void main() {
       enabled: () => true,
       databaseGeneration: () => generation,
       now: () => clock,
+      aheadKeptFor: aheadKeptFor,
       newId: () => 'id-${ids++}',
     );
   }
@@ -63,8 +67,8 @@ void main() {
       asked: photo(id),
       next: next == null ? null : photo(next),
       fresh: fresh,
-      onDevice: (item) async => !away.contains(item.id),
-      resolveImage: runImage,
+      readHere: (item) async =>
+          away.contains(item.id) ? null : await runImage(item),
     );
     return service.requestFromRun(
       photo(id),
@@ -78,8 +82,7 @@ void main() {
     asked: null,
     next: null,
     fresh: false,
-    onDevice: (_) async => true,
-    resolveImage: runImage,
+    readHere: runImage,
   );
 
   setUp(() async {
@@ -221,6 +224,39 @@ void main() {
     expect(engine.events, isNot(contains(startsWith('ticket'))));
   });
 
+  // Its whole file can be in memory meanwhile, and the wait has no end.
+  test('one whose turn does not come is let go of', () async {
+    await service.dispose();
+    service = serviceOver(
+      engine,
+      aheadKeptFor: const Duration(milliseconds: 20),
+    );
+    await ask('p1', next: 'p2');
+    await pumpEventQueue();
+    expect(engine.events, contains(startsWith('prepare')));
+    await Future<void>.delayed(const Duration(milliseconds: 80));
+
+    // By the clock it was read just now.
+    expect(await ask('p2'), RunItemOutcome.done);
+    expect(resolved, ['p1', 'p2', 'p2']);
+    expect(engine.events, isNot(contains(startsWith('ticket'))));
+  });
+
+  test('the wait for one photo does not end the next one\'s', () async {
+    await service.dispose();
+    service = serviceOver(
+      engine,
+      aheadKeptFor: const Duration(milliseconds: 400),
+    );
+    await ask('p1', next: 'p2');
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+    await ask('p2', next: 'p3');
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+
+    expect(await ask('p3'), RunItemOutcome.done);
+    expect(engine.events, containsAll(['ticket 1', 'ticket 2']));
+  });
+
   test('one read a moment before its turn is not', () async {
     await ask('p1', next: 'p2');
     await pumpEventQueue();
@@ -246,8 +282,7 @@ void main() {
       asked: photo('p1'),
       next: photo('p2'),
       fresh: false,
-      onDevice: (_) async => true,
-      resolveImage: (item) async {
+      readHere: (item) async {
         await fetching.future;
         return IdentificationImage.path('/run/${item.id}.jpeg');
       },
@@ -270,8 +305,7 @@ void main() {
       asked: photo('p2'),
       next: null,
       fresh: false,
-      onDevice: (_) async => true,
-      resolveImage: runImage,
+      readHere: runImage,
     );
     await service.requestFromRun(
       photo('p2'),

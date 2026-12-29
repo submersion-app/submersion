@@ -98,6 +98,7 @@ class MediaIdentificationService {
     BackgroundHolds? holds,
     bool Function()? isForeground,
     Duration holdQuiet = const Duration(seconds: 3),
+    Duration aheadKeptFor = const Duration(seconds: 10),
     required Future<List<TaggedSpecies>> Function(String mediaId) taggedSpecies,
     required bool Function() enabled,
     bool Function()? runEnabled,
@@ -130,6 +131,7 @@ class MediaIdentificationService {
        _holds = holds,
        _isForeground = isForeground ?? (() => false),
        _holdQuiet = holdQuiet,
+       _aheadKeptFor = aheadKeptFor,
        _taggedSpecies = taggedSpecies,
        _enabled = enabled,
        _runEnabled = runEnabled ?? enabled,
@@ -339,6 +341,13 @@ class MediaIdentificationService {
   /// engine; and that photo from then until its turn (issue #6264).
   _UpNext? _upNext;
   _UpNext? _ahead;
+
+  /// How long a photo read ahead is kept for its turn, and stands for the
+  /// one its turn would read: the diver can edit or move it meanwhile. As
+  /// long as the engine keeps what it made of it (`keptFor`, in
+  /// SubmersionVisionPlugin.swift).
+  final Duration _aheadKeptFor;
+  Timer? _aheadTimer;
 
   /// While above zero a pack change is under way: queued requests wait.
   var _paused = 0;
@@ -720,6 +729,8 @@ class MediaIdentificationService {
     _liveRelease?.call();
     _liveRelease = null;
     _idleTimer?.cancel();
+    _upNext = null;
+    _letGoAhead();
     for (final job in [
       ..._waiting.values,
       ..._carryOnWaiting.values,
