@@ -8,15 +8,17 @@ import 'pre_dive_runner_harness.dart';
 const _title = 'Outside the expected range';
 
 void main() {
-  PreDiveSessionItem cell({bool required = true}) => step(
-    0,
-    type: PreDiveItemType.value,
-    unit: 'mV',
-    label: 'Cell 3 mV in O2',
-    min: 50,
-    max: 62,
-    required: required,
-  );
+  PreDiveSessionItem cell({bool required = true, bool valueOptional = false}) =>
+      step(
+        0,
+        type: PreDiveItemType.value,
+        unit: 'mV',
+        label: 'Cell 3 mV in O2',
+        min: 50,
+        max: 62,
+        required: required,
+        valueOptional: valueOptional,
+      );
 
   Future<void> enter(
     WidgetTester tester,
@@ -160,6 +162,47 @@ void main() {
     await enter(tester, '');
     expect(find.text('Enter a reading'), findsOneWidget);
     expect(store.writes, isEmpty);
+  });
+
+  group('a required step with an optional value (#6271)', () {
+    testWidgets('is done with a blank reading and says so', (tester) async {
+      final store = await pumpRun(tester, items: [cell(valueOptional: true)]);
+      await tester.tap(find.text('Step 0'));
+      await tester.pumpAndSettle();
+      expect(find.text('Optional'), findsOneWidget);
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      expect(store.writes.single.state, PreDiveItemState.done);
+      expect(store.writes.single.valueNumber, isNull);
+      expect(find.text('Cell 3 mV in O2: No value recorded'), findsOneWidget);
+    });
+
+    testWidgets('still checks a reading against its range', (tester) async {
+      final store = await pumpRun(tester, items: [cell(valueOptional: true)]);
+      await enter(tester, '38');
+      expect(find.text(_title), findsOneWidget);
+      expect(store.writes, isEmpty);
+    });
+
+    testWidgets('still blocks completing and cannot be skipped', (
+      tester,
+    ) async {
+      final store = await pumpRun(tester, items: [cell(valueOptional: true)]);
+      await tester.tap(find.byType(PopupMenuButton<String>).last);
+      await tester.pumpAndSettle();
+      expect(find.text('Skip'), findsNothing);
+      expect(find.text('Flag'), findsOneWidget);
+      expect(await store.completeSession('s1'), isFalse);
+    });
+
+    testWidgets('a step that insists on its value says nothing of optional', (
+      tester,
+    ) async {
+      await pumpRun(tester, items: [cell()]);
+      await tester.tap(find.text('Step 0'));
+      await tester.pumpAndSettle();
+      expect(find.text('Optional'), findsNothing);
+    });
   });
 
   testWidgets('an optional reading still saves blank', (tester) async {

@@ -5683,6 +5683,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get preDive_item_required => 'חובה';
 
   @override
+  String get preDive_item_valueOptional => 'לא נדרש ערך';
+
+  @override
   String get preDive_item_type_check => 'תיבת סימון';
 
   @override
@@ -5863,6 +5866,12 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get preDive_runner_valueRequired => 'הזן קריאה';
+
+  @override
+  String get preDive_runner_valueOptional => 'אופציונלי';
+
+  @override
+  String get preDive_runner_noValueRecorded => 'לא תועד ערך';
 
   @override
   String preDive_outOfRange_percent(String value) {

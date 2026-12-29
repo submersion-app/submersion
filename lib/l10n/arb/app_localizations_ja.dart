@@ -5575,6 +5575,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get preDive_item_required => '必須';
 
   @override
+  String get preDive_item_valueOptional => '値の入力は不要';
+
+  @override
   String get preDive_item_type_check => 'チェックボックス';
 
   @override
@@ -5753,6 +5756,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get preDive_runner_valueRequired => '読み取り値を入力してください';
+
+  @override
+  String get preDive_runner_valueOptional => '任意';
+
+  @override
+  String get preDive_runner_noValueRecorded => '値の記録なし';
 
   @override
   String preDive_outOfRange_percent(String value) {

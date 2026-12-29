@@ -5939,6 +5939,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get preDive_item_required => 'مطلوب';
 
   @override
+  String get preDive_item_valueOptional => 'لا يلزم إدخال قيمة';
+
+  @override
   String get preDive_item_type_check => 'خانة اختيار';
 
   @override
@@ -6120,6 +6123,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get preDive_runner_valueRequired => 'أدخل قراءة';
+
+  @override
+  String get preDive_runner_valueOptional => 'اختياري';
+
+  @override
+  String get preDive_runner_noValueRecorded => 'لم تُسجَّل قيمة';
 
   @override
   String preDive_outOfRange_percent(String value) {

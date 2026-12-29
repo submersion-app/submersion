@@ -5786,6 +5786,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get preDive_item_required => 'Verplicht';
 
   @override
+  String get preDive_item_valueOptional => 'Geen waarde vereist';
+
+  @override
   String get preDive_item_type_check => 'Selectievakje';
 
   @override
@@ -5968,6 +5971,12 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get preDive_runner_valueRequired => 'Voer een meting in';
+
+  @override
+  String get preDive_runner_valueOptional => 'Optioneel';
+
+  @override
+  String get preDive_runner_noValueRecorded => 'Geen waarde geregistreerd';
 
   @override
   String preDive_outOfRange_percent(String value) {

@@ -133,6 +133,7 @@ class PreDiveSessionRepository {
                   valueMin: Value(item.valueMin),
                   valueMax: Value(item.valueMax),
                   isRequired: Value(item.isRequired),
+                  valueOptional: Value(item.valueOptional),
                   state: Value(item.state.name),
                   note: Value(item.note),
                   completedAt: Value(item.completedAt?.millisecondsSinceEpoch),

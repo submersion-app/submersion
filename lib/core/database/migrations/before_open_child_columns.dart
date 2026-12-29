@@ -235,5 +235,9 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v533: transmitters.on_rental_cylinders (issue #5838). Every registry
     // read selects the whole row.
     await _assertTransmitterRentalCylindersColumn();
+
+    // v750: value_optional on the pre-dive template and run steps (issue
+    // #6271). Every step read selects the whole row.
+    await _assertPreDiveValueOptionalColumns();
   }
 }

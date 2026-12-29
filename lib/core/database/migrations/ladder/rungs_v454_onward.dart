@@ -226,5 +226,13 @@ extension RungsFromV454 on AppDatabase {
     // runs it.
     if (from < 700) await _assertAutoSiteAssignmentColumns();
     if (from < 700) await reportProgress();
+
+    // v750 (issue #6271): value_optional on pre_dive_checklist_template_items
+    // and pre_dive_session_items, a required step that may be done without
+    // its reading. Defaulted off, no backfill; re-asserted in beforeOpen. The
+    // floor does not move. Numbered 750: main holds 700, and open pull
+    // requests claim up to 740.
+    if (from < 750) await _assertPreDiveValueOptionalColumns();
+    if (from < 750) await reportProgress();
   }
 }

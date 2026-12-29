@@ -171,15 +171,17 @@ class SessionItemTile extends ConsumerWidget {
 
     // A cell linearity item records a number just as a value item does, so
     // it renders the same primary line and takes the same tap route.
-    final isValueLike =
-        item.itemType == PreDiveItemType.value || item.isCellLinearity;
+    final isValueLike = item.recordsValue;
 
     final valueLine = isValueLike
         ? [
             if (item.valueLabel != null) item.valueLabel!,
             if (item.valueNumber != null)
               '${formatDecimalForDisplay(item.valueNumber!)}'
-                  '${item.valueUnit == null ? '' : ' ${item.valueUnit}'}',
+                  '${item.valueUnit == null ? '' : ' ${item.valueUnit}'}'
+            // Done without a reading must not look like one was taken.
+            else if (item.state == PreDiveItemState.done)
+              l10n.preDive_runner_noValueRecorded,
           ].join(': ')
         : null;
 

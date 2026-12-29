@@ -41,6 +41,7 @@ void main() {
           templateId: template.id,
           title: 'Gas on',
           isRequired: true,
+          valueOptional: true,
           createdAt: DateTime.now(),
           updatedAt: DateTime.now(),
         ),
@@ -64,6 +65,7 @@ void main() {
             sessionId: '',
             title: 'Gas on',
             isRequired: true,
+            valueOptional: true,
             createdAt: DateTime.now(),
             updatedAt: DateTime.now(),
           ),
@@ -97,6 +99,22 @@ void main() {
       expect(data.preDiveSessions, hasLength(1));
       expect(data.preDiveSessionItems, hasLength(1));
       expect(data.preDiveSessionItems.single['state'], 'done');
+
+      // The optional value travels, and a peer from before v750 that omits
+      // it neither fails to apply nor resets the choice here (issue #6271).
+      final sentItem = data.preDiveChecklistTemplateItems.singleWhere(
+        (r) => r['title'] == 'Gas on',
+      );
+      for (final (type, row) in [
+        ('preDiveChecklistTemplateItems', sentItem),
+        ('preDiveSessionItems', data.preDiveSessionItems.single),
+      ]) {
+        expect(row['valueOptional'], isTrue);
+        final legacy = {...row}..remove('valueOptional');
+        await serializer.upsertRecords(type, [legacy]);
+        final kept = await serializer.fetchRecord(type, row['id'] as String);
+        expect(kept!['valueOptional'], isTrue);
+      }
 
       // Built-in templates (seeded in beforeOpen) and their items are
       // re-seeded identically on every device and must not export.
