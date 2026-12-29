@@ -138,6 +138,7 @@ class SiteMoveWeatherFollowUp {
       builder: (context) {
         final l10n = context.l10n;
         return AlertDialog(
+          constraints: const BoxConstraints(maxWidth: 480),
           title: Text(l10n.diveSites_moveWeather_title),
           content: Text(l10n.diveSites_moveWeather_body(count, site.name)),
           actions: [
