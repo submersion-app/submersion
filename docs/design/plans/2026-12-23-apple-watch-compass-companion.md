@@ -604,3 +604,15 @@ Behaviour, from spec 2e and 2f, all only when the "Underwater mode (experimental
 - [ ] **Step 3:** Shrink with `pngquant`, add to the project's current screenshot gist (list gists again first), and keep the raw URLs for the pull request.
 - [ ] **Step 4:** User docs: add an Apple Watch page under `docs/user/` beside the Apple Health page (what the watch shows, how to turn the link on, that it is a navigation aid, that underwater mode is experimental and off), and add the bearing to shore to the dive site page. Follow the pages already there for layout and voice.
 - [ ] **Step 5:** Commit the docs as `docs(watch-companion): the Apple Watch app and the bearing to shore`, and anything the checks changed as `chore(watch-companion): formatting`.
+
+## After this plan
+
+This plan covers part 2 of the watch program. What follows, in the order the
+spec's program section gives:
+
+- The in-water check of underwater mode, by the maintainer on a real dive.
+- Part 3, logging during the dive (#6244), in three steps, each with its own
+  design and plan: event markers; a prepared dive chosen at entry with manual
+  cylinder pressures; planned checklists and plan against actual. The spec's
+  "Part 3" section holds what is decided and what is open.
+- Part 4, path reconstruction. Part 5, Wear OS. Part 6, complications.

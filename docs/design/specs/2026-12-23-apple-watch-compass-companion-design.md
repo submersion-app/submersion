@@ -24,7 +24,7 @@ motion sensors, recorded through the dive and later combined with the dive
 computer's depth and time, can give an estimated 3D swim path for the many
 computers that record no heading. The phone already draws such a path when a
 computer does record headings (`DeadReckoningService`). This part only records;
-part 3 reconstructs.
+part 4 reconstructs.
 
 ## The program (replaces parts 2 to 5 in the #4370 spec)
 
@@ -37,15 +37,21 @@ are needed anyway to give the compass an entry point.
 1. Phone side: drafts, Health import, heart rate. Done (#4370).
 2. **Apple Watch app: surface interval, marks, compass, recording. This
    document.**
-3. Path reconstruction on the phone from the watch's recordings, drawn through
+3. Logging during the dive (#6244): event markers, then a prepared dive
+   chosen at entry with manual cylinder pressures, then planned checklists.
+   Added on 2026-12-29 and placed here by the maintainer; see "Part 3" below.
+   It starts once the in-water check has passed.
+4. Path reconstruction on the phone from the watch's recordings, drawn through
    the existing 3D view. Adds phone storage for recordings.
-4. Wear OS app, with Health Connect so the heart rate, recovery and sleep
+5. Wear OS app, with Health Connect so the heart rate, recovery and sleep
    features reach Android.
-5. Watch-face complications, Smart Stack and tiles, designed together with
+6. Watch-face complications, Smart Stack and tiles, designed together with
    #5255 (Lock Screen widget and Live Activity).
 
 Dropped from the old plan for now: notes typed on the watch after the dive.
-Deferred: detecting the water automatically (see Constraints).
+Part 3's markers take their place: a moment is stamped on the watch and its
+words are written on the phone. Deferred: detecting the water automatically
+(see Constraints).
 
 Each later part gets its own design pass and its own issue (my call). This
 change closes #637, whose requests (GPS entry and exit, entry and exit times,
@@ -263,9 +269,9 @@ only when the watch has a position.
 #### 2f. Recording
 
 - During the dive session the watch records its sensors to a file on the
-  watch, for part 3. This part never reads the file back except to summarise
+  watch, for part 4. This part never reads the file back except to summarise
   it.
-- What a recording must allow part 3 to work out for each second of the
+- What a recording must allow part 4 to work out for each second of the
   dive: the magnetic heading and its accuracy; whether the wrist was steady
   and level (so the heading can be trusted); how much the diver was moving;
   and kick rhythm. That needs attitude, user acceleration and the magnetic
@@ -281,9 +287,9 @@ only when the watch has a position.
 - **Recordings stay on the watch in this part** (my call). No existing phone
   table can hold one honestly: nav tracks and profile samples would need
   invented positions or depths, and filling a draft deletes its profile data.
-  The right home is a new synced table, and that belongs to part 3, with the
+  The right home is a new synced table, and that belongs to part 4, with the
   code that reads it. An hour is about a megabyte; the watch keeps every
-  recording until part 3 collects it and never deletes one on its own.
+  recording until part 4 collects it and never deletes one on its own.
 - After Surfaced the watch shows a short summary of the recording (length,
   longest gap, share of seconds with a trusted heading). This is also how the
   in-water check (below) is read.
@@ -367,13 +373,20 @@ and reads the summary afterwards.
 3. Can the app turn on Water Lock itself on an Ultra? Apple's page words the
    water-rating requirement in a way that may not cover it.
 4. Does anything reach the app underwater (Action button, Digital Crown)? The
-   underwater screen is designed to need nothing, so this only decides
-   whether a press can be given a use later.
+   underwater screen of this part is designed to need nothing. Part 3 is not:
+   every one of its actions happens during the dive, so this answer decides
+   how part 3 is operated at all. Note each input apart, with Water Lock on:
+   turning the crown, pressing the crown, the Action button, the side button.
 5. What happens when Apple's Depth app opens on submersion, and when a dive
    computer app is running: does this app's session survive, and does
    starting it disturb theirs?
 6. Can a workout session start without asking for permission to write to
    Health, given that nothing is saved?
+7. Can a haptic tap from the watch be felt through a wetsuit or drysuit cuff,
+   and under a glove? Part 3's confirmations and optional reminders have no
+   other way to reach a diver who is not looking at the wrist.
+8. Is the screen readable at depth at a glance, in the size this part uses?
+   Part 3 adds a second line of information to it.
 
 If the check passes, a small follow-up change turns underwater mode on for
 everyone. If 1 fails, the switch stays off and the fallback is designed as
@@ -382,16 +395,137 @@ its own change: Apple's shallow dive session (available to every developer,
 the full entitlement. The recorder, the compass and the screens do not depend
 on which kind of session keeps the app alive, so that part alone is at risk.
 
+## Part 3: logging during the dive (#6244), planned
+
+Issue #6244, opened by a contributor on 2026-12-28 after this change, asks
+for the watch to be a logging companion during the dive. This section places
+it in the program. It is not a design: each step below gets its own design
+pass and its own issue, as every later part does.
+
+**Decided by the maintainer on 2026-12-29:** all three of the issue's parts
+are planned; they come next, ahead of path reconstruction; and they ship in
+three steps, smallest first. #6244 stays open as the request the steps answer.
+
+### The steps
+
+**3a. Event markers.** One action on the watch stamps the moment: a sighting,
+a failure, a change in conditions, a turn. A few shortcuts can be set up
+beforehand, and a plain bookmark is given its category and words on the phone
+after surfacing. Markers become the profile annotations the app already has
+(#4109), so they are drawn, edited, synced and exported by what exists.
+They travel as a new kind of mark, queued on the watch and confirmed by the
+phone like Entered water and Surfaced, and they reach an unplanned dive by
+the same matching on time. This step needs no dive chosen beforehand, which
+is why it is first.
+
+**3b. A prepared dive chosen at entry, and manual cylinder pressures.** The
+phone keeps the watch supplied with the bound diver's prepared dives and the
+cylinders set up on each, so the choice works with the phone out of reach.
+Entered water then offers those dives, named by site and date, beside
+"Unplanned dive". A chosen dive ties the whole session to that dive's id:
+entry, surfacing, markers and readings go to it and to no other, and no
+second draft is made. With nothing chosen, or nothing prepared, this
+document's rules for an unplanned dive apply unchanged: placed by time, never
+guessed. A pressure reading names a cylinder of the chosen dive and is set
+with the Digital Crown in the diver's unit. It is stored at its own time and
+marked as entered by hand, is never mixed into a transmitter's readings or
+written over them, is drawn on the profile as points, and supports
+consumption only across the stretches actually measured. Being asked for a
+reading at the start, the end or on an interval is optional and can be
+skipped.
+
+**3c. Planned checklists, and plan against actual.** The checklist comes from
+the plan attached to the chosen dive, with no separate step to send it: the
+ordered milestones of an overhead route (#6159: segments, "T reached" rows,
+"Back to" rows), or a reusable list of exercises for a training dive. The
+watch takes a copy for the session, which the diver can reorder, add to and
+cut short; the plan it came from is kept as it was, with its identity and
+version, for the comparison afterwards. The next item is shown and is easy to
+mark, with a start and an end for timed items. Items can be done out of
+order, skipped, repeated or abandoned. On the phone, the dive shows what was
+planned beside what happened, in time order, telling completed, skipped and
+unfinished apart. This step waits for #6159 to merge.
+
+### What holds whatever the designs decide
+
+- **A logging aid, never guidance.** The checklist records what the diver
+  did. It does not tell a cave diver where to go, and the wording and layout
+  must not read as if it did.
+- **Nothing is recorded that the diver did not mark.** A planned item is
+  never marked as done by the watch, by the clock or by the phone.
+- **A dive is never guessed and never doubled.** What was chosen at entry
+  wins over matching by time. Nothing attaches to another dive silently.
+- **What a transmitter measured stays as it is.** A reading entered by hand
+  is always shown as one.
+- **The dive comes first.** An entry that takes more than a glance and one or
+  two actions does not belong underwater. Reminders are the diver's choice,
+  and one can always be ignored without the watch insisting.
+- **Not a dive computer, a pressure gauge or a compass to rely on.** The
+  first-launch notice already says so, and this part must not weaken it.
+
+### What part 2 already gives it
+
+A queue of marks with ids that survives relaunches and is confirmed by the
+phone; a watch bound to one diver; the phone's state kept current on the
+watch; the dive session and its screen; the rule that a mark is placed by its
+own time; and demo states for running every screen in the simulator.
+
+### What it changes in this document
+
+- **Messages.** The phone's state gains the prepared dives, their cylinders
+  and, in 3c, their plans. Marks gain the id of the chosen dive, and there are
+  new kinds: a marker, a pressure reading, a checklist item. The format's
+  version exists for this (2b, 3).
+- **Mark rules (2b).** A mark that names a chosen dive goes to that dive.
+  The three rules for Entered water stay as the path for an unplanned dive.
+- **The underwater screen (2e).** It was designed to need no input. Part 3
+  needs input during the dive, so it depends on the in-water check's fourth
+  answer, and on the seventh and eighth.
+- **Non-goals.** Choosing a dive at entry and entering a pressure were ruled
+  out of this part and are what part 3 adds; see the list below.
+
+### Learned from running the watch app, for whoever designs part 3
+
+- A page has about 160 points of usable height on the 49 mm watch and about
+  125 on the 40 mm. A large number, one line under it and one button fill it.
+  The concept screens in #6244 show three or four buttons or a list on one
+  page; they are marked as illustrations by their author and will not fit as
+  drawn.
+- With Water Lock on, the touch screen does nothing. Unless the diver unlocks
+  it, every action in part 3 has to work from the Digital Crown and the
+  buttons, as far as the in-water check finds they reach the app.
+- The system's standard button and its timer text both cost more room than
+  they appear to; the app's own button style and clock are there to be used.
+
+### Open questions for the design passes
+
+- What "the plan attached to a dive" is in the data today: a planned dive, a
+  planner plan, or the overhead plan of #6159, and what links it to a draft.
+- Where a hand-entered pressure is stored so that it stays apart from a
+  transmitter's series and still reaches the profile, consumption figures,
+  sync, exports and consolidation.
+- How a checklist template relates to the pre-dive checklist templates the
+  app already has.
+- Which prepared dives are sent to the watch: how many, and how far ahead.
+- Whether a reminder is a haptic, a screen change, or both, and what is on by
+  default.
+- What each step means for the Wear OS app (part 5).
+
 ## Non-goals
 
 - Reconstructing a path, storing recordings on the phone, or sending them to
-  it (part 3).
-- Wear OS and Health Connect (part 4).
-- Complications, Smart Stack, tiles, Live Activities (part 5, #5255).
+  it (part 4).
+- Wear OS and Health Connect (part 5).
+- Complications, Smart Stack, tiles, Live Activities (part 6, #5255).
+- Event markers, a dive chosen at entry, checklists, or cylinder pressures
+  entered on the watch (part 3, #6244).
 - Detecting the water or the surfacing automatically.
-- Depth, temperature, decompression, gas or ascent rate on the watch.
+- Depth, temperature, decompression, gas or ascent rate on the watch. Part 3
+  lets a diver write down a pressure read off a gauge; the watch still
+  measures and works out nothing about gas.
 - Saving anything to Apple Health from the watch.
-- Notes, buddies, site choice or any dive editing on the watch.
+- Notes, buddies, site choice or any dive editing on the watch. Part 3
+  changes one of these: a prepared dive can be chosen at entry.
 - Declination, or true bearings, on the phone.
 - Navigating to typed coordinates, or a map on the watch.
 - Named bearings per site beyond the one bearing to shore.
@@ -468,7 +602,7 @@ Within the chosen approach, three smaller choices:
 - **Recordings: on the watch, or in a new phone table now.** A table now
   would add the largest piece of sync work to a part that never reads it.
   Keeping recordings on the watch risks losing them if the watch app is
-  removed before part 3, which was judged acceptable.
+  removed before part 4, which was judged acceptable.
 
 ## Left to the builder
 
