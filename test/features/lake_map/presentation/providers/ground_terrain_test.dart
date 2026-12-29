@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/services/media_store/network_status_service.dart';
+import 'package:submersion/features/bathymetry/application/bathymetry_reset_providers.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
@@ -274,6 +275,18 @@ void main() {
       expect(after.credit.value.map((s) => s.id), ['gmrt']);
     });
 
+    test('after the map data is cleared it resolves to another revision '
+        'of the terrain, so a mounted scene starts a view anew', () async {
+      final c = container(sea());
+      final sub = c.listen(groundTerrainProvider(ground), (_, _) {});
+      addTearDown(sub.close);
+      final before = sub.read().value!;
+      c.read(bathymetryCacheGenerationProvider.notifier).state++;
+      final after = sub.read().value!;
+      expect(after.world.id, before.world.id);
+      expect(after.world.revision, isNot(before.world.revision));
+    });
+
     test('without loaders is an error', () async {
       final c = container([
         seaSquareLoaderProvider.overrideWithValue(null),
@@ -402,9 +415,65 @@ void main() {
         archive: water.asset.sha256,
         blank: false,
       ));
+      // A device without Flutter GPU (a test run is one) is remembered for
+      // every view of the session.
       expect(container.read(lakeRendererUnsupportedProvider), isFalse);
       reportGroundStatus(ref, ground, sea, LakeViewStatus.unsupported);
       expect(container.read(lakeRendererUnsupportedProvider), isTrue);
+    });
+
+    testWidgets('on a device that can draw, a view that could not start is '
+        'that ground\'s miss, not the end of the lake renderer for the '
+        'session', (tester) async {
+      late WidgetRef ref;
+      const ground = SeaGround(place);
+      final water = lakeWater();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...lake(),
+            lakeRendererAvailableProvider.overrideWithValue(true),
+            seaSquareLoaderProvider.overrideWithValue((_) async => dry),
+            seaPatchLoaderProvider.overrideWithValue((_, _) async => dry),
+          ],
+          child: Consumer(
+            builder: (context, r, _) {
+              ref = r;
+              r.watch(seaTerrainMissNotifierProvider(ground.id));
+              r.watch(lakeTerrainMissNotifierProvider(water.id));
+              r.watch(lakeRendererUnsupportedProvider);
+              r.watch(groundTerrainProvider(ground));
+              r.watch(groundTerrainProvider(LakeGround(water)));
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(Consumer)),
+      );
+      await tester.pump();
+      final sea = container.read(groundTerrainProvider(ground)).value!;
+      final drawn = container
+          .read(groundTerrainProvider(LakeGround(water)))
+          .value!;
+
+      // Any other failed start may work the next time: the flag would hide
+      // every lake and every sea site until the app is started again.
+      reportGroundStatus(ref, ground, sea, LakeViewStatus.unsupported);
+      expect(container.read(lakeRendererUnsupportedProvider), isFalse);
+      expect(container.read(seaTerrainMissNotifierProvider(ground.id)), false);
+      reportGroundStatus(
+        ref,
+        LakeGround(water),
+        drawn,
+        LakeViewStatus.unsupported,
+      );
+      expect(container.read(lakeRendererUnsupportedProvider), isFalse);
+      expect(container.read(lakeTerrainMissNotifierProvider(water.id)), (
+        archive: water.asset.sha256,
+        blank: false,
+      ));
     });
   });
 }

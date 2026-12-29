@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:fake_async/fake_async.dart';
@@ -30,7 +31,7 @@ void main() {
       BathymetryRepository.quantize(place),
     );
     expect(terrain.id, startsWith('sea:'));
-    expect(terrain.revision, BathymetryRepository.keyFor(centre));
+    expect(terrain.revision, '${BathymetryRepository.keyFor(centre)}#0');
     expect(terrain.waterLevelM, 0);
     expect(terrain.rootZoom, 13);
     // Five levels below the roots: as fine as a pack lake's finest virtual
@@ -463,6 +464,50 @@ void main() {
     generation++;
     expect((await load(cell)).grid, same(fresh));
     expect(asks, 2);
+  });
+
+  test('a terrain built after the map data was cleared is another '
+      'revision of its place', () {
+    TerrainWorld built(int generation) => seaTerrainOf(
+      place,
+      load: noWater,
+      loadPatch: noPatch,
+      generation: generation,
+    );
+    expect(built(1).id, built(0).id);
+    expect(built(1).revision, isNot(built(0).revision));
+    expect(built(1).revision, built(1).revision);
+  });
+
+  test('a fallback read before the map data was cleared is not kept after '
+      'it', () async {
+    final stale = grid(south: 10, west: 20, depth: (_, _) => 3);
+    final fresh = grid(south: 10, west: 20, depth: (_, _) => 7);
+    var generation = 0;
+    var asks = 0;
+    final first = Completer<BathymetryGrid?>();
+    final load = seaSquareLoader(
+      getGrid: (_) {
+        asks++;
+        return asks == 1 ? first.future : Future.value(fresh);
+      },
+      hasCachedAnswer: (_) async => false,
+      generation: () => generation,
+    );
+    const cell = (lat: 10.0, lon: 20.0);
+    const other = (lat: 10.06, lon: 20.0);
+    // Asked before the clear, answered after it.
+    final early = load(cell);
+    await pumpEventQueue();
+    generation++;
+    // Another request sees the clear and lets go of what was remembered.
+    await load(other);
+    first.complete(stale);
+    // The early one reads again, from the cleared cache.
+    expect((await early).grid, same(fresh));
+    // And nothing from before the clear was put back.
+    expect((await load(cell)).grid, same(fresh));
+    expect(asks, 3, reason: 'the early square once more, then remembered');
   });
 
   test('the loader remembers neither a failure nor a cached answer', () async {
