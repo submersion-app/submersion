@@ -75546,6 +75546,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'לא ניתן לטעון את האגם. בדקו את החיבור ונסו שוב.';
 
   @override
+  String get lakeMap_error_loadTerrain =>
+      'לא ניתן לטעון את פני השטח. בדקו את החיבור ונסו שוב.';
+
+  @override
   String get lakeMap_error_noPack => 'אין נתוני אגם זמינים.';
 
   @override

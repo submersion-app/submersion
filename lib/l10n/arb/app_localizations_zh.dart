@@ -72247,6 +72247,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lakeMap_error_load => '无法加载湖泊。请检查网络连接后重试。';
 
   @override
+  String get lakeMap_error_loadTerrain => '无法加载地形。请检查网络连接后重试。';
+
+  @override
   String get lakeMap_error_noPack => '没有可用的湖泊数据。';
 
   @override

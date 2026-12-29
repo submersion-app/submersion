@@ -75965,6 +75965,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The lake could not be loaded. Check the connection and try again.';
 
   @override
+  String get lakeMap_error_loadTerrain =>
+      'The terrain could not be loaded. Check the connection and try again.';
+
+  @override
   String get lakeMap_error_noPack => 'No lake data is available.';
 
   @override

@@ -315,4 +315,62 @@ void main() {
       expect(sel.render, unorderedEquals(kids.skip(1)));
     });
   });
+
+  test('roots that come and go change what is wanted', () {
+    final s = selector();
+    final first = s.roots.first;
+    final east = TileId(first.z, first.x + 1, first.y);
+    s.roots = [first, east];
+    var sel = pick(s, const Vec3(0, 3000, 0), {});
+    expect(sel.load, containsAll([first, east]));
+    s.roots = [east];
+    sel = pick(s, const Vec3(0, 3000, 0), {
+      first: TileState.loaded,
+      east: TileState.loaded,
+    });
+    expect(sel.load, isNot(contains(first)));
+    expect(sel.render, isNot(contains(first)));
+    expect(sel.render, contains(east));
+  });
+
+  test('roots must exist and share one zoom', () {
+    final s = selector();
+    expect(() => s.roots = const [], throwsArgumentError);
+    expect(
+      () => s.roots = const [TileId(10, 1, 1), TileId(11, 2, 2)],
+      throwsArgumentError,
+    );
+    expect(
+      () => TerrainLodSelector(
+        frame: LocalFrame(8.3, 47.0),
+        roots: const [],
+        maxZoom: 17,
+      ),
+      throwsArgumentError,
+    );
+  });
+
+  test('a tile that would show no more when split is not split', () {
+    final s = selector();
+    final root = s.roots.first;
+    const eye = Vec3(0, 200, 0);
+    final open = s.select(
+      eye: eye,
+      viewportHeight: 1000,
+      fovY: 1.0,
+      stateOf: (_) => TileState.loaded,
+    );
+    expect(open.load.any((t) => t.z > root.z + 1), isTrue);
+    final held = s.select(
+      eye: eye,
+      viewportHeight: 1000,
+      fovY: 1.0,
+      stateOf: (_) => TileState.loaded,
+      refines: (id) => id.z < root.z + 1,
+    );
+    expect(held.load.every((t) => t.z <= root.z + 1), isTrue);
+    expect(held.load.any((t) => t.z == root.z + 1), isTrue);
+    expect(held.render, isNotEmpty);
+    expect(held.render.every((t) => t.z == root.z + 1), isTrue);
+  });
 }

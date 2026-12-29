@@ -287,7 +287,7 @@ void main() {
         await settle(tester);
         expect(finder, findsOneWidget);
         final now = tester.widget<LakeTerrainView>(finder);
-        expect(now.water.asset.sha256, 'c' * 64);
+        expect(now.terrain.revision, startsWith('c' * 12));
         // The new archive's own report does count, the same status included.
         now.onStatus!(status);
         await settle(tester);

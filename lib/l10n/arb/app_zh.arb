@@ -21972,6 +21972,7 @@
   "lakeMap_legend_deeper": "{depth}+",
   "lakeMap_attribution": "水深数据：{sources}",
   "lakeMap_error_load": "无法加载湖泊。请检查网络连接后重试。",
+  "lakeMap_error_loadTerrain": "无法加载地形。请检查网络连接后重试。",
   "lakeMap_error_noPack": "没有可用的湖泊数据。",
   "lakeMap_pack_loading": "正在加载湖泊数据…",
   "lakeMap_pack_loadFailed": "无法加载湖泊数据。请检查网络连接后重试。",

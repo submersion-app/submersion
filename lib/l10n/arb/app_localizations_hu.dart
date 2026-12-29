@@ -76621,6 +76621,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'A tó nem tölthető be. Ellenőrizd a kapcsolatot, és próbáld újra.';
 
   @override
+  String get lakeMap_error_loadTerrain =>
+      'A terep nem tölthető be. Ellenőrizd a kapcsolatot, és próbáld újra.';
+
+  @override
   String get lakeMap_error_noPack => 'Nincs elérhető tóadat.';
 
   @override

@@ -44380,6 +44380,8 @@
   "@lakeMap_attribution": {"description": "Lake map: credit line naming the depth data's licence holders, a comma-separated list", "placeholders": {"sources": {"type": "String"}}},
   "lakeMap_error_load": "The lake could not be loaded. Check the connection and try again.",
   "@lakeMap_error_load": {"description": "Lake map: the lake or the lake list could not be loaded"},
+  "lakeMap_error_loadTerrain": "The terrain could not be loaded. Check the connection and try again.",
+  "@lakeMap_error_loadTerrain": {"description": "Site 3D view on depth data outside the lake pack (a place at sea): the terrain, or what is drawn on it, could not be loaded"},
   "lakeMap_error_noPack": "No lake data is available.",
   "@lakeMap_error_noPack": {"description": "Lake map: no lake data is published or the lake is not in it"},
   "lakeMap_pack_loading": "Loading lake data…",

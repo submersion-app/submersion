@@ -254,15 +254,20 @@ LakeChartCameraController lakeChartCamera(
   LakeBbox b, {
   required double aspect,
   LakeOverlayPoint? focus,
+  double? ceiling,
 }) {
   final (westX, southZ) = frame.toLocal(b.west, b.south);
   final (eastX, northZ) = frame.toLocal(b.east, b.north);
   final wide = (eastX - westX).abs(), high = (northZ - southZ).abs();
   // The height that shows the whole lake with a little room around it.
-  final whole =
-      math.max(high, wide / math.max(aspect, 0.1)) *
-      1.1 /
-      LakeChartCameraController._heightFactor;
+  // No higher than a [ceiling] of the terrain's own, whose box is not a
+  // whole to show.
+  final whole = math.min(
+    math.max(high, wide / math.max(aspect, 0.1)) *
+        1.1 /
+        LakeChartCameraController._heightFactor,
+    ceiling == null ? double.infinity : ceiling / 1.5,
+  );
   final vm.Vector3 start;
   if (focus == null) {
     start = vm.Vector3((westX + eastX) / 2, whole, (southZ + northZ) / 2);
