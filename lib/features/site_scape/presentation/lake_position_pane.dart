@@ -8,10 +8,11 @@ import 'package:submersion/features/dive_3d/domain/spatial/seascape_playback_con
 import 'package:submersion/features/dive_3d/presentation/scene_player.dart';
 import 'package:submersion/features/dive_3d/presentation/widgets/terrain_appearance_sheet.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
-import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_scene_subject.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
+import 'package:submersion/features/lake_map/presentation/providers/scene_ground.dart';
+import 'package:submersion/features/lake_map/presentation/providers/sea_terrain_providers.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/site_scape/presentation/site_lake_pane_body.dart';
@@ -57,14 +58,22 @@ class LakePositionPage extends ConsumerWidget {
     final lakeAsync = ref.watch(positionLakeProvider(position));
     if (!lakeAsync.hasSettled) return loading;
     final lake = lakeAsync.value;
-    if (lake == null || ref.watch(lakeTerrainUnavailableProvider(lake.id))) {
-      return fallback;
+    // Its pack lake, unless that lake's terrain could not be loaded; else,
+    // where this build offers it, the sea terrain of the position.
+    SceneGround? ground;
+    if (lake != null && !ref.watch(lakeTerrainUnavailableProvider(lake.id))) {
+      ground = LakeGround(lake);
+    } else if (ref.watch(seaTerrainOfferedProvider)) {
+      final seaAsync = ref.watch(seaGroundAtProvider(position));
+      if (!seaAsync.hasSettled) return loading;
+      ground = seaAsync.value;
     }
+    if (ground == null) return fallback;
     return Scaffold(
       appBar: AppBar(title: Text(title)),
       body: LakePositionPane(
         position: position,
-        water: lake,
+        ground: ground,
         playbackContext: playbackContext,
       ),
     );
@@ -78,12 +87,12 @@ class LakePositionPane extends ConsumerStatefulWidget {
   const LakePositionPane({
     super.key,
     required this.position,
-    required this.water,
+    required this.ground,
     required this.playbackContext,
   });
 
   final GeoPoint position;
-  final LakeWater water;
+  final SceneGround ground;
   final SeascapePlaybackContext playbackContext;
 
   @override
@@ -131,7 +140,7 @@ class _LakePositionPaneState extends ConsumerState<LakePositionPane>
               ),
             },
           ),
-          water: widget.water,
+          ground: widget.ground,
           visible: ref.watch(
             settingsProvider.select(
               (s) => s.seascapeAppearance.visibleOverlays,

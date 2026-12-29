@@ -10,15 +10,15 @@ import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/lake_map/data/available_memory.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
-import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/terrain/first_view.dart';
 import 'package:submersion/features/lake_map/domain/terrain/lake_terrain_look.dart';
 import 'package:submersion/features/lake_map/domain/terrain/terrain_lod_selector.dart';
+import 'package:submersion/features/lake_map/domain/terrain/terrain_tile_source.dart';
+import 'package:submersion/features/lake_map/domain/terrain/terrain_world.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_budget.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_geometry.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_mesh_pool.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
-import 'package:submersion/features/lake_map/presentation/render/archive_tile_decoder.dart';
 import 'package:submersion/features/lake_map/presentation/render/frame_demand.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_camera_controller.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_chart_camera.dart';
@@ -62,12 +62,19 @@ class LakeFlyRequests extends ChangeNotifier {
 /// to [ready] if terrain turns up.
 enum LakeViewStatus { starting, ready, empty, failed, unsupported }
 
-/// Free flight over one lake of the lake pack (issue #5327).
+/// Free flight over one terrain: a lake of the lake pack (issue #5327), or
+/// whatever else a [TerrainWorld] describes.
 ///
-/// Streams the lake's terrain into a flutter_scene [Scene], drives the
-/// camera from touch, mouse and keyboard, draws [paths] as lines in the
-/// scene and [markers] as widgets over it, built by [markerBuilder] at their
-/// screen position.
+/// Streams the terrain into a flutter_scene [Scene], drives the camera from
+/// touch, mouse and keyboard, draws [paths] as lines in the scene and
+/// [markers] as widgets over it, built by [markerBuilder] at their screen
+/// position.
+///
+/// [terrain] gives the box that places and bounds the camera, the zoom
+/// range and the tiles the streamer reads, and the water surface. The view
+/// does not compare one with the next, so a later one under the same key
+/// must describe the same terrain: another terrain needs a new view (give
+/// it a key that includes [TerrainWorld.revision]).
 ///
 /// [exaggeration] is built into every tile mesh: a change needs a new view
 /// (give it a key that includes the value). [look] (the surface mode too),
@@ -84,9 +91,7 @@ class LakeTerrainView extends StatefulWidget {
 
   const LakeTerrainView({
     super.key,
-    required this.water,
-    required this.readTile,
-    required this.rejectTile,
+    required this.terrain,
     required this.pool,
     required this.controls,
     this.markers = const [],
@@ -110,12 +115,7 @@ class LakeTerrainView extends StatefulWidget {
     this.chartScale,
   });
 
-  final LakeWater water;
-  final TileBytesReader readTile;
-
-  /// Drops a tile's cached bytes that did not decode, so a retry fetches
-  /// them again.
-  final TileBytesRejected rejectTile;
+  final TerrainWorld terrain;
 
   /// Worker isolates for the mesh builds, shared by every lake view.
   final Future<TileMeshPool?> pool;
@@ -216,6 +216,21 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
   /// Where the camera stood in the last frame.
   (vm.Vector3, vm.Vector3)? _lastPose;
 
+  /// The tiles a start has opened and not yet left to the streamer in
+  /// [_terrain]: closed with the view if that start did not finish, or a
+  /// terrain that loads on its own would go on doing so.
+  TerrainTileSource? _openedTiles;
+
+  /// Whether the diver has steered the camera yet. Before that it moves
+  /// too (the start pose is fitted, terrain loading under it lifts it), and
+  /// none of that is a reason for the terrain to load more.
+  bool _steered = false;
+
+  void _onInput() {
+    _steered = true;
+    _wake();
+  }
+
   /// Wakes a resting view when tiles it could not fetch are due again.
   Timer? _retry;
 
@@ -242,7 +257,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
   @override
   void initState() {
     super.initState();
-    final b = widget.water.bbox;
+    final b = widget.terrain.bounds;
     _frame = LocalFrame((b.west + b.east) / 2, (b.south + b.north) / 2);
     _budget = HostPlatform.isMobile
         ? TileBudget(
@@ -336,7 +351,10 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
     _retry = Timer(wait < _shortestRest ? _shortestRest : wait, _wake);
   }
 
-  void _goHome() => _camera?.flyHome();
+  void _goHome() {
+    _steered = true;
+    _camera?.flyHome();
+  }
 
   void _turnNorth() => _camera?.turnNorth();
 
@@ -387,6 +405,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
   void _fly() {
     final target = widget.flyRequests?.target;
     if (target == null) return;
+    _steered = true;
     final (x, z) = _frame.toLocal(target.longitude, target.latitude);
     _camera?.flyTo(vm.Vector3(x, -target.depthMeters * widget.exaggeration, z));
   }
@@ -417,19 +436,21 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
     _startAspect = _aspect();
     final camera = lakeStartCamera(
       _frame,
-      widget.water.bbox,
+      widget.terrain.bounds,
       aspect: _startAspect,
       focus: widget.focus,
       exaggeration: widget.exaggeration,
+      ceiling: widget.terrain.ceilingM,
     );
-    _flight = camera..onInput = _wake;
+    _flight = camera..onInput = _onInput;
     final chart = lakeChartCamera(
       _frame,
-      widget.water.bbox,
+      widget.terrain.bounds,
       aspect: _startAspect,
       focus: widget.focus,
+      ceiling: widget.terrain.ceilingM,
     );
-    _chart = chart..onInput = _wake;
+    _chart = chart..onInput = _onInput;
     _chartFrom = null;
     _applyControls();
     // Driven by _onTick, not by the scene, which would move it only after
@@ -445,20 +466,22 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
       ..addComponent(camera)
       ..addComponent(chart);
     scene.add(node);
-    final water = widget.water;
-    final b = water.bbox;
+    final world = widget.terrain;
+    final tiles = _openedTiles = world.openTiles();
     final selector = TerrainLodSelector(
       frame: _frame,
-      roots: tilesCovering(b.west, b.south, b.east, b.north, water.minZoom),
-      maxZoom: water.maxZoom,
+      roots: tiles.roots,
+      maxZoom: world.maxZoom,
+      fineLevels: world.fineLevels,
       maxLive: _budget.value,
     );
     final terrain = TerrainStreamer(
       scene: scene,
       selector: selector,
-      readTile: widget.readTile,
-      rejectTile: widget.rejectTile,
-      waterLevel: water.waterLevelM,
+      tiles: tiles,
+      // Terrain that arrives while the view rests has it draw again.
+      onChanged: _wake,
+      waterLevel: world.waterLevelM,
       exaggeration: widget.exaggeration,
       look: widget.look,
       imagery: widget.imagery,
@@ -505,6 +528,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
       _paths = paths;
       _cameraComponent = cameraComponent;
     });
+    _openedTiles = null;
     _applyView();
   }
 
@@ -527,9 +551,10 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
     refitLakeStart(
       camera,
       _frame,
-      widget.water.bbox,
+      widget.terrain.bounds,
       aspect: _startAspect,
       atFocus: widget.focus != null,
+      ceiling: widget.terrain.ceilingM,
     );
   }
 
@@ -592,6 +617,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
     _spots?.dispose();
     _measure?.dispose();
     _paths?.dispose();
+    _openedTiles?.close();
     _terrain?.dispose();
     // The scene view below is gone by now, so nothing renders it any more.
     _scene?.dispose();
@@ -617,9 +643,10 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
     t.applyReady();
     // The update may have changed which tiles are drawn.
     camera.constrain();
-    final tilesLoading = widget.tilesLoading;
-    if (tilesLoading != null && tilesLoading.value != t.busy) {
-      tilesLoading.value = t.busy;
+    final tilesLoading = widget.tilesLoading,
+        loading = t.busy || t.sourceLoading;
+    if (tilesLoading != null && tilesLoading.value != loading) {
+      tilesLoading.value = loading;
     }
     final cameraComponent = _cameraComponent;
     if (cameraComponent != null) {
@@ -646,6 +673,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
     final pose = (camera.position, camera.forward);
     final moved = pose != _lastPose || camera.flying;
     _lastPose = pose;
+    if (moved && _steered) t.cameraAt(camera.position, camera.forward);
     final budgetChanged = _budget.frame(
       dt * 1000,
       rssBytes: ProcessInfo.currentRss,

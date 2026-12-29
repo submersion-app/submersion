@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_geometry.dart';
 
 void main() {
@@ -60,5 +61,40 @@ void main() {
     final (x, z) = frame.toLocal(8.31, 47.01);
     expect(x, closeTo(760, 15)); // 0.01 degrees east at 47 N
     expect(z, closeTo(1112, 15)); // 0.01 degrees north
+  });
+
+  test('a local point turns back into the longitude and latitude it came '
+      'from', () {
+    final frame = LocalFrame(8.3, 47.0);
+    final (x, z) = frame.toLocal(8.41, 47.06);
+    final (lon, lat) = frame.toGeo(x, z);
+    expect(lon, closeTo(8.41, 1e-9));
+    expect(lat, closeTo(47.06, 1e-9));
+    expect(mercXToLon(lonToMercX(-71.25)), closeTo(-71.25, 1e-9));
+    expect(mercYToLat(latToMercY(-33.5)), closeTo(-33.5, 1e-9));
+  });
+
+  test('a tile meets a box that overlaps or touches it and no other', () {
+    const id = TileId(13, 4284, 2868);
+    final w = mercXToLon(-kOrigin + id.x * tileMercSize(13));
+    final e = mercXToLon(-kOrigin + (id.x + 1) * tileMercSize(13));
+    final n = mercYToLat(kOrigin - id.y * tileMercSize(13));
+    final s = mercYToLat(kOrigin - (id.y + 1) * tileMercSize(13));
+    LakeBbox box(double west, double south, double east, double north) =>
+        LakeBbox(west: west, south: south, east: east, north: north);
+    expect(
+      tileMeets(id, box(w + 0.001, s + 0.001, e - 0.001, n - 0.001)),
+      isTrue,
+    );
+    expect(tileMeets(id, box(w - 1, s - 1, e + 1, n + 1)), isTrue);
+    expect(
+      tileMeets(id, box(e, s, e + 0.01, n)),
+      isTrue,
+      reason: 'shares an edge',
+    );
+    expect(tileMeets(id, box(e + 0.001, s, e + 0.01, n)), isFalse);
+    expect(tileMeets(id, box(w - 0.01, s, w - 0.001, n)), isFalse);
+    expect(tileMeets(id, box(w, n + 0.001, e, n + 0.01)), isFalse);
+    expect(tileMeets(id, box(w, s - 0.01, e, s - 0.001)), isFalse);
   });
 }
