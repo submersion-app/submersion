@@ -108,7 +108,9 @@ class EquipmentWrites extends WritableEntry {
       'replace a fitted part (the new one copies it, the old one retires); '
       'custom_reminder_enabled true uses custom_reminder_days (some of 7, '
       '14 and 30; all three when none are named), null the app\'s default '
-      'reminders; is_active follows status; last_service_date and '
+      'reminders; is_active follows status, except on '
+      'rental gear, where it is the diver\'s Keep with my gear switch, not '
+      'writable here, and retired is refused; last_service_date and '
       'service_interval_days are legacy and not writable; attributes are '
       'the whole list, built-in keys of the item\'s type plus custom ones '
       '(is_custom true), the app\'s own system keys left out; a built-in '
@@ -152,6 +154,11 @@ class EquipmentWrites extends WritableEntry {
     final links =
         await _tagBlock(check) ?? _shareBlock(check) ?? reminderProblem(check);
     if (links != null) return links;
+    final status = statusProblem(
+      stored: check.document?['status'] as String?,
+      next: check.values['status'] as String?,
+    );
+    if (status != null) return status;
     final type = EquipmentType.values.byName(
       check.values['type'] as String? ?? check.document!['type']! as String,
     );
@@ -167,14 +174,20 @@ class EquipmentWrites extends WritableEntry {
         : null;
     if (parentId == null) return null;
     final parent = await _parentAsSoFar(parentId, check.soFar);
-    final status =
+    final nextStatus =
         check.values['status'] as String? ??
         check.document?['status'] as String?;
     return parentProblem(
       type,
       parent,
       check.id,
-      wanted: status == EquipmentStatus.wanted.name,
+      // A rental is fitted to gear only while it is kept with the diver's
+      // own (#3326), as one that becomes a rental starts out.
+      outsideKit:
+          nextStatus == EquipmentStatus.wanted.name ||
+          nextStatus == EquipmentStatus.rental.name &&
+              check.document?['status'] == nextStatus &&
+              check.document?['is_active'] == false,
     );
   }
 
@@ -200,9 +213,17 @@ class EquipmentWrites extends WritableEntry {
   Future<EquipmentItem?> _parentAsSoFar(String id, SetSoFar soFar) async {
     final stored = await _r.equipment.getEquipmentById(id);
     if (stored == null) return null;
-    final type = soFar.values[('equipment', id)]?['type'];
+    final written = soFar.values[('equipment', id)];
+    final type = written?['type'];
+    final status = written?['status'];
     return stored.copyWith(
-      isActive: inKitSoFar(soFar, id, stored: stored.isActive),
+      status: status is String ? EquipmentStatus.values.byName(status) : null,
+      isActive: inKitSoFar(
+        soFar,
+        id,
+        stored: stored.isActive,
+        storedStatus: stored.status.name,
+      ),
       type: type is String ? EquipmentType.values.byName(type) : null,
     );
   }

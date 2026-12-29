@@ -66,6 +66,9 @@ class _FakeAlbum {
   final String password;
   int logins = 0;
   final List<int> listedOffsets = [];
+
+  /// How many items the album says it holds; null leaves it out.
+  late int? itemCount = items.length;
   String? current;
   http.Response? Function(int offset)? onList;
 
@@ -86,7 +89,7 @@ class _FakeAlbum {
             {
               'id': 185,
               'name': name,
-              'item_count': items.length,
+              'item_count': ?itemCount,
               'additional': {
                 'sharing_info': {'privacy_type': privacyType},
               },
@@ -311,6 +314,29 @@ void main() {
             .single;
     expect(after.entryKey, before.entryKey);
     expect(after.url, isNot(before.url));
+  });
+
+  group('an album without photos', () {
+    Future<bool> confirmed(_FakeAlbum album) async {
+      final outcome = await _source(album).fetch(_link);
+      return (outcome as ManifestFetchSuccess).parsed.confirmedEmpty;
+    }
+
+    test('is confirmed when its own count says so too', () async {
+      expect(await confirmed(_FakeAlbum(const [])), isTrue);
+    });
+
+    test('is not when its count differs or is left out', () async {
+      expect(await confirmed(_FakeAlbum(const [])..itemCount = 3), isFalse);
+      expect(await confirmed(_FakeAlbum(const [])..itemCount = null), isFalse);
+    });
+
+    test('is not one whose items are only of a kind not read', () async {
+      final album = _FakeAlbum([
+        {..._photo(1), 'type': 'video'},
+      ], privacyType: 'public-view')..itemCount = 0;
+      expect(await confirmed(album), isFalse);
+    });
   });
 
   test('pages through the album', () async {

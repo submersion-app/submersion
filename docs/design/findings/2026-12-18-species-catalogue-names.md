@@ -389,3 +389,12 @@ Changed: 5 Spanish, 12 Italian and 4 Portuguese names. The per-row results are i
 
 Three names that were not in the app language's script were corrected without this check: two Chinese names in Traditional characters, converted character by character to Simplified, and an Arabic name that was a romanisation, replaced by the Arabic name iNaturalist and the curated GBIF checklists agree on.
 
+## Hebrew and Hungarian follow-up
+
+Same rule as for the other languages. Wikipedia titles were looked up through the API and the English article's language links, without Wikidata.
+
+- Hebrew: the second source is mostly the animal name lists of the Academy of the Hebrew Language, the body that sets Hebrew names, with WoRMS and Observation.org besides. Hebrew Wikipedia often cites the Academy itself, so the two sources are not fully independent; the Academy's name is the standard one either way. 45 names changed; several of them only change the word form (for example the adjective or the definite article). Six were left out (`excluded`): five where WoRMS or the Academy itself gives a different name, and the short form for the orca, which could read as a generic word.
+- Hungarian: few curated sources exist. The second sources are the Hungarian text of EU regulations, Observation.org, the Tropicarium Budapest public aquarium and an ornamental fish reference. Four names changed; two were left out because the second sources disagree with each other.
+
+The per-row results are in `species-catalogue-names/he-review.csv` and `hu-review.csv`, with the same columns as the other `-review.csv` files plus `allSecondSources`. The `secondSource`, `secondName` and `secondUrl` columns hold one second source; `allSecondSources` lists every second source the row was checked against, each as `source: name <url>`, so every source named in `evidence` can be followed.
+

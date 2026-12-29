@@ -15,6 +15,7 @@ import 'package:submersion/features/certifications/presentation/pages/certificat
 import 'package:submersion/features/certifications/presentation/providers/certification_providers.dart';
 import 'package:submersion/features/certifications/presentation/widgets/certification_card_photos_layout.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
+import 'package:submersion/features/courses/domain/entities/course_instructor.dart';
 import 'package:submersion/features/courses/presentation/providers/course_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -230,6 +231,33 @@ void main() {
 
           expect(find.text('PADI - Upcoming'), findsOneWidget);
         });
+      });
+
+      testWidgets('a linked course with no dates reads Not Dated Yet (#5677)', (
+        tester,
+      ) async {
+        final overrides = await getBaseOverrides();
+        await pumpDetail(tester, [
+          ...overrides,
+          certificationByIdProvider(
+            certificationWithIdOnly.id,
+          ).overrideWith((ref) async => certificationWithIdOnly),
+          courseForCertificationProvider(
+            certificationWithIdOnly.id,
+          ).overrideWith(
+            (ref) async => Course(
+              id: 'k1',
+              diverId: 'd1',
+              name: 'Rescue',
+              agency: 'padi',
+              createdAt: DateTime(2026),
+              updatedAt: DateTime(2026),
+            ),
+          ),
+          buddyByIdProvider(buddy.id).overrideWith((ref) async => buddy),
+        ]);
+
+        expect(find.text('PADI - Not Dated Yet'), findsOneWidget);
       });
 
       testWidgets('a linked course under way reads In Progress', (
@@ -574,6 +602,16 @@ void main() {
       agency: CertificationAgency.padi.name,
       startDate: DateTime(2019, 6, 1),
       instructorName: 'Made Wirawan',
+      // As a repository read carries it (issue #5728).
+      instructors: [
+        CourseInstructor(
+          id: 'made',
+          courseId: 'course-1',
+          name: 'Made Wirawan',
+          createdAt: DateTime(2019),
+          updatedAt: DateTime(2019),
+        ),
+      ],
       createdAt: DateTime(2019),
       updatedAt: DateTime(2019),
     );

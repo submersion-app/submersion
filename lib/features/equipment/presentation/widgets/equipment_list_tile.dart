@@ -209,6 +209,7 @@ class EquipmentListTile extends ConsumerWidget {
                                   ),
                                 ),
                           end: ends.badge,
+                          endFraction: equipmentBadgeFraction(item),
                         ),
                       ],
                     ],

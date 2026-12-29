@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -15,6 +16,7 @@ import 'package:submersion/features/insights/presentation/providers/insights_pro
 import 'package:submersion/features/insights/presentation/widgets/twin_set_review_note.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
+import '../../../../helpers/global_test_defaults.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
 import '../recording_insights_repository.dart';
@@ -102,6 +104,15 @@ void main() {
 
   testWidgets('hidden with no candidates', (tester) async {
     await pumpNote(tester, _none);
+
+    expect(title, findsNothing);
+    expect(find.text('Mark as twin sets'), findsNothing);
+  });
+
+  testWidgets('hidden in a view-only browser (issue #4165)', (tester) async {
+    ViewOnlyMode.instance.debugActive = true;
+    addTearDown(applyGlobalTestDefaults);
+    await pumpNote(tester, _candidates());
 
     expect(title, findsNothing);
     expect(find.text('Mark as twin sets'), findsNothing);

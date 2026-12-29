@@ -157,17 +157,23 @@ whole library again, and removes what is no longer in it, when either is true:
 
 - The last complete update is more than 21 days old. Devices keep a deletion
   record for at least 30 days (`SyncLiveness.gcFloorMillis`).
-- A device has published a new full copy that starts after the last change this
-  browser read from it. The 30 days count from the deletion, not from when it
-  was published, so a phone that was offline for a month can publish a deletion
-  and clear it soon after. The new full copy is the sign that changes may have
-  been missed.
+- A device's full copy starts more than two past the last change this browser
+  read from it. The 30 days count from the deletion, not from when it was
+  published, so a phone that was offline for a month can publish a deletion and
+  clear it soon after. The gap is the sign that changes may have been missed. A
+  device that folds its log writes a change and then the full copy in one run,
+  so a copy two past the last change read has missed nothing.
 
-This uses the apply step of Replace and join, which already works in one
-transaction. Like Replace and join, it refuses a library that is incomplete,
-damaged or from a newer app version, because continuing would remove dives that
-still exist. The browser then keeps what it has, the bar says "Not fully up to
-date", and it tries again at the next update.
+Everything is downloaded first. Then one transaction empties the library and
+merges every device's full copy and changes into it, as a first update does.
+Replace and join has its own apply step, but that one ignores deletion records:
+a dive deleted on one device and still in another's older full copy would come
+back. The re-read refuses a library that is incomplete, damaged or from a newer
+app version, because continuing would remove dives that still exist. The browser
+then keeps what it has, the bar says "Not fully up to date", and it tries again
+at the next update. When only the 21 days asked for the re-read, it still reads
+the newest changes, so one device with damaged files does not stop the others'
+dives from arriving.
 
 It updates on opening, on returning to the tab, and on refresh, following the
 existing sync preferences.

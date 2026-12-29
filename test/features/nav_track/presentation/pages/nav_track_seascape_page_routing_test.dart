@@ -26,7 +26,7 @@ import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
 import '../../../lake_map/presentation/lake_map_fixtures.dart';
 import '../../../site_scape/presentation/site_terrain_pane_test_support.dart'
-    show readyState;
+    show noLake, readyState;
 
 NavTrack _track({required String id, String? siteId}) => NavTrack(
   id: id,
@@ -74,6 +74,7 @@ void main() {
               siteId: 'site-1',
               isolatePaths: true,
             )).overrideWith((ref) async => readyState()),
+            noLake,
             siteFeaturesProvider('site-1').overrideWith((ref) async => []),
             siteActivePathOverlayProvider((
               siteId: 'site-1',
@@ -142,6 +143,7 @@ void main() {
               siteId: 'site-1',
               isolatePaths: true,
             )).overrideWith((ref) async => const SiteSeascapeNoCoordinates()),
+            noLake,
           ],
           child: const NavTrackSeascapePage(trackId: 't1'),
         ),

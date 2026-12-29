@@ -229,6 +229,8 @@ with its inputs and fixtures.
   area index.
 - `scripts/datasets/site_catalogue/site_catalogue_intake.py`: takes a site
   catalogue release into the app.
+- `scripts/datasets/site_catalogue/site_catalogue_source_watch.py`: fingerprints
+  the OpenCaves catalogue page for review-worthy changes.
 - `scripts/datasets/equipment_catalogue/equipment_catalogue_intake.py`: takes
   an equipment catalogue release into the app.
 - `scripts/datasets/geography/generate_country_names.py`: generates the
@@ -272,7 +274,6 @@ Golden vectors for the decompression engines; see
 [deco_golden/README.md](deco_golden/README.md).
 
 - `scripts/deco_golden/generate_vectors.py`: Bühlmann golden vectors.
-- `scripts/deco_golden/vpmb_generate.py`: VPM-B golden vectors.
 
 ## demo_data/
 
@@ -302,6 +303,8 @@ Building, serving and testing the browser app.
 - `scripts/web/check_sqlite3_wasm_lock.py`: checks the `sqlite3.wasm` pin.
 - `scripts/web/compile_workers.sh`: compiles the browser workers with
   dart2js.
+- `scripts/web/create_read_only_key.sh`: gives a running MinIO container a
+  key that can only read, for the view-only browser tests.
 - `scripts/web/serve_bundle.py`: serves a built bundle the way a configured
   host would.
 - `scripts/web/stage_hosted_site.py`: stages a release bundle for

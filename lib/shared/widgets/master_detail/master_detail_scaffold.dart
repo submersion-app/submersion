@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/app/app_exit_guard.dart';
 import 'package:submersion/core/router/pushed_route.dart';
 import 'package:submersion/core/router/section_navigation.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/master_detail/detail_scroll_retainer.dart';
 import 'package:submersion/shared/widgets/master_detail/master_detail_form_scope.dart';
@@ -471,12 +472,15 @@ class _MasterDetailScaffoldState extends ConsumerState<MasterDetailScaffold> {
     // rendered and nothing is selected.
     final showsSummary = !isEditingDetail && selectedId == null;
 
+    // A view-only browser adds nothing (issue #4165).
+    final createFab = offersLogbookChanges ? widget.floatingActionButton : null;
+
     if (!isDesktop) {
       // Mobile: Just show the master pane with Scaffold
       return Scaffold(
         body: widget.masterBuilder(context, _onItemSelected, null),
-        floatingActionButton: widget.floatingActionButton != null
-            ? _wrapFabForCreate(widget.floatingActionButton!)
+        floatingActionButton: createFab != null
+            ? _wrapFabForCreate(createFab)
             : null,
       );
     }
@@ -508,9 +512,8 @@ class _MasterDetailScaffoldState extends ConsumerState<MasterDetailScaffold> {
                     // it never saves. It only switches the pane to create
                     // mode, which drops an open edit form's changes
                     // unprompted (issue #3174).
-                    floatingActionButton:
-                        widget.floatingActionButton != null && !isEditingDetail
-                        ? _wrapFabForCreate(widget.floatingActionButton!)
+                    floatingActionButton: createFab != null && !isEditingDetail
+                        ? _wrapFabForCreate(createFab)
                         : null,
                     // The list's own create buttons hide for the same span
                     // (issue #3192).

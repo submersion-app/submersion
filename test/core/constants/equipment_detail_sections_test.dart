@@ -15,6 +15,8 @@ void main() {
       expect(EquipmentDetailSectionId.values, const [
         EquipmentDetailSectionId.diveComputer,
         EquipmentDetailSectionId.details,
+        // A fill card's (issue #6093).
+        EquipmentDetailSectionId.fills,
         EquipmentDetailSectionId.manufacturer,
         EquipmentDetailSectionId.firmware,
         EquipmentDetailSectionId.transmitter,
@@ -48,6 +50,7 @@ void main() {
         const {
           EquipmentDetailSectionId.diveComputer: 'Dive Computer',
           EquipmentDetailSectionId.details: 'Details',
+          EquipmentDetailSectionId.fills: 'Fills',
           EquipmentDetailSectionId.manufacturer: 'From the manufacturer',
           EquipmentDetailSectionId.firmware: 'Firmware',
           EquipmentDetailSectionId.transmitter: 'Transmitter',

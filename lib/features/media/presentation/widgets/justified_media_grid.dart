@@ -336,21 +336,6 @@ class JustifiedMediaTable {
     }
     return true;
   }
-
-  /// Whether [other] holds the same cells in the same order, however it lays
-  /// them out, so a cell index means the same thing in both.
-  bool hasSameCellsAs(JustifiedMediaTable other) {
-    if (other._sections.length != _sections.length) return false;
-    for (var s = 0; s < _sections.length; s++) {
-      final mine = _sections[s];
-      final theirs = other._sections[s];
-      if (mine.ratios.length != theirs.ratios.length ||
-          mine.headerExtents.length != theirs.headerExtents.length) {
-        return false;
-      }
-    }
-    return true;
-  }
 }
 
 /// Lays a [GridView] out from a [JustifiedMediaTable].

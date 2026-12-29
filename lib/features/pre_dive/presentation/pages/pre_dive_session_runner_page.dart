@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/equipment/domain/entities/overdue_service_entry.dart';
 import 'package:submersion/features/pre_dive/domain/checklist_recheck_pause.dart';
 import 'package:submersion/features/pre_dive/domain/entities/pre_dive_session.dart';
@@ -122,8 +123,13 @@ class _PreDiveSessionRunnerPageState
     );
   }
 
+  /// Whether the page only shows [session]: it is finished, or this browser is
+  /// view only (issue #4165) and the diver carries it on elsewhere.
+  static bool _isReadOnly(PreDiveSession session) =>
+      session.isLocked || !offersLogbookChanges;
+
   void _syncScreenHold(PreDiveSession session) {
-    final wanted = session.strictOrder && !session.isLocked;
+    final wanted = session.strictOrder && !_isReadOnly(session);
     if (wanted == _holdsScreen) return;
     _holdsScreen = wanted;
     wanted ? _touchScreenHold() : _screenHold.release();
@@ -166,7 +172,7 @@ class _PreDiveSessionRunnerPageState
     if (_dialogOpen) return _Recheck.held;
     final drawn = _container.read(preDiveSessionProvider(sessionId)).value;
     if (drawn == null) return _Recheck.held;
-    if (drawn.isLocked || !drawn.strictOrder) return _Recheck.notDue;
+    if (_isReadOnly(drawn) || !drawn.strictOrder) return _Recheck.notDue;
     // Before the settings load the pause reads as the default, which would
     // ask a diver who chose Off. A failed load leaves the default standing.
     try {
@@ -667,7 +673,7 @@ class _PreDiveSessionRunnerPageState
                 ),
               ),
             ),
-          if (!session.isLocked)
+          if (!_isReadOnly(session))
             IconButton(
               icon: const Icon(Icons.close),
               tooltip: l10n.preDive_runner_abort,
@@ -756,7 +762,7 @@ class _PreDiveSessionRunnerPageState
           ),
         ],
       ),
-      bottomNavigationBar: session.isLocked
+      bottomNavigationBar: _isReadOnly(session)
           ? null
           : SafeArea(
               child: Padding(

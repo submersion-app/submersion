@@ -5,6 +5,7 @@ import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/platform/web/remember_credentials_provider.dart';
 import 'package:submersion/core/platform/web_database_status.dart';
 import 'package:submersion/core/services/accounts/account_group.dart';
+import 'package:submersion/core/view_only/view_only_providers.dart';
 import 'package:submersion/features/backup/presentation/widgets/backup_actions.dart';
 import 'package:submersion/features/demo_mode/domain/demo_manifest.dart';
 import 'package:submersion/features/demo_mode/presentation/providers/demo_mode_providers.dart';
@@ -14,6 +15,7 @@ import 'package:submersion/features/settings/presentation/providers/set_up_flow_
 import 'package:submersion/features/settings/presentation/widgets/accounts/account_chooser.dart';
 import 'package:submersion/features/settings/presentation/widgets/set_up_device/set_up_step_navigation.dart';
 import 'package:submersion/features/settings/presentation/widgets/set_up_device/set_up_step_scaffold.dart';
+import 'package:submersion/features/settings/presentation/widgets/set_up_device/web_access_choice.dart';
 import 'package:submersion/features/settings/presentation/widgets/sync/sync_account_switch.dart';
 import 'package:submersion/features/settings/presentation/widgets/sync/sync_using_row.dart';
 import 'package:submersion/features/settings/presentation/widgets/web/remember_switch_action.dart';
@@ -59,6 +61,9 @@ class SetUpAccountStep extends ConsumerWidget {
     final account = chosen ?? current;
     final host = navigation.host;
     final browser = ref.watch(deviceCapabilitiesProvider).isBrowser;
+    // A browser that only reads has nothing to start, restore or try: it
+    // goes on by connecting, or not at all (issue #4165).
+    final viewOnly = ref.watch(viewOnlyProvider);
     return SetUpStepScaffold(
       title: l10n.settings_setUpDevice_account_title,
       // In the wizard the first step has a step before it, and Not now
@@ -69,7 +74,7 @@ class SetUpAccountStep extends ConsumerWidget {
       onBack: navigation.onBack,
       // A browser's connect step offers to continue without a sync store
       // where native offers Not now (issue #4121).
-      secondary: host.inWizard
+      secondary: host.inWizard && !viewOnly
           ? TextButton(
               onPressed: navigation.onNoLibrary ?? navigation.onNotNow,
               child: Text(
@@ -87,6 +92,7 @@ class SetUpAccountStep extends ConsumerWidget {
               navigation.onNext();
             },
       children: [
+        if (browser && host == SetUpHost.firstRun) const WebAccessChoice(),
         AccountChooser(
           embedded: true,
           offerHints: true,
@@ -126,7 +132,8 @@ class SetUpAccountStep extends ConsumerWidget {
           ),
         // Native first run offers its own Restore a backup file; a browser's
         // opens here, so it offers it here (issue #4121).
-        if (ref.watch(deviceCapabilitiesProvider).backupRestore &&
+        if (!viewOnly &&
+            ref.watch(deviceCapabilitiesProvider).backupRestore &&
             (host != SetUpHost.firstRun || browser))
           Align(
             alignment: AlignmentDirectional.centerStart,
@@ -142,7 +149,7 @@ class SetUpAccountStep extends ConsumerWidget {
         // A browser's first run opens here rather than on the welcome
         // screen, so the sample logbook is offered here when the site ships
         // one (issue #4121).
-        if (browser && host == SetUpHost.firstRun)
+        if (browser && !viewOnly && host == SetUpHost.firstRun)
           _TryDemoLink(onTryDemo: onTryDemo),
       ],
     );

@@ -12,6 +12,10 @@ final reachedThrough = <String, String>{
   // own update of the same row (issue #5884).
   'lib/features/marine_life/data/repositories/species_repository.dart:setSightingSpecies':
       'updateSighting',
+  // A folder of covers (issue #5694) sets each one by the cover the diver
+  // saw; an agent sets one by itself.
+  'lib/features/marine_life/data/repositories/species_cover_repository.dart:replaceCover':
+      'setCover',
   // A move takes the media's species tags along (issue #5122).
   'lib/features/media/data/repositories/media_repository.dart:reassignMediaToDive':
       'moveMediaToDive',
@@ -134,6 +138,9 @@ final reachedThrough = <String, String>{
   // Saving the newest firmware record sets the item's version (#5104).
   'lib/features/equipment/data/repositories/equipment_firmware_version.dart:setRecordedFirmwareVersion':
       'createRecord',
+  // One of the item's attributes, which an equipment edit writes (#6093).
+  'lib/features/equipment/data/repositories/fill_card_other_fills.dart:setOtherFillsUsed':
+      'updateEquipment',
   'lib/features/equipment/data/repositories/service_schedule_repository.dart:applyBaselines':
       'createEquipment',
   'lib/features/planner/data/repositories/dive_plan_mission_store.dart:deleteAll':
@@ -168,6 +175,9 @@ final reachedThrough = <String, String>{
       'mergeBuddies',
   // The memberships and tags a buddy merge moves (issue #5814).
   'lib/features/buddies/data/repositories/buddy_affiliation_merge.dart:repointBuddyAffiliationsForMerge':
+      'mergeBuddies',
+  // The course instructor links a buddy merge moves (issue #5728).
+  'lib/features/buddies/data/repositories/buddy_merge_course_instructors.dart:repointCourseInstructorsForMerge':
       'mergeBuddies',
   'lib/features/media/data/repositories/media_people_buddy_merge.dart:repointSmartAlbumBuddies':
       'mergeBuddies',
@@ -261,6 +271,12 @@ final covered = <String, String>{
       'dive_weights',
   'lib/features/dive_log/data/repositories/dive_child_row_repository.dart:deleteWeight':
       'dive_weights',
+  'lib/features/marine_life/data/repositories/species_cover_repository.dart:setCover':
+      'species_covers',
+  'lib/features/marine_life/data/repositories/species_cover_repository.dart:replaceCover':
+      'species_covers',
+  'lib/features/marine_life/data/repositories/species_cover_repository.dart:clearCover':
+      'species_covers',
   'lib/features/marine_life/data/repositories/species_repository.dart:addSighting':
       'sightings',
   'lib/features/marine_life/data/repositories/species_repository.dart:updateSighting':
@@ -439,6 +455,7 @@ final covered = <String, String>{
     '$gear/service_record_repository.dart:$method': 'service_records',
   '$gear/equipment_firmware_version.dart:setRecordedFirmwareVersion':
       'service_records',
+  '$gear/fill_card_other_fills.dart:setOtherFillsUsed': 'equipment',
   '$gear/equipment_repository_impl.dart:replaceChild': 'equipment',
   for (final method in const ['create', 'update', 'delete'])
     '$gear/equipment_observation_repository.dart:$method':
@@ -564,6 +581,13 @@ final covered = <String, String>{
     'setCourseCertifications',
   ])
     '$courses/course_repository.dart:$method': 'courses',
+  // A course's instructors, one at a time (issue #5728).
+  for (final method in const [
+    'addInstructor',
+    'updateInstructor',
+    'removeInstructor',
+  ])
+    '$courses/course_instructor_edits.dart:$method': 'course_instructors',
   '$courses/course_requirement_repository.dart:applyTemplate': 'courses',
   for (final method in const [
     'createRequirement',
@@ -812,6 +836,9 @@ final covered = <String, String>{
     '$media/media_people_buddy_merge.dart:$method': 'buddies',
   'lib/features/buddies/data/repositories/buddy_affiliation_merge.dart:'
           'repointBuddyAffiliationsForMerge':
+      'buddies',
+  'lib/features/buddies/data/repositories/buddy_merge_course_instructors.dart:'
+          'repointCourseInstructorsForMerge':
       'buddies',
   // Buddy groups (issue #5814).
   for (final method in const [

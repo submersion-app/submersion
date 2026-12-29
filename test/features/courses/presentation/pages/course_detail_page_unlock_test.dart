@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
+import 'package:submersion/features/courses/domain/entities/course_instructor.dart';
 import 'package:submersion/features/courses/domain/entities/course_progress.dart';
 import 'package:submersion/features/courses/domain/entities/course_requirement.dart';
 import 'package:submersion/features/courses/presentation/editing/course_edit_fields.dart';
@@ -205,10 +206,13 @@ void main() {
   testWidgets('the Instructor card shows a number alone', (tester) async {
     await pumpCoursePage(
       tester,
-      course: rescue.copyWith(instructorNumber: '77'),
+      course: rescue.copyWith(
+        instructorNumber: '77',
+        instructors: [_legacyEntry(number: '77')],
+      ),
     );
 
-    expect(find.text(l.courses_section_instructor), findsOneWidget);
+    expect(find.text(l.courses_section_instructors), findsOneWidget);
     expect(find.text('77'), findsOneWidget);
   });
 
@@ -222,11 +226,14 @@ void main() {
     );
     await pumpCoursePage(
       tester,
-      course: rescue.copyWith(instructorId: 'b1'),
+      course: rescue.copyWith(
+        instructorId: 'b1',
+        instructors: [_legacyEntry(buddyId: 'b1')],
+      ),
       buddies: [sam],
     );
 
-    expect(find.text(l.courses_section_instructor), findsOneWidget);
+    expect(find.text(l.courses_section_instructors), findsOneWidget);
     expect(find.text('Sam Instructor'), findsOneWidget);
   });
 
@@ -236,7 +243,7 @@ void main() {
     await unlock(tester);
 
     for (final title in [
-      l.courses_section_instructor,
+      l.courses_section_instructors,
       l.courses_section_earnedCertifications,
       l.courses_section_notes,
     ]) {
@@ -504,3 +511,15 @@ void main() {
     });
   });
 }
+
+/// A course's single instructor as the repository reads it (issue #5728):
+/// the old columns and the one entry made from them.
+CourseInstructor _legacyEntry({String? buddyId, String? number}) =>
+    CourseInstructor(
+      id: 'legacy',
+      courseId: rescue.id,
+      buddyId: buddyId,
+      number: number,
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+    );

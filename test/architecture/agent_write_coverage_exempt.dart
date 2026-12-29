@@ -68,10 +68,10 @@ final exempt = <String, String>{
   'lib/features/media/data/repositories/media_diver_dismissal_repository.dart:*':
       'which found divers not to ask about: the state of marks the app '
       'derives on a device with the model, which an agent never sees',
-  'lib/features/marine_life/data/repositories/species_cover_repository.dart:*':
-      'which picture stands for a species on the Species pages: screen state',
   'lib/features/marine_life/data/repositories/species_practice_repository.dart:*':
       'ID practice progress, not a record of the diving',
+  'lib/features/dive_log/data/repositories/chart_preset_repository.dart:*':
+      'which lines the dive profile chart draws: screen state',
   'lib/features/insights/data/repositories/observation_dismissals_repository.dart:*':
       'the state of derived findings, recomputed from records',
   'lib/features/data_quality/data/repositories/quality_findings_repository.dart:*':
@@ -276,6 +276,7 @@ final exempt = <String, String>{
   // Inner steps.
   for (final method in const [
     'lib/features/buddies/data/repositories/buddy_affiliation_merge.dart:undoBuddyAffiliationMerge',
+    'lib/features/buddies/data/repositories/buddy_merge_course_instructors.dart:undoCourseInstructorMerge',
     'lib/features/buddies/data/repositories/buddy_merge_repository.dart:undoMerge',
     'lib/features/buddies/data/repositories/buddy_repository.dart:undoLegacyConversion',
     'lib/features/buddies/data/repositories/buddy_repository.dart:undoMerge',
@@ -288,7 +289,6 @@ final exempt = <String, String>{
     'lib/features/dive_log/data/repositories/dive_parent_links.dart:clearDiveSiteLinks',
     'lib/features/dive_log/data/repositories/dive_parent_links.dart:clearDiveTripLinks',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:deleteGasSwitchesForDive',
-    'lib/features/dive_log/data/repositories/dive_repository_impl.dart:deleteProfileEventsForDive',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:replaceGearRows',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:replaceSetEquipment',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:restoreDiveTimes',
@@ -296,6 +296,7 @@ final exempt = <String, String>{
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:restoreProfileSeries',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:restoreSourceProfiles',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:restoreTankAttribution',
+    'lib/features/dive_log/data/repositories/fill_card_links.dart:restoreFillCardLinks',
     'lib/features/dive_log/data/repositories/source_clock_repository.dart:restore',
     'lib/features/dive_log/data/repositories/source_clock_repository.dart:shift',
     'lib/features/dive_log/data/repositories/tank_computer_links.dart:clearTankComputerLinks',
@@ -324,7 +325,6 @@ final exempt = <String, String>{
     'lib/features/documents/data/repositories/document_repository.dart:restoreOwners',
     'lib/features/documents/data/repositories/document_repository.dart:restoreSnapshot',
     'lib/features/equipment/data/repositories/equipment_observation_repository.dart:unlinkFromDeletedDives',
-    'lib/features/marine_life/data/repositories/species_repository.dart:deleteSightingsForDive',
     'lib/features/media/data/repositories/media_color_adjustment_repository.dart:restoreColorAdjustments',
     'lib/features/media/data/repositories/media_parent_cascade.dart:unlinkMediaFromDeletedParents',
     'lib/features/media/data/repositories/media_people_buddy_merge.dart:undoMediaPeopleMerge',
@@ -468,6 +468,8 @@ final exempt = <String, String>{
   ])
     method:
         'a dive profile\'s samples, edited in the profile editor; samples are not agent fields',
+  'lib/features/dive_log/data/repositories/dive_repository_impl.dart:setSiteIfUnchanged':
+      'the automatic site link of a download; agents set a dive\'s site through dives',
   // Settings and view state.
   for (final method in const [
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:setSiteSuggestionDismissed',

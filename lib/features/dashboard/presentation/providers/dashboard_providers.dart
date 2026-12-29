@@ -11,6 +11,8 @@ import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_providers.dart';
+import 'package:submersion/features/trips/domain/entities/trip.dart'
+    show calendarDaysBetween;
 
 /// Recent dives shown on the home tab (newest 3).
 ///
@@ -82,10 +84,7 @@ final daysSinceLastDiveProvider = FutureProvider<int?>((ref) async {
   if (recentDives.isEmpty) return null;
 
   final lastDive = recentDives.first.effectiveEntryTime;
-  final now = clock.now();
-  final diveDay = DateTime(lastDive.year, lastDive.month, lastDive.day);
-  final today = DateTime(now.year, now.month, now.day);
-  return today.difference(diveDay).inDays;
+  return calendarDaysBetween(lastDive, clock.now());
 });
 
 /// A GPS pin for the recent-sites mini map.

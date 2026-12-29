@@ -40,7 +40,8 @@ final tripHistoryRepositoryProvider = Provider<TripHistoryRepository>(
 /// start), the diver's own overrides on the trip, and the medians of recent
 /// history (see [computeScrubberMargin]). The margin is that clock
 /// projected onto the trip, so a unit whose clock was removed or paused has
-/// none, whatever its rated duration (#2606). Empty for an unknown trip or
+/// none, whatever its rated duration (#2606). Nor has one the diver does not
+/// own (#3326): its clocks are stored but not theirs to keep. Empty for an unknown trip or
 /// one with no such rebreather on it. A provider, never a stored finding.
 final tripScrubberMarginsProvider =
     FutureProvider.family<List<ScrubberMargin>, String>((ref, tripId) async {
@@ -75,10 +76,13 @@ final tripScrubberMarginsProvider =
       final onTrip = await ref.watch(tripGearIdsProvider(tripId).future);
       if (onTrip.isEmpty) return const [];
       final diverId = await ref.watch(validatedCurrentDiverIdProvider.future);
-      final rebreathers = gearOnTrip(
-        await equipment.getActiveEquipment(diverId: diverId),
-        onTrip,
-      ).where((e) => e.type == EquipmentType.rebreather).toList();
+      final rebreathers =
+          gearOnTrip(
+                await equipment.getActiveEquipment(diverId: diverId),
+                onTrip,
+              )
+              .where((e) => e.type == EquipmentType.rebreather && !e.isRental)
+              .toList();
       if (rebreathers.isEmpty) return const [];
 
       final kinds = await ref

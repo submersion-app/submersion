@@ -675,6 +675,31 @@ void main() {
     expect(find.text('12'), findsWidgets);
   });
 
+  testWidgets('the salinity box keeps a decimal point being typed (#6173)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_harness(const PlanEnvironmentSection()));
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(PlanEnvironmentSection)),
+    );
+    container.read(divePlanNotifierProvider.notifier).updateSalinityPpt(35.5);
+    await tester.pumpAndSettle();
+    final box = find.byType(TextField).last;
+    String text() => tester.widget<TextField>(box).controller!.text;
+    expect(text(), '35.5');
+
+    await tester.enterText(box, '35.');
+    await tester.pumpAndSettle();
+    expect(container.read(divePlanNotifierProvider).salinityPpt, 35);
+    expect(text(), '35.');
+
+    // Typing past the limit is still answered with the limit.
+    await tester.enterText(box, '99');
+    await tester.pumpAndSettle();
+    expect(text(), '80');
+  });
+
   testWidgets('no overflow at narrow widths', (tester) async {
     for (final size in const [Size(300, 600), Size(375, 667)]) {
       tester.view.physicalSize = size;

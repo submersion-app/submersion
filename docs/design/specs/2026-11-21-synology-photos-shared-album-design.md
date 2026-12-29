@@ -48,6 +48,12 @@ the ones the prototype calls:
 | `SYNO.Foto.Thumbnail` | 1-2 | 2 |
 | `SYNO.Foto.Download` | 1-2 | 2 |
 
+Observed again in December 2026 (issue #5983) on another NAS: the same
+advertised versions.
+Add a row per newly observed Synology Photos version rather than replacing
+this table, so older servers stay documented. The share page's `?v=` cache
+marker changes with every package update and identifies the version.
+
 If a later Synology Photos release breaks the integration, compare its
 `SYNO.API.Info` answer against this table first.
 
@@ -57,7 +63,7 @@ All calls go to `https://<host>:<port>/mo/sharing/webapi/entry.cgi`.
 | Purpose | Request | Notes |
 |---|---|---|
 | Log in | POST `api=SYNO.Core.Sharing.Login&method=login&version=1&sharing_id=<code>&password=<pw>` | Returns `{"data":{"sharing_sid":"..."}}`. Plain form fields over HTTPS are accepted; the web client's own RSA wrapping is optional. No prior page visit is needed. Wrong password: error 101. |
-| List items | POST `api=SYNO.Foto.Browse.Item&method=list&version=1&offset=<n>&limit=<n>&passphrase=<code>&additional=["thumbnail","resolution","video_meta"]` with `Cookie: sharing_sid=<sid>` and `X-SYNO-SHARING: <code>` | Both the cookie and the header are required. Items carry `id`, `filename`, `filesize`, `time`, `type` (`photo`, `video`, others), `additional.resolution`, `additional.thumbnail.cache_key`. |
+| List items | POST `api=SYNO.Foto.Browse.Item&method=list&version=1&offset=<n>&limit=<n>&passphrase=<code>&additional=["thumbnail","resolution","video_meta","video_convert"]` with `Cookie: sharing_sid=<sid>` and `X-SYNO-SHARING: <code>` | Both the cookie and the header are required. Items carry `id`, `filename`, `filesize`, `time`, `type` (`photo`, `video`, others), `additional.resolution`, `additional.thumbnail.cache_key`. |
 | Thumbnail | GET `api=SYNO.Foto.Thumbnail&method=get&version=2&id=<id>&cache_key=<key>&type=unit&size=<sm|m|xl>&_sharing_id=<code>` with the cookie | `sm` 320 px, `m` 320 px short edge, `xl` 1280 px short edge. `cache_key` is required. |
 | Original | GET `api=SYNO.Foto.Download&method=download&version=2&force_download=true&item_id=[<id>]&passphrase=<code>&download_type=source&_sharing_id=<code>` with the cookie | Only when the share allows downloads (`privacy_type: public-download`); a view-only share answers error 804. Honors `Range` (206). |
 

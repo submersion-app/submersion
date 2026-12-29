@@ -74,6 +74,22 @@ void main() {
   });
   tearDown(() => tearDownTestDatabase());
 
+  test('an item kept out of the kit is refused, saying why (#3326)', () async {
+    await gear('rent');
+    await (db.update(db.equipment)..where((e) => e.id.equals('rent'))).write(
+      const EquipmentCompanion(status: Value('rental'), isActive: Value(false)),
+    );
+    final id = await created({'name': 'Red Sea'});
+
+    final plan = await h.preview([
+      members(id, add: ['rent']),
+    ]);
+    expect(
+      plan.items.single.block!.detail,
+      contains('not owned and not kept with the diver\'s gear'),
+    );
+  });
+
   test('a set is created, renamed and deleted with its geofences', () async {
     final id = await created({
       'name': 'Red Sea',

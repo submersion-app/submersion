@@ -10,6 +10,7 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/features/settings/presentation/widgets/settings_value_tile.dart';
 import 'package:submersion/features/settings/presentation/widgets/visibility_scale_picker.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/view_only_lock.dart';
 
 const String kVisibilityScalesRoute = '/settings/visibility-scales';
 
@@ -40,54 +41,58 @@ class VisibilityScalesPage extends ConsumerWidget {
       appBar: AppBar(title: Text(l10n.settings_visibilityScales_title)),
       body: ListView(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Spacing.s16,
-              Spacing.s16,
-              Spacing.s16,
-              Spacing.s8,
-            ),
-            child: Text(
-              l10n.settings_visibilityScales_intro,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+          const ViewOnlySettingsNote(),
+          ...viewOnlyLocked([
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                Spacing.s16,
+                Spacing.s16,
+                Spacing.s16,
+                Spacing.s8,
+              ),
+              child: Text(
+                l10n.settings_visibilityScales_intro,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
-          ),
-          for (final water in WaterType.values)
-            Builder(
-              builder: (context) {
-                final preset = switch (water) {
-                  WaterType.salt => shown.salt,
-                  WaterType.fresh => shown.fresh,
-                  WaterType.brackish => shown.brackish,
-                };
-                final scale = scales.forWaterType(water);
-                return SettingsValueTile(
-                  key: ValueKey('visibility_scale_${water.name}'),
-                  title: water.localizedName(l10n),
-                  subtitle: preset == null
-                      ? l10n.settings_visibilityScale_usesSalt
-                      : _bandLines(
-                          visibilityScaleBandLabels(
-                            scale,
-                            l10n,
-                            units,
-                            wholeUnits: preset != VisibilityScalePreset.custom,
+            for (final water in WaterType.values)
+              Builder(
+                builder: (context) {
+                  final preset = switch (water) {
+                    WaterType.salt => shown.salt,
+                    WaterType.fresh => shown.fresh,
+                    WaterType.brackish => shown.brackish,
+                  };
+                  final scale = scales.forWaterType(water);
+                  return SettingsValueTile(
+                    key: ValueKey('visibility_scale_${water.name}'),
+                    title: water.localizedName(l10n),
+                    subtitle: preset == null
+                        ? l10n.settings_visibilityScale_usesSalt
+                        : _bandLines(
+                            visibilityScaleBandLabels(
+                              scale,
+                              l10n,
+                              units,
+                              wholeUnits:
+                                  preset != VisibilityScalePreset.custom,
+                            ),
                           ),
-                        ),
-                  value: preset == null
-                      ? l10n.settings_visibilityScale_sameAsSalt
-                      : visibilityPresetLabel(l10n, preset),
-                  onTap: () => showVisibilityScalePicker(
-                    context,
-                    ref,
-                    ref.read(settingsProvider),
-                    waterType: water,
-                  ),
-                );
-              },
-            ),
+                    value: preset == null
+                        ? l10n.settings_visibilityScale_sameAsSalt
+                        : visibilityPresetLabel(l10n, preset),
+                    onTap: () => showVisibilityScalePicker(
+                      context,
+                      ref,
+                      ref.read(settingsProvider),
+                      waterType: water,
+                    ),
+                  );
+                },
+              ),
+          ]),
         ],
       ),
     );

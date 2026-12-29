@@ -194,6 +194,8 @@ class _Pass {
           );
         }
       }
+      final missing = wanted.difference(rows.keys.toSet());
+      if (missing.isNotEmpty) rows.addAll(await _unstoredRows(entry, missing));
     }
   }
 
@@ -324,6 +326,7 @@ class _Pass {
     final block =
         parsed.block ??
         links.block ??
+        _parentWritten(entry, row.parentId, ChangeKind.update) ??
         _rewrittenFirst(entry, op.id, row.parentId) ??
         _fixed(entry, parsed) ??
         await _checkFieldRefs(

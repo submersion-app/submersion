@@ -64,11 +64,13 @@ final List<(RegExp, String Function(Match))> _rules = [
     (m) => '${m[1]}${m[2]}${_mask(m[3]!)}',
   ),
   // Named secret fields: OAuth tokens and client secrets, passwords, API and
-  // session keys, S3 secret keys and signed-URL credentials and signatures.
+  // session keys, S3 secret keys and signed-URL credentials and signatures,
+  // and what opens a Synology shared album.
   (
     RegExp(
       r'''(?<![\w-])('''
       r'''[\w-]*token|[\w-]*secret|[\w-]*password|passwd'''
+      r'''|[\w-]*passphrase|_sharing_id'''
       r'''|secret[\w-]*key|api[_-]?key|session[_-]?key'''
       r'''|x-(?:amz|goog)-(?:signature|credential)'''
       r''')'''

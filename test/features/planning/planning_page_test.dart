@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/constants/map_style.dart';
 import 'package:submersion/core/providers/provider.dart';
-import 'package:submersion/features/deco_calculator/presentation/providers/deco_calculator_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_repository_providers.dart';
@@ -49,14 +48,14 @@ void main() {
   group('PlanningTool routes', () {
     test('a tool routes under the hub by default', () {
       const tool = PlanningTool(
-        id: 'deco-calculator',
-        icon: Icons.calculate,
+        id: 'weight-calculator',
+        icon: Icons.fitness_center,
         color: Color(0xFF000000),
-        title: 'Deco Calculator',
-        subtitle: 'NDL and deco stops',
+        title: 'Weight Calculator',
+        subtitle: 'Recommended weight for your setup',
       );
 
-      expect(tool.route, '/planning/deco-calculator');
+      expect(tool.route, '/planning/weight-calculator');
     });
 
     // Gas Calculators owns a second level of tools, so its calculators have
@@ -118,8 +117,9 @@ void main() {
     expect(find.text('Reef 30m'), findsOneWidget);
     expect(find.text('Wreck 50m'), findsOneWidget);
     expect(find.text('TOOLS'), findsOneWidget);
-    // The calculators remain as tools.
-    expect(find.text('Deco Calculator'), findsOneWidget);
+    // The Deco Calculator was retired (#6135); the other calculators remain.
+    expect(find.text('Deco Calculator'), findsNothing);
+    expect(find.text('Weight Calculator'), findsOneWidget);
   });
 
   group('hub navigation pushes sub-pages', () {
@@ -134,8 +134,8 @@ void main() {
             builder: (_, _) => const PlanningPage(),
             routes: [
               GoRoute(
-                path: 'deco-calculator',
-                builder: (_, _) => const Text('deco calculator page'),
+                path: 'weight-calculator',
+                builder: (_, _) => const Text('weight calculator page'),
               ),
               GoRoute(
                 path: 'dive-planner/:planId',
@@ -178,10 +178,10 @@ void main() {
     testWidgets('tapping a tool pushes it over the hub', (tester) async {
       final router = await pumpHub(tester);
 
-      await tester.tap(find.text('Deco Calculator'));
+      await tester.tap(find.text('Weight Calculator'));
       await tester.pumpAndSettle();
 
-      expect(find.text('deco calculator page'), findsOneWidget);
+      expect(find.text('weight calculator page'), findsOneWidget);
       expect(router.routerDelegate.canPop(), isTrue);
     });
 
@@ -332,25 +332,31 @@ void main() {
     testWidgets('a tool opens beside the list, not over it', (tester) async {
       await pumpWide(tester);
 
-      await tester.tap(find.text('Deco Calculator'));
+      await tester.tap(find.text('Surface Interval'));
       await tester.pumpAndSettle();
 
-      // The calculator is in the pane...
-      expect(find.text('Dive Parameters'), findsOneWidget);
+      // The tool is in the pane...
+      expect(
+        find.descendant(
+          of: find.byType(PlanningToolPane),
+          matching: find.text('Surface Interval'),
+        ),
+        findsOneWidget,
+      );
       // ...and the hub list is still there beside it.
-      expect(find.text('Surface Interval'), findsWidgets);
+      expect(find.text('Unit converter'), findsWidgets);
       expect(find.text('Dive Planner'), findsWidgets);
     });
 
     testWidgets('the chosen tool rides in the URL', (tester) async {
       final router = await pumpWide(tester);
 
-      await tester.tap(find.text('Deco Calculator'));
+      await tester.tap(find.text('Surface Interval'));
       await tester.pumpAndSettle();
 
       expect(
         router.routerDelegate.currentConfiguration.uri.queryParameters['tool'],
-        'deco-calculator',
+        'surface-interval',
       );
     });
 
@@ -359,7 +365,6 @@ void main() {
     // deep-linked tool on the summary instead.
     testWidgets('every tool id resolves to its own pane', (tester) async {
       const expected = {
-        'deco-calculator': 'Deco Calculator',
         // Gas Calculators is absent on purpose: it is a full-page push now,
         // so ?tool=gas-calculators has no pane to resolve to.
         'weight-calculator': 'Weight Calculator',
@@ -397,6 +402,17 @@ void main() {
       expect(find.text('Select a tool to get started'), findsOneWidget);
     });
 
+    // The router redirects this address to the planner (#6135). A router
+    // without that redirect, like this one, must still build nothing for it.
+    testWidgets('a retired tool id builds no pane', (tester) async {
+      final router = await pumpWide(tester);
+      router.go('/planning?tool=deco-calculator');
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PlanningToolPane), findsNothing);
+      expect(find.text('Select a tool to get started'), findsOneWidget);
+    });
+
     testWidgets('the dive planner still takes the whole window', (
       tester,
     ) async {
@@ -407,7 +423,7 @@ void main() {
 
       expect(find.text('dive planner page'), findsOneWidget);
       // The hub is covered, not split.
-      expect(find.text('Deco Calculator'), findsNothing);
+      expect(find.text('Surface Interval'), findsNothing);
     });
 
     // The Trim Calculator is a workbench: two divers beside a panel, which
@@ -425,7 +441,7 @@ void main() {
 
       expect(find.text('trim calculator page'), findsOneWidget);
       // The hub is covered, not split.
-      expect(find.text('Deco Calculator'), findsNothing);
+      expect(find.text('Surface Interval'), findsNothing);
     });
 
     testWidgets('the trim calculator has no pane to load in the split view', (
@@ -449,7 +465,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('gas calculators page'), findsOneWidget);
-      expect(find.text('Deco Calculator'), findsNothing);
+      expect(find.text('Surface Interval'), findsNothing);
     });
 
     // A tool that hosts its own split view has to be entered with go(), not
@@ -501,22 +517,5 @@ void main() {
         '/planning/dive-planner',
       );
     });
-  });
-
-  test('deco calculator environment defaults to legacy standard water', () {
-    final container = ProviderContainer(
-      overrides: [
-        sharedPreferencesProvider.overrideWithValue(prefs),
-        settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
-      ],
-    );
-    addTearDown(container.dispose);
-
-    final ndlAtSea = container.read(calcDecoStatusProvider).ndlSeconds;
-
-    // Altitude shortens the NDL at the same depth/time/gas.
-    container.read(calcAltitudeProvider.notifier).state = 2500.0;
-    final ndlAtAltitude = container.read(calcDecoStatusProvider).ndlSeconds;
-    expect(ndlAtAltitude, lessThan(ndlAtSea));
   });
 }

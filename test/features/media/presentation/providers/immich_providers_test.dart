@@ -25,6 +25,8 @@ import 'package:submersion/features/media/data/services/immich_scan_service.dart
 import 'package:submersion/features/media/data/streaming/video_playback_plan.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
+import 'package:submersion/features/media/domain/value_objects/video_version.dart';
 import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_enqueue_provider.dart';
 
@@ -124,7 +126,11 @@ class _PollState extends Fake implements ImmichConnectorState {
 
 /// Gives [immichStreamPlayback] a [Ref] to read with.
 final _videoProbe = FutureProvider.family<StreamPlayback?, MediaItem>(
-  (ref, item) => immichStreamPlayback(ref, item),
+  (ref, item) => immichStreamPlayback(ref, item, version: VideoVersion.smaller),
+);
+final _originalProbe = FutureProvider.family<StreamPlayback?, MediaItem>(
+  (ref, item) =>
+      immichStreamPlayback(ref, item, version: VideoVersion.original),
 );
 
 MediaItem _item({
@@ -491,6 +497,37 @@ void main() {
         '$_server/api/assets/asset-1/video/playback',
       );
       expect(candidate.headers, {'x-api-key': _key});
+    });
+
+    test('the original streams first, with the playback copy behind it '
+        '(issue #6158)', () async {
+      await adapter.saveApiKey('acc-1', _key);
+      final c = container([_account('acc-1')]);
+
+      final playback = await c.read(_originalProbe(video).future);
+      final candidates = playback!.candidates;
+
+      expect(candidates.map((c) => c.tier), [
+        ServedTier.original,
+        ServedTier.rendition,
+      ]);
+      expect(
+        [for (final c in candidates) (await c.open()).toString()],
+        [
+          '$_server/api/assets/asset-1/original',
+          '$_server/api/assets/asset-1/video/playback',
+        ],
+      );
+      for (final candidate in candidates) {
+        expect(candidate.headers, {'x-api-key': _key});
+      }
+    });
+
+    test('the playback copy is told apart from the original', () async {
+      await adapter.saveApiKey('acc-1', _key);
+      final c = container([_account('acc-1')]);
+      final playback = await c.read(_videoProbe(video).future);
+      expect(playback!.candidates.single.tier, ServedTier.rendition);
     });
 
     test('is null in a browser, whose player sends no key', () async {

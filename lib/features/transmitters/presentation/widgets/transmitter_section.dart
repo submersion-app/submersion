@@ -121,6 +121,8 @@ class _SectionCard extends ConsumerWidget {
         )(apply);
       case RecordOperationBlock.locked || null:
         await apply();
+      case RecordOperationBlock.viewOnly:
+        break;
     }
   }
 

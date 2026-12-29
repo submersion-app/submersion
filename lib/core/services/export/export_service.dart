@@ -400,11 +400,6 @@ class ExportService {
 
   // ==================== Blender Invoice Export ====================
 
-  Future<List<int>> generateBlenderInvoicePdfBytes(
-    BlenderInvoiceExportData data, {
-    PdfLocalization? localization,
-  }) => _blenderInvoicePdf.generateBytes(data, localization: localization);
-
   Future<String> exportBlenderInvoiceToPdf(
     BlenderInvoiceExportData data, {
     Rect? sharePositionOrigin,
@@ -414,9 +409,6 @@ class ExportService {
     sharePositionOrigin: sharePositionOrigin,
     localization: localization,
   );
-
-  List<int> generateBlenderInvoiceExcelBytes(BlenderInvoiceExportData data) =>
-      _blenderInvoiceExcel.generateBytes(data);
 
   Future<String> exportBlenderInvoiceToExcel(
     BlenderInvoiceExportData data, {

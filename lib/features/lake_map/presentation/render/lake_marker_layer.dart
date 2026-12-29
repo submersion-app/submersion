@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:vector_math/vector_math.dart' as vm;
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_geometry.dart';
 
 /// What a [LakeMarker] stands for, so the builder can draw it.
@@ -121,6 +122,49 @@ class LakeMarkerLayer extends StatelessWidget {
         spot != null && area.contains(spot) ? spot : null,
     ];
   }
+
+  /// The marker whose glyph or name is at [point], the nearest of several.
+  static LakeMarker? markerAt(
+    Offset point,
+    List<LakeMarker> markers,
+    List<Offset?> positions,
+  ) {
+    LakeMarker? nearest;
+    var best = double.infinity;
+    for (var i = 0; i < markers.length && i < positions.length; i++) {
+      final spot = positions[i];
+      if (spot == null) continue;
+      final d = point - spot;
+      if (!_covers(markers[i], d)) continue;
+      if (d.distance >= best) continue;
+      best = d.distance;
+      nearest = markers[i];
+    }
+    return nearest;
+  }
+
+  /// Whether a finger [d] away from the spot of [marker] touches it: the dot
+  /// on the spot, the glyph above it, or a site's pin and the name over that.
+  static bool _covers(LakeMarker marker, Offset d) => switch (marker.kind) {
+    LakeMarkerKind.pathMarker || LakeMarkerKind.diver => d.distance <= _tapDot,
+    LakeMarkerKind.feature =>
+      d.translate(0, _featureRise).distance <= touchRadius,
+    LakeMarkerKind.site =>
+      d.dy >= -_tapRise &&
+          d.dy <= _tapDrop &&
+          d.dx.abs() <= (d.dy < -_pinRise ? _nameReach(marker) : _tapPin),
+  };
+
+  /// About half as wide as the name is drawn, at most what it is cut to.
+  static double _nameReach(LakeMarker marker) =>
+      (marker.label.length * _letter / 2 + Spacing.s6).clamp(_tapPin, 80);
+
+  static const double _letter = 7;
+  static const double _tapDot = 16;
+  static const double _tapPin = 24;
+  static const double _pinRise = 24;
+  static const double _tapRise = 44;
+  static const double _tapDrop = 12;
 
   LakeMarker? _featureNear(Offset point) {
     final at = positions.value;

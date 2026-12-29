@@ -18,6 +18,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     as domain;
 import 'package:submersion/features/media/data/parsers/manifest_entry.dart';
@@ -32,6 +33,8 @@ import 'package:submersion/features/media/data/services/manifest_fetch_service.d
 import 'package:submersion/features/media/data/services/network_fetch_pipeline.dart';
 import 'package:submersion/features/media/data/services/subscription_poller.dart';
 import 'package:submersion/features/media/data/services/url_metadata_extractor.dart';
+
+import '../../../../helpers/global_test_defaults.dart';
 
 /// `ManifestFetchService` subclass that returns scripted outcomes per URL.
 /// The base class wants an `http.Client` and a `ManifestCredentialsLookup`
@@ -324,6 +327,25 @@ void main() {
     final fetcher = _StaticFetcher({});
     DemoModeGate.instance.markActive(true);
     addTearDown(() => DemoModeGate.instance.markActive(false));
+    final visited = await SubscriptionPoller(
+      subscriptions: subscriptions,
+      mediaRepo: mediaRepo,
+      fetchService: fetcher,
+      pipeline: pipeline,
+      diveLinkMatcher: matcher,
+    ).pollAllDue(DateTime.utc(2024, 4, 27, 10));
+    expect(visited, 0);
+    expect(fetcher.calls, isEmpty);
+  });
+
+  test('a view-only browser polls nothing (issue #4165)', () async {
+    await subscriptions.createSubscription(
+      manifestUrl: 'https://feed.example.com/m.json',
+      format: ManifestFormat.json,
+    );
+    final fetcher = _StaticFetcher({});
+    ViewOnlyMode.instance.debugActive = true;
+    addTearDown(applyGlobalTestDefaults);
     final visited = await SubscriptionPoller(
       subscriptions: subscriptions,
       mediaRepo: mediaRepo,

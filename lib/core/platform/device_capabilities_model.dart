@@ -31,6 +31,7 @@ class DeviceCapabilities {
     required this.cloudICloud,
     required this.cloudGit,
     required this.cloudGoogleDrive,
+    required this.ssiSiteFill,
     required this.isBrowser,
   });
 
@@ -94,6 +95,11 @@ class DeviceCapabilities {
   /// The Google Drive sync store.
   final bool cloudGoogleDrive;
 
+  /// Filling a dive site from its page on SSI's dive site locator (issue
+  /// #5659). The locator's pages let no other site's script read them, so
+  /// a page cannot.
+  final bool ssiSiteFill;
+
   /// Running as a web page.
   final bool isBrowser;
 
@@ -120,6 +126,7 @@ class DeviceCapabilities {
     bool? cloudICloud,
     bool? cloudGit,
     bool? cloudGoogleDrive,
+    bool? ssiSiteFill,
     bool? isBrowser,
   }) => DeviceCapabilities(
     diveComputerDownload: diveComputerDownload ?? this.diveComputerDownload,
@@ -142,6 +149,7 @@ class DeviceCapabilities {
     cloudICloud: cloudICloud ?? this.cloudICloud,
     cloudGit: cloudGit ?? this.cloudGit,
     cloudGoogleDrive: cloudGoogleDrive ?? this.cloudGoogleDrive,
+    ssiSiteFill: ssiSiteFill ?? this.ssiSiteFill,
     isBrowser: isBrowser ?? this.isBrowser,
   );
 
@@ -170,6 +178,7 @@ class DeviceCapabilities {
     cloudICloud: false,
     cloudGit: false,
     cloudGoogleDrive: true,
+    ssiSiteFill: false,
     isBrowser: true,
   );
 }

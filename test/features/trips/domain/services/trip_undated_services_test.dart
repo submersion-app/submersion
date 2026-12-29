@@ -112,8 +112,50 @@ void main() {
         for (final x in g) x.first.item.trip.id,
       ];
       expect(ids(sections.undated), ['aa', 'zz']);
+      expect(ids(sections.inProgress), isEmpty);
       expect(ids(sections.upcoming), ['sooner', 'later']);
       expect(ids(sections.past), ['past']);
+    });
+
+    test('a running trip is in progress, not upcoming (#5710)', () {
+      final groups = tripRowGroups([
+        row(dated('ended', DateTime(2026, 12, 1), DateTime(2026, 12, 11))),
+        row(dated('lastDay', DateTime(2026, 12, 5), DateTime(2026, 12, 12))),
+        row(dated('next', DateTime(2026, 12, 13), DateTime(2026, 12, 20))),
+        row(dated('running', DateTime(2026, 12, 1), DateTime(2026, 12, 20))),
+        row(dated('firstDay', DateTime(2026, 12, 12), DateTime(2026, 12, 19))),
+      ]);
+      final sections = sectionTripGroups(groups, today);
+      List<String> ids(List<List<TripListRow>> g) => [
+        for (final x in g) x.first.item.trip.id,
+      ];
+      // First and last day count as in progress; soonest start first.
+      expect(ids(sections.inProgress), ['running', 'lastDay', 'firstDay']);
+      expect(ids(sections.upcoming), ['next']);
+      expect(ids(sections.past), ['ended']);
+    });
+
+    test('a side trip stays with its running larger trip', () {
+      final parent = dated('p', DateTime(2026, 12, 1), DateTime(2026, 12, 30));
+      final later = dated(
+        'later',
+        DateTime(2026, 12, 20),
+        DateTime(2026, 12, 22),
+      ).copyWith(parentTripId: 'p');
+      final all = {
+        for (final t in [parent, later]) t.id: t,
+      };
+      final groups = tripRowGroups(
+        nestTripRows([
+          for (final t in [parent, later]) TripWithStats(trip: t),
+        ], all),
+      );
+      final sections = sectionTripGroups(groups, today);
+      expect(sections.upcoming, isEmpty);
+      expect(sections.inProgress.single.map((r) => r.item.trip.id), [
+        'p',
+        'later',
+      ]);
     });
 
     test('an undated side trip nests after its dated siblings', () {

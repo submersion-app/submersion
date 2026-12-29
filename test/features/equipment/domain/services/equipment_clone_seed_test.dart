@@ -5,7 +5,10 @@ import 'package:submersion/features/equipment/domain/constants/equipment_attribu
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_catalogue_answers.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/domain/entities/fill_gas_kind.dart';
 import 'package:submersion/features/equipment/domain/services/equipment_clone_seed.dart';
+
+import '../../../../helpers/fill_cards.dart';
 
 /// The form a clone starts from (issue #3184).
 void main() {
@@ -154,6 +157,19 @@ void main() {
       copyName: (n) => '$n copy',
     );
     expect(fromShop.sellerDiveCenterId, 'anchor');
+  });
+
+  test('a cloned fill card starts unused and undated (#6093)', () {
+    final seed = cloneFormSeed(
+      fillCard(other: 5, price: 75, expires: DateTime(2026, 11, 30)),
+      copyName: (n) => '$n copy',
+    );
+    expect(seed.otherFillsUsed, 0);
+    expect(seed.fillCardExpiresOn, isNull);
+    // What the next card of the same shop has in common with this one.
+    expect(seed.fillCapacity, 8);
+    expect(seed.fillGasKind, FillGasKind.nitrox);
+    expect(seed.purchasePrice, 75);
   });
 
   test('a clone never carries the source tag (issue #2652)', () {

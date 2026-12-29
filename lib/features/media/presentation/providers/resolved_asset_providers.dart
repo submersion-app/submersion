@@ -17,6 +17,8 @@ import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media/presentation/providers/media_byte_retention.dart';
 import 'package:submersion/features/media/presentation/providers/network_video_providers.dart';
+import 'package:submersion/features/media/presentation/providers/video_version_providers.dart';
+import 'package:submersion/features/media/domain/value_objects/video_version.dart';
 import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/kept_copies_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
@@ -211,14 +213,25 @@ Future<String?> _resolveFilePath(Ref ref, MediaItem item) async {
 Future<String?> offDeviceFilePath(Ref ref, MediaItem item) async {
   // A network video (a shared album's, a video link): downloaded with the
   // source's headers and played from disk, since a player sends none. The
-  // diver may switch a conversion to its original.
+  // version the player has open, never one the default asks for: a share or
+  // an export must not fetch an original on its own (issue #6158).
   if (isNetworkVideo(item)) {
-    final original = ref.watch(playVideoOriginalProvider(item.id));
-    final url = networkVideoUrl(item, original: original);
-    if (url != null) {
-      final path = await ref.read(networkVideoCacheProvider).fileFor(url);
+    final originalOpen = ref.watch(
+      openVideoVersionProvider(
+        item.id,
+      ).select((version) => version == VideoVersion.original),
+    );
+    final cache = ref.read(networkVideoCacheProvider);
+    // Only while it is here: the cache may have let go of a file the player
+    // still has open, and it can be several GB.
+    if (originalOpen) {
+      final url = networkVideoUrl(item, original: true);
+      final path = url == null ? null : await cache.pathIfHere(url);
       if (path != null) return path;
     }
+    final url = networkVideoUrl(item, original: false);
+    final path = url == null ? null : await cache.fileFor(url);
+    if (path != null) return path;
   }
 
   // This device's offline copy (issue #5443), which needs no store.

@@ -18,6 +18,7 @@ import 'package:submersion/features/lake_map/domain/terrain/tile_geometry.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_mesh.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_mesh_pool.dart';
 import 'package:submersion/features/lake_map/presentation/render/archive_tile_decoder.dart';
+import 'package:submersion/features/lake_map/presentation/render/frame_demand.dart';
 
 const _log = LoggerService('lakeTerrain');
 
@@ -117,6 +118,15 @@ class _Imagery {
   /// The imagery source it came from (see `TerrainStreamer._generation`).
   final int generation;
 }
+
+/// Whether a view still waits for something it will show: [terrain] on its
+/// way, or [imagery] while the surface drapes it. A map tile still being
+/// fetched after a switch to depth colours changes nothing on screen.
+bool streamerBusy({
+  required bool terrain,
+  required bool imagery,
+  required bool wantsImagery,
+}) => terrain || (imagery && wantsImagery);
 
 /// Streams the level-of-detail cut of one lake's archive into a [Scene].
 ///
@@ -265,19 +275,40 @@ class TerrainStreamer {
   int get renderCount => _render.length;
   int get pendingCount => _inFlight.length + _ready.length;
 
+  /// Tiles or their imagery are being fetched, built or uploaded: parts of
+  /// the view may still be missing.
+  bool get busy => streamerBusy(
+    terrain: _inFlight.isNotEmpty || _waiting.isNotEmpty || _ready.isNotEmpty,
+    imagery: _imageryInFlight.isNotEmpty,
+    wantsImagery: _wantsImagery,
+  );
+
+  /// When a tile of the view, or its imagery, that could not be fetched is
+  /// to be asked for again; null when none waits. A view that stopped
+  /// drawing has to go on then, since [update] is what asks.
+  DateTime? get nextRetry => firstAfter(_updatedAt, [
+    for (final id in _wanted) _failed[id]?.retryAt,
+    if (_wantsImagery)
+      for (final id in _render) _imageryRetryAt[id],
+  ]);
+
+  /// The time of the last [update], which asked for what was due by then.
+  DateTime _updatedAt = DateTime.now();
+
   /// The budget made the detail coarser than asked for.
   bool get limiting => _limiting;
 
   /// True until the first tile has been drawn.
   bool get loading => _render.isEmpty;
 
-  /// Whether the first view is still loading, on screen, or stuck because
-  /// its tiles keep failing (the archive out of reach).
+  /// Whether the first view is still loading, on screen, without any data
+  /// to draw, or stuck because its tiles keep failing (the archive out of reach).
   FirstViewState get firstView => firstViewState(
     anyDrawn: _render.isNotEmpty,
     roots: selector.roots,
     wanted: _wanted,
     answered: _live.containsKey,
+    isBlank: (id) => _stateOf(id) == TileState.empty,
     failures: (id) => _failed[id]?.failures ?? 0,
   );
 
@@ -289,6 +320,7 @@ class TerrainStreamer {
     required double fovY,
   }) {
     if (_disposed) return;
+    final now = _updatedAt = DateTime.now();
     final at = Vec3(eye.x, eye.y, eye.z);
     final selection = selector.select(
       eye: at,
@@ -309,10 +341,9 @@ class TerrainStreamer {
       entry.value.node?.visible = shown;
       entry.value.water?.visible = _waterVisible(entry.key);
     }
-    if (_wantsImagery) _requestImagery();
+    if (_wantsImagery) _requestImagery(now);
 
     if (_live.length >= selector.maxLive) return;
-    final now = DateTime.now();
     for (final id in selector.missing(
       selection,
       at,
@@ -350,8 +381,7 @@ class TerrainStreamer {
 
   /// Drawn tiles still without their imagery (the surface mode changed, or
   /// the map tile failed earlier) ask for it, a few at a time.
-  void _requestImagery() {
-    final now = DateTime.now();
+  void _requestImagery(DateTime now) {
     for (final id in _render) {
       if (_imageryInFlight.length >= maxInFlight) return;
       final live = _live[id];
@@ -648,7 +678,10 @@ class TerrainStreamer {
 
   /// Terrain height (local y) under local point (x, z) on the terrain drawn
   /// there, or null when none is.
-  double? groundAt(double x, double z) => drawnGroundAt(
+  double? groundAt(double x, double z) => drawnGroundOf(x, z)?.height;
+
+  /// [groundAt] with the zoom the terrain is drawn at there.
+  DrawnGround? drawnGroundOf(double x, double z) => drawnGround(
     frame: frame,
     x: x,
     z: z,

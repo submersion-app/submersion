@@ -20,9 +20,11 @@ import 'package:submersion/core/constants/profile_metrics.dart';
 import 'package:submersion/core/constants/profile_zoom_mode.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/deco/entities/cns_calculation_method.dart';
+import 'package:submersion/core/deco/entities/setpoint_stage.dart';
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
 import 'package:submersion/core/utils/coordinates/coordinate_format.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.dart';
+import 'package:submersion/features/dive_3d/presentation/scene_overlay.dart';
 import 'package:submersion/features/dive_log/domain/entities/safety_finding.dart';
 import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tissue_color_schemes.dart';
@@ -124,6 +126,9 @@ Future<void> _changeEverySetting(SettingsNotifier n) {
       setpointHigh: 1.2,
       diluentModPpO2: 1.1,
     ),
+    n.setCcrAscentSetpointStages(const [
+      SetpointStage(depthMeters: 6, setpointBar: 1.5),
+    ]),
     n.setCnsWarningThreshold(70),
     n.setAscentRateThresholds(warning: 8, critical: 12),
     n.setShowCeilingOnProfile(!d.showCeilingOnProfile),
@@ -208,6 +213,8 @@ Future<void> _changeEverySetting(SettingsNotifier n) {
     n.setMapSeamarks(!d.mapSeamarks),
     n.setMapNoaaCharts(!d.mapNoaaCharts),
     n.setSiteMatchSensitivity(SiteMatchSensitivity.values.last),
+    n.setAutoAssignSiteOnDownload(!d.autoAssignSiteOnDownload),
+    n.setUsePhoneLocationForSite(!d.usePhoneLocationForSite),
     n.setDownloadsFollowComputerOwner(!d.downloadsFollowComputerOwner),
     n.setOmitUnusedOcGases(!d.omitUnusedOcGases),
     n.setTrimTankPressureAtSurfacing(!d.trimTankPressureAtSurfacing),
@@ -220,6 +227,9 @@ Future<void> _changeEverySetting(SettingsNotifier n) {
     n.setTissueVizMode(TissueVizMode.values.last),
     n.setSeascapeAppearance(
       const SeascapeAppearance(rampBanded: true, wallAngleDeg: 30),
+    ),
+    n.updateSeascapeAppearance(
+      (a) => a.withOverlay(SceneOverlay.markers, on: false),
     ),
     n.updateListArrangements((a) => a.copyWith(diveSort: 'date:asc')),
     n.setShowMapBackgroundOnDiveCards(!d.showMapBackgroundOnDiveCards),
@@ -237,6 +247,10 @@ Future<void> _changeEverySetting(SettingsNotifier n) {
     n.setPinProfileOnScroll(!d.pinProfileOnScroll),
     n.setShowPressureThresholdMarkers(!d.showPressureThresholdMarkers),
     n.setDefaultRightAxisMetric(ProfileRightAxisMetric.values.last),
+    // The Default chart preset's editor writes its switches through this.
+    n.updateChartDefaults(
+      (s) => s.copyWith(defaultShowTemperature: !d.defaultShowTemperature),
+    ),
     n.setDefaultShowTemperature(!d.defaultShowTemperature),
     n.setDefaultShowPressure(!d.defaultShowPressure),
     n.setDefaultShowHeartRate(!d.defaultShowHeartRate),

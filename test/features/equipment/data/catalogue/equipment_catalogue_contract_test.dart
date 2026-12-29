@@ -69,6 +69,9 @@ void main() {
         'cell_slot',
         'cylinder_use',
         'worn_as',
+        'fill_capacity',
+        'fill_gas_kind',
+        'other_fills_used',
       ]) {
         expect(byKey.keys, isNot(contains(perItem)));
       }

@@ -17,7 +17,8 @@ extension _VideoDivers on MediaIdentificationService {
         ? 'diver finding is off'
         : id == null
         ? 'no diver model on this device'
-        : job.carryOn
+        // An original is not kept to look for them later (issue #6158).
+        : job.carryOn && !job.original
         ? 'a carried-on scan'
         : _peopleIsOff
         ? 'the diver model failed'
@@ -60,7 +61,10 @@ extension _VideoDivers on MediaIdentificationService {
   ) async {
     final repository = _diverTracks;
     final id = _peopleDetectorId(pack);
-    if (repository == null || id == null || job.carryOn || _peopleIsOff) {
+    if (repository == null ||
+        id == null ||
+        (job.carryOn && !job.original) ||
+        _peopleIsOff) {
       return false;
     }
     if (!needsVideoDiverScan(
@@ -69,9 +73,9 @@ extension _VideoDivers on MediaIdentificationService {
     )) {
       return false;
     }
-    final reader = await (job.resolveVideo ?? _resolveVideo)(job.item);
-    if (reader == null) {
-      job.outcome = RunItemOutcome.unreadable;
+    final reader = await _readerFor(job);
+    // The divers of one version are not added to the fish of the other.
+    if (reader == null || readsOriginal(reader) != _readOriginal(run)) {
       return false;
     }
     return _scanVideo(

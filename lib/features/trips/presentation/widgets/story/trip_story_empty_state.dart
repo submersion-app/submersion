@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// What a trip with no dives and no itinerary shows in place of its story,
@@ -35,7 +36,7 @@ class TripStoryEmptyState extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 12),
-          if (onScanForDives != null)
+          if (onScanForDives != null && offersLogbookChanges)
             FilledButton.icon(
               icon: const Icon(Icons.playlist_add, size: 18),
               label: Text(context.l10n.trips_diveScan_findButton),

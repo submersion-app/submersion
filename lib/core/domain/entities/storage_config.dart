@@ -27,10 +27,6 @@ class StorageConfig {
   /// Whether we're using a custom storage location
   bool get isCustomLocation => mode == StorageLocationMode.customFolder;
 
-  /// Whether the custom folder path needs verification
-  bool get requiresPathVerification =>
-      isCustomLocation && customFolderPath != null;
-
   /// Create a copy with updated values
   StorageConfig copyWith({
     StorageLocationMode? mode,

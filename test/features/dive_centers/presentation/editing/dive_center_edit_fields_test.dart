@@ -54,6 +54,26 @@ void main() {
     expect(fillHoursProblem(600, 480), FillHoursProblem.closesBeforeOpens);
   });
 
+  group('WhatsApp (#5660)', () {
+    test('is kept as typed, trimmed', () {
+      final session = EditSession(centre())
+        ..set(diveCenterWhatsappField, ' 0812 3456 ');
+      expect(session.working.whatsapp, '0812 3456');
+    });
+
+    test('blank is stored as none', () {
+      final session = EditSession(centre().copyWith(whatsapp: '+62 812'))
+        ..set(diveCenterWhatsappField, '  ');
+      expect(session.working.whatsapp, isNull);
+    });
+
+    test('editing another field keeps it', () {
+      final session = EditSession(centre().copyWith(whatsapp: '+62 812'))
+        ..set(diveCenterPhoneField, '1');
+      expect(session.working.whatsapp, '+62 812');
+    });
+  });
+
   group('opening hours (#4667)', () {
     final hours = OpeningHours(alwaysOpen: true, note: 'Ring the bell');
 
@@ -74,6 +94,37 @@ void main() {
     final session = EditSession(centre())
       ..set(diveCenterAffiliationsField, ['SSI', 'PADI']);
     expect(session.isDirty, isFalse);
+  });
+
+  // Issue #5661.
+  test('a change to another value keeps the affiliation numbers', () {
+    final session = EditSession(
+      centre().copyWith(affiliationNumbers: const {'SSI': '810100'}),
+    )..set(diveCenterNameField, 'Reef');
+    expect(session.working.affiliationNumbers, {'SSI': '810100'});
+  });
+
+  test('a typed number keeps its affiliation when a sync drops it', () {
+    DiveCenter stored(List<String> affiliations) =>
+        centre().copyWith(affiliations: affiliations);
+    final session = EditSession(stored(['PADI', 'SSI']))
+      ..set(diveCenterAffiliationNumberField('SSI'), '810100')
+      ..rebase(stored(['PADI']));
+    expect(session.working.affiliations, ['PADI', 'SSI']);
+    expect(session.working.affiliationNumbers, {'SSI': '810100'});
+  });
+
+  test('a cleared number does not bring its affiliation back', () {
+    final session =
+        EditSession(centre().copyWith(affiliationNumbers: const {'SSI': '1'}))
+          ..set(diveCenterAffiliationNumberField('SSI'), ' ')
+          ..rebase(
+            centre().copyWith(
+              affiliations: const ['PADI'],
+              affiliationNumbers: const {'SSI': '1'},
+            ),
+          );
+    expect(session.working.affiliations, ['PADI']);
   });
 
   test('coordinates are one change of Map', () {

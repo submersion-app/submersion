@@ -133,6 +133,14 @@ void main() {
       }
     });
 
+    test('a tank names the fill card it was filled from', () {
+      final doc = diveTankDocument(
+        const DiveTank(id: 't', fillCardId: 'card', fillCardFills: 2),
+      );
+      expect(doc['fill_card_id'], 'card');
+      expect(doc['fill_card_fills'], 2);
+    });
+
     test('tanks are metric with gas fractions', () {
       final tanks = [for (final t in dive().tanks) diveTankDocument(t)];
       expect(tanks, hasLength(2));

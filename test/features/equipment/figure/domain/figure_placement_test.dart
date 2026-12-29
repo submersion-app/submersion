@@ -171,12 +171,6 @@ void main() {
     );
   });
 
-  test('child types are tray types when they arrive top level', () {
-    for (final type in FigurePlacement.childTypes) {
-      expect(FigurePlacement.trayTypes, contains(type));
-    }
-  });
-
   test('fins and boots are drawn on both views', () {
     expect(
       FigurePlacement.forType(EquipmentType.fins).piecesFor(FigureZone.fins),

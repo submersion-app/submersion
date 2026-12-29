@@ -45,6 +45,7 @@ Future<void> bootstrapApp({DataIsolationReport? dataIsolation}) async {
   installGlobalErrorHandlers();
 
   registerBundledLicenses();
+  followHostedLookupSettings();
 
   // Linux has no video player of its own; media_kit plays there (#5195).
   // Videos are scanned there through ffmpeg, if it is installed. Look before

@@ -85,8 +85,10 @@ class TwinSetCard extends ConsumerWidget {
             ref.read(cylinderPairingRepositoryProvider),
           );
     bool changed(CylinderPairing p) => session != null && !stored.contains(p);
-    // Wanted gear is not owned yet, so it is in no twin set.
-    if (cylinder == null || cylinder.isWanted) return const SizedBox.shrink();
+    // Gear that is not the diver's is in no twin set of theirs.
+    if (cylinder == null || cylinder.isOutsideKit) {
+      return const SizedBox.shrink();
+    }
     // Doubles kept as one item (issue #4641) already are a twin set, so they
     // are not offered a partner; a pairing they were given still shows, so
     // the card stays hidden until the pairings have been read.

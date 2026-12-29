@@ -19,6 +19,7 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
+import '../../../../helpers/fill_cards.dart';
 import '../../../../helpers/mock_providers.dart';
 
 /// The Members card's editor on the set page (issue #4527, phase 3) keeps
@@ -158,6 +159,21 @@ void main() {
 
     expect(find.text('Palantic Drop-Bottom · S/N X1'), findsOneWidget);
     expect(find.text('Palantic Drop-Bottom · S/N X2'), findsOneWidget);
+  });
+
+  testWidgets('a fill card is offered only to be unticked (#6093)', (
+    tester,
+  ) async {
+    final offered = fillCard(id: 'new', name: 'New card');
+    // An item kept as Other gear in a set, since retyped as a card.
+    final member = fillCard(id: 'old', name: 'Old card');
+    await pumpEditor(
+      tester,
+      members: [reg, member],
+      gear: [reg, offered, member],
+    );
+    expect(row('New card'), findsNothing);
+    expect(ticked(tester, 'Old card'), isTrue);
   });
 
   testWidgets('a tick is held in the sitting', (tester) async {

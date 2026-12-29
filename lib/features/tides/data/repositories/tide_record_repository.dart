@@ -6,6 +6,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/tide/entities/tide_extremes.dart';
+import 'package:submersion/core/view_only/trusted_writes.dart';
 import 'package:submersion/features/tides/domain/entities/tide_record.dart'
     as domain;
 
@@ -32,21 +33,6 @@ class TideRecordRepository {
     if (rows.isEmpty) return null;
 
     return _rowToEntity(rows.first);
-  }
-
-  /// Get tide records for multiple dives.
-  ///
-  /// Returns a map where keys are dive IDs and values are tide records.
-  Future<Map<String, domain.TideRecord>> getTideRecordsForDives(
-    List<String> diveIds,
-  ) async {
-    if (diveIds.isEmpty) return {};
-
-    final rows = await (_db.select(
-      _db.tideRecords,
-    )..where((t) => t.diveId.isIn(diveIds))).get();
-
-    return {for (final row in rows) row.diveId: _rowToEntity(row)};
   }
 
   /// Save a tide record for a dive.
@@ -99,31 +85,34 @@ class TideRecordRepository {
     required String diveId,
     required TideStatus status,
     String? id,
-  }) => _db.transaction(() async {
-    // Remove existing records for this dive to prevent duplicates.
-    final existing = await (_db.select(
-      _db.tideRecords,
-    )..where((t) => t.diveId.equals(diveId))).get();
-    if (existing.isNotEmpty) {
-      await (_db.delete(
+  }) => trustedWrites(
+    TrustedWriter.computedResult,
+    () => _db.transaction(() async {
+      // Remove existing records for this dive to prevent duplicates.
+      final existing = await (_db.select(
         _db.tideRecords,
-      )..where((t) => t.diveId.equals(diveId))).go();
-      for (final old in existing) {
-        await _syncRepository.logDeletion(
-          entityType: 'tideRecords',
-          recordId: old.id,
-        );
+      )..where((t) => t.diveId.equals(diveId))).get();
+      if (existing.isNotEmpty) {
+        await (_db.delete(
+          _db.tideRecords,
+        )..where((t) => t.diveId.equals(diveId))).go();
+        for (final old in existing) {
+          await _syncRepository.logDeletion(
+            entityType: 'tideRecords',
+            recordId: old.id,
+          );
+        }
       }
-    }
 
-    final record = domain.TideRecord.fromStatus(
-      id: id ?? _uuid.v4(),
-      diveId: diveId,
-      status: status,
-    );
+      final record = domain.TideRecord.fromStatus(
+        id: id ?? _uuid.v4(),
+        diveId: diveId,
+        status: status,
+      );
 
-    return saveTideRecord(record);
-  });
+      return saveTideRecord(record);
+    }),
+  );
 
   /// Delete the tide record for a dive.
   Future<void> deleteTideRecordForDive(String diveId) async {
@@ -161,12 +150,6 @@ class TideRecordRepository {
             .getSingle();
 
     return (count ?? 0) > 0;
-  }
-
-  /// Get all tide records (for statistics/analysis).
-  Future<List<domain.TideRecord>> getAllTideRecords() async {
-    final rows = await _db.select(_db.tideRecords).get();
-    return rows.map(_rowToEntity).toList();
   }
 
   /// Convert database row to domain entity.

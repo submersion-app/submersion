@@ -22,6 +22,9 @@ enum EquipmentDetailSectionId {
   diveComputer,
   details,
 
+  /// What is left of a prepaid fill card, and the dives on it.
+  fills,
+
   /// The manufacturer's pages from the equipment catalogue; hides when the
   /// item is not linked to a catalogue record with links.
   manufacturer,
@@ -70,6 +73,7 @@ enum EquipmentDetailSectionId {
     return switch (this) {
       diveComputer => l10n.diveComputer_title,
       details => l10n.equipment_detail_detailsTitle,
+      fills => l10n.equipment_fillCard_sectionTitle,
       manufacturer => l10n.equipment_manufacturer_title,
       firmware => l10n.firmware_card_title,
       transmitter => l10n.equipmentDetailSection_transmitter_name,
@@ -98,6 +102,7 @@ enum EquipmentDetailSectionId {
     return switch (this) {
       diveComputer => l10n.equipmentDetailSection_diveComputer_description,
       details => l10n.equipmentDetailSection_details_description,
+      fills => l10n.equipmentDetailSection_fills_description,
       manufacturer => l10n.equipmentDetailSection_manufacturer_description,
       firmware => l10n.equipmentDetailSection_firmware_description,
       transmitter => l10n.equipmentDetailSection_transmitter_description,
@@ -164,6 +169,10 @@ class EquipmentDetailSectionConfig {
     ),
     EquipmentDetailSectionConfig(
       id: EquipmentDetailSectionId.details,
+      visible: true,
+    ),
+    EquipmentDetailSectionConfig(
+      id: EquipmentDetailSectionId.fills,
       visible: true,
     ),
     EquipmentDetailSectionConfig(

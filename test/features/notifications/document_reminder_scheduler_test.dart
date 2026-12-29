@@ -79,6 +79,9 @@ class _FakeNotificationService implements NotificationService {
   }
 
   @override
+  Future<Set<String>> pendingFillCardReminders() async => const {};
+
+  @override
   dynamic noSuchMethod(Invocation invocation) {
     final name = invocation.memberName.toString();
     if (name.contains('schedule')) return Future.value(0);

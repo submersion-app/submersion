@@ -11,6 +11,7 @@ import 'package:submersion/core/query/domain/query_node.dart';
 import 'package:submersion/core/query/names/name_index.dart';
 import 'package:submersion/core/query/presentation/query_editor_context.dart';
 import 'package:submersion/core/query/presentation/query_text_field.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_log/query/dive_filter_query.dart';
 import 'package:submersion/features/dive_log/query/dive_number_query.dart';
 import 'package:submersion/core/query/presentation/query_tree_edit.dart';
@@ -585,7 +586,7 @@ class _DiveSearchHeaderState extends ConsumerState<DiveSearchHeader> {
                   ),
                   // The whole search as one saved query; under All dives,
                   // what applies is the typed query alone (toQuery()).
-                  if (saveable != null)
+                  if (saveable != null && offersLogbookChanges)
                     IconButton(
                       key: kDiveSearchSaveKey,
                       tooltip: l10n.common_action_save,

@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric.dart';
 import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric_label.dart';
 import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric_palette.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/profile_metric_color_sheet.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/view_only_lock.dart';
 
 /// Settings > Appearance > Dives > Metric Colors (issue #3012).
 class ProfileMetricColorsPage extends ConsumerWidget {
@@ -50,59 +52,63 @@ class ProfileMetricColorsPage extends ConsumerWidget {
       appBar: AppBar(
         title: Text(l10n.settings_appearance_metricColors),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.restart_alt),
-            tooltip: l10n.settings_metricColors_resetAll,
-            onPressed: overrides.isEmpty
-                ? null
-                : () => _confirmReset(context, notifier),
-          ),
+          if (offersLogbookChanges)
+            IconButton(
+              icon: const Icon(Icons.restart_alt),
+              tooltip: l10n.settings_metricColors_resetAll,
+              onPressed: overrides.isEmpty
+                  ? null
+                  : () => _confirmReset(context, notifier),
+            ),
         ],
       ),
       body: ListView(
         children: [
-          row(ProfileMetric.depth),
-          header(l10n.diveLog_chartSection_overlays),
-          for (final m in const [
-            ProfileMetric.temperature,
-            ProfileMetric.pressure,
-            ProfileMetric.heartRate,
-            ProfileMetric.sac,
-          ])
-            row(m),
-          header(l10n.diveLog_chartSection_markers),
-          row(ProfileMetric.maxDepth),
-          header(l10n.diveLog_chartSection_decompression),
-          for (final m in const [
-            ProfileMetric.ceiling,
-            ProfileMetric.decoZone,
-            ProfileMetric.ndl,
-            ProfileMetric.tts,
-            ProfileMetric.gtr,
-            ProfileMetric.cns,
-            ProfileMetric.otu,
-          ])
-            row(m),
-          header(l10n.diveLog_chartSection_gasAnalysis),
-          for (final m in const [
-            ProfileMetric.ppO2,
-            ProfileMetric.ppN2,
-            ProfileMetric.ppHe,
-            ProfileMetric.mod,
-            ProfileMetric.density,
-          ])
-            row(m),
-          header(l10n.diveLog_chartSection_other),
-          for (final m in const [
-            ProfileMetric.gf,
-            ProfileMetric.surfaceGf,
-            ProfileMetric.meanDepth,
-            ProfileMetric.aveloBuoyancy,
-            ProfileMetric.aveloGasRemaining,
-            ProfileMetric.computerRmv,
-            ProfileMetric.trim,
-          ])
-            row(m),
+          const ViewOnlySettingsNote(),
+          ...viewOnlyLocked([
+            row(ProfileMetric.depth),
+            header(l10n.diveLog_chartSection_overlays),
+            for (final m in const [
+              ProfileMetric.temperature,
+              ProfileMetric.pressure,
+              ProfileMetric.heartRate,
+              ProfileMetric.sac,
+            ])
+              row(m),
+            header(l10n.diveLog_chartSection_markers),
+            row(ProfileMetric.maxDepth),
+            header(l10n.diveLog_chartSection_decompression),
+            for (final m in const [
+              ProfileMetric.ceiling,
+              ProfileMetric.decoZone,
+              ProfileMetric.ndl,
+              ProfileMetric.tts,
+              ProfileMetric.gtr,
+              ProfileMetric.cns,
+              ProfileMetric.otu,
+            ])
+              row(m),
+            header(l10n.diveLog_chartSection_gasAnalysis),
+            for (final m in const [
+              ProfileMetric.ppO2,
+              ProfileMetric.ppN2,
+              ProfileMetric.ppHe,
+              ProfileMetric.mod,
+              ProfileMetric.density,
+            ])
+              row(m),
+            header(l10n.diveLog_chartSection_other),
+            for (final m in const [
+              ProfileMetric.gf,
+              ProfileMetric.surfaceGf,
+              ProfileMetric.meanDepth,
+              ProfileMetric.aveloBuoyancy,
+              ProfileMetric.aveloGasRemaining,
+              ProfileMetric.computerRmv,
+              ProfileMetric.trim,
+            ])
+              row(m),
+          ]),
         ],
       ),
     );

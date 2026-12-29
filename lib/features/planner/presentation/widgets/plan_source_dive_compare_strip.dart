@@ -60,10 +60,10 @@ class PlanSourceDiveCompareStrip extends ConsumerWidget {
         label: context.l10n.plannerCanvas_compare_deco,
         // Time at the stops, as the logged dive's deco is measured, not the
         // table's stop lines with their travel: like is compared with like.
-        planned: '${ScheduleLine.minutesOf(outcome.totalDecoSeconds)}′',
+        planned: '${_decoMinutes(outcome.totalDecoSeconds)}′',
         actual: actualDecoSeconds == null
             ? '--'
-            : '${(actualDecoSeconds / 60).round()}′',
+            : '${_decoMinutes(actualDecoSeconds)}′',
       ),
       // Breathing gas only: a plan never holds a suit inflation bottle
       // (issue #4243), so there is nothing to compare it with.
@@ -166,6 +166,14 @@ class PlanSourceDiveCompareStrip extends ConsumerWidget {
     return units.formatVolume(usage.first.litersUsed);
   }
 }
+
+/// Deco time to the nearest minute, and at least one where any is owed: a
+/// planned stop can last seconds (#5929), and 0 would read as no deco.
+int _decoMinutes(int seconds) => printedRuntimeMinutes(
+  previousMinutes: 0,
+  runtimeSeconds: seconds,
+  durationSeconds: seconds,
+);
 
 class _CompareRow {
   const _CompareRow({

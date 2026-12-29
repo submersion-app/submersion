@@ -14,7 +14,8 @@ const Set<AttributeKind> _offerableKinds = {
 
 /// Spec attributes that describe one physical item, not its model: the
 /// diver's label for it, the size they bought, a prescription lens, the
-/// slot a cell sits in, and how they use or carry it.
+/// slot a cell sits in, how they use or carry it, and what a dive shop sold
+/// them on a fill card and how much of it is gone (issue #6093).
 const Set<String> _perItemKeys = {
   EquipmentAttrKeys.identifier,
   'size',
@@ -22,6 +23,9 @@ const Set<String> _perItemKeys = {
   'cell_slot',
   'cylinder_use',
   'worn_as',
+  EquipmentAttrKeys.fillCapacity,
+  EquipmentAttrKeys.fillGasKind,
+  EquipmentAttrKeys.otherFillsUsed,
 };
 
 /// The curated attributes a catalogue record of [type] may give a value

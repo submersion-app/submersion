@@ -54,18 +54,35 @@ class _OpeningHoursCardEditorState<T> extends State<OpeningHoursCardEditor<T>> {
     return _ids;
   }
 
+  @override
+  void initState() {
+    super.initState();
+    widget.session.addListener(_followNote);
+  }
+
+  /// Shows a note set from outside the card, as Search for details sets a
+  /// dive center's. Blanks typed here may be stored as no note, so only a
+  /// different text is one from outside.
+  void _followNote() {
+    final note = _hours.note ?? '';
+    if (note.trim() != _note.text.trim()) _note.text = note;
+  }
+
   /// Another sitting (a retake after a whole-record operation): show its
   /// note, and give its schedules fresh editors.
   @override
   void didUpdateWidget(OpeningHoursCardEditor<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.session == widget.session) return;
+    oldWidget.session.removeListener(_followNote);
+    widget.session.addListener(_followNote);
     _note.text = _hours.note ?? '';
     _ids = [];
   }
 
   @override
   void dispose() {
+    widget.session.removeListener(_followNote);
     _note.dispose();
     super.dispose();
   }

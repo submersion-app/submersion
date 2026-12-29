@@ -28,6 +28,7 @@ import 'package:submersion/core/models/sort_state.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/shared/widgets/entity_table/entity_table_view.dart';
 import 'package:submersion/shared/widgets/list_view_mode_toggle.dart';
+import 'package:submersion/shared/widgets/logbook_menu.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
 import 'package:submersion/shared/widgets/master_detail/list_position_restorer.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_nav_stops.dart';
@@ -44,6 +45,8 @@ import 'package:submersion/features/dive_sites/domain/constants/site_field.dart'
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/utils/site_grouping.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_grouping_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_address.dart';
+import 'package:submersion/features/dive_sites/presentation/catalogue_browser/site_catalogue_browser_routes.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/utils/site_group_by_display.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_group_by_selector.dart';
@@ -989,8 +992,8 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
                     PopupMenuButton<String>(
                       icon: const Icon(Icons.more_vert),
                       onSelected: (value) {
-                        if (value == 'import') {
-                          context.push('/sites/import');
+                        if (value == 'catalogue') {
+                          context.push(kSiteCatalogueBrowserPath);
                         } else if (value == 'fill_location_details') {
                           unawaited(
                             showSiteLocationBackfillFlow(
@@ -1020,57 +1023,62 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
                       },
                       itemBuilder: (context) {
                         final currentMode = ref.read(siteListViewModeProvider);
-                        return [
-                          ...selectItemsMenuEntries(
-                            context,
-                            onSelect: _selection.enterExplicit,
-                          ),
-                          ...ListViewModeToggle.menuItems(
-                            context,
-                            currentMode: currentMode,
-                            modes: const [
-                              ListViewMode.detailed,
-                              ListViewMode.compact,
-                              ListViewMode.table,
-                            ],
-                          ),
-                          const PopupMenuDivider(),
-                          PopupMenuItem(
-                            value: 'import',
-                            child: ListTile(
-                              leading: const Icon(Icons.download),
-                              title: Text(
-                                context.l10n.diveSites_list_menu_import,
-                              ),
-                              contentPadding: EdgeInsets.zero,
+                        return logbookMenuEntries(
+                          [
+                            ...selectItemsMenuEntries(
+                              context,
+                              onSelect: _selection.enterExplicit,
                             ),
-                          ),
-                          PopupMenuItem(
-                            value: 'fill_location_details',
-                            child: ListTile(
-                              leading: const Icon(Icons.travel_explore),
-                              title: Text(
-                                context
-                                    .l10n
-                                    .diveSites_list_menu_fillLocationDetails,
-                              ),
-                              contentPadding: EdgeInsets.zero,
+                            ...ListViewModeToggle.menuItems(
+                              context,
+                              currentMode: currentMode,
+                              modes: const [
+                                ListViewMode.detailed,
+                                ListViewMode.compact,
+                                ListViewMode.table,
+                              ],
                             ),
-                          ),
-                          PopupMenuItem(
-                            value: 'refresh_place_names',
-                            child: ListTile(
-                              leading: const Icon(Icons.translate),
-                              title: Text(
-                                context
-                                    .l10n
-                                    .diveSites_list_menu_refreshPlaceNames,
+                            const PopupMenuDivider(),
+                            PopupMenuItem(
+                              value: 'catalogue',
+                              child: ListTile(
+                                leading: const Icon(kSiteCatalogueIcon),
+                                title: Text(context.l10n.siteCatalogue_title),
+                                contentPadding: EdgeInsets.zero,
                               ),
-                              contentPadding: EdgeInsets.zero,
                             ),
-                          ),
-                          catalogueReviewMenuItem(context),
-                        ];
+                            PopupMenuItem(
+                              value: 'fill_location_details',
+                              child: ListTile(
+                                leading: const Icon(Icons.travel_explore),
+                                title: Text(
+                                  context
+                                      .l10n
+                                      .diveSites_list_menu_fillLocationDetails,
+                                ),
+                                contentPadding: EdgeInsets.zero,
+                              ),
+                            ),
+                            PopupMenuItem(
+                              value: 'refresh_place_names',
+                              child: ListTile(
+                                leading: const Icon(Icons.translate),
+                                title: Text(
+                                  context
+                                      .l10n
+                                      .diveSites_list_menu_refreshPlaceNames,
+                                ),
+                                contentPadding: EdgeInsets.zero,
+                              ),
+                            ),
+                            catalogueReviewMenuItem(context),
+                          ],
+                          changing: const {
+                            'fill_location_details',
+                            'refresh_place_names',
+                            kCatalogueReviewMenuValue,
+                          },
+                        );
                       },
                     ),
                   ],
@@ -1301,8 +1309,8 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
           PopupMenuButton<String>(
             icon: const Icon(Icons.more_vert, size: 20),
             onSelected: (value) {
-              if (value == 'import') {
-                context.push('/sites/import');
+              if (value == 'catalogue') {
+                context.push(kSiteCatalogueBrowserPath);
               } else if (value == 'fill_location_details') {
                 unawaited(
                   showSiteLocationBackfillFlow(
@@ -1330,51 +1338,58 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
             },
             itemBuilder: (context) {
               final currentMode = ref.read(siteListViewModeProvider);
-              return [
-                ...selectItemsMenuEntries(
-                  context,
-                  onSelect: _selection.enterExplicit,
-                ),
-                ...ListViewModeToggle.menuItems(
-                  context,
-                  currentMode: currentMode,
-                  modes: const [
-                    ListViewMode.detailed,
-                    ListViewMode.compact,
-                    ListViewMode.table,
-                  ],
-                ),
-                const PopupMenuDivider(),
-                PopupMenuItem(
-                  value: 'import',
-                  child: ListTile(
-                    leading: const Icon(Icons.download),
-                    title: Text(context.l10n.diveSites_list_menu_import),
-                    contentPadding: EdgeInsets.zero,
+              return logbookMenuEntries(
+                [
+                  ...selectItemsMenuEntries(
+                    context,
+                    onSelect: _selection.enterExplicit,
                   ),
-                ),
-                PopupMenuItem(
-                  value: 'fill_location_details',
-                  child: ListTile(
-                    leading: const Icon(Icons.travel_explore),
-                    title: Text(
-                      context.l10n.diveSites_list_menu_fillLocationDetails,
+                  ...ListViewModeToggle.menuItems(
+                    context,
+                    currentMode: currentMode,
+                    modes: const [
+                      ListViewMode.detailed,
+                      ListViewMode.compact,
+                      ListViewMode.table,
+                    ],
+                  ),
+                  const PopupMenuDivider(),
+                  PopupMenuItem(
+                    value: 'catalogue',
+                    child: ListTile(
+                      leading: const Icon(kSiteCatalogueIcon),
+                      title: Text(context.l10n.siteCatalogue_title),
+                      contentPadding: EdgeInsets.zero,
                     ),
-                    contentPadding: EdgeInsets.zero,
                   ),
-                ),
-                PopupMenuItem(
-                  value: 'refresh_place_names',
-                  child: ListTile(
-                    leading: const Icon(Icons.translate),
-                    title: Text(
-                      context.l10n.diveSites_list_menu_refreshPlaceNames,
+                  PopupMenuItem(
+                    value: 'fill_location_details',
+                    child: ListTile(
+                      leading: const Icon(Icons.travel_explore),
+                      title: Text(
+                        context.l10n.diveSites_list_menu_fillLocationDetails,
+                      ),
+                      contentPadding: EdgeInsets.zero,
                     ),
-                    contentPadding: EdgeInsets.zero,
                   ),
-                ),
-                catalogueReviewMenuItem(context),
-              ];
+                  PopupMenuItem(
+                    value: 'refresh_place_names',
+                    child: ListTile(
+                      leading: const Icon(Icons.translate),
+                      title: Text(
+                        context.l10n.diveSites_list_menu_refreshPlaceNames,
+                      ),
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                  ),
+                  catalogueReviewMenuItem(context),
+                ],
+                changing: const {
+                  'fill_location_details',
+                  'refresh_place_names',
+                  kCatalogueReviewMenuValue,
+                },
+              );
             },
           ),
         ],
@@ -1827,7 +1842,7 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
           const SizedBox(height: 24),
           // Hidden beside an open form: it reads as the form's submit button
           // but only reopens the create form (issue #3192).
-          if (!MasterDetailFormScope.isFormOpenOf(context)) ...[
+          if (!MasterDetailFormScope.hidesCreateOf(context)) ...[
             FilledButton.icon(
               onPressed: () {
                 if (ResponsiveBreakpoints.isMasterDetail(context)) {
@@ -1842,10 +1857,11 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
             ),
             const SizedBox(height: 12),
           ],
+          // Open to a view-only browser too: the catalogue only shows.
           OutlinedButton.icon(
-            onPressed: () => context.push('/sites/import'),
-            icon: const Icon(Icons.download),
-            label: Text(context.l10n.diveSites_list_empty_import),
+            onPressed: () => context.push(kSiteCatalogueBrowserPath),
+            icon: const Icon(kSiteCatalogueIcon),
+            label: Text(context.l10n.siteCatalogue_title),
           ),
         ],
       ),

@@ -161,6 +161,21 @@ void main() {
     expect(state.ticked, {'a'});
   });
 
+  test('gear not owned is left out of the review (#3326)', () async {
+    final (:container, service: _) = setUpContainer(
+      items: [
+        _item('a', 'MTX-R'),
+        _item(
+          'rent',
+          'MTX-R',
+        ).copyWith(status: EquipmentStatus.rental, isActive: false),
+      ],
+      catalogue: _catalogue([mtx]),
+    );
+    final state = await loaded(container);
+    expect([for (final p in state.pairs) p.item.id], ['a']);
+  });
+
   group('a refresh while the review is open (issue #5770)', () {
     late ProviderContainer container;
     late _FakeService service;

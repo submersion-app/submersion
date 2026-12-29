@@ -1,6 +1,8 @@
 import 'package:submersion/core/services/nearby/nearby_watermarks.dart';
 import 'package:submersion/core/services/sync/sync_data_serializer.dart';
 import 'package:submersion/core/services/sync/sync_fact_groups.dart';
+import 'package:submersion/core/services/sync/sync_record_overlay.dart'
+    show syncRecordId;
 
 enum NearbyExportKind {
   /// The peer knows every writer this device holds: send what is newer.
@@ -57,12 +59,7 @@ abstract final class NearbyExportPlanner {
     SyncPayload payload,
     NearbyWatermarks peers,
   ) async {
-    bool covered(Object? clock) {
-      if (clock is! String) return false;
-      final writer = NearbyWatermarks.writerOf(clock);
-      final mark = writer == null ? null : peers.highByWriter[writer];
-      return mark != null && clock.compareTo(mark) <= 0;
-    }
+    bool covered(Object? clock) => _isCovered(clock, peers);
 
     final json = payload.data.toJson();
     final data = <String, dynamic>{
@@ -100,21 +97,45 @@ abstract final class NearbyExportPlanner {
     );
   }
 
-  /// [delta], if there is one, together with [dropped], each row once.
-  static Future<SyncPayload> withDropped(
+  static bool _isCovered(Object? clock, NearbyWatermarks marks) {
+    if (clock is! String) return false;
+    final writer = NearbyWatermarks.writerOf(clock);
+    final mark = writer == null ? null : marks.highByWriter[writer];
+    return mark != null && clock.compareTo(mark) <= 0;
+  }
+
+  /// The oldest clock among the rows of [payload] that move none of [marks],
+  /// or null when each does.
+  static String? lowestCovered(SyncPayload payload, NearbyWatermarks marks) {
+    bool covered(Object? clock) => _isCovered(clock, marks);
+    String? low;
+    for (final MapEntry(key: entity, value: rows)
+        in payload.data.toJson().entries) {
+      if (rows is! List) continue;
+      for (final row in rows.cast<Map<String, dynamic>>()) {
+        if (!_rowCovered(entity, row, covered)) continue;
+        final clock = row['hlc'] as String;
+        if (low == null || clock.compareTo(low) < 0) low = clock;
+      }
+    }
+    return low;
+  }
+
+  /// [delta], if there is one, together with [more], each row once.
+  static Future<SyncPayload> joined(
     SyncPayload? delta,
-    SyncPayload dropped,
+    SyncPayload more,
   ) async {
-    if (delta == null) return dropped;
+    if (delta == null) return more;
     final sent = delta.data.toJson();
     final data = SyncData.fromJson({
       ...sent,
       for (final MapEntry(key: entity, value: rows)
-          in dropped.data.toJson().entries)
+          in more.data.toJson().entries)
         if (rows is List && rows.isNotEmpty)
           entity: {
             for (final row in [...?sent[entity] as List?, ...rows])
-              (row as Map)['id']: row,
+              syncRecordId(entity, row as Map<String, dynamic>): row,
           }.values.toList(),
     });
     return SyncPayload(
@@ -126,8 +147,7 @@ abstract final class NearbyExportPlanner {
       data: data,
       deletions: {
         ...delta.deletions,
-        for (final MapEntry(key: entity, value: gone)
-            in dropped.deletions.entries)
+        for (final MapEntry(key: entity, value: gone) in more.deletions.entries)
           entity: [
             ...?delta.deletions[entity],
             for (final deletion in gone)

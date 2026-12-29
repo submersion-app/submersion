@@ -16,6 +16,7 @@ import 'package:submersion/features/species_id/data/repositories/identification_
 import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
 import 'package:submersion/features/species_id/data/services/identification_crop_store.dart';
 import 'package:submersion/features/species_id/data/services/media_identification_service.dart';
+import 'package:submersion/features/species_id/data/services/original_scan_record.dart';
 import 'package:submersion/features/species_id/data/services/video_identification_scan.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
 import 'package:submersion/features/species_id/domain/entities/video_detections.dart';
@@ -59,6 +60,9 @@ void main() {
   // makes them.
   var tagReads = 0;
 
+  /// Whether a part scan nothing was recorded of may have read an original.
+  var originalPlayable = false;
+
   Future<VideoFileReader?> reader(MediaItem item) async =>
       <T>(Future<T> Function(String path) read) =>
           read('/videos/${item.id}.mp4');
@@ -77,6 +81,7 @@ void main() {
     generation = 0;
     ids = 0;
     tagReads = 0;
+    originalPlayable = false;
     diverDetectionEnabled = true;
     addTearDown(resetDiverDetectionEnabled);
     service = MediaIdentificationService(
@@ -87,6 +92,8 @@ void main() {
       crops: IdentificationCropStore(supportPath: () async => support.path),
       divers: marks,
       diverTracks: tracks,
+      originalScans: OriginalScanRecord.unstored(),
+      originalPlayable: (_) => originalPlayable,
       resolveImage: (item) async =>
           IdentificationImage.path('/photos/${item.id}.jpeg'),
       resolveVideo: reader,
@@ -278,6 +285,52 @@ void main() {
       await service.request(photo('m1'));
       await service.request(video());
       expect(await service.diversNeeded([photo('m1'), video()]), isEmpty);
+    });
+
+    test('leaves out a video scanned from its original, which a run leaves '
+        'alone (issue #6158)', () async {
+      await fishOnly('v2');
+      diverDetectionEnabled = false;
+      await service.requestOriginal(
+        video(),
+        again: false,
+        onScreen: true,
+        resolveVideo: (item) async => markOriginalReader((await reader(item))!),
+      );
+      diverDetectionEnabled = true;
+      expect(await tracks.checkFor('v1'), isNull);
+
+      expect(await service.diversNeeded([video(), video('v2')]), {'v2'});
+    });
+
+    test('leaves out a part scan that may have read an original, made on '
+        'this device', () async {
+      originalPlayable = true;
+      for (final (id, maker) in [
+        ('v1', 'this-device'),
+        ('v2', 'other-device'),
+      ]) {
+        await identifications.storeRun(
+          MediaIdentificationRun(
+            mediaId: id,
+            packVersion: '1',
+            detectorId: 'det',
+            classifierId: 'clf',
+            analysedAt: DateTime.utc(2026),
+            imageWidth: 0,
+            imageHeight: 0,
+            detectionCount: 0,
+            scannedMs: 1000,
+            videoDurationMs: 9000,
+            analysedBy: maker,
+            runId: 'run-$id',
+          ),
+          insert: const [],
+          deleteIds: const [],
+        );
+      }
+      // One another device made is never carried on, so it mixes nothing.
+      expect(await service.diversNeeded([video(), video('v2')]), {'v2'});
     });
 
     test('is empty without a detector', () async {

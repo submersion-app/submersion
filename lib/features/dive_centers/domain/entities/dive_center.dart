@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:equatable/equatable.dart';
 
 import 'package:submersion/core/opening_hours/opening_hours.dart';
+import 'package:submersion/features/dive_centers/domain/affiliation_numbers.dart';
 
 /// Represents a dive center/operator
 class DiveCenter extends Equatable {
@@ -17,9 +18,17 @@ class DiveCenter extends Equatable {
   final double? longitude;
   final String? country;
   final String? phone;
+
+  /// WhatsApp number or link (v650, issue #5660), as typed; `whatsAppUri`
+  /// reads the chat it opens.
+  final String? whatsapp;
   final String? email;
   final String? website;
   final List<String> affiliations; // PADI, SSI, etc.
+
+  /// The number each agency gives this center (v590, issue #5661), by its
+  /// name in [affiliations]. An affiliation with no number has no entry.
+  final Map<String, String> affiliationNumbers;
   final double? rating;
   final String notes;
 
@@ -65,9 +74,11 @@ class DiveCenter extends Equatable {
     this.longitude,
     this.country,
     this.phone,
+    this.whatsapp,
     this.email,
     this.website,
     this.affiliations = const [],
+    this.affiliationNumbers = const {},
     this.rating,
     this.notes = '',
     this.fillOpensAt,
@@ -130,6 +141,11 @@ class DiveCenter extends Equatable {
   String get affiliationsDisplay =>
       affiliations.isEmpty ? '' : affiliations.join(', ');
 
+  /// [affiliation] with the number its agency gives this center, such as
+  /// "SSI #810100", or its name alone when it has none.
+  String affiliationLabel(String affiliation) =>
+      affiliationWithNumber(affiliation, affiliationNumbers[affiliation] ?? '');
+
   /// Create a copy with updated fields
   DiveCenter copyWith({
     String? id,
@@ -143,9 +159,11 @@ class DiveCenter extends Equatable {
     double? longitude,
     String? country,
     String? phone,
+    String? whatsapp,
     String? email,
     String? website,
     List<String>? affiliations,
+    Map<String, String>? affiliationNumbers,
     double? rating,
     String? notes,
     Object? fillOpensAt = _undefined,
@@ -170,9 +188,11 @@ class DiveCenter extends Equatable {
       longitude: longitude ?? this.longitude,
       country: country ?? this.country,
       phone: phone ?? this.phone,
+      whatsapp: whatsapp ?? this.whatsapp,
       email: email ?? this.email,
       website: website ?? this.website,
       affiliations: affiliations ?? this.affiliations,
+      affiliationNumbers: affiliationNumbers ?? this.affiliationNumbers,
       rating: rating ?? this.rating,
       notes: notes ?? this.notes,
       fillOpensAt: fillOpensAt == _undefined
@@ -214,9 +234,11 @@ class DiveCenter extends Equatable {
     longitude,
     country,
     phone,
+    whatsapp,
     email,
     website,
     affiliations,
+    affiliationNumbers,
     rating,
     notes,
     fillOpensAt,

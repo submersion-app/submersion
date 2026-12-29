@@ -56,6 +56,25 @@ void main() {
     );
   });
 
+  test('a fill card reminder opens the card (#6093)', () {
+    expect(
+      notificationPayloadRoute(fillCardReminderPayload('c1')),
+      ('/equipment/c1'),
+    );
+    expect(notificationPayloadRoute('fillCard:'), isNull);
+    expect(
+      fillCardRemindersFromPayloads([
+        fillCardReminderPayload('c1'),
+        fillCardReminderPayload('c1'),
+        'fillCard:',
+        'document:a',
+        'e-42',
+        null,
+      ]),
+      {'c1'},
+    );
+  });
+
   test('an equipment reminder opens the item', () {
     expect(notificationPayloadRoute('e-42'), '/equipment/e-42');
   });

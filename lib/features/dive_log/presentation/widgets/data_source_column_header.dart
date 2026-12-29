@@ -85,7 +85,7 @@ class _SourceMenuButton extends StatelessWidget {
             actions.onRemove?.call();
         }
       },
-      itemBuilder: (context) => [
+      itemBuilder: (context) => logbookMenuEntries([
         if (operationReason case final reason?)
           recordOperationCaption<_SourceMenuAction>(context, reason),
         if (actions.canSetPrimary(source))
@@ -109,7 +109,7 @@ class _SourceMenuButton extends StatelessWidget {
             l10n.diveLog_sources_menu_remove,
             enabled: enabled,
           ),
-      ],
+      ]),
     );
   }
 }

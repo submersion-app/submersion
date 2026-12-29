@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_number_badge.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
@@ -84,6 +85,7 @@ class TripDivesTab extends ConsumerWidget {
     // place. With no dives yet it is the way in, so it is the filled button
     // there.
     Widget actions({required bool empty}) {
+      if (!offersLogbookChanges) return const SizedBox.shrink();
       const icon = Icon(Icons.edit_calendar_outlined);
       final label = Text(context.l10n.trips_detail_dives_planDive);
       // Dated from the trip as the page shows it: the sitting's dates while
@@ -158,7 +160,7 @@ class TripDivesTab extends ConsumerWidget {
                       context.l10n.trips_detail_dives_undated,
                       textAlign: TextAlign.center,
                     ),
-                    if (slots != null)
+                    if (slots != null && offersLogbookChanges)
                       Padding(
                         padding: const EdgeInsets.only(top: Spacing.s12),
                         child: FilledButton.icon(

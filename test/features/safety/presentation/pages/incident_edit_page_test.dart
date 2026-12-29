@@ -15,6 +15,7 @@ import 'package:submersion/features/equipment/domain/entities/equipment_observat
 import 'package:submersion/features/equipment/domain/entities/gear_link.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_observation_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
+import 'package:submersion/features/equipment/presentation/providers/not_owned_gear_provider.dart';
 import 'package:submersion/features/safety/domain/entities/incident.dart';
 import 'package:submersion/features/safety/presentation/pages/incident_edit_page.dart';
 import 'package:submersion/features/safety/presentation/providers/incident_providers.dart';
@@ -407,6 +408,13 @@ void main() {
         type: EquipmentType.fins,
         createdAt: DateTime.utc(2026),
       );
+      const rental = EquipmentItem(
+        id: 'rental',
+        name: 'Rented BCD',
+        type: EquipmentType.bcd,
+        status: EquipmentStatus.rental,
+        isActive: false,
+      );
       final dive = Dive(
         id: 'd1',
         dateTime: DateTime.utc(2026, 7, 10),
@@ -424,6 +432,9 @@ void main() {
             validatedCurrentDiverIdProvider.overrideWith((ref) async => null),
             diveProvider('d1').overrideWith((ref) async => dive),
             activeEquipmentProvider.overrideWith((ref) async => [reg, fins]),
+            notOwnedGearProvider.overrideWith(
+              (ref, _) async => [(item: rental, dives: 0, lastDive: null)],
+            ),
             equipmentObservationRepositoryProvider.overrideWith(
               (ref) => _NoCheckIns(),
             ),
@@ -444,6 +455,11 @@ void main() {
       // full list carries the rest of the active gear.
       expect(find.text('Apeks XTX'), findsOneWidget);
       expect(find.text('Jet Fins'), findsOneWidget);
+      // Then gear the diver used without owning it (#3326), marked so.
+      expect(
+        tester.getTopLeft(find.text('Rented BCD · Not owned')).dy,
+        greaterThan(tester.getTopLeft(find.text('Jet Fins')).dy),
+      );
 
       await tester.tap(find.text('Apeks XTX'));
       await tester.pumpAndSettle();

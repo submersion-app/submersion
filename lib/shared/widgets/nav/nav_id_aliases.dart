@@ -54,3 +54,32 @@ List<String> withLegacyNavIds(List<String> ids) {
     for (final id in ids) ...[id, ?legacyFor[id]],
   ]);
 }
+
+/// Marks a nav order entry as a shortcut rather than a built-in id.
+const String kNavShortcutIdPrefix = 'shortcut:';
+
+/// Nav shortcuts whose page was removed, mapped to the shortcut that took
+/// over, both as catalog ids (without [kNavShortcutIdPrefix]).
+///
+/// `normalizeNavOrder` reads a stored retired shortcut as its replacement, so
+/// the diver keeps the slot, and the `/shortcut/<id>` route redirects the
+/// same way.
+///
+/// Kept apart from [kRenamedNavIds] on purpose. A renamed id is written back
+/// beside its new one ([withLegacyNavIds]) so an older build keeps the slot.
+/// Written back, a retired shortcut would instead appear on an older build
+/// for every diver who pinned only its replacement, since that build still
+/// has the retired page.
+const Map<String, String> kRetiredNavShortcutIds = {
+  // The Deco Calculator was removed in favour of the Dive Planner (#6135).
+  'deco-calculator': 'dive-planner',
+};
+
+/// The nav order entry that replaces [orderId] when it names a retired
+/// shortcut (see [kRetiredNavShortcutIds]), or null for any other entry.
+String? replacementForRetiredShortcutOrderId(String orderId) {
+  if (!orderId.startsWith(kNavShortcutIdPrefix)) return null;
+  final replacement =
+      kRetiredNavShortcutIds[orderId.substring(kNavShortcutIdPrefix.length)];
+  return replacement == null ? null : '$kNavShortcutIdPrefix$replacement';
+}

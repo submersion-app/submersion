@@ -5,12 +5,9 @@ class AppColors {
 
   // Primary brand colors - Ocean theme
   static const Color primary = Color(0xFF0077B6);
-  static const Color primaryLight = Color(0xFF00B4D8);
-  static const Color primaryDark = Color(0xFF03045E);
 
   // Secondary accent colors
   static const Color secondary = Color(0xFF00C896);
-  static const Color secondaryLight = Color(0xFF48CAE4);
 
   // Semantic colors
   static const Color success = Color(0xFF22C55E);
@@ -46,9 +43,6 @@ class AppColors {
   static const Color stampInkPurple = Color(0xFF5B2A86);
 
   // Dive-specific colors
-  static const Color depthBlue = Color(0xFF0077B6);
-  static const Color temperatureCold = Color(0xFF60A5FA);
-  static const Color temperatureWarm = Color(0xFFFBBF24);
   static const Color nitrox = Color(0xFF22C55E);
   static const Color trimix = Color(0xFFA855F7);
   static const Color air = Color(0xFF6B7280);
@@ -59,12 +53,15 @@ class AppColors {
 
   // Chart colors
   static const Color chartDepth = Color(0xFF0077B6);
-  static const Color chartTemperature = Color(0xFFF59E0B);
-  static const Color chartPressure = Color(0xFF22C55E);
-  static const Color chartHeartRate = Color(0xFFEF4444);
 
   /// The Insights weather conditions card: fog, haze, storm (#5578).
   static const Color chartWeatherConditions = Color(0xFF78909C);
+
+  /// A measured line along a lake's bed, over the terrain and in its
+  /// cross-section. Apart from the straight ways beside it, which take the
+  /// scheme's accent, and always drawn with a dark edge.
+  static const Color measuredBed = Color(0xFFFFB300);
+  static const Color measuredBedEdge = Color(0xFF3E2723);
 
   // Debug log viewer category tags
   static const Color logCategoryApp = Color(0xFF607D8B);
@@ -76,6 +73,4 @@ class AppColors {
   static const Color logCategoryBackup = Color(0xFF795548);
 
   // Surface/background
-  static const Color surfaceLight = Color(0xFFF8FAFC);
-  static const Color surfaceDark = Color(0xFF1E293B);
 }

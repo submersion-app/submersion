@@ -206,20 +206,6 @@ class DatabaseLocationService {
     return p.join(dbFolder.path, kAppDocumentsFolder);
   }
 
-  /// Check if custom folder mode is supported on this platform
-  ///
-  /// Custom folder is supported on all platforms:
-  /// - macOS: Full support with security-scoped bookmarks
-  /// - iOS: Full support with security-scoped bookmarks for iCloud Drive
-  /// - Windows/Linux: Full support with standard file system access
-  /// - Android: app-specific external storage (internal or SD card). The live
-  ///   DB needs a real lockable path; arbitrary SAF folders cannot back a
-  ///   SQLite file, so the choice is curated to writable app-specific volumes.
-  ///
-  /// Not in a browser, where the database lives in the origin private file
-  /// system and no folder can be chosen.
-  bool get isCustomFolderSupported => !HostPlatform.isWeb;
-
   /// Pick a custom folder for database storage
   ///
   /// On iOS, uses native picker to properly handle security-scoped URLs.
@@ -330,12 +316,6 @@ class DatabaseLocationService {
     } on PathNotFoundException {
       return false;
     }
-  }
-
-  /// Update the last verified timestamp for the current config
-  Future<void> updateLastVerified() async {
-    final config = await getStorageConfig();
-    await saveStorageConfig(config.copyWith(lastVerified: DateTime.now()));
   }
 
   /// Stamps a custom location as one that has held a dive log, if nothing

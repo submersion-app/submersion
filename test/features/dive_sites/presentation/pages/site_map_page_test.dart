@@ -13,6 +13,9 @@ import 'package:submersion/features/dive_sites/data/repositories/site_repository
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/site_map_page.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/widgets/sites_map_attribution.dart';
+import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_outline_layer.dart';
 import 'package:submersion/features/maps/domain/entities/heat_map_point.dart';
 import 'package:submersion/features/maps/presentation/providers/heat_map_providers.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_layers_button.dart';
@@ -59,6 +62,7 @@ Future<void> _pumpPage(
   Size size = const Size(600, 900),
   Widget Function(SiteMapPage page)? home,
   LocationService? location,
+  bool drawsLakes = false,
 }) async {
   // The default phone-sized surface keeps MapListScaffold in mobile mode,
   // which renders only the map pane (no list pane providers to mock).
@@ -75,6 +79,7 @@ Future<void> _pumpPage(
     ProviderScope(
       overrides: [
         ...base,
+        lakeRendererAvailableProvider.overrideWithValue(drawsLakes),
         if (location != null)
           locationServiceProvider.overrideWithValue(location),
         sitesWithCountsProvider.overrideWith((ref) async => sites),
@@ -194,6 +199,26 @@ void main() {
     expect(find.byType(SiteTerrainPane), findsOneWidget);
   });
 
+  testWidgets('the add button leaves the 3D view its bottom edge', (
+    tester,
+  ) async {
+    await _pumpPage(tester, const SiteMapPage(initialSiteId: 'site-1'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(FloatingActionButton), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('siteScape3dButton')));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(SiteTerrainPane), findsOneWidget);
+    expect(find.byType(FloatingActionButton), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('siteScape2dButton')));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(FloatingActionButton), findsOneWidget);
+  });
+
   testWidgets('plain site deep link stays in 2D with the site selected', (
     tester,
   ) async {
@@ -276,6 +301,50 @@ void main() {
     final locate = tester.getRect(button);
     expect(locate.center.dx, closeTo(style.center.dx, 1));
     expect(locate.top, greaterThan(style.bottom));
+  });
+
+  for (final size in const [Size(360, 780), Size(780, 360)]) {
+    testWidgets('the map has no button for the lake map at $size: the site '
+        'catalogue lists the lakes, and the outlines still open one', (
+      tester,
+    ) async {
+      await _pumpPage(
+        tester,
+        const SiteMapPage(),
+        size: size,
+        drawsLakes: true,
+      );
+
+      expect(find.byKey(const ValueKey('lakeMapButton')), findsNothing);
+      expect(find.byIcon(Icons.view_in_ar), findsNothing);
+      expect(find.byType(LakeOutlineLayer), findsOneWidget);
+    });
+  }
+
+  testWidgets('a device that cannot draw the lake map shows no lake '
+      'outlines, whose tap would open a map it cannot draw', (tester) async {
+    await _pumpPage(tester, const SiteMapPage(), size: const Size(360, 780));
+
+    expect(find.byType(LakeOutlineLayer), findsNothing);
+  });
+
+  testWidgets('on a phone the outlines\' credit has nothing over it', (
+    tester,
+  ) async {
+    await _pumpPage(
+      tester,
+      const SiteMapPage(),
+      size: const Size(360, 780),
+      drawsLakes: true,
+    );
+
+    expect(
+      find.descendant(
+        of: find.byType(SitesMapAttribution),
+        matching: find.byIcon(Icons.info_outlined).hitTestable(),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('Show my location eases the camera onto the device', (

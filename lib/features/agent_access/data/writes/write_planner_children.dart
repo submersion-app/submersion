@@ -61,6 +61,34 @@ extension _ChildRules on _Pass {
         'ON p.id = r.${parent.column}$joins';
   }
 
+  /// The rows [_rowSelect] would read for those of [ids] that are records
+  /// with no row yet ([WritableEntry.unstoredParents]).
+  Future<Map<String, _Row>> _unstoredRows(
+    WritableEntry entry,
+    Set<String> ids,
+  ) async {
+    final parents = await entry.unstoredParents(ids);
+    if (parents.isEmpty) return const {};
+    final (:joins, :owner) = _ancestors(entry);
+    final found = <String, _Row>{};
+    for (final MapEntry(key: id, value: parentId) in parents.entries) {
+      final row = await db
+          .customSelect(
+            'SELECT $owner AS diver_id, p.updated_at '
+            'FROM ${_parentTable(entry)} p$joins WHERE p.id = ?',
+            variables: [Variable.withString(parentId)],
+          )
+          .getSingleOrNull();
+      if (row == null) continue;
+      found[id] = (
+        ownerId: row.readNullable<String>('diver_id'),
+        updatedAt: row.read<int>('updated_at'),
+        parentId: parentId,
+      );
+    }
+    return found;
+  }
+
   /// The joins from [entry]'s parent, aliased `p`, up to the record that
   /// holds the owner, and the owner's column there: on `p` itself for a
   /// child of a record of its own, on a grandparent for a child of a child,

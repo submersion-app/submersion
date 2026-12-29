@@ -120,16 +120,6 @@ final class PktLineReader {
     return PktData(_take(length - 4));
   }
 
-  /// Everything after the packets read so far, to the end of the stream.
-  Future<Uint8List> readRemaining() async {
-    final out = BytesBuilder(copy: false)..add(_take(_available));
-    while (!_done && await _source.moveNext()) {
-      out.add(_source.current);
-    }
-    _done = true;
-    return out.takeBytes();
-  }
-
   /// Stops reading, releasing the source (an HTTP body still open).
   Future<void> cancel() async {
     _done = true;

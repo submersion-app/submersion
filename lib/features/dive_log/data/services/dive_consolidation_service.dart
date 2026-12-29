@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/features/dive_log/data/repositories/fill_card_links.dart';
 import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
@@ -535,6 +536,13 @@ class DiveConsolidationService {
               merged: tank,
               targetTankId: mergeInto,
               tankRows: keptTankRows,
+              now: now,
+            );
+            await foldFillCardInto(
+              _db,
+              _sync,
+              merged: tank,
+              targetTankId: mergeInto,
               now: now,
             );
           } else {
@@ -1583,7 +1591,7 @@ class DiveConsolidationService {
       // gasSwitches.tankId further down) are FKs into diveTanks, and FK
       // enforcement is immediate under `PRAGMA foreign_keys = ON`, so the
       // parent tank rows must exist before any row that references them.
-      for (final r in snapshot.tankRows) {
+      for (final r in await withLiveFillCards(_db, snapshot.tankRows)) {
         await _db
             .into(_db.diveTanks)
             .insert(r.toCompanion(false), mode: InsertMode.insertOrReplace);

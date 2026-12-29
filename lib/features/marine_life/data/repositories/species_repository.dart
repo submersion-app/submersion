@@ -11,6 +11,7 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/text/fuzzy_match.dart' show foldForSearch;
 import 'package:submersion/core/text/text_sort.dart';
+import 'package:submersion/core/view_only/trusted_writes.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 import 'package:submersion/features/marine_life/data/services/builtin_species_seed_version_store.dart';
 import 'package:submersion/features/marine_life/data/services/custom_species_twins.dart';
@@ -519,32 +520,6 @@ class SpeciesRepository {
     SyncEventBus.notifyLocalChange();
   }
 
-  /// Delete all sightings for a dive
-  Future<void> deleteSightingsForDive(String diveId) async {
-    final existing = await (_db.select(
-      _db.sightings,
-    )..where((t) => t.diveId.equals(diveId))).get();
-    await (_db.delete(
-      _db.sightings,
-    )..where((t) => t.diveId.equals(diveId))).go();
-    for (final row in existing) {
-      await _syncRepository.logDeletion(
-        entityType: 'sightings',
-        recordId: row.id,
-      );
-    }
-    final now = DateTime.now().millisecondsSinceEpoch;
-    await (_db.update(_db.dives)..where((t) => t.id.equals(diveId))).write(
-      DivesCompanion(updatedAt: Value(now)),
-    );
-    await _syncRepository.markRecordPending(
-      entityType: 'dives',
-      recordId: diveId,
-      localUpdatedAt: now,
-    );
-    SyncEventBus.notifyLocalChange();
-  }
-
   Future<void> _bumpDive(String diveId, int now) async {
     await (_db.update(_db.dives)..where((t) => t.id.equals(diveId))).write(
       DivesCompanion(updatedAt: Value(now)),
@@ -655,7 +630,7 @@ class SpeciesRepository {
   /// (issue #5274).
   Future<void> seedBuiltInSpecies({
     BuiltInSpeciesSeedVersionStore? versionStore,
-  }) async {
+  }) => trustedWrites(TrustedWriter.startup, () async {
     final catalog = await SpeciesSeedService.loadBundledCatalog();
     final store = versionStore;
     final upgrade =
@@ -675,7 +650,7 @@ class SpeciesRepository {
     // A failed fold leaves the version unapplied, so the next launch tries
     // again.
     if (folded) await store.markApplied(catalog.version);
-  }
+  });
 
   /// The INSERT OR IGNORE batch, or with [upgrade] the upsert that rewrites
   /// rows the diver never touched.
@@ -1263,20 +1238,6 @@ class SpeciesRepository {
     if (existing.isNotEmpty) {
       SyncEventBus.notifyLocalChange();
     }
-  }
-
-  /// Check if a species is already expected at a site
-  Future<bool> isSpeciesExpectedAtSite(String siteId, String speciesId) async {
-    final result = await _db
-        .customSelect(
-          'SELECT COUNT(*) as count FROM site_species WHERE site_id = ? AND species_id = ?',
-          variables: [
-            Variable.withString(siteId),
-            Variable.withString(speciesId),
-          ],
-        )
-        .getSingle();
-    return (result.data['count'] as int) > 0;
   }
 
   /// Map a raw SQL query result row to a Species domain entity

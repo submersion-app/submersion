@@ -10,7 +10,11 @@ import 'package:submersion/l10n/arb/app_localizations_en.dart';
 void main() {
   final l = AppLocalizationsEn();
 
-  Future<void> openDialog(WidgetTester tester) async {
+  Future<void> openDialog(
+    WidgetTester tester, {
+    List<String> ids = const ['fins'],
+    int leftOut = 0,
+  }) async {
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(
@@ -22,7 +26,8 @@ void main() {
               builder: (context) => TextButton(
                 onPressed: () => showSaveGearAsSetDialog(
                   context,
-                  topLevelIds: const ['fins'],
+                  topLevelIds: ids,
+                  leftOut: leftOut,
                 ),
                 child: const Text('open'),
               ),
@@ -46,6 +51,25 @@ void main() {
       findsOneWidget,
     );
     expect(find.byType(AlertDialog), findsOneWidget);
+  });
+
+  testWidgets('it says what gear not owned stays out (issue #3326)', (
+    tester,
+  ) async {
+    await openDialog(tester, ids: const ['fins', 'mask'], leftOut: 1);
+
+    expect(find.text('Save 2 items as a new equipment set.'), findsOneWidget);
+    expect(find.text("1 item you don't own is left out."), findsOneWidget);
+  });
+
+  testWidgets('several left out are counted', (tester) async {
+    await openDialog(tester, leftOut: 3);
+    expect(find.text("3 items you don't own are left out."), findsOneWidget);
+  });
+
+  testWidgets('with none left out it says nothing of it', (tester) async {
+    await openDialog(tester);
+    expect(find.textContaining('left out'), findsNothing);
   });
 
   testWidgets('its text controllers go with the dialog', (tester) async {

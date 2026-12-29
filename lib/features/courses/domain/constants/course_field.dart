@@ -206,8 +206,13 @@ class CourseFieldAdapter extends EntityFieldAdapter<Course, CourseField> {
       CourseField.startDate => entity.startDate,
       CourseField.completionDate => entity.completionDate,
       CourseField.durationDays => entity.durationDays,
-      CourseField.instructorName => entity.instructorName,
-      CourseField.instructorNumber => entity.instructorNumber,
+      // Every instructor, in order (issue #5728); sorting reads the first.
+      CourseField.instructorName => _joined([
+        for (final e in entity.instructors) e.name,
+      ]),
+      CourseField.instructorNumber => _joined([
+        for (final e in entity.instructors) e.number,
+      ]),
       CourseField.location => entity.location,
       CourseField.cost => switch (entity.cost) {
         final cost? => MoneyAmount(cost, entity.costCurrency ?? ''),
@@ -246,4 +251,13 @@ class CourseFieldAdapter extends EntityFieldAdapter<Course, CourseField> {
   CourseField fieldFromName(String name) {
     return CourseField.values.firstWhere((e) => e.name == name);
   }
+}
+
+/// [values] that are written, joined with commas; null when none is.
+String? _joined(List<String?> values) {
+  final written = [
+    for (final v in values)
+      if (v != null && v.trim().isNotEmpty) v.trim(),
+  ];
+  return written.isEmpty ? null : written.join(', ');
 }
