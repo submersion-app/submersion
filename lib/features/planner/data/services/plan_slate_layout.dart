@@ -612,10 +612,7 @@ class _SlateLayout {
       final left = column([
         if (i == 0 || i < base.length) ...[
           title(l.runtimeTable, detail: totals(o)),
-          if (o.decoZoneEntryMeters case final z?) ...[
-            zone(z),
-            pw.SizedBox(height: 3),
-          ],
+          if (o.decoZoneEntryMeters case final z?) zone(z),
           schedule(
             base.skip(i).take(chunk).toList(),
             switches: switches,
