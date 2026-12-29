@@ -73879,6 +73879,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get lakeMap_error_load => '湖を読み込めませんでした。接続を確認してもう一度お試しください。';
 
   @override
+  String get lakeMap_error_loadTerrain => '地形を読み込めませんでした。接続を確認してもう一度お試しください。';
+
+  @override
   String get lakeMap_error_noPack => '利用できる湖のデータがありません。';
 
   @override

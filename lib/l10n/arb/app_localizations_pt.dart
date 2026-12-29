@@ -77104,6 +77104,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível carregar o lago. Verifique a ligação e tente novamente.';
 
   @override
+  String get lakeMap_error_loadTerrain =>
+      'Não foi possível carregar o terreno. Verifique a ligação e tente novamente.';
+
+  @override
   String get lakeMap_error_noPack => 'Não há dados do lago disponíveis.';
 
   @override

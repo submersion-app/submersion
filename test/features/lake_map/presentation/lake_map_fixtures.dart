@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -10,9 +11,11 @@ import 'package:submersion/features/lake_map/data/tiles/lake_offline_store.dart'
 import 'package:submersion/features/lake_map/domain/entities/lake_outline.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
+import 'package:submersion/features/lake_map/presentation/providers/ground_terrain.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_browse_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_terrain_world.dart';
 
 /// Test data for the lake map: two waters, three sources, one outline.
 LakeWater lakeWater({
@@ -134,6 +137,18 @@ void withRendererLoading() {
   LakeTerrainView.initializeRenderer = () => Completer<void>().future;
   addTearDown(() => LakeTerrainView.initializeRenderer = previous);
 }
+
+/// What a view of [water] is given to draw, for a test that plays the
+/// view's part and reports a status.
+GroundTerrain drawnLake(LakeWater water) => GroundTerrain(
+  world: lakeTerrainOf(
+    water,
+    readTile: (z, x, y) async => null,
+    rejectTile: (z, x, y) async {},
+  ),
+  credit: ValueNotifier(const []),
+  water: water,
+);
 
 /// Offline downloads that only record what a row asked for.
 class RecordingLakeDownloads extends LakeDownloadsNotifier {

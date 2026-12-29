@@ -21972,6 +21972,7 @@
   "lakeMap_legend_deeper": "{depth}+",
   "lakeMap_attribution": "Dieptegegevens: {sources}",
   "lakeMap_error_load": "Het meer kon niet worden geladen. Controleer de verbinding en probeer het opnieuw.",
+  "lakeMap_error_loadTerrain": "Het terrein kon niet worden geladen. Controleer de verbinding en probeer het opnieuw.",
   "lakeMap_error_noPack": "Geen meergegevens beschikbaar.",
   "lakeMap_pack_loading": "Merengegevens worden geladen…",
   "lakeMap_pack_loadFailed": "De merengegevens konden niet worden geladen. Controleer de verbinding en probeer het opnieuw.",

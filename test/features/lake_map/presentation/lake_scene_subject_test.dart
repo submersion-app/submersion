@@ -50,6 +50,7 @@ void main() {
           return inLake ? lakeWater() : null;
         }),
         lakeSitesProvider.overrideWith((ref, id) async => [harbour]),
+        sitesProvider.overrideWith((ref) async => [harbour]),
         siteActivePathSourceProvider.overrideWith(
           (ref, request) async => hasPath && request == pathRef
               ? (path: path, anchorPoint: anchor, hasLinkedRoute: false)
@@ -63,7 +64,7 @@ void main() {
 
   test('shows the lake around the position with the diver\'s sites', () async {
     final overlay = await container().read(subject.overlay.future);
-    expect(overlay!.water.id, 'ch-test');
+    expect(overlay!.water?.id, 'ch-test');
     expect(overlay.center, entry);
     expect(overlay.sites, [harbour]);
     expect(overlay.features, isEmpty);
@@ -71,8 +72,11 @@ void main() {
     expect(subject.siteId, isNull);
   });
 
-  test('a position in no lake, or an unreadable pack, has none', () async {
-    expect(await container(inLake: false).read(subject.overlay.future), isNull);
+  test('a position in no lake has the overlay of a place at sea, and an '
+      'unreadable pack no lake', () async {
+    final atSea = await container(inLake: false).read(subject.overlay.future);
+    expect(atSea!.water, isNull);
+    expect(atSea.center, entry);
     expect(
       await container(
         unreadable: true,
@@ -133,7 +137,7 @@ void main() {
     await settle();
     expect(overlay.hasError, isTrue);
     failing = false;
-    subject.retry(page, waterId: 'ch-test');
+    subject.retry(page);
     await settle();
     expect(overlay.hasError, isFalse, reason: '${overlay.error}');
     expect(overlay.value, isNotNull);

@@ -89,6 +89,27 @@ void main() {
       expect(find.byKey(const ValueKey('lakeSource_dlde')), findsOneWidget);
     });
 
+    testWidgets('a source without a dataset link offers none', (tester) async {
+      // A source the app has no entry for: named, and nothing to open.
+      final unnamed = LakeSource(
+        id: 'future',
+        name: 'future',
+        attribution: 'future',
+        license: '',
+        url: Uri(),
+      );
+      await tester.pumpWidget(app(LakeSourceSheet(sources: [unnamed, _ogd])));
+      expect(find.byKey(const ValueKey('lakeSource_future')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('lakeSourceDataset_future')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey('lakeSourceDataset_ogd')),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('a licence without a link or note offers no link and no '
         'note', (tester) async {
       await tester.pumpWidget(app(LakeSourceSheet(sources: [_ogd])));

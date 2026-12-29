@@ -20,9 +20,13 @@ import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dar
 import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_spot.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_pack_coverage.dart';
+import 'package:submersion/features/lake_map/domain/terrain/tile_geometry.dart';
+import 'package:submersion/features/lake_map/presentation/providers/ground_terrain.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_scene_subject.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
+import 'package:submersion/features/lake_map/presentation/providers/scene_ground.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_heading.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_marker_layer.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
@@ -104,7 +108,7 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     final settings = _Settings();
     final reported = <LakeViewStatus>[];
-    final drawn = water ?? ValueNotifier(overlay.water);
+    final drawn = water ?? ValueNotifier(overlay.water!);
     if (water == null) addTearDown(drawn.dispose);
     final position = scrub ?? ValueNotifier<double>(0);
     if (scrub == null) addTearDown(position.dispose);
@@ -117,7 +121,7 @@ void main() {
               valueListenable: drawn,
               builder: (_, water, _) => SiteLakeScene(
                 subject: LakeSiteSubject('here', path: activePath),
-                water: water,
+                ground: LakeGround(water),
                 visible: visible,
                 scrub: position,
                 onStatus: (status, _) => reported.add(status),
@@ -237,35 +241,35 @@ void main() {
 
   testWidgets('a corrected level of an unchanged archive is drawn, not the '
       'one kept with the offline copy', (tester) async {
-    final kept = overlay.water.copyWith(waterLevelM: 399);
+    final kept = overlay.water!.copyWith(waterLevelM: 399);
     await pumpScene(tester, copy: lakeCopy(kept));
-    expect(view(tester).water.waterLevelM, 400);
+    expect(view(tester).terrain.waterLevelM, 400);
   });
 
   testWidgets('an open view starts over when the level is corrected', (
     tester,
   ) async {
-    final water = ValueNotifier(overlay.water.copyWith(waterLevelM: 399));
+    final water = ValueNotifier(overlay.water!.copyWith(waterLevelM: 399));
     addTearDown(water.dispose);
     await pumpScene(tester, water: water);
     final before = view(tester).key;
-    water.value = overlay.water;
+    water.value = overlay.water!;
     await tester.pump();
-    expect(view(tester).water.waterLevelM, 400);
+    expect(view(tester).terrain.waterLevelM, 400);
     expect(view(tester).key, isNot(before));
   });
 
   testWidgets('the view of a replaced archive reports for itself', (
     tester,
   ) async {
-    final water = ValueNotifier(overlay.water);
+    final water = ValueNotifier(overlay.water!);
     addTearDown(water.dispose);
     final scene = await pumpScene(tester, water: water);
     view(tester).onStatus!(LakeViewStatus.empty);
     await tester.pump();
     expect(find.byType(CircularProgressIndicator), findsNothing);
-    water.value = overlay.water.copyWith(
-      asset: overlay.water.asset.copyWith(sha256: 'c' * 64),
+    water.value = overlay.water!.copyWith(
+      asset: overlay.water!.asset.copyWith(sha256: 'c' * 64),
     );
     await tester.pump();
     // The new view starts over, and the same answer is news from it.
@@ -278,13 +282,18 @@ void main() {
   testWidgets('an outdated offline copy is drawn with its own data', (
     tester,
   ) async {
-    final copy = overlay.water.copyWith(
+    final copy = overlay.water!.copyWith(
+      minZoom: 11,
       maxZoom: 16,
       waterLevelM: 399,
-      asset: overlay.water.asset.copyWith(sha256: 'b' * 64),
+      asset: overlay.water!.asset.copyWith(sha256: 'b' * 64),
     );
     await pumpScene(tester, copy: lakeCopy(copy, attribution: 'Old survey'));
-    expect(view(tester).water, copy);
+    expect(view(tester).terrain.revision, LakePackCoverage.revisionOf(copy));
+    expect(view(tester).terrain.bounds, copy.bbox);
+    expect(view(tester).terrain.rootZoom, copy.minZoom);
+    expect(view(tester).terrain.maxZoom, copy.maxZoom);
+    expect(view(tester).terrain.waterLevelM, copy.waterLevelM);
     // Its licence asks for its own credit, not the published release's.
     view(tester).onStatus!(LakeViewStatus.ready);
     await tester.pump();
@@ -336,6 +345,34 @@ void main() {
     // Riverpod keeps asking for a while; take the page down first.
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(minutes: 1));
+  });
+
+  testWidgets('a rebuild hands the view a new terrain and keeps the view', (
+    tester,
+  ) async {
+    // A view that started over in place would keep its state object and
+    // lose its camera and every loaded tile: each start prepares the
+    // renderer again, so the starts are what is counted.
+    var starts = 0;
+    final loading = LakeTerrainView.initializeRenderer;
+    LakeTerrainView.initializeRenderer = () {
+      starts++;
+      return loading();
+    };
+    addTearDown(() => LakeTerrainView.initializeRenderer = loading);
+    await pumpScene(tester);
+    final state = tester.state(find.byType(LakeTerrainView));
+    final before = view(tester).terrain;
+    // The lake is resolved anew (a release was read, a copy changed): the
+    // view is handed another description of the same terrain.
+    ProviderScope.containerOf(
+      tester.element(find.byType(SiteLakeScene)),
+    ).invalidate(groundTerrainProvider(LakeGround(overlay.water!)));
+    await tester.pump();
+    expect(view(tester).terrain, isNot(same(before)));
+    expect(view(tester).terrain.revision, before.revision);
+    expect(tester.state(find.byType(LakeTerrainView)), same(state));
+    expect(starts, 1);
   });
 
   testWidgets('the legend lets touches through, the credit opens its '
@@ -610,7 +647,7 @@ void main() {
   testWidgets('a damaged tile is dropped from the tile cache', (tester) async {
     final temp = Directory.systemTemp.createTempSync('lake_scene_');
     addTearDown(() => temp.deleteSync(recursive: true));
-    final water = overlay.water;
+    final water = overlay.water!;
     late final LakeTileCache cache;
     await tester.runAsync(() async {
       cache = LakeTileCache(temp);
@@ -619,7 +656,12 @@ void main() {
     });
     await pumpScene(tester, openCache: () async => cache);
     await tester.runAsync(() async {
-      await view(tester).rejectTile(12, 1, 2);
+      // The one byte kept for it does not decode: the terrain's own tile
+      // source drops it, so a retry reads the archive again.
+      await expectLater(
+        view(tester).terrain.openTiles().decode(const TileId(12, 1, 2)),
+        throwsStateError,
+      );
       expect(await cache.get(water, 12, 1, 2), isNull);
     });
   });

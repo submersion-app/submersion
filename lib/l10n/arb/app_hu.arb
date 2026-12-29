@@ -21972,6 +21972,7 @@
   "lakeMap_legend_deeper": "{depth}+",
   "lakeMap_attribution": "Mélységi adatok: {sources}",
   "lakeMap_error_load": "A tó nem tölthető be. Ellenőrizd a kapcsolatot, és próbáld újra.",
+  "lakeMap_error_loadTerrain": "A terep nem tölthető be. Ellenőrizd a kapcsolatot, és próbáld újra.",
   "lakeMap_error_noPack": "Nincs elérhető tóadat.",
   "lakeMap_pack_loading": "Tóadatok betöltése…",
   "lakeMap_pack_loadFailed": "A tóadatok nem tölthetők be. Ellenőrizd a kapcsolatot, és próbáld újra.",
