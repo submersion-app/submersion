@@ -673,6 +673,11 @@ final Map<String, ConflictField> peoplePlanningFields = {
     (l) => l.settings_conflict_field_valueNumber,
     FieldKind.number,
   ),
+  // The switch's own words, so the conflict names what the diver set.
+  'valueOptional': ConflictField(
+    (l) => l.preDive_item_valueOptional,
+    FieldKind.boolean,
+  ),
   'valueUnit': ConflictField(
     (l) => l.settings_conflict_field_valueUnit,
     FieldKind.shortText,

@@ -13,7 +13,6 @@ import 'package:submersion/features/equipment/presentation/providers/equipment_c
 import 'package:submersion/features/equipment/presentation/utils/condition_finding_text.dart';
 import 'package:submersion/features/equipment/presentation/utils/service_severity_colors.dart';
 import 'package:submersion/features/equipment/presentation/widgets/service_trigger_text.dart';
-import 'package:submersion/features/pre_dive/domain/entities/pre_dive_checklist_template.dart';
 import 'package:submersion/features/pre_dive/domain/entities/pre_dive_session.dart';
 import 'package:submersion/features/pre_dive/domain/services/checklist_session_engine.dart';
 import 'package:submersion/features/pre_dive/presentation/helpers/reading_range_text.dart';
@@ -179,8 +178,10 @@ class SessionItemTile extends ConsumerWidget {
             if (item.valueNumber != null)
               '${formatDecimalForDisplay(item.valueNumber!)}'
                   '${item.valueUnit == null ? '' : ' ${item.valueUnit}'}'
-            // Done without a reading must not look like one was taken.
-            else if (item.state == PreDiveItemState.done)
+            // Done without a reading must not look like one was taken. A
+            // reading written as text through agent access is one.
+            else if (item.state == PreDiveItemState.done &&
+                (item.valueText ?? '').trim().isEmpty)
               l10n.preDive_runner_noValueRecorded,
           ].join(': ')
         : null;
