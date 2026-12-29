@@ -87,6 +87,8 @@ class PlanSlateLabels {
   /// Reading labels matching the planner's per-cylinder gas rows.
   final String Function(String reading) problemSolvingReading;
   final String Function(String minutes) bailoutTts;
+  final String requiredGas;
+  final String usableGas;
   final String bailoutInsufficient;
   final String bailoutSchedule;
   final String Function(String depth) decoZoneFrom;
@@ -133,6 +135,8 @@ class PlanSlateLabels {
     this.settingLabels = const {},
     this.problemSolvingReading = _planSlateEnglishProblemSolvingReading,
     this.bailoutTts = _planSlateEnglishBailoutTts,
+    this.requiredGas = 'Required',
+    this.usableGas = 'Usable',
     this.bailoutInsufficient = 'Bailout gas insufficient for the worst case',
     this.bailoutSchedule = 'Schedule from the worst case',
     this.decoZoneFrom = _planSlateEnglishDecoZoneFrom,
@@ -376,7 +380,11 @@ class PlanSlatePdfService {
             ],
             if (plan.tanks.isNotEmpty) ...[
               pw.SizedBox(height: 5),
-              layout.cylinders(plan, outcome, bailout),
+              layout.cylinders(
+                plan,
+                outcome,
+                bailout?.gasGap == null ? bailout : null,
+              ),
             ],
             ...layout.schedules(outcome, bailout),
             ...layout.alternatives(

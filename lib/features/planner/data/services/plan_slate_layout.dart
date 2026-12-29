@@ -603,7 +603,10 @@ class _SlateLayout {
   Iterable<pw.Widget> schedules(PlanOutcome o, BailoutOutcome? b) sync* {
     final base = scheduleLines(o.schedule);
     final switches = setpointChangesByRow(o.schedule, o.setpointChanges);
-    final escape = scheduleLines(b?.worstCaseRows ?? []);
+    // The solver can return hypothetical rows even when no gas reaches depth.
+    final escape = scheduleLines(
+      b?.gasGap == null ? b?.worstCaseRows ?? [] : [],
+    );
     for (
       var i = 0;
       i == 0 || i < base.length || i < escape.length;
@@ -645,6 +648,15 @@ class _SlateLayout {
               if (i == 0) ...summary(b),
               if (i < escape.length)
                 schedule(escape.skip(i).take(chunk).toList(), emergency: true),
+              // Per-cylinder use includes gas consumed before the failure.
+              if (b.gasGap == null && i + chunk >= escape.length) ...[
+                pw.SizedBox(height: 3),
+                text(
+                  '${l.requiredGas} ${units.formatVolume(b.worstCase.litersRequired)} · '
+                  '${l.usableGas} ${units.formatVolume(b.usableLiters)}',
+                  bold: true,
+                ),
+              ],
             ],
           ]),
         );

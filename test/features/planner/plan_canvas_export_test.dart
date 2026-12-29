@@ -338,8 +338,8 @@ void main() {
           ['11m', '26m', '13m'],
         );
         expect(text.toLowerCase(), isNot(contains('worst case')));
-        expect(text, isNot(contains('Required 1631 L')));
-        expect(text, isNot(contains('Usable 2396 L')));
+        expect(text, contains('Required 1631 L'));
+        expect(text, contains('Usable 2396 L'));
         expect('CONTINGENCIES'.allMatches(text), hasLength(1));
         expect('Depth Duration RT Gas ppO2 END'.allMatches(text), hasLength(3));
         expect(text, isNot(contains('Duration / RT')));

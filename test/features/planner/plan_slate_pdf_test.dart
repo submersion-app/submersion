@@ -489,28 +489,67 @@ void main() {
         litersRequired: 1_500,
         schedule: DecoSchedule(stops: [], ttsSeconds: 845),
       );
-      const gap = BailoutOutcome(
+      BailoutOutcome scenario(bool gap) => BailoutOutcome(
         points: [point],
         worstCase: point,
         availableLiters: 1_000,
-        worstCaseRows: [],
+        worstCaseRows: const [
+          PlanScheduleRow(
+            kind: PlanScheduleRowKind.level,
+            depthMeters: 39,
+            durationSeconds: 1355,
+            runtimeSeconds: 1355,
+            gasFO2: 0.21,
+            gasFHe: 0,
+          ),
+        ],
         ccrRows: [],
-        bailoutTanks: [],
-        bailoutTankUsages: [],
+        bailoutTanks: const [_bailoutTank],
+        bailoutTankUsages: const [
+          PlanTankUsage(
+            tankId: "tank-3",
+            litersUsed: 987,
+            percentUsed: 43,
+            startPressure: 232,
+            remainingPressure: 143,
+          ),
+        ],
         ceilingTrace: [],
         ocStops: [],
-        gasGap: BailoutGasGap(depthMeters: 40, deepestModMeters: 30),
+        gasGap: gap
+            ? const BailoutGasGap(depthMeters: 40, deepestModMeters: 30)
+            : null,
         worstCaseCnsEnd: 0,
       );
-      final gapBytes = await _build(
-        _plan(mode: domain.PlanMode.ccr),
-        bailout: gap,
-        format: PlanSlatePdfFormat.graphic,
-      );
-      expect(String.fromCharCodes(gapBytes.take(5)), '%PDF-');
-      expect(pdfVisibleText(gapBytes), contains('No gas: 40m, 30m'));
-      expect(pdfVisibleText(gapBytes), isNot(contains('BAILOUT @')));
+      for (final format in PlanSlatePdfFormat.values) {
+        final valid = pdfVisibleText(
+          await _build(
+            _plan(mode: domain.PlanMode.ccr),
+            bailout: scenario(false),
+            format: format,
+          ),
+        );
+        final gapBytes = await _build(
+          _plan(mode: domain.PlanMode.ccr),
+          bailout: scenario(true),
+          format: format,
+        );
+        expect(String.fromCharCodes(gapBytes.take(5)), '%PDF-');
+        expect(pdfVisibleText(gapBytes), contains('No gas: 40m, 30m'));
+        expect(pdfVisibleText(gapBytes), isNot(contains('BAILOUT @')));
 
+        final invalid = pdfVisibleText(gapBytes);
+        for (final value in [
+          '39m',
+          '987 L',
+          'Required 1500 L',
+          'Usable 1000 L',
+        ]) {
+          expect(valid, contains(value));
+          expect(invalid, isNot(contains(value)));
+        }
+        expect(invalid, contains('45m'));
+      }
       final insufficientBytes = await _build(
         _plan(mode: domain.PlanMode.ccr),
         bailout: const BailoutOutcome(

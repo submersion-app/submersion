@@ -162,6 +162,8 @@ PlanSlateLabels planSlateLabels(AppLocalizations l10n) => PlanSlateLabels(
   problemSolvingReading: l10n.plannerCanvas_gas_problemSolvingReading,
   bailoutTts: (minutes) =>
       planSlatePdfSafeMinuteMarks(l10n.plannerCanvas_bailout_tts(minutes)),
+  requiredGas: l10n.plannerCanvas_bailoutInfo_requiredTerm,
+  usableGas: l10n.plannerCanvas_bailoutInfo_usableTerm,
   bailoutInsufficient: l10n.plannerCanvas_bailout_insufficient,
   bailoutSchedule: l10n.plannerCanvas_bailout_schedule,
   decoZoneFrom: l10n.plannerCanvas_results_decoZoneFrom,
