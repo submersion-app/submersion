@@ -5801,6 +5801,18 @@ abstract class AppLocalizations {
   /// **'View All ({count})'**
   String buddies_action_viewAll(Object count);
 
+  /// No description provided for @buddies_taggedPhotos_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos of {name}'**
+  String buddies_taggedPhotos_title(String name);
+
+  /// No description provided for @buddies_taggedPhotos_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This photo is not available on this device. Try another one.'**
+  String get buddies_taggedPhotos_unavailable;
+
   /// No description provided for @buddies_detail_error.
   ///
   /// In en, this message translates to:
@@ -102347,6 +102359,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose from Contacts'**
   String get profilePhoto_source_contacts;
+
+  /// No description provided for @profilePhoto_source_tagged.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from Tagged Photos'**
+  String get profilePhoto_source_tagged;
 
   /// No description provided for @profilePhoto_action_remove.
   ///
