@@ -34,8 +34,7 @@ class _FileBundle extends AssetBundle {
 }
 
 /// The sources that ship on their own terms, outside the ODbL database.
-// Add 'opencaves' here in the first intake that ships its records.
-const _ownTermsSources = {'njdep', 'hi_dar', 'tpwd', 'nc_dmf'};
+const _ownTermsSources = {'njdep', 'hi_dar', 'tpwd', 'nc_dmf', 'opencaves'};
 
 // Floors under the shipped catalogue's size. Each catalogue release
 // reaches the app by an intake PR; these catch a release that lost a

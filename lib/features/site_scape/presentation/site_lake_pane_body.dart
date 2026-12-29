@@ -7,10 +7,9 @@ import 'package:submersion/features/dive_3d/domain/spatial/seascape_playback_con
 import 'package:submersion/features/dive_3d/presentation/scene_overlay.dart';
 import 'package:submersion/features/dive_3d/presentation/scene_player.dart';
 import 'package:submersion/features/dive_3d/presentation/widgets/scene_player_bar.dart';
-import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
-import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
+import 'package:submersion/features/lake_map/presentation/providers/ground_terrain.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_scene_subject.dart';
-import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
+import 'package:submersion/features/lake_map/presentation/providers/scene_ground.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/site_lake_scene.dart';
 import 'package:submersion/features/site_scape/presentation/path_provenance_chip.dart';
 import 'package:submersion/features/site_scape/presentation/site_terrain_overlay_column.dart';
@@ -29,7 +28,7 @@ class SiteLakePaneBody extends ConsumerWidget {
   const SiteLakePaneBody({
     super.key,
     required this.subject,
-    required this.water,
+    required this.ground,
     required this.visible,
     required this.scrub,
     required this.dock,
@@ -43,7 +42,9 @@ class SiteLakePaneBody extends ConsumerWidget {
   });
 
   final LakeSceneSubject subject;
-  final LakeWater water;
+
+  /// What the scene stands on: a lake of the pack, or a place at sea.
+  final SceneGround ground;
   final Set<SceneOverlay> visible;
   final ValueListenable<double> scrub;
 
@@ -85,28 +86,18 @@ class SiteLakePaneBody extends ConsumerWidget {
             fit: StackFit.expand,
             children: [
               SiteLakeScene(
-                key: ValueKey(('siteLakeScene', subject.place, water.id)),
+                key: ValueKey(('siteLakeScene', subject.place, ground.id)),
                 subject: subject,
-                water: water,
+                ground: ground,
                 visible: visible,
                 scrub: scrub,
                 homeRequests: homeRequests,
                 insideScrollingPage: insideScrollingPage,
                 chart: chartMode,
-                onStatus: (status, drawn) {
-                  if (status == LakeViewStatus.unsupported) {
-                    ref.read(lakeRendererUnsupportedProvider.notifier).state =
-                        true;
-                  } else if (status == LakeViewStatus.failed ||
-                      status == LakeViewStatus.empty) {
-                    // The pane shows its seascape for this lake instead.
-                    ref
-                        .read(
-                          lakeTerrainMissNotifierProvider(water.id).notifier,
-                        )
-                        .report(drawn, blank: status == LakeViewStatus.empty);
-                  }
-                },
+                // A device that cannot draw it, or a terrain that would not
+                // load: the pane then shows its seascape instead.
+                onStatus: (status, drawn) =>
+                    reportGroundStatus(ref, ground, drawn, status),
               ),
               // As in the seascape: only a dive has a provenance to caption
               // (a route IS the recorded path), and one with no usable path

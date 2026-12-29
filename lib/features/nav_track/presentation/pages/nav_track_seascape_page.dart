@@ -13,6 +13,7 @@ import 'package:submersion/features/dive_3d/presentation/widgets/scene_player_ba
 import 'package:submersion/features/dive_3d/presentation/widgets/terrain_appearance_sheet.dart';
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
+import 'package:submersion/features/lake_map/presentation/providers/sea_terrain_providers.dart';
 import 'package:submersion/features/nav_track/application/nav_track_scene_providers.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_preview_provider.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_providers.dart';
@@ -114,6 +115,20 @@ class _NavTrackSeascapePageState extends ConsumerState<NavTrackSeascapePage> {
       final lake = lakeAsync.value;
       if (lake != null && !ref.watch(lakeTerrainUnavailableProvider(lake.id))) {
         return pane;
+      }
+      // Where the build offers sea sites in the lake renderer, a place
+      // with a sea terrain goes to the pane as well.
+      if (ref.watch(seaTerrainOfferedProvider)) {
+        final seaAsync = ref.watch(siteSeaGroundProvider(siteId));
+        if (!seaAsync.hasSettled) {
+          return Scaffold(
+            appBar: AppBar(
+              title: Text(context.l10n.navTrack_seascape_trackTitle),
+            ),
+            body: const Center(child: CircularProgressIndicator()),
+          );
+        }
+        if (seaAsync.value != null) return pane;
       }
     }
     // A site that cannot render terrain (no coordinates, or no bathymetry

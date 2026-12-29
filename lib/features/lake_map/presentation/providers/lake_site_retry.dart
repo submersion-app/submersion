@@ -10,16 +10,12 @@ import 'package:submersion/features/lake_map/presentation/providers/lake_site_pr
 import 'package:submersion/features/nav_track/domain/entities/nav_track.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_providers.dart';
 
-/// Loads a failed [lakeSiteOverlayProvider] of a site in lake [waterId]
-/// again, down to its source: a provider keeps the error it ended in, so
-/// reloading the overlay alone would read the same error back.
+/// Loads a failed [lakeSiteOverlayProvider] again, down to its source: a
+/// provider keeps the error it ended in, so reloading the overlay alone
+/// would read the same error back.
 ///
 /// Only what failed is reloaded; the rest is shared with other screens.
-void retryLakeSiteOverlay(
-  WidgetRef ref,
-  SiteSeascapeRequest request, {
-  required String waterId,
-}) {
+void retryLakeSiteOverlay(WidgetRef ref, SiteSeascapeRequest request) {
   final siteId = request.siteId;
   // The played back variant draws no other dive, so it reads none.
   if (!request.isolatePaths && ref.exists(divesProvider)) {
@@ -31,8 +27,13 @@ void retryLakeSiteOverlay(
   _reloadFailed(ref, siteProvider(siteId));
   _reloadFailed(ref, siteFeaturesProvider(siteId));
   _reloadFailed(ref, sitesProvider);
-  _reloadFailed(ref, siteLakeProvider(siteId));
-  _reloadFailed(ref, lakeSitesProvider(waterId));
+  // The lake the overlay took its sites from, whatever the scene stands
+  // on: a site in a pack lake drawn on its sea terrain still lists the
+  // lake's sites.
+  final lake = siteLakeProvider(siteId);
+  final water = ref.exists(lake) ? ref.read(lake).value : null;
+  _reloadFailed(ref, lake);
+  if (water != null) _reloadFailed(ref, lakeSitesProvider(water.id));
   ref.invalidate(lakeSiteOverlayProvider(request));
 }
 
