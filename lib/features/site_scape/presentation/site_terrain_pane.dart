@@ -15,10 +15,11 @@ import 'package:submersion/features/dive_3d/domain/spatial/seascape_playback_con
 import 'package:submersion/features/dive_3d/domain/spatial/site_active_path_overlay_builder.dart';
 import 'package:submersion/features/dive_3d/presentation/scene_player.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_feature_providers.dart';
-import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_scene_subject.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
+import 'package:submersion/features/lake_map/presentation/providers/scene_ground.dart';
+import 'package:submersion/features/lake_map/presentation/providers/sea_terrain_providers.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_pack_pending_message.dart';
 import 'package:submersion/features/site_scape/presentation/site_lake_pane_body.dart';
@@ -212,28 +213,34 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
 
   @override
   Widget build(BuildContext context) {
-    LakeWater? lake;
     if (ref.watch(lakeMapOfferedProvider) &&
         !ref.watch(lakeRendererUnsupportedProvider)) {
+      final waiting = _docked(
+        const Center(child: CircularProgressIndicator()),
+        ownActions: false,
+      );
       final lakeAsync = ref.watch(siteLakeProvider(widget.siteId));
       // Waiting for the lake before building the seascape: it would be
       // thrown away for a site in a lake.
-      if (!lakeAsync.hasValue && !lakeAsync.hasError) {
-        return _docked(
-          const Center(child: CircularProgressIndicator()),
-          ownActions: false,
-        );
+      if (!lakeAsync.hasValue && !lakeAsync.hasError) return waiting;
+      final lake = lakeAsync.value;
+      // What the lake renderer draws the site on: its pack lake, unless
+      // that lake's terrain could not be loaded; else, where this build
+      // offers it, the sea terrain of its place. Without either the site
+      // keeps the seascape.
+      SceneGround? ground;
+      if (lake != null && !ref.watch(lakeTerrainUnavailableProvider(lake.id))) {
+        ground = LakeGround(lake);
+      } else if (ref.watch(seaTerrainOfferedProvider)) {
+        final seaAsync = ref.watch(siteSeaGroundProvider(widget.siteId));
+        if (!seaAsync.hasValue && !seaAsync.hasError) return waiting;
+        ground = seaAsync.value;
       }
-      lake = lakeAsync.value;
-      // A lake whose terrain could not be loaded keeps the seascape.
-      if (lake != null && ref.watch(lakeTerrainUnavailableProvider(lake.id))) {
-        lake = null;
-      }
-      if (lake != null) {
+      if (ground != null) {
         return _docked(
           SiteLakePaneBody(
             subject: LakeSiteSubject(widget.siteId, path: _activePathRequest),
-            water: lake,
+            ground: ground,
             visible: ref.watch(
               settingsProvider.select(
                 (s) => s.seascapeAppearance.visibleOverlays,
@@ -251,7 +258,7 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
                 _overlayChips(widget.playbackContext, hasLinkedRoute),
           ),
           ownActions: true,
-          lake: lake,
+          lakeRenderer: true,
         );
       }
     }
@@ -285,9 +292,13 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
 
   /// [body] with the docked control card over its top-right corner: the
   /// host's [SiteTerrainPane.leadingActions], then, with [ownActions], the
-  /// pane's appearance and chart-mode actions, and for a site in [lake] the
-  /// way back to the start view.
-  Widget _docked(Widget body, {required bool ownActions, LakeWater? lake}) {
+  /// pane's appearance and chart-mode actions, and for a site drawn by the
+  /// [lakeRenderer] the way back to the start view.
+  Widget _docked(
+    Widget body, {
+    required bool ownActions,
+    bool lakeRenderer = false,
+  }) {
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -306,14 +317,14 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
                 context,
                 siteId: widget.siteId,
                 isolatePaths: _isolatePaths,
-                lakeRenderer: lake != null,
+                lakeRenderer: lakeRenderer,
                 // The lake renderer draws true to scale unless the diver
-                // overrides it.
-                automaticExaggeration: lake != null ? 1.0 : null,
+                // overrides it, a lake and the sea alike.
+                automaticExaggeration: lakeRenderer ? 1.0 : null,
               ),
               onChartMode: (chart) => setState(() => _chartMode = chart),
               // The seascape has a recentre button of its own.
-              onHome: lake != null ? _home.goHome : null,
+              onHome: lakeRenderer ? _home.goHome : null,
             ),
           ),
       ],

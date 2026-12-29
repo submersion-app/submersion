@@ -119525,6 +119525,12 @@ abstract class AppLocalizations {
   /// **'The lake could not be loaded. Check the connection and try again.'**
   String get lakeMap_error_load;
 
+  /// Site 3D view on depth data outside the lake pack (a place at sea): the terrain, or what is drawn on it, could not be loaded
+  ///
+  /// In en, this message translates to:
+  /// **'The terrain could not be loaded. Check the connection and try again.'**
+  String get lakeMap_error_loadTerrain;
+
   /// Lake map: no lake data is published or the lake is not in it
   ///
   /// In en, this message translates to:

@@ -21973,6 +21973,7 @@
   "lakeMap_legend_deeper": "{depth}+",
   "lakeMap_attribution": "بيانات العمق: {sources}",
   "lakeMap_error_load": "تعذّر تحميل البحيرة. تحقق من الاتصال وحاول مرة أخرى.",
+  "lakeMap_error_loadTerrain": "تعذّر تحميل التضاريس. تحقق من الاتصال وحاول مرة أخرى.",
   "lakeMap_error_noPack": "لا تتوفر بيانات للبحيرة.",
   "lakeMap_pack_loading": "جارٍ تحميل بيانات البحيرات…",
   "lakeMap_pack_loadFailed": "تعذّر تحميل بيانات البحيرات. تحقق من الاتصال وحاول مرة أخرى.",

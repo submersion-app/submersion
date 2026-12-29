@@ -383,14 +383,45 @@ final class VisionPipeline {
 
   /// The box at normalised [x, y, w, h] of [image], padded, cropped and
   /// embedded: `{pixelWidth, pixelHeight, crop, embedding}`, or nil when
-  /// the crop is too small to read. Shared by photos and video moments: a
-  /// [moment]'s box under `smallBoxSide` pixels on its shorter side takes
-  /// `smallBoxPadding`, or `cropPadding` when that is larger (issue #4882);
-  /// every other box takes `cropPadding`.
+  /// the crop is too small to read. Shared by photos and video moments:
+  /// see [prepareCrop] for a [moment]'s padding.
   func cropAndEmbed(
     _ image: CGImage, x: Double, y: Double, w: Double, h: Double, moment: Bool = false
   ) throws -> [String: Any]? {
-    guard let settings = settings, let classifier = classifier else { throw VisionError.notLoaded }
+    guard let settings = settings, classifier != nil else { throw VisionError.notLoaded }
+    guard let crop = try Self.prepareCrop(
+      image, x: x, y: y, w: w, h: h, moment: moment, settings: settings) else { return nil }
+    return try embed(crop)
+  }
+
+  /// The loaded models' settings, for [prepareCrop] away from the queue.
+  func loadedSettings() throws -> VisionModelSettings {
+    guard let settings = settings, classifier != nil else { throw VisionError.notLoaded }
+    return settings
+  }
+
+  /// One animal cropped out of its image, ready for the classifier. Holds
+  /// nothing of the image, so a full-size video frame is freed once its
+  /// crops are made.
+  struct PreparedCrop {
+    /// The unpadded box, in the image's pixels.
+    let pixelWidth: Int, pixelHeight: Int
+    let jpeg: Data
+    /// The classifier's input, as RGBA bytes.
+    let pixels: [UInt8]
+    let drawMs: Double
+  }
+
+  /// The box at normalised [x, y, w, h] of [image], padded, cropped, and
+  /// drawn for the classifier; nil when the crop is too small to read. A
+  /// [moment]'s box under `smallBoxSide` pixels on its shorter side takes
+  /// `smallBoxPadding`, or `cropPadding` when that is larger (issue #4882);
+  /// every other box takes `cropPadding`. Uses no model and no state, so
+  /// it may run on any thread.
+  static func prepareCrop(
+    _ image: CGImage, x: Double, y: Double, w: Double, h: Double, moment: Bool,
+    settings: VisionModelSettings
+  ) throws -> PreparedCrop? {
     let width = image.width
     let height = image.height
     // Pixel box of the detection, then padded for the crop.
@@ -406,17 +437,31 @@ final class VisionPipeline {
       height: min(Double(height), by + bh + padY) - max(0, by - padY)
     ).integral
     guard cropRect.width >= 2, cropRect.height >= 2, let crop = image.cropping(to: cropRect),
-          let jpeg = Self.jpeg(Self.fitted(crop, within: settings.cropThumbnailSize)) else {
+          let jpeg = jpeg(fitted(crop, within: settings.cropThumbnailSize)) else {
       return nil
     }
+    let drawStart = Date()
+    let size = settings.classifierInputSize
+    let rect = fitRect(width: crop.width, height: crop.height, size: size, fit: settings.cropFit)
+    guard let pixels = rgba(crop, into: rect, canvas: size, fill: settings.classifierMean) else {
+      throw VisionError.decodeFailed("could not draw the crop")
+    }
+    return PreparedCrop(
+      pixelWidth: Int(bw.rounded()), pixelHeight: Int(bh.rounded()), jpeg: jpeg, pixels: pixels,
+      drawMs: Date().timeIntervalSince(drawStart) * 1000)
+  }
+
+  /// [crop] embedded, as [cropAndEmbed] replies.
+  func embed(_ crop: PreparedCrop) throws -> [String: Any] {
+    guard let settings = settings, let classifier = classifier else { throw VisionError.notLoaded }
     let embedStart = Date()
-    let embedding = try embed(crop, settings: settings, model: classifier)
+    let embedding = try embedding(of: crop.pixels, settings: settings, model: classifier)
     // Read by the accuracy tool (submersion-app/species-pack); the app
-    // ignores it.
-    let embedMs = Date().timeIntervalSince(embedStart) * 1000
+    // ignores it. Drawing the crop counts, as it always has.
+    let embedMs = Date().timeIntervalSince(embedStart) * 1000 + crop.drawMs
     return [
-      "pixelWidth": Int(bw.rounded()), "pixelHeight": Int(bh.rounded()),
-      "crop": FlutterStandardTypedData(bytes: jpeg),
+      "pixelWidth": crop.pixelWidth, "pixelHeight": crop.pixelHeight,
+      "crop": FlutterStandardTypedData(bytes: crop.jpeg),
       "embedding": FlutterStandardTypedData(float32: embedding.withUnsafeBufferPointer { Data(buffer: $0) }),
       "embedMs": embedMs,
     ]
@@ -587,12 +632,10 @@ final class VisionPipeline {
 
   // MARK: Embedding
 
-  private func embed(_ crop: CGImage, settings: VisionModelSettings, model: MLModel) throws -> [Float] {
+  private func embedding(
+    of pixels: [UInt8], settings: VisionModelSettings, model: MLModel
+  ) throws -> [Float] {
     let size = settings.classifierInputSize
-    let rect = Self.fitRect(width: crop.width, height: crop.height, size: size, fit: settings.cropFit)
-    guard let pixels = Self.rgba(crop, into: rect, canvas: size, fill: settings.classifierMean) else {
-      throw VisionError.decodeFailed("could not draw the crop")
-    }
     let input = try Self.tensor(pixels, size: size, mean: settings.classifierMean, std: settings.classifierStd)
     let output = try model.prediction(from: try Self.features(model, input))
     guard let name = output.featureNames.first,
@@ -701,41 +744,45 @@ final class VisionPipeline {
   }
 
   /// Every value of [array] as Float in row-major order, whatever its
-  /// storage type and layout. Core ML may hand back padded (strided)
-  /// outputs, which are read element by element.
-  private static func floats(_ array: MLMultiArray) -> [Float] {
-    let count = array.count
+  /// storage type and layout. Core ML may hand back padded outputs: the
+  /// people detector's 91 classes come in rows of 96 (issue #6256), so the
+  /// values are read through the strides.
+  static func floats(_ array: MLMultiArray) -> [Float] {
     let shape = array.shape.map { $0.intValue }
     let strides = array.strides.map { $0.intValue }
-    var contiguous = true
-    var expected = 1
-    for d in stride(from: shape.count - 1, through: 0, by: -1) {
-      if shape[d] > 1 && strides[d] != expected { contiguous = false }
-      expected *= shape[d]
+    switch array.dataType {
+    case .float32:
+      let p = array.dataPointer.assumingMemoryBound(to: Float.self)
+      return rowMajor(shape: shape, strides: strides) { p[$0] }
+    case .double:
+      let p = array.dataPointer.assumingMemoryBound(to: Double.self)
+      return rowMajor(shape: shape, strides: strides) { Float(p[$0]) }
+    default:
+      // Subscripting by one number counts in row-major order.
+      return (0..<array.count).map { array[$0].floatValue }
     }
-    if contiguous {
-      switch array.dataType {
-      case .float32:
-        let p = array.dataPointer.bindMemory(to: Float.self, capacity: count)
-        return Array(UnsafeBufferPointer(start: p, count: count))
-      case .double:
-        let p = array.dataPointer.bindMemory(to: Double.self, capacity: count)
-        return (0..<count).map { Float(p[$0]) }
-      default:
-        break
-      }
-    }
+  }
+
+  /// What [value] reads at each element's place in memory, row by row.
+  @inline(__always)
+  private static func rowMajor(
+    shape: [Int], strides: [Int], _ value: (Int) -> Float
+  ) -> [Float] {
+    guard let columns = shape.last, let step = strides.last, !shape.contains(0) else { return [] }
+    let count = shape.reduce(1, *)
     var values = [Float]()
     values.reserveCapacity(count)
-    var index = [Int](repeating: 0, count: shape.count)
-    for _ in 0..<count {
-      values.append(array[index.map { NSNumber(value: $0) }].floatValue)
-      var d = shape.count - 1
-      while d >= 0 {
+    var index = [Int](repeating: 0, count: shape.count - 1)
+    var start = 0
+    while values.count < count {
+      for c in 0..<columns { values.append(value(start + c * step)) }
+      // On to the next row, carrying into the dimensions before it.
+      for d in index.indices.reversed() {
         index[d] += 1
+        start += strides[d]
         if index[d] < shape[d] { break }
+        start -= index[d] * strides[d]
         index[d] = 0
-        d -= 1
       }
     }
     return values

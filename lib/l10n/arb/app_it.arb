@@ -21973,6 +21973,7 @@
   "lakeMap_legend_deeper": "{depth}+",
   "lakeMap_attribution": "Dati di profondità: {sources}",
   "lakeMap_error_load": "Impossibile caricare il lago. Controlla la connessione e riprova.",
+  "lakeMap_error_loadTerrain": "Impossibile caricare il terreno. Controlla la connessione e riprova.",
   "lakeMap_error_noPack": "Nessun dato del lago disponibile.",
   "lakeMap_pack_loading": "Caricamento dei dati dei laghi…",
   "lakeMap_pack_loadFailed": "Impossibile caricare i dati dei laghi. Controlla la connessione e riprova.",

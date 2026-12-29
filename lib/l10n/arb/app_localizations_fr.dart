@@ -77271,6 +77271,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le lac n\'a pas pu être chargé. Vérifiez la connexion et réessayez.';
 
   @override
+  String get lakeMap_error_loadTerrain =>
+      'Le terrain n\'a pas pu être chargé. Vérifiez la connexion et réessayez.';
+
+  @override
   String get lakeMap_error_noPack => 'Aucune donnée de lac disponible.';
 
   @override
