@@ -141,3 +141,15 @@ Rulings on what the reviewer could not judge:
 - A vertical exaggeration saved for a site under the older seascape now applies to the true-scale view. It is the diver's own setting for that site and one slider away; left as it is.
 - Whether the probe passes on Android, Windows and Linux is not known from here. Where it says no, the place keeps its seascape, which is the safe side.
 - The README still shows the older seascape for a sea site. It takes a picture from a real build, with the screenshots of this pull request.
+
+## After the first look at a real build
+
+The screenshots for the pull request were the first time the sea view was seen running from this branch, and the street map on the land was soft: at the place a view opens on, one map pixel covered about 57 screen pixels.
+
+The cause is a rule of slice 5 meeting how the map is drawn. A terrain tile drapes the map tile with its own address, so the map is as sharp as the terrain is finely split. `SeaTerrainTiles.finerThan` stops a sea tile from splitting where the depth data has nothing finer than its mesh, which over a 115 m source is every tile at the root zoom, 4.6 km wide with a map pixel of 18 m. A lake never met this, because a lake's tiles split wherever the camera is close.
+
+- **A tile with nothing finer in its terrain is still split for its map picture.** `TerrainLodSelector.select` takes `drapes` beside `refines`. Such a tile is split once its picture is drawn `kMapPictureStretch` (2) times its size, down to the map's finest zoom or the terrain's, whichever comes first. The view passes `drapes` only while it draws the map.
+- **No more depth data is asked for.** A sea tile is cut from the grids already held, at whatever zoom is asked. What it costs is map tiles and a place in the tile budget: about 410 tiles around a camera near the ground in a view 1,300 pixels high, against 1,650 at a stretch of 1.
+- **A tile split for the shape of its ground is split as before**, so a lake is drawn as it was.
+
+Not changed: a view opens 160 m above the water and 320 m south of the site, as a lake site's does. On a coast that faces north that is over the land.
