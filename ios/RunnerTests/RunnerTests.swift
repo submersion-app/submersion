@@ -108,6 +108,26 @@ class BookmarkFactsTests: XCTestCase {
 }
 
 final class DiveEnergySampleTests: XCTestCase {
+  func testEnergyPermissionDoesNotDenyWorkoutOnlyWrites() {
+    for energy in [true, false] {
+      for needs in [true, false] {
+        XCTAssertEqual(HealthExportHandler.permissionError(workouts: false, energy: energy,
+          needsEnergy: needs), "notAuthorized")
+        XCTAssertEqual(HealthExportHandler.permissionError(workouts: true, energy: energy,
+          needsEnergy: needs), needs && !energy ? "energyNotAuthorized" : nil)
+      }
+    }
+  }
+
+  func testRetryRequiresMatchingEnergyAndSeries() {
+    XCTAssertTrue(HealthExportHandler.matchesEnergy(saved: 300, hasSample: true, requested: 300))
+    XCTAssertTrue(HealthExportHandler.matchesEnergy(saved: nil, hasSample: false, requested: nil))
+    XCTAssertFalse(HealthExportHandler.matchesEnergy(saved: 300, hasSample: true, requested: 310))
+    XCTAssertFalse(HealthExportHandler.matchesEnergy(saved: 300, hasSample: true, requested: nil))
+    XCTAssertFalse(HealthExportHandler.matchesEnergy(saved: nil, hasSample: true, requested: nil))
+    XCTAssertFalse(HealthExportHandler.matchesEnergy(saved: nil, hasSample: false, requested: 300))
+  }
+
   func testActiveEnergyUsesTheWholeDiveAndStableIdentity() throws {
     let start = Date(timeIntervalSince1970: 1700000000)
     let end = start.addingTimeInterval(2400)

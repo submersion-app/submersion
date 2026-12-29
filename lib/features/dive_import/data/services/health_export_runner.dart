@@ -120,15 +120,27 @@ class HealthExportRunner {
       final kcal = await energy?.resolve(dive, facts.energyRevision);
       // The native version must advance even when only local energy changed.
       // Derive it from the last successful receipt so a failed retry reuses it.
-      final nativeVersion = record == null
+      var nativeVersion = record == null
           ? version
           : math.max(
               version,
               (record.workoutVersion ?? record.syncVersion) + 1,
             );
-      final uuid = await _service.saveWorkout(
+      nativeVersion = math.max(nativeVersion, _records.versionFloor(diveId));
+      Future<String> save() => _service.saveWorkout(
         payload.copyWith(activeKilocalories: kcal, syncVersion: nativeVersion),
       );
+      late final String uuid;
+      try {
+        uuid = await save();
+      } on HealthExportException catch (e) {
+        // Health saved an earlier correction but its receipt never committed.
+        // Do not acknowledge a different calorie value at the same version.
+        if (e.code != 'energyVersionConflict') rethrow;
+        nativeVersion++;
+        await _records.reserveVersion(diveId, nativeVersion);
+        uuid = await save();
+      }
       if (kcal != null) {
         await energy!.repository.recordExport(
           diveId: diveId,

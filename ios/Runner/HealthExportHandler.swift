@@ -180,6 +180,21 @@ class HealthExportHandler: NSObject {
         store.authorizationStatus(for: type) == .sharingAuthorized
     }
 
+    // A denied optional series is a per-dive failure. Only losing workout
+    // permission should stop the sweep.
+    static func permissionError(workouts: Bool, energy: Bool, needsEnergy: Bool) -> String? {
+        if !workouts { return "notAuthorized" }
+        return needsEnergy && !energy ? "energyNotAuthorized" : nil
+    }
+
+    // A save can outlive its local receipt. Bind retries to the actual
+    // calorie value, including the transition to a workout without energy.
+    private static let kcalKey = "SubmersionActiveKilocalories"
+
+    static func matchesEnergy(saved: NSNumber?, hasSample: Bool, requested: NSNumber?) -> Bool {
+        hasSample == (requested != nil) && saved == requested
+    }
+
     // MARK: - Save
 
     private func saveDive(_ args: [String: Any], result: @escaping FlutterResult) async {
@@ -205,8 +220,11 @@ class HealthExportHandler: NSObject {
             reply(result, Self.error("unavailable", nil))
             return
         }
-        guard canShare(Self.workoutType) else {
-            reply(result, Self.error("notAuthorized", nil))
+        let requested = args["activeKilocalories"] as? NSNumber
+        if let code = Self.permissionError(workouts: canShare(Self.workoutType),
+                                           energy: canShare(Self.energyType),
+                                           needsEnergy: requested != nil) {
+            reply(result, Self.error(code, nil))
             return
         }
         let start = Date(timeIntervalSince1970: startMillis / 1000)
@@ -229,6 +247,12 @@ class HealthExportHandler: NSObject {
             // only try those deletes again.
             let workout: HKWorkout
             if let same = existing.first(where: { Self.syncVersion(of: $0) == syncVersion }) {
+                guard Self.matchesEnergy(saved: same.metadata?[Self.kcalKey] as? NSNumber,
+                                         hasSample: seriesTypes(of: same).contains(Self.energyType),
+                                         requested: requested) else {
+                    reply(result, Self.error("energyVersionConflict", nil))
+                    return
+                }
                 workout = same
             } else {
                 workout = try await build(
@@ -241,12 +265,14 @@ class HealthExportHandler: NSObject {
             // Sync replacement can remove the old workout immediately. Keep
             // cleaning its series, but never delete an already-removed UUID.
             try await delete(existing.filter { $0.uuid != workout.uuid }, diveId: diveId)
-            if args["activeKilocalories"] == nil {
+            if requested == nil && canShare(Self.energyType) {
                 try await removeEnergy(diveId)
             }
             reply(result, workout.uuid.uuidString)
         } catch {
-            reply(result, Self.error(Self.code(for: error), error.localizedDescription))
+            let code = Self.code(for: error)
+            let optionalDenied = code == "notAuthorized" && canShare(Self.workoutType)
+            reply(result, Self.error(optionalDenied ? "seriesDenied" : code, error.localizedDescription))
         }
     }
 
@@ -266,7 +292,7 @@ class HealthExportHandler: NSObject {
             try await call { builder.beginCollection(withStart: start, completion: $0) }
             var written: [String] = []
             if let kcal = args["activeKilocalories"] as? NSNumber {
-                guard canShare(Self.energyType) else { throw HKError(.errorAuthorizationDenied) }
+                guard canShare(Self.energyType) else { throw Self.seriesNotDeleted }
                 guard let energy = Self.energySample(kcal.doubleValue, start: start, end: end,
                                                     diveId: diveId, version: syncVersion)
                 else { throw Self.failure }
@@ -287,13 +313,14 @@ class HealthExportHandler: NSObject {
                     }
                 }
             }
-            let metadata: [String: Any] = [
+            var metadata: [String: Any] = [
                 HKMetadataKeySyncIdentifier: diveId,
                 HKMetadataKeySyncVersion: NSNumber(value: syncVersion),
                 HKMetadataKeyExternalUUID: diveId,
                 HKMetadataKeyIndoorWorkout: false,
                 Self.seriesMetadataKey: written.joined(separator: ","),
             ]
+            metadata[Self.kcalKey] = args["activeKilocalories"]
             try await call { builder.addMetadata(metadata, completion: $0) }
             try await call { builder.endCollection(withEnd: end, completion: $0) }
             let workout: HKWorkout? = try await withCheckedThrowingContinuation { continuation in
@@ -375,11 +402,22 @@ class HealthExportHandler: NSObject {
         }
         do {
             let existing = try await ownWorkouts(diveId: diveId)
+            let needsEnergy = existing.isEmpty || existing.contains {
+                seriesTypes(of: $0).contains(Self.energyType)
+            }
+            if let code = Self.permissionError(workouts: canShare(Self.workoutType),
+                                               energy: canShare(Self.energyType),
+                                               needsEnergy: needsEnergy) {
+                reply(result, Self.error(code, nil))
+                return
+            }
             try await delete(existing, diveId: diveId)
-            try await removeEnergy(diveId)
+            if needsEnergy || canShare(Self.energyType) { try await removeEnergy(diveId) }
             reply(result, !existing.isEmpty)
         } catch {
-            reply(result, Self.error(Self.code(for: error), error.localizedDescription))
+            let code = Self.code(for: error)
+            let optionalDenied = code == "notAuthorized" && canShare(Self.workoutType)
+            reply(result, Self.error(optionalDenied ? "seriesDenied" : code, error.localizedDescription))
         }
     }
 
@@ -444,7 +482,8 @@ class HealthExportHandler: NSObject {
     // HealthKit may leave quantities behind without the replaced workout.
     // Never match on the time interval: a Watch may have recorded it too.
     private func removeEnergy(_ diveId: String) async throws {
-        guard canShare(Self.energyType) else { return }
+        // A missing workout does not prove Health deleted its samples.
+        guard canShare(Self.energyType) else { throw Self.seriesNotDeleted }
         let predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
             HKQuery.predicateForObjects(from: HKSource.default()),
             HKQuery.predicateForObjects(withMetadataKey: HKMetadataKeySyncIdentifier,

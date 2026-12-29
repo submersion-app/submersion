@@ -12,10 +12,28 @@ import 'package:submersion/features/dive_energy/domain/entities/dive_energy_reco
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import '../../../../helpers/test_database.dart';
 
+import 'package:submersion/features/dive_import/domain/entities/workout_payload.dart';
+import 'package:submersion/features/dive_import/domain/services/health_export_service.dart';
+
+class _InterruptedHealth extends FakeHealthExportService {
+  bool interrupt = false;
+  @override
+  Future<String> saveWorkout(WorkoutPayload payload) async {
+    final current = workouts[payload.diveId];
+    if (current?.syncVersion == payload.syncVersion &&
+        current?.activeKilocalories != payload.activeKilocalories) {
+      throw const HealthExportException('energyVersionConflict');
+    }
+    final uuid = await super.saveWorkout(payload);
+    if (interrupt) throw const HealthExportException('saveFailed');
+    return uuid;
+  }
+}
+
 void main() {
   late AppDatabase db;
   late DiveEnergyRepository repository;
-  late FakeHealthExportService health;
+  late _InterruptedHealth health;
   late HealthExportRunner runner;
   Future<HealthExportOutcome> export() => runner.exportDive('dive-1');
 
@@ -23,7 +41,7 @@ void main() {
     db = await setUpTestDatabase();
     repository = DiveEnergyRepository(db);
     SharedPreferences.setMockInitialValues({});
-    health = FakeHealthExportService();
+    health = _InterruptedHealth();
     runner = HealthExportRunner(
       service: health,
       records: HealthExportRecordStore(await SharedPreferences.getInstance()),
@@ -101,6 +119,45 @@ void main() {
         (await repository.resolvedForDive('dive-1'))!.activeKilocalories,
         250,
       );
+    },
+  );
+
+  test(
+    'interrupted replacement cannot acknowledge a later correction',
+    () async {
+      Future<void> set(double kcal) => repository.setManualOverride(
+        diveId: 'dive-1',
+        activeKilocalories: kcal,
+      );
+      await set(200);
+      expect(await export(), HealthExportOutcome.saved);
+      await set(250);
+      health.interrupt = true;
+      expect(await export(), HealthExportOutcome.failed);
+      final interrupted = health.workouts.values.single;
+      expect(interrupted.activeKilocalories, 250);
+      expect(await export(), HealthExportOutcome.failed);
+      expect(
+        health.workouts.values.single.syncVersion,
+        interrupted.syncVersion,
+      );
+      await set(290);
+      expect(await export(), HealthExportOutcome.failed);
+      expect(
+        health.workouts.values.single.syncVersion,
+        interrupted.syncVersion + 1,
+      );
+      health.interrupt = false;
+      await set(320);
+      expect(await export(), HealthExportOutcome.saved);
+      final repaired = health.workouts.values.single;
+      expect(repaired.syncVersion, interrupted.syncVersion + 2);
+      expect(repaired.activeKilocalories, 320);
+      expect(
+        await repository.exportedFingerprint('dive-1'),
+        '${repaired.syncVersion}',
+      );
+      expect(await export(), HealthExportOutcome.upToDate);
     },
   );
 
