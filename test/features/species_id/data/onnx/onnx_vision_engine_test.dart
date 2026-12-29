@@ -76,8 +76,11 @@ class FakeWorker implements OnnxWorkerHandle {
   }
 
   @override
-  Future<FrameBoxes> detect(RgbaImage frame) async =>
-      const FrameBoxes(boxes: []);
+  Future<FrameBoxes> detect(
+    RgbaImage frame, {
+    bool animals = true,
+    bool people = false,
+  }) async => const FrameBoxes(boxes: []);
 
   @override
   Future<VisionMomentCrop?> cropAndEmbed(

@@ -9,10 +9,12 @@ import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain
     show TurnPressureRule;
 import 'package:submersion/features/equipment/domain/models/equipment_default_view.dart';
+import 'package:submersion/features/pre_dive/domain/checklist_recheck_pause.dart';
 import 'package:submersion/features/settings/data/repositories/dive_incidents_shown_store.dart';
 import 'package:submersion/features/settings/data/repositories/list_arrangement_columns.dart';
 import 'package:submersion/features/settings/data/repositories/profile_metric_color_columns.dart';
 import 'package:submersion/core/built_ins/hidden_built_ins_codec.dart';
+import 'package:submersion/core/deco/entities/setpoint_stage.dart';
 import 'package:submersion/core/constants/place_name_language.dart';
 import 'package:submersion/features/safety/domain/services/no_fly_service.dart';
 import 'package:uuid/uuid.dart';
@@ -451,6 +453,9 @@ class DiverSettingsRepository {
                 ccrSetpointLow: Value(s.ccrSetpointLow),
                 ccrSetpointHigh: Value(s.ccrSetpointHigh),
                 ccrSetpointSwitchDepth: Value(s.ccrSetpointSwitchDepth),
+                ccrAscentSetpointStages: Value(
+                  _ascentStagesColumn(s.ccrAscentSetpointStages),
+                ),
                 ccrDiluentModPpO2: Value(s.ccrDiluentModPpO2),
                 cnsWarningThreshold: Value(s.cnsWarningThreshold),
                 ascentRateWarning: Value(s.ascentRateWarning),
@@ -522,6 +527,8 @@ class DiverSettingsRepository {
                 mapSeamarks: Value(s.mapSeamarks),
                 mapNoaaCharts: Value(s.mapNoaaCharts),
                 siteMatchSensitivity: Value(s.siteMatchSensitivity.name),
+                autoAssignSiteOnDownload: Value(s.autoAssignSiteOnDownload),
+                usePhoneLocationForSite: Value(s.usePhoneLocationForSite),
                 trimTankPressureAtSurfacing: Value(
                   s.trimTankPressureAtSurfacing,
                 ),
@@ -546,6 +553,7 @@ class DiverSettingsRepository {
                 showBuddyCountryFlags: Value(s.showBuddyCountryFlags),
                 showTripCountryFlags: Value(s.showTripCountryFlags),
                 showDiveCenterCountryFlags: Value(s.showDiveCenterCountryFlags),
+                autoTripCover: Value(s.autoTripCover),
                 showMaxDepthMarker: Value(s.showMaxDepthMarker),
                 pinProfileOnScroll: Value(s.pinProfileOnScroll),
                 showPressureThresholdMarkers: Value(
@@ -601,6 +609,7 @@ class DiverSettingsRepository {
                 ),
                 tripServiceLeadDays: Value(s.tripServiceLeadDays),
                 trendGapCollapseMonths: Value(s.trendGapThreshold.months),
+                checklistRecheckMinutes: Value(s.checklistRecheckPause.minutes),
                 reminderTime: Value(_formatReminderTime(s.reminderTime)),
                 showDataSourceBadges: Value(s.showDataSourceBadges),
                 showDiveFigure: Value(s.showDiveFigure),
@@ -982,6 +991,9 @@ class DiverSettingsRepository {
       ccrSetpointLow: Value(settings.ccrSetpointLow),
       ccrSetpointHigh: Value(settings.ccrSetpointHigh),
       ccrSetpointSwitchDepth: Value(settings.ccrSetpointSwitchDepth),
+      ccrAscentSetpointStages: Value(
+        _ascentStagesColumn(settings.ccrAscentSetpointStages),
+      ),
       ccrDiluentModPpO2: Value(settings.ccrDiluentModPpO2),
       cnsWarningThreshold: Value(settings.cnsWarningThreshold),
       ascentRateWarning: Value(settings.ascentRateWarning),
@@ -1053,6 +1065,8 @@ class DiverSettingsRepository {
       mapSeamarks: Value(settings.mapSeamarks),
       mapNoaaCharts: Value(settings.mapNoaaCharts),
       siteMatchSensitivity: Value(settings.siteMatchSensitivity.name),
+      autoAssignSiteOnDownload: Value(settings.autoAssignSiteOnDownload),
+      usePhoneLocationForSite: Value(settings.usePhoneLocationForSite),
       trimTankPressureAtSurfacing: Value(settings.trimTankPressureAtSurfacing),
       cardColorGradientPreset: Value(settings.cardColorGradientPreset),
       cardColorGradientStart: Value(settings.cardColorGradientStart),
@@ -1075,6 +1089,7 @@ class DiverSettingsRepository {
       showBuddyCountryFlags: Value(settings.showBuddyCountryFlags),
       showTripCountryFlags: Value(settings.showTripCountryFlags),
       showDiveCenterCountryFlags: Value(settings.showDiveCenterCountryFlags),
+      autoTripCover: Value(settings.autoTripCover),
       showMaxDepthMarker: Value(settings.showMaxDepthMarker),
       pinProfileOnScroll: Value(settings.pinProfileOnScroll),
       showPressureThresholdMarkers: Value(
@@ -1126,6 +1141,7 @@ class DiverSettingsRepository {
       ),
       tripServiceLeadDays: Value(settings.tripServiceLeadDays),
       trendGapCollapseMonths: Value(settings.trendGapThreshold.months),
+      checklistRecheckMinutes: Value(settings.checklistRecheckPause.minutes),
       reminderTime: Value(_formatReminderTime(settings.reminderTime)),
       showDataSourceBadges: Value(settings.showDataSourceBadges),
       showDiveFigure: Value(settings.showDiveFigure),
@@ -1331,6 +1347,8 @@ class DiverSettingsRepository {
       ccrSetpointLow: row.ccrSetpointLow,
       ccrSetpointHigh: row.ccrSetpointHigh,
       ccrSetpointSwitchDepth: row.ccrSetpointSwitchDepth,
+      ccrAscentSetpointStages:
+          SetpointStage.listFromJson(row.ccrAscentSetpointStages) ?? const [],
       ccrDiluentModPpO2: row.ccrDiluentModPpO2,
       cnsWarningThreshold: row.cnsWarningThreshold,
       ascentRateWarning: row.ascentRateWarning,
@@ -1409,6 +1427,8 @@ class DiverSettingsRepository {
       siteMatchSensitivity: SiteMatchSensitivity.fromName(
         row.siteMatchSensitivity,
       ),
+      autoAssignSiteOnDownload: row.autoAssignSiteOnDownload,
+      usePhoneLocationForSite: row.usePhoneLocationForSite,
       trimTankPressureAtSurfacing: row.trimTankPressureAtSurfacing,
       cardColorGradientPreset: row.cardColorGradientPreset,
       cardColorGradientStart: row.cardColorGradientStart,
@@ -1425,6 +1445,7 @@ class DiverSettingsRepository {
       showBuddyCountryFlags: row.showBuddyCountryFlags,
       showTripCountryFlags: row.showTripCountryFlags,
       showDiveCenterCountryFlags: row.showDiveCenterCountryFlags,
+      autoTripCover: row.autoTripCover,
       showMaxDepthMarker: row.showMaxDepthMarker,
       pinProfileOnScroll: row.pinProfileOnScroll,
       showPressureThresholdMarkers: row.showPressureThresholdMarkers,
@@ -1467,6 +1488,9 @@ class DiverSettingsRepository {
       tripServiceLeadDays: row.tripServiceLeadDays,
       trendGapThreshold: TrendGapThreshold.fromMonths(
         row.trendGapCollapseMonths,
+      ),
+      checklistRecheckPause: ChecklistRecheckPause.fromMinutes(
+        row.checklistRecheckMinutes,
       ),
       profileMetricColors: profileMetricColorsFromRow(row),
       listArrangements: listArrangementsFromRow(row),
@@ -1701,6 +1725,11 @@ class DiverSettingsRepository {
   }
 
   static String _formatReminderDays(List<int> days) => '[${days.join(', ')}]';
+
+  /// The diver's ascent setpoint stages as stored: null for none, so a
+  /// diver who never set any keeps the column a pre-v670 peer leaves.
+  static String? _ascentStagesColumn(List<SetpointStage> stages) =>
+      stages.isEmpty ? null : SetpointStage.listToJson(stages);
 
   static String _formatReminderTime(TimeOfDay time) =>
       '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';

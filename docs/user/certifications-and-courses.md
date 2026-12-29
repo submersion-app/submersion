@@ -158,6 +158,17 @@ On the dive's page, unlock it (**Unlock to edit**) and pick the course under
 **Training Courses** on the **Details** card to make the dive one of its
 training dives. The course's **Training Dives** section lists them all.
 
+### Trips a course is taken on
+
+The **Trips** section lists the trips you take the course on, with their dates
+and the course's days there. To plan one, unlock the course, tap **Trips** in
+the row of sections you can add, then **Add trip**. Trips with no dates yet can
+be picked too. You choose the days on the trip; see
+[Courses on a trip](trips.md#courses-on-a-trip).
+
+A trip is also listed, marked **From your dives**, once you log a training dive
+of the course on it.
+
 ### Instructor signatures
 
 A dive that belongs to a course shows a **Training Signature** section on its
@@ -175,9 +186,10 @@ and its training dives.
 The Courses list can show **All**, **In Progress** or **Completed** courses.
 A course whose start date is still to come reads **Upcoming** and is listed with
 the courses in progress. Each status has its own icon: a check mark for
-completed, a calendar for upcoming and a cap for in progress. On a phone the
-status word opens the line under the course name, so the name and the date
-keep the room; on a wider screen it sits at the end of the row.
+completed, a calendar for upcoming, a calendar with a pencil for **Not Dated
+Yet** and a cap for in progress. On a phone the status word opens the line
+under the course name, so the name and the date keep the room; on a wider
+screen it sits at the end of the row.
 
 ---
 

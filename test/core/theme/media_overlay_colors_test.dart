@@ -33,4 +33,12 @@ void main() {
     expect(glyph.color, MediaOverlayColors.dotGlyph);
     expect(glyph.size, TrackDot.glyphSize);
   });
+
+  test('a label reads on its fill, and its fill hides the picture', () {
+    final fill = MediaOverlayColors.labelFill.computeLuminance();
+    final text = MediaOverlayColors.labelText.computeLuminance();
+
+    expect(MediaOverlayColors.labelFill.a, 1);
+    expect((text + 0.05) / (fill + 0.05), greaterThanOrEqualTo(4.5));
+  });
 }

@@ -113,6 +113,36 @@ void main() {
       expect(chosen!.discardDownloads, isFalse);
     });
 
+    testWidgets('shows the divers line (issue #5887)', (tester) async {
+      await open(tester, diveCount: 1);
+      plans.add(
+        const SpeciesBatchPlan(
+          dives: [
+            PlannedDive(
+              diveId: 'd1',
+              items: 400,
+              toLookAt: 400,
+              diversOnly: 310,
+            ),
+          ],
+          divesAsked: 1,
+        ),
+      );
+      await plans.close();
+      await tester.pump();
+
+      expect(find.text('310 of them are only checked for divers.'), findsOne);
+    });
+
+    testWidgets('no divers line at 0', (tester) async {
+      await open(tester, diveCount: 1);
+      plans.add(SpeciesBatchPlan(dives: [_dive('d1', 4)], divesAsked: 1));
+      await plans.close();
+      await tester.pump();
+
+      expect(find.textContaining('only checked for divers'), findsNothing);
+    });
+
     testWidgets('offers to download, look and delete again', (tester) async {
       await open(tester, diveCount: 1);
       plans.add(

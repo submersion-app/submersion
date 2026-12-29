@@ -133,7 +133,7 @@ Future<void> seedScopedRecords(
             diverId: diverId,
             name: 'Course $id',
             agency: 'padi',
-            startDate: now,
+            startDate: Value(now),
             createdAt: now,
             updatedAt: now,
           ),

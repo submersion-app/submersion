@@ -10,14 +10,13 @@ import 'package:submersion/features/divers/presentation/providers/diver_provider
 import 'package:submersion/features/insights/domain/map/site_map_values.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_catalogue.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_frame.dart';
+import 'package:submersion/features/insights/presentation/map/insights_map_frame_points.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_legend.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_panel.dart';
-import 'package:submersion/features/insights/presentation/map/layers/sites_layer.dart';
-import 'package:submersion/features/insights/presentation/map/site_map_card.dart';
+import 'package:submersion/features/insights/presentation/map/insights_map_selection.dart';
 import 'package:submersion/features/insights/presentation/open_chart_dives.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_filter_provider.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
-import 'package:submersion/features/insights/presentation/providers/site_map_measure_providers.dart';
 import 'package:submersion/features/insights/presentation/widgets/insights_filter_action.dart';
 import 'package:submersion/features/insights/presentation/widgets/insights_filter_bar.dart';
 import 'package:submersion/features/maps/domain/map_utils.dart';
@@ -167,7 +166,7 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
     maxZoom: _maxZoom,
     interactionOptions: rotatableMapInteraction,
     cameraConstraint: worldMapCameraConstraint,
-    onTap: (_, _) => ref.read(selectedMapSiteIdProvider.notifier).state = null,
+    onTap: (_, _) => ref.read(selectedMapItemProvider.notifier).state = null,
   );
 
   @override
@@ -185,17 +184,18 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
     // A new filter or a different diver is a new set of sites: close the
     // card and frame the new set when it arrives.
     void startOver() {
-      ref.read(selectedMapSiteIdProvider.notifier).state = null;
+      ref.read(selectedMapItemProvider.notifier).state = null;
       _refitPending = true;
     }
 
     ref.listen(insightsFilterProvider, (_, _) => startOver());
     ref.listen(currentDiverIdProvider, (_, _) => startOver());
-    // Switching Sites off drops its selection, so switching it back on
+    // Switching a layer off drops its selection, so switching it back on
     // does not reopen an old card.
     ref.listen(enabledInsightsMapLayersProvider, (_, next) {
-      if (!next.contains(kSitesLayerId)) {
-        ref.read(selectedMapSiteIdProvider.notifier).state = null;
+      final selection = ref.read(selectedMapItemProvider);
+      if (selection != null && !next.contains(selection.layerId)) {
+        ref.read(selectedMapItemProvider.notifier).state = null;
       }
     });
     ref.listen(siteMapAggregatesProvider, (_, next) {
@@ -292,20 +292,19 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
     );
     final offMapAsync = ref.watch(offMapDiveIdsProvider);
     final offMap = offMapAsync.value ?? const <String>[];
-    final selectedId = ref.watch(selectedMapSiteIdProvider);
-    // The card belongs to the Sites layer: with it off there is no bubble
-    // to show it for, and its card would hide the other layers' legends.
-    // It shows the value behind the bubble's color, so it reads the sites
-    // with the current choices' extras merged in.
-    final sitesOn = ref.watch(
-      enabledInsightsMapLayersProvider.select((l) => l.contains(kSitesLayerId)),
-    );
-    final selected = sitesOn
-        ? (ref.watch(siteMapSitesProvider).value ?? sites)
-              .where((s) => s.siteId == selectedId)
+    // The card belongs to the selected mark's layer: with that layer off
+    // there is no mark to show it for, and a card would hide the legends.
+    final selection = ref.watch(selectedMapItemProvider);
+    final card = selection == null
+        ? null
+        : layers
+              .where((l) => l.id == selection.layerId)
               .firstOrNull
-        : null;
+              ?.buildCardFor(context, selection);
     final points = _points(sites);
+    // What fit-all frames and what the empty state looks for: everything
+    // the layers that are on draw, not the sites alone.
+    final frame = watchEnabledFramePoints(ref, layers);
     // With a filter on, an empty map means the filter matched nothing,
     // unless the dives it matched are all off the map: then, as without a
     // filter, their sites lack coordinates. Decided once the off-map count
@@ -365,7 +364,12 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
                     onPressed: togglePanel,
                   ),
                 ),
-                onFitAll: () => _fitAll(points),
+                // What the layers that are on have drawn so far, without
+                // waiting for one still loading; with none on, or none of
+                // them drawing anything, the sites in scope, so the button
+                // never does nothing.
+                onFitAll: () =>
+                    _fitAll(frame.ready.isNotEmpty ? frame.ready : points),
               ),
             ),
             if (offMap.isNotEmpty)
@@ -402,12 +406,18 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
                   ),
                 ),
               ),
-            if (selected != null)
+            if (card != null)
+              // Bounded by the map's own height, so a card with more rows
+              // than fit (a flag holding every record, on a phone on its
+              // side) scrolls inside the map and never runs off its top.
+              // The slot takes no taps itself: the map stays draggable
+              // around the card.
               Positioned(
                 left: Spacing.s16,
                 right: Spacing.s16,
+                top: Spacing.s16,
                 bottom: Spacing.s16 + bottomInset,
-                child: Center(child: SiteMapCard(site: selected)),
+                child: Align(alignment: Alignment.bottomCenter, child: card),
               )
             else
               Positioned(
@@ -453,10 +463,14 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
                   ),
                 ),
               ),
+            // Nothing to draw at all: no site, and no layer that is on has
+            // a position of its own (an entry fix, a photo, a track).
             if (sitesAsync.hasValue &&
                 !sitesAsync.isLoading &&
                 sites.isEmpty &&
-                emptyStateReady)
+                emptyStateReady &&
+                !frame.pending &&
+                frame.ready.isEmpty)
               Center(
                 child: Card(
                   margin: const EdgeInsets.all(Spacing.s32),

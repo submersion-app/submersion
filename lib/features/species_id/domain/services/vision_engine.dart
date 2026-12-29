@@ -41,11 +41,18 @@ abstract class VisionEngine {
   /// [onFrame] is told each frame's time as its detection is done, so a
   /// slow device shows the chunk moving (issue #5141); an engine whose
   /// native pass replies once for the whole chunk tells it nothing.
+  ///
+  /// [animals] false runs no animal detector: each frame's boxes are
+  /// empty. [people] runs the people detector on the same frame (issue
+  /// #5887): each frame carries its people, null where the detector did
+  /// not run, with the reason in [VideoDetections.peopleFailure].
   Future<VideoDetections> detectVideo({
     required String path,
     required int startMs,
     required int endMs,
     required int sampleIntervalMs,
+    bool animals = true,
+    bool people = false,
     void Function(int ms)? onFrame,
   });
 
@@ -80,6 +87,23 @@ abstract interface class HardwareEngineSource {
   Future<bool> fetchEngine();
 }
 
+/// An engine that can make a run's next photo ready while it analyses
+/// another (issue #6264): decoded and resized, up to where the models start.
+abstract interface class PhotoAheadEngine {
+  /// Starts on a photo and returns the ticket to ask for it with. Exactly
+  /// one of [path] and [bytes] is set. Best effort, so it never throws: only
+  /// the last photo started waits, and only for a while.
+  int prepareAhead({String? path, Uint8List? bytes});
+
+  /// [VisionEngine.analyze] of the photo [ticket] was given for, which is
+  /// passed again: it is read from here when it is not ready after all.
+  Future<VisionAnalysis> analyzeAhead(
+    int ticket, {
+    String? path,
+    Uint8List? bytes,
+  });
+}
+
 /// A failure the native engine reported.
 class VisionEngineException implements Exception {
   const VisionEngineException(this.code, [this.message]);
@@ -94,7 +118,11 @@ class VisionEngineException implements Exception {
   /// The device is too hot to keep scanning a video.
   static const String tooHot = 'too_hot';
 
-  /// [notLoaded], `decode_failed`, `inference_failed`, or another native
+  /// The photo or video cannot be decoded here: a format this device does
+  /// not know, or a damaged file.
+  static const String decodeFailed = 'decode_failed';
+
+  /// [notLoaded], [decodeFailed], `inference_failed`, or another native
   /// code.
   final String code;
   final String? message;

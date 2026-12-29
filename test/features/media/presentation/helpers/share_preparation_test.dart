@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/features/media/data/services/asset_resolution_service.dart';
 import 'package:submersion/features/media/domain/color/color_adjustment.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
@@ -16,6 +17,8 @@ import 'package:submersion/features/media/presentation/providers/color_correctio
 import 'package:submersion/features/media/presentation/providers/media_bytes_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/providers/video_color_track_provider.dart';
+import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/linux_ffmpeg_providers.dart';
 import 'package:submersion_transcoder/submersion_transcoder.dart';
 
 MediaItem _item(
@@ -101,6 +104,7 @@ void main() {
     Future<T> Function(WidgetRef ref) body, {
     ColorEncoder? encoder,
     bool noEncoder = false,
+    Future<bool> Function()? linuxLook,
     String? Function(MediaItem)? pathFor,
     bool pathThrows = false,
     bool accessOpens = true,
@@ -145,7 +149,15 @@ void main() {
             ),
           ],
           diverAutoColorCorrectionProvider.overrideWithValue(false),
-          colorEncoderProvider.overrideWithValue(noEncoder ? null : encoder),
+          if (linuxLook == null)
+            colorEncoderProvider.overrideWithValue(noEncoder ? null : encoder)
+          else ...[
+            isLinuxPlatformProvider.overrideWithValue(true),
+            ffmpegProbeProvider.overrideWithValue(linuxLook),
+            colorEncoderProvider.overrideWith(
+              (ref) => linuxFfmpegEncodes ? encoder : null,
+            ),
+          ],
           resolvedFilePathProvider.overrideWith((ref, item) async {
             if (pathThrows) throw StateError('store offline');
             return pathFor != null ? pathFor(item) : '/videos/${item.id}.mov';
@@ -599,6 +611,48 @@ void main() {
       noEncoder: true,
     );
     expect((result as ShareReady).failedVideos, [v1]);
+  });
+
+  testWidgets('an ffmpeg installed since the last look is used at once', (
+    tester,
+  ) async {
+    addTearDown(resetLinuxFfmpegFound);
+    final encoder = _FakeEncoder([_Outcome.ok]);
+    final result = await withRef(
+      tester,
+      (ref) => prepareShareFiles(
+        ref,
+        [_item('v1', adjustment: _warm)],
+        onProgress: (_) {},
+        cancel: ColorEncodeCancel(),
+      ),
+      encoder: encoder,
+      linuxLook: () async {
+        await Future<void>.delayed(Duration.zero);
+        return linuxFfmpegEncodes = true;
+      },
+    );
+    expect((result as ShareReady).failedVideos, isEmpty);
+    expect(result.files, hasLength(1));
+  });
+
+  testWidgets('without one it is looked for once a share', (tester) async {
+    var looks = 0;
+    final result = await withRef(
+      tester,
+      (ref) => prepareShareFiles(
+        ref,
+        [_item('v1', adjustment: _warm), _item('v2', adjustment: _warm)],
+        onProgress: (_) {},
+        cancel: ColorEncodeCancel(),
+      ),
+      linuxLook: () async {
+        looks++;
+        return false;
+      },
+    );
+    expect((result as ShareReady).failedVideos, hasLength(2));
+    expect(looks, 1);
   });
 
   testWidgets('an unreachable file lists the video as failed', (tester) async {

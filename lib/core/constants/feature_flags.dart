@@ -159,12 +159,19 @@ bool linuxFfmpegFound = false;
 /// false while that is.
 bool linuxFfmpegLimited = false;
 
-/// Puts [linuxFfmpegFound] and [linuxFfmpegLimited] back to not found, for
-/// tests.
+/// Whether the `ffmpeg` that was found can write the videos Submersion makes
+/// (issue #3606): shared with their colours corrected, or exported with
+/// overlays. That takes x264, which `ffmpeg-free` lacks. Set with
+/// [linuxFfmpegFound], and false while that is.
+bool linuxFfmpegEncodes = false;
+
+/// Puts [linuxFfmpegFound], [linuxFfmpegLimited] and [linuxFfmpegEncodes]
+/// back to not found, for tests.
 @visibleForTesting
 void resetLinuxFfmpegFound() {
   linuxFfmpegFound = false;
   linuxFfmpegLimited = false;
+  linuxFfmpegEncodes = false;
 }
 
 /// Turns the ONNX engine's platforms (Android, Windows, Linux) on. On since

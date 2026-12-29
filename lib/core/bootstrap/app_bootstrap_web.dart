@@ -14,6 +14,7 @@ import 'package:submersion/core/services/log_environment.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/platform/data_isolation/data_isolation_config.dart';
 import 'package:submersion/core/services/web_library_paths.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/demo_mode/data/demo_paths.dart';
 import 'package:submersion/features/media/data/streaming/media_stream_worker_host.dart';
 
@@ -53,6 +54,7 @@ Future<void> bootstrapWeb({
   // so crashes are diagnosable from the user-shared log (issue #318).
   installGlobalErrorHandlers();
   registerBundledLicenses();
+  followHostedLookupSettings();
 
   // Store videos from Google Drive and WebDAV stream through this worker
   // (issue #4162). Started now, not awaited, so it controls the page by
@@ -61,6 +63,8 @@ Future<void> bootstrapWeb({
 
   final prefs = await loadPreferences();
   applyStartupPreferences(prefs);
+  // Before the database opens and before the first frame (issue #4165).
+  ViewOnlyMode.instance.load(prefs);
 
   final appSupportDir = await supportDirectory();
   final logFileService = await attachFileLogging(

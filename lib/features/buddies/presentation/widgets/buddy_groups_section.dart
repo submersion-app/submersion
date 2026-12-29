@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy_group.dart';
 import 'package:submersion/features/buddies/presentation/editing/buddy_groups_sitting.dart';
@@ -146,11 +147,18 @@ class BuddyGroupsSection extends ConsumerWidget {
           runSpacing: Spacing.s8,
           children: [
             for (final g in shownGroups)
-              ActionChip(
-                avatar: Icon(_iconOf(g)),
-                label: Text(g.name, overflow: TextOverflow.ellipsis),
-                onPressed: () => context.push('$buddyGroupsLocation/${g.id}'),
-              ),
+              if (offersLogbookChanges)
+                ActionChip(
+                  avatar: Icon(_iconOf(g)),
+                  label: Text(g.name, overflow: TextOverflow.ellipsis),
+                  onPressed: () => context.push('$buddyGroupsLocation/${g.id}'),
+                )
+              else
+                // A group's page only edits it.
+                Chip(
+                  avatar: Icon(_iconOf(g)),
+                  label: Text(g.name, overflow: TextOverflow.ellipsis),
+                ),
           ],
         ),
       ],

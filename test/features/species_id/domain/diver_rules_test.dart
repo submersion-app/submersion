@@ -174,6 +174,32 @@ void main() {
       );
     });
 
+    test('a dismissal hides only the diver it matches best', () {
+      // Two divers side by side, a quarter of a box apart: IoU 0.6, both
+      // over the threshold. Dismissing one by its own box keeps the other.
+      const beside = DetectedBox(
+        box: IdentificationBox(x: 0.25, y: 0.1, width: 0.2, height: 0.5),
+        score: 0.8,
+      );
+      final dismissal = mark.box;
+      expect(
+        visibleDiverMarks(
+          const [mark, beside],
+          tags: const [],
+          dismissals: [dismissal],
+        ),
+        [beside],
+      );
+      expect(
+        fishHidingDiverMarks(
+          const [mark, beside],
+          tags: const [],
+          dismissals: [dismissal],
+        ),
+        [beside],
+      );
+    });
+
     test('an unnamed fish dot over a shown mark is hidden at IoU 0.5', () {
       const fish = IdentificationBox(
         x: 0.2 + 0.2 / 3,
@@ -218,6 +244,80 @@ void main() {
           dismissals: const [dismissal],
         ),
         [mark],
+      );
+    });
+  });
+
+  group('diverMarkNames (issue #5887)', () {
+    const left = DetectedBox(
+      box: IdentificationBox(x: 0.1, y: 0.2, width: 0.2, height: 0.5),
+      score: 0.9,
+    );
+    const right = DetectedBox(
+      box: IdentificationBox(x: 0.6, y: 0.2, width: 0.2, height: 0.5),
+      score: 0.7,
+    );
+
+    test('each tag names the found diver it covers, by index', () {
+      expect(
+        diverMarkNames(
+          const [left, right],
+          const [
+            FaceBox(x: 0.6, y: 0.2, width: 0.2, height: 0.5),
+            FaceBox(x: 0.12, y: 0.22, width: 0.1, height: 0.1),
+          ],
+        ),
+        {0: 1, 1: 0},
+      );
+    });
+
+    test('a tag on nobody found names nothing', () {
+      expect(
+        diverMarkNames(
+          const [left, right],
+          const [FaceBox(x: 0.4, y: 0.8, width: 0.1, height: 0.1)],
+        ),
+        isEmpty,
+      );
+    });
+  });
+
+  group('diverPillTags (issue #5887)', () {
+    const left = DetectedBox(
+      box: IdentificationBox(x: 0.1, y: 0.2, width: 0.2, height: 0.5),
+      score: 0.9,
+    );
+
+    test('a tag on the diver\'s own box becomes its pill', () {
+      expect(
+        diverPillTags(
+          const [left],
+          const [FaceBox(x: 0.1, y: 0.2, width: 0.2, height: 0.5)],
+        ),
+        {0: 0},
+      );
+    });
+
+    test('a face tag inside the diver does not', () {
+      expect(
+        diverPillTags(
+          const [left],
+          const [FaceBox(x: 0.12, y: 0.22, width: 0.1, height: 0.1)],
+        ),
+        isEmpty,
+      );
+    });
+
+    test('of two tags on one diver only the best matching one does', () {
+      expect(
+        diverPillTags(
+          const [left],
+          const [
+            FaceBox(x: 0.13, y: 0.2, width: 0.2, height: 0.5),
+            FaceBox(x: 0.1, y: 0.2, width: 0.2, height: 0.5),
+          ],
+        ),
+        {0: 1},
       );
     });
   });

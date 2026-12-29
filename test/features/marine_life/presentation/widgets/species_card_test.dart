@@ -285,4 +285,21 @@ void main() {
       _heightFor(tester, 90),
     );
   });
+
+  testWidgets('a group reads Group, never New (issue #5692)', (tester) async {
+    final handle = tester.ensureSemantics();
+    final base = _named('Turtle');
+    await _pumpTile(
+      tester,
+      SpeciesCard(
+        entry: base.copyWith(species: base.species.copyWith(isGroup: true)),
+        picture: const NoPicture(),
+        rarity: SpeciesRarity.newSpecies,
+      ),
+    );
+    expect(find.text('Group'), findsOneWidget);
+    expect(find.text('New'), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('Turtle.*Group')), findsOneWidget);
+    handle.dispose();
+  });
 }

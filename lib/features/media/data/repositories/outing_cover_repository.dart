@@ -3,8 +3,8 @@ import 'package:drift/drift.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
-import 'package:submersion/features/dashboard/domain/home_outings.dart';
 import 'package:submersion/features/media/data/repositories/media_row_mapper.dart';
+import 'package:submersion/features/media/domain/cover_ranking.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 
 /// The reads behind the covers of Home's Recent outings postcards

@@ -33,6 +33,14 @@ class RecordLoad {
 /// the block's name.
 typedef BlockLoader<T> = Future<Object?> Function(T record, RecordLoad load);
 
+/// Document fields that other records decide, by the ids they are asked for:
+/// read for all of them at once, and always part of the document.
+typedef ExtraFields =
+    Future<Map<String, Map<String, Object?>>> Function(
+      List<String> ids,
+      RecordLoad load,
+    );
+
 /// The face the tools use, free of the record type: calling these methods
 /// never reads a typed field through a wider static type, so a list of mixed
 /// entities cannot fail a covariance check.
@@ -84,9 +92,11 @@ class RecordEntity<T> implements RecordEntry {
     this.alsoParentColumns = const [],
     this.orderBy,
     Map<String, BlockLoader<T>> blocks = const {},
+    ExtraFields? extraFields,
     Future<List<Map<String, Object?>>> Function(List<String>, RecordLoad)?
     summarize,
   }) : _load = load,
+       _extraFields = extraFields,
        _document = document,
        _summaryKeys = summaryKeys,
        _blocks = blocks,
@@ -109,6 +119,7 @@ class RecordEntity<T> implements RecordEntry {
   final Map<String, Object?> Function(T) _document;
   final List<String> _summaryKeys;
   final Map<String, BlockLoader<T>> _blocks;
+  final ExtraFields? _extraFields;
   final Future<List<Map<String, Object?>>> Function(List<String>, RecordLoad)?
   _summarize;
 
@@ -121,11 +132,12 @@ class RecordEntity<T> implements RecordEntry {
     RecordLoad load,
   ) async {
     final records = await _load(ids, load);
+    final extra = await _extraFields?.call(records.keys.toList(), load);
     final documents = <String, Map<String, Object?>>{};
     for (final id in ids) {
       final record = records[id];
       if (record == null) continue;
-      final document = _document(record);
+      final document = {..._document(record), ...?extra?[id]};
       for (final entry in _blocks.entries) {
         if (load.include.contains(entry.key)) {
           document[entry.key] = await entry.value(record, load);
@@ -170,6 +182,7 @@ Map<String, T> byId<T>(Iterable<T> records, String Function(T) idOf) => {
 /// An entity read by id through a repository that only reads by parent. Its
 /// rows list under [parentColumn]. Pass [byParents], or [byParentsAs] for
 /// rows that read differently depending on who asks ([RecordLoad.diverId]).
+/// [unstoredParents] names the parents of records that have no row yet.
 RecordEntity<T> childEntity<T>(
   RecordRepositories r, {
   required String name,
@@ -180,6 +193,7 @@ RecordEntity<T> childEntity<T>(
   required String Function(T) idOf,
   Future<Map<String, List<T>>> Function(List<String>)? byParents,
   Future<Map<String, List<T>>> Function(List<String>, RecordLoad)? byParentsAs,
+  Future<Map<String, String>> Function(Set<String> ids)? unstoredParents,
   required Map<String, Object?> Function(T) document,
   required List<String> summaryKeys,
   String? orderBy,
@@ -204,6 +218,7 @@ RecordEntity<T> childEntity<T>(
       ids: ids,
       idOf: idOf,
       byParents: byParents ?? (parents) => byParentsAs!(parents, load),
+      unstoredParents: unstoredParents,
     ),
     document: document,
     summaryKeys: summaryKeys,
@@ -250,7 +265,8 @@ Future<Map<String, List<T>>> eachParent<T>(
 
 /// Loads children by id through a repository that only reads by parent: finds
 /// each child's parent, reads those parents' children once, and keeps the
-/// ones asked for.
+/// ones asked for. [unstoredParents] finds the parent of a child that has no
+/// row in [table] yet.
 Future<Map<String, T>> loadChildren<T>(
   AppDatabase db, {
   required String table,
@@ -258,8 +274,11 @@ Future<Map<String, T>> loadChildren<T>(
   required List<String> ids,
   required String Function(T) idOf,
   required Future<Map<String, List<T>>> Function(List<String>) byParents,
+  Future<Map<String, String>> Function(Set<String> ids)? unstoredParents,
 }) async {
-  final parents = <String>{};
+  final parents = <String>{
+    ...?(await unstoredParents?.call(ids.toSet()))?.values,
+  };
   for (final chunk in seriesIdChunks(ids)) {
     final marks = List.filled(chunk.length, '?').join(', ');
     final rows = await db

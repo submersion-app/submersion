@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/deco/entities/setpoint_stage.dart';
 import 'package:submersion/core/deco/schedule_policy.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/database/database.dart' as db;
@@ -162,6 +163,37 @@ void main() {
         final loaded = await repository.getPlan('plan-1');
         expect(loaded!.setpointSwitchOff, isTrue);
         expect(loaded.setpointSwitchDepth, 12.0);
+      },
+    );
+
+    test(
+      'ascent setpoint stages round-trip: own, Off and Settings (#5923)',
+      () async {
+        const stages = [
+          SetpointStage(depthMeters: 21, setpointBar: 1.4),
+          SetpointStage(depthMeters: 6, setpointBar: 1.5),
+        ];
+        await repository.savePlan(_fullPlan());
+        expect(
+          (await repository.getPlan('plan-1'))!.ascentSetpointStages,
+          isNull,
+        );
+
+        await repository.savePlan(
+          _fullPlan().copyWith(ascentSetpointStages: stages),
+        );
+        expect(
+          (await repository.getPlan('plan-1'))!.ascentSetpointStages,
+          stages,
+        );
+
+        await repository.savePlan(
+          _fullPlan().copyWith(ascentSetpointStages: const []),
+        );
+        expect(
+          (await repository.getPlan('plan-1'))!.ascentSetpointStages,
+          isEmpty,
+        );
       },
     );
 

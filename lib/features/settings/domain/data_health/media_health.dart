@@ -19,6 +19,10 @@ const mediaSetupImmich = 'immich';
 /// photo feed), marked on the Photos page's Network sources row.
 const mediaSetupSubscriptions = 'subscriptions';
 
+/// The subject of a finding about a shared Synology Photos album, marked on
+/// the Media sources page's Synology Photos row (issue #5984).
+const mediaSetupSynology = 'synology';
+
 /// What the photos and media health rules read.
 class MediaHealthInputs {
   const MediaHealthInputs({
@@ -36,6 +40,7 @@ class MediaHealthInputs {
     this.subscriptionCount = 0,
     this.subscriptionNeedingPassword,
     this.subscriptionFailing,
+    this.synologyFailing,
   });
 
   /// Active photo subscriptions (shared albums, photo feeds). One is enough
@@ -43,12 +48,17 @@ class MediaHealthInputs {
   final int subscriptionCount;
 
   /// The name of an active subscription whose last poll here wanted a
-  /// password (none saved, or refused), or null when none did.
+  /// password (none saved, or refused), or null when none did. Only a
+  /// shared Synology album asks for one.
   final String? subscriptionNeedingPassword;
 
-  /// The name of an active subscription whose last poll here failed for
-  /// another reason, or null when none did.
+  /// The name of an active photo feed (no Synology album) whose last poll
+  /// here failed, or null when none did.
   final String? subscriptionFailing;
+
+  /// The name of an active shared Synology album whose last poll here
+  /// failed for another reason than its password, or null when none did.
+  final String? synologyFailing;
 
   /// This device is attached to the library's announced media store.
   final bool storeAttachedHere;
@@ -164,8 +174,15 @@ FeatureHealth evaluateMediaHealth(MediaHealthInputs i) {
       health(
         HealthLevel.attention,
         HealthReason.mediaSubscriptionNeedsPassword,
-        subjectId: mediaSetupSubscriptions,
+        subjectId: mediaSetupSynology,
         name: i.subscriptionNeedingPassword,
+      ),
+    if (i.synologyFailing != null)
+      health(
+        HealthLevel.attention,
+        HealthReason.mediaSubscriptionFailing,
+        subjectId: mediaSetupSynology,
+        name: i.synologyFailing,
       ),
     if (i.subscriptionFailing != null)
       health(

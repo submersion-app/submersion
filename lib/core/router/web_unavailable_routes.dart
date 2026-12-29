@@ -1,4 +1,5 @@
 import 'package:submersion/core/platform/device_capabilities.dart';
+import 'package:submersion/core/router/dive_day_location.dart';
 import 'package:submersion/shared/widgets/nav/nav_shortcuts.dart';
 
 /// Where a browser sends the user for a screen it cannot serve.
@@ -16,7 +17,11 @@ enum WebUnavailableFeature {
   offlineMaps(WebUnavailableReason.files),
   agentAccess(WebUnavailableReason.background),
   marineLifeId(WebUnavailableReason.files),
-  offlineCopies(WebUnavailableReason.files);
+  offlineCopies(WebUnavailableReason.files),
+
+  /// Dive day records a GPS track with the page in the background and marks
+  /// dives from the lock screen (issue #6052).
+  diveDay(WebUnavailableReason.background);
 
   const WebUnavailableFeature(this.reason);
 
@@ -41,6 +46,8 @@ const webUnavailableRoutePrefixes = <String, WebUnavailableFeature>{
   '/settings/marine-life-identification': WebUnavailableFeature.marineLifeId,
   // Copies of the store's media kept as files on the device (issue #5443).
   '/settings/photos-media/offline': WebUnavailableFeature.offlineCopies,
+  // Records in the background and marks from the lock screen (issue #6052).
+  kDiveDayLocation: WebUnavailableFeature.diveDay,
 };
 
 /// Sections a browser cannot serve on a page it can, by the page's route and

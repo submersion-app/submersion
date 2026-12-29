@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/features/insights/domain/dive_spending.dart';
 import 'package:submersion/features/insights/domain/map/site_map_values.dart';
@@ -12,7 +14,9 @@ typedef SiteMapDive = ({String diveId, String siteId, String? tripId});
 /// A dive's own cost lands on that dive. A trip's money (its paid lines and
 /// its fills) is split evenly over all of the trip's logged dives
 /// ([loggedDivesByTrip], whose counts hold side trips' dives), so a dive
-/// takes a share of its own trip's money and of its trip's parent's. The
+/// takes a share of its own trip's money and of its trip's parent's. A line
+/// that covers dives (issue #5959) lands a share on each dive that used it
+/// first, and only what is left of it is split that way. The
 /// split is over every logged dive, never only the ones in [dives], so a
 /// filter cannot inflate a dive's share. A trip with no logged dives lands
 /// nothing; neither does a share on a dive that is not in [dives]. Amounts
@@ -59,10 +63,19 @@ Map<String, Map<String, SumCount>> siteMoneyByCurrency({
       if (dive.containsKey(diveId)) land(currency, diveId, s.amount);
       continue;
     }
-    if (tripId == null) continue;
+    var rest = s.amount;
+    if (s.divesCovered > 0 && s.lineDiveIds.isNotEmpty) {
+      final perDive = s.amount / math.max(s.divesCovered, s.lineDiveIds.length);
+      for (final id in s.lineDiveIds) {
+        if (dive.containsKey(id)) land(currency, id, perDive);
+      }
+      final left = s.divesCovered - s.lineDiveIds.length;
+      rest = left > 0 ? perDive * left : 0;
+    }
+    if (tripId == null || rest <= 0) continue;
     final logged = loggedDivesByTrip[tripId] ?? 0;
     if (logged <= 0) continue;
-    final share = s.amount / logged;
+    final share = rest / logged;
     for (final diveId in byOwner[tripId] ?? const <String>[]) {
       land(currency, diveId, share);
     }

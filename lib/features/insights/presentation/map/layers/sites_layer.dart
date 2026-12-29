@@ -7,11 +7,14 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/insights/domain/map/site_map_scales.dart';
 import 'package:submersion/features/insights/domain/map/site_map_values.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_frame.dart';
+import 'package:submersion/features/insights/presentation/map/insights_map_frame_points.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_layer.dart';
+import 'package:submersion/features/insights/presentation/map/insights_map_selection.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_bubble.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_map_paint.dart';
 import 'package:submersion/features/insights/presentation/map/layers/sites_legend.dart';
 import 'package:submersion/features/insights/presentation/map/layers/sites_options.dart';
+import 'package:submersion/features/insights/presentation/map/site_map_card.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/site_map_measure_providers.dart';
 import 'package:submersion/features/maps/presentation/widgets/world_copies.dart';
@@ -52,6 +55,41 @@ class SitesLayer extends InsightsMapLayer {
 
   @override
   Widget buildLegend(BuildContext context) => const SitesLegend();
+
+  @override
+  Widget buildSelectionCard(BuildContext context, String key) =>
+      _SiteCardFor(siteId: key);
+
+  @override
+  List<LatLng>? watchFramePoints(WidgetRef ref) => watchSiteFramePoints(ref);
+}
+
+/// The positions of the sites in scope: what the Sites, Dive density and
+/// Journey lines layers all draw from. Null while they load, and nothing
+/// once the load has failed, as [framePointsOf] reads every layer's data.
+List<LatLng>? watchSiteFramePoints(WidgetRef ref) => framePointsOf(
+  ref.watch(siteMapAggregatesProvider),
+  (sites) => sites.map((s) => LatLng(s.latitude, s.longitude)),
+);
+
+/// The card of the site [siteId]. It shows the value behind the bubble's
+/// color, so it reads the sites with the current choices' extras merged in,
+/// falling back to the plain aggregates while those load.
+class _SiteCardFor extends ConsumerWidget {
+  const _SiteCardFor({required this.siteId});
+
+  final String siteId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final plain = ref.watch(siteMapAggregatesProvider);
+    final sites = ref.watch(siteMapSitesProvider).value ?? plain.value;
+    final site = sites?.where((s) => s.siteId == siteId).firstOrNull;
+    if (site != null) return SiteMapCard(site: site);
+    // Gone from loaded data: close the card. While loading, wait.
+    if (plain.hasValue && !plain.isLoading) return const ClearMapSelection();
+    return const SizedBox.shrink();
+  }
 }
 
 class _SitesMapLayer extends ConsumerStatefulWidget {
@@ -211,19 +249,14 @@ class _SelectableSiteBubble extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final selected = ref.watch(
-      selectedMapSiteIdProvider.select((id) => id == siteId),
-    );
+    final selected = ref.watch(isMapItemSelected(kSitesLayerId, siteId));
     return SiteBubble(
       key: ValueKey('site_bubble_$siteId'),
       radius: radius,
       color: color,
       selected: selected,
       semanticsLabel: semanticsLabel,
-      onTap: () {
-        final selection = ref.read(selectedMapSiteIdProvider.notifier);
-        selection.state = selection.state == siteId ? null : siteId;
-      },
+      onTap: () => toggleMapSelection(ref, kSitesLayerId, siteId),
     );
   }
 }

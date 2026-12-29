@@ -182,6 +182,7 @@ void main() {
     final result = await importWith(await plainBundle(adapter), null);
 
     expect(result.updatedExistingDiveIds, isEmpty);
+    expect(result.mergedOrReplacedDiveIds, isEmpty);
     expect(recorder.attached, [('new-dive-id', parsed, diverId)]);
     expect(journalRecorder.attached, [('new-dive-id', parsed, diverId)]);
   });
@@ -193,6 +194,7 @@ void main() {
     );
 
     expect(result.updatedExistingDiveIds, ['existing-dive']);
+    expect(result.mergedOrReplacedDiveIds, ['existing-dive']);
     expect(recorder.attached, [('existing-dive', parsed, diverId)]);
     expect(journalRecorder.attached, [('existing-dive', parsed, diverId)]);
   });
@@ -208,6 +210,7 @@ void main() {
     );
 
     expect(result.updatedExistingDiveIds, ['existing-dive']);
+    expect(result.mergedOrReplacedDiveIds, ['existing-dive']);
     expect(recorder.attached, [('existing-dive', parsed, diverId)]);
     expect(journalRecorder.attached, [('existing-dive', parsed, diverId)]);
   });
@@ -223,15 +226,23 @@ void main() {
       ),
     ).thenThrow(const UnreadableSeriesException(['series-1']));
 
-    await importWith(await bundleWithMatch(), DuplicateAction.consolidate);
+    final result = await importWith(
+      await bundleWithMatch(),
+      DuplicateAction.consolidate,
+    );
 
+    expect(result.mergedOrReplacedDiveIds, isEmpty);
     expect(recorder.attached, [('new-dive-id', parsed, diverId)]);
     expect(journalRecorder.attached, [('new-dive-id', parsed, diverId)]);
   });
 
   test('a skipped duplicate is left untouched', () async {
-    await importWith(await bundleWithMatch(), DuplicateAction.skip);
+    final result = await importWith(
+      await bundleWithMatch(),
+      DuplicateAction.skip,
+    );
 
+    expect(result.mergedOrReplacedDiveIds, isEmpty);
     expect(recorder.attached, isEmpty);
     expect(journalRecorder.attached, isEmpty);
   });
@@ -241,8 +252,12 @@ void main() {
       mockDiveRepo.getComputerIdForDive('existing-dive'),
     ).thenAnswer((_) async => 'computer-SN-1');
 
-    await importWith(await bundleWithMatch(), DuplicateAction.consolidate);
+    final result = await importWith(
+      await bundleWithMatch(),
+      DuplicateAction.consolidate,
+    );
 
+    expect(result.mergedOrReplacedDiveIds, isEmpty);
     expect(recorder.attached, isEmpty);
     expect(journalRecorder.attached, isEmpty);
   });

@@ -137,6 +137,69 @@ void main() {
       expect(c.session!.changedCardIds, {'tanks'});
     });
 
+    testWidgets('the sheet numbers the pair as the rows do (issue #5806)', (
+      tester,
+    ) async {
+      // The leaner cylinder is stored second and listed first.
+      final c = await pumpEditor(
+        tester,
+        oc.copyWith(
+          tanks: [standIn.copyWith(order: 0), air.copyWith(order: 1)],
+        ),
+      );
+
+      await tester.ensureVisible(find.byKey(pairKey));
+      await tester.tap(find.byKey(pairKey));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const ValueKey('sidemount_real_gas')),
+          matching: find.text(l.diveLog_edit_tankCard_title(1)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l.diveLog_tank_sidemountApply));
+      await tester.pumpAndSettle();
+
+      // Cylinder 1 is the air one.
+      final tanks = c.session!.valueOf(diveTanksField);
+      expect(tanks.map((t) => t.gasMix.o2), [21.0, 21.0]);
+    });
+
+    testWidgets('the sheet offers Cylinder 1 before Cylinder 2, and still '
+        'starts on the cylinder stored first', (tester) async {
+      final c = await pumpEditor(
+        tester,
+        oc.copyWith(
+          tanks: [standIn.copyWith(order: 0), air.copyWith(order: 1)],
+        ),
+      );
+
+      await tester.ensureVisible(find.byKey(pairKey));
+      await tester.tap(find.byKey(pairKey));
+      await tester.pumpAndSettle();
+      for (final key in ['sidemount_real_gas', 'sidemount_left']) {
+        Finder button(int number) => find.descendant(
+          of: find.byKey(ValueKey(key)),
+          matching: find.text(l.diveLog_edit_tankCard_title(number)),
+        );
+        expect(
+          tester.getCenter(button(1)).dx,
+          lessThan(tester.getCenter(button(2)).dx),
+          reason: key,
+        );
+      }
+      await tester.tap(find.text(l.diveLog_tank_sidemountApply));
+      await tester.pumpAndSettle();
+
+      // The order of the buttons changes no answer.
+      final tanks = c.session!.valueOf(diveTanksField);
+      expect(tanks.map((t) => (t.id, t.gasMix.o2, t.role)), [
+        ('b', 22.0, TankRole.sidemountLeft),
+        ('a', 22.0, TankRole.sidemountRight),
+      ]);
+    });
+
     testWidgets('choosing Cylinder 2 as the real gas copies its mix', (
       tester,
     ) async {

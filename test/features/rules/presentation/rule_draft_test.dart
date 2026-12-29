@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/query/domain/query_node.dart';
-import 'package:submersion/features/rules/domain/entities/rule.dart';
 import 'package:submersion/features/rules/domain/entities/rule_action.dart';
 import 'package:submersion/features/rules/domain/rule_subject.dart';
 import 'package:submersion/features/rules/presentation/pages/rule_draft.dart';
@@ -9,27 +8,6 @@ import '../rules_fixture.dart';
 
 /// The rule editor's draft (issue #4527, phase 4, plan 4).
 void main() {
-  Rule rule({QueryNode? condition}) => Rule(
-    id: 'r1',
-    diverId: 'me',
-    subject: RuleSubject.dives,
-    name: 'Deep',
-    enabled: true,
-    triggers: const {RuleTrigger.afterImport, RuleTrigger.afterManualCreate},
-    condition:
-        condition ??
-        AndNode([
-          depthOver(18),
-          TextNode(const ['wreck']),
-        ]),
-    conditionJson: '',
-    actions: const [kAddDeepType, AppendDiveNotesAction('deep')],
-    actionsJson: '',
-    sortOrder: 0,
-    createdAt: DateTime.utc(2026),
-    updatedAt: DateTime.utc(2026),
-  );
-
   RuleDraft draft({
     String name = 'Deep',
     Set<RuleTrigger> triggers = const {RuleTrigger.afterImport},
@@ -46,11 +24,6 @@ void main() {
     replacesBrokenCondition: replacesBrokenCondition,
     actions: actions,
   );
-
-  test('a rule and its own draft are equal however often it is read', () {
-    expect(ruleDraftOf(rule()), ruleDraftOf(rule()));
-    expect(ruleDraftOf(rule()).hashCode, ruleDraftOf(rule()).hashCode);
-  });
 
   test('triggers compare as sets', () {
     expect(

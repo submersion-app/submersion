@@ -9,6 +9,7 @@ SpendingSource _src(
   String? centerId,
   String? tripId,
   String? diveId,
+  bool isFillCard = false,
 }) => SpendingSource(
   amount: amount,
   currency: currency,
@@ -16,6 +17,7 @@ SpendingSource _src(
   centerId: centerId,
   tripId: tripId,
   diveId: diveId,
+  isFillCard: isFillCard,
 );
 
 void main() {
@@ -43,6 +45,33 @@ void main() {
     final eur = spending.byCurrency.single;
     expect(eur.total, 495);
     expect(eur.perDive, closeTo(495 / 11, 1e-9));
+  });
+
+  test('a fill card adds to the totals and not to per dive (#6093)', () {
+    final spending = buildDiveSpending(
+      sources: [
+        _src(400, tripId: 't1', centerId: 'c1'),
+        _src(50, diveId: 'd2'),
+        _src(75, centerId: 'c1', isFillCard: true),
+      ],
+      loggedDivesByTrip: const {'t1': 9},
+      defaultCurrency: 'EUR',
+    );
+    final eur = spending.byCurrency.single;
+    expect(eur.total, 525);
+    expect(eur.perDive, 45);
+    expect(eur.byYear, [(2026, 525.0)]);
+    expect(eur.byCenter, [('c1', 475.0), (null, 50.0)]);
+  });
+
+  test('a fill card alone has a total and no per dive (#6093)', () {
+    final spending = buildDiveSpending(
+      sources: [_src(75, isFillCard: true)],
+      loggedDivesByTrip: const {},
+      defaultCurrency: 'EUR',
+    );
+    expect(spending.byCurrency.single.total, 75);
+    expect(spending.byCurrency.single.perDive, isNull);
   });
 
   test('a side trip with money inside a paid parent counts once', () {

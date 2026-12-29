@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/deco/entities/deco_status.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tissue_color_schemes.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/tissue_tooltip_bubble.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tissue_tooltip_text.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -236,28 +237,13 @@ class _TissueHeatMapStripState extends State<TissueHeatMapStrip> {
 
     final overlay = OverlayEntry(
       builder: (context) {
-        final theme = Theme.of(context);
         return UnconstrainedBox(
           child: CompositedTransformFollower(
             link: _layerLink,
             targetAnchor: Alignment.topLeft,
             followerAnchor: Alignment.bottomCenter,
             offset: Offset(cellCenterX, -4),
-            child: Material(
-              elevation: 4,
-              borderRadius: BorderRadius.circular(6),
-              color: theme.colorScheme.inverseSurface,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                child: Text(
-                  message,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onInverseSurface,
-                    fontSize: 11,
-                  ),
-                ),
-              ),
-            ),
+            child: TissueTooltipBubble(message: message),
           ),
         );
       },

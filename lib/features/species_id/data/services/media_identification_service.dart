@@ -13,14 +13,17 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/species_id/data/pack/species_pack_store.dart';
 import 'package:submersion/features/species_id/data/repositories/diver_mark_repository.dart';
+import 'package:submersion/features/species_id/data/repositories/diver_track_repository.dart';
 import 'package:submersion/features/species_id/data/repositories/identification_embedding_repository.dart';
 import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
 import 'package:submersion/features/species_id/data/services/background_holds.dart';
 import 'package:submersion/features/species_id/data/services/crop_naming.dart';
 import 'package:submersion/features/species_id/data/services/identification_crop_store.dart';
 import 'package:submersion/features/species_id/data/services/memory_readout.dart';
+import 'package:submersion/features/species_id/data/services/original_scan_record.dart';
 import 'package:submersion/features/species_id/data/services/species_item_timing.dart';
 import 'package:submersion/features/species_id/data/services/video_crop_capper.dart';
+import 'package:submersion/features/species_id/data/services/video_diver_tracking.dart';
 import 'package:submersion/features/species_id/data/services/video_identification_scan.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
 import 'package:submersion/features/species_id/domain/entities/naming_bars.dart';
@@ -28,6 +31,7 @@ import 'package:submersion/features/species_id/domain/entities/naming_level.dart
 import 'package:submersion/features/species_id/domain/entities/pack_candidate.dart';
 import 'package:submersion/features/species_id/domain/entities/species_pack_manifest.dart';
 import 'package:submersion/features/species_id/domain/entities/video_detections.dart';
+import 'package:submersion/features/species_id/domain/entities/video_diver_check.dart';
 import 'package:submersion/features/species_id/domain/entities/vision_analysis.dart';
 import 'package:submersion/features/species_id/domain/services/diver_rules.dart';
 import 'package:submersion/features/species_id/domain/services/identification_rules.dart';
@@ -35,20 +39,24 @@ import 'package:submersion/features/species_id/domain/services/naming_levels.dar
 import 'package:submersion/features/species_id/domain/services/region_grid.dart';
 import 'package:submersion/features/species_id/domain/services/species_namer.dart';
 import 'package:submersion/features/species_id/domain/services/video_crop_cap.dart';
+import 'package:submersion/features/species_id/domain/services/video_diver_rules.dart';
 import 'package:submersion/features/species_id/domain/services/video_identification_rules.dart';
 import 'package:submersion/features/species_id/domain/services/video_scan_order.dart';
 import 'package:submersion/features/species_id/domain/services/video_tracker.dart';
 import 'package:submersion/features/species_id/domain/services/vision_engine.dart';
 
+part 'media_identification_ahead.dart';
 part 'media_identification_carry_on.dart';
 part 'media_identification_decision_writes.dart';
 part 'media_identification_divers.dart';
 part 'media_identification_fresh.dart';
+part 'media_identification_original.dart';
 part 'media_identification_queue.dart';
 part 'media_identification_readiness.dart';
 part 'media_identification_reads.dart';
 part 'media_identification_run_lane.dart';
 part 'media_identification_video.dart';
+part 'media_identification_video_divers.dart';
 
 /// The image to analyse: a readable file, or its bytes.
 class IdentificationImage {
@@ -80,12 +88,17 @@ class MediaIdentificationService {
     required IdentificationEmbeddingRepository embeddings,
     required IdentificationCropStore crops,
     DiverMarkRepository? divers,
+    DiverTrackRepository? diverTracks,
     required Future<IdentificationImage?> Function(MediaItem item) resolveImage,
     Future<VideoFileReader?> Function(MediaItem item)? resolveVideo,
     Future<VideoFileReader?> Function(MediaItem item)? resolveStoredVideo,
+    OriginalScanRecord? originalScans,
+    bool Function(MediaItem item)? originalPlayable,
+    void Function()? Function(MediaItem item)? holdVideo,
     BackgroundHolds? holds,
     bool Function()? isForeground,
     Duration holdQuiet = const Duration(seconds: 3),
+    Duration aheadKeptFor = const Duration(seconds: 10),
     required Future<List<TaggedSpecies>> Function(String mediaId) taggedSpecies,
     required bool Function() enabled,
     bool Function()? runEnabled,
@@ -104,6 +117,7 @@ class MediaIdentificationService {
     int? Function()? boxLimit,
   }) : _engine = engine,
        _divers = divers,
+       _diverTracks = diverTracks,
        _loadPack = loadPack,
        _identifications = identifications,
        _embeddings = embeddings,
@@ -111,9 +125,13 @@ class MediaIdentificationService {
        _resolveImage = resolveImage,
        _resolveVideo = resolveVideo ?? ((_) async => null),
        _resolveStoredVideo = resolveStoredVideo,
+       _originalScans = originalScans,
+       _originalPlayable = originalPlayable ?? ((_) => false),
+       _holdVideo = holdVideo ?? ((_) => null),
        _holds = holds,
        _isForeground = isForeground ?? (() => false),
        _holdQuiet = holdQuiet,
+       _aheadKeptFor = aheadKeptFor,
        _taggedSpecies = taggedSpecies,
        _enabled = enabled,
        _runEnabled = runEnabled ?? enabled,
@@ -142,6 +160,10 @@ class MediaIdentificationService {
 
   /// Each photo's check for divers (issue #5887); null checks none.
   final DiverMarkRepository? _divers;
+
+  /// Each video's check for divers and its diver tracks (issue #5887);
+  /// null where divers in video are not looked for.
+  final DiverTrackRepository? _diverTracks;
   final Future<IdentificationImage?> Function(MediaItem) _resolveImage;
 
   /// The file the player opened for a video, or null (issue #4675).
@@ -151,6 +173,27 @@ class MediaIdentificationService {
   /// carried on in the background (issue #5334); null when the video has
   /// none. Without it a left video's scan stops, as it did before.
   final Future<VideoFileReader?> Function(MediaItem)? _resolveStoredVideo;
+
+  /// Which scans read a server video's original (issue #6158); null knows
+  /// of none.
+  final OriginalScanRecord? _originalScans;
+
+  /// Whether the player could open a video's original before scans were
+  /// recorded, as it could a shared album's: a scan that is not in the
+  /// record may have read it.
+  final bool Function(MediaItem) _originalPlayable;
+
+  /// Keeps the file a video is read from here while it is scanned, until
+  /// the answer is called; null for a video nothing would remove.
+  final void Function()? Function(MediaItem) _holdVideo;
+
+  /// Videos whose original is being downloaded to be scanned: no scan
+  /// nobody asked for starts on them ([OriginalScans.awaitOriginal]).
+  final _awaitingOriginal = <String>{};
+
+  /// Videos whose original this device could not decode when it was last to
+  /// be scanned ([originalUnreadable]).
+  final _unreadableOriginals = <String>{};
 
   /// What the diver is using now that background scans wait for (issue
   /// #5334); this service's live naming takes one while it lasts.
@@ -294,6 +337,18 @@ class MediaIdentificationService {
   Timer? _idleTimer;
   var _disposed = false;
 
+  /// The photo a run asks for next, until the one before it is with the
+  /// engine; and that photo from then until its turn (issue #6264).
+  _UpNext? _upNext;
+  _UpNext? _ahead;
+
+  /// How long a photo read ahead is kept for its turn, and stands for the
+  /// one its turn would read: the diver can edit or move it meanwhile. As
+  /// long as the engine keeps what it made of it (`keptFor`, in
+  /// SubmersionVisionPlugin.swift).
+  final Duration _aheadKeptFor;
+  Timer? _aheadTimer;
+
   /// While above zero a pack change is under way: queued requests wait.
   var _paused = 0;
 
@@ -308,17 +363,32 @@ class MediaIdentificationService {
   /// photos are identified on opening. [fresh] is the diver asking for it
   /// again from the start: analysed whatever it needs, dismissals brought
   /// back ([reopenDismissed]), and nothing tagged by the app after it.
+  ///
+  /// [resolveVideo] reads a version of the video the diver picked by name
+  /// (issue #6158), in place of the file the player holds.
   Future<void> request(
     MediaItem item, {
     GeoPoint? location,
     bool byHand = false,
     bool fresh = false,
+    VideoResolver? resolveVideo,
   }) {
     if (_disposed) return Future<void>.value();
+    if (byHand || fresh) _askedAgain(item.id);
     final running = _running;
+    // The smaller copy picked by name never joins a scan of the original: it
+    // starts over once that one has given way (issue #6158).
+    if (resolveVideo != null &&
+        running != null &&
+        running.item.id == item.id &&
+        running.readingOriginal) {
+      fresh = true;
+    }
     // A fresh request never joins the one running: it starts over after it.
+    // Nor does any join one that is making way for the original.
     if (!fresh &&
         running != null &&
+        !running.superseded &&
         running.item.id == item.id &&
         (location == null || location == running.location)) {
       // Back on a video whose scan was told to stop: it carries on, in a
@@ -355,6 +425,12 @@ class MediaIdentificationService {
             byHand: byHand || fresh,
             fresh: fresh,
           );
+    if (byHand || fresh) job.asked = true;
+    if (fresh || resolveVideo != null) {
+      job
+        ..pickedReader = resolveVideo
+        ..original = false;
+    }
     // In place of a scan carried on in the background (issue #5334): it is
     // that scan, started already, so leaving before it runs hands it back,
     // and it finishes whether or not media are identified on opening. It
@@ -366,6 +442,12 @@ class MediaIdentificationService {
         ..byHand = true
         ..wasFresh = job.wasFresh || carried.wasFresh
         ..carriedOnLocation = carried.location;
+      if (resolveVideo == null && carried.pickedReader != null) {
+        job
+          ..pickedReader = carried.pickedReader
+          ..original = carried.original
+          ..fresh = carried.fresh;
+      }
     }
     // Re-inserting moves it to the newest end.
     _waiting[item.id] = job;
@@ -443,6 +525,11 @@ class MediaIdentificationService {
       _waiting.containsKey(mediaId) ||
       _carryOnWaiting.containsKey(mediaId) ||
       _runWaiting.containsKey(mediaId);
+
+  /// Whether the last scan asked for of the original of [mediaId] found that
+  /// this device cannot decode it, and left the video as it was.
+  bool originalUnreadable(String mediaId) =>
+      _unreadableOriginals.contains(mediaId);
 
   /// How far the scan of the video [mediaId] has got, 0 to 1, while it is
   /// being scanned; null otherwise.
@@ -642,6 +729,8 @@ class MediaIdentificationService {
     _liveRelease?.call();
     _liveRelease = null;
     _idleTimer?.cancel();
+    _upNext = null;
+    _letGoAhead();
     for (final job in [
       ..._waiting.values,
       ..._carryOnWaiting.values,
@@ -704,6 +793,13 @@ class MediaIdentificationService {
         return false;
       }
       if (video && !_videoRuns()) {
+        job.outcome = RunItemOutcome.skipped;
+        return false;
+      }
+      // Its original is on its way, or waiting to be scanned: nothing reads
+      // the smaller copy meanwhile unless the diver picks it (issue #6158).
+      if (video && !job.original && !job.asked && _originalDue(item.id)) {
+        // Not looked at, so a run does not count it.
         job.outcome = RunItemOutcome.skipped;
         return false;
       }
@@ -773,19 +869,24 @@ class MediaIdentificationService {
       SpeciesItemTiming.current?.step('prepare');
       var putBack = false;
       if (video) {
-        putBack = await _refreshVideo(
-          job,
-          pack,
-          run,
-          stored,
-          undecided,
-          storedEmbeddings,
-          cell: cell,
-          cropsPresent: cropsPresent,
-          embeddingsPresent: embeddingsPresent,
-          madeHere: madeHere,
-          generation: generation,
-        );
+        final release = _holdVideo(item);
+        try {
+          putBack = await _refreshVideo(
+            job,
+            pack,
+            run,
+            stored,
+            undecided,
+            storedEmbeddings,
+            cell: cell,
+            cropsPresent: cropsPresent,
+            embeddingsPresent: embeddingsPresent,
+            madeHere: madeHere,
+            generation: generation,
+          );
+        } finally {
+          release?.call();
+        }
       } else {
         final action = job.fresh
             ? RefreshAction.analyse
@@ -842,8 +943,10 @@ class MediaIdentificationService {
   ) async {
     var stored = storedBefore;
     final item = job.item;
-    final image = await (job.resolveImage ?? _resolveImage)(item);
-    SpeciesItemTiming.current?.step('resolve');
+    final ahead = await _takeAhead(job);
+    final image =
+        ahead?.image ?? await (job.resolveImage ?? _resolveImage)(item);
+    SpeciesItemTiming.current?.step(ahead == null ? 'resolve' : 'ahead');
     if (image == null) {
       job.outcome = RunItemOutcome.unreadable;
       return;
@@ -855,7 +958,12 @@ class MediaIdentificationService {
     }
     final VisionAnalysis analysis;
     try {
-      analysis = await _analyseImage(pack, image);
+      analysis = await _analyseImage(
+        pack,
+        image,
+        ticket: ahead?.ticket,
+        asked: () => _startAhead(job, pack),
+      );
     } finally {
       _armIdleUnload();
     }
@@ -983,15 +1091,19 @@ class MediaIdentificationService {
 
   /// Runs the models over [image]. Models the system unloaded behind the
   /// service's back (an iOS memory warning) are loaded again, once.
+  /// [ticket] is the one [image] was prepared under, if it was; [asked] is
+  /// called as soon as the engine is asked for it.
   Future<VisionAnalysis> _analyseImage(
     LoadedPack pack,
-    IdentificationImage image,
-  ) async {
+    IdentificationImage image, {
+    int? ticket,
+    void Function()? asked,
+  }) async {
     Future<VisionAnalysis> attempt() async {
       await _ensureLoaded(pack);
-      final analysis = image.path != null
-          ? await _engine.analyze(path: image.path)
-          : await _engine.analyze(bytes: image.bytes);
+      final reply = _askEngine(image, ticket);
+      asked?.call();
+      final analysis = await reply;
       _memoryReadout?.recordLater(() => 'photo');
       return analysis;
     }

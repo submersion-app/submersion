@@ -225,6 +225,3 @@ final cylinderSacProvider = FutureProvider.autoDispose
         tankPressures: tankPressures.isEmpty ? null : tankPressures,
       );
     });
-
-/// Expanded state for the Gas Analysis section in dive details
-final gasAnalysisSectionExpandedProvider = StateProvider<bool>((ref) => false);

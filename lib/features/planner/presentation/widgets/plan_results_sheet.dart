@@ -532,7 +532,11 @@ class _BailoutScheduleTable extends StatelessWidget {
                   style: line.row.gasSwitch ? switchStyle : null,
                   flex: 2,
                 ),
-                cell(line.row.ppO2.toStringAsFixed(2)),
+                // A CCR setpoint change stands out like a gas switch (#5923).
+                cell(
+                  line.row.ppO2.toStringAsFixed(2),
+                  style: line.row.setpointChange ? switchStyle : null,
+                ),
                 cell(units.formatDepth(line.row.endMeters, decimals: 0)),
               ],
             ),

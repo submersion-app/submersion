@@ -6,6 +6,7 @@ import 'package:submersion/features/buddies/data/services/contact_photo_loader.d
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/domain/services/name_suffix_split.dart';
 import 'package:submersion/features/buddies/presentation/editing/buddy_edit_fields.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_favorite_button.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/utils/contact_import_support.dart';
 import 'package:submersion/shared/widgets/profile_photo/profile_avatar.dart';
@@ -17,6 +18,10 @@ import 'package:submersion/shared/widgets/record_editing/record_card_header.dart
 /// The buddy header block's editor (issue #4527, phase 3): the photo, the
 /// name, which is required, its optional suffix (issue #5795), and the
 /// favourite star.
+///
+/// The star is the page's own: it saves at once and is no part of the
+/// sitting, so Discard leaves it (issue #6081). Only a new buddy's waits for
+/// Save, there being no buddy to put it on before.
 class BuddyHeaderCardEditor extends StatefulWidget {
   const BuddyHeaderCardEditor({super.key, required this.session});
 
@@ -76,7 +81,6 @@ class _BuddyHeaderCardEditorState extends State<BuddyHeaderCardEditor> {
       listenable: _session,
       builder: (context, _) {
         final name = _session.valueOf(buddyNameField);
-        final favorite = _session.valueOf(buddyFavoriteField);
         // Offered only while the suffix is empty, so it never overwrites one.
         final split = _session.valueOf(buddyNameSuffixField) == null
             ? splitTrailingSuffix(name)
@@ -145,17 +149,13 @@ class _BuddyHeaderCardEditorState extends State<BuddyHeaderCardEditor> {
                     ),
                   ),
                 ),
-                IconButton(
-                  key: const ValueKey('buddy-edit-favorite'),
-                  icon: Icon(
-                    favorite ? Icons.star : Icons.star_border,
-                    color: favorite ? theme.colorScheme.primary : null,
+                if (_session.isNew)
+                  _NewBuddyStar(session: _session)
+                else
+                  BuddyFavoriteButton(
+                    buddyId: _session.stored.id,
+                    isFavorite: _session.stored.isFavorite,
                   ),
-                  tooltip: favorite
-                      ? l10n.diveLog_detail_tooltip_removeFromFavorites
-                      : l10n.diveLog_detail_tooltip_addToFavorites,
-                  onPressed: () => _session.set(buddyFavoriteField, !favorite),
-                ),
               ],
             ),
             if (split != null)
@@ -185,6 +185,30 @@ class _BuddyHeaderCardEditorState extends State<BuddyHeaderCardEditor> {
           ],
         );
       },
+    );
+  }
+}
+
+/// The star of a buddy not yet created, held by the sitting until Save.
+class _NewBuddyStar extends StatelessWidget {
+  const _NewBuddyStar({required this.session});
+
+  final EditSession<Buddy> session;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final favorite = session.valueOf(buddyFavoriteField);
+    return IconButton(
+      key: const ValueKey('buddy-edit-favorite'),
+      icon: Icon(
+        favorite ? Icons.star : Icons.star_border,
+        color: favorite ? Theme.of(context).colorScheme.primary : null,
+      ),
+      tooltip: favorite
+          ? l10n.diveLog_detail_tooltip_removeFromFavorites
+          : l10n.diveLog_detail_tooltip_addToFavorites,
+      onPressed: () => session.set(buddyFavoriteField, !favorite),
     );
   }
 }

@@ -20,9 +20,11 @@ import 'package:submersion/core/constants/profile_metrics.dart';
 import 'package:submersion/core/constants/profile_zoom_mode.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/deco/entities/cns_calculation_method.dart';
+import 'package:submersion/core/deco/entities/setpoint_stage.dart';
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
 import 'package:submersion/core/utils/coordinates/coordinate_format.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.dart';
+import 'package:submersion/features/dive_3d/presentation/scene_overlay.dart';
 import 'package:submersion/features/dive_log/domain/entities/safety_finding.dart';
 import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tissue_color_schemes.dart';
@@ -34,6 +36,7 @@ import 'package:submersion/features/equipment/domain/entities/equipment_finding.
 import 'package:submersion/features/insights/domain/observations/observation_rule_id.dart';
 import 'package:submersion/features/insights/domain/trend_gap_threshold.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart';
+import 'package:submersion/features/pre_dive/domain/checklist_recheck_pause.dart';
 import 'package:submersion/features/safety/domain/services/no_fly_service.dart';
 import 'package:submersion/features/settings/data/repositories/diver_settings_repository.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -123,6 +126,9 @@ Future<void> _changeEverySetting(SettingsNotifier n) {
       setpointHigh: 1.2,
       diluentModPpO2: 1.1,
     ),
+    n.setCcrAscentSetpointStages(const [
+      SetpointStage(depthMeters: 6, setpointBar: 1.5),
+    ]),
     n.setCnsWarningThreshold(70),
     n.setAscentRateThresholds(warning: 8, critical: 12),
     n.setShowCeilingOnProfile(!d.showCeilingOnProfile),
@@ -174,6 +180,7 @@ Future<void> _changeEverySetting(SettingsNotifier n) {
     n.setPscrRatio(8),
     n.setO2Narcotic(!d.o2Narcotic),
     n.setTrendGapThreshold(TrendGapThreshold.values.last),
+    n.setChecklistRecheckPause(ChecklistRecheckPause.values.last),
     n.setEquipmentDefaultStatuses({EquipmentStatus.values.first}),
     n.setEquipmentDefaultStatusIncluded(EquipmentStatus.values.last, true),
     n.setProfileMetricColor(
@@ -206,6 +213,8 @@ Future<void> _changeEverySetting(SettingsNotifier n) {
     n.setMapSeamarks(!d.mapSeamarks),
     n.setMapNoaaCharts(!d.mapNoaaCharts),
     n.setSiteMatchSensitivity(SiteMatchSensitivity.values.last),
+    n.setAutoAssignSiteOnDownload(!d.autoAssignSiteOnDownload),
+    n.setUsePhoneLocationForSite(!d.usePhoneLocationForSite),
     n.setDownloadsFollowComputerOwner(!d.downloadsFollowComputerOwner),
     n.setOmitUnusedOcGases(!d.omitUnusedOcGases),
     n.setTrimTankPressureAtSurfacing(!d.trimTankPressureAtSurfacing),
@@ -219,6 +228,9 @@ Future<void> _changeEverySetting(SettingsNotifier n) {
     n.setSeascapeAppearance(
       const SeascapeAppearance(rampBanded: true, wallAngleDeg: 30),
     ),
+    n.updateSeascapeAppearance(
+      (a) => a.withOverlay(SceneOverlay.markers, on: false),
+    ),
     n.updateListArrangements((a) => a.copyWith(diveSort: 'date:asc')),
     n.setShowMapBackgroundOnDiveCards(!d.showMapBackgroundOnDiveCards),
     n.setShowPhotoBackgroundOnDiveCards(!d.showPhotoBackgroundOnDiveCards),
@@ -229,11 +241,16 @@ Future<void> _changeEverySetting(SettingsNotifier n) {
     n.setShowDiveCountryFlags(!d.showDiveCountryFlags),
     n.setShowBuddyCountryFlags(!d.showBuddyCountryFlags),
     n.setShowTripCountryFlags(!d.showTripCountryFlags),
+    n.setAutoTripCover(!d.autoTripCover),
     n.setShowDiveCenterCountryFlags(!d.showDiveCenterCountryFlags),
     n.setShowMaxDepthMarker(!d.showMaxDepthMarker),
     n.setPinProfileOnScroll(!d.pinProfileOnScroll),
     n.setShowPressureThresholdMarkers(!d.showPressureThresholdMarkers),
     n.setDefaultRightAxisMetric(ProfileRightAxisMetric.values.last),
+    // The Default chart preset's editor writes its switches through this.
+    n.updateChartDefaults(
+      (s) => s.copyWith(defaultShowTemperature: !d.defaultShowTemperature),
+    ),
     n.setDefaultShowTemperature(!d.defaultShowTemperature),
     n.setDefaultShowPressure(!d.defaultShowPressure),
     n.setDefaultShowHeartRate(!d.defaultShowHeartRate),

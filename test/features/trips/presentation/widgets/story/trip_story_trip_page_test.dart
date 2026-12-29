@@ -748,6 +748,34 @@ void main() {
       );
     });
 
+    // No cover chosen: the trip's own photo stands in (issue #6062).
+    for (final (width, textScale) in [(420.0, 1.0), (390.0, 2.0)]) {
+      testWidgets('the totals join the automatic cover card, $width wide at '
+          '$textScale times the text size', (tester) async {
+        await pumpTripPage(
+          tester,
+          story: finished.story,
+          stats: finished.stats,
+          width: width,
+          textScale: textScale,
+          extra: [
+            mediaResolverOverride(),
+            automaticTripCoversProvider.overrideWith(
+              (ref, id) async => [testMediaItem(id: 'auto', diveId: 'd0-0')],
+            ),
+          ],
+        );
+        expect(tester.takeException(), isNull);
+        expect(
+          find.descendant(
+            of: card,
+            matching: find.byKey(TripStoryTripPage.totalsKey),
+          ),
+          findsOneWidget,
+        );
+      });
+    }
+
     testWidgets('with no cover the totals stay on the page', (tester) async {
       await pumpTripPage(tester, story: finished.story, stats: finished.stats);
       expect(card, findsNothing);

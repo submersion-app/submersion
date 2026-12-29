@@ -35,25 +35,32 @@ final _dive = Dive(
   ],
 );
 
-Widget _host({required String excludeTankId, required List<String?> picked}) =>
-    testAppInShell(
-      overrides: [diveProvider.overrideWith((ref, id) async => _dive)],
-      child: Consumer(
-        builder: (context, ref, _) => ElevatedButton(
-          onPressed: () async {
-            picked.add(
-              await showReassignTankPicker(
-                context,
-                ref,
-                diveId: 'd1',
-                excludeTankId: excludeTankId,
-              ),
-            );
-          },
-          child: const Text('OPEN'),
-        ),
-      ),
-    );
+Widget _host({
+  required String excludeTankId,
+  required List<String?> picked,
+  List<DiveTank>? tanks,
+  List<DiveTank>? listed,
+  Dive? dive,
+}) => testAppInShell(
+  overrides: [diveProvider.overrideWith((ref, id) async => dive ?? _dive)],
+  child: Consumer(
+    builder: (context, ref, _) => ElevatedButton(
+      onPressed: () async {
+        picked.add(
+          await showReassignTankPicker(
+            context,
+            ref,
+            diveId: 'd1',
+            excludeTankId: excludeTankId,
+            tanks: tanks,
+            listed: listed,
+          ),
+        );
+      },
+      child: const Text('OPEN'),
+    ),
+  ),
+);
 
 void main() {
   testWidgets('offers only tanks attributed to the same computer', (
@@ -72,6 +79,71 @@ void main() {
     await tester.tap(find.text('Dil (Air)'));
     await tester.pumpAndSettle();
     expect(picked, ['b']);
+  });
+
+  const swapped = [
+    DiveTank(id: 'ean50', name: 'Deco', gasMix: GasMix(o2: 50)),
+    DiveTank(id: 'air', name: 'Main', order: 1),
+    DiveTank(id: 'x', name: 'Moved', order: 2),
+  ];
+
+  testWidgets('lists a stored dive in gas order (issue #5806)', (tester) async {
+    await tester.pumpWidget(
+      _host(
+        excludeTankId: 'x',
+        picked: [],
+        dive: _dive.copyWith(tanks: swapped),
+      ),
+    );
+    await tester.tap(find.text('OPEN'));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getTopLeft(find.textContaining('Main')).dy,
+      lessThan(tester.getTopLeft(find.textContaining('Deco')).dy),
+    );
+  });
+
+  testWidgets('numbers a cylinder by its place among all the editor lists, '
+      'offering only those it may go to (issue #5806)', (tester) async {
+    DiveTank unnamed(String id, double o2) => DiveTank(
+      id: id,
+      volume: 12,
+      gasMix: GasMix(o2: o2),
+    );
+    final listed = [
+      unnamed('added', 21),
+      unnamed('left', 32),
+      unnamed('right', 32),
+    ];
+    await tester.pumpWidget(
+      _host(
+        excludeTankId: 'left',
+        picked: [],
+        tanks: listed.sublist(1),
+        listed: listed,
+      ),
+    );
+    await tester.tap(find.text('OPEN'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SimpleDialogOption), findsOneWidget);
+    expect(find.text('Cylinder 3 (EAN32)'), findsOneWidget);
+  });
+
+  testWidgets('keeps the order of the cylinders an editor hands it', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(excludeTankId: 'x', picked: [], tanks: swapped),
+    );
+    await tester.tap(find.text('OPEN'));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getTopLeft(find.textContaining('Deco')).dy,
+      lessThan(tester.getTopLeft(find.textContaining('Main')).dy),
+    );
   });
 
   testWidgets('returns null without a dialog when nothing qualifies', (

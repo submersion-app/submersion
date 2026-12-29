@@ -196,6 +196,8 @@ class SigV4Signer {
   /// video element can fetch on its own (issue #4162).
   ///
   /// [canonicalUri] must already be SigV4-encoded, as for [sign].
+  /// [responseParams] are signed in: the headers the server is asked to
+  /// answer with (`response-content-disposition`).
   static Uri presign({
     required String method,
     required String scheme,
@@ -207,6 +209,7 @@ class SigV4Signer {
     required DateTime requestTime,
     required Duration expiresIn,
     String service = 's3',
+    Map<String, String> responseParams = const {},
   }) {
     final amzDate = amzDateFormat(requestTime);
     final dateStamp = dateStampFormat(requestTime);
@@ -217,6 +220,7 @@ class SigV4Signer {
       'X-Amz-Date': amzDate,
       'X-Amz-Expires': '${expiresIn.inSeconds}',
       'X-Amz-SignedHeaders': 'host',
+      ...responseParams,
     };
     final signature = _signatureOf(
       canonical: canonicalRequest(

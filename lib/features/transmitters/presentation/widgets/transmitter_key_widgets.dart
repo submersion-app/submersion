@@ -50,6 +50,8 @@ String transmitterSpecLine(
   Transmitter entry,
 ) => [
   entry.role.localizedName(l10n),
+  // In place of a cylinder's name (issue #5838).
+  if (entry.onRentalCylinders) l10n.transmitters_onRentalCylinders,
   if (entry.volumeL != null)
     units.formatTankVolume(
       entry.volumeL,

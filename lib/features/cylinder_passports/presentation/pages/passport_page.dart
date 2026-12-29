@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/cylinder_passports/domain/entities/cylinder_passport_payload.dart';
 import 'package:submersion/features/cylinder_passports/presentation/providers/cylinder_passport_providers.dart';
 import 'package:submersion/features/cylinder_passports/presentation/utils/print_passport_labels.dart';
@@ -124,6 +125,7 @@ class _PassportPageState extends ConsumerState<PassportPage>
   }
 
   Future<void> _mintIfNeeded() async {
+    if (!offersLogbookChanges) return;
     final id = widget.equipmentId;
     try {
       final existing = await ref.read(passportIdProvider(id).future);
@@ -211,14 +213,20 @@ class _PassportPageState extends ConsumerState<PassportPage>
           _PassportHeader(equipment: equipment),
           TwinSetPartnerLine(equipmentId: equipment.id),
           const SizedBox(height: 16),
-          PassportO2WarningBanner(equipmentId: equipment.id),
+          // A rental (issue #5838) is the shop's to inspect and clean: no
+          // service card, and no O2 clean warning, whose fix is tracking a
+          // clock the card would offer.
+          if (!equipment.isRental)
+            PassportO2WarningBanner(equipmentId: equipment.id),
           calculated(PassportSpecCard(equipment: equipment)),
           const SizedBox(height: 16),
-          _framed(
-            passportServiceCard,
-            PassportServiceCard(equipment: equipment),
-          ),
-          const SizedBox(height: 16),
+          if (!equipment.isRental) ...[
+            _framed(
+              passportServiceCard,
+              PassportServiceCard(equipment: equipment),
+            ),
+            const SizedBox(height: 16),
+          ],
           _framed(
             passportFillsCard,
             Column(

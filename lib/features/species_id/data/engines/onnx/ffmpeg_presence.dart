@@ -19,8 +19,9 @@ Future<bool> lookForLinuxFfmpeg() =>
 
 /// Looks for `ffmpeg` and `ffprobe` on PATH and records the answer in
 /// [linuxFfmpegFound], which turns video scanning on Linux on or off
-/// (issue #5195), and whether it lacks the decoders camera videos need in
-/// [linuxFfmpegLimited]. Returns whether either answer changed, so a page
+/// (issue #5195), whether it lacks the decoders camera videos need in
+/// [linuxFfmpegLimited], and whether it can write videos in
+/// [linuxFfmpegEncodes]. Returns whether any answer changed, so a page
 /// that asked can rebuild. Both must run: the frame reader probes with one
 /// and decodes with the other. A run that does not answer within [timeout]
 /// counts as not found: startup waits on this look.
@@ -40,9 +41,20 @@ Future<bool> refreshLinuxFfmpeg({
       await _output(launcher, 'ffprobe', const ['-version'], timeout) != null;
   final limited =
       found && !_cameraDecoders.every((name) => ffmpegLists(decoders, name));
-  final changed = found != linuxFfmpegFound || limited != linuxFfmpegLimited;
+  final encoders = found
+      ? await _output(launcher, 'ffmpeg', const [
+          '-hide_banner',
+          '-encoders',
+        ], timeout)
+      : null;
+  final encodes = encoders != null && ffmpegLists(encoders, 'libx264');
+  final changed =
+      found != linuxFfmpegFound ||
+      limited != linuxFfmpegLimited ||
+      encodes != linuxFfmpegEncodes;
   linuxFfmpegFound = found;
   linuxFfmpegLimited = limited;
+  linuxFfmpegEncodes = encodes;
   return changed;
 }
 

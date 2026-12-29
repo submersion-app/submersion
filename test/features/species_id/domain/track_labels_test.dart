@@ -157,6 +157,14 @@ void main() {
       expect(boxAt(gappy, 1000), isNotNull);
     });
 
+    test('pathBoxAt equals boxAt on the same path (issue #5887)', () {
+      for (final ms in [1000, 1125, 1250, 1999, 2000]) {
+        expect(pathBoxAt(t.path, ms, maxGapMs: 500), boxAt(t, ms));
+      }
+      expect(pathBoxAt(t.path, 999), isNull);
+      expect(smoothedPathBoxAt(t.path, 1500), smoothedBoxAt(t, 1500));
+    });
+
     test('a photo identification and an empty path have none', () {
       expect(boxAt(identification('p'), 1000), isNull);
       expect(boxAt(t.copyWith(path: const []), 1500), isNull);

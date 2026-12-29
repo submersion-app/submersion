@@ -114,24 +114,6 @@ double defaultModMeters(
   );
 }
 
-/// [tank]'s MOD: the one set by hand when there is one, otherwise its
-/// default. [tank]'s role must already be resolved (TankRoleResolver), since
-/// a plan stores most roles as a placeholder.
-double effectiveModMeters(
-  DiveTank tank, {
-  required double bottomPpO2,
-  required DecoPpO2Limits decoPpO2,
-  double? diluentPpO2,
-}) =>
-    tank.decoSwitchDepth ??
-    defaultModMeters(
-      tank.role,
-      tank.gasMix,
-      bottomPpO2: bottomPpO2,
-      decoPpO2: decoPpO2,
-      diluentPpO2: diluentPpO2,
-    );
-
 /// ppO2 of [gas] at [depthMeters], on the same flat 10 m per bar model the
 /// MOD is worked out on, so a gas at its default MOD reads back its limit.
 double ppO2AtDepth(GasMix gas, double depthMeters) =>

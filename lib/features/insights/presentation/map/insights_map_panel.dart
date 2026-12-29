@@ -46,12 +46,19 @@ class InsightsMapPanel extends ConsumerWidget {
 
     final layerRows = <Widget>[];
     for (final group in InsightsMapLayerGroup.values) {
+      final layers = kInsightsMapLayers.where((l) => l.group == group);
+      // A section with no layer has no heading.
+      if (layers.isEmpty) continue;
       layerRows.add(
         heading(switch (group) {
           InsightsMapLayerGroup.yourDives => l10n.insights_map_group_yourDives,
+          InsightsMapLayerGroup.routesAndTrips =>
+            l10n.insights_map_group_routesAndTrips,
+          InsightsMapLayerGroup.lifeAndPhotos =>
+            l10n.insights_map_group_lifeAndPhotos,
         }),
       );
-      for (final layer in kInsightsMapLayers.where((l) => l.group == group)) {
+      for (final layer in layers) {
         final on = enabled.contains(layer.id);
         layerRows.add(
           SwitchListTile(

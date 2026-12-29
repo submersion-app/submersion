@@ -210,6 +210,41 @@ List<({int from, int to})> matchLinks(
   return pairs;
 }
 
+/// The `from` indexes among [pairs] in doubt by [margin] (issue #5887): a
+/// pair whose link has a rival scoring within [margin] of it by [score],
+/// the same `from` to another `to` or another `from` to the same `to`. The
+/// rival `from`s are in doubt too.
+Set<int> unsureLinks(
+  List<({int from, int to})> pairs,
+  int fromCount,
+  int toCount,
+  double? Function(int from, int to) score,
+  double margin,
+) {
+  final doubted = <int>{};
+  for (final pair in pairs) {
+    final taken = score(pair.from, pair.to);
+    if (taken == null) continue;
+    final rivals = <int>{};
+    var doubt = false;
+    for (var to = 0; to < toCount; to++) {
+      if (to == pair.to) continue;
+      final other = score(pair.from, to);
+      if (other != null && taken - other <= margin) doubt = true;
+    }
+    for (var from = 0; from < fromCount; from++) {
+      if (from == pair.from) continue;
+      final other = score(from, pair.to);
+      if (other != null && taken - other <= margin) {
+        doubt = true;
+        rivals.add(from);
+      }
+    }
+    if (doubt) doubted.addAll({pair.from, ...rivals});
+  }
+  return doubted;
+}
+
 /// [matchLinks] by [live] (a [TrackLink] score, null for none) first, then
 /// among the `from` and `to` indexes left, by [live] or else [lost] (a
 /// [LostTrackLink] score) (issue #5120). An animal in view is always
@@ -254,13 +289,15 @@ class TrackedAnimal {
     this.storedId,
     bool pending = false,
     this.namedWorth,
+    this.endedInDoubt = false,
   }) : storedLength = storedId == null || pending ? 0 : points.length;
 
-  TrackedAnimal._copy(TrackedAnimal other)
+  TrackedAnimal._copy(TrackedAnimal other, {bool? endedInDoubt})
     : points = [...other.points],
       storedId = other.storedId,
       storedLength = other.storedLength,
-      namedWorth = other.namedWorth;
+      namedWorth = other.namedWorth,
+      endedInDoubt = endedInDoubt ?? other.endedInDoubt;
 
   /// Stored as [storedId] with all of [points]: what is seen next is new.
   TrackedAnimal._stored(
@@ -268,7 +305,8 @@ class TrackedAnimal {
     required this.storedId,
     required this.namedWorth,
   }) : points = [...points],
-       storedLength = points.length;
+       storedLength = points.length,
+       endedInDoubt = false;
 
   /// Where it was seen, oldest first.
   final List<({int ms, DetectedBox detection})> points;
@@ -284,6 +322,10 @@ class TrackedAnimal {
   /// clearly better view can name it again (issue #4709); null when it has
   /// no name yet.
   final double? namedWorth;
+
+  /// Closed where the tracker could not tell which box went on with it
+  /// ([VideoTracker.unsureMargin]): it is never continued again.
+  final bool endedInDoubt;
 
   /// Whether it has been seen since it was named, or is not named yet.
   bool get hasNewPoints => points.length > storedLength;
@@ -323,7 +365,9 @@ class VideoTracker {
     this.lostLink = const LostTrackLink(),
     this.maxGapSamples = defaultMaxGapSamples,
     this.maxLostSamples = defaultMaxLostSamples,
-  }) : assert(maxLostSamples >= maxGapSamples);
+    this.unsureMargin,
+  }) : assert(maxLostSamples >= maxGapSamples),
+       assert(unsureMargin == null || unsureMargin >= 0);
 
   /// How many frames in a row a track may be missed in and still go on
   /// by [link]. A video's labels ride over the gaps this leaves
@@ -341,6 +385,14 @@ class VideoTracker {
   final LostTrackLink lostLink;
   final int maxGapSamples;
   final int maxLostSamples;
+
+  /// When set, a link is taken only if no other link from its track, or
+  /// to its box, scores within this much of it (issue #5887). Where one
+  /// does, the tracker cannot tell which box continues which track (two
+  /// divers crossing, or two boxes merging), so every track in doubt ends
+  /// there and each box starts a new one. Null, as for fish, links as
+  /// before.
+  final double? unsureMargin;
 
   final _open = <_Open>[];
 
@@ -401,9 +453,11 @@ class VideoTracker {
           ? lostLink.score(last(t), frame.boxes[b].box)
           : null,
     );
-    final matchedTracks = <int>{};
+    final ending = _unsure(pairs, frame, isLost, inReach, last);
+    final matchedTracks = <int>{...ending};
     final matchedBoxes = <int>{};
     for (final pair in pairs) {
+      if (ending.contains(pair.from)) continue;
       matchedTracks.add(pair.from);
       matchedBoxes.add(pair.to);
       _open[pair.from]
@@ -414,6 +468,12 @@ class VideoTracker {
     final still = <_Open>[];
     for (var t = 0; t < _open.length; t++) {
       final open = _open[t];
+      if (ending.contains(t)) {
+        if (open.animal.points.length > 1) {
+          closed.add(TrackedAnimal._copy(open.animal, endedInDoubt: true));
+        }
+        continue;
+      }
       if (matchedTracks.contains(t) || ++open.missed <= maxGapSamples) {
         still.add(open);
       } else if (open.animal.points.length < 2) {
@@ -434,6 +494,63 @@ class VideoTracker {
       );
     }
     return closed;
+  }
+
+  /// The open tracks in doubt in [frame] ([unsureMargin]): those whose
+  /// link, or a rival's for the same box, has a rival link scoring within
+  /// the margin, and those left unlinked because their links were too
+  /// alike to choose (issue #5887): a box two tracks could continue (two
+  /// divers merged into one detection), or a track two boxes could
+  /// continue. A lost track counts there by its lost link, as
+  /// [matchLinksLiveFirst] weighed it among what the tracks in view left:
+  /// two divers out of sight for a moment may come back merged too. Kept
+  /// open, such a track could take the wrong diver when they show apart
+  /// again. Empty without a margin.
+  Set<int> _unsure(
+    List<({int from, int to})> pairs,
+    FrameDetections frame,
+    bool Function(int t) isLost,
+    bool Function(int t) inReach,
+    IdentificationBox Function(int t) last,
+  ) {
+    final margin = unsureMargin;
+    if (margin == null) return const {};
+    double? live(int t, int b) =>
+        isLost(t) ? null : link.score(last(t), frame.boxes[b].box);
+    double? either(int t, int b) =>
+        live(t, b) ??
+        (isLost(t) && inReach(t)
+            ? lostLink.score(last(t), frame.boxes[b].box)
+            : null);
+    // A lost track's link needs no check: [matchLinks] hands it a box only
+    // when neither has another candidate. A track in view is checked
+    // against those in view only, so it keeps its lead over a lost one.
+    final ending = unsureLinks(
+      pairs,
+      _open.length,
+      frame.boxes.length,
+      live,
+      margin,
+    );
+    final linkedTracks = {for (final p in pairs) p.from};
+    final linkedBoxes = {for (final p in pairs) p.to};
+    for (var b = 0; b < frame.boxes.length; b++) {
+      if (linkedBoxes.contains(b)) continue;
+      final rivals = [
+        for (var t = 0; t < _open.length; t++)
+          if (!linkedTracks.contains(t) && either(t, b) != null) t,
+      ];
+      if (rivals.length > 1) ending.addAll(rivals);
+    }
+    for (var t = 0; t < _open.length; t++) {
+      if (linkedTracks.contains(t)) continue;
+      var candidates = 0;
+      for (var b = 0; b < frame.boxes.length; b++) {
+        if (!linkedBoxes.contains(b) && either(t, b) != null) candidates++;
+      }
+      if (candidates > 1) ending.add(t);
+    }
+    return ending;
   }
 
   /// Continues [animal] as an open track, last matched [missed] frames ago:

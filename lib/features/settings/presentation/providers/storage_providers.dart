@@ -357,8 +357,3 @@ final currentDatabasePathProvider = FutureProvider<String>((ref) async {
 final storageConfigLoadedProvider = Provider<bool>(
   (ref) => !ref.watch(storageConfigNotifierProvider.select((s) => s.isLoading)),
 );
-
-final isCustomFolderModeProvider = Provider<bool>((ref) {
-  final configState = ref.watch(storageConfigNotifierProvider);
-  return configState.config.mode == StorageLocationMode.customFolder;
-});

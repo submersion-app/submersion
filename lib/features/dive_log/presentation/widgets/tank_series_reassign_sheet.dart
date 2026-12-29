@@ -17,10 +17,15 @@ import 'package:submersion/shared/widgets/tile_subtitle_action.dart';
 /// change is an exchange of the rows' computer bundles, so it survives
 /// re-parse. [onExchange] holds it in the open Tanks card's sitting until
 /// Save (issue #4527).
+///
+/// [listed] is every cylinder the opener shows, in its order, and [dive]
+/// holds those a series may move between: a cylinder is called what it is
+/// among all of [listed], so its number is the one on its row (issue #5806).
 Future<void> showTankSeriesReassignSheet(
   BuildContext context,
   WidgetRef ref, {
   required Dive dive,
+  required List<DiveTank> listed,
   required Map<String, List<TankPressurePoint>> tankPressures,
   required Future<void> Function(String tankIdA, String tankIdB) onExchange,
 }) {
@@ -30,6 +35,7 @@ Future<void> showTankSeriesReassignSheet(
     useSafeArea: true,
     builder: (sheetContext) => _ReassignSheet(
       dive: dive,
+      listed: listed,
       tankPressures: tankPressures,
       onExchange: onExchange,
     ),
@@ -39,11 +45,13 @@ Future<void> showTankSeriesReassignSheet(
 class _ReassignSheet extends ConsumerWidget {
   const _ReassignSheet({
     required this.dive,
+    required this.listed,
     required this.tankPressures,
     required this.onExchange,
   });
 
   final Dive dive;
+  final List<DiveTank> listed;
   final Map<String, List<TankPressurePoint>> tankPressures;
   final Future<void> Function(String tankIdA, String tankIdB) onExchange;
 
@@ -52,9 +60,9 @@ class _ReassignSheet extends ConsumerWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final units = ref.watch(unitFormatterProvider);
-    final namer = CylinderNamer.watch(context, ref, dive.tanks);
-    // In the dive's own order, as the Cylinders card lists them and the
-    // namer numbers them (#5500): two cylinders can share a sort order.
+    // In the order given: the cylinder editor hands its rows over as it
+    // lists them, and the namer numbers them the same (issue #5806).
+    final namer = CylinderNamer.watch(context, ref, listed, asListed: true);
     final tanks = dive.tanks;
     final withSeries = tanks
         .where((t) => (tankPressures[t.id] ?? const []).isNotEmpty)
@@ -137,6 +145,7 @@ class _ReassignSheet extends ConsumerWidget {
                       diveId: dive.id,
                       excludeTankId: tank.id,
                       tanks: dive.tanks,
+                      listed: listed,
                     );
                     if (target == null || !context.mounted) return;
                     Navigator.of(context).pop();

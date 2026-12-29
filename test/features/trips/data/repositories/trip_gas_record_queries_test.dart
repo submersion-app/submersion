@@ -75,6 +75,7 @@ void main() {
     String? computerId,
     String? sourceId,
     String? sharedComputerIds,
+    double o2 = 32,
   }) => db
       .into(db.diveTanks)
       .insert(
@@ -87,7 +88,7 @@ void main() {
           sharedComputerIds: Value(sharedComputerIds),
           startPressure: const Value(200),
           endPressure: const Value(60),
-          o2Percent: const Value(32),
+          o2Percent: Value(o2),
         ),
       );
 
@@ -154,6 +155,19 @@ void main() {
     expect(gaps.map((g) => g.tankId), ['t2', 't3']);
     expect(gaps.first.diverName, 'Diver a');
     expect(gaps.first.diveId, 'd1');
+  });
+
+  test('gaps are numbered in gas order, counting every cylinder of the dive '
+      '(issue #5806)', () async {
+    await dive('d1', 9);
+    await tankOn('rich', 'd1', o2: 50);
+    await tankOn('linked', 'd1', order: 1, slotId: slot.id, o2: 21);
+    await tankOn('lean', 'd1', order: 2, o2: 18);
+    final gaps = await repository.getUnlinkedTanksForTrip(tripId);
+    expect(
+      {for (final g in gaps) g.tankId: g.tankNumber},
+      {'lean': 1, 'rich': 3},
+    );
   });
 
   test('a gap names the computer its tank row came from', () async {

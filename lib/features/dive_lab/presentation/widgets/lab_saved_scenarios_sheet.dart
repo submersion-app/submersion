@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
 import 'package:submersion/features/demo_mode/presentation/demo_seal_guard.dart';
 import 'package:submersion/features/dive_lab/data/services/dive_lab_slate_pdf_service.dart';
@@ -18,6 +19,7 @@ import 'package:submersion/features/dive_lab/presentation/providers/lab_request_
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_name_dialog.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/logbook_menu.dart';
 
 /// Opens the saved-scenarios sheet for [diveId].
 Future<void> showLabSavedScenariosSheet(
@@ -310,17 +312,18 @@ class _ScenarioTile extends ConsumerWidget {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          IconButton(
-            icon: Icon(Icons.delete_outline, color: scheme.error),
-            tooltip: l10n.diveLab_saved_delete,
-            onPressed: () => confirmAndDeleteScenario(
-              context,
-              ref,
-              scenario.id,
-              scenario.name,
-              diveId: diveId,
+          if (offersLogbookChanges)
+            IconButton(
+              icon: Icon(Icons.delete_outline, color: scheme.error),
+              tooltip: l10n.diveLab_saved_delete,
+              onPressed: () => confirmAndDeleteScenario(
+                context,
+                ref,
+                scenario.id,
+                scenario.name,
+                diveId: diveId,
+              ),
             ),
-          ),
           PopupMenuButton<String>(
             onSelected: (value) async {
               if (value == 'rename') {
@@ -340,20 +343,23 @@ class _ScenarioTile extends ConsumerWidget {
                 onShareFile();
               }
             },
-            itemBuilder: (context) => [
-              PopupMenuItem(
-                value: 'rename',
-                child: Text(l10n.diveLab_saved_rename),
-              ),
-              PopupMenuItem(
-                value: 'duplicate',
-                child: Text(l10n.diveLab_saved_duplicate),
-              ),
-              PopupMenuItem(
-                value: 'share',
-                child: Text(l10n.diveLab_share_file),
-              ),
-            ],
+            itemBuilder: (context) => logbookMenuEntries(
+              [
+                PopupMenuItem(
+                  value: 'rename',
+                  child: Text(l10n.diveLab_saved_rename),
+                ),
+                PopupMenuItem(
+                  value: 'duplicate',
+                  child: Text(l10n.diveLab_saved_duplicate),
+                ),
+                PopupMenuItem(
+                  value: 'share',
+                  child: Text(l10n.diveLab_share_file),
+                ),
+              ],
+              changing: const {'rename', 'duplicate'},
+            ),
           ),
         ],
       ),

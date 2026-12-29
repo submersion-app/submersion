@@ -192,6 +192,8 @@ void main() {
       expect(result.timesCorrectedCount, 2);
       // A corrected time can move a dive into a recorded GPS track.
       expect(result.updatedExistingDiveIds, ['dive-1', 'dive-2']);
+      // A time correction adds no data, so the import's tags stay off.
+      expect(result.mergedOrReplacedDiveIds, isEmpty);
     });
 
     test('moves the saved dive to the wall clock and counts it', () async {

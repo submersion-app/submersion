@@ -39,6 +39,8 @@ void main() {
     expect(find.byKey(const ValueKey('course-edit-location')), findsOneWidget);
     expect(find.byType(PopupMenuButton<String>), findsNothing);
     expect(find.byType(CourseRequirementsSection), findsNothing);
+    // Neither the card nor the strip has Trips until the course exists.
+    expect(find.text(l.nav_trips), findsNothing);
   });
 
   testWidgets('Save waits for the first entry, then pops the id', (

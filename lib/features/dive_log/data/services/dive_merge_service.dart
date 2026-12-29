@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/features/dive_log/data/repositories/fill_card_links.dart';
 import 'package:submersion/features/marine_life/domain/entities/sighting_abundance.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
@@ -15,6 +16,7 @@ import 'package:submersion/features/dive_log/data/repositories/tank_source_links
 import 'package:submersion/features/dive_log/data/services/data_source_strand.dart';
 import 'package:submersion/features/dive_log/data/services/dive_fold_credits.dart';
 import 'package:submersion/features/dive_log/data/services/dive_fold_findings.dart';
+import 'package:submersion/features/dive_log/data/services/dive_fold_trip_costs.dart';
 import 'package:submersion/features/dive_log/data/services/dive_fold_links.dart';
 import 'package:submersion/features/dive_log/data/services/dive_merge_snapshot.dart';
 import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
@@ -241,6 +243,7 @@ class DiveMergeService {
       // 1. Merged dive + entity-carried children (tanks, weights, custom
       //    fields, profile=[], equipment, tags, dive types).
       await _diveRepo.createDive(mergedDive);
+      await restoreFillCardLinks(_db, _sync, mergedDive.tanks, now: now);
 
       // 1b. Columns the domain Dive entity has no field for (computerId,
       //     importVersion, cnsStart/cnsEnd/otu) never travel through
@@ -812,6 +815,13 @@ class DiveMergeService {
         toDiveId: mergedId,
         now: now,
       );
+      // The trip cost line of the earliest segment on one, a line that counts
+      // the merged dive going first (issue #5959).
+      await DiveFoldTripCosts(_db, _sync).move(
+        fromDiveIds: [for (final d in result.sortedSources) d.id],
+        toDiveId: mergedId,
+        now: now,
+      );
       // 12d. Dive Lab scenarios, which the delete below would cascade away,
       // along the merged timeline as the sightings are.
       await _scenarios.move(
@@ -855,6 +865,10 @@ class DiveMergeService {
         _db,
         _sync,
       ).readCredits([mergedId]);
+      final costLinksNow = await DiveFoldTripCosts(
+        _db,
+        _sync,
+      ).readLinks([mergedId]);
       final tagsNow = await readSightingTagsBeforeUndo(
         _db,
         snapshot.speciesTagRows,
@@ -947,7 +961,7 @@ class DiveMergeService {
       // gasSwitches.tankId further down) are FKs into diveTanks, and FK
       // enforcement is immediate under `PRAGMA foreign_keys = ON`, so the
       // parent tank rows must exist before any row that references them.
-      for (final r in snapshot.tankRows) {
+      for (final r in await withLiveFillCards(_db, snapshot.tankRows)) {
         await _db
             .into(_db.diveTanks)
             .insert(r.toCompanion(false), mode: InsertMode.insertOrReplace);
@@ -1138,6 +1152,13 @@ class DiveMergeService {
         keptDiveId: mergedId,
         foldOrder: [...snapshot.foldedDives.keys],
         keptCreditsBefore: creditsNow,
+        keptDiveSurvives: false,
+        now: now,
+      );
+      await DiveFoldTripCosts(_db, _sync).restore(
+        links: snapshot.tripCostLinks,
+        keptDiveId: mergedId,
+        keptLinksBefore: costLinksNow,
         keptDiveSurvives: false,
         now: now,
       );

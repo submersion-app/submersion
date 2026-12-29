@@ -45,6 +45,13 @@ extension ListArrangementWrites on SettingsNotifier {
         (a) => a.copyWith(buddySort: encodeSortState(sort)),
       );
 
+  /// The Select Buddies sheet's order (issue #6026), which starts on dive
+  /// count where the Buddies list starts on name.
+  Future<void> setBuddyPickerSort(SortState<BuddySortField> sort) =>
+      updateListArrangements(
+        (a) => a.copyWith(buddyPickerSort: encodeSortState(sort)),
+      );
+
   Future<void> setDiveCenterSort(SortState<DiveCenterSortField> sort) =>
       updateListArrangements(
         (a) => a.copyWith(diveCenterSort: encodeSortState(sort)),

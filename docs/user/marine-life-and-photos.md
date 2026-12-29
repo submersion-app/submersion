@@ -13,7 +13,7 @@ Record the creatures you encountered and the photos you took, side by side with 
 
 ### The species catalog
 
-Submersion ships with a built-in catalog of 685 species, from reef fish to freshwater species for lake and river divers, organized into nine categories:
+Submersion ships with a built-in catalog of 685 species and 40 [groups](#groups-when-you-cannot-name-the-species), from reef fish to freshwater species for lake and river divers, organized into nine categories:
 
 | Category | Examples |
 |----------|----------|
@@ -37,6 +37,21 @@ Each entry carries a common name, optional scientific name, taxonomy class, desc
 4. Tap **Save**. The species is immediately available when you log a sighting.
 
 If you later realize the identification was wrong, open the species, tap the lock and correct it, then **Save**. If a species you logged should be in the built-in catalog for everyone, **Suggest for the catalog** on its page sends the suggestion to the project.
+
+### Groups: when you cannot name the species
+
+Sometimes all you can say is "a turtle" or "a nudibranch". A **group** lets you log exactly that, without guessing at a species. The catalog has 40 of them, such as **Turtle**, **Moray Eel** and **Seahorse**. When you pick a species, the groups come first in their category and carry a **Group** badge.
+
+You can log, count, time, tag and search a group like any species. The difference is in the totals: a group is not a species, so it is left out of your species count, your new species, the rankings in Insights and ID practice. Where the app sums up a dive, a trip day or a site, it names both: **3 species, 1 group**.
+
+To add your own group:
+
+- while logging, search for the name, tap **Add**, then **Create as a group**; or
+- on the page of a custom entry, tap the lock, open the header and turn on **This is a group, not a species**. A group has no scientific name or taxonomy class, so those fields go away, and saving removes them.
+
+You can turn the switch off again later. Either way, every sighting you logged under the entry stays as it is, and your totals follow at once. Built-in entries have no switch.
+
+Once you find out what you saw, [change the species of the sighting](#changing-the-species-of-a-sighting).
 
 ### Logging a sighting on a dive
 
@@ -66,7 +81,7 @@ If the dive already has a sighting of the new species, the two are merged, and S
 - the photo tags of both.
 
 > [!TIP]
-> If you are not sure of the species, log it under **Other** and add a description in the notes. You can come back and update the species once you have confirmed the identification.
+> If you are not sure of the species, log it as a [group](#groups-when-you-cannot-name-the-species), such as **Turtle**, and add a description in the notes. You can come back and change it to the species once you have confirmed the identification.
 
 ### The Species page
 
@@ -80,7 +95,21 @@ The search icon opens a search row, as on the other lists, and the filter narrow
 
 A tile marks a species first seen in the last 90 days as **New**. Its other standing (**Seen once**, **Not seen lately** for over two years, or **Mastered**, see ID practice below) shows with the facts on its page.
 
+Any [groups](#groups-when-you-cannot-name-the-species) you have logged are listed under the species, in their own **Groups** section. The totals and the chips count species only; searching, the category chips and the sort apply to the groups too.
+
 **Practice**, the **Species map** and **Manage catalog** are in the menu at the top of the page.
+
+#### Covers from a folder
+
+On a computer, the menu's **Covers from a folder** sets many covers at once from a folder of pictures, such as fish ID shots. Put each species' scientific name in its file name, for example `Octopus vulgaris.jpg`. Capitals, accents, numbers, other words and what separates them do not matter, so `IMG_2041_octopus-vulgaris 2.jpg` matches too.
+
+After you choose the folder, a page lists what was found in it and its subfolders (up to 5,000 photos and videos), and nothing changes until you press **Set covers**:
+
+- **Ready to set**: species with no picture yet, already ticked.
+- **Already have a picture**: the picture you have beside the new one, not ticked. Tick the ones to replace.
+- **Matched no species**: files whose names hold no scientific name in your catalog.
+
+When several files name one species, tap the one you want. If a species gets another cover while the list is open, such as from a sync, that cover is kept and the page says so. The files stay where they are and Submersion links to them, so keep the folder in place. With [Media Sync](media-sync.md) on, covers are copied to your cloud storage and show on your phone too.
 
 ### A species' page
 
@@ -242,7 +271,22 @@ You can add photos by pasting one or more HTTP/HTTPS URLs directly into the pick
 Per-host **credentials** can be saved under **Network sources**: enter a hostname and authentication details once, and the app attaches those credentials to every request to that host.
 
 > [!TIP]
-> **Settings > Data > Photos & videos > Photo library & sources > Network sources** lists all saved hosts, active manifest subscriptions, a cache-size indicator with a clear-cache action, and a **Scan all network media** button that re-verifies every URL-sourced photo in your library.
+> **Settings > Data > Photos & videos > Photo library & sources > Network sources** lists all saved hosts, active manifest subscriptions, a cache-size indicator with a clear-cache action, and a **Scan all network media** button that re-verifies every URL-sourced photo in your library. Images from URLs, manifest feeds and Synology shares have this cache of their own: it has no size to set, since old entries are removed on their own after a while, and the thumbnail cache under **Photos & videos > Advanced > Cache** does not include them. Shared Synology Photos albums are listed on their own page instead (see below).
+
+### Synology Photos
+
+If your photos live on a Synology NAS, Submersion can link the photos and videos of shared **Synology Photos** albums to your dives. The photos stay on the NAS; the app shows them over the network and keeps each album up to date.
+
+**Share an album.** In Synology Photos, open the album, choose **Share**, turn on the share link and copy it. A password is optional. An album with a tag filter, such as "Diving", picks up every photo you give that tag, so new dive photos arrive without sharing anything again.
+
+**Add it.** Go to **Settings > Data > Photos & videos > Photo library & sources > Synology Photos** and tap **Add album**. Paste the share link and read it. If the album has a password, the app asks for it and keeps it on this device only. The preview shows what the album holds; importing links each photo to the dive it was taken on. Photos without a matching dive are checked again on the next poll, for example once you log the dive.
+
+The **Synology Photos** page lists your shared albums with when each was last read, an error if the last read failed, and **Poll now**, **Edit** and **Delete** in each album's menu.
+
+**Several albums.** You can add as many albums as you like, also albums that share photos, such as a "Diving" tag album next to one album per trip. A photo that several albums hold appears only once in your library. If it leaves the album that holds it, another album that still lists it takes it over, with its tags, species, people and dive. Deleting an album hands its photos to the other albums that list them in the same way.
+
+> [!NOTE]
+> A device that runs an older version of Submersion may still import a photo a second time from an overlapping album. A device with the current version merges the two copies again on its next poll.
 
 ---
 

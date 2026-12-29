@@ -128,6 +128,11 @@ class DivePlans extends Table {
   BoolColumn get setpointSwitchOff =>
       boolean().withDefault(const Constant(false))();
 
+  /// The setpoints the loop rises to on the ascent, each from its own depth
+  /// up (v670, issue #5923): a JSON list of `{"depthM", "setpointBar"}`.
+  /// Null follows the diver's Settings; an empty list turns them off.
+  TextColumn get ascentSetpointStages => text().nullable()();
+
   /// CMF semi-closed loop supply injection rate, surface L/min (issue
   /// #4660). Null = use the diver's Settings default.
   RealColumn get scrInjectionRate => real().nullable()();

@@ -63,9 +63,6 @@ class SpeciesCatalogMatcher {
     return SpeciesCatalogMatcher._(keys, byId, List.unmodifiable(taxa));
   }
 
-  /// Clears the cache. Testing only.
-  static void resetCache() => _cached = null;
-
   String? localIdFor(int gbifKey) => _byGbifKey[gbifKey];
 
   /// The species-rank GBIF key of a built-in species, or null when the asset

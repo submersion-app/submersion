@@ -231,15 +231,6 @@ void main() {
     });
   });
 
-  group('comparableUnit', () {
-    test('matches what formatComparable writes', () {
-      final rates = display(volumeFor: (id) => id == 'back' ? 12.0 : null);
-
-      expect(rates.comparableUnit(const ['back']), 'L/min');
-      expect(rates.comparableUnit(const ['back', 'stage']), 'bar/min');
-    });
-  });
-
   group('gas used', () {
     SacSegment used(double bar, {String? tankId}) => SacSegment(
       startTimestamp: 0,

@@ -486,7 +486,7 @@ void main() {
       divesForBuddyProvider(buddy.id).overrideWith((ref) async => []),
     ];
 
-    testWidgets('a tap on the embedded header\'s star saves the favourite', (
+    testWidgets('a tap on the star in the pane saves the favourite', (
       tester,
     ) async {
       final notifier = FakeBuddyListNotifier();
@@ -515,8 +515,9 @@ void main() {
       expect(notifier.favoriteWrites, [(buddy.id, true)]);
     });
 
-    testWidgets('a tap on the standalone page\'s app bar star saves the '
-        'favourite', (tester) async {
+    testWidgets('a tap on the star on a phone saves the favourite', (
+      tester,
+    ) async {
       tester.view.devicePixelRatio = 1.0;
       tester.view.physicalSize = const Size(390, 844);
       addTearDown(() {

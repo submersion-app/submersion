@@ -143,6 +143,7 @@ class ConflictReferenceResolver {
     // The role junctions (#1221).
     'roleId': 'diveRoles',
     'regulatorEquipmentId': 'equipment',
+    'fillCardId': 'equipment',
     'viaEquipmentId': 'equipment',
     'viaSetId': 'equipmentSets',
     'parentEquipmentId': 'equipment',

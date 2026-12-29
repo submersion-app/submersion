@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:image_picker/image_picker.dart';
+import 'package:submersion/core/services/images/profile_photo_codec.dart';
 import 'package:submersion/core/services/files/image_file_picker.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -43,6 +44,8 @@ class ProfilePhotoResult {
 /// [cropMask] is the outline the crop dialog draws: the shape the caller
 /// shows the image in afterwards.
 ///
+/// [encodeSpec] bounds what the crop dialog returns; an avatar by default.
+///
 /// [pickImageOverride] is a test seam replacing the platform image picker,
 /// which has no Dart-side entry point a fake can be injected through. Mirrors
 /// [OcrScanPage.pickImageOverride]. [pickFileOverride] does the same for the
@@ -54,6 +57,7 @@ Future<ProfilePhotoResult?> pickProfilePhoto({
   Future<Uint8List?> Function(BuildContext context)? contactPhotoLoader,
   String? sheetTitle,
   ProfilePhotoCropMask cropMask = ProfilePhotoCropMask.circle,
+  ImageEncodeSpec encodeSpec = ImageEncodeSpec.avatar,
   @visibleForTesting
   Future<({Uint8List bytes, String name})?> Function(ImageSource source)?
   pickImageOverride,
@@ -160,6 +164,7 @@ Future<ProfilePhotoResult?> pickProfilePhoto({
     sourceBytes: raw,
     declaredName: declaredName,
     mask: cropMask,
+    spec: encodeSpec,
   );
   if (encoded == null) return null;
   return ProfilePhotoResult(bytes: encoded);

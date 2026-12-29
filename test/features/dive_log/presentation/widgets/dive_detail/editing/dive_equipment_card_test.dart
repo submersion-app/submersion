@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -8,13 +10,17 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/dive_detail_equipment_section.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_edit_cards.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_equipment_card_editor.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_equipment_fields.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_gear_geofence.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_fields.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_set_use.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_gear_tree_view.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/geofence_suggestion_banner.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pickers/equipment_picker_sheet.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
+import 'package:submersion/features/equipment/data/repositories/equipment_set_repository_impl.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_set.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_set_geofence.dart';
@@ -196,6 +202,57 @@ void main() {
     expect(c.session!.changedCardIds, {'equipment'});
   });
 
+  testWidgets('gear not owned is added from the dive and outlives a cancel '
+      '(issue #3326)', (tester) async {
+    Future<void> settle() async {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    final addRow = find.byKey(const ValueKey('equipment-picker-add-not-owned'));
+    final c = await pump(tester, dive.copyWith(gear: const []));
+    await tester.tap(find.text(l.diveLog_edit_add));
+    await tester.pumpAndSettle();
+    await settle();
+    await tester.tap(addRow);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('not-owned-type')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'Fins');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Fins').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('not-owned-name')),
+      'Avanti',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('not-owned-add')));
+    await settle();
+    await settle();
+
+    final added = c.session!.valueOf(diveGearField).single.item;
+    expect((added.name, added.status), ('Avanti', EquipmentStatus.rental));
+    expect(find.byType(EquipmentPickerSheet), findsNothing);
+
+    // The dive's edits go; the item is a record of its own, and stays.
+    c.lock();
+    await tester.pumpWidget(const SizedBox.shrink());
+    await pump(tester, dive.copyWith(gear: const []));
+    await tester.tap(find.text(l.diveLog_edit_add));
+    await tester.pumpAndSettle();
+    await settle();
+    expect(
+      find.descendant(
+        of: find.byType(EquipmentPickerSheet),
+        matching: find.text('Avanti'),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('a set removed asks keep or remove', (tester) async {
     final c = await pump(tester, dive);
 
@@ -220,6 +277,131 @@ void main() {
 
     expect([for (final g in c.session!.working.gear) g.item.id], ['mask']);
     expect(c.session!.changedCardIds, {'equipment'});
+  });
+
+  group('Save as set leaves gear not owned out (issue #3326)', () {
+    const rental = EquipmentItem(
+      id: 'rental',
+      name: 'Rented BCD',
+      type: EquipmentType.bcd,
+      status: EquipmentStatus.rental,
+      isActive: false,
+    );
+
+    testWidgets('the set holds the rest', (tester) async {
+      final equipment = EquipmentRepository();
+      final own = (await tester.runAsync(
+        () async => [
+          await equipment.createEquipment(fins),
+          await equipment.createEquipment(mask),
+        ],
+      ))!;
+      await pump(
+        tester,
+        dive.copyWith(
+          gear: [
+            for (final item in [...own, rental]) GearLink(item: item),
+          ],
+        ),
+      );
+      await tester.tap(find.text(l.diveLog_edit_saveAsSet));
+      await tester.pumpAndSettle();
+      expect(find.text(l.diveLog_edit_saveAsSetDialog_content(2)), findsOne);
+      expect(find.text("1 item you don't own is left out."), findsOne);
+
+      await tester.enterText(
+        find.widgetWithText(TextField, l.diveLog_edit_saveAsSetDialog_setName),
+        'Reef kit',
+      );
+      await tester.runAsync(() async {
+        await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+      });
+      await tester.pumpAndSettle();
+
+      final sets = (await tester.runAsync(
+        EquipmentSetRepository().getAllSets,
+      ))!;
+      expect(sets.single.equipmentIds, unorderedEquals(own.map((e) => e.id)));
+    });
+
+    testWidgets('but not an item kept with their gear since it was picked', (
+      tester,
+    ) async {
+      final equipment = EquipmentRepository();
+      final stored = (await tester.runAsync(
+        () => equipment.createEquipment(rental),
+      ))!;
+      // The dive holds the item as it was when it was picked.
+      await pump(tester, dive.copyWith(gear: [GearLink(item: stored)]));
+      TextButton button() => tester.widget<TextButton>(
+        find.ancestor(
+          of: find.text(l.diveLog_edit_saveAsSet),
+          matching: find.bySubtype<TextButton>(),
+        ),
+      );
+      expect(button().onPressed, isNull);
+
+      // Keep with my gear turned on, on the item's own page.
+      await tester.runAsync(() async {
+        await equipment.updateEquipment(stored.copyWith(isActive: true));
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+      });
+      await tester.pumpAndSettle();
+      expect(button().onPressed, isNotNull);
+
+      await tester.tap(find.text(l.diveLog_edit_saveAsSet));
+      await tester.pumpAndSettle();
+      expect(find.text(l.diveLog_edit_saveAsSetDialog_content(1)), findsOne);
+      expect(find.text("1 item you don't own is left out."), findsNothing);
+    });
+
+    testWidgets('with nothing else on the dive it is off', (tester) async {
+      await pump(tester, dive.copyWith(gear: const [GearLink(item: rental)]));
+      expect(
+        tester
+            .widget<TextButton>(
+              find.ancestor(
+                of: find.text(l.diveLog_edit_saveAsSet),
+                matching: find.bySubtype<TextButton>(),
+              ),
+            )
+            .onPressed,
+        isNull,
+      );
+    });
+  });
+
+  testWidgets('a set used leaves out a member not owned since (#3326)', (
+    tester,
+  ) async {
+    // No diver is known here, so nothing but the status can keep it off.
+    final c = await pump(tester, dive);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(Scaffold)),
+    );
+    unawaited(
+      useSetInSitting(
+        c.session!,
+        warm,
+        [
+          wing,
+          fins.copyWith(
+            id: 'returned',
+            status: EquipmentStatus.rental,
+            isActive: false,
+          ),
+        ],
+        read: container.read,
+        auto: true,
+      ),
+    );
+    await tester.runAsync(() => c.session!.settled());
+    await tester.pumpAndSettle();
+
+    final ids = [for (final g in c.session!.working.gear) g.item.id];
+    expect(ids, contains('wing'));
+    expect(ids, isNot(contains('returned')));
   });
 
   testWidgets('Clear all empties the gear', (tester) async {

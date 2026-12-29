@@ -25,7 +25,7 @@ DiveSummary _summary(String id, DateTime dateTime) =>
 /// until the diver scrolls or asks for them (issue #5022).
 class _PagedNotifier extends StateNotifier<AsyncValue<PaginatedDiveListState>>
     implements PaginatedDiveListNotifier {
-  _PagedNotifier(this.all, {required int pageSize})
+  _PagedNotifier(this.all, {required this.pageSize})
     : super(
         AsyncValue.data(
           PaginatedDiveListState(
@@ -37,7 +37,9 @@ class _PagedNotifier extends StateNotifier<AsyncValue<PaginatedDiveListState>>
       );
 
   final List<DiveSummary> all;
+  final int pageSize;
   int restLoads = 0;
+  int reloads = 0;
 
   /// Makes [loadRest] end with the list reloading from the top, as a filter
   /// or sort change queued behind it does.
@@ -68,8 +70,24 @@ class _PagedNotifier extends StateNotifier<AsyncValue<PaginatedDiveListState>>
   @override
   Future<void> loadNextPage() async {}
 
+  /// Back to the first page alone, as the real notifier does.
   @override
-  Future<void> refresh() async {}
+  Future<void> refresh() async {
+    state = AsyncValue.data(
+      PaginatedDiveListState(
+        dives: all.take(pageSize).toList(),
+        hasMore: all.length > pageSize,
+        totalCount: all.length,
+      ),
+    );
+  }
+
+  /// The rows already loaded, read again.
+  @override
+  Future<void> reloadLoadedPages() async {
+    reloads++;
+    state = AsyncValue.data(state.requireValue.copyWith());
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -131,6 +149,27 @@ void main() {
 
     expect(notifier.restLoads, 1);
     expect(find.text('3 selected'), findsOneWidget);
+  });
+
+  // The pull went back to the first page, and every check past it went too.
+  testWidgets('a pull to refresh keeps the checks past the first page', (
+    tester,
+  ) async {
+    final notifier = await pumpList(tester);
+    await _enterSelection(tester);
+    await tester.tap(selectAll);
+    await _settle(tester);
+    expect(find.text('3 selected'), findsOneWidget);
+
+    await tester.fling(
+      find.byWidgetPredicate((w) => w is DiveListTile && w.diveId == 'd1'),
+      const Offset(0, 400),
+      1000,
+    );
+    await _settle(tester);
+
+    expect(find.text('3 selected'), findsOneWidget);
+    expect(notifier.reloads, 1);
   });
 
   testWidgets('Select All stays on while dives past the page are unchecked', (

@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import 'package:submersion_transcoder/src/color_encoder.dart';
 import 'package:submersion_transcoder/src/color_timeline.dart';
+import 'package:submersion_transcoder/src/finish_copy.dart';
 import 'package:submersion_transcoder/src/mp4_recording_info.dart';
 import 'package:submersion_transcoder/src/overlay_timeline.dart';
 import 'package:submersion_transcoder/src/transcode_engine.dart';
@@ -251,29 +252,12 @@ class ChannelTranscodeEngine implements TranscodeEngine, ColorEncoder {
             ? null
             : _turnOf(recording.videoMatrix),
       });
-      final copy = await readMp4RecordingInfo(output);
-      // An encoder that turned a rotated clip's frames upright (Media
-      // Foundation) leaves the copy's matrix plain; give it the source's.
-      // Done before the location is added: that rewrites the moov.
-      final sourceMatrix = _scaledTranslation(
-        recording.videoMatrix,
-        await readMp4DisplaySize(source),
-        outputShortSide,
+      await finishCopy(
+        source: source,
+        output: output,
+        recording: recording,
+        outputShortSide: outputShortSide,
       );
-      final copyMatrix = copy.videoMatrix;
-      if (sourceMatrix != null &&
-          copyMatrix != null &&
-          !_sameMatrix(sourceMatrix, copyMatrix) &&
-          _sameMatrix(copyMatrix, _identityMatrix)) {
-        await setMp4VideoMatrix(output, sourceMatrix);
-      }
-      // An encoder that writes no location (Media Foundation) gets it added.
-      final location = recording.location;
-      if (location != null && copy.location == null) {
-        await addMp4Location(output, location);
-      }
-      final created = recording.created;
-      if (created != null) await stampMp4CreationTime(output, created);
       // Polled progress can miss the end, which comes between two polls.
       report(1.0);
     } on PlatformException catch (e) {
@@ -296,15 +280,6 @@ class ChannelTranscodeEngine implements TranscodeEngine, ColorEncoder {
   }
 }
 
-const _identityMatrix = [0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x40000000];
-
-bool _sameMatrix(List<int> a, List<int> b) {
-  for (var i = 0; i < 9; i++) {
-    if (a[i] != b[i]) return false;
-  }
-  return true;
-}
-
 /// The rotation part of a track matrix (nine 16.16 values, row-major) as
 /// a, b, c, d; identity when there is none.
 List<double> _turnOf(List<int>? m) => m == null || m.length < 5
@@ -312,27 +287,3 @@ List<double> _turnOf(List<int>? m) => m == null || m.length < 5
     : [
         for (final i in const [0, 1, 3, 4]) m[i] / 65536,
       ];
-
-/// [matrix] (nine 16.16 values) with its translation brought down as a copy
-/// of a [display]-sized source is to [shortSide] (issue #5143): the
-/// translation is in stored pixels, so a turned clip made smaller must move
-/// by its own size. Unchanged when nothing is brought down.
-List<int>? _scaledTranslation(
-  List<int>? matrix,
-  ({int width, int height})? display,
-  int? shortSide,
-) {
-  if (matrix == null || display == null || shortSide == null) return matrix;
-  final out = scaledOutputSize(
-    width: display.width,
-    height: display.height,
-    shortSide: shortSide,
-  );
-  final from = display.width < display.height ? display.width : display.height;
-  final to = out.width < out.height ? out.width : out.height;
-  if (to == from) return matrix;
-  return [
-    for (var i = 0; i < 9; i++)
-      i == 6 || i == 7 ? (matrix[i] * to / from).round() : matrix[i],
-  ];
-}

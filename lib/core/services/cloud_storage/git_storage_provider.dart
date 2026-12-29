@@ -21,6 +21,7 @@ import 'package:submersion/core/services/cloud_storage/git/git_http_transport.da
 import 'package:submersion/core/services/cloud_storage/git/git_object_id.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_object_store.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_reset_records.dart';
+import 'package:submersion/core/services/cloud_storage/store_write_seal.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/crypto/keyslots.dart';
 import 'package:submersion/core/services/sync/crypto/sync_envelope.dart';
@@ -590,6 +591,7 @@ class GitStorageProvider
     String? folderId,
   }) async {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.sync);
+    ensureStoreWritable();
 
     final path = _pathIn(folderId, filename);
     return _write(path, GitPut.bytes(data), messagePrefix: _prefixFor(path));
@@ -602,6 +604,7 @@ class GitStorageProvider
     String? folderId,
   }) async {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.sync);
+    ensureStoreWritable();
 
     final path = _pathIn(folderId, filename);
     return _write(
@@ -616,6 +619,7 @@ class GitStorageProvider
   @override
   Future<void> deleteFile(String fileId) async {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.sync);
+    ensureStoreWritable();
 
     // A caller may delete by id without listing first (backup pruning on a
     // provider built for this account): record it unconditionally then.
@@ -637,6 +641,7 @@ class GitStorageProvider
   @override
   Future<void> flush({Duration? timeout}) async {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.sync);
+    ensureStoreWritable();
 
     // Nothing deferred, and another write holds the branch: waiting for it
     // would only run the due-reset check, which the next flush runs anyway.

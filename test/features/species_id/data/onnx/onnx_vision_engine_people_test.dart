@@ -92,7 +92,11 @@ class _Worker implements OnnxWorkerHandle {
   );
 
   @override
-  Future<FrameBoxes> detect(RgbaImage frame) async {
+  Future<FrameBoxes> detect(
+    RgbaImage frame, {
+    bool animals = true,
+    bool people = false,
+  }) async {
     final failed = failFrom != null && _frames >= failFrom!;
     _frames++;
     return FrameBoxes(

@@ -26,12 +26,14 @@ class MediaDiverDismissalRepository {
   Stream<void> watchChanges() =>
       _db.tableUpdates(TableUpdateQuery.onTable(_db.mediaDiverDismissals));
 
-  /// Records a dismissal of the mark at [box] on [mediaId]. A caller that
-  /// writes the same dismissal on several devices gives it one [id].
+  /// Records a dismissal of the mark at [box] on [mediaId], at
+  /// [videoPosition] on a video. A caller that writes the same dismissal on
+  /// several devices gives it one [id].
   Future<DiverDismissal> add(
     String mediaId,
     IdentificationBox box, {
     String? id,
+    Duration? videoPosition,
   }) async {
     final now = DateTime.now().millisecondsSinceEpoch;
     final rowId = id ?? _uuid.v4();
@@ -45,6 +47,7 @@ class MediaDiverDismissalRepository {
             boxY: box.y,
             boxWidth: box.width,
             boxHeight: box.height,
+            videoPositionMs: Value(videoPosition?.inMilliseconds),
             createdAt: now,
             updatedAt: now,
           ),
@@ -55,7 +58,12 @@ class MediaDiverDismissalRepository {
       localUpdatedAt: now,
     );
     SyncEventBus.notifyLocalChange();
-    return DiverDismissal(id: rowId, mediaId: mediaId, box: box);
+    return DiverDismissal(
+      id: rowId,
+      mediaId: mediaId,
+      box: box,
+      videoPosition: videoPosition,
+    );
   }
 
   SimpleSelectStatement<$MediaDiverDismissalsTable, MediaDiverDismissal> _query(
@@ -73,5 +81,8 @@ class MediaDiverDismissalRepository {
       width: row.boxWidth,
       height: row.boxHeight,
     ),
+    videoPosition: row.videoPositionMs == null
+        ? null
+        : Duration(milliseconds: row.videoPositionMs!),
   );
 }

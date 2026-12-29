@@ -16,9 +16,11 @@ Welcome to the Submersion developer documentation. This section covers architect
 - [Isolated dev data](isolated-dev-data.md): Dev builds keep their own data
 - [The Web Build](web.md): The browser build: facades, workers, guards, tests and the smoke
 - [Submersion's Own Web Site](web-site-setup.md): web.submersion.app: how releases deploy there, its one-time setup, and rolling back
+- [Place Lookup Service](place-lookup-service.md): Moving Nominatim lookups to another server, or off, without an app release
 - [Release Process](release-process.md): Beta and production releases
 - [Release Secrets](release-secrets-setup.md): Store and signing credentials
 - [Play Production Access](play-production-access.md): Google Play access record and Data safety declaration
+- [App Store Privacy Answers](app-store-privacy.md): what to enter under App Privacy in App Store Connect
 - [Reference](reference/README.md): Entities, enums and file formats
 - [Species Catalog](species-catalog.md): Maintaining the bundled species catalog
 - [Species Identification](species-identification.md): The on-device marine life model pack: building, serving and turning the feature on

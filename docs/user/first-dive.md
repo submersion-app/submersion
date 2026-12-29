@@ -30,6 +30,7 @@ Open **Dives** and tap the **Log Dive** button (the floating button with a + ico
 
 - **Log Dive Manually** opens a new dive's page, ready to edit, so you can type in the details.
 - **Log in advance** fills in the details now; you can add the dive computer's data later.
+- **Dive day**, on a phone or tablet, opens one screen with big buttons for marking each dive at the site. See [Run a Dive Day from One Screen](how-to-dive-day.md).
 - **Import from Computer** downloads dives from a dive computer instead. See [Dive Computer](dive-computer.md).
 - **Scan Paper Log** reads a dive from a photo of a paper logbook page.
 - **Start pre-dive checklist** runs through a checklist before you get in.

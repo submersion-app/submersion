@@ -18,10 +18,13 @@ void main() {
     ValueChanged<LatLng>? onLocated,
     Widget? layersButton,
     VoidCallback? onFitAll,
+    Widget? moreButton,
+    Axis direction = Axis.vertical,
+    Locale locale = const Locale('en'),
   }) async {
     await tester.pumpWidget(
       testApp(
-        locale: const Locale('en'),
+        locale: locale,
         overrides: [
           settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
         ],
@@ -43,6 +46,8 @@ void main() {
                 onLocated: onLocated,
                 layersButton: layersButton,
                 onFitAll: onFitAll,
+                moreButton: moreButton,
+                direction: direction,
               ),
             ),
           ],
@@ -90,6 +95,50 @@ void main() {
     );
     expect(find.byIcon(Icons.zoom_out_map), findsNothing);
   });
+
+  testWidgets('a button of the map\'s own sits above the compass', (
+    tester,
+  ) async {
+    const own = ValueKey('own_button');
+    await pumpControls(
+      tester,
+      controller: MapController(),
+      onLocated: (_) {},
+      moreButton: const Icon(Icons.view_in_ar, key: own),
+    );
+
+    final locate = tester.getRect(find.byType(MyLocationButton));
+    final more = tester.getRect(find.byKey(own));
+    final compass = tester.getRect(find.byType(MapCompassButton));
+    expect(more.top, greaterThan(locate.bottom));
+    // The compass is hidden while north-up: a slot below it would float.
+    expect(compass.top, greaterThan(more.bottom));
+  });
+
+  for (final locale in const [Locale('en'), Locale('ar')]) {
+    testWidgets('in a row the layers button stays in the corner '
+        '(${locale.languageCode})', (tester) async {
+      const own = ValueKey('own_button');
+      const more = Icon(Icons.view_in_ar, key: own);
+      await pumpControls(tester, moreButton: more, locale: locale);
+      final column = tester.getRect(find.byType(MapCornerControls));
+      expect(column.height, MapCornerControls.extent(2));
+
+      await pumpControls(
+        tester,
+        moreButton: more,
+        direction: Axis.horizontal,
+        locale: locale,
+      );
+      final row = tester.getRect(find.byType(MapCornerControls));
+      final layers = tester.getRect(find.byType(MapLayersButton));
+      expect(row.width, MapCornerControls.extent(2));
+      expect(row.height, MapCornerControls.extent(1));
+      expect(row.topRight, column.topRight);
+      expect(layers.right, row.right);
+      expect(tester.getRect(find.byKey(own)).right, lessThan(layers.left));
+    });
+  }
 
   testWidgets('no fit-all callback, no fit-all button', (tester) async {
     await pumpControls(tester);

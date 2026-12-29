@@ -87,5 +87,17 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       expect(ticks, greaterThan(afterStore));
     });
+    test('detectorIdsFor reads many photos\' checks at once', () async {
+      await repository.store('m1', 'p1', [_box(0.1, 0.4)]);
+      await repository.store('m2', 'p2', const []);
+
+      expect(await repository.detectorIdsFor(['m1', 'm2', 'm3']), {
+        'm1': 'p1',
+        'm2': 'p2',
+      });
+      // Past SQLite's limit on query variables.
+      final many = [for (var i = 0; i < 2100; i++) 'x$i', 'm2'];
+      expect(await repository.detectorIdsFor(many), {'m2': 'p2'});
+    });
   });
 }

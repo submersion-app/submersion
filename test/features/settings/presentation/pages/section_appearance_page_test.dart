@@ -3,9 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/constants/card_color.dart';
 import 'package:submersion/core/constants/list_view_mode.dart';
-import 'package:submersion/core/constants/profile_metrics.dart';
 import 'package:submersion/core/constants/profile_zoom_mode.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/dive_log/domain/chart_presets/chart_preset.dart';
+import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_providers.dart';
+import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_settings_bindings.dart';
 import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric.dart';
 import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric_color_overrides.dart';
 import 'package:submersion/features/settings/presentation/pages/section_appearance_page.dart';
@@ -15,18 +17,32 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/mock_providers.dart';
 
+ChartPreset _namedPreset(String id) => ChartPreset(
+  id: id,
+  diverId: 'me',
+  name: id,
+  values: builtInChartPresetValues,
+  rule: ChartPresetRule.none,
+  sortOrder: 0,
+  createdAt: DateTime.utc(2026),
+  updatedAt: DateTime.utc(2026),
+);
+
 Widget _buildTestWidget(
   String sectionKey, {
   bool embedded = false,
   VoidCallback? onColumnConfigTap,
   List<dynamic>? overrides,
   MockSettingsNotifier? notifier,
+  List<ChartPreset> chartPresets = const [],
 }) {
   return ProviderScope(
     overrides: [
       settingsProvider.overrideWith(
         (ref) => notifier ?? MockSettingsNotifier(),
       ),
+      // No named chart presets unless a test lists some.
+      chartPresetsProvider.overrideWith((ref) async => chartPresets),
       ...?overrides?.cast(),
     ],
     child: MaterialApp(
@@ -141,25 +157,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(notifier.state.pinProfileOnScroll, isFalse);
     });
-
-    testWidgets(
-      'the late gas switches switch is under Dive Profile, on, and saves',
-      (tester) async {
-        await tester.binding.setSurfaceSize(const Size(400, 4000));
-        addTearDown(() => tester.binding.setSurfaceSize(null));
-        final notifier = MockSettingsNotifier();
-
-        await tester.pumpWidget(_buildTestWidget('dives', notifier: notifier));
-        await tester.pumpAndSettle();
-
-        final tile = find.widgetWithText(SwitchListTile, 'Late gas switches');
-        expect(tile, findsOneWidget);
-        expect(tester.widget<SwitchListTile>(tile).value, isTrue);
-        await tester.tap(tile);
-        await tester.pumpAndSettle();
-        expect(notifier.state.defaultShowLateGasSwitches, isFalse);
-      },
-    );
   });
 
   group('SectionAppearancePage - Sites section', () {
@@ -659,24 +656,20 @@ void main() {
   });
 
   group('SectionAppearancePage - Dive profile settings', () {
-    testWidgets('shows all dive profile settings', (tester) async {
+    testWidgets('shows the dive profile settings that stay here', (
+      tester,
+    ) async {
       await tester.binding.setSurfaceSize(const Size(400, 4000));
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
       await tester.pumpWidget(_buildTestWidget('dives'));
       await tester.pumpAndSettle();
 
-      // Right Y-axis metric dropdown
-      expect(find.byIcon(Icons.show_chart), findsOneWidget);
-
-      // Max depth marker switch
-      expect(find.byIcon(Icons.vertical_align_bottom), findsOneWidget);
-
-      // Gas switch markers switch
-      expect(find.byIcon(Icons.swap_horiz), findsOneWidget);
-
-      // Visible metrics navigation tile
+      // Zoom, the pinned profile, the chart presets tile and metric colours.
+      expect(find.byIcon(Icons.height), findsOneWidget);
+      expect(find.byIcon(Icons.vertical_align_top), findsOneWidget);
       expect(find.byIcon(Icons.visibility), findsOneWidget);
+      expect(find.byIcon(Icons.palette_outlined), findsWidgets);
     });
 
     testWidgets('profile settings not shown for non-dive sections', (
@@ -913,68 +906,69 @@ void main() {
       switchWidget = tester.widget<SwitchListTile>(mapSwitches);
       expect(switchWidget.value, isTrue);
     });
-
-    testWidgets('toggling pressure threshold markers switch updates state', (
-      tester,
-    ) async {
-      await tester.binding.setSurfaceSize(const Size(400, 4000));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
-
-      await tester.pumpWidget(_buildTestWidget('dives'));
-      await tester.pumpAndSettle();
-
-      // Pressure threshold markers uses MdiIcons.divingScubaTank
-      final pressureSwitch = find.widgetWithText(
-        SwitchListTile,
-        'Pressure threshold markers',
-      );
-      expect(pressureSwitch, findsOneWidget);
-
-      var switchWidget = tester.widget<SwitchListTile>(pressureSwitch);
-      expect(switchWidget.value, isFalse);
-
-      await tester.tap(pressureSwitch);
-      await tester.pumpAndSettle();
-
-      switchWidget = tester.widget<SwitchListTile>(pressureSwitch);
-      expect(switchWidget.value, isTrue);
-    });
-
-    testWidgets('toggling gas switch markers switch updates state', (
-      tester,
-    ) async {
-      await tester.binding.setSurfaceSize(const Size(400, 4000));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
-
-      await tester.pumpWidget(_buildTestWidget('dives'));
-      await tester.pumpAndSettle();
-
-      final gasSwitch = find.widgetWithIcon(SwitchListTile, Icons.swap_horiz);
-      expect(gasSwitch, findsOneWidget);
-
-      var switchWidget = tester.widget<SwitchListTile>(gasSwitch);
-      expect(switchWidget.value, isTrue);
-
-      await tester.tap(gasSwitch);
-      await tester.pumpAndSettle();
-
-      switchWidget = tester.widget<SwitchListTile>(gasSwitch);
-      expect(switchWidget.value, isFalse);
-    });
   });
 
-  group('SectionAppearancePage - Enabled metrics count', () {
-    testWidgets('shows metrics count in dives profile section', (tester) async {
+  // Issue #5504: the row that led to Default Visible Metrics leads to the
+  // chart presets, and counts the named ones.
+  group('SectionAppearancePage - Chart presets row', () {
+    testWidgets('reads Default only with no named presets', (tester) async {
       await tester.binding.setSurfaceSize(const Size(400, 4000));
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
       await tester.pumpWidget(_buildTestWidget('dives'));
       await tester.pumpAndSettle();
 
-      // Default settings have some metrics enabled. The exact count depends
-      // on default AppSettings. Find the pattern "X of 29": one entry per
-      // SwitchListTile on DefaultVisibleMetricsPage.
-      expect(find.textContaining('of 29'), findsOneWidget);
+      final row = find.byKey(const ValueKey('settings-chart-presets'));
+      expect(
+        find.descendant(of: row, matching: find.text('Chart presets')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: row, matching: find.text('Default only')),
+        findsOneWidget,
+      );
+      expect(find.textContaining('enabled'), findsNothing);
+    });
+
+    testWidgets('counts the named presets', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(400, 4000));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      await tester.pumpWidget(
+        _buildTestWidget(
+          'dives',
+          chartPresets: [_namedPreset('a'), _namedPreset('b')],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Default and 2 more'), findsOneWidget);
+    });
+
+    testWidgets('the rows that moved into presets are gone', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(400, 4000));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      await tester.pumpWidget(_buildTestWidget('dives'));
+      await tester.pumpAndSettle();
+
+      for (final label in [
+        'Right Y-axis metric',
+        'Max depth marker',
+        'Pressure threshold markers',
+        'Gas switch markers',
+        'Late gas switches',
+        'Gas timeline',
+      ]) {
+        expect(find.text(label), findsNothing, reason: label);
+      }
+      // What stays: zoom, the pinned profile and the metric colours.
+      expect(find.text('Pin profile when scrolling'), findsOneWidget);
+      expect(find.text('Metric Colors'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('settings-profile-zoom')),
+        findsOneWidget,
+      );
     });
   });
 
@@ -1029,33 +1023,6 @@ void main() {
       await tester.pumpAndSettle();
 
       switchWidget = tester.widget<SwitchListTile>(badgesSwitch);
-      expect(switchWidget.value, isFalse);
-    });
-
-    testWidgets('toggling max depth marker switch updates state', (
-      tester,
-    ) async {
-      await tester.binding.setSurfaceSize(const Size(400, 4000));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
-
-      await tester.pumpWidget(_buildTestWidget('dives'));
-      await tester.pumpAndSettle();
-
-      // Max depth marker default is true
-      final depthMarkerSwitch = find.widgetWithIcon(
-        SwitchListTile,
-        Icons.vertical_align_bottom,
-      );
-      expect(depthMarkerSwitch, findsOneWidget);
-
-      var switchWidget = tester.widget<SwitchListTile>(depthMarkerSwitch);
-      expect(switchWidget.value, isTrue);
-
-      // Toggle it off
-      await tester.tap(depthMarkerSwitch);
-      await tester.pumpAndSettle();
-
-      switchWidget = tester.widget<SwitchListTile>(depthMarkerSwitch);
       expect(switchWidget.value, isFalse);
     });
   });
@@ -1126,39 +1093,6 @@ void main() {
         expect(switchWidget.value, isTrue);
       });
     }
-  });
-
-  group('SectionAppearancePage - Right Y-axis metric dropdown', () {
-    testWidgets('changing right Y-axis metric dropdown updates state', (
-      tester,
-    ) async {
-      await tester.binding.setSurfaceSize(const Size(400, 4000));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
-
-      await tester.pumpWidget(_buildTestWidget('dives'));
-      await tester.pumpAndSettle();
-
-      // Find the ProfileRightAxisMetric dropdown
-      final dropdown = find.byType(DropdownButton<ProfileRightAxisMetric>);
-      expect(dropdown, findsOneWidget);
-
-      // Open the dropdown
-      await tester.tap(dropdown);
-      await tester.pumpAndSettle();
-
-      // Select Pressure (a different value from the default Temperature)
-      await tester.tap(find.text('Pressure').last);
-      await tester.pumpAndSettle();
-
-      // The dropdown should now show Pressure as selected
-      expect(
-        find.descendant(
-          of: find.byType(DropdownButton<ProfileRightAxisMetric>),
-          matching: find.text('Pressure'),
-        ),
-        findsOneWidget,
-      );
-    });
   });
 
   // The Zoom choice (issue #5069) replaces the Keep overlays in view switch.
@@ -1281,7 +1215,7 @@ void main() {
       expect(pushedPath, contains('section=dives'));
     });
 
-    testWidgets('default metrics tile navigates to default-metrics', (
+    testWidgets('chart presets tile navigates to chart-presets', (
       tester,
     ) async {
       await tester.binding.setSurfaceSize(const Size(400, 4000));
@@ -1297,7 +1231,7 @@ void main() {
                 const SectionAppearancePage(sectionKey: 'dives'),
           ),
           GoRoute(
-            path: '/settings/default-metrics',
+            path: '/settings/chart-presets',
             builder: (context, state) {
               pushedPath = state.uri.toString();
               return const SizedBox();
@@ -1320,13 +1254,13 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Find and tap the visible metrics tile (has visibility icon)
+      // The Chart presets tile (issue #5504) has the visibility icon.
       final metricsTile = find.widgetWithIcon(ListTile, Icons.visibility);
       expect(metricsTile, findsOneWidget);
       await tester.tap(metricsTile);
       await tester.pumpAndSettle();
 
-      expect(pushedPath, '/settings/default-metrics');
+      expect(pushedPath, '/settings/chart-presets');
     });
 
     testWidgets('metric colors tile navigates to metric-colors (issue #3012)', (
@@ -1423,31 +1357,6 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(pushedPath, '/settings/dive-detail-sections');
-    });
-  });
-
-  group('SectionAppearancePage - Gas timeline toggle', () {
-    testWidgets('toggling gas timeline switch updates state', (tester) async {
-      await tester.binding.setSurfaceSize(const Size(400, 4000));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
-
-      await tester.pumpWidget(_buildTestWidget('dives'));
-      await tester.pumpAndSettle();
-
-      final gasTimelineSwitch = find.widgetWithIcon(
-        SwitchListTile,
-        Icons.timeline,
-      );
-      expect(gasTimelineSwitch, findsOneWidget);
-
-      var switchWidget = tester.widget<SwitchListTile>(gasTimelineSwitch);
-      expect(switchWidget.value, isFalse);
-
-      await tester.tap(gasTimelineSwitch);
-      await tester.pumpAndSettle();
-
-      switchWidget = tester.widget<SwitchListTile>(gasTimelineSwitch);
-      expect(switchWidget.value, isTrue);
     });
   });
 

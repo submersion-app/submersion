@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:share_plus/share_plus.dart';
 import 'package:submersion_transcoder/submersion_transcoder.dart';
 
+import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/media/presentation/providers/media_bytes_providers.dart';
 import 'package:submersion/features/media/data/services/media_share_temp_file.dart';
@@ -17,14 +18,33 @@ import 'package:submersion/features/media/presentation/helpers/share_color_matri
 import 'package:submersion/features/media/presentation/helpers/video_share_timeline.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/providers/video_color_track_provider.dart';
+import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/linux_ffmpeg_providers.dart';
 
 final _log = LoggerService.forClass(VideoShareProgress);
 
-/// This platform's colour encoder for shared videos (issue #3521); null
-/// where there is none (Linux).
-final colorEncoderProvider = Provider<ColorEncoder?>(
-  (ref) => colorEncoderForThisPlatform(),
-);
+/// This platform's colour encoder for shared and exported videos (issue
+/// #3521); null where there is none. On Linux that is while no ffmpeg that
+/// can write them is installed (issue #3606), looked for again each time
+/// something starts watching this and when the app comes back to the front.
+final colorEncoderProvider = Provider.autoDispose<ColorEncoder?>((ref) {
+  if (ref.watch(isLinuxPlatformProvider)) {
+    ref.watch(linuxFfmpegCheckProvider);
+    if (!linuxFfmpegEncodes) return null;
+  }
+  return colorEncoderForThisPlatform();
+});
+
+/// The encoder for a share that needs one now. On Linux an ffmpeg installed
+/// since the last look, which only a page watching [colorEncoderProvider]
+/// repeats, is looked for before the answer is that there is none.
+Future<ColorEncoder?> _encoderForShare(WidgetRef ref) async {
+  final known = ref.read(colorEncoderProvider);
+  if (known != null || !ref.read(isLinuxPlatformProvider)) return known;
+  await ref.read(ffmpegProbeProvider)();
+  ref.invalidate(colorEncoderProvider);
+  return ref.read(colorEncoderProvider);
+}
 
 /// Where a share is in re-encoding its corrected videos: the [index]th of
 /// [total] (1-based), [fraction] of the way through, or null while its
@@ -123,6 +143,7 @@ Future<SharePreparation> _prepare(
   final files = <XFile>[];
   final failed = <MediaItem>[];
   var index = 0;
+  Future<ColorEncoder?>? encoderLook;
 
   Future<SharePreparation> abandon(SharePreparation outcome) async {
     await deleteShareCopies(written);
@@ -188,7 +209,7 @@ Future<SharePreparation> _prepare(
       if (original != null) files.add(original);
       continue;
     }
-    final encoder = ref.read(colorEncoderProvider);
+    final encoder = await (encoderLook ??= _encoderForShare(ref));
     if (encoder == null) {
       failed.add(item);
       continue;
@@ -422,7 +443,7 @@ Future<bool> _decodable(Uint8List bytes) async {
 /// original's name.
 MediaItem namedForShareBytes(MediaItem item, Uint8List bytes) {
   if (item.sourceType != MediaSourceType.serviceConnector) return item;
-  final (extension, mime) = _isJpeg(bytes)
+  final (extension, mime) = isJpegBytes(bytes)
       ? ('.jpg', 'image/jpeg')
       : _isWebp(bytes)
       ? ('.webp', 'image/webp')
@@ -435,7 +456,7 @@ MediaItem namedForShareBytes(MediaItem item, Uint8List bytes) {
 }
 
 /// The JPEG start-of-image marker.
-bool _isJpeg(Uint8List bytes) =>
+bool isJpegBytes(Uint8List bytes) =>
     bytes.length > 2 &&
     bytes[0] == 0xFF &&
     bytes[1] == 0xD8 &&

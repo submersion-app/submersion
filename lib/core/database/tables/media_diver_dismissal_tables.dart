@@ -16,7 +16,8 @@ import 'package:submersion/core/database/tables/media_tables.dart';
 /// worked out on each device and the two engines' boxes for one diver
 /// differ slightly, so a device matches a dismissal to its own mark by
 /// overlap, never by an id. Written once and never edited; it goes with its
-/// photo.
+/// photo. On a video (v468) it also keeps the moment: each device matches
+/// it to the diver track whose box there overlaps it.
 class MediaDiverDismissals extends Table {
   TextColumn get id => text()();
   TextColumn get mediaId =>
@@ -25,6 +26,10 @@ class MediaDiverDismissals extends Table {
   RealColumn get boxY => real()();
   RealColumn get boxWidth => real()();
   RealColumn get boxHeight => real()();
+
+  /// The moment in a video it was made at, in milliseconds (v468); null on
+  /// a photo.
+  IntColumn get videoPositionMs => integer().nullable()();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
 

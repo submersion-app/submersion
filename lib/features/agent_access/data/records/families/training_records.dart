@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' show Variable;
 
 import 'package:submersion/core/query/domain/query_subject.dart';
 import 'package:submersion/features/agent_access/data/documents/training_documents.dart';
+import 'package:submersion/features/agent_access/data/documents/trip_documents.dart';
 import 'package:submersion/features/agent_access/data/records/record_entity.dart';
 import 'package:submersion/features/agent_access/data/records/record_reader.dart';
 import 'package:submersion/features/agent_access/data/records/record_repositories.dart';
@@ -14,9 +15,12 @@ import 'package:submersion/features/certifications/domain/entities/certification
 import 'package:submersion/features/certifications/domain/entities/currency_event.dart';
 import 'package:submersion/features/certifications/domain/entities/currency_pref.dart';
 import 'package:submersion/features/certifications/domain/entities/currency_rule.dart';
+import 'package:submersion/features/courses/data/repositories/course_instructor_edits.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
+import 'package:submersion/features/courses/domain/entities/course_instructor.dart';
 import 'package:submersion/features/courses/domain/entities/course_requirement.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
+import 'package:submersion/features/marine_life/domain/entities/species_cover.dart';
 import 'package:submersion/features/query/data/query_id_set_runner.dart';
 
 /// The diver's own certifications plus those of the diver's buddies, whose
@@ -186,6 +190,20 @@ List<RecordEntry> trainingEntries(RecordRepositories r) => [
       (c) => c.id,
     ),
     document: courseDocument,
+    // The reading profile's lines only: another's money is never read.
+    extraFields: (ids, load) async {
+      final lines = await r.tripCosts.getCourseLines();
+      return {
+        for (final id in ids)
+          id: {
+            'trip_costs': [
+              for (final line in lines)
+                if (line.courseId == id && line.diverId == load.diverId)
+                  courseTripCostDocument(line),
+            ],
+          },
+      };
+    },
     summaryKeys: const ['name', 'agency', 'start_date', 'completion_date'],
     blocks: {
       'requirements': (course, _) async => [
@@ -208,6 +226,24 @@ List<RecordEntry> trainingEntries(RecordRepositories r) => [
         );
       },
     },
+  ),
+  // Everyone who taught a course (issue #5728), as the course reads them.
+  childEntity<CourseInstructor>(
+    r,
+    name: 'course_instructors',
+    table: 'course_instructors',
+    scope: viaParent('courses', 'course_id', rootScope(QuerySubject.courses)),
+    parentColumn: 'course_id',
+    orderBy: 'r0.course_id, r0.sort_order',
+    idOf: (x) => x.id,
+    byParents: (courses) => eachParent(
+      courses,
+      (id) async =>
+          (await r.courses.getCourseById(id))?.instructors ?? const [],
+    ),
+    unstoredParents: (ids) => r.courses.coursesOfUnstoredInstructors(ids),
+    document: courseInstructorDocument,
+    summaryKeys: const ['course_id', 'name', 'role'],
   ),
   childEntity<CourseRequirement>(
     r,
@@ -253,6 +289,14 @@ List<RecordEntry> trainingEntries(RecordRepositories r) => [
     ),
     document: speciesDocument,
     summaryKeys: const ['common_name', 'scientific_name', 'category'],
+  ),
+  RecordEntity<SpeciesCoverRecord>(
+    name: 'species_covers',
+    table: 'species_covers',
+    scope: owned(),
+    load: (ids, _) => r.speciesCovers.recordsByIds(ids),
+    document: speciesCoverDocument,
+    summaryKeys: const ['species_id', 'species_name', 'media_id'],
   ),
 ];
 

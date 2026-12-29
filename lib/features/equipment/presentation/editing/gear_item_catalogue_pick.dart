@@ -6,6 +6,7 @@ import 'package:submersion/features/equipment/domain/entities/equipment_item.dar
 import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_browser_routes.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_catalogue_start.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
+import 'package:submersion/features/equipment/presentation/editing/gear_item_first_stage_sitting.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
@@ -44,11 +45,18 @@ Future<void> pickGearFromCatalogue(
     words: working.model,
   );
   if (record == null || !context.mounted || session.isDisposed) return;
+  final firstStages = await firstStagesInSitting(
+    session,
+    ref.read,
+    as: record.type,
+  );
+  if (!context.mounted || session.isDisposed) return;
   await reviewPickedCatalogueRecord(
     context,
     session,
     record,
     catalogue: catalogue,
+    firstStages: firstStages,
     // Retyped as the header's type picker does: a parent the new type
     // cannot be fitted to is dropped with it.
     beforeHold: isNew && record.type != session.working.type

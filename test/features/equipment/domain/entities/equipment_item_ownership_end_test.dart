@@ -79,6 +79,18 @@ void main() {
     });
   });
 
+  test('gear never owned has no ownership to end (#3326)', () {
+    for (final isActive in [false, true]) {
+      expect(
+        item(
+          status: EquipmentStatus.rental,
+          isActive: isActive,
+        ).hasEndedOwnership,
+        isFalse,
+      );
+    }
+  });
+
   group('ownershipDuration', () {
     test('runs to the end date once the item is gone', () {
       final retired = item(

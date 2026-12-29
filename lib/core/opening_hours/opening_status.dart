@@ -120,9 +120,10 @@ OpeningStatus openingStatusAt(OpeningHours hours, DateTime wallClock) {
 }
 
 /// Follows an open stretch ending at [closes] through every range that opens
-/// exactly as the last one closes: a later range the same day (12:00 to
-/// 13:00, then 13:00 on) or the next day's from midnight. Null when it never
-/// ends within a week.
+/// by then and closes later: one the same day that starts as the last ends
+/// (12:00 to 13:00, then 13:00 on) or inside it (which the editor refuses,
+/// but a sync or an import can hold), or the next day's from midnight. Null
+/// when it never ends within a week.
 DateTime? _closingFrom(
   DateTime closes,
   Iterable<(DateTime, DateTime)> Function(int dayOffset) openOn,
@@ -132,12 +133,13 @@ DateTime? _closingFrom(
       ...openOn(offset),
   ];
   // Still open a week past the first close: it does not close. Each step
-  // moves [end] strictly later (a range closes after it opens), so the
-  // loop ends.
+  // moves [end] strictly later, so the loop ends.
   final horizon = closes.add(const Duration(days: _neverClosesAfterDays - 1));
   var end = closes;
   while (end.isBefore(horizon)) {
-    final next = ahead.where((r) => r.$1 == end).firstOrNull;
+    final next = ahead
+        .where((r) => !r.$1.isAfter(end) && r.$2.isAfter(end))
+        .firstOrNull;
     if (next == null) return end;
     end = next.$2;
   }

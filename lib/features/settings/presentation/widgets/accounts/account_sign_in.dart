@@ -27,8 +27,10 @@ import 'package:submersion/features/settings/presentation/widgets/cloud_provider
 import 'package:submersion/features/settings/presentation/widgets/dropbox_connect_dialog.dart';
 import 'package:submersion/features/settings/presentation/widgets/google_web_client_id_dialog.dart';
 import 'package:submersion/features/settings/presentation/widgets/sync/sync_account_switch.dart';
+import 'package:submersion/features/settings/presentation/widgets/web/google_client_id_change.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/sheet_messenger_scope.dart';
 
 final _log = LoggerService.forClass(OwnServerForm);
 
@@ -437,12 +439,19 @@ Future<bool> _signInGoogle(
     cloudStorageProviderForProvider(CloudProviderType.googledrive),
   );
   final messenger = ScaffoldMessenger.maybeOf(context);
+  final pageMessenger = SheetMessengerScope.pageMessengerOf(context);
+  final route = ModalRoute.of(context);
   final l10n = context.l10n;
+  final colors = Theme.of(context).colorScheme;
+  // The failure message can outlive the sheet or page that asked.
+  final navigator = Navigator.of(context, rootNavigator: true);
   // A browser signs in with Submersion's own web client where the site is
   // one it is authorised for, else with the user's own client id, asked
   // for once before the first sign-in (issue #4121).
   final browser = ref.read(deviceCapabilitiesProvider).isBrowser;
-  if (browser && ref.read(googleBuiltInWebClientIdProvider) == null) {
+  final ownClientId =
+      browser && ref.read(googleBuiltInWebClientIdProvider) == null;
+  if (ownClientId) {
     final stored = await ref.read(googleWebClientIdStoreProvider).read();
     if (!context.mounted) return false;
     if (stored == null) {
@@ -452,6 +461,14 @@ Future<bool> _signInGoogle(
       );
       if (entered != true) return false;
       if (!context.mounted) return false;
+    }
+    // Changed since Google's sign-in started on this page: it would still
+    // use the old id until a reload (issue #4167).
+    if (!await googleClientIdReady(context)) return false;
+    if (!context.mounted) return false;
+    // An earlier failure stays up for a while: not over this sign-in.
+    for (final m in {messenger, pageMessenger}) {
+      m?.hideCurrentSnackBar();
     }
   }
   try {
@@ -474,8 +491,10 @@ Future<bool> _signInGoogle(
   } catch (e, stack) {
     _log.warning('Google sign-in failed', error: e, stackTrace: stack);
     // Said, as the provider tile said it: a failed sign-in must not look
-    // like nothing happened.
-    messenger?.showSnackBar(
+    // like nothing happened. The account sheet can be dragged away during the
+    // sign-in, and its messenger with it; the page under it says it then.
+    final sheetOpen = route?.isActive ?? true;
+    (sheetOpen ? messenger : pageMessenger)?.showSnackBar(
       SnackBar(
         content: Text(
           connectionErrorMessage(
@@ -485,8 +504,25 @@ Future<bool> _signInGoogle(
             provider.providerName,
             errorDisplayText(e),
           ),
+          style: ownClientId ? TextStyle(color: colors.onError) : null,
         ),
-        backgroundColor: Colors.red,
+        backgroundColor: ownClientId ? colors.error : Colors.red,
+        // A client id that does not cover this site fails in Google's own
+        // popup, and all the page hears is that the popup closed: so the way
+        // to correct it is offered on every failure (issue #4167).
+        action: ownClientId
+            ? SnackBarAction(
+                label: l10n.web_googleClientId_change,
+                textColor: colors.onError,
+                onPressed: () {
+                  if (navigator.mounted) {
+                    changeGoogleClientId(navigator.context);
+                  }
+                },
+              )
+            : null,
+        persist: false,
+        duration: Duration(seconds: ownClientId ? 10 : 4),
       ),
     );
     return false;

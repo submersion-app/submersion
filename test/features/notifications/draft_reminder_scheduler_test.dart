@@ -41,6 +41,9 @@ class _FakeNotificationService implements NotificationService {
   }
 
   @override
+  Future<Set<String>> pendingFillCardReminders() async => const {};
+
+  @override
   dynamic noSuchMethod(Invocation invocation) {
     final name = invocation.memberName.toString();
     if (name.contains('pending')) return Future.value(<String>{});
@@ -161,6 +164,26 @@ void main() {
     await scheduler().updateDraftReminders(settings: settings, diverId: 'd1');
 
     expect(service.scheduled, isEmpty);
+  });
+
+  test('a reminder the system is late to deliver is not cancelled', () async {
+    // The background refresh can run before a late reminder arrives: a phone
+    // switched on hours after the reminder time, or carried east since.
+    final id = await surfacedDraft();
+    service.pending = {id};
+
+    for (final late in [
+      DateTime(2026, 7, 20, 9, 20),
+      DateTime(2026, 7, 20, 16),
+    ]) {
+      now = late;
+      await scheduler().updateDraftReminders(settings: settings, diverId: 'd1');
+      expect(service.cancelled, isEmpty, reason: '$late');
+    }
+
+    now = DateTime(2026, 7, 21, 9);
+    await scheduler().updateDraftReminders(settings: settings, diverId: 'd1');
+    expect(service.cancelled, [id]);
   });
 
   test('rescheduling everything brings the reminders back', () async {

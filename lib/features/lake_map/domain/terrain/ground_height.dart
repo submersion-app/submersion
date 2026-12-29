@@ -47,13 +47,33 @@ double? drawnGroundAt({
   required int minZoom,
   required int maxZoom,
   required TileHeightGrid? Function(TileId id) drawnGrid,
+}) => drawnGround(
+  frame: frame,
+  x: x,
+  z: z,
+  minZoom: minZoom,
+  maxZoom: maxZoom,
+  drawnGrid: drawnGrid,
+)?.height;
+
+/// The terrain of [drawnGroundAt] with the zoom it is drawn at: the higher,
+/// the closer the height is to the survey.
+typedef DrawnGround = ({double height, int zoom});
+
+DrawnGround? drawnGround({
+  required LocalFrame frame,
+  required double x,
+  required double z,
+  required int minZoom,
+  required int maxZoom,
+  required TileHeightGrid? Function(TileId id) drawnGrid,
 }) {
   for (var zoom = maxZoom; zoom >= minZoom; zoom--) {
     final (id, u, v) = frame.tileAt(x, z, zoom);
     final grid = drawnGrid(id);
     if (grid == null) continue;
     final y = heightOnGrid(grid, u, v);
-    if (y != null) return y;
+    if (y != null) return (height: y, zoom: zoom);
   }
   return null;
 }

@@ -131,8 +131,10 @@ installs it when it is missing; if you upgrade a tarball install by copying the
 new files over the old ones, install that package first.
 
 > [!TIP]
-> Compressing videos you attach to dives, and finding species in them, needs
-> `ffmpeg`. Thumbnails for video files on your computer need
+> Compressing videos you attach to dives, finding species in them, sharing
+> them with corrected colours and exporting them with overlays all need
+> `ffmpeg`, built with x264 (and x265 for HEVC and HDR videos), as the
+> packages of Debian, Ubuntu, Arch and RPM Fusion are. Thumbnails for video files on your computer need
 > `ffmpegthumbnailer`. Both are optional: the packages recommend them but do
 > not require them. Without `ffmpeg` photos are still scanned for species, and
 > without `ffmpegthumbnailer` those videos show a placeholder but still play.
@@ -143,7 +145,8 @@ new files over the old ones, install that package first.
 > Fedora's own repositories leave out the H.264 and HEVC decoders most cameras
 > record with, for libmpv, `ffmpeg` and `ffmpegthumbnailer` alike. Enable
 > [RPM Fusion](https://rpmfusion.org/Configuration) and swap in its full
-> `ffmpeg` to play and scan those videos and see their thumbnails.
+> `ffmpeg` to play, scan, share and export those videos and see their
+> thumbnails.
 
 Submersion checks GitHub Releases for updates and shows a banner inside the
 app when a new version is available.

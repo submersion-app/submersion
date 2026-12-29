@@ -466,13 +466,13 @@ void main() {
     });
   });
 
-  test('colorEncoderForThisPlatform is null on Linux only', () {
-    final encoder = colorEncoderForThisPlatform();
-    if (Platform.isLinux) {
-      expect(encoder, isNull);
-    } else {
-      expect(encoder, isA<ChannelTranscodeEngine>());
-    }
+  test('colorEncoderForThisPlatform is ffmpeg on Linux, else the plugin', () {
+    expect(
+      colorEncoderForThisPlatform(),
+      Platform.isLinux
+          ? isA<LinuxFfmpegColorEncoder>()
+          : isA<ChannelTranscodeEngine>(),
+    );
   });
 }
 

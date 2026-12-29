@@ -4,6 +4,7 @@ import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
+import 'package:submersion/core/view_only/trusted_writes.dart';
 import 'package:submersion/features/dive_log/domain/entities/safety_finding.dart';
 import 'package:submersion/features/dive_log/domain/services/safety_finding_identity.dart';
 
@@ -60,7 +61,9 @@ class SafetyFindingsRepository {
   /// (#1926). Stored rows that no longer fire are deleted and tombstoned;
   /// rows whose rule this build does not know came from a newer peer and
   /// are never touched.
-  Future<SafetyReview> saveReview(SafetyReview review) async {
+  Future<SafetyReview> saveReview(
+    SafetyReview review,
+  ) => trustedWrites(TrustedWriter.computedResult, () async {
     final reviewedAtMs = review.reviewedAt.millisecondsSinceEpoch;
     final persisted = <SafetyFinding>[];
     await _db.transaction(() async {
@@ -302,7 +305,7 @@ class SafetyFindingsRepository {
       inputsHash: review.inputsHash,
       findings: persisted,
     );
-  }
+  });
 
   Future<void> setDismissed({
     required String findingId,

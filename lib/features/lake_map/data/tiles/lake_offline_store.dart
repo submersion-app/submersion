@@ -60,6 +60,11 @@ class LakeOfflineStore {
   /// it deletes are never the new download's.
   final Map<String, Future<void>> _removals = {};
 
+  /// Corrections of a kept entry in progress, by water id; they never fail.
+  /// A removal of the lake waits for them, so none writes the entry back
+  /// after it was deleted.
+  final Map<String, Future<void>> _refreshes = {};
+
   /// How often a running download asks its callers whether they cancelled:
   /// a stalled connection brings no chunk to ask on.
   static const _cancelPoll = Duration(milliseconds: 250);
@@ -85,18 +90,18 @@ class LakeOfflineStore {
   /// Its SHA-256 is checked once per session (an archive can run to
   /// hundreds of MB): a copy damaged or cut short since its download is
   /// deleted, so the lake is read over the network and can be downloaded
-  /// again.
+  /// again. The checksum alone decides: a release that lists a wrong size
+  /// for the archive must not cost the diver a good copy.
   Future<File?> fileFor(LakeWater water) async {
     final file = _file(water);
     try {
-      if (await file.length() == water.asset.size) {
-        if (_verified.contains(file.path)) return file;
-        // Off the UI isolate: the offline section checks every lake at once,
-        // and an archive can be hundreds of megabytes.
-        if (await _sha256Of(file.path) == water.asset.sha256) {
-          _verified.add(file.path);
-          return file;
-        }
+      final length = await file.length();
+      if (_verified[file.path] == length) return file;
+      // Off the UI isolate: the offline section checks every lake at once,
+      // and an archive can be hundreds of megabytes.
+      if (await _sha256Of(file.path) == water.asset.sha256) {
+        _verified[file.path] = length;
+        return file;
       }
       _verified.remove(file.path);
       await file.delete();
@@ -106,8 +111,9 @@ class LakeOfflineStore {
     return null;
   }
 
-  /// Copies whose SHA-256 matched in this session.
-  final Set<String> _verified = {};
+  /// The length of each copy whose SHA-256 matched in this session, by path:
+  /// one of another length has changed since and is checked again.
+  final Map<String, int> _verified = {};
 
   /// [water] in the revision whose verified copy answers for it here: its own
   /// if that is there, else the older one of [copyOf], which still serves the
@@ -368,7 +374,7 @@ class LakeOfflineStore {
       // The entry first: an archive under its final name always has one.
       await _writeMetadata(water, manifest);
       await part.rename(target.path);
-      _verified.add(target.path);
+      _verified[target.path] = length;
     } on FileSystemException catch (e) {
       throw LakeDownloadException(LakeDownloadFailure.storage, '$e');
     }
@@ -417,6 +423,42 @@ class LakeOfflineStore {
     await tmp.rename(file.path);
   }
 
+  /// Brings the entry kept beside the copy of [water] in line with [water],
+  /// as [manifest] publishes it: a release can correct a lake's water level
+  /// and leave its archive unchanged, and once a later release replaces the
+  /// archive, only this entry still has the level of the copy (issue #6127).
+  /// Does nothing without a copy of that archive. Never throws: an entry
+  /// that cannot be written now is brought in line on a later call.
+  Future<void> refreshEntry(
+    LakeWater water, {
+    required LakePackManifest manifest,
+  }) {
+    final id = water.id;
+    // One at a time: two would write the same temporary file.
+    final run = (_refreshes[id] ?? Future<void>.value()).then(
+      (_) => _refreshEntry(water, manifest),
+    );
+    _refreshes[id] = run;
+    return run.whenComplete(() {
+      if (identical(_refreshes[id], run)) _refreshes.remove(id);
+    });
+  }
+
+  Future<void> _refreshEntry(LakeWater water, LakePackManifest manifest) async {
+    if (await fileFor(water) == null) return;
+    try {
+      final file = _metadataFile(water);
+      final current = encodeLakeOfflineMetadata(manifest, water);
+      if (await file.exists() && await file.readAsString() == current) return;
+      // A removal that began meanwhile waits for this call: leave it nothing
+      // more to delete.
+      if (_removals.containsKey(water.id)) return;
+      await _writeMetadata(water, manifest);
+    } on Exception {
+      // In use, no space, or not readable as text: the old entry stays.
+    }
+  }
+
   /// Removes [water]'s offline copy (every revision), its kept entry and
   /// any partial download. A running download of the lake is cancelled and
   /// awaited first, so it cannot write on or put the lake back.
@@ -449,6 +491,7 @@ class LakeOfflineStore {
       job.stop();
       await job.future.then<void>((_) {}, onError: (Object _) {});
     }
+    await _refreshes[water.id];
     final left = await _removeMatching(water);
     if (left.isNotEmpty) {
       throw LakeDownloadException(

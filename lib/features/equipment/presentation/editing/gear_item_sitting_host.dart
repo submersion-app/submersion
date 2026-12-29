@@ -24,6 +24,7 @@ import 'package:submersion/features/equipment/presentation/editing/gear_item_che
 import 'package:submersion/features/equipment/presentation/editing/gear_item_components_sitting.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_fills_sitting.dart';
+import 'package:submersion/features/equipment/presentation/editing/gear_item_first_stage_sitting.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_findings_sitting.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_header_editor.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_location_sitting.dart';
@@ -156,6 +157,8 @@ mixin GearItemSittingHost<W extends ConsumerStatefulWidget>
     if (changedCards.any(_serviceCards.contains)) {
       await rereadServiceClockSnapshot(container, session.stored.id);
     }
+    // The same for the first stages it changed (issue #5807).
+    await rereadFirstStages(session, container);
   }
 
   /// Offers to write the stored fill [fillId] (and its twin partner's) to
@@ -223,6 +226,7 @@ void loadGearItemSitting(
   gearItemCheckInsList.load(session);
   holdFindingDismissals(session, container.read);
   holdGearItemComponents(session, container.read);
+  holdFirstStageWriter(session, container.read);
   gearItemTripsList.load(session);
   loadGearItemFills(session);
   gearItemDivePhotosList.load(session);

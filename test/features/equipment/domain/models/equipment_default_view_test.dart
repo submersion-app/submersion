@@ -8,6 +8,8 @@ void main() {
     expect(factoryDefaultEquipmentStatuses, {
       EquipmentStatus.active,
       EquipmentStatus.spare,
+      // Rental gear is in the kit, so it is listed (#5838).
+      EquipmentStatus.rental,
       EquipmentStatus.needsService,
       EquipmentStatus.inService,
       EquipmentStatus.loaned,

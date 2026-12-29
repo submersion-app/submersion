@@ -29,6 +29,8 @@ List<TripCost> plannedLinesFor({
     unitAmount: price.amount,
     currency: price.currency,
     status: TripCostStatus.planned,
+    // Only a package needs it: a single dive line covers its quantity.
+    divesEach: price.kind == PriceKind.divePackage ? price.diveCount : null,
     createdAt: now,
     updatedAt: now,
   );

@@ -22,6 +22,7 @@ import 'package:submersion/features/settings/presentation/providers/webdav_provi
 import 'package:submersion/features/settings/presentation/widgets/cloud_provider_authenticate.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/sheet_messenger_scope.dart';
 
 const _log = LoggerService('SyncAccountSwitch');
 
@@ -102,12 +103,14 @@ Future<void> selectProvider(
   bool signedIn = false,
 }) async {
   final container = ProviderScope.containerOf(context, listen: false);
+  // The account sheet closes once the switch is done, so the page says it.
+  final messenger = SheetMessengerScope.pageMessengerOf(context);
   // Set the provider first so cloudStorageProviderProvider returns the
   // correct instance.
   container.read(selectedCloudProviderTypeProvider.notifier).state = provider;
   final cloudProvider = container.read(cloudStorageProviderProvider);
   if (cloudProvider == null) {
-    ScaffoldMessenger.of(context).showSnackBar(
+    messenger?.showSnackBar(
       SnackBar(
         content: Text(
           context.l10n.settings_cloudSync_provider_initFailed(provider.name),
@@ -123,7 +126,7 @@ Future<void> selectProvider(
       await authenticateWithBrowserWait(context, cloudProvider, provider);
     }
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
+      messenger?.showSnackBar(
         SnackBar(
           content: Text(
             context.l10n.settings_cloudSync_provider_connectedTo(
@@ -146,7 +149,7 @@ Future<void> selectProvider(
       final iCloudAvailability = provider == CloudProviderType.icloud
           ? container.read(iCloudAvailabilityProvider).value
           : null;
-      ScaffoldMessenger.of(context).showSnackBar(
+      messenger?.showSnackBar(
         SnackBar(
           content: Text(
             connectionErrorMessage(
@@ -376,7 +379,7 @@ Future<void> switchSyncToRow(
   final type = row.kind.cloudProviderType;
   if (type == null) return;
   final container = ProviderScope.containerOf(context, listen: false);
-  final messenger = ScaffoldMessenger.maybeOf(context);
+  final messenger = SheetMessengerScope.pageMessengerOf(context);
   final noConfig = context.l10n.settings_s3Config_error_secureStorage;
   final service = container.read(accountGroupServiceProvider);
   switch (row.kind) {

@@ -82,6 +82,36 @@ const _sharks = [
 ];
 
 void main() {
+  testWidgets('a group leads its category, badged in place of a scientific '
+      'name (issue #5692)', (tester) async {
+    await _pump(
+      tester,
+      all: const [
+        _turtle,
+        Species(
+          id: 'any-turtle',
+          commonName: 'Sea turtle',
+          category: SpeciesCategory.turtle,
+          isGroup: true,
+        ),
+      ],
+    );
+
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    expect(top('Sea turtle'), lessThan(top('Green Turtle')));
+    expect(
+      find.descendant(
+        of: find.ancestor(
+          of: find.text('Sea turtle'),
+          matching: find.byType(ListTile),
+        ),
+        matching: find.text('Group'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Group'), findsOneWidget);
+  });
+
   // Issue #656: the catalog and a category arrive ordered by the stored
   // English names; the list follows the names it shows.
   group('in the order of the shown names', () {

@@ -104,31 +104,48 @@ void main() {
       expect(find.byIcon(Icons.star_border), findsNothing);
     });
 
-    testWidgets(
-      'tapping the star makes the buddy a favourite and stays on the list (issue #5298)',
-      (tester) async {
-        final notifier = FakeBuddyListNotifier();
-        var rowTaps = 0;
-        await tester.pumpWidget(
-          testApp(
-            overrides: [
-              ...await _overrides(),
-              buddyListNotifierProvider.overrideWith((ref) => notifier),
-            ],
-            child: CompactBuddyListTile(entry: _entry, onTap: () => rowTaps++),
+    testWidgets('a tap on the star opens the row (issue #6081)', (
+      tester,
+    ) async {
+      final notifier = FakeBuddyListNotifier();
+      var rowTaps = 0;
+      await tester.pumpWidget(
+        testApp(
+          overrides: [
+            ...await _overrides(),
+            buddyListNotifierProvider.overrideWith((ref) => notifier),
+          ],
+          child: CompactBuddyListTile(
+            entry: BuddyWithDiveCount(
+              buddy: _entry.buddy.copyWith(isFavorite: true),
+              diveCount: _entry.diveCount,
+            ),
+            onTap: () => rowTaps++,
           ),
-        );
-        await tester.pump();
+        ),
+      );
+      await tester.pump();
 
-        await tester.tap(find.byIcon(Icons.star_border));
-        await tester.pump();
+      await tester.tap(find.byIcon(Icons.star));
+      await tester.pump();
 
-        // The star saves at once, locked or not, and the tap is not the
-        // row's (issue #5298).
-        expect(notifier.favoriteWrites.single.$2, isTrue);
-        expect(rowTaps, 0);
-      },
-    );
+      expect(rowTaps, 1);
+      expect(notifier.calls, isEmpty);
+    });
+
+    testWidgets('shows no star for a buddy that is no favorite '
+        '(issue #6081)', (tester) async {
+      await tester.pumpWidget(
+        testApp(
+          overrides: await _overrides(),
+          child: CompactBuddyListTile(entry: _entry, onTap: () {}),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.byIcon(Icons.star_border), findsNothing);
+      expect(find.byIcon(Icons.star), findsNothing);
+    });
   });
 
   testWidgets('chevron ends one card padding from the edge (#4639)', (

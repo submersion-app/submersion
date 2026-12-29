@@ -83,11 +83,15 @@ void main() {
         'created_at',
         'updated_at',
         'hlc',
+        // v477 (issue #5959).
+        'dives_each',
+        'course_id',
       });
       expect(await foreignKeys(db, 'trip_costs'), {
         'trips.trip_id': 'NO ACTION',
         'divers.diver_id': 'CASCADE',
         'dive_centers.dive_center_id': 'SET NULL',
+        'courses.course_id': 'SET NULL',
       });
     },
   );

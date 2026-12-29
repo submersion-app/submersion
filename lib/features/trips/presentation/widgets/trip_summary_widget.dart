@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/trips/domain/services/trip_order.dart';
 import 'package:submersion/core/router/section_navigation.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
@@ -53,8 +54,10 @@ class TripSummaryWidget extends ConsumerWidget {
               const Center(child: CircularProgressIndicator())
             else
               _buildOverview(context, units, trips, isFiltered: isFiltered),
-            const SizedBox(height: 24),
-            _buildQuickActions(context),
+            if (offersLogbookChanges) ...[
+              const SizedBox(height: 24),
+              _buildQuickActions(context),
+            ],
             const SizedBox(height: 32),
           ],
         ),

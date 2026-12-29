@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/services/database_service.dart';
@@ -43,6 +45,45 @@ void main() {
     await expectLater(
       databaseCall<void>(tester, () => Future.error(StateError('no row'))),
       throwsA(isA<StateError>()),
+    );
+  });
+
+  // A debounce longer than a default settle, on whichever clock the page
+  // subscribed in.
+  for (final real in [true, false]) {
+    testWidgets('a wait for a change sees a timer on the '
+        '${real ? 'real' : 'fake'} clock', (tester) async {
+      await tester.pumpWidget(const SizedBox());
+      var changed = false;
+      Future<void> start() async =>
+          Timer(const Duration(milliseconds: 500), () => changed = true);
+      await (real ? tester.runAsync(start) : start());
+
+      await settleViewerUntil(tester, () => changed, reason: 'the change');
+
+      expect(changed, isTrue);
+    });
+  }
+
+  testWidgets('a wait for a change that never comes fails, naming it', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const SizedBox());
+
+    await expectLater(
+      settleViewerUntil(
+        tester,
+        () => false,
+        reason: 'the change',
+        maxRounds: 2,
+      ),
+      throwsA(
+        isA<TestFailure>().having(
+          (failure) => failure.message,
+          'message',
+          contains('the change'),
+        ),
+      ),
     );
   });
 }

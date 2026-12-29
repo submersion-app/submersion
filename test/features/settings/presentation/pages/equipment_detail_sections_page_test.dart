@@ -47,6 +47,20 @@ List<EquipmentDetailSectionId> _order(AppSettings settings) => [
 ];
 
 void main() {
+  // On a wide gear page the order is per column (issue #6209).
+  testWidgets('says how the order applies on a wide page', (tester) async {
+    await _pump(tester, _FakeSettingsNotifier());
+
+    expect(
+      find.text(
+        'On a wide page the shorter sections sit in a side column. '
+        'This order applies within each column.',
+      ),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('shows its title and every card with its description', (
     tester,
   ) async {
@@ -89,7 +103,7 @@ void main() {
 
     expect(_order(notifier.state).take(3), [
       EquipmentDetailSectionId.details,
-      EquipmentDetailSectionId.manufacturer,
+      EquipmentDetailSectionId.fills,
       EquipmentDetailSectionId.diveComputer,
     ]);
   });

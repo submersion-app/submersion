@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_name.dart';
 import 'package:submersion/core/constants/sort_options.dart';
 import 'package:submersion/core/models/sort_state.dart';
@@ -40,8 +41,10 @@ class BuddySummaryWidget extends ConsumerWidget {
               error: (e, _) =>
                   Center(child: Text('${context.l10n.common_label_error}: $e')),
             ),
-            const SizedBox(height: 24),
-            _buildQuickActions(context),
+            if (offersLogbookChanges) ...[
+              const SizedBox(height: 24),
+              _buildQuickActions(context),
+            ],
             const SizedBox(height: 32),
           ],
         ),

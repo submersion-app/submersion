@@ -178,6 +178,27 @@ void main() {
     },
   );
 
+  test(
+    'while the diver model is off nothing counts as needing divers',
+    () async {
+      await fishOnly('m1');
+      expect(await service.diversNeeded([photo('m1')]), {'m1'});
+      engine.peopleReply = const PeopleAnalysis(
+        imageWidth: 4000,
+        imageHeight: 3000,
+        peopleFailure: 'the model broke',
+      );
+
+      await service.request(photo('m1'));
+
+      // A run would do nothing for it until the models load again, so it is
+      // not offered as work meanwhile.
+      expect(await service.diversNeeded([photo('m1')]), isEmpty);
+      await service.packChanged();
+      expect(await service.diversNeeded([photo('m1')]), {'m1'});
+    },
+  );
+
   test('an empty people list stores a check with no marks', () async {
     await fishOnly('m1');
     engine.peopleReply = const PeopleAnalysis(
@@ -193,8 +214,13 @@ void main() {
     expect(engine.peopleChecked, hasLength(1));
   });
 
-  test('a run job needing only a diver check makes no diver call', () async {
+  test('a run job checks a current photo for divers', () async {
     await fishOnly('m1');
+    engine.peopleReply = const PeopleAnalysis(
+      imageWidth: 4000,
+      imageHeight: 3000,
+      people: [_diver],
+    );
 
     await service.requestFromRun(
       photo('m1'),
@@ -203,7 +229,8 @@ void main() {
       resolveVideo: (_) async => null,
     );
 
-    expect(engine.peopleChecked, isEmpty);
+    expect(engine.peopleChecked, ['/photos/m1.jpeg']);
+    expect(await divers.checkFor('m1'), isNotNull);
   });
 
   test(

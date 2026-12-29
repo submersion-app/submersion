@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/features/dive_centers/domain/entities/dive_center_price.dart';
 import 'package:submersion/features/dive_log/domain/services/dive_cost_suggestion.dart';
+import 'package:submersion/features/trips/domain/entities/trip_cost.dart';
 
 DiveCenterPrice _price(
   String id,
@@ -33,19 +34,19 @@ void main() {
       suggestedDivePrice(
         currentCost: null,
         centerPrices: prices,
-        tripHasPaidPackageFromCenter: false,
+        mayBelongToPackage: false,
         defaultCurrency: 'EUR',
       )?.id,
       'single45',
     );
   });
 
-  test('offers nothing when the trip already paid a package there', () {
+  test('offers nothing for a dive that may be in a package', () {
     expect(
       suggestedDivePrice(
         currentCost: null,
         centerPrices: prices,
-        tripHasPaidPackageFromCenter: true,
+        mayBelongToPackage: true,
         defaultCurrency: 'EUR',
       ),
       isNull,
@@ -57,7 +58,7 @@ void main() {
       suggestedDivePrice(
         currentCost: 30,
         centerPrices: prices,
-        tripHasPaidPackageFromCenter: false,
+        mayBelongToPackage: false,
         defaultCurrency: 'EUR',
       ),
       isNull,
@@ -69,7 +70,7 @@ void main() {
       suggestedDivePrice(
         currentCost: null,
         centerPrices: [prices.first],
-        tripHasPaidPackageFromCenter: false,
+        mayBelongToPackage: false,
         defaultCurrency: 'EUR',
       ),
       isNull,
@@ -85,7 +86,7 @@ void main() {
       suggestedDivePrice(
         currentCost: null,
         centerPrices: mixed,
-        tripHasPaidPackageFromCenter: false,
+        mayBelongToPackage: false,
         defaultCurrency: 'EUR',
       )?.id,
       'eur',
@@ -94,10 +95,57 @@ void main() {
       suggestedDivePrice(
         currentCost: null,
         centerPrices: mixed,
-        tripHasPaidPackageFromCenter: false,
+        mayBelongToPackage: false,
         defaultCurrency: 'USD',
       )?.id,
       'usd',
     );
+  });
+
+  group('a dive may belong to a package', () {
+    TripCost package({
+      int? divesEach = 8,
+      int used = 0,
+      TripCostStatus status = TripCostStatus.paid,
+      String center = 'c',
+      PriceKind kind = PriceKind.divePackage,
+    }) => TripCost(
+      id: 'p$divesEach$used$center',
+      tripId: 't',
+      diverId: 'd',
+      diveCenterId: center,
+      kind: kind,
+      unitAmount: 400,
+      status: status,
+      divesEach: divesEach,
+      diveIds: [for (var i = 0; i < used; i++) 'dive$i'],
+      createdAt: DateTime.utc(2026),
+      updatedAt: DateTime.utc(2026),
+    );
+
+    bool may(List<TripCost> lines, {String dive = 'ninth'}) =>
+        mayBelongToPackage(diveId: dive, centerId: 'c', tripLines: lines);
+
+    test('while one there has dives left, or never said how many', () {
+      expect(may([package(used: 7)]), isTrue);
+      expect(may([package(divesEach: null)]), isTrue);
+      expect(may([package(used: 8), package(divesEach: 4)]), isTrue);
+    });
+
+    test('but not once every one is used up', () {
+      expect(may([package(used: 8)]), isFalse);
+      expect(may([package(used: 9)]), isFalse);
+    });
+
+    test('nor for one planned, elsewhere, or no package', () {
+      expect(may([package(status: TripCostStatus.planned)]), isFalse);
+      expect(may([package(center: 'other')]), isFalse);
+      expect(may([package(kind: PriceKind.gearRental)]), isFalse);
+      expect(may(const []), isFalse);
+    });
+
+    test('and does when it is on any line', () {
+      expect(may([package(used: 8, center: 'other')], dive: 'dive3'), isTrue);
+    });
   });
 }

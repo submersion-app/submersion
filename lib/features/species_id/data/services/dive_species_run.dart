@@ -13,6 +13,16 @@ import 'package:submersion/features/species_id/domain/entities/dive_species_run_
 /// Where a dive is, for naming its media, and whether it still exists.
 typedef DiveLocation = ({bool exists, GeoPoint? site, GeoPoint? entry});
 
+/// Told right before [asked] is asked for which photo comes after it, so it
+/// can be prepared meanwhile (issue #6264): null when the next item is not a
+/// photo, or there is none. Both are null once the dive's run is over.
+typedef PhotoUpNext =
+    void Function({
+      required MediaItem? asked,
+      required MediaItem? next,
+      required bool fresh,
+    });
+
 /// Find species: looks at every photo and video linked to a dive, on the
 /// diver's request (issue #4727). One dive at a time; another waits its
 /// turn. Photos go first, so the quick results arrive first.
@@ -32,6 +42,7 @@ class DiveSpeciesRun extends StateNotifier<Map<String, DiveSpeciesRunState>> {
     required Future<RunItemOutcome> Function(MediaItem, GeoPoint?) request,
     Future<RunItemOutcome> Function(MediaItem, GeoPoint?)? requestFresh,
     required void Function(String mediaId) cancel,
+    PhotoUpNext? upNext,
     required Future<int> Function(List<RunAppliedItem> items, int generation)
     applyAll,
     Future<Set<String>> Function(
@@ -46,7 +57,8 @@ class DiveSpeciesRun extends StateNotifier<Map<String, DiveSpeciesRunState>> {
     Future<Future<void> Function()> Function(MediaItem item)? holdDownloads,
     required int Function() databaseGeneration,
     bool Function()? inForeground,
-  }) : _mediaForDive = mediaForDive,
+  }) : _upNext = upNext,
+       _mediaForDive = mediaForDive,
        _diveLocation = diveLocation,
        _request = request,
        _requestFresh = requestFresh ?? request,
@@ -67,6 +79,7 @@ class DiveSpeciesRun extends StateNotifier<Map<String, DiveSpeciesRunState>> {
        _inForeground = inForeground ?? (() => true),
        super(const {});
 
+  final PhotoUpNext? _upNext;
   final Future<List<MediaItem>> Function(String) _mediaForDive;
   final Future<DiveLocation> Function(String) _diveLocation;
   final Future<RunItemOutcome> Function(MediaItem, GeoPoint?) _request;
@@ -209,7 +222,12 @@ class DiveSpeciesRun extends StateNotifier<Map<String, DiveSpeciesRunState>> {
     _wake();
   }
 
-  void appPaused() => _inBackground = true;
+  void appPaused() {
+    _inBackground = true;
+    // Told again once the run goes on. Until then what was read of the next
+    // photo would stay in memory, and the system stops the app's timers.
+    if (_current != null) _upNext?.call(asked: null, next: null, fresh: false);
+  }
 
   void appResumed() {
     _inBackground = false;
@@ -352,6 +370,12 @@ class DiveSpeciesRun extends StateNotifier<Map<String, DiveSpeciesRunState>> {
             fresh &&
             (item.mediaType == MediaType.photo || askedFresh.add(item.id));
         final ask = askFresh ? _requestFresh : _request;
+        final after = index + 1 < items.length ? items[index + 1] : null;
+        _upNext?.call(
+          asked: item,
+          next: after?.mediaType == MediaType.photo ? after : null,
+          fresh: fresh,
+        );
         final outcome = await ask(
           item,
           mediaLocation(
@@ -423,6 +447,7 @@ class DiveSpeciesRun extends StateNotifier<Map<String, DiveSpeciesRunState>> {
         }
       }
     } finally {
+      _upNext?.call(asked: null, next: null, fresh: fresh);
       await releaseHeld();
     }
     if (stoppedFor == _Stop.none && _cancelRequested) {

@@ -5,6 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:go_router/go_router.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
+import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
+import 'package:submersion/features/marine_life/presentation/helpers/species_cover_folder_picker.dart';
 import 'package:submersion/features/query/presentation/providers/entity_search_providers.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/marine_life/domain/entities/seen_species.dart';
@@ -34,6 +37,7 @@ import 'package:submersion/features/query/presentation/providers/query_id_set_pr
 import 'package:submersion/features/query/presentation/widgets/query_chips_frame.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_download_prompt_providers.dart';
 
+import '../../../../helpers/global_test_defaults.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
 import '../../../media/presentation/support/media_widget_harness.dart';
@@ -68,6 +72,15 @@ final _turtle = SeenSpecies(
   lastSeen: DateTime(2024, 6, 1),
 );
 
+/// A group of animals (issue #5692).
+SeenSpecies _group(
+  String id,
+  String name, {
+  SpeciesCategory category = SpeciesCategory.invertebrate,
+}) => _turtle.copyWith(
+  species: Species(id: id, commonName: name, category: category, isGroup: true),
+);
+
 GoRouter _router() => GoRouter(
   initialLocation: '/species',
   routes: [
@@ -88,6 +101,11 @@ GoRouter _router() => GoRouter(
           path: 'practice',
           builder: (context, state) =>
               const Scaffold(body: Text('PRACTICE PAGE')),
+        ),
+        GoRoute(
+          path: 'covers-from-folder',
+          builder: (context, state) =>
+              Scaffold(body: Text('COVERS ${state.extra}')),
         ),
         GoRoute(
           path: ':speciesId',
@@ -293,6 +311,87 @@ void main() {
     addTearDown(tester.view.reset);
   }
 
+  group('groups of animals (issue #5692)', () {
+    const section = ValueKey('species_groups_section');
+    const note = 'Not counted as species';
+    double top(WidgetTester tester, String text) =>
+        tester.getTopLeft(find.text(text)).dy;
+    void tall(WidgetTester tester) {
+      tester.view.physicalSize = const Size(390, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+    }
+
+    final lobster = _group('g1', 'Lobster');
+
+    testWidgets('groups sit after the species with their note', (tester) async {
+      tall(tester);
+      await _pumpPage(tester, [lobster, _whaleShark]);
+
+      expect(find.byKey(section), findsOneWidget);
+      expect(find.text(note), findsOneWidget);
+      expect(top(tester, 'Whale Shark'), lessThan(top(tester, 'Groups')));
+      expect(top(tester, 'Groups'), lessThan(top(tester, 'Lobster')));
+      expect(find.text('All 1'), findsOneWidget);
+    });
+
+    testWidgets('no group logged, no section', (tester) async {
+      tall(tester);
+      await _pumpPage(tester, [_whaleShark]);
+      expect(find.byKey(section), findsNothing);
+    });
+
+    testWidgets('only groups shows the section, and no 0 species', (
+      tester,
+    ) async {
+      tall(tester);
+      await _pumpPage(tester, [lobster]);
+
+      expect(find.byKey(section), findsOneWidget);
+      expect(find.text('Lobster'), findsOneWidget);
+      expect(find.text('No species match'), findsNothing);
+      expect(find.textContaining('0 species'), findsNothing);
+      expect(find.text('All'), findsOneWidget);
+      expect(find.text('Life list'), findsOneWidget);
+    });
+
+    testWidgets('a group only category keeps a chip without a number, and '
+        'narrows to its groups', (tester) async {
+      tall(tester);
+      await _pumpPage(tester, [lobster, _whaleShark]);
+
+      await tester.ensureVisible(find.text('Invertebrate'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Invertebrate'));
+      await tester.pumpAndSettle();
+      expect(find.text('Lobster'), findsOneWidget);
+      expect(find.text('Whale Shark'), findsNothing);
+
+      await tester.ensureVisible(find.text('Shark 1'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Shark 1'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(section), findsNothing);
+      expect(find.text('Whale Shark'), findsOneWidget);
+    });
+
+    testWidgets('grouped by year, groups stay in one last section', (
+      tester,
+    ) async {
+      tall(tester);
+      await _pumpPage(tester, [
+        lobster,
+        _whaleShark,
+        _turtle,
+      ], groupBy: SpeciesGroupBy.firstSeen);
+      expect(find.byKey(section), findsOneWidget);
+      expect(find.text('Lobster'), findsOneWidget);
+      expect(top(tester, 'Green Sea Turtle'), lessThan(top(tester, 'Groups')));
+      // The year heading counts its species alone.
+      expect(find.text('2 species'), findsOneWidget);
+    });
+  });
+
   testWidgets('tapping a species opens its detail page', (tester) async {
     phoneWidth(tester);
     await _pumpPage(tester, [_whaleShark]);
@@ -453,6 +552,84 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('species_practice')));
     await tester.pumpAndSettle();
     expect(find.text('PRACTICE PAGE'), findsOneWidget);
+  });
+
+  // Covers from a folder (issue #5694).
+  group('covers from a folder', () {
+    const key = ValueKey('species_covers_from_folder');
+    const desktops = TargetPlatformVariant({
+      TargetPlatform.macOS,
+      TargetPlatform.windows,
+      TargetPlatform.linux,
+    });
+
+    Future<void> open(
+      WidgetTester tester, {
+      required Future<String?> Function() pick,
+    }) async {
+      await _pumpPage(
+        tester,
+        [_whaleShark],
+        extra: [speciesCoverFolderPickerProvider.overrideWithValue(pick)],
+      );
+      await openMenu(tester);
+    }
+
+    testWidgets('opens the review of the chosen folder', (tester) async {
+      await open(tester, pick: () async => 'my pictures');
+      expect(find.text('Covers from a folder'), findsOneWidget);
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+      expect(find.text('COVERS my pictures'), findsOneWidget);
+    }, variant: desktops);
+
+    testWidgets('cancelling the folder dialog stays here', (tester) async {
+      await open(tester, pick: () async => null);
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('COVERS'), findsNothing);
+      expect(find.text('Whale Shark'), findsOneWidget);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
+    testWidgets(
+      'is not offered on a phone',
+      (tester) async {
+        await open(tester, pick: () async => 'x');
+        expect(find.byKey(key), findsNothing);
+        expect(find.byKey(const ValueKey('manage_catalog')), findsOneWidget);
+      },
+      variant: const TargetPlatformVariant({
+        TargetPlatform.android,
+        TargetPlatform.iOS,
+      }),
+    );
+
+    testWidgets('is not offered in a view-only browser', (tester) async {
+      ViewOnlyMode.instance.debugActive = true;
+      addTearDown(applyGlobalTestDefaults);
+      await open(tester, pick: () async => 'x');
+      expect(find.byKey(key), findsNothing);
+      expect(find.byKey(const ValueKey('species_map')), findsOneWidget);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
+    testWidgets('demo mode explains itself and opens no dialog', (
+      tester,
+    ) async {
+      DemoModeGate.instance.markActive(true);
+      addTearDown(() => DemoModeGate.instance.markActive(false));
+      var asked = false;
+      await open(
+        tester,
+        pick: () async {
+          asked = true;
+          return 'x';
+        },
+      );
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+      expect(asked, isFalse);
+      expect(find.byType(SnackBar), findsOneWidget);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
   });
 
   testWidgets('the review banner is one slim line', (tester) async {

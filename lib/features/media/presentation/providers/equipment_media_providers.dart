@@ -10,13 +10,3 @@ final mediaForEquipmentProvider =
       ref.invalidateSelfWhen(repository.watchMediaChanges());
       return repository.getMediaForEquipment(equipmentId);
     });
-
-/// Count of equipment attachments (badges/headers).
-final mediaCountForEquipmentProvider = FutureProvider.family<int, String>((
-  ref,
-  equipmentId,
-) async {
-  final repository = ref.watch(mediaRepositoryProvider);
-  ref.invalidateSelfWhen(repository.watchMediaChanges());
-  return repository.getMediaCountForEquipment(equipmentId);
-});

@@ -4,6 +4,7 @@ import 'package:submersion/features/divers/presentation/providers/diver_provider
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/database/database.dart' as db;
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
@@ -19,6 +20,7 @@ import 'package:submersion/features/planner/presentation/widgets/saved_plans_lis
 import 'package:submersion/features/planner/presentation/widgets/saved_plans_sheet.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
+import '../../../../helpers/global_test_defaults.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
 import '../../../../helpers/test_database.dart';
@@ -343,5 +345,16 @@ void main() {
       find.descendant(of: line('a'), matching: find.text('Dived as #12')),
       findsOneWidget,
     );
+  });
+
+  testWidgets('a view-only browser offers no import and no link menu on a '
+      'series dive (issue #4165)', (tester) async {
+    ViewOnlyMode.instance.debugActive = true;
+    addTearDown(applyGlobalTestDefaults);
+    await pumpSheet(tester, series);
+    expect(find.text('Wreck'), findsOneWidget);
+    expect(find.byIcon(Icons.file_open), findsNothing);
+    // The series' own row keeps its menu, for Share.
+    expect(find.byType(PopupMenuButton<String>), findsOneWidget);
   });
 }

@@ -1,5 +1,9 @@
 import 'dart:typed_data';
 
+/// The OPFS directory that holds media being downloaded (issue #4169), apart
+/// from [OpfsFiles.directory], which every launch sweeps.
+const String kStagedDownloadDirectory = 'submersion-download-tmp';
+
 /// Temporary sync files as the compute worker sees them: written once in
 /// appends, read back in chunks, then deleted.
 ///

@@ -9,6 +9,7 @@ import 'package:submersion/features/equipment/presentation/pages/equipment_locat
 import 'package:submersion/features/equipment/presentation/providers/equipment_location_providers.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_location_display.dart';
+import 'package:submersion/features/equipment/presentation/utils/equipment_row_labels_of.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_location_edit_dialog.dart';
 import 'package:submersion/features/equipment/presentation/widgets/location_confirm_dialogs.dart';
 import 'package:submersion/features/equipment/presentation/widgets/move_equipment_sheet.dart';
@@ -119,6 +120,7 @@ class EquipmentLocationDetailPage extends ConsumerWidget {
       for (final item in itemsAtPlaces(ref))
         if (current[item.id]?.id == locationId) item,
     ];
+    final labels = equipmentRowLabelsOf(context, ref, items);
     // Unknown until the check lands: offer Delete only once it is known safe.
     final inUse =
         ref.watch(equipmentLocationInUseProvider(place.id)).value ?? true;
@@ -192,7 +194,12 @@ class EquipmentLocationDetailPage extends ConsumerWidget {
             ListTile(
               key: ValueKey('equipment_location_item_${item.id}'),
               title: Text(item.name),
-              subtitle: Text(item.type.localizedName(l10n)),
+              subtitle: Text(
+                [
+                  ?labels[item.id]?.subtitle,
+                  item.type.localizedName(l10n),
+                ].join(' · '),
+              ),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push('/equipment/${item.id}'),
             ),

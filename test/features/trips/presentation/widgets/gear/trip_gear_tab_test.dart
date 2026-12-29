@@ -52,6 +52,63 @@ void main() {
     expect(find.text('Truck 2'), findsOneWidget);
   });
 
+  testWidgets('same-named packed gear shows its different sizes', (
+    tester,
+  ) async {
+    const boots7 = EquipmentItem(
+      id: 'boots-7',
+      name: 'Boots',
+      type: EquipmentType.other,
+      attributes: [
+        EquipmentAttribute(
+          id: 'size-7',
+          equipmentId: 'boots-7',
+          key: EquipmentAttrKeys.size,
+          valueText: '7',
+        ),
+      ],
+    );
+    final boots9 = boots7.copyWith(
+      id: 'boots-9',
+      attributes: [
+        const EquipmentAttribute(
+          id: 'size-9',
+          equipmentId: 'boots-9',
+          key: EquipmentAttrKeys.size,
+          valueText: '9',
+        ),
+      ],
+    );
+
+    await pumpTab(tester, gear: [boots7, boots9]);
+
+    expect(find.text('7'), findsOneWidget);
+    expect(find.text('9'), findsOneWidget);
+  });
+
+  testWidgets('a packed item shows its size when its namesake stays home', (
+    tester,
+  ) async {
+    EquipmentItem boots(String size) => EquipmentItem(
+      id: 'boots-$size',
+      name: 'Boots',
+      type: EquipmentType.other,
+      attributes: [
+        EquipmentAttribute(
+          id: 'size-$size',
+          equipmentId: 'boots-$size',
+          key: EquipmentAttrKeys.size,
+          valueText: size,
+        ),
+      ],
+    );
+
+    await pumpTab(tester, gear: [boots('9')], active: [boots('7'), boots('9')]);
+
+    expect(find.text('9'), findsOneWidget);
+    expect(find.text('7'), findsNothing);
+  });
+
   testWidgets('an owned cylinder is listed once', (tester) async {
     await pumpTab(
       tester,
@@ -393,6 +450,26 @@ void main() {
           .alerts,
       hasLength(2),
     );
+    expect(h.pushed, isEmpty);
+  });
+
+  testWidgets('a service line opens its clocks across the whole line', (
+    tester,
+  ) async {
+    final h = await pumpTab(
+      tester,
+      gear: const [reg],
+      alerts: [dueClock('reg')],
+    );
+    final line = find.byKey(const Key('trip-gear-alert-reg'));
+    final text = find.descendant(of: line, matching: find.byType(Text));
+    final tile = find.ancestor(of: line, matching: find.byType(ListTile));
+    // Past the end of the words, still on the line.
+    await tester.tapAt(
+      Offset(tester.getRect(tile).right - 40, tester.getCenter(text).dy),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(TripServiceAlertList), findsOneWidget);
     expect(h.pushed, isEmpty);
   });
 

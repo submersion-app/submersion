@@ -350,10 +350,8 @@ class _PhotoItemState extends ConsumerState<_PhotoItem> {
     return Stack(
       fit: StackFit.expand,
       children: [
-        MediaItemView(
+        MediaViewerPhoto(
           item: drawn,
-          fit: BoxFit.contain,
-          showAccessActions: true,
           onImageSize: (size) => people.onImageSize(item.id, size),
         ),
         // An Immich photo sharpens to its original as the diver zooms in.
@@ -376,6 +374,25 @@ class _PhotoItemState extends ConsumerState<_PhotoItem> {
             mediaId: item.id,
             imageSize: imageSize,
             visible: widget.showBoxes,
+            // A tag naming a diver the app found is drawn as that diver's
+            // name pill instead (issue #5887).
+            hiddenTagIds:
+                diverNamesDrawn(
+                  ref,
+                  layerBuilt:
+                      widget.isCurrent &&
+                      !widget.hideIdentifications &&
+                      imageSize != null,
+                )
+                ? {
+                    for (final n in namedDiverMarksShown(
+                      ref,
+                      item.id,
+                      people.sitting,
+                    ))
+                      n.chip.tag.id,
+                  }
+                : const {},
           ),
         // Name pills and dots on the animals (issue #4825). Out of tag mode
         // and white-point picking, which take the taps.
@@ -409,6 +426,7 @@ class _PhotoItemState extends ConsumerState<_PhotoItem> {
                 width: mark.box.width,
                 height: mark.box.height,
               ),
+              null,
             ),
           ),
       ],

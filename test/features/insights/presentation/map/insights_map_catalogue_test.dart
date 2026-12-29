@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_catalogue.dart';
+import 'package:submersion/features/insights/presentation/map/insights_map_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/journey_layer.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -16,11 +17,69 @@ void main() {
       }
     });
 
-    test('lists Sites, Dive density and Journey lines in panel order', () {
+    test('lists the layers in panel order, section by section', () {
+      List<String> titles(InsightsMapLayerGroup group) => [
+        for (final l in kInsightsMapLayers)
+          if (l.group == group) l.title(l10n),
+      ];
+      expect(titles(InsightsMapLayerGroup.yourDives), [
+        'Sites',
+        'Dive density',
+        'Journey lines',
+        'Entry and exit points',
+        'Records and extremes',
+        'Planned dives',
+      ]);
+      expect(titles(InsightsMapLayerGroup.routesAndTrips), [
+        'GPS tracks',
+        'Underwater tracks',
+        'Underwater coverage',
+        'Trips',
+      ]);
+      expect(titles(InsightsMapLayerGroup.lifeAndPhotos), [
+        'Species sightings',
+        'Photos',
+        'Photo density',
+      ]);
+      // The catalogue lists each section's layers together, in group order.
       expect(
-        [for (final l in kInsightsMapLayers) l.title(l10n)],
-        ['Sites', 'Dive density', 'Journey lines'],
+        [for (final l in kInsightsMapLayers) l.group.index],
+        [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2],
       );
+    });
+
+    test('draws areas under lines, lines under points, the fewest points '
+        'on top', () {
+      expect(
+        [
+          for (final l in enabledLayersInDrawOrder({
+            for (final l in kInsightsMapLayers) l.id,
+          }))
+            l.id,
+        ],
+        [
+          'density',
+          'photoDensity',
+          'coverage',
+          'journey',
+          'trips',
+          'gpsTracks',
+          'sites',
+          // Above the site bubbles: a track anchored at its site has its
+          // glyph beside the site, where a large bubble would hide it.
+          'routes',
+          'planned',
+          'sightings',
+          'photos',
+          'entryExit',
+          'records',
+        ],
+      );
+    });
+
+    test('every layer has its own draw order', () {
+      final orders = [for (final l in kInsightsMapLayers) l.drawOrder];
+      expect(orders.toSet(), hasLength(orders.length));
     });
 
     test('only Sites is on at first', () {

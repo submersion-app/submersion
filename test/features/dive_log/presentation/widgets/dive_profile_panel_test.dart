@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/deco/ascent_rate_calculator.dart';
 import 'package:submersion/core/deco/entities/o2_exposure.dart';
+import 'package:submersion/core/theme/chart_tooltip_colors.dart';
 import 'package:submersion/features/dive_log/data/services/profile_analysis_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_data_source.dart';
@@ -407,6 +408,42 @@ void main() {
 
       // Shows duration (50 min from runtime)
       expect(find.text('50 min'), findsOneWidget);
+    });
+
+    testWidgets('the readout under the chart is the fixed dark tooltip '
+        'colour, not the theme inverseSurface (#6068)', (tester) async {
+      final dive = _makeDiveWithProfile(id: 'tooltip-colour');
+      await tester.pumpWidget(
+        _buildPanel(highlightedDiveId: 'tooltip-colour', diveToReturn: dive),
+      );
+      await _pumpUntilChartProfile(tester, dive.profile);
+
+      tester
+          .widget<DiveProfileChart>(find.byType(DiveProfileChart))
+          .onTooltipData!(const [
+        TooltipRow(label: 'Depth', value: '12.0 m', bulletColor: Colors.blue),
+      ]);
+      // The overlay goes in from a post-frame callback and builds on the
+      // frame after.
+      await tester.pump();
+      await tester.pump();
+
+      final value = find.text('12.0 m');
+      expect(value, findsOneWidget);
+      expect(tester.widget<Text>(value).style?.color, ChartTooltipColors.text);
+      final bubble = tester.widget<Material>(
+        find.ancestor(of: value, matching: find.byType(Material)).first,
+      );
+      expect(bubble.color, ChartTooltipColors.background);
+      expect(
+        (bubble.shape! as RoundedRectangleBorder).side.color,
+        ChartTooltipColors.outline,
+      );
+
+      tester
+          .widget<DiveProfileChart>(find.byType(DiveProfileChart))
+          .onTooltipData!(null);
+      await tester.pump();
     });
 
     testWidgets('header shows Unknown Site when site is null', (tester) async {

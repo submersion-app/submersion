@@ -36,6 +36,64 @@ void main() {
     await tearDownTestDatabase();
   });
 
+  test('combining keeps a fill of a card no longer shared (#6093)', () async {
+    // Bob's card, which Ann filled from while he shared it.
+    await db
+        .into(db.equipment)
+        .insert(
+          EquipmentCompanion.insert(
+            id: 'card',
+            diverId: const Value('bob'),
+            name: 'card',
+            type: 'fillCard',
+            createdAt: 0,
+            updatedAt: 0,
+          ),
+        );
+    for (final (id, hour) in [('a', 9), ('b', 11)]) {
+      await diveRepo.createDive(
+        domain.Dive(
+          id: id,
+          diverId: 'diver1',
+          dateTime: DateTime.utc(2026, 7, 1, hour),
+          entryTime: DateTime.utc(2026, 7, 1, hour),
+          runtime: const Duration(minutes: 30),
+          maxDepth: 10,
+          tanks: [
+            domain.DiveTank(
+              id: 'tank-$id',
+              startPressure: 200,
+              endPressure: 60,
+            ),
+          ],
+          profile: const [
+            domain.DiveProfilePoint(timestamp: 0, depth: 0),
+            domain.DiveProfilePoint(timestamp: 900, depth: 10),
+            domain.DiveProfilePoint(timestamp: 1800, depth: 0),
+          ],
+        ),
+      );
+    }
+    await db
+        .update(db.diveTanks)
+        .write(
+          const DiveTanksCompanion(
+            fillCardId: Value('card'),
+            fillCardFills: Value(1),
+          ),
+        );
+
+    final merged = (await service.apply(['a', 'b'])).mergedDive;
+
+    final tanks = await (db.select(
+      db.diveTanks,
+    )..where((t) => t.diveId.equals(merged.id))).get();
+    expect(
+      [for (final t in tanks) (t.fillCardId, t.fillCardFills)],
+      [('card', 1), ('card', 1)],
+    );
+  });
+
   /// Seeds a dive with one tank, a 3-sample profile series, and link rows in
   /// the tables createDive does not cover (buddy, sighting, event, gas
   /// switch, tank pressure series, data source, media).

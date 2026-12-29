@@ -8,6 +8,7 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_button.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_units.dart';
+import 'package:submersion/shared/widgets/view_only_lock.dart';
 
 /// The decompression settings' "Ascent rate" section: header, explanation
 /// and [AscentRateThresholdsTile].
@@ -47,7 +48,7 @@ class AscentRateSection extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        const Card(child: AscentRateThresholdsTile()),
+        const ViewOnlyLock(child: Card(child: AscentRateThresholdsTile())),
       ],
     );
   }

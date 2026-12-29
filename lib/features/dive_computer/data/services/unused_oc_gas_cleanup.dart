@@ -94,6 +94,7 @@ bool unusedOcGasEditedByDiver(
           extraRegulators.isNotEmpty &&
           extraRegulators != '[]') ||
       row.tripCylinderId != null ||
+      row.fillCardId != null ||
       row.passportId != null ||
       roleSetByHand(row);
   if (carriesDiverData) return true;

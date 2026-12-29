@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:submersion/core/icons/mdi_icons.dart';
 import 'package:submersion/core/constants/card_color.dart';
 import 'package:submersion/core/constants/list_view_mode.dart';
-import 'package:submersion/core/constants/profile_metrics.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/settings/presentation/widgets/auto_trip_cover_tile.dart';
 import 'package:submersion/features/settings/presentation/widgets/card_photo_overlay_slider.dart';
 import 'package:submersion/features/settings/presentation/widgets/dive_details_appearance_tiles.dart';
 import 'package:submersion/features/settings/presentation/widgets/gradient_preset_picker.dart';
@@ -16,6 +16,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/profile_zoom_m
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/providers/table_details_pane_provider.dart';
 import 'package:submersion/shared/widgets/label_with_control.dart';
+import 'package:submersion/shared/widgets/view_only_lock.dart';
 
 /// Per-section metadata used to drive the appearance page layout.
 class _SectionConfig {
@@ -28,6 +29,7 @@ class _SectionConfig {
   final bool hasDiveDetails;
   final bool hasSiteDetails;
   final bool hasEquipmentDetails;
+  final bool hasTripDetails;
   final bool hasDiveTableExtras;
 
   const _SectionConfig({
@@ -40,6 +42,7 @@ class _SectionConfig {
     this.hasDiveDetails = false,
     this.hasSiteDetails = false,
     this.hasEquipmentDetails = false,
+    this.hasTripDetails = false,
     this.hasDiveTableExtras = false,
   });
 }
@@ -84,6 +87,7 @@ const _sectionConfigs = <String, _SectionConfig>{
       ListViewMode.compact,
       ListViewMode.table,
     ],
+    hasTripDetails: true,
   ),
   'equipment': _SectionConfig(
     key: 'equipment',
@@ -211,16 +215,17 @@ class SectionAppearancePage extends ConsumerWidget {
 
     final body = ListView(
       children: [
+        const ViewOnlySettingsNote(),
         // -- List View section --
         _buildSectionHeader(
           context,
           context.l10n.settings_appearance_header_listView,
         ),
-        _buildViewModeDropdown(context, ref, config),
+        ViewOnlyLock(child: _buildViewModeDropdown(context, ref, config)),
         _buildListFieldsTile(context, config),
         // Each of these sections has its own flags switch (issue #5001).
         if (flagSectionFor(config.key) case final section?)
-          SectionCountryFlagsTile(section: section),
+          ViewOnlyLock(child: SectionCountryFlagsTile(section: section)),
 
         // -- Cards section (dives / sites only) --
         if (config.hasCardsSection) ...[
@@ -239,7 +244,7 @@ class SectionAppearancePage extends ConsumerWidget {
           context,
           context.l10n.settings_appearance_header_tableMode,
         ),
-        _buildDetailsPaneToggle(context, ref, config),
+        ViewOnlyLock(child: _buildDetailsPaneToggle(context, ref, config)),
         if (config.hasDiveTableExtras) ..._buildDiveTableExtras(context, ref),
 
         // -- Dive Profile section (dives only) --
@@ -283,6 +288,16 @@ class SectionAppearancePage extends ConsumerWidget {
             context,
             '/settings/equipment-detail-sections',
           ),
+        ],
+
+        // -- Trip Details section (trips only, issue #6062) --
+        if (config.hasTripDetails) ...[
+          const Divider(),
+          _buildSectionHeader(
+            context,
+            context.l10n.settings_appearance_header_tripDetails,
+          ),
+          const ViewOnlyLock(child: AutoTripCoverTile()),
         ],
 
         const SizedBox(height: 32),
@@ -390,98 +405,112 @@ class SectionAppearancePage extends ConsumerWidget {
     );
 
     return [
-      ListTile(
-        leading: const Icon(Icons.palette),
-        title: LabelWithControl(
-          label: Text(context.l10n.settings_appearance_cardColorAttribute),
-          control: DropdownButton<CardColorAttribute>(
-            value: settings.cardColorAttribute,
-            underline: const SizedBox(),
-            onChanged: (value) {
-              if (value != null) {
-                ref
-                    .read(settingsProvider.notifier)
-                    .setCardColorAttribute(value);
-              }
-            },
-            items: CardColorAttribute.values.map((attr) {
-              return DropdownMenuItem(
-                value: attr,
-                child: Text(_getAttributeDisplayName(context, attr)),
-              );
-            }).toList(),
+      ViewOnlyLock(
+        child: ListTile(
+          leading: const Icon(Icons.palette),
+          title: LabelWithControl(
+            label: Text(context.l10n.settings_appearance_cardColorAttribute),
+            control: DropdownButton<CardColorAttribute>(
+              value: settings.cardColorAttribute,
+              underline: const SizedBox(),
+              onChanged: (value) {
+                if (value != null) {
+                  ref
+                      .read(settingsProvider.notifier)
+                      .setCardColorAttribute(value);
+                }
+              },
+              items: CardColorAttribute.values.map((attr) {
+                return DropdownMenuItem(
+                  value: attr,
+                  child: Text(_getAttributeDisplayName(context, attr)),
+                );
+              }).toList(),
+            ),
           ),
-        ),
-        subtitle: Text(
-          context.l10n.settings_appearance_cardColorAttribute_subtitle,
+          subtitle: Text(
+            context.l10n.settings_appearance_cardColorAttribute_subtitle,
+          ),
         ),
       ),
       if (settings.cardColorAttribute != CardColorAttribute.none)
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: GradientPresetPicker(
-            selectedPreset: settings.cardColorGradientPreset,
-            customStart: settings.cardColorGradientStart,
-            customEnd: settings.cardColorGradientEnd,
-            onPresetSelected: (preset) {
-              ref
-                  .read(settingsProvider.notifier)
-                  .setCardColorGradientPreset(preset);
-            },
-            onCustomSelected: (start, end) {
-              ref
-                  .read(settingsProvider.notifier)
-                  .setCardColorGradientCustom(start, end);
-            },
+          child: ViewOnlyLock(
+            child: GradientPresetPicker(
+              selectedPreset: settings.cardColorGradientPreset,
+              customStart: settings.cardColorGradientStart,
+              customEnd: settings.cardColorGradientEnd,
+              onPresetSelected: (preset) {
+                ref
+                    .read(settingsProvider.notifier)
+                    .setCardColorGradientPreset(preset);
+              },
+              onCustomSelected: (start, end) {
+                ref
+                    .read(settingsProvider.notifier)
+                    .setCardColorGradientCustom(start, end);
+              },
+            ),
           ),
         ),
-      SwitchListTile(
-        title: Text(context.l10n.settings_appearance_mapBackgroundDiveCards),
-        subtitle: Text(
-          context
-              .l10n
-              .settings_appearance_mapBackgroundDiveCards_subtitleWithNote,
+      ViewOnlyLock(
+        child: SwitchListTile(
+          title: Text(context.l10n.settings_appearance_mapBackgroundDiveCards),
+          subtitle: Text(
+            context
+                .l10n
+                .settings_appearance_mapBackgroundDiveCards_subtitleWithNote,
+          ),
+          secondary: const Icon(Icons.map),
+          value: settings.showMapBackgroundOnDiveCards,
+          onChanged: (value) {
+            ref
+                .read(settingsProvider.notifier)
+                .setShowMapBackgroundOnDiveCards(value);
+          },
         ),
-        secondary: const Icon(Icons.map),
-        value: settings.showMapBackgroundOnDiveCards,
-        onChanged: (value) {
-          ref
-              .read(settingsProvider.notifier)
-              .setShowMapBackgroundOnDiveCards(value);
-        },
       ),
-      SwitchListTile(
-        title: Text(context.l10n.settings_appearance_photoBackgroundDiveCards),
-        subtitle: Text(
-          context.l10n.settings_appearance_photoBackgroundDiveCards_subtitle,
+      ViewOnlyLock(
+        child: SwitchListTile(
+          title: Text(
+            context.l10n.settings_appearance_photoBackgroundDiveCards,
+          ),
+          subtitle: Text(
+            context.l10n.settings_appearance_photoBackgroundDiveCards_subtitle,
+          ),
+          secondary: const Icon(Icons.photo),
+          value: settings.showPhotoBackgroundOnDiveCards,
+          onChanged: (value) {
+            ref
+                .read(settingsProvider.notifier)
+                .setShowPhotoBackgroundOnDiveCards(value);
+          },
         ),
-        secondary: const Icon(Icons.photo),
-        value: settings.showPhotoBackgroundOnDiveCards,
-        onChanged: (value) {
-          ref
-              .read(settingsProvider.notifier)
-              .setShowPhotoBackgroundOnDiveCards(value);
-        },
       ),
       if (settings.showPhotoBackgroundOnDiveCards) ...[
-        CardPhotoOverlaySlider(
-          key: const ValueKey('card_photo_overlay_dark'),
-          icon: Icons.dark_mode_outlined,
-          label: context.l10n.settings_appearance_photoOverlayDark,
-          value: settings.cardPhotoOverlayDark,
-          onChanged: (value) => ref
-              .read(settingsProvider.notifier)
-              .setCardPhotoOverlayDark(value),
+        ViewOnlyLock(
+          child: CardPhotoOverlaySlider(
+            key: const ValueKey('card_photo_overlay_dark'),
+            icon: Icons.dark_mode_outlined,
+            label: context.l10n.settings_appearance_photoOverlayDark,
+            value: settings.cardPhotoOverlayDark,
+            onChanged: (value) => ref
+                .read(settingsProvider.notifier)
+                .setCardPhotoOverlayDark(value),
+          ),
         ),
-        CardPhotoOverlaySlider(
-          key: const ValueKey('card_photo_overlay_light'),
-          icon: Icons.light_mode_outlined,
-          label: context.l10n.settings_appearance_photoOverlayLight,
-          value: settings.cardPhotoOverlayLight,
-          onChanged: (value) => ref
-              .read(settingsProvider.notifier)
-              .setCardPhotoOverlayLight(value),
-          hint: context.l10n.settings_appearance_photoOverlay_subtitle,
+        ViewOnlyLock(
+          child: CardPhotoOverlaySlider(
+            key: const ValueKey('card_photo_overlay_light'),
+            icon: Icons.light_mode_outlined,
+            label: context.l10n.settings_appearance_photoOverlayLight,
+            value: settings.cardPhotoOverlayLight,
+            onChanged: (value) => ref
+                .read(settingsProvider.notifier)
+                .setCardPhotoOverlayLight(value),
+            hint: context.l10n.settings_appearance_photoOverlay_subtitle,
+          ),
         ),
       ],
     ];
@@ -493,20 +522,22 @@ class SectionAppearancePage extends ConsumerWidget {
     );
 
     return [
-      SwitchListTile(
-        title: Text(context.l10n.settings_appearance_mapBackgroundSiteCards),
-        subtitle: Text(
-          context
-              .l10n
-              .settings_appearance_mapBackgroundSiteCards_subtitleWithNote,
+      ViewOnlyLock(
+        child: SwitchListTile(
+          title: Text(context.l10n.settings_appearance_mapBackgroundSiteCards),
+          subtitle: Text(
+            context
+                .l10n
+                .settings_appearance_mapBackgroundSiteCards_subtitleWithNote,
+          ),
+          secondary: const Icon(Icons.map),
+          value: showMapBackgroundOnSiteCards,
+          onChanged: (value) {
+            ref
+                .read(settingsProvider.notifier)
+                .setShowMapBackgroundOnSiteCards(value);
+          },
         ),
-        secondary: const Icon(Icons.map),
-        value: showMapBackgroundOnSiteCards,
-        onChanged: (value) {
-          ref
-              .read(settingsProvider.notifier)
-              .setShowMapBackgroundOnSiteCards(value);
-        },
       ),
     ];
   }
@@ -547,29 +578,33 @@ class SectionAppearancePage extends ConsumerWidget {
     );
 
     return [
-      SwitchListTile(
-        title: Text(context.l10n.settings_appearance_showProfilePanel),
-        subtitle: Text(
-          context.l10n.settings_appearance_showProfilePanel_subtitle,
+      ViewOnlyLock(
+        child: SwitchListTile(
+          title: Text(context.l10n.settings_appearance_showProfilePanel),
+          subtitle: Text(
+            context.l10n.settings_appearance_showProfilePanel_subtitle,
+          ),
+          secondary: const Icon(Icons.area_chart),
+          value: settings.showProfilePanelInTableView,
+          onChanged: (value) {
+            ref
+                .read(settingsProvider.notifier)
+                .setShowProfilePanelInTableView(value);
+          },
         ),
-        secondary: const Icon(Icons.area_chart),
-        value: settings.showProfilePanelInTableView,
-        onChanged: (value) {
-          ref
-              .read(settingsProvider.notifier)
-              .setShowProfilePanelInTableView(value);
-        },
       ),
-      SwitchListTile(
-        title: Text(context.l10n.settings_appearance_showDataSourceBadges),
-        subtitle: Text(
-          context.l10n.settings_appearance_showDataSourceBadges_subtitle,
+      ViewOnlyLock(
+        child: SwitchListTile(
+          title: Text(context.l10n.settings_appearance_showDataSourceBadges),
+          subtitle: Text(
+            context.l10n.settings_appearance_showDataSourceBadges_subtitle,
+          ),
+          secondary: const Icon(Icons.label_outline),
+          value: settings.showDataSourceBadges,
+          onChanged: (value) {
+            ref.read(settingsProvider.notifier).setShowDataSourceBadges(value);
+          },
         ),
-        secondary: const Icon(Icons.label_outline),
-        value: settings.showDataSourceBadges,
-        onChanged: (value) {
-          ref.read(settingsProvider.notifier).setShowDataSourceBadges(value);
-        },
       ),
     ];
   }
@@ -580,145 +615,68 @@ class SectionAppearancePage extends ConsumerWidget {
 
   List<Widget> _buildDiveProfileSettings(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
+    final namedPresetCount = ref.watch(
+      chartPresetsProvider.select((presets) => presets.value?.length ?? 0),
+    );
 
     return [
-      ListTile(
-        leading: const Icon(Icons.show_chart),
-        title: LabelWithControl(
-          label: Text(context.l10n.settings_appearance_rightYAxisMetric),
-          control: DropdownButton<ProfileRightAxisMetric>(
-            value: settings.defaultRightAxisMetric,
-            underline: const SizedBox(),
-            onChanged: (value) {
-              if (value != null) {
-                ref
-                    .read(settingsProvider.notifier)
-                    .setDefaultRightAxisMetric(value);
-              }
-            },
-            items: ProfileRightAxisMetric.values.map((metric) {
-              return DropdownMenuItem(
-                value: metric,
-                child: Text(_getMetricDisplayName(context, metric)),
-              );
-            }).toList(),
-          ),
-        ),
-        subtitle: Text(
-          context.l10n.settings_appearance_rightYAxisMetric_subtitle,
-        ),
-      ),
       // The Zoom choice (issue #5069): what zooming the profile scales,
       // stored as the viewport flag and the Time only flag together. The
       // value is the subtitle, not a dropdown, so a long choice wraps at
       // phone width instead of overflowing.
-      Builder(
-        builder: (rowContext) => ListTile(
-          key: const ValueKey('settings-profile-zoom'),
-          leading: const Icon(Icons.height),
-          title: Text(context.l10n.settings_appearance_profileZoom),
-          subtitle: Text(
-            profileZoomModeLabel(context.l10n, settings.profileZoomMode),
+      ViewOnlyLock(
+        child: Builder(
+          builder: (rowContext) => ListTile(
+            key: const ValueKey('settings-profile-zoom'),
+            leading: const Icon(Icons.height),
+            title: Text(context.l10n.settings_appearance_profileZoom),
+            subtitle: Text(
+              profileZoomModeLabel(context.l10n, settings.profileZoomMode),
+            ),
+            trailing: const Icon(Icons.arrow_drop_down),
+            onTap: () async {
+              final picked = await showProfileZoomModeMenu(
+                rowContext,
+                current: settings.profileZoomMode,
+              );
+              if (picked != null) {
+                await ref
+                    .read(settingsProvider.notifier)
+                    .setProfileZoomMode(picked);
+              }
+            },
           ),
-          trailing: const Icon(Icons.arrow_drop_down),
-          onTap: () async {
-            final picked = await showProfileZoomModeMenu(
-              rowContext,
-              current: settings.profileZoomMode,
-            );
-            if (picked != null) {
-              await ref
-                  .read(settingsProvider.notifier)
-                  .setProfileZoomMode(picked);
-            }
+        ),
+      ),
+      ViewOnlyLock(
+        child: SwitchListTile(
+          title: Text(context.l10n.settings_appearance_pinProfileOnScroll),
+          subtitle: Text(
+            context.l10n.settings_appearance_pinProfileOnScroll_subtitle,
+          ),
+          secondary: const Icon(Icons.vertical_align_top),
+          value: settings.pinProfileOnScroll,
+          onChanged: (value) {
+            ref.read(settingsProvider.notifier).setPinProfileOnScroll(value);
           },
         ),
       ),
-      SwitchListTile(
-        title: Text(context.l10n.settings_appearance_maxDepthMarker),
-        subtitle: Text(
-          context.l10n.settings_appearance_maxDepthMarker_subtitleFull,
-        ),
-        secondary: const Icon(Icons.vertical_align_bottom),
-        value: settings.showMaxDepthMarker,
-        onChanged: (value) {
-          ref.read(settingsProvider.notifier).setShowMaxDepthMarker(value);
-        },
-      ),
-      SwitchListTile(
-        title: Text(context.l10n.settings_appearance_pinProfileOnScroll),
-        subtitle: Text(
-          context.l10n.settings_appearance_pinProfileOnScroll_subtitle,
-        ),
-        secondary: const Icon(Icons.vertical_align_top),
-        value: settings.pinProfileOnScroll,
-        onChanged: (value) {
-          ref.read(settingsProvider.notifier).setPinProfileOnScroll(value);
-        },
-      ),
-      SwitchListTile(
-        title: Text(context.l10n.settings_appearance_pressureThresholdMarkers),
-        subtitle: Text(
-          context
-              .l10n
-              .settings_appearance_pressureThresholdMarkers_subtitleFull,
-        ),
-        secondary: const Icon(MdiIcons.divingScubaTank),
-        value: settings.showPressureThresholdMarkers,
-        onChanged: (value) {
-          ref
-              .read(settingsProvider.notifier)
-              .setShowPressureThresholdMarkers(value);
-        },
-      ),
-      SwitchListTile(
-        title: Text(context.l10n.settings_appearance_gasSwitchMarkers),
-        subtitle: Text(
-          context.l10n.settings_appearance_gasSwitchMarkers_subtitle,
-        ),
-        secondary: const Icon(Icons.swap_horiz),
-        value: settings.defaultShowGasSwitchMarkers,
-        onChanged: (value) {
-          ref
-              .read(settingsProvider.notifier)
-              .setDefaultShowGasSwitchMarkers(value);
-        },
-      ),
-      SwitchListTile(
-        title: Text(context.l10n.settings_appearance_lateGasSwitches),
-        subtitle: Text(
-          context.l10n.settings_appearance_lateGasSwitches_subtitle,
-        ),
-        secondary: const Icon(Icons.timer_off_outlined),
-        value: settings.defaultShowLateGasSwitches,
-        onChanged: (value) {
-          ref
-              .read(settingsProvider.notifier)
-              .setDefaultShowLateGasSwitches(value);
-        },
-      ),
-      SwitchListTile(
-        title: Text(context.l10n.settings_appearance_gasTimeline),
-        subtitle: Text(context.l10n.settings_appearance_gasTimeline_subtitle),
-        secondary: const Icon(Icons.timeline),
-        value: settings.defaultShowGasTimeline,
-        onChanged: (value) {
-          ref.read(settingsProvider.notifier).setDefaultShowGasTimeline(value);
-        },
-      ),
+      // Chart presets (issue #5504): the default switches, the right axis
+      // metric and the marker switches that used to be rows here are the
+      // Default preset now, edited with the diver's named presets. The row
+      // only opens them, so a view-only browser keeps it.
       ListTile(
+        key: const ValueKey('settings-chart-presets'),
         leading: const Icon(Icons.visibility),
-        title: Text(
-          context.l10n.settings_appearance_subsection_defaultVisibleMetrics,
-        ),
-        subtitle: Text(
-          context.l10n.settings_appearance_metricsEnabledCount(
-            _countEnabledMetrics(settings),
-            _visibleMetricToggles(settings).length,
+        title: Text(context.l10n.settings_chartPresets_title),
+        subtitle: Text(switch (namedPresetCount) {
+          0 => context.l10n.settings_chartPresets_countNone,
+          final count => context.l10n.settings_chartPresets_countSubtitle(
+            count,
           ),
-        ),
+        }),
         trailing: const Icon(Icons.chevron_right),
-        onTap: () => context.push('/settings/default-metrics'),
+        onTap: () => context.push('/settings/chart-presets'),
       ),
       ListTile(
         leading: const Icon(Icons.palette_outlined),
@@ -735,7 +693,7 @@ class SectionAppearancePage extends ConsumerWidget {
         onTap: () => context.push('/settings/metric-colors'),
       ),
       if (ViewerFullscreenModeTile.isSupported)
-        const ViewerFullscreenModeTile(),
+        const ViewOnlyLock(child: ViewerFullscreenModeTile()),
     ];
   }
 
@@ -829,40 +787,6 @@ class SectionAppearancePage extends ConsumerWidget {
     };
   }
 
-  String _getMetricDisplayName(
-    BuildContext context,
-    ProfileRightAxisMetric metric,
-  ) {
-    final l10n = context.l10n;
-    return switch (metric) {
-      ProfileRightAxisMetric.temperature => l10n.enum_profileMetric_temperature,
-      ProfileRightAxisMetric.pressure => l10n.enum_profileMetric_pressure,
-      ProfileRightAxisMetric.heartRate => l10n.enum_profileMetric_heartRate,
-      ProfileRightAxisMetric.sac => l10n.enum_profileMetric_sacRate,
-      ProfileRightAxisMetric.ascentRate => l10n.enum_profileMetric_ascentRate,
-      ProfileRightAxisMetric.ndl => l10n.enum_profileMetric_ndl,
-      ProfileRightAxisMetric.ppO2 => l10n.enum_profileMetric_ppO2,
-      ProfileRightAxisMetric.ppN2 => l10n.enum_profileMetric_ppN2,
-      ProfileRightAxisMetric.ppHe => l10n.enum_profileMetric_ppHe,
-      ProfileRightAxisMetric.gasDensity => l10n.enum_profileMetric_gasDensity,
-      ProfileRightAxisMetric.gf => l10n.enum_profileMetric_gf,
-      ProfileRightAxisMetric.surfaceGf => l10n.enum_profileMetric_surfaceGf,
-      ProfileRightAxisMetric.meanDepth => l10n.enum_profileMetric_meanDepth,
-      ProfileRightAxisMetric.tts => l10n.enum_profileMetric_tts,
-      ProfileRightAxisMetric.gtr => l10n.enum_profileMetric_gtr,
-      ProfileRightAxisMetric.cns => l10n.enum_profileMetric_cns,
-      ProfileRightAxisMetric.otu => l10n.enum_profileMetric_otu,
-      ProfileRightAxisMetric.o2CellMv => l10n.enum_profileMetric_o2CellMv,
-      ProfileRightAxisMetric.buoyancy => l10n.enum_profileMetric_buoyancy,
-      ProfileRightAxisMetric.aveloBuoyancy =>
-        l10n.enum_profileMetric_aveloBuoyancy,
-      ProfileRightAxisMetric.aveloGasRemaining =>
-        l10n.enum_profileMetric_aveloGasRemaining,
-      ProfileRightAxisMetric.computerRmv => l10n.enum_profileMetric_computerRmv,
-      ProfileRightAxisMetric.trim => l10n.enum_profileMetric_trim,
-    };
-  }
-
   String _getAttributeDisplayName(
     BuildContext context,
     CardColorAttribute attr,
@@ -878,42 +802,4 @@ class SectionAppearancePage extends ConsumerWidget {
         context.l10n.settings_appearance_cardColorAttribute_temperature,
     };
   }
-
-  /// One entry per SwitchListTile on [DefaultVisibleMetricsPage], in the same
-  /// order, so the enabled/total counts shown in the summary subtitle can
-  /// never drift out of sync with what that page actually renders.
-  List<bool> _visibleMetricToggles(AppSettings settings) => [
-    settings.defaultShowTemperature,
-    settings.defaultShowPressure,
-    settings.defaultShowHeartRate,
-    settings.defaultShowSac,
-    settings.defaultShowEvents,
-    settings.defaultShowPhotoMarkers,
-    settings.showCeilingOnProfile,
-    settings.defaultShowDecoZone,
-    settings.showDecoStopsOnProfile,
-    settings.showAscentRateColors,
-    settings.defaultShowAscentRateLine,
-    settings.showNdlOnProfile,
-    settings.defaultShowTts,
-    settings.defaultShowCns,
-    settings.defaultShowOtu,
-    settings.defaultShowPpO2,
-    settings.defaultShowPpN2,
-    settings.defaultShowPpHe,
-    settings.defaultShowGasDensity,
-    settings.defaultShowO2CellMv,
-    settings.defaultShowCounterdiffusion,
-    settings.defaultShowBuoyancy,
-    settings.defaultShowAveloBuoyancy,
-    settings.defaultShowAveloGasRemaining,
-    settings.defaultShowComputerRmv,
-    settings.defaultShowTrim,
-    settings.defaultShowGf,
-    settings.defaultShowSurfaceGf,
-    settings.defaultShowMeanDepth,
-  ];
-
-  int _countEnabledMetrics(AppSettings settings) =>
-      _visibleMetricToggles(settings).where((v) => v).length;
 }

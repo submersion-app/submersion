@@ -9,11 +9,15 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/text/fuzzy_match.dart' show foldForSearch;
 import 'package:submersion/features/courses/data/course_certification_links.dart';
+import 'package:submersion/features/courses/data/course_instructor_store.dart';
 import 'package:submersion/features/courses/data/dive_course_links.dart';
+import 'package:submersion/features/courses/domain/course_instructor_ids.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart'
     as domain;
+import 'package:submersion/features/courses/domain/entities/course_instructor.dart';
 import 'package:submersion/features/documents/data/repositories/document_repository.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
+import 'package:submersion/features/trips/data/repositories/trip_course_repository.dart';
 
 class CourseRepository {
   AppDatabase get _db => DatabaseService.instance.database;
@@ -28,6 +32,32 @@ class CourseRepository {
   CourseCertificationLinks get _certLinks =>
       CourseCertificationLinks(_db, _syncRepository);
 
+  /// A course's instructors (issue #5728).
+  CourseInstructorStore get _instructors =>
+      CourseInstructorStore(_db, _syncRepository);
+
+  /// Not dated yet: neither a start nor a completion. The lists put these
+  /// first, and sort a completed course with no start by its completion, as
+  /// compareCoursesByDate does (issue #5677).
+  static Expression<bool> _undated($CoursesTable t) =>
+      t.startDate.isNull() & t.completionDate.isNull();
+
+  /// [courses] with their instructors, read in one query: the stored
+  /// entries, or a course's single legacy instructor when it has none.
+  Future<List<domain.Course>> _withInstructors(
+    List<domain.Course> courses,
+  ) async {
+    if (courses.isEmpty) return courses;
+    final stored = await _instructors.forCourses(courses.map((c) => c.id));
+    return [
+      for (final c in courses)
+        courseWithInstructors(c, stored[c.id] ?? const []),
+    ];
+  }
+
+  Future<domain.Course?> _oneWithInstructors(domain.Course? course) async =>
+      course == null ? null : (await _withInstructors([course])).single;
+
   /// Get all courses ordered by start date (newest first)
   ///
   /// [ids] narrows the read to those records (Global Search's few rows,
@@ -40,7 +70,8 @@ class CourseRepository {
     try {
       final query = _db.select(_db.courses)
         ..orderBy([
-          (t) => OrderingTerm.desc(t.startDate),
+          (t) => OrderingTerm.desc(_undated(t)),
+          (t) => OrderingTerm.desc(coalesce([t.startDate, t.completionDate])),
           (t) => OrderingTerm.asc(t.name),
         ]);
       if (ids != null) query.where((t) => t.id.isIn(ids));
@@ -50,7 +81,7 @@ class CourseRepository {
       }
 
       final rows = await query.get();
-      return rows.map(_mapRowToCourse).toList();
+      return await _withInstructors(rows.map(_mapRowToCourse).toList());
     } catch (e, stackTrace) {
       _log.error('Failed to get all courses', error: e, stackTrace: stackTrace);
       rethrow;
@@ -59,8 +90,13 @@ class CourseRepository {
 
   /// Emits whenever the `courses` table changes so list providers can
   /// refresh after a sync or any other write.
-  Stream<void> watchCoursesChanges() =>
-      _db.tableUpdates(TableUpdateQuery.onTable(_db.courses));
+  Stream<void> watchCoursesChanges() => _db.tableUpdates(
+    TableUpdateQuery.allOf([
+      TableUpdateQuery.onTable(_db.courses),
+      // A sync can change only a course's instructors (issue #5728).
+      TableUpdateQuery.onTable(_db.courseInstructors),
+    ]),
+  );
 
   /// Emits whenever a dive-to-course or course-to-certification link may have
   /// changed (issue #2515), including through a sync apply.
@@ -78,7 +114,9 @@ class CourseRepository {
       final query = _db.select(_db.courses)..where((t) => t.id.equals(id));
 
       final row = await query.getSingleOrNull();
-      return row != null ? _mapRowToCourse(row) : null;
+      return await _oneWithInstructors(
+        row == null ? null : _mapRowToCourse(row),
+      );
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get course by id: $id',
@@ -89,24 +127,22 @@ class CourseRepository {
     }
   }
 
-  /// Get courses for a specific diver
-  Future<List<domain.Course>> getCoursesForDiver(String diverId) async {
-    return getAllCourses(diverId: diverId);
-  }
-
   /// Get in-progress courses (completionDate is null)
   Future<List<domain.Course>> getInProgressCourses({String? diverId}) async {
     try {
       final query = _db.select(_db.courses)
         ..where((t) => t.completionDate.isNull())
-        ..orderBy([(t) => OrderingTerm.desc(t.startDate)]);
+        ..orderBy([
+          (t) => OrderingTerm.desc(_undated(t)),
+          (t) => OrderingTerm.desc(coalesce([t.startDate, t.completionDate])),
+        ]);
 
       if (diverId != null) {
         query.where((t) => t.diverId.equals(diverId));
       }
 
       final rows = await query.get();
-      return rows.map(_mapRowToCourse).toList();
+      return await _withInstructors(rows.map(_mapRowToCourse).toList());
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get in-progress courses',
@@ -129,7 +165,7 @@ class CourseRepository {
       }
 
       final rows = await query.get();
-      return rows.map(_mapRowToCourse).toList();
+      return await _withInstructors(rows.map(_mapRowToCourse).toList());
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get completed courses',
@@ -148,14 +184,17 @@ class CourseRepository {
     try {
       final query = _db.select(_db.courses)
         ..where((t) => t.agency.equals(agencyId))
-        ..orderBy([(t) => OrderingTerm.desc(t.startDate)]);
+        ..orderBy([
+          (t) => OrderingTerm.desc(_undated(t)),
+          (t) => OrderingTerm.desc(coalesce([t.startDate, t.completionDate])),
+        ]);
 
       if (diverId != null) {
         query.where((t) => t.diverId.equals(diverId));
       }
 
       final rows = await query.get();
-      return rows.map(_mapRowToCourse).toList();
+      return await _withInstructors(rows.map(_mapRowToCourse).toList());
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get courses by agency: $agencyId',
@@ -166,8 +205,8 @@ class CourseRepository {
     }
   }
 
-  /// A dive's courses, the representative (`dives.course_id`) first, then by
-  /// start date, name and id (issue #2515).
+  /// A dive's courses, the representative (`dives.course_id`) first, then the
+  /// earliest first, as [DiveCourseLinks] orders them (issue #2515).
   // stats-scope-exempt: course credit is deliberate, not descriptive
   Future<List<domain.Course>> getCoursesForDive(String diveId) async {
     try {
@@ -187,7 +226,7 @@ class CourseRepository {
             )
         ) u
         ORDER BY (u.id IS (SELECT course_id FROM dives WHERE id = ?1)) DESC,
-          u.start_date, u.name, u.id
+          ${DiveCourseLinks.earliestFirstSql('u')}
       ''',
             // The second arm is a representative-only link from an older app
             // version that the seed has not reached yet.
@@ -195,7 +234,7 @@ class CourseRepository {
             readsFrom: {_db.diveCourses, _db.courses, _db.dives},
           )
           .get();
-      return results.map(_mapQueryRowToCourse).toList();
+      return await _withInstructors(results.map(_mapQueryRowToCourse).toList());
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get courses for dive: $diveId',
@@ -225,7 +264,7 @@ class CourseRepository {
           .get();
 
       if (results.isEmpty) return null;
-      return _mapQueryRowToCourse(results.first);
+      return await _oneWithInstructors(_mapQueryRowToCourse(results.first));
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get course for certification: $certificationId',
@@ -284,10 +323,11 @@ class CourseRepository {
       WHERE (search_fold(name) LIKE ?
          OR search_fold(location) LIKE ?)
       $diverFilter
-      ORDER BY start_date DESC, name ASC
+      ORDER BY (start_date IS NULL AND completion_date IS NULL) DESC,
+        COALESCE(start_date, completion_date) DESC, name ASC
     ''', variables: variables).get();
 
-    return results.map(_mapQueryRowToCourse).toList();
+    return _withInstructors(results.map(_mapQueryRowToCourse).toList());
   }
 
   /// Create a new course
@@ -296,42 +336,56 @@ class CourseRepository {
       _log.info('Creating course: ${course.name}');
       final id = course.id.isEmpty ? _uuid.v4() : course.id;
       final now = DateTime.now();
+      final lead = _representative(course);
+      var instructors = course.instructors;
 
-      await _db
-          .into(_db.courses)
-          .insert(
-            CoursesCompanion(
-              id: Value(id),
-              diverId: Value(course.diverId),
-              name: Value(course.name),
-              agency: Value(course.agency),
-              startDate: Value(course.startDate.millisecondsSinceEpoch),
-              completionDate: Value(
-                course.completionDate?.millisecondsSinceEpoch,
+      await _db.transaction(() async {
+        await _db
+            .into(_db.courses)
+            .insert(
+              CoursesCompanion(
+                id: Value(id),
+                diverId: Value(course.diverId),
+                name: Value(course.name),
+                agency: Value(course.agency),
+                startDate: Value(course.startDate?.millisecondsSinceEpoch),
+                completionDate: Value(
+                  course.completionDate?.millisecondsSinceEpoch,
+                ),
+                instructorId: Value(lead?.buddyId),
+                instructorName: Value(_textOrNull(lead?.name)),
+                instructorNumber: Value(_textOrNull(lead?.number)),
+                // certification_id is derived; CourseCertificationLinks owns
+                // it (#2515).
+                location: Value(course.location),
+                cost: Value(course.cost),
+                costCurrency: Value(course.costCurrency),
+                notes: Value(course.notes),
+                createdAt: Value(now.millisecondsSinceEpoch),
+                updatedAt: Value(now.millisecondsSinceEpoch),
               ),
-              instructorId: Value(course.instructorId),
-              instructorName: Value(course.instructorName),
-              instructorNumber: Value(course.instructorNumber),
-              // certification_id is derived; CourseCertificationLinks owns
-              // it (#2515).
-              location: Value(course.location),
-              cost: Value(course.cost),
-              costCurrency: Value(course.costCurrency),
-              notes: Value(course.notes),
-              createdAt: Value(now.millisecondsSinceEpoch),
-              updatedAt: Value(now.millisecondsSinceEpoch),
-            ),
-          );
+            );
 
-      await _syncRepository.markRecordPending(
-        entityType: 'courses',
-        recordId: id,
-        localUpdatedAt: now.millisecondsSinceEpoch,
-      );
+        await _syncRepository.markRecordPending(
+          entityType: 'courses',
+          recordId: id,
+          localUpdatedAt: now.millisecondsSinceEpoch,
+        );
+        instructors = await _instructors.write(
+          id,
+          course.instructors,
+          now: now.millisecondsSinceEpoch,
+        );
+      });
       SyncEventBus.notifyLocalChange();
 
       _log.info('Created course with id: $id');
-      return course.copyWith(id: id, createdAt: now, updatedAt: now);
+      return course.copyWith(
+        id: id,
+        instructors: instructors,
+        createdAt: now,
+        updatedAt: now,
+      );
     } catch (e, stackTrace) {
       _log.error(
         'Failed to create course: ${course.name}',
@@ -347,56 +401,71 @@ class CourseRepository {
     try {
       _log.info('Updating course: ${course.id}');
       final now = DateTime.now().millisecondsSinceEpoch;
+      final lead = _representative(course);
 
-      final rowsAffected =
-          await (_db.update(
-            _db.courses,
-          )..where((t) => t.id.equals(course.id))).write(
-            CoursesCompanion(
-              name: Value(course.name),
-              agency: Value(course.agency),
-              startDate: Value(course.startDate.millisecondsSinceEpoch),
-              completionDate: Value(
-                course.completionDate?.millisecondsSinceEpoch,
+      await _db.transaction(() async {
+        final before = await (_db.select(
+          _db.courses,
+        )..where((t) => t.id.equals(course.id))).getSingleOrNull();
+        final rowsAffected =
+            await (_db.update(
+              _db.courses,
+            )..where((t) => t.id.equals(course.id))).write(
+              CoursesCompanion(
+                name: Value(course.name),
+                agency: Value(course.agency),
+                startDate: Value(course.startDate?.millisecondsSinceEpoch),
+                completionDate: Value(
+                  course.completionDate?.millisecondsSinceEpoch,
+                ),
+                instructorId: Value(lead?.buddyId),
+                instructorName: Value(_textOrNull(lead?.name)),
+                instructorNumber: Value(_textOrNull(lead?.number)),
+                // certification_id is derived; CourseCertificationLinks owns
+                // it (#2515).
+                location: Value(course.location),
+                cost: Value(course.cost),
+                costCurrency: Value(course.costCurrency),
+                notes: Value(course.notes),
+                updatedAt: Value(now),
               ),
-              instructorId: Value(course.instructorId),
-              instructorName: Value(course.instructorName),
-              instructorNumber: Value(course.instructorNumber),
-              // certification_id is derived; CourseCertificationLinks owns
-              // it (#2515).
-              location: Value(course.location),
-              cost: Value(course.cost),
-              costCurrency: Value(course.costCurrency),
-              notes: Value(course.notes),
-              updatedAt: Value(now),
-            ),
-          );
+            );
 
-      // A `where` clause that matches nothing is not an error to SQLite, so an
-      // update against a missing (or empty) id would otherwise report success
-      // while persisting nothing. Fail loudly instead of losing the edit.
-      if (rowsAffected == 0) {
-        throw StateError('No course found to update with id "${course.id}"');
-      }
+        // A `where` clause that matches nothing is not an error to SQLite, so an
+        // update against a missing (or empty) id would otherwise report success
+        // while persisting nothing. Fail loudly instead of losing the edit.
+        if (rowsAffected == 0) {
+          throw StateError('No course found to update with id "${course.id}"');
+        }
 
-      await _syncRepository.markRecordPending(
-        entityType: 'courses',
-        recordId: course.id,
-        localUpdatedAt: now,
-      );
-      // A dive's representative is its earliest course by start date, then
-      // name, so editing either can move it (#2515). Only a dive whose value
-      // actually changes is stamped for sync.
-      final links = await (_db.select(
-        _db.diveCourses,
-      )..where((t) => t.courseId.equals(course.id))).get();
-      for (final link in links) {
-        await _diveLinks.refreshRepresentative(
-          link.diveId,
-          now: now,
-          markPending: true,
+        await _syncRepository.markRecordPending(
+          entityType: 'courses',
+          recordId: course.id,
+          localUpdatedAt: now,
         );
-      }
+        await _instructors.write(
+          course.id,
+          course.instructors,
+          now: now,
+          hadLegacy:
+              before?.instructorId != null ||
+              before?.instructorName != null ||
+              before?.instructorNumber != null,
+        );
+        // A dive's representative is its earliest course by date, then name,
+        // so editing either can move it (#2515). Only a dive whose value
+        // actually changes is stamped for sync.
+        final links = await (_db.select(
+          _db.diveCourses,
+        )..where((t) => t.courseId.equals(course.id))).get();
+        for (final link in links) {
+          await _diveLinks.refreshRepresentative(
+            link.diveId,
+            now: now,
+            markPending: true,
+          );
+        }
+      });
       SyncEventBus.notifyLocalChange();
       _log.info('Updated course: ${course.id}');
     } catch (e, stackTrace) {
@@ -432,6 +501,8 @@ class CourseRepository {
         final now = DateTime.now().millisecondsSinceEpoch;
         // Its documents go with it, tombstoned (issue #2613).
         await DocumentRepository().deleteForOwner(DocumentOwnerKind.course, id);
+        // The trips it was put on lose it, tombstoned (issue #5913).
+        await TripCourseRepository().deleteByCourseId(id);
 
         // Its dive links go with it, tombstoned, and each affected dive's
         // representative moves to its next course (#2515). A dive that only
@@ -483,6 +554,30 @@ class CourseRepository {
           );
         }
 
+        // A trip cost line that paid for it stays, without the course
+        // (issue #5959).
+        final costIds = [
+          for (final c in await (_db.select(
+            _db.tripCosts,
+          )..where((t) => t.courseId.equals(id))).get())
+            c.id,
+        ];
+        await (_db.update(
+          _db.tripCosts,
+        )..where((t) => t.courseId.equals(id))).write(
+          TripCostsCompanion(
+            courseId: const Value(null),
+            updatedAt: Value(now),
+          ),
+        );
+        for (final costId in costIds) {
+          await _syncRepository.markRecordPending(
+            entityType: 'tripCosts',
+            recordId: costId,
+            localUpdatedAt: now,
+          );
+        }
+
         // Collect requirement/link ids before the cascade removes the rows.
         final requirements = await (_db.select(
           _db.courseRequirements,
@@ -493,6 +588,9 @@ class CourseRepository {
             : await (_db.select(
                 _db.courseRequirementDives,
               )..where((t) => t.requirementId.isIn(requirementIds))).get();
+
+        // Its instructors go with it, tombstoned (issue #5728).
+        await _instructors.deleteAllFor(id);
 
         // Delete the course (FK cascade removes requirements and links)
         await (_db.delete(_db.courses)..where((t) => t.id.equals(id))).go();
@@ -596,6 +694,19 @@ class CourseRepository {
     }
   }
 
+  /// The entry the single-instructor columns copy: the first non-blank
+  /// Instructor.
+  static CourseInstructor? _representative(domain.Course course) =>
+      courseInstructorRepresentative([
+        for (final e in course.instructors)
+          if (!e.isBlank) e,
+      ]);
+
+  static String? _textOrNull(String? text) {
+    final trimmed = text?.trim();
+    return trimmed == null || trimmed.isEmpty ? null : trimmed;
+  }
+
   // Private mapping methods
 
   domain.Course _mapRowToCourse(Course row) {
@@ -604,7 +715,7 @@ class CourseRepository {
       diverId: row.diverId,
       name: row.name,
       agency: row.agency,
-      startDate: DateTime.fromMillisecondsSinceEpoch(row.startDate),
+      startDate: _parseDateTime(row.startDate),
       completionDate: _parseDateTime(row.completionDate),
       instructorId: row.instructorId,
       instructorName: row.instructorName,
@@ -625,9 +736,7 @@ class CourseRepository {
       diverId: row.data['diver_id'] as String,
       name: row.data['name'] as String,
       agency: row.data['agency'] as String,
-      startDate: DateTime.fromMillisecondsSinceEpoch(
-        row.data['start_date'] as int,
-      ),
+      startDate: _parseDateTime(row.data['start_date'] as int?),
       completionDate: _parseDateTime(row.data['completion_date'] as int?),
       instructorId: row.data['instructor_id'] as String?,
       instructorName: row.data['instructor_name'] as String?,

@@ -14,6 +14,7 @@ import 'package:submersion/features/checklists/domain/entities/trip_checklist_se
 import 'package:submersion/features/trips/domain/entities/itinerary_day.dart';
 import 'package:submersion/features/trips/domain/entities/liveaboard_details.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
+import 'package:submersion/features/trips/domain/entities/trip_course_link.dart';
 import 'package:submersion/features/trips/domain/entities/trip_cylinder.dart';
 import 'package:submersion/features/trips/domain/entities/trip_cylinder_event.dart';
 import 'package:submersion/features/trips/domain/entities/trip_site_wish.dart';
@@ -122,6 +123,18 @@ List<RecordEntry> tripEntries(RecordRepositories r) => [
     byParents: (trips) => eachParent(trips, r.siteWishes.getByTripId),
     document: tripSiteWishDocument,
     summaryKeys: const ['trip_id', 'site_id', 'checked_off'],
+  ),
+  // A diver's own courses on trips (issue #5913): a course is one profile's,
+  // so another profile's on a shared trip is never read.
+  RecordEntity<TripCourseLink>(
+    name: 'trip_courses',
+    table: 'trip_courses',
+    scope: viaParent('courses', 'course_id', rootScope(QuerySubject.courses)),
+    parentColumn: 'trip_id',
+    orderBy: 'r0.trip_id, r0.created_at',
+    load: (ids, _) => loadEach(ids, r.tripCourses.getById),
+    document: tripCourseDocument,
+    summaryKeys: const ['trip_id', 'course_id', 'days'],
   ),
   // A diver's own cost lines on trips (issue #5286): another profile's
   // money on a shared trip is never read.

@@ -5,13 +5,14 @@ import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/swell_display.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/swell_input/swell_entry.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/forms/enum_picker_row.dart';
 import 'package:submersion/shared/widgets/forms/form_row.dart';
 import 'package:submersion/shared/widgets/forms/form_style.dart';
 
 /// The swell input (issue #5197): a band pick or a precise height, with a
 /// Range | Precise switch under it. Its owner holds the values; the state
 /// here only notes a tap on Precise, to open the height field for typing.
-/// Built like the visibility input, with the fixed swell bands as chips.
+/// Built like the visibility input, with the fixed swell bands to pick from.
 class SwellInput extends StatefulWidget {
   const SwellInput({
     super.key,
@@ -35,6 +36,10 @@ class SwellInput extends StatefulWidget {
   final ValueChanged<String> onPreciseChanged;
   final SwellBand? band;
   final ValueChanged<SwellBand?> onBandChanged;
+
+  /// What is held that the input cannot say itself: a picked band's range,
+  /// the band a height falls in, or, in Range with no band, a value no band
+  /// stands for. Shown under the input, or as the row's value for the last.
   final String? caption;
 
   /// Bulk edit keeps its fields open for typing.
@@ -66,6 +71,12 @@ class _SwellInputState extends State<SwellInput> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final label = l10n.diveLog_edit_label_swellHeight;
+    // A caption with no band picked is a value no band stands for (a height
+    // or an imported range): the Range row shows it as its value, where
+    // "Not set" would misread.
+    final unlisted = widget.mode == SwellInputMode.range && widget.band == null
+        ? widget.caption
+        : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -85,23 +96,16 @@ class _SwellInputState extends State<SwellInput> {
             inputValidator: widget.inputValidator,
             onChanged: widget.onPreciseChanged,
           ),
-          SwellInputMode.range => FormRow.custom(
+          SwellInputMode.range => EnumPickerRow<SwellBand>(
             key: const ValueKey('swellInput_range'),
             label: label,
-            child: Wrap(
-              alignment: WrapAlignment.end,
-              spacing: Spacing.s6,
-              runSpacing: Spacing.s6,
-              children: [
-                for (final b in SwellBand.values)
-                  ChoiceChip(
-                    label: Text(swellBandName(b, l10n)),
-                    selected: widget.band == b,
-                    onSelected: (selected) =>
-                        widget.onBandChanged(selected ? b : null),
-                  ),
-              ],
-            ),
+            value: widget.band,
+            unlistedValue: unlisted,
+            values: SwellBand.values,
+            displayName: (band) => swellBandName(band, l10n),
+            // Read when the pick is made, not when the sheet opened: the
+            // owner may have rebuilt this input under it meanwhile.
+            onChanged: (band) => widget.onBandChanged(band),
           ),
         },
         Padding(
@@ -115,7 +119,7 @@ class _SwellInputState extends State<SwellInput> {
             children: [
               Expanded(
                 child: Text(
-                  widget.caption ?? '',
+                  unlisted == null ? widget.caption ?? '' : '',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),

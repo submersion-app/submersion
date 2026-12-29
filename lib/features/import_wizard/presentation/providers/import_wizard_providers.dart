@@ -11,6 +11,8 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/dive_computer/data/services/download_site_linker.dart';
+import 'package:submersion/features/dive_sites/data/services/download_site_assigner.dart';
 import 'package:submersion/features/equipment/data/services/dive_equipment_defaulter.dart';
 import 'package:submersion/features/gps_log/data/services/gps_track_match_service.dart';
 import 'package:submersion/features/gps_log/data/services/import_track_stamp.dart';
@@ -84,6 +86,9 @@ class ImportWizardState {
     this.rulesFailed = false,
     this.ruleSkippedRules = const [],
     this.ruleSkippedActions = const [],
+    this.autoSites = AutoSiteAssignment.empty,
+    this.autoSitesUndone = false,
+    this.autoSitesUndoFailed = false,
   });
 
   /// The current wizard step index.
@@ -178,6 +183,16 @@ class ImportWizardState {
   final List<String> ruleSkippedRules;
   final List<String> ruleSkippedActions;
 
+  /// The dives a dive computer download linked to the nearest own site
+  /// (issue #5967), for the summary to list and undo.
+  final AutoSiteAssignment autoSites;
+
+  /// The summary's Undo unlinked [autoSites].
+  final bool autoSitesUndone;
+
+  /// The summary's Undo failed; the links stand.
+  final bool autoSitesUndoFailed;
+
   ImportWizardState copyWith({
     int? currentStep,
     ImportBundle? bundle,
@@ -207,6 +222,9 @@ class ImportWizardState {
     bool? rulesFailed,
     List<String>? ruleSkippedRules,
     List<String>? ruleSkippedActions,
+    AutoSiteAssignment? autoSites,
+    bool? autoSitesUndone,
+    bool? autoSitesUndoFailed,
   }) {
     return ImportWizardState(
       currentStep: currentStep ?? this.currentStep,
@@ -238,6 +256,9 @@ class ImportWizardState {
       rulesFailed: rulesFailed ?? this.rulesFailed,
       ruleSkippedRules: ruleSkippedRules ?? this.ruleSkippedRules,
       ruleSkippedActions: ruleSkippedActions ?? this.ruleSkippedActions,
+      autoSites: autoSites ?? this.autoSites,
+      autoSitesUndone: autoSitesUndone ?? this.autoSitesUndone,
+      autoSitesUndoFailed: autoSitesUndoFailed ?? this.autoSitesUndoFailed,
     );
   }
 
@@ -284,6 +305,7 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
     DiveHealthMetricsService? healthMetrics,
     ImportJobNotifier? job,
     bool continuesWithoutWizard = false,
+    DownloadSiteLinker? siteLinker,
   }) : _tagRepository = tagRepository,
        _diverId = diverId,
        _ruleEngine = ruleEngine,
@@ -292,6 +314,7 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
        _healthMetrics = healthMetrics,
        _job = job,
        _continuesWithoutWizard = continuesWithoutWizard,
+       _siteLinker = siteLinker,
        super(const ImportWizardState());
 
   static final _log = LoggerService.forClass(ImportWizardNotifier);
@@ -317,6 +340,11 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
   /// (issue #637). Null where Health is not available, and in tests that do
   /// not need it.
   final DiveHealthMetricsService? _healthMetrics;
+
+  /// Links the new dives of a dive computer download, or of a Garmin watch
+  /// read by cable, to the nearest own site (issue #5967). Null for a source
+  /// that never reads a device, and in tests that do not need it.
+  final DownloadSiteLinker? _siteLinker;
   String? _diverId;
 
   /// The app-wide job an import runs as (see [importJobProvider]): it owns
@@ -421,8 +449,29 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
     state = state.copyWith(isCancellationRequested: true);
   }
 
+  /// Unlinks the sites the download linked on its own (issue #5967).
+  Future<void> undoAutoSites() async {
+    final linker = _siteLinker;
+    final linked = state.autoSites.linked;
+    if (linker == null || linked.isEmpty || state.autoSitesUndone) return;
+    try {
+      await linker.undo(linked);
+      if (!mounted) return;
+      state = state.copyWith(autoSitesUndone: true, autoSitesUndoFailed: false);
+    } catch (e, stackTrace) {
+      _log.error(
+        'Undoing the automatic site links failed',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      if (!mounted) return;
+      state = state.copyWith(autoSitesUndoFailed: true);
+    }
+  }
+
   @override
   void dispose() {
+    _siteLinker?.dispose();
     final token = _cancelToken;
     if (token != null) {
       final job = _job;
@@ -1250,6 +1299,7 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
             if (!token.isCancelled &&
                 importTags.isNotEmpty &&
                 (result.importedDiveIds.isNotEmpty ||
+                    result.mergedOrReplacedDiveIds.isNotEmpty ||
                     result.diverOutcomes.any((o) => o.diveIds.isNotEmpty)) &&
                 _tagRepository != null) {
               try {
@@ -1279,6 +1329,15 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
               isCancelled: () => token.isCancelled,
             );
 
+      // The nearest own site for the new dives that still have none, after
+      // the rules so a rule's site wins (issue #5967). Dives read from files
+      // keep the site review. Never throws.
+      final linker = _siteLinker;
+      final autoSites =
+          token.isCancelled || linker == null || !result.fromDeviceDownload
+          ? AutoSiteAssignment.empty
+          : await linker.link(result, activeDiverId: _diverId);
+
       // Heart rate and recovery from Apple Health for the recent dives, the
       // new ones included (issue #637). In the background: Health reads must
       // not hold the summary, and they never throw.
@@ -1295,6 +1354,7 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
         rulesFailed: rules.failed,
         ruleSkippedRules: rules.skippedRules,
         ruleSkippedActions: rules.skippedActions,
+        autoSites: autoSites,
       );
     } catch (e, stackTrace) {
       // The summary shows only the message; the trace is what finds the
@@ -1351,14 +1411,37 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
     UnifiedImportResult result,
     List<TagSelection> importTags,
   ) async {
-    final divesByDiver = <String?, List<String>>{
+    final createdByDiver = <String?, List<String>>{
       if (result.diverOutcomes.isEmpty)
         _diverId: result.importedDiveIds
       else
         for (final outcome in result.diverOutcomes)
           if (outcome.diveIds.isNotEmpty) outcome.diverId: outcome.diveIds,
     };
-    final total = divesByDiver.values.fold<int>(0, (n, ids) => n + ids.length);
+    // Existing dives the import merged into or replaced the source of take
+    // the tags too (issue #5731), each under the profile that owns it, since
+    // a tag belongs to one profile.
+    final created = {for (final ids in createdByDiver.values) ...ids};
+    final merged = {
+      for (final id in result.mergedOrReplacedDiveIds)
+        if (!created.contains(id)) id,
+    };
+    final (:owners, :failure) = await _ownersOfMergedDives(merged);
+    // A dive with no owner goes under the active profile; one that no longer
+    // exists has no entry and is left out, as no tag can link to it.
+    final mergedByDiver = <String?, List<String>>{};
+    for (final id in merged) {
+      if (!owners.containsKey(id)) continue;
+      mergedByDiver.putIfAbsent(owners[id] ?? _diverId, () => []).add(id);
+    }
+    // Every profile's created dives come first, so a merged dive that cannot
+    // be tagged never costs them their tags. A profile with no dives is left
+    // out, or its tag would be created for nothing.
+    final groups = [
+      for (final entry in [...createdByDiver.entries, ...mergedByDiver.entries])
+        if (entry.value.isNotEmpty) (diverId: entry.key, diveIds: entry.value),
+    ];
+    final total = groups.fold<int>(0, (n, group) => n + group.diveIds.length);
     if (mounted) {
       state = state.copyWith(
         importPhase: ImportPhase.applyingTags,
@@ -1368,21 +1451,12 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
     }
 
     var done = 0;
-    for (final MapEntry(key: diverId, value: diveIds) in divesByDiver.entries) {
-      // Resolve tag selections to this diver's tag IDs.
-      final tagIds = <String>[];
-      for (final tagSelection in importTags) {
-        if (!tagSelection.isNew && diverId == _diverId) {
-          tagIds.add(tagSelection.existingTagId!);
-        } else {
-          // A new one is offered everywhere, as any new tag is (#4407).
-          final tag = await _tagRepository!.getOrCreateTag(
-            tagSelection.name,
-            diverId: diverId,
-          );
-          tagIds.add(tag.id);
-        }
-      }
+    final tagIdsByDiver = <String?, List<String>>{};
+    for (final (:diverId, :diveIds) in groups) {
+      final tagIds = tagIdsByDiver[diverId] ??= await _importTagIdsFor(
+        diverId,
+        importTags,
+      );
 
       // Apply each tag to each of the diver's imported dives.
       for (final diveId in diveIds) {
@@ -1392,6 +1466,53 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
         done++;
         if (mounted) state = state.copyWith(importCurrent: done);
       }
+    }
+
+    // The merged dives missed their tags: fail now, once the created dives
+    // are tagged, so the summary warns that tagging did not finish.
+    if (failure case (final error, final stackTrace)) {
+      Error.throwWithStackTrace(error, stackTrace);
+    }
+  }
+
+  /// The ids of [diverId]'s own tags for the chosen [importTags].
+  Future<List<String>> _importTagIdsFor(
+    String? diverId,
+    List<TagSelection> importTags,
+  ) async => [
+    for (final tagSelection in importTags)
+      if (!tagSelection.isNew && diverId == _diverId)
+        tagSelection.existingTagId!
+      else
+        // A new one is offered everywhere, as any new tag is (#4407).
+        (await _tagRepository!.getOrCreateTag(
+          tagSelection.name,
+          diverId: diverId,
+        )).id,
+  ];
+
+  /// The owner of each merged dive that still exists. When the lookup fails
+  /// the map is empty and [failure] holds the error: the created dives are
+  /// still tagged then, as they were before merged dives took tags (issue
+  /// #5731), and only the merged ones miss out.
+  Future<({Map<String, String?> owners, (Object, StackTrace)? failure})>
+  _ownersOfMergedDives(Set<String> merged) async {
+    if (merged.isEmpty) {
+      return (owners: const <String, String?>{}, failure: null);
+    }
+    try {
+      return (
+        owners: await _tagRepository!.getDiveOwners(merged),
+        failure: null,
+      );
+    } catch (e, stackTrace) {
+      _log.warning(
+        'Could not read the owners of ${merged.length} merged dives; '
+        'tagging only the dives this import created',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      return (owners: const <String, String?>{}, failure: (e, stackTrace));
     }
   }
 

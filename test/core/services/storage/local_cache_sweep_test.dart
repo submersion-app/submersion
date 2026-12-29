@@ -414,6 +414,52 @@ void main() {
       );
     });
 
+    test('deletes video diver checks and tracks whose video is gone', () async {
+      await addMedia('media-live');
+      for (final id in ['media-live', 'media-gone']) {
+        await local
+            .into(local.diverVideoChecks)
+            .insert(
+              DiverVideoChecksCompanion.insert(
+                mediaId: id,
+                peopleDetectorId: 'people-1',
+                trackerVersion: 1,
+                durationMs: 1000,
+                scannedRanges: Uint8List(0),
+                checkedAt: 0,
+              ),
+            );
+        await local
+            .into(local.diverTracks)
+            .insert(
+              DiverTracksCompanion.insert(
+                id: '$id:t',
+                mediaId: id,
+                startMs: 0,
+                endMs: 250,
+                score: 0.9,
+                trackPath: Uint8List(0),
+              ),
+            );
+      }
+
+      final report = await sweep().run(now: now);
+
+      expect(report.diverVideoCheckRows, 1);
+      expect(report.diverTrackRows, 1);
+      expect(report.rowsDeleted, 2);
+      expect(
+        (await local.select(local.diverVideoChecks).get()).map(
+          (r) => r.mediaId,
+        ),
+        ['media-live'],
+      );
+      expect(
+        (await local.select(local.diverTracks).get()).map((r) => r.mediaId),
+        ['media-live'],
+      );
+    });
+
     test('deletes crop embeddings whose identification is gone', () async {
       await library
           .into(library.mediaIdentifications)

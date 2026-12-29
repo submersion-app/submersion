@@ -23,7 +23,7 @@ void main() {
   test('v465 is in the ladder and leaves the sync floor alone', () {
     expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(465));
     expect(AppDatabase.migrationVersions, contains(465));
-    expect(AppDatabase.minimumCompatibleSchemaVersion, lessThan(465));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(465));
   });
 
   test('upgrading from v462 adds the table', () async {

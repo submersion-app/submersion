@@ -4,8 +4,12 @@ import 'package:submersion/core/domain/visibility/visibility_scale.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/visibility_input/visibility_entry.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/visibility_input/visibility_input.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/shared/widgets/forms/enum_picker_row.dart';
+import '../../../../../helpers/picker_row_tester.dart';
 
 void main() {
+  final bandRow = find.byType(EnumPickerRow<VisibilityBand>);
+
   Future<void> pump(
     WidgetTester tester, {
     required VisibilityInputMode mode,
@@ -41,21 +45,25 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('Range shows four band chips and reports a pick', (tester) async {
+  testWidgets('Range is a picker row offering the four bands', (tester) async {
     VisibilityBand? picked;
     await pump(
       tester,
       mode: VisibilityInputMode.range,
       onBand: (b) => picked = b,
     );
+    expect(find.byType(ChoiceChip), findsNothing);
+    expect(find.text('Not set'), findsOneWidget);
+    await openPickerSheet(tester, bandRow);
     for (final name in ['Poor', 'Moderate', 'Good', 'Excellent']) {
-      expect(find.widgetWithText(ChoiceChip, name), findsOneWidget);
+      expect(find.widgetWithText(ListTile, name), findsOneWidget);
     }
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Good'));
+    await tester.tap(find.widgetWithText(ListTile, 'Good'));
+    await tester.pumpAndSettle();
     expect(picked, VisibilityBand.good);
   });
 
-  testWidgets('tapping the selected chip clears the pick', (tester) async {
+  testWidgets('picking Not set clears the pick', (tester) async {
     VisibilityBand? picked = VisibilityBand.good;
     await pump(
       tester,
@@ -63,13 +71,13 @@ void main() {
       band: VisibilityBand.good,
       onBand: (b) => picked = b,
     );
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Good'));
+    await pickFromRow(tester, bandRow, 'Not set');
     expect(picked, isNull);
   });
 
-  testWidgets('Precise shows the number field and no chips', (tester) async {
+  testWidgets('Precise shows the number field and no picker', (tester) async {
     await pump(tester, mode: VisibilityInputMode.precise);
-    expect(find.byType(ChoiceChip), findsNothing);
+    expect(bandRow, findsNothing);
     expect(find.text('Visibility'), findsOneWidget);
   });
 
@@ -84,9 +92,31 @@ void main() {
     expect(mode, VisibilityInputMode.range);
   });
 
-  testWidgets('the caption shows under the input', (tester) async {
-    await pump(tester, mode: VisibilityInputMode.range, caption: '6-12 m');
+  testWidgets('a picked band shows its caption under the row', (tester) async {
+    await pump(
+      tester,
+      mode: VisibilityInputMode.range,
+      band: VisibilityBand.good,
+      caption: '6-12 m',
+    );
+    expect(find.descendant(of: bandRow, matching: find.text('Good')), findsOne);
     expect(find.text('6-12 m'), findsOneWidget);
+    expect(
+      find.descendant(of: bandRow, matching: find.text('6-12 m')),
+      findsNothing,
+    );
+  });
+
+  testWidgets('a value no band stands for is the row value, not Not set', (
+    tester,
+  ) async {
+    await pump(tester, mode: VisibilityInputMode.range, caption: '7-11 m');
+    expect(
+      find.descendant(of: bandRow, matching: find.text('7-11 m')),
+      findsOneWidget,
+    );
+    expect(find.text('7-11 m'), findsOneWidget);
+    expect(find.text('Not set'), findsNothing);
   });
 
   group('tapping Precise shows where to type (issue #5936)', () {

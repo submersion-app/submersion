@@ -140,4 +140,62 @@ void main() {
       ['USD', 'AUD', 'EUR'],
     );
   });
+
+  group('a dive package', () {
+    /// 487.20 for eight dives, five of them used.
+    SpendingSource boats({
+      List<String> dives = const ['a1', 'a2', 'a3', 'a4', 'a5'],
+      int covered = 8,
+    }) => SpendingSource(
+      amount: 487.2,
+      currency: 'USD',
+      date: DateTime.utc(2025),
+      tripId: 't',
+      divesCovered: covered,
+      lineDiveIds: dives,
+    );
+
+    Map<String, SumCount> land(SpendingSource s, List<SiteMapDive> dives) =>
+        siteMoneyByCurrency(
+          sources: [s],
+          loggedDivesByTrip: const {'t': 10},
+          parentOfTrip: const {},
+          dives: dives,
+          defaultCurrency: 'USD',
+        )['USD'] ??
+        const {};
+
+    final atA = [for (var i = 1; i <= 5; i++) _d('a$i', 'A', 't')];
+    final atB = [for (var i = 1; i <= 5; i++) _d('b$i', 'B', 't')];
+
+    test('lands each share on its dive and spreads what is left', () {
+      final money = land(boats(), [...atA, ...atB]);
+      // 5 x 60.90, and half of the 182.70 left over ten logged dives.
+      expect(money['A']!.sum, closeTo(395.85, 1e-9));
+      expect(money['B']!.sum, closeTo(91.35, 1e-9));
+    });
+
+    test('with none of its dives chosen spreads as any trip money', () {
+      final money = land(boats(dives: const []), [...atA, ...atB]);
+      expect(money['A']!.sum, closeTo(243.6, 1e-9));
+      expect(money['B']!.sum, closeTo(243.6, 1e-9));
+    });
+
+    test('with every dive used spreads nothing', () {
+      final money = land(boats(covered: 5), [...atA, ...atB]);
+      expect(money['A']!.sum, closeTo(487.2, 1e-9));
+      expect(money.containsKey('B'), isFalse);
+    });
+
+    test('with more dives than it covers still lands its price once', () {
+      final money = land(boats(covered: 4), atA);
+      expect(money['A']!.sum, closeTo(487.2, 1e-9));
+    });
+
+    test("a filtered-out dive's share lands nowhere and raises no "
+        'other', () {
+      final money = land(boats(), atA.take(1).toList());
+      expect(money['A']!.sum, closeTo(60.9 + 18.27, 1e-9));
+    });
+  });
 }

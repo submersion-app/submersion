@@ -95,6 +95,12 @@ void main() {
     name: 'Jet fins',
     type: EquipmentType.fins,
   );
+  const rentalBcd = EquipmentItem(
+    id: 'hire',
+    name: 'Rental BCD',
+    type: EquipmentType.bcd,
+    status: EquipmentStatus.rental,
+  );
 
   Future<({_FakeLocations locations, _FakeMoves moves, List<HeldLend?> held})>
   pump(WidgetTester tester, {bool failRead = false}) async {
@@ -110,7 +116,7 @@ void main() {
         overrides: [
           settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
           activeEquipmentProvider.overrideWith(
-            (ref) async => const [wetsuit, fins],
+            (ref) async => const [wetsuit, fins, rentalBcd],
           ),
           currentEquipmentLocationsProvider.overrideWith((ref) async {
             if (failRead) throw StateError('no');
@@ -144,6 +150,14 @@ void main() {
 
     expect(find.text('Blue 5mm'), findsOneWidget);
     expect(find.text('Jet fins'), findsNothing);
+  });
+
+  testWidgets('leaves out rental gear: it is not the diver\'s to lend '
+      '(#5838)', (tester) async {
+    await pump(tester);
+
+    expect(find.text('Blue 5mm'), findsOneWidget);
+    expect(find.text('Rental BCD'), findsNothing);
   });
 
   testWidgets('a failed read says so instead of doing nothing', (tester) async {

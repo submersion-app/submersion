@@ -43,6 +43,36 @@ void main() {
     });
   });
 
+  group('gear the diver does not own (#3326)', () {
+    test('is in the kit while active, and has never left it', () {
+      for (final isActive in [false, true]) {
+        final item = _item(EquipmentStatus.rental, isActive: isActive);
+        expect(item.isRental, isTrue);
+        expect(item.isOutsideKit, !isActive);
+        expect(item.isWanted, isFalse);
+        expect(item.isFitted, isActive);
+        expect(item.hasLeftKit, isFalse);
+        expect(item.effectiveStatus, EquipmentStatus.rental);
+      }
+    });
+
+    test('is not the diver\'s own, as wishlist gear is not', () {
+      for (final status in EquipmentStatus.values) {
+        for (final isActive in [false, true]) {
+          final item = _item(status, isActive: isActive);
+          final wanted = status == EquipmentStatus.wanted;
+          final rental = status == EquipmentStatus.rental;
+          expect(item.isOwnGear, !wanted && !rental, reason: status.name);
+          expect(
+            item.isOutsideKit,
+            wanted || rental && !isActive,
+            reason: '${status.name} $isActive',
+          );
+        }
+      }
+    });
+  });
+
   group('effectiveStatus (#3210)', () {
     test('a legacy row retired by isActive alone reads Retired', () {
       expect(

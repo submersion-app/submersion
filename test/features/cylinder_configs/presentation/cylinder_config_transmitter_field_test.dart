@@ -39,6 +39,23 @@ void main() {
     status: EquipmentStatus.sold,
   );
 
+  const rentals = [
+    EquipmentItem(
+      id: 'rent',
+      name: 'Shop Swift',
+      type: EquipmentType.transmitter,
+      status: EquipmentStatus.rental,
+      isActive: false,
+    ),
+    EquipmentItem(
+      id: 'rent2',
+      name: 'Club Swift',
+      type: EquipmentType.transmitter,
+      status: EquipmentStatus.rental,
+      isActive: false,
+    ),
+  ];
+
   late String? chosen;
 
   Widget host({String? selected, Set<String> taken = const {}}) {
@@ -48,6 +65,9 @@ void main() {
       overrides: [
         activeEquipmentProvider.overrideWith((ref) async => [gps, swift, reg]),
         leftKitEquipmentProvider.overrideWith((ref) async => [old, sold]),
+        allEquipmentProvider.overrideWith(
+          (ref) async => [gps, swift, reg, old, sold, ...rentals],
+        ),
       ],
       child: CylinderConfigTransmitterField(
         transmitterEquipmentId: selected,
@@ -110,6 +130,20 @@ void main() {
     await tester.tap(find.byKey(CylinderConfigTransmitterField.fieldKey));
     await tester.pumpAndSettle();
     expect(find.text('Sold Swift'), findsNothing);
+  });
+
+  testWidgets('one not kept with the diver\'s gear shows on the cylinder that '
+      'names it, marked not owned (#3326)', (tester) async {
+    await tester.pumpWidget(host(selected: 'rent'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Shop Swift · Not owned', findRichText: true),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(CylinderConfigTransmitterField.fieldKey));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Club Swift', findRichText: true), findsNothing);
   });
 
   testWidgets('a cylinder naming no transmitter offers no retired one', (

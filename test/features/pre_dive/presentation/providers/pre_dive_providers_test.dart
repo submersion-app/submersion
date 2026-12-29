@@ -11,14 +11,8 @@ import 'package:submersion/features/pre_dive/presentation/providers/pre_dive_pro
 /// diver-id resolution + repository fetch) instead of being replaced wholesale.
 class _FakeTemplateRepo implements PreDiveTemplateRepository {
   final List<PreDiveChecklistTemplate> templates;
-  final PreDiveChecklistTemplate? template;
-  final List<PreDiveChecklistTemplateItem> items;
 
-  _FakeTemplateRepo({
-    this.templates = const [],
-    this.template,
-    this.items = const [],
-  });
+  _FakeTemplateRepo({this.templates = const []});
 
   @override
   Stream<void> watchTemplatesChanges() => const Stream<void>.empty();
@@ -29,13 +23,12 @@ class _FakeTemplateRepo implements PreDiveTemplateRepository {
   }) async => templates;
 
   @override
-  Future<PreDiveChecklistTemplate?> getTemplateById(String id) async =>
-      template;
+  Future<PreDiveChecklistTemplate?> getTemplateById(String id) async => null;
 
   @override
   Future<List<PreDiveChecklistTemplateItem>> getItemsForTemplate(
     String templateId,
-  ) async => items;
+  ) async => const [];
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -86,14 +79,6 @@ void main() {
   PreDiveChecklistTemplate template(String id) => PreDiveChecklistTemplate(
     id: id,
     name: id,
-    createdAt: now,
-    updatedAt: now,
-  );
-
-  PreDiveChecklistTemplateItem tItem(String id) => PreDiveChecklistTemplateItem(
-    id: id,
-    templateId: 't1',
-    title: id,
     createdAt: now,
     updatedAt: now,
   );
@@ -153,22 +138,6 @@ void main() {
     );
     final out = await container.read(preDiveTemplatesProvider.future);
     expect(out.single.id, 't1');
-  });
-
-  test('preDiveTemplateProvider fetches one by id', () async {
-    final container = makeContainer(
-      templateRepo: _FakeTemplateRepo(template: template('t9')),
-    );
-    final out = await container.read(preDiveTemplateProvider('t9').future);
-    expect(out?.id, 't9');
-  });
-
-  test('preDiveTemplateItemsProvider fetches items for a template', () async {
-    final container = makeContainer(
-      templateRepo: _FakeTemplateRepo(items: [tItem('ti1'), tItem('ti2')]),
-    );
-    final out = await container.read(preDiveTemplateItemsProvider('t1').future);
-    expect(out.map((i) => i.id), ['ti1', 'ti2']);
   });
 
   test('preDiveSessionsProvider resolves diver id then fetches all', () async {

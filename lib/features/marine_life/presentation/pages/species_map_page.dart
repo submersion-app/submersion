@@ -16,6 +16,7 @@ import 'package:submersion/features/marine_life/presentation/providers/species_m
 import 'package:submersion/features/marine_life/presentation/providers/species_map_providers.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_providers.dart';
 import 'package:submersion/features/marine_life/presentation/species_display.dart';
+import 'package:submersion/features/marine_life/presentation/species_tally_label.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_map/gbif_occurrence_layer.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_map/species_map_layers_button.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_map/species_map_legend.dart';
@@ -228,7 +229,11 @@ class _SpeciesMapPageState extends ConsumerState<SpeciesMapPage>
               size: siteSpeciesMarkerSize(pin.speciesCount) + 6,
               label: l10n.speciesMap_semantics_sitePin(
                 pin.siteName,
-                pin.speciesCount,
+                speciesTallyLabel(
+                  l10n,
+                  species: pin.speciesCount,
+                  groups: pin.groupCount,
+                ),
               ),
               siteId: pin.siteId,
               child: SiteSpeciesMarker(

@@ -75,7 +75,11 @@ class QuietWorker implements OnnxWorkerHandle {
   );
 
   @override
-  Future<FrameBoxes> detect(RgbaImage frame) => throw UnimplementedError();
+  Future<FrameBoxes> detect(
+    RgbaImage frame, {
+    bool animals = true,
+    bool people = false,
+  }) => throw UnimplementedError();
 
   @override
   Future<VisionMomentCrop?> cropAndEmbed(

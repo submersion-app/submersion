@@ -176,8 +176,29 @@ LabelKey _keyAt(
   Size logical,
   Rect picture,
   double scale,
+) => _keyFor(label.box, ms, logical, picture, scale);
+
+/// Where a name for something at [box] is drawn at [ms] on the [frame]
+/// (output pixels, [scale] per logical one): its dot and its pill's
+/// centre, laid out as the viewer lays out a label. Species and divers
+/// (issue #5887) share it, so both sit where the viewer draws them.
+LabelKey labelKeyFor(
+  IdentificationBox box,
+  int ms, {
+  required Size frame,
+  required double scale,
+}) {
+  final logical = Size(frame.width / scale, frame.height / scale);
+  return _keyFor(box, ms, logical, Offset.zero & logical, scale);
+}
+
+LabelKey _keyFor(
+  IdentificationBox b,
+  int ms,
+  Size logical,
+  Rect picture,
+  double scale,
 ) {
-  final b = label.box;
   final at = TrackLabelGeometry.of(
     Rect.fromLTWH(
       b.x * logical.width,

@@ -23,6 +23,7 @@ class QualityFindingCard extends StatefulWidget {
     this.relatedDive,
     this.computerName,
     this.tanks = const [],
+    this.tankRefs = const {},
     this.evidence,
     this.foreignDiveId,
   });
@@ -50,6 +51,9 @@ class QualityFindingCard extends StatefulWidget {
   /// The tank or tanks the finding is about, as the dive numbers them. Empty
   /// for a finding that names no tank, or whose tanks no longer exist.
   final List<QualityTankRef> tanks;
+
+  /// The page's tanks by id, for the ones the message numbers itself.
+  final Map<String, QualityTankRef> tankRefs;
 
   /// Optional expanded-state evidence (before/after chart, sparklines...),
   /// injected by the page so this widget stays synchronous.
@@ -180,6 +184,7 @@ class _QualityFindingCardState extends State<QualityFindingCard> {
       widget.finding,
       widget.formatters,
       sourceName: widget.computerName,
+      tanks: widget.tankRefs,
     );
     // The card always renders its own "Go to dive" footer button, so drop any
     // GoToDiveRepair actions from the repair list to avoid a duplicate link.

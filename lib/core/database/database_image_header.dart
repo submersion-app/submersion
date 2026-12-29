@@ -15,9 +15,6 @@ const int _readVersionOffset = 19;
 const int _walVersion = 2;
 const int _rollbackVersion = 1;
 
-/// Offset of `PRAGMA user_version`, which drift keeps the schema in.
-const int _userVersionOffset = 60;
-
 /// Whether [bytes] starts with a SQLite database header.
 bool isSqliteImage(Uint8List bytes) {
   if (bytes.length < _headerLength) return false;
@@ -26,10 +23,6 @@ bool isSqliteImage(Uint8List bytes) {
   }
   return true;
 }
-
-/// The schema version stored in the header of [bytes], a SQLite image.
-int sqliteImageUserVersion(Uint8List bytes) =>
-    ByteData.sublistView(bytes).getUint32(_userVersionOffset);
 
 /// [bytes] with its header set to a rollback journal, as a copy when it
 /// said WAL and as itself otherwise.

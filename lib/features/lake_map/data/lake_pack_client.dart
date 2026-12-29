@@ -81,12 +81,20 @@ class LakePackRelease {
   /// The manifest as published (UTF-8 text).
   final String manifestSource;
 
-  /// The outlines file as published; empty when the release has none.
-  final List<int> outlinesSource;
+  /// The outlines file as published; empty when the release has none, null
+  /// when it is the one already known, which was not fetched again.
+  final List<int>? outlinesSource;
 }
 
+/// A release the device keeps, for [LakePackClient.fetchRelease] to fetch
+/// only what is new since.
+typedef KnownLakePack = ({
+  LakePackManifest manifest,
+  List<LakeOutline> outlines,
+});
+
 /// An outlines file as published, and the outlines read from it.
-typedef _OutlinesFile = ({List<int> bytes, List<LakeOutline> outlines});
+typedef _OutlinesFile = ({List<int>? bytes, List<LakeOutline> outlines});
 
 /// Fetches the lake pack's manifest and the outlines file it links.
 class LakePackClient {
@@ -110,7 +118,7 @@ class LakePackClient {
   Future<LakePackManifest?> fetchManifest() async {
     final bytes = await _get(_url, maxBytes: kLakePackManifestMaxBytes);
     if (bytes == null) return null;
-    return _parseManifest(_manifestText(bytes));
+    return await _parseManifest(_manifestText(bytes));
   }
 
   /// The outlines of [manifest], verified against its size and checksum;
@@ -127,14 +135,18 @@ class LakePackClient {
   /// is read once more, and when it changed, the outlines it now names are
   /// fetched. An unchanged manifest means the file really is wrong, which
   /// costs one request more, not a loop.
-  Future<LakePackRelease?> fetchRelease() async {
+  ///
+  /// The outlines are ten times the size of the manifest, and most releases
+  /// leave them as they were: where the manifest names the file of [known]
+  /// (by its checksum), its outlines are used instead of fetched.
+  Future<LakePackRelease?> fetchRelease({KnownLakePack? known}) async {
     final bytes = await _get(_url, maxBytes: kLakePackManifestMaxBytes);
     if (bytes == null) return null;
     var source = _manifestText(bytes);
-    var manifest = _parseManifest(source);
+    var manifest = await _parseManifest(source);
     _OutlinesFile file;
     try {
-      file = await _outlinesOf(manifest);
+      file = await _outlinesOf(manifest, known: known);
     } on LakePackException catch (e) {
       if (e.reason != LakePackFailure.missing &&
           e.reason != LakePackFailure.checksumMismatch) {
@@ -143,11 +155,14 @@ class LakePackClient {
       final again = await _get(_url, maxBytes: kLakePackManifestMaxBytes);
       if (again == null) return null;
       final againSource = _manifestText(again);
-      final replaced = _parseManifest(againSource);
+      // The same text is the same manifest: no second parse, no deep
+      // comparison of thousands of waters.
+      if (againSource == source) rethrow;
+      final replaced = await _parseManifest(againSource);
       if (replaced == manifest) rethrow;
       source = againSource;
       manifest = replaced;
-      file = await _outlinesOf(manifest);
+      file = await _outlinesOf(manifest, known: known);
     }
     return LakePackRelease(
       manifest: manifest,
@@ -162,9 +177,10 @@ class LakePackClient {
   static String _manifestText(List<int> bytes) =>
       utf8.decode(bytes, allowMalformed: true);
 
-  static LakePackManifest _parseManifest(String source) {
+  /// Off the UI isolate: a release manifest is over a megabyte (#6032).
+  static Future<LakePackManifest> _parseManifest(String source) async {
     try {
-      return LakePackManifest.parse(
+      return await LakePackManifest.parseOffIsolate(
         source,
         // A pack built locally is tested over the pipeline's plain-http
         // test server; release builds take https only.
@@ -181,11 +197,17 @@ class LakePackClient {
   }
 
   /// The verified outlines of [manifest] and the bytes they were read from;
-  /// both empty when it has none.
-  Future<_OutlinesFile> _outlinesOf(LakePackManifest manifest) async {
+  /// both empty when it has none, and no bytes for the file of [known].
+  Future<_OutlinesFile> _outlinesOf(
+    LakePackManifest manifest, {
+    KnownLakePack? known,
+  }) async {
     final asset = manifest.outlines;
     if (asset == null) {
       return (bytes: const <int>[], outlines: const <LakeOutline>[]);
+    }
+    if (known != null && known.manifest.outlines?.sha256 == asset.sha256) {
+      return (bytes: null, outlines: known.outlines);
     }
     if (asset.size > kLakePackOutlinesMaxBytes) {
       throw LakePackException(

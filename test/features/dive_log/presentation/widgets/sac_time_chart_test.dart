@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/gas_consumption_display.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/theme/app_theme_registry.dart';
+import 'package:submersion/core/theme/chart_tooltip_colors.dart';
 import 'package:submersion/core/theme/contrast_ratio.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/data/services/profile_analysis_service.dart';
@@ -589,11 +590,10 @@ void main() {
       expect(tag.textDirection, TextDirection.rtl);
     });
 
-    testWidgets('wears the theme\'s tooltip colors', (tester) async {
+    testWidgets('wears the fixed dark chart tooltip colors (#6068)', (
+      tester,
+    ) async {
       await pumpSacSegmentsView(tester, selectedTimestamp: 7 * 60);
-      final scheme = Theme.of(
-        tester.element(find.byType(SacTimeColumns)),
-      ).colorScheme;
 
       final box = tester.widget<DecoratedBox>(
         find.descendant(
@@ -601,7 +601,10 @@ void main() {
           matching: find.byType(DecoratedBox),
         ),
       );
-      expect((box.decoration as BoxDecoration).color, scheme.inverseSurface);
+      expect(
+        (box.decoration as BoxDecoration).color,
+        ChartTooltipColors.background,
+      );
     });
 
     testWidgets('gives the stretch\'s rate, depth and gas on two lines', (

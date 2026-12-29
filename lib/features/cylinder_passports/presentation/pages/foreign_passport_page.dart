@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/cylinder_passports/data/repositories/cylinder_passport_repository.dart';
 import 'package:submersion/features/cylinder_passports/domain/entities/cylinder_passport_payload.dart';
 import 'package:submersion/features/cylinder_passports/domain/services/passport_attribute_keys.dart';
@@ -275,8 +276,10 @@ class _ForeignPassportPageState extends ConsumerState<ForeignPassportPage> {
               ),
             ),
           ),
-        const SizedBox(height: 24),
-        ..._actions(tag),
+        if (offersLogbookChanges) ...[
+          const SizedBox(height: 24),
+          ..._actions(tag),
+        ],
       ],
     );
   }

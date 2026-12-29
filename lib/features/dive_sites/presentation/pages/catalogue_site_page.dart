@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
 import 'package:submersion/features/dive_sites/domain/services/catalogue_nearby.dart';
 import 'package:submersion/features/dive_sites/domain/services/inland_site_types.dart';
@@ -40,10 +41,24 @@ const double kCatalogueSitePageMaxWidth = 720;
 /// A record that is already the diver's never shows this page: the page
 /// replaces itself with that site's own page, when it opens and whenever
 /// the diver's sites change while it is open.
+///
+/// With [onOwnSite] it is a pane beside a list (the site catalogue browser
+/// on a wide window) and not a page of its own: it has no way back in its
+/// bar, and where it would replace itself it tells its host instead.
 class CatalogueSitePage extends ConsumerStatefulWidget {
-  const CatalogueSitePage({super.key, required this.catalogueId});
+  const CatalogueSitePage({
+    super.key,
+    required this.catalogueId,
+    this.onOwnSite,
+  });
 
   final String catalogueId;
+
+  /// Set when the page is shown as a pane. Called with the id of the
+  /// diver's site once the record is theirs; the host opens that site.
+  final ValueChanged<String>? onOwnSite;
+
+  bool get _isPane => onOwnSite != null;
 
   @override
   ConsumerState<CatalogueSitePage> createState() => _CatalogueSitePageState();
@@ -79,7 +94,13 @@ class _CatalogueSitePageState extends ConsumerState<CatalogueSitePage> {
         setState(() => _leaving = false);
         return;
       }
-      context.pushReplacement('/sites/$siteId');
+      // A pane has no page of its own to replace: its host opens the site.
+      final onOwnSite = widget.onOwnSite;
+      if (onOwnSite != null) {
+        onOwnSite(siteId);
+      } else {
+        context.pushReplacement('/sites/$siteId');
+      }
     });
   }
 
@@ -127,20 +148,25 @@ class _CatalogueSitePageState extends ConsumerState<CatalogueSitePage> {
     // Nothing of the record is drawn until it is known not to be the
     // diver's: their own page is on its way, and the built-in page must
     // not flash by first. A record already on screen stays while it is
-    // read again (an import that lands while the page is open).
+    // read again (an import that lands while the page is open). With none
+    // on screen the read is waited for, also one made again: when an
+    // import lands it still holds its old answer, which may be no record.
     if (owner != null ||
         _leaving ||
         !sitesSettled ||
         awaitingImport ||
-        (record.isLoading && !record.hasValue)) {
+        (record.isLoading && site == null)) {
       return Scaffold(
-        appBar: AppBar(title: Text(site?.name ?? '')),
+        appBar: AppBar(
+          automaticallyImplyLeading: !widget._isPane,
+          title: Text(site?.name ?? ''),
+        ),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
     if (site == null) {
       return Scaffold(
-        appBar: AppBar(),
+        appBar: AppBar(automaticallyImplyLeading: !widget._isPane),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
@@ -157,14 +183,16 @@ class _CatalogueSitePageState extends ConsumerState<CatalogueSitePage> {
     final onAdd = _adding ? null : () => _add(site);
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: !widget._isPane,
         title: Text(site.name),
         actions: [
-          IconButton(
-            key: const ValueKey('catalogueAddAction'),
-            icon: const Icon(Icons.add_location_alt),
-            tooltip: addLabel,
-            onPressed: onAdd,
-          ),
+          if (offersLogbookChanges)
+            IconButton(
+              key: const ValueKey('catalogueAddAction'),
+              icon: const Icon(Icons.add_location_alt),
+              tooltip: addLabel,
+              onPressed: onAdd,
+            ),
         ],
       ),
       body: SingleChildScrollView(
@@ -245,15 +273,16 @@ class _CatalogueSiteContent extends ConsumerWidget {
       if (!nearby.isEmpty) CatalogueNearbyCard(nearby: nearby),
       if (CatalogueSourceCard.hasContent(site, source))
         CatalogueSourceCard(site: site, source: source),
-      SizedBox(
-        width: double.infinity,
-        child: FilledButton.icon(
-          key: const ValueKey('catalogueAddButton'),
-          icon: const Icon(Icons.add_location_alt),
-          label: Text(addLabel),
-          onPressed: onAdd,
+      if (offersLogbookChanges)
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton.icon(
+            key: const ValueKey('catalogueAddButton'),
+            icon: const Icon(Icons.add_location_alt),
+            label: Text(addLabel),
+            onPressed: onAdd,
+          ),
         ),
-      ),
     ];
 
     return Column(

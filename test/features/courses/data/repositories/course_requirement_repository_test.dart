@@ -23,7 +23,7 @@ int _diveTime(int day, [int hour = 0]) =>
     DateTime.utc(2020, 1, day, hour).millisecondsSinceEpoch;
 
 Future<void> _seedDiverAndCourse({
-  int startDate = 5000,
+  int? startDate = 5000,
   int? completionDate,
 }) async {
   final db = DatabaseService.instance.database;
@@ -34,7 +34,8 @@ Future<void> _seedDiverAndCourse({
   await db.customStatement(
     "INSERT INTO courses (id, diver_id, name, agency, start_date, "
     "completion_date, created_at, updated_at) "
-    "VALUES ('course-1', 'diver-1', 'AOW', 'padi', $startDate, "
+    "VALUES ('course-1', 'diver-1', 'AOW', 'padi', "
+    "${startDate ?? 'NULL'}, "
     "${completionDate ?? 'NULL'}, 1000, 1000)",
   );
 }
@@ -395,6 +396,23 @@ void main() {
       expect(creditable.map((s) => s.diveId), ['logged']);
     });
 
+    test(
+      'an undated course suggests only dives already assigned to it',
+      () async {
+        await _seedDiverAndCourse(startDate: null);
+        await _seedDive(
+          'assigned',
+          dateTime: _diveTime(51),
+          courseId: 'course-1',
+        );
+        await _seedDive('unassigned', dateTime: _diveTime(52));
+
+        final suggested = await repository.getSuggestedDives('course-1');
+
+        expect(suggested.map((s) => s.diveId), ['assigned']);
+      },
+    );
+
     test('suggests course-assigned and post-start dives, excludes linked '
         'and other-diver dives, newest first, capped at 10', () async {
       await _seedDiverAndCourse(startDate: _courseDate(50));
@@ -460,6 +478,28 @@ void main() {
         'years-after',
       ]);
     });
+
+    test(
+      'a completed course with no start date ranks from completion date',
+      () async {
+        await _seedDiverAndCourse(
+          startDate: null,
+          completionDate: _courseDate(52),
+        );
+
+        await _seedDive('on-completion-day', dateTime: _diveTime(52));
+        await _seedDive('before-completion', dateTime: _diveTime(48));
+        await _seedDive('far-after', dateTime: _diveTime(900));
+
+        final suggested = await repository.getSuggestedDives('course-1');
+
+        expect(suggested.map((s) => s.diveId).toList(), [
+          'on-completion-day',
+          'before-completion',
+          'far-after',
+        ]);
+      },
+    );
 
     test('a completed course is not crowded out by later dives', () async {
       await _seedDiverAndCourse(

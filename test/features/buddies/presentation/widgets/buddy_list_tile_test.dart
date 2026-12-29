@@ -372,7 +372,7 @@ void main() {
   });
 
   group('favorite star (issue #1336)', () {
-    testWidgets('shows an outlined star for a non-favorite buddy', (
+    testWidgets('shows no star for a buddy that is no favorite (issue #6081)', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -386,7 +386,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.byIcon(Icons.star_border), findsOneWidget);
+      expect(find.byIcon(Icons.star_border), findsNothing);
       expect(find.byIcon(Icons.star), findsNothing);
     });
 
@@ -409,41 +409,44 @@ void main() {
       expect(find.byIcon(Icons.star_border), findsNothing);
     });
 
-    testWidgets(
-      'tapping the star makes the buddy a favourite and stays on the list (issue #5298)',
-      (tester) async {
-        final notifier = FakeBuddyListNotifier();
-        var rowTaps = 0;
-        await tester.pumpWidget(
-          testApp(
-            overrides: [
-              ...await _overrides(),
-              buddyListNotifierProvider.overrideWith((ref) => notifier),
-            ],
-            child: BuddyListTile(
-              entry: BuddyWithDiveCount(buddy: _buddy(), diveCount: 0),
-              onTap: () => rowTaps++,
+    testWidgets('a tap on the star opens the row (issue #6081)', (
+      tester,
+    ) async {
+      final notifier = FakeBuddyListNotifier();
+      var rowTaps = 0;
+      await tester.pumpWidget(
+        testApp(
+          overrides: [
+            ...await _overrides(),
+            buddyListNotifierProvider.overrideWith((ref) => notifier),
+          ],
+          child: BuddyListTile(
+            entry: BuddyWithDiveCount(
+              buddy: _buddy().copyWith(isFavorite: true),
+              diveCount: 0,
             ),
+            onTap: () => rowTaps++,
           ),
-        );
-        await tester.pumpAndSettle();
+        ),
+      );
+      await tester.pumpAndSettle();
 
-        await tester.tap(find.byIcon(Icons.star_border));
-        await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.star));
+      await tester.pumpAndSettle();
 
-        // The star saves at once, locked or not, and the tap is not the
-        // row's (issue #5298).
-        expect(notifier.favoriteWrites.single.$2, isTrue);
-        expect(rowTaps, 0);
-      },
-    );
+      expect(rowTaps, 1);
+      expect(notifier.calls, isEmpty);
+    });
 
     testWidgets('stays visible in selection mode', (tester) async {
       await tester.pumpWidget(
         testApp(
           overrides: await _overrides(),
           child: BuddyListTile(
-            entry: BuddyWithDiveCount(buddy: _buddy(), diveCount: 0),
+            entry: BuddyWithDiveCount(
+              buddy: _buddy().copyWith(isFavorite: true),
+              diveCount: 0,
+            ),
             isSelectionMode: true,
             isChecked: false,
             onTap: () {},
@@ -452,13 +455,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(
-        find.byIcon(Icons.star_border),
-        findsOneWidget,
-        reason:
-            'favoriting is independent of bulk selection, unlike the '
-            'navigation chevron it replaces',
-      );
+      expect(find.byIcon(Icons.star), findsOneWidget);
     });
   });
 

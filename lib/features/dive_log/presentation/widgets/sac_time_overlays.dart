@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/chart_tooltip_colors.dart';
+
 /// Places its child so that the point [childAnchor] on the child lands on
 /// [anchor], kept inside the width it is given.
 ///
@@ -131,10 +133,10 @@ class SacChartTooltip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: scheme.inverseSurface,
+        color: ChartTooltipColors.background,
+        border: Border.all(color: ChartTooltipColors.outline),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Padding(
@@ -144,7 +146,7 @@ class SacChartTooltip extends StatelessWidget {
           textDirection: textDirection,
           style: Theme.of(
             context,
-          ).textTheme.bodySmall?.copyWith(color: scheme.onInverseSurface),
+          ).textTheme.bodySmall?.copyWith(color: ChartTooltipColors.text),
         ),
       ),
     );

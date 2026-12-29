@@ -25,6 +25,8 @@ import 'package:submersion/features/equipment/presentation/utils/equipment_defau
 import 'package:submersion/features/insights/domain/trend_gap_threshold.dart';
 import 'package:submersion/features/insights/presentation/formatters/trend_gap_label.dart';
 import 'package:submersion/features/media/presentation/widgets/media_info_panel.dart';
+import 'package:submersion/features/pre_dive/domain/checklist_recheck_pause.dart';
+import 'package:submersion/features/pre_dive/presentation/helpers/checklist_recheck_pause_label.dart';
 import 'package:submersion/features/safety/domain/services/no_fly_service.dart';
 import 'package:submersion/features/settings/presentation/conflicts/conflict_enum_labels.dart';
 import 'package:submersion/features/settings/presentation/conflicts/conflict_field.dart';
@@ -274,6 +276,12 @@ final ConflictEnumLabeler trendGapThresholdLabeler = enumLabeler(
   TrendGapThreshold.values,
   (l, v) => trendGapThresholdLabel(v, l),
   storedAs: (v) => '${v.months}',
+);
+
+final ConflictEnumLabeler checklistRecheckPauseLabeler = enumLabeler(
+  ChecklistRecheckPause.values,
+  (l, v) => checklistRecheckPauseLabel(v, l),
+  storedAs: (v) => '${v.minutes}',
 );
 
 /// The stored default equipment view (issue #2628), or null for a value

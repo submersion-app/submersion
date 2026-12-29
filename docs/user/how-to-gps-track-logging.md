@@ -70,6 +70,10 @@ Open the track from **Tracks** to see the whole day: the route on a map, a pin f
 
 **No Android notification.** On Android 13 and later the recording notification only shows if Submersion may send notifications. Recording works either way.
 
+## Marking dives as you make them
+
+Want the day on one screen, with big buttons to mark each dive and log its conditions? See [Run a Dive Day from One Screen](how-to-dive-day.md).
+
 ## Other ways to get a track
 
 Recorded the day with another app or a handheld GPS? In **Tracks**, use **Import track...** (on a device with Bluetooth, then **Import a file...**) to bring in a GPX, KML, CSV or FIT file, then tap **Match dives to GPS logs** to position your dives from it.

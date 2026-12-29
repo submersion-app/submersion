@@ -2,11 +2,14 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show compute, visibleForTesting;
+import 'package:latlong2/latlong.dart';
 
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/data/visibility/shared_item_policy.dart';
+import 'package:submersion/core/data/visibility/visibility_filter.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/dive_source_stamp.dart';
 import 'package:submersion/core/database/dive_stats_scope.dart';
@@ -42,11 +45,12 @@ import 'package:submersion/features/dive_log/data/sql/analysis_inputs_stamp_sql.
 import 'package:submersion/features/dive_log/query/dive_filter_query.dart';
 import 'package:submersion/features/dive_roles/data/buddy_link_counts_sql.dart';
 import 'package:submersion/features/dive_roles/data/diver_role_set_sql.dart';
-import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_dive_statistics.dart';
 import 'package:submersion/features/dive_sites/query/site_query_entity.dart'
     show dartWhitespaceSqlChars;
+import 'package:submersion/features/equipment/data/kit_status_sql.dart';
 import 'package:submersion/features/equipment/data/repositories/dive_gear_usage_sql.dart';
+import 'package:submersion/features/gps_log/domain/gps_track_matcher.dart';
 import 'package:submersion/features/insights/data/repositories/site_entry_method_sql.dart';
 import 'package:submersion/features/insights/data/repositories/visibility_band_sql.dart';
 import 'package:submersion/features/insights/data/depth_band_scale.dart';
@@ -56,6 +60,9 @@ import 'package:submersion/features/insights/data/series_profile_aggregates.dart
 import 'package:submersion/features/insights/data/tank_configuration_sql.dart';
 import 'package:submersion/features/insights/domain/calendar_day_matrix.dart';
 import 'package:submersion/features/insights/domain/ccr_gas_use_trend.dart';
+import 'package:submersion/features/insights/domain/map/map_dive_records.dart';
+import 'package:submersion/features/insights/domain/map/map_life_records.dart';
+import 'package:submersion/features/insights/domain/map/map_route_records.dart';
 import 'package:submersion/features/insights/domain/map/site_map_money.dart';
 import 'package:submersion/features/insights/domain/map/site_map_options.dart';
 import 'package:submersion/features/insights/domain/map/site_map_scales.dart';
@@ -75,6 +82,8 @@ import 'package:submersion/features/insights/domain/trend_aggregation.dart';
 import 'package:submersion/features/insights/domain/vertical_distance/vertical_distance.dart';
 import 'package:submersion/features/insights/domain/vertical_distance/vertical_distance_timeline.dart';
 import 'package:submersion/features/insights/domain/water_temp_bands.dart';
+import 'package:submersion/features/marine_life/data/species_group_sql.dart';
+import 'package:submersion/features/media/data/services/gps_fix.dart';
 import 'package:submersion/features/trips/data/side_trip_sql.dart';
 
 export 'package:submersion/features/insights/domain/trend_aggregation.dart'
@@ -88,7 +97,10 @@ part 'insights_repository_focus.dart';
 part 'insights_repository_focus_series.dart';
 part 'insights_repository_home.dart';
 part 'insights_repository_map.dart';
+part 'insights_repository_map_life.dart';
 part 'insights_repository_map_measures.dart';
+part 'insights_repository_map_records.dart';
+part 'insights_repository_map_routes.dart';
 part 'insights_repository_others_roles.dart';
 part 'insights_repository_outings.dart';
 part 'insights_repository_role_consumption.dart';
@@ -1867,14 +1879,17 @@ class InsightsRepository with InsightsChartDives {
   ///
   /// Whether a free-text buddy names someone is decided in Dart by
   /// [LegacyNameParser], the rule the dive detail page uses, so a legacy
-  /// placeholder such as "None" or "solo", or a blank, is no buddy. SQL
-  /// groups the dives with no linked buddy by their text, so only the
-  /// distinct texts cross into Dart, not one row per dive.
+  /// placeholder such as "None" or "solo", or a blank, is no buddy. Neither
+  /// is a name that only repeats a linked Solo companion or Other Diver. SQL
+  /// groups the dives with no linked buddy by their text and linked names,
+  /// so only the distinct pairs cross into Dart, not one row per dive.
   ///
-  /// A dive without a buddy is solo only when the diver's own role on it is
-  /// the built-in Solo role. Otherwise nothing says whether they dived alone
-  /// or just never filled the buddy in, so it counts as not recorded
-  /// (issue #1998). A recorded buddy wins over a Solo role.
+  /// A dive without a buddy is solo only when someone on it is recorded as
+  /// Solo: the diver's own role, or a companion whose role is Solo, which
+  /// says nobody dived together and so makes no buddy (issue #5978).
+  /// Otherwise nothing says whether they dived alone or just never filled
+  /// the buddy in, so it counts as not recorded (issue #1998). A recorded
+  /// buddy wins over a Solo role.
   Future<({int solo, int buddy, int notRecorded})> getSoloVsBuddyCount({
     String? diverId,
     DiveFilterState filter = const DiveFilterState(),
@@ -1882,16 +1897,15 @@ class InsightsRepository with InsightsChartDives {
     try {
       final diverFilter = diverId != null ? 'AND d.diver_id = ?' : '';
       final df = _diveFilter(filter, alias: 'd');
-      // The Solo role id binds first: its placeholder sits in the inner
-      // SELECT list, ahead of the WHERE clause's.
-      final params = [DiveRole.soloId, ?diverId, ...df.params];
+      final params = [?diverId, ...df.params];
 
-      // A dive with a linked buddy groups with a NULL text, since its text
-      // cannot change the answer.
+      // A dive with a linked buddy groups with a NULL text and names, since
+      // they cannot change the answer.
       final results = await _db.customSelect('''
         SELECT
           has_linked,
           CASE WHEN has_linked THEN NULL ELSE buddy_text END AS buddy_text,
+          CASE WHEN has_linked THEN NULL ELSE linked_names END AS linked_names,
           is_solo,
           COUNT(*) AS count
         FROM (
@@ -1900,7 +1914,7 @@ class InsightsRepository with InsightsChartDives {
           FROM dives d
           WHERE 1=1 $diverFilter ${df.clause}
         )
-        GROUP BY 1, 2, 3
+        GROUP BY 1, 2, 3, 4
         ''', variables: params.map((p) => Variable(p)).toList()).get();
 
       var solo = 0;
@@ -1911,6 +1925,7 @@ class InsightsRepository with InsightsChartDives {
         switch (_focusBuddyKey(
           hasLinked: row.read<bool>('has_linked'),
           text: row.read<String?>('buddy_text'),
+          linkedNames: row.read<String?>('linked_names'),
           isSolo: row.read<bool>('is_solo'),
         )) {
           case 'buddy':
@@ -2227,7 +2242,7 @@ class InsightsRepository with InsightsChartDives {
         SELECT COUNT(DISTINCT s.species_id) AS count
         FROM sightings s
         JOIN dives d ON d.id = s.dive_id
-        WHERE 1=1 $diverFilter ${df.clause}
+        WHERE ${notGroupSql('s.species_id')} $diverFilter ${df.clause}
         ''', variables: params.map((p) => Variable(p)).toList()).get();
 
       return results.first.read<int>('count');
@@ -2265,7 +2280,7 @@ class InsightsRepository with InsightsChartDives {
         FROM sightings s
         JOIN species sp ON sp.id = s.species_id
         JOIN dives d ON d.id = s.dive_id
-        WHERE 1=1 $diverFilter ${df.clause}
+        WHERE sp.is_group = 0 $diverFilter ${df.clause}
         GROUP BY sp.id
         ORDER BY total_count DESC
         ${limit == null ? '' : 'LIMIT ?'}
@@ -2310,7 +2325,7 @@ class InsightsRepository with InsightsChartDives {
         FROM dive_sites ds
         JOIN dives d ON d.site_id = ds.id
         JOIN sightings s ON s.dive_id = d.id
-        WHERE 1=1 $diverFilter ${df.clause}
+        WHERE ${notGroupSql('s.species_id')} $diverFilter ${df.clause}
         GROUP BY ds.id
         ORDER BY species_count DESC
         ${limit == null ? '' : 'LIMIT ?'}
@@ -2549,7 +2564,9 @@ class InsightsRepository with InsightsChartDives {
 
   /// Get most used gear
   ///
-  /// A null [limit] returns every item. `value` holds the item's hours.
+  /// A null [limit] returns every item. `value` holds the item's hours. The
+  /// ranking is about the diver's kit, so a rental not kept with their gear
+  /// (#3326) is left out, and one that is kept counts like the rest.
   ///
   /// An assembly put on a dive brings a row for itself and one per part, so
   /// on a dive where any row hangs beneath it the assembly's own row is left
@@ -2589,7 +2606,7 @@ class InsightsRepository with InsightsChartDives {
         FROM equipment e
         JOIN ($distinctDiveGearPairsSql) u ON u.equipment_id = e.id
         JOIN dives d ON d.id = u.dive_id
-        WHERE (NOT EXISTS (
+        WHERE NOT ${rentalNotKeptSql('e')} AND (NOT EXISTS (
             SELECT 1 FROM dive_equipment part
             WHERE part.dive_id = u.dive_id
               AND part.via_equipment_id = u.equipment_id

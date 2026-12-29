@@ -5,6 +5,7 @@ import 'package:submersion/core/database/change_log/change_log_policy.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/change_log/domain/entities/change_log_event.dart';
 import 'package:submersion/features/change_log/domain/entities/change_log_revert_plan.dart';
 import 'package:submersion/features/change_log/presentation/change_log_labels.dart';
@@ -181,7 +182,8 @@ class _EntryBody extends ConsumerWidget {
 
   /// A field's Revert button, or why it has none. A field already back at
   /// its old value has neither, and nor does a row that goes back only with
-  /// the whole entry ([changeLogRevertsWithEntryOnly]).
+  /// the whole entry ([changeLogRevertsWithEntryOnly]). A view-only browser
+  /// takes nothing back.
   Widget? _fieldRevert(
     BuildContext context,
     WidgetRef ref,
@@ -189,6 +191,7 @@ class _EntryBody extends ConsumerWidget {
     ChangeLogEvent event,
     ChangeLogFieldChange field,
   ) {
+    if (!offersLogbookChanges) return null;
     if (changeLogRevertsWithEntryOnly.contains(event.table)) return null;
     final item = detail.plan?.items
         .where(
@@ -334,7 +337,7 @@ class _RevertAction extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final operation = detail.operation;
-    if (operation.isSummary || operation.isReverted) {
+    if (!offersLogbookChanges || operation.isSummary || operation.isReverted) {
       return const SizedBox.shrink();
     }
 

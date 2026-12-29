@@ -35,5 +35,7 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     expectNoNetworkRefusalsBeforeTest();
   });
   tearDown(expectNoNetworkRefusals);
+  // After every tearDownAll in the entrypoint, which may still use it.
+  tearDownAll(blockedNetworkIOOverrides.privateTemp.delete);
   await testMain();
 }

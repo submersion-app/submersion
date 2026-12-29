@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_offer.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_catalogue_sitting.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
+import 'package:submersion/features/equipment/presentation/widgets/first_stages_builder.dart';
 import 'package:submersion/features/equipment/presentation/widgets/gear_catalogue_review_sheet.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
@@ -29,6 +31,22 @@ class GearCatalogueOfferLine extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final catalogue = ref.watch(equipmentCatalogueProvider).value;
     if (catalogue == null || session.isDisposed) return const SizedBox.shrink();
+    // A regulator set is compared with its first stage (issue #5807).
+    return FirstStagesBuilder(
+      item: session.working,
+      session: session,
+      builder: (context, firstStages) =>
+          firstStages == null || session.isDisposed
+          ? const SizedBox.shrink()
+          : _line(context, catalogue, firstStages),
+    );
+  }
+
+  Widget _line(
+    BuildContext context,
+    EquipmentCatalogue catalogue,
+    List<EquipmentItem> firstStages,
+  ) {
     final working = session.working;
     final record = catalogue.resolve(
       working.type,
@@ -37,7 +55,12 @@ class GearCatalogueOfferLine extends ConsumerWidget {
     );
     final offer = record == null
         ? null
-        : offerFor(working, record, catalogueDate: catalogue.generatedAt);
+        : offerForGear(
+            working,
+            record,
+            firstStages: firstStages,
+            catalogueDate: catalogue.generatedAt,
+          );
     final l10n = context.l10n;
     if (offer != null && showOfferLine(working, offer)) {
       // A linked item hears that its record changed (issue #5218).
@@ -52,7 +75,12 @@ class GearCatalogueOfferLine extends ConsumerWidget {
           onPressed: () async {
             final result = await showGearCatalogueReview(context, offer);
             if (result != null) {
-              holdGearCatalogueReview(session, offer, result);
+              holdGearCatalogueReview(
+                session,
+                offer,
+                result,
+                firstStage: firstStageFor(record, firstStages),
+              );
             }
           },
           child: Text(l10n.equipment_catalogue_review),

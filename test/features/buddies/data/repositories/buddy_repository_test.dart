@@ -378,6 +378,39 @@ void main() {
           expect(pending, isEmpty);
         },
       );
+
+      test('setFavorites writes and syncs only the buddies it changes '
+          '(issue #6081)', () async {
+        final ids = <String>[];
+        for (final name in ['Ann', 'Bo', 'Cy']) {
+          ids.add(
+            (await repository.createBuddy(createTestBuddy(name: name))).id,
+          );
+        }
+        await repository.setFavorite(ids[0], true);
+        final untouched = await repository.getBuddyById(ids[0]);
+        await db.delete(db.syncRecords).go();
+
+        await repository.setFavorites([...ids.take(2), 'gone'], true);
+
+        Future<bool> favorite(String id) async =>
+            (await repository.getBuddyById(id))!.isFavorite;
+        expect(await favorite(ids[0]), isTrue);
+        expect(await favorite(ids[1]), isTrue);
+        expect(await favorite(ids[2]), isFalse);
+        expect(
+          (await repository.getBuddyById(ids[0]))!.updatedAt,
+          untouched!.updatedAt,
+          reason: 'already a favourite, so nothing to write',
+        );
+        final pending = await db.select(db.syncRecords).get();
+        expect(pending.map((r) => r.recordId), [ids[1]]);
+
+        await repository.setFavorites(ids, false);
+        for (final id in ids) {
+          expect(await favorite(id), isFalse);
+        }
+      });
     });
 
     group('getBuddyStats', () {

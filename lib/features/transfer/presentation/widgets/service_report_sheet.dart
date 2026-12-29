@@ -80,11 +80,11 @@ class _ServiceReportSheetState extends ConsumerState<ServiceReportSheet> {
       return compareTripStarts(a, b);
     });
 
-  /// Everything but wishlist gear: selling a retired regulator is a main
-  /// reason to print its history.
+  /// Everything the diver owns or owned: selling a retired regulator is a
+  /// main reason to print its history.
   List<EquipmentItem> _items() => [
     for (final item in ref.watch(allEquipmentProvider).value ?? const [])
-      if (!item.isWanted) item,
+      if (item.isOwnGear) item,
   ]..sort((a, b) => compareTextForSort(a.name, b.name));
 
   void _finish() => Navigator.of(context).pop(

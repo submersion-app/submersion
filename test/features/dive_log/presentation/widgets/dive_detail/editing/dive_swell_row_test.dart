@@ -16,6 +16,8 @@ import 'package:submersion/shared/widgets/record_editing/record_edit_controller.
 
 import '../../../../../../helpers/mock_providers.dart';
 import '../../../../../../helpers/test_database.dart';
+import 'package:submersion/shared/widgets/forms/enum_picker_row.dart';
+import '../../../../../../helpers/picker_row_tester.dart';
 
 const _cardId = 'environment';
 
@@ -131,11 +133,10 @@ void main() {
     await tester.pump();
   }
 
-  String? selectedChip(WidgetTester tester) => tester
-      .widgetList<ChoiceChip>(find.byType(ChoiceChip))
-      .where((c) => c.selected)
-      .map((c) => (c.label as Text).data)
-      .firstOrNull;
+  final bandRow = find.byType(EnumPickerRow<SwellBand>);
+
+  SwellBand? pickedBand(WidgetTester tester) =>
+      tester.widget<EnumPickerRow<SwellBand>>(bandRow).value;
 
   group('precise', () {
     testWidgets('a height shows its number, and opening it is no change', (
@@ -161,7 +162,7 @@ void main() {
       expect(find.text('Medium'), findsOneWidget);
     });
 
-    testWidgets('feet: 4.1 is High, as the High chip reads', (tester) async {
+    testWidgets('feet: 4.1 is High, as the High band reads', (tester) async {
       final controller = await pumpRow(tester, bare, settings: imperial);
       await focus(tester);
 
@@ -230,53 +231,52 @@ void main() {
   });
 
   group('range', () {
-    testWidgets('a stored band range selects its chip, and the sitting is '
+    testWidgets('a stored band range shows its band, and the sitting is '
         'clean', (tester) async {
       final controller = await pumpRow(
         tester,
         bare.copyWith(swellMinMeters: medium.minM, swellMaxMeters: medium.maxM),
       );
 
-      expect(selectedChip(tester), 'Medium');
+      expect(pickedBand(tester), SwellBand.medium);
+      expect(find.text('Medium'), findsOneWidget);
       expect(find.text('0.5-1.25 m'), findsOneWidget);
       expect(controller.isDirty, isFalse);
     });
 
-    testWidgets('a chip saves its band range; tapping it again clears', (
+    testWidgets('a band pick saves its range; Not set clears it', (
       tester,
     ) async {
       final controller = await pumpRow(tester, bare, rememberedMode: 'range');
 
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Small'));
-      await tester.pump();
+      await pickFromRow(tester, bandRow, 'Small');
       expect(value(controller), StoredSwell(range: SwellBand.small.range));
 
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Small'));
-      await tester.pump();
+      await pickFromRow(tester, bandRow, l.common_placeholder_notSet);
       expect(value(controller), StoredSwell.none);
       expect(controller.isDirty, isFalse);
     });
 
-    testWidgets('a chip replaces a height', (tester) async {
+    testWidgets('a band pick replaces a height', (tester) async {
       final controller = await pumpRow(tester, bare.copyWith(swellHeight: 0.8));
       await switchTo(tester, l.diveLog_edit_visibility_modeRange);
 
-      await tester.tap(find.widgetWithText(ChoiceChip, 'High'));
-      await tester.pump();
+      await pickFromRow(tester, bandRow, 'High');
 
       expect(value(controller), StoredSwell(range: SwellBand.high.range));
       expect(controller.session!.working.swellHeight, isNull);
     });
 
-    testWidgets('an imported range crossing an edge selects no chip and is '
+    testWidgets('an imported range crossing an edge shows itself and is '
         'kept', (tester) async {
       final controller = await pumpRow(
         tester,
         bare.copyWith(swellMinMeters: 0.3, swellMaxMeters: 0.8),
       );
 
-      expect(selectedChip(tester), isNull);
+      expect(pickedBand(tester), isNull);
       expect(find.text('0.3-0.8 m'), findsOneWidget);
+      expect(find.text(l.common_placeholder_notSet), findsNothing);
       expect(controller.isDirty, isFalse);
     });
 
@@ -285,8 +285,9 @@ void main() {
 
       await switchTo(tester, l.diveLog_edit_visibility_modeRange);
 
-      expect(selectedChip(tester), isNull);
+      expect(pickedBand(tester), isNull);
       expect(find.text('0.8m · Medium'), findsOneWidget);
+      expect(find.text(l.common_placeholder_notSet), findsNothing);
     });
   });
 
@@ -294,7 +295,7 @@ void main() {
     testWidgets('a dive with a height opens in Precise', (tester) async {
       await pumpRow(tester, bare.copyWith(swellHeight: 0.8));
 
-      expect(find.byType(ChoiceChip), findsNothing);
+      expect(bandRow, findsNothing);
     });
 
     testWidgets('a dive with a range opens in Range', (tester) async {
@@ -303,7 +304,7 @@ void main() {
         bare.copyWith(swellMinMeters: medium.minM, swellMaxMeters: medium.maxM),
       );
 
-      expect(find.byType(ChoiceChip), findsNWidgets(4));
+      expect(bandRow, findsOneWidget);
     });
 
     testWidgets('a dive with none opens in the remembered mode', (
@@ -311,7 +312,7 @@ void main() {
     ) async {
       await pumpRow(tester, bare);
 
-      expect(find.byType(ChoiceChip), findsNothing);
+      expect(bandRow, findsNothing);
     });
 
     testWidgets('with nothing remembered, a dive with none opens in Range', (
@@ -319,7 +320,7 @@ void main() {
     ) async {
       await pumpRow(tester, bare, rememberedMode: null);
 
-      expect(find.byType(ChoiceChip), findsNWidgets(4));
+      expect(bandRow, findsOneWidget);
     });
 
     testWidgets('switching alone changes nothing', (tester) async {
@@ -410,6 +411,6 @@ void main() {
 
     expect(controller.invalidCardIds, isEmpty);
     // It opens in the input the new sitting's value was entered in.
-    expect(selectedChip(tester), 'Medium');
+    expect(pickedBand(tester), SwellBand.medium);
   });
 }

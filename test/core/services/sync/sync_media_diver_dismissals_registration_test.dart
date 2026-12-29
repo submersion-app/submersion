@@ -64,6 +64,25 @@ void main() {
     );
   });
 
+  test('a video dismissal\'s moment round-trips (issue #5887)', () async {
+    await serializer.upsertRecord('mediaDiverDismissals', {
+      'id': 'dd-video',
+      'mediaId': 'p1',
+      'boxX': 0.1,
+      'boxY': 0.2,
+      'boxWidth': 0.3,
+      'boxHeight': 0.4,
+      'videoPositionMs': 12250,
+      'createdAt': 1000,
+      'updatedAt': 1000,
+    });
+    final record = await serializer.fetchRecord(
+      'mediaDiverDismissals',
+      'dd-video',
+    );
+    expect(record!['videoPositionMs'], 12250);
+  });
+
   test('SyncData carries mediaDiverDismissals through JSON', () {
     const data = SyncData(
       mediaDiverDismissals: [

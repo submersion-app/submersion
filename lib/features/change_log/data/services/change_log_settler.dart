@@ -578,6 +578,12 @@ class _SettlePass {
       final dive = _diveLinkPattern.firstMatch(event.recordId)?.group(1);
       if (dive != null) return (table: 'dives', id: dive);
     }
+    // A dive's place on a trip cost line is about the trip, unless the dive's
+    // own deletion took it: then undoing that has to bring both back.
+    if (event.table == 'trip_cost_dives' && event.action == 'D') {
+      final dive = await _diveDeletedWith(event);
+      if (dive != null) return (table: 'dives', id: dive);
+    }
     var table = event.table;
     var id = event.recordId;
     while (true) {
@@ -606,6 +612,26 @@ class _SettlePass {
         )
         .getSingleOrNull();
     return row?.readNullable<String>('dive_id');
+  }
+
+  /// The dive of [link], a deleted cost line link, when the dive was deleted
+  /// along with it (issue #5959).
+  Future<String?> _diveDeletedWith(_Event link) async {
+    final dive = await _columnOf(link.table, link.recordId, 'dive_id');
+    if (dive is! String) return null;
+    final row = await _db
+        .customSelect(
+          "SELECT 1 FROM change_log_events WHERE table_name = 'dives' "
+          "AND record_id = ?1 AND action = 'D' "
+          'AND abs(changed_at - ?2) <= ?3 LIMIT 1',
+          variables: [
+            Variable.withString(dive),
+            Variable.withInt(link.changedAt),
+            Variable.withInt(kChangeLogManualGroupWindow.inMilliseconds),
+          ],
+        )
+        .getSingleOrNull();
+    return row == null ? null : dive;
   }
 
   Future<String?> _ownerOf(ChangeLogRoot root) async {

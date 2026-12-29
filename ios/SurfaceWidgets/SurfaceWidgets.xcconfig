@@ -1,0 +1,3 @@
+// Flutter's build name and number only. The Pods settings would link every
+// plugin into the extension.
+#include "../Flutter/Generated.xcconfig"

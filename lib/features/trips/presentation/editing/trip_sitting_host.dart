@@ -12,6 +12,7 @@ import 'package:submersion/features/media/presentation/editing/record_media_sitt
 import 'package:submersion/features/media/presentation/helpers/offer_site_review_after_import.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_costs_sitting.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_cost_providers.dart';
+import 'package:submersion/features/trips/presentation/widgets/courses/trip_courses_builder.dart';
 import 'package:submersion/features/trips/data/services/trip_edit_save_service.dart';
 import 'package:submersion/features/trips/domain/entities/dive_candidate.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
@@ -39,7 +40,7 @@ const _log = LoggerService('TripSittingHost');
 
 /// Loads what a sitting on a trip holds besides its own values: who it is
 /// shared with, the vessel, the itinerary days, the checklists, the packed
-/// gear and cylinder board, and the document links.
+/// gear and cylinder board, the courses, and the document links.
 void loadTripSitting(EditSession<Trip> session, ProviderContainer container) {
   // Read now: an owner's Save clears share rows a sync race left beside
   // the Everyone flag, as the form's did, whichever card it changed.
@@ -77,6 +78,7 @@ void loadTripSitting(EditSession<Trip> session, ProviderContainer container) {
     repository: container.read(tripCostRepositoryProvider),
     viewer: () => container.read(validatedCurrentDiverIdProvider.future),
   ).load(session);
+  tripCoursesList(container.read).load(session);
   holdTripPhotos(session, container.read);
   _holdTripDocuments(session, container);
 }

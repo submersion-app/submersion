@@ -326,14 +326,16 @@ class _TripCostEstimateSheetState extends ConsumerState<TripCostEstimateSheet> {
               ],
             ],
             const SizedBox(height: Spacing.s16),
-            Row(
+            // One above the other where a long translation leaves no room.
+            OverflowBar(
+              alignment: MainAxisAlignment.end,
+              spacing: Spacing.s8,
+              overflowAlignment: OverflowBarAlignment.end,
               children: [
-                const Spacer(),
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(),
                   child: Text(l10n.common_action_cancel),
                 ),
-                const SizedBox(width: Spacing.s8),
                 FilledButton(
                   key: const ValueKey('estimate-add'),
                   onPressed: centerId == null

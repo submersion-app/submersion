@@ -292,5 +292,33 @@ AWS4-HMAC-SHA256
             'aeeed9bbccd4d02ee5c0109b86d86835f995330da4c265957d157751f604d404',
       });
     });
+
+    test('signs the response parameters it is given', () {
+      Uri link([Map<String, String> responseParams = const {}]) =>
+          SigV4Signer.presign(
+            method: 'GET',
+            scheme: 'https',
+            host: 'examplebucket.s3.amazonaws.com',
+            canonicalUri: '/test.txt',
+            accessKeyId: 'AKIAIOSFODNN7EXAMPLE',
+            secretAccessKey: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY',
+            region: 'us-east-1',
+            requestTime: DateTime.utc(2013, 5, 24),
+            expiresIn: const Duration(seconds: 86400),
+            responseParams: responseParams,
+          );
+      final url = link({
+        'response-content-disposition': 'attachment; filename="a b.mp4"',
+      });
+      expect(
+        url.queryParameters['response-content-disposition'],
+        'attachment; filename="a b.mp4"',
+      );
+      // Computed independently, in Python's hmac, for these inputs.
+      expect(
+        url.queryParameters['X-Amz-Signature'],
+        'e89772b84c137df3cb039483dbe0be92094a4e91c7ca2b23e0b297578509be1c',
+      );
+    });
   });
 }

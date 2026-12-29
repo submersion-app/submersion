@@ -21,6 +21,7 @@ Species _with(
   SpeciesCategory? category,
   Object? taxonomyClass = _keep,
   Object? description = _keep,
+  bool? isGroup,
 }) => Species(
   id: s.id,
   commonName: commonName ?? s.commonName,
@@ -36,6 +37,7 @@ Species _with(
       : description as String?,
   photoPath: s.photoPath,
   isBuiltIn: s.isBuiltIn,
+  isGroup: isGroup ?? s.isGroup,
 );
 
 const Object _keep = Object();
@@ -70,6 +72,16 @@ final speciesCategoryField = EditField<Species, SpeciesCategory>(
   cardId: _header,
   read: (s) => s.category,
   write: (s, v) => _with(s, category: v),
+);
+
+/// Whether the entry is a group of animals, not a species (issue #5692). The
+/// scientific name and class typed beside it stay in the sitting, so turning
+/// it off again brings them back; saving a group stores neither.
+final speciesIsGroupField = EditField<Species, bool>(
+  id: 'isGroup',
+  cardId: _header,
+  read: (s) => s.isGroup,
+  write: (s, v) => _with(s, isGroup: v),
 );
 
 final speciesTaxonomyClassField = EditField<Species, String?>(

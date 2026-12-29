@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/theme/chart_tooltip_colors.dart';
 import 'package:submersion/features/insights/domain/trend_aggregation.dart';
 import 'package:submersion/features/insights/presentation/widgets/dive_trend_chart.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -25,6 +26,29 @@ LineChartData readData(WidgetTester tester) =>
     tester.widget<LineChart>(find.byType(LineChart)).data;
 
 void main() {
+  testWidgets('the hover bubble is the fixed dark tooltip colour, not the '
+      'theme inverseSurface (#6068)', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(brightness: Brightness.dark),
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: DiveTrendChart(points: series(6))),
+      ),
+    );
+
+    final data = readData(tester);
+    final bar = data.lineBarsData.first;
+    final spot = LineBarSpot(bar, 0, bar.spots.first);
+    final tooltip = data.lineTouchData.touchTooltipData;
+
+    expect(tooltip.getTooltipColor(spot), ChartTooltipColors.background);
+    expect(tooltip.tooltipBorder.color, ChartTooltipColors.outline);
+    final item = tooltip.getTooltipItems([spot]).first!;
+    expect(item.textStyle.color, ChartTooltipColors.text);
+  });
+
   testWidgets('plots x as epoch milliseconds, not the array index', (
     tester,
   ) async {

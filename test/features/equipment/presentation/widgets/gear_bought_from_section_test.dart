@@ -5,6 +5,8 @@ import 'package:intl/intl.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/widgets/gear_bought_from_section.dart';
@@ -28,6 +30,7 @@ void main() {
     String? centre,
     DateTime? bought,
     EquipmentStatus status = EquipmentStatus.active,
+    List<EquipmentAttribute> attributes = const [],
   }) => EquipmentItem(
     id: id,
     name: id,
@@ -36,6 +39,7 @@ void main() {
     purchaseDate: bought,
     sellerBuddyId: buddy,
     sellerDiveCenterId: centre,
+    attributes: attributes,
   );
 
   Future<void> pump(
@@ -109,6 +113,48 @@ void main() {
     expect(find.text('Apeks XTX50'), findsOneWidget);
     expect(find.textContaining('Bought Mar 12, 2025'), findsOneWidget);
     expect(showAll, findsNothing);
+  });
+
+  testWidgets('same-named items show their different sizes', (tester) async {
+    await pump(tester, [
+      item(
+        'boots-7',
+        attributes: [
+          const EquipmentAttribute(
+            id: 'size-7',
+            equipmentId: 'boots-7',
+            key: EquipmentAttrKeys.size,
+            valueText: '7',
+          ),
+        ],
+      ).copyWith(name: 'Boots'),
+      item(
+        'boots-9',
+        attributes: [
+          const EquipmentAttribute(
+            id: 'size-9',
+            equipmentId: 'boots-9',
+            key: EquipmentAttrKeys.size,
+            valueText: '9',
+          ),
+        ],
+      ).copyWith(name: 'Boots'),
+    ]);
+
+    expect(find.text('7'), findsOneWidget);
+    expect(find.text('9'), findsOneWidget);
+  });
+
+  testWidgets('same-named items bought on different days show each date once', (
+    tester,
+  ) async {
+    await pump(tester, [
+      item('boots-a', bought: DateTime(2025, 3, 12)).copyWith(name: 'Boots'),
+      item('boots-b', bought: DateTime(2025, 4, 2)).copyWith(name: 'Boots'),
+    ]);
+
+    expect(find.text('Bought Mar 12, 2025'), findsOneWidget);
+    expect(find.text('Bought Apr 2, 2025'), findsOneWidget);
   });
 
   testWidgets('many items show five and expand in place', (tester) async {

@@ -145,7 +145,7 @@ void main() {
             diverId: 'diver-1',
             name: 'Nitrox',
             agency: 'PADI',
-            startDate: now,
+            startDate: const Value(now),
             createdAt: now,
             updatedAt: now,
           ),

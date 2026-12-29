@@ -182,8 +182,8 @@ final diveExcludedFromGasStatsField = EditField<Dive, bool>(
 StoredVisibility visibilityWithNoMeasurement(StoredVisibility stored) =>
     stored.meters == null ? stored : StoredVisibility.none;
 
-/// What picking [band] in Range means on [scale]. Null, the chip turned
-/// off, is no visibility.
+/// What picking [band] in Range means on [scale]. Null, "Not set"
+/// picked, is no visibility.
 StoredVisibility visibilityForBand(
   VisibilityBand? band,
   VisibilityScale scale,

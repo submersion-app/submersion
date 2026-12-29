@@ -70,10 +70,7 @@ void main() {
       launcher: launcher,
       timeout: const Duration(seconds: 3),
     );
-    expect(launcher.timeouts, [
-      const Duration(seconds: 3),
-      const Duration(seconds: 3),
-    ]);
+    expect(launcher.timeouts, List.filled(3, const Duration(seconds: 3)));
   });
 
   test('a real run past its timeout is stopped', () async {
@@ -147,6 +144,46 @@ void main() {
     );
     expect(changed, isTrue);
     expect(linuxFfmpegLimited, isFalse);
+  });
+
+  test('an ffmpeg with x264 writes videos', () async {
+    final changed = await refreshLinuxFfmpeg(
+      launcher: FakeFfmpegLauncher(
+        runs: {
+          'ffmpeg': _decoders(['h264', 'hevc', 'libx264']),
+          'ffprobe': _ok,
+        },
+      ),
+    );
+    expect(changed, isTrue);
+    expect(linuxFfmpegEncodes, isTrue);
+  });
+
+  test('gaining or losing x264 alone is a change', () async {
+    FakeFfmpegLauncher withCodecs(List<String> names) =>
+        FakeFfmpegLauncher(runs: {'ffmpeg': _decoders(names), 'ffprobe': _ok});
+    // Fedora's ffmpeg-free writes H.264 through OpenH264 at best.
+    await refreshLinuxFfmpeg(
+      launcher: withCodecs(['h264', 'hevc', 'libopenh264']),
+    );
+    expect(linuxFfmpegEncodes, isFalse);
+    expect(
+      await refreshLinuxFfmpeg(
+        launcher: withCodecs(['h264', 'hevc', 'libx264']),
+      ),
+      isTrue,
+    );
+    expect(
+      await refreshLinuxFfmpeg(launcher: withCodecs(['h264', 'hevc'])),
+      isTrue,
+    );
+    expect(linuxFfmpegEncodes, isFalse);
+  });
+
+  test('ffmpeg removed since the last look writes no videos', () async {
+    linuxFfmpegEncodes = true;
+    await refreshLinuxFfmpeg(launcher: FakeFfmpegLauncher());
+    expect(linuxFfmpegEncodes, isFalse);
   });
 
   test('a missing ffmpeg is not a limited one', () async {

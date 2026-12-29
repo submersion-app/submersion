@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/opening_hours/opening_hours.dart';
 import 'package:submersion/features/dive_sites/domain/services/site_contact_rules.dart';
-import 'package:submersion/features/dive_sites/presentation/opening_hours_summary.dart';
+import 'package:submersion/shared/widgets/opening_hours/opening_hours_summary.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/edit_sections/merge_field_extras.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/forms/form_section.dart';

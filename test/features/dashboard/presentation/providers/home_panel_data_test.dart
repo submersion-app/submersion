@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/dashboard/presentation/home_panels.dart';
@@ -10,6 +11,7 @@ import 'package:submersion/features/equipment/domain/entities/service_clock_stat
 import 'package:submersion/features/equipment/domain/entities/service_kind.dart';
 import 'package:submersion/features/equipment/domain/entities/service_schedule.dart';
 import 'package:submersion/features/equipment/domain/services/gear_display_names.dart';
+import 'package:submersion/features/trips/domain/entities/trip.dart';
 
 final _now = DateTime(2026, 11, 20);
 
@@ -316,6 +318,87 @@ void main() {
       expect(n.has(HomeKeyNumber.avgSac), isFalse);
       expect(n.has(HomeKeyNumber.nextTrip), isFalse);
       expect(n.has(HomeKeyNumber.species), isFalse);
+    });
+  });
+
+  group('homeRecentDays', () {
+    test('one count per day, oldest first, ending today', () {
+      final days = homeRecentDays({
+        DateTime(2026, 11, 20): 2,
+        DateTime(2026, 10, 22): 1,
+        DateTime(2026, 10, 21): 5,
+      }, _now);
+      expect(days, hasLength(30));
+      expect(days.last, 2);
+      expect(days.first, 1);
+      expect(days.where((n) => n > 0), hasLength(2));
+    });
+
+    test('crosses a daylight saving change without losing a day', () {
+      // Stepped by calendar day, not by 24 hours.
+      final days = homeRecentDays({
+        for (var d = 1; d <= 31; d++) DateTime(2026, 3, d): 1,
+      }, DateTime(2026, 3, 31, 22));
+      expect(days, everyElement(1));
+    });
+  });
+
+  group('HomeKeyNumbers.newSpeciesShare', () {
+    HomeKeyNumbers n(int? species, int? fresh) => HomeKeyNumbers(
+      careerDives: 1,
+      careerTimeSeconds: 1,
+      species: species,
+      newSpeciesThisYear: fresh,
+    );
+
+    test('is this year\'s share of every species seen', () {
+      expect(n(400, 100).newSpeciesShare, 0.25);
+      expect(n(8, 8).newSpeciesShare, 1);
+      expect(n(8, 0).newSpeciesShare, 0);
+    });
+
+    test('is unknown without both counts', () {
+      expect(n(null, 3).newSpeciesShare, isNull);
+      expect(n(0, 0).newSpeciesShare, isNull);
+      expect(n(8, null).newSpeciesShare, isNull);
+    });
+  });
+
+  group('HomeKeyNumbers.tripProgress', () {
+    double? progress({int? since, DateTime? start, bool trip = true}) =>
+        withClock(
+          Clock.fixed(_now),
+          () => HomeKeyNumbers(
+            careerDives: 1,
+            careerTimeSeconds: 1,
+            daysSinceLastDive: since,
+            nextTrip: !trip
+                ? null
+                : Trip(
+                    id: 't',
+                    name: 'Roatan',
+                    startDate: start,
+                    endDate: start,
+                    createdAt: _now,
+                    updatedAt: _now,
+                  ),
+          ).tripProgress,
+        );
+
+    test('is how far today is from the last dive to the trip', () {
+      expect(progress(since: 10, start: DateTime(2026, 12, 20)), 0.25);
+      expect(progress(since: 0, start: DateTime(2026, 12, 20)), 0);
+      expect(progress(since: 10, start: _now), 1);
+      expect(progress(since: 0, start: _now), 1);
+    });
+
+    test('a last dive dated ahead of today starts the track', () {
+      expect(progress(since: -3, start: DateTime(2026, 12, 20)), 0);
+    });
+
+    test('is unknown without a trip or a last dive', () {
+      expect(progress(since: 10, trip: false), isNull);
+      expect(progress(start: DateTime(2026, 12, 20)), isNull);
     });
   });
 

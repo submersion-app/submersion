@@ -102,6 +102,46 @@ void main() {
     );
   });
 
+  test('the buddy picker reads its own saved order', () {
+    saved(
+      const ListArrangements(
+        buddySort: 'name:ascending',
+        buddyPickerSort: 'lastDive:descending',
+      ),
+    );
+    expect(
+      container.read(buddyPickerSortProvider),
+      const SortState(
+        field: BuddySortField.lastDive,
+        direction: SortDirection.descending,
+      ),
+    );
+    expect(container.read(buddySortProvider).field, BuddySortField.name);
+  });
+
+  test('an unknown picker order falls back to dive count', () {
+    saved(const ListArrangements(buddyPickerSort: 'bogus:descending'));
+    expect(
+      container.read(buddyPickerSortProvider),
+      const SortState(
+        field: BuddySortField.diveCount,
+        direction: SortDirection.descending,
+      ),
+    );
+  });
+
+  test('the picker order follows a diver switch', () {
+    saved(const ListArrangements(buddyPickerSort: 'lastDive:descending'));
+    expect(
+      container.read(buddyPickerSortProvider).field,
+      BuddySortField.lastDive,
+    );
+    settings.state = const AppSettings(
+      listArrangements: ListArrangements(buddyPickerSort: 'name:descending'),
+    );
+    expect(container.read(buddyPickerSortProvider).field, BuddySortField.name);
+  });
+
   test('each grouping provider reads its saved value', () {
     saved(
       const ListArrangements(

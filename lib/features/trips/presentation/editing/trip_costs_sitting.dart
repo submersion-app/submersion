@@ -33,7 +33,7 @@ SittingList<Trip, TripCost> tripCostsList({
         await repository.create(placed);
         changed = true;
       } else if (placed != before) {
-        await repository.update(placed);
+        await repository.update(placed, loaded: before);
         changed = true;
       }
     }
@@ -47,11 +47,24 @@ SittingList<Trip, TripCost> tripCostsList({
 );
 
 /// [current] with [cost] put in place of the line with its id, or added at
-/// the end when it is new.
+/// the end when it is new. Its dives leave every other line: a dive is on
+/// one at most (issue #5959).
 List<TripCost> costsWith(List<TripCost> current, TripCost cost) {
   final known = current.any((c) => c.id == cost.id);
+  final taken = cost.diveIds.toSet();
   return [
-    for (final c in current) c.id == cost.id ? cost : c,
+    for (final c in current)
+      if (c.id == cost.id)
+        cost
+      else if (c.diveIds.any(taken.contains))
+        c.copyWith(
+          diveIds: [
+            for (final id in c.diveIds)
+              if (!taken.contains(id)) id,
+          ],
+        )
+      else
+        c,
     if (!known) cost,
   ];
 }

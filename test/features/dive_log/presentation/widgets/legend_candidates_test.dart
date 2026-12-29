@@ -5,42 +5,38 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/legend_candidates.dart';
 
 void main() {
-  group('sortTankIdsByOrder', () {
-    test('sorts ids by tank order with unknown ids last', () {
+  group('sortTankIdsByGas', () {
+    test('sorts ids by gas, with unknown ids last in the order given', () {
       const tanks = [
-        DiveTank(id: 't2', gasMix: GasMix(o2: 21), order: 1),
-        DiveTank(id: 't1', gasMix: GasMix(o2: 21), order: 0),
+        DiveTank(id: 'o2', gasMix: GasMix(o2: 100)),
+        DiveTank(id: 'air', order: 1),
       ];
-      expect(sortTankIdsByOrder(['unknown', 't2', 't1'], tanks), [
-        't1',
-        't2',
-        'unknown',
+      expect(sortTankIdsByGas(['x2', 'o2', 'x1', 'air'], tanks), [
+        'air',
+        'o2',
+        'x2',
+        'x1',
       ]);
     });
-  });
 
-  group('cylinder numbering matches the editor (#5500)', () {
-    const stage = DiveTank(id: 'stage', role: TankRole.stage);
+    test('the same gas keeps the stored order', () {
+      const tanks = [DiveTank(id: 't2', order: 1), DiveTank(id: 't1')];
+      expect(sortTankIdsByGas(['t2', 't1'], tanks), ['t1', 't2']);
+    });
+
+    test('without cylinders the ids stay as given', () {
+      expect(sortTankIdsByGas(['b', 'a'], null), ['b', 'a']);
+    });
+
     const right = DiveTank(id: 'right', role: TankRole.sidemountRight);
     const left = DiveTank(id: 'left', role: TankRole.sidemountLeft);
 
-    test('ties on order keep the dive list order', () {
+    test('ties on order keep the dive list order (#5500)', () {
       // Map key order put the left cylinder first; the card lists it second.
-      expect(sortTankIdsByOrder(['left', 'right'], const [right, left]), [
+      expect(sortTankIdsByGas(['left', 'right'], const [right, left]), [
         'right',
         'left',
       ]);
-    });
-
-    test('a cylinder is numbered by its place in the dive list', () {
-      const tanks = [stage, right, left];
-      expect(tankListIndex(tanks, 'right', orElse: 0), 1);
-      expect(tankListIndex(tanks, 'left', orElse: 1), 2);
-    });
-
-    test('a cylinder not on the list keeps the fallback', () {
-      expect(tankListIndex(const [right], 'gone', orElse: 3), 3);
-      expect(tankListIndex(null, 'right', orElse: 0), 0);
     });
   });
 

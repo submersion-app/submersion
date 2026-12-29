@@ -13,6 +13,7 @@ import 'package:submersion/features/species_id/domain/entities/video_detections.
 import 'package:submersion/features/species_id/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/label_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/photo_diver_layer.dart';
+import 'package:submersion/features/species_id/presentation/widgets/track_label_view.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
 import '../../../helpers/mock_providers.dart';
@@ -145,5 +146,42 @@ void main() {
 
     expect(dot(0), findsNothing);
     expect(dot(1), findsNothing);
+  });
+
+  testWidgets('a named found diver gets a marker and a name pill', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      sitting: openSitting(
+        people: [
+          MediaPersonChip(
+            tag: MediaPersonTag(
+              id: 't1',
+              mediaId: 'm1',
+              buddyId: 'b1',
+              box: const FaceBox(x: 0.1, y: 0.2, width: 0.2, height: 0.5),
+              createdAt: DateTime.utc(2026),
+              updatedAt: DateTime.utc(2026),
+            ),
+            buddyName: 'Alex',
+          ),
+        ],
+      ),
+    );
+
+    // Only the other diver keeps a dot to tap, at the middle of its mark.
+    expect(dot(0), findsOneWidget);
+    expect(dot(1), findsNothing);
+    expect(tester.getCenter(dot(0)), const Offset(280, 135));
+    expect(
+      find.descendant(of: find.byType(TrackPill), matching: find.text('Alex')),
+      findsOneWidget,
+    );
+    // The marker sits on the diver, the middle of the mark.
+    expect(
+      tester.getCenter(find.byKey(const ValueKey('photo_diver_marker_0'))),
+      const Offset(80, 135),
+    );
   });
 }

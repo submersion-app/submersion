@@ -5,6 +5,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart' as db;
+import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_import/data/repositories/imported_file_repository.dart';
 import 'package:submersion/features/dive_import/data/services/dive_reimport_service.dart';
@@ -20,7 +21,10 @@ void main() {
 
   tearDown(tearDownTestDatabase);
 
-  Future<void> seedDiveWithSource(String? importedFileId) async {
+  Future<void> seedDiveWithSource(
+    String? importedFileId, {
+    String? sourceFileFormat,
+  }) async {
     final database = DatabaseService.instance.database;
     final now = DateTime.now().millisecondsSinceEpoch;
 
@@ -56,6 +60,7 @@ void main() {
             importedAt: Value(DateTime.now()),
             createdAt: Value(DateTime.now()),
             importedFileId: Value(importedFileId),
+            sourceFileFormat: Value(sourceFileFormat),
           ),
         );
   }
@@ -77,6 +82,52 @@ void main() {
     expect(
       await container.read(diveHasImportedFileProvider('nope').future),
       isFalse,
+    );
+  });
+
+  test('a file whose dive logs a browser cannot decode is false there '
+      '(issue #4165)', () async {
+    final stored = await ImportedFileRepository().store(
+      bytes: Uint8List.fromList([1, 2, 3]),
+      fileName: 'dive_data.db',
+    );
+    await seedDiveWithSource(stored, sourceFileFormat: 'shearwaterDb');
+
+    final browser = ProviderContainer(
+      overrides: [
+        deviceCapabilitiesProvider.overrideWithValue(DeviceCapabilities.web),
+      ],
+    );
+    addTearDown(browser.dispose);
+    final installed = ProviderContainer();
+    addTearDown(installed.dispose);
+
+    expect(
+      await browser.read(diveHasImportedFileProvider('d1').future),
+      isFalse,
+    );
+    expect(
+      await installed.read(diveHasImportedFileProvider('d1').future),
+      isTrue,
+    );
+  });
+
+  test('a browser still resyncs a file it reads whole', () async {
+    final stored = await ImportedFileRepository().store(
+      bytes: Uint8List.fromList([1, 2, 3]),
+      fileName: 'logbook.uddf',
+    );
+    await seedDiveWithSource(stored, sourceFileFormat: 'uddf');
+    final browser = ProviderContainer(
+      overrides: [
+        deviceCapabilitiesProvider.overrideWithValue(DeviceCapabilities.web),
+      ],
+    );
+    addTearDown(browser.dispose);
+
+    expect(
+      await browser.read(diveHasImportedFileProvider('d1').future),
+      isTrue,
     );
   });
 

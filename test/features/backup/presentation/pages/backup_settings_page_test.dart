@@ -262,7 +262,10 @@ void main() {
       tester,
     ) async {
       // Seed as already pinned
-      await backupPrefs.updateRecord(seededRecord.copyWith(pinned: true));
+      await backupPrefs.changeRecord(
+        seededRecord.id,
+        (stored) => stored.copyWith(pinned: true),
+      );
 
       final service = BackupService(
         dbAdapter: _FakeBackupDatabaseAdapter(),

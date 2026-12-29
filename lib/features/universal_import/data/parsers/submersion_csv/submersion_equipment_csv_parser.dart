@@ -32,6 +32,11 @@ class SubmersionEquipmentCsvParser implements ImportParser {
     'valueNum': a.valueNum,
   };
 
+  /// The status [text] names, or null when it is blank, unknown or from a
+  /// file older than the column: the importer then goes by Active alone.
+  static EquipmentStatus? _status(String? text) =>
+      enumByDisplayName(EquipmentStatus.values, (v) => v.displayName, text);
+
   /// A calendar date from the file as local midnight, the way the app's
   /// date pickers store equipment dates.
   static DateTime? _local(DateTime? utcDate) => utcDate == null
@@ -87,6 +92,7 @@ class SubmersionEquipmentCsvParser implements ImportParser {
           ImportEntityType.equipment,
           numbers: const ['Buoyancy', 'Dry Weight'],
           dates: const ['Purchase Date', 'Last Service', 'Next Service Due'],
+          choices: const {'Status': _status},
         ),
       );
       final type =
@@ -222,6 +228,7 @@ class SubmersionEquipmentCsvParser implements ImportParser {
           'serviceIntervalDays': interval != null && interval > 0
               ? interval
               : null,
+          'status': _status(table.text(row, 'Status'))?.name,
           'isActive': active == 'yes' ? true : (active == 'no' ? false : null),
           'notes': table.text(row, 'Notes'),
           if (attributes.isNotEmpty) 'attributes': attributes,

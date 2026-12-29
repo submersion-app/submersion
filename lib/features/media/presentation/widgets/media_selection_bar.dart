@@ -168,6 +168,7 @@ class MediaSelectionBar extends ConsumerWidget {
       actions: [
         BulkAction(
           id: 'share',
+          changesData: false,
           icon: Icons.share,
           label: l10n.common_action_share,
           onInvoke: () async =>
@@ -217,6 +218,7 @@ class MediaSelectionBar extends ConsumerWidget {
         if (!ref.watch(deviceCapabilitiesProvider).isBrowser)
           BulkAction(
             id: 'export_overlays',
+            changesData: false,
             icon: Icons.layers_outlined,
             label: l10n.media_overlayExport_action,
             onInvoke: () async =>

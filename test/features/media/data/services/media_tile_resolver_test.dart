@@ -479,6 +479,41 @@ void main() {
   // Issue #5332: a resolver that keeps its own tile thumbnails (the photo
   // library's, on disk) is asked for them by a tile, while the upload paths
   // keep calling resolveThumbnail.
+  // Issue #6062: a photo the app picked itself is drawn without a look at
+  // its original, whose finding would be written down and synced.
+  group('a thumbnail asked for without a look at the original', () {
+    Future<MediaSourceData> ask(
+      FakeLocalFileResolver native, {
+      required bool checksOrigin,
+    }) async =>
+        (await MediaTileResolver(
+              registry: MediaSourceResolverRegistry({
+                MediaSourceType.localFile: native,
+              }),
+              remote: () async => remote,
+            ).resolve(
+              _item(),
+              thumbnail: true,
+              thumbnailTarget: target,
+              checksOrigin: checksOrigin,
+            ))
+            .data;
+
+    test('comes from a resolver that can leave it out', () async {
+      final native = _UncheckedThumbnailResolver();
+      expect(
+        await ask(native, checksOrigin: false),
+        same(native.uncheckedData),
+      );
+      expect(await ask(native, checksOrigin: true), same(native.tileData));
+    });
+
+    test('comes as any other from a resolver that never looks', () async {
+      final native = _TileThumbnailResolver();
+      expect(await ask(native, checksOrigin: false), same(native.tileData));
+    });
+  });
+
   group('a resolver with tile thumbnails', () {
     test('serves a thumbnail tile through resolveTileThumbnail', () async {
       final tiles = _TileThumbnailResolver();
@@ -589,6 +624,17 @@ void main() {
       expect(keptCalls, 0);
     });
   });
+}
+
+class _UncheckedThumbnailResolver extends _TileThumbnailResolver
+    implements UncheckedThumbnailResolver {
+  final uncheckedData = BytesData(bytes: Uint8List.fromList(const [3]));
+
+  @override
+  Future<MediaSourceData> resolveThumbnailUnchecked(
+    MediaItem item, {
+    required Size target,
+  }) async => uncheckedData;
 }
 
 class _TileThumbnailResolver extends FakeLocalFileResolver

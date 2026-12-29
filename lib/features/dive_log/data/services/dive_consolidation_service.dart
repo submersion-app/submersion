@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/features/dive_log/data/repositories/fill_card_links.dart';
 import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
@@ -23,6 +24,7 @@ import 'package:submersion/features/dive_log/data/services/user_event_preservati
 import 'package:submersion/features/dive_log/domain/services/annotation_links.dart';
 import 'package:submersion/features/dive_log/data/services/dive_fold_credits.dart';
 import 'package:submersion/features/dive_log/data/services/dive_fold_findings.dart';
+import 'package:submersion/features/dive_log/data/services/dive_fold_trip_costs.dart';
 import 'package:submersion/features/dive_log/data/services/removed_cylinders.dart';
 import 'package:submersion/features/dive_log/data/services/dive_fold_links.dart';
 import 'package:submersion/features/dive_log/data/services/dive_merge_snapshot.dart';
@@ -534,6 +536,13 @@ class DiveConsolidationService {
               merged: tank,
               targetTankId: mergeInto,
               tankRows: keptTankRows,
+              now: now,
+            );
+            await foldFillCardInto(
+              _db,
+              _sync,
+              merged: tank,
+              targetTankId: mergeInto,
               now: now,
             );
           } else {
@@ -1086,6 +1095,12 @@ class DiveConsolidationService {
         _db,
         _sync,
       ).move(fromDiveIds: secondaryDiveIds, toDiveId: targetDiveId, now: now);
+      // The target's own trip cost line, else that of the first secondary on
+      // one, a line that counts the target going first (issue #5959).
+      await DiveFoldTripCosts(
+        _db,
+        _sync,
+      ).move(fromDiveIds: secondaryDiveIds, toDiveId: targetDiveId, now: now);
       // Photo species tags on a secondary's sightings follow them to the
       // target's sighting of the species, before the delete clears them.
       await relinkSightingTags(
@@ -1322,6 +1337,10 @@ class DiveConsolidationService {
         _db,
         _sync,
       ).readCredits([mergedId]);
+      final costLinksNow = await DiveFoldTripCosts(
+        _db,
+        _sync,
+      ).readLinks([mergedId]);
       final tagsNow = await readSightingTagsBeforeUndo(
         _db,
         snapshot.speciesTagRows,
@@ -1572,7 +1591,7 @@ class DiveConsolidationService {
       // gasSwitches.tankId further down) are FKs into diveTanks, and FK
       // enforcement is immediate under `PRAGMA foreign_keys = ON`, so the
       // parent tank rows must exist before any row that references them.
-      for (final r in snapshot.tankRows) {
+      for (final r in await withLiveFillCards(_db, snapshot.tankRows)) {
         await _db
             .into(_db.diveTanks)
             .insert(r.toCompanion(false), mode: InsertMode.insertOrReplace);
@@ -1767,6 +1786,13 @@ class DiveConsolidationService {
         keptDiveId: mergedId,
         foldOrder: [...snapshot.foldedDives.keys],
         keptCreditsBefore: creditsNow,
+        keptDiveSurvives: true,
+        now: now,
+      );
+      await DiveFoldTripCosts(_db, _sync).restore(
+        links: snapshot.tripCostLinks,
+        keptDiveId: mergedId,
+        keptLinksBefore: costLinksNow,
         keptDiveSurvives: true,
         now: now,
       );

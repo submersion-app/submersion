@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 import 'dart:ui' show Size;
 
-import 'package:flutter/services.dart' show PlatformException;
 import 'package:submersion/core/models/log_entry.dart';
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -10,9 +10,11 @@ import 'package:submersion/features/media/data/resolvers/media_fetch_gate.dart';
 import 'package:submersion/features/media/domain/services/diagnostic_probe.dart';
 import 'package:submersion/features/media/data/services/bookmark_refresh.dart';
 import 'package:submersion/features/media/data/services/local_bookmark_storage.dart';
+import 'package:submersion/features/media/data/services/local_failure.dart';
 import 'package:submersion/features/media/data/services/local_media_platform.dart';
 import 'package:submersion/features/media/data/services/local_thumbnail_cache.dart';
 import 'package:submersion/features/media/data/services/picked_media_gallery_link.dart';
+import 'package:submersion/features/media/data/services/missing_file_check.dart';
 import 'package:submersion/features/media/data/services/video_thumbnail_service.dart';
 import 'package:submersion/features/media/data/services/volume_status.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
@@ -22,6 +24,7 @@ import 'package:submersion/features/media/domain/value_objects/media_source_data
 import 'package:submersion/features/media/domain/value_objects/verify_result.dart';
 
 part 'local_file_resolver_cached_thumbnails.dart';
+part 'local_file_resolver_evidence.dart';
 
 /// How long a mount-root probe is trusted before it is re-run (#1182).
 ///
@@ -59,6 +62,10 @@ const int kLocalThumbnailConcurrency = 4;
 /// it crowd out the tiles.
 const int kLocalOriginCheckConcurrency = 2;
 
+/// How long the tile of a row marked missing waits to learn whether its
+/// original is back before it shows the thumbnail it has (issue #5589).
+const Duration kOrphanCheckWait = Duration(seconds: 2);
+
 /// Resolves [MediaSourceType.localFile] items across all platforms.
 ///
 /// Per-platform behavior:
@@ -77,7 +84,11 @@ const int kLocalOriginCheckConcurrency = 2;
 ///
 /// The Phase 1 stub fell back to [UnavailableData] on iOS / Android; this
 /// promotion replaces that with the full bookmark / URI flow.
-class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
+class LocalFileResolver
+    implements
+        MediaSourceResolver,
+        UncheckedThumbnailResolver,
+        DiagnosticProbe {
   final LocalBookmarkStorage _bookmarkStorage;
   final LocalMediaPlatform _platform;
 
@@ -102,6 +113,9 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
     Future<void> Function(MediaItem item, VerifyResult verdict)?
     onOriginChecked,
     Future<void> Function(MediaItem item)? onThumbnailDropped,
+    MissingFileCheck? missingCheck,
+    Future<void> Function(String path)? openFile,
+    Duration orphanCheckWait = kOrphanCheckWait,
   }) : _bookmarkStorage = bookmarkStorage,
        _platform = platform,
        _videoThumbnails = videoThumbnails,
@@ -114,10 +128,12 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
        _isWeb = isWeb ?? (() => HostPlatform.isWeb),
        _findInLibrary = findInLibrary,
        _relinkPickerCopy = relinkPickerCopy,
-       _volumeOnline = (volumeStatus ?? VolumeStatus()).newExpiringProbe(
-         ttl: volumeProbeTtl,
-         clock: clock,
-       ),
+       _volumes = volumeStatus ?? VolumeStatus(),
+       _volumeProbeTtl = volumeProbeTtl,
+       _clock = clock,
+       _injectedMissingCheck = missingCheck,
+       _openFile = openFile ?? _openAndClose,
+       _orphanCheckWait = orphanCheckWait,
        _gate = gate ?? MediaFetchGate(maxConcurrent: kLocalResolveConcurrency),
        _thumbnailGate =
            thumbnailGate ??
@@ -175,7 +191,26 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
   ///
   /// A path on the system volume short-circuits inside the probe before any
   /// filesystem call, so an all-internal-disk library pays nothing.
-  final Future<bool> Function(String path) _volumeOnline;
+  late final Future<bool> Function(String path) _volumeOnline = _volumes
+      .newExpiringProbe(ttl: _volumeProbeTtl, clock: _clock);
+  final VolumeStatus _volumes;
+  final Duration _volumeProbeTtl;
+  final DateTime Function()? _clock;
+
+  /// Settles whether "no such file" means the file is gone (issue #5589).
+  late final MissingFileCheck _missingCheck =
+      _injectedMissingCheck ?? MissingFileCheck(volumeOnline: _volumeOnline);
+  final MissingFileCheck? _injectedMissingCheck;
+
+  /// Opens and closes the file at a path, throwing the system's own error.
+  final Future<void> Function(String path) _openFile;
+
+  final Duration _orphanCheckWait;
+
+  static Future<void> _openAndClose(String path) async {
+    final file = await File(path).open();
+    await file.close();
+  }
 
   /// Caps simultaneous resolutions and shares one in flight between rows
   /// pointing at the same file. Its own instance rather than the media
@@ -353,8 +388,11 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
     // file is a missing file; the same pointer anywhere else is a file this
     // device never had, and notFound is the one verdict that orphans a row
     // and syncs that claim back to the device that still has it.
+    //
+    // Whatever stopped this device reaching it: a path from another device
+    // may as well be refused here as not be there (issue #5589).
     if (resolved is UnavailableData &&
-        resolved.kind == UnavailableKind.notFound &&
+        _neverHere.contains(resolved.kind) &&
         await _importedElsewhere(item)) {
       return UnavailableData(
         kind: UnavailableKind.fromOtherDevice,
@@ -364,17 +402,21 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
     return resolved;
   }
 
-  /// [item]'s file, read when [readBytes] and the only way to it is a read.
+  static const _neverHere = {
+    UnavailableKind.notFound,
+    UnavailableKind.accessDenied,
+    UnavailableKind.networkError,
+  };
+
+  /// [item]'s file, looked at as [look] says.
   ///
-  /// Without [readBytes], a bookmark or content URI that would have to be
-  /// read answers [_unreadStandIn] instead, and a file that exists but will
-  /// not open answers as present. For a video's tile (issue #5587): it draws
-  /// a movie icon, and reading a whole video to draw one is a large transfer
-  /// on a slow share for nothing.
+  /// Short of [_Look.read], a file that only a bookmark or content URI leads
+  /// to carries no bytes, and is not to be drawn from.
   Future<MediaSourceData> _resolveInner(
     MediaItem item, {
-    bool readBytes = true,
+    _Look look = _Look.read,
   }) async {
+    final evidence = _Evidence();
     // Desktop path: localPath set, no bookmark needed.
     final localPath = item.localPath ?? item.filePath;
     if (localPath != null && localPath.isNotEmpty) {
@@ -392,63 +434,39 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
       if (!await _volumeOnlineOrAssumed(localPath)) {
         return const UnavailableData(kind: UnavailableKind.volumeOffline);
       }
-      try {
-        final f = File(localPath);
-        // Existence alone is not enough: the macOS sandbox allows STAT on
-        // user files (~/Downloads etc.) while denying OPEN, so exists()
-        // returns true for a file Image.file can never actually read
-        // (PathAccessException, EPERM). Probe readability and fall through
-        // to the security-scoped bookmark — the design's source of truth
-        // on macOS — when the direct read is denied.
-        if (await f.exists()) {
-          final blocker = await _readBlocker(f);
-          if (blocker == null) {
-            return FileData(file: f, servedFrom: ServedFrom.localDisk);
-          }
-          // There, but it would not open: enough for a tile that is not
-          // going to open it, and no finding about the file. Present but
-          // unopenable writes nothing to the missing flag anywhere else
-          // (orphanFlagForVerdict), so it is marked untouched here too.
-          if (!readBytes) {
-            return FileData(
-              file: f,
-              originUntouched: true,
-              servedFrom: ServedFrom.localDisk,
-            );
-          }
-          _log.debug(
-            'localPath exists but cannot be opened (sandbox?), falling '
-            'back to bookmark: $localPath [item ${item.id}]',
-            error: blocker,
-          );
-        } else {
-          _log.debug(
-            'localPath does not exist, falling back to bookmark: '
-            '$localPath [item ${item.id}]',
-          );
-        }
-        // Missing file on an unmounted volume (network share, external
-        // disk) is a temporary condition, not a dead pointer: report it
-        // as such so nothing orphans the row while the share is offline.
-        if (!await _volumeOnlineOrAssumed(localPath)) {
-          return const UnavailableData(kind: UnavailableKind.volumeOffline);
-        }
+      final f = File(localPath);
+      // Opened, not asked whether it exists: exists() answers false for any
+      // error, a dropped connection included (issue #5589), and true for a
+      // file the macOS sandbox lets this app stat and not open.
+      final error = await _openError(localPath);
+      if (error == null) {
+        return FileData(file: f, servedFrom: ServedFrom.localDisk);
       }
-      // coverage:ignore-start
-      // FileSystemException from File.exists() requires a permission /
-      // filesystem error that flutter_test's tmpdir-based fixtures don't
-      // produce. Fallback path to bookmark / Unavailable is exercised by
-      // tests above.
-      on FileSystemException {
-        // Offline network mounts commonly THROW here rather than return
-        // false; an offline volume must still read volumeOffline, not
-        // fall through to a hard notFound (which cleanup could orphan).
-        if (!await _volumeOnlineOrAssumed(localPath)) {
-          return const UnavailableData(kind: UnavailableKind.volumeOffline);
-        }
-        // Otherwise fall through to bookmark path or unavailable.
+      final failure = localFailureOf(error);
+      // There, but it would not open: enough for a tile that is not going to
+      // open it, and no finding about the file. Present but unopenable writes
+      // nothing to the missing flag anywhere else (orphanFlagForVerdict), so
+      // it is marked untouched here too.
+      if (look == _Look.glance &&
+          failure != LocalFailure.noSuchFile &&
+          await f.exists()) {
+        return FileData(
+          file: f,
+          originUntouched: true,
+          servedFrom: ServedFrom.localDisk,
+        );
       }
-      // coverage:ignore-end
+      _log.debug(
+        'localPath did not open (${failure.name}), falling back to '
+        'bookmark: $localPath [item ${item.id}]',
+        error: error,
+      );
+      // The volume may have gone away since: a temporary condition, not a
+      // dead pointer, and a bookmark read could mount it again.
+      if (!await _volumeOnlineOrAssumed(localPath)) {
+        return const UnavailableData(kind: UnavailableKind.volumeOffline);
+      }
+      evidence.path = (path: localPath, failure: failure);
     }
 
     final ref = item.bookmarkRef;
@@ -459,27 +477,26 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
         'No usable localPath and no bookmarkRef; item ${item.id} '
         'is unresolvable on this device',
       );
-      return const UnavailableData(kind: UnavailableKind.notFound);
+      return _conclude(evidence);
     }
 
     if (_readsContentUris()) {
-      if (!readBytes) return _unreadStandIn(localPath);
+      if (look == _Look.glance) return _unreadStandIn(localPath);
       try {
+        if (look == _Look.check) {
+          await _platform.checkUri(ref);
+          return FileData(file: File(localPath ?? ''));
+        }
         final bytes = await _platform.readUriBytes(ref);
         return BytesData(bytes: bytes, servedFrom: ServedFrom.localDisk);
       } on Object catch (e, st) {
-        // The native handler reports a SecurityException, the read grant
-        // being gone, as PERMISSION_DENIED; anything else as READ_FAILED.
-        final grantLost =
-            e is PlatformException && e.code == 'PERMISSION_DENIED';
         _log.warning(
-          grantLost
-              ? 'Read grant lost for item ${item.id}'
-              : 'readUriBytes failed for item ${item.id}',
+          'Content URI failed for item ${item.id}',
           error: e,
           stackTrace: st,
         );
-        return _afterFailedUriRead(item, grantLost: grantLost);
+        evidence.uriFailure = localFailureOf(e);
+        return _afterFailedUriRead(item, await _conclude(evidence));
       }
     }
 
@@ -490,10 +507,14 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
           'Bookmark blob $ref missing from secure storage for '
           'item ${item.id}',
         );
-        return const UnavailableData(kind: UnavailableKind.notFound);
+        return _conclude(evidence);
       }
-      if (!readBytes) return _unreadStandIn(localPath);
+      if (look == _Look.glance) return _unreadStandIn(localPath);
       try {
+        if (look == _Look.check) {
+          await _platform.checkBookmark(blob);
+          return FileData(file: File(localPath ?? ''));
+        }
         // readBookmarkBytes is self-contained on the native side: it starts
         // security-scoped resource access, reads the file, and releases
         // access in a single call. Returning BytesData here (instead of
@@ -508,7 +529,7 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
         return BytesData(bytes: read.bytes, servedFrom: ServedFrom.localDisk);
       } catch (e, st) {
         _log.warning(
-          'readBookmarkBytes failed for item ${item.id}',
+          'Bookmark failed for item ${item.id}',
           error: e,
           stackTrace: st,
         );
@@ -521,11 +542,16 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
             e.refreshedBookmark,
           );
         }
-        return const UnavailableData(kind: UnavailableKind.notFound);
+        evidence.bookmark = (
+          failure: localFailureOf(e),
+          place: bookmarkPlaceOf(e),
+          again: () => _bookmarkFailure(blob),
+        );
+        return _conclude(evidence);
       }
     }
 
-    return const UnavailableData(kind: UnavailableKind.notFound);
+    return _conclude(evidence);
   }
 
   /// The photo a missing Android picker cache copy came from (issue #5400).
@@ -555,12 +581,12 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
   /// device's URI never had a grant here, so it is left to [resolve]'s
   /// origin rule. Otherwise the library is searched by metadata before
   /// anything is decided: a re-indexed or moved photo is usually still
-  /// there. A lost grant the search cannot recover is inconclusive, since
-  /// the file may be exactly where it was.
+  /// there. What the search cannot recover keeps the [read]'s own answer: a
+  /// lost grant is inconclusive, since the file may be exactly where it was.
   Future<MediaSourceData> _afterFailedUriRead(
-    MediaItem item, {
-    required bool grantLost,
-  }) async {
+    MediaItem item,
+    UnavailableData read,
+  ) async {
     if (await _importedElsewhere(item)) {
       return const UnavailableData(kind: UnavailableKind.notFound);
     }
@@ -573,9 +599,7 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
         _log.warning('Library search for item ${item.id} failed', error: e);
       }
     }
-    return UnavailableData(
-      kind: grantLost ? UnavailableKind.accessDenied : UnavailableKind.notFound,
-    );
+    return read;
   }
 
   /// [_volumeOnline], with a probe that itself failed treated as online.
@@ -594,37 +618,35 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
     }
   }
 
-  /// Returns null when [f] can actually be opened for reading, otherwise the
-  /// exception that blocked it. Complements the exists() check in [resolve]:
-  /// a sandboxed build can stat a user file it is not allowed to open, and
-  /// handing such a file to Image.file produces a broken tile with no
-  /// diagnosable error. An open/close round-trip is cheap relative to
-  /// decoding and runs only on the localFile resolve path.
-  ///
-  /// The exception is returned rather than collapsed to a bool so the caller
-  /// can log the concrete reason (EPERM vs. ENOENT vs. an I/O error) — the
-  /// whole point of this path is that the failure was previously invisible.
-  Future<FileSystemException?> _readBlocker(File f) async {
-    try {
-      final raf = await f.open();
-      await raf.close();
-      return null;
-    } on FileSystemException catch (e) {
-      return e;
-    }
-  }
-
   @override
   Future<MediaSourceData> resolveThumbnail(
     MediaItem item, {
     required Size target,
+  }) => _thumbnail(item, target, checksOrigin: true);
+
+  @override
+  Future<MediaSourceData> resolveThumbnailUnchecked(
+    MediaItem item, {
+    required Size target,
+  }) => _thumbnail(item, target, checksOrigin: false);
+
+  Future<MediaSourceData> _thumbnail(
+    MediaItem item,
+    Size target, {
+    required bool checksOrigin,
   }) async {
     // Nothing on a page is read, and nothing is cached there either.
     if (_isWeb()) return resolve(item);
-    if (item.isVideo) return _resolveVideoThumbnail(item, target);
+    if (item.isVideo) {
+      return _resolveVideoThumbnail(item, target, checksOrigin: checksOrigin);
+    }
     final thumbnails = _thumbnails;
     if (thumbnails != null && item.mediaType == MediaType.photo) {
-      return _resolvePhotoThumbnail(item, thumbnails);
+      return _resolvePhotoThumbnail(
+        item,
+        thumbnails,
+        checksOrigin: checksOrigin,
+      );
     }
     return resolve(item);
   }
@@ -644,8 +666,9 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
   /// going to show.
   Future<MediaSourceData> _resolveVideoThumbnail(
     MediaItem item,
-    Size target,
-  ) async {
+    Size target, {
+    required bool checksOrigin,
+  }) async {
     final posters = _videoThumbnails;
     if (posters != null &&
         (HostPlatform.isMacOS ||
@@ -655,6 +678,7 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
         item,
         posters,
         target.longestSide.round().clamp(1, 4096),
+        checksOrigin: checksOrigin,
       );
       if (poster != null) return poster;
     }
@@ -675,79 +699,37 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
   /// existing would be a guess.
   @override
   Future<VerifyResult?> probe(MediaItem item) async {
+    final evidence = _Evidence();
     final localPath = item.localPath ?? item.filePath;
     if (localPath != null && localPath.isNotEmpty) {
       if (!await _volumeOnlineOrAssumed(localPath)) {
         return VerifyResult.volumeOffline;
       }
-      try {
-        final f = File(localPath);
-        if (await f.exists()) {
-          // Present but unopenable (sandbox denial, revoked permission) is
-          // not a dead pointer, exactly as in verify.
-          return await _readBlocker(f) == null
-              ? VerifyResult.available
-              : VerifyResult.transientError;
-        }
-      } on FileSystemException {
-        if (!await _volumeOnlineOrAssumed(localPath)) {
-          return VerifyResult.volumeOffline;
-        }
+      final error = await _openError(localPath);
+      if (error == null) return VerifyResult.available;
+      final failure = localFailureOf(error);
+      // Present but unopenable (sandbox denial, revoked permission) is not a
+      // dead pointer, exactly as in verify.
+      if (failure != LocalFailure.noSuchFile &&
+          await File(localPath).exists()) {
+        return VerifyResult.transientError;
       }
+      if (!await _volumeOnlineOrAssumed(localPath)) {
+        return VerifyResult.volumeOffline;
+      }
+      evidence.path = (path: localPath, failure: failure);
     }
     final ref = item.bookmarkRef;
     if (ref != null && ref.isNotEmpty) return null;
     if (await _importedElsewhere(item)) return VerifyResult.fromOtherDevice;
-    return VerifyResult.notFound;
+    return _verdictFor(item, (await _conclude(evidence)).kind);
   }
 
   @override
   Future<VerifyResult> verify(MediaItem item) async {
     final data = await resolve(item);
     if (data is! UnavailableData) return VerifyResult.available;
-    if (data.kind == UnavailableKind.volumeOffline) {
-      return VerifyResult.volumeOffline;
-    }
-    // Another device's file: a reachability fact about this device, not a
-    // finding about the bytes. The verifier treats it as such.
-    if (data.kind == UnavailableKind.fromOtherDevice) {
-      return VerifyResult.fromOtherDevice;
-    }
-    // "Still fetching" is a statement about time, not about whether the file
-    // is there: the read outlived the gate's budget and is very likely still
-    // running. Falling through would put a hung-but-mounted share on the
-    // notFound path below, and notFound flips isOrphaned, so a share that was
-    // merely slow during a sweep would mark its whole library missing.
-    if (data.kind == UnavailableKind.stillFetching) {
-      return VerifyResult.transientError;
-    }
-    // A lost read grant the library search could not recover: the file may
-    // be exactly where it was, and notFound here would let the sweep orphan
-    // it (spec 6.3).
-    if (data.kind == UnavailableKind.accessDenied) {
-      return VerifyResult.accessDenied;
-    }
-    // A file that is present but unreadable (sandbox denial, revoked
-    // permission) is not a dead pointer: the bytes are still on disk and a
-    // re-grant restores access. Reporting notFound here would let the
-    // re-verify sweep flag the row "missing from device", which is both
-    // wrong and sticky. transientError updates lastVerifiedAt without
-    // touching the orphan flag.
-    final localPath = item.localPath ?? item.filePath;
-    if (localPath != null && localPath.isNotEmpty) {
-      try {
-        if (await File(localPath).exists()) return VerifyResult.transientError;
-      }
-      // coverage:ignore-start
-      // Only reachable when exists() itself throws (permission/FS error),
-      // which flutter_test's tmpdir fixtures do not produce. Falling through
-      // to notFound matches the pre-existing behaviour.
-      on FileSystemException {
-        // Fall through to notFound.
-      }
-      // coverage:ignore-end
-    }
-    return VerifyResult.notFound;
+    return _verdictFor(item, data.kind);
   }
 
   /// Releases the fetch gate's budget timers.

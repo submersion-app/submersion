@@ -156,6 +156,12 @@ class SpeciesLookupCreateWithout extends SpeciesLookupOutcome {
   const SpeciesLookupCreateWithout();
 }
 
+/// The diver asked to add the typed name as a group of animals, not a
+/// species (issue #5692).
+class SpeciesLookupCreateGroup extends SpeciesLookupOutcome {
+  const SpeciesLookupCreateGroup();
+}
+
 enum SpeciesLookupErrorKind { offline, timeout, server, malformed }
 
 /// One message per kind in the sheet; nothing retries silently.

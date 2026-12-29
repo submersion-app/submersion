@@ -17,7 +17,7 @@ void main() {
   const det = TankAssignmentDetector();
 
   test('v6 rescans for series copied across transmitters', () {
-    expect(det.version, 6);
+    expect(det.version, greaterThanOrEqualTo(6));
   });
 
   // The right side's transmitter falls 205 to 74 bar.

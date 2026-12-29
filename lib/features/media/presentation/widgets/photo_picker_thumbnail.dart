@@ -66,12 +66,15 @@ class _PhotoPickerThumbnailState extends ConsumerState<PhotoPickerThumbnail> {
     if (stream.key == _sizeStream?.key) return;
     _stopSizeWatch();
     final listener = ImageStreamListener((info, _) {
-      if (!mounted || _sizeReportedFor == assetId) return;
-      _sizeReportedFor = assetId;
       final size = Size(
         info.image.width.toDouble(),
         info.image.height.toDouble(),
       );
+      // A listener is handed its own handle on the pixels, which stay in
+      // memory until it is let go.
+      info.dispose();
+      if (!mounted || _sizeReportedFor == assetId) return;
+      _sizeReportedFor = assetId;
       // A cached image answers synchronously, inside this build, and the
       // grid sets state with the size, so it hears after the frame.
       WidgetsBinding.instance.addPostFrameCallback((_) {
