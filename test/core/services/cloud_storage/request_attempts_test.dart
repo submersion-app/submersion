@@ -127,6 +127,34 @@ void main() {
       });
     });
 
+    test('an abandoned upload says nothing about the attempts after it', () {
+      fakeAsync((async) {
+        final a = attempts();
+        final abandoned = a.begin();
+        async.elapse(const Duration(seconds: 30));
+        expect(a.failed(TimeoutException('quiet')), isTrue);
+        a.begin();
+        abandoned();
+        async.elapse(const Duration(seconds: 30));
+        expect(a.failed(TimeoutException('quiet')), isFalse);
+      });
+    });
+
+    test('a clock set back during an attempt does not extend the limit', () {
+      var now = DateTime.utc(2026, 12, 30, 12);
+      withClock(Clock(() => now), () {
+        final a = attempts()..begin();
+        now = now.subtract(const Duration(hours: 1));
+        expect(a.failed(TimeoutException('quiet')), isTrue);
+        a.begin();
+        now = now.add(const Duration(seconds: 30));
+        expect(a.failed(TimeoutException('quiet')), isTrue);
+        a.begin();
+        now = now.add(const Duration(seconds: 30));
+        expect(a.failed(TimeoutException('quiet')), isFalse);
+      });
+    });
+
     test('a reply shows the server is there and restarts the count', () {
       fakeAsync((async) {
         final a = attempts()..begin();

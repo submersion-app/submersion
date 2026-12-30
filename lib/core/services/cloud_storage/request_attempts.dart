@@ -43,21 +43,32 @@ class RequestAttempts {
   bool _transferring = false;
   Stopwatch _watch = clock.stopwatch();
 
-  /// Starts the next attempt.
-  void begin() {
-    _attempt++;
+  /// Starts the next attempt. Call what it returns once this attempt is
+  /// moving data: the server is there, so the time it takes is not silence.
+  ///
+  /// The callback belongs to its own attempt. An upload that timed out can
+  /// still be sending in the background, which says nothing about the
+  /// attempts after it.
+  void Function() begin() {
+    final attempt = ++_attempt;
     _transferring = false;
     _watch = clock.stopwatch()..start();
+    return () {
+      if (attempt == _attempt) _transferring = true;
+    };
   }
 
-  /// The current attempt is moving data, so the server is there and the time
-  /// it takes from here is not silence.
-  void transferring() => _transferring = true;
+  /// How long the current attempt has taken. Never negative: the stopwatch
+  /// follows the wall clock, which can be set back.
+  Duration get _elapsed {
+    final elapsed = _watch.elapsed;
+    return elapsed.isNegative ? Duration.zero : elapsed;
+  }
 
   /// Logs that the current attempt ended in [error] without a reply. True
   /// when another attempt should follow.
   bool failed(Object error) {
-    final elapsed = _watch.elapsed;
+    final elapsed = _elapsed;
     if (_transferring) {
       _silence = Duration.zero;
     } else {
@@ -71,7 +82,7 @@ class RequestAttempts {
   /// that may pass. True when another attempt should follow.
   bool refused(int status) {
     _silence = Duration.zero;
-    _report('HTTP $status', _watch.elapsed);
+    _report('HTTP $status', _elapsed);
     return _attempt < maxAttempts;
   }
 

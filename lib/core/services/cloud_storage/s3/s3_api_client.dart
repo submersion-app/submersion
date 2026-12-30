@@ -599,7 +599,7 @@ class S3ApiClient {
     );
     for (var attempt = 1; ; attempt++) {
       final Object transportError;
-      attempts.begin();
+      final transferring = attempts.begin();
       try {
         var response = await _send(
           method,
@@ -607,7 +607,7 @@ class S3ApiClient {
           queryParams: queryParams,
           body: body,
           extraHeaders: extraHeaders,
-          onTransferring: attempts.transferring,
+          onTransferring: transferring,
         );
         if (response.statusCode >= 300) {
           final corrected = await _replayWithRegionHint(
@@ -617,7 +617,7 @@ class S3ApiClient {
             queryParams,
             body,
             extraHeaders,
-            attempts.transferring,
+            transferring,
           );
           // The replay flows through the retry decision below, whose next
           // attempt signs with the corrected region.
