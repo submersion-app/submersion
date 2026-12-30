@@ -611,6 +611,120 @@ void main() {
     });
   });
 
+  group('sale (issue #6254)', () {
+    Future<EquipmentData> into() => (db.select(
+      db.equipment,
+    )..where((t) => t.id.equals('into'))).getSingle();
+
+    Future<void> sell(
+      String id, {
+      String status = 'sold',
+      double? price,
+      String? currency,
+      String? buddyId,
+      String? buyer,
+    }) async {
+      await (db.update(db.equipment)..where((t) => t.id.equals(id))).write(
+        EquipmentCompanion(
+          status: Value(status),
+          salePrice: Value(price),
+          saleCurrency: Value(currency),
+          buyerBuddyId: Value(buddyId),
+        ),
+      );
+      if (buyer == null) return;
+      await db
+          .into(db.equipmentAttributes)
+          .insert(
+            EquipmentAttributesCompanion.insert(
+              id: 'attr_${id}_buyer',
+              equipmentId: id,
+              attrKey: 'buyer',
+              valueText: Value(buyer),
+              createdAt: 0,
+              updatedAt: 0,
+            ),
+          );
+    }
+
+    Future<List<String?>> buyers() async => [
+      for (final a in await (db.select(
+        db.equipmentAttributes,
+      )..where((t) => t.attrKey.equals('buyer'))).get())
+        a.valueText,
+    ];
+
+    test('the survivor takes a whole sale it does not record', () async {
+      await sell('into');
+      await sell(
+        'from',
+        price: 250,
+        currency: 'EUR',
+        buddyId: 'anna',
+        buyer: 'Anna Berg',
+      );
+      await fold();
+      final row = await into();
+      expect((row.salePrice, row.saleCurrency), (250, 'EUR'));
+      expect(row.buyerBuddyId, 'anna');
+      expect(await buyers(), ['Anna Berg']);
+      expect(await pending('equipment'), contains('into'));
+    });
+
+    test('a survivor with a price takes only the buyer', () async {
+      await sell('into', price: 90, currency: 'USD');
+      await sell('from', price: 250, currency: 'EUR', buyer: 'Lars Holm');
+      await fold();
+      final row = await into();
+      expect((row.salePrice, row.saleCurrency), (90, 'USD'));
+      expect(await buyers(), ['Lars Holm']);
+    });
+
+    test('a survivor with a buyer takes only the price', () async {
+      // Linked, its name not arrived yet: the other's name is not its name.
+      await sell('into', buddyId: 'lars');
+      await sell(
+        'from',
+        price: 250,
+        currency: 'EUR',
+        buddyId: 'anna',
+        buyer: 'Anna Berg',
+      );
+      await fold();
+      final row = await into();
+      expect((row.salePrice, row.saleCurrency), (250, 'EUR'));
+      expect(row.buyerBuddyId, 'lars');
+      expect(await buyers(), isEmpty);
+      expect(
+        await tombstones('equipmentAttributes'),
+        contains('attr_from_buyer'),
+      );
+    });
+
+    for (final (what, intoStatus, fromStatus) in [
+      ('a survivor still in use', 'active', 'sold'),
+      ('a folded item that is not Sold', 'sold', 'retired'),
+    ]) {
+      test('$what takes no sale', () async {
+        await sell('into', status: intoStatus);
+        await sell(
+          'from',
+          status: fromStatus,
+          price: 250,
+          currency: 'EUR',
+          buddyId: 'anna',
+          buyer: 'Anna Berg',
+        );
+        await fold();
+        final row = await into();
+        expect(row.salePrice, isNull);
+        expect(row.saleCurrency, isNull);
+        expect(row.buyerBuddyId, isNull);
+        expect(await buyers(), isEmpty);
+      });
+    }
+  });
+
   test('a configuration cylinder naming the folded transmitter names the '
       'surviving one, staged (issue #5323)', () async {
     await db

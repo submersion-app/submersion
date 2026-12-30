@@ -547,6 +547,55 @@ void main() {
     );
   });
 
+  test('a clone of sold gear saves its sale, linked (issue #6254)', () async {
+    await db.customStatement(
+      'INSERT INTO buddies (id, diver_id, name, created_at, updated_at) '
+      "VALUES ('anna', 'd1', 'Anna Berg', 0, 0)",
+    );
+    final sold = DateTime(2025, 6, 1);
+    await equipment.createEquipment(
+      EquipmentItem(
+        id: 'src',
+        diverId: 'd1',
+        name: 'Reg',
+        type: EquipmentType.regulator,
+        status: EquipmentStatus.sold,
+        isActive: false,
+        buyerBuddyId: 'anna',
+        salePrice: 250,
+        saleCurrency: 'EUR',
+        attributes: [
+          EquipmentAttribute.curated(
+            equipmentId: 'src',
+            key: 'buyer',
+            valueText: 'Anna Berg',
+          ),
+          EquipmentAttribute.curated(
+            equipmentId: 'src',
+            key: 'ownership_end_date',
+            valueNum: sold.millisecondsSinceEpoch.toDouble(),
+          ),
+        ],
+      ),
+    );
+
+    final session = await cloneSitting(_RecordingClone());
+    expect(session.valueOf(gearBuyerField), (
+      buddyId: 'anna',
+      centerId: null,
+      name: 'Anna Berg',
+    ));
+    final saved = await create(session);
+
+    final read = (await equipment.getEquipmentById(saved.id))!;
+    expect(read.isSold, isTrue);
+    expect(read.ownershipEndDate, sold);
+    expect(read.salePrice, 250);
+    expect(read.saleCurrency, 'EUR');
+    expect(read.buyerBuddyId, 'anna');
+    expect(read.buyer, 'Anna Berg');
+  });
+
   group('a clone of gear bought from someone (issue #5140)', () {
     Future<void> buddy(String id, String diverId, String name) =>
         db.customStatement(

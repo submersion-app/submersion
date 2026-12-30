@@ -12,6 +12,7 @@ import 'package:submersion/features/equipment/data/services/equipment_move_flow.
 import 'package:submersion/features/equipment/domain/constants/equipment_fitting.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_seller.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_location.dart';
 import 'package:submersion/features/equipment/domain/services/equipment_clone_seed.dart';
 import 'package:submersion/features/equipment/presentation/editing/equipment_detail_section_cards.dart';
@@ -30,7 +31,6 @@ import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/record_creating.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_providers.dart';
-import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 
 /// A new gear item's sitting (issue #4527, phase 3, plan 11): what its
 /// opener asks for, its seed, a clone's copy of another item, the cards
@@ -229,6 +229,10 @@ Future<void> applyNewGearItemPrefill(
         price: copy.purchasePrice,
         currency: copy.purchaseCurrency,
       ))
+      ..set(gearSalePriceField, (
+        price: copy.salePrice,
+        currency: copy.saleCurrency,
+      ))
       ..set(gearCustomReminderField, (
         enabled: copy.customReminderEnabled,
         days: copy.customReminderDays,
@@ -239,8 +243,9 @@ Future<void> applyNewGearItemPrefill(
           if (a.isCustom) a,
       ]);
     for (final a in copy.attributes) {
-      // The retailer is the Seller's name, set with its link below.
-      if (!a.isCustom && a.key != EquipmentAttrKeys.retailer) {
+      // The seller's and buyer's names are set with their links below.
+      if (!a.isCustom &&
+          !GearContactRole.values.any((r) => r.attrKey == a.key)) {
         session.set(gearAttributeField(a.key), a);
       }
     }
@@ -249,6 +254,12 @@ Future<void> applyNewGearItemPrefill(
       buddyId: copy.sellerBuddyId,
       centerId: copy.sellerDiveCenterId,
       name: copy.retailer ?? '',
+    ));
+    // And who bought it (issue #6254).
+    session.set(gearBuyerField, (
+      buddyId: copy.buyerBuddyId,
+      centerId: copy.buyerDiveCenterId,
+      name: copy.buyer ?? '',
     ));
     final itemId = session.stored.id;
     // The item's first move, held as a move made on its Location card is,
