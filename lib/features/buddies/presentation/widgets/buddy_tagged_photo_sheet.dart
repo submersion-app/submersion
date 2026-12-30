@@ -64,6 +64,10 @@ class _BuddyTaggedPhotoSheetState extends ConsumerState<BuddyTaggedPhotoSheet> {
   /// The photo being read: the last one tapped.
   String? _readingId;
 
+  /// The read of it that counts: a photo tapped again after another has an
+  /// earlier one on its way too. Null while nothing is read.
+  Object? _read;
+
   /// The last photo read, when it could not be had: what the message is
   /// about. [stillLoading] when that is only for now, and the message reads
   /// it again.
@@ -74,8 +78,10 @@ class _BuddyTaggedPhotoSheetState extends ConsumerState<BuddyTaggedPhotoSheet> {
 
   Future<void> _pick(MediaItem item) async {
     if (_readingId == item.id) return;
+    final request = Object();
     setState(() {
       _readingId = item.id;
+      _read = request;
       _missed = null;
     });
     final read = await ref.read(buddyTaggedPhotoReaderProvider)(
@@ -83,8 +89,8 @@ class _BuddyTaggedPhotoSheetState extends ConsumerState<BuddyTaggedPhotoSheet> {
       item,
     );
     var photo = read.photo;
-    if (photo != null && _awaits(item)) photo = await _asShown(item, photo);
-    if (!mounted || !_awaits(item)) return;
+    if (photo != null && _awaits(request)) photo = await _asShown(item, photo);
+    if (!mounted || !_awaits(request)) return;
     // A pop takes the route on top, so under a dialog the photo is let go,
     // to be tapped again.
     if (photo != null && (ModalRoute.of(context)?.isCurrent ?? false)) {
@@ -93,6 +99,7 @@ class _BuddyTaggedPhotoSheetState extends ConsumerState<BuddyTaggedPhotoSheet> {
     }
     setState(() {
       _readingId = null;
+      _read = null;
       _missed = photo == null
           ? (item: item, stillLoading: read.stillLoading)
           : null;
@@ -105,11 +112,11 @@ class _BuddyTaggedPhotoSheetState extends ConsumerState<BuddyTaggedPhotoSheet> {
     }
   }
 
-  /// Whether [item] is still what the sheet waits for: no other was tapped
-  /// meanwhile, and the sheet is neither closed nor closing.
-  bool _awaits(MediaItem item) =>
+  /// Whether [request] is still what the sheet waits for: nothing was tapped
+  /// after it, and the sheet is neither closed nor closing.
+  bool _awaits(Object request) =>
       mounted &&
-      _readingId == item.id &&
+      _read == request &&
       (ModalRoute.of(context)?.isActive ?? false);
 
   /// [photo] with the colour correction its tile is drawn with (issue
@@ -258,6 +265,9 @@ class _TaggedPhotoTile extends StatelessWidget {
                 item: item,
                 thumbnail: true,
                 targetSize: const Size(_tileExtent, _tileExtent),
+                // Choosing a photo changes nothing about it, so a missing one
+                // is not written to its row, which syncs.
+                recordsMissing: false,
                 // Its placeholder for a slow photo would take the tap.
                 waitsForSlowFetch: true,
               ),

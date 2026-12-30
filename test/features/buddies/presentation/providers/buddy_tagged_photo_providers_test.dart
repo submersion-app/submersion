@@ -5,6 +5,7 @@ import 'dart:ui' show Rect;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:image/image.dart' as img;
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -114,7 +115,7 @@ MediaItem _item(String id, {MediaType type = MediaType.photo}) => MediaItem(
 );
 
 void main() {
-  final jpeg = Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3]);
+  final jpeg = img.encodeJpg(img.Image(width: 8, height: 8));
 
   /// A photo that cannot be had here.
   const gone = (photo: null, stillLoading: false);
@@ -322,6 +323,22 @@ void main() {
 
     expect(read.photo?.bytes, jpeg);
   });
+
+  for (final (what, bytes) in [
+    ('that is no image', Uint8List.fromList([1, 2, 3])),
+    ('cut short in its header', Uint8List.sublistView(jpeg, 0, 40)),
+  ]) {
+    test('a photo $what is gone, rather than handed over to a crop that '
+        'cannot open it', () async {
+      resolver.data = BytesData(bytes: bytes);
+      final c = await container();
+
+      expect(
+        await c.read(buddyTaggedPhotoReaderProvider)('alex', _item('p1')),
+        gone,
+      );
+    });
+  }
 
   test('a photo that is not here is gone, and nothing is fetched', () async {
     resolver.data = const UnavailableData(kind: UnavailableKind.notFound);

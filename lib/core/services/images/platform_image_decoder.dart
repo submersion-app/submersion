@@ -121,6 +121,23 @@ Future<DecodedPixels> decodeWithPlatformCodec(
   }
 }
 
+/// Whether the engine's image codecs can read [bytes], for a caller about to
+/// show them. Decoded small, which reads the same file for less memory.
+/// Never throws.
+Future<bool> platformCodecReads(Uint8List bytes) async {
+  try {
+    final codec = await ui.instantiateImageCodec(bytes, targetWidth: 32);
+    try {
+      (await codec.getNextFrame()).image.dispose();
+    } finally {
+      codec.dispose();
+    }
+    return true;
+  } on Object {
+    return false;
+  }
+}
+
 /// The size to decode a [width] x [height] source at to meet [fit].
 ui.TargetImageSize _fitted(int width, int height, DecodeFit? fit) {
   if (fit == null) return ui.TargetImageSize(width: width, height: height);

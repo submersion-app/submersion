@@ -7,18 +7,22 @@ import 'package:image/image.dart' as img;
 import 'package:submersion/features/buddies/presentation/providers/buddy_tagged_photo_providers.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_tagged_photo_sheet.dart';
 import 'package:submersion/features/media/data/repositories/media_color_adjustment_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/services/media_source_resolver_registry.dart';
 import 'package:submersion/features/media/domain/color/color_adjustment.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media/presentation/providers/color_correction_providers.dart';
+import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
+import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/core/providers/provider.dart';
 
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
+import '../../../media/presentation/support/capturing_media_repository.dart';
 import '../../../media_store/support/fake_local_file_resolver.dart';
 
 /// Dive data for the automatic colour fix that cannot be read.
@@ -74,6 +78,7 @@ void main() {
     WidgetTester tester,
     List<MediaItem> items, {
     FakeLocalFileResolver? resolver,
+    MediaRepository? repository,
     bool settles = true,
   }) async {
     final overrides = await getBaseOverrides();
@@ -88,6 +93,8 @@ void main() {
             }),
           ),
           mediaStoreRuntimeProvider.overrideWith((ref) async => null),
+          if (repository != null)
+            mediaRepositoryProvider.overrideWithValue(repository),
           mediaColorAdjustmentRepositoryProvider.overrideWithValue(
             _BrokenColours(),
           ),
@@ -323,6 +330,40 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(results, [second]);
+  });
+
+  testWidgets('a photo tapped again after another waits for its latest '
+      'read', (tester) async {
+    await open(tester, [_photo('p1'), _photo('p2')]);
+
+    await tester.tap(tile('p1'));
+    await tester.pump();
+    final first = reads['p1']!;
+    await tester.tap(tile('p2'));
+    await tester.pump();
+    await tester.tap(tile('p1'));
+    await tester.pump();
+
+    first.complete((photo: null, stillLoading: false));
+    await tester.pump();
+    expect(find.text(unavailable), findsNothing);
+    expect(spinnerOn('p1'), findsOneWidget);
+    final latest = photo(1);
+    finish('p1', latest);
+    await tester.pumpAndSettle();
+
+    expect(results, [latest]);
+  });
+
+  testWidgets('looking at the photos writes nothing about them', (
+    tester,
+  ) async {
+    // Not where its row says it is: a gallery tile would record that.
+    final repository = CapturingMediaRepository();
+    await open(tester, [_photo('p1')], repository: repository);
+    expect(find.byType(MediaItemView), findsOneWidget);
+
+    expect(repository.writes, isEmpty);
   });
 
   testWidgets('closed while a photo loads, it returns nothing', (tester) async {

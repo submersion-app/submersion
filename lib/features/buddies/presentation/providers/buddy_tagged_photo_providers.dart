@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'dart:ui' show Rect, Size;
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/images/platform_image_decoder.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/equipment/data/services/inventory_photo_fetch.dart';
@@ -74,6 +75,12 @@ final buddyTaggedPhotoReaderProvider =
             (:bytes, :stillLoading) = await _askedAgain(ref, item);
           }
           if (bytes == null) return (photo: null, stillLoading: stillLoading);
+          // The crop reads it the same way, and by then the grid is gone. A
+          // damaged photo can still have a tile, from a kept thumbnail.
+          if (!await platformCodecReads(bytes)) {
+            _log.warning('Tagged photo ${item.id} cannot be decoded');
+            return (photo: null, stillLoading: false);
+          }
           final startFrame = await _boxOf(ref, buddyId, item.id);
           return (
             photo: (bytes: bytes, startFrame: startFrame),
