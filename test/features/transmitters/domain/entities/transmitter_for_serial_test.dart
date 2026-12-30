@@ -42,6 +42,7 @@ void main() {
       [entry('new', updated: 2), entry('old', updated: 1)],
       'new',
     ),
+    ('the higher id of two saved at once', [entry('a'), entry('b')], 'b'),
     ('another serial is not it', [entry('x', serial: '99001')], null),
   ]) {
     test(name, () {
