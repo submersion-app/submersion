@@ -226,10 +226,15 @@ monthly bundler update covers all three directories, and
 `scripts/checks/check_dependabot_gemfiles.py` fails CI if a Gemfile it cannot parse
 or one outside those directories appears.
 
-`ios/Gemfile` and `macos/Gemfile` also set a floor of activesupport 7.2.3.1,
-a security fix. cocoapods-core pulls activesupport in, and without the floor
-the resolver prefers minitest 6 and connection_pool 3, which hold activesupport
-on the vulnerable 7.2.3 (#3495).
+`ios/Gemfile` and `macos/Gemfile` also force activesupport 8.0.5.2 or a later
+8.0.5 patch, a security fix (CVE-2026-126080) that no 7.2 release carries.
+cocoapods-core pulls activesupport in, and its latest release, 1.17.0, still
+requires a version below 8, so the Gemfiles replace that requirement with
+Bundler's `override`. That needs Bundler 4.1 or later; Bundler switches to the
+version under `BUNDLED WITH` by itself. Once a cocoapods-core release allows
+activesupport 8.0 ([CocoaPods/Core#790](https://github.com/CocoaPods/Core/pull/790)
+is merged but unreleased), swap the override for a plain
+`gem "activesupport", ">= 8.0.5.2"` and re-lock both directories (#4783).
 
 The lanes run only in `beta.yml`, `promote.yml` and `release.yml`, after
 merge. So a pull request that changes a platform's `Gemfile`, `Gemfile.lock` or
