@@ -14,37 +14,43 @@ Future<PlanSlatePdfFormat?> showPlanSlateExportFormatSheet(
   BuildContext context,
 ) => showModalBottomSheet<PlanSlatePdfFormat>(
   context: context,
+  // A sheet is capped at 9/16 of the screen's height by default, too little
+  // for both formats on a phone held sideways or with large text.
+  isScrollControlled: true,
   useSafeArea: true,
   builder: (sheetContext) => SafeArea(
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: Text(
-            sheetContext.l10n.plannerCanvas_slate_formatTitle,
-            style: Theme.of(sheetContext).textTheme.titleMedium,
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text(
+              sheetContext.l10n.plannerCanvas_slate_formatTitle,
+              style: Theme.of(sheetContext).textTheme.titleMedium,
+            ),
           ),
-        ),
-        ListTile(
-          leading: const Icon(Icons.print_outlined),
-          title: Text(sheetContext.l10n.plannerCanvas_slate_formatPrintable),
-          subtitle: Text(
-            sheetContext.l10n.plannerCanvas_slate_formatPrintableSubtitle,
+          ListTile(
+            leading: const Icon(Icons.print_outlined),
+            title: Text(sheetContext.l10n.plannerCanvas_slate_formatPrintable),
+            subtitle: Text(
+              sheetContext.l10n.plannerCanvas_slate_formatPrintableSubtitle,
+            ),
+            onTap: () =>
+                Navigator.pop(sheetContext, PlanSlatePdfFormat.printable),
           ),
-          onTap: () =>
-              Navigator.pop(sheetContext, PlanSlatePdfFormat.printable),
-        ),
-        ListTile(
-          leading: const Icon(Icons.dashboard_customize_outlined),
-          title: Text(sheetContext.l10n.plannerCanvas_slate_formatGraphic),
-          subtitle: Text(
-            sheetContext.l10n.plannerCanvas_slate_formatGraphicSubtitle,
+          ListTile(
+            leading: const Icon(Icons.dashboard_customize_outlined),
+            title: Text(sheetContext.l10n.plannerCanvas_slate_formatGraphic),
+            subtitle: Text(
+              sheetContext.l10n.plannerCanvas_slate_formatGraphicSubtitle,
+            ),
+            onTap: () =>
+                Navigator.pop(sheetContext, PlanSlatePdfFormat.graphic),
           ),
-          onTap: () => Navigator.pop(sheetContext, PlanSlatePdfFormat.graphic),
-        ),
-        const SizedBox(height: 8),
-      ],
+          const SizedBox(height: 8),
+        ],
+      ),
     ),
   ),
 );

@@ -595,6 +595,89 @@ void main() {
     },
   );
 
+  test('printable bailout warnings carry the warning mark', () async {
+    const point = BailoutPoint(
+      runtimeSeconds: 1_355,
+      depthMeters: 40,
+      ttsSeconds: 845,
+      litersRequired: 1_500,
+      schedule: DecoSchedule(stops: [], ttsSeconds: 845),
+    );
+    BailoutOutcome short({BailoutGasGap? gap}) => BailoutOutcome(
+      points: const [point],
+      worstCase: point,
+      availableLiters: 1_000,
+      worstCaseRows: const [],
+      ccrRows: const [],
+      bailoutTanks: const [],
+      bailoutTankUsages: const [],
+      ceilingTrace: const [],
+      ocStops: const [],
+      gasGap: gap,
+      worstCaseCnsEnd: 0,
+    );
+    const gap = BailoutGasGap(depthMeters: 40, deepestModMeters: 30);
+    for (final (bailout, warning) in [
+      (short(), _labels.bailoutInsufficient),
+      (short(gap: gap), 'No gas: 40m, 30m'),
+    ]) {
+      final plan = _plan(mode: domain.PlanMode.ccr);
+      final printable = pdfVisibleText(await _build(plan, bailout: bailout));
+      expect(printable, contains('! $warning'));
+      // Graphic prints them in red instead.
+      final graphic = pdfVisibleText(
+        await _build(
+          plan,
+          bailout: bailout,
+          format: PlanSlatePdfFormat.graphic,
+        ),
+      );
+      expect(graphic, contains(warning));
+      expect(graphic, isNot(contains('! $warning')));
+    }
+  });
+
+  test('a long note leaves every runtime and depth on one line', () async {
+    final plan = _plan().copyWith(
+      annotations: [
+        PlanAnnotation(
+          id: 'long',
+          runtimeSeconds: 7_800,
+          depthMeters: 45,
+          tag: 'Junction',
+          icon: PlanAnnotationIcon.junction,
+          description: List.filled(120, 'silt').join(' '),
+        ),
+        const PlanAnnotation(
+          id: 'short',
+          runtimeSeconds: 600,
+          depthMeters: 45,
+          tag: 'Cairn',
+          icon: PlanAnnotationIcon.junction,
+          description: '',
+        ),
+      ],
+    );
+    for (final format in PlanSlatePdfFormat.values) {
+      final bytes = await _build(plan, format: format);
+      final lines = <double, List<String>>{};
+      for (final (:text, :y) in pdfTextBaselines(bytes)) {
+        (lines[(y * 10).round() / 10] ??= []).add(text);
+      }
+      // A cell broken across lines would put its words at other heights.
+      final row = lines.values.singleWhere((line) => line.contains('Cairn'));
+      expect(
+        row,
+        containsAllInOrder([
+          ...formatPlanRuntime(600).split(' '),
+          '45m',
+          'Cairn',
+        ]),
+        reason: format.name,
+      );
+    }
+  });
+
   test('printable settings-only slate renders without a range table', () async {
     final bytes = await _build(
       _plan(),

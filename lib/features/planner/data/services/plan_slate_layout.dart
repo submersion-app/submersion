@@ -573,10 +573,13 @@ class _SlateLayout {
   }
 
   List<pw.Widget> summary(BailoutOutcome b) {
+    // Printable has no red to say this is a warning, only the mark its
+    // footer explains.
+    final mark = printable ? '! ' : '';
     if (b.gasGap != null) {
       return [
         text(
-          planSlateBailoutLine(b, units, l),
+          '$mark${planSlateBailoutLine(b, units, l)}',
           bold: true,
           color: PdfColors.red900,
         ),
@@ -585,7 +588,11 @@ class _SlateLayout {
     return [
       text(planSlateBailoutGasSummary(b, units, l), bold: true),
       if (!b.sufficient)
-        text(l.bailoutInsufficient, bold: true, color: PdfColors.red900),
+        text(
+          '$mark${l.bailoutInsufficient}',
+          bold: true,
+          color: PdfColors.red900,
+        ),
     ];
   }
 

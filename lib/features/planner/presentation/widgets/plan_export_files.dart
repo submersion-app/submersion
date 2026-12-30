@@ -16,6 +16,7 @@ import 'package:submersion/features/planner/data/services/plan_slate_pdf_service
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart';
 import 'package:submersion/features/planner/domain/services/dive_plan_state_mapper.dart';
 import 'package:submersion/features/planner/domain/services/plan_engine.dart';
+import 'package:submersion/features/planner/domain/utils/hours_minutes.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_results_providers.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_export_actions.dart';
@@ -111,8 +112,11 @@ PlanSlateLabels planSlateLabels(AppLocalizations l10n) => PlanSlateLabels(
     'ascentStages': l10n.ccrAscentStages_title,
     'water': l10n.settings_units_waterType,
     'salinity': l10n.divePlanner_label_salinity,
-    'altitude': l10n.divePlanner_label_altitude,
-    'decoPpO2Bands': l10n.divePlanner_gasOptions_ppO2Deco,
+    'altitude': l10n.settings_units_altitude,
+    'surfaceInterval': l10n.plannerSeries_surfaceInterval,
+    'decoPpO2Band1': l10n.divePlanner_gasOptions_ppO2DecoBand1,
+    'decoPpO2Band2': l10n.divePlanner_gasOptions_ppO2DecoBand2,
+    'decoPpO2Band3': l10n.divePlanner_gasOptions_ppO2DecoBand3,
     'o2Mod': l10n.divePlanner_gasOptions_maxO2DepthMeters,
     'ccrDiluentModPpO2': l10n.settings_conflict_field_ccrDiluentModPpO2,
     'ccrSetpointLow': l10n.plannerCanvas_ccr_setpointLow,
@@ -300,10 +304,23 @@ List<PlanSlateSetting> planSlateSettings(
       setting('workingPpO2', 'Working ppO2'),
       '${config.ppO2Working.toStringAsFixed(2)} bar',
     ),
-    PlanSlateSetting(
-      setting('decoPpO2', 'Deco ppO2'),
-      '${config.ppO2Deco.toStringAsFixed(2)} bar',
-    ),
+    // Bands replace the flat limit, as they do in the planner's own fields.
+    for (final (key, fallback, limit)
+        in config.ppO2DecoBandsEnabled
+            ? [
+                (
+                  'decoPpO2Band1',
+                  'Deco ppO2 up to 28% O2',
+                  config.ppO2DecoBand1,
+                ),
+                ('decoPpO2Band2', 'Deco ppO2 28-45% O2', config.ppO2DecoBand2),
+                ('decoPpO2Band3', 'Deco ppO2 45-99% O2', config.ppO2DecoBand3),
+              ]
+            : [('decoPpO2', 'Deco ppO2', config.ppO2Deco)])
+      PlanSlateSetting(
+        setting(key, fallback),
+        '${limit.toStringAsFixed(2)} bar',
+      ),
     PlanSlateSetting(
       setting('descentRate', 'Descent rate'),
       units.formatDepthRate(config.descentRate),
@@ -407,34 +424,32 @@ List<PlanSlateSetting> planSlateSettings(
       setting('endLimit', 'END limit'),
       units.formatDepth(config.endLimitMeters),
     ),
-    PlanSlateSetting(setting('water', 'Water'), switch (plan.waterType) {
-      WaterType.fresh => setting('freshWater', 'Fresh Water'),
-      WaterType.brackish => setting('brackishWater', 'Brackish'),
-      _ => setting('saltWater', 'Salt Water'),
-    }),
-    if (plan.salinityPpt != null)
+    // A custom salinity overrides the water type, which then says nothing.
+    if (plan.salinityPpt case final salinity?)
       PlanSlateSetting(
         setting('salinity', 'Salinity'),
-        '${plan.salinityPpt!.toStringAsFixed(1)} ppt',
-      ),
+        '${salinity.toStringAsFixed(1)} ppt',
+      )
+    else
+      PlanSlateSetting(setting('water', 'Water'), switch (plan.waterType) {
+        WaterType.fresh => setting('freshWater', 'Fresh Water'),
+        WaterType.brackish => setting('brackishWater', 'Brackish'),
+        _ => setting('saltWater', 'Salt Water'),
+      }),
     PlanSlateSetting(
       setting('altitude', 'Altitude'),
       plan.altitude == null
           ? setting('seaLevel', 'Sea level')
-          : units.formatDepth(plan.altitude),
+          : units.formatAltitude(plan.altitude),
     ),
+    // The schedule only holds after this long at the surface.
+    if (plan.surfaceInterval case final interval?)
+      PlanSlateSetting(
+        setting('surfaceInterval', 'Surface interval'),
+        formatHoursMinutes(interval),
+      ),
   ];
 
-  if (config.ppO2DecoBandsEnabled) {
-    rows.add(
-      PlanSlateSetting(
-        setting('decoPpO2Bands', 'Deco ppO2 bands'),
-        '${config.ppO2DecoBand1.toStringAsFixed(2)} / '
-        '${config.ppO2DecoBand2.toStringAsFixed(2)} / '
-        '${config.ppO2DecoBand3.toStringAsFixed(2)} bar',
-      ),
-    );
-  }
   if (config.maxO2DepthEnabled) {
     rows.add(
       PlanSlateSetting(
@@ -450,12 +465,13 @@ List<PlanSlateSetting> planSlateSettings(
         '${config.ccrDiluentModPpO2.toStringAsFixed(2)} bar',
       ),
       PlanSlateSetting(
-        setting('ccrSetpointLow', 'CCR setpoint low'),
-        '${config.setpointLowFor(plan).toStringAsFixed(2)} bar',
+        // The label names the unit, as it does in the editor.
+        setting('ccrSetpointLow', 'CCR setpoint low (bar)'),
+        config.setpointLowFor(plan).toStringAsFixed(2),
       ),
       PlanSlateSetting(
-        setting('ccrSetpointHigh', 'CCR setpoint high'),
-        '${config.setpointHighFor(plan).toStringAsFixed(2)} bar',
+        setting('ccrSetpointHigh', 'CCR setpoint high (bar)'),
+        config.setpointHighFor(plan).toStringAsFixed(2),
       ),
       PlanSlateSetting(
         setting('ccrSetpointSwitch', 'CCR setpoint switch'),

@@ -7,6 +7,7 @@ import 'package:submersion/core/services/pdf_templates/pdf_fonts.dart';
 import 'package:submersion/core/services/pdf_templates/pdf_localization.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/planner/data/services/plan_slate_chart_layout.dart';
 import 'package:submersion/features/planner/data/services/plan_slate_overhead.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
@@ -510,8 +511,12 @@ class PlanSlatePdfService {
     const chartHeight = height - top - bottom;
     final depthUnitScale = units.convertDepth(1);
     final depthStep =
-        _niceInterval(paddedMaxDepth * depthUnitScale) / depthUnitScale;
-    final timeStep = _niceInterval(paddedMaxTime / 60) * 60;
+        planSlateDepthStep(
+          paddedMaxDepth * depthUnitScale,
+          plotHeight: chartHeight,
+        ) /
+        depthUnitScale;
+    final timeStep = planSlateNiceInterval(paddedMaxTime / 60) * 60;
     double x(double seconds) => left + chartWidth * seconds / paddedMaxTime;
     // Match PlanChartGeometry: the surface is at the top and depth increases
     // down the page.
@@ -525,9 +530,12 @@ class PlanSlatePdfService {
     const textStyle = pw.TextStyle(fontSize: 7, color: PdfColors.grey700);
 
     // Keep adjacent short stops readable without covering the ascent line.
-    final stopLabels = <(ScheduleLine, double, double)>[];
+    final wantedLabels = <PlanSlateLabelSpot>[];
     for (final line in scheduleLines(schedule)) {
       if (line.row.kind != PlanScheduleRowKind.stop) continue;
+      final label =
+          '${units.formatDepth(line.row.depthMeters, decimals: 0)} · '
+          '${line.durationLabel("'")}';
       final wideStop =
           x(line.row.runtimeSeconds.toDouble()) -
               x(line.row.startRuntimeSeconds.toDouble()) >
@@ -540,17 +548,17 @@ class PlanSlatePdfService {
                         .toDouble(),
                   ) +
                   2)
-              .clamp(left, plotRight - 42)
+              .clamp(left, plotRight - planSlateLabelWidth(label))
               .toDouble();
       final y = plotY(line.row.depthMeters);
-      var yPos = y + (wideStop && (graphic || y >= top + 12) ? -12 : 2);
-      for (final (_, priorX, priorY) in stopLabels) {
-        if (xPos - priorX < 42 && (yPos - priorY).abs() < 10) {
-          yPos = priorY + 10;
-        }
-      }
-      stopLabels.add((line, xPos, yPos.clamp(top, plotBottom - 10).toDouble()));
+      final yPos = y + (wideStop && (graphic || y >= top + 12) ? -12 : 2);
+      wantedLabels.add((label: label, x: xPos, y: yPos));
     }
+    final stopLabels = placePlanSlateStopLabels(
+      wantedLabels,
+      top: top,
+      bottom: plotBottom,
+    );
     return pw.SizedBox(
       width: width,
       height: height,
@@ -671,10 +679,10 @@ class PlanSlatePdfService {
             top: plotBottom + 4,
             child: pw.Text('min', style: textStyle),
           ),
-          for (final (line, xPos, yPos) in stopLabels)
+          for (final (:label, :x, :y) in stopLabels)
             pw.Positioned(
-              left: xPos,
-              top: yPos,
+              left: x,
+              top: y,
               child: pw.Container(
                 padding: const pw.EdgeInsets.symmetric(
                   horizontal: 2,
@@ -682,8 +690,7 @@ class PlanSlatePdfService {
                 ),
                 color: graphic ? PdfColors.white : null,
                 child: pw.Text(
-                  '${units.formatDepth(line.row.depthMeters, decimals: 0)} · '
-                  '${line.durationLabel("'")}',
+                  label,
                   style: pw.TextStyle(
                     fontSize: 7.5,
                     fontWeight: graphic ? null : pw.FontWeight.bold,
@@ -695,15 +702,6 @@ class PlanSlatePdfService {
         ],
       ),
     );
-  }
-
-  static double _niceInterval(double maxValue) {
-    if (maxValue <= 0) return 5;
-    if (maxValue <= 10) return 2;
-    if (maxValue <= 20) return 5;
-    if (maxValue <= 50) return 10;
-    if (maxValue <= 100) return 20;
-    return 30;
   }
 
   static double _meanDepth(List<PlanSlateProfilePoint> profile) {
@@ -747,7 +745,10 @@ class PlanSlatePdfService {
 
     return pw.Table(
       border: pw.TableBorder.all(width: 0.4),
-      tableWidth: pw.TableWidth.min,
+      // Runtime and depth keep the width of their own text and the note wraps
+      // in what is left. Sized by its text too, one long note would squeeze
+      // the other two columns until their figures broke across lines.
+      columnWidths: const {2: pw.FlexColumnWidth()},
       children: [
         pw.TableRow(
           children: [
