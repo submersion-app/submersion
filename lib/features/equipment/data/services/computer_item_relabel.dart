@@ -59,7 +59,8 @@ Future<void> carryRelabelToItemAndDevices(
 ///
 /// The item, which the Firmware card matches against the catalogue, follows
 /// only while it still holds what the computer had: its model moves while it
-/// is still [fromModel], so a model the diver typed is kept. Its name moves
+/// is still [fromModel], so a model the diver typed is kept, and an empty
+/// brand is filled along with it. Its name moves
 /// while it is still [fromName], whatever became of its model, because a
 /// device's item and its computer share one name (issue #3676).
 ///
@@ -81,6 +82,7 @@ Future<({bool written, bool renamed})> carryComputerRelabelToItem(
 }) async {
   final oldModel = fromModel?.trim() ?? '';
   final newModel = toModel?.trim() ?? '';
+  final newMake = toManufacturer?.trim() ?? '';
   if (oldModel.isEmpty ||
       newModel.isEmpty ||
       _key(oldModel) == _key(newModel)) {
@@ -115,6 +117,11 @@ Future<({bool written, bool renamed})> carryComputerRelabelToItem(
   await (db.update(db.equipment)..where((t) => t.id.equals(itemId))).write(
     EquipmentCompanion(
       model: takesModel ? Value(newModel) : const Value.absent(),
+      // The old model may have held the make too ("Shearwater Teric"), as a
+      // file import leaves it (issue #6331).
+      brand: takesModel && _key(item.brand).isEmpty && newMake.isNotEmpty
+          ? Value(newMake)
+          : const Value.absent(),
       name: takesName ? Value(newName) : const Value.absent(),
       updatedAt: Value(now),
     ),

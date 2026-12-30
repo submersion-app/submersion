@@ -96006,6 +96006,12 @@ abstract class AppLocalizations {
   /// **'{name} is not connected yet'**
   String importWizard_dc_notConnectedTitle(String name);
 
+  /// Explains that a saved computer has no connection yet and how to get its dives.
+  ///
+  /// In en, this message translates to:
+  /// **'Submersion has no saved connection for {name}. Connect it to download over Bluetooth or USB; the dives it already has stay with it. You can also import dives from a file.'**
+  String importWizard_dc_notConnectedBody(String name);
+
   /// Confirm step: the device found is added to this saved computer.
   ///
   /// In en, this message translates to:
@@ -96045,7 +96051,7 @@ abstract class AppLocalizations {
   /// Download step body when a saved dive computer has no stored connection to download from.
   ///
   /// In en, this message translates to:
-  /// **'Submersion has no saved connection for {name}. Connect it to download over Bluetooth or USB; the dives it already has stay with it. You can also import dives from a file.'**
+  /// **'Submersion has no saved connection for {name}. Import its dives from a file, or add it again from Dive Computers to download over Bluetooth or USB.'**
   String importWizard_dc_noDirectDownloadBody(String name);
 
   /// No description provided for @importWizard_dc_noDirectDownloadGarminBody.

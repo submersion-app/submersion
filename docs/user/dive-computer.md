@@ -128,6 +128,7 @@ Each dive Submersion downloads stays linked to the computer that recorded it. On
 Tap any saved computer to open its detail page. It shows the model, serial number and notes, its **Connections**, and **Statistics** for the dives imported and the last download. From here you can:
 
 - **Download Dives**: pull new dives from this computer, over the connection this device used for it last.
+- **Connect computer**: shown instead of **Download Dives** for a computer that only came in from a file or a cloud account. It opens the usual search and pairing, and the device you choose becomes a connection of this same entry: its dives and its name stay, and no second entry appears. If the device found is a different model, Submersion asks first. **Import from File** is there as well. A Garmin watch is not connected this way; see [Garmin watches](#garmin-watches).
 - **View Dives from This Computer**: open the [Dives](dive-logging.md) list filtered to this computer.
 - **Re-import all dives**: force a full re-download (shown once a download history exists).
 - **Re-parse all dives**: rebuild the dives from the raw data Submersion kept from each download, without connecting to the computer. Useful after an update that reads more from your model. On a rebreather dive every open-circuit cylinder becomes a **Bailout**, except one whose role you set yourself. A role set before v1.8.9 stays only if it differs from what an earlier import gave that cylinder.

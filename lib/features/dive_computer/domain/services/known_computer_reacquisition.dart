@@ -79,6 +79,12 @@ bool isGarminComputer(DiveComputer computer) {
   return name == 'garmin' || name.startsWith('garmin ');
 }
 
+/// Whether [computer] is one a Bluetooth or USB search can find (issue
+/// #6331). A Garmin's dives come from FIT files and an Apple Watch's from
+/// Apple Health, so neither can be connected.
+bool canBeConnected(DiveComputer computer) =>
+    !isGarminComputer(computer) && !computer.isAppleWatch;
+
 /// Whether [device] can be the unit saved as [computer], judged by make and
 /// model (issue #6331). A file import often keeps the whole name in the
 /// model ("Shearwater Teric") and names no manufacturer, so the names are

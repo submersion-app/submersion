@@ -61464,6 +61464,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String importWizard_dc_notConnectedBody(String name) {
+    return 'Für $name ist in Submersion keine Verbindung gespeichert. Verbinde den Computer, um per Bluetooth oder USB herunterzuladen; seine vorhandenen Tauchgänge bleiben erhalten. Du kannst Tauchgänge auch aus einer Datei importieren.';
+  }
+
+  @override
   String importWizard_dc_attachTitle(String name) {
     return 'Wird mit $name verbunden';
   }
@@ -61489,7 +61494,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String importWizard_dc_noDirectDownloadBody(String name) {
-    return 'Für $name ist in Submersion keine Verbindung gespeichert. Verbinde den Computer, um per Bluetooth oder USB herunterzuladen; seine vorhandenen Tauchgänge bleiben erhalten. Du kannst Tauchgänge auch aus einer Datei importieren.';
+    return 'Für $name ist in Submersion keine Verbindung gespeichert. Importiere die Tauchgänge aus einer Datei, oder füge den Computer unter Tauchcomputer erneut hinzu, um per Bluetooth oder USB herunterzuladen.';
   }
 
   @override

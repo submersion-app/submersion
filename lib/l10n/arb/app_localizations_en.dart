@@ -60693,6 +60693,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String importWizard_dc_notConnectedBody(String name) {
+    return 'Submersion has no saved connection for $name. Connect it to download over Bluetooth or USB; the dives it already has stay with it. You can also import dives from a file.';
+  }
+
+  @override
   String importWizard_dc_attachTitle(String name) {
     return 'Connects to $name';
   }
@@ -60718,7 +60723,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String importWizard_dc_noDirectDownloadBody(String name) {
-    return 'Submersion has no saved connection for $name. Connect it to download over Bluetooth or USB; the dives it already has stay with it. You can also import dives from a file.';
+    return 'Submersion has no saved connection for $name. Import its dives from a file, or add it again from Dive Computers to download over Bluetooth or USB.';
   }
 
   @override

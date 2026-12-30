@@ -61260,6 +61260,11 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String importWizard_dc_notConnectedBody(String name) {
+    return 'A Submersionben nincs mentett kapcsolat ehhez: $name. Csatlakoztasd, hogy Bluetoothon vagy USB-n letölthess; a meglévő merülései megmaradnak. Merüléseket fájlból is importálhatsz.';
+  }
+
+  @override
   String importWizard_dc_attachTitle(String name) {
     return 'Csatlakozik ehhez: $name';
   }
@@ -61285,7 +61290,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String importWizard_dc_noDirectDownloadBody(String name) {
-    return 'A Submersionben nincs mentett kapcsolat ehhez: $name. Csatlakoztasd, hogy Bluetoothon vagy USB-n letölthess; a meglévő merülései megmaradnak. Merüléseket fájlból is importálhatsz.';
+    return 'A Submersion nem tárol mentett kapcsolatot ehhez: $name. Importálja a merüléseit fájlból, vagy adja hozzá újra a Merülésszámítógépek oldalon, hogy Bluetooth-on vagy USB-n keresztül tölthessen le.';
   }
 
   @override

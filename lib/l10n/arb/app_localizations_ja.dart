@@ -59054,6 +59054,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String importWizard_dc_notConnectedBody(String name) {
+    return 'Submersionには$nameの接続が保存されていません。接続するとBluetoothまたはUSBでダウンロードできます。既存のダイブはそのまま残ります。ファイルからインポートすることもできます。';
+  }
+
+  @override
   String importWizard_dc_attachTitle(String name) {
     return '$nameに接続します';
   }
@@ -59078,7 +59083,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String importWizard_dc_noDirectDownloadBody(String name) {
-    return 'Submersionには$nameの接続が保存されていません。接続するとBluetoothまたはUSBでダウンロードできます。既存のダイブはそのまま残ります。ファイルからインポートすることもできます。';
+    return 'Submersionには$nameの接続情報が保存されていません。ファイルからダイブをインポートするか、「ダイブコンピューター」からもう一度追加してBluetoothまたはUSBでダウンロードしてください。';
   }
 
   @override

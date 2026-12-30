@@ -62649,6 +62649,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String importWizard_dc_notConnectedBody(String name) {
+    return 'لا يوجد لدى Submersion اتصال محفوظ لـ $name. قم بتوصيله للتنزيل عبر Bluetooth أو USB؛ وتبقى غطساته الحالية معه. يمكنك أيضًا استيراد الغطسات من ملف.';
+  }
+
+  @override
   String importWizard_dc_attachTitle(String name) {
     return 'سيتم الربط بـ $name';
   }
@@ -62674,7 +62679,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String importWizard_dc_noDirectDownloadBody(String name) {
-    return 'لا يوجد لدى Submersion اتصال محفوظ لـ $name. قم بتوصيله للتنزيل عبر Bluetooth أو USB؛ وتبقى غطساته الحالية معه. يمكنك أيضًا استيراد الغطسات من ملف.';
+    return 'لا يوجد في Submersion اتصال محفوظ لـ $name. استورد غوصاته من ملف، أو أضفه مجدداً من كمبيوترات الغوص للتنزيل عبر Bluetooth أو USB.';
   }
 
   @override

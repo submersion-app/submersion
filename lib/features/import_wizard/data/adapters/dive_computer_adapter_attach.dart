@@ -34,30 +34,63 @@ extension _DiveComputerAdapterAttach on DiveComputerAdapter {
     );
   }
 
+  /// Lets go of the attached record when the serial the download reported
+  /// already belongs to another saved computer, such as one connected on
+  /// another device: the dives go there, and the summary names it. A target
+  /// with a serial of its own was compared with that one already.
+  Future<void> _yieldToOwnerOfSerial(
+    DiscoveredDevice device,
+    String? serialNumber,
+    String? reportedProduct,
+  ) async {
+    final target = _attachTarget;
+    final serial = serialNumber?.trim() ?? '';
+    if (target == null ||
+        serial.isEmpty ||
+        (target.serialNumber?.trim().isNotEmpty ?? false)) {
+      return;
+    }
+    final owner = await _findBySerial(device, serial, reportedProduct);
+    if (owner == null || owner.id == target.id) return;
+    _computer = null;
+    _attachTarget = null;
+    _boundToOtherItemId = owner.equipmentId;
+    DiveComputerAdapter._log.info(
+      'Not connecting ${target.id}: serial $serial belongs to ${owner.id}',
+    );
+  }
+
   /// Writes what [device] says about itself onto the attached record. Its
   /// make and model replace a file's spelling of them: the next download
-  /// looks the driver up by both. The name stays.
+  /// looks the driver up by both. The name stays, as does a saved serial,
+  /// which may be the other Shearwater spelling of the reported one.
   ///
   /// Bookkeeping: a failure is logged, never thrown (#2439).
   Future<void> _saveAttachedDevice(
     DiscoveredDevice device,
-    String connectionType,
-    String? reportedProduct,
-  ) async {
+    String connectionType, {
+    required String? serialNumber,
+    required String? firmwareVersion,
+    required String? reportedProduct,
+  }) async {
     final target = _attachTarget;
     if (target == null) return;
+    String? known(String? value) =>
+        value == null || value.trim().isEmpty ? null : value.trim();
     try {
-      // The download has just written the serial and firmware to the record.
       final stored =
           await _computerRepository.getComputerById(target.id) ?? target;
       final updated = stored.copyWith(
         manufacturer: device.manufacturer ?? stored.manufacturer,
         model: reportedProduct ?? device.model ?? stored.model,
+        serialNumber: known(stored.serialNumber) ?? known(serialNumber),
+        firmwareVersion: known(firmwareVersion) ?? stored.firmwareVersion,
         connectionType: connectionType,
         bluetoothAddress: device.address,
       );
       await _computerRepository.updateComputer(updated, downloadStart: stored);
       _computer = updated;
+      await _reportFirmwareOf(updated, firmwareVersion, stored.firmwareVersion);
     } catch (e, stackTrace) {
       DiveComputerAdapter._log.error(
         'Could not save the device of ${target.displayName}',

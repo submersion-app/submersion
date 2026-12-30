@@ -61648,6 +61648,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String importWizard_dc_notConnectedBody(String name) {
+    return 'Submersion no tiene ninguna conexión guardada para $name. Conéctalo para descargar por Bluetooth o USB; las inmersiones que ya tiene se conservan. También puedes importar inmersiones desde un archivo.';
+  }
+
+  @override
   String importWizard_dc_attachTitle(String name) {
     return 'Se conecta a $name';
   }
@@ -61674,7 +61679,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String importWizard_dc_noDirectDownloadBody(String name) {
-    return 'Submersion no tiene ninguna conexión guardada para $name. Conéctalo para descargar por Bluetooth o USB; las inmersiones que ya tiene se conservan. También puedes importar inmersiones desde un archivo.';
+    return 'Submersion no tiene ninguna conexión guardada para $name. Importe sus inmersiones desde un archivo o vuelva a añadirlo desde Ordenadores de buceo para descargar por Bluetooth o USB.';
   }
 
   @override

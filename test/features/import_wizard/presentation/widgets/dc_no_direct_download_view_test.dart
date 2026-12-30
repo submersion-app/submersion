@@ -25,6 +25,7 @@ void main() {
         home: DcNoDirectDownloadView(
           computer: _computer(' garmin ', 'Descent G2'),
           onImportFromFile: () {},
+          onConnect: () {},
           onDone: () {},
         ),
       ),
@@ -36,21 +37,25 @@ void main() {
     expect(find.textContaining('no saved connection'), findsNothing);
   });
 
-  testWidgets('any other computer gets the generic explanation by name', (
-    tester,
-  ) async {
+  testWidgets('any other computer offers to connect it first, the file second '
+      '(issue #6331)', (tester) async {
     await tester.pumpWidget(
       localizedMaterialApp(
         locale: const Locale('en'),
         home: DcNoDirectDownloadView(
           computer: _computer('Shearwater', 'Perdix'),
           onImportFromFile: () {},
+          onConnect: () {},
           onDone: () {},
         ),
       ),
     );
     await tester.pumpAndSettle();
 
+    expect(find.text('Shearwater Perdix is not connected yet'), findsOneWidget);
+    expect(find.text("Can't download this computer directly"), findsNothing);
+    expect(find.widgetWithText(FilledButton, 'Connect computer'), findsOne);
+    expect(find.widgetWithText(OutlinedButton, 'Import from File'), findsOne);
     expect(
       find.textContaining('no saved connection for Shearwater Perdix'),
       findsOneWidget,
@@ -60,6 +65,7 @@ void main() {
 
   testWidgets('the buttons invoke their callbacks', (tester) async {
     var imports = 0;
+    var connects = 0;
     var dones = 0;
     await tester.pumpWidget(
       localizedMaterialApp(
@@ -67,16 +73,19 @@ void main() {
         home: DcNoDirectDownloadView(
           computer: _computer(null, 'Unknown'),
           onImportFromFile: () => imports++,
+          onConnect: () => connects++,
           onDone: () => dones++,
         ),
       ),
     );
     await tester.pumpAndSettle();
 
+    await tester.tap(find.text('Connect computer'));
     await tester.tap(find.text('Import from File'));
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
 
+    expect(connects, 1);
     expect(imports, 1);
     expect(dones, 1);
   });
@@ -92,6 +101,7 @@ void main() {
           home: DcNoDirectDownloadView(
             computer: _computer('Garmin', 'Descent G2'),
             onImportFromFile: () => taps.add('file'),
+            onConnect: () {},
             onDownloadFromWatch: () => taps.add('watch'),
             onDone: () {},
           ),
@@ -130,6 +140,7 @@ void main() {
           home: DcNoDirectDownloadView(
             computer: _computer('Shearwater', 'Perdix'),
             onImportFromFile: () {},
+            onConnect: () {},
             onDownloadFromWatch: () {},
             onDone: () {},
           ),
@@ -138,7 +149,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Download from Watch'), findsNothing);
-      expect(find.widgetWithText(FilledButton, 'Import from File'), findsOne);
+      expect(find.widgetWithText(FilledButton, 'Connect computer'), findsOne);
     });
   });
 
@@ -151,6 +162,7 @@ void main() {
             computer: computer,
             readsConnectedWatches: true,
             onImportFromFile: () {},
+            onConnect: () {},
             onDone: () {},
           ),
         ),
@@ -180,13 +192,60 @@ void main() {
       await pump(tester, _computer('Shearwater', 'Perdix'));
 
       expect(
-        find.text("Can't download this computer directly"),
+        find.text('Shearwater Perdix is not connected yet'),
         findsOneWidget,
       );
       expect(
         find.textContaining('no saved connection for Shearwater Perdix'),
         findsOneWidget,
       );
+    });
+  });
+
+  group('keeps its guidance and offers no connection for', () {
+    Future<void> pump(
+      WidgetTester tester,
+      DiveComputer computer, {
+      DcNoDirectDownloadReason reason = DcNoDirectDownloadReason.noConnection,
+    }) async {
+      await tester.pumpWidget(
+        localizedMaterialApp(
+          locale: const Locale('en'),
+          home: DcNoDirectDownloadView(
+            computer: computer,
+            reason: reason,
+            onImportFromFile: () {},
+            onConnect: () {},
+            onDone: () {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Connect computer'), findsNothing);
+      expect(find.widgetWithText(FilledButton, 'Import from File'), findsOne);
+    }
+
+    testWidgets('a Garmin a file saved with no manufacturer', (tester) async {
+      await pump(tester, _computer(null, 'Garmin Descent G2'));
+      expect(find.textContaining('GARMIN/Activity'), findsOneWidget);
+    });
+
+    testWidgets('an Apple Watch', (tester) async {
+      await pump(tester, _computer('Apple', 'Apple Watch'));
+      expect(
+        find.text("Can't download this computer directly"),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Connect it'), findsNothing);
+    });
+
+    testWidgets('a USB computer where there is no USB', (tester) async {
+      await pump(
+        tester,
+        _computer('Suunto', 'Vyper'),
+        reason: DcNoDirectDownloadReason.usbUnavailable,
+      );
+      expect(find.textContaining('USB cable'), findsOneWidget);
     });
   });
 }

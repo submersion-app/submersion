@@ -46,6 +46,37 @@ extension _DiveComputerAdapterConnections on DiveComputerAdapter {
     );
   }
 
+  /// The saved computer with the hardware identity [device] reported.
+  ///
+  /// Only the serial is required (#3106): a blank manufacturer or model on
+  /// either side is compatible, so a computer first registered by a file
+  /// import is found here too.
+  Future<DiveComputer?> _findBySerial(
+    DiscoveredDevice device,
+    String serialNumber,
+    String? reportedProduct,
+  ) async {
+    final scannedModel = device.model?.trim();
+    Future<DiveComputer?> find(String? model) => _findAcrossProfiles(
+      (diverId) => _computerRepository.findByHardwareIdentity(
+        manufacturer: device.manufacturer?.trim(),
+        model: model,
+        serialNumber: serialNumber,
+        diverId: diverId,
+      ),
+    );
+    final found = await find(reportedProduct ?? scannedModel);
+    // A build before issue #422 saved the computer under the model it was
+    // scanned as; find that record rather than creating a duplicate.
+    if (found == null &&
+        reportedProduct != null &&
+        scannedModel?.isNotEmpty == true &&
+        scannedModel != reportedProduct) {
+      return find(scannedModel);
+    }
+    return found;
+  }
+
   /// Whether this device's connections name the computer at [device]'s
   /// address (issue #3106), for any direct transport: a known USB computer
   /// is found by its port, which the Bluetooth-only legacy lookup never did,

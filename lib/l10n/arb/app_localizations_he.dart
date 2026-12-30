@@ -60352,6 +60352,11 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String importWizard_dc_notConnectedBody(String name) {
+    return 'ל-Submersion אין חיבור שמור עבור $name. חברו אותו כדי להוריד דרך Bluetooth או USB; הצלילות שכבר יש לו נשמרות. אפשר גם לייבא צלילות מקובץ.';
+  }
+
+  @override
   String importWizard_dc_attachTitle(String name) {
     return 'מתחבר אל $name';
   }
@@ -60377,7 +60382,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String importWizard_dc_noDirectDownloadBody(String name) {
-    return 'ל-Submersion אין חיבור שמור עבור $name. חברו אותו כדי להוריד דרך Bluetooth או USB; הצלילות שכבר יש לו נשמרות. אפשר גם לייבא צלילות מקובץ.';
+    return 'ל-Submersion אין חיבור שמור עבור $name. ייבא את הצלילות שלו מקובץ, או הוסף אותו מחדש ממחשבי צלילה כדי להוריד דרך Bluetooth או USB.';
   }
 
   @override

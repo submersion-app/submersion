@@ -61233,6 +61233,11 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String importWizard_dc_notConnectedBody(String name) {
+    return 'Submersion heeft geen opgeslagen verbinding voor $name. Verbind de computer om via Bluetooth of USB te downloaden; de bestaande duiken blijven erbij. Je kunt ook duiken uit een bestand importeren.';
+  }
+
+  @override
   String importWizard_dc_attachTitle(String name) {
     return 'Wordt verbonden met $name';
   }
@@ -61258,7 +61263,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String importWizard_dc_noDirectDownloadBody(String name) {
-    return 'Submersion heeft geen opgeslagen verbinding voor $name. Verbind de computer om via Bluetooth of USB te downloaden; de bestaande duiken blijven erbij. Je kunt ook duiken uit een bestand importeren.';
+    return 'Submersion heeft geen opgeslagen verbinding voor $name. Importeer de duiken uit een bestand, of voeg de computer opnieuw toe via Duikcomputers om via Bluetooth of USB te downloaden.';
   }
 
   @override

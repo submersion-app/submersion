@@ -209,4 +209,53 @@ void main() {
       );
     });
   });
+
+  group('hasDirectConnection (issue #6331)', () {
+    DiveComputer saved({String? type, String? address}) => DiveComputer(
+      id: 'dc',
+      name: 'Teric',
+      model: 'Shearwater Teric',
+      connectionType: type,
+      bluetoothAddress: address,
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+    );
+
+    test('not for a computer that only came from a file or the cloud', () {
+      expect(hasDirectConnection(saved(), const []), isFalse);
+      expect(
+        hasDirectConnection(saved(), [
+          _connection('file', DiveComputerConnectionKind.file),
+        ]),
+        isFalse,
+      );
+      expect(
+        hasDirectConnection(saved(type: 'cloud'), [
+          _connection('cloud', DiveComputerConnectionKind.cloud),
+        ]),
+        isFalse,
+      );
+    });
+
+    test('for one connected here, or on another device', () {
+      expect(
+        hasDirectConnection(saved(), [
+          _connection('file', DiveComputerConnectionKind.file),
+          _connection('ble', DiveComputerConnectionKind.ble, address: 'AA'),
+        ]),
+        isTrue,
+      );
+      expect(
+        hasDirectConnection(saved(), [
+          _connection('usb', DiveComputerConnectionKind.usb),
+        ]),
+        isTrue,
+      );
+    });
+
+    test('for a record from before connections were kept', () {
+      expect(hasDirectConnection(saved(address: 'AA'), const []), isTrue);
+      expect(hasDirectConnection(saved(type: 'usb'), const []), isTrue);
+    });
+  });
 }

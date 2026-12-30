@@ -38,14 +38,14 @@ class DiveComputerActionsCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // A record that only came from a file has nothing to download from yet
     // (issue #6331). While the connections load, or fail to, the download
-    // stays: its page explains what is missing. A Garmin's page reads the
-    // watch itself, so it always has one.
+    // stays: its page explains what is missing. So does the page of a watch
+    // that cannot be connected.
     final connections = ref
         .watch(diveComputerConnectionsProvider(computer.id))
         .valueOrNull;
     final needsConnecting =
         connections != null &&
-        !isGarminComputer(computer) &&
+        canBeConnected(computer) &&
         !hasDirectConnection(computer, connections);
     return Card(
       child: Padding(

@@ -446,13 +446,21 @@ class DiveComputerAdapter
       _attachTarget = null;
     }
 
+    await _yieldToOwnerOfSerial(
+      device,
+      serialNumber,
+      hasReported ? reported : null,
+    );
+
     if (computer case final known?) {
       _noteItemOf(known);
       if (_attachTarget != null) {
         await _saveAttachedDevice(
           device,
           connectionTypeStr,
-          hasReported ? reported : null,
+          serialNumber: serialNumber,
+          firmwareVersion: firmwareVersion,
+          reportedProduct: hasReported ? reported : null,
         );
       }
       await _recordDirectConnection(device, serialNumber);
@@ -463,36 +471,12 @@ class DiveComputerAdapter
     // discovery, use the stable hardware identity to rebind this host's
     // identifier instead of creating a duplicate synced computer record.
     final normalizedSerial = serialNumber?.trim();
-    final normalizedManufacturer = device.manufacturer?.trim();
-    final scannedModel = device.model?.trim();
-    final normalizedModel = hasReported ? reported : scannedModel;
-    // Only the serial is required (#3106): a blank manufacturer or model on
-    // either side is compatible, so a computer first registered by a file
-    // import is found here too.
     if (normalizedSerial?.isNotEmpty == true) {
-      var existing = await _findAcrossProfiles(
-        (diverId) => _computerRepository.findByHardwareIdentity(
-          manufacturer: normalizedManufacturer,
-          model: normalizedModel,
-          serialNumber: normalizedSerial!,
-          diverId: diverId,
-        ),
+      final existing = await _findBySerial(
+        device,
+        normalizedSerial!,
+        hasReported ? reported : null,
       );
-      // A build before issue #422 saved the computer under the model it was
-      // scanned as; find that record rather than creating a duplicate.
-      if (existing == null &&
-          hasReported &&
-          scannedModel?.isNotEmpty == true &&
-          scannedModel != normalizedModel) {
-        existing = await _findAcrossProfiles(
-          (diverId) => _computerRepository.findByHardwareIdentity(
-            manufacturer: normalizedManufacturer,
-            model: scannedModel!,
-            serialNumber: normalizedSerial!,
-            diverId: diverId,
-          ),
-        );
-      }
       if (existing != null) {
         final rebound =
             relabelToReportedProduct(

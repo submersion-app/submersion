@@ -411,4 +411,45 @@ void main() {
       );
     });
   });
+
+  group('deviceFitsSavedComputer (issue #6331)', () {
+    bool fits(String? make, String? model, {String found = 'Teric'}) =>
+        deviceFitsSavedComputer(
+          _device('AA', manufacturer: 'Shearwater', model: found),
+          _computer(manufacturer: make, model: model),
+        );
+
+    test('however the file split the name', () {
+      expect(fits('Shearwater', 'Teric'), isTrue);
+      expect(fits(null, 'Shearwater Teric'), isTrue);
+      expect(fits('Shearwater', 'Shearwater Teric'), isTrue);
+      expect(fits(' shearwater ', 'TERIC'), isTrue);
+    });
+
+    test('not another model or make', () {
+      expect(fits('Shearwater', 'Perdix'), isFalse);
+      expect(fits(null, 'Shearwater Perdix'), isFalse);
+      expect(fits('Suunto', 'Teric'), isFalse);
+    });
+
+    test('when either side names no model', () {
+      expect(fits('Shearwater', null), isTrue);
+      expect(
+        deviceFitsSavedComputer(
+          _device('AA', manufacturer: null, model: null),
+          _computer(),
+        ),
+        isTrue,
+      );
+    });
+  });
+
+  test('isGarminComputer reads either way a file names it', () {
+    bool garmin(String? make, String? model) =>
+        isGarminComputer(_computer(manufacturer: make, model: model));
+    expect(garmin('Garmin', 'Descent G2'), isTrue);
+    expect(garmin(null, 'Garmin Descent G2'), isTrue);
+    expect(garmin('Shearwater', 'Teric'), isFalse);
+    expect(garmin(null, null), isFalse);
+  });
 }

@@ -57768,6 +57768,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String importWizard_dc_notConnectedBody(String name) {
+    return 'Submersion 没有 $name 的已保存连接。连接后即可通过蓝牙或 USB 下载，已有的潜水记录会保留。您也可以从文件导入潜水记录。';
+  }
+
+  @override
   String importWizard_dc_attachTitle(String name) {
     return '将连接到 $name';
   }
@@ -57792,7 +57797,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String importWizard_dc_noDirectDownloadBody(String name) {
-    return 'Submersion 没有 $name 的已保存连接。连接后即可通过蓝牙或 USB 下载，已有的潜水记录会保留。您也可以从文件导入潜水记录。';
+    return 'Submersion 没有保存 $name 的连接。请从文件导入其潜水记录，或在潜水电脑中重新添加，以通过蓝牙或 USB 下载。';
   }
 
   @override

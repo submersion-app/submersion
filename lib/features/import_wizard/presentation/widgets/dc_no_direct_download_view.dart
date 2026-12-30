@@ -58,8 +58,9 @@ class DcNoDirectDownloadView extends StatelessWidget {
   /// a Garmin computer; ignored for any other.
   final VoidCallback? onDownloadFromWatch;
 
-  /// Opens the scan and pairing flow for [computer]. Ignored for a Garmin,
-  /// which is never downloaded directly, and where USB is unavailable.
+  /// Opens the scan and pairing flow for [computer]. Ignored for a
+  /// computer that cannot be connected ([canBeConnected]) and where USB is
+  /// unavailable.
   final VoidCallback onConnect;
   final VoidCallback onDone;
   final DcNoDirectDownloadReason reason;
@@ -71,7 +72,7 @@ class DcNoDirectDownloadView extends StatelessWidget {
   bool get _explainsUsb =>
       reason == DcNoDirectDownloadReason.usbUnavailable && !_isGarmin;
 
-  bool get _connectable => !_isGarmin && !_explainsUsb;
+  bool get _connectable => canBeConnected(computer) && !_explainsUsb;
 
   bool get _watchConnected => _isGarmin && onDownloadFromWatch != null;
 
@@ -102,6 +103,9 @@ class DcNoDirectDownloadView extends StatelessWidget {
       return l10n.importWizard_dc_noDirectDownloadGarminConnectedBody;
     }
     if (_awaitsWatch) return l10n.importWizard_dc_garminUnpluggedBody;
+    if (_connectable) {
+      return l10n.importWizard_dc_notConnectedBody(computer.displayName);
+    }
     return _isGarmin
         ? l10n.importWizard_dc_noDirectDownloadGarminBody
         : l10n.importWizard_dc_noDirectDownloadBody(computer.displayName);
