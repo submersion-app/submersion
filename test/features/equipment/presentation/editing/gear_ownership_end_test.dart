@@ -283,6 +283,28 @@ void main() {
         }
       });
 
+      test('passing through Sold keeps the date it was gone on', () {
+        final session = sitting(EquipmentStatus.retired, end: gone);
+        setGearStatus(session, EquipmentStatus.sold);
+        setGearStatus(session, EquipmentStatus.lost);
+        expect(session.working.ownershipEndDate, gone);
+      });
+
+      test('undated Retired gear stays undated through Sold', () {
+        final session = sitting(EquipmentStatus.retired);
+        setGearStatus(session, EquipmentStatus.sold);
+        setGearStatus(session, EquipmentStatus.retired);
+        expect(session.working.ownershipEndDate, isNull);
+        expect(session.isDirty, isFalse);
+      });
+
+      test('owned gear passed through Sold is dated today', () {
+        final session = sitting(EquipmentStatus.active);
+        setGearStatus(session, EquipmentStatus.sold);
+        setGearStatus(session, EquipmentStatus.lost);
+        expect(session.working.ownershipEndDate, today());
+      });
+
       test('a date typed in the sitting comes back', () {
         final session = sitting(EquipmentStatus.active);
         final typed = DateTime(2020, 5, 4);

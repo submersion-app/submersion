@@ -16,11 +16,16 @@ import 'package:submersion/features/equipment/domain/entities/exposure_unit.dart
 import 'package:submersion/features/equipment/domain/entities/service_kind.dart';
 import 'package:submersion/features/equipment/domain/entities/service_record.dart';
 import 'package:submersion/features/equipment/domain/entities/service_schedule.dart';
+import 'package:submersion/features/equipment/domain/services/equipment_sale.dart';
 import 'package:submersion/features/transmitters/domain/entities/transmitter.dart';
 
 /// The agent-facing document for a piece of gear. Metric, unit-named keys;
-/// money is a bare number beside its currency.
-Map<String, Object?> equipmentDocument(EquipmentItem e) => {
+/// money is a bare number beside its currency. Only Sold gear reads a sale
+/// (issue #6254), whatever a sync left on another item.
+Map<String, Object?> equipmentDocument(EquipmentItem item) =>
+    _equipmentDocument(withSaleRules(item));
+
+Map<String, Object?> _equipmentDocument(EquipmentItem e) => {
   'id': e.id,
   'diver_id': e.diverId,
   'name': e.name,

@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart' hide Dive;
 import 'package:submersion/core/services/sync/sync_coordinator.dart';
+import 'package:submersion/features/agent_access/data/records/record_repositories.dart';
+import 'package:submersion/features/agent_access/data/writes/families/equipment_writes.dart';
 
 import '../../../../helpers/test_database.dart';
 import '../records/record_harness.dart';
@@ -93,6 +95,22 @@ void main() {
     final item = await doc(id);
     expect(item['sale_price'], isNull);
     expect(item['buyer_buddy_id'], isNull);
+  });
+
+  test('a buyer a sync left on gear not sold is not read', () async {
+    final id = await created(const {});
+    await db.customStatement(
+      'INSERT INTO equipment_attributes (id, equipment_id, attr_key, '
+      'is_custom, value_text, sort_order, created_at, updated_at) '
+      "VALUES ('stray', ?, 'buyer', 0, 'Anna Berg', 0, 0, 0)",
+      [id],
+    );
+    expect((await doc(id))['attributes'], isEmpty);
+  });
+
+  test('the note says a sale with its buyer lists the day too', () {
+    final note = EquipmentWrites(RecordRepositories()).note;
+    expect(note, contains('ownership_end_date'));
   });
 
   test('an unrelated edit keeps the buyer link', () async {

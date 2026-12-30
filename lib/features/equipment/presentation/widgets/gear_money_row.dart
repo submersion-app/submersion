@@ -22,6 +22,10 @@ const _minCurrencyWidth = 132.0;
 /// passed to [onChanged], and a blank one as none; unreadable text keeps the
 /// last readable amount and is told to [onUnreadable], so a save can wait for
 /// it. A row built again opens on the last readable amount, and says so.
+///
+/// The currency follows [value] when its owner changes it (a sale starts in
+/// what the item was bought in) until the diver picks one here, so what is
+/// shown is always what [onChanged] is told.
 class GearMoneyRow extends ConsumerStatefulWidget {
   const GearMoneyRow({
     super.key,
@@ -31,6 +35,7 @@ class GearMoneyRow extends ConsumerStatefulWidget {
     required this.onUnreadable,
     required this.priceKey,
     this.currencyKey,
+    this.allowNegative = true,
   });
 
   final GearPrice value;
@@ -42,6 +47,9 @@ class GearMoneyRow extends ConsumerStatefulWidget {
   final Key priceKey;
   final Key? currencyKey;
 
+  /// Whether an amount below zero is readable.
+  final bool allowNegative;
+
   @override
   ConsumerState<GearMoneyRow> createState() => _GearMoneyRowState();
 }
@@ -50,14 +58,23 @@ class _GearMoneyRowState extends ConsumerState<GearMoneyRow> {
   late final TextEditingController _price;
   late final TextEditingController _currency;
 
-  /// The currency the row opened on, kept at the top of the list when it is
-  /// not a preset.
-  late final String _initialCurrency = widget.value.currency;
-  late GearPrice _value = widget.value;
+  /// The currency the row opened on or followed to, kept at the top of the
+  /// list when it is not a preset.
+  late String _initialCurrency;
+
+  /// What [GearMoneyRow.onChanged] was last told, or the row opened on. Set
+  /// in initState, never lazily: read first at a keystroke, it would take a
+  /// value the fields do not show.
+  late GearPrice _value;
+
+  /// Whether the diver has picked a currency here.
+  bool _currencyPicked = false;
 
   @override
   void initState() {
     super.initState();
+    _value = widget.value;
+    _initialCurrency = widget.value.currency;
     // The field opens on the last readable price, so nothing unreadable is
     // left in it: a flag left by an earlier opening would block the Save
     // with no error to see.
@@ -73,6 +90,24 @@ class _GearMoneyRowState extends ConsumerState<GearMoneyRow> {
   }
 
   @override
+  void didUpdateWidget(GearMoneyRow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final currency = widget.value.currency;
+    if (_currencyPicked ||
+        currency == oldWidget.value.currency ||
+        currency == _value.currency) {
+      return;
+    }
+    _value = (price: _value.price, currency: currency);
+    _initialCurrency = currency;
+    // Shown, not typed: nothing to tell the owner of its own value.
+    _currency
+      ..removeListener(_currencyTyped)
+      ..text = currency
+      ..addListener(_currencyTyped);
+  }
+
+  @override
   void dispose() {
     _price.dispose();
     _currency.dispose();
@@ -80,7 +115,7 @@ class _GearMoneyRowState extends ConsumerState<GearMoneyRow> {
   }
 
   void _priceTyped() {
-    switch (readNumber(_price.text)) {
+    switch (readNumber(_price.text, allowNegative: widget.allowNegative)) {
       case NumberValue(:final value):
         widget.onUnreadable(false);
         _emit((price: value, currency: _value.currency));
@@ -94,6 +129,8 @@ class _GearMoneyRowState extends ConsumerState<GearMoneyRow> {
   }
 
   void _currencyTyped() {
+    // A tap moves the caret, which is told here too, and picks nothing.
+    if (_currency.text != _value.currency) _currencyPicked = true;
     // The diver's default currency, for a currency left blank.
     final fallback = normalizeCurrencyCode(
       ref.read(defaultCurrencyProvider),
@@ -147,7 +184,11 @@ class _GearMoneyRowState extends ConsumerState<GearMoneyRow> {
                 decoration: InputDecoration(
                   labelText: widget.label,
                   prefixText: symbol.isEmpty ? null : '$symbol ',
-                  errorText: invalidNumberText(context, _price.text),
+                  errorText: invalidNumberText(
+                    context,
+                    _price.text,
+                    allowNegative: widget.allowNegative,
+                  ),
                 ),
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,

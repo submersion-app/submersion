@@ -125,8 +125,11 @@ class EquipmentWrites extends WritableEntry {
       'metric; a regulator with a first stage part keeps its connection, '
       'ports, cold-water and sealed ratings on that part, so write them '
       'there; sale_price, sale_currency and the buyer attribute are for an '
-      'item whose status is sold, and leaving sold clears them; $coverKey '
-      'takes ${AgentCover.gear.rule}, in an update';
+      'item whose status is sold, and leaving sold clears them; a change to '
+      'sold is dated today unless it writes attributes, so one that names '
+      'the buyer also lists ownership_end_date, the day it sold (value_num, '
+      'in epoch milliseconds); $coverKey takes ${AgentCover.gear.rule}, '
+      'in an update';
 
   @override
   Set<String> get viewerReferences => const {coverKey};

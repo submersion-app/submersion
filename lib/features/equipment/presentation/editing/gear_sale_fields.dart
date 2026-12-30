@@ -59,6 +59,7 @@ class GearSaleFields extends ConsumerWidget {
             label: context.l10n.equipment_edit_salePriceLabel,
             priceKey: const ValueKey('gear-edit-sale-price'),
             currencyKey: const ValueKey('gear-edit-sale-currency'),
+            allowNegative: false,
             onUnreadable: (bad) =>
                 session.remember(_salePriceUnreadableKey, bad),
             onChanged: (v) => session.set(gearSalePriceField, (

@@ -24,11 +24,17 @@ const _endClearedNote = 'gear-ownership-end-cleared';
 /// are not the same date (issue #6254).
 String _endNote(EquipmentStatus status) => 'gear-ownership-end-${status.name}';
 
+/// What the item was gone as when the sitting changed it to Sold, and since
+/// when, for one that was: leaving Sold goes on from there, so a status
+/// picked by mistake on the way does not make today the date.
+const _beforeSoldNote = 'gear-before-sold';
+typedef _Gone = ({EquipmentStatus status, EquipmentAttribute? end});
+
 /// Sets the item's status in [session], and with it when the item left the
 /// diver's hands (issue #5588): today for a status that ends ownership, none
 /// for one that does not, a status changed and changed back getting the date
-/// it had, stored or typed. Gear stored as not owned (issue #3326) that is now the diver's
-/// also gets a purchase date, see [_fillPurchaseDate]. Every place a sitting
+/// it had, stored or typed. Gear stored as not owned (issue #3326) that is now
+/// the diver's also gets a purchase date, see [_fillPurchaseDate]. Every place a sitting
 /// changes the status goes through here (the Details dropdown, a move's status
 /// offer, a new item's requested status), so none leaves a stale date behind.
 ///
@@ -51,22 +57,35 @@ void setGearStatus(
   final cleared = session.recall<bool>(_endClearedNote) ?? false;
   final current = session.valueOf(gearOwnershipEndField);
   if (endsOwnership(from)) session.remember(_endNote(from), current);
+  if (status == EquipmentStatus.sold) {
+    session.remember(
+      _beforeSoldNote,
+      endsOwnership(from) ? (status: from, end: current) : null,
+    );
+  }
+  final before = from == EquipmentStatus.sold
+      ? session.recall<_Gone>(_beforeSoldNote)
+      : null;
   final held = endsOwnership(status)
       ? session.recall<EquipmentAttribute>(_endNote(status))
       : null;
-  session.set(
-    gearOwnershipEndField,
-    cleared
-        ? null
-        : held ??
-              ownershipEndAfterStatus(
-                current,
-                status,
-                from: from,
-                now: now ?? DateTime.now(),
-                restore: _storedEndFor(session.stored, status),
-              ),
-  );
+  final EquipmentAttribute? end;
+  if (cleared) {
+    end = null;
+  } else if (before != null && before.status == status) {
+    end = before.end;
+  } else {
+    end =
+        held ??
+        ownershipEndAfterStatus(
+          before == null ? current : before.end,
+          status,
+          from: before?.status ?? from,
+          now: now ?? DateTime.now(),
+          restore: _storedEndFor(session.stored, status),
+        );
+  }
+  session.set(gearOwnershipEndField, end);
 }
 
 /// [stored]'s end date as one [status] may take back. It belongs to the item

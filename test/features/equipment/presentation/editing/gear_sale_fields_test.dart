@@ -121,6 +121,58 @@ void main() {
     );
   });
 
+  group('sale currency', () {
+    String shown(WidgetTester tester) => tester
+        .widget<TextField>(
+          find.descendant(of: currency, matching: find.byType(TextField)),
+        )
+        .controller!
+        .text;
+    final purchaseCurrency = find.byWidgetPredicate(
+      (w) =>
+          w is DropdownMenu<String> &&
+          w.key != const ValueKey('gear-edit-sale-currency'),
+    );
+    Finder textIn(Finder f) =>
+        find.descendant(of: f, matching: find.byType(TextField));
+
+    testWidgets('follows the purchase until one is picked', (tester) async {
+      final session = await pumpEditor(tester, sold);
+      expect(shown(tester), 'EUR');
+
+      await tester.enterText(textIn(purchaseCurrency), 'SEK');
+      await tester.pumpAndSettle();
+      expect(shown(tester), 'SEK');
+
+      await tester.enterText(price, '100');
+      await tester.pumpAndSettle();
+      expect(session.working.salePrice, 100);
+      expect(session.working.saleCurrency, shown(tester));
+    });
+
+    testWidgets('stays as picked when the purchase changes', (tester) async {
+      final session = await pumpEditor(tester, sold);
+      await tester.enterText(textIn(currency), 'GBP');
+      await tester.pumpAndSettle();
+      await tester.enterText(textIn(purchaseCurrency), 'SEK');
+      await tester.pumpAndSettle();
+      expect(shown(tester), 'GBP');
+
+      await tester.enterText(price, '100');
+      await tester.pumpAndSettle();
+      expect(session.working.saleCurrency, 'GBP');
+    });
+  });
+
+  testWidgets('a negative sale price is refused', (tester) async {
+    final session = await pumpEditor(tester, sold);
+    await tester.enterText(price, '-50');
+    await tester.pumpAndSettle();
+    expect(session.working.salePrice, isNull);
+    expect(gearDetailsValid(session), isFalse);
+    expect(find.text('Enter 0 or more'), findsOneWidget);
+  });
+
   testWidgets('typed values come back after Sold, Retired, Sold', (
     tester,
   ) async {
