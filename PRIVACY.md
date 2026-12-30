@@ -17,12 +17,13 @@ Submersion is a local-first dive logging application. All data you enter is stor
 
 ## Data Storage
 
-Your dive log is stored locally on your device in a SQLite database. No part
-of it is ever sent to a server operated by Submersion.
+Your dive log is stored locally on your device in a SQLite database. It is never
+sent to a server operated by Submersion.
 
 Submersion operates one small online service, and it handles only problem
 reports. In versions of the app that offer the "Report a problem" form, a
-report you write and choose to send passes through it. See
+report you write and choose to send passes through it, with an encrypted debug
+log if you add one. See
 [Problem Reports](#problem-reports).
 
 **Encrypting that database is optional and is off unless you turn it on.**
@@ -243,10 +244,10 @@ keychain and are never sent to Submersion.
 ## Problem Reports
 
 Optional. Nothing is sent until you have seen a preview, ticked the box that
-agrees to publication and pressed Send. This section applies to versions of the
+agrees to publication and pressed Send. A debug log needs a second box. This section applies to versions of the
 app that offer the "Report a problem" form in Settings, under About.
 
-**A report is public.** It is published as an issue, or as a comment on one, in
+**A report is public.** Its text is published as an issue, or as a comment on one, in
 Submersion's repository on GitHub, where anyone can read, copy and index it.
 Please leave out anything private.
 
@@ -269,6 +270,25 @@ What the service receives and does not publish:
 - **Your IP address**, which it turns into a keyed hash to limit how many
   reports one address can send. The hash is deleted within 24 hours.
 
+**The debug log, only if you add it.** With a bug report you can also send the
+app's debug log. It is off unless you switch it on, and it is not public:
+
+- **What it holds:** what the app did and which errors it met, with the time of
+  each entry, the app version and your system. It is not your dive log, but its
+  entries can mention things the app was working on.
+- **What is masked:** the app replaces names, places, positions, addresses,
+  serial numbers, account details and passwords that it recognizes, including
+  the names in your logbook. This cannot catch everything. A very short name,
+  for example, can remain, so read the log in the preview before you agree. You
+  see exactly the text that is sent.
+- **Who can read it:** only Submersion's maintainers. Your device encrypts it
+  for their keys before sending. Neither our service nor its host Cloudflare can
+  read it, and it never goes to GitHub. The public report says only that a log
+  was sent.
+- **How long it is kept:** 90 days at most. It is deleted earlier if you remove
+  the report, and together with the report's record described below. A maintainer
+  who saves a copy to work on the problem deletes it when the problem is solved.
+
 What the service keeps, for as long as it keeps it:
 
 - For each report: its ID, hashes of the key, of the installation ID and of the
@@ -276,11 +296,16 @@ What the service keeps, for as long as it keeps it:
   stores your text. This record is deleted 30 days after the issue is closed or
   deleted. If a report never reached GitHub, its record is deleted 30 days after
   you sent it.
+- The encrypted debug log, if you sent one, as described above.
 - If an installation is blocked for abuse: the hash of its installation ID and
   the number of the issue or comment that led to the block, until the block is
   lifted.
 
-No part of your dive log is attached. Drafts and the list of reports you have
+Cloudflare can restore the service's database to an earlier time. What has been
+deleted, including an encrypted debug log, can remain in those recovery copies
+for up to 30 more days.
+
+Your dive log is never attached. Drafts and the list of reports you have
 sent stay on your device, are not synced and are not included in Submersion's
 backups.
 
@@ -290,7 +315,7 @@ report may be processed outside your country and outside the European Union.
 Their own privacy policies apply to what they handle.
 
 **Removing a report.** "Remove" under "My reports" deletes the report from your
-device and its key from the service at once. To stop abuse, the service keeps
+device, and its key and its debug log from the service at once. To stop abuse, the service keeps
 the link between the issue and the installation ID's hash for up to 30 more
 days. The public text stays on GitHub. To have it removed, write to
 privacy@submersion.app and include the issue number.
@@ -324,8 +349,9 @@ media upload features described above, and only to a storage account you
 connect and control.
 
 A problem report is the one thing Submersion publishes for you, and only when
-you agree to it. It never contains data from your dive log unless you type it
-in yourself.
+you agree to it. Its public text never contains data from your dive log unless
+you type it in yourself. A debug log goes along only if you agree to that too,
+encrypted for Submersion's maintainers and never published.
 
 Separately from that, the online features described above send coordinates to
 public map, weather, tide and marine data services in order to answer a
