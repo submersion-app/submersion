@@ -60,9 +60,6 @@ not reported on).
    seller's.
 3. **Editor placement:** under the status, not in a section after Purchase
    information.
-
-Proposed, for approval with this document:
-
 4. **Changing Retired or Lost gear to Sold dates the sale today**, in place of
    the retirement date. See "The Sold on date".
 
