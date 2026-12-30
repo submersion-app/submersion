@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/profile_cursor_tooltip.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/visible_cursor_tooltip.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -13,15 +14,22 @@ import '../../../../helpers/mock_providers.dart';
 
 final _card = find.byKey(const Key('visible_cursor_tooltip_card'));
 
-DiveProfileChart _chart() => DiveProfileChart(
-  profile: [
-    for (var i = 0; i <= 60; i++)
-      DiveProfilePoint(
-        timestamp: i * 30,
-        depth: i < 30 ? i * 1.0 : 60.0 - i,
-        temperature: 20,
-      ),
-  ],
+List<DiveProfilePoint> _profile() => [
+  for (var i = 0; i <= 60; i++)
+    DiveProfilePoint(
+      timestamp: i * 30,
+      depth: i < 30 ? i * 1.0 : 60.0 - i,
+      temperature: 20,
+    ),
+];
+
+DiveProfileChart _chart({
+  List<DiveProfilePoint>? profile,
+  List<double>? ceiling,
+}) => DiveProfileChart(
+  ceilingCurve: ceiling,
+  showCeiling: true,
+  profile: profile ?? _profile(),
   tooltipPresentation: TooltipPresentation.nativeBubble,
 );
 
@@ -34,6 +42,8 @@ void main() {
   Future<ScrollController> pumpPage(
     WidgetTester tester, {
     double header = above,
+    List<DiveProfilePoint>? profile,
+    List<double>? ceiling,
   }) async {
     tester.view.physicalSize = const Size(400, 800);
     tester.view.devicePixelRatio = 1;
@@ -54,7 +64,10 @@ void main() {
               child: Column(
                 children: [
                   SizedBox(height: header),
-                  SizedBox(height: 300, child: _chart()),
+                  SizedBox(
+                    height: 300,
+                    child: _chart(profile: profile, ceiling: ceiling),
+                  ),
                   const SizedBox(height: 1500),
                 ],
               ),
@@ -199,6 +212,61 @@ void main() {
     expect(_card, findsOneWidget);
   });
 
+  testWidgets('curves arriving under a resting cursor reach the readout', (
+    tester,
+  ) async {
+    final profile = _profile();
+    final scroll = await pumpPage(tester, profile: profile);
+    scroll.jumpTo(above);
+    await tester.pumpAndSettle();
+    await hoverPlot(tester);
+    Finder ceiling() =>
+        find.descendant(of: _card, matching: find.textContaining('7.7'));
+    expect(ceiling(), findsNothing);
+
+    await pumpPage(
+      tester,
+      profile: profile,
+      ceiling: List.filled(profile.length, 7.7),
+    );
+    await tester.pump();
+    expect(ceiling(), findsOneWidget);
+  });
+
+  testWidgets('a click keeps the readout while the mouse rests on the chart', (
+    tester,
+  ) async {
+    final scroll = await pumpPage(tester);
+    scroll.jumpTo(above);
+    await tester.pumpAndSettle();
+    final mouse = await hoverPlot(tester);
+    expect(_card, findsOneWidget);
+
+    await mouse.down(tester.getCenter(find.byType(LineChart)));
+    await tester.pump();
+    await mouse.up();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump();
+    expect(_card, findsOneWidget);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
+  testWidgets('lifting the finger ends the readout', (tester) async {
+    final scroll = await pumpPage(tester);
+    scroll.jumpTo(above);
+    await tester.pumpAndSettle();
+    final finger = await tester.startGesture(
+      tester.getCenter(find.byType(LineChart)),
+    );
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump();
+    expect(_card, findsOneWidget);
+
+    await finger.up();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump();
+    expect(_card, findsNothing);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
   testWidgets('the readout goes when the cursor leaves the chart', (
     tester,
   ) async {
@@ -247,6 +315,14 @@ void main() {
     expect(card.top, greaterThanOrEqualTo(visible.top));
     expect(card.bottom, lessThanOrEqualTo(visible.bottom));
     expect(tester.takeException(), isNull);
+
+    // Readable: the first rows, no smaller than the shared floor.
+    expect(find.text('Metric 0'), findsOneWidget);
+    expect(find.text('Metric 39'), findsNothing);
+    expect(find.text('\u2026'), findsOneWidget);
+    final row = tester.renderObject<RenderBox>(find.text('Metric 0'));
+    final scale = row.getTransformTo(null).getMaxScaleOnAxis();
+    expect(scale * tooltipBaseFontSize, greaterThanOrEqualTo(8 - 0.01));
   });
 
   testWidgets('the card is as wide as its rows and beside the cursor', (

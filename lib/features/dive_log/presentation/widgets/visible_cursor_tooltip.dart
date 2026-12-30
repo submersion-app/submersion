@@ -72,6 +72,7 @@ class VisibleCursorTooltip extends StatelessWidget {
 
   static const double _bulletSize = 8;
   static const double _bulletMargin = 6;
+  static const double _rowVerticalPadding = 1;
   static const double _labelGap = 12;
 
   static const _rowStyle = TextStyle(
@@ -86,8 +87,30 @@ class VisibleCursorTooltip extends StatelessWidget {
       ? _rowStyle.copyWith(fontWeight: FontWeight.bold)
       : _rowStyle;
 
+  /// The most rows that stay readable in [height]: the text shrinks down to
+  /// [tooltipMinFontSize] and no further.
+  int _readableRows(BuildContext context, double height) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final painter = TextPainter(
+      text: TextSpan(
+        text: 'Ag0',
+        style: DefaultTextStyle.of(context).style.merge(_rowStyle),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: scaler,
+    )..layout();
+    final rowHeight =
+        math.max(painter.height, _bulletSize) + 2 * _rowVerticalPadding;
+    painter.dispose();
+    final minScale = tooltipMinFontSize / scaler.scale(tooltipBaseFontSize);
+    return math.max(
+      1,
+      ((height / minScale - 2 * tooltipContentPadding) / rowHeight).floor(),
+    );
+  }
+
   /// The card's width before any shrinking.
-  double _naturalWidth(BuildContext context) {
+  double _naturalWidth(BuildContext context, List<TooltipRow> rows) {
     final base = DefaultTextStyle.of(context).style;
     double widthOf(String text, TextStyle style) {
       final painter = TextPainter(
@@ -133,22 +156,28 @@ class VisibleCursorTooltip extends StatelessWidget {
       if (rows.isEmpty || room.width <= 0 || room.height <= 0) {
         return const SizedBox.shrink();
       }
+      // With too little of the chart on screen for all of them, the first
+      // rows stay readable and an ellipsis stands for the rest.
+      final readable = _readableRows(context, room.height);
+      final cut = rows.length > readable;
+      final shown = cut ? rows.sublist(0, math.max(1, readable - 1)) : rows;
       final widerSide =
           math.max(cursorLocal.dx - room.left, room.right - cursorLocal.dx) -
           _cursorGap;
-      final fitsBeside = widerSide >= _naturalWidth(context) * _besideMinScale;
+      final fitsBeside =
+          widerSide >= _naturalWidth(context, shown) * _besideMinScale;
       return CustomSingleChildLayout(
         delegate: _BesideCursor(
           cursor: cursorLocal,
           room: room,
           maxWidth: fitsBeside ? widerSide : room.width,
         ),
-        child: _card(),
+        child: _card(shown, ellipsis: cut && readable > 1),
       );
     },
   );
 
-  Widget _card() => DecoratedBox(
+  Widget _card(List<TooltipRow> rows, {required bool ellipsis}) => DecoratedBox(
     key: const Key('visible_cursor_tooltip_card'),
     decoration: BoxDecoration(
       color: ChartTooltipColors.background,
@@ -165,7 +194,9 @@ class VisibleCursorTooltip extends StatelessWidget {
           children: [
             for (final row in rows)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 1),
+                padding: const EdgeInsets.symmetric(
+                  vertical: _rowVerticalPadding,
+                ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -181,6 +212,7 @@ class VisibleCursorTooltip extends StatelessWidget {
                   ],
                 ),
               ),
+            if (ellipsis) const Text('\u2026', style: _rowStyle),
           ],
         ),
       ),

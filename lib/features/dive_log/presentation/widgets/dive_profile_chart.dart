@@ -1519,6 +1519,9 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
   double _bubbleBottom = 0;
   bool _followingPlace = false;
 
+  // Whether the chart was given new data since the readout's rows were read.
+  bool _readoutStale = false;
+
   /// Decides where the native bubble's readout goes for the rows on show.
   /// [bubbleBottom] is the plot's top edge, where fl_chart rests the bubble.
   void _placeNativeBubble({List<TooltipRow>? rows, double? bubbleBottom}) {
@@ -1555,17 +1558,17 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
     });
   }
 
-  /// Reads the rows again for a sample fl_chart still shows after new data
-  /// cleared them, so the readout does not go until the next pointer move.
-  /// Called while painting, so the rows are set after the frame.
-  void _restoreReadout(List<LineBarSpot> touchedSpots, double bubbleBottom) {
-    if (_liveCursorTooltipRows.isNotEmpty || _lastPointerLocal == null) return;
+  /// Reads the rows again for the sample fl_chart still shows after new data
+  /// arrived, so the readout neither goes nor keeps old values until the next
+  /// pointer move. Called while painting, so the rows are set after the frame.
+  void _refreshReadout(List<LineBarSpot> touchedSpots, double bubbleBottom) {
+    if (!_readoutStale || _lastPointerLocal == null) return;
+    _readoutStale = false;
     final touch = _resolveDepthTouch(touchedSpots, _depthBarStartIndices());
     if (touch == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted ||
           _lastPointerLocal == null ||
-          _liveCursorTooltipRows.isNotEmpty ||
           touch.index >= widget.profile.length) {
         return;
       }
@@ -1575,11 +1578,23 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
         units: UnitFormatter(ref.read(settingsProvider)),
         colorScheme: Theme.of(context).colorScheme,
       );
-      if (rows.isEmpty) return;
+      if (rows.isEmpty || _sameRows(rows, _liveCursorTooltipRows)) return;
       _updatePlot(() => _liveCursorTooltipRows = rows);
       _placeNativeBubble(rows: rows, bubbleBottom: bubbleBottom);
       _followNativeBubblePlace();
     });
+  }
+
+  static bool _sameRows(List<TooltipRow> a, List<TooltipRow> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i].label != b[i].label ||
+          a[i].value != b[i].value ||
+          a[i].bulletColor != b[i].bulletColor) {
+        return false;
+      }
+    }
+    return true;
   }
 
   /// The height fl_chart gives the native bubble for [rows].
@@ -1750,9 +1765,13 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
   /// skip the call entirely when nothing would actually change, so a plain
   /// pointer-up on a chart that was never hovered does not force an
   /// unnecessary rebuild.
-  void _clearCursorHoverState() {
-    if (_lastPointerLocal == null &&
-        _liveCursorTooltipRows.isEmpty &&
+  ///
+  /// [keepReadout] leaves the readout to fl_chart's touch callback, which
+  /// follows the pointer up and knows whether the native bubble stays: after
+  /// a click it does, on desktop and web.
+  void _clearCursorHoverState({bool keepReadout = false}) {
+    if ((keepReadout ||
+            (_lastPointerLocal == null && _liveCursorTooltipRows.isEmpty)) &&
         _hoverRightAxisMetric == null &&
         _hoverHighlightedBarIndex == null &&
         _hoverHighlightedMetric == null &&
@@ -1761,8 +1780,10 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
       return;
     }
     _updatePlot(() {
-      _lastPointerLocal = null;
-      _liveCursorTooltipRows = const [];
+      if (!keepReadout) {
+        _lastPointerLocal = null;
+        _liveCursorTooltipRows = const [];
+      }
       _hoverRightAxisMetric = null;
       _hoverHighlightedBarIndex = null;
       _hoverHighlightedMetric = null;
@@ -2070,6 +2091,7 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
   @override
   void didUpdateWidget(covariant DiveProfileChart oldWidget) {
     super.didUpdateWidget(oldWidget);
+    _readoutStale = true;
     final profileChanged = oldWidget.profile != widget.profile;
     if (profileChanged) {
       _liveCursorTooltipRows = const [];
@@ -3992,7 +4014,11 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
                     !constraints.biggest.contains(event.localPosition)) {
                   _onMouseLeft();
                 } else {
-                  _clearCursorHoverState();
+                  _clearCursorHoverState(
+                    keepReadout:
+                        widget.tooltipPresentation ==
+                        TooltipPresentation.nativeBubble,
+                  );
                 }
                 if (event.kind == PointerDeviceKind.touch) {
                   _touchPositions.remove(event.pointer);
@@ -5447,7 +5473,15 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
                           units: UnitFormatter(ref.read(settingsProvider)),
                           colorScheme: Theme.of(context).colorScheme,
                         );
-                  if (rows.isNotEmpty || _liveCursorTooltipRows.isNotEmpty) {
+                  // fl_chart keeps its bubble after a click on desktop and
+                  // web, so the readout that may stand in for it stays too.
+                  final bubbleStays =
+                      widget.tooltipPresentation ==
+                          TooltipPresentation.nativeBubble &&
+                      event.isInterestedForInteractions &&
+                      spots.isNotEmpty;
+                  if (rows.isNotEmpty ||
+                      (_liveCursorTooltipRows.isNotEmpty && !bubbleStays)) {
                     _updatePlot(() => _liveCursorTooltipRows = rows);
                   }
                   if (rows.isNotEmpty &&
@@ -5637,7 +5671,7 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
                       TooltipPresentation.nativeBubble) {
                     return touchedSpots.map((_) => null).toList();
                   }
-                  _restoreReadout(touchedSpots, plotInsets.top);
+                  _refreshReadout(touchedSpots, plotInsets.top);
                   if (!_bubbleFits) {
                     return touchedSpots.map((_) => null).toList();
                   }
