@@ -64,8 +64,12 @@ class ChambersLayer extends InsightsMapLayer {
   @override
   bool get onByDefault => false;
 
+  /// Above the site bubbles. A chamber often stands beside a dive site,
+  /// and under the Sites layer its cross would be hidden by that site's
+  /// bubble: the one mark on this map that must not be. Its rings come up
+  /// with it, as thin lines that may cross a bubble.
   @override
-  int get drawOrder => 26;
+  int get drawOrder => 39;
 
   @override
   String title(AppLocalizations l10n) => l10n.insights_map_layer_chambers;

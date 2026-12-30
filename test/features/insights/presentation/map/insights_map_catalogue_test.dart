@@ -73,8 +73,7 @@ void main() {
           'journey',
           'trips',
           'gpsTracks',
-          // Rings are lines; a site not dived has no bubble to sit on.
-          'chambers',
+          // A site not dived has no bubble to sit on.
           'undived',
           'sites',
           // Above the site bubbles: a track anchored at its site has its
@@ -87,6 +86,9 @@ void main() {
           'photos',
           'landmarks',
           'entryExit',
+          // Above the site bubbles, rings and all: a chamber beside a site
+          // must not be hidden under that site's bubble.
+          'chambers',
           'records',
           'findings',
           'incidents',
