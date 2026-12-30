@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:submersion/core/platform/system_bar_layout.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/display_zoom.dart';
 import 'package:submersion/features/auto_update/presentation/providers/update_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/download_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -42,6 +43,7 @@ Future<void> _pumpShell(
   double keyboard = 0,
   SystemBarLayout? systemBar,
   FakeViewPadding padding = FakeViewPadding.zero,
+  double zoom = DisplayZoom.defaultValue,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
@@ -49,7 +51,7 @@ Future<void> _pumpShell(
   tester.view.padding = padding;
   addTearDown(tester.view.reset);
 
-  SharedPreferences.setMockInitialValues({});
+  SharedPreferences.setMockInitialValues({SettingsKeys.displayZoom: zoom});
   final prefs = await SharedPreferences.getInstance();
   final router = GoRouter(
     initialLocation: '/dashboard',
@@ -78,6 +80,8 @@ Future<void> _pumpShell(
       ],
       child: MaterialApp.router(
         routerConfig: router,
+        builder: (context, child) =>
+            DisplayZoomScope(zoom: zoom, child: child!),
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -311,6 +315,39 @@ void main() {
         );
         expect(viewport.bottom, end);
         expect(tester.takeException(), isNull);
+      });
+    }
+
+    // The bar is measured in screen points, and Display Zoom rescales the app.
+    for (final zoom in [DisplayZoom.min, DisplayZoom.max]) {
+      testWidgets('the rail clears the camera and fills the bar column at zoom '
+          '$zoom', (tester) async {
+        for (final (top, bottom) in [(66.0, 0.0), (0.0, 66.0)]) {
+          await _pumpShell(
+            tester,
+            const _Page(),
+            size: const Size(678, 466),
+            zoom: zoom,
+            systemBar: SystemBarLayout(
+              edge: 'right',
+              top: top,
+              bottom: bottom,
+              width: 84,
+            ),
+          );
+
+          final viewport = tester.getRect(
+            find.ancestor(
+              of: find.byType(NavigationRail),
+              matching: find.byType(SingleChildScrollView),
+            ),
+          );
+          expect(viewport.top, moreOrLessEquals(top));
+          expect(viewport.bottom, moreOrLessEquals(466 - bottom));
+          expect(viewport.width, moreOrLessEquals(84));
+          expect(tester.takeException(), isNull);
+          await tester.pumpWidget(const SizedBox());
+        }
       });
     }
 

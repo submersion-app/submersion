@@ -17,6 +17,7 @@ import 'package:submersion/features/dive_computer/presentation/widgets/download_
 import 'package:submersion/features/gps_log/presentation/providers/gps_log_providers.dart';
 import 'package:submersion/features/gps_log/presentation/widgets/gps_recording_strip.dart';
 import 'package:submersion/features/species_id/presentation/widgets/species_batch_indicator.dart';
+import 'package:submersion/features/settings/presentation/providers/display_zoom_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/global_drop_target.dart';
@@ -304,7 +305,10 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
   }
 
   Widget _buildScaffold(BuildContext context) {
-    final systemBar = ref.watch(systemBarLayoutProvider).value;
+    final systemBar = ref
+        .watch(systemBarLayoutProvider)
+        .value
+        ?.atZoom(ref.watch(displayZoomNotifierProvider));
     final vertical = systemBar?.isVertical ?? false;
     final showRail = ResponsiveBreakpoints.usesNavigationRail(
       context,
