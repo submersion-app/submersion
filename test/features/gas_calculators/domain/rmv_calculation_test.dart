@@ -21,6 +21,10 @@ DiveTank _tank(
   gasMix: gasMix,
 );
 
+/// [tank] with [minutes] breathed from it at the surface after the dive.
+DiveTank _surfaced(DiveTank tank, int minutes) =>
+    tank.copyWith(surfaceBreathingDuration: Duration(minutes: minutes));
+
 Dive _dive(
   List<DiveTank> tanks, {
   DiveMode diveMode = DiveMode.oc,
@@ -123,6 +127,24 @@ void main() {
         _tank('l', role: TankRole.sidemountLeft, volume: null),
         _tank('r', role: TankRole.sidemountRight, volume: null, end: 90),
         _tank('b', role: TankRole.stage, volume: 7, end: 120),
+      ]),
+      'surface minutes': _dive([_surfaced(_tank('a'), 10)]),
+      'surface minutes a transmitter did not log': _dive([
+        _surfaced(_tank('a'), 10).copyWith(hasPressureSeries: true),
+      ]),
+      'surface minutes shared by a sidemount pair': _dive([
+        _surfaced(_tank('l', role: TankRole.sidemountLeft), 10),
+        _surfaced(_tank('r', role: TankRole.sidemountRight), 6),
+      ]),
+      // The SAC counts the back gas and its minutes, the RMV neither.
+      'surface minutes on unsized back gas beside a sized stage': _dive([
+        _surfaced(_tank('a', volume: null), 10),
+        _tank('b', role: TankRole.stage, volume: 7, end: 120),
+      ]),
+      // The other way round.
+      'surface minutes on a sized stage beside unsized back gas': _dive([
+        _tank('a', volume: null),
+        _surfaced(_tank('b', role: TankRole.stage, volume: 7, end: 120), 10),
       ]),
       'suit inflation left out': _dive([
         _tank('a'),
@@ -294,6 +316,70 @@ void main() {
     inputs = sized(1);
     final result = computeRmv(inputs, GasModel.ideal) as RmvResult;
     expect(result.litersUsed, 3600);
+  });
+
+  RmvInputs sized(RmvInputs inputs, int i, double? liters) =>
+      inputs.withCylinder(
+        i,
+        inputs.cylinders[i].withSize(
+          volumeLiters: liters,
+          workingPressureBar: null,
+        ),
+      );
+
+  test('a size filled in counts the surface minutes of its cylinder', () {
+    Dive dive(double? volume) =>
+        _dive([_surfaced(_tank('a', volume: volume), 10)]);
+    final inputs = sized(RmvInputs.fromDive(dive(null)), 0, 12);
+    final result = computeRmv(inputs, GasModel.ideal) as RmvResult;
+
+    expect(inputs.minutes, 55);
+    expect(
+      result.rmvLitersPerMin,
+      closeTo(dive(12).rmvFor(GasModel.ideal)!, 1e-9),
+    );
+    expect(result.sacBarPerMin, closeTo(dive(12).sac!, 1e-9));
+  });
+
+  test('time and depth follow an unused cylinder that is completed', () {
+    Dive dive(double? volume) => _dive([
+      _surfaced(_tank('a', volume: volume), 10),
+      _tank('b', role: TankRole.stage, volume: 7, end: 120),
+    ]);
+    final chosen = RmvInputs.fromDive(dive(null));
+    expect(chosen.minutes, 45);
+
+    final completed = sized(chosen, 0, 12);
+    final result = computeRmv(completed, GasModel.ideal) as RmvResult;
+    expect(completed.minutes, 55);
+    expect(completed.avgDepthMeters, closeTo(15 * 45 / 55, 1e-9));
+    expect(
+      result.rmvLitersPerMin,
+      closeTo(dive(12).rmvFor(GasModel.ideal)!, 1e-9),
+    );
+
+    final putBack = sized(completed, 0, null);
+    expect(putBack.minutes, 45);
+    expect(putBack.avgDepthMeters, 15);
+  });
+
+  test('surface minutes leave a typed time or depth alone', () {
+    final chosen = RmvInputs.fromDive(
+      _dive([
+        _surfaced(_tank('a', volume: null), 10),
+        _tank('b', role: TankRole.stage, volume: 7, end: 120),
+      ]),
+    );
+    final typedTime = sized(chosen.withMinutes(60), 0, 12);
+    final typedDepth = sized(chosen.withAvgDepth(20), 0, 12);
+
+    expect(typedTime.minutes, 60);
+    expect(typedTime.avgDepthMeters, 15);
+    expect(typedDepth.minutes, 45);
+    expect(typedDepth.avgDepthMeters, 20);
+    // Both rates then divide by what the diver typed.
+    final result = computeRmv(typedTime, GasModel.ideal) as RmvResult;
+    expect(result.sacBarPerMin! * 60 * 2.5, closeTo(150 + 80 * 7 / 12, 1e-9));
   });
 
   test('swapped pressures are named beside an idle cylinder', () {

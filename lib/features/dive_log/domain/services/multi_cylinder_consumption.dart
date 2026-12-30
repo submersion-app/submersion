@@ -108,6 +108,18 @@ double? breathedGasLiters(List<DiveTank> breathing, GasModel model) {
   return total > 0 ? total : null;
 }
 
+/// The minutes and average depth a rate divides by: [seconds] under water at
+/// [avgDepth], with [surfaceSeconds] of breathing at 0 m added (issue #2930).
+/// The RMV calculator weighs a logged dive by this rule too (issue #6160).
+({double minutes, double avgDepth}) rateBasis({
+  required int seconds,
+  required double avgDepth,
+  required int surfaceSeconds,
+}) {
+  final total = seconds + surfaceSeconds;
+  return (minutes: total / 60, avgDepth: avgDepth * seconds / total);
+}
+
 /// The surface supply hose among [tanks] that a dive starts on (issue
 /// #5753): the first by [DiveTank.order], or null when none is a hose. A
 /// hose is the dive's main supply wherever the list puts it, so every

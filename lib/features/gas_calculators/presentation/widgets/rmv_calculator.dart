@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
@@ -70,7 +69,7 @@ class RmvCalculator extends ConsumerWidget {
         FilledButton.icon(
           onPressed: () {
             ref.read(consumptionSacProvider.notifier).state = value;
-            context.go('$kGasCalculatorsRoutePrefix/consumption');
+            openGasCalculator(context, 'consumption');
           },
           icon: const Icon(Icons.local_gas_station),
           label: Text(

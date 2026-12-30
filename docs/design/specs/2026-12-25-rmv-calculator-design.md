@@ -22,12 +22,13 @@ a rate the diver already knows.
 
 | Question | Chosen | Rejected | Why |
 | --- | --- | --- | --- |
-| How to match the dive's detail page | One rule for the gas a cylinder gave (`breathedLiters`) and one for time and depth (`Dive.rmvBasis`), used by both | A second formula in the calculator | Two formulas drift apart |
-| Time and depth of a chosen dive | Those of `Dive.rmvBasis`, without surface time, with a note | The logged runtime | The rate would differ from the detail page |
+| How to match the dive's detail page | One rule for the gas a cylinder gave (`breathedLiters`) and one for time and depth (`rateBasis`), used by both | A second formula in the calculator | Two formulas drift apart |
+| Time and depth of a chosen dive | Those of `Dive.rmvFor`, without surface time, with a note | The logged runtime | The rate would differ from the detail page |
 | Empty calculator | Empty fields and a prompt | Example values, as other calculators have | An example RMV could be taken into a plan as the diver's own |
 | Text that is no number | The result clears | Keep the last readable value | A result must not stand beside a figure it does not use |
 | A cylinder with gaps | Passed over beside one that gave gas, as on the detail page; an edit makes it count as missing until the logged figures are back | Always pass it over | A cleared field would halve the RMV |
 | The gas of typed cylinders | Air, with a note while the real gas model is on | A mix to choose per cylinder | Only that model prices gases differently, and a logged dive brings its own mix |
+| Entered surface minutes of a cylinder completed in the calculator | Time and depth follow, until the diver types one of the two | Those of the logged cylinders only | The gas breathed at the surface would count without its time |
 | A dive that loads slowly | Dropped once another dive is chosen, the fields are reset or another diver becomes active | Fill in whichever loads last | The figures would not be those of the latest choice |
 | Working pressure of a logged cylinder (cuft) | Its water volume stays, the capacity shown follows | Keep the capacity | The volume is what the logbook knows |
 | Ambient pressure in the steps | Always in bar | The diver's unit | The gas is measured at 1 bar, so psi would not add up |

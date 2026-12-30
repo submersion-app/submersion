@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:submersion/features/planning/presentation/planning_tools.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
 
 /// Path the calculators hang off, and the page that lists them.
 const String kGasCalculatorsRoutePrefix = '/planning/$kGasCalculatorsToolId';
@@ -35,6 +37,15 @@ const List<String> kGasCalculatorIds = [
   'density',
   'blender',
 ];
+
+/// Opens calculator [id] from another one: beside the list where the window
+/// shows the split view, which keeps the open calculator in `?calc=`, else as
+/// its own page.
+void openGasCalculator(BuildContext context, String id) => context.go(
+  ResponsiveBreakpoints.isMasterDetail(context)
+      ? '$kGasCalculatorsRoutePrefix?calc=$id'
+      : '$kGasCalculatorsRoutePrefix/$id',
+);
 
 /// The gas calculators, in display order.
 ///

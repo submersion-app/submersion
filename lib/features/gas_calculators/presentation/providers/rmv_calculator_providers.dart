@@ -22,14 +22,19 @@ class RmvCalculatorState extends Equatable {
   /// dive, a cylinder chip, a reset), so the fields start over with them.
   final int revision;
 
+  /// Counts the times an edited cylinder changed the time and depth of the
+  /// chosen dive, so those two fields start over with the new figures.
+  final int timeRevision;
+
   const RmvCalculatorState({
     required this.inputs,
     this.diveLabel,
     this.revision = 0,
+    this.timeRevision = 0,
   });
 
   @override
-  List<Object?> get props => [inputs, diveLabel, revision];
+  List<Object?> get props => [inputs, diveLabel, revision, timeRevision];
 }
 
 class RmvCalculatorNotifier extends StateNotifier<RmvCalculatorState> {
@@ -40,13 +45,16 @@ class RmvCalculatorNotifier extends StateNotifier<RmvCalculatorState> {
         inputs: inputs,
         diveLabel: diveLabel,
         revision: state.revision + 1,
+        timeRevision: state.timeRevision,
       );
 
-  void _edit(RmvInputs inputs) => state = RmvCalculatorState(
-    inputs: inputs,
-    diveLabel: state.diveLabel,
-    revision: state.revision,
-  );
+  void _edit(RmvInputs inputs, {bool newTime = false}) =>
+      state = RmvCalculatorState(
+        inputs: inputs,
+        diveLabel: state.diveLabel,
+        revision: state.revision,
+        timeRevision: state.timeRevision + (newTime ? 1 : 0),
+      );
 
   /// Counts what decides the dive: a choice or a reset. A dive still loading
   /// for an older one comes too late.
@@ -133,10 +141,11 @@ class RmvCalculatorNotifier extends StateNotifier<RmvCalculatorState> {
     diveLabel: state.diveLabel,
   );
 
-  void _editCylinder(int index, RmvCylinder Function(RmvCylinder) change) =>
-      _edit(
-        state.inputs.withCylinder(index, change(state.inputs.cylinders[index])),
-      );
+  void _editCylinder(int index, RmvCylinder Function(RmvCylinder) change) {
+    final before = state.inputs;
+    final after = before.withCylinder(index, change(before.cylinders[index]));
+    _edit(after, newTime: after.minutes != before.minutes);
+  }
 }
 
 /// Kept while the app is open, like the other calculators' inputs, but

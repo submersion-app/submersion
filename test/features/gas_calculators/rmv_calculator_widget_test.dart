@@ -264,6 +264,61 @@ void main() {
     expect(note, findsOneWidget);
   });
 
+  testWidgets(
+    'dive time takes in the surface minutes of a completed cylinder',
+    (tester) async {
+      final container = await _pump(tester, size: const Size(800, 2400));
+      container
+          .read(rmvCalculatorProvider.notifier)
+          .useDive(
+            _dive().copyWith(
+              tanks: const [
+                DiveTank(
+                  id: 'a',
+                  startPressure: 200,
+                  endPressure: 50,
+                  surfaceBreathingDuration: Duration(minutes: 10),
+                ),
+                DiveTank(
+                  id: 'b',
+                  role: TankRole.stage,
+                  volume: 7,
+                  startPressure: 200,
+                  endPressure: 120,
+                ),
+              ],
+            ),
+            label: '#7',
+          );
+      await tester.pumpAndSettle();
+      expect(_text(tester, 'Dive Time'), '45');
+
+      final size = _field('Cylinder Size').first;
+      await tester.enterText(size, '12');
+      await tester.pumpAndSettle();
+
+      expect(_text(tester, 'Dive Time'), '55');
+      expect(_text(tester, 'Average Depth'), '12.3');
+      // The field being typed in stays as it is, focus included.
+      final typed = tester.widget<TextField>(size);
+      expect(typed.controller!.text, '12');
+      expect(
+        tester
+            .state<EditableTextState>(
+              find.descendant(of: size, matching: find.byType(EditableText)),
+            )
+            .widget
+            .focusNode
+            .hasFocus,
+        isTrue,
+      );
+
+      // A typed time is the diver's own and keeps its field.
+      await _enter(tester, {'Dive Time': '60'});
+      expect(_text(tester, 'Dive Time'), '60');
+    },
+  );
+
   testWidgets('offers only dives that were logged', (tester) async {
     final repository = _PickerRepository();
     await _pump(

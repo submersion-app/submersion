@@ -660,7 +660,10 @@ class Dive extends Equatable {
     // Hydrotank, issue #4657) leaves the dive's total gas unknown: summing
     // only the others would understate the rate, as [sac] does not either.
     if (breathesUnmeasuredTank(breathing)) return null;
-    final basis = rmvBasis;
+    // Entered surface minutes of the cylinders whose gas this rate sums.
+    final basis = _consumptionBasis(
+      _surfaceSecondsWhere((t) => consumptionVolume(t, breathing) != null),
+    );
     if (basis == null) return null;
     final (:minutes, :avgDepth) = basis;
 
@@ -669,20 +672,6 @@ class Dive extends Equatable {
 
     // RMV in liters/min at surface
     return liters / minutes / environment.pressureAtDepth(avgDepth);
-  }
-
-  /// The time and average depth [rmvFor] divides by: the time under water plus
-  /// the entered surface minutes of the cylinders whose gas it sums. The RMV
-  /// calculator starts from the same two figures, so it gives the same rate
-  /// (issue #6160). Null when the dive has no rate; see [_consumptionBasis].
-  ({double minutes, double avgDepth})? get rmvBasis {
-    return _consumptionBasis(rmvSurfaceSeconds);
-  }
-
-  /// The surface seconds [rmvBasis] counts, at 0 m.
-  int get rmvSurfaceSeconds {
-    final breathing = breathingTanks;
-    return _surfaceSecondsWhere((t) => consumptionVolume(t, breathing) != null);
   }
 
   /// The underwater part of the recording, which [sac] and [rmvFor] divide by
@@ -744,9 +733,11 @@ class Dive extends Equatable {
     // A dive with no recorded time has no rate, as the statistics say: the
     // entered minutes alone do not make one.
     if (seconds <= 0) return null;
-    final total = seconds + surfaceSeconds;
-    final depth = use?.avgDepth ?? recordedDepth;
-    return (minutes: total / 60, avgDepth: depth * seconds / total);
+    return rateBasis(
+      seconds: seconds,
+      avgDepth: use?.avgDepth ?? recordedDepth,
+      surfaceSeconds: surfaceSeconds,
+    );
   }
 
   /// Seconds the diver entered for breathing at the surface after the

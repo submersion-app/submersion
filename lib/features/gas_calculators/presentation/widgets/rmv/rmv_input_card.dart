@@ -111,6 +111,7 @@ class _RmvInputCardState extends ConsumerState<RmvInputCard> {
                     for (var i = 0; i < inputs.cylinders.length; i++)
                       RmvCylinderFields(index: i),
                     RmvFieldPair(
+                      key: ValueKey(state.timeRevision),
                       first: RmvNumberField(
                         label: l10n.gasCalculators_consumption_diveTime,
                         unit: l10n.units_profileMetric_min,
