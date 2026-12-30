@@ -3730,6 +3730,15 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String buddies_taggedPhotos_title(String name) {
+    return 'תמונות של $name';
+  }
+
+  @override
+  String get buddies_taggedPhotos_unavailable =>
+      'תמונה זו אינה זמינה במכשיר זה. נסו תמונה אחרת.';
+
+  @override
   String buddies_detail_error(Object error) {
     return 'שגיאה: $error';
   }
@@ -24985,6 +24994,23 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get plannerCanvas_slate_menu => 'ייצוא לוח (PDF)';
+
+  @override
+  String get plannerCanvas_slate_formatTitle => 'בחירת פורמט לוח';
+
+  @override
+  String get plannerCanvas_slate_formatPrintable => 'להדפסה';
+
+  @override
+  String get plannerCanvas_slate_formatPrintableSubtitle =>
+      'פריסה קומפקטית עם ניגודיות גבוהה להדפסה';
+
+  @override
+  String get plannerCanvas_slate_formatGraphic => 'גרפי';
+
+  @override
+  String get plannerCanvas_slate_formatGraphicSubtitle =>
+      'פריסה חזותית בסגנון המתכנן';
 
   @override
   String get plannerCanvas_slate_minGas => 'גז מינימלי';
@@ -64390,6 +64416,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get profilePhoto_source_contacts => 'בחירה מאנשי הקשר';
+
+  @override
+  String get profilePhoto_source_tagged => 'בחירה מתמונות מתויגות';
 
   @override
   String get profilePhoto_action_remove => 'הסרת התמונה';

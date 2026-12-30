@@ -3904,6 +3904,15 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String buddies_taggedPhotos_title(String name) {
+    return 'صور $name';
+  }
+
+  @override
+  String get buddies_taggedPhotos_unavailable =>
+      'هذه الصورة غير متاحة على هذا الجهاز. جرّب صورة أخرى.';
+
+  @override
   String buddies_detail_error(Object error) {
     return 'خطأ: $error';
   }
@@ -26005,6 +26014,23 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get plannerCanvas_slate_menu => 'تصدير اللوح (PDF)';
+
+  @override
+  String get plannerCanvas_slate_formatTitle => 'اختر تنسيق اللوح';
+
+  @override
+  String get plannerCanvas_slate_formatPrintable => 'قابل للطباعة';
+
+  @override
+  String get plannerCanvas_slate_formatPrintableSubtitle =>
+      'تخطيط مدمج عالي التباين للطباعة';
+
+  @override
+  String get plannerCanvas_slate_formatGraphic => 'رسومي';
+
+  @override
+  String get plannerCanvas_slate_formatGraphicSubtitle =>
+      'تخطيط مرئي بأسلوب المخطط';
 
   @override
   String get plannerCanvas_slate_minGas => 'الحد الأدنى من الغاز';
@@ -66822,6 +66848,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get profilePhoto_source_contacts => 'الاختيار من جهات الاتصال';
+
+  @override
+  String get profilePhoto_source_tagged => 'الاختيار من الصور الموسومة';
 
   @override
   String get profilePhoto_action_remove => 'إزالة الصورة';
