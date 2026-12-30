@@ -27433,7 +27433,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveDetailSection_signatures_description =>
-      'عرض توقيعات الرفيق/المدرب والتقاطها';
+      'توقيعات الغواص والرفيق والمدرب';
 
   @override
   String get diveDetailSection_equipment_name => 'المعدات';

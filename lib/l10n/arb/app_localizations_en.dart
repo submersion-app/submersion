@@ -26558,7 +26558,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveDetailSection_signatures_description =>
-      'Buddy/instructor signature display and capture';
+      'Diver, buddy and instructor signatures';
 
   @override
   String get diveDetailSection_equipment_name => 'Equipment';

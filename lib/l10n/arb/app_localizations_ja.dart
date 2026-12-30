@@ -25910,8 +25910,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveDetailSection_signatures_name => '署名';
 
   @override
-  String get diveDetailSection_signatures_description =>
-      'バディ/インストラクターの署名の表示と取得';
+  String get diveDetailSection_signatures_description => 'ダイバー、バディ、インストラクターの署名';
 
   @override
   String get diveDetailSection_equipment_name => '器材';

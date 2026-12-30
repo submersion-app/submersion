@@ -42040,7 +42040,7 @@ abstract class AppLocalizations {
   /// No description provided for @diveDetailSection_signatures_description.
   ///
   /// In en, this message translates to:
-  /// **'Buddy/instructor signature display and capture'**
+  /// **'Diver, buddy and instructor signatures'**
   String get diveDetailSection_signatures_description;
 
   /// No description provided for @diveDetailSection_equipment_name.

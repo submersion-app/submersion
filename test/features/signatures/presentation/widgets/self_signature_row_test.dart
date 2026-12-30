@@ -55,13 +55,14 @@ void main() {
     onSelfCaptured,
     VoidCallback? onSelfDeleted,
     double width = 800,
+    Locale locale = const Locale('en'),
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = Size(width, 2400);
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       testApp(
-        locale: const Locale('en'),
+        locale: locale,
         overrides: [
           currentDiverProvider.overrideWith(
             (ref) async => diver('me', diverName),
@@ -259,6 +260,25 @@ void main() {
     await pump(tester, buddies: [buddy('b1', 'Ana')], selfFails: true);
     // Riverpod retries a failed read; the card waits for no retry.
     expect(find.byType(Card), findsNothing);
+  });
+
+  // The row gives its button the room it asks for before the name, and Dutch
+  // has the longest words for signing: at 320 wide they left the diver's name
+  // a column of letters.
+  testWidgets('the Dutch Sign button leaves the name as much room as a '
+      'buddy\'s Request does', (tester) async {
+    await pump(
+      tester,
+      locale: const Locale('nl'),
+      buddies: [buddy('b1', 'Ana')],
+      onSelfCaptured: (_, _, _) {},
+    );
+
+    final buttons = find.byWidgetPredicate((w) => w is FilledButton);
+    expect(buttons, findsNWidgets(2));
+    final sign = tester.getSize(buttons.first).width;
+    final request = tester.getSize(buttons.last).width;
+    expect(sign, lessThanOrEqualTo(request));
   });
 
   const longName = 'Maximiliana Konstantinopolska-Vandenberghe de la Fuente';

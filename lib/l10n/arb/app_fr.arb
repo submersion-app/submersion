@@ -12117,7 +12117,7 @@
   "diveDetailSection_sacSegments_name": "Consommation de gaz par segment",
   "diveDetailSection_sightings_description": "Espèces observées, détails des observations",
   "diveDetailSection_sightings_name": "Observations d'espèces",
-  "diveDetailSection_signatures_description": "Affichage et capture de signatures binôme/instructeur",
+  "diveDetailSection_signatures_description": "Signatures du plongeur, du binôme et de l'instructeur",
   "diveDetailSection_signatures_name": "Signatures",
   "diveDetailSection_tags_description": "Tags de la plongée",
   "diveDetailSection_tags_name": "Tags",

@@ -26941,7 +26941,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get diveDetailSection_signatures_description =>
-      'Exibição e captura de assinatura do parceiro/instrutor';
+      'Assinaturas do mergulhador, do parceiro e do instrutor';
 
   @override
   String get diveDetailSection_equipment_name => 'Equipamento';

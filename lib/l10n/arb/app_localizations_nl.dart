@@ -26784,7 +26784,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveDetailSection_signatures_description =>
-      'Weergave en vastlegging van buddy-/instructeurshandtekening';
+      'Handtekeningen van duiker, buddy en instructeur';
 
   @override
   String get diveDetailSection_equipment_name => 'Uitrusting';
@@ -35507,7 +35507,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get signatures_action_saveSignature => 'Handtekening opslaan';
 
   @override
-  String get signatures_action_sign => 'Ondertekenen';
+  String get signatures_action_sign => 'Tekenen';
 
   @override
   String signatures_buddyCard_notSignedSemantics(Object name) {

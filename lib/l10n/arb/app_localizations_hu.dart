@@ -26830,7 +26830,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveDetailSection_signatures_description =>
-      'Partner/oktató aláírás megjelenítése és rögzítése';
+      'A búvár, a partner és az oktató aláírása';
 
   @override
   String get diveDetailSection_equipment_name => 'Felszerelés';

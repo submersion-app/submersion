@@ -26949,7 +26949,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get diveDetailSection_signatures_description =>
-      'Visualizzazione e acquisizione firma buddy/istruttore';
+      'Firme di subacqueo, buddy e istruttore';
 
   @override
   String get diveDetailSection_equipment_name => 'Attrezzatura';

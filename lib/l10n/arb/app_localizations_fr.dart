@@ -27002,7 +27002,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get diveDetailSection_signatures_description =>
-      'Affichage et capture de signatures binôme/instructeur';
+      'Signatures du plongeur, du binôme et de l\'instructeur';
 
   @override
   String get diveDetailSection_equipment_name => 'Équipement';

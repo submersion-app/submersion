@@ -26374,7 +26374,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveDetailSection_signatures_description =>
-      'הצגה ולכידה של חתימות חבר/מדריך';
+      'חתימות הצולל, החבר והמדריך';
 
   @override
   String get diveDetailSection_equipment_name => 'ציוד';

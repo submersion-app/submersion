@@ -25547,7 +25547,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveDetailSection_signatures_name => '签名';
 
   @override
-  String get diveDetailSection_signatures_description => '潜伴/教练签名显示和采集';
+  String get diveDetailSection_signatures_description => '潜水员、潜伴和教练的签名';
 
   @override
   String get diveDetailSection_equipment_name => '装备';
