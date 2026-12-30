@@ -8388,6 +8388,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_detail_label_avgDepth => 'עומק ממוצע';
 
   @override
+  String get diveLog_detail_label_avgWaterTemp => 'טמפ\' מים ממוצעת';
+
+  @override
+  String get diveLog_detail_label_maxWaterTemp => 'טמפ\' מים מרבית';
+
+  @override
   String get diveLog_detail_label_buddy => 'שותף';
 
   @override

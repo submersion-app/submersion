@@ -2609,6 +2609,8 @@
   "diveLog_detail_errorLoading": "ダイブの読み込み中にエラーが発生しました",
   "diveLog_detail_label_airTemp": "気温",
   "diveLog_detail_label_avgDepth": "平均水深",
+  "diveLog_detail_label_avgWaterTemp": "平均水温",
+  "diveLog_detail_label_maxWaterTemp": "最高水温",
   "diveLog_detail_label_buddy": "バディ",
   "diveLog_detail_label_currentDirection": "流れの向き",
   "diveLog_detail_label_currentStrength": "流れの強さ",

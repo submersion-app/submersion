@@ -5146,6 +5146,8 @@
   "diveLog_detail_errorLoading": "Error loading dive",
   "diveLog_detail_label_airTemp": "Air Temp",
   "diveLog_detail_label_avgDepth": "Avg Depth",
+  "diveLog_detail_label_avgWaterTemp": "Avg Water Temp",
+  "diveLog_detail_label_maxWaterTemp": "Max Water Temp",
   "diveLog_detail_label_buddy": "Buddy",
   "diveLog_detail_label_currentDirection": "Current Direction",
   "diveLog_detail_label_currentStrength": "Current Strength",

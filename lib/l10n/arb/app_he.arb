@@ -2743,6 +2743,8 @@
   "diveLog_detail_errorLoading": "שגיאה בטעינת צלילה",
   "diveLog_detail_label_airTemp": "טמפ' אוויר",
   "diveLog_detail_label_avgDepth": "עומק ממוצע",
+  "diveLog_detail_label_avgWaterTemp": "טמפ' מים ממוצעת",
+  "diveLog_detail_label_maxWaterTemp": "טמפ' מים מרבית",
   "diveLog_detail_label_buddy": "שותף",
   "diveLog_detail_label_currentDirection": "כיוון זרם",
   "diveLog_detail_label_currentStrength": "עוצמת זרם",

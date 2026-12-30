@@ -5,8 +5,10 @@ import 'package:submersion/core/text/blank_text.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/services/exposure_protection_from_gear.dart';
+import 'package:submersion/features/dive_log/domain/services/profile_water_temperature.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/swell_display.dart';
 import 'package:submersion/features/dive_log/presentation/info/water_conditions_info.dart';
+import 'package:submersion/features/dive_log/presentation/providers/active_source_provider.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/dive_detail_section_gates.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail_row.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
@@ -20,7 +22,8 @@ import 'package:submersion/shared/widgets/info_sheet/info_units.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
 
 /// The Environment card: what the diver logged about the weather and the
-/// dive conditions, then the satellite water conditions on the dive date.
+/// dive conditions, with the average and maximum water temperature of the
+/// profile on show (issue #5273), then the satellite water conditions on the dive date.
 ///
 /// Each subsection shows only when it has something to say, so callers gate
 /// the card as a whole on `diveCardIsShown`.
@@ -57,7 +60,14 @@ class DiveEnvironmentSection extends ConsumerWidget {
         dive.humidity != null ||
         dive.weatherDescription != null;
 
+    // From the series the chart draws: the viewed source's samples on a dive
+    // several computers logged, never the merged union of them all (#543).
+    final waterTemps = ProfileWaterTemperature.averageAndMaximumOf(
+      watchChartProfile(ref, dive),
+    );
+
     final hasDiveConditions =
+        waterTemps != null ||
         trimmedOrNull(dive.surfaceConditions) != null ||
         dive.currentDirection != null ||
         dive.currentStrength != null ||
@@ -186,6 +196,16 @@ class DiveEnvironmentSection extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
+                if (waterTemps != null) ...[
+                  DiveDetailRow(
+                    label: context.l10n.diveLog_detail_label_avgWaterTemp,
+                    value: units.formatTemperature(waterTemps.average),
+                  ),
+                  DiveDetailRow(
+                    label: context.l10n.diveLog_detail_label_maxWaterTemp,
+                    value: units.formatTemperature(waterTemps.maximum),
+                  ),
+                ],
                 if (dive.currentDirection != null)
                   DiveDetailRow(
                     label: context.l10n.diveLog_detail_label_currentDirection,

@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/dive_detail_sections.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/entities/source_profile.dart';
+import 'package:submersion/features/dive_log/presentation/providers/active_source_provider.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_card_presence.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/reef/domain/entities/reef_data_status.dart';
@@ -115,6 +117,44 @@ void main() {
     );
 
     expect(result, isTrue);
+  });
+
+  // The profile's water temperatures show on the card too (issue #5273).
+  testWidgets('environment is shown for profile temperatures alone', (
+    tester,
+  ) async {
+    const warm = DiveProfilePoint(timestamp: 0, depth: 5, temperature: 20);
+    const blank = DiveProfilePoint(timestamp: 0, depth: 5);
+
+    Future<bool> withProfiles(
+      DiveProfilePoint own, {
+      DiveProfilePoint? viewed,
+    }) => shown(
+      tester,
+      DiveDetailSectionId.environment,
+      bare.copyWith(profile: [own]),
+      overrides: [
+        activeSourceProfileProvider.overrideWith(
+          (ref, id) => viewed == null
+              ? null
+              : SourceProfile(
+                  sourceId: 's',
+                  computerId: 'c',
+                  isEdited: false,
+                  points: [viewed],
+                ),
+        ),
+      ],
+    );
+
+    expect(await withProfiles(warm), isTrue);
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(await withProfiles(blank), isFalse);
+    await tester.pumpWidget(const SizedBox.shrink());
+    // The viewed computer's own series decides, not the merged one.
+    expect(await withProfiles(warm, viewed: blank), isFalse);
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(await withProfiles(blank, viewed: warm), isTrue);
   });
 
   testWidgets('a section with no card is shown', (tester) async {

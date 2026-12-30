@@ -8519,6 +8519,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveLog_detail_label_avgDepth => 'Gem. diepte';
 
   @override
+  String get diveLog_detail_label_avgWaterTemp => 'Gem. watertemp.';
+
+  @override
+  String get diveLog_detail_label_maxWaterTemp => 'Max. watertemp.';
+
+  @override
   String get diveLog_detail_label_buddy => 'Buddy';
 
   @override

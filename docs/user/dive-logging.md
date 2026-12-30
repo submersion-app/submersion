@@ -399,6 +399,13 @@ menu.
 | **Surface Conditions** | The sea state in your own words, such as Calm or Choppy. Values you have used before are suggested as you type. |
 | **Entry Method** / **Exit Method** | How you got in and out: Shore Entry, Boat Entry, Back Roll, Front Roll, Giant Stride, Seated Entry, Ladder, Platform, Jetty/Dock, or Other. |
 
+When the dive's profile contains temperatures, the card also shows the **Avg Water
+Temp** and **Max Water Temp** under **Dive Conditions**. Submersion works them out
+from the profile, so there is nothing to fill in. The average is weighted by time: a
+short drop in temperature at the end of a dive hardly changes it. On a dive recorded
+by several computers, both values follow the computer you are viewing. The lowest
+temperature is in the header, as **Min Temp**.
+
 ## Altitude Dive
 
 For a dive above sea level, tap **Altitude** in the **Add** strip to add the

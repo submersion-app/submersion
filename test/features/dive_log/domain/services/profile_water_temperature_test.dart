@@ -61,6 +61,66 @@ void main() {
     });
   });
 
+  group('ProfileWaterTemperature.averageAndMaximumOf (issue #5273)', () {
+    const of = ProfileWaterTemperature.averageAndMaximumOf;
+
+    test('null without a plausible reading, as hasReading says', () {
+      for (final points in [
+        <DiveProfilePoint>[],
+        [_p(0, null), _p(10, null)],
+        [_p(0, -128), _p(60, 41), _p(90, double.nan)],
+      ]) {
+        expect(of(points), isNull);
+        expect(ProfileWaterTemperature.hasReading(points), isFalse);
+      }
+    });
+
+    test('a single reading is its own average and maximum', () {
+      final points = [_p(0, null), _p(10, 18.5), _p(20, null)];
+      expect(of(points), (average: 18.5, maximum: 18.5));
+      expect(ProfileWaterTemperature.hasReading(points), isTrue);
+    });
+
+    test('the average is weighted by time, not by sample count', () {
+      // 20 degrees for 10 minutes, then a sharp drop to 10 held for one
+      // minute: a plain mean of the four rows reads 15.
+      final stats = of([_p(0, 20), _p(600, 20), _p(610, 10), _p(670, 10)])!;
+      expect(
+        stats.average,
+        closeTo((600 * 20 + 10 * 15 + 60 * 10) / 670, 1e-9),
+      );
+      expect(stats.maximum, 20);
+    });
+
+    test('samples without a temperature are bridged', () {
+      expect(of([_p(0, 20), _p(30, null), _p(60, null), _p(90, 10)]), (
+        average: 15.0,
+        maximum: 20.0,
+      ));
+    });
+
+    test('readings out of timestamp order are weighed in time order', () {
+      expect(of([_p(60, 20), _p(0, 10), _p(120, 20)])!.average, 17.5);
+    });
+
+    test('implausible readings are left out', () {
+      expect(
+        of([
+          _p(0, -128),
+          _p(60, 18),
+          _p(120, double.nan),
+          _p(180, 22),
+          _p(240, 85),
+        ]),
+        (average: 20.0, maximum: 22.0),
+      );
+    });
+
+    test('readings at one instant take their plain mean', () {
+      expect(of([_p(5, 18), _p(5, 22)]), (average: 20.0, maximum: 22.0));
+    });
+  });
+
   group('ProfileWaterTemperature.inWaterOf (issue #5579)', () {
     DiveProfilePoint d(int minute, double depth, double? temp) =>
         DiveProfilePoint(

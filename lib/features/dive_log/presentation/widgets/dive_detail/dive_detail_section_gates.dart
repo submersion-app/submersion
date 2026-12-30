@@ -2,6 +2,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/text/blank_text.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/profile_water_temperature.dart';
 import 'package:submersion/features/dive_log/presentation/providers/active_source_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/buoyancy_twin_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
@@ -38,8 +39,9 @@ bool diveHasBuoyancyInputs(Dive dive) =>
     dive.tanks.isNotEmpty || diveHasExposureSuit(dive);
 
 /// Whether the diver logged any weather or dive-conditions value, which is
-/// what the Environment card's editor holds. Satellite conditions are not
-/// counted: the card shows for those too ([watchSatelliteWaterConditions]),
+/// what the Environment card's editor holds. Satellite conditions and the
+/// profile's water temperatures are not counted: the card shows for those too
+/// ([watchSatelliteWaterConditions], [watchHasProfileWaterTemperature]),
 /// which `diveCardIsShown` adds.
 bool hasLoggedEnvironmentData(Dive dive) {
   return trimmedOrNull(dive.surfaceConditions) != null ||
@@ -60,6 +62,18 @@ bool hasLoggedEnvironmentData(Dive dive) {
       dive.exitMethod != null ||
       dive.exposureProtection != null;
 }
+
+/// Whether the profile on show for [dive] recorded water temperatures, which
+/// the Environment card gives the average and maximum of (issue #5273).
+///
+/// Reads the series `watchChartProfile` resolves, the viewed source's own on
+/// a dive several computers logged, narrowed to that answer.
+bool watchHasProfileWaterTemperature(WidgetRef ref, Dive dive) => ref.watch(
+  activeSourceProfileProvider(dive.id).select(
+    (source) =>
+        ProfileWaterTemperature.hasReading(source?.points ?? dive.profile),
+  ),
+);
 
 /// Satellite water conditions on the date of this dive, or null when there
 /// are none to show.

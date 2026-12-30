@@ -29,6 +29,52 @@ abstract final class ProfileWaterTemperature {
     return minimum;
   }
 
+  /// Whether [points] holds a plausible reading at all, which is when
+  /// [averageAndMaximumOf] has an answer. Stops at the first one.
+  static bool hasReading(List<DiveProfilePoint> points) => points.any((p) {
+    final t = p.temperature;
+    return t != null && isPlausible(t);
+  });
+
+  /// The average and the warmest of the plausible readings in [points], in
+  /// any order, or null when there is none (see [isPlausible]).
+  ///
+  /// The average is over time, not over samples: each stretch between two
+  /// readings counts at its own length, at the mean of its two ends, so a
+  /// short drop at the end of a dive hardly moves it however densely it was
+  /// sampled (issue #5273). Samples without a temperature are bridged, as
+  /// many computers write one only every few samples. Readings that all
+  /// share one timestamp have no length to weigh and take their plain mean.
+  static ({double average, double maximum})? averageAndMaximumOf(
+    List<DiveProfilePoint> points,
+  ) {
+    final readings = [
+      for (final p in points)
+        if (p.temperature case final t? when isPlausible(t))
+          (seconds: p.timestamp, celsius: t),
+    ]..sort((a, b) => a.seconds.compareTo(b.seconds));
+    if (readings.isEmpty) return null;
+
+    var maximum = readings.first.celsius;
+    var sum = readings.first.celsius;
+    var weighted = 0.0;
+    for (var i = 1; i < readings.length; i++) {
+      final previous = readings[i - 1];
+      final current = readings[i];
+      maximum = math.max(maximum, current.celsius);
+      sum += current.celsius;
+      weighted +=
+          (current.seconds - previous.seconds) *
+          (previous.celsius + current.celsius) /
+          2;
+    }
+    final span = readings.last.seconds - readings.first.seconds;
+    return (
+      average: span > 0 ? weighted / span : sum / readings.length,
+      maximum: maximum,
+    );
+  }
+
   /// How long after the diver first goes under the surface the sensor is
   /// still catching up: a thermistor lags the water by minutes, so the
   /// first readings can carry heat from the deck or the diver's wrist.

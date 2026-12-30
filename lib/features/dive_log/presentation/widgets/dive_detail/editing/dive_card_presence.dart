@@ -11,8 +11,9 @@ import 'package:submersion/shared/widgets/record_editing/record_edit_controller.
 /// apart from the diver having hidden it.
 ///
 /// A card's own `isEmpty` answers this. The Environment card is the one
-/// exception: with nothing logged it can still carry satellite water
-/// conditions, which come from a provider. A section with no in-place editor
+/// exception: with nothing logged it can still carry the water temperatures of
+/// the viewed profile or satellite water conditions, which come from
+/// providers. A section with no in-place editor
 /// is always counted as shown.
 ///
 /// The satellite conditions are worked out from the dive's site, date and
@@ -31,7 +32,8 @@ bool diveCardIsShown(
   final card = diveEditCards[id];
   if (card == null || !card.isEmptyDuring(dive, session)) return true;
   return id == DiveDetailSectionId.environment &&
-      watchSatelliteWaterConditions(ref, satelliteFor ?? dive) != null;
+      (watchHasProfileWaterTemperature(ref, dive) ||
+          watchSatelliteWaterConditions(ref, satelliteFor ?? dive) != null);
 }
 
 /// Whether [id]'s card is on the page during a sitting, when it is not open.
