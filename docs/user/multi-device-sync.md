@@ -133,6 +133,11 @@ scan reads, whether partners' photos count, and whether the app checks for
 new photos when it starts. The
 Immich API key does not; each device signs in with its own.
 
+Which copies your cloud account keeps syncs too: the upload quality for photos
+and for videos, and whether photos from Apple Photos, or from an Android
+phone's library, keep [only a thumbnail](media-sync.md#photos-already-in-your-photo-library)
+there.
+
 How you leave each list also syncs, for each diver: its sort, its grouping and
 its view mode (dives, saved plans, trips, courses, buddies, dive centers, dive
 sites, certifications and equipment, including how gear is arranged). Sort the
