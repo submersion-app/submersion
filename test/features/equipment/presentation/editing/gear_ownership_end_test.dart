@@ -8,6 +8,7 @@ import 'package:submersion/features/equipment/domain/constants/equipment_attribu
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_details_editor.dart';
+import 'package:submersion/features/equipment/presentation/editing/gear_status_change.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
@@ -232,6 +233,81 @@ void main() {
       await pickStatus(tester, 'Retired');
 
       expect(session.working.ownershipEndDate, gone);
+    });
+
+    group('the date follows the status (issue #6254)', () {
+      DateTime today() {
+        final now = DateTime.now();
+        return DateTime(now.year, now.month, now.day);
+      }
+
+      EditSession<EquipmentItem> sitting(
+        EquipmentStatus status, {
+        DateTime? end,
+      }) {
+        final session = EditSession(
+          regulator.copyWith(
+            status: status,
+            isActive: status == EquipmentStatus.active,
+            attributes: [if (end != null) endOn(end)],
+          ),
+        );
+        addTearDown(session.dispose);
+        return session;
+      }
+
+      test('Retired gear sold now is dated today, and back again', () {
+        final session = sitting(EquipmentStatus.retired, end: gone);
+
+        setGearStatus(session, EquipmentStatus.sold);
+        expect(session.working.ownershipEndDate, today());
+
+        setGearStatus(session, EquipmentStatus.retired);
+        expect(session.working.ownershipEndDate, gone);
+        expect(session.isDirty, isFalse);
+      });
+
+      test('Retired gear brought back, then sold, is dated today', () {
+        final session = sitting(EquipmentStatus.retired, end: gone);
+        setGearStatus(session, EquipmentStatus.active);
+        setGearStatus(session, EquipmentStatus.sold);
+        expect(session.working.ownershipEndDate, today());
+      });
+
+      test('Sold gear changed and changed back keeps its date', () {
+        final session = sitting(EquipmentStatus.sold, end: gone);
+        for (final via in [EquipmentStatus.retired, EquipmentStatus.active]) {
+          setGearStatus(session, via);
+          setGearStatus(session, EquipmentStatus.sold);
+          expect(session.working.ownershipEndDate, gone, reason: via.name);
+        }
+      });
+
+      test('a date typed in the sitting comes back', () {
+        final session = sitting(EquipmentStatus.active);
+        final typed = DateTime(2020, 5, 4);
+        setGearStatus(session, EquipmentStatus.sold);
+        setGearOwnershipEnd(session, endOn(typed));
+
+        setGearStatus(session, EquipmentStatus.active);
+        expect(session.working.ownershipEndDate, isNull);
+        setGearStatus(session, EquipmentStatus.sold);
+        expect(session.working.ownershipEndDate, typed);
+      });
+
+      test('a date typed and then cleared does not come back', () {
+        final session = sitting(EquipmentStatus.active);
+        setGearStatus(session, EquipmentStatus.sold);
+        setGearOwnershipEnd(session, endOn(DateTime(2020, 5, 4)));
+        setGearStatus(session, EquipmentStatus.active);
+        setGearStatus(session, EquipmentStatus.sold);
+        setGearOwnershipEnd(session, null);
+
+        setGearStatus(session, EquipmentStatus.retired);
+        setGearOwnershipEnd(session, endOn(DateTime(2021)));
+        setGearStatus(session, EquipmentStatus.sold);
+        expect(session.working.ownershipEndDate, today());
+      });
     });
 
     testWidgets('Owned For runs to the end date', (tester) async {

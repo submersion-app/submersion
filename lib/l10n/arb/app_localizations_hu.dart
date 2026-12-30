@@ -47912,6 +47912,37 @@ class AppLocalizationsHu extends AppLocalizations {
   String get equipment_seller_clear => 'Eladó törlése';
 
   @override
+  String get attrLabel_buyer => 'Vevő';
+
+  @override
+  String get equipment_detail_groupSale => 'Eladás';
+
+  @override
+  String get equipment_edit_salePriceLabel => 'Eladási ár';
+
+  @override
+  String get equipment_buyer_clear => 'Vevő törlése';
+
+  @override
+  String equipment_soldTo_title(String name) {
+    return 'Eladva neki: $name';
+  }
+
+  @override
+  String get equipment_soldHere_title => 'Itt eladva';
+
+  @override
+  String equipment_rowLabel_sold(String date) {
+    return 'Eladva: $date';
+  }
+
+  @override
+  String get settings_conflict_ref_soldTo => 'Vevő';
+
+  @override
+  String get settings_conflict_field_saleCurrency => 'Eladás pénzneme';
+
+  @override
   String equipment_boughtFrom_title(String name) {
     return 'Vásárolva: $name';
   }

@@ -120,6 +120,44 @@ Future<void> restoreEquipmentSellerBuddyLinks(
   }
 }
 
+/// Drops the sale of every item in [ids] (issue #6254): who bought it, the
+/// price and its currency. For the shortcuts that change a status without
+/// saving the item; the caller stages the items. Run it inside the write's
+/// transaction.
+Future<void> clearEquipmentSale(
+  AppDatabase db,
+  SyncRepository syncRepository,
+  Iterable<String> ids,
+) async {
+  for (final chunk in ids.toSet().slices(_linkChunkSize)) {
+    await (db.update(db.equipment)..where((t) => t.id.isIn(chunk))).write(
+      const EquipmentCompanion(
+        buyerBuddyId: Value(null),
+        buyerDiveCenterId: Value(null),
+        salePrice: Value(null),
+        saleCurrency: Value(null),
+      ),
+    );
+    final names =
+        await (db.select(db.equipmentAttributes)..where(
+              (t) =>
+                  t.equipmentId.isIn(chunk) &
+                  t.attrKey.equals(EquipmentAttrKeys.buyer) &
+                  t.isCustom.equals(false),
+            ))
+            .get();
+    for (final row in names) {
+      await (db.delete(
+        db.equipmentAttributes,
+      )..where((t) => t.id.equals(row.id))).go();
+      await syncRepository.logDeletion(
+        entityType: 'equipmentAttributes',
+        recordId: row.id,
+      );
+    }
+  }
+}
+
 Future<Map<String, String>> _buddyNames(
   AppDatabase db,
   Iterable<String> buddyIds,

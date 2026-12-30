@@ -53,6 +53,10 @@ EquipmentItem _with(
   EquipmentCatalogueAnswers? catalogueAnswers,
   Object? sellerBuddyId = _keep,
   Object? sellerDiveCenterId = _keep,
+  Object? buyerBuddyId = _keep,
+  Object? buyerDiveCenterId = _keep,
+  Object? salePrice = _keep,
+  Object? saleCurrency = _keep,
 }) => EquipmentItem(
   id: e.id,
   diverId: e.diverId,
@@ -81,6 +85,10 @@ EquipmentItem _with(
   catalogueAnswers: catalogueAnswers ?? e.catalogueAnswers,
   sellerBuddyId: _or<String>(sellerBuddyId, e.sellerBuddyId),
   sellerDiveCenterId: _or<String>(sellerDiveCenterId, e.sellerDiveCenterId),
+  buyerBuddyId: _or<String>(buyerBuddyId, e.buyerBuddyId),
+  buyerDiveCenterId: _or<String>(buyerDiveCenterId, e.buyerDiveCenterId),
+  salePrice: _or<double>(salePrice, e.salePrice),
+  saleCurrency: _or<String>(saleCurrency, e.saleCurrency),
   createdAt: e.createdAt,
 );
 

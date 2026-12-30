@@ -29306,6 +29306,52 @@
   "@equipment_seller_clear": {
     "description": "Tooltip of the button that removes the linked seller from a gear item"
   },
+  "attrLabel_buyer": "Buyer",
+  "@attrLabel_buyer": {
+    "description": "Label of who bought a sold gear item, in the gear editor and on the item page (issue #6254)"
+  },
+  "equipment_detail_groupSale": "Sale",
+  "@equipment_detail_groupSale": {
+    "description": "Heading of a sold item's sale rows in the Details card: date, price and buyer (issue #6254)"
+  },
+  "equipment_edit_salePriceLabel": "Sale Price",
+  "@equipment_edit_salePriceLabel": {
+    "description": "Label of the price a gear item was sold for (issue #6254)"
+  },
+  "equipment_buyer_clear": "Clear buyer",
+  "@equipment_buyer_clear": {
+    "description": "Tooltip on the chip naming a linked buyer; pressing it removes the buyer"
+  },
+  "equipment_soldTo_title": "Sold to {name}",
+  "@equipment_soldTo_title": {
+    "description": "Heading on a buddy page above the gear sold to that buddy",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "equipment_soldHere_title": "Sold here",
+  "@equipment_soldHere_title": {
+    "description": "Heading on a dive center page above the gear the diver sold to that center"
+  },
+  "equipment_rowLabel_sold": "Sold {date}",
+  "@equipment_rowLabel_sold": {
+    "description": "When a gear item was sold, on its row in a buddy's or dive center's Sold to list",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "settings_conflict_ref_soldTo": "Sold to",
+  "@settings_conflict_ref_soldTo": {
+    "description": "Conflict dialog label for the buddy or dive center a gear item was sold to"
+  },
+  "settings_conflict_field_saleCurrency": "Sale currency",
+  "@settings_conflict_field_saleCurrency": {
+    "description": "Conflict dialog label for the currency of a gear item's sale price"
+  },
   "equipment_boughtFrom_title": "Bought from {name}",
   "@equipment_boughtFrom_title": {
     "description": "Heading on a buddy page above the gear bought from that buddy",

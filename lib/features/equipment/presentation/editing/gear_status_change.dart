@@ -19,10 +19,15 @@ const _purchaseFilledNote = 'gear-purchase-date-filled';
 /// status change neither brings the stored date back nor fills in today.
 const _endClearedNote = 'gear-ownership-end-cleared';
 
+/// The end date held under [status] when the sitting left it, so changing
+/// back brings back that one: the day gear sold and the day it was retired
+/// are not the same date (issue #6254).
+String _endNote(EquipmentStatus status) => 'gear-ownership-end-${status.name}';
+
 /// Sets the item's status in [session], and with it when the item left the
 /// diver's hands (issue #5588): today for a status that ends ownership, none
-/// for one that does not, a status changed and changed back getting the stored
-/// date back. Gear stored as not owned (issue #3326) that is now the diver's
+/// for one that does not, a status changed and changed back getting the date
+/// it had, stored or typed. Gear stored as not owned (issue #3326) that is now the diver's
 /// also gets a purchase date, see [_fillPurchaseDate]. Every place a sitting
 /// changes the status goes through here (the Details dropdown, a move's status
 /// offer, a new item's requested status), so none leaves a stale date behind.
@@ -44,23 +49,38 @@ void setGearStatus(
     ..set(gearKeptField, gearKeptField.read(session.stored));
   _fillPurchaseDate(session, status, now ?? DateTime.now());
   final cleared = session.recall<bool>(_endClearedNote) ?? false;
-  final stored = session.stored;
+  final current = session.valueOf(gearOwnershipEndField);
+  if (endsOwnership(from)) session.remember(_endNote(from), current);
+  final held = endsOwnership(status)
+      ? session.recall<EquipmentAttribute>(_endNote(status))
+      : null;
   session.set(
     gearOwnershipEndField,
     cleared
         ? null
-        : ownershipEndAfterStatus(
-            session.valueOf(gearOwnershipEndField),
-            status,
-            from: from,
-            now: now ?? DateTime.now(),
-            // The stored date belongs to the item only while it was stored
-            // as gone; on owned gear it is stale.
-            restore: endsOwnership(gearShownStatus(stored))
-                ? gearOwnershipEndField.read(stored)
-                : null,
-          ),
+        : held ??
+              ownershipEndAfterStatus(
+                current,
+                status,
+                from: from,
+                now: now ?? DateTime.now(),
+                restore: _storedEndFor(session.stored, status),
+              ),
   );
+}
+
+/// [stored]'s end date as one [status] may take back. It belongs to the item
+/// only while it was stored as gone; on owned gear it is stale. And a date
+/// it was retired or lost on is not the day it sold (issue #6254).
+EquipmentAttribute? _storedEndFor(
+  EquipmentItem stored,
+  EquipmentStatus status,
+) {
+  final was = gearShownStatus(stored);
+  final belongs =
+      endsOwnership(was) &&
+      (status != EquipmentStatus.sold || was == EquipmentStatus.sold);
+  return belongs ? gearOwnershipEndField.read(stored) : null;
 }
 
 /// Dates the purchase today when gear stored as not owned (issue #3326) gets

@@ -47040,6 +47040,37 @@ class AppLocalizationsHe extends AppLocalizations {
   String get equipment_seller_clear => 'ניקוי המוכר';
 
   @override
+  String get attrLabel_buyer => 'קונה';
+
+  @override
+  String get equipment_detail_groupSale => 'מכירה';
+
+  @override
+  String get equipment_edit_salePriceLabel => 'מחיר מכירה';
+
+  @override
+  String get equipment_buyer_clear => 'ניקוי הקונה';
+
+  @override
+  String equipment_soldTo_title(String name) {
+    return 'נמכר ל-$name';
+  }
+
+  @override
+  String get equipment_soldHere_title => 'נמכר כאן';
+
+  @override
+  String equipment_rowLabel_sold(String date) {
+    return 'נמכר $date';
+  }
+
+  @override
+  String get settings_conflict_ref_soldTo => 'נמכר ל';
+
+  @override
+  String get settings_conflict_field_saleCurrency => 'מטבע המכירה';
+
+  @override
   String equipment_boughtFrom_title(String name) {
     return 'נקנה מ-$name';
   }
