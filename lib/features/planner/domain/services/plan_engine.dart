@@ -646,6 +646,13 @@ class PlanEngineConfig extends Equatable {
     return plan.hypercapniaAmv ?? sacBottom * hypercapniaFactor;
   }
 
+  /// Bailout layers the hypercapnia phase over stressed breathing. A lower
+  /// configured rate must never reduce the gas requirement.
+  double bailoutHypercapniaAmvFor(domain.DivePlan plan) {
+    final stressed = sacStressedFor(plan);
+    return math.max(hypercapniaAmvFor(plan) ?? stressed, stressed);
+  }
+
   /// [plan]'s hypercapnia-bailout phase duration in seconds from the
   /// bailout instant, or null when [hypercapniaEnabledFor] is false.
   int? hypercapniaSecondsFor(domain.DivePlan plan) {
