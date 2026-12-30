@@ -122,7 +122,10 @@ twice: the cloud keeps a thumbnail, and the photo library keeps the original.
   never by filename or time. An Android phone handles only the items it linked.
 - For each item, in this order:
   1. The photo must be in this device's library, asked at that moment. This
-     never downloads the original.
+     never downloads the original. On Android it must also have the file name it
+     was linked under, because Android can give its id to another file, and must
+     not have changed since the upload: a gallery app may save an edit over the
+     original, and the copy is then the only unedited one.
   2. Its thumbnail must be in the store; one is made and uploaded if not.
   3. Only then does the full copy go. It stays if another item with the same
      bytes still needs it.
@@ -136,6 +139,9 @@ twice: the cloud keeps a thumbnail, and the photo library keeps the original.
   the only full copy is on this device." Android: "Submersion can't check that
   Google Photos has backed these up."
 - Two devices removing the same copy at once is harmless.
+- A removal waits while this device has not caught up with its peers, by the rule
+  the storage cleanup follows: another device may have added an item with the
+  same bytes, or turned the switch off.
 - A removal that stops halfway is finished on the next run. "Verify the copies"
   also has to recognise and remove a full copy no item uses any more; today a
   thumbnail alone keeps every copy with the same bytes.
@@ -154,14 +160,16 @@ the originals this device can still read.
   the slow-download label: "Thumbnail only. The full photo is in the photo
   library on {device}." A video says the same and has no play button.
 - When the device is not known, the label ends "in the photo library it was
-  added from".
+  added from". Where photo access is off, it says so instead.
 
 ### When the original is gone
 
-- **Android, switch on, thumbnail in the cloud:** the item is not marked missing,
-  because "Free up space" would mark a whole library. The label reads "Thumbnail
-  only. The full photo isn't on this phone. Look for it in Google Photos." A
-  photo that was really deleted looks the same.
+- **Android, switch on, only a thumbnail in the cloud:** the item is not marked
+  missing, because "Free up space" would mark a whole library. The label reads
+  "Thumbnail only. The full photo isn't on this phone. Look for it in Google
+  Photos." A photo that was really deleted looks the same.
+- **Android, full copy still in the cloud:** shown as in the cloud only, as today,
+  so a device that keeps offline copies still keeps this one.
 - **Apple, or no thumbnail in the cloud:** marked missing, as today. The label on
   the device that linked it reads "Thumbnail only. The full photo is no longer
   in your Photos library."

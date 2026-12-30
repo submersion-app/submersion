@@ -40,6 +40,9 @@ class LibraryThumbnailNotice extends ConsumerWidget {
       picture: picture,
       icon: Icons.photo_size_select_small,
       text: switch ((ref.watch(photoLibraryKindProvider), failure)) {
+        // The full copy may be right here, so say what is in the way.
+        (_, UnavailableKind.accessDenied) =>
+          l10n.media_unavailablePlaceholder_accessDenied,
         (PhotoLibraryKind.apple, UnavailableKind.notFound) =>
           l10n.media_viewer_thumbnailOnly_goneApple(type),
         (

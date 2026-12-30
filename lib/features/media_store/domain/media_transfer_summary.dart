@@ -49,6 +49,10 @@ class MediaTransferSummary {
 
   int get total => transferring + queued + waiting + removing;
 
+  /// Uploads not finished yet, for a reader that calls them that: [total]
+  /// without the copies being removed.
+  int get uploads => transferring + queued + waiting;
+
   /// Whether the queue is uploading or about to. Deliberately excludes
   /// [removing], and [waiting]: parked work is not progress, and must never drive a
   /// progress indicator.

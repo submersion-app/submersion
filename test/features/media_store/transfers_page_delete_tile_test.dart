@@ -84,6 +84,12 @@ void main() {
       'Full copy kept: no access to the whole photo library',
       Icons.cloud_done,
     ),
+    (
+      'done',
+      '{"kept":"changed"}',
+      'Full copy kept: the photo changed after it was uploaded',
+      Icons.cloud_done,
+    ),
     ('failed', null, 'Failed', Icons.error_outline),
   ]) {
     testWidgets('a $state removal ($payload) says "$label"', (tester) async {

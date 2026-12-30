@@ -8,6 +8,9 @@ MediaItem _item({
   String? origin,
   String? appleId,
   DateTime? thumb,
+  DateTime? original,
+  DateTime? compressed,
+  String? store,
 }) {
   final at = DateTime.utc(2026, 7, 1);
   return MediaItem(
@@ -18,6 +21,9 @@ MediaItem _item({
     originDeviceId: origin,
     cloudAssetId: appleId,
     remoteThumbUploadedAt: thumb,
+    remoteUploadedAt: original,
+    remoteCompressedUploadedAt: compressed,
+    remoteStoreId: store,
     takenAt: at,
     createdAt: at,
     updatedAt: at,
@@ -122,6 +128,27 @@ void main() {
         ),
         isFalse,
       );
+    });
+
+    // It is still to be had from the store, and kept for offline use: the
+    // flag is what says this device no longer has it.
+    test('not one the store holds a full copy of', () {
+      final r = rule(android: true, library: PhotoLibraryKind.android);
+      expect(
+        r.excusesMissing(_item(origin: me, thumb: at, original: at)),
+        isFalse,
+      );
+      expect(
+        r.excusesMissing(_item(origin: me, thumb: at, compressed: at)),
+        isFalse,
+      );
+    });
+
+    test('only a thumbnail in the store in use counts', () {
+      final r = rule(android: true, library: PhotoLibraryKind.android);
+      final moved = _item(origin: me, thumb: at, store: 'old');
+      expect(r.excusesMissing(moved, storeId: 'new'), isFalse);
+      expect(r.excusesMissing(moved, storeId: 'old'), isTrue);
     });
 
     test('never with the switch off, and never on Apple', () {

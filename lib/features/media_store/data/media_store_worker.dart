@@ -12,7 +12,14 @@ import 'package:submersion/features/media_store/domain/media_transfer_hold.dart'
 import 'package:submersion/features/media_store/domain/media_upload_quality.dart';
 
 /// Per-entry admission decision made just before processing.
-enum WorkerGate { proceed, deferEntry, stopDraining }
+enum WorkerGate {
+  proceed,
+  deferEntry,
+
+  /// Deferred until this device has caught up with its peers.
+  awaitSync,
+  stopDraining,
+}
 
 /// Sequential single-flight queue drainer. Phase 2 adds the per-entry
 /// gate (network policies) and connectivity triggers; Phase 3 adds
@@ -235,6 +242,14 @@ class MediaStoreWorker {
               _log.info('Drain stopped by gate (offline or suspended)');
               _hold(_offlineHold);
               break;
+            }
+            if (decision == WorkerGate.awaitSync) {
+              await _queue.defer(
+                entry.id,
+                DateTime.now().add(deferWindow),
+                reason: 'Waiting for this device to finish a sync',
+              );
+              continue;
             }
             if (decision == WorkerGate.deferEntry) {
               await _queue.defer(entry.id, DateTime.now().add(deferWindow));

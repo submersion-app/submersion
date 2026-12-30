@@ -85,6 +85,7 @@ final platformGalleryResolverProvider = Provider<PlatformGalleryResolver>(
     excusesMissing: (item) async =>
         (await ref.read(libraryThumbnailsPolicyProvider).rule()).excusesMissing(
           item,
+          storeId: await ref.read(mediaAttachedStoreIdProvider.future),
         ),
     // Grid tiles' thumbnails, kept on disk (issue #5332).
     diskThumbnails: ref.watch(galleryDiskThumbnailsProvider),

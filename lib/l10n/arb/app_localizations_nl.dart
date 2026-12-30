@@ -69640,6 +69640,23 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String settings_photos_fullCopies_keptChanged(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString volledige kopieën blijven: de foto\'s zijn na het uploaden gewijzigd.',
+      one:
+          '$countString volledige kopie blijft: de foto is na het uploaden gewijzigd.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get settings_photos_fullCopies_startFailed =>
       'Kan het verwijderen van de kopieën niet starten. Probeer het opnieuw.';
 
@@ -69667,6 +69684,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settings_mediaStorage_transfers_state_fullCopyKeptNoAccess =>
       'Volledige kopie bewaard: geen toegang tot de hele fotobibliotheek';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptChanged =>
+      'Volledige kopie bewaard: de foto is na het uploaden gewijzigd';
 
   @override
   String get media_info_backupThumbnailKept => 'Alleen miniatuur';

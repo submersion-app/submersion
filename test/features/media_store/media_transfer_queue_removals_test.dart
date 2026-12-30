@@ -65,6 +65,19 @@ void main() {
     }
   });
 
+  test('keys found in the store travel with their removal', () async {
+    await queue.enqueueRemovals(
+      [(mediaId: 'a', contentHash: 'h'), (mediaId: 'b', contentHash: 'h')],
+      strayKeys: {
+        'a': ['smv1/objects/h.jpeg'],
+      },
+    );
+    final rows = {for (final r in await removals()) r.mediaId: r};
+    expect(strayCopyKeys(rows['a']!), ['smv1/objects/h.jpeg']);
+    expect(copyKeptReason(rows['a']!), isNull);
+    expect(strayCopyKeys(rows['b']!), isEmpty);
+  });
+
   test('a library of thousands queues in one go', () async {
     final ids = [for (var i = 0; i < 2168; i++) 'm$i'];
     expect(await enqueue(ids), 2168);
@@ -122,10 +135,11 @@ void main() {
     await enqueue(['a']);
     final id = (await removals()).single.id;
     await queue.markDone(id);
-    for (final payload in ['{"kept":"someday"}', 'not json', '[]']) {
+    for (final payload in ['{"kept":"someday","keys":"x"}', 'not json', '[]']) {
       await (db.update(db.mediaTransferQueue)..where((t) => t.id.equals(id)))
           .write(MediaTransferQueueCompanion(payloadJson: Value(payload)));
       expect(copyKeptReason((await removals()).single), isNull);
+      expect(strayCopyKeys((await removals()).single), isEmpty);
     }
   });
 

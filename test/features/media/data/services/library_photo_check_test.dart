@@ -45,6 +45,7 @@ void main() {
     reader: library,
     identifiers: library,
     permission: library.currentPermission,
+    fileName: library.fileName,
   );
 
   Future<LibraryPresence> check(
@@ -72,21 +73,33 @@ void main() {
         ),
       );
 
-  MediaItem row({String origin = 'me', String? cloudId, String? asset}) =>
-      MediaItem(
-        id: 'm1',
-        platformAssetId: asset ?? 'A-1',
-        cloudAssetId: cloudId,
-        originDeviceId: origin,
-        originalFilename: 'IMG_0001.JPG',
-        width: 4032,
-        height: 3024,
-        mediaType: MediaType.photo,
-        sourceType: MediaSourceType.platformGallery,
-        takenAt: DateTime.utc(2026, 7, 1, 10, 30),
-        createdAt: DateTime.utc(2026, 7, 1),
-        updatedAt: DateTime.utc(2026, 7, 1),
-      );
+  MediaItem row({
+    String origin = 'me',
+    String? cloudId,
+    String? asset,
+    String? filename = 'IMG_0001.JPG',
+    Duration? uploaded = const Duration(days: 1),
+    Duration? compressed,
+    Duration? thumb,
+  }) => MediaItem(
+    id: 'm1',
+    platformAssetId: asset ?? 'A-1',
+    cloudAssetId: cloudId,
+    originDeviceId: origin,
+    originalFilename: filename,
+    remoteUploadedAt: uploaded == null ? null : taken.add(uploaded),
+    remoteCompressedUploadedAt: compressed == null
+        ? null
+        : taken.add(compressed),
+    remoteThumbUploadedAt: thumb == null ? null : taken.add(thumb),
+    width: 4032,
+    height: 3024,
+    mediaType: MediaType.photo,
+    sourceType: MediaSourceType.platformGallery,
+    takenAt: DateTime.utc(2026, 7, 1, 10, 30),
+    createdAt: DateTime.utc(2026, 7, 1),
+    updatedAt: DateTime.utc(2026, 7, 1),
+  );
 
   test('a photo linked here is present while its asset is', () async {
     add('A-1');
@@ -154,6 +167,62 @@ void main() {
       await check(row(origin: 'other phone'), kind: android),
       LibraryPresence.notFound,
     );
+  });
+
+  // Android hands an id out again when it rebuilds its media index.
+  test('on Android an id now naming another file is not the photo', () async {
+    library.supportsCloudIdentifiers = false;
+    const android = PhotoLibraryKind.android;
+    add('A-1', filename: 'Screenshot_1.png');
+    expect(await check(row(), kind: android), LibraryPresence.notFound);
+    expect(
+      await check(row(filename: null), kind: android),
+      LibraryPresence.notFound,
+    );
+  });
+
+  group('a file changed after its upload', () {
+    const android = PhotoLibraryKind.android;
+    setUp(() {
+      add('A-1');
+      library.modifiedAtById['A-1'] = taken.add(const Duration(days: 2));
+    });
+
+    test('is reported on Android, where an edit replaces it', () async {
+      expect(await check(row(), kind: android), LibraryPresence.changed);
+      expect(
+        await check(row(uploaded: const Duration(days: 3)), kind: android),
+        LibraryPresence.present,
+      );
+    });
+
+    test('is judged by the oldest copy there is', () async {
+      Future<LibraryPresence> at({int? original, int? small, int? thumb}) =>
+          check(
+            row(
+              uploaded: original == null ? null : Duration(days: original),
+              compressed: small == null ? null : Duration(days: small),
+              thumb: thumb == null ? null : Duration(days: thumb),
+            ),
+            kind: android,
+          );
+      expect(await at(original: 1, small: 3), LibraryPresence.changed);
+      expect(await at(small: 1, thumb: 3), LibraryPresence.changed);
+      expect(await at(small: 3, thumb: 1), LibraryPresence.present);
+      // A copy with no record of its own came with the thumbnail.
+      expect(await at(thumb: 1), LibraryPresence.changed);
+      expect(await at(thumb: 3), LibraryPresence.present);
+      expect(await at(), LibraryPresence.changed);
+    });
+
+    test('is not on Apple, which keeps the unedited one', () async {
+      expect(await check(row()), LibraryPresence.present);
+    });
+  });
+
+  test('an Apple id is never handed out again, whatever the name', () async {
+    add('A-1', filename: 'Renamed.HEIC');
+    expect(await check(row()), LibraryPresence.present);
   });
 
   test('an unknown device vouches for nothing', () async {

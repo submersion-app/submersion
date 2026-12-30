@@ -67143,6 +67143,20 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String settings_photos_fullCopies_keptChanged(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString件の元のコピーが残ります。アップロード後に写真が変更されています。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get settings_photos_fullCopies_startFailed =>
       'コピーの削除を開始できませんでした。もう一度お試しください。';
 
@@ -67170,6 +67184,10 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get settings_mediaStorage_transfers_state_fullCopyKeptNoAccess =>
       '元のコピーを保持：写真ライブラリ全体へのアクセス権がありません';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptChanged =>
+      '元のコピーを保持：アップロード後に写真が変更されています';
 
   @override
   String get media_info_backupThumbnailKept => 'サムネイルのみ';

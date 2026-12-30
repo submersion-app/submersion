@@ -12,6 +12,10 @@ enum LibraryPresence {
   /// This exact photo is in the library.
   present,
 
+  /// The photo is there, but its file changed after it was uploaded, so the
+  /// uploaded copy may be the only one of what it was.
+  changed,
+
   /// The whole library was open to look in, and the photo is not there.
   notFound,
 
@@ -34,10 +38,12 @@ class LibraryPhotoCheck {
     required GalleryAssetReader reader,
     required CloudIdentifierSource identifiers,
     required Future<PhotoPermissionStatus> Function() permission,
+    required Future<String?> Function(String assetId) fileName,
   }) : _resolution = resolution,
        _reader = reader,
        _identifiers = identifiers,
-       _permission = permission;
+       _permission = permission,
+       _fileName = fileName;
 
   final AssetResolutionService _resolution;
   final GalleryAssetReader _reader;
@@ -45,6 +51,9 @@ class LibraryPhotoCheck {
 
   /// Reads the access in force; must never prompt.
   final Future<PhotoPermissionStatus> Function() _permission;
+
+  /// The name the library has for an asset, or null when it has none.
+  final Future<String?> Function(String assetId) _fileName;
 
   final _log = LoggerService.forClass(
     LibraryPhotoCheck,
@@ -57,9 +66,14 @@ class LibraryPhotoCheck {
     LibraryThumbnailRule rule,
   ) async {
     try {
-      if (await _linkedHereAndPresent(item, rule) ||
-          rule.library == PhotoLibraryKind.apple &&
-              await _presentByIdentifier(item)) {
+      if (await _linkedHereAndPresent(item, rule)) {
+        return rule.library == PhotoLibraryKind.android &&
+                await _changedSinceUpload(item)
+            ? LibraryPresence.changed
+            : LibraryPresence.present;
+      }
+      if (rule.library == PhotoLibraryKind.apple &&
+          await _presentByIdentifier(item)) {
         return LibraryPresence.present;
       }
       return await _permission() == PhotoPermissionStatus.authorized
@@ -75,7 +89,9 @@ class LibraryPhotoCheck {
     }
   }
 
-  /// The stored id is this library's own, so it names the exact photo.
+  /// The stored id is this library's own, so on Apple it names the exact
+  /// photo. Android hands an id out again when it rebuilds its media index,
+  /// so there the photo must also have the name it was linked under.
   Future<bool> _linkedHereAndPresent(
     MediaItem item,
     LibraryThumbnailRule rule,
@@ -84,7 +100,23 @@ class LibraryPhotoCheck {
     return rule.isOwn(item.originDeviceId) &&
         id != null &&
         id.isNotEmpty &&
-        await _reader.exists(id);
+        await _reader.exists(id) &&
+        (rule.library != PhotoLibraryKind.android ||
+            item.originalFilename != null &&
+                await _fileName(id) == item.originalFilename);
+  }
+
+  /// Whether the library changed [item]'s file after its oldest copy went
+  /// up, or that cannot be told. An Android gallery may save an edit over
+  /// the original; Apple Photos keeps the unedited photo beside it.
+  Future<bool> _changedSinceUpload(MediaItem item) async {
+    final original = item.remoteUploadedAt;
+    final compressed = item.remoteCompressedUploadedAt;
+    final uploaded = original != null && compressed != null
+        ? (original.isBefore(compressed) ? original : compressed)
+        : original ?? compressed ?? item.remoteThumbUploadedAt;
+    final modified = await _reader.modifiedAt(item.platformAssetId!);
+    return uploaded == null || modified == null || modified.isAfter(uploaded);
   }
 
   Future<bool> _presentByIdentifier(MediaItem item) async {

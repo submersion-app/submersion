@@ -68620,6 +68620,21 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String settings_photos_fullCopies_keptChanged(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString עותקים מלאים נשארים: התמונות השתנו אחרי ההעלאה.',
+      one: 'עותק מלא אחד נשאר: התמונה השתנתה אחרי ההעלאה.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get settings_photos_fullCopies_startFailed =>
       'לא ניתן היה להתחיל בהסרת העותקים. נסה שוב.';
 
@@ -68647,6 +68662,10 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get settings_mediaStorage_transfers_state_fullCopyKeptNoAccess =>
       'העותק המלא נשמר: אין גישה לכל ספריית התמונות';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptChanged =>
+      'העותק המלא נשמר: התמונה השתנתה אחרי ההעלאה';
 
   @override
   String get media_info_backupThumbnailKept => 'תמונה ממוזערת בלבד';

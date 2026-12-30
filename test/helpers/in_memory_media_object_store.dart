@@ -16,6 +16,9 @@ class InMemoryMediaObjectStore implements MediaObjectStore {
   /// best-effort GC delete without tripping the preceding putFile/head.
   Exception? failDeleteWith;
 
+  /// When set, deleting this key throws once and clears the field.
+  String? failDeleteOf;
+
   /// When set, putFile fires onResumeStateChanged with this JSON once per
   /// call (pipeline wiring tests).
   String? emitResumeState;
@@ -128,6 +131,10 @@ class InMemoryMediaObjectStore implements MediaObjectStore {
     if (e != null) {
       failDeleteWith = null;
       throw e;
+    }
+    if (failDeleteOf == key) {
+      failDeleteOf = null;
+      throw Exception('could not delete $key');
     }
     objects.remove(key);
     modified.remove(key);

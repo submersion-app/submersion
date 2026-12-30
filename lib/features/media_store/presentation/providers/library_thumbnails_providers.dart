@@ -56,15 +56,22 @@ final libraryPhotoCheckProvider = Provider<LibraryPhotoCheck>(
     reader: const PhotoManagerAssetReader(),
     identifiers: const PhotoManagerCloudIdentifierSource(),
     permission: ref.watch(photoPickerServiceProvider).currentPermission,
+    fileName: galleryFileName,
   ),
 );
 
 /// Queues the removal of a full copy the storage check found in store
-/// `storeId` with no item recording it, when only thumbnails are to be kept
+/// `storeId`, under `keys`, with no item recording it, when only thumbnails are to be kept
 /// and this device can look for the photo.
 final leftoverCopyQueueProvider =
-    Provider<Future<void> Function(String storeId, String contentHash)>(
-      (ref) => (storeId, contentHash) async {
+    Provider<
+      Future<void> Function(
+        String storeId,
+        String contentHash,
+        List<String> keys,
+      )
+    >(
+      (ref) => (storeId, contentHash, keys) async {
         final mediaId = await ref
             .read(libraryFullCopiesRepositoryProvider)
             .leftoverOwner(
@@ -73,8 +80,11 @@ final leftoverCopyQueueProvider =
               rule: await ref.read(libraryThumbnailsPolicyProvider).rule(),
             );
         if (mediaId == null) return;
-        await ref.read(mediaTransferQueueRepositoryProvider).enqueueRemovals([
-          (mediaId: mediaId, contentHash: contentHash),
-        ]);
+        await ref
+            .read(mediaTransferQueueRepositoryProvider)
+            .enqueueRemovals(
+              [(mediaId: mediaId, contentHash: contentHash)],
+              strayKeys: {mediaId: keys},
+            );
       },
     );

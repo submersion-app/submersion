@@ -70,7 +70,7 @@ class FullCopyRemovalProcessor {
   Future<void> process(MediaTransferQueueEntry entry) async {
     await _queue.markTransferring(entry.id);
     try {
-      final kept = await _remove(entry.mediaId);
+      final kept = await _remove(entry.mediaId, strayCopyKeys(entry));
       if (kept == null) {
         await _queue.markDone(entry.id);
       } else {
@@ -89,7 +89,7 @@ class FullCopyRemovalProcessor {
   }
 
   /// Why the copy stays, or null when it went or is not to go any more.
-  Future<CopyKept?> _remove(String mediaId) async {
+  Future<CopyKept?> _remove(String mediaId, List<String> strays) async {
     final found = await _stillWanted(mediaId);
     if (found == null) return null;
     switch (await _presence(found.item, found.rule)) {
@@ -99,6 +99,8 @@ class FullCopyRemovalProcessor {
         return CopyKept.notFound;
       case LibraryPresence.unknown:
         return CopyKept.noAccess;
+      case LibraryPresence.changed:
+        return CopyKept.changed;
     }
     if (!await _ensureThumbnail(found.item)) return null;
 
@@ -110,11 +112,11 @@ class FullCopyRemovalProcessor {
     final needed = sharing.any(
       (row) => row.id != mediaId && _needsFullCopy(row, latest.rule),
     );
-    // Deleted before it is recorded. A crash between the two leaves a record
-    // of a copy that is gone, which running again puts right; the other
-    // order would leave a copy nothing knows about.
-    if (!needed) await _deleteCopies(latest.item.contentHash!, sharing);
-    await _copies.clearFullCopyStamps(mediaId);
+    if (needed) {
+      await _copies.clearFullCopyStamps(mediaId);
+    } else {
+      await _deleteCopies(latest.item, sharing, strays);
+    }
     return null;
   }
 
@@ -164,25 +166,58 @@ class FullCopyRemovalProcessor {
     );
   }
 
-  /// Under every name the items sharing the bytes give them: the same photo
-  /// linked as `.jpg` and `.jpeg` has two originals.
-  Future<void> _deleteCopies(String hash, List<MediaItem> sharing) async {
-    final keys = {
+  /// Deletes and records the end of [item]'s full copies.
+  ///
+  /// Each copy is deleted before it is recorded: a crash between the two
+  /// leaves a record of a copy that is gone, which running again puts right,
+  /// where the other order would leave a copy nothing knows about. And each
+  /// is recorded before the next is touched, since a removal that fails
+  /// halfway may never run again: turning the switch off drops it.
+  ///
+  /// The rest go under every name the items [sharing] the bytes give them,
+  /// as the same photo linked as `.jpg` and `.jpeg` has two originals, and
+  /// under the [strays] the storage check found.
+  Future<void> _deleteCopies(
+    MediaItem item,
+    List<MediaItem> sharing,
+    List<String> strays,
+  ) async {
+    final hash = item.contentHash!;
+    final own = _originalKey(hash, item);
+    final rendition = _renditionKey(hash, item);
+    await _store.delete(own);
+    if (item.remoteUploadedAt != null) {
+      await _mediaRepository.clearRemoteUploaded(item.id);
+    }
+    await _store.delete(rendition);
+    if (item.remoteCompressedUploadedAt != null) {
+      await _mediaRepository.clearRemoteCompressed(item.id);
+    }
+    final rest = {
       for (final row in sharing) ...[
-        StoreKeys.objectKey(
-          hash,
-          extension: StoreKeys.extensionFor(row.originalFilename),
-        ),
-        StoreKeys.renditionKey(
-          hash,
-          ext: StoreKeys.renditionExtension(
-            isVideo: row.mediaType == MediaType.video,
-          ),
-        ),
+        _originalKey(hash, row),
+        _renditionKey(hash, row),
       ],
-    };
-    for (final key in keys) {
+      for (final key in strays)
+        if (key.startsWith(StoreKeys.objectKeyPrefix(hash)) ||
+            key.startsWith(StoreKeys.renditionKeyPrefix(hash)))
+          key,
+    }.difference({own, rendition});
+    for (final key in rest) {
       await _store.delete(key);
     }
   }
+
+  static String _originalKey(String hash, MediaItem row) => StoreKeys.objectKey(
+    hash,
+    extension: StoreKeys.extensionFor(row.originalFilename),
+  );
+
+  static String _renditionKey(String hash, MediaItem row) =>
+      StoreKeys.renditionKey(
+        hash,
+        ext: StoreKeys.renditionExtension(
+          isVideo: row.mediaType == MediaType.video,
+        ),
+      );
 }

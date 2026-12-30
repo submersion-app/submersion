@@ -709,6 +709,8 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
           network: network.current,
           mediaById: mediaRepository.getMediaById,
           policies: policies,
+          caughtUp: () =>
+              ref.read(orphanDeletePolicyFactoryProvider)().deletesAllowed,
         ).admit,
       );
 

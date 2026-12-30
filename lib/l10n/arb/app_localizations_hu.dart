@@ -69674,6 +69674,23 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String settings_photos_fullCopies_keptChanged(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString teljes másolat megmarad: a fotók a feltöltés után megváltoztak.',
+      one:
+          '$countString teljes másolat megmarad: a fotó a feltöltés után megváltozott.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get settings_photos_fullCopies_startFailed =>
       'A másolatok eltávolítása nem indult el. Próbáld újra.';
 
@@ -69701,6 +69718,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settings_mediaStorage_transfers_state_fullCopyKeptNoAccess =>
       'Teljes másolat megtartva: nincs hozzáférés a teljes fotókönyvtárhoz';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptChanged =>
+      'Teljes másolat megtartva: a fotó a feltöltés után megváltozott';
 
   @override
   String get media_info_backupThumbnailKept => 'Csak bélyegkép';

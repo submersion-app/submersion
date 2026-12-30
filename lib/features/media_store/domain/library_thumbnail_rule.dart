@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media_store/domain/media_backup_status.dart';
 
 /// The two photo libraries an item can be linked from. Each has its own
 /// "only keep thumbnails" switch (issue #5815).
@@ -67,13 +68,20 @@ class LibraryThumbnailRule extends Equatable {
   }
 
   /// Whether [item]'s original being gone from this phone is no problem:
-  /// Google Photos frees up space by removing it, and the thumbnail stays.
-  /// An Apple library never does that, so there it is a real loss.
-  bool excusesMissing(MediaItem item) =>
-      library == PhotoLibraryKind.android &&
-      android &&
-      covers(item) &&
-      item.remoteThumbUploadedAt != null;
+  /// Google Photos frees up space by removing it, and the thumbnail stays
+  /// in the attached store, [storeId] when known. An Apple library never
+  /// does that, so there it is a real loss.
+  ///
+  /// Not while that store still holds a full copy: the item then shows as in
+  /// the cloud only, and a device keeping offline copies must know that it
+  /// no longer has this one.
+  bool excusesMissing(MediaItem item, {String? storeId}) {
+    if (library != PhotoLibraryKind.android || !android || !covers(item)) {
+      return false;
+    }
+    final seen = stampsInStore(item, storeId);
+    return seen.remoteThumbUploadedAt != null && !hasFullCopyStamp(seen);
+  }
 
   @override
   List<Object?> get props => [apple, android, deviceId, library];

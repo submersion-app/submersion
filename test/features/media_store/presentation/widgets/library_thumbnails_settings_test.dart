@@ -341,10 +341,11 @@ void main() {
         tester,
         on: true,
         left: const FullCopiesLeft(
-          count: 39,
+          count: 41,
           bytes: _gb,
           notFound: 38,
           noAccess: 1,
+          changed: 2,
         ),
       );
       expect(
@@ -356,6 +357,12 @@ void main() {
       expect(
         find.textContaining(
           "1 full copy stays: Submersion can't see this device's whole",
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(
+          '2 full copies stay: the photos changed after they were uploaded.',
         ),
         findsOneWidget,
       );
@@ -375,6 +382,7 @@ void main() {
           bytes: 900 * _gb,
           notFound: 1380,
           noAccess: 20,
+          changed: 1200,
         ),
       );
       await tester.ensureVisible(find.byKey(_row));

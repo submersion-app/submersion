@@ -242,8 +242,8 @@ Future<VerifyLibraryReport?> _mediaSweep(
         mediaRepository: ref.read(mediaRepositoryProvider),
         queue: ref.read(mediaTransferQueueRepositoryProvider),
         storeId: runtime.storeId,
-        queueLeftover: (hash) =>
-            ref.read(leftoverCopyQueueProvider)(runtime.storeId, hash),
+        queueLeftover: (hash, keys) =>
+            ref.read(leftoverCopyQueueProvider)(runtime.storeId, hash, keys),
       ).run(
         policy: ref.read(orphanDeletePolicyFactoryProvider)(),
         dryRun: dryRun,

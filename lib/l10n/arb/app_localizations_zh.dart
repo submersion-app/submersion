@@ -65744,6 +65744,20 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String settings_photos_fullCopies_keptChanged(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '保留 $countString 个完整副本：照片在上传后有更改。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get settings_photos_fullCopies_startFailed => '无法开始移除副本。请重试。';
 
   @override
@@ -65769,6 +65783,10 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get settings_mediaStorage_transfers_state_fullCopyKeptNoAccess =>
       '已保留完整副本：无法访问整个照片图库';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptChanged =>
+      '已保留完整副本：照片在上传后有更改';
 
   @override
   String get media_info_backupThumbnailKept => '仅缩略图';

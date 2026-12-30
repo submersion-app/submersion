@@ -11,6 +11,9 @@ enum CopyKept {
 
   /// The library could not be searched in full.
   noAccess,
+
+  /// The library's file changed after the copy was made of it.
+  changed,
 }
 
 /// The removals in the queue: [outstanding] have not finished, and [kept]
@@ -18,28 +21,43 @@ enum CopyKept {
 typedef RemovalTally = ({Set<String> outstanding, Map<String, CopyKept> kept});
 
 const _keptKey = 'kept';
+const _strayKeysKey = 'keys';
+
+/// Names the storage check found this removal's copies under in the store.
+/// An item deleted since may have given them a file extension that no item
+/// left has.
+List<String> strayCopyKeys(MediaTransferQueueEntry entry) =>
+    switch (_removalPayload(entry)[_strayKeysKey]) {
+      final List<dynamic> keys => keys.whereType<String>().toList(),
+      _ => const [],
+    };
+
+/// What [entry]'s removal recorded, or nothing this version can read.
+Map<String, dynamic> _removalPayload(MediaTransferQueueEntry entry) {
+  final payload = entry.payloadJson;
+  if (entry.direction != kRemovalDirection || payload == null) return const {};
+  try {
+    final decoded = jsonDecode(payload);
+    return decoded is Map<String, dynamic> ? decoded : const {};
+  } on FormatException {
+    return const {};
+  }
+}
 
 /// Why [entry]'s removal left the copy, or null: it did not, it has not
 /// run, or it recorded a reason this version does not know.
-CopyKept? copyKeptReason(MediaTransferQueueEntry entry) {
-  final payload = entry.payloadJson;
-  if (entry.direction != kRemovalDirection || payload == null) return null;
-  try {
-    final decoded = jsonDecode(payload);
-    if (decoded is! Map<String, dynamic>) return null;
-    return CopyKept.values.asNameMap()[decoded[_keptKey]];
-  } on FormatException {
-    return null;
-  }
-}
+CopyKept? copyKeptReason(MediaTransferQueueEntry entry) =>
+    CopyKept.values.asNameMap()[_removalPayload(entry)[_keptKey]];
 
 extension MediaTransferQueueRemovals on MediaTransferQueueRepository {
   /// Queues a removal for each of [copies] that has none under way, and
   /// returns how many. A finished, kept or failed one is replaced: asking
-  /// again is a reason to look again.
+  /// again is a reason to look again. [strayKeys] gives, by media id, the
+  /// [strayCopyKeys] of a removal.
   Future<int> enqueueRemovals(
-    List<({String mediaId, String contentHash})> copies,
-  ) => _db.transaction(() async {
+    List<({String mediaId, String contentHash})> copies, {
+    Map<String, List<String>> strayKeys = const {},
+  }) => _db.transaction(() async {
     final live = {
       for (final row in await _removals(const [
         'pending',
@@ -66,6 +84,12 @@ extension MediaTransferQueueRemovals on MediaTransferQueueRepository {
             mediaId: mediaId,
             direction: const Value(kRemovalDirection),
             contentHash: Value(contentHash),
+            payloadJson: Value(switch (strayKeys[mediaId]) {
+              final keys? when keys.isNotEmpty => jsonEncode({
+                _strayKeysKey: keys,
+              }),
+              _ => null,
+            }),
             createdAt: now,
             updatedAt: now,
           ),

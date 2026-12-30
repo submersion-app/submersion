@@ -182,8 +182,12 @@ deleted from your photo library, and each full copy goes only when:
 - its thumbnail is in your account.
 
 A copy that fails a check stays, and the row says why. An Android phone removes
-only copies of photos it attached itself. Any of your Apple devices can remove
-copies of Apple Photos items.
+only copies of photos it attached itself, and keeps the copy of one that was
+renamed or changed since it was uploaded: some gallery apps save an edit over the
+original. That includes photos you wrote dive data into from Submersion. Any of
+your Apple devices can remove copies of Apple Photos items.
+
+If your devices sync, removal waits until this one has caught up with the others.
 
 > [!WARNING]
 > **Submersion can't check that your library is backed up.** If iCloud Photos or

@@ -4,6 +4,7 @@ import 'dart:ui' show Size;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/view_only/view_only_mode.dart';
@@ -24,6 +25,7 @@ import 'package:path/path.dart' as p;
 import 'package:submersion/features/media/data/media_cache_settings.dart';
 import 'package:submersion/features/media_store/domain/library_thumbnail_rule.dart';
 import 'package:submersion/features/media_store/presentation/providers/library_thumbnails_providers.dart';
+import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/media_cache_settings_provider.dart';
 
 import '../../../../helpers/global_test_defaults.dart';
@@ -376,6 +378,7 @@ void main() {
   // Issue #5815: Google Photos freeing up space must not mark a library
   // missing, and only while the switch says a thumbnail is all to keep.
   test('a freed photo is excused by the switch, asked at each miss', () async {
+    SharedPreferences.setMockInitialValues({});
     await setUpTestDatabase();
     addTearDown(tearDownTestDatabase);
     final container = ProviderContainer(
@@ -409,6 +412,16 @@ void main() {
         .read(libraryThumbnailsPolicyProvider)
         .set(PhotoLibraryKind.android, true);
     expect(await resolver.verify(freed), VerifyResult.keptAsThumbnail);
+
+    await container
+        .read(mediaStoreAttachStateProvider)
+        .setAttached('new', providerType: CloudProviderType.s3);
+    container.invalidate(mediaAttachedStoreIdProvider);
+    expect(
+      await resolver.verify(freed.copyWith(remoteStoreId: 'old')),
+      VerifyResult.notFound,
+      reason: 'its thumbnail is in a store no longer in use',
+    );
   });
 
   group('platformGalleryResolverProvider photo library wiring', () {

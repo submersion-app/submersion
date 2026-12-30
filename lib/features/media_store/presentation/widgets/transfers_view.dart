@@ -129,6 +129,10 @@ class _TransferTile extends ConsumerWidget {
           Icons.cloud_done,
           l10n.settings_mediaStorage_transfers_state_fullCopyKeptNoAccess,
         ),
+        CopyKept.changed => (
+          Icons.cloud_done,
+          l10n.settings_mediaStorage_transfers_state_fullCopyKeptChanged,
+        ),
       },
       'transferring' => (
         isDelete ? Icons.delete_outline : Icons.cloud_upload,

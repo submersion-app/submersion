@@ -70079,6 +70079,23 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String settings_photos_fullCopies_keptChanged(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString copie complete restano: le foto sono cambiate dopo il caricamento.',
+      one:
+          '$countString copia completa resta: la foto è cambiata dopo il caricamento.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get settings_photos_fullCopies_startFailed =>
       'Impossibile avviare la rimozione delle copie. Riprova.';
 
@@ -70106,6 +70123,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get settings_mediaStorage_transfers_state_fullCopyKeptNoAccess =>
       'Copia completa conservata: nessun accesso all\'intera libreria foto';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptChanged =>
+      'Copia completa conservata: la foto è cambiata dopo il caricamento';
 
   @override
   String get media_info_backupThumbnailKept => 'Solo miniatura';

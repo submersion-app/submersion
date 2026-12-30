@@ -14,6 +14,7 @@ class FullCopiesLeft extends Equatable {
     this.removing = 0,
     this.notFound = 0,
     this.noAccess = 0,
+    this.changed = 0,
   });
 
   factory FullCopiesLeft.of(List<LibraryFullCopy> copies, RemovalTally tally) {
@@ -22,6 +23,7 @@ class FullCopiesLeft extends Equatable {
     final sizes = <String, int>{};
     var notFound = 0;
     var noAccess = 0;
+    var changed = 0;
     for (final copy in copies) {
       final known = sizes[copy.contentHash] ?? 0;
       sizes[copy.contentHash] = copy.bytes > known ? copy.bytes : known;
@@ -30,6 +32,8 @@ class FullCopiesLeft extends Equatable {
           notFound++;
         case CopyKept.noAccess:
           noAccess++;
+        case CopyKept.changed:
+          changed++;
         case null:
           break;
       }
@@ -40,6 +44,7 @@ class FullCopiesLeft extends Equatable {
       removing: tally.outstanding.length,
       notFound: notFound,
       noAccess: noAccess,
+      changed: changed,
     );
   }
 
@@ -58,10 +63,20 @@ class FullCopiesLeft extends Equatable {
   /// Copies a removal left: the library could not be searched in full.
   final int noAccess;
 
+  /// Copies a removal left: the photo changed after it was uploaded.
+  final int changed;
+
   bool get isEmpty => count == 0 && removing == 0;
 
   @override
-  List<Object?> get props => [count, bytes, removing, notFound, noAccess];
+  List<Object?> get props => [
+    count,
+    bytes,
+    removing,
+    notFound,
+    noAccess,
+    changed,
+  ];
 }
 
 /// Finds the full copies this device may try to remove from the attached

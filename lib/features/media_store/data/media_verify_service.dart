@@ -98,7 +98,7 @@ class MediaVerifyService {
     required MediaRepository mediaRepository,
     required MediaTransferQueueRepository queue,
     String? storeId,
-    Future<void> Function(String contentHash)? queueLeftover,
+    Future<void> Function(String contentHash, List<String> keys)? queueLeftover,
     DateTime Function() now = DateTime.now,
   }) : _store = store,
        _mediaRepository = mediaRepository,
@@ -127,10 +127,12 @@ class MediaVerifyService {
   final String? _storeId;
 
   /// Offered every hash with a full copy in the store that no row has on
-  /// record, though rows with that hash exist (issue #5815). The sweep
-  /// itself keeps the object: a lost record looks the same, and only a look
-  /// in the photo library can tell whether this copy is the last one.
-  final Future<void> Function(String contentHash)? _queueLeftover;
+  /// record, though rows with that hash exist, and the keys of its copies
+  /// (issue #5815). The sweep itself keeps the object: a lost record looks
+  /// the same, and only a look in the photo library can tell whether this
+  /// copy is the last one.
+  final Future<void> Function(String contentHash, List<String> keys)?
+  _queueLeftover;
   final DateTime Function() _now;
   final _log = LoggerService.forClass(MediaVerifyService);
 
@@ -421,22 +423,25 @@ class MediaVerifyService {
 
     final queueLeftover = _queueLeftover;
     if (!deferred && queueLeftover != null) {
-      final leftovers = {
-        for (final ns in const [
-          StoreNamespace.objects,
-          StoreNamespace.renditions,
-        ])
-          for (final key in listings[ns]!.keys)
-            if (_parseKey(key, _prefixFor(ns)) case final parsed?)
-              if (references[parsed.hash] case final refs?
-                  when !refs.any(
-                    (r) => r.hasOriginalStamp || r.hasRenditionStamp,
-                  ))
-                parsed.hash,
-      };
-      for (final hash in leftovers) {
+      final leftovers = <String, List<String>>{};
+      for (final ns in const [
+        StoreNamespace.objects,
+        StoreNamespace.renditions,
+      ]) {
+        for (final key in listings[ns]!.keys) {
+          if (_parseKey(key, _prefixFor(ns)) case final parsed?) {
+            if (references[parsed.hash] case final refs?
+                when !refs.any(
+                  (r) => r.hasOriginalStamp || r.hasRenditionStamp,
+                )) {
+              (leftovers[parsed.hash] ??= []).add(key);
+            }
+          }
+        }
+      }
+      for (final MapEntry(key: hash, value: keys) in leftovers.entries) {
         try {
-          await queueLeftover(hash);
+          await queueLeftover(hash, keys);
         } on Exception catch (e) {
           _log.warning('Queueing a leftover copy failed for $hash', error: e);
         }

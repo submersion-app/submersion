@@ -148,6 +148,12 @@ void main() {
           'from.',
     ),
     (
+      UnavailableKind.accessDenied,
+      PhotoLibraryKind.apple,
+      'Dive phone',
+      'No photo library access',
+    ),
+    (
       UnavailableKind.notFound,
       PhotoLibraryKind.apple,
       'Dive phone',

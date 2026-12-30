@@ -110,8 +110,8 @@ final mediaVerifyRunnerProvider =
           mediaRepository: ref.read(mediaRepositoryProvider),
           queue: ref.read(mediaTransferQueueRepositoryProvider),
           storeId: runtime.storeId,
-          queueLeftover: (hash) =>
-              ref.read(leftoverCopyQueueProvider)(runtime.storeId, hash),
+          queueLeftover: (hash, keys) =>
+              ref.read(leftoverCopyQueueProvider)(runtime.storeId, hash, keys),
         );
         // The same gates as the scheduled cleanup: no delete while an upload is
         // transferring, nor during or after a merge, a restore or an

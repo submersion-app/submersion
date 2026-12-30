@@ -4,25 +4,35 @@ import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media_store/data/media_store_worker.dart';
 import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
 
-/// Whether a queue entry may run over the network there is now (design spec
-/// section 9): offline halts the drain, and on cellular whatever the policy
-/// does not allow waits.
+/// Whether a queue entry may run now (design spec section 9): offline halts
+/// the drain, on cellular whatever the policy does not allow waits, and a
+/// removal waits until this device has caught up with its peers.
 class MediaTransferGate {
   const MediaTransferGate({
     required Future<NetworkKind> Function() network,
     required Future<MediaItem?> Function(String mediaId) mediaById,
     required MediaStorePolicies policies,
+    required bool Function() caughtUp,
   }) : _network = network,
        _mediaById = mediaById,
-       _policies = policies;
+       _policies = policies,
+       _caughtUp = caughtUp;
 
   final Future<NetworkKind> Function() _network;
   final Future<MediaItem?> Function(String mediaId) _mediaById;
   final MediaStorePolicies _policies;
 
+  /// Whether this device knows every item its peers have
+  /// (`OrphanDeletePolicy.deletesAllowed`).
+  final bool Function() _caughtUp;
+
   Future<WorkerGate> admit(MediaTransferQueueEntry entry) async =>
       switch (await _network()) {
         NetworkKind.offline => WorkerGate.stopDraining,
+        // Another device may have added an item with the same bytes, or
+        // turned the switch off (issue #5815).
+        _ when entry.direction == kRemovalDirection && !_caughtUp() =>
+          WorkerGate.awaitSync,
         NetworkKind.cellular when !await _allowedOnCellular(entry) =>
           WorkerGate.deferEntry,
         _ => WorkerGate.proceed,

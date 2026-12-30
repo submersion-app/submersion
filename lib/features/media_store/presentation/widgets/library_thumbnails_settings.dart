@@ -194,6 +194,8 @@ class _FullCopiesRow extends StatelessWidget {
                 ),
         if (left.noAccess > 0)
           l10n.settings_photos_fullCopies_keptNoAccess(left.noAccess),
+        if (left.changed > 0)
+          l10n.settings_photos_fullCopies_keptChanged(left.changed),
       ],
     ];
     return ListTile(

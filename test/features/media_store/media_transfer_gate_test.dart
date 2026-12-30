@@ -32,11 +32,13 @@ void main() {
     String direction, {
     NetworkKind network = NetworkKind.cellular,
     MediaItem? media,
+    bool caughtUp = true,
   }) =>
       MediaTransferGate(
         network: () async => network,
         mediaById: (_) async => media,
         policies: policies,
+        caughtUp: () => caughtUp,
       ).admit(
         MediaTransferQueueEntry(
           id: 1,
@@ -77,6 +79,33 @@ void main() {
 
   test('a delete always runs on cellular', () async {
     expect(await admit('delete'), WorkerGate.proceed);
+  });
+
+  // Another device may have an item with the same bytes that this one has
+  // not heard of yet.
+  test('a removal waits until this device has caught up', () async {
+    for (final network in [NetworkKind.unmetered, NetworkKind.cellular]) {
+      expect(
+        await admit(
+          kRemovalDirection,
+          network: network,
+          media: item(thumb: true),
+          caughtUp: false,
+        ),
+        WorkerGate.awaitSync,
+      );
+    }
+    for (final direction in ['upload', 'delete']) {
+      expect(
+        await admit(
+          direction,
+          network: NetworkKind.unmetered,
+          media: item(),
+          caughtUp: false,
+        ),
+        WorkerGate.proceed,
+      );
+    }
   });
 
   test('a removal runs on cellular unless a thumbnail must go up', () async {

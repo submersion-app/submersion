@@ -169,8 +169,14 @@ void main() {
     return row.id;
   }
 
-  Future<MediaTransferQueueEntry> run(String id) async {
-    await queue.enqueueRemovals([(mediaId: id, contentHash: hash)]);
+  Future<MediaTransferQueueEntry> run(
+    String id, {
+    List<String> strays = const [],
+  }) async {
+    await queue.enqueueRemovals(
+      [(mediaId: id, contentHash: hash)],
+      strayKeys: {id: strays},
+    );
     final entry = (await queue.allForTesting()).lastWhere(
       (r) => r.mediaId == id,
     );
@@ -222,6 +228,11 @@ void main() {
     presence = LibraryPresence.unknown;
     entry = await run(id);
     expect(copyKeptReason(entry), CopyKept.noAccess);
+    expectAllKept(await read(id));
+
+    presence = LibraryPresence.changed;
+    entry = await run(id);
+    expect(copyKeptReason(entry), CopyKept.changed);
     expectAllKept(await read(id));
   });
 
@@ -338,6 +349,53 @@ void main() {
     await processor.process(entry);
     expect(store.objects.keys, [thumb]);
     expect((await read(id)).remoteUploadedAt, isNull);
+  });
+
+  // Turning the switch off drops the retry, so the record must be right
+  // however far the first try got.
+  test('what a removal that stopped halfway deleted is on record', () async {
+    final id = await add(compressed: 1000);
+    store.failDeleteOf = rendition;
+
+    expect((await run(id)).state, 'pending');
+    expect(store.objects.keys, containsAll([rendition, thumb]));
+    expect(store.objects.keys, isNot(contains(original)));
+    final item = await read(id);
+    expect(item.remoteUploadedAt, isNull);
+    expect(item.remoteCompressedUploadedAt, isNotNull);
+  });
+
+  test('its own original counts, not one under another name', () async {
+    final id = await add();
+    await add(filename: 'REEF COPY.jpeg', uploaded: null);
+    final other = StoreKeys.objectKey(hash, extension: 'jpeg');
+    store.objects[other] = [1, 2, 3];
+    store.failDeleteOf = other;
+
+    expect((await run(id)).state, 'pending');
+    expect((await read(id)).remoteUploadedAt, isNull);
+  });
+
+  test('a copy under a name no item has goes when it was found', () async {
+    final id = await add();
+    final stray = StoreKeys.objectKey(hash, extension: 'jpeg');
+    final foreign = StoreKeys.objectKey('ffee', extension: 'jpg');
+    store.objects[stray] = [1, 2, 3];
+    store.objects[foreign] = [9];
+
+    // Only copies of these bytes: never the thumbnail or another photo.
+    await run(id, strays: [stray, thumb, foreign]);
+    expect(store.objects.keys, unorderedEquals([thumb, foreign]));
+  });
+
+  test('a copy found under another name stays while it is needed', () async {
+    final id = await add();
+    await add(source: MediaSourceType.localFile);
+    final stray = StoreKeys.objectKey(hash, extension: 'jpeg');
+    store.objects[stray] = [1, 2, 3];
+
+    await run(id, strays: [stray]);
+    expect(store.objects.keys, contains(stray));
   });
 
   test('a run after a crash between delete and record finishes', () async {

@@ -237,6 +237,10 @@ void main() {
     await sweeper().read(mediaVerifyRunnerProvider)();
     expect((await queue.watchRemovals().first).outstanding, hasLength(1));
     expect(
+      strayCopyKeys((await queue.allForTesting()).single),
+      contains(StoreKeys.objectKey('aabb', extension: 'jpg')),
+    );
+    expect(
       store.objects.keys,
       contains(StoreKeys.objectKey('aabb', extension: 'jpg')),
     );

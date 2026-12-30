@@ -70199,6 +70199,23 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String settings_photos_fullCopies_keptChanged(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString copies complètes restent : les photos ont changé après leur envoi.',
+      one:
+          '$countString copie complète reste : la photo a changé après son envoi.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get settings_photos_fullCopies_startFailed =>
       'Impossible de lancer la suppression des copies. Réessayez.';
 
@@ -70226,6 +70243,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settings_mediaStorage_transfers_state_fullCopyKeptNoAccess =>
       'Copie complète gardée : pas d\'accès à toute la photothèque';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptChanged =>
+      'Copie complète gardée : la photo a changé après son envoi';
 
   @override
   String get media_info_backupThumbnailKept => 'Vignette seulement';

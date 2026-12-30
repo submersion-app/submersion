@@ -69005,6 +69005,23 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String settings_photos_fullCopies_keptChanged(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString full copies stay: the photos changed after they were uploaded.',
+      one:
+          '$countString full copy stays: the photo changed after it was uploaded.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get settings_photos_fullCopies_startFailed =>
       'Couldn\'t start removing the copies. Try again.';
 
@@ -69032,6 +69049,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_mediaStorage_transfers_state_fullCopyKeptNoAccess =>
       'Full copy kept: no access to the whole photo library';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptChanged =>
+      'Full copy kept: the photo changed after it was uploaded';
 
   @override
   String get media_info_backupThumbnailKept => 'Thumbnail only';

@@ -45,19 +45,21 @@ void main() {
 
     test('tells what is under way from what stays, and why', () {
       final left = FullCopiesLeft.of(
-        [_copy('a'), _copy('b'), _copy('c'), _copy('d')],
+        [_copy('a'), _copy('b'), _copy('c'), _copy('d'), _copy('e')],
         (
           outstanding: {'a'},
           kept: {
             'b': CopyKept.notFound,
             'c': CopyKept.noAccess,
             'd': CopyKept.notFound,
+            'e': CopyKept.changed,
           },
         ),
       );
       expect(left.removing, 1);
       expect(left.notFound, 2);
       expect(left.noAccess, 1);
+      expect(left.changed, 1);
     });
 
     test('forgets a kept copy that is gone from the store since', () {

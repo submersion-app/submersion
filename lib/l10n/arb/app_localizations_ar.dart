@@ -71224,6 +71224,24 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String settings_photos_fullCopies_keptChanged(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تبقى $countString نسخة كاملة: تغيّرت الصور بعد رفعها.',
+      many: 'تبقى $countString نسخة كاملة: تغيّرت الصور بعد رفعها.',
+      few: 'تبقى $countString نسخ كاملة: تغيّرت الصور بعد رفعها.',
+      two: 'تبقى نسختان كاملتان: تغيّرت الصورتان بعد رفعهما.',
+      one: 'تبقى نسخة كاملة واحدة: تغيّرت الصورة بعد رفعها.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get settings_photos_fullCopies_startFailed =>
       'تعذّر بدء إزالة النسخ. حاول مرة أخرى.';
 
@@ -71251,6 +71269,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settings_mediaStorage_transfers_state_fullCopyKeptNoAccess =>
       'تم الاحتفاظ بالنسخة الكاملة: لا يوجد وصول إلى مكتبة الصور كاملة';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptChanged =>
+      'تم الاحتفاظ بالنسخة الكاملة: تغيّرت الصورة بعد رفعها';
 
   @override
   String get media_info_backupThumbnailKept => 'صورة مصغرة فقط';

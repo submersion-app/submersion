@@ -185,6 +185,22 @@ void main() {
     expect(deleteProcessor.processed, isEmpty);
   });
 
+  test('a removal waiting for a sync says so and counts no try', () async {
+    await queue.enqueueRemovals([(mediaId: 'reef', contentHash: 'aa')]);
+
+    await MediaStoreWorker(
+      queue: queue,
+      pipeline: pipeline,
+      gate: (_) async => WorkerGate.awaitSync,
+    ).drain();
+
+    final row = (await queue.allForTesting()).single;
+    expect(row.state, 'pending');
+    expect(row.attempts, 0);
+    expect(row.nextAttemptAt, isNotNull);
+    expect(row.errorMessage, contains('sync'));
+  });
+
   // A deferral hid an entry this worker can never process behind a retry
   // that could not succeed (media sync program spec 7.1).
   test('delete entries are failed with a message when no delete processor is '

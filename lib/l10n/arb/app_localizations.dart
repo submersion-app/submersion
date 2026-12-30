@@ -109082,6 +109082,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{{count} full copy stays: Submersion can\'t see this device\'s whole photo library.} other{{count} full copies stay: Submersion can\'t see this device\'s whole photo library.}}'**
   String settings_photos_fullCopies_keptNoAccess(int count);
 
+  /// No description provided for @settings_photos_fullCopies_keptChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} full copy stays: the photo changed after it was uploaded.} other{{count} full copies stay: the photos changed after they were uploaded.}}'**
+  String settings_photos_fullCopies_keptChanged(int count);
+
   /// No description provided for @settings_photos_fullCopies_startFailed.
   ///
   /// In en, this message translates to:
@@ -109117,6 +109123,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Full copy kept: no access to the whole photo library'**
   String get settings_mediaStorage_transfers_state_fullCopyKeptNoAccess;
+
+  /// No description provided for @settings_mediaStorage_transfers_state_fullCopyKeptChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Full copy kept: the photo changed after it was uploaded'**
+  String get settings_mediaStorage_transfers_state_fullCopyKeptChanged;
 
   /// No description provided for @media_info_backupThumbnailKept.
   ///
