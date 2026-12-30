@@ -9,6 +9,7 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/data/services/connector_relink_finder.dart';
 import 'package:submersion/features/media/data/services/connector_scan_core.dart';
 import 'package:submersion/features/media/data/services/connector_scan_state.dart';
 import 'package:submersion/features/media/data/services/enrichment_service.dart';
@@ -42,8 +43,10 @@ class ImmichScanService {
     required void Function(String mediaId) enqueueUpload,
     EnrichmentService enrichmentService = const EnrichmentService(),
     DivePhotoMatcher matcher = const DivePhotoMatcher(),
+    ConnectorRelinkFinder? relinkFinder,
     DateTime Function()? now,
   }) : _clientFor = clientFor,
+       _relinkFinder = relinkFinder ?? ConnectorRelinkFinder(),
        _diveRepository = diveRepository,
        _now = now ?? DateTime.now,
        _core = ConnectorScanCore(
@@ -63,6 +66,7 @@ class ImmichScanService {
   final Future<ImmichApiClient?> Function(ConnectedAccount account) _clientFor;
   final DiveRepository _diveRepository;
   final DateTime Function() _now;
+  final ConnectorRelinkFinder _relinkFinder;
   final ConnectorScanCore _core;
   final _log = LoggerService.forClass(ImmichScanService);
 
@@ -113,11 +117,22 @@ class ImmichScanService {
       albumIds: albumIds,
       includePartners: includePartners,
     );
-    await _core.apply(matched, account: account, summary: summary);
+    // Before the suggested ones are dropped: a photo suggested for two dives
+    // may be on one of them already.
+    final split = await _relinkFinder.split(matched);
+    summary
+      ..relinks = split.relinks
+      ..skippedExisting += split.copies;
+    await _core.apply(
+      await _core.withoutSuggested(split.fresh, summary: summary),
+      account: account,
+      summary: summary,
+    );
     _log.info(
       'Immich scan: ${summary.examined} examined, '
       '${summary.attached} attached, ${summary.suggested} suggested, '
-      '${summary.skippedExisting} already linked',
+      '${summary.skippedExisting} already linked, '
+      '${summary.relinks.length} on their dives from another source',
     );
     return summary;
   }
@@ -156,20 +171,28 @@ class ImmichScanService {
     required Dive dive,
     List<String> albumIds = const [],
     bool includePartners = true,
+    Iterable<domain.MediaItem> held = const [],
+    Set<String> unlinked = const {},
   }) => prepareForDives(
     account: account,
     dives: [dive],
     albumIds: albumIds,
     includePartners: includePartners,
+    held: held,
+    unlinked: unlinked,
   );
 
   /// See [ConnectorScanCore.prepareForDives]: one read of the server for
-  /// all of [dives] (a trip's), matched against them together.
+  /// all of [dives] (a trip's), matched against them together. Photos on
+  /// the dives already from another source are left out (issue #6293): see
+  /// [ConnectorRelinkFinder.split], also for [held] and [unlinked].
   Future<List<PreparedMedia>> prepareForDives({
     required ConnectedAccount account,
     required List<Dive> dives,
     List<String> albumIds = const [],
     bool includePartners = true,
+    Iterable<domain.MediaItem> held = const [],
+    Set<String> unlinked = const {},
   }) async {
     // A dive listed twice would make every photo of it fit "two" dives.
     final unique = {for (final dive in dives) dive.id: dive}.values.toList();
@@ -177,11 +200,15 @@ class ImmichScanService {
       account,
       [for (final dive in unique) ConnectorScanCore.boundsFor(dive)],
       ConnectorScanSummary(),
-      skipSuggested: false,
       albumIds: albumIds,
       includePartners: includePartners,
     );
-    return _core.prepareForDives(matched, dives: unique, account: account);
+    final split = await _relinkFinder.split(
+      matched,
+      held: held,
+      unlinked: unlinked,
+    );
+    return _core.prepareForDives(split.fresh, dives: unique, account: account);
   }
 
   /// The row accepting [suggestion] would write, with the details Immich
@@ -204,11 +231,11 @@ class ImmichScanService {
     );
   }
 
+  /// Assets suggested already are matched too: the callers sort them out.
   Future<List<(ConnectorAsset, TimestampMatch)>> _matched(
     ConnectedAccount account,
     List<DiveBounds> bounds,
     ConnectorScanSummary summary, {
-    bool skipSuggested = true,
     List<String> albumIds = const [],
     bool includePartners = true,
   }) async {
@@ -224,7 +251,7 @@ class ImmichScanService {
       ],
       bounds: bounds,
       summary: summary,
-      skipSuggested: skipSuggested,
+      skipSuggested: false,
     );
   }
 

@@ -1,0 +1,124 @@
+import 'package:submersion/features/media/data/repositories/connector_link_repository.dart';
+import 'package:submersion/features/media/data/services/connector_scan_core.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/domain/services/capture_match.dart';
+import 'package:submersion/features/media/domain/services/dive_photo_matcher.dart';
+
+/// A connector asset matched to dives by its capture time.
+typedef MatchedAsset = (ConnectorAsset, TimestampMatch);
+
+/// What [ConnectorRelinkFinder.split] made of a scan's matches.
+typedef SplitMatches = ({
+  /// Not on their dives yet.
+  List<MatchedAsset> fresh,
+
+  /// On their dives already, from another source.
+  List<ConnectorRelink> relinks,
+
+  /// How many are another copy of a photo a connector already holds.
+  int copies,
+});
+
+/// Tells the assets of a connector scan that are new from those the diver
+/// attached already, from the gallery, a file or the media store (issue
+/// #6293). A scan knows its own rows by their asset id; those carry none.
+class ConnectorRelinkFinder {
+  ConnectorRelinkFinder({ConnectorLinkRepository? repository})
+    : _repository = repository ?? ConnectorLinkRepository();
+
+  final ConnectorLinkRepository _repository;
+
+  /// [held] are photos a sitting adds to the dives and has not saved, and
+  /// [unlinked] the ids of those it takes off: a photo the diver has just
+  /// removed must not keep its replacement out.
+  Future<SplitMatches> split(
+    List<MatchedAsset> matched, {
+    Iterable<MediaItem> held = const [],
+    Set<String> unlinked = const {},
+  }) async {
+    final attached = await _repository.attachedByDive({
+      for (final (_, match) in matched) ..._divesOf(match),
+    });
+    for (final item in held) {
+      final diveId = item.diveId;
+      if (diveId != null) (attached[diveId] ??= []).add(item);
+    }
+
+    final fresh = <MatchedAsset>[];
+    final pairs = <_Pair>[];
+    var copies = 0;
+    for (final (asset, match) in matched) {
+      final capture = _captureOfAsset(asset);
+      final found = <String, _Pair>{};
+      var isCopy = false;
+      for (final diveId in _divesOf(match)) {
+        for (final item in attached[diveId] ?? const <MediaItem>[]) {
+          if (unlinked.contains(item.id)) continue;
+          final likeness = matchCaptures(capture, captureOf(item));
+          if (likeness == CaptureMatch.none) continue;
+          if (item.sourceType == MediaSourceType.serviceConnector) {
+            // The same photo from a partner, or uploaded twice. Only a sure
+            // one: a connector's rows are not up for review.
+            isCopy = isCopy || likeness == CaptureMatch.same;
+          } else if (kRelinkableSources.contains(item.sourceType)) {
+            found.putIfAbsent(
+              item.id,
+              () => (item: item, asset: asset, diveId: diveId, match: likeness),
+            );
+          }
+        }
+      }
+      if (isCopy) {
+        copies++;
+      } else if (found.isEmpty) {
+        fresh.add((asset, match));
+      } else {
+        pairs.addAll(found.values);
+      }
+    }
+    return (fresh: fresh, relinks: _relinks(pairs), copies: copies);
+  }
+
+  static List<ConnectorRelink> _relinks(List<_Pair> pairs) {
+    final perItem = <String, int>{};
+    final perAsset = <String, int>{};
+    for (final pair in pairs) {
+      perItem.update(pair.item.id, (n) => n + 1, ifAbsent: () => 1);
+      perAsset.update(pair.asset.id, (n) => n + 1, ifAbsent: () => 1);
+    }
+    return [
+      for (final pair in pairs)
+        ConnectorRelink(
+          item: pair.item,
+          asset: pair.asset,
+          diveId: pair.diveId,
+          match: pair.match,
+          several: perItem[pair.item.id]! > 1 || perAsset[pair.asset.id]! > 1,
+        ),
+    ];
+  }
+
+  static Iterable<String> _divesOf(TimestampMatch match) =>
+      switch (match.kind) {
+        TimestampMatchKind.none => const [],
+        TimestampMatchKind.confident => [match.diveId!],
+        TimestampMatchKind.ambiguous => match.candidateDiveIds,
+      };
+
+  static Capture _captureOfAsset(ConnectorAsset asset) => (
+    isVideo: asset.isVideo,
+    // Every matched asset has one: the match is by time.
+    takenAt: asset.takenAt!,
+    fileName: asset.fileName,
+    width: asset.width,
+    height: asset.height,
+  );
+}
+
+typedef _Pair = ({
+  MediaItem item,
+  ConnectorAsset asset,
+  String diveId,
+  CaptureMatch match,
+});

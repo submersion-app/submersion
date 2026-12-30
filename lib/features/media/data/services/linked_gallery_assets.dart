@@ -1,7 +1,10 @@
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/features/media/data/services/asset_resolution_service.dart';
 import 'package:submersion/features/media/data/services/photo_picker_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/domain/services/capture_match.dart';
 
 /// Finds the gallery asset a linked row stands for on this device. Production
 /// passes [AssetResolutionService.resolveAssetId].
@@ -54,6 +57,10 @@ class LinkedGalleryAssets {
   ///
   /// Rows the gallery was consulted for but that did not land on a candidate
   /// then go through the burst rule: see [_claimBursts].
+  ///
+  /// A row a connector holds names no gallery asset, so it claims the
+  /// candidates that are surely its photo by name and capture second (issue
+  /// #6293): the photo is often still on the phone it was backed up from.
   Future<List<AssetInfo>> withoutLinked({
     required List<AssetInfo> candidates,
     required Iterable<MediaItem> linked,
@@ -61,13 +68,30 @@ class LinkedGalleryAssets {
     final candidateIds = {for (final c in candidates) c.id};
     final claimed = <String>{};
     final notYetMatched = <MediaItem>[];
+    final onConnector = <Capture>[];
     for (final row in linked) {
       final syncedId = row.platformAssetId;
-      if (syncedId == null) continue;
+      if (syncedId == null) {
+        if (row.sourceType == MediaSourceType.serviceConnector) {
+          onConnector.add(captureOf(row));
+        }
+        continue;
+      }
       if (candidateIds.contains(syncedId)) {
         claimed.add(syncedId);
       } else {
         notYetMatched.add(row);
+      }
+    }
+
+    if (onConnector.isNotEmpty) {
+      for (final candidate in candidates) {
+        final capture = _captureOfAsset(candidate);
+        if (onConnector.any(
+          (c) => matchCaptures(c, capture) == CaptureMatch.same,
+        )) {
+          claimed.add(candidate.id);
+        }
       }
     }
 
@@ -150,6 +174,16 @@ class LinkedGalleryAssets {
   /// whole seconds, so the division drops nothing.
   static (int, int, int) _frameOf(AssetInfo c) =>
       (c.createDateTime.millisecondsSinceEpoch ~/ 1000, c.width, c.height);
+
+  /// The library dates an asset on this device's clock; rows keep the wall
+  /// clock as UTC.
+  static Capture _captureOfAsset(AssetInfo asset) => (
+    isVideo: asset.isVideo,
+    takenAt: asWallClockUtc(asset.createDateTime),
+    fileName: asset.filename,
+    width: asset.width,
+    height: asset.height,
+  );
 
   static String? _resolvedId(ResolutionResult? result) =>
       result?.status == ResolutionStatus.resolved ? result?.localAssetId : null;

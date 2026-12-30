@@ -77003,6 +77003,40 @@ class AppLocalizationsFr extends AppLocalizations {
   String get media_immich_suggestions_title => 'Suggérées depuis Immich';
 
   @override
+  String get media_immichRelink_title => 'Déjà dans votre carnet';
+
+  @override
+  String get media_immichRelink_intro =>
+      'Ces photos sont aussi sur votre serveur Immich. Une photo reliée garde ses espèces, ses personnes et sa légende, et est désormais lue depuis Immich.';
+
+  @override
+  String get media_immichRelink_certain => 'Même nom et même heure';
+
+  @override
+  String get media_immichRelink_check => 'À vérifier';
+
+  @override
+  String media_immichRelink_otherTime(String time) {
+    return 'Dans Immich : $time';
+  }
+
+  @override
+  String get media_immichRelink_timeOnly => 'Le nom ou la taille diffère';
+
+  @override
+  String get media_immichRelink_several => 'Plusieurs correspondances';
+
+  @override
+  String media_immichRelink_apply(int count) {
+    return 'Relier $count';
+  }
+
+  @override
+  String media_immichRelink_done(int count) {
+    return 'Reliées à Immich : $count';
+  }
+
+  @override
   String get settings_immich_albums_title => 'Albums à parcourir';
 
   @override

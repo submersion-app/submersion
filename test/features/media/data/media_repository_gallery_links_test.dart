@@ -166,4 +166,27 @@ void main() {
     expect(links.map((m) => m.platformAssetId), ['iphone-1']);
     expect(links.single.siteId, 's1');
   });
+
+  test('lists the rows a connector holds, but no other row without a gallery '
+      'asset (issue #6293)', () async {
+    await insertDive('d1');
+    MediaItem row(MediaSourceType source) => MediaItem(
+      id: '',
+      mediaType: MediaType.photo,
+      sourceType: source,
+      originalFilename: 'IMG_1.HEIC',
+      diveId: 'd1',
+      takenAt: DateTime.utc(2026, 7, 18, 10, 0, 5),
+      createdAt: DateTime.utc(2026, 7, 18),
+      updatedAt: DateTime.utc(2026, 7, 18),
+    );
+    await repo.createMedia(row(MediaSourceType.localFile));
+    final held = await repo.createMedia(row(MediaSourceType.serviceConnector));
+
+    final link = (await repo.getGalleryLinksForDive('d1')).single;
+
+    expect(link.id, held.id);
+    expect(link.sourceType, MediaSourceType.serviceConnector);
+    expect(link.platformAssetId, isNull);
+  });
 }

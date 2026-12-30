@@ -17,8 +17,10 @@ import 'package:submersion/features/media/data/services/immich_scan_service.dart
 import 'package:submersion/features/media/data/services/media_import_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/domain/services/capture_match.dart';
 import 'package:submersion/features/media/presentation/editing/record_media_sitting.dart';
 import 'package:submersion/features/media/presentation/helpers/immich_scan_helper.dart';
+import 'package:submersion/features/media/presentation/pages/immich_relink_page.dart';
 import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
@@ -38,6 +40,9 @@ class _FakeScanService extends ImmichScanService {
   final prepared = <({String account, String dives})>[];
   final albumsAsked = <List<String>>[];
   final partnersAsked = <bool>[];
+  final heldAsked = <List<String>>[];
+  final unlinkedAsked = <Set<String>>[];
+  List<ConnectorRelink> relinks = const [];
   Object? throwOnScan;
 
   /// A failure for one account's scans only.
@@ -64,7 +69,8 @@ class _FakeScanService extends ImmichScanService {
     return ConnectorScanSummary()
       ..attached = 3
       ..suggested = 1
-      ..skippedExisting = 2;
+      ..skippedExisting = 2
+      ..relinks = relinks;
   }
 
   // One dive's prepare goes through this too.
@@ -74,7 +80,11 @@ class _FakeScanService extends ImmichScanService {
     required List<Dive> dives,
     List<String> albumIds = const [],
     bool includePartners = true,
+    Iterable<MediaItem> held = const [],
+    Set<String> unlinked = const {},
   }) async {
+    heldAsked.add([for (final item in held) item.id]);
+    unlinkedAsked.add(unlinked);
     partnersAsked.add(includePartners);
     prepared.add((
       account: account.id,
@@ -248,6 +258,39 @@ void main() {
       expect(find.text('Scanning Immich...'), findsNothing);
     });
 
+    testWidgets('opens the review of photos already on their dives, under '
+        'the summary (issue #6293)', (tester) async {
+      final service = await pump(tester);
+      service.relinks = [
+        ConnectorRelink(
+          item: _found('m1', ''),
+          asset: ConnectorAsset(
+            id: 'a1',
+            fileName: 'IMG_1.JPG',
+            isVideo: false,
+            takenAt: DateTime.utc(2026, 7, 1, 10, 30),
+          ),
+          diveId: 'd1',
+          match: CaptureMatch.same,
+          several: false,
+        ),
+      ];
+
+      await tester.tap(find.text('scan'));
+      await tester.pumpAndSettle();
+
+      final page = tester.widget<ImmichRelinkPage>(
+        find.byType(ImmichRelinkPage),
+      );
+      expect(page.account.id, 'acc-1');
+      expect(page.relinks, service.relinks);
+      expect(find.text('Relink 1'), findsOneWidget);
+      expect(
+        find.text('3 linked, 1 suggested, 2 already linked'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('with no dives it asked the server nothing, so a kept '
         'failure stands', (tester) async {
       await pump(tester, scanned: const []);
@@ -370,6 +413,34 @@ void main() {
         'im1',
       ]);
       expect(find.byType(SnackBar), findsNothing);
+    });
+
+    // Issue #6293: neither is on the dive in the database yet, or still.
+    testWidgets('tells the scan what the edit adds and takes off', (
+      tester,
+    ) async {
+      final session = openSitting();
+      final service = await pump(
+        tester,
+        sitting: session,
+        accounts: [_account('acc-1')],
+        signedIn: {'acc-1'},
+      );
+      service.found = {
+        'acc-1': [(item: _found('m1', 'im1'), enrichment: null)],
+      };
+      await tester.tap(find.text('scan'));
+      await tester.pumpAndSettle();
+      unlinkMediaInSitting(session, {'old'});
+
+      await tester.tap(find.text('scan'));
+      await tester.pumpAndSettle();
+
+      expect(service.heldAsked, [
+        <String>[],
+        [sittingMedia(session).added.single.preview.id],
+      ]);
+      expect(service.unlinkedAsked.last, {'old'});
     });
 
     testWidgets('an asset two accounts see is held once', (tester) async {

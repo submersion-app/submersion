@@ -3,6 +3,7 @@ import 'package:submersion/features/media/data/services/asset_resolution_service
 import 'package:submersion/features/media/data/services/linked_gallery_assets.dart';
 import 'package:submersion/features/media/data/services/photo_picker_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 
 /// A gallery asset as this device's photo library reports it: LOCAL capture
 /// time, this device's own local identifier.
@@ -276,6 +277,71 @@ void main() {
 
       // Nothing was learned about m1, so its same-second frame stays offered.
       expect(_ids(result), ['mac-1']);
+    });
+  });
+
+  // Issue #6293, the other way round: a photo moved to a photo server names
+  // no gallery asset, and is often still on the phone.
+  group('a row a connector holds', () {
+    MediaItem onServer({String? name = 'IMG_1.HEIC'}) => MediaItem(
+      id: 'm1',
+      diveId: 'dive-1',
+      sourceType: MediaSourceType.serviceConnector,
+      connectorAccountId: 'immich1',
+      remoteAssetId: 'a1',
+      originalFilename: name,
+      mediaType: MediaType.photo,
+      takenAt: DateTime.utc(2026, 7, 18, 10, 0, 5, 400),
+      createdAt: DateTime.utc(2026, 7, 18),
+      updatedAt: DateTime.utc(2026, 7, 18),
+    );
+
+    AssetInfo named(String id, String? name, {int second = 5}) => AssetInfo(
+      id: id,
+      type: AssetType.image,
+      createDateTime: DateTime(2026, 7, 18, 10, 0, second),
+      width: 4032,
+      height: 3024,
+      filename: name,
+    );
+
+    test('keeps out its photo, by name and capture second', () async {
+      final resolver = _FakeResolver();
+      final result = await LinkedGalleryAssets(resolve: resolver.call)
+          .withoutLinked(
+            candidates: [
+              named('same', 'img_1.heic'),
+              named('other name', 'IMG_2.HEIC'),
+              named('other time', 'IMG_1.HEIC', second: 30),
+            ],
+            linked: [onServer()],
+          );
+
+      expect(_ids(result), ['other name', 'other time']);
+      // It has no place in the library to look for.
+      expect(resolver.calls, isEmpty);
+    });
+
+    test('keeps out nothing when either has no name', () async {
+      const dedupe = LinkedGalleryAssets();
+      expect(
+        _ids(
+          await dedupe.withoutLinked(
+            candidates: [named('a', 'IMG_1.HEIC')],
+            linked: [onServer(name: null)],
+          ),
+        ),
+        ['a'],
+      );
+      expect(
+        _ids(
+          await dedupe.withoutLinked(
+            candidates: [named('a', null)],
+            linked: [onServer()],
+          ),
+        ),
+        ['a'],
+      );
     });
   });
 

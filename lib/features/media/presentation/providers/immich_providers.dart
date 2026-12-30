@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 
@@ -13,6 +15,7 @@ import 'package:submersion/core/services/immich/immich_api_client.dart';
 import 'package:submersion/core/services/immich/immich_models.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
+import 'package:submersion/features/media/data/services/connector_relink_service.dart';
 import 'package:submersion/features/media/data/services/connector_scan_state.dart';
 import 'package:submersion/features/media/data/services/immich_scan_service.dart';
 import 'package:submersion/features/media/data/streaming/video_playback_plan.dart';
@@ -22,7 +25,9 @@ import 'package:submersion/features/media/domain/entities/media_source_type.dart
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media/domain/value_objects/video_version.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
+import 'package:submersion/features/media/presentation/providers/media_repair_providers.dart';
 import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
+import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_enqueue_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
@@ -315,3 +320,32 @@ final immichScanServiceProvider = Provider<ImmichScanService>((ref) {
     enqueueUpload: ref.watch(mediaStoreEnqueueProvider),
   );
 });
+
+/// Relinks photos already on their dives to the assets a scan found for
+/// them (issue #6293).
+final connectorRelinkServiceProvider = Provider<ConnectorRelinkService>(
+  (ref) => ConnectorRelinkService(
+    mediaRepository: ref.watch(mediaRepositoryProvider),
+    enqueueUpload: ref.watch(mediaStoreEnqueueProvider),
+    log: ref.watch(mediaRepairLogRepositoryProvider),
+    assetCache: ref.watch(localAssetCacheRepositoryProvider),
+  ),
+);
+
+/// The server's small thumbnail of an asset no row links yet; null without
+/// the key here, or when the server does not give it.
+final immichThumbnailProvider = FutureProvider.autoDispose
+    .family<Uint8List?, ({String accountId, String assetId})>((ref, key) async {
+      final accounts = await ref.watch(immichAccountsProvider.future);
+      final adapter = ref.watch(immichAccountAdapterProvider);
+      for (final account in accounts) {
+        if (account.id != key.accountId) continue;
+        try {
+          final client = await adapter.clientFor(account);
+          return await client?.thumbnail(key.assetId);
+        } on Exception {
+          return null;
+        }
+      }
+      return null;
+    });

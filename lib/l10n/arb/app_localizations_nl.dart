@@ -76401,6 +76401,40 @@ class AppLocalizationsNl extends AppLocalizations {
   String get media_immich_suggestions_title => 'Voorgesteld uit Immich';
 
   @override
+  String get media_immichRelink_title => 'Al in je logboek';
+
+  @override
+  String get media_immichRelink_intro =>
+      'Deze foto\'s staan ook op je Immich-server. Een opnieuw gekoppelde foto houdt zijn soorten, personen en bijschrift, en wordt voortaan uit Immich gelezen.';
+
+  @override
+  String get media_immichRelink_certain => 'Zelfde naam en tijd';
+
+  @override
+  String get media_immichRelink_check => 'Controleer deze';
+
+  @override
+  String media_immichRelink_otherTime(String time) {
+    return 'In Immich: $time';
+  }
+
+  @override
+  String get media_immichRelink_timeOnly => 'Naam of formaat verschilt';
+
+  @override
+  String get media_immichRelink_several => 'Meer dan één overeenkomst';
+
+  @override
+  String media_immichRelink_apply(int count) {
+    return '$count opnieuw koppelen';
+  }
+
+  @override
+  String media_immichRelink_done(int count) {
+    return 'Opnieuw gekoppeld aan Immich: $count';
+  }
+
+  @override
   String get settings_immich_albums_title => 'Te doorzoeken albums';
 
   @override

@@ -75298,6 +75298,40 @@ class AppLocalizationsHe extends AppLocalizations {
   String get media_immich_suggestions_title => 'מוצעות מ-Immich';
 
   @override
+  String get media_immichRelink_title => 'כבר ביומן שלך';
+
+  @override
+  String get media_immichRelink_intro =>
+      'התמונות האלה נמצאות גם בשרת Immich שלך. תמונה שקושרה מחדש שומרת על המינים, האנשים והכיתוב, ומעכשיו נקראת מ-Immich.';
+
+  @override
+  String get media_immichRelink_certain => 'אותו שם ואותה שעה';
+
+  @override
+  String get media_immichRelink_check => 'כדאי לבדוק';
+
+  @override
+  String media_immichRelink_otherTime(String time) {
+    return 'ב-Immich: $time';
+  }
+
+  @override
+  String get media_immichRelink_timeOnly => 'השם או הגודל שונים';
+
+  @override
+  String get media_immichRelink_several => 'יותר מהתאמה אחת';
+
+  @override
+  String media_immichRelink_apply(int count) {
+    return 'קישור מחדש של $count';
+  }
+
+  @override
+  String media_immichRelink_done(int count) {
+    return 'קושרו מחדש ל-Immich: $count';
+  }
+
+  @override
   String get settings_immich_albums_title => 'אלבומים לסריקה';
 
   @override

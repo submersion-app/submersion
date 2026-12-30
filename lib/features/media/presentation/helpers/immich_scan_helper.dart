@@ -8,6 +8,7 @@ import 'package:submersion/features/media/domain/entities/media_source_type.dart
 import 'package:submersion/features/media/presentation/editing/record_media_sitting.dart';
 import 'package:submersion/features/media/presentation/helpers/media_hold.dart';
 import 'package:submersion/features/media/presentation/helpers/offer_site_review_after_import.dart';
+import 'package:submersion/features/media/presentation/pages/immich_relink_page.dart';
 import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media/presentation/providers/lightroom_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
@@ -61,6 +62,23 @@ Future<void> runImmichScan(
       container.invalidate(pendingSuggestionsForDiveProvider(dive.id));
       container.invalidate(mediaForDiveProvider(dive.id));
     }
+    // Photos on their dives already, from the gallery or a file: for the
+    // diver to relink (issue #6293). Left alone if the page has closed; the
+    // next scan finds them again.
+    if (summary.relinks.isNotEmpty && context.mounted) {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ImmichRelinkPage(
+            account: account,
+            relinks: summary.relinks,
+            dives: dives,
+          ),
+        ),
+      );
+      for (final diveId in {for (final r in summary.relinks) r.diveId}) {
+        container.invalidate(mediaForDiveProvider(diveId));
+      }
+    }
     if (context.mounted) {
       await offerSiteReviewAfterImport(context, ref, dives.map((d) => d.id));
     }
@@ -110,8 +128,9 @@ Future<void> runImmichScanForDivesInSitting<T>(
   );
   // An asset two accounts see (a partner's, a shared album's) is one photo:
   // held once, under the account that found it first, or the sitting's.
+  final inSitting = sittingMedia(session);
   final assetIds = <String>{
-    for (final held in sittingMedia(session).added)
+    for (final held in inSitting.added)
       if (held.preview.sourceType == MediaSourceType.serviceConnector)
         ?held.preview.remoteAssetId,
   };
@@ -126,6 +145,8 @@ Future<void> runImmichScanForDivesInSitting<T>(
         dives: dives,
         albumIds: await state.albumIds(),
         includePartners: await state.includePartners(),
+        held: [for (final add in inSitting.added) add.preview],
+        unlinked: inSitting.unlinked,
       )) {
         final assetId = row.item.remoteAssetId;
         if (assetId == null || assetIds.add(assetId)) rows.add(row);

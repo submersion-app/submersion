@@ -1,0 +1,162 @@
+import 'package:drift/drift.dart';
+
+import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/services/sync/sync_event_bus.dart';
+import 'package:submersion/core/services/sync/sync_fact_groups.dart';
+import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
+import 'package:submersion/features/media/data/repositories/media_owner_link_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_row_mapper.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart'
+    as domain;
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
+
+/// The sources a photo can be moved to a connector from (issue #6293): what
+/// the diver attached themselves. A photo of a subscribed album belongs to
+/// that album, and its next poll would add it again.
+const Set<MediaSourceType> kRelinkableSources = {
+  MediaSourceType.platformGallery,
+  MediaSourceType.localFile,
+  MediaSourceType.mediaStore,
+};
+
+/// One row to move onto a connector's asset. [item] is the row as it was
+/// when the diver was asked.
+typedef ConnectorLinkWrite = ({
+  domain.MediaItem item,
+  String accountId,
+  String remoteAssetId,
+});
+
+/// The media a connector's scan finds already attached, and their move onto
+/// the connector (issue #6293). Apart from `media_repository.dart`, which is
+/// past the file size limit.
+class ConnectorLinkRepository {
+  AppDatabase get _db => DatabaseService.instance.database;
+  final _sync = SyncRepository();
+
+  /// The photos and videos on each of [diveIds], by dive: those with a
+  /// relinkable source, and those a connector holds. One on several of the
+  /// dives is listed under each. A signature and a gear check-in photo are
+  /// no pictures of a dive.
+  Future<Map<String, List<domain.MediaItem>>> attachedByDive(
+    Set<String> diveIds,
+  ) async {
+    final byId = <String, domain.MediaItem>{};
+    for (final chunk in seriesIdChunks(diveIds.toList())) {
+      final rows =
+          await (_db.select(_db.media)..where(
+                (m) =>
+                    MediaOwnerLinkRepository.ownedByAny(
+                      _db,
+                      MediaOwnerKind.dive,
+                      chunk,
+                    ) &
+                    m.fileType.isIn(const ['photo', 'video']) &
+                    m.observationId.isNull() &
+                    m.sourceType.isIn([
+                      for (final source in kRelinkableSources) source.name,
+                      MediaSourceType.serviceConnector.name,
+                    ]),
+              ))
+              .get();
+      for (final row in rows) {
+        byId[row.id] = mediaItemFromRow(row, null);
+      }
+    }
+    final byDive = <String, List<domain.MediaItem>>{};
+    for (final item in await withOwners(_db, byId.values.toList())) {
+      for (final diveId in item.owners.idsOf(MediaOwnerKind.dive)) {
+        if (diveIds.contains(diveId)) (byDive[diveId] ??= []).add(item);
+      }
+    }
+    return byDive;
+  }
+
+  /// Moves each row of [writes] onto its connector asset, all or none.
+  /// Only where the row's bytes come from changes, so its species, people,
+  /// caption, tags and place on the profile stay with it.
+  ///
+  /// A row that no longer points where it did when the diver was asked
+  /// (relinked meanwhile, or gone) is left alone, and so is one whose asset
+  /// another row links by now. Returns the ids of the rows moved.
+  ///
+  /// The iCloud id stays: only a gallery row is resolved by it, and it lets
+  /// an import of the same photo find this row. The upload stamps stay too
+  /// where the thumbnail is up, as the copy still serves devices without the
+  /// connector. Without a thumbnail the row counts as not backed up, and
+  /// that upload gives it a new content hash, so stamps for the old one go.
+  Future<Set<String>> relink(List<ConnectorLinkWrite> writes) async {
+    if (writes.isEmpty) return const {};
+    final now = DateTime.now().millisecondsSinceEpoch;
+    // As when a connector row is created: this device uploads its copy.
+    final origin = await _sync.getDeviceId();
+    final moved = await _db.transaction(() async {
+      final moved = <String>{};
+      for (final write in writes) {
+        if (await _isLinked(write.accountId, write.remoteAssetId)) continue;
+        final item = write.item;
+        final uploadsAgain = item.remoteThumbUploadedAt == null;
+        final written =
+            await (_db.update(_db.media)..where(
+                  (m) =>
+                      m.id.equals(item.id) &
+                      m.sourceType.equals(item.sourceType.name) &
+                      m.platformAssetId.equalsNullable(item.platformAssetId) &
+                      m.localPath.equalsNullable(item.localPath),
+                ))
+                .write(
+                  MediaCompanion(
+                    sourceType: Value(MediaSourceType.serviceConnector.name),
+                    connectorAccountId: Value(write.accountId),
+                    remoteAssetId: Value(write.remoteAssetId),
+                    platformAssetId: const Value(null),
+                    localPath: const Value(null),
+                    bookmarkRef: const Value(null),
+                    filePath: const Value(''),
+                    originDeviceId: Value(origin),
+                    isOrphaned: const Value(false),
+                    lastVerifiedAt: Value(now),
+                    remoteUploadedAt: uploadsAgain
+                        ? const Value(null)
+                        : const Value.absent(),
+                    remoteCompressedUploadedAt: uploadsAgain
+                        ? const Value(null)
+                        : const Value.absent(),
+                    updatedAt: Value(now),
+                  ),
+                );
+        if (written == 0) continue;
+        await _sync.markRecordPending(
+          entityType: 'media',
+          recordId: item.id,
+          localUpdatedAt: now,
+          alsoStamp: [
+            SyncFactGroups.mediaVerification,
+            if (uploadsAgain) SyncFactGroups.mediaUpload,
+          ],
+        );
+        moved.add(item.id);
+      }
+      return moved;
+    });
+    if (moved.isNotEmpty) SyncEventBus.notifyLocalChange();
+    return moved;
+  }
+
+  Future<bool> _isLinked(String accountId, String remoteAssetId) async {
+    final m = _db.media;
+    final row =
+        await (_db.selectOnly(m)
+              ..addColumns([m.id])
+              ..where(
+                m.connectorAccountId.equals(accountId) &
+                    m.remoteAssetId.equals(remoteAssetId),
+              )
+              ..limit(1))
+            .getSingleOrNull();
+    return row != null;
+  }
+}
