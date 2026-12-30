@@ -16298,6 +16298,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pdf_signerBuddy => '潜伴';
 
   @override
+  String get pdf_signerDiver => '潜水员';
+
+  @override
   String get pdf_signerInstructor => '教练';
 
   @override
@@ -33592,6 +33595,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get signatures_action_saveSignature => '保存签名';
 
   @override
+  String get signatures_action_sign => '签名';
+
+  @override
   String signatures_buddyCard_notSignedSemantics(Object name) {
     return '$name 的签名，未签署';
   }
@@ -33640,10 +33646,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get signatures_buddySignature => '潜伴签名';
 
   @override
+  String get signatures_diverSignature => '潜水员签名';
+
+  @override
   String get signatures_instructorSignature => '教练签名';
 
   @override
   String get signatures_noSignatureImage => '无签名图片';
+
+  @override
+  String get signatures_selfCard_you => '你';
 
   @override
   String get signatures_notSigned => '未签名';
@@ -33658,7 +33670,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String signatures_signedCountSemantics(Object signed, Object total) {
-    return '$signed/$total 位潜伴已签名';
+    return '$signed/$total 人已签名';
   }
 
   @override

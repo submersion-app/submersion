@@ -57,6 +57,16 @@ void main() {
       expect(find.text('Buddy Signature'), findsNothing);
     });
 
+    testWidgets('titles the diver\'s own signature as theirs', (tester) async {
+      await pump(
+        tester,
+        SignatureFullViewDialog(signature: signatureOfType(SignatureType.self)),
+      );
+
+      expect(find.text('Diver Signature'), findsOneWidget);
+      expect(find.text('Instructor Signature'), findsNothing);
+    });
+
     testWidgets('treats a legacy untyped signature as an instructor one', (
       tester,
     ) async {

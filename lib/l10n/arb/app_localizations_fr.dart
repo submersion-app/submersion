@@ -17170,6 +17170,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pdf_signerBuddy => 'Binôme';
 
   @override
+  String get pdf_signerDiver => 'Plongeur';
+
+  @override
   String get pdf_signerInstructor => 'Moniteur';
 
   @override
@@ -35810,6 +35813,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get signatures_action_saveSignature => 'Enregistrer la signature';
 
   @override
+  String get signatures_action_sign => 'Signer';
+
+  @override
   String signatures_buddyCard_notSignedSemantics(Object name) {
     return 'Signature de $name, non signée';
   }
@@ -35864,10 +35870,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get signatures_buddySignature => 'Signature du binôme';
 
   @override
+  String get signatures_diverSignature => 'Signature du plongeur';
+
+  @override
   String get signatures_instructorSignature => 'Signature de l\'instructeur';
 
   @override
   String get signatures_noSignatureImage => 'Aucune image de signature';
+
+  @override
+  String get signatures_selfCard_you => 'Toi';
 
   @override
   String get signatures_notSigned => 'Non signé';
@@ -35882,7 +35894,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String signatures_signedCountSemantics(Object signed, Object total) {
-    return '$signed sur $total binômes ont signé';
+    return '$signed sur $total ont signé';
   }
 
   @override

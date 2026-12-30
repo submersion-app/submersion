@@ -16509,6 +16509,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pdf_signerBuddy => 'バディ';
 
   @override
+  String get pdf_signerDiver => 'ダイバー';
+
+  @override
   String get pdf_signerInstructor => 'インストラクター';
 
   @override
@@ -34119,6 +34122,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get signatures_action_saveSignature => '署名を保存';
 
   @override
+  String get signatures_action_sign => '署名する';
+
+  @override
   String signatures_buddyCard_notSignedSemantics(Object name) {
     return '$nameの署名、未署名';
   }
@@ -34167,10 +34173,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get signatures_buddySignature => 'バディの署名';
 
   @override
+  String get signatures_diverSignature => 'ダイバーの署名';
+
+  @override
   String get signatures_instructorSignature => 'インストラクターの署名';
 
   @override
   String get signatures_noSignatureImage => '署名画像がありません';
+
+  @override
+  String get signatures_selfCard_you => '自分';
 
   @override
   String get signatures_notSigned => '未署名';
@@ -34185,7 +34197,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String signatures_signedCountSemantics(Object signed, Object total) {
-    return '$total人中$signed人のバディが署名済み';
+    return '$total人中$signed人が署名済み';
   }
 
   @override

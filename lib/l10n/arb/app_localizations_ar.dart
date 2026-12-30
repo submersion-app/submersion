@@ -17426,6 +17426,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pdf_signerBuddy => 'زميل الغوص';
 
   @override
+  String get pdf_signerDiver => 'الغواص';
+
+  @override
   String get pdf_signerInstructor => 'المدرب';
 
   @override
@@ -36117,6 +36120,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signatures_action_saveSignature => 'حفظ التوقيع';
 
   @override
+  String get signatures_action_sign => 'توقيع';
+
+  @override
   String signatures_buddyCard_notSignedSemantics(Object name) {
     return 'توقيع $name، غير موقع';
   }
@@ -36166,10 +36172,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signatures_buddySignature => 'توقيع زميل الغوص';
 
   @override
+  String get signatures_diverSignature => 'توقيع الغواص';
+
+  @override
   String get signatures_instructorSignature => 'توقيع المدرب';
 
   @override
   String get signatures_noSignatureImage => 'لا توجد صورة توقيع';
+
+  @override
+  String get signatures_selfCard_you => 'أنت';
 
   @override
   String get signatures_notSigned => 'غير موقّع';
@@ -36184,7 +36196,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String signatures_signedCountSemantics(Object signed, Object total) {
-    return '$signed من $total رفاق وقعوا';
+    return 'وقّع $signed من $total';
   }
 
   @override
