@@ -1,3 +1,4 @@
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/universal_import/data/services/divemate_values.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_cylinder_systems.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_note_lines.dart';
@@ -126,7 +127,10 @@ abstract final class DivingLogDiveFields {
             : 'buhlmann';
         dive['gradientFactorLow'] = low;
         dive['gradientFactorHigh'] = high;
-      } else if (!DivingLogNoteLines.isPlainGasName(gas)) {
+      } else if (!DivingLogNoteLines.isPlainGasName(
+        gas,
+        mixRecorded: _mixRecorded(dive),
+      )) {
         notes.add('${DivingLogNoteLines.gasPrefix}$gas');
       }
     }
@@ -139,5 +143,15 @@ abstract final class DivingLogDiveFields {
         notes.join('\n'),
       ].join('\n\n');
     }
+  }
+
+  /// Whether a cylinder of [dive] has a mix other than air.
+  static bool _mixRecorded(Map<String, dynamic> dive) {
+    final tanks = dive['tanks'];
+    return tanks is List &&
+        tanks.any((tank) {
+          final mix = tank is Map ? tank['gasMix'] : null;
+          return mix is GasMix && (mix.o2 != 21 || mix.he > 0);
+        });
   }
 }

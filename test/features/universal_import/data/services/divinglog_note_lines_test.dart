@@ -1,0 +1,152 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/universal_import/data/services/divinglog_note_lines.dart';
+
+/// Issue #6332: which generated note lines say nothing, and that nothing
+/// else ever leaves the notes.
+void main() {
+  String clean(
+    String notes, {
+    bool suitLinked = false,
+    bool mixRecorded = true,
+  }) => DivingLogNoteLines.clean(
+    notes,
+    suitLinked: suitLinked,
+    mixRecorded: mixRecorded,
+  );
+  bool plain(String gas, {bool mixRecorded = true}) =>
+      DivingLogNoteLines.isPlainGasName(gas, mixRecorded: mixRecorded);
+
+  const altitude = 'Altitude / surface pressure: 0m ... 850m';
+  const gas = 'Gas / computer settings: Air';
+  const suit = 'Suit: 5 mm';
+
+  group('isPlainGasName', () {
+    for (final name in ['Air', 'nitrox', ' Luft ', 'EANx', 'Trimix']) {
+      test('"$name" is one', () {
+        expect(plain(name), isTrue);
+      });
+    }
+    for (final name in ['Nitrox 32', 'EAN32', 'Tx 18/45', 'GF 30/70', '']) {
+      test('"$name" is not', () {
+        expect(plain(name), isFalse);
+      });
+    }
+
+    test('a gas other than air only counts when a cylinder has its mix', () {
+      expect(plain('Nitrox', mixRecorded: false), isFalse);
+      expect(plain('Trimix', mixRecorded: false), isFalse);
+      expect(plain('Luft', mixRecorded: false), isTrue);
+    });
+  });
+
+  group('isLowestAltitudeRange', () {
+    for (final range in ['0m ... 850m', '0 - 300 m', '0ft ... 2700ft']) {
+      test('"$range" is it', () {
+        expect(DivingLogNoteLines.isLowestAltitudeRange(range), isTrue);
+      });
+    }
+    for (final range in [
+      '850m ... 1700m',
+      '0m',
+      '10m ... 850m',
+      '1700 m',
+      '0 - 3000 m',
+      '0 - 0 m',
+    ]) {
+      test('"$range" is not', () {
+        expect(DivingLogNoteLines.isLowestAltitudeRange(range), isFalse);
+      });
+    }
+  });
+
+  group('clean', () {
+    test('leaves the diver\'s comment alone and drops the block after it', () {
+      expect(clean('Great reef.\n\n$altitude\n$gas'), 'Great reef.');
+    });
+
+    test('keeps the other generated lines of the block', () {
+      expect(
+        clean('Great reef.\n\nCurrent: odd\n$altitude\n$gas\nSystem: X'),
+        'Great reef.\n\nCurrent: odd\nSystem: X',
+      );
+    });
+
+    test('notes of needless lines only end up empty', () {
+      expect(clean('$altitude\n$gas'), '');
+      expect(clean('$suit\n\n$altitude\n$gas', suitLinked: true), '');
+    });
+
+    test('text after the block keeps its paragraph', () {
+      expect(clean('Before\n\n$gas\n\nAfter'), 'Before\n\nAfter');
+      expect(clean('$gas\n\nAfter'), 'After');
+    });
+
+    test('keeps a higher range and a gas name with a mix', () {
+      const notes =
+          'Altitude / surface pressure: 850m ... 1700m\n'
+          'Gas / computer settings: Nitrox 32';
+      expect(clean(notes), notes);
+    });
+
+    test('keeps the suit line when no suit is linked', () {
+      expect(clean('Fine.\n\n$suit'), 'Fine.\n\n$suit');
+      expect(clean('Fine.\n\n$suit', suitLinked: true), 'Fine.');
+    });
+
+    test('keeps a suit line written inside the diver\'s own text', () {
+      const notes = 'Suit: too warm\nCamera: fine';
+      expect(clean(notes, suitLinked: true), notes);
+    });
+
+    test('never takes a second suit paragraph, also when run again', () {
+      final once = clean(
+        'Suit: new one!\n\nNice.\n\n$suit\n\n$gas',
+        suitLinked: true,
+      );
+      expect(once, 'Suit: new one!\n\nNice.');
+      expect(clean(once, suitLinked: true), once);
+      // Which of the two the import wrote cannot be told.
+      const both = 'Suit: too warm\n\n$suit';
+      expect(clean(both, suitLinked: true), both);
+    });
+
+    test('keeps a suit paragraph with the diver\'s text after it', () {
+      const notes = '$suit\n\nAdded later.';
+      expect(clean(notes, suitLinked: true), notes);
+    });
+
+    test('of two suit paragraphs only the last can be the import\'s', () {
+      expect(
+        clean('Suit: new one!\n\nNice.\n\n$suit', suitLinked: true),
+        'Suit: new one!\n\nNice.',
+      );
+    });
+
+    test('keeps text that only mentions the wording', () {
+      const notes =
+          'My Gas / computer settings: Air\n'
+          'Gas / computer settings: Air, then oxygen\n'
+          'gas / computer settings: Air';
+      expect(clean(notes), notes);
+    });
+
+    test('reads Windows line ends', () {
+      expect(
+        clean('Great reef.\r\n\r\n$altitude\r\n$gas').trimRight(),
+        'Great reef.',
+      );
+    });
+
+    test('returns notes without such lines unchanged, blank lines and '
+        'all', () {
+      const notes = '\n\nOne\n\n\n\nTwo  \n';
+      expect(clean(notes, suitLinked: true), notes);
+    });
+
+    test('running it twice changes nothing more', () {
+      final once = clean('A\n\n$suit\n\n$altitude\n$gas', suitLinked: true);
+      expect(once, 'A');
+      expect(clean(once, suitLinked: true), once);
+    });
+  });
+}

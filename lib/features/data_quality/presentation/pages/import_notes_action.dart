@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:submersion/core/providers/ref_invalidate_on_change.dart';
 import 'package:submersion/core/text/join_sentences.dart';
 import 'package:submersion/features/change_log/data/services/change_log_operation_undo.dart';
 import 'package:submersion/features/data_quality/data/services/divinglog_note_cleanup_service.dart';
@@ -21,8 +22,10 @@ const Key cleanImportNotesKey = Key('quality-clean-import-notes');
 /// separated ids, or null for the whole log.
 final needlessImportNotesProvider = FutureProvider.autoDispose
     .family<List<String>, String?>((ref, filter) async {
+      final service = DivingLogNoteCleanupService();
+      ref.invalidateSelfWhen(service.watchChanges());
       final diverId = await ref.watch(validatedCurrentDiverIdProvider.future);
-      return DivingLogNoteCleanupService().affectedDives(
+      return service.affectedDives(
         diverId: diverId,
         scopeDiveIds: filter == null || filter.isEmpty
             ? null

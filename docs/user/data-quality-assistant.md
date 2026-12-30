@@ -176,6 +176,23 @@ the file source has no profile, cylinder, pressure series, event or gas switch
 of its own. A serial number only the file source knows moves to the downloaded
 source. A dialog states the count first, and one **Undo** puts everything back.
 
+### Cleaning up Diving Log notes
+
+Earlier versions wrote a line into a dive's notes for every Diving Log value
+without a field of its own, even where it said nothing: a plain gas name
+(`Gas / computer settings: Air`), the lowest altitude range
+(`Altitude / surface pressure: 0m ... 850m`), or a `Suit:` line on a dive that
+already lists the wetsuit or drysuit as gear. (`Nitrox` or another gas counts
+as needless only when a cylinder of the dive has its mix.) New imports leave these out. For
+dives already in your log, open the page's menu (three dots) and choose
+**Clean up Diving Log notes**. The entry shows the number of dives and appears
+only when there are any.
+
+Only whole lines in exactly that form are removed, and only on dives imported
+from Diving Log. Everything else in the notes stays, including higher altitude
+ranges and gas names with a mix, such as `Nitrox 32`. **Undo**, or reverting
+the entry in the [change log](change-log.md), puts the lines back.
+
 ## Choosing Which Checks Run
 
 **Settings > Data > Advanced > Data tools > Data quality** lists all thirteen checks with a

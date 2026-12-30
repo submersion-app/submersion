@@ -8,11 +8,10 @@ abstract final class DivingLogNoteLines {
   static const altitudePrefix = 'Altitude / surface pressure: ';
   static const gasPrefix = 'Gas / computer settings: ';
 
-  /// Gas names with no mix, lowercase, in the languages Dive Log ships in
-  /// (English, Czech, Danish, Dutch, French, German, Italian, Japanese,
-  /// Spanish, Swedish). A name with a mix, such as "Nitrox 32", is not here:
-  /// a cylinder without a recorded mix would lose it.
-  static const _plainGasNames = {
+  /// Names of air, lowercase, in the languages Dive Log ships in (English,
+  /// Czech, Danish, Dutch, French, German, Italian, Japanese, Spanish,
+  /// Swedish).
+  static const _airNames = {
     'air',
     'luft',
     'pressluft',
@@ -23,6 +22,11 @@ abstract final class DivingLogNoteLines {
     'perslucht',
     'vzduch',
     '空気',
+  };
+
+  /// Names of the other gases, without a mix. A name with one, such as
+  /// "Nitrox 32", is not here: it says more than the kind of gas.
+  static const _mixedGasNames = {
     'nitrox',
     'ean',
     'eanx',
@@ -34,40 +38,56 @@ abstract final class DivingLogNoteLines {
   };
 
   /// A height range from zero up, such as "0m ... 850m".
-  static final _lowestAltitudeRange = RegExp(
-    r'^0\s*(?:m|ft)?\s*(?:\.{2,3}|…|-|–)\s*[1-9]\d*(?:[.,]\d+)?\s*(?:m|ft)?$',
+  static final _rangeFromZero = RegExp(
+    r'^0\s*(?:m|ft)?\s*(?:\.{2,3}|…|-|–)\s*(\d+)(?:[.,]\d+)?\s*(m|ft)?$',
     caseSensitive: false,
   );
 
-  /// Whether [gas] is only a gas name, which the cylinder's mix covers.
-  static bool isPlainGasName(String gas) =>
-      _plainGasNames.contains(gas.trim().toLowerCase());
+  /// The other lines the import writes, all in one block after the suit.
+  static final _generatedLine = RegExp(
+    r'^(?:(?:Water type|Entry type|Rating|System|Cylinder \d+ system)'
+    r'(?: \(Dive Log\))?|Current|Visibility|Surface interval|'
+    r'Altitude / surface pressure|Gas / computer settings): ',
+  );
+
+  /// Whether [gas] is only a gas name that the dive's cylinders cover. Any
+  /// gas but air needs [mixRecorded], a cylinder with a mix other than air:
+  /// a file with no oxygen value gives an air cylinder, and the name is then
+  /// all that says otherwise.
+  static bool isPlainGasName(String gas, {required bool mixRecorded}) {
+    final name = gas.trim().toLowerCase();
+    return _airNames.contains(name) ||
+        (mixRecorded && _mixedGasNames.contains(name));
+  }
 
   /// Whether [altitude] is the lowest altitude range, the one every dive
-  /// near sea level gets.
-  static bool isLowestAltitudeRange(String altitude) =>
-      _lowestAltitudeRange.hasMatch(altitude.trim());
+  /// near sea level gets. It ends at or below 1000 m (3300 ft): a wider one
+  /// from zero may hide a dive at altitude.
+  static bool isLowestAltitudeRange(String altitude) {
+    final match = _rangeFromZero.firstMatch(altitude.trim());
+    final top = int.tryParse(match?[1] ?? '');
+    if (match == null || top == null || top == 0) return false;
+    return top <= (match[2]?.toLowerCase() == 'ft' ? 3300 : 1000);
+  }
 
   /// [notes] without the generated lines that say nothing; the very same
   /// text when there are none. [suitLinked] is whether a wetsuit or drysuit
-  /// is on the dive, which is what makes its suit line redundant.
+  /// is on the dive, which is what makes its suit line redundant, and
+  /// [mixRecorded] is as for [isPlainGasName].
   ///
   /// Only whole lines in the generated format go, each with the blank line
-  /// that set it apart. The import writes the suit as a paragraph of its
-  /// own after the diver's comment, so a suit line inside other text is the
-  /// diver's and stays, and of several only the last can be the import's.
-  static String clean(String notes, {required bool suitLinked}) {
+  /// that set it apart, and the suit line only where the import writes it.
+  static String clean(
+    String notes, {
+    required bool suitLinked,
+    required bool mixRecorded,
+  }) {
     final lines = notes.split('\n');
-    bool blankAt(int i) =>
-        i < 0 || i >= lines.length || lines[i].trim().isEmpty;
-    final suitLine = suitLinked
-        ? lines.lastIndexWhere((l) => _value(l, suitPrefix) != null)
-        : -1;
+    bool blankAt(int i) => i >= lines.length || lines[i].trim().isEmpty;
+    final suitLine = suitLinked ? _generatedSuitLine(lines) : null;
     final needless = {
       for (var i = 0; i < lines.length; i++)
-        if (_isNeedless(lines[i]) ||
-            (i == suitLine && blankAt(i - 1) && blankAt(i + 1)))
-          i,
+        if (i == suitLine || _isNeedless(lines[i], mixRecorded: mixRecorded)) i,
     };
     if (needless.isEmpty) return notes;
 
@@ -93,8 +113,36 @@ abstract final class DivingLogNoteLines {
     return kept.join('\n');
   }
 
-  static bool _isNeedless(String line) {
-    if (_value(line, gasPrefix) case final gas?) return isPlainGasName(gas);
+  /// The line of the suit paragraph the import wrote, or null.
+  ///
+  /// The import puts it after the diver's comment, with only the block of
+  /// other generated lines after it, so a suit line anywhere else is the
+  /// diver's. So may be one of two suit paragraphs in a row: both stay, or a
+  /// second clean-up would take the diver's.
+  static int? _generatedSuitLine(List<String> lines) {
+    final paragraphs = <List<int>>[];
+    for (var i = 0; i < lines.length; i++) {
+      if (lines[i].trim().isEmpty) continue;
+      if (i == 0 || lines[i - 1].trim().isEmpty) paragraphs.add([]);
+      paragraphs.last.add(i);
+    }
+    bool isSuit(List<int> paragraph) =>
+        paragraph.length == 1 &&
+        _value(lines[paragraph.single], suitPrefix) != null;
+    if (paragraphs.isNotEmpty &&
+        paragraphs.last.every((i) => _generatedLine.hasMatch(lines[i]))) {
+      paragraphs.removeLast();
+    }
+    if (paragraphs.isEmpty || !isSuit(paragraphs.last)) return null;
+    final suit = paragraphs.removeLast();
+    if (paragraphs.isNotEmpty && isSuit(paragraphs.last)) return null;
+    return suit.single;
+  }
+
+  static bool _isNeedless(String line, {required bool mixRecorded}) {
+    if (_value(line, gasPrefix) case final gas?) {
+      return isPlainGasName(gas, mixRecorded: mixRecorded);
+    }
     if (_value(line, altitudePrefix) case final altitude?) {
       return isLowestAltitudeRange(altitude);
     }

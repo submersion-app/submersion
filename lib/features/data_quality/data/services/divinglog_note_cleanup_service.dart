@@ -58,6 +58,20 @@ class DivingLogNoteCleanupService {
     ];
   }
 
+  /// Ticks when a table [affectedDives] reads changes, such as by an edit, a
+  /// sync or a revert.
+  Stream<void> watchChanges() => _db
+      .tableUpdates(
+        TableUpdateQuery.onAllTables([
+          _db.dives,
+          _db.diveDataSources,
+          _db.diveEquipment,
+          _db.equipment,
+          _db.diveTanks,
+        ]),
+      )
+      .map((_) {});
+
   /// Cleans the notes of [diveIds] under one change log operation, so one
   /// revert puts every line back.
   Future<DivingLogNoteCleanupResult> clean(
@@ -119,7 +133,9 @@ class DivingLogNoteCleanupService {
           'SELECT d.id AS id, d.notes AS notes, '
           'EXISTS (SELECT 1 FROM dive_equipment de '
           'JOIN equipment e ON e.id = de.equipment_id '
-          'WHERE de.dive_id = d.id AND e.type IN (?, ?)) AS suit_linked '
+          'WHERE de.dive_id = d.id AND e.type IN (?, ?)) AS suit_linked, '
+          'EXISTS (SELECT 1 FROM dive_tanks t WHERE t.dive_id = d.id '
+          'AND (t.o2_percent <> 21 OR t.he_percent > 0)) AS mix_recorded '
           'FROM dives d '
           'WHERE (instr(d.notes, ?) > 0 OR instr(d.notes, ?) > 0 '
           'OR instr(d.notes, ?) > 0) '
@@ -144,6 +160,7 @@ class DivingLogNoteCleanupService {
             _db.diveDataSources,
             _db.diveEquipment,
             _db.equipment,
+            _db.diveTanks,
           },
         )
         .get();
@@ -153,6 +170,7 @@ class DivingLogNoteCleanupService {
       final cleaned = DivingLogNoteLines.clean(
         notes,
         suitLinked: row.read<bool>('suit_linked'),
+        mixRecorded: row.read<bool>('mix_recorded'),
       );
       if (cleaned != notes) out[row.read<String>('id')] = cleaned;
     }
