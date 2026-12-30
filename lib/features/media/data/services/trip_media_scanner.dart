@@ -203,6 +203,17 @@ class TripMediaScanner {
           assetMetadataResolver ??
           (asset) => readGalleryAssetMetadata(asset, photoPickerService),
     );
+    // A connector's row has the camera's time, which only now is known here
+    // (issue #6293). Compared as it was read, not on this device's clock.
+    final onConnector = LinkedGalleryAssets.idsOnConnector(
+      candidates: [
+        for (final MapEntry(key: id, value: file)
+            in fallbackExtractedById.entries)
+          assetById[id]!.copyWith(createDateTime: file.metadata.takenAt),
+      ],
+      linked: linked,
+    );
+    fallbackExtractedById.removeWhere((id, _) => onConnector.contains(id));
     final fallbackSelection = matcher.match(
       files: fallbackExtractedById.values.toList(),
       dives: bounds,
@@ -211,6 +222,7 @@ class TripMediaScanner {
     final selection = _mergeSelections(
       primarySelection: primarySelection,
       fallbackSelection: fallbackSelection,
+      leftOut: onConnector,
     );
     _log.debug(
       'Trip media scan assets=${assets.length} new=${newAssets.length} '
@@ -244,7 +256,7 @@ class TripMediaScanner {
         .toList();
 
     final alreadyLinkedCount =
-        assets.length - newAssets.length; // already filtered before matching
+        assets.length - newAssets.length + onConnector.length;
 
     return ScanResult(
       matchedByDive: matchedByDive,
@@ -639,6 +651,7 @@ class TripMediaScanner {
   static MatchedSelection _mergeSelections({
     required MatchedSelection primarySelection,
     required MatchedSelection fallbackSelection,
+    required Set<String> leftOut,
   }) {
     final fallbackMatchedAssetIds = _matchedAssetIds(fallbackSelection);
     final matched = <String, List<ExtractedFile>>{};
@@ -651,7 +664,8 @@ class TripMediaScanner {
 
     final unmatchedById = <String, ExtractedFile>{};
     for (final file in primarySelection.unmatched) {
-      if (!fallbackMatchedAssetIds.contains(file.sourcePath)) {
+      if (!fallbackMatchedAssetIds.contains(file.sourcePath) &&
+          !leftOut.contains(file.sourcePath)) {
         unmatchedById[file.sourcePath] = file;
       }
     }

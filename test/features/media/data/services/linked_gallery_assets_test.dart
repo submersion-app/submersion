@@ -322,6 +322,17 @@ void main() {
       expect(resolver.calls, isEmpty);
     });
 
+    test('keeps out no file the diver picked in a file dialog', () async {
+      final result = await const LinkedGalleryAssets().withoutLinked(
+        candidates: [
+          named('picked', 'IMG_1.HEIC').copyWith(filePath: '/dives/IMG_1.HEIC'),
+          named('gallery', 'IMG_1.HEIC'),
+        ],
+        linked: [onServer()],
+      );
+      expect(_ids(result), ['picked']);
+    });
+
     test('keeps out nothing when either has no name', () async {
       const dedupe = LinkedGalleryAssets();
       expect(

@@ -69,15 +69,14 @@ class ConnectorRelinkFinder {
             in attached[diveId] ?? const <(MediaItem, Capture)>[]) {
           final likeness = matchCaptures(capture, itemCapture);
           if (likeness == CaptureMatch.none) continue;
-          if (item.sourceType == MediaSourceType.serviceConnector) {
-            // The same photo from a partner, or uploaded twice. Only a sure
-            // one: a connector's rows are not up for review.
+          if (item.sourceType == MediaSourceType.serviceConnector ||
+              (kRelinkableSources.contains(item.sourceType) &&
+                  storedWithoutThumb(item))) {
+            // A connector's own row: the same photo from a partner, or
+            // uploaded twice. Or one that stays in the media store. Neither
+            // is up for review, so only a sure copy is left out.
             isCopy = isCopy || likeness == CaptureMatch.same;
-          } else if (!kRelinkableSources.contains(item.sourceType)) {
-            continue;
-          } else if (storedWithoutThumb(item)) {
-            isCopy = true;
-          } else {
+          } else if (kRelinkableSources.contains(item.sourceType)) {
             found.putIfAbsent(
               item.id,
               () => (item: item, asset: asset, diveId: diveId, match: likeness),

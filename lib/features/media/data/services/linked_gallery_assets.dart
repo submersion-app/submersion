@@ -60,7 +60,8 @@ class LinkedGalleryAssets {
   ///
   /// A row a connector holds names no gallery asset, so it claims the
   /// candidates that are surely its photo by name and capture second (issue
-  /// #6293): the photo is often still on the phone it was backed up from.
+  /// #6293): the photo is often still on the phone it was backed up from. See
+  /// [idsOnConnector].
   Future<List<AssetInfo>> withoutLinked({
     required List<AssetInfo> candidates,
     required Iterable<MediaItem> linked,
@@ -68,15 +69,9 @@ class LinkedGalleryAssets {
     final candidateIds = {for (final c in candidates) c.id};
     final claimed = <String>{};
     final notYetMatched = <MediaItem>[];
-    final onConnector = <Capture>[];
     for (final row in linked) {
       final syncedId = row.platformAssetId;
-      if (syncedId == null) {
-        if (row.sourceType == MediaSourceType.serviceConnector) {
-          onConnector.add(captureOf(row));
-        }
-        continue;
-      }
+      if (syncedId == null) continue;
       if (candidateIds.contains(syncedId)) {
         claimed.add(syncedId);
       } else {
@@ -84,16 +79,7 @@ class LinkedGalleryAssets {
       }
     }
 
-    if (onConnector.isNotEmpty) {
-      for (final candidate in candidates) {
-        final capture = _captureOfAsset(candidate);
-        if (onConnector.any(
-          (c) => matchCaptures(c, capture) == CaptureMatch.same,
-        )) {
-          claimed.add(candidate.id);
-        }
-      }
-    }
+    claimed.addAll(idsOnConnector(candidates: candidates, linked: linked));
 
     final burstPool = <MediaItem>[];
     for (final row in notYetMatched) {
@@ -118,6 +104,37 @@ class LinkedGalleryAssets {
     final remaining = candidates.where((c) => !claimed.contains(c.id)).toList();
     claimed.addAll(_claimBursts(remaining, burstPool));
     return candidates.where((c) => !claimed.contains(c.id)).toList();
+  }
+
+  /// The [candidates] that are surely the photo of a row in [linked] that a
+  /// connector holds, by name and capture second (issue #6293). A scan that
+  /// reads a photo's own time after [withoutLinked] asks again with that
+  /// time: the library's may be off by a time zone.
+  ///
+  /// A file picked in a file dialog (Windows, Linux) is the diver's own
+  /// choice and never one of them.
+  static Set<String> idsOnConnector({
+    required Iterable<AssetInfo> candidates,
+    required Iterable<MediaItem> linked,
+  }) {
+    final onConnector = [
+      for (final row in linked)
+        if (row.platformAssetId == null &&
+            row.sourceType == MediaSourceType.serviceConnector)
+          captureOf(row),
+    ];
+    if (onConnector.isEmpty) return const {};
+    final ids = <String>{};
+    for (final candidate in candidates) {
+      if (candidate.filePath?.isNotEmpty ?? false) continue;
+      final capture = _captureOfAsset(candidate);
+      if (onConnector.any(
+        (c) => matchCaptures(c, capture) == CaptureMatch.same,
+      )) {
+        ids.add(candidate.id);
+      }
+    }
+    return ids;
   }
 
   /// The burst rule, for rows the gallery was consulted for that did not

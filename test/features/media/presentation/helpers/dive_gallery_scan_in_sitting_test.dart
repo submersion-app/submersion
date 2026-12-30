@@ -14,6 +14,7 @@ import 'package:submersion/features/media/domain/entities/media_source_type.dart
 import 'package:submersion/features/media/domain/value_objects/media_source_metadata.dart';
 import 'package:submersion/features/media/presentation/editing/record_media_sitting.dart';
 import 'package:submersion/features/media/presentation/helpers/dive_gallery_scan_in_sitting.dart';
+import 'package:submersion/features/media/presentation/helpers/media_hold.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
@@ -37,22 +38,26 @@ class _Dives extends Fake implements DiveRepository {
   }) async => [_dive];
 }
 
-/// A dive whose only photo is on Immich.
+final _onServer = MediaItem(
+  id: 'onServer',
+  diveId: 'd1',
+  mediaType: MediaType.photo,
+  sourceType: MediaSourceType.serviceConnector,
+  remoteAssetId: 'im1',
+  originalFilename: 'IMG_1.HEIC',
+  takenAt: DateTime.utc(2026, 7, 1, 10, 30),
+  createdAt: DateTime.utc(2026, 7, 1),
+  updatedAt: DateTime.utc(2026, 7, 1),
+);
+
+/// A dive with [stored] on it.
 class _Media extends Fake implements MediaRepository {
+  _Media(this.stored);
+
+  final List<MediaItem> stored;
+
   @override
-  Future<List<MediaItem>> getGalleryLinksForDive(String diveId) async => [
-    MediaItem(
-      id: 'onServer',
-      diveId: 'd1',
-      mediaType: MediaType.photo,
-      sourceType: MediaSourceType.serviceConnector,
-      remoteAssetId: 'im1',
-      originalFilename: 'IMG_1.HEIC',
-      takenAt: DateTime.utc(2026, 7, 1, 10, 30),
-      createdAt: DateTime.utc(2026, 7, 1),
-      updatedAt: DateTime.utc(2026, 7, 1),
-    ),
-  ];
+  Future<List<MediaItem>> getGalleryLinksForDive(String diveId) async => stored;
 }
 
 /// The phone still holds the same photo.
@@ -94,7 +99,12 @@ class _Import extends Fake implements MediaImportService {}
 
 /// The Media card's gallery scan beside a photo Immich holds (issue #6293).
 void main() {
-  Future<void> scan(WidgetTester tester, {required bool removed}) async {
+  /// Scans the gallery once [edit] has changed a dive that has [stored] on it.
+  Future<void> scan(
+    WidgetTester tester, {
+    List<MediaItem>? stored,
+    void Function(EditSession<Dive> session)? edit,
+  }) async {
     final session = EditSession<Dive>(_dive);
     addTearDown(session.dispose);
     holdSittingMedia(
@@ -109,13 +119,15 @@ void main() {
       ),
       cardId: DiveDetailSectionId.media.name,
     );
-    if (removed) unlinkMediaInSitting(session, {'onServer'});
+    edit?.call(session);
     await tester.pumpWidget(
       testApp(
         locale: const Locale('en'),
         overrides: [
           diveRepositoryProvider.overrideWithValue(_Dives()),
-          mediaRepositoryProvider.overrideWithValue(_Media()),
+          mediaRepositoryProvider.overrideWithValue(
+            _Media(stored ?? [_onServer]),
+          ),
           photoPickerServiceProvider.overrideWithValue(_Gallery()),
           mediaImportServiceProvider.overrideWithValue(_Import()),
           linkedGalleryAssetsProvider.overrideWithValue(
@@ -135,13 +147,40 @@ void main() {
   }
 
   testWidgets('does not offer its copy on the phone', (tester) async {
-    await scan(tester, removed: false);
+    await scan(tester);
     expect(find.byType(AlertDialog), findsNothing);
     expect(find.byType(SnackBar), findsOneWidget);
   });
 
   testWidgets('offers it once the edit has removed the photo', (tester) async {
-    await scan(tester, removed: true);
+    await scan(
+      tester,
+      edit: (session) => unlinkMediaInSitting(session, {'onServer'}),
+    );
     expect(find.byType(AlertDialog), findsOneWidget);
+  });
+
+  // Not on the dive in the database until Save.
+  testWidgets('nor when an Immich scan added it in this edit', (tester) async {
+    await scan(
+      tester,
+      stored: const [],
+      edit: (session) => addMediaToSitting(session, [
+        HeldMediaRow((item: _onServer, enrichment: null)),
+      ]),
+    );
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(SnackBar), findsOneWidget);
+  });
+
+  testWidgets("nor when this edit moved it here from the trip's photos", (
+    tester,
+  ) async {
+    await scan(
+      tester,
+      stored: const [],
+      edit: (session) => moveMediaToDiveInSitting(session, {_onServer: 'd1'}),
+    );
+    expect(find.byType(AlertDialog), findsNothing);
   });
 }

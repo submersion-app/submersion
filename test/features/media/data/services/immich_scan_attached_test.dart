@@ -316,6 +316,35 @@ void main() {
     });
   }
 
+  // Cameras start their numbers again: only a sure copy may be dropped
+  // without a word.
+  for (final (title, time, exif) in [
+    ('at another time', '2026-07-01T10:35:00.000Z', const <String, Object?>{}),
+    (
+      'in another size',
+      '2026-07-01T10:30:00.000Z',
+      const <String, Object?>{'exifImageWidth': 1000, 'exifImageHeight': 750},
+    ),
+  ]) {
+    test('one of the same name $title is added beside a photo in the media '
+        'store without a thumbnail', () async {
+      final d = await dive();
+      await attach(d.id, width: 4000, height: 3000);
+      await db
+          .update(db.media)
+          .write(const MediaCompanion(remoteUploadedAt: Value(1782900000000)));
+
+      final summary = await scan(
+        [d],
+        [_asset('a1', time, name: 'IMG_1.JPG', exif: exif)],
+      );
+
+      expect(summary.attached, 1);
+      expect(summary.relinks, isEmpty);
+      expect(summary.skippedExisting, 0);
+    });
+  }
+
   test('another copy of a photo Immich holds here counts as linked', () async {
     final d = await dive();
     await attach(

@@ -51,7 +51,7 @@ Future<void> scanGalleryInSitting(
           diverId: dive.diverId,
         ),
   );
-  final unlinked = sittingMedia(session).unlinked;
+  final held = sittingMedia(session);
   final assets = await TripMediaScanner.scanGalleryForDive(
     dive: dive,
     neighbours: neighbours,
@@ -61,8 +61,15 @@ Future<void> scanGalleryInSitting(
           // A connector's photo this edit removes may be replaced by the
           // gallery's (issue #6293).
           if (row.sourceType != MediaSourceType.serviceConnector ||
-              !unlinked.contains(row.id))
+              !held.unlinked.contains(row.id))
             row,
+      // One this edit adds, or moves here from the trip, is not on the dive
+      // in the database until Save.
+      for (final row in [
+        for (final add in held.added) add.preview,
+        ...held.moved.values,
+      ])
+        if (row.sourceType == MediaSourceType.serviceConnector) row,
     ],
     linkedGalleryAssets: linkedGalleryAssets,
     photoPickerService: photoPickerService,
