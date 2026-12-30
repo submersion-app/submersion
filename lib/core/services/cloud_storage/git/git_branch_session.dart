@@ -516,16 +516,33 @@ class GitBranchSession {
       message: message,
     ).encode();
     final commitId = hashGitObject(GitObjectType.commit, commit);
-    await transport.push(
-      branch: branch,
-      oldTip: oldTip,
-      newTip: commitId,
-      pack: await preparePack([
-        ...objects,
-        PackEntrySource.bytes(GitObjectType.commit, commit),
-      ]),
-      packBytes: objects.fold(commit.length, (sum, o) => sum + o.size),
-    );
+    final pack = await preparePack([
+      ...objects,
+      PackEntrySource.bytes(GitObjectType.commit, commit),
+    ]);
+    final packBytes = objects.fold(commit.length, (sum, o) => sum + o.size);
+    final watch = Stopwatch()..start();
+    try {
+      await transport.push(
+        branch: branch,
+        oldTip: oldTip,
+        newTip: commitId,
+        pack: pack,
+        packBytes: packBytes,
+      );
+    } on Object catch (e) {
+      // Size and time tell a proxy's limit or timeout from a lost network. A
+      // stale tip is no failure: the caller adopts the new one.
+      if (e is! GitException || e.code != GitErrorCode.staleTip) {
+        final seconds = (watch.elapsedMilliseconds / 1000).toStringAsFixed(1);
+        _log.warning(
+          'Push of $packBytes bytes to ${transport.remote.host} failed after '
+          '$seconds s',
+          error: e,
+        );
+      }
+      rethrow;
+    }
     await store.put(
       GitStoredObject(id: commitId, type: GitObjectType.commit, body: commit),
     );
