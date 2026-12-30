@@ -238,21 +238,36 @@ void main() {
       });
     }
 
-    // The folded Duo follows rotation (#6253), so the shell also has to fit
-    // its outer display on its side.
-    for (final edge in ['left', 'right']) {
+    // The folded Duo follows rotation (#6253). On its side the camera is at
+    // the top of the bar column one way round and at the bottom the other.
+    for (final (edge, top, bottom) in [
+      ('left', 66.0, 0.0),
+      ('right', 0.0, 66.0),
+    ]) {
       testWidgets('the folded Duo in landscape reaches every destination '
           'beside a bar on the $edge', (tester) async {
         await _pumpShell(
           tester,
           const _Page(),
           size: const Size(678, 466),
-          systemBar: SystemBarLayout(edge: edge, top: 136, width: 72),
+          systemBar: SystemBarLayout(
+            edge: edge,
+            top: top,
+            bottom: bottom,
+            width: 84,
+          ),
         );
 
         final rail = tester.getRect(find.byType(NavigationRail));
-        expect(rail.top, 136);
-        expect(rail.width, 72);
+        final viewport = tester.getRect(
+          find.ancestor(
+            of: find.byType(NavigationRail),
+            matching: find.byType(SingleChildScrollView),
+          ),
+        );
+        expect(viewport.top, top);
+        expect(viewport.bottom, 466 - bottom);
+        expect(rail.width, 84);
         expect(edge == 'left' ? rail.left : 678 - rail.right, 0);
         expect(find.byType(NavigationBar), findsNothing);
 
@@ -262,10 +277,10 @@ void main() {
               matching: find.byIcon(Icons.settings_outlined),
             )
             .last;
-        expect(tester.getRect(last).bottom, greaterThan(466));
+        expect(tester.getRect(last).bottom, greaterThan(466 - bottom));
         await tester.ensureVisible(last);
         await tester.pumpAndSettle();
-        expect(tester.getRect(last).bottom, lessThanOrEqualTo(466));
+        expect(tester.getRect(last).bottom, lessThanOrEqualTo(466 - bottom));
         expect(last.hitTestable(), findsOneWidget);
         expect(tester.takeException(), isNull);
       });

@@ -392,6 +392,7 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
                     return Padding(
                       padding: EdgeInsets.only(
                         top: vertical ? systemBar!.top : 0,
+                        bottom: vertical ? systemBar!.bottom : 0,
                       ),
                       child: SingleChildScrollView(
                         child: ConstrainedBox(
@@ -399,7 +400,9 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
                             minHeight: math.max(
                               0,
                               constraints.maxHeight -
-                                  (vertical ? systemBar!.top : 0),
+                                  (vertical
+                                      ? systemBar!.top + systemBar.bottom
+                                      : 0),
                             ),
                           ),
                           child: IntrinsicHeight(

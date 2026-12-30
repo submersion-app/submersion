@@ -232,16 +232,14 @@ private final class SystemBarLayoutView: UIView, FlutterStreamHandler {
     )
     let column = CGRect(x: left ? 0 : bounds.width - width,
                         y: 0, width: width, height: bounds.height)
-    var top = insets.top
-    if let frame = statusFrame {
-      if frame.intersects(column) { top = max(top, frame.maxY) }
-    }
-    for region in root.reservedRegions(kind: .occlusion) where region.isActive {
-      if region.frame.intersects(column) { top = max(top, region.frame.maxY) }
-    }
+    let occlusions = root.reservedRegions(kind: .occlusion).filter(\.isActive).map(\.frame)
+    let reserved = systemBarColumnInsets(
+      height: bounds.height, top: insets.top,
+      obstructions: ([statusFrame].compactMap { $0 } + occlusions)
+        .filter { $0.intersects(column) })
     let value: NSDictionary = [
       "edge": vertical ? (left ? "left" : "right") : "horizontal",
-      "top": min(top, bounds.height), "width": width,
+      "top": reserved.top, "bottom": reserved.bottom, "width": width,
     ]
     send(value)
   }
@@ -274,4 +272,22 @@ func systemBarColumnWidth(
   }
   let extent = left ? frame.maxX - bounds.minX : bounds.maxX - frame.minX
   return extent < bounds.width / 2 ? max(minimum, extent) : minimum
+}
+
+/// What the status area and the camera take from each end of the bar column.
+/// The camera is at the bottom of it when a folded Duo is turned one way.
+func systemBarColumnInsets(
+  height: CGFloat, top: CGFloat, obstructions: [CGRect]
+) -> (top: CGFloat, bottom: CGFloat) {
+  var start = top
+  var end = height
+  for frame in obstructions {
+    if frame.midY < height / 2 {
+      start = max(start, frame.maxY)
+    } else {
+      end = min(end, frame.minY)
+    }
+  }
+  start = min(start, height)
+  return (start, height - max(start, end))
 }
