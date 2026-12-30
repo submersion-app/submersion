@@ -14,7 +14,7 @@ const inventoryPhotoFetchMaxBytes = 50 * 1024 * 1024;
 const _timeout = Duration(seconds: 30);
 
 /// The bytes at [url], a gear photo linked by URL; null when the server says
-/// no, the body is over [inventoryPhotoFetchMaxBytes], the time runs out, the
+/// no, the body is over [inventoryPhotoFetchMaxBytes], [timeout] runs out, the
 /// network fails, or what came back is not an image (a sign-in or error page
 /// served as a success), so the caller can try the media store. Never throws.
 ///
@@ -25,13 +25,14 @@ const _timeout = Duration(seconds: 30);
 /// signature or a token.
 Future<Uint8List?> fetchInventoryPhoto(
   NetworkUrlResolver resolver,
-  Uri url,
-) async {
+  Uri url, {
+  Duration timeout = _timeout,
+}) async {
   try {
     final result = await resolver.fetch(
       url,
       maxBytes: inventoryPhotoFetchMaxBytes,
-      timeout: _timeout,
+      timeout: timeout,
     );
     switch (result) {
       // Judged by the bytes, not the label: a share answers its sign-in page

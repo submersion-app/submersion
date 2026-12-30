@@ -3587,6 +3587,14 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String buddies_taggedPhotos_title(String name) {
+    return '$name的照片';
+  }
+
+  @override
+  String get buddies_taggedPhotos_unavailable => '此照片在本设备上不可用。请换一张试试。';
+
+  @override
   String buddies_detail_error(Object error) {
     return '错误：$error';
   }
@@ -61636,6 +61644,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get profilePhoto_source_contacts => '从通讯录中选择';
+
+  @override
+  String get profilePhoto_source_tagged => '从已标记的照片中选择';
 
   @override
   String get profilePhoto_action_remove => '移除照片';
