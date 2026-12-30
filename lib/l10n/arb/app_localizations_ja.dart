@@ -3652,6 +3652,15 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String buddies_taggedPhotos_title(String name) {
+    return '$nameの写真';
+  }
+
+  @override
+  String get buddies_taggedPhotos_unavailable =>
+      'この写真はこのデバイスでは利用できません。別の写真をお試しください。';
+
+  @override
   String buddies_detail_error(Object error) {
     return 'エラー：$error';
   }
@@ -24536,6 +24545,22 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get plannerCanvas_slate_menu => 'スレートをエクスポート（PDF）';
+
+  @override
+  String get plannerCanvas_slate_formatTitle => 'スレート形式を選択';
+
+  @override
+  String get plannerCanvas_slate_formatPrintable => '印刷用';
+
+  @override
+  String get plannerCanvas_slate_formatPrintableSubtitle =>
+      '印刷向けの高コントラストなコンパクトレイアウト';
+
+  @override
+  String get plannerCanvas_slate_formatGraphic => 'グラフィック';
+
+  @override
+  String get plannerCanvas_slate_formatGraphicSubtitle => 'プランナー風のビジュアルレイアウト';
 
   @override
   String get plannerCanvas_slate_minGas => 'ミニマムガス';
@@ -62973,6 +62998,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get profilePhoto_source_contacts => '連絡先から選択';
+
+  @override
+  String get profilePhoto_source_tagged => 'タグ付けした写真から選択';
 
   @override
   String get profilePhoto_action_remove => '写真を削除';
