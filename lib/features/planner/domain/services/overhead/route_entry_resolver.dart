@@ -85,13 +85,83 @@ RouteEntry routeWithoutSegment(
   RouteEntry entry,
   String id,
   List<String> segmentOrder,
+) => _keepingTakenOver(
+  entry,
+  _withoutPassage(entry, id, segmentOrder),
+  id,
+  segmentOrder,
+);
+
+/// [entry] without the segment [id] of [segmentOrder], whose time the next
+/// segment takes over, for the diver who removes a waypoint in the chart.
+///
+/// Its time is still swum, so a T first reached after it is reached after the
+/// next segment: left where the removed one started, it would make the way
+/// out from there on too short. One that only closed a loop closes it where
+/// the removed one started, for the same reason. The next segment starts where
+/// the removed one did. Without a next segment the time goes too, as in
+/// [routeWithoutSegment].
+RouteEntry routeWithSegmentMerged(
+  RouteEntry entry,
+  String id,
+  List<String> segmentOrder,
+) {
+  final rows = entry.rows(segmentOrder);
+  final at = rows.indexWhere((r) => r is SegmentRow && r.segmentId == id);
+  final nextAt = rows.indexWhere((r) => r is SegmentRow, at + 1);
+  if (at < 0 || nextAt < 0) return routeWithoutSegment(entry, id, segmentOrder);
+
+  final next = (rows[nextAt] as SegmentRow).segmentId;
+  final ended = [...rows.sublist(at + 1, nextAt).cast<JunctionRow>()];
+  final known = entry.labelsBefore(id, segmentOrder);
+  final moved = [
+    for (final t in ended)
+      if (!known.contains(t.junction.label)) t,
+  ];
+  final after = rows.sublist(nextAt + 1);
+  final nextEnds = after.takeWhile((r) => r is JunctionRow).length;
+  final labels = {for (final t in ended) t.junction.label};
+  var joined = entry.withRows([
+    ...rows.sublist(0, at + 1),
+    for (final t in ended)
+      if (!moved.contains(t)) t,
+    rows[nextAt],
+    ...moved,
+    // The next one can end at the same T by a loop that is gone now.
+    for (final (i, row) in after.indexed)
+      if (i >= nextEnds ||
+          !moved.any(
+            (t) => t.junction.label == (row as JunctionRow).junction.label,
+          ))
+        row,
+  ]);
+  // It started at the end of the removed one, which is inside it now.
+  if (labels.contains(joined.segment(next).startsAt)) {
+    joined = joined.withStartsCleared([next]);
+  }
+  return _keepingTakenOver(
+    entry,
+    _withoutPassage(joined, id, segmentOrder),
+    id,
+    segmentOrder,
+  );
+}
+
+/// [without], which is [entry] without the segment [id] of [segmentOrder],
+/// with what later segments took over in [entry] kept: the first that would
+/// now read another heading or current gets the old one as its own.
+RouteEntry _keepingTakenOver(
+  RouteEntry entry,
+  RouteEntry without,
+  String id,
+  List<String> segmentOrder,
 ) {
   final before = resolveRouteEntry(entry, segmentOrder);
   final order = [
     for (final s in segmentOrder)
       if (s != id) s,
   ];
-  var result = _withoutPassage(entry, id, segmentOrder);
+  var result = without;
 
   for (final segmentId in order) {
     final was = before[segmentId]!;

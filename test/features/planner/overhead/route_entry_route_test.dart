@@ -304,6 +304,68 @@ void main() {
       expect(total(migrated), total(last));
     });
 
+    test('a T named after a "back to" is where that led', () {
+      // Back at T1 the team named the place T2 as well, and later went back
+      // to it by that name.
+      final old = _plan(
+        [
+          _seg('a', 20, 5),
+          _seg('s', 20, 10),
+          _seg('m', 20, 5),
+          _seg('x', 20, 5),
+        ],
+        PlanOverhead(
+          markers: [
+            marker('a', RouteMarkerKind.junction, 'T1'),
+            marker('s', RouteMarkerKind.turnBack, 'T1'),
+            marker('s', RouteMarkerKind.junction, 'T2'),
+            marker('m', RouteMarkerKind.turnBack, 'T2'),
+          ],
+        ),
+      );
+      final migrated = withRouteEntry(old);
+      final entry = migrated.overhead!.route;
+      expect(entry.junctions.map((j) => (j.afterSegmentId, j.label)), [
+        ('a', 'T1'),
+        ('a', 'T2'),
+      ]);
+      expect(entry.segment('m').startsAt, 'T2');
+      expect(entry.segment('x').startsAt, 'T2');
+      expect(_swum(migrated), _swum(old));
+    });
+
+    test('a T known elsewhere, named after a "back to", closes no loop', () {
+      // T2 lies 10 minutes past T1. Named again right after the return to T1
+      // it says nothing of a way between them the team swam.
+      final migrated = withRouteEntry(
+        _plan(
+          [
+            _seg('a', 20, 5),
+            _seg('b', 20, 10),
+            _seg('s', 20, 3),
+            _seg('m', 20, 5),
+          ],
+          PlanOverhead(
+            markers: [
+              marker('a', RouteMarkerKind.junction, 'T1'),
+              marker('b', RouteMarkerKind.junction, 'T2'),
+              marker('s', RouteMarkerKind.turnBack, 'T1'),
+              marker('s', RouteMarkerKind.junction, 'T2'),
+            ],
+          ),
+        ),
+      );
+      final entry = migrated.overhead!.route;
+      expect(entry.junctions.map((j) => (j.afterSegmentId, j.label)), [
+        ('a', 'T1'),
+        ('b', 'T2'),
+      ]);
+      expect(entry.segment('m').startsAt, 'T2');
+      final route = overheadRouteFor(migrated)!;
+      expect(_seconds(route, 's'), 3 * 60);
+      expect(_seconds(route, ''), (5 + 10 + 5) * 60);
+    });
+
     test('a "back to" never reached stays in its passage, and says so', () {
       final old = _plan(
         [_seg('a', 20, 5), _seg('b', 20, 3)],

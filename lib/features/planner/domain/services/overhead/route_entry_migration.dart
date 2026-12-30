@@ -30,7 +30,10 @@ bool _swumOut(OverheadRoute route, String id) {
 /// from "flows out" into "against" or "with" the way it was swum; a bend
 /// without a heading leaves the heading of the segment after it unknown; a
 /// "back to" becomes the start of the segment after it. One with no segment
-/// after it is dropped: the exit swims that way back itself. Settings that
+/// after it is dropped: the exit swims that way back itself. A junction after a
+/// "back to" on the same segment is another name for the T that led to: a new
+/// one is placed there, and one known from elsewhere is only where the next
+/// segment starts, as the team swam no way between the two. Settings that
 /// already hold a [RouteEntry] are left as they are.
 ///
 /// The result depends on the stored plan alone, so two devices that migrate
@@ -64,6 +67,8 @@ DivePlan withRouteEntry(DivePlan plan) {
     firstOfPassage = false;
     headingUnknown = false;
     startsAt = null;
+    // The T the team is back at after this segment, by a "back to".
+    String? backAt;
     for (final m in overhead.markers) {
       if (m.afterSegmentId != segment.id) continue;
       if (m.kind == RouteMarkerKind.turnBack && !reached.contains(m.label)) {
@@ -78,12 +83,31 @@ DivePlan withRouteEntry(DivePlan plan) {
           m.kind == RouteMarkerKind.bend && m.next.headingDeg == null;
       switch (m.kind) {
         case RouteMarkerKind.junction:
-          reached.add(m.label);
-          junctions.add(
-            RouteJunction(id: m.id, afterSegmentId: segment.id, label: m.label),
-          );
+          final isNew = reached.add(m.label);
+          if (backAt == null) {
+            junctions.add(
+              RouteJunction(
+                id: m.id,
+                afterSegmentId: segment.id,
+                label: m.label,
+              ),
+            );
+            continue;
+          }
+          if (isNew) {
+            final at = junctions.indexWhere((j) => j.label == backAt);
+            junctions.insert(
+              at + 1,
+              RouteJunction(
+                id: m.id,
+                afterSegmentId: junctions[at].afterSegmentId,
+                label: m.label,
+              ),
+            );
+          }
+          startsAt = backAt = m.label;
         case RouteMarkerKind.turnBack:
-          startsAt = m.label;
+          startsAt = backAt = m.label;
         case RouteMarkerKind.bend:
       }
     }

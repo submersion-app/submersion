@@ -55,6 +55,9 @@ again; until then the way back leads through all of it.
   deleted segment started, also when that was a T further back. With no segment
   left before it, the T is at the entrance. A T that only closed a loop goes with
   the passage that closed it, and the next segment starts at that T.
+- Removing a waypoint in the chart gives the segment's time to the next one. A
+  new T after it is then reached at the end of that one: where the segment
+  started, the way out would come out too short.
 - Deleting a T asks first when segments start at it; they carry on from the last
   point then.
 - Renaming a T renames its later rows and the segments that start at it.
@@ -95,6 +98,7 @@ A plan or plan file without `route` is migrated when it is read
 | Bend | Nothing of its own: the segments after it have the new heading |
 | Bend without a heading | "Not known" on the segment after it, so it does not take over the heading before the bend |
 | "Back to T1" | "Starts at T1" on the segment after it |
+| A junction after a "Back to" on the same segment | A new name: a T right after the one gone back to. A name known already: only the start of the segment after it |
 | A last "Back to" with no segment after it | Dropped: the exit swims that way itself |
 
 The result depends on the stored plan alone, so two devices agree. An older

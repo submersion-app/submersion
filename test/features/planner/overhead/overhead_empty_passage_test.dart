@@ -163,4 +163,34 @@ void main() {
       expect(stateFromDivePlan(plan).overheadReturnsInProfile, isFalse);
     });
   });
+
+  group('the chart is read-only only with a way back in the profile:', () {
+    bool readOnly(RouteEntry entry) =>
+        stateFromDivePlan(_plan(segments, entry)).overheadReturnsInProfile;
+
+    test('not when the team stands at the T by another name', () {
+      expect(
+        readOnly(
+          RouteEntry(
+            junctions: [_t('a', 'T1'), _t('a', 'T2')],
+            segments: const {'b': SegmentRoute(startsAt: 'T1')},
+          ),
+        ),
+        isFalse,
+      );
+    });
+
+    test('not when a current bars the way back, so none is planned', () {
+      RouteEntry entry(double against) => RouteEntry(
+        junctions: [_t('a', 'T1')],
+        segments: {
+          'b': SegmentRoute(againstMetersPerMinute: against),
+          'c': const SegmentRoute(startsAt: 'T1'),
+        },
+      );
+      // The team pace is 15 m/min.
+      expect(readOnly(entry(-20)), isFalse);
+      expect(readOnly(entry(-5)), isTrue);
+    });
+  });
 }

@@ -455,15 +455,21 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
 
   /// Remove a segment from the plan. On an overhead plan a T after it stays,
   /// reached that much earlier, and the segments after it keep the heading
-  /// and current they took over from it (issue #6156).
-  void removeSegment(String id) {
+  /// and current they took over from it (issue #6156). With [intoNext] the
+  /// next segment takes its time over, as where the chart removes a waypoint,
+  /// and a T after it is reached no earlier than that.
+  void removeSegment(String id, {bool intoNext = false}) {
     final segments = state.segments.where((s) => s.id != id).toList();
     _updateSegmentOrders(segments);
     final overhead = state.overhead;
     state = state.copyWith(
       segments: segments,
       overhead: overhead?.copyWith(
-        entry: routeWithoutSegment(overhead.route, id, _segmentOrder),
+        entry: (intoNext ? routeWithSegmentMerged : routeWithoutSegment)(
+          overhead.route,
+          id,
+          _segmentOrder,
+        ),
       ),
       isDirty: true,
       updatedAt: DateTime.now(),
