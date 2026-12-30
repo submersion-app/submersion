@@ -1,0 +1,175 @@
+import 'package:drift/drift.dart' show Value;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media_store/data/library_full_copies_repository.dart';
+import 'package:submersion/features/media_store/domain/library_thumbnail_rule.dart';
+
+import '../../helpers/test_database.dart';
+
+/// Which full copies this device may try to remove, and how their stamps go
+/// (issue #5815).
+void main() {
+  late AppDatabase db;
+  late MediaRepository media;
+  late LibraryFullCopiesRepository copies;
+  late String me;
+
+  setUp(() async {
+    db = await setUpTestDatabase();
+    media = MediaRepository();
+    copies = LibraryFullCopiesRepository();
+    me = await SyncRepository().getDeviceId();
+  });
+  tearDown(tearDownTestDatabase);
+
+  LibraryThumbnailRule appleRule() => LibraryThumbnailRule(
+    apple: true,
+    deviceId: me,
+    library: PhotoLibraryKind.apple,
+  );
+  LibraryThumbnailRule androidRule() => LibraryThumbnailRule(
+    android: true,
+    deviceId: me,
+    library: PhotoLibraryKind.android,
+  );
+
+  /// A row with an original in store s1 unless told otherwise.
+  Future<String> add({
+    String? origin,
+    String? appleId,
+    MediaSourceType source = MediaSourceType.platformGallery,
+    String? storeId = 's1',
+    int? original = 1000,
+    int? rendition,
+    int? thumb = 1000,
+    String? hash = 'hash',
+    int? size = 500,
+    int? renditionSize,
+  }) async {
+    final row = await media.createMedia(
+      MediaItem(
+        id: '',
+        mediaType: MediaType.photo,
+        sourceType: source,
+        platformAssetId: 'asset',
+        takenAt: DateTime(2026),
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+      ),
+    );
+    await (db.update(db.media)..where((m) => m.id.equals(row.id))).write(
+      MediaCompanion(
+        originDeviceId: Value(origin ?? me),
+        cloudAssetId: Value(appleId),
+        contentHash: Value(hash),
+        contentSizeBytes: Value(size),
+        remoteStoreId: Value(storeId),
+        remoteUploadedAt: Value(original),
+        remoteThumbUploadedAt: Value(thumb),
+        remoteCompressedUploadedAt: Value(rendition),
+        compressedLevel: Value(rendition == null ? null : 'high'),
+        compressedSizeBytes: Value(renditionSize),
+      ),
+    );
+    return row.id;
+  }
+
+  Future<Set<String>> found(LibraryThumbnailRule rule) async => {
+    for (final c in await copies.find(storeId: 's1', rule: rule)) c.mediaId,
+  };
+
+  test('finds full copies this device linked, in this store', () async {
+    final original = await add();
+    final rendition = await add(original: null, rendition: 1000);
+    final unnamedStore = await add(storeId: null);
+    await add(storeId: 'another');
+    await add(source: MediaSourceType.localFile);
+    await add(original: null);
+    await add(hash: null);
+
+    expect(await found(appleRule()), {original, rendition, unnamedStore});
+  });
+
+  test('an Apple device may try another one\'s photo by identifier', () async {
+    final iphones = await add(origin: 'iphone', appleId: 'cloud-1');
+    await add(origin: 'iphone');
+    await add(origin: 'iphone', appleId: '');
+
+    expect(await found(appleRule()), {iphones});
+  });
+
+  test('an Android phone tries only its own photos', () async {
+    final own = await add();
+    await add(origin: 'other phone');
+    await add(origin: 'iphone', appleId: 'cloud-1');
+
+    expect(await found(androidRule()), {own});
+  });
+
+  test('finds nothing while this device\'s own switch is off', () async {
+    await add();
+    await add(origin: 'iphone', appleId: 'cloud-1');
+
+    expect(
+      await found(
+        LibraryThumbnailRule(
+          apple: true,
+          deviceId: me,
+          library: PhotoLibraryKind.android,
+        ),
+      ),
+      isEmpty,
+    );
+    expect(await found(LibraryThumbnailRule.off), isEmpty);
+  });
+
+  test('counts the bytes of the copies that are there', () async {
+    await add(size: 500, rendition: 1000, renditionSize: 70, hash: 'both');
+    await add(
+      size: 500,
+      original: null,
+      rendition: 1000,
+      renditionSize: 70,
+      hash: 'rendition',
+    );
+    await add(size: null, hash: 'unknown');
+
+    final all = await copies.find(storeId: 's1', rule: appleRule());
+    expect(
+      {for (final c in all) c.contentHash: c.bytes},
+      {'both': 570, 'rendition': 70, 'unknown': 0},
+    );
+  });
+
+  test('rowsWithHash returns every row of those bytes', () async {
+    final a = await add();
+    final b = await add(source: MediaSourceType.localFile);
+    await add(hash: 'other');
+
+    expect({for (final m in await copies.rowsWithHash('hash')) m.id}, {a, b});
+  });
+
+  test('clearing keeps the thumbnail and queues the change to sync', () async {
+    final id = await add(rendition: 1000, renditionSize: 70);
+    await db.delete(db.syncRecords).go();
+
+    await copies.clearFullCopyStamps(id);
+
+    final row = await (db.select(
+      db.media,
+    )..where((m) => m.id.equals(id))).getSingle();
+    expect(row.remoteUploadedAt, isNull);
+    expect(row.remoteCompressedUploadedAt, isNull);
+    expect(row.compressedLevel, isNull);
+    expect(row.compressedSizeBytes, isNull);
+    expect(row.remoteThumbUploadedAt, 1000);
+    expect(row.contentHash, 'hash');
+    expect(row.uploadFactsHlc, isNotNull);
+    final pending = await db.select(db.syncRecords).get();
+    expect([for (final r in pending) r.recordId], contains(id));
+  });
+}
