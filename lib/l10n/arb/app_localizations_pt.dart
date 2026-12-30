@@ -3804,6 +3804,15 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String buddies_taggedPhotos_title(String name) {
+    return 'Fotos de $name';
+  }
+
+  @override
+  String get buddies_taggedPhotos_unavailable =>
+      'Esta foto não está disponível neste dispositivo. Tente outra.';
+
+  @override
   String buddies_detail_error(Object error) {
     return 'Erro: $error';
   }
@@ -65740,6 +65749,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get profilePhoto_source_contacts => 'Escolher dos contactos';
+
+  @override
+  String get profilePhoto_source_tagged => 'Escolher das fotos marcadas';
 
   @override
   String get profilePhoto_action_remove => 'Remover foto';
