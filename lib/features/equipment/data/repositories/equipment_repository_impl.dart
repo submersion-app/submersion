@@ -574,12 +574,10 @@ class EquipmentRepository {
         // A retailer changed by anything but the Seller field drops the
         // seller links (issue #5140), judged against the row as this
         // transaction reads it. And only Sold gear has a sale (#6254).
-        final equipment = withSaleRules(
-          await applySellerRules(
-            _db,
-            stored: await getEquipmentById(item.id),
-            next: item,
-          ),
+        final equipment = await applySellerRules(
+          _db,
+          stored: await getEquipmentById(item.id),
+          next: withSaleRules(item),
         );
         await (_db.update(
           _db.equipment,
