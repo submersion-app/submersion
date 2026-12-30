@@ -29,6 +29,13 @@ seconds:
 Everything else (gas, conditions, buddies, photos) is optional and can be added
 now or later. The dive number is filled in for you automatically.
 
+## Stepping from dive to dive
+
+The arrows at the top of a dive's page, and the Left and Right keys, take you to
+the dives beside it in your list. Sorted by date or dive number, left is always
+the older dive and right the newer one, whichever way the list is sorted. With
+any other sort they follow the list: left goes up, right goes down.
+
 ## Editing a dive
 
 A dive's page is where you read the dive and where you change it. It opens
@@ -430,7 +437,7 @@ role** to record your own role on the dive.
 | Card | What it holds |
 |------|---------------|
 | **Species** | The species you saw, with a count and notes per sighting. Tap **Add** to record one. Sightings link to the species catalogue (see [Marine Life & Photos](marine-life-and-photos.md)). |
-| **Notes** | Free-text notes about the dive. |
+| **Notes** | Free-text notes about the dive. Blank lines between paragraphs show as you type them. |
 | **Tags** | Free-form labels (for example `shore`, `training`, `photography`) you can later filter and search by. See [Tags and dive types](#tags-and-dive-types). |
 
 Photos and videos are linked on the **Photos & Video** card; see

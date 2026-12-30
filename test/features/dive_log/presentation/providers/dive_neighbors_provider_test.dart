@@ -1,6 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:submersion/core/constants/sort_options.dart';
+import 'package:submersion/core/models/sort_state.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
+
+import '../../../../helpers/mock_providers.dart';
+import '../../../../helpers/test_database.dart';
 
 void main() {
   Future<DiveNeighbors> neighborsFor(List<String> ids, String id) async {
@@ -45,5 +52,68 @@ void main() {
       previousId: null,
       nextId: null,
     ));
+  });
+
+  /// Left of the dive is older and right is newer by date or number, whichever
+  /// way the list is sorted (issue #6321).
+  group('order', () {
+    setUp(() async {
+      await setUpTestDatabase();
+      final dives = DiveRepository();
+      for (final (id, day, number, depth) in [
+        ('old', 1, 1, 30.0),
+        ('mid', 2, 2, 10.0),
+        ('new', 3, 3, 20.0),
+      ]) {
+        await dives.createDive(
+          Dive(
+            id: id,
+            dateTime: DateTime.utc(2026, 3, day, 9),
+            diveNumber: number,
+            maxDepth: depth,
+          ),
+        );
+      }
+    });
+    tearDown(tearDownTestDatabase);
+
+    Future<List<String>> idsFor(
+      DiveSortField field,
+      SortDirection direction,
+    ) async {
+      final container = ProviderContainer(
+        overrides: [
+          ...await getBaseOverrides(),
+          diveSortProvider.overrideWith(
+            (ref) => SortState(field: field, direction: direction),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      final sub = container.listen(orderedDiveIdsProvider, (_, _) {});
+      addTearDown(sub.close);
+      return container.read(orderedDiveIdsProvider.future);
+    }
+
+    for (final field in [DiveSortField.date, DiveSortField.diveNumber]) {
+      for (final direction in SortDirection.values) {
+        test('oldest to newest by ${field.name} ${direction.name}', () async {
+          expect(await idsFor(field, direction), ['old', 'mid', 'new']);
+        });
+      }
+    }
+
+    test('any other sort follows the list', () async {
+      expect(await idsFor(DiveSortField.depth, SortDirection.descending), [
+        'old',
+        'new',
+        'mid',
+      ]);
+      expect(await idsFor(DiveSortField.depth, SortDirection.ascending), [
+        'mid',
+        'new',
+        'old',
+      ]);
+    });
   });
 }

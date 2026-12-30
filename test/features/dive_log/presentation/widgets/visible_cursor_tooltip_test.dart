@@ -1,0 +1,216 @@
+import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/profile_cursor_tooltip.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/visible_cursor_tooltip.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
+
+import '../../../../helpers/mock_providers.dart';
+
+/// The dive page's profile readout stays fully on screen at any scroll
+/// position and with any number of metrics (issue #6322).
+void main() {
+  const appBarHeight = 56.0;
+  const above = 500.0;
+
+  Future<ScrollController> pumpPage(
+    WidgetTester tester, {
+    double header = above,
+  }) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    final overrides = await getBaseOverrides();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: overrides.cast(),
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            appBar: AppBar(toolbarHeight: appBarHeight),
+            body: SingleChildScrollView(
+              controller: scroll,
+              child: Column(
+                children: [
+                  SizedBox(height: header),
+                  SizedBox(
+                    height: 300,
+                    child: DiveProfileChart(
+                      profile: [
+                        for (var i = 0; i <= 60; i++)
+                          DiveProfilePoint(
+                            timestamp: i * 30,
+                            depth: i < 30 ? i * 1.0 : 60.0 - i,
+                            temperature: 20,
+                          ),
+                      ],
+                      tooltipPresentation: TooltipPresentation.nativeBubble,
+                    ),
+                  ),
+                  const SizedBox(height: 1500),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return scroll;
+  }
+
+  Future<TestGesture> hoverPlot(
+    WidgetTester tester, {
+    Offset offset = Offset.zero,
+  }) async {
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: Offset.zero);
+    await mouse.moveTo(tester.getCenter(find.byType(LineChart)) + offset);
+    await tester.pump();
+    await tester.pump();
+    return mouse;
+  }
+
+  /// Whether fl_chart is given a bubble to draw.
+  bool drawsBubble(WidgetTester tester) {
+    final data = tester.widget<LineChart>(find.byType(LineChart)).data;
+    final bar = data.lineBarsData.first;
+    final items = data.lineTouchData.touchTooltipData.getTooltipItems([
+      LineBarSpot(bar, 0, bar.spots[bar.spots.length ~/ 2]),
+    ]);
+    return items.single != null;
+  }
+
+  testWidgets('with room above the chart fl_chart draws its bubble there', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+    await hoverPlot(tester);
+
+    expect(find.byType(VisibleCursorTooltip), findsNothing);
+    expect(drawsBubble(tester), isTrue);
+  });
+
+  testWidgets('scrolled to the top edge the readout moves beside the cursor, '
+      'inside the page', (tester) async {
+    final scroll = await pumpPage(tester);
+    scroll.jumpTo(above);
+    await tester.pumpAndSettle();
+    await hoverPlot(tester);
+
+    expect(drawsBubble(tester), isFalse);
+    final card = tester.getRect(find.byType(TooltipCard));
+    expect(card.top, greaterThanOrEqualTo(appBarHeight));
+    expect(
+      card.bottom,
+      lessThanOrEqualTo(tester.getRect(find.byType(LineChart)).bottom),
+    );
+    expect(card.left, greaterThanOrEqualTo(0));
+    expect(card.right, lessThanOrEqualTo(400));
+  });
+
+  testWidgets('scrolling under a resting cursor moves the readout and back', (
+    tester,
+  ) async {
+    final scroll = await pumpPage(tester, header: 220);
+    // High in the plot, so the chart is still under the cursor afterwards.
+    await hoverPlot(tester, offset: const Offset(0, -60));
+    expect(find.byType(TooltipCard), findsNothing);
+
+    scroll.jumpTo(80);
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(TooltipCard), findsOneWidget);
+
+    scroll.jumpTo(0);
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(TooltipCard), findsNothing);
+    expect(drawsBubble(tester), isTrue);
+  });
+
+  testWidgets('the readout goes when the cursor leaves the chart', (
+    tester,
+  ) async {
+    final scroll = await pumpPage(tester);
+    scroll.jumpTo(above);
+    await tester.pumpAndSettle();
+    final mouse = await hoverPlot(tester);
+    expect(find.byType(TooltipCard), findsOneWidget);
+
+    await mouse.moveTo(const Offset(200, 700));
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(TooltipCard), findsNothing);
+  });
+
+  testWidgets('many rows shrink to the visible part of the chart', (
+    tester,
+  ) async {
+    const visible = Rect.fromLTRB(-50, 40, 350, 260);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: 300,
+            height: 300,
+            child: VisibleCursorTooltip(
+              rows: [
+                for (var i = 0; i < 40; i++)
+                  TooltipRow(
+                    label: 'Metric $i',
+                    value: '$i',
+                    bulletColor: Colors.blue,
+                  ),
+              ],
+              cursorLocal: const Offset(150, 200),
+              insets: (left: 30, top: 10, right: 30, bottom: 20),
+              visible: visible,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final card = tester.getRect(find.byType(TooltipCard));
+    expect(card.top, greaterThanOrEqualTo(visible.top));
+    expect(card.bottom, lessThanOrEqualTo(visible.bottom));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('visibleBoundsOf reads the clips in the box\'s own coordinates', (
+    tester,
+  ) async {
+    final key = GlobalKey();
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: Align(
+          alignment: Alignment.topLeft,
+          child: ClipRect(
+            child: SizedBox(
+              width: 200,
+              height: 100,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 30, 0, 0),
+                child: SizedBox(key: key),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final box = key.currentContext!.findRenderObject()! as RenderBox;
+    expect(visibleBoundsOf(box), const Rect.fromLTRB(-20, -30, 180, 70));
+  });
+}
