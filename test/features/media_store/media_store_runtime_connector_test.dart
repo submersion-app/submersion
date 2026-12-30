@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:image/image.dart' as img;
+import 'package:path/path.dart' as p;
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -255,6 +256,36 @@ void main() {
     expect(row.state, 'pending');
     expect(row.attempts, 0);
     expect(asked, isEmpty);
+  });
+
+  // Only the connector rows need the accounts.
+  test('other photos still go out while the accounts cannot be read', () async {
+    final file = File(p.join(support.path, 'reef.jpg'));
+    await file.writeAsBytes(jpeg);
+    await mediaRepository.createMedia(
+      MediaItem(
+        id: 'local',
+        mediaType: MediaType.photo,
+        sourceType: MediaSourceType.localFile,
+        localPath: file.path,
+        originalFilename: 'reef.jpg',
+        takenAt: DateTime.utc(2026),
+        createdAt: DateTime.utc(2026),
+        updatedAt: DateTime.utc(2026),
+      ),
+    );
+    await enqueue('m1');
+    await queue.enqueueUpload(mediaId: 'local');
+    accountsFail = true;
+
+    await container.read(mediaTransferResumeProvider)();
+
+    Future<String> stateOf(String id) async =>
+        (await queue.allForTesting()).singleWhere((r) => r.mediaId == id).state;
+    await waitUntil(() async => await stateOf('local') == 'done');
+    final item = await mediaRepository.getMediaById('local');
+    expect(item!.remoteUploadedAt, isNotNull);
+    expect(await stateOf('m1'), 'pending');
   });
 
   /// Waits for the only row to be deferred, then makes it due again: its
