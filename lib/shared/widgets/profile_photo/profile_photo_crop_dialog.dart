@@ -48,6 +48,9 @@ const _thumbnailEdge = 128;
 /// other [spec] the diver can also zoom out until the whole photo shows, and
 /// what is stored is the part of the photo in view, in its own shape.
 ///
+/// [startFrame] is the part of the photo to open on, normalised 0 to 1
+/// against the photo as it is seen (a tagged person); its middle without one.
+///
 /// A full-screen dialog rather than a bottom sheet: a crop wants maximum area,
 /// and `showModalBottomSheet(isScrollControlled: true)` removes the height
 /// ceiling entirely, which puts a drag handle inside Android's notification
@@ -61,6 +64,7 @@ Future<Uint8List?> showProfilePhotoCropDialog({
   String? declaredName,
   ProfilePhotoCropMask mask = ProfilePhotoCropMask.circle,
   ImageEncodeSpec spec = ImageEncodeSpec.avatar,
+  Rect? startFrame,
 }) {
   return showDialog<Uint8List?>(
     context: context,
@@ -69,6 +73,7 @@ Future<Uint8List?> showProfilePhotoCropDialog({
       declaredName: declaredName,
       mask: mask,
       spec: spec,
+      startFrame: startFrame,
     ),
   );
 }
@@ -79,12 +84,14 @@ class _ProfilePhotoCropDialog extends StatefulWidget {
     required this.mask,
     required this.spec,
     this.declaredName,
+    this.startFrame,
   });
 
   final Uint8List sourceBytes;
   final String? declaredName;
   final ProfilePhotoCropMask mask;
   final ImageEncodeSpec spec;
+  final Rect? startFrame;
 
   @override
   State<_ProfilePhotoCropDialog> createState() =>
@@ -225,7 +232,7 @@ class _ProfilePhotoCropDialogState extends State<_ProfilePhotoCropDialog> {
     super.dispose();
   }
 
-  /// Centres the initial view on the middle of the photo.
+  /// Opens the view on the starting frame, or the middle of the photo.
   ///
   /// With `constrained: false` the child is anchored at the viewer's origin,
   /// so an identity transform shows the TOP-LEFT of an image that is larger
@@ -235,14 +242,15 @@ class _ProfilePhotoCropDialogState extends State<_ProfilePhotoCropDialog> {
   void _centerOnce(Size viewport, Size childSize) {
     if (_centered) return;
     _centered = true;
-    final dx = (childSize.width - viewport.width) / 2;
-    final dy = (childSize.height - viewport.height) / 2;
-    if (dx <= 0 && dy <= 0) return;
+    final initial = initialCropTransform(
+      viewport: viewport,
+      childSize: childSize,
+      startFrame: widget.startFrame,
+    );
     // Deferred: the controller is a ValueNotifier, so assigning during build
     // would notify the viewer mid-build.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      _controller.value = Matrix4.identity()..translateByDouble(-dx, -dy, 0, 1);
+      if (mounted) _controller.value = initial;
     });
   }
 
@@ -372,7 +380,7 @@ class _ProfilePhotoCropDialogState extends State<_ProfilePhotoCropDialog> {
               transformationController: _controller,
               boundaryMargin: margin,
               minScale: widget.spec.square ? 1 : side / childSize.longestSide,
-              maxScale: 5,
+              maxScale: profilePhotoMaxZoom,
               constrained: false,
               // Renders the ui.Image already decoded for its dimensions.
               // Image.memory would decode the same JPEG a second time,
